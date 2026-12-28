@@ -23,6 +23,10 @@ import {
   type DoctorFilter,
 } from '../../lib/doctorDiagnostics'
 import { UpsCard } from '../../components/settings/UpsCard'
+import { MqttCard } from '../../components/settings/MqttCard'
+import { SyslogCard } from '../../components/settings/SyslogCard'
+import { WallboardCard } from '../../components/settings/WallboardCard'
+import { MacReadinessCard } from '../../components/platform/MacReadinessCard'
 import { DiskResilienceCard } from '../../components/DiskResilienceCard'
 import { ResilienceReportCard } from '../../components/ResilienceReportCard'
 import { useDiagnosticsBundle } from '../../queries/diagnosticsBundle'
@@ -149,6 +153,10 @@ function DoctorPage() {
         <DiskResilienceCard />
         <ResilienceReportCard />
         <UpsCard />
+        <MqttCard />
+        <SyslogCard />
+        <WallboardCard />
+        <MacReadinessCard />
       </SettingsPanelGrid>
     </div>
   )

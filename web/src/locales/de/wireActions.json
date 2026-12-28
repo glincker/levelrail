@@ -12,10 +12,17 @@
     "confirmBody": "Liefert {{image}} aus, das Image aus dem verpassten Zeitplan."
   },
   "open": {
+    "drive": "Sicherungen öffnen",
+    "address": "Homelab öffnen",
+    "approval": "Projekte öffnen",
+    "tokens": "Tokens öffnen",
     "label": "{{action}}: {{name}}",
     "smoke": "Prüfungen ansehen",
     "stack": "Revision öffnen",
     "publishLock": "Veröffentlichungssperre prüfen",
-    "reboot": "Server öffnen"
+    "reboot": "Server öffnen",
+    "repo": "Quelle öffnen",
+    "target": "Sicherungsziele öffnen",
+    "disk": "Festplatte vergrößern"
   }
 }

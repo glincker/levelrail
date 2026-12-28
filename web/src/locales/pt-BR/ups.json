@@ -1,0 +1,22 @@
+{
+  "title": "UPS",
+  "description": "Lê o estado da bateria de um servidor NUT. Quando a parada ordenada está ativa e a bateria fica fraca, os apps param antes dos seus bancos de dados e voltam quando a energia retorna.",
+  "phase": {
+    "disabled": "Sem monitoramento",
+    "unknown": "Não foi possível ler o UPS. Nada será parado.",
+    "online": "Na rede elétrica",
+    "on_battery": "Na bateria",
+    "stopping": "Parando em ordem",
+    "stopped": "Parado por bateria fraca",
+    "restoring": "Iniciando novamente"
+  },
+  "charge": "Carga {{value}}%",
+  "runtime": "Cerca de {{minutes}} min restantes",
+  "held": "Mantidos parados: {{names}}",
+  "restore": "Iniciar agora",
+  "password": "Senha do NUT",
+  "passwordSet": "Há uma senha salva. Digite uma nova para substituí-la.",
+  "save": "Salvar senha",
+  "saved": "Salvo",
+  "failed": "Não foi possível salvar"
+}

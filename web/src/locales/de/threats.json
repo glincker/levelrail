@@ -1,0 +1,15 @@
+{
+  "title": "Verdächtige Prozesse",
+  "process": "{{name}} (PID {{pid}}), {{cpu}} % CPU",
+  "isolate": "Netzwerk trennen",
+  "stop": "Container stoppen",
+  "confirm": "Auf {{name}} anwenden? Eine verwaltete App wird erneut gestartet, wenn du nicht auch die App stoppst.",
+  "failed": "Aktion fehlgeschlagen",
+  "reason": {
+    "miner_name": "bekannter Miner-Name",
+    "stratum_url": "Adresse eines Mining-Pools",
+    "pool_port": "mit einem Pool-Port verbunden",
+    "runs_from_tmp": "läuft aus einem temporären Verzeichnis",
+    "sustained_cpu": "dauerhaft hohe CPU-Last"
+  }
+}

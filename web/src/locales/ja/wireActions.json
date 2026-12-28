@@ -12,10 +12,17 @@
     "confirmBody": "スケジュールで実行されなかったイメージ {{image}} をデプロイします。"
   },
   "open": {
+    "drive": "バックアップを開く",
+    "address": "ホームラボを開く",
+    "approval": "プロジェクトを開く",
+    "tokens": "トークンを開く",
     "label": "{{action}}: {{name}}",
     "smoke": "チェック結果を見る",
     "stack": "リビジョンを開く",
     "publishLock": "公開ロックを確認",
-    "reboot": "サーバーを開く"
+    "reboot": "サーバーを開く",
+    "repo": "ソースを開く",
+    "target": "バックアップ先を開く",
+    "disk": "ディスクを拡張"
   }
 }

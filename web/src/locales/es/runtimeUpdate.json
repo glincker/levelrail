@@ -1,0 +1,17 @@
+{
+  "title": "Actualización de Docker Engine",
+  "subtitle": "Solo se actualiza el entorno de contenedores, tras copiar las bases de datos.",
+  "check": "Comprobar",
+  "checking": "Comprobando...",
+  "current": "El entorno de contenedores está al día.",
+  "confirm": "Escribe docker para confirmar",
+  "start": "Copiar y actualizar",
+  "close": "Cerrar",
+  "started": "Actualización iniciada. Síguela en las ejecuciones de parches.",
+  "backingUp": "Copiando las bases de datos...",
+  "status": {
+    "ok": "Correcto",
+    "warn": "Aviso",
+    "block": "Bloqueado"
+  }
+}

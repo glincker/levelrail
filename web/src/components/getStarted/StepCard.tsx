@@ -38,6 +38,8 @@ export interface StepCardProps {
   onSkip: () => void
   onUndo: () => void
   onMarkDone: () => void
+  /** A per user step: its owner may only skip it, whatever their role. */
+  personal?: boolean
 }
 
 export function StepCard({
@@ -50,6 +52,7 @@ export function StepCard({
   onSkip,
   onUndo,
   onMarkDone,
+  personal = false,
 }: StepCardProps) {
   const { t } = useTranslation('getStarted')
   const open = isOpen(step)
@@ -92,7 +95,7 @@ export function StepCard({
             {t(`steps.${step.id}.cta`)}
           </Button>
         ) : null}
-        {canEdit ? (
+        {canEdit && !personal ? (
           <StepOverrideActions
             step={step}
             busy={busy}
@@ -163,7 +166,16 @@ export function StepCard({
                 </Button>
               ))
             )}
-            {canEdit ? (
+            {personal ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                onClick={onSkip}
+              >
+                {t('actions.skip')}
+              </Button>
+            ) : canEdit ? (
               <StepOverrideActions
                 step={step}
                 busy={busy}

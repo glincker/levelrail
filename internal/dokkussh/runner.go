@@ -121,6 +121,11 @@ func (r *Runner) RunDokku(ctx context.Context, args []string) ([]byte, error) {
 	if err := allowed(args); err != nil {
 		return nil, err
 	}
+	return r.run(ctx, "dokku "+args[0], "dokku "+strings.Join(args, " "))
+}
+
+// run executes one command line that an allowlist already built.
+func (r *Runner) run(ctx context.Context, label, line string) ([]byte, error) {
 	client, err := r.connect(ctx)
 	if err != nil {
 		return nil, err
@@ -134,7 +139,7 @@ func (r *Runner) RunDokku(ctx context.Context, args []string) ([]byte, error) {
 	sess.Stdout = out
 	// Stderr is dropped: Dokku prints banners and warnings there, never data.
 	done := make(chan error, 1)
-	go func() { done <- sess.Run("dokku " + strings.Join(args, " ")) }()
+	go func() { done <- sess.Run(line) }()
 	timer := time.NewTimer(r.CommandTimeout)
 	defer timer.Stop()
 	select {
@@ -143,11 +148,11 @@ func (r *Runner) RunDokku(ctx context.Context, args []string) ([]byte, error) {
 			return nil, ErrTooLarge
 		}
 		if err != nil {
-			return nil, fmt.Errorf("dokku %s failed on the host: %w", args[0], err)
+			return nil, fmt.Errorf("%s failed on the host: %w", label, err)
 		}
 		return out.buf.Bytes(), nil
 	case <-timer.C:
-		return nil, fmt.Errorf("dokku %s timed out", args[0])
+		return nil, fmt.Errorf("%s timed out", label)
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}

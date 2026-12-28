@@ -1,0 +1,10 @@
+{
+  "title": "Zum Startbildschirm hinzufügen",
+  "install": "Installieren Sie das Dashboard als App für den Zugriff mit einem Tippen auf Ihrem Telefon.",
+  "installButton": "Zum Startbildschirm hinzufügen",
+  "iosSteps": "Tippen Sie in Safari auf Teilen und wählen Sie dann Zum Home-Bildschirm.",
+  "pushTitle": "Benachrichtigungen aktivieren",
+  "pushHint": "Erhalten Sie Deploy- und Alert-Meldungen auf diesem Telefon, auch wenn das Dashboard geschlossen ist.",
+  "menuInstall": "App installieren",
+  "dismiss": "Nicht jetzt"
+}

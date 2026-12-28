@@ -121,6 +121,14 @@
     "copy": "Copy",
     "copied": "Copied"
   },
+  "buildInputs": {
+    "args": "Build arguments",
+    "secrets": "Build secret names",
+    "hint": "Names of app secrets mounted into the build, separated by commas. Set their values under Secrets and allow them for builds. Preview builds refuse secrets.",
+    "save": "Save build inputs",
+    "saved": "Build inputs saved",
+    "failed": "Could not save the build inputs"
+  },
   "edit": {
     "connectedTo": "Currently connected to {{repo}} @ {{branch}}. Pick a different repository below to re-point it, or leave it as is to only update the build settings.",
     "connectIntro": "Connect a repository so a push to its target branch auto-deploys this app.",
@@ -399,5 +407,16 @@
       "buildOnly": "This repository only runs pipelines, it never deploys.",
       "ciGate": "Required CI checks did not pass."
     }
+  },
+  "testGate": {
+    "action": "Run tests before deploys",
+    "checking": "Looking for tests",
+    "gated": "Deploys wait for the test pipeline.",
+    "found": "Tests found in {{file}}. This pipeline would run them.",
+    "store": "Save pipeline",
+    "storeAndGate": "Save and hold deploys until it passes",
+    "pullRequest": "Open a pull request with the file",
+    "gate": "Hold deploys until the test passes",
+    "opened": "Pull request #{{number}} opened"
   }
 }

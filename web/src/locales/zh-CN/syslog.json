@@ -1,0 +1,10 @@
+{
+  "title": "Syslog 接收器",
+  "description": "来自路由器、NAS 及其他局域网设备的日志。",
+  "keywords": "syslog 路由器 nas 日志",
+  "on": "监听中",
+  "off": "关闭",
+  "counts": "已接收 {{received}} 行,未允许来源 {{refused}} 行,超出速率限制 {{limited}} 行",
+  "search": "搜索设备日志",
+  "show": "显示最近一小时"
+}

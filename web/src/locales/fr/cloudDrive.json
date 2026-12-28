@@ -1,0 +1,26 @@
+{
+  "open": "Connecter un drive cloud",
+  "title": "Connecter un drive cloud",
+  "subtitle": "Utilisez Google Drive, Dropbox ou OneDrive comme destination de sauvegarde, avec votre propre application OAuth.",
+  "provider": "Fournisseur",
+  "name": "Nom de la cible",
+  "folder": "Dossier (par défaut : backups)",
+  "clientId": "ID client",
+  "clientSecret": "Secret client",
+  "start": "Se connecter",
+  "approve": "Ouvrir la page d'approbation",
+  "enterCode": "Saisissez ce code sur cette page :",
+  "pasteCode": "Collez le code qui y est affiché",
+  "pending": "Pas encore approuvé. Approuvez la demande, puis réessayez.",
+  "finish": "J'ai approuvé",
+  "connected": "Drive cloud connecté",
+  "help": {
+    "gdrive": "Dans Google Cloud, activez l'API Drive et créez un client OAuth de type TV et appareils à saisie limitée. Publiez l'application, sinon la connexion expire après 7 jours.",
+    "dropbox": "Dans la Dropbox App Console, créez une application à portée limitée avec accès au dossier de l'application et les permissions de lecture et d'écriture des fichiers.",
+    "onedrive": "Dans Microsoft Entra, enregistrez une application, autorisez les flux clients publics et ajoutez la permission Files.ReadWrite.AppFolder. Aucun secret client n'est nécessaire."
+  },
+  "reconnect": "Reconnecter",
+  "reconnectTitle": "Reconnecter {{name}}",
+  "rename": "Renommer",
+  "renameSave": "Enregistrer le nom"
+}

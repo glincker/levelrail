@@ -1,0 +1,33 @@
+{
+  "title": "デプロイカレンダー",
+  "link": "カレンダー",
+  "previous": "前へ",
+  "today": "今日",
+  "next": "次へ",
+  "month": "月",
+  "week": "週",
+  "subscribe": "新しいiCalリンク",
+  "feedOnce": "このアドレスをカレンダーに追加してください。表示は一度だけで、以前のリンクは置き換えられます:",
+  "truncated": "この期間のリリースが多すぎるため、最新のものだけを表示しています。",
+  "scheduleOn": "{{date}}のデプロイを予約",
+  "freeze": "フリーズ: {{name}}",
+  "more_one": "他{{count}}件",
+  "more_other": "他{{count}}件",
+  "kind": {
+    "release": "リリース",
+    "scheduled": "予約済み"
+  },
+  "schedule": {
+    "title": "デプロイを予約",
+    "app": "アプリ",
+    "pickApp": "アプリを選択",
+    "when": "日時",
+    "what": "デプロイする内容",
+    "image": "イメージ",
+    "ref": "Git ref",
+    "past": "未来の時刻を選択してください。",
+    "cancel": "キャンセル",
+    "submit": "予約",
+    "done": "デプロイを予約しました"
+  }
+}

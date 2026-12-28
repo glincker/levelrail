@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useApp } from '../../../queries/apps'
 import { AppLockCard } from '../../../components/apps/AppLockCard'
+import { ExternalGateCard } from '../../../components/deploy/ExternalGateCard'
 import { pickStringSearch } from '../../../lib/urlDialog'
 import { DeploySettingsIndex } from '../../../components/deploySettings/DeploySettingsIndex'
 
@@ -18,6 +19,7 @@ function DeploySettingsSection() {
   return (
     <div className="space-y-6">
       <DeploySettingsIndex key={name} app={app} />
+      <ExternalGateCard key={`gate-${name}`} appName={name} />
       <AppLockCard appName={name} />
     </div>
   )

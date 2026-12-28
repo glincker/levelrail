@@ -52,6 +52,10 @@ func (f *File) Notices() []Notice {
 		if n, ok := restartNotice(name, svc.Restart); ok {
 			notices = append(notices, n)
 		}
+		if keys := appliedRuntimeKeys(svc); len(keys) > 0 {
+			notices = append(notices, Notice{Level: NoticeLevelNote, Service: name,
+				Message: strings.Join(keys, ", ") + ": applied when the app runs on the local server, not on other nodes"})
+		}
 	}
 	for _, name := range sortedServiceNames(f) {
 		if f.dollarEscaped[name] {
@@ -73,6 +77,9 @@ func (f *File) Notices() []Notice {
 			Level:   NoticeLevelNote,
 			Message: "depends_on: is enforced as start order (a dependency's container must be running before its dependent is created); add condition: service_healthy to also wait for the dependency's readiness check",
 		})
+	}
+	for _, s := range f.Sourced {
+		notices = append(notices, Notice{Level: NoticeLevelNote, Service: s.Service, Message: s.prompt() + ": set it with variable " + s.Var})
 	}
 	for _, u := range f.Unsupported {
 		notices = append(notices, Notice{Level: NoticeLevelWarning, Message: u.Message(), Service: u.Service, Key: u.Key, Alternative: u.Alternative})

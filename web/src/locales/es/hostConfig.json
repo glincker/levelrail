@@ -1,0 +1,14 @@
+{
+  "title": "Configuración del servidor",
+  "capture": "Capturar ahora",
+  "captured": "Instantánea guardada",
+  "unchanged": "Nada ha cambiado desde la última instantánea",
+  "empty": "Todavía no hay instantáneas.",
+  "files": "{{number}} archivos",
+  "restore": "Restaurar este archivo",
+  "restoreHint": "Las líneas marcadas con + vuelven y las marcadas con - se eliminan. Recargue el servicio después.",
+  "redacted": "Se omitieron los valores secretos, así que este archivo se puede comparar pero no restaurar.",
+  "same": "El archivo del servidor coincide con esta instantánea.",
+  "confirm": "Escriba la ruta del archivo para confirmar",
+  "restored": "Archivo restaurado"
+}

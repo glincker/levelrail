@@ -3,7 +3,12 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"io"
+	"maps"
 	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -79,5 +84,131 @@ func TestAgentProjectWriteScope(t *testing.T) {
 	setAgentSetting(t, rt, runtimesettings.KeyAgentWriteProjects, `["proj_global"]`)
 	if r := gateDo(rt, "POST", "/api/v1/apps/devapp/stop", token, ``); r.Code == http.StatusForbidden {
 		t.Errorf("in scope stop = %d %s", r.Code, r.Body.String())
+	}
+}
+
+// Root node routes and previews that run without a person today. A new route must pick a side.
+var agentHostUnheld = []string{
+	"POST /api/v1/cleanup/{id}/preview",
+	"POST /api/v1/nodes/{id}/agent-update/hold",
+	"POST /api/v1/nodes/{id}/agent-update/override",
+	"POST /api/v1/nodes/{id}/cert/drill",
+	"POST /api/v1/nodes/{id}/cert/renew",
+	"POST /api/v1/nodes/{id}/cleanup",
+	"POST /api/v1/nodes/{id}/cordon",
+	"POST /api/v1/nodes/{id}/failure/lost",
+	"POST /api/v1/nodes/{id}/failure/resolve",
+	"POST /api/v1/nodes/{id}/maintenance",
+	"POST /api/v1/nodes/{id}/mesh/rejoin",
+	"POST /api/v1/nodes/{id}/patch/preview",
+	"POST /api/v1/nodes/{id}/reenroll-token",
+	"POST /api/v1/nodes/{id}/release",
+	"POST /api/v1/nodes/{id}/ssh-guard/allow",
+	"POST /api/v1/nodes/{id}/ssh-guard/unblock",
+	"POST /api/v1/nodes/{id}/ssh-host-key/accept",
+	"POST /api/v1/nodes/{id}/uncordon",
+	"POST /api/v1/nodes/{id}/wake",
+	"PUT /api/v1/nodes/{id}/build-trust",
+	"PUT /api/v1/nodes/{id}/failure-policy",
+	"PUT /api/v1/nodes/{id}/guardrails",
+	"PUT /api/v1/nodes/{id}/labels",
+	"PUT /api/v1/nodes/{id}/os-updates",
+	"PUT /api/v1/nodes/{id}/region",
+	"PUT /api/v1/nodes/{id}/reservations/{purpose}",
+	"PUT /api/v1/nodes/{id}/ssh-guard",
+	"PUT /api/v1/nodes/{id}/taints",
+	"PUT /api/v1/nodes/{id}/thresholds",
+	"PUT /api/v1/nodes/{id}/wake",
+	"PUT /api/v1/nodes/{id}/workloads",
+}
+
+func TestAgentHostRoutesAreHeld(t *testing.T) {
+	t.Parallel()
+	prefixes := []string{"/api/v1/nodes/{id}/", "/api/v1/system/host-actions/", "/api/v1/cleanup/",
+		"/api/v1/databases/{name}/index-fixes", "/api/v1/apps/{name}/volumes/{volume}/owner"}
+	seen := map[string]bool{}
+	for _, r := range loadMatrixRoutes(t) {
+		seen[r.key()] = true
+		if r.method == http.MethodGet || !slices.ContainsFunc(prefixes, func(p string) bool { return strings.HasPrefix(r.pattern, p) }) {
+			continue
+		}
+		held := isDestructiveAgentRequest(agentRequest{Method: r.method, Pattern: r.key(), Ability: AbilityRoot})
+		if exempt := slices.Contains(agentHostUnheld, r.key()); held == exempt {
+			t.Errorf("%s: held %v, exempt %v; list it in agentHostRoutes, or in agentHostUnheld", r.key(), held, exempt)
+		}
+	}
+	for _, list := range [][]string{agentHostRoutes, slices.Collect(maps.Keys(agentPreviewRoutes)), agentHostUnheld} {
+		for _, key := range list {
+			if !seen[key] {
+				t.Errorf("%s is not a route", key)
+			}
+		}
+	}
+}
+
+func TestAgentRootHostWritesAreHeld(t *testing.T) {
+	t.Parallel()
+	for _, pattern := range []string{
+		"POST /api/v1/nodes/{id}/accounts/actions", "POST /api/v1/nodes/{id}/disks/{disk}/format",
+		"POST /api/v1/nodes/{id}/bmc/power", "POST /api/v1/nodes/{id}/runtime-update",
+		"PUT /api/v1/apps/{name}/deploy-gate", "POST /api/v1/apps/{name}/commands/{command}/run",
+		"POST /api/v1/apps/{name}/sqlite-move/switch", "POST /api/v1/images/upload",
+	} {
+		method, _, _ := strings.Cut(pattern, " ")
+		if !isDestructiveAgentRequest(agentRequest{Method: method, Pattern: pattern, Ability: AbilityDeploy}) {
+			t.Errorf("%s runs without a person", pattern)
+		}
+	}
+}
+
+func TestAgentHostChangeIsHeldAndItsPreviewIsNot(t *testing.T) {
+	rt, _, _, token := heldDeploySetup(t)
+	setAgentSetting(t, rt, runtimesettings.KeyAgentDestructiveApproval, `true`)
+	rec, err := rt.lookupBearerToken(context.Background(), token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const docker = "/api/v1/system/host-actions/docker"
+	for _, tc := range []struct {
+		pattern, body string
+		held          bool
+	}{
+		{"POST " + docker, `{"nofile":65536}`, false},
+		{"POST " + docker, `{"dry_run":true}`, false},
+		{"POST " + docker, `{"dry_run":false,"confirm":"APPLY"}`, true},
+		{"POST " + docker, `not json`, true},
+		{"POST /api/v1/cleanup/{id}/run", `{}`, true},
+		{"POST /api/v1/nodes/{id}/disk/grow", `{"confirm":"GROW","dry_run":true}`, true},
+		{"POST /api/v1/apps/{name}/volumes/{volume}/owner", `{"confirm":true}`, true},
+	} {
+		req := agentRequest{Method: http.MethodPost, Pattern: tc.pattern, Ability: AbilityRoot}
+		r := httptest.NewRequest(http.MethodPost, docker, strings.NewReader(tc.body))
+		held, verdict, err := rt.agentDestructiveHold(context.Background(), rec, req, r)
+		if err != nil || held != tc.held || (held && verdict.Held == nil) {
+			t.Errorf("%s %s: held %v, verdict %+v, err %v", tc.pattern, tc.body, held, verdict, err)
+		}
+		if left, _ := io.ReadAll(r.Body); string(left) != tc.body {
+			t.Errorf("%s: the handler would read %q", tc.pattern, left)
+		}
+	}
+}
+
+func TestTokenConfirmHoldsDestructiveRequestsOnTheServer(t *testing.T) {
+	rt, db, _, token := heldDeploySetup(t)
+	ctx := context.Background()
+	setAgentSetting(t, rt, runtimesettings.KeyAgentDestructiveApproval, `false`)
+	rec, err := rt.lookupBearerToken(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := agentRequest{Method: http.MethodDelete, Pattern: "DELETE /api/v1/apps/{name}", Ability: AbilityWrite, ResourceName: "devapp"}
+	for _, required := range []bool{false, true} {
+		if err := db.SetAPITokenConfirm(ctx, rec.ID, required); err != nil {
+			t.Fatal(err)
+		}
+		held, _, err := rt.agentDestructiveHold(ctx, rec, req, httptest.NewRequest(http.MethodDelete, "/api/v1/apps/devapp", nil))
+		if err != nil || held != required {
+			t.Errorf("confirm %v: held %v, %v", required, held, err)
+		}
 	}
 }

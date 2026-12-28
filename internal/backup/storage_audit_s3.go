@@ -28,7 +28,7 @@ func (t *TargetTester) StorageProvider(ctx context.Context, targetID string) (St
 		return nil, fmt.Errorf("get backup target %q: %w", targetID, err)
 	}
 	probe := Destination{Endpoint: target.Endpoint}
-	if target.Peer || keyless(target.Endpoint) || probe.IsAzure() || probe.IsSFTP() || probe.IsWebDAV() {
+	if target.Peer || keyless(target.Endpoint) || probe.IsAzure() || probe.IsCloudDrive() || probe.IsSFTP() || probe.IsWebDAV() {
 		return nil, ErrStorageCheckUnsupported
 	}
 	dest, err := t.resolve(ctx, targetID)

@@ -1,0 +1,6 @@
+{
+  "title": "This repository has database migrations ({{evidence}})",
+  "hint": "Saved as the pre-deploy command. Nothing runs until the next deploy. Rehearse it first if the database holds data.",
+  "use": "Run it before each deploy",
+  "failed": "Could not check for migrations."
+}

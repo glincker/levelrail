@@ -21,6 +21,7 @@ import {
   useSetGuideStep,
   useSetupGuide,
 } from '../../queries/setupGuide'
+import { useSetOnboarding } from '../../queries/meOnboarding'
 import { CreateResourceWizard } from '../CreateResourceWizard'
 import { useSuppressBubble } from '../../lib/getStartedBubble'
 import { RuntimeSettingsReview } from './RuntimeSettingsReview'
@@ -68,9 +69,14 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
   const setStep = useSetGuideStep()
   const setHidden = useSetGuideHidden()
   const reset = useResetGuide()
+  const skipOnboarding = useSetOnboarding()
   const [confirmReset, setConfirmReset] = useState(false)
   const [showSettled, setShowSettled] = useState(false)
-  const busy = setStep.isPending || setHidden.isPending || reset.isPending
+  const busy =
+    setStep.isPending ||
+    setHidden.isPending ||
+    reset.isPending ||
+    skipOnboarding.isPending
   useSuppressBubble(true)
   const { essential, more } = essentialSplit(guide)
   const { done, total, percent } = stepCount(guide)
@@ -108,7 +114,12 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
           </>
         ) : undefined
       }
+      personal={step.id === 'onboarding'}
       onSkip={() => {
+        if (step.id === 'onboarding') {
+          skipOnboarding.mutate({ state: 'dismissed' }, { onError })
+          return
+        }
         override(step.id, 'skipped')
       }}
       onUndo={() => {

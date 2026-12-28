@@ -9,6 +9,7 @@ services:
         hard: 65535
     cpuset: "0-1"
     pid: host
+    container_name: web-main
     deploy:
       placement:
         constraints:

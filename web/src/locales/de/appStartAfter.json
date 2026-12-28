@@ -1,0 +1,11 @@
+{
+  "title": "Starten nach",
+  "description": "Nach einem Neustart wartet diese App bis zu {{seconds}} Sekunden, bis diese bereit sind, und startet dann trotzdem.",
+  "empty": "Noch keine anderen Apps oder Datenbanken.",
+  "state": {
+    "stopped": "gestoppt",
+    "missing": "fehlt"
+  },
+  "saved": "Startreihenfolge gespeichert",
+  "failed": "Änderung der Startreihenfolge fehlgeschlagen"
+}

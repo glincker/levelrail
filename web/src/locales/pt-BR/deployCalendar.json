@@ -1,0 +1,34 @@
+{
+  "title": "Calendário de deploys",
+  "link": "Calendário",
+  "previous": "Anterior",
+  "today": "Hoje",
+  "next": "Próximo",
+  "month": "Mês",
+  "week": "Semana",
+  "subscribe": "Novo link iCal",
+  "feedOnce": "Adicione este endereço ao seu calendário. Ele é mostrado uma vez e substitui qualquer link anterior:",
+  "truncated": "Há releases demais neste período, apenas as mais recentes são mostradas.",
+  "scheduleOn": "Agendar um deploy em {{date}}",
+  "freeze": "Congelamento: {{name}}",
+  "more_one": "mais {{count}}",
+  "more_many": "mais {{count}}",
+  "more_other": "mais {{count}}",
+  "kind": {
+    "release": "Release",
+    "scheduled": "Agendado"
+  },
+  "schedule": {
+    "title": "Agendar um deploy",
+    "app": "App",
+    "pickApp": "Escolha um app",
+    "when": "Quando",
+    "what": "O que implantar",
+    "image": "Imagem",
+    "ref": "Ref do Git",
+    "past": "Escolha um horário no futuro.",
+    "cancel": "Cancelar",
+    "submit": "Agendar",
+    "done": "Deploy agendado"
+  }
+}

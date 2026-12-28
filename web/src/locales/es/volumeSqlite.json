@@ -1,0 +1,11 @@
+{
+  "scan": "Buscar bases SQLite",
+  "scanning": "Buscando...",
+  "none": "No hay ninguna base SQLite en este volumen.",
+  "safe": "{{path}} se copia con la copia propia de SQLite.",
+  "unsafe": "Este volumen contiene {{path}}. Copiar el archivo puede dar una copia dañada.",
+  "use": "Hacer copias seguras",
+  "needSchedule": "Guarda primero una programación de copias y luego elige esta base.",
+  "truncated": "La búsqueda se detuvo antes, puede haber más.",
+  "failed": "No se pudo revisar este volumen."
+}

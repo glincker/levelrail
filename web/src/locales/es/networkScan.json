@@ -1,0 +1,10 @@
+{
+  "open": "Explorar la red",
+  "title": "Dispositivos en tu red",
+  "body": "Busca puertos web en las redes privadas de este servidor. Marca los que quieras añadir.",
+  "scanning": "Explorando, puede tardar hasta un minuto.",
+  "none": "Nada respondió en un puerto web.",
+  "partial": "La exploración se detuvo en su límite de tiempo, así que pueden faltar dispositivos.",
+  "added": "Ya añadido",
+  "add": "Añadir {{count}} seleccionados"
+}

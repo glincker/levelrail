@@ -165,6 +165,11 @@ func (e *EnvVar) UnmarshalYAML(node *yaml.Node) error {
 		return fmt.Errorf("env value: vault.path and vault.key are both required")
 	}
 
+	if token, ok := parseAppFrom(asObject.From); ok && !secretFlag && asObject.Vault == nil {
+		*e = EnvVar{Value: token}
+		return nil
+	}
+
 	*e = EnvVar{
 		From:     asObject.From,
 		Secret:   secretFlag,

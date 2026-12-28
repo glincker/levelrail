@@ -7,6 +7,9 @@ import (
 
 const hooksPrefix = "/api/v1/hooks/"
 
+// secretRequestPrefixes carry a secret request token: the page and its public API.
+var secretRequestPrefixes = []string{"/secret-request/", "/public/secret-requests/"}
+
 // GuestLinkPathPrefix is where an app host receives a guest link; the rest of the path is the secret.
 const GuestLinkPathPrefix = "/_guest/"
 
@@ -32,6 +35,11 @@ func RedactSecretPath(raw string) string {
 	}
 	if strings.HasPrefix(clean, ShareLinkPathPrefix) {
 		return ShareLinkPathPrefix + "redacted"
+	}
+	for _, p := range secretRequestPrefixes {
+		if strings.HasPrefix(clean, p) {
+			return p + "redacted"
+		}
 	}
 	rest, ok := strings.CutPrefix(clean, hooksPrefix)
 	if !ok {

@@ -4,6 +4,7 @@ import {
   BotGlassIcon,
   EllipsisGlassIcon,
   RefreshCwGlassIcon,
+  ShieldGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import {
@@ -20,6 +21,7 @@ import { RelativeTime } from '../kit/RelativeTime'
 import { RevokeTokenDialog } from '../RevokeTokenDialog'
 import { ViewAccessAction } from '../access/ViewAccessAction'
 import { EditTokenNetworksDialog } from './EditTokenNetworksDialog'
+import { useSetTokenConfirm } from '../../queries/tokens'
 import {
   ABILITY_LABEL_KEY,
   isPlatformToken,
@@ -87,6 +89,7 @@ export const TokenRowItem = memo(function TokenRowItem({
   const { t: ts } = useTranslation('settings')
   const { t: tn } = useTranslation('tokenNetworks')
   const [editing, setEditing] = useState(false)
+  const setConfirm = useSetTokenConfirm()
   const revoked = token.status === 'revoked'
   const platform = isPlatformToken(token)
   const networks = token.allowed_networks ?? []
@@ -142,6 +145,11 @@ export const TokenRowItem = memo(function TokenRowItem({
             })}
           </Badge>
         ))}
+        {token.confirm_destructive ? (
+          <Badge variant="info" title={t('confirmDestructive.hint')}>
+            {t('confirmDestructive.badge')}
+          </Badge>
+        ) : null}
         {networks.length > 0 ? (
           <Badge
             variant="info"
@@ -218,6 +226,21 @@ export const TokenRowItem = memo(function TokenRowItem({
                     >
                       <RefreshCwGlassIcon size="1.4em" />
                       {ts('tokens.rotate')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={platform || setConfirm.isPending}
+                      title={t('confirmDestructive.hint')}
+                      onClick={() => {
+                        setConfirm.mutate({
+                          id: token.id,
+                          required: !token.confirm_destructive,
+                        })
+                      }}
+                    >
+                      <ShieldGlassIcon size="1.4em" />
+                      {token.confirm_destructive
+                        ? t('confirmDestructive.off')
+                        : t('confirmDestructive.require')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className="text-destructive"

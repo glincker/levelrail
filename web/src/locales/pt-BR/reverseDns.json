@@ -1,0 +1,15 @@
+{
+  "title": "DNS reverso",
+  "description": "Destinatários costumam recusar um servidor sem nome reverso.",
+  "host": "Nome do host de e-mail",
+  "check": "Verificar",
+  "current": "Nome reverso: {{name}}",
+  "none": "nenhum",
+  "matches": "Confere",
+  "forwardMissing": "O nome ainda não aponta para {{ip}}.",
+  "set": "Definir",
+  "confirmTitle": "Definir o DNS reverso?",
+  "confirm": "{{ip}} responderá {{name}} em {{server}}.",
+  "manual": "Defina no provedor dono do endereço.",
+  "noAddress": "Nenhum endereço público encontrado."
+}

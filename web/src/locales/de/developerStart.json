@@ -1,0 +1,16 @@
+{
+  "title": "Als Entwickler einrichten",
+  "loadError": "Ihre Einrichtung konnte nicht geladen werden.",
+  "done": "Erledigt",
+  "todo": "Offen",
+  "install": "Kommandozeilenwerkzeug installieren",
+  "run": "Führen Sie dies aus",
+  "noApps": "Noch sind keine Apps für Sie freigegeben. Fragen Sie Ihren Administrator.",
+  "dashboard": "Zum Dashboard",
+  "steps": {
+    "cli": "Im Terminal anmelden",
+    "apps": "Ihre Apps finden",
+    "preview": "Erste Vorschau bereitstellen",
+    "agent": "Coding-Agent verbinden"
+  }
+}

@@ -20,6 +20,7 @@ import {
   WIDGET_TYPES,
 } from '@/lib/dashboardGrid'
 import { useAppListOptional } from '@/queries/apps'
+import { QueryWidgetFields } from './QueryWidget'
 import { useDatabases } from '@/queries/databases'
 import { useNodeListOptional } from '@/queries/nodes'
 import type {
@@ -62,6 +63,8 @@ export function AddWidgetDialog({
   const [name, setName] = useState('')
   const [metric, setMetric] = useState('cpu_percent')
   const [query, setQuery] = useState('')
+  const [savedQuery, setSavedQuery] = useState('')
+  const [chart, setChart] = useState('line')
   const [linkTitle, setLinkTitle] = useState('')
   const [linkUrl, setLinkUrl] = useState('')
   const names = useTargetNames(kind)
@@ -69,7 +72,8 @@ export function AddWidgetDialog({
   const isLink = type === 'link'
   const canAdd = isLink
     ? linkTitle.trim() !== '' && isHttpUrl(linkUrl.trim())
-    : !needsTarget || name !== ''
+    : (!needsTarget || name !== '') &&
+      (type !== 'saved_query' || savedQuery !== '')
 
   function submit() {
     const w: DashboardWidget = {
@@ -87,10 +91,15 @@ export function AddWidgetDialog({
         kind && metricsFor(kind).includes(metric) ? metric : 'cpu_percent'
     }
     if (type === 'log_tail' && query.trim()) w.query = query.trim()
+    if (type === 'saved_query') {
+      w.query = savedQuery
+      w.metric = chart
+    }
     onAdd(w)
     onOpenChange(false)
     setName('')
     setQuery('')
+    setSavedQuery('')
     setLinkTitle('')
     setLinkUrl('')
   }
@@ -114,6 +123,7 @@ export function AddWidgetDialog({
                 if (v) {
                   setType(v)
                   setName('')
+                  setSavedQuery('')
                 }
               }}
             >
@@ -160,7 +170,10 @@ export function AddWidgetDialog({
               <Select
                 value={name}
                 onValueChange={(v) => {
-                  if (v) setName(v)
+                  if (v) {
+                    setName(v)
+                    setSavedQuery('')
+                  }
                 }}
               >
                 <SelectTrigger id="widget-target" className="w-full">
@@ -175,6 +188,15 @@ export function AddWidgetDialog({
                 </SelectContent>
               </Select>
             </div>
+          ) : null}
+          {type === 'saved_query' && name !== '' ? (
+            <QueryWidgetFields
+              database={name}
+              queryId={savedQuery}
+              chart={chart}
+              onQuery={setSavedQuery}
+              onChart={setChart}
+            />
           ) : null}
           {type === 'metric_chart' && kind ? (
             <div className="space-y-1.5">

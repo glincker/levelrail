@@ -247,8 +247,8 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 	s := rt.previewSettings(ctx, name)
 	before := s
 	if req.OnLimit != nil {
-		if *req.OnLimit != store.PreviewOnLimitEvictOldest && *req.OnLimit != store.PreviewOnLimitReject {
-			writeError(w, http.StatusBadRequest, "on_limit must be evict_oldest or reject")
+		if *req.OnLimit != store.PreviewOnLimitEvictOldest && *req.OnLimit != store.PreviewOnLimitReject && *req.OnLimit != store.PreviewOnLimitQueue {
+			writeError(w, http.StatusBadRequest, "on_limit must be evict_oldest, reject or queue")
 			return
 		}
 		s.OnLimit = *req.OnLimit

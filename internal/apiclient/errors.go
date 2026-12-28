@@ -73,6 +73,35 @@ func (c *Client) EnableErrorTracking(ctx context.Context, app string) (ErrorTrac
 	return out, err
 }
 
+// ErrorTrackingApplyRequest sets or removes SENTRY_DSN on an app.
+type ErrorTrackingApplyRequest struct {
+	Preview   bool `json:"preview,omitempty"`
+	Remove    bool `json:"remove,omitempty"`
+	Overwrite bool `json:"overwrite,omitempty"`
+	Confirm   bool `json:"confirm,omitempty"`
+}
+
+// ErrorTrackingApplyResult is what the env change did or would do.
+type ErrorTrackingApplyResult struct {
+	Enabled  bool   `json:"enabled"`
+	Key      string `json:"key"`
+	State    string `json:"state"`
+	Redeploy bool   `json:"redeploy"`
+	Applied  bool   `json:"applied"`
+	Deploy   *struct {
+		State      string `json:"state"`
+		DeployID   string `json:"deploy_id,omitempty"`
+		ApprovalID string `json:"approval_id,omitempty"`
+	} `json:"deploy,omitempty"`
+}
+
+// ApplyErrorTracking calls POST /api/v1/apps/{name}/error-tracking/apply.
+func (c *Client) ApplyErrorTracking(ctx context.Context, app string, req ErrorTrackingApplyRequest) (ErrorTrackingApplyResult, error) {
+	var out ErrorTrackingApplyResult
+	err := c.do(ctx, http.MethodPost, errorTrackingPath(app)+"/apply", req, &out)
+	return out, err
+}
+
 // DisableErrorTracking calls DELETE /api/v1/apps/{name}/error-tracking.
 func (c *Client) DisableErrorTracking(ctx context.Context, app string) error {
 	return c.del(ctx, errorTrackingPath(app))

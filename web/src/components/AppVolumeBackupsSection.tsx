@@ -31,6 +31,7 @@ import { SnapshotBrowser } from './backups/SnapshotBrowser'
 import { VolumeCloneRestoreDialog } from './VolumeCloneRestoreDialog'
 import { VolumeCloneRestoreHistoryTable } from './VolumeCloneRestoreHistoryTable'
 import { VolumeBackupScheduleForm } from './VolumeBackupScheduleForm'
+import { VolumeSqliteFound } from './VolumeSqliteFound'
 import { VolumeBackupVerificationBadge } from './VolumeBackupVerificationBadge'
 import { RestoreHistoryTableView } from './RestoreHistoryTable'
 import {
@@ -315,6 +316,7 @@ export function AppVolumeBackupsSection({
         {volumeName ? (
           <div className="space-y-4" key={volumeName}>
             <BackupRecipeOffer app={appName} volume={volumeName} />
+            <VolumeSqliteFound appName={appName} volumeName={volumeName} />
             <VolumeBackupScheduleForm
               appName={appName}
               volumeName={volumeName}

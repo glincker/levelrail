@@ -1,0 +1,9 @@
+{
+  "routesTitle": "Routes API les plus sollicitées",
+  "statementsTitle": "Requêtes de base de données les plus coûteuses",
+  "noRoutes": "Aucune requête API n'a été servie depuis le dernier démarrage ou la dernière réinitialisation.",
+  "noStatements": "Aucune requête n'a été chronométrée depuis le dernier démarrage ou la dernière réinitialisation.",
+  "routeRow": "{{count}} appels, {{errors}} erreurs, moy. {{avg}} ms, max {{max}} ms, total {{total}} ms",
+  "statementRow": "{{count}} exécutions, moy. {{avg}} ms, max {{max}} ms, total {{total}} ms",
+  "hint": "Classé par durée totale depuis le démarrage. Videz le journal des requêtes lentes pour réinitialiser les compteurs."
+}

@@ -1,0 +1,13 @@
+{
+  "title": "GPU",
+  "metric": {
+    "host_gpu_util_percent": "使用率 (%)",
+    "host_gpu_vram_percent": "メモリ使用率 (%)",
+    "host_gpu_temp_celsius": "温度 (°C)"
+  },
+  "warn": {
+    "host_gpu_vram_percent": "GPU メモリが {{threshold}}% 以上です。モデルを読み込めない可能性があります",
+    "host_gpu_temp_celsius": "{{threshold}} °C 以上です。冷却を確認してください"
+  },
+  "holds": "{{name}} が {{mib}} MiB を使用中"
+}

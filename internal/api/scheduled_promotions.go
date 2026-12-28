@@ -237,6 +237,11 @@ func (rt *Router) executeScheduledPromotion(ctx context.Context, d store.Schedul
 	if soak != nil && soak.RemainingSeconds > 0 {
 		return none, fmt.Errorf("the source app has not been healthy for the required time, %s left", time.Duration(soak.RemainingSeconds)*time.Second)
 	}
+	if why, err := rt.conditionalPromotionRefusal(ctx, d); err != nil {
+		return none, err
+	} else if why != "" {
+		return none, errors.New("condition failed: " + why)
+	}
 	next := target
 	if err := applyPromoteEnvSnapshot(&next, d.PromoteEnv); err != nil {
 		return none, err

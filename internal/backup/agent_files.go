@@ -93,6 +93,13 @@ func (r Routed) Upload(ctx context.Context, dest Destination, key string, rd io.
 		}
 		return a.Upload(ctx, key, rd)
 	}
+	if dest.IsCloudDrive() {
+		d, err := newCloudDrive(dest)
+		if err != nil {
+			return err
+		}
+		return d.upload(ctx, key, rd)
+	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)
 		if err != nil {
@@ -140,6 +147,13 @@ func (r Routed) Download(ctx context.Context, dest Destination, key string) (io.
 			return nil, err
 		}
 		return a.Download(ctx, key, 0)
+	}
+	if dest.IsCloudDrive() {
+		d, err := newCloudDrive(dest)
+		if err != nil {
+			return nil, err
+		}
+		return d.download(ctx, key)
 	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)
@@ -190,6 +204,13 @@ func (r Routed) Delete(ctx context.Context, dest Destination, key string) error 
 		}
 		return a.Delete(ctx, key)
 	}
+	if dest.IsCloudDrive() {
+		d, err := newCloudDrive(dest)
+		if err != nil {
+			return err
+		}
+		return d.remove(ctx, key)
+	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)
 		if err != nil {
@@ -232,6 +253,13 @@ func (r Routed) List(ctx context.Context, dest Destination, prefix string) ([]Re
 		}
 		return a.List(ctx, prefix)
 	}
+	if dest.IsCloudDrive() {
+		d, err := newCloudDrive(dest)
+		if err != nil {
+			return nil, err
+		}
+		return d.list(ctx, prefix)
+	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)
 		if err != nil {
@@ -266,7 +294,7 @@ func (r Routed) Head(ctx context.Context, dest Destination, key string) (ObjectI
 		ok, err := r.Restic.Exists(ctx, dest, key)
 		return ObjectInfo{Exists: ok}, err
 	}
-	if !dest.IsShare() && !dest.IsLocal() && !dest.IsWebDAV() && !dest.IsSFTP() && !dest.IsAzure() && !dest.IsAgent() {
+	if !dest.IsShare() && !dest.IsLocal() && !dest.IsWebDAV() && !dest.IsSFTP() && !dest.IsAzure() && !dest.IsCloudDrive() && !dest.IsAgent() {
 		return S3Prober{}.Head(ctx, dest, key)
 	}
 	objs, err := r.List(ctx, dest, key)
@@ -290,7 +318,7 @@ func (r Routed) Test(ctx context.Context, dest Destination) error {
 	if dest.IsLocal() {
 		return r.localTest(dest)
 	}
-	if dest.IsWebDAV() || dest.IsSFTP() || dest.IsAzure() {
+	if dest.IsWebDAV() || dest.IsSFTP() || dest.IsAzure() || dest.IsCloudDrive() {
 		_, err := r.Probe(ctx, dest)
 		return err
 	}
@@ -338,6 +366,9 @@ func (r Routed) Probe(ctx context.Context, dest Destination) (TestReport, error)
 			return TestReport{}, err
 		}
 		return a.Probe(ctx)
+	}
+	if dest.IsCloudDrive() {
+		return probeCloud(ctx, dest)
 	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)

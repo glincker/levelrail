@@ -1,0 +1,5 @@
+{
+  "title": "Mac-Server-Bereitschaft",
+  "description": "Ob dieser Mac nach einem Stromausfall selbst wieder läuft.",
+  "toCheck": "{{count}} zu prüfen"
+}

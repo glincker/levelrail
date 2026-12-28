@@ -1,0 +1,15 @@
+{
+  "title": "Processus suspects",
+  "process": "{{name}} (PID {{pid}}), {{cpu}} % de CPU",
+  "isolate": "Couper le réseau",
+  "stop": "Arrêter le conteneur",
+  "confirm": "Appliquer à {{name}} ? Une application gérée redémarre si vous n’arrêtez pas aussi l’application.",
+  "failed": "L’action a échoué",
+  "reason": {
+    "miner_name": "nom de mineur connu",
+    "stratum_url": "adresse d’un pool de minage",
+    "pool_port": "connecté à un port de pool",
+    "runs_from_tmp": "exécuté depuis un dossier temporaire",
+    "sustained_cpu": "CPU élevé en continu"
+  }
+}

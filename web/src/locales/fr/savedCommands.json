@@ -1,0 +1,23 @@
+{
+  "title": "Commandes enregistrées",
+  "add": "Ajouter une commande",
+  "empty": "Aucune commande enregistrée.",
+  "run": "Exécuter {{name}}",
+  "history": "Historique",
+  "remove": "Supprimer",
+  "result": "Code de sortie {{code}}",
+  "noOutput": "Aucune sortie",
+  "noRuns": "Aucune exécution.",
+  "confirmTitle": "Exécuter {{name}} ?",
+  "confirmRun": "Exécuter la commande",
+  "name": "Nom",
+  "nameHint": "Minuscules, chiffres et tirets",
+  "command": "Commande",
+  "askFirst": "Demander avant d’exécuter",
+  "allowDeploy": "Autoriser les personnes pouvant déployer",
+  "save": "Enregistrer",
+  "role": {
+    "root": "Accès complet requis",
+    "deploy": "Droit de déploiement requis"
+  }
+}

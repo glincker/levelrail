@@ -1,0 +1,25 @@
+{
+  "button": "Enviar resultados",
+  "title": "Enviar resultados",
+  "description": "Envie cada resultado desta consulta para um canal de notificação (chat, e-mail, webhook).",
+  "channel": "Canal",
+  "when": "Enviar",
+  "format": "Como",
+  "column": "Coluna",
+  "operator": "Operador",
+  "value": "Valor",
+  "leaves": "Os resultados saem deste servidor pelo canal.",
+  "stale": "A consulta mudou, então nada está sendo enviado. Salve de novo para aprovar.",
+  "last": "Último envio: {{status}}",
+  "stop": "Parar de enviar",
+  "save": "Salvar",
+  "whenOption": {
+    "rows": "Quando retornar linhas",
+    "always": "Em toda execução",
+    "match": "Quando uma linha corresponder"
+  },
+  "formatOption": {
+    "table": "Tabela",
+    "csv": "CSV"
+  }
+}

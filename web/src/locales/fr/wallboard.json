@@ -1,0 +1,20 @@
+{
+  "title": "Tableau mural",
+  "description": "Un écran en lecture seule avec l’état des serveurs, applications et sauvegardes. Sans connexion ni adresses.",
+  "keywords": "tableau mural tv écran kiosque",
+  "count_one": "{{count}} lien",
+  "count_other": "{{count}} liens",
+  "name": "Nom de l’écran",
+  "create": "Créer un lien",
+  "once": "Copiez ce lien maintenant, il n’est affiché qu’une fois :",
+  "expires": "expire le {{date}}",
+  "revoke": "Révoquer",
+  "failed": "Cela a échoué",
+  "invalid": "Ce lien n’est pas valide ou a expiré.",
+  "updated": "Mis à jour à {{time}}",
+  "stale": "(connexion perdue)",
+  "servers": "Serveurs",
+  "apps": "Applications",
+  "backups": "Sauvegardes",
+  "count_many": "{{count}} liens"
+}

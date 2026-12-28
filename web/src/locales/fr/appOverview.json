@@ -353,5 +353,10 @@
   "detailsChecks": "Vérifications réussies : {{passing}} sur {{total}}.",
   "detailsNoChecks": "Rien n'a encore été vérifié.",
   "detailsShow": "Afficher les détails",
-  "detailsHide": "Masquer les détails"
+  "detailsHide": "Masquer les détails",
+  "agentContext": {
+    "copy": "Copier pour votre agent",
+    "copied": "Contexte de l’agent copié",
+    "failed": "Impossible de charger le contexte de l’agent"
+  }
 }

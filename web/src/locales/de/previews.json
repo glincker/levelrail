@@ -1,4 +1,28 @@
 {
+  "replayLive": {
+    "button": "Live-Verkehr wiederholen",
+    "title": "Gegen PR #{{number}} wiederholen",
+    "description": "Sendet zuletzt erfasste GET-Anfragen an die Live-App und die Vorschau, ohne Anmeldung der Besucher. Zuerst eine Anfragenerfassung für die App starten.",
+    "run": "Vergleich starten",
+    "summary": "{{differs}} von {{total}} Anfragen weichen ab",
+    "row": "Live {{live}} in {{liveMs}} ms, Vorschau {{preview}} in {{previewMs}} ms"
+  },
+  "reset": {
+    "button": "Daten zurücksetzen",
+    "title": "Daten für PR #{{number}} zurücksetzen?",
+    "description": "Die eigene Datenbank dieser Vorschau wird gelöscht und neu angelegt und befüllt. URL und Variablen bleiben. Die Produktion bleibt unberührt.",
+    "started": "Vorschaudaten werden zurückgesetzt",
+    "error": "Daten konnten nicht zurückgesetzt werden"
+  },
+  "queue": {
+    "title": "Wartet auf einen Platz",
+    "entry": "{{position}}. PR #{{number}} ({{branch}})"
+  },
+  "idleSavings": {
+    "asleep": "{{asleep}} von {{total}} Vorschauen schlafen.",
+    "freed": "Aktuell {{size}} Arbeitsspeicher frei.",
+    "week": "{{hours}} GiB-Stunden in 7 Tagen gespart."
+  },
   "title": "Vorschauen",
   "age": "Erstellt",
   "extend": {

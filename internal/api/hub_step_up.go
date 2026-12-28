@@ -13,6 +13,8 @@ import (
 
 const (
 	stepUpActionHubCritical = "hub_critical"
+	// hostStepUpID is the provider name of root changes to the server itself.
+	hostStepUpID = "host"
 
 	// hubStepUpOTPHeader carries a TOTP code for token and CLI callers.
 	hubStepUpOTPHeader = "X-Levelrail-Step-Up-OTP"

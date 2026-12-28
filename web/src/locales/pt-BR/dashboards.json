@@ -41,7 +41,8 @@
       "security_findings": "Achados por gravidade",
       "certs_expiring": "Certificados a vencer",
       "backup_runs": "Últimas execuções de backup",
-      "cloud_resources": "Recursos de nuvem"
+      "cloud_resources": "Recursos de nuvem",
+      "saved_query": "Gráfico de consulta salva"
     },
     "noTraffic": "Nenhuma requisição na última janela.",
     "p95": "latência p95",

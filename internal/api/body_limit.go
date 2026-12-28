@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/peerbackup"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 const (
@@ -29,10 +30,18 @@ func (rt *Router) bodyLimitMiddleware(next http.Handler) http.Handler {
 			if isPreAuthPath(r.URL.Path, enginePrefix) && preAuthMaxBodyBytes < limit {
 				limit = preAuthMaxBodyBytes
 			}
+			if isImageUpload(r) && rt.runtimeSettings != nil {
+				limit = int64(rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyImageUploadMaxBytes))
+			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// isImageUpload is a docker save archive, capped by images.upload_max_bytes instead of the JSON limit.
+func isImageUpload(r *http.Request) bool {
+	return r.Method == http.MethodPost && r.URL.Path == "/api/v1/images/upload"
 }
 
 // isContainerFileWrite bodies are bounded by container_files.upload_max_mb in the handler, after auth.

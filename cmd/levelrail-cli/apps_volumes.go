@@ -42,6 +42,10 @@ func runAppsVolumes(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsVolumesWipe(prog, args[1:], stdout, stderr, lookupEnv)
 	case "growth-check":
 		return runAppsVolumesGrow(prog, args[1:], stdout, stderr, lookupEnv)
+	case "chown":
+		return runAppsVolumesChown(prog, args[1:], stdout, stderr, lookupEnv)
+	case "sqlite":
+		return runAppsVolumesSqlite(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps volumes subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, appsVolumesUsage(prog))
@@ -55,11 +59,13 @@ func appsVolumesUsage(prog string) string {
   %[1]s apps volumes usage [app] [flags]                               size, growth and days until full of app volumes
   %[1]s apps volumes attach <name> --name NAME --path PATH [flags]   attach a new named volume
   %[1]s apps volumes detach <name> --name NAME [flags]                remove an attached volume
+  %[1]s apps volumes sqlite <app> <volume> [--use PATH [--preview]]   find SQLite databases and back one up safely
   %[1]s apps volumes ls <app> <volume> [path] [flags]                  list files in a volume
   %[1]s apps volumes cp <app> <volume> <src> <dst> [flags]             download or upload one file (remote side starts with ':')
   %[1]s apps volumes cp -r <app> <volume> <src> <dst> [flags]          download or upload a whole folder
   %[1]s apps volumes rm <app> <volume> <path> [flags]                  delete one file
   %[1]s apps volumes wipe <app> <volume> --yes [flags]                  delete all data in a stopped app's volume
+  %[1]s apps volumes chown <app> <volume> [--yes] [flags]              fix who owns a volume's files
   %[1]s apps volumes export <app> <volume> --out FILE.tar.gz [flags]   save a whole volume as a tar.gz (also: volumes export)
   %[1]s apps volumes import <app> <volume> --in FILE.tar.gz [--force]   fill a volume of a stopped app from a tar.gz
   %[1]s apps volumes growth-check <app> <volume> --size 20G [--dry-run]         check free disk on the node for a bigger volume

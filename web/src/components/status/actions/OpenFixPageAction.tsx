@@ -8,6 +8,9 @@ const LABEL_KEY: Record<string, string> = {
   stack_apply_failed: 'stack',
   publish_lock_waiting: 'publishLock',
   node_reboot_pending: 'reboot',
+  offline_drive_stale: 'drive',
+  lan_address_moved: 'address',
+  disk_unused_space: 'disk',
 }
 
 // These need a human judgment, so the button goes to the page where it is made.

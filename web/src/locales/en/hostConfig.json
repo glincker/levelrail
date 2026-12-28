@@ -1,0 +1,14 @@
+{
+  "title": "Server configuration",
+  "capture": "Capture now",
+  "captured": "Snapshot saved",
+  "unchanged": "Nothing changed since the last snapshot",
+  "empty": "No snapshots yet.",
+  "files": "{{number}} files",
+  "restore": "Restore this file",
+  "restoreHint": "Lines marked + come back, lines marked - are removed. Reload the service afterwards.",
+  "redacted": "Secret values were left out, so this file can be compared but not restored.",
+  "same": "The file on the server matches this snapshot.",
+  "confirm": "Type the file path to confirm",
+  "restored": "File restored"
+}

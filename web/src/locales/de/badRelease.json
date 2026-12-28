@@ -1,0 +1,25 @@
+{
+  "strip": "Releases, älteste zuerst",
+  "firstBad": "Erstes fehlerhaftes",
+  "live": "live",
+  "status": {
+    "found": "Ein Release hat es deutlich verschlechtert",
+    "recovered": "Es wurde schlechter, und ein späteres Release sieht wieder gut aus",
+    "none_worse": "Kein Release ist deutlich schlechter",
+    "not_enough_data": "Nicht genug Daten für eine Aussage"
+  },
+  "verdict": {
+    "good": "Gut",
+    "worse": "Schlechter",
+    "not_enough_data": "Nicht genug Daten"
+  },
+  "rollback": {
+    "button": "Auf {{target}} zurückrollen",
+    "title": "Dieses Release zurückrollen?",
+    "consequence": "Release {{target}} wird über dieselbe Bereitschaftsprüfung erneut deployt.",
+    "confirm": "Zurückrollen",
+    "pending": "Wird zurückgerollt",
+    "started": "Rollback gestartet.",
+    "awaiting": "Rollback wartet auf Freigabe."
+  }
+}

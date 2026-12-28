@@ -10,6 +10,7 @@ import {
   useSetDatabaseDrillSchedule,
   type DatabaseDrillEntry,
 } from '../../queries/databaseDrillSchedule'
+import { DrillAssertionForm } from './DrillAssertionForm'
 
 const CHOICES = ['default', 'off', '1d', '7d', '30d'] as const
 
@@ -109,6 +110,7 @@ export function DrillScheduleRow({ databaseName }: { databaseName: string }) {
           ))}
         </ol>
       </div>
+      <DrillAssertionForm database={databaseName} />
     </div>
   )
 }

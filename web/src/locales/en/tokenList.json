@@ -140,5 +140,11 @@
     "pending": "Revoking...",
     "failed": "Could not clean up: {{message}}",
     "rootOnly": "Only a root session can revoke unused tokens."
+  },
+  "confirmDestructive": {
+    "badge": "Confirms deletes",
+    "hint": "Destructive agent actions need a person to confirm them in the client. Clients that cannot ask are refused.",
+    "require": "Require confirmation for agent deletes",
+    "off": "Stop requiring confirmation"
   }
 }

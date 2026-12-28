@@ -52,6 +52,7 @@ import {
 } from './widgets/FleetSummaryWidgets'
 import { TopAppsWidget } from './widgets/TopAppsWidget'
 import type { DashboardWidget } from '@/types/dashboards'
+import { QueryWidget } from './QueryWidget'
 import type { MetricName } from '@/types/metrics'
 import type { NodeMetricName } from '@/types/nodeMetrics'
 import { formatDateTime, formatTime } from '@/lib/formatDate'
@@ -402,6 +403,14 @@ export function WidgetBody({
 }) {
   const target = w.target?.name ?? ''
   switch (w.type) {
+    case 'saved_query':
+      return (
+        <QueryWidget
+          database={target}
+          queryId={w.query ?? ''}
+          chart={w.metric ?? 'line'}
+        />
+      )
     case 'metric_chart':
       return <MetricWidget w={w} range={range} withChanges={withChanges} />
     case 'request_percentiles':

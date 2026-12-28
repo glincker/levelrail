@@ -1,0 +1,10 @@
+{
+  "open": "Escanear a rede",
+  "title": "Dispositivos na sua rede",
+  "body": "Procura portas web nas redes privadas deste servidor. Marque os que deseja adicionar.",
+  "scanning": "Escaneando, pode levar até um minuto.",
+  "none": "Nada respondeu em uma porta web.",
+  "partial": "A varredura parou no limite de tempo, então podem faltar dispositivos.",
+  "added": "Já adicionado",
+  "add": "Adicionar {{count}} selecionados"
+}

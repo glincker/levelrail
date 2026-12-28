@@ -23,6 +23,7 @@ import {
   type HttpsFinding,
 } from '../../queries/httpsCheck'
 import { BrandIcon } from '../BrandIcon'
+import { CloudFirewallFix } from '../domains/CloudFirewallFix'
 import { CommandBlock } from '../ui/code-block'
 import { OwnCertUploadDialog } from './OwnCertUploadDialog'
 
@@ -249,6 +250,7 @@ function Finding({
 export function HttpsFixCheck({ domain }: { domain: string }) {
   const { t } = useTranslation('https')
   const [asked, setAsked] = useState(false)
+  const { can } = useAbilities()
   const check = useQuery({
     ...httpsCheckQueryOptions(domain),
     enabled: asked,
@@ -297,6 +299,12 @@ export function HttpsFixCheck({ domain }: { domain: string }) {
             />
           ))}
         </ul>
+      ) : null}
+      {can('root') &&
+      problems.some(
+        (f) => PORT_FINDING_IDS.includes(f.id) && f.severity === 'error',
+      ) ? (
+        <CloudFirewallFix domain={domain} onApplied={refetch} />
       ) : null}
       {asked ? (
         <CommandBlock

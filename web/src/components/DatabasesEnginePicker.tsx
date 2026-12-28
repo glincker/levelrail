@@ -28,6 +28,7 @@ const TAGLINE_KEYS = {
   typesense: 'picker.taglines.typesense',
   memcached: 'picker.taglines.memcached',
   nats: 'picker.taglines.nats',
+  rabbitmq: 'picker.taglines.rabbitmq',
 } as const
 
 const POPULAR = ['postgres', 'mysql', 'redis', 'mongodb', 'mariadb']

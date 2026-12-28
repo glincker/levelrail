@@ -21,6 +21,10 @@ Usage:
   levelrail-cli apps previews logs <app-name> <pr-number> [--follow]   print or stream one preview's container logs
   levelrail-cli apps previews extend <app-name> <pr-number> --hours N [flags]   keep one preview past its TTL
   levelrail-cli apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy
+  levelrail-cli apps previews replay <app-name> <pr-number>          compare captured requests with live
+  levelrail-cli apps previews reset <app-name> <pr-number> --yes     delete and recreate the preview data
+  levelrail-cli apps previews queue <app-name> [flags]               pull requests waiting for a slot
+  levelrail-cli apps previews idle <app-name> [flags]                sleeping previews and the memory saved
   levelrail-cli apps previews enable <app-name> [flags]              opt an app into preview environments
   levelrail-cli apps previews disable <app-name> [flags]             opt an app back out
   levelrail-cli apps previews pr-status enable <app-name> [flags]    opt into one pull request comment and commit status per preview

@@ -42,6 +42,17 @@ func (rt *Router) registerBuildPerformanceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/builds/{id}/record", rt.requireAbility(AbilityRead, rt.handleGetBuildRecord))
 	mux.HandleFunc("POST /api/v1/apps/{name}/builds/{id}/cancel", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCancelBuild))
 	mux.HandleFunc("POST /api/v1/apps/{name}/builds/{id}/retry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRetryBuild))
+	mux.HandleFunc("GET /api/v1/apps/{name}/builds/{id}/log-diff", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetBuildLogDiff))
+	// The preview reads the repository; applying writes a pipeline or to the repository and holds deploys.
+	mux.HandleFunc("GET /api/v1/apps/{name}/test-gate", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleGetTestGate))
+	mux.HandleFunc("POST /api/v1/apps/{name}/test-gate", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleApplyTestGate))
+	mux.HandleFunc("GET /api/v1/apps/{name}/build-plan", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetBuildPlan))
+	// Same right as deploying an image from a registry: the upload is renamed to a repo only this app owns.
+	mux.HandleFunc("POST /api/v1/apps/{name}/local-image", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleLoadLocalImage))
+	// The preview shows manifest lines; opening the pull request writes to the repository.
+	mux.HandleFunc("GET /api/v1/apps/{name}/vuln-fixes", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleGetVulnFixes))
+	mux.HandleFunc("POST /api/v1/apps/{name}/vuln-fixes/pull-request", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleVulnFixPR))
+	mux.HandleFunc("GET /api/v1/apps/{name}/sbom-diff", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetSBOMDiff))
 	mux.HandleFunc("GET /api/v1/apps/{name}/build-stats", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleBuildStats))
 	mux.HandleFunc("GET /api/v1/apps/{name}/build-speed", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleBuildSpeed))
 	mux.HandleFunc("GET /api/v1/build-guardrails", rt.requireAbility(AbilityRead, rt.handleGetBuildGuardrails))

@@ -16,7 +16,7 @@ const SEVERITY_STYLE: Record<K8sSeverity, string> = {
   'ignored-safe': 'text-muted-foreground',
 }
 
-function Report({ report }: { report: K8sImportResponse }) {
+export function Report({ report }: { report: K8sImportResponse }) {
   const { t } = useTranslation('newApp')
   const apps = report.apps ?? []
   return (
@@ -76,7 +76,7 @@ function Findings({ report }: { report: K8sImportResponse }) {
   )
 }
 
-function Created({ report }: { report: K8sImportResponse }) {
+export function Created({ report }: { report: K8sImportResponse }) {
   const { t } = useTranslation('newApp')
   const results = report.result?.results ?? []
   const failed = results.filter(

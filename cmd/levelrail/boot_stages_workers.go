@@ -107,6 +107,8 @@ func (s *bootState) startTelemetry() {
 
 	// Host disk and memory run with mesh off too, under the same id the usage feed reads for the local row.
 	hostResourceID := telemetry.LocalNodeResourceID(meshLocalNodeID(meshCfg))
+	s.startHostIOTelemetry(hostResourceID, telemetryDB, metricsCollectionInterval)
+	s.startHostGPUTelemetry(hostResourceID, telemetryDB, metricsCollectionInterval)
 	diskCollector := telemetry.NewHostDiskCollector(agentDataDir, hostResourceID, telemetryDB, metricsCollectionInterval, logger)
 	go func() {
 		if err := diskCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
@@ -542,14 +544,29 @@ func (s *bootState) startSchedulers() {
 		}()
 	})
 
+	rebuilder := &scheduledeploy.Rebuilder{Store: db, Freeze: db, Trigger: apiRouter, Logger: logger}
+	startWhenUsed(ctx, logger, "scheduled rebuilds", anyRows(db.ListAppRebuildSchedules), func() {
+		go func() {
+			if err := rebuilder.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("scheduled rebuild runner stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
+
 	oneShotRunner := &scheduledeploy.OneShotRunner{
 		Store: db, Freeze: db, Exec: apiRouter, Notify: apiRouter, Logger: logger,
 		Grace: scheduledDeployGrace(logger), StaleRun: scheduledDeployStaleRun(logger),
 	}
+	conditionalWatcher := &scheduledeploy.ConditionalWatcher{Store: db, Check: apiRouter, Notify: apiRouter, Logger: logger}
 	startWhenUsed(ctx, logger, "one-shot deploys", func(c context.Context) (bool, error) {
 		rows, err := db.ListScheduledDeploys(c, "", nil, 1)
 		return len(rows) > 0, err
 	}, func() {
+		go func() {
+			if err := conditionalWatcher.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("conditional promotion watcher stopped", slog.String("error", err.Error()))
+			}
+		}()
 		go func() {
 			if err := oneShotRunner.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("one-shot scheduled deploy runner stopped", slog.String("error", err.Error()))
@@ -612,6 +629,7 @@ func (s *bootState) startSchedulers() {
 	dbAccessSweeper := &dbaccess.Sweeper{Store: dbaccess.StoreAdapter{DB: db}, Revoker: apiRouter, Auditor: apiRouter, Logger: logger}
 	footprint.ScheduleNow(ctx, "database access sweep", dbaccess.SweepIntervalFromEnv(os.Getenv), nil, func(c context.Context) error {
 		dbAccessSweeper.Sweep(c)
+		apiRouter.RestoreRedisUsers(c)
 		return nil
 	})
 
@@ -648,7 +666,10 @@ func (s *bootState) startSchedulers() {
 
 	imageUpdateScheduler := &imageupdate.Scheduler{Store: db, Checker: apiRouter, Logger: logger}
 	footprint.Schedule(ctx, "image update check", imageupdate.IntervalFromEnv(logger), logger, imageUpdateScheduler.Tick)
+	stackUpdateScheduler := &imageupdate.StackScheduler{Store: db, Applier: apiRouter, Logger: logger}
+	footprint.Schedule(ctx, "stack image update check", imageupdate.IntervalFromEnv(logger), logger, stackUpdateScheduler.Tick)
 
+	apiRouter.RecoverComposeMoves(ctx)
 	apiRouter.StartAdvisorAutoApply(ctx)
 	apiRouter.StartFixitStanding(ctx)
 
@@ -804,8 +825,34 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartDeployCandidateSweeper(ctx)
 	go apiRouter.RecoverMigrationRehearsals(ctx)
 	go apiRouter.RecoverImageJobs(ctx)
+	apiRouter.RecoverReleaseGroupRuns(ctx)
 	s.later(startSQLSchedules(ctx, logger, db, apiRouter))
+	go func() {
+		if err := apiRouter.RunSchemaHistory(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("schema history stopped", slog.String("error", err.Error()))
+		}
+	}()
 	s.later(startBranchRefreshes(ctx, logger, db, apiRouter))
+	startWhenUsed(ctx, logger, "release archive sources", func(c context.Context) (bool, error) {
+		list, err := db.ListReleaseArchiveSources(c)
+		return len(list) > 0, err
+	}, func() {
+		go func() {
+			if err := apiRouter.RunArchiveSources(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("release archive sources stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
+	startWhenUsed(ctx, logger, "shipped comments", func(c context.Context) (bool, error) {
+		apps, err := db.ListShippedCommentApps(c)
+		return len(apps) > 0, err
+	}, func() {
+		go func() {
+			if err := apiRouter.RunShippedComments(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("shipped comments stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
 
 	// Keeps the shared security posture warm so the first page after idle is fast.
 	// Only a cache warmer: with no apps the first page computes cold and cheaply.

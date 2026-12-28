@@ -41,18 +41,18 @@ export interface K8sImportRequest {
   force?: boolean
 }
 
-async function importK8s({
-  manifest,
-  dryRun,
-  force,
-}: K8sImportRequest): Promise<K8sImportResponse> {
+async function postImport(
+  path: string,
+  payload: unknown,
+  { dryRun, force }: { dryRun: boolean; force?: boolean },
+): Promise<K8sImportResponse> {
   const query = new URLSearchParams()
   if (dryRun) query.set('dry_run', 'true')
   if (force) query.set('force', 'true')
-  const res = await fetch(`/api/v1/import/k8s?${query.toString()}`, {
+  const res = await fetch(`${path}?${query.toString()}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ manifest }),
+    body: JSON.stringify(payload),
   })
   const body = (await res.json().catch(() => null)) as
     (K8sImportResponse & { error?: string }) | null
@@ -63,10 +63,35 @@ async function importK8s({
   throw new ApiError(res.status, body?.error ?? `import failed: ${res.status}`)
 }
 
+function importK8s({ manifest, ...o }: K8sImportRequest) {
+  return postImport('/api/v1/import/k8s', { manifest }, o)
+}
+
 export function useImportK8s() {
   return useApiMutation({
     meta: { errorToast: false },
     fn: importK8s,
+    invalidate: (vars) => (vars.dryRun ? [] : [appKeys.all]),
+  })
+}
+
+export interface K8sClusterImportRequest {
+  cluster: string
+  namespace: string
+  deployments: string[]
+  dryRun: boolean
+  force?: boolean
+}
+
+export function useImportK8sCluster() {
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: ({ cluster, namespace, deployments, ...o }: K8sClusterImportRequest) =>
+      postImport(
+        `/api/v1/import/k8s/cluster/${encodeURIComponent(cluster)}`,
+        { namespace, deployments },
+        o,
+      ),
     invalidate: (vars) => (vars.dryRun ? [] : [appKeys.all]),
   })
 }

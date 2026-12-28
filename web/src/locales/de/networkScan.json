@@ -1,0 +1,10 @@
+{
+  "open": "Netzwerk durchsuchen",
+  "title": "Geräte in Ihrem Netzwerk",
+  "body": "Sucht Web-Ports in den privaten Netzen dieses Servers. Haken Sie an, was hinzugefügt werden soll.",
+  "scanning": "Suche läuft, das kann bis zu einer Minute dauern.",
+  "none": "Kein Web-Port hat geantwortet.",
+  "partial": "Die Suche endete am Zeitlimit, es können Geräte fehlen.",
+  "added": "Bereits hinzugefügt",
+  "add": "{{count}} ausgewählte hinzufügen"
+}

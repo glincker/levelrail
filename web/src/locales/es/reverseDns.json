@@ -1,0 +1,15 @@
+{
+  "title": "DNS inverso",
+  "description": "Los receptores de correo suelen rechazar un servidor sin nombre inverso.",
+  "host": "Nombre del host de correo",
+  "check": "Comprobar",
+  "current": "Nombre inverso: {{name}}",
+  "none": "ninguno",
+  "matches": "Coincide",
+  "forwardMissing": "El nombre aún no apunta a {{ip}}.",
+  "set": "Establecer",
+  "confirmTitle": "¿Establecer el DNS inverso?",
+  "confirm": "{{ip}} responderá con {{name}} en {{server}}.",
+  "manual": "Configúrelo en el proveedor dueño de la dirección.",
+  "noAddress": "No se encontró ninguna dirección pública."
+}

@@ -60,7 +60,7 @@ func (r *Resolver) Config(ctx context.Context, targetID string) (Config, store.B
 	if strings.HasPrefix(target.Endpoint, store.AgentEndpointScheme) {
 		return Config{}, store.BackupTarget{}, ErrNodeDestination
 	}
-	if strings.HasPrefix(target.Endpoint, store.AzureEndpointScheme) {
+	if strings.HasPrefix(target.Endpoint, store.AzureEndpointScheme) || isCloudDrive(target.Endpoint) {
 		return Config{}, store.BackupTarget{}, ErrBlobDestination
 	}
 	opts, ok, err := r.Store.GetStorageOptions(ctx, targetID)
@@ -122,4 +122,10 @@ func (r *Resolver) builtinConfig(ctx context.Context, cfg *Config) error {
 		cfg.PresignEndpoint, cfg.NoPresign = "https://"+host, false
 	}
 	return nil
+}
+
+// isCloudDrive reports consumer drive targets, which do not speak S3.
+func isCloudDrive(endpoint string) bool {
+	return strings.HasPrefix(endpoint, store.GDriveEndpointScheme) || strings.HasPrefix(endpoint, store.DropboxEndpointScheme) ||
+		strings.HasPrefix(endpoint, store.OneDriveEndpointScheme)
 }

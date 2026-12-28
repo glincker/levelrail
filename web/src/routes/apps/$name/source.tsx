@@ -5,6 +5,7 @@ import { GitSourceConnectDialog } from '../../../components/GitSourceConnectDial
 import { useApp } from '../../../queries/apps'
 import { useGitSource } from '../../../queries/gitSources'
 import { GitSourceCard } from '../../../components/GitSourceCard'
+import { ArchiveSource } from '../../../components/newapp/ArchiveSource'
 import { CommitSigningSlot } from '../../../components/CommitSigningSlot'
 import { InlineDockerfileSourceSlot } from '../../../components/InlineDockerfileSourceSlot'
 import { GitPushRemoteCard } from '../../../components/GitPushRemoteCard'
@@ -13,6 +14,8 @@ import { CiGateSettings } from '../../../components/apps/CiGateSettings'
 import { GitTriggerPatternsSlot } from '../../../components/GitTriggerPatternsSlot'
 import { BuildSettingsSlot } from '../../../components/build-settings/BuildSettingsSlot'
 import { WebhookDeliveriesPanel } from '../../../components/WebhookDeliveriesPanel'
+import { MigrationSuggest } from '../../../components/newapp/MigrationSuggest'
+import { CommitterNotifyToggle } from '../../../components/CommitterNotifyToggle'
 
 // Former Overview-page cards, split out here since a preview environment
 // is meaningless without a connected git source: the two belong together
@@ -52,6 +55,9 @@ function SourceSection() {
         onOpenChange={setConnect}
       />
       <GitSourceCard app={app} />
+      {gitSource.data ? <MigrationSuggest appName={name} /> : null}
+      {gitSource.data ? <CommitterNotifyToggle appName={name} /> : null}
+      <ArchiveSource appName={name} />
       <CommitSigningSlot appName={name} />
       <BuildSettingsSlot appName={name} />
       <InlineDockerfileSourceSlot appName={name} />

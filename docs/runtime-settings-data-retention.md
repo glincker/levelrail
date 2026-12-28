@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 157 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 158 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -121,6 +121,7 @@ description: The 157 runtime settings in the Data retention area, with defaults,
 | `cleanup.enabled` | `true` | Turn the scheduled cleanup off entirely. Manual cleanups still work. | bool; any valid bool; seed `APP_CLEANUP_ENABLED` |
 | `cleanup.failing_floor` | `1` | Failed cleanup runs inside the look-back that fire a cleanup_failing rule whose own threshold is 0, from 1 to 100. | int; value must be between 1 and 100; seed `APP_CLEANUP_FAILING_FLOOR` |
 | `cleanup.failing_window` | `24h` | How far back the cleanup_failing alert counts failed cleanup runs, from 15m to 720h. A dry run never counts. | duration; value must be a duration between 15m0s and 720h0m0s; seed `APP_CLEANUP_FAILING_WINDOW` |
+| `cleanup.host_caches.days` | `30` | System journal files older than this are removed; 0 keeps them. | int; value must be between 0 and 3650; seed `APP_CLEANUP_HOST_CACHE_DAYS` |
 | `cleanup.interval` | `6h` | How often the scheduled cleanup checks every data type. The minimum is 15 minutes. | duration; must be at least 15m0s; seed `APP_CLEANUP_INTERVAL` |
 
 ## cp_backup

@@ -1,0 +1,15 @@
+{
+  "title": "即时快照",
+  "volume": "卷",
+  "take": "创建快照",
+  "rollback": "回滚",
+  "dialog": {
+    "title": "回滚卷",
+    "warning": "卷将恢复到此时间点，之后的更改会丢失。",
+    "inUse": "请先停止：{{names}}",
+    "destroys": "较新的快照将被销毁：{{names}}",
+    "confirm": "输入 {{volume}} 以确认",
+    "done": "已回滚。",
+    "close": "关闭"
+  }
+}

@@ -183,6 +183,11 @@ func (rt *Router) stagePagesSourceURL(ctx context.Context, name, raw string) (ha
 		return "", false, derr
 	}
 	defer discardSpool(f)
+	return rt.storeSourceArchive(ctx, st, name, f)
+}
+
+// storeSourceArchive checks a downloaded .zip or .tar.gz and stores it for app name.
+func (rt *Router) storeSourceArchive(ctx context.Context, st *sourceupload.Store, name string, f *os.File) (hash string, fresh bool, serr *sourceURLError) {
 	var magic [4]byte
 	if _, err := f.ReadAt(magic[:], 0); err != nil {
 		return "", false, badSourceURL("source_url is not a .zip or .tar.gz archive")

@@ -1,0 +1,40 @@
+{
+  "title": "服务器操作",
+  "description": "对本服务器的 root 级更改。先预览，再确认。",
+  "unavailable": "此处不可用：{{reason}}",
+  "loadError": "无法加载服务器操作。",
+  "failed": "更改失败。",
+  "done": "已完成。",
+  "preview": "预览",
+  "confirmBody": "这会更改服务器本身，正在运行的应用可能受影响。",
+  "stepUp": "请验证身份后再更改服务器。",
+  "power": {
+    "title": "重启或关机",
+    "delay": "延迟（分钟）",
+    "reboot": "重启服务器",
+    "shutdown": "关闭服务器",
+    "cancel": "取消",
+    "scheduled": {
+      "reboot": "已计划在 {{at}} 重启。",
+      "shutdown": "已计划在 {{at}} 关机。"
+    }
+  },
+  "ssh": {
+    "title": "SSH 密码登录",
+    "apply": "关闭密码登录",
+    "pending": "请打开新终端并用密钥登录，然后保留更改，否则会自动撤销。",
+    "keep": "保留更改",
+    "undo": "撤销",
+    "applied": "密码登录加固已启用。",
+    "keys": "拥有密钥的账户：{{accounts}}"
+  },
+  "docker": {
+    "configFile": "daemon.json",
+    "title": "Docker 设置",
+    "liveRestore": "Docker 重启时保持容器运行",
+    "nofile": "打开文件数上限",
+    "apply": "应用设置",
+    "revert": "恢复之前的设置",
+    "restartNeeded": "文件数上限在下次重启 Docker 后生效。"
+  }
+}

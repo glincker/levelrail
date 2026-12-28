@@ -567,6 +567,9 @@
     "openLive": "公開サイトを開く"
   },
   "baseDomain": {
+    "useDetected": "{{domain}} を使用 (すでにこのサーバーを指しています)",
+    "stateOff": "オフ: 新しいアプリに名前は自動で付きません。",
+    "stateOn": "オン: 新しいアプリには {{base}} 配下の名前が付きます。",
     "title": "アプリのベースドメイン",
     "description": "ドメインのない新しいアプリには app-name.base-domain が割り当てられ、その DNS レコードが自動で作成されます。",
     "label": "ベースドメイン",

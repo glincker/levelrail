@@ -125,6 +125,9 @@ type Options struct {
 	// request, for the local stdio server whose calls the control plane
 	// cannot otherwise attribute. Leave off in process, where AuditSink covers it.
 	TagAPICalls bool
+	// LocalFiles lets deploy_directory read folders from this process's disk.
+	// Only the stdio server sets it: there the disk is the caller's own.
+	LocalFiles bool
 
 	probe *abilityProbe
 }

@@ -1,0 +1,13 @@
+{
+  "failed": "The query could not run",
+  "loading": "Loading",
+  "noNumbers": "The result has no numbers to chart.",
+  "savedQuery": "Saved query",
+  "noSaved": "Save a query in the SQL console first.",
+  "chart": "Chart",
+  "style": {
+    "line": "Line",
+    "bar": "Bar",
+    "stat": "Single number"
+  }
+}

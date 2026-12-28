@@ -19,6 +19,7 @@ import { useTemplateName } from '../hooks/useTemplateName'
 import { landingService } from '../lib/templateLanding'
 import { TemplateProtectSection } from './templates/TemplateProtectSection'
 import { HostWarnings } from './templates/HostWarnings'
+import { ExistingDatabasePicker } from './templates/ExistingDatabasePicker'
 
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,39}$/
 
@@ -39,6 +40,7 @@ export function TemplateInstallForm({
   const [error, setError] = useState<string | null>(null)
   const [protect, setProtect] = useState(false)
   const [targetId, setTargetId] = useState('')
+  const [database, setDatabase] = useState('')
 
   const access = useAccessSetup()
   const baseDomain = access.data?.current.apps_base_domain.trim() ?? ''
@@ -74,6 +76,7 @@ export function TemplateInstallForm({
       ),
     ),
     protect: protect ? { target_id: targetId || undefined } : undefined,
+    existing_database: database || undefined,
   })
 
   const hostWarnings = install.data?.host_warnings ?? []
@@ -246,6 +249,11 @@ export function TemplateInstallForm({
           <FieldHint>{d.description ?? t('install.domainHint')}</FieldHint>
         </Field>
       ))}
+      <ExistingDatabasePicker
+        templateId={manifest.id}
+        value={database}
+        onChange={setDatabase}
+      />
       <TemplateProtectSection
         templateId={manifest.id}
         enabled={protect}

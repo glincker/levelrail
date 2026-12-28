@@ -31,6 +31,7 @@ export type WidgetType =
   | 'certs_expiring'
   | 'backup_runs'
   | 'cloud_resources'
+  | 'saved_query'
 
 export type WidgetSize = 'S' | 'M' | 'L'
 export type TargetKind = 'app' | 'database' | 'node'

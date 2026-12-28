@@ -121,6 +121,19 @@ In a folder with no git remote, `up` uploads the files instead and says so first
 
 This works only without `--with`, `--domain`, `--replicas`, `--strategy`, `--memory`, `--cpu`, `--ref`, `--secret` and `--no-wait`. Add those later with `apps` commands. The size limit is the live setting `deploy.upload_max_bytes` (see [runtime settings](/runtime-settings)).
 
+## Deploy on every save
+
+```bash
+levelrail up --watch
+```
+
+`up --watch` uploads the folder, then deploys again after each change. Files
+that `.gitignore` excludes never trigger a deploy, and changes made while a
+deploy runs become one next deploy. For an app that already exists it deploys
+a preview, so the app stays as it is; add `--live` to deploy to the app itself.
+`--poll` and `--debounce` (or `APP_UP_WATCH_POLL` and `APP_UP_WATCH_DEBOUNCE`)
+tune how quickly it reacts. Ctrl-C stops watching, not a build that is running.
+
 ## If this fails
 
 | Message | What to do |
@@ -144,6 +157,7 @@ If the build itself fails, the app still exists. Run `levelrail-cli apps diagnos
 | `--repo`, `--ref` | Build a different repository or branch. |
 | `--secret KEY=VALUE` | Give a secret that your `app.yaml` declares as required. |
 | `--dry-run`, `--yes` | Print the plan only, or skip the confirmation prompt. |
+| `--watch`, `--live` | Redeploy after every change, to a preview by default. |
 | `--no-upload` | Never upload the folder. Without a git remote, `up` stops and asks for one (or `--repo`). |
 
 For anything `up` does not cover, use the commands it expands to: [`apps create`](/cli-reference), `apps scale`, `apps connect`, `apps domains add`. An `app.yaml` in the project replaces detection, and flags still override it.

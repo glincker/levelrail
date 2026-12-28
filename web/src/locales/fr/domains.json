@@ -573,6 +573,9 @@
     "openLive": "Ouvrir le site en ligne"
   },
   "baseDomain": {
+    "useDetected": "Utiliser {{domain}}, pointe déjà ici",
+    "stateOff": "Désactivé : les nouvelles applications n'ont pas de nom automatique.",
+    "stateOn": "Activé : les nouvelles applications reçoivent un nom sous {{base}}.",
     "title": "Domaine de base des applications",
     "description": "Les nouvelles applications sans domaine reçoivent nom-de-l-application.domaine-de-base, et leur enregistrement DNS est créé pour vous.",
     "label": "Domaine de base",

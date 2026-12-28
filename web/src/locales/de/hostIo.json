@@ -1,0 +1,17 @@
+{
+  "title": "Festplatte und Netzwerk",
+  "metric": {
+    "host_disk_busy_percent": "Festplatte ausgelastet (%)",
+    "host_disk_latency_ms": "Festplattenlatenz (ms)",
+    "host_net_link_mbps": "Verbindungsgeschwindigkeit (Mbit/s)",
+    "host_net_errors_per_sec": "Schnittstellenfehler pro Sekunde",
+    "host_net_drops_per_sec": "Verworfene Pakete pro Sekunde"
+  },
+  "warn": {
+    "host_disk_busy_percent": "15 Minuten lang bei mindestens {{threshold}} %",
+    "host_disk_latency_ms": "15 Minuten lang bei mindestens {{threshold}} ms",
+    "host_net_link_mbps": "Unter {{threshold}} Mbit/s, Kabel und Switch-Port prüfen",
+    "host_net_errors_per_sec": "Mindestens {{threshold}} pro Sekunde",
+    "host_net_drops_per_sec": "Mindestens {{threshold}} pro Sekunde"
+  }
+}

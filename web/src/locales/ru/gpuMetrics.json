@@ -1,0 +1,13 @@
+{
+  "title": "GPU",
+  "metric": {
+    "host_gpu_util_percent": "Загрузка (%)",
+    "host_gpu_vram_percent": "Занято памяти (%)",
+    "host_gpu_temp_celsius": "Температура (°C)"
+  },
+  "warn": {
+    "host_gpu_vram_percent": "Память GPU занята на {{threshold}}% и более, модели могут не загрузиться",
+    "host_gpu_temp_celsius": "{{threshold}} °C и выше, проверьте охлаждение"
+  },
+  "holds": "{{name}} занимает {{mib}} МиБ"
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Suspicious processes",
+  "process": "{{name}} (PID {{pid}}), {{cpu}}% CPU",
+  "isolate": "Cut network",
+  "stop": "Stop container",
+  "confirm": "Apply this to {{name}}? A managed app is started again unless you also stop the app.",
+  "failed": "The action failed",
+  "reason": {
+    "miner_name": "known miner name",
+    "stratum_url": "mining pool address",
+    "pool_port": "connected to a pool port",
+    "runs_from_tmp": "runs from a temp directory",
+    "sustained_cpu": "sustained high CPU"
+  }
+}

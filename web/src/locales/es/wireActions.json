@@ -12,10 +12,17 @@
     "confirmBody": "Publica {{image}}, la imagen que la programación no desplegó."
   },
   "open": {
+    "drive": "Abrir copias",
+    "address": "Abrir homelab",
+    "approval": "Abrir proyectos",
+    "tokens": "Abrir tokens",
     "label": "{{action}}: {{name}}",
     "smoke": "Ver comprobaciones",
     "stack": "Abrir revisión",
     "publishLock": "Revisar bloqueo de publicación",
-    "reboot": "Abrir servidor"
+    "reboot": "Abrir servidor",
+    "repo": "Abrir origen",
+    "target": "Abrir destinos de copia",
+    "disk": "Ampliar disco"
   }
 }

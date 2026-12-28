@@ -13,6 +13,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	// Function controls: request timeout and concurrency limit, deploy versions, and rollback or pin through the app rollback.
 	mux.HandleFunc("GET /api/v1/functions/{name}/settings", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionSettings))
 	mux.HandleFunc("PUT /api/v1/functions/{name}/settings", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutFunctionSettings))
+	mux.HandleFunc("GET /api/v1/functions/{name}/previews", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListFunctionPreviews))
 	mux.HandleFunc("GET /api/v1/functions/{name}/versions", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListFunctionVersions))
 	mux.HandleFunc("POST /api/v1/functions/{name}/rollback", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleFunctionRollback))
 	// Function paths: serve a function at <domain>/<path> through a forwarder rule on the domain.
@@ -54,6 +55,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/traffic", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppTraffic))
 	mux.HandleFunc("GET /api/v1/apps/{name}/investigate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleInvestigate))
 	mux.HandleFunc("GET /api/v1/apps/{name}/failure-context", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleFailureContext))
+	mux.HandleFunc("GET /api/v1/apps/{name}/agent-context", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAgentContext))
 	mux.HandleFunc("GET /api/v1/apps/{name}/logs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleQueryLogs))
 	// Cross-app resource usage ranking (app_resource_usage.go): a
 	// literal segment, so Go's ServeMux resolves it ahead of the

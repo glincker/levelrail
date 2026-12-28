@@ -1,0 +1,11 @@
+{
+  "title": "Disque de sauvegarde",
+  "unset": "Aucun dossier défini. Montez un disque USB et indiquez le dossier du disque de sauvegarde dans les réglages.",
+  "ready": "Le disque est présent avec {{count}} sauvegardes.",
+  "unapproved": "Un disque est présent mais pas encore approuvé.",
+  "absent": "Aucun disque monté.",
+  "lastSeen": "Vu pour la dernière fois {{when}}",
+  "sync": "Copier maintenant",
+  "requested": "Copie demandée",
+  "approve": "Utiliser ce disque"
+}

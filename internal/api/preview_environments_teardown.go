@@ -132,6 +132,12 @@ func (rt *Router) teardownPreviewRecordLocked(ctx context.Context, preview store
 
 	rt.dropPreviewBuildCache(ctx, preview.PreviewAppID)
 	rt.notifyPreviewRemoved(ctx, preview, reason)
+	// A slot just freed; callers may hold the admission lock, so this runs on its own.
+	rt.previewDeploys.Add(1)
+	go func() {
+		defer rt.previewDeploys.Done()
+		rt.startQueuedPreviews(context.WithoutCancel(ctx))
+	}()
 
 	rt.logger.Info("api: preview torn down", slog.String("app_name", preview.AppName), slog.Int("pr_number", preview.PRNumber))
 	return http.StatusOK, fmt.Sprintf("preview %q torn down\n", preview.PreviewAppID)
@@ -178,6 +184,7 @@ func (rt *Router) removePreviewParts(ctx context.Context, p store.PreviewEnviron
 	default:
 		failed = append(failed, rt.teardownPreviewApp(ctx, p.PreviewAppID)...)
 		failed = append(failed, rt.teardownPreviewStatic(ctx, p.PreviewAppID)...)
+		failed = append(failed, rt.removeFunctionPreviewKV(ctx, p.PreviewAppID)...)
 	}
 	failed = append(failed, rt.teardownPreviewEphemeralDatabases(ctx, p.ID)...)
 	return append(failed, rt.teardownPreviewDatabaseIsolations(ctx, p.ID)...)

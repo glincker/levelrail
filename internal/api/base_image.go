@@ -181,7 +181,7 @@ func (rt *Router) writeBaseImage(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// handleGetBaseImage handles GET /api/v1/apps/{name}/base-image.
+// handleGetBaseImage returns the base image status of an app.
 func (rt *Router) handleGetBaseImage(w http.ResponseWriter, r *http.Request) {
 	rt.writeBaseImage(w, r)
 }

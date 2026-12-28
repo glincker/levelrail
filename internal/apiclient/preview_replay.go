@@ -1,0 +1,39 @@
+package apiclient
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+)
+
+// PreviewReplaySide is one side of a replayed request.
+type PreviewReplaySide struct {
+	Status     int     `json:"status"`
+	DurationMs float64 `json:"duration_ms"`
+	Error      string  `json:"error,omitempty"`
+}
+
+// PreviewReplayItem compares one request on the live app and on the preview.
+type PreviewReplayItem struct {
+	Method       string            `json:"method"`
+	Path         string            `json:"path"`
+	Live         PreviewReplaySide `json:"live"`
+	Preview      PreviewReplaySide `json:"preview"`
+	ShapeAdded   []string          `json:"shape_added,omitempty"`
+	ShapeRemoved []string          `json:"shape_removed,omitempty"`
+	Differs      bool              `json:"differs"`
+}
+
+// PreviewReplay is one replay run.
+type PreviewReplay struct {
+	Items   []PreviewReplayItem `json:"items"`
+	Differs int                 `json:"differs"`
+}
+
+// ReplayAgainstPreview replays recently captured reads of appName against its preview.
+func (c *Client) ReplayAgainstPreview(ctx context.Context, appName string, prNumber int) (PreviewReplay, error) {
+	var out PreviewReplay
+	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/replay", PathEscape(appName), prNumber)
+	err := c.do(ctx, http.MethodPost, path, nil, &out)
+	return out, err
+}

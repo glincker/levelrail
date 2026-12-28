@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { SkeletonLine } from './kit'
+import { PreviewIdleSavings } from './PreviewIdleSavings'
+import { PreviewQueueList } from './PreviewQueueList'
 import {
   KeptGateDomains,
   PreviewGatePasswordRow,
@@ -75,7 +77,11 @@ export function PreviewLifecycleCard({ appName }: { appName: string }) {
             {t('lifecycle.unavailable')}
           </p>
         ) : (
-          <LifecycleForm appName={appName} policy={policy.data} />
+          <div className="space-y-4">
+            <PreviewIdleSavings appName={appName} />
+            <PreviewQueueList appName={appName} />
+            <LifecycleForm appName={appName} policy={policy.data} />
+          </div>
         )}
       </CardContent>
     </Card>

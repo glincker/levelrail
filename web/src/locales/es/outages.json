@@ -1,0 +1,15 @@
+{
+  "when": "Desde {{from}}, durante unos {{minutes}} minutos.",
+  "allBack": "Todo ha vuelto y no se perdió nada.",
+  "notBack": "{{name}} no ha vuelto",
+  "task": "Tarea perdida de {{app}} ({{schedule}})",
+  "backup": "Copia perdida de {{name}}",
+  "run": "Ejecutar ahora",
+  "started": "Iniciado",
+  "failed": "No se pudo iniciar",
+  "kind": {
+    "reboot": "El servidor se reinició",
+    "restart": "Levelrail estuvo caído",
+    "uplink": "La conexión a internet estuvo caída"
+  }
+}

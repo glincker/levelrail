@@ -19,7 +19,9 @@ import { ImportFrontDoor } from '../ImportFrontDoor'
 import { SitePublisher } from '../dropdeploy/SitePublisher'
 import type { ImportPlan, ImportPlanRequest } from '../../queries/imports'
 import { DeployFromComputer } from './DeployFromComputer'
+import { ImageFileDrop } from './ImageFileDrop'
 import { K8sYamlImport } from './K8sYamlImport'
+import { K8sClusterImport } from './K8sClusterImport'
 import { SectionHeading } from './SectionHeading'
 
 type WayKey = Exclude<MoreWay, 'none'>
@@ -31,6 +33,7 @@ const WAYS: { key: WayKey; icon: UiIcon }[] = [
   { key: 'site', icon: GlobeGlassIcon },
   { key: 'computer', icon: ComputerGlassIcon },
   { key: 'k8s', icon: PackageGlassIcon },
+  { key: 'file', icon: BoxGlassIcon },
 ]
 
 /**
@@ -113,10 +116,14 @@ export function MoreWays({
               {open === key ? <LiftCheck className="top-2 right-2" /> : null}
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-foreground">
-                  {t(`more.${key}.title`)}
+                  {key === 'file'
+                    ? t('imageFile:card.title')
+                    : t(`more.${key}.title`)}
                 </span>
                 <span className="block text-xs text-muted-foreground">
-                  {t(`more.${key}.hint`)}
+                  {key === 'file'
+                    ? t('imageFile:card.hint')
+                    : t(`more.${key}.hint`)}
                 </span>
               </span>
             </button>
@@ -133,7 +140,12 @@ export function MoreWays({
           ) : open === 'computer' ? (
             <DeployFromComputer onPublished={openBuildLog} />
           ) : open === 'k8s' ? (
-            <K8sYamlImport />
+            <div className="grid gap-4">
+              <K8sYamlImport />
+              <K8sClusterImport />
+            </div>
+          ) : open === 'file' ? (
+            <ImageFileDrop />
           ) : (
             <ImportFrontDoor onPlan={onPlan} />
           )}

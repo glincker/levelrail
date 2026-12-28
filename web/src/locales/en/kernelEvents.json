@@ -1,0 +1,10 @@
+{
+  "title": "Kernel faults",
+  "kind": {
+    "oom_kill": "Out of memory kill",
+    "disk_error": "Disk error",
+    "read_only_remount": "Filesystem turned read-only"
+  },
+  "seen_one": "Seen {{count}} time",
+  "seen_other": "Seen {{count}} times"
+}

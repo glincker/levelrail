@@ -1,0 +1,15 @@
+{
+  "card": {
+    "title": "Image file",
+    "hint": "A docker save archive, no registry"
+  },
+  "hint": "Upload a \"docker save\" .tar or .tar.gz. It is loaded onto this server.",
+  "choose": "Choose or drop a file",
+  "upload": "Upload image",
+  "uploading": "Uploading...",
+  "replace": "Replace existing tags",
+  "loaded": "Loaded {{ref}}",
+  "name": "App name",
+  "port": "Container port",
+  "create": "Create app"
+}

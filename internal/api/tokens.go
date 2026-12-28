@@ -51,6 +51,8 @@ type tokenResource struct {
 	ClientVersion string `json:"client_version,omitempty"`
 	// AllowedNetworks limits where the token may be used from; omitted means any address.
 	AllowedNetworks []string `json:"allowed_networks,omitempty"`
+	// ConfirmDestructive makes destructive agent tools need a person's yes in the client.
+	ConfirmDestructive bool `json:"confirm_destructive,omitempty"`
 	// DevFixture is true for a token seeded from the dev fixtures file in
 	// this dev-mode process. It is never set (omitted) in a release build.
 	DevFixture bool `json:"dev_fixture,omitempty"`

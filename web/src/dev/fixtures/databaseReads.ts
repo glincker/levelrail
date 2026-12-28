@@ -127,6 +127,8 @@ export function databaseRead(
         keep: 10,
         drills: [],
       } satisfies DatabaseDrillTrend
+    case 'drill-assertion':
+      return { query: '', op: 'true', expected: '' }
     default:
       return NO_FIXTURE
   }

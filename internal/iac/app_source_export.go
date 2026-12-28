@@ -49,7 +49,7 @@ func (e *exporter) appSource(ctx context.Context, l loader, app string, build *o
 		src.Trigger = ""
 	}
 	*build = outBuild{Type: b.Type, Path: b.Path, BaseDirectory: b.BaseDirectory, Command: b.Command, Publish: b.Publish,
-		WatchPaths: *b.WatchPaths, WatchPathsIgnore: *b.WatchPathsIgnore}
+		WatchPaths: *b.WatchPaths, WatchPathsIgnore: *b.WatchPathsIgnore, Args: b.Args, Secrets: b.Secrets}
 	return &src, nil
 }
 

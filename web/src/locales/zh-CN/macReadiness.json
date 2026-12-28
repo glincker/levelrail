@@ -1,0 +1,5 @@
+{
+  "title": "Mac 服务器就绪检查",
+  "description": "断电后这台 Mac 能否自行恢复。",
+  "toCheck": "{{count}} 项需检查"
+}

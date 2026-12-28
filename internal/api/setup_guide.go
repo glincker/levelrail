@@ -72,6 +72,10 @@ func (rt *Router) handleSetSetupGuideStep(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusNotFound, "unknown setup step")
 		return
 	}
+	if setupguide.StepID(id) == setupguide.StepOnboarding {
+		writeError(w, http.StatusBadRequest, "onboarding is per user: change it with PUT /api/v1/me/onboarding")
+		return
+	}
 	var req setupGuideStepRequest
 	if err := decodeJSONBody(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
@@ -148,6 +152,7 @@ func (rt *Router) collectSetupGuideInput(r *http.Request) setupguide.Input {
 	}
 
 	in.Mode = rt.effectiveUIMode(r)
+	in.Onboarding = rt.setupGuideOnboarding(r)
 	host, _ := advertisedHost(r, rt.publicHost)
 	in.ServerAddress = host
 

@@ -151,6 +151,8 @@ func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName s
 		return r.restoreRedisLike(ctx, engine, containerName, dump, dragonflyInstallCmd)
 	case store.EngineNATS:
 		return r.restoreNATS(ctx, containerName, dump)
+	case store.EngineRabbitMQ:
+		return r.restoreRabbitMQ(ctx, containerName, dump)
 	}
 
 	var cmd []string
@@ -320,6 +322,21 @@ func (r *ContainerRestorer) restartForRestore(ctx context.Context, cliBin, conta
 var natsRestoreCmd = []string{"sh", "-c", `rm -rf ` + database.NATSRestoreDir + ` && mkdir -p ` + database.NATSRestoreDir + ` && tar -xzf - -C ` + database.NATSRestoreDir + ` && test -d ` + database.NATSRestoreDir + `/jetstream && touch ` + database.NATSRestoreDir + `/.complete`}
 
 var natsDiscardRestoreCmd = []string{"sh", "-c", `rm -rf ` + database.NATSRestoreDir}
+
+// rabbitMQImportCmd merges definitions into the running broker.
+var rabbitMQImportCmd = []string{"sh", "-c", `umask 077; cat > /tmp/defs.json && rabbitmqctl -q import_definitions /tmp/defs.json; rc=$?; rm -f /tmp/defs.json; exit $rc`}
+
+func (r *ContainerRestorer) restoreRabbitMQ(ctx context.Context, containerName string, dump io.Reader) error {
+	rc, err := r.Runtime.ExecWithInput(ctx, containerName, rabbitMQImportCmd, dump)
+	if err != nil {
+		return fmt.Errorf("backup: restore rabbitmq container %q: import: %w", containerName, err)
+	}
+	defer func() { _ = rc.Close() }()
+	if _, err := io.Copy(io.Discard, rc); err != nil {
+		return fmt.Errorf("backup: restore rabbitmq container %q: import: %w", containerName, err)
+	}
+	return nil
+}
 
 func (r *ContainerRestorer) restoreNATS(ctx context.Context, containerName string, dump *guardedReader) error {
 	if err := r.checkStartAllowed(ctx, containerName); err != nil {

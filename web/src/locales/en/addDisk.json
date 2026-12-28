@@ -1,0 +1,12 @@
+{
+  "title": "New disks",
+  "add": "Add disk",
+  "dialog": {
+    "title": "Add disk {{disk}}",
+    "warning": "Everything on this disk will be erased.",
+    "confirm": "Type {{disk}} to confirm",
+    "apply": "Format and mount",
+    "close": "Close",
+    "done": "Mounted at {{path}}. Use it for volumes, backups or cache."
+  }
+}

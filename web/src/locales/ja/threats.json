@@ -1,0 +1,15 @@
+{
+  "title": "不審なプロセス",
+  "process": "{{name}} (PID {{pid}})、CPU {{cpu}}%",
+  "isolate": "ネットワークを遮断",
+  "stop": "コンテナを停止",
+  "confirm": "{{name}} に適用しますか?管理対象アプリはアプリも停止しないと再起動されます。",
+  "failed": "操作に失敗しました",
+  "reason": {
+    "miner_name": "既知のマイナー名",
+    "stratum_url": "マイニングプールのアドレス",
+    "pool_port": "プールのポートに接続中",
+    "runs_from_tmp": "一時ディレクトリから実行",
+    "sustained_cpu": "高い CPU 使用が継続"
+  }
+}

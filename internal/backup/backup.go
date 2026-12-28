@@ -50,6 +50,8 @@ type Destination struct {
 	CABundle string
 	// PrivateKey and KeyPassphrase are the optional SFTP key credentials; Region carries the pinned host key.
 	PrivateKey, KeyPassphrase string
+	// RefreshToken is the OAuth grant of a cloud drive target.
+	RefreshToken string
 }
 
 // Uploader writes a single object to a Destination. Implementations

@@ -1,0 +1,8 @@
+{
+  "label": "ランブック",
+  "fieldLabel": "ランブックのリンクまたはメモ",
+  "fieldPlaceholder": "https://wiki.example.com/runbooks/high-cpu",
+  "fieldHint": "通知と受信トレイの項目に表示され、対応者が何をすべきか分かります。",
+  "tooLong": "ランブックは{{max}}文字以内で入力してください。",
+  "open": "ランブックを開く"
+}

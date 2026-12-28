@@ -1283,5 +1283,15 @@
   "gitSource": {
     "title": "Git 来源",
     "open": "打开来源"
+  },
+  "sbomDiff": {
+    "action": "此版本带来了什么",
+    "loading": "正在比较软件包",
+    "same": "与正在运行的版本软件包相同。",
+    "newLicenses": "此前未使用过的许可证：{{licenses}}",
+    "added": "新增",
+    "changed": "版本变更",
+    "removed": "移除",
+    "truncated": "列表已按服务器上限截断。"
   }
 }

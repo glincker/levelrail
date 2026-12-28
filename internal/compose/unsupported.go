@@ -31,28 +31,20 @@ const defaultAlternative = "remove it, or bake the setting into the image; it ha
 
 // alternatives names the documented replacement for the keys users paste most.
 var alternatives = map[string]string{
-	"extends":                              "only same-file extends: {service: name} is resolved; inline the keys from the other file",
-	"env_file":                             "read only for git deploys (build.type: compose), from files inside the repository; for a pasted file move the values into environment: or the app's env vars",
-	"container_name":                       "the custom name is not applied; containers are named <app>-<service> and other services reach this one by its service key, so use that as the hostname",
-	"hostname":                             "services reach each other by service name; remove it",
-	"expose":                               "internal-only ports need no declaration; add ports: for the one ingress should route to",
-	"stop_signal":                          "the image's default stop signal is used; remove it",
-	"tty":                                  "remove it; containers run without a TTY",
-	"stdin_open":                           "remove it; containers run without stdin",
-	"logging":                              "logs are collected by the platform; read them with the logs commands",
-	"links":                                "services reach each other by service name; remove it",
-	"external_links":                       "services reach each other by service name; remove it",
-	"scale":                                "use deploy.replicas",
-	"build":                                "declare a pre-built image: or use a git deploy with build.type: compose",
-	"mem_reservation":                      "remove it; only a hard memory limit is applied",
-	"memswap_limit":                        "set the app's swap limit in its resource settings",
-	"cpu_shares":                           "remove it; CPU weight is not applied",
-	"cpuset":                               "set the app's CPU pinning in its resource settings",
-	"healthcheck.disable":                  "remove the healthcheck block instead, or set test: [\"NONE\"]",
-	"depends_on.restart":                   "remove it; the reconciler restarts dependents on its own",
-	"depends_on.required":                  "remove it; every listed dependency is required",
-	"deploy.resources.reservations.cpus":   "remove it; only limits are applied",
-	"deploy.resources.reservations.memory": "remove it; only limits are applied",
+	"extends":                            "only same-file extends: {service: name} is resolved; inline the keys from the other file",
+	"env_file":                           "read only for git deploys (build.type: compose), from files inside the repository; for a pasted file move the values into environment: or the app's env vars",
+	"container_name":                     "the custom name is not applied; containers are named <app>-<service> and other services reach this one by its service key, so use that as the hostname",
+	"hostname":                           "services reach each other by service name; remove it",
+	"expose":                             "internal-only ports need no declaration; add ports: for the one ingress should route to",
+	"links":                              "services reach each other by service name; remove it",
+	"external_links":                     "services reach each other by service name; remove it",
+	"scale":                              "use deploy.replicas",
+	"build":                              "declare a pre-built image: or use a git deploy with build.type: compose",
+	"memswap_limit":                      "set the app's swap limit in its resource settings",
+	"healthcheck.disable":                "remove the healthcheck block instead, or set test: [\"NONE\"]",
+	"depends_on.restart":                 "remove it; the reconciler restarts dependents on its own",
+	"depends_on.required":                "remove it; every listed dependency is required",
+	"deploy.resources.reservations.cpus": "remove it; only limits are applied",
 }
 
 var (
@@ -193,7 +185,7 @@ func deployUnsupported(v any) []string {
 	}
 	if rsv, ok := res["reservations"].(map[string]any); ok {
 		for _, k := range sortedKeys(rsv) {
-			if k != "devices" {
+			if k != "devices" && k != "memory" {
 				out = append(out, "deploy.resources.reservations."+k)
 			}
 		}

@@ -75,7 +75,7 @@ func (rt *Router) handleIssueDatabaseTempCredential(w http.ResponseWriter, r *ht
 		writeError(w, http.StatusBadRequest, "ttl_minutes must not be negative")
 		return
 	}
-	pg, desired, ok := rt.dbAccessTarget(w, r)
+	users, desired, ok := rt.dbUserTarget(w, r)
 	if !ok {
 		return
 	}
@@ -103,7 +103,7 @@ func (rt *Router) handleIssueDatabaseTempCredential(w http.ResponseWriter, r *ht
 		rt.internalError(w, "api: issue temp credential: record failed", err, slog.String("name", desired.Name))
 		return
 	}
-	cred, err := pg.Create(r.Context(), dbaccess.CreateParamsIn{
+	cred, err := users.Create(r.Context(), dbaccess.CreateParamsIn{
 		Role: roleName, Preset: preset, ConnLimit: dbaccess.TempConnLimit, ValidUntil: expires, Temporary: true,
 	})
 	if err != nil {
@@ -151,7 +151,7 @@ func (rt *Router) handleListDatabaseTempCredentials(w http.ResponseWriter, r *ht
 
 // handleRevokeDatabaseTempCredential handles DELETE /api/v1/databases/{name}/access/temp/{id}.
 func (rt *Router) handleRevokeDatabaseTempCredential(w http.ResponseWriter, r *http.Request) {
-	pg, desired, ok := rt.dbAccessTarget(w, r)
+	users, desired, ok := rt.dbUserTarget(w, r)
 	if !ok {
 		return
 	}
@@ -164,7 +164,7 @@ func (rt *Router) handleRevokeDatabaseTempCredential(w http.ResponseWriter, r *h
 		writeError(w, http.StatusNotFound, "temporary credential not found")
 		return
 	}
-	if err := pg.DropTemp(r.Context(), rec.Role); err != nil {
+	if err := users.DropTemp(r.Context(), rec.Role); err != nil {
 		rt.writeDatabaseAccessError(w, "api: revoke temp credential failed", desired.Name, err)
 		return
 	}
@@ -202,6 +202,9 @@ func (rt *Router) RevokeTemp(ctx context.Context, name, role string) error {
 	if state == nil || !state.Running {
 		return fmt.Errorf("database %q is not running, role %q stays unrevoked until it is (its VALID UNTIL still blocks logins)", name, role)
 	}
-	pg := dbaccess.Postgres{Exec: nodeRuntime, ContainerID: state.ID, Admin: desired.Name, Database: desired.Name}
-	return pg.DropTemp(ctx, role)
+	users, ok := rt.databaseUserManager(desired, nodeRuntime, state.ID)
+	if !ok {
+		return fmt.Errorf("database %q: %w", name, dbaccess.ErrUnsupported)
+	}
+	return users.DropTemp(ctx, role)
 }

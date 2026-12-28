@@ -9,11 +9,14 @@ import (
 	"github.com/glincker/levelrail/internal/spec"
 )
 
-// rawConfig is a top-level configs: entry. Only an inline content: body is
-// translated; file:, external: and environment: sources stay unsupported
-// because there is no checkout or host path to read them from.
+// rawConfig is a top-level configs: or secrets: entry. content: is used as
+// written; environment:, file: and external: take their value from a variable.
 type rawConfig struct {
-	Content string `yaml:"content"`
+	Content     string `yaml:"content"`
+	Environment string `yaml:"environment"`
+	File        string `yaml:"file"`
+	External    any    `yaml:"external"`
+	Name        string `yaml:"name"`
 }
 
 // resolveConfigFiles turns service configs: references to inline top-level
@@ -25,7 +28,7 @@ func resolveConfigFiles(f *File, top map[string]rawConfig) error {
 		for _, ref := range svc.Configs {
 			source, target, mode := configRef(ref)
 			cfg, ok := top[source]
-			if !ok || cfg.Content == "" {
+			if !ok || !cfg.usable() {
 				left = append(left, ref)
 				continue
 			}
@@ -35,13 +38,20 @@ func resolveConfigFiles(f *File, top map[string]rawConfig) error {
 			if err := spec.ValidateFilePath(target); err != nil {
 				return fmt.Errorf("compose: service %q: configs %q: %w", name, source, err)
 			}
-			svc.Files = append(svc.Files, spec.File{Path: path.Clean(target), Content: cfg.Content, Mode: mode})
+			if cfg.Content != "" {
+				svc.Files = append(svc.Files, spec.File{Path: path.Clean(target), Content: cfg.Content, Mode: mode})
+				continue
+			}
+			if mode == "" {
+				mode = "0444"
+			}
+			f.addSourced(&svc, name, "configs", source, cfg, spec.File{Path: path.Clean(target), Mode: mode})
 		}
 		svc.Configs = left
 		f.Services[name] = svc
 	}
 	for _, cfg := range top {
-		if cfg.Content == "" {
+		if !cfg.usable() {
 			f.HasConfigs = true
 			return nil
 		}
@@ -82,7 +92,7 @@ func resolveSecretFiles(f *File, top map[string]rawConfig) error {
 		for _, ref := range svc.Secrets {
 			source, target, mode := configRef(ref)
 			sec, ok := top[source]
-			if !ok || sec.Content == "" {
+			if !ok || !sec.usable() {
 				left = append(left, ref)
 				continue
 			}
@@ -97,6 +107,10 @@ func resolveSecretFiles(f *File, top map[string]rawConfig) error {
 			if err := spec.ValidateFilePath(target); err != nil {
 				return fmt.Errorf("compose: service %q: secrets %q: %w", name, source, err)
 			}
+			if sec.Content == "" {
+				f.addSourced(&svc, name, "secrets", source, sec, spec.File{Path: path.Clean(target), Mode: mode})
+				continue
+			}
 			svc.Files = append(svc.Files, spec.File{Path: path.Clean(target), Content: sec.Content, Mode: mode, Secret: true, NoExpand: true})
 		}
 		svc.Secrets = left
@@ -104,7 +118,7 @@ func resolveSecretFiles(f *File, top map[string]rawConfig) error {
 	}
 	f.HasSecrets = false
 	for _, sec := range top {
-		if sec.Content == "" {
+		if !sec.usable() {
 			f.HasSecrets = true
 			return nil
 		}

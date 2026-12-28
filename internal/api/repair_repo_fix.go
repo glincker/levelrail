@@ -180,7 +180,11 @@ func repoFixPRBody(deployID, provider string, f repofix.Fix) string {
 	if provider == gitProviderGitLab {
 		kind = "merge request"
 	}
-	b := "Deploy `" + deployID + "` failed to build. This changes `" + strings.ReplaceAll(f.Path, "`", "") + "` to address the cause.\n\n" +
+	what := "failed to build"
+	if f.Code == repofix.CodeAllowedHosts {
+		what = "refused requests for its domain"
+	}
+	b := "Deploy `" + deployID + "` " + what + ". This changes `" + strings.ReplaceAll(f.Path, "`", "") + "` to address the cause.\n\n" +
 		"The change comes from a fixed rule and was reviewed before this " + kind + " was opened. Check it before you merge."
 	if f.SwitchBuildType != "" {
 		b += "\n\nAfter merging, set the app's build method to `" + f.SwitchBuildType + "`."
@@ -227,14 +231,15 @@ func (rt *Router) repoFixPlan(w http.ResponseWriter, r *http.Request, deployID s
 		plan.Reason = reason
 		return plan, true
 	}
-	if !attemptFailedDuringBuild(attempt) {
-		return none(repoFixNotFailed)
-	}
 	in, _, err := rt.diagnosisInput(ctx, svc, attempt)
 	if err != nil {
 		return fail("diagnose", err)
 	}
-	ev := repoFixEvidence(in, core.Diagnose(ctx, in).Causes)
+	ev := repoFixEvidence(in, core.Diagnose(ctx, in).Causes, rt.appOwnHosts(ctx, svc))
+	// A refused host shows only once the app runs, so it needs no failed build.
+	if ev.RejectedHost == "" && !attemptFailedDuringBuild(attempt) {
+		return none(repoFixNotFailed)
+	}
 	if !ev.Any() {
 		return none(repoFixNoCause)
 	}
@@ -416,8 +421,8 @@ func repoFixChanged(ctx context.Context, p repoFixPlan, commit string, f repofix
 
 var noBuildPlanRe = regexp.MustCompile(`(?i)could(?:n't| not) determine how to build|failed to generate build plan|no provider (?:found|matched|detected)`)
 
-// repoFixEvidence reads the failure signals and the causes found in them.
-func repoFixEvidence(in diagnose.Input, causes []diagnose.Cause) repofix.Evidence {
+// repoFixEvidence reads the failure signals and the causes found in them; own are the names the app is served on.
+func repoFixEvidence(in diagnose.Input, causes []diagnose.Cause, own []string) repofix.Evidence {
 	var ev repofix.Evidence
 	for _, c := range causes {
 		switch c.Code {
@@ -425,6 +430,10 @@ func repoFixEvidence(in diagnose.Input, causes []diagnose.Cause) repofix.Evidenc
 			ev.MissingStart = true
 		case diagnose.CauseNodeVersion:
 			ev.NodeMajor, _ = diagnose.NodeMajorRequired(in)
+		case diagnose.CauseHostRejected:
+			if len(c.Evidence) > 0 {
+				ev.Framework, ev.RejectedHost, _ = diagnose.RejectedHost(c.Evidence[0].Excerpt, own)
+			}
 		}
 	}
 	if in.Attempt != nil && noBuildPlanRe.MatchString(in.Attempt.Error) {

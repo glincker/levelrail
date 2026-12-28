@@ -613,6 +613,9 @@ func (c *Controller) reconcilePlaced(ctx context.Context) (reconcile.Result, err
 	case store.EngineNATS:
 		return c.reconcileNATS(ctx, desired)
 
+	case store.EngineRabbitMQ:
+		return c.reconcileRabbitMQ(ctx, desired)
+
 	case store.EngineDynamoDB:
 		if desired.PubliclyAccessible && desired.PublicBindAddress != "" && desired.PublicBindAddress != bindaddr.Private {
 			err := errors.New("dynamodb has no authentication, so it is only published on the host's loopback address")

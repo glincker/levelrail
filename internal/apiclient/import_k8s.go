@@ -55,6 +55,22 @@ type K8sImportResult struct {
 
 // ImportK8s calls POST /api/v1/import/k8s with the manifest text.
 func (c *Client) ImportK8s(ctx context.Context, manifest string, o K8sImportOptions) (K8sImportResult, error) {
+	body := struct {
+		Manifest string `json:"manifest"`
+	}{manifest}
+	return c.postK8sImport(ctx, "/api/v1/import/k8s", body, o)
+}
+
+// ImportK8sCluster imports Deployments read from a connected cluster.
+func (c *Client) ImportK8sCluster(ctx context.Context, cluster, namespace string, deployments []string, o K8sImportOptions) (K8sImportResult, error) {
+	body := struct {
+		Namespace   string   `json:"namespace"`
+		Deployments []string `json:"deployments"`
+	}{namespace, deployments}
+	return c.postK8sImport(ctx, "/api/v1/import/k8s/cluster/"+PathEscape(cluster), body, o)
+}
+
+func (c *Client) postK8sImport(ctx context.Context, path string, body any, o K8sImportOptions) (K8sImportResult, error) {
 	q := url.Values{}
 	q.Set("dry_run", strconv.FormatBool(o.DryRun))
 	q.Set("force", strconv.FormatBool(o.Force))
@@ -64,10 +80,7 @@ func (c *Client) ImportK8s(ctx context.Context, manifest string, o K8sImportOpti
 		}
 	}
 	var out K8sImportResult
-	body := struct {
-		Manifest string `json:"manifest"`
-	}{manifest}
-	err := c.do(ctx, http.MethodPost, "/api/v1/import/k8s?"+q.Encode(), body, &out)
+	err := c.do(ctx, http.MethodPost, path+"?"+q.Encode(), body, &out)
 	var api *APIError
 	if errors.As(err, &api) && api.StatusCode == http.StatusUnprocessableEntity {
 		// A refused import still carries the report the caller needs to read.

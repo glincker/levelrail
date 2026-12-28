@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
+import { SavedCommandsCard } from '../../../components/apps/SavedCommandsCard'
 import { ScheduledTasksPanel } from '../../../components/ScheduledTasksPanel'
 
 // Real deep-linkable nested route, matching alerts.tsx/domains.tsx's own
@@ -22,6 +23,7 @@ function ScheduledTasksSection() {
         <JobHealthCard appName={name} />
       </Suspense>
       <ScheduledTasksPanel appName={name} />
+      <SavedCommandsCard appName={name} />
     </div>
   )
 }

@@ -1,0 +1,3 @@
+{
+  "hint": "Löst aus, solange der aktuelle p50 von Build oder Deploy einer App deutlich über ihrem eigenen früheren p50 liegt, und nennt die gewachsene Phase. Legen Sie Prozentwert und Laufzeitfenster unter Einstellungen, Laufzeiteinstellungen fest (alerts.duration_regression_percent, alerts.duration_regression_recent, alerts.duration_regression_baseline). Wird aufgelöst, sobald die Dauern wieder normal sind."
+}

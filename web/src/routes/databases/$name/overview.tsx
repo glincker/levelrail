@@ -17,6 +17,8 @@ import { DatabasePublicAccessCard } from '../../../components/DatabasePublicAcce
 import { DatabasePoolerCard } from '../../../components/DatabasePoolerCard'
 import { useProjectListOptional } from '../../../queries/projects'
 import { ExternalDatabaseOverview } from '../../../components/ExternalDatabaseOverview'
+import { ExternalDbBackups } from '../../../components/databases/ExternalDbBackups'
+import { SchemaTimeline } from '../../../components/databases/SchemaTimeline'
 import { Card, CardContent } from '@/components/ui/card'
 import { ResourceLabelsCard } from '../../../components/ResourceLabelsCard'
 import { DatabaseLinksCard } from '../../../components/databases/DatabaseLinksCard'
@@ -112,7 +114,12 @@ function OverviewSection() {
   }))
 
   if (database.external) {
-    return <ExternalDatabaseOverview db={database.external} />
+    return (
+      <div className="space-y-4">
+        <ExternalDatabaseOverview db={database.external} />
+        <ExternalDbBackups name={database.name} />
+      </div>
+    )
   }
 
   return (
@@ -267,6 +274,10 @@ function OverviewSection() {
         <div id="upgrade" className="scroll-mt-20">
           <MajorUpgradeCard database={database} />
         </div>
+      ) : null}
+
+      {database.engine === 'postgres' ? (
+        <SchemaTimeline databaseName={database.name} />
       ) : null}
     </div>
   )

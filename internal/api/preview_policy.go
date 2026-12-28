@@ -9,6 +9,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/glincker/levelrail/internal/prpreview"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -87,6 +88,9 @@ func (rt *Router) admitPreview(ctx context.Context, appName string, existing *st
 	if reason, err := rt.previewQuotaReason(ctx, appName); err != nil {
 		return "", fmt.Errorf("check preview quota: %w", err)
 	} else if reason != "" {
+		if settings.OnLimit == store.PreviewOnLimitQueue {
+			return previewQueueReason(0, reason), nil
+		}
 		return reason, nil
 	}
 	limits := rt.previewLimitsLive(ctx, settings)
@@ -102,8 +106,19 @@ func (rt *Router) admitPreview(ctx context.Context, appName string, existing *st
 		selfID = existing.ID
 	}
 	plan := selectEvictions(all, appName, selfID, limits)
+	queued := settings.OnLimit == store.PreviewOnLimitQueue && !previewNoEvict(ctx)
+	ahead := 0
+	if queued {
+		ahead = prpreview.Ahead(previewQueue(all, appName, settings), existing)
+	}
 	if len(plan) == 0 {
+		if ahead > 0 {
+			return previewQueueReason(ahead, "earlier pull requests are waiting"), nil
+		}
 		return "", nil
+	}
+	if queued {
+		return previewQueueReason(ahead, plan[0].reason), nil
 	}
 	if settings.OnLimit == store.PreviewOnLimitReject || previewNoEvict(ctx) {
 		return "Preview limit reached: " + plan[0].reason + ".", nil

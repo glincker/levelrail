@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MigrateChecklistCard } from '../components/migrate/MigrateChecklistCard'
 import { MigrateStart } from '../components/migrate/MigrateStart'
 import { MigratePlan } from '../components/migrate/MigratePlan'
+import { ProcessImport } from '../components/migrate/ProcessImport'
 import { MigrateVerifyCard } from '../components/migrate/MigrateVerifyCard'
 import { PortTakeoverPanel } from '../components/PortTakeoverPanel'
 import { useMigrateChecklists } from '../queries/migrateWizard'
@@ -104,6 +105,7 @@ function MigratePage() {
         </TabsContent>
         <TabsContent value="plan">
           <MigratePlan onOpenCutover={() => setTab('cutover')} />
+          <ProcessImport />
         </TabsContent>
         <TabsContent value="cutover">
           <div className="space-y-4">

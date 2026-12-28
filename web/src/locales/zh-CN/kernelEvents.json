@@ -1,0 +1,9 @@
+{
+  "title": "内核故障",
+  "kind": {
+    "oom_kill": "内存不足被终止",
+    "disk_error": "磁盘错误",
+    "read_only_remount": "文件系统变为只读"
+  },
+  "seen_other": "出现 {{count}} 次"
+}

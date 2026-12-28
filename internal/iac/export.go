@@ -77,6 +77,9 @@ type outBuild struct {
 	Publish            string   `yaml:"publish,omitempty"`
 	WatchPaths         []string `yaml:"watchPaths,omitempty"`
 	WatchPathsIgnore   []string `yaml:"watchPathsIgnore,omitempty"`
+	// Secrets are names only.
+	Args    map[string]string `yaml:"args,omitempty"`
+	Secrets []string          `yaml:"secrets,omitempty"`
 }
 
 type outService struct {

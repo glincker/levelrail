@@ -57,6 +57,8 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 		cmd = clickhouseDumpCmd
 	case store.EngineNATS:
 		cmd = natsDumpCmd
+	case store.EngineRabbitMQ:
+		cmd = rabbitMQDumpCmd
 	default:
 		// A genuinely unknown engine, not a known-but-unsupported one: this
 		// is the complete list internal/reconcile/database's controller
@@ -75,6 +77,10 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 // natsDumpCmd archives the JetStream store while the server runs: a file copy, so
 // messages published during the archive may be missing from it.
 var natsDumpCmd = []string{"sh", "-c", `exec tar -czf - -C /data jetstream`}
+
+// rabbitMQDumpCmd exports definitions (users, vhosts, queues, exchanges, bindings,
+// policies). Messages are not part of them.
+var rabbitMQDumpCmd = []string{"sh", "-c", `exec rabbitmqctl -q export_definitions - --format=json`}
 
 // postgresDumpCmd authenticates off $POSTGRES_USER alone: the controller
 // never sets POSTGRES_DB, so the official image defaults the database

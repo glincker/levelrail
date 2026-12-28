@@ -26,6 +26,7 @@ import (
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/functions"
+	"github.com/glincker/levelrail/internal/hostdisk"
 	"github.com/glincker/levelrail/internal/iac"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/loadbalancer"
@@ -292,6 +293,10 @@ func (s *bootState) wireRouter() {
 	apiRouter.SetDockerGuard(guard.Controller)
 	// Finishes and audits OS updates a previous process was still watching.
 	apiRouter.StartNodePatchAdoption(ctx)
+	apiRouter.StartPatchWindows(ctx)
+	apiRouter.StartSSHUndoWatch(ctx)
+	apiRouter.SetDiskHost(hostdisk.System{})
+	go apiRouter.RunDiskHealth(ctx)
 	setupLogArchive(ctx, logger, db, telemetryDB, secretsManager, apiRouter)
 	setupDataExport(ctx, logger, b, db, telemetryDB, secretsManager, logBroadcaster, apiRouter)
 	setupEventWebhooks(ctx, logger, b, db, secretsManager, apiRouter)
@@ -645,6 +650,8 @@ func (s *bootState) startReconciler() {
 		},
 	}
 	startUPS(ctx, s.apiRouter, sourceDeps)
+	startMQTT(ctx, s.apiRouter)
+	go s.apiRouter.RunOutageWatch(ctx)
 	s.setupDNS01Check()
 	sourceDeps.lanes = reconcile.NewLanes()
 	sourceDeps.spreadNodes = s.spreadNodes

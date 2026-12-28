@@ -1,0 +1,23 @@
+{
+  "title": "已保存的命令",
+  "add": "添加命令",
+  "empty": "还没有已保存的命令。",
+  "run": "运行 {{name}}",
+  "history": "历史记录",
+  "remove": "删除",
+  "result": "退出码 {{code}}",
+  "noOutput": "无输出",
+  "noRuns": "还没有运行记录。",
+  "confirmTitle": "运行 {{name}}？",
+  "confirmRun": "运行命令",
+  "name": "名称",
+  "nameHint": "小写字母、数字和连字符",
+  "command": "命令",
+  "askFirst": "运行前询问",
+  "allowDeploy": "允许有部署权限的人运行",
+  "save": "保存",
+  "role": {
+    "root": "需要完全访问权限",
+    "deploy": "需要部署权限"
+  }
+}

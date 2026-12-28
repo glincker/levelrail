@@ -14,4 +14,7 @@ export const PROVIDER_LABEL: Record<BackupProvider, string> = {
   webdav: 'WebDAV',
   sftp: 'SFTP',
   share: 'NAS share',
+  gdrive: 'Google Drive',
+  dropbox: 'Dropbox',
+  onedrive: 'OneDrive',
 }

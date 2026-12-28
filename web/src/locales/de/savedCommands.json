@@ -1,0 +1,23 @@
+{
+  "title": "Gespeicherte Befehle",
+  "add": "Befehl hinzufügen",
+  "empty": "Noch keine gespeicherten Befehle.",
+  "run": "{{name}} ausführen",
+  "history": "Verlauf",
+  "remove": "Entfernen",
+  "result": "Exit-Code {{code}}",
+  "noOutput": "Keine Ausgabe",
+  "noRuns": "Noch keine Ausführungen.",
+  "confirmTitle": "{{name}} ausführen?",
+  "confirmRun": "Befehl ausführen",
+  "name": "Name",
+  "nameHint": "Kleinbuchstaben, Ziffern und Bindestriche",
+  "command": "Befehl",
+  "askFirst": "Vor dem Ausführen nachfragen",
+  "allowDeploy": "Auch mit Deploy-Recht ausführbar",
+  "save": "Speichern",
+  "role": {
+    "root": "Benötigt Vollzugriff",
+    "deploy": "Benötigt Deploy-Recht"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Monthly transfer",
+  "used": "{{used}} GB used this period",
+  "forecast": "Forecast {{forecast}} GB by {{date}}",
+  "allowance": "Allowance (GB)",
+  "billingDay": "Billing day",
+  "countBoth": "Count incoming too",
+  "save": "Save",
+  "failed": "Could not save the allowance"
+}

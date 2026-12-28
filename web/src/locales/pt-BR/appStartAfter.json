@@ -1,0 +1,11 @@
+{
+  "title": "Iniciar depois de",
+  "description": "Após uma reinicialização, este app espera até que estes estejam prontos, por até {{seconds}} segundos, e então inicia mesmo assim.",
+  "empty": "Ainda não há outros apps ou bancos de dados.",
+  "state": {
+    "stopped": "parado",
+    "missing": "ausente"
+  },
+  "saved": "Ordem de inicialização salva",
+  "failed": "Falha ao alterar a ordem de inicialização"
+}

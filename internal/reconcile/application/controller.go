@@ -2175,7 +2175,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	hasAppIntegrations := c.appIntegrations != nil
 	hasBucketBindings := c.bucketBindings != nil
 	hasDatabaseEnv := len(desired.DatabaseEnv) > 0 || desired.DatabaseAttachment != nil
-	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil && c.appEmailEnv == nil && c.brokerSrc == nil && releasedViewOf(ctx) == nil {
+	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil && c.appEmailEnv == nil && c.brokerSrc == nil && releasedViewOf(ctx) == nil && !hasAppRefs(desired.Env) {
 		return desired.Env, nil
 	}
 
@@ -2241,6 +2241,9 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	}
 	for k, v := range desired.Env {
 		env[k] = v
+	}
+	if err := c.expandAppRefs(ctx, desired, env); err != nil {
+		return nil, fmt.Errorf("resolve app references: %w", err)
 	}
 
 	if len(desired.SecretEnv) > 0 {
@@ -2553,6 +2556,9 @@ func (c *Controller) resolveDatabaseEnv(ctx context.Context, desired *store.Desi
 	env := make(map[string]string, len(desired.DatabaseEnv)+1)
 	for envVar, ref := range desired.DatabaseEnv {
 		value, err := c.resolveEnvRef(ctx, desired, ref.Database, ref.Field, ref.Instance)
+		if err == nil && ref.Login != "" {
+			value, err = c.asLinkLogin(ctx, ref, value)
+		}
 		if err != nil {
 			return nil, fmt.Errorf("env var %q: %w", envVar, err)
 		}
@@ -2806,6 +2812,14 @@ func (c *Controller) resolveDatabaseURL(ctx context.Context, dbName, engine, hos
 			scheme = "tls"
 		}
 		u := url.URL{Scheme: scheme, User: url.UserPassword(dbName, password), Host: fmt.Sprintf("%s:%d", host, port)}
+		return u.String(), nil
+	}
+	if engine == store.EngineRabbitMQ {
+		password, err := c.resolveDatabasePassword(ctx, dbName, engine)
+		if err != nil {
+			return "", err
+		}
+		u := url.URL{Scheme: "amqp", User: url.UserPassword(dbName, password), Host: fmt.Sprintf("%s:%d", host, port)}
 		return u.String(), nil
 	}
 	if store.IsSearchEngine(engine) {

@@ -1,4 +1,8 @@
 {
+  "prPreviews": {
+    "title": "Pull-Request-Vorschauen",
+    "ownKv": "Eigener KV-Speicher"
+  },
   "title": "Funktionen",
   "description": "Kleine Handler, die im Leerlauf nichts kosten. Eine Funktion schläft nach einer ruhigen Phase ein, und die nächste Anfrage weckt sie und wartet auf die Antwort.",
   "triggers": {

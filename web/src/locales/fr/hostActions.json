@@ -1,0 +1,40 @@
+{
+  "title": "Actions serveur",
+  "description": "Modifications root de ce serveur. Prévisualisez, puis confirmez.",
+  "unavailable": "Indisponible ici : {{reason}}",
+  "loadError": "Impossible de charger les actions serveur.",
+  "failed": "La modification a échoué.",
+  "done": "Terminé.",
+  "preview": "Aperçu",
+  "confirmBody": "Ceci modifie le serveur lui-même. Les applications en cours peuvent être touchées.",
+  "stepUp": "Confirmez votre identité pour modifier le serveur.",
+  "power": {
+    "title": "Redémarrer ou éteindre",
+    "delay": "Délai en minutes",
+    "reboot": "Redémarrer le serveur",
+    "shutdown": "Éteindre le serveur",
+    "cancel": "Annuler",
+    "scheduled": {
+      "reboot": "Un redémarrage est prévu le {{at}}.",
+      "shutdown": "Une extinction est prévue le {{at}}."
+    }
+  },
+  "ssh": {
+    "title": "Connexion SSH par mot de passe",
+    "apply": "Désactiver le mot de passe",
+    "pending": "Ouvrez un nouveau terminal, connectez-vous avec votre clé puis conservez la modification. Sinon elle est annulée automatiquement.",
+    "keep": "Conserver",
+    "undo": "Annuler la modification",
+    "applied": "Le durcissement de la connexion par mot de passe est actif.",
+    "keys": "Comptes avec une clé : {{accounts}}"
+  },
+  "docker": {
+    "configFile": "daemon.json",
+    "title": "Réglages Docker",
+    "liveRestore": "Garder les conteneurs actifs pendant le redémarrage de Docker",
+    "nofile": "Limite de fichiers ouverts",
+    "apply": "Appliquer",
+    "revert": "Restaurer les réglages précédents",
+    "restartNeeded": "La limite de fichiers s'applique après le prochain redémarrage de Docker."
+  }
+}

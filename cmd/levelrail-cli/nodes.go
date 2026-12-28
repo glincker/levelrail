@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"os"
 )
 
 // Routes are AbilityRoot-gated server-side, so the token must carry the root ability.
@@ -19,6 +20,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return exitOK
 	case "list":
 		return runNodesList(prog, rest, stdout, stderr, lookupEnv)
+	case "bmc":
+		return runNodesBMC(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "get":
 		return runNodesGet(prog, rest, stdout, stderr, lookupEnv)
 	case "delete":
@@ -69,6 +72,12 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesPatch(prog, rest, stdout, stderr, lookupEnv)
 	case "patch-batch":
 		return runNodesPatchBatch(prog, rest, stdout, stderr, lookupEnv) // alias of "nodes patch batch"
+	case "disk-grow":
+		return runNodesDiskGrow(prog, rest, stdout, stderr, lookupEnv)
+	case "patch-window":
+		return runNodesPatchWindow(prog, rest, stdout, stderr, lookupEnv)
+	case "gpu-setup":
+		return runNodesGPUSetup(prog, rest, stdout, stderr, lookupEnv)
 	case "os-updates":
 		return runNodesOSUpdates(prog, rest, stdout, stderr, lookupEnv)
 	case "hardware":
@@ -89,6 +98,30 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesThresholds(prog, rest, stdout, stderr, lookupEnv)
 	case "pressure":
 		return runNodesPressure(prog, rest, stdout, stderr, lookupEnv)
+	case "io":
+		return runNodesIO(prog, rest, stdout, stderr, lookupEnv)
+	case "kernel-events":
+		return runNodesKernelEvents(prog, rest, stdout, stderr, lookupEnv)
+	case "disks":
+		return runNodesDisks(prog, rest, stdout, stderr, lookupEnv)
+	case "add-disk":
+		return runNodesAddDisk(prog, rest, stdout, stderr, lookupEnv)
+	case "patch-safety":
+		return runNodesPatchSafety(prog, rest, stdout, stderr, lookupEnv)
+	case "runtime-update":
+		return runNodesRuntimeUpdate(prog, rest, stdout, stderr, lookupEnv)
+	case "apply-settings":
+		return runNodesProfileCopy(prog, rest, stdout, stderr, lookupEnv)
+	case "storage-pools":
+		return runNodesStoragePools(prog, rest, stdout, stderr, lookupEnv)
+	case "threats":
+		return runNodesThreats(prog, rest, stdout, stderr, lookupEnv)
+	case "accounts":
+		return runNodesAccounts(prog, rest, stdout, stderr, lookupEnv)
+	case "gpu-metrics":
+		return runNodesGPUMetrics(prog, rest, stdout, stderr, lookupEnv)
+	case "transfer":
+		return runNodesTransfer(prog, rest, stdout, stderr, lookupEnv)
 	case "resource-usage":
 		return runNodesResourceUsage(prog, rest, stdout, stderr, lookupEnv)
 	case "capacity-forecast":
@@ -198,6 +231,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes add [--name N] [--provider P --region R --zone Z] [--mesh] [--preflight]   print a one-command join for a new server (single-use token)
   %[1]s nodes preflight <id-or-name> [--wait]                       show a node's detected labels and preflight checks with fixes
   %[1]s nodes domains                                               capacity per provider, region and zone, and single-domain warnings
+  %[1]s nodes bmc <node> [flags]                                    power, sensors and event log of the management controller
   %[1]s nodes get <id> [flags]                                      show one node
   %[1]s nodes delete <id> [flags]                                    delete a node (fails if it still has placements, drain first)
   %[1]s nodes import --provider NAME --instance-id ID [--name N] [--mesh]   mint a join token for an existing cloud instance, nothing on the instance is changed

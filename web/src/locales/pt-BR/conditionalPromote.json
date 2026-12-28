@@ -1,0 +1,8 @@
+{
+  "title": "Promover depois, somente se continuar saudável",
+  "when": "Quando",
+  "healthy": "Saudável por pelo menos (minutos)",
+  "submit": "Agendar",
+  "done": "Agendado. Será cancelado e informado se o app ficar instável ou receber um novo deploy.",
+  "past": "Escolha um horário no futuro."
+}

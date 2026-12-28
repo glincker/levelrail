@@ -168,6 +168,12 @@
       "what": "Dê à sua ferramenta de IA um token limitado para ler este servidor e ajudar.",
       "why": "Seu agente explica falhas e prepara mudanças dentro dos limites que você definir.",
       "cta": "Conectar um agente"
+    },
+    "onboarding": {
+      "title": "Concluir a integração",
+      "what": "Percorra a configuração rápida da sua conta.",
+      "why": "Ela define suas preferências e mostra o que este servidor faz.",
+      "cta": "Abrir a integração"
     }
   },
   "chip": {

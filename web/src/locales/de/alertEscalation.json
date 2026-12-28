@@ -1,0 +1,8 @@
+{
+  "channelLabel": "An Kanal eskalieren",
+  "channelNone": "Keine Eskalation",
+  "afterLabel": "Wenn ungelesen nach (Minuten)",
+  "afterHint": "Sendet den Alert auch an diesen Kanal, wenn ihn niemand rechtzeitig im Posteingang liest.",
+  "invalidAfter": "Geben Sie eine ganze Anzahl Minuten größer als null ein.",
+  "needBoth": "Wählen Sie Kanal und Verzögerung zusammen oder leeren Sie beide."
+}

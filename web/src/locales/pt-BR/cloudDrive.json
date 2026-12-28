@@ -1,0 +1,26 @@
+{
+  "open": "Conectar drive na nuvem",
+  "title": "Conectar um drive na nuvem",
+  "subtitle": "Use Google Drive, Dropbox ou OneDrive como destino de backup, com seu próprio app OAuth.",
+  "provider": "Provedor",
+  "name": "Nome do destino",
+  "folder": "Pasta (padrão: backups)",
+  "clientId": "ID do cliente",
+  "clientSecret": "Segredo do cliente",
+  "start": "Entrar",
+  "approve": "Abrir a página de aprovação",
+  "enterCode": "Digite este código lá:",
+  "pasteCode": "Cole o código mostrado lá",
+  "pending": "Ainda não aprovado. Aprove e tente novamente.",
+  "finish": "Já aprovei",
+  "connected": "Drive na nuvem conectado",
+  "help": {
+    "gdrive": "No Google Cloud, ative a API do Drive e crie um cliente OAuth do tipo TVs e dispositivos de entrada limitada. Publique o app, ou o login expira após 7 dias.",
+    "dropbox": "No Dropbox App Console, crie um app com escopo, acesso à pasta do app e permissões de leitura e gravação de arquivos.",
+    "onedrive": "No Microsoft Entra, registre um app, permita fluxos de cliente público e adicione a permissão Files.ReadWrite.AppFolder. Nenhum segredo de cliente é necessário."
+  },
+  "reconnect": "Reconectar",
+  "reconnectTitle": "Reconectar {{name}}",
+  "rename": "Renomear",
+  "renameSave": "Salvar nome"
+}

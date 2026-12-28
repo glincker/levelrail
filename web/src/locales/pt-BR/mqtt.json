@@ -1,0 +1,16 @@
+{
+  "title": "MQTT e Home Assistant",
+  "description": "Publique o estado de servidores, apps, backups e nobreak. O Home Assistant descobre os sensores sozinho.",
+  "keywords": "mqtt home assistant broker sensor",
+  "on": "Publicando",
+  "off": "Desligado",
+  "entities": "{{count}} sensores",
+  "published": "Última publicação {{when}}",
+  "password": "Senha do broker",
+  "passwordSet": "Senha definida, digite para trocar",
+  "save": "Salvar",
+  "saved": "Salvo",
+  "publish": "Publicar agora",
+  "failed": "Não foi possível concluir",
+  "preview": "Tópicos de estado"
+}

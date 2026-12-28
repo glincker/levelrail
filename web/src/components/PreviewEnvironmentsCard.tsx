@@ -20,6 +20,7 @@ import { InfoTip, RelativeTime } from './kit'
 import { ApprovePreviewDialog } from './ApprovePreviewDialog'
 import { ExtendPreviewButton } from './ExtendPreviewButton'
 import { PreviewRunControls } from './PreviewRunControls'
+import { PreviewReplayDialog } from './PreviewReplayDialog'
 import { PreviewLogsLink } from './PreviewLogsLink'
 import { PreviewMailLink } from './PreviewMailLink'
 import { PreviewRemovalRetry } from './PreviewRemovalRetry'
@@ -520,6 +521,17 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                         appName={app.name}
                         prNumber={preview.pr_number}
                         stopped={preview.stopped === true}
+                        resetTarget={
+                          preview.ephemeral_databases?.length
+                            ? preview.preview_app_id
+                            : undefined
+                        }
+                      />
+                    ) : null}
+                    {preview.status === 'active' && preview.domain ? (
+                      <PreviewReplayDialog
+                        appName={app.name}
+                        prNumber={preview.pr_number}
                       />
                     ) : null}
                     {preview.state === 'removal_failed' ? null : (

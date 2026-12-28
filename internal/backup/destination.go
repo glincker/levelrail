@@ -79,6 +79,9 @@ func withWebDAVExtras(ctx context.Context, secrets SecretsResolver, secretsKey s
 		d.PrivateKey, _ = secrets.Resolve(ctx, secretsKey, "private_key")
 		d.KeyPassphrase, _ = secrets.Resolve(ctx, secretsKey, "key_passphrase")
 	}
+	if d.IsCloudDrive() {
+		d.RefreshToken, _ = secrets.Resolve(ctx, secretsKey, "refresh_token")
+	}
 	if d.IsWebDAV() {
 		if ca, err := secrets.Resolve(ctx, secretsKey, "ca_bundle"); err == nil {
 			d.CABundle = ca

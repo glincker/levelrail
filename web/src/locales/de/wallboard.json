@@ -1,0 +1,19 @@
+{
+  "title": "Wandanzeige",
+  "description": "Ein schreibgeschützter Bildschirm mit dem Zustand von Servern, Apps und Sicherungen. Ohne Anmeldung, ohne Adressen.",
+  "keywords": "wandanzeige tv bildschirm kiosk",
+  "count_one": "{{count}} Link",
+  "count_other": "{{count}} Links",
+  "name": "Name des Bildschirms",
+  "create": "Link erstellen",
+  "once": "Diesen Link jetzt kopieren, er wird nur einmal gezeigt:",
+  "expires": "läuft ab am {{date}}",
+  "revoke": "Widerrufen",
+  "failed": "Das hat nicht geklappt",
+  "invalid": "Dieser Link ist ungültig oder abgelaufen.",
+  "updated": "Aktualisiert {{time}}",
+  "stale": "(Verbindung verloren)",
+  "servers": "Server",
+  "apps": "Apps",
+  "backups": "Sicherungen"
+}

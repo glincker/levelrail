@@ -12,6 +12,8 @@ import { Button } from '../ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { CodeBlock } from '../ui/code-block'
 import { Skeleton } from '../ui/skeleton'
+import { MaintenanceActions } from './MaintenanceActions'
+import { IndexFixButton, IndexFixHistory } from './IndexFixButton'
 
 const SEVERITY_VARIANT = {
   info: 'info',
@@ -55,6 +57,10 @@ function Finding({
       </dl>
       {finding.suggestion ? (
         <p className="text-sm text-muted-foreground">{finding.suggestion}</p>
+      ) : null}
+      <IndexFixButton database={databaseName} finding={finding} />
+      {finding.kind === 'dead_tuples' && finding.object ? (
+        <MaintenanceActions database={databaseName} object={finding.object} />
       ) : null}
       {finding.kind === 'connections_near_limit' ? (
         <Button
@@ -134,6 +140,7 @@ export function AdvisorFindings({ databaseName }: { databaseName: string }) {
         {data?.truncated ? (
           <p className="text-sm text-muted-foreground">{t('truncated')}</p>
         ) : null}
+        <IndexFixHistory database={databaseName} />
       </CardContent>
     </Card>
   )

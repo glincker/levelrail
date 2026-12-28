@@ -39,7 +39,10 @@
   "credential": {
     "pihole": "Пароль приложения",
     "adguard": "Пароль",
-    "technitium": "Токен API"
+    "technitium": "Токен API",
+    "opnsense": "Секрет API (имя пользователя: ключ API)",
+    "mikrotik": "Пароль",
+    "unifi": "API-ключ"
   },
   "confirm": {
     "connect": "Подключить и добавить имена",

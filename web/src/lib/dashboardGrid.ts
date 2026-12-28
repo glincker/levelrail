@@ -36,6 +36,7 @@ export const WIDGET_TYPES: WidgetType[] = [
   'certs_expiring',
   'backup_runs',
   'cloud_resources',
+  'saved_query',
 ]
 
 export const WIDGET_SIZES: WidgetSize[] = ['S', 'M', 'L']
@@ -49,6 +50,7 @@ export const WIDGET_TARGETS: Partial<Record<WidgetType, TargetKind[]>> = {
   deploy_timeline: ['app'],
   alert_status: ['app'],
   node_capacity: ['node'],
+  saved_query: ['database'],
 }
 
 export const APP_METRICS = [

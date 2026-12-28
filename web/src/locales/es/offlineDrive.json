@@ -1,0 +1,11 @@
+{
+  "title": "Unidad de copias",
+  "unset": "No hay carpeta configurada. Monta una unidad USB y define la carpeta de la unidad de copias en los ajustes.",
+  "ready": "La unidad está conectada con {{count}} copias.",
+  "unapproved": "Hay una unidad, pero aún no está aprobada.",
+  "absent": "No hay ninguna unidad montada.",
+  "lastSeen": "Vista por última vez {{when}}",
+  "sync": "Copiar ahora",
+  "requested": "Copia solicitada",
+  "approve": "Usar esta unidad"
+}

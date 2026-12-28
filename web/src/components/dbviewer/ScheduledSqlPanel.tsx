@@ -28,6 +28,7 @@ import {
 } from '../../queries/sqlSchedules'
 import { ScheduleSqlDialog } from './ScheduleSqlDialog'
 import { SqlRunBadge, SqlRunHistory } from './SqlRunHistory'
+import { SqlReportButton } from '../databases/SqlReportFields'
 
 /** The scheduled statements of this database: last result, next run, why one paused, and its runs. */
 export function ScheduledSqlPanel({
@@ -177,6 +178,9 @@ function ScheduleRow({
           >
             {t('sqlSchedules:history')}
           </Button>
+          {isRoot && !s.writes ? (
+            <SqlReportButton databaseName={databaseName} scheduleId={s.id} />
+          ) : null}
           {mayChange && !inDoubt ? (
             <Button
               type="button"

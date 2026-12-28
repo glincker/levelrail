@@ -42,11 +42,13 @@ const EXPIRY_KEYS: Record<
 /** CreateUserDialog creates a login with a privilege preset; the generated password is handed to onCreated once. */
 export function CreateUserDialog({
   databaseName,
+  engine = 'postgres',
   open,
   onOpenChange,
   onCreated,
 }: {
   databaseName: string
+  engine?: string
   open: boolean
   onOpenChange: (open: boolean) => void
   onCreated: (credential: DatabaseCredential) => void
@@ -70,6 +72,9 @@ export function CreateUserDialog({
         )
   const nameValid = name !== '' && !problem
   const limitNum = Number(limit)
+  // Only Postgres expires a login itself; key and document stores cannot cap connections.
+  const canExpire = engine === 'postgres'
+  const canLimit = ['postgres', 'mysql', 'mariadb'].includes(engine)
   const limitValid = Number.isInteger(limitNum) && limitNum >= 0
 
   function submit() {
@@ -152,36 +157,40 @@ export function CreateUserDialog({
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="db-user-limit">{t('create.limit')}</Label>
-              <Input
-                id="db-user-limit"
-                inputMode="numeric"
-                value={limit}
-                onChange={(e) => setLimit(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t('create.limitHint')}
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="db-user-expiry">{t('create.expiry')}</Label>
-              <Select
-                value={expiry}
-                onValueChange={(v) => setExpiry(v as ExpiryDays)}
-              >
-                <SelectTrigger id="db-user-expiry" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {EXPIRY_DAYS.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {t(`create.${EXPIRY_KEYS[d]}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {canLimit ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="db-user-limit">{t('create.limit')}</Label>
+                <Input
+                  id="db-user-limit"
+                  inputMode="numeric"
+                  value={limit}
+                  onChange={(e) => setLimit(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('create.limitHint')}
+                </p>
+              </div>
+            ) : null}
+            {canExpire ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="db-user-expiry">{t('create.expiry')}</Label>
+                <Select
+                  value={expiry}
+                  onValueChange={(v) => setExpiry(v as ExpiryDays)}
+                >
+                  <SelectTrigger id="db-user-expiry" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EXPIRY_DAYS.map((d) => (
+                      <SelectItem key={d} value={d}>
+                        {t(`create.${EXPIRY_KEYS[d]}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
           </div>
         </div>
         <ModalFooter>

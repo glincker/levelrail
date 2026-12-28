@@ -268,7 +268,9 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	}
 	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name, previousServices)
 	file.PublicURL = rt.publicURLFunc(r.Context())
-	if missing := compose.MissingRequired(file, file.InterpVars); len(missing) > 0 {
+	missing := compose.MissingRequired(file, file.InterpVars)
+	missing = append(missing, fillComposeSourced(name, file, previousServices, opts)...)
+	if len(missing) > 0 {
 		names := make([]string, len(missing))
 		for i, m := range missing {
 			names[i] = m.Name
@@ -283,6 +285,14 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		if err := rt.dropComposeVariables(r.Context(), name); err != nil {
 			rt.internalError(w, "api: deploy compose: clear old variables failed", err, slog.String("name", name))
 			return composeDeployResponse{}, false
+		}
+	}
+	if opts.preview == nil && !opts.isTrial && opts.source != store.ComposeRevisionSourceRollback {
+		for _, key := range slices.Sorted(maps.Keys(file.Services)) {
+			if err := rt.checkExternalGate(r.Context(), name+"-"+key, "", file.Services[key].Image, ""); err != nil {
+				writeError(w, http.StatusConflict, key+": "+err.Error())
+				return composeDeployResponse{}, false
+			}
 		}
 	}
 	pending := &pendingComposeSecrets{rt: rt}
@@ -313,6 +323,11 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		secretEnv[key] = append(secretEnv[key], names...)
 	}
 	applyDatabaseLinks(name, services, previousServices, opts.databaseLinks)
+	// Before every gate, so quota and protection see the sizes that will run.
+	if err := rt.applyComposeOverrides(r.Context(), name, services); err != nil {
+		rt.internalError(w, "api: deploy compose: load service overrides failed", err, slog.String("name", name))
+		return composeDeployResponse{}, false
+	}
 	builtHere, err := rt.pinBuiltImages(r.Context(), services, opts.built)
 	if err != nil {
 		rt.internalError(w, "api: deploy compose: look up built images failed", err, slog.String("name", name))

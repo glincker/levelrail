@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createTestQueryClient } from '../../test/testQueryClient'
 import { I18nextProvider } from 'react-i18next'
 import i18n from '../../i18n'
 import { ApiError } from '../../lib/apiError'
@@ -28,9 +30,11 @@ vi.mock('../../queries/databaseAdvisor', async (load) => ({
 
 const view = () =>
   render(
-    <I18nextProvider i18n={i18n}>
-      <AdvisorFindings databaseName="main" />
-    </I18nextProvider>,
+    <QueryClientProvider client={createTestQueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <AdvisorFindings databaseName="main" />
+      </I18nextProvider>
+    </QueryClientProvider>,
   )
 
 describe('AdvisorFindings', () => {

@@ -1,4 +1,8 @@
 {
+  "prPreviews": {
+    "title": "Prévias de pull requests",
+    "ownKv": "Armazenamento KV próprio"
+  },
   "title": "Functions",
   "description": "Pequenos handlers que não custam nada quando ociosos. Uma function dorme após um período sem uso e a próxima requisição a acorda e espera pela resposta.",
   "triggers": {

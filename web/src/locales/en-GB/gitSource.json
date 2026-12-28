@@ -23,5 +23,16 @@
       "deploy_paths": "Deploy paths",
       "paths_ignored": "Ignored paths"
     }
+  },
+  "testGate": {
+    "action": "Run tests before deploys",
+    "checking": "Looking for tests",
+    "gated": "Deploys wait for the test pipeline.",
+    "found": "Tests found in {{file}}. This pipeline would run them.",
+    "store": "Save pipeline",
+    "storeAndGate": "Save and hold deploys until it passes",
+    "pullRequest": "Open a pull request with the file",
+    "gate": "Hold deploys until the test passes",
+    "opened": "Pull request #{{number}} opened"
   }
 }

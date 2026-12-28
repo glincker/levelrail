@@ -818,6 +818,12 @@
   },
   "buildLog": "ビルドログを見る",
   "k8sImport": {
+    "clusterTitle": "または接続済みクラスターから選択",
+    "cluster": "クラスター",
+    "namespace": "名前空間",
+    "deployments": "Deployment",
+    "clusterEmpty": "この名前空間にインポートできる Deployment はありません。",
+    "clusterMore": "さらに読み込む",
     "label": "Kubernetes マニフェスト (YAML)",
     "file": "またはファイルを選択",
     "preview": "プレビュー",

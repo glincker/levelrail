@@ -2,15 +2,20 @@ package compose
 
 import (
 	"fmt"
+	"maps"
 	"math"
+	"regexp"
 	"runtime"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/spec"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // stringList accepts a single string or a list, as tmpfs: and dns: do.
@@ -98,6 +103,9 @@ func runtimeFromService(svc Service) (*spec.RuntimeOptions, []string, error) {
 		DNS: svc.DNS, Sysctls: svc.Sysctls, PidsLimit: svc.PidsLimit,
 		Platform:      strings.ToLower(strings.TrimSpace(svc.Platform)),
 		VolumeOverlap: svc.VolumeOverlap,
+		StopSignal:    strings.ToUpper(strings.TrimSpace(svc.StopSignal)),
+		TTY:           svc.TTY, StdinOpen: svc.StdinOpen,
+		MemoryReservation: string(svc.MemReservation),
 	}
 	for _, t := range svc.Tmpfs {
 		r.Tmpfs = append(r.Tmpfs, spec.NormalizeTmpfs(t))
@@ -110,6 +118,20 @@ func runtimeFromService(svc Service) (*spec.RuntimeOptions, []string, error) {
 		r.ReadOnly = &on
 	}
 	var warns []string
+	if r.MemoryReservation == "" && svc.Deploy != nil {
+		r.MemoryReservation = string(svc.Deploy.Resources.Reservations.Memory)
+	}
+	if svc.CPUShares != "" {
+		n, err := strconv.Atoi(string(svc.CPUShares))
+		if err != nil {
+			warns = append(warns, "cpu_shares: not applied, expected a whole number")
+		}
+		r.CPUShares = n
+	}
+	if l := svc.Logging; l != nil {
+		opts, lw := logOptions(*l)
+		r.Logging, warns = opts, append(warns, lw...)
+	}
 	if svc.StopGracePeriod != "" {
 		d, err := time.ParseDuration(svc.StopGracePeriod)
 		if err != nil || d < 0 {
@@ -128,6 +150,80 @@ func runtimeFromService(svc Service) (*spec.RuntimeOptions, []string, error) {
 	}
 	out, more, err := r.Sanitize()
 	return out, append(warns, more...), err
+}
+
+// rawLogging is logging:, of which only the file size limits carry over.
+type rawLogging struct {
+	Driver  string            `yaml:"driver"`
+	Options map[string]string `yaml:"options"`
+}
+
+func logOptions(l rawLogging) (*spec.LogOptions, []string) {
+	if l.Driver != "" && l.Driver != "json-file" && l.Driver != "local" {
+		return nil, []string{"logging: not applied, only the json-file and local drivers can be read by the platform"}
+	}
+	out := &spec.LogOptions{Driver: l.Driver}
+	var warns []string
+	for _, k := range slices.Sorted(maps.Keys(l.Options)) {
+		v := l.Options[k]
+		switch k {
+		case "max-size":
+			out.MaxSize = v
+		case "max-file":
+			n, err := strconv.Atoi(v)
+			if err != nil || n < 1 {
+				warns = append(warns, "logging.options.max-file: not applied, expected a positive number")
+				continue
+			}
+			out.MaxFiles = n
+		default:
+			warns = append(warns, "logging.options."+k+": not applied")
+		}
+	}
+	if *out == (spec.LogOptions{}) {
+		return nil, warns
+	}
+	return out, warns
+}
+
+var cpusetPattern = regexp.MustCompile(`^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$`)
+
+// applyCPUSet pins through the app's own resource setting, which the dashboard also edits.
+func applyCPUSet(d *store.DesiredService, raw yamlScalarString) []string {
+	set := strings.ReplaceAll(string(raw), " ", "")
+	if set == "" {
+		return nil
+	}
+	if !cpusetPattern.MatchString(set) {
+		return []string{"cpuset: not applied, expected a list such as 0,1 or 0-3"}
+	}
+	if d.Resources == nil {
+		d.Resources = &store.ServiceResources{}
+	}
+	d.Resources.CPUSetCPUs = set
+	return nil
+}
+
+// appliedRuntimeKeys names the keys a preview should report as carried through.
+func appliedRuntimeKeys(svc Service) []string {
+	var out []string
+	for _, k := range []struct {
+		name string
+		set  bool
+	}{
+		{"stop_signal", svc.StopSignal != ""},
+		{"tty", svc.TTY},
+		{"stdin_open", svc.StdinOpen},
+		{"logging", svc.Logging != nil},
+		{"mem_reservation", svc.MemReservation != "" || (svc.Deploy != nil && svc.Deploy.Resources.Reservations.Memory != "")},
+		{"cpu_shares", svc.CPUShares != ""},
+		{"cpuset", svc.CPUSet != ""},
+	} {
+		if k.set {
+			out = append(out, k.name)
+		}
+	}
+	return out
 }
 
 // emulationWarning flags a platform that differs from this host, which runs only with

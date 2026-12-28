@@ -623,6 +623,7 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 
 func deployUploadUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s deploy [path] --build-local [--app A] [--file F] [--dry-run] [--json]   build on this computer
   %[1]s deploy [dir] [flags]
 
 Uploads a directory from this computer, builds it on the control plane and

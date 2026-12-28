@@ -1,0 +1,4 @@
+{
+  "label": "Reconstruir toda semana (sem cache)",
+  "next": "Próxima reconstrução {{when}}"
+}

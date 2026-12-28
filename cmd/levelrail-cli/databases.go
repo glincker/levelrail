@@ -31,6 +31,16 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesAdopt(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
 	case "import-hosted":
 		return runDatabasesImportHosted(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
+	case "schema-history":
+		return runDatabasesSchemaHistory(prog, rest, stdout, stderr, lookupEnv)
+	case "query-chart":
+		return runDatabasesQueryChart(prog, rest, stdout, stderr, lookupEnv)
+	case "sql-report":
+		return runDatabasesSQLReport(prog, rest, stdout, stderr, lookupEnv)
+	case "from-sqlite":
+		return runDatabasesFromSqlite(prog, rest, stdout, stderr, lookupEnv)
+	case "external-backups":
+		return runDatabasesExternalBackups(prog, rest, stdout, stderr, lookupEnv)
 	case "probe":
 		return runDatabasesProbe(prog, rest, stdout, stderr, lookupEnv)
 	case "notes":
@@ -99,6 +109,12 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesParity(prog, sub, rest, stdout, stderr, lookupEnv)
 	case "pending-settings":
 		return runDatabasesPendingSettings(prog, rest, stdout, stderr, lookupEnv)
+	case "drill-assert":
+		return runDatabasesDrillAssert(prog, rest, stdout, stderr, lookupEnv)
+	case "maintain":
+		return runDatabasesMaintain(prog, rest, stdout, stderr, lookupEnv)
+	case "link-login":
+		return runDatabasesLinkLogin(prog, rest, stdout, stderr, lookupEnv)
 	case "pooler":
 		return runDatabasesPooler(prog, rest, stdout, stderr, lookupEnv)
 	case "collation":
@@ -145,6 +161,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesSessions(prog, rest, stdout, stderr, lookupEnv)
 	case "unblock":
 		return runDatabasesUnblock(prog, rest, stdout, stderr, lookupEnv)
+	case "index-fix":
+		return runDatabasesIndexFix(prog, rest, stdout, stderr, lookupEnv)
 	case "advisor":
 		return runDatabasesAdvisor(prog, rest, stdout, stderr, lookupEnv)
 	case "explorer":
@@ -230,6 +248,11 @@ func databasesUsage(prog string) string {
   %[1]s databases switch <from> <to> [--app NAME[:VAR]]... [--dry-run] [flags]  move apps to another database, such as a restored copy
   %[1]s databases retire <name> [--dry-run] [flags]  back up and stop a database that has no known use, never deletes it
   %[1]s databases probe <name> [flags]  re-check an external database's connectivity
+  %[1]s databases schema-history <name>     schema changes and the deploys before them
+  %[1]s databases query-chart <name> <id>    print a saved query's cached result
+  %[1]s databases sql-report <name> <id>     send a scheduled query's result to a channel
+  %[1]s databases from-sqlite <app> [flags]  move an app's SQLite file into Postgres
+  %[1]s databases external-backups <name> [flags]  back up, schedule and restore-test an external database
   %[1]s databases import-csv <name> [<schema>.]<table> --in FILE|- [--map FILE_COLUMN=TABLE_COLUMN] [--dry-run] [--yes] [flags]  add the rows of a CSV file to a PostgreSQL, MySQL or MariaDB table
   %[1]s databases import-hosted <name> (--from-env VAR | --from-stdin) [--writes-frozen] [--allow-large] [--create-missing-roles] [--dry-run] [flags]  copy a hosted Postgres (Heroku) into this database
   %[1]s databases list [flags]         list databases
@@ -270,6 +293,7 @@ func databasesUsage(prog string) string {
   %[1]s databases engine-stats <name> [flags]  live counts for a search engine or Memcached database
   %[1]s databases diff <database> <other> [--sql] [--exit-code] [flags]  compare two PostgreSQL schemas and print the SQL that makes the first match the second (never run)
   %[1]s databases lint [--dialect mysql] [--fail-on warn|critical] <file.sql ...|->  check migration SQL locally for data loss and locking
+  %[1]s databases index-fix <name> [--drop <index>|--add|--undo <id>]   apply or undo an index change
   %[1]s databases advisor <name> [--severity warn] [--sql] [--refresh] [flags]  read-only Postgres performance findings and suggested fixes, --sql prints only the SQL (needs query access)
   %[1]s databases explorer capabilities <name> [flags]  which explorer features the engine supports and the viewer limits
   %[1]s databases dynamo tables|query|scan <name> ...  read-only DynamoDB local tables and items

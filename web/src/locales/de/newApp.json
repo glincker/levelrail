@@ -827,6 +827,12 @@
   },
   "buildLog": "Build-Log ansehen",
   "k8sImport": {
+    "clusterTitle": "Oder aus einem verbundenen Cluster wählen",
+    "cluster": "Cluster",
+    "namespace": "Namespace",
+    "deployments": "Deployments",
+    "clusterEmpty": "In diesem Namespace gibt es keine Deployments zum Importieren.",
+    "clusterMore": "Mehr laden",
     "label": "Kubernetes-Manifeste (YAML)",
     "file": "Oder eine Datei wählen",
     "preview": "Vorschau",

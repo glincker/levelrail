@@ -67,6 +67,8 @@ func runLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAPICmd(prog, logsSearchCommand(), rest, stdout, stderr, lookupEnv)
 	case "find":
 		return runAPICmd(prog, logsFindCommand(), rest, stdout, stderr, lookupEnv)
+	case "patterns":
+		return runLogsPatterns(prog, args[1:], stdout, stderr, lookupEnv)
 	case "failure":
 		return runAPICmd(prog, logsFailureCommand(), rest, stdout, stderr, lookupEnv)
 	case "access":

@@ -163,6 +163,10 @@ func (db *DB) DeleteExternalDatabase(ctx context.Context, name string) error {
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrExternalDatabaseNotFound
 	}
+	// Stored dumps and their history outlive the record; only the schedule goes.
+	if _, err := db.ExecContext(ctx, `DELETE FROM external_database_backups WHERE name = ?`, name); err != nil {
+		return fmt.Errorf("store: delete backup schedule of %q: %w", name, err)
+	}
 	return nil
 }
 

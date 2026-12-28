@@ -1,0 +1,18 @@
+{
+  "title": "大屏看板",
+  "description": "只读显示服务器、应用和备份状态。无需登录,不显示地址。",
+  "keywords": "大屏 看板 电视 kiosk",
+  "count_other": "{{count}} 个链接",
+  "name": "屏幕名称",
+  "create": "创建链接",
+  "once": "请立即复制此链接,只显示一次:",
+  "expires": "{{date}} 过期",
+  "revoke": "撤销",
+  "failed": "操作失败",
+  "invalid": "此链接无效或已过期。",
+  "updated": "更新于 {{time}}",
+  "stale": "(连接已断开)",
+  "servers": "服务器",
+  "apps": "应用",
+  "backups": "备份"
+}

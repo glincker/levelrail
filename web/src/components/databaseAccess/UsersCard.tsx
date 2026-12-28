@@ -274,9 +274,11 @@ function UsersTable({
 /** UsersCard lists the database's roles and offers create, rotate, disable and delete. */
 export function UsersCard({
   databaseName,
+  engine,
   onCredential,
 }: {
   databaseName: string
+  engine?: string
   onCredential: (c: DatabaseCredential) => void
 }) {
   const { t } = useTranslation('databaseAccess')
@@ -344,6 +346,7 @@ export function UsersCard({
       </DataTableCard>
       <CreateUserDialog
         databaseName={databaseName}
+        engine={engine}
         open={creating}
         onOpenChange={setCreating}
         onCreated={onCredential}

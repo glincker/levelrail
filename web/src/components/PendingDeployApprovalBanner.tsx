@@ -1,5 +1,5 @@
 import { ApprovalRemoves } from './apps/ApprovalRemoves'
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { deployAttemptsQueryOptions } from '../queries/deployAttempts'
@@ -23,6 +23,8 @@ import { ApprovalComposeChange } from './deploy/ApprovalComposeChange'
 import { PromoteVulnNotice } from './PromoteVulnNotice'
 import { canDecideApproval } from '../lib/deployApprovalStatus'
 import type { DeployApprovalResource } from '../types/deployApproval'
+
+const SbomDiffCard = lazy(() => import('./deploy/SbomDiffCard'))
 
 // PendingDeployApprovalBanner surfaces a blocked deploy/promote directly
 // on the app it targets, not just in the /approvals queue: the
@@ -230,6 +232,15 @@ export function DeployApprovalNotice({
           <ApprovalComposeChange approval={approval} />
           {approval.vulnerabilities ? (
             <PromoteVulnNotice vuln={approval.vulnerabilities} />
+          ) : null}
+          {approval.action === 'deploy' || approval.action === 'promote' ? (
+            <Suspense fallback={null}>
+              <SbomDiffCard
+                appName={approval.source_service_name || appName}
+                against={appName}
+                image={approval.image}
+              />
+            </Suspense>
           ) : null}
           {(approval.approvals_required ?? 0) > 1 ? (
             <p className="text-muted-foreground">

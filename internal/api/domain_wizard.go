@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
@@ -111,6 +112,10 @@ func (rt *Router) activeDNSProvider(ctx context.Context) string {
 		if cred, err := rt.dnsTokenCredential(ctx, name); err == nil && cred != "" {
 			return name
 		}
+	}
+	// A hub-only Cloudflare connection already writes records and DNS-01, so it counts too.
+	if rt.hubTokenFallback(ctx, cloudflarehub.FeatureDNS) != "" {
+		return dnsProviderCloudflare
 	}
 	return dnsProviderNone
 }

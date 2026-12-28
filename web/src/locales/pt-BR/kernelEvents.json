@@ -1,0 +1,11 @@
+{
+  "title": "Falhas do kernel",
+  "kind": {
+    "oom_kill": "Encerrado por falta de memória",
+    "disk_error": "Erro de disco",
+    "read_only_remount": "Sistema de arquivos somente leitura"
+  },
+  "seen_one": "Visto {{count}} vez",
+  "seen_other": "Visto {{count}} vezes",
+  "seen_many": "Visto {{count}} vezes"
+}

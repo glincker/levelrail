@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/syslogin"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -17,6 +18,7 @@ const (
 	logSourceApp  = "app"
 	logSourceNode = "node"
 	logSourceHub  = "hub"
+	logSourceLAN  = "syslog"
 )
 
 // parseLogSources reads repeated ?source=, defaulting to apps. Asking a
@@ -28,20 +30,34 @@ func (rt *Router) parseLogSources(r *http.Request) (map[string]bool, error) {
 		for _, s := range strings.Split(raw, ",") {
 			switch s = strings.TrimSpace(s); s {
 			case "":
-			case logSourceApp, logSourceNode, logSourceHub:
+			case logSourceApp, logSourceNode, logSourceHub, logSourceLAN:
 				out[s] = true
 			default:
-				return nil, fmt.Errorf("source must be one of app, node, hub")
+				return nil, fmt.Errorf("source must be one of app, node, hub, syslog")
 			}
 		}
 	}
 	if len(out) == 0 {
 		out[logSourceApp] = true
 	}
-	if (out[logSourceNode] || out[logSourceHub]) && !rt.callerIsAdmin(r) {
-		return nil, errors.New("node and hub log sources need the root ability")
+	if (out[logSourceNode] || out[logSourceHub] || out[logSourceLAN]) && !rt.callerIsAdmin(r) {
+		return nil, errors.New("node, hub and syslog log sources need the root ability")
 	}
 	return out, nil
+}
+
+// searchSyslog searches lines received from LAN devices, labeled by sender address.
+func (rt *Router) searchSyslog(r *http.Request, from, to time.Time, query, minLevel string) []labeledLog {
+	entries, err := rt.telemetry.QueryLogs(r.Context(), syslogin.ResourceID, from, to, query)
+	if err != nil && len(entries) == 0 {
+		rt.logger.Warn("api: search logs: syslog", slog.String("error", err.Error()))
+		return nil
+	}
+	var out []labeledLog
+	for _, e := range filterLogsByLevel(entries, minLevel) {
+		out = append(out, labeledLog{e.ContainerID, e})
+	}
+	return out
 }
 
 type labeledLog struct {

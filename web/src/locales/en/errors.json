@@ -113,6 +113,12 @@
     "info": "Info",
     "debug": "Debug"
   },
+  "repoIssue": {
+    "open": "Open issue",
+    "view": "Issue #{{number}}",
+    "failed": "Could not open the issue",
+    "pickApp": "Pick an app to open issues on"
+  },
   "detail": {
     "loading": "Loading issue...",
     "stack": "Stack trace",

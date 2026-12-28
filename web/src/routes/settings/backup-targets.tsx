@@ -4,10 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { UploadGlassIcon } from '@thesvg/ui-react'
 import { backupTargetListQueryOptions } from '../../queries/backupTargets'
 import { BackupTargetTable } from '../../components/BackupTargetTable'
+import { TargetForecast } from '../../components/backups/TargetForecast'
+import { HostConfig } from '../../components/backups/HostConfig'
 import { LocalBackupStatusStrip } from '../../components/LocalBackupStatusStrip'
 import { BackupCopiesSection } from '../../components/BackupCopiesSection'
 import { PeerBackupCard } from '../../components/PeerBackupCard'
 import { CreateBackupTargetDialog } from '../../components/CreateBackupTargetDialog'
+import { ConnectCloudDriveDialog } from '../../components/backups/ConnectCloudDriveDialog'
 import { R2BackupTargetDialog } from '../../components/R2BackupTargetDialog'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -50,6 +53,7 @@ function BackupTargetsPage() {
       actions={
         <>
           <R2BackupTargetDialog />
+          <ConnectCloudDriveDialog />
           <CreateBackupTargetDialog />
         </>
       }
@@ -88,6 +92,8 @@ function BackupTargetsPage() {
           </div>
         </SettingsSection>
         <LocalBackupStatusStrip />
+        <HostConfig />
+        {targets.length > 0 ? <TargetForecast targets={targets} /> : null}
         {targets.length > 1 ? <BackupCopiesSection targets={targets} /> : null}
         <PeerBackupCard />
       </SettingsPanelGrid>

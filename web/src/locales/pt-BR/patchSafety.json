@@ -1,0 +1,5 @@
+{
+  "label": "Fazer backup dos bancos antes de aplicar patches",
+  "hint": "O patch só começa se todos os backups derem certo.",
+  "missing": "Sem destino de backup: {{names}}. O patch está bloqueado."
+}

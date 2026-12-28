@@ -1,0 +1,25 @@
+{
+  "title": "Meu commit está no ar?",
+  "label": "SHA do commit, número do PR, branch ou mensagem",
+  "placeholder": "abc1234, #42, main ou algumas palavras",
+  "search": "Buscar",
+  "searching": "Buscando...",
+  "error": "Não foi possível buscar os deploys.",
+  "none": "Nenhum deploy corresponde.",
+  "noEnvironment": "sem ambiente",
+  "liveNow": "No ar: {{sha}}",
+  "promote": "Promover para {{env}}",
+  "state": {
+    "live": "No ar",
+    "replaced": "Substituído",
+    "not_deployed": "Sem deploy aqui",
+    "building": "Compilando",
+    "failed": "Falhou",
+    "held": "Retido",
+    "queued": "Na fila",
+    "awaiting": "Aguardando aprovação",
+    "canceled": "Cancelado",
+    "rolled_back": "Rollback feito",
+    "refused": "Recusado"
+  }
+}

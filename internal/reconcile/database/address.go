@@ -70,6 +70,8 @@ func ContainerPort(engine string) (int, bool) {
 		return dynamoDBContainerPort, true
 	case store.EngineNATS:
 		return natsContainerPort, true
+	case store.EngineRabbitMQ:
+		return rabbitMQContainerPort, true
 	default:
 		return 0, false
 	}
@@ -99,6 +101,8 @@ func PasswordSecretKey(engine string) (key string, ok bool) {
 		return TypesenseAPIKeyEnvKey, true
 	case store.EngineNATS:
 		return NATSPasswordEnvKey, true
+	case store.EngineRabbitMQ:
+		return RabbitMQPasswordEnvKey, true
 	default:
 		return "", false
 	}
@@ -173,7 +177,7 @@ func SupportsField(engine, field string) bool {
 		return ok
 	case "username", "database":
 		// NATS has a login but no named database.
-		if engine == store.EngineNATS {
+		if engine == store.EngineNATS || engine == store.EngineRabbitMQ {
 			return field == "username"
 		}
 		if store.IsRedisFamily(engine) || store.IsSearchEngine(engine) || engine == store.EngineMemcached || engine == store.EngineDynamoDB {

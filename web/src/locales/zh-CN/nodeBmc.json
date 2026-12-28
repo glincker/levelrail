@@ -1,0 +1,20 @@
+{
+  "title": "管理控制器（BMC）",
+  "connect": "连接 BMC",
+  "url": "BMC 地址（https）",
+  "username": "用户名",
+  "password": "密码",
+  "fingerprint": "证书指纹（可选）",
+  "fingerprintHint": "BMC 通常使用自签名证书：请在设备上核对错误中显示的指纹后粘贴。",
+  "disconnect": "断开连接",
+  "disconnectConfirm": "要删除此控制器及其登录信息吗？",
+  "power": "电源：{{state}}，健康状态：{{health}}",
+  "on": "开机",
+  "cycle": "断电重启",
+  "confirmTitle": "要更改电源状态吗？",
+  "confirm": "这会切断或恢复物理机器的电源，正在进行的工作可能丢失。",
+  "events": "事件日志",
+  "sensors": "传感器",
+  "noEvents": "没有事件",
+  "nodeName": "节点名称"
+}

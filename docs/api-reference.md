@@ -165,6 +165,14 @@ System endpoints for:
 | POST | `/api/v1/system/after-restore/containers/{name}/remove` | AbilityRoot | handleRemoveAfterRestore |
 | POST | `/api/v1/system/after-restore/done` | AbilityRoot | handleFinishAfterRestore |
 | GET | `/api/v1/updates/running-work` | AbilityRead | handleGetRunningWork |
+| GET | `/api/v1/system/host-actions` | AbilityRoot | handleGetHostActions |
+| POST | `/api/v1/system/host-actions/power` | AbilityRoot | handleHostPower |
+| POST | `/api/v1/system/host-actions/power/cancel` | AbilityRoot | handleHostPowerCancel |
+| POST | `/api/v1/system/host-actions/ssh` | AbilityRoot | handleHostSSHApply |
+| POST | `/api/v1/system/host-actions/ssh/confirm` | AbilityRoot | handleHostSSHConfirm |
+| POST | `/api/v1/system/host-actions/ssh/rollback` | AbilityRoot | handleHostSSHRollback |
+| POST | `/api/v1/system/host-actions/docker` | AbilityRoot | handleHostDocker |
+| POST | `/api/v1/system/host-actions/docker/revert` | AbilityRoot | handleHostDockerRevert |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -430,6 +438,7 @@ Endpoints for:
 | PATCH | `/api/v1/settings/lan-names` | AbilityRoot | handleUpdateLANNames |
 | POST | `/api/v1/settings/lan-names/approve` | AbilityRoot | handleApproveLANNames |
 | POST | `/api/v1/auth/sign-in-requests/codes/{id}/deny` | Public | handleDenyLoginCode |
+| PUT | `/api/v1/auth/tokens/{id}/confirm` | Session | handleSetTokenConfirm |
 | GET | `/api/v1/auth/2fa` | Session |  |
 | POST | `/api/v1/auth/2fa/setup` | Session |  |
 | POST | `/api/v1/auth/2fa/confirm` | Session |  |
@@ -1084,6 +1093,61 @@ Endpoints for:
 | POST | `/api/v1/apps/{name}/jobs/{id}/runs/{run}/cancel` | AbilityRoot | handleCancelScheduledTaskRun |
 | GET | `/api/v1/apps/{name}/helpers` | AbilityWrite | handleGetAppHelpersConfig |
 | PUT | `/api/v1/apps/{name}/helpers` | AbilityWrite | handleSetAppHelpers |
+| GET | `/api/v1/apps/{name}/rebuild-schedule` | AbilityRead | handleGetRebuildSchedule |
+| PUT | `/api/v1/apps/{name}/rebuild-schedule` | AbilityDeploy | handleSetRebuildSchedule |
+| DELETE | `/api/v1/apps/{name}/rebuild-schedule` | AbilityDeploy | handleDeleteRebuildSchedule |
+| POST | `/api/v1/apps/{name}/errors/{fingerprint}/issue` | AbilityWriteSensitive | handleCreateErrorIssue |
+| GET | `/api/v1/apps/{name}/issues` | AbilityRead | handleListErrorIssueLinks |
+| GET | `/api/v1/apps/{name}/allow-host` | AbilityReadSensitive | handleGetAllowHost |
+| POST | `/api/v1/apps/{name}/allow-host` | AbilityWriteSensitive | handleApplyAllowHost |
+| GET | `/api/v1/apps/{name}/committer-notify` | AbilityRead | handleGetCommitterNotify |
+| PUT | `/api/v1/apps/{name}/committer-notify` | AbilityWrite | handlePutCommitterNotify |
+| GET | `/api/v1/apps/{name}/platform-fix` | AbilityRead | handleGetPlatformFix |
+| POST | `/api/v1/apps/{name}/platform-fix` | AbilityWrite | handleApplyPlatformFix |
+| GET | `/api/v1/apps/{name}/health/detect` | AbilityRead | handleGetHealthDetect |
+| POST | `/api/v1/apps/{name}/health/detect` | AbilityWrite | handleApplyHealthDetect |
+| GET | `/api/v1/apps/{name}/rename-plan` | AbilityRead | handleAppRenamePlan |
+| POST | `/api/v1/apps/{name}/error-tracking/apply` | AbilityWriteSensitive | handleApplyErrorTracking |
+| GET | `/api/v1/apps/{name}/predeploy-suggestion` | AbilityRead | handleGetPredeploySuggestion |
+| POST | `/api/v1/apps/{name}/predeploy-suggestion` | AbilityWriteSensitive | handleApplyPredeploySuggestion |
+| GET | `/api/v1/apps/{name}/follow` | AbilityRead | handleGetAppFollow |
+| PUT | `/api/v1/apps/{name}/follow` | AbilityRead | handlePutAppFollow |
+| DELETE | `/api/v1/apps/{name}/follow` | AbilityRead | handleDeleteAppFollow |
+| GET | `/api/v1/apps/{name}/builds/{id}/log-diff` | AbilityRead | handleGetBuildLogDiff |
+| GET | `/api/v1/apps/{name}/test-gate` | AbilityReadSensitive | handleGetTestGate |
+| POST | `/api/v1/apps/{name}/test-gate` | AbilityWriteSensitive | handleApplyTestGate |
+| GET | `/api/v1/apps/{name}/build-plan` | AbilityRead | handleGetBuildPlan |
+| POST | `/api/v1/apps/{name}/local-image` | AbilityDeploy | handleLoadLocalImage |
+| GET | `/api/v1/apps/{name}/vuln-fixes` | AbilityReadSensitive | handleGetVulnFixes |
+| POST | `/api/v1/apps/{name}/vuln-fixes/pull-request` | AbilityWriteSensitive | handleVulnFixPR |
+| GET | `/api/v1/apps/{name}/sbom-diff` | AbilityRead | handleGetSBOMDiff |
+| GET | `/api/v1/apps/{name}/commands` | AbilityRead | handleListAppCommands |
+| PUT | `/api/v1/apps/{name}/commands/{command}` | AbilityRoot | handlePutAppCommand |
+| DELETE | `/api/v1/apps/{name}/commands/{command}` | AbilityRoot | handleDeleteAppCommand |
+| POST | `/api/v1/apps/{name}/commands/{command}/run` | AbilityDeploy | handleRunAppCommand |
+| GET | `/api/v1/apps/{name}/commands/{command}/runs` | AbilityDeploy | handleListAppCommandRuns |
+| GET | `/api/v1/apps/{name}/shipped-comments` | AbilityRead | handleGetShippedComments |
+| PUT | `/api/v1/apps/{name}/shipped-comments` | AbilityDeploy | handlePutShippedComments |
+| GET | `/api/v1/apps/{name}/archive-source` | AbilityRead | handleGetArchiveSource |
+| PUT | `/api/v1/apps/{name}/archive-source` | AbilityDeploy | handlePutArchiveSource |
+| DELETE | `/api/v1/apps/{name}/archive-source` | AbilityDeploy | handleDeleteArchiveSource |
+| POST | `/api/v1/apps/{name}/archive-source/deploy` | AbilityDeploy | handleDeployArchiveSource |
+| GET | `/api/v1/apps/{name}/deploy-gate` | AbilityRead | handleGetExternalGate |
+| PUT | `/api/v1/apps/{name}/deploy-gate` | AbilityRoot | handlePutExternalGate |
+| DELETE | `/api/v1/apps/{name}/deploy-gate` | AbilityRoot | handleDeleteExternalGate |
+| POST | `/api/v1/apps/{name}/promote/conditional` | AbilityDeploy | handleConditionalPromote |
+| GET | `/api/v1/apps/{name}/sqlite-move` | AbilityRead | handleGetSqliteMove |
+| GET | `/api/v1/apps/{name}/sqlite-move/files` | AbilityRoot | handleListSqliteFiles |
+| POST | `/api/v1/apps/{name}/sqlite-move/plan` | AbilityRoot | handlePlanSqliteMove |
+| POST | `/api/v1/apps/{name}/sqlite-move/rehearse` | AbilityRoot | handleRehearseSqliteMove |
+| POST | `/api/v1/apps/{name}/sqlite-move/switch` | AbilityRoot | handleSwitchSqliteMove |
+| POST | `/api/v1/apps/{name}/sqlite-move/undo` | AbilityRoot | handleUndoSqliteMove |
+| POST | `/api/v1/apps/{name}/env/code-scan` | AbilityWrite | handleScanEnvCode |
+| GET | `/api/v1/apps/{name}/env/app-refs` | AbilityRead | handleListAppRefs |
+| GET | `/api/v1/apps/{name}/agent-context` | AbilityRead | handleGetAgentContext |
+| POST | `/api/v1/apps/{name}/secret-requests` | AbilityWriteSensitive | handleCreateSecretRequest |
+| GET | `/api/v1/apps/{name}/secret-requests` | AbilityRead | handleListSecretRequests |
+| DELETE | `/api/v1/apps/{name}/secret-requests/{id}` | AbilityWriteSensitive | handleRevokeSecretRequest |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
@@ -1154,6 +1218,12 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/previews/{number}/guest-links` | AbilityRoot | handleListPreviewGuestLinks |
 | POST | `/api/v1/apps/{name}/previews/{number}/guest-links` | AbilityRoot | handleCreatePreviewGuestLink |
 | DELETE | `/api/v1/apps/{name}/previews/{number}/guest-links/{id}` | AbilityRoot | handleRevokePreviewGuestLink |
+| GET | `/api/v1/apps/{name}/git-source/build-args` | AbilityRead | handleGetGitBuildInputs |
+| PUT | `/api/v1/apps/{name}/git-source/build-args` | AbilityWriteSensitive | handleSetGitBuildInputs |
+| GET | `/api/v1/apps/{name}/previews/queue` | AbilityRead | handlePreviewQueue |
+| GET | `/api/v1/apps/{name}/previews/idle` | AbilityRead | handlePreviewIdleReport |
+| POST | `/api/v1/apps/{name}/previews/{number}/reset-data` | AbilityDeploy | handleResetPreviewData |
+| POST | `/api/v1/apps/{name}/previews/{number}/replay` | AbilityWriteSensitive | handlePreviewReplay |
 
 ## Telemetry
 
@@ -1396,6 +1466,22 @@ Endpoints for:
 | POST | `/api/v1/databases/{name}/collation/rebuild` | AbilityRoot | handleRebuildDatabaseCollation |
 | POST | `/api/v1/databases/{name}/collation/stop` | AbilityRoot | handleStopDatabaseCollation |
 | POST | `/api/v1/databases/{name}/password-rotation/copies` | AbilityWriteSensitive | handleFindDatabasePasswordCopies |
+| GET | `/api/v1/databases/{name}/maintenance` | AbilityReadSensitive | handleListDatabaseMaintenance |
+| POST | `/api/v1/databases/{name}/maintenance` | AbilityRoot | handleStartDatabaseMaintenance |
+| POST | `/api/v1/databases/{name}/maintenance/{id}/cancel` | AbilityRoot | handleCancelDatabaseMaintenance |
+| GET | `/api/v1/databases/{name}/links/login` | AbilityRead | handlePlanDatabaseLinkLogin |
+| POST | `/api/v1/databases/{name}/links/login` | AbilityWriteSensitive | handleSetDatabaseLinkLogin |
+| DELETE | `/api/v1/databases/{name}/links/login` | AbilityWriteSensitive | handleUndoDatabaseLinkLogin |
+| GET | `/api/v1/databases/{name}/drill-assertion` | AbilityReadSensitive | handleGetDrillAssertion |
+| PUT | `/api/v1/databases/{name}/drill-assertion` | AbilityRoot | handleSetDrillAssertion |
+| GET | `/api/v1/databases/{name}/index-fixes` | AbilityReadSensitive | handleListIndexFixes |
+| POST | `/api/v1/databases/{name}/index-fixes` | AbilityRoot | handleStartIndexFix |
+| POST | `/api/v1/databases/{name}/index-fixes/{id}/undo` | AbilityRoot | handleUndoIndexFix |
+| GET | `/api/v1/databases/{name}/saved-queries/{id}/chart` | AbilityReadSensitive | handleDatabaseQueryChart |
+| GET | `/api/v1/databases/{name}/sql-schedules/{id}/report` | AbilityReadSensitive | handleGetSQLReport |
+| PUT | `/api/v1/databases/{name}/sql-schedules/{id}/report` | AbilityRoot | handlePutSQLReport |
+| DELETE | `/api/v1/databases/{name}/sql-schedules/{id}/report` | AbilityRoot | handleDeleteSQLReport |
+| GET | `/api/v1/databases/{name}/schema-history` | AbilityReadSensitive | handleGetSchemaHistory |
 | GET | `/api/v1/databases/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/databases/{name}/notes` | AbilityWrite |  |
 
@@ -1668,6 +1754,12 @@ Endpoints for:
 | GET | `/api/v1/nodes/patch-batch` | AbilityRoot | handleGetNodePatchBatch |
 | POST | `/api/v1/nodes/patch-batch` | AbilityRoot | handleStartNodePatchBatch |
 | POST | `/api/v1/nodes/patch-batch/stop` | AbilityRoot | handleStopNodePatchBatch |
+| GET | `/api/v1/nodes/{id}/disk/grow` | AbilityRead | handleGetNodeDiskGrow |
+| POST | `/api/v1/nodes/{id}/disk/grow` | AbilityRoot | handleApplyNodeDiskGrow |
+| GET | `/api/v1/nodes/{id}/patch/window` | AbilityRead | handleGetPatchWindow |
+| PUT | `/api/v1/nodes/{id}/patch/window` | AbilityRoot | handleSetPatchWindow |
+| GET | `/api/v1/nodes/{id}/gpu-setup` | AbilityRead | handleGetNodeGPUSetup |
+| POST | `/api/v1/nodes/{id}/gpu-setup` | AbilityRoot | handleStartNodeGPUSetup |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -1954,6 +2046,9 @@ Endpoints for:
 | POST | `/api/v1/domains/moves/{id}/resume` | AbilityWrite | handleResumeDomainMove |
 | POST | `/api/v1/domains/moves/{id}/undo` | AbilityWrite | handleUndoDomainMove |
 | POST | `/api/v1/backup-targets/{id}/move` | AbilityRoot | handleMoveBackupTarget |
+| GET | `/api/v1/backup-targets/{id}/forecast` | AbilityRoot | handleBackupTargetForecast |
+| POST | `/api/v1/backup-targets/cloud/connect` | AbilityWriteSensitive | handleStartCloudConnect |
+| POST | `/api/v1/backup-targets/cloud/connect/{session}` | AbilityWriteSensitive | handleFinishCloudConnect |
 
 ## Built-in Container Registry
 
@@ -2060,6 +2155,9 @@ Endpoints for:
 | POST | `/api/v1/backups/runs/{id}/cancel` | AbilityWriteSensitive | handleCancelBackup |
 | POST | `/api/v1/backups/drills/{id}/cancel` | AbilityWriteSensitive | handleCancelBackupDrill |
 | POST | `/api/v1/backups/restores/{id}/cancel` | AbilityRoot | handleCancelRestore |
+| GET | `/api/v1/backups/offline-drive` | AbilityRoot | handleGetOfflineDrive |
+| POST | `/api/v1/backups/offline-drive/approve` | AbilityRoot | handleApproveOfflineDrive |
+| POST | `/api/v1/backups/offline-drive/sync` | AbilityRoot | handleSyncOfflineDrive |
 
 ## App Volume Backups / Restore
 
@@ -2106,6 +2204,10 @@ Endpoints for:
 | POST | `/api/v1/apps/{name}/volumes/{volume}/growth-check` | AbilityRead | handleVolumeGrowCheck |
 | GET | `/api/v1/apps/{name}/volumes/{volume}/backup-policy/exclude-check` | AbilityReadSensitive | handleVolumeExcludeCheck |
 | GET | `/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/restore-preview` | AbilityReadSensitive | handleVolumeRestorePreview |
+| GET | `/api/v1/apps/{name}/volumes/{volume}/owner` | AbilityRead | handleVolumeOwnerPreview |
+| POST | `/api/v1/apps/{name}/volumes/{volume}/owner` | AbilityRoot | handleVolumeOwnerApply |
+| GET | `/api/v1/apps/{name}/volumes/{volume}/sqlite` | AbilityReadSensitive | handleDetectVolumeSqlite |
+| POST | `/api/v1/apps/{name}/volumes/{volume}/sqlite` | AbilityWriteSensitive | handleApplyVolumeSqlite |
 
 ## App Storage / Database Attach
 
@@ -2226,6 +2328,7 @@ Declarative plan, apply, export, stacks, revisions, approvals and CI trusts.
 | POST | `/api/v1/ci/repos` | AbilityWrite | handleCreateCIRepo |
 | DELETE | `/api/v1/ci/repos/{name}` | AbilityWrite | handleDeleteCIRepo |
 | POST | `/api/v1/ci/repos/{name}/convert` | AbilityWrite | handleConvertCIRepo |
+| POST | `/api/v1/import/k8s/cluster/{name}` | AbilityRoot | handleImportK8sCluster |
 
 ## Other
 
@@ -3682,6 +3785,49 @@ Routes that do not fit an existing group.
 | POST | `/api/v1/asset-records/import` | AbilityRoot | handleImportAssetRecords |
 | GET | `/api/v1/me/preferences/push` | Public | handleGetMePushPreferences |
 | PUT | `/api/v1/me/preferences/push` | Public | handlePutMePushPreferences |
+| POST | `/api/v1/images/upload` | AbilityRoot | handleUploadImage |
+| GET | `/api/v1/incidents/{id}/postmortem/issues` | AbilityReadSensitive | handleListActionItemIssues |
+| POST | `/api/v1/incidents/{id}/postmortem/issues` | AbilityWriteSensitive | handleCreateActionItemIssue |
+| GET | `/api/v1/network/lan-address` | AbilityRead | handleGetLANAddress |
+| POST | `/api/v1/network/lan-address/apply` | AbilityRoot | handleApplyLANAddress |
+| POST | `/api/v1/network-devices/scan` | AbilityRoot | handleScanNetworkDevices |
+| POST | `/api/v1/imports/processes` | AbilityWriteSensitive | handleDiscoverProcesses |
+| GET | `/api/v1/network/port-mapping` | AbilityRead | handleGetPortMapping |
+| POST | `/api/v1/network/port-mapping` | AbilityRoot | handleSetPortMapping |
+| DELETE | `/api/v1/network/port-mapping` | AbilityRoot | handleDeletePortMapping |
+| POST | `/api/v1/imports/repos/bulk` | AbilityWrite | handleRepoBulkImport |
+| GET | `/api/v1/me/follows` | Public | handleListMyFollows |
+| GET | `/api/v1/host-config/snapshots` | AbilityRoot | handleListHostConfigSnapshots |
+| POST | `/api/v1/host-config/snapshots` | AbilityRoot | handleCaptureHostConfig |
+| GET | `/api/v1/host-config/snapshots/{id}/files` | AbilityRoot | handleListHostConfigFiles |
+| GET | `/api/v1/host-config/snapshots/{id}/preview` | AbilityRoot | handlePreviewHostConfigRestore |
+| POST | `/api/v1/host-config/snapshots/{id}/restore` | AbilityRoot | handleRestoreHostConfigFile |
+| GET | `/api/v1/deployments/find` | AbilityRead | handleFindDeploys |
+| GET | `/api/v1/deployments/calendar` | AbilityRead | handleDeployCalendar |
+| GET | `/api/v1/release-groups` | AbilityRead | handleListReleaseGroups |
+| PUT | `/api/v1/release-groups/{name}` | AbilityDeploy | handlePutReleaseGroup |
+| DELETE | `/api/v1/release-groups/{name}` | AbilityDeploy | handleDeleteReleaseGroup |
+| GET | `/api/v1/release-groups/{name}/runs` | AbilityRead | handleListReleaseGroupRuns |
+| POST | `/api/v1/release-groups/{name}/runs` | AbilityDeploy | handleStartReleaseGroupRun |
+| POST | `/api/v1/release-groups/{name}/runs/{id}/rollback` | AbilityDeploy | handleRollbackReleaseGroupRun |
+| GET | `/api/v1/external-databases/{name}/backups` | AbilityRead | handleListExternalDatabaseBackups |
+| POST | `/api/v1/external-databases/{name}/backups` | AbilityRoot | handleTriggerExternalDatabaseBackup |
+| POST | `/api/v1/external-databases/{name}/backups/{runId}/restore-test` | AbilityRoot | handleTestExternalDatabaseBackup |
+| PUT | `/api/v1/external-databases/{name}/backup-schedule` | AbilityRoot | handleSetExternalDatabaseBackupSchedule |
+| DELETE | `/api/v1/external-databases/{name}/backup-schedule` | AbilityRoot | handleClearExternalDatabaseBackupSchedule |
+| GET | `/api/v1/me/developer-start` | Public | handleGetDeveloperStart |
+| GET | `/api/v1/device-configs` | AbilityRead | handleListDeviceConfigs |
+| POST | `/api/v1/device-configs` | AbilityRoot | handleCreateDeviceConfig |
+| PUT | `/api/v1/device-configs/{id}` | AbilityRoot | handleUpdateDeviceConfig |
+| DELETE | `/api/v1/device-configs/{id}` | AbilityRoot | handleDeleteDeviceConfig |
+| POST | `/api/v1/device-configs/{id}/run` | AbilityRoot | handleRunDeviceConfig |
+| POST | `/api/v1/device-configs/{id}/ack` | AbilityRoot | handleAckDeviceConfig |
+| GET | `/api/v1/device-configs/{id}/versions` | AbilityRead | handleListDeviceConfigVersions |
+| GET | `/api/v1/device-configs/{id}/versions/{version}` | AbilityRoot | handleDownloadDeviceConfigVersion |
+| GET | `/api/v1/device-configs/{id}/versions/{version}/diff` | AbilityRoot | handleDiffDeviceConfigVersion |
+| GET | `/api/v1/functions/{name}/previews` | AbilityRead | handleListFunctionPreviews |
+| GET | `/public/secret-requests/{token}` | Public | handleSecretRequestInfo |
+| POST | `/public/secret-requests/{token}` | Public | handleFulfillSecretRequest |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |

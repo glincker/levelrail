@@ -87,6 +87,9 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
 		applyLimits(&d, mem, nano)
+		for _, w := range applyCPUSet(&d, svc.CPUSet) {
+			warnings = append(warnings, fmt.Sprintf("service %q: %s", key, w))
+		}
 		if err := applyShmSize(&d, svc.ShmSize); err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}

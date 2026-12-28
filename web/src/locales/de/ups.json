@@ -1,0 +1,22 @@
+{
+  "title": "USV",
+  "description": "Liest den Akkustand von einem NUT-Server. Wenn das geordnete Stoppen aktiv ist und der Akku schwach wird, stoppen Apps vor ihren Datenbanken und starten wieder, sobald der Strom zurück ist.",
+  "phase": {
+    "disabled": "Keine Überwachung",
+    "unknown": "Die USV kann nicht gelesen werden. Es wird nichts gestoppt.",
+    "online": "Netzbetrieb",
+    "on_battery": "Akkubetrieb",
+    "stopping": "Wird geordnet gestoppt",
+    "stopped": "Wegen schwachem Akku gestoppt",
+    "restoring": "Wird wieder gestartet"
+  },
+  "charge": "Ladung {{value}}%",
+  "runtime": "Noch etwa {{minutes}} Min.",
+  "held": "Angehalten: {{names}}",
+  "restore": "Jetzt starten",
+  "password": "NUT-Passwort",
+  "passwordSet": "Ein Passwort ist gespeichert. Geben Sie ein neues ein, um es zu ersetzen.",
+  "save": "Passwort speichern",
+  "saved": "Gespeichert",
+  "failed": "Speichern fehlgeschlagen"
+}

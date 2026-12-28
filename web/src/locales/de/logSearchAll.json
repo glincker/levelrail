@@ -26,7 +26,8 @@
   "source": {
     "app": "Apps",
     "node": "Knoten (Root)",
-    "hub": "Hub-Aktivität (Root)"
+    "hub": "Hub-Aktivität (Root)",
+    "syslog": "Syslog"
   },
   "export": "Exportieren",
   "exportAs": "Als {{format}} exportieren",

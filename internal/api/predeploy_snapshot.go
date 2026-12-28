@@ -466,6 +466,9 @@ func deployRefusal(err error) (string, bool) {
 	if msg, ok := appLockRefusal(err); ok {
 		return msg, true
 	}
+	if msg, ok := gateRefusal(err); ok {
+		return msg, true
+	}
 	return signatureRefusal(err)
 }
 
@@ -639,7 +642,8 @@ func swapDatabaseLinks(svc store.DesiredService, swaps map[string]string) store.
 		env := make(map[string]store.DatabaseEnvRef, len(svc.DatabaseEnv))
 		for k, ref := range svc.DatabaseEnv {
 			if n, ok := swaps[ref.Database]; ok {
-				ref.Database = n
+				// The restored copy has no app role of its own.
+				ref.Database, ref.Login = n, ""
 			}
 			env[k] = ref
 		}

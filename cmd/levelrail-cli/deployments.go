@@ -27,6 +27,10 @@ func runDeployments(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitOK
 	case "list":
 		return runDeploymentsList(prog, rest, stdout, stderr, lookupEnv)
+	case "find":
+		return runDeploymentsFind(prog, rest, stdout, stderr, lookupEnv)
+	case "calendar":
+		return runDeploymentsCalendar(prog, rest, stdout, stderr, lookupEnv)
 	case "watch":
 		return runDeploymentsWatch(prog, rest, stdout, stderr, lookupEnv)
 	case "summary":
@@ -205,6 +209,8 @@ func runDeploymentsWatch(prog string, args []string, stdout, stderr io.Writer, l
 func deploymentsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s deployments list [filters] [flags]      deployments across every app you can read, newest first
+  %[1]s deploys find <sha|#pr|branch|text>      where it is live, per app and environment
+  %[1]s deploys calendar [--from T] [--to T]    releases, scheduled deploys and freezes
   %[1]s deployments summary [--window 24h]      counts by status, failure rate, duration percentiles
   %[1]s deployments watch [flags]               stream deployment changes until interrupted
   %[1]s deployments timeline <deploy-id> [--follow]   one deploy's ordered story, live or replayed

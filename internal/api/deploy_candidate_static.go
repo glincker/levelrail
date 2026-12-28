@@ -216,6 +216,10 @@ func (rt *Router) promoteStaticCandidate(w http.ResponseWriter, r *http.Request,
 		writeError(w, http.StatusConflict, reason)
 		return
 	}
+	if err := rt.checkExternalGate(ctx, name, c.AttemptID, "", c.CommitSHA); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
 	if _, err := deploy.PublishCandidateTree(rt.staticRootDir, c.StaticDir, name, c.CommitSHA, c.StaticDigest); errors.Is(err, deploy.ErrCandidateTreeChanged) {
 		writeError(w, http.StatusConflict, "the files that were tried are gone or changed; discard this trial and start a new one")
 		return

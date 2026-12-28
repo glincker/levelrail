@@ -1,0 +1,15 @@
+{
+  "title": "Unraid",
+  "connect": "连接 Unraid",
+  "url": "服务器地址（https）",
+  "apiKey": "API 密钥",
+  "fingerprint": "证书指纹（可选）",
+  "fingerprintHint": "如果是自签名证书，请在服务器上核对后粘贴错误中显示的指纹。",
+  "disconnect": "断开连接",
+  "disconnectConfirm": "要删除此 Unraid 连接及其密钥吗？",
+  "array": "阵列 {{state}}",
+  "parity": "奇偶校验：{{status}}",
+  "healthy": "未发现问题",
+  "shares": "共享",
+  "useShare": "将共享用作网络共享"
+}

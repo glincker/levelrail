@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
+import { setupGuideKey } from './setupGuide'
 
 export type OnboardingState =
   'not_started' | 'in_progress' | 'snoozed' | 'completed' | 'dismissed'
@@ -110,6 +111,7 @@ export function useSetOnboarding() {
     },
     onSuccess: (next) => {
       qc.setQueryData(meOnboardingKey, next)
+      void qc.invalidateQueries({ queryKey: setupGuideKey })
     },
   })
 }
@@ -124,6 +126,7 @@ export function useResetOnboarding() {
     },
     onSuccess: (next) => {
       qc.setQueryData(meOnboardingKey, next)
+      void qc.invalidateQueries({ queryKey: setupGuideKey })
     },
   })
 }

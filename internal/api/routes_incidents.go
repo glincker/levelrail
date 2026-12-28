@@ -18,4 +18,6 @@ func (rt *Router) registerIncidentRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/incidents/{id}/postmortem/draft", rt.requireAbilityForResource(AbilityWrite, incidentsResource, rt.requireIncidentSight(rt.handleDraftIncidentPostmortem)))
 	mux.HandleFunc("PUT /api/v1/incidents/{id}/postmortem", rt.requireAbilityForResource(AbilityWrite, incidentsResource, rt.requireIncidentSight(rt.handleSaveIncidentPostmortem)))
 	mux.HandleFunc("POST /api/v1/incidents/{id}/postmortem/publish", rt.requireAbilityForResource(AbilityWrite, incidentsResource, rt.requireIncidentSight(rt.handlePublishIncidentPostmortem)))
+	mux.HandleFunc("GET /api/v1/incidents/{id}/postmortem/issues", rt.requireAbilityForResource(AbilityReadSensitive, incidentsResource, rt.requireIncidentSight(rt.handleListActionItemIssues)))
+	mux.HandleFunc("POST /api/v1/incidents/{id}/postmortem/issues", rt.requireAbilityForResource(AbilityWriteSensitive, incidentsResource, rt.requireIncidentSight(rt.handleCreateActionItemIssue)))
 }

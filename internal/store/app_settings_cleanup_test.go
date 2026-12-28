@@ -118,3 +118,50 @@ func TestAppSettingsReusedNameStartsWithoutGrants(t *testing.T) {
 		}
 	}
 }
+
+func TestArchiveResultNeverRestoresARemovedSource(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	src := AppArchiveSource{AppName: "web", Kind: ArchiveSourceURL, URL: "https://example.com/a.tgz"}
+	if err := db.SaveAppArchiveSource(ctx, src); err != nil {
+		t.Fatal(err)
+	}
+	done := src
+	done.LastVersion, done.CheckedAt = "v1", time.Now()
+	if err := db.SaveAppArchiveResult(ctx, done); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := db.GetAppArchiveSource(ctx, "web"); err != nil || got == nil || got.LastVersion != "v1" {
+		t.Fatalf("result = %+v, %v", got, err)
+	}
+	if err := db.DeleteAppArchiveSource(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAppArchiveResult(ctx, done); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := db.GetAppArchiveSource(ctx, "web"); err != nil || got != nil {
+		t.Fatalf("removed source came back: %+v, %v", got, err)
+	}
+}
+
+func TestAppDeleteRemovesSecretRequests(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "web:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateSecretRequest(ctx, SecretRequest{ID: "r", TokenHash: "h", App: "web", Fields: []string{"K"},
+		OwnerType: "session", OwnerID: "u", CreatedAt: time.Now(), ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteDesiredService(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.PurgeDeletedAppData(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.PeekSecretRequest(ctx, "h", time.Now()); err == nil {
+		t.Fatal("a link outlived its app")
+	}
+}

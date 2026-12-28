@@ -46,7 +46,7 @@ type databaseAccessOutput struct {
 func registerDatabaseAccessTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_database_users",
-		Description: "List a managed Postgres database's roles: login, preset, limit, expiry, live connections. No passwords.",
+		Description: "List a managed database's logins: preset, limit, expiry, live connections. No passwords.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, databaseUsersOutput, error) {
 		users, err := client.ListDatabaseUsers(ctx, in.Name)
 		if err != nil {

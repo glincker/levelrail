@@ -1,0 +1,26 @@
+{
+  "open": "Cloud-Speicher verbinden",
+  "title": "Einen Cloud-Speicher verbinden",
+  "subtitle": "Nutzen Sie Google Drive, Dropbox oder OneDrive als Backup-Ziel, mit Ihrer eigenen OAuth-App.",
+  "provider": "Anbieter",
+  "name": "Name des Ziels",
+  "folder": "Ordner (Standard: backups)",
+  "clientId": "Client-ID",
+  "clientSecret": "Client-Secret",
+  "start": "Anmelden",
+  "approve": "Freigabeseite öffnen",
+  "enterCode": "Geben Sie dort diesen Code ein:",
+  "pasteCode": "Fügen Sie den dort angezeigten Code ein",
+  "pending": "Noch nicht freigegeben. Geben Sie den Zugriff frei und versuchen Sie es erneut.",
+  "finish": "Ich habe zugestimmt",
+  "connected": "Cloud-Speicher verbunden",
+  "help": {
+    "gdrive": "Aktivieren Sie in Google Cloud die Drive API und erstellen Sie einen OAuth-Client vom Typ Fernseher und Geräte mit eingeschränkter Eingabe. Veröffentlichen Sie die App, sonst endet die Anmeldung nach 7 Tagen.",
+    "dropbox": "Erstellen Sie in der Dropbox App Console eine Scoped App mit Zugriff auf den App-Ordner und den Berechtigungen zum Lesen und Schreiben von Dateien.",
+    "onedrive": "Registrieren Sie in Microsoft Entra eine App, erlauben Sie öffentliche Clientflows und fügen Sie die Berechtigung Files.ReadWrite.AppFolder hinzu. Ein Client-Secret ist nicht nötig."
+  },
+  "reconnect": "Neu verbinden",
+  "reconnectTitle": "{{name}} neu verbinden",
+  "rename": "Umbenennen",
+  "renameSave": "Namen speichern"
+}

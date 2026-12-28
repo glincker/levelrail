@@ -22,7 +22,7 @@ const (
 	maxConfigFileBytes = 1 << 20
 )
 
-var importConfigFiles = []string{"Procfile", "app.json", "vercel.json", "CHECKS"}
+var importConfigFiles = []string{"Procfile", "app.json", "vercel.json", "CHECKS", ".devcontainer/devcontainer.json", ".devcontainer.json"}
 
 // importConfigOutput is the --json shape of "import config".
 type importConfigOutput struct {
@@ -34,7 +34,7 @@ type importConfigOutput struct {
 }
 
 // runImportConfig implements "import config": an offline, read-only preview
-// of a Procfile, app.json and vercel.json as an app spec. It needs no token.
+// of a Procfile, app.json, vercel.json and devcontainer.json as an app spec. It needs no token.
 func runImportConfig(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var out string
 	var strict bool
@@ -74,7 +74,7 @@ func runImportConfig(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	res := configtranslate.Translate(files, opts...)
 	if len(res.Detected) == 0 {
-		return reportError(stdout, stderr, jsonOut, newValidationError("no Procfile, app.json or vercel.json found in %s", dir))
+		return reportError(stdout, stderr, jsonOut, newValidationError("no Procfile, app.json, vercel.json or devcontainer.json found in %s", dir))
 	}
 	if em.active() {
 		em.out = out

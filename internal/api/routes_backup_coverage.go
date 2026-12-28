@@ -6,6 +6,7 @@ import "net/http"
 // one-click protect-all and orphaned data. All are instance wide, so they stay closed to members of
 // non-default teams.
 func (rt *Router) registerBackupCoverageRoutes(mux *http.ServeMux) {
+	rt.registerOfflineDriveRoutes(mux)
 	mux.HandleFunc("GET /api/v1/backups/coverage", rt.requireAbility(AbilityRead, rt.handleBackupCoverage))
 	mux.HandleFunc("GET /api/v1/control-plane/runbook", rt.requireAbility(AbilityRead, rt.handleDRRunbook))
 	mux.HandleFunc("GET /api/v1/backups/posture", rt.requireAbility(AbilityRead, rt.handleBackupPosture))
@@ -21,5 +22,12 @@ func (rt *Router) registerBackupCoverageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/backup-targets/{id}/storage-check", rt.requireAbility(AbilityRoot, rt.handleGetStorageCheck))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/storage-check", rt.requireAbility(AbilityRoot, rt.handleStartStorageCheck))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/storage-check/clean", rt.requireAbility(AbilityRoot, rt.handleCleanStorageCheck))
+	mux.HandleFunc("GET /api/v1/backup-targets/{id}/forecast", rt.requireAbility(AbilityRoot, rt.handleBackupTargetForecast))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/retention-plan", rt.requireAbility(AbilityRoot, rt.handleTargetRetentionPlan))
+	// Server configuration snapshots. Root only: they read and write files of this server.
+	mux.HandleFunc("GET /api/v1/host-config/snapshots", rt.requireAbility(AbilityRoot, rt.handleListHostConfigSnapshots))
+	mux.HandleFunc("POST /api/v1/host-config/snapshots", rt.requireAbility(AbilityRoot, rt.handleCaptureHostConfig))
+	mux.HandleFunc("GET /api/v1/host-config/snapshots/{id}/files", rt.requireAbility(AbilityRoot, rt.handleListHostConfigFiles))
+	mux.HandleFunc("GET /api/v1/host-config/snapshots/{id}/preview", rt.requireAbility(AbilityRoot, rt.handlePreviewHostConfigRestore))
+	mux.HandleFunc("POST /api/v1/host-config/snapshots/{id}/restore", rt.requireAbility(AbilityRoot, rt.handleRestoreHostConfigFile))
 }

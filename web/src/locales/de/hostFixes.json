@@ -1,0 +1,68 @@
+{
+  "checking": "Wird geprüft...",
+  "working": "Wird ausgeführt...",
+  "typeToConfirm": "Zur Bestätigung {{word}} eingeben",
+  "volume": {
+    "failed": "Der Besitzer des Volumes konnte nicht geprüft werden",
+    "open": "Besitzer von {{volume}} ändern und neu bereitstellen",
+    "apply": "Stoppen, Besitzer ändern, starten",
+    "plan": "{{files}} Einträge gehören {{uid}}:{{gid}}. Die App läuft als {{targetUid}}:{{targetGid}}. Während der Änderung ist die App gestoppt.",
+    "fine": "Der Besitzer passt bereits zum Benutzer der App.",
+    "done": "Besitzer geändert, die App startet wieder.",
+    "undo": "Rückgängig",
+    "undoPlan": "Die Dateien wieder an {{uid}}:{{gid}} übergeben."
+  },
+  "platform": {
+    "failed": "Der CPU-Typ konnte nicht geprüft werden",
+    "open": "Für die CPU dieses Servers neu bauen",
+    "apply": "Neu bauen und bereitstellen",
+    "plan": "Für {{arch}} bauen und erneut bereitstellen.",
+    "done": "Ein Build für {{arch}} wird bereitgestellt."
+  },
+  "health": {
+    "failed": "Die App konnte nicht geprüft werden",
+    "open": "Pfad für den Health-Check finden",
+    "apply": "Diesen Pfad verwenden und neu starten",
+    "plan": "{{path}} antwortet mit einem Erfolgsstatus.",
+    "none": "Kein üblicher Pfad hat mit einem Erfolgsstatus geantwortet.",
+    "done": "Health-Check auf {{path}} gesetzt. Schlägt er nach dem Neustart fehl, wird er wieder entfernt."
+  },
+  "disk": {
+    "title": "Ungenutzter Speicherplatz",
+    "failed": "Die Aufteilung der Festplatte konnte nicht gelesen werden",
+    "open": "Nach ungenutztem Platz suchen",
+    "apply": "Festplatte vergrößern",
+    "plan": "{{size}} hinter {{device}} sind ungenutzt. Das Vergrößern kann nicht rückgängig gemacht werden.",
+    "done": "Das Dateisystem wurde vergrößert."
+  },
+  "window": {
+    "title": "Wöchentliche Sicherheitsupdates",
+    "failed": "Das Update-Fenster konnte nicht geladen werden",
+    "hint": "In diesem Fenster werden Sicherheitsupdates automatisch installiert. Sperrzeiten werden beachtet.",
+    "hour": "Startstunde",
+    "reboot": "Bei Bedarf neu starten, wenn nichts auf diesem Server läuft",
+    "save": "Fenster speichern",
+    "off": "Ausschalten",
+    "last": "Letzter Lauf: {{status}} {{detail}}"
+  },
+  "gpu": {
+    "title": "NVIDIA Container Toolkit",
+    "failed": "Das Toolkit konnte nicht geprüft werden",
+    "install": "Container Toolkit installieren",
+    "running": "Wird installiert..."
+  },
+  "rename": {
+    "open": "Umbenennen...",
+    "title": "App umbenennen",
+    "hint": "Nur Vorschau. Es wird nichts geändert.",
+    "newName": "Neuer Name",
+    "preview": "Vorschau anzeigen",
+    "failed": "Die Vorschau konnte nicht erstellt werden",
+    "action": {
+      "copy": "Kopiert:",
+      "move": "Verschoben:",
+      "stays_behind": "Bleibt zurück:",
+      "manual": "Von Hand:"
+    }
+  }
+}

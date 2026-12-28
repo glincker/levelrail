@@ -146,6 +146,8 @@ func (rt *Router) SweepStalePreviewEnvironments(ctx context.Context) (swept int,
 			swept++
 		}
 	}
+	// Catches slots freed by a stop or a failed deploy, which remove nothing.
+	rt.startQueuedPreviews(ctx)
 	return swept, errors.Join(errs...)
 }
 

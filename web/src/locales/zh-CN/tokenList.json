@@ -130,5 +130,11 @@
     "pending": "正在吊销...",
     "failed": "无法清理：{{message}}",
     "rootOnly": "只有 root 会话可以吊销未使用的令牌。"
+  },
+  "confirmDestructive": {
+    "badge": "删除需确认",
+    "hint": "智能体的破坏性操作需要有人在客户端中确认。无法询问的客户端会被拒绝。",
+    "require": "要求确认智能体的删除操作",
+    "off": "不再要求确认"
   }
 }

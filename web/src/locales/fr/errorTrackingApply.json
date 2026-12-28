@@ -1,0 +1,16 @@
+{
+  "setAndDeploy": "Définir SENTRY_DSN et redéployer",
+  "removeAndDeploy": "Retirer SENTRY_DSN et redéployer",
+  "confirm": "Appliquer",
+  "replace": "Remplacer le SENTRY_DSN existant",
+  "cancel": "Annuler",
+  "redeploys": "L'application est redéployée après la modification.",
+  "failed": "Impossible de modifier le suivi des erreurs.",
+  "state": {
+    "will_add": "SENTRY_DSN sera ajouté à l'application.",
+    "will_update": "SENTRY_DSN recevra une nouvelle clé.",
+    "user_set": "L'application a déjà un SENTRY_DSN qui pointe ailleurs.",
+    "will_remove": "SENTRY_DSN sera retiré de l'application.",
+    "not_set": "L'application n'a pas de SENTRY_DSN. Seule la clé d'ingestion est supprimée."
+  }
+}

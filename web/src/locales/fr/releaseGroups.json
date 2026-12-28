@@ -1,0 +1,19 @@
+{
+  "title": "Groupes de release",
+  "link": "Groupes de release",
+  "help": "Des applications livrées ensemble. Elles sont déployées dans l'ordre, chacune doit devenir saine, et un échec remet en place celles qui ont changé.",
+  "empty": "Aucun groupe de release pour l'instant.",
+  "new": "Nouveau groupe",
+  "name": "Nom",
+  "apps": "Applications dans l'ordre de déploiement, séparées par des virgules",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "delete": "Supprimer",
+  "deploy": "Déployer",
+  "image": "Image pour {{app}} (laisser vide pour ignorer)",
+  "start": "Démarrer",
+  "history": "Historique",
+  "rollback": "Rollback",
+  "never": "Jamais exécuté",
+  "noApps": "Plus aucune application"
+}

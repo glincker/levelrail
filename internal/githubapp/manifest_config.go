@@ -45,6 +45,8 @@ func DefaultManifestConfig() ManifestConfig {
 			"deployments":      "write",
 			"checks":           "write",
 			"pull_requests":    "write",
+			// Opening an issue from an error group or post-mortem item.
+			"issues": "write",
 		},
 		DefaultEvents: []string{"check_run", "check_suite"},
 	}

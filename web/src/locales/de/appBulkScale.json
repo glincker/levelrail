@@ -1,0 +1,15 @@
+{
+  "action": {
+    "scale": "Skalieren",
+    "rollback": "Zurückrollen"
+  },
+  "value": {
+    "scale": "Replicas (3) oder Min-Max (2-6)"
+  },
+  "hint": {
+    "scale": "Eine einfache Zahl setzt die Replicas bei Apps ohne Autoscaling. Ein Bereich setzt Minimum und Maximum des Autoscalings. Apps der anderen Art werden übersprungen."
+  },
+  "warning": {
+    "rollback": "Dies deployt bei {{count}} Apps das Release vor dem aktuellen erneut. Apps ohne früheres Release werden übersprungen, und Apps in einer geschützten Umgebung warten auf Freigabe."
+  }
+}

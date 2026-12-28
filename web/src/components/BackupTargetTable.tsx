@@ -34,6 +34,7 @@ import { BackupProbeButton } from './BackupProbeButton'
 import { useBackupCoverage } from '../queries/backupCoverage'
 import { lastWrittenTo } from './targetUsage'
 import type { BackupTarget } from '../types/backupTarget'
+import { TargetHealthBadge } from './backups/TargetHealthBadge'
 import { labelOf } from '@/lib/labelOf'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -177,6 +178,7 @@ export function BackupTargetTable({
         <div className="flex min-w-0 flex-col items-start gap-1">
           <span className="font-medium text-foreground">{target.name}</span>
           <BorrowedKeyBadge target={target} targets={targets} />
+          <TargetHealthBadge targetId={target.id} />
         </div>
       ),
     },

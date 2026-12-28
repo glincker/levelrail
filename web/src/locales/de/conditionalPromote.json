@@ -1,0 +1,8 @@
+{
+  "title": "Später hochstufen, nur wenn sie stabil bleibt",
+  "when": "Wann",
+  "healthy": "Mindestens so lange stabil (Minuten)",
+  "submit": "Planen",
+  "done": "Geplant. Es wird abgebrochen und gemeldet, wenn die App instabil wird oder neu deployt wird.",
+  "past": "Wählen Sie einen Zeitpunkt in der Zukunft."
+}

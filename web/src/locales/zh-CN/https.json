@@ -573,5 +573,17 @@
     "connect": "通过 HTTPS 连接应用",
     "saved": "现在通过 HTTPS 访问该应用。",
     "saveFailed": "无法将应用切换为 HTTPS。"
+  },
+  "cloudFirewall": {
+    "button": "在云防火墙中开放端口",
+    "title": "要在 {{firewall}} 上开放端口吗？",
+    "willAdd": "将在 {{server}} 上添加来自任意来源的入站 TCP {{ports}}，现有规则保持不变。",
+    "shared": "此防火墙应用于 {{count}} 个资源。",
+    "apply": "添加规则",
+    "added": "规则已添加，域名已重新检查。",
+    "alreadyOpen": "云防火墙已放行 80 和 443 端口。请检查服务器自身的防火墙。",
+    "noServer": "已连接的云账户中没有使用此地址的服务器。",
+    "noFirewall": "此服务器没有云防火墙。请检查服务器自身的防火墙。",
+    "unread": "无法读取：{{providers}}"
   }
 }

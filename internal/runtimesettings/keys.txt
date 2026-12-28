@@ -22,6 +22,7 @@ account.avatar_max_pixels
 account.avatar_size
 account.avatar_small_size
 account.preferences_max_bytes
+accounts.undo_window
 addons.auto_update_data_packs
 addons.enabled
 addons.index_max_age_hours
@@ -158,6 +159,7 @@ apps.clean_stop_window
 apps.compose_import_max_bytes
 apps.containers_inspect_timeout
 apps.env_apply_on_set
+apps.health_detect.verify_after
 apps.image_check_timeout_seconds
 apps.max_replicas_per_service
 apps.resources_max_io_bps
@@ -220,6 +222,11 @@ backup.azure_max_entries
 backup.azure_max_response_bytes
 backup.azure_request_timeout
 backup.catch_up_min_gap_hours
+backup.cloud_chunk_size_bytes
+backup.cloud_idle_timeout
+backup.cloud_max_entries
+backup.cloud_request_timeout
+backup.cloud_signin_ttl
 backup.default_retention_hours
 backup.hook_max_output_bytes
 backup.hook_timeout_seconds
@@ -228,6 +235,10 @@ backup.local_min_free_mb
 backup.local_root
 backup.peer_max_concurrent_uploads
 backup.peer_quota_mib
+backup.price_aws_cents_per_tb_month
+backup.price_azure_cents_per_tb_month
+backup.price_other_cents_per_tb_month
+backup.price_r2_cents_per_tb_month
 backup.repo_check_interval_hours
 backup.repo_check_subsets
 backup.restic_image
@@ -381,6 +392,7 @@ build.guardrail_timeout_medium
 build.guardrail_timeout_small
 build.image_bloat_min_mb
 build.image_bloat_percent
+build.local_image_max_bytes
 build.max_parallel
 build.max_wait_seconds
 build.memory_percent
@@ -430,6 +442,7 @@ chat.command_deploys
 cleanup.enabled
 cleanup.failing_floor
 cleanup.failing_window
+cleanup.host_caches.days
 cleanup.interval
 cloud.allow_checksum_only
 cloud.allow_protected_delete
@@ -615,6 +628,7 @@ dashboards.cloud_resources_max_regions
 dashboards.cloud_resources_regions
 dashboards.cloud_resources_timeout_seconds
 dashboards.findings_max_apps
+database_viewer.chart_cache_seconds
 database_viewer.max_bytes
 database_viewer.max_cell_bytes
 database_viewer.max_concurrent
@@ -701,6 +715,9 @@ databases.promote_execute
 databases.promote_max_lag_seconds
 databases.schema_diff_max_objects
 databases.schema_diff_timeout_seconds
+databases.schema_history_check_seconds
+databases.schema_history_interval_hours
+databases.schema_history_keep
 databases.sessions_connection_percent
 databases.sessions_idle_tx_timeout_ms
 databases.sessions_max
@@ -786,6 +803,8 @@ deploys.registry_push_max_body_bytes
 deploys.registry_push_timeout
 deploys.worker_stable_seconds
 desktop.session_ttl
+device_config.fetch_timeout
+device_config.max_bytes
 digitalocean.cache_ttl_secs
 disk.auto_reclaim
 disk.auto_reclaim_cooldown_minutes
@@ -807,6 +826,12 @@ disk.pressure_warn_pct
 disk.reserve_mb
 disk.usage_fetch_timeout
 disk.usage_max_age_factor
+disk_health.long_test_interval
+disk_health.pool_scrub_interval
+disk_health.retention
+disk_health.rise_window
+disk_health.sample_interval
+disk_health.short_test_interval
 dns.authority_warn_ttl_seconds
 dns.cache_bytes
 dns.cache_max_ttl
@@ -894,6 +919,8 @@ egress.denial_max_rows
 egress.denial_retention_hours
 email.app_test_per_hour
 env.change_feed.hours
+env.code_scan_max_files
+env.code_scan_max_mb
 env.contract.mode
 env.dangerous_keys_mode
 env.key_max_length
@@ -993,6 +1020,8 @@ git.trigger_ref_max_bytes
 git.writeback_branch_prefix
 git.writeback_max_file_bytes
 git.writeback_max_files
+gpu.temp_warn_celsius
+gpu.vram_warn_percent
 health.liveness_failures
 health.liveness_interval
 health.missing_file_errors
@@ -1007,6 +1036,12 @@ heartbeat.job_backoff_max
 heartbeat.job_max_attempts
 heartbeat.job_queue
 hetzner.cache_ttl_secs
+host.disk_mount_base
+host.io_disk_busy_warn_percent
+host.io_disk_latency_warn_ms
+host.io_min_link_mbps
+host.io_net_errors_warn_per_sec
+host.kernel_event_window
 host.no_swap_ram_threshold_mb
 host.pressure_avail_critical_percent
 host.pressure_avail_warn_percent
@@ -1027,6 +1062,9 @@ host.pressure_shed_enabled
 host.protected_oom_score_adj
 host.swap_size_mb
 host.unclean_restart_window
+host_config.interval
+host_config.max_file_bytes
+host_config.retain
 hub.default_limit
 hub.max_limit
 iac.apply_enabled
@@ -1064,6 +1102,8 @@ images.prune_schedule
 images.pull_concurrency
 images.remove_max_per_request
 images.rollback_holders
+images.upload_max_bytes
+images.upload_timeout
 images.upstream_check_gap
 images.upstream_check_interval
 incidents.alert_max_per_hour
@@ -1181,6 +1221,7 @@ log_rules.eval_interval
 log_rules.max_rows
 log_rules.max_window
 log_rules.samples
+logpattern.watch_window
 logs.drain_failing_after
 logs.drain_resend_max_lines
 logs.drain_resend_pause
@@ -1188,6 +1229,7 @@ logs.drain_retry_attempts
 logs.drain_retry_backoff
 logs.export_max_lines
 logs.max_live_subscribers
+macos.probe_timeout
 mail.cert_check_minutes
 mail.cert_order_wait_minutes
 mail.cert_retry_max_minutes
@@ -1234,6 +1276,15 @@ models.hf_timeout_seconds
 monitors.enabled
 monitors.raw_retention
 monitors.unknown_alert_rounds
+mqtt.discovery_prefix
+mqtt.enabled
+mqtt.host
+mqtt.port
+mqtt.publish_interval
+mqtt.timeout
+mqtt.tls
+mqtt.topic_prefix
+mqtt.username
 nas.discover.dial_timeout_ms
 nas.discover.max_hosts
 nas.discover.mdns_window_ms
@@ -1257,6 +1308,13 @@ network.devices.check_workers
 network.devices.max
 network.devices.offline_alert_after
 network.gc_max_removals
+network.port_mapping.lease
+network.port_mapping.ports
+network.port_mapping.timeout
+network.scan.max_duration
+network.scan.ports
+network.scan.timeout
+network.scan.workers
 networking.export_allow_private
 networking.import_allow_loopback
 networking.import_allow_private
@@ -1296,6 +1354,7 @@ nodes.alert_disk_percent
 nodes.alert_memory_percent
 nodes.alert_sustained_intervals
 nodes.baseline_interval
+nodes.disk_grow.min_unused_mib
 nodes.drain_stall_seconds
 nodes.maintenance_max_days
 nodes.patch_adopt_limit
@@ -1306,8 +1365,11 @@ nodes.patch_output_tail_lines
 nodes.patch_poll_interval
 nodes.patch_preview_ttl
 nodes.patch_run_history
+nodes.patch_safety_timeout
+nodes.patch_window.check_interval
 nodes.protected_taint_keys
 nodes.reserve_max_percent
+nodes.runtime_update_min_free_mb
 nodes.scale_in
 nodes.scale_in_idle_minutes
 nodes.stale_route_max_age
@@ -1345,6 +1407,9 @@ otlp.ingest_enabled
 otlp.ingest_max_body_bytes
 otlp.ingest_max_line_bytes
 otlp.ingest_max_records
+outage.interval
+outage.min_gap
+outage.probe_targets
 pages.analytics_retention_days
 pages.build_cache_max_bytes
 pages.build_log_max_bytes
@@ -1487,6 +1552,7 @@ provider_pool.profile_bundle_max_bytes
 provider_pool.profile_passphrase_min_length
 provider_pool.refresh_interval
 provider_pool.remove_key_after_adopt
+provider_status.enabled
 providers.hostinger.api_base_url
 provision.allow_unknown_price
 provision.budget_max_value
@@ -1519,6 +1585,10 @@ provision.resources.cache_ttl_seconds
 provision.resources.refresh_min_interval_seconds
 provision.spend.cache_ttl_seconds
 provision.spend.refresh_min_interval_seconds
+proxmox.address_lookups
+proxmox.backup_stale_after
+proxmox.backup_task_limit
+proxmox.timeout
 quota.default_max_apps
 quota.default_max_cpu
 quota.default_max_databases
@@ -1537,6 +1607,8 @@ reconcile.retry_cap_ms
 reconcile.retry_max
 reconcile.status_timeout
 reconcile.workers
+redfish.event_limit
+redfish.timeout
 registry.dockerhub.limit_warn_percent
 registry.dockerhub.limits_cache_seconds
 registry.dockerhub.tag_cache_seconds
@@ -1647,6 +1719,7 @@ secrets.ref_max_key_bytes
 secrets.ref_max_path_bytes
 secrets.ref_max_path_depth
 secrets.ref_max_ref_bytes
+secrets.request_max_ttl_hours
 secrets.require_ref_environments
 secrets.require_ref_mode
 secrets.reuse_min_length
@@ -1711,6 +1784,8 @@ sleep.bulk.ready_wait_seconds
 sleep.schedules.enabled
 sleep.schedules.grace_minutes
 sleep.stack
+snmp.supply_warn_percent
+snmp.temp_warn_celsius
 spend.pause_stops_apps
 spool.max_age_seconds
 spool.quota_bytes
@@ -1787,6 +1862,10 @@ supply_chain.search_backfill_per_query
 supply_chain.search_index_keep_per_app
 supply_chain.search_index_max_entries
 supply_chain.search_max_results
+syslog.allowed_sources
+syslog.enabled
+syslog.listen
+syslog.max_lines_per_second
 system.diagnostics_bundle_max_mb
 system.processes_max_rows
 tags.max_per_app
@@ -1843,6 +1922,11 @@ templates.sources_max_mb
 templates.sources_max_wire_mb
 templates.sources_timeout_seconds
 templates.upgrade_run_history
+threat.cpu_percent
+threat.enabled
+threat.min_runtime
+threat.miner_names
+threat.pool_ports
 tls.calendar.alarm_days
 tls.calendar.rate_per_minute
 tls.digest.channel_ids
@@ -1891,8 +1975,11 @@ tracking.request_timeout
 tracking.retry_base
 tracking.retry_max
 tracking.sync_interval
+transfer.warn_percent
+truenas.timeout
 ui.mode
 ui.outbound_utm
+unraid.timeout
 unused.idle_days
 updates.announcements
 updates.announcements_clock_skew

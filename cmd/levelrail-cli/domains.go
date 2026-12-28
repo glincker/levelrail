@@ -73,6 +73,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsCutover(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diagnose":
 		return runDomainsDiagnose(prog, args[1:], stdout, stderr, lookupEnv)
+	case "open-ports":
+		return runDomainsOpenPorts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "fix-https":
 		return runDomainsFixHTTPS(prog, args[1:], stdout, stderr, lookupEnv)
 	case "add":
@@ -117,6 +119,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsPreviewDomain(prog, args[1:], stdout, stderr, lookupEnv)
 	case "lan":
 		return runDomainsLAN(prog, args[1:], stdout, stderr, lookupEnv)
+	case "reverse-dns":
+		return runDomainsReverseDNS(prog, args[1:], stdout, stderr, lookupEnv)
 	case "lan-dns":
 		return runDomainsLANDNS(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "lan-names":
@@ -191,6 +195,7 @@ func domainsUsage(prog string) string {
   %[1]s domains www-plan <app> <domain> [--mode both|apex_only|www_only] [--canonical apex|www]   preview apex and www DNS records
   %[1]s domains diagnose <domain> [flags]       why isn't my domain working: every check with the exact fix, optionally applied with --fix
   %[1]s domains fix-https <domain> [flags]      every cause of broken HTTPS, each with the command that fixes it
+  %[1]s domains open-ports <domain> [flags]     open 80 and 443 on the cloud firewall (preview first)
   %[1]s domains cutover <domain> [flags]        test before you switch: app, certificate, DNS and downtime risk
   %[1]s domains add <app> <domain>... [flags]   add domains and print the exact DNS records to create
   %[1]s domains summary [flags]                count domains by status and certificates needing attention
@@ -214,6 +219,7 @@ func domainsUsage(prog string) string {
   %[1]s domains connect <domain> [flags]        set DNS through your provider approval page, no token
   %[1]s domains preview-domain <verb> [flags]   one wildcard domain for every preview: status, set, clear
   %[1]s domains lan <verb> [flags]              trusted HTTPS names on your local network: status, set, clear
+  %[1]s domains reverse-dns <mail-host>         reverse DNS of the server addresses, --set <ip> to change it
   %[1]s domains lan-dns <verb> [flags]          app names in Pi-hole, AdGuard Home or Technitium: status, connect, sync, disconnect
   %[1]s domains lan-names <verb> [flags]        app names under .local with no DNS server: status, on, off, new-apps, add, approve
   %[1]s domains park <app> <domain> [flags]     take a domain off an app but keep it registered

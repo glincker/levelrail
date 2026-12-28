@@ -9,3 +9,4 @@ VS Code extension for [Levelrail](https://levelrail.com), an open source self-ho
 1. Set `levelrail.apiUrl` to your control plane, for example `https://levelrail.example.com`.
 2. Run "Levelrail: Set API token". The token is kept in VS Code SecretStorage and is only sent to your own control plane.
 3. Open the Levelrail view, then run "Levelrail: Deploy app" or "Levelrail: Tail deploy logs".
+4. Right click an app to view and edit its variables (sensitive values stay masked), roll back, list previews, read why the last deploy failed or open it in the dashboard.

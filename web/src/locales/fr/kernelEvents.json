@@ -1,0 +1,11 @@
+{
+  "title": "Erreurs du noyau",
+  "kind": {
+    "oom_kill": "Arrêt par manque de mémoire",
+    "disk_error": "Erreur disque",
+    "read_only_remount": "Système de fichiers en lecture seule"
+  },
+  "seen_one": "Vu {{count}} fois",
+  "seen_other": "Vu {{count}} fois",
+  "seen_many": "Vu {{count}} fois"
+}

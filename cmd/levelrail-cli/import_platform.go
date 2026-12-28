@@ -3,9 +3,11 @@ package main
 import (
 	"bufio"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
@@ -15,8 +17,22 @@ import (
 
 const envImportSourceToken = "APP_IMPORT_SOURCE_TOKEN" //nolint:gosec // env var name, not a credential
 
+var importFilePlatforms = []string{"ecs", "easypanel", "nomad"}
+
+var importLivePlatforms = []string{"coolify", "dokploy", "caprover", "heroku", "vercel", "render", "portainer", "digitalocean", "netlify", "fly", "railway"}
+
+// importDefaultURLs are the public APIs of the hosted platforms.
+var importDefaultURLs = map[string]string{
+	"heroku": platformimport.DefaultHerokuURL, "vercel": platformimport.DefaultVercelURL,
+	"render": platformimport.DefaultRenderURL, "digitalocean": platformimport.DefaultDOAppsURL,
+	"railway": platformimport.DefaultRailwayURL,
+	"fly":     platformimport.DefaultFlyURL,
+	"netlify": platformimport.DefaultNetlifyURL,
+}
+
 type importPlatformFlags struct {
 	url, token, only, collision, apiURL, profile, dbVersion, team string
+	cloudAccount, file                                            string
 	tokenStdin, dryRun, jsonOut                                   bool
 	insecure, allowPrivate, allowLoopback                         bool
 }
@@ -30,8 +46,9 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 		return exitOK
 	}
 	platform := args[0]
-	if platform != "coolify" && platform != "dokploy" && platform != "caprover" && platform != "heroku" && platform != "vercel" && platform != "render" && platform != "portainer" {
-		_, _ = fmt.Fprintf(stderr, "%s: unknown platform %q, want coolify, dokploy, caprover, heroku, vercel, render or portainer (for a fly.toml or netlify.toml use: %s import fly|netlify FILE)\n", prog, platform, prog)
+	_, isFile := platformimport.NewFileSource(platformimport.Platform(platform), nil)
+	if !isFile && !slices.Contains(importLivePlatforms, platform) {
+		_, _ = fmt.Fprintf(stderr, "%s: unknown platform %q, want %s (for a fly.toml or netlify.toml use: %s import fly|netlify FILE)\n", prog, platform, strings.Join(append(slices.Clone(importLivePlatforms), importFilePlatforms...), ", "), prog)
 		return exitUsage
 	}
 	var f importPlatformFlags
@@ -52,33 +69,49 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 	fs.StringVar(&f.apiURL, "api-url", "", "control plane API base URL")
 	fs.StringVar(&f.profile, "profile", "", "named credentials profile for the control plane")
 	fs.BoolVar(&f.jsonOut, "json", false, "print the report as JSON")
+	fs.StringVar(&f.cloudAccount, "cloud-account", "", "digitalocean: use a connected cloud account id instead of a token")
+	fs.StringVar(&f.file, "file", "", "export file for ecs")
 	var em importEmitFlags
 	bindImportEmitFlags(fs, &em, true)
 	if err := fs.Parse(args[1:]); err != nil {
 		return exitUsage
 	}
-	if f.url == "" && platform == "heroku" {
-		f.url = platformimport.DefaultHerokuURL
+	if f.cloudAccount != "" && (platform != "digitalocean" || f.url != "" || f.token != "" || f.tokenStdin || em.active()) {
+		_, _ = fmt.Fprintf(stderr, "%s: --cloud-account is digitalocean only and replaces --url, --token and --emit\n", prog)
+		return exitUsage
 	}
-	if f.url == "" && platform == "vercel" {
-		f.url = platformimport.DefaultVercelURL
+	var snapshot []byte
+	if isFile {
+		if f.file == "" {
+			_, _ = fmt.Fprintf(stderr, "%s: --file is required for %s\n", prog, platform)
+			return exitUsage
+		}
+		data, err := readBoundedFile(f.file, int64(envInt(lookupEnv, envStackFileMaxBytes, defaultComposeBytes)))
+		if err != nil {
+			return reportError(stdout, stderr, f.jsonOut, err)
+		}
+		snapshot = data
 	}
-	if f.url == "" && platform == "render" {
-		f.url = platformimport.DefaultRenderURL
+	if f.url == "" && f.cloudAccount == "" {
+		f.url = importDefaultURLs[platform]
 	}
-	if f.url == "" {
+	if f.url == "" && f.cloudAccount == "" && !isFile {
 		_, _ = fmt.Fprintf(stderr, "%s: --url is required\n", prog)
 		return exitUsage
 	}
-	token, code, ok := resolveSourceToken(prog, f, stdin, stderr, lookupEnv)
-	if !ok {
-		return code
+	token := ""
+	if f.cloudAccount == "" && !isFile {
+		t, code, ok := resolveSourceToken(prog, f, stdin, stderr, lookupEnv)
+		if !ok {
+			return code
+		}
+		token = t
 	}
 	if em.active() {
-		return runImportPlatformEmit(prog, platform, f, em, token, stdout, stderr)
+		return runImportPlatformEmit(prog, platform, f, em, token, snapshot, stdout, stderr)
 	}
 	req := apiclient.PlatformImportRequest{Platform: platform, URL: f.url, Token: token, InsecureTLS: f.insecure,
-		AllowPrivate: f.allowPrivate, AllowLoopback: f.allowLoopback, Collision: f.collision}
+		AllowPrivate: f.allowPrivate, AllowLoopback: f.allowLoopback, Collision: f.collision, CloudAccountID: f.cloudAccount, Snapshot: string(snapshot)}
 	dbv, err := platformimport.ParseDBVersions(f.dbVersion)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s: --db-version: %v\n", prog, err)
@@ -86,11 +119,7 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 	}
 	req.DBVersions = dbv
 	if f.team != "" {
-		if platform != "vercel" {
-			_, _ = fmt.Fprintf(stderr, "%s: --team is only for vercel\n", prog)
-			return exitUsage
-		}
-		if req.TeamID, err = platformimport.ValidateVercelTeam(f.team); err != nil {
+		if req.TeamID, err = importTeam(platform, f.team); err != nil {
 			_, _ = fmt.Fprintf(stderr, "%s: --team: %v\n", prog, err)
 			return exitUsage
 		}
@@ -126,7 +155,7 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 }
 
 // runImportPlatformEmit reads the source here (read-only) and writes stack documents instead of creating anything.
-func runImportPlatformEmit(prog, platform string, f importPlatformFlags, em importEmitFlags, token string, stdout, stderr io.Writer) int {
+func runImportPlatformEmit(prog, platform string, f importPlatformFlags, em importEmitFlags, token string, snapshot []byte, stdout, stderr io.Writer) int {
 	opts, err := em.options(platform + "-import")
 	if err != nil {
 		return reportError(stdout, stderr, f.jsonOut, err)
@@ -137,17 +166,17 @@ func runImportPlatformEmit(prog, platform string, f importPlatformFlags, em impo
 	}
 	team := ""
 	if f.team != "" {
-		if platform != "vercel" {
-			return reportError(stdout, stderr, f.jsonOut, newValidationError("--team is only for vercel"))
-		}
-		if team, err = platformimport.ValidateVercelTeam(f.team); err != nil {
+		if team, err = importTeam(platform, f.team); err != nil {
 			return reportError(stdout, stderr, f.jsonOut, newValidationError("--team: %v", err))
 		}
 	}
-	src, err := platformimport.NewSource(platformimport.Platform(platform), f.url, token, platformimport.ClientOptions{
-		Policy: platformimport.NetworkPolicy{AllowPrivate: f.allowPrivate, AllowLoopback: f.allowLoopback}, Insecure: f.insecure, Team: team})
-	if err != nil {
-		return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("import from %s: %w", platform, err))
+	src, isFile := platformimport.NewFileSource(platformimport.Platform(platform), snapshot)
+	if !isFile {
+		src, err = platformimport.NewSource(platformimport.Platform(platform), f.url, token, platformimport.ClientOptions{
+			Policy: platformimport.NetworkPolicy{AllowPrivate: f.allowPrivate, AllowLoopback: f.allowLoopback}, Insecure: f.insecure, Team: team})
+		if err != nil {
+			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("import from %s: %w", platform, err))
+		}
 	}
 	disc, err := src.Discover(context.Background())
 	if err != nil {
@@ -165,6 +194,17 @@ func runImportPlatformEmit(prog, platform string, f importPlatformFlags, em impo
 		return reportError(stdout, stderr, f.jsonOut, newValidationError("%v", err))
 	}
 	return finishEmit(prog, opts, em.out, files, em.force, f.jsonOut, stdout, stderr)
+}
+
+// importTeam checks --team: a Vercel team, or a Fly organization slug.
+func importTeam(platform, team string) (string, error) {
+	switch platform {
+	case "vercel":
+		return platformimport.ValidateVercelTeam(team)
+	case "fly":
+		return strings.TrimSpace(team), nil
+	}
+	return "", errors.New("only for vercel and fly")
 }
 
 func resolveSourceToken(prog string, f importPlatformFlags, stdin io.Reader, stderr io.Writer, lookupEnv func(string) (string, bool)) (string, int, bool) {
@@ -245,11 +285,14 @@ func printImportCutover(w io.Writer, c *apiclient.PlatformImportCutover) {
 
 func importPlatformUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s import platform coolify|dokploy|caprover|heroku|vercel|render --url URL [flags]
+  %[1]s import platform coolify|dokploy|caprover|heroku|vercel|render|portainer|digitalocean|netlify|fly|railway --url URL [flags]
 
 To move apps from Coolify, Dokploy or CapRover, prefer "%[1]s import apps": it
 stages them stopped, verifies them and can roll back. This command creates
 resources directly.
+  %[1]s import platform ecs --file task-definition.json [flags]
+  %[1]s import platform easypanel --file export.json [flags]
+  %[1]s import platform nomad --file export.json [flags]
 
 Reads apps, databases and settings from another platform (read-only) and
 creates them here. Use --dry-run first. Databases and volumes are created
@@ -261,12 +304,13 @@ history). It is sent to this control plane in the request body only and is
 never stored.
 
 Flags:
-  --url string          source platform base URL (required, Heroku, Vercel and Render default to their public API)
+  --url string          source platform base URL (required, Heroku, Vercel, Render, DigitalOcean, Netlify, Fly and Railway default to their public API)
   --dry-run             report only, create nothing
   --only string         comma-separated source ids or names to import
   --collision string    suffix (default) or skip when a name is taken
   --db-version string   engine version for databases the source reports none for (postgres=16,redis=7.4)
-  --team string         Vercel only: team id (team_...) or slug, default is the personal account
+  --cloud-account ID    digitalocean only: read through a connected cloud account, no token
+  --team string         Vercel team id or slug, or Fly organization slug (default personal)
   --insecure-tls        skip TLS verification of the source
   --allow-private       allow a private-network source (control plane also needs APP_IMPORT_ALLOW_PRIVATE_NETWORKS=true)
   --allow-loopback      allow a loopback source (control plane also needs APP_IMPORT_ALLOW_LOOPBACK=true)

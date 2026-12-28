@@ -1,0 +1,18 @@
+{
+  "title": "Release groups",
+  "link": "Release groups",
+  "help": "Apps that ship together. They deploy in order, each must turn healthy, and a failure puts the changed ones back.",
+  "empty": "No release groups yet.",
+  "new": "New group",
+  "name": "Name",
+  "apps": "Apps in deploy order, comma separated",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "deploy": "Deploy",
+  "image": "Image for {{app}} (leave empty to skip)",
+  "start": "Start",
+  "history": "History",
+  "rollback": "Roll back",
+  "never": "Never run"
+}

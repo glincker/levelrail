@@ -1,0 +1,13 @@
+{
+  "title": "GPU",
+  "metric": {
+    "host_gpu_util_percent": "利用率 (%)",
+    "host_gpu_vram_percent": "显存占用 (%)",
+    "host_gpu_temp_celsius": "温度 (°C)"
+  },
+  "warn": {
+    "host_gpu_vram_percent": "显存占用达到 {{threshold}}%,模型可能无法加载",
+    "host_gpu_temp_celsius": "达到 {{threshold}} °C,请检查散热"
+  },
+  "holds": "{{name}} 占用 {{mib}} MiB"
+}

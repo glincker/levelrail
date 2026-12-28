@@ -89,6 +89,9 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.firewallAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.nodeCapacityAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.nodeHardwareAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.kernelAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.diskRisingAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.storagePoolAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.networkDeviceAttentionItems(r, abilities, now) }, "network_devices"),
 		has.when(func(r *http.Request) []attention.Item { return rt.assetWarrantyAttentionItems(r, abilities, now) }, "asset_records"),
 		func(r *http.Request) []attention.Item { return rt.nodeOSEOLAttentionItems(r, abilities) },
@@ -134,7 +137,13 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.publishLockAttentionItems(r, abilities, now) },
 		has.when(func(r *http.Request) []attention.Item { return rt.externalAppAttentionItems(r, abilities) }, "external_apps"),
 		func(r *http.Request) []attention.Item { return rt.patchBatchAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.deviceConfigAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.transferAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.threatAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.logPatternAttentionItems(r) },
+		func(r *http.Request) []attention.Item { return rt.providerOutageAttentionItems(r) },
 		has.when(func(r *http.Request) []attention.Item { return rt.nodeBaselineAttentionItems(r, abilities) }, "node_baselines"),
+		func(r *http.Request) []attention.Item { return rt.diskUnusedAttentionItems(r, abilities, now) },
 	}
 	limit := rt.bulkLimit(r.Context(), runtimesettings.KeyDashboardCloudConcurrency)
 	items := gatherAttention(r, limit, sources)

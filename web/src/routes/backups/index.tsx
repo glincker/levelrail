@@ -21,6 +21,7 @@ import { DrillTimeline } from '../../components/backups/DrillTimeline'
 import { NotBackedUpCard } from '../../components/backups/NotBackedUpCard'
 import { FirstRunSetup } from '../../components/backups/FirstRunSetup'
 import { OrphanedDataPanel } from '../../components/backups/OrphanedDataPanel'
+import { OfflineDriveCard } from '../../components/backups/OfflineDriveCard'
 import { RecentActivity } from '../../components/backups/RecentActivity'
 import { SameDiskBanner } from '../../components/backups/SameDiskBanner'
 import { StorageSafetyCard } from '../../components/backups/StorageSafetyCard'
@@ -191,6 +192,7 @@ function BackupsPage() {
         </>
       )}
 
+      <OfflineDriveCard />
       <OrphanedDataPanel />
       {data && data.targets.length > 0 ? <RecentActivity /> : null}
 

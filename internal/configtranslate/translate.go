@@ -113,6 +113,12 @@ func Translate(files map[string][]byte, opts ...Option) Result {
 			part, fs = translateHeroku(files, o)
 		case FormatVercel:
 			part, fs = translateVercel(files, o)
+		case FormatDevcontainer:
+			part, fs = translateDevcontainer(files, o)
+			// Another config already describes the runtime, so keep only the hints.
+			if len(res.Fragment.Services) > 0 {
+				part.Services = nil
+			}
 		}
 		res.Findings = append(res.Findings, fs...)
 		res.Findings = append(res.Findings, res.Fragment.merge(part)...)
@@ -134,6 +140,9 @@ func Detect(files map[string][]byte) []Format {
 	}
 	if has(files, "vercel.json") {
 		out = append(out, FormatVercel)
+	}
+	if _, _, ok := devcontainerFile(files); ok {
+		out = append(out, FormatDevcontainer)
 	}
 	return out
 }

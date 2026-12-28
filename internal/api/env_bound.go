@@ -319,6 +319,9 @@ func (rt *Router) boundDatabaseValue(ctx context.Context, ref store.DatabaseEnvR
 	if isSecretDatabaseField(ref.Field) && !reveal {
 		return "", false
 	}
+	if ref.Login != "" && (ref.Field == "username" || ref.Field == "password" || ref.Field == "url") {
+		return rt.boundLoginValue(ctx, ref)
+	}
 	d, external, err := rt.lookupAppDatabase(ctx, ref.Database)
 	if err != nil || external {
 		return "", false
@@ -368,7 +371,7 @@ func (rt *Router) boundDatabaseURL(ctx context.Context, d *store.DesiredDatabase
 		}
 		return u.String(), true
 	}
-	if !ok || !okPort || store.IsRedisFamily(d.Engine) || d.Engine == store.EngineMemcached || d.Engine == store.EngineDynamoDB || d.Engine == store.EngineNATS || store.IsSearchEngine(d.Engine) {
+	if !ok || !okPort || store.IsRedisFamily(d.Engine) || d.Engine == store.EngineMemcached || d.Engine == store.EngineDynamoDB || d.Engine == store.EngineNATS || d.Engine == store.EngineRabbitMQ || store.IsSearchEngine(d.Engine) {
 		return "", false
 	}
 	pw, err := rt.secrets.Resolve(ctx, d.Name, key)

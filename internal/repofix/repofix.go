@@ -45,6 +45,9 @@ type Evidence struct {
 	NodeMajor    int
 	MissingStart bool
 	NoBuildPlan  bool
+	// RejectedHost is a domain the running app refused, with the framework that did.
+	RejectedHost string
+	Framework    string
 }
 
 // Reader returns one repository file. A missing file is false with no error.
@@ -75,7 +78,9 @@ type Fix struct {
 }
 
 // Any reports whether some rule could apply, so callers can skip reading the repository.
-func (e Evidence) Any() bool { return e.NodeMajor > 0 || e.MissingStart || e.NoBuildPlan }
+func (e Evidence) Any() bool {
+	return e.NodeMajor > 0 || e.MissingStart || e.NoBuildPlan || e.RejectedHost != ""
+}
 
 // Plan returns the file changes that answer the evidence, at most one per cause.
 func Plan(src Source, ev Evidence, read Reader) ([]Fix, error) {
@@ -87,6 +92,7 @@ func Plan(src Source, ev Evidence, read Reader) ([]Fix, error) {
 		{ev.NodeMajor > 0, planNodeVersion},
 		{ev.MissingStart, planStartScript},
 		{ev.NoBuildPlan && src.BuildType == buildRailpack, planDockerfile},
+		{ev.RejectedHost != "", planAllowedHosts},
 	}
 	for _, r := range rules {
 		if !r.on {

@@ -51,7 +51,15 @@ type kindInfo struct {
 	linkSubject bool
 }
 
+// Kinds the server builds itself that have a title and next step here.
+const (
+	KindLANAddressMoved = "lan_address_moved"
+)
+
 var kindInfos = map[string]kindInfo{
+	KindOfflineDriveStale:       {"The backup drive is out of date", "Plug the drive in and mount it at its folder", "/backups", false},
+	KindLANAddressMoved:         {"The home server's address changed", "Open the homelab page, review what broke and apply the fix", "/homelab", false},
+	KindDiskUnused:              {"Server %s has unused disk space", "Open the server and grow the disk", linkNodes, false},
 	KindRegistryLoginExpiry:     {"Registry login %s expires soon", "Renew the login with a new password or token", linkRegistry, false},
 	"disk":                      {"Disk space is low on the data directory", "Free space or grow the disk", linkStatus, false},
 	"deploy":                    {"Deploy of %s failed", "Open the app and read the deploy error", linkApps, true},
@@ -131,6 +139,11 @@ var kindInfos = map[string]kindInfo{
 	KindAutoRollback:            {"%s was rolled back automatically", "Open the failed deploy, fix the cause and ship again", linkApps, true},
 	KindStackApplyFailed:        {"Stack %s failed to apply", "Open the revision, read the reason, then apply a fix or roll back", linkStacks, false},
 	KindExternalAppDown:         {"External app %s is not running", "Open the app to see its containers and logs", "/external-apps/", true},
+	KindDeviceConfig:            {"Configuration of %s needs a look", "Open the homelab page and review the device", "/homelab", false},
+	KindProviderOutage:          {"%s reports a problem", "Check the provider status page before debugging your own app", linkApps, false},
+	KindLogPatternNew:           {"%s logs a new error", "Open the logs error tab and check what the deploy changed", linkApps, true},
+	KindThreat:                  {"%s looks hijacked", "Open the server and stop or cut off the container", linkNodes, false},
+	KindNodeTransfer:            {"Server %s may exceed its transfer allowance", "Open the server and check the transfer card", linkNodes, false},
 	KindPatchBatch:              {"Update of server %s did not finish", "Open Servers and update the remaining servers", linkNodes, false},
 	KindNodeBaselineDrift:       {"Server %s changed since its baseline", "Review the changes, then accept them as the new baseline", linkNodes, false},
 }
@@ -297,6 +310,10 @@ func commandFor(it Item) string {
 		args = with("nodes get", it.Subject)
 	case "certificate", "cert_renewal", kindCertRevoked, kindCertOCSP:
 		args = with("domains diagnose", it.Subject)
+	case KindOfflineDriveStale:
+		args = "backups drive remote status"
+	case KindLANAddressMoved:
+		args = "network-devices lan-address"
 	case KindDataCopy:
 		args = with("databases get", it.Subject)
 	case KindImageGone:
@@ -380,6 +397,8 @@ func commandFor(it Item) string {
 		args = "plugins marketplace search"
 	case KindAccessReviewOverdue:
 		args = "compliance access-review list"
+	case KindDiskUnused:
+		args = with("nodes disk-grow", it.Subject)
 	case KindScheduledDeployMissed, KindAutoRollback:
 		args = with("apps deploys list", it.Subject)
 	case KindSmokeFailed:
@@ -388,6 +407,16 @@ func commandFor(it Item) string {
 		args = with("stack history", it.Subject)
 	case KindExternalAppDown:
 		args = with("external-apps get", it.Subject)
+	case KindDeviceConfig:
+		args = "device-configs list"
+	case KindProviderOutage:
+		args = "system provider-status"
+	case KindLogPatternNew:
+		args = with("logs patterns", it.Subject)
+	case KindThreat:
+		args = "nodes resource-usage"
+	case KindNodeTransfer:
+		args = "nodes resource-usage"
 	case KindPatchBatch:
 		args = "nodes patch-batch status"
 	case KindDeployInterrupted, KindDeployRefused:

@@ -1,0 +1,16 @@
+{
+  "title": "Links",
+  "count": "{{count}} de {{max}}",
+  "empty": "Ainda não há links. Adicione um runbook, painel ou página de status para este app.",
+  "loadError": "Não foi possível carregar os links.",
+  "labelLabel": "Rótulo",
+  "labelPlaceholder": "Runbook",
+  "urlLabel": "URL HTTPS",
+  "urlPlaceholder": "https://example.com/runbook",
+  "add": "Adicionar link",
+  "remove": "Remover link {{label}}",
+  "limitReached": "Limite de links atingido. Remova um para adicionar outro.",
+  "notHttps": "Use uma URL https://.",
+  "added": "Link adicionado",
+  "removed": "Link removido"
+}

@@ -129,6 +129,9 @@ vi.mock('../../../components/BranchDeploysCard', () => ({
 vi.mock('../../../components/DeployContextsCard', () => ({
   DeployContextsCard: () => <div>contexts</div>,
 }))
+vi.mock('../../../components/ShippedCommentToggle', () => ({
+  ShippedCommentToggle: () => null,
+}))
 vi.mock('../../../components/PreviewLifecycleCard', () => ({
   PreviewLifecycleCard: () => <div>lifecycle</div>,
 }))

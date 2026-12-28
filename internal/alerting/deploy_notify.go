@@ -251,11 +251,12 @@ func summaryDeployText(ev DeployOutcome) string {
 
 // deployDiagnosisLine is the one-line likely cause from internal/diagnose, empty when nothing matched.
 func deployDiagnosisLine(ev DeployOutcome) string {
-	res := core.Diagnose(context.Background(), diagnose.Input{
+	// The app's own names are not known here, so no refused host is named as the cause.
+	res := core.Diagnose(context.Background(), diagnose.OnlyOwnRejectedHosts(diagnose.Input{
 		ServiceName:    ev.AppName,
 		Attempt:        &diagnose.AttemptInput{Status: "failed", Error: ev.Error},
 		RecentLogLines: ev.LogLines,
-	})
+	}, nil))
 	if res.Confidence == diagnose.ConfidenceNone || res.Explanation == "" {
 		return ""
 	}
@@ -463,6 +464,8 @@ type DeployDispatcher struct {
 	summarize  FailureSummarizer
 	plugins    PluginSender
 	observe    func(context.Context, DeployOutcome)
+	committer  *CommitterNotifier
+	followers  FollowerSource
 
 	dashboardURL func(context.Context) string
 }
@@ -527,8 +530,15 @@ func (d *DeployDispatcher) ObserveOutcomes(f func(context.Context, DeployOutcome
 
 // ReportOutcome tells the observer only; the watch sends its notifications separately.
 func (d *DeployDispatcher) ReportOutcome(ctx context.Context, ev DeployOutcome) {
-	if d != nil && d.observe != nil {
+	if d == nil {
+		return
+	}
+	if d.observe != nil {
 		d.observe(ctx, ev)
+	}
+	// The watch notifies channels itself; followers hear about the rollback here.
+	if ev.RolledBackTo != "" {
+		d.notifyFollowers(ctx, ev, nil)
 	}
 }
 
@@ -597,6 +607,7 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 	if d.outcomes != nil {
 		d.outcomes.Record(ev, time.Now())
 	}
+	d.committer.Notify(ctx, ev)
 	d.attachLogs(ctx, resourceID, &ev)
 	if !ev.Succeeded && ev.AttemptID != "" && d.summarize != nil {
 		ev.AISummary = d.summarize(ctx, ev)
@@ -611,6 +622,8 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 			slog.String("resource_id", resourceID), slog.String("error", err.Error()))
 		return
 	}
+
+	d.notifyFollowers(ctx, ev, targets)
 
 	trigger := "deploy-succeeded"
 	if !ev.Succeeded {

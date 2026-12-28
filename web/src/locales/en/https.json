@@ -579,5 +579,17 @@
     "connect": "Connect to the app over HTTPS",
     "saved": "The app is now reached over HTTPS.",
     "saveFailed": "Could not switch the app to HTTPS."
+  },
+  "cloudFirewall": {
+    "button": "Open ports in the cloud firewall",
+    "title": "Open ports on {{firewall}}?",
+    "willAdd": "Inbound TCP {{ports}} from anywhere will be added on {{server}}. Existing rules stay.",
+    "shared": "This firewall applies to {{count}} resources.",
+    "apply": "Add rules",
+    "added": "Rules added. The domain was checked again.",
+    "alreadyOpen": "The cloud firewall already allows ports 80 and 443. Check the firewall on the server itself.",
+    "noServer": "No connected cloud account has a server with this address.",
+    "noFirewall": "This server has no cloud firewall. Check the firewall on the server itself.",
+    "unread": "Could not read: {{providers}}"
   }
 }

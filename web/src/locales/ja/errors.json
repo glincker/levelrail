@@ -113,6 +113,12 @@
     "info": "情報",
     "debug": "デバッグ"
   },
+  "repoIssue": {
+    "open": "Issue を作成",
+    "view": "Issue #{{number}}",
+    "failed": "Issue を作成できませんでした",
+    "pickApp": "Issue を作成するアプリを選択"
+  },
   "detail": {
     "loading": "イシューを読み込み中...",
     "stack": "スタックトレース",

@@ -123,6 +123,10 @@ func (p *controlPlaneProvider) Resources(context.Context) []func() resource.Reso
 		NewNotificationChannelResource,
 		NewBackupTargetResource,
 		NewStackResource,
+		NewMonitorResource,
+		NewTeamResource,
+		NewRegistryCredentialResource,
+		NewLogDrainResource,
 	}
 }
 

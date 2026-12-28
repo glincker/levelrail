@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
 import { StatusPill, Timeline } from '@/components/kit'
+import { PlatformRebuild } from './PlatformRebuild'
+import { VolumeOwnerFix } from './VolumeOwnerFix'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import type { AppChange } from '../queries/appChanges'
 import { toTimelineItems } from './recentChangesItems'
@@ -91,6 +93,16 @@ function CauseCard({
       {cause.code === 'PACKAGE_LOGIN_REFUSED' ? (
         <li>
           <PackageRegistriesLink />
+        </li>
+      ) : null}
+      {cause.code === 'PERMISSION_DENIED' ? (
+        <li>
+          <VolumeOwnerFix appName={appName} />
+        </li>
+      ) : null}
+      {cause.code === 'EXEC_FORMAT_ERROR' ? (
+        <li>
+          <PlatformRebuild appName={appName} />
         </li>
       ) : null}
     </ul>

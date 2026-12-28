@@ -573,6 +573,9 @@
     "openLive": "Live-Website öffnen"
   },
   "baseDomain": {
+    "useDetected": "{{domain}} verwenden, zeigt bereits hierher",
+    "stateOff": "Aus: neue Apps erhalten keinen automatischen Namen.",
+    "stateOn": "An: neue Apps erhalten einen Namen unter {{base}}.",
     "title": "Basis-Domain der Apps",
     "description": "Neue Apps ohne Domain erhalten app-name.base-domain, und ihr DNS-Eintrag wird für dich angelegt.",
     "label": "Basis-Domain",

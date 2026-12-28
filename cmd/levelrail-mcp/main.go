@@ -73,6 +73,7 @@ func run(prog string, args []string, lookupEnv func(string) (string, bool), logg
 	// The API cannot see tool names on plain REST calls; tag them, and log
 	// every call locally so toolset switches (no API call) leave a trace.
 	opts.TagAPICalls = true
+	opts.LocalFiles = transportFlag == transportStdio
 	opts.AuditSink = func(_ context.Context, c mcptools.AuditCall) {
 		logger.Info("levelrail-mcp tool call", slog.String("tool", c.Tool),
 			slog.String("argument_names", secretmask.Mask(strings.Join(c.ArgumentNames, ","))), slog.String("outcome", c.Outcome))

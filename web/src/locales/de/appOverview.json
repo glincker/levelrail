@@ -353,5 +353,10 @@
   "detailsChecks": "Bestandene Prüfungen: {{passing}} von {{total}}.",
   "detailsNoChecks": "Noch nichts geprüft.",
   "detailsShow": "Details anzeigen",
-  "detailsHide": "Details ausblenden"
+  "detailsHide": "Details ausblenden",
+  "agentContext": {
+    "copy": "Für deinen Agenten kopieren",
+    "copied": "Agentenkontext kopiert",
+    "failed": "Agentenkontext konnte nicht geladen werden"
+  }
 }

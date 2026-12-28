@@ -1,0 +1,15 @@
+{
+  "title": "Unraid",
+  "connect": "Unraid verbinden",
+  "url": "Server-URL (https)",
+  "apiKey": "API-Schlüssel",
+  "fingerprint": "Zertifikat-Fingerabdruck (optional)",
+  "fingerprintHint": "Bei selbstsigniertem Zertifikat den Fingerabdruck aus der Fehlermeldung nach Prüfung auf dem Server einfügen.",
+  "disconnect": "Trennen",
+  "disconnectConfirm": "Diese Unraid-Verbindung und ihren Schlüssel verwerfen?",
+  "array": "Array {{state}}",
+  "parity": "Paritätsprüfung: {{status}}",
+  "healthy": "Keine Probleme gefunden",
+  "shares": "Freigaben",
+  "useShare": "Freigabe als Netzwerkfreigabe verwenden"
+}

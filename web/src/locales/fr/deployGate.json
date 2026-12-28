@@ -1,0 +1,13 @@
+{
+  "title": "Contrôle de déploiement externe",
+  "help": "Interrogez votre propre vérification avant chaque mise en production. La requête est signée avec HMAC-SHA256. Les rollbacks ne sont jamais retenus.",
+  "url": "URL du contrôle",
+  "timeout": "Délai d'expiration (secondes)",
+  "onTimeout": "Si le contrôle ne répond pas",
+  "fail": "Bloquer le déploiement",
+  "pass": "Le laisser passer",
+  "save": "Enregistrer",
+  "remove": "Retirer",
+  "secret": "Secret de signature, affiché maintenant uniquement :",
+  "runs": "Réponses récentes"
+}

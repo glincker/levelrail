@@ -1,0 +1,16 @@
+{
+  "setAndDeploy": "SENTRY_DSN を設定して再デプロイ",
+  "removeAndDeploy": "SENTRY_DSN を削除して再デプロイ",
+  "confirm": "適用",
+  "replace": "既存の SENTRY_DSN を置き換える",
+  "cancel": "キャンセル",
+  "redeploys": "変更後にアプリは再デプロイされます。",
+  "failed": "エラートラッキングの設定を変更できませんでした。",
+  "state": {
+    "will_add": "アプリに SENTRY_DSN を追加します。",
+    "will_update": "SENTRY_DSN のキーを新しくします。",
+    "user_set": "アプリには別の宛先を指す SENTRY_DSN がすでにあります。",
+    "will_remove": "アプリから SENTRY_DSN を削除します。",
+    "not_set": "アプリに SENTRY_DSN はありません。受信キーのみ削除します。"
+  }
+}

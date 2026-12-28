@@ -1,0 +1,18 @@
+{
+  "action": {
+    "set-memory": "Speicher festlegen",
+    "set-cpu": "CPU festlegen",
+    "set-env": "Umgebungsvariable festlegen"
+  },
+  "value": {
+    "set-memory": "Speicher (512Mi oder 2Gi)",
+    "set-cpu": "CPU-Kerne (0.5)",
+    "set-env": "KEY=VALUE"
+  },
+  "hint": {
+    "set-memory": "Setzt das Speicherlimit für jede ausgewählte App. Eine Erhöhung wird gegen das Kontingent geprüft, und die Übersicht zeigt den alten und neuen Wert jeder App.",
+    "set-cpu": "Setzt das CPU-Limit in Kernen für jede ausgewählte App. Eine Erhöhung wird gegen das Kontingent geprüft, und die Übersicht zeigt den alten und neuen Wert jeder App.",
+    "set-env": "Setzt eine Umgebungsvariable für jede ausgewählte App. Apps, bei denen der Name aus einer Secret-, Vault- oder Datenbankreferenz stammt, werden übersprungen."
+  },
+  "change": "{{before}} zu {{after}}"
+}

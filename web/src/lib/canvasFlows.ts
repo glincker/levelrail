@@ -13,6 +13,7 @@ const PREFIX: Record<string, string> = {
   memcached: 'MEMCACHED',
   dynamodb: 'DYNAMODB',
   nats: 'NATS',
+  rabbitmq: 'RABBITMQ',
 }
 
 // Mirrors database.ConventionalEnvVar for the url field, so the confirm prefills the name the server would pick.

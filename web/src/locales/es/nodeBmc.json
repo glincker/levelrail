@@ -1,0 +1,20 @@
+{
+  "title": "Controlador de gestión (BMC)",
+  "connect": "Conectar BMC",
+  "url": "Dirección del BMC (https)",
+  "username": "Usuario",
+  "password": "Contraseña",
+  "fingerprint": "Huella del certificado (opcional)",
+  "fingerprintHint": "Los BMC suelen tener certificados autofirmados: compruebe en el equipo la huella del error y péguela.",
+  "disconnect": "Desconectar",
+  "disconnectConfirm": "¿Olvidar este controlador y sus credenciales?",
+  "power": "Energía: {{state}}, salud: {{health}}",
+  "on": "Encender",
+  "cycle": "Ciclo de energía",
+  "confirmTitle": "¿Cambiar la energía?",
+  "confirm": "Esto corta o restablece la energía del equipo físico. Se puede perder trabajo en curso.",
+  "events": "Registro de eventos",
+  "sensors": "Sensores",
+  "noEvents": "Sin eventos",
+  "nodeName": "Nombre del nodo"
+}

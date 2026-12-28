@@ -37,6 +37,7 @@ export interface ComposeDeployResponse {
 export interface ComposeMissingVariable {
   name: string
   message: string
+  multiline?: boolean
 }
 
 // The 400 for unset ${VAR:?} references, so a form can ask for them.

@@ -579,5 +579,17 @@
     "connect": "Per HTTPS mit der App verbinden",
     "saved": "Die App wird jetzt über HTTPS angesprochen.",
     "saveFailed": "Umstellung der App auf HTTPS fehlgeschlagen."
+  },
+  "cloudFirewall": {
+    "button": "Ports in der Cloud-Firewall öffnen",
+    "title": "Ports in {{firewall}} öffnen?",
+    "willAdd": "Eingehend TCP {{ports}} von überall wird für {{server}} hinzugefügt. Bestehende Regeln bleiben.",
+    "shared": "Diese Firewall gilt für {{count}} Ressourcen.",
+    "apply": "Regeln hinzufügen",
+    "added": "Regeln hinzugefügt. Die Domain wurde erneut geprüft.",
+    "alreadyOpen": "Die Cloud-Firewall erlaubt die Ports 80 und 443 bereits. Prüfen Sie die Firewall auf dem Server selbst.",
+    "noServer": "Kein verbundenes Cloud-Konto hat einen Server mit dieser Adresse.",
+    "noFirewall": "Dieser Server hat keine Cloud-Firewall. Prüfen Sie die Firewall auf dem Server selbst.",
+    "unread": "Nicht lesbar: {{providers}}"
   }
 }

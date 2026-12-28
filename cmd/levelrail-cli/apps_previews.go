@@ -47,6 +47,14 @@ func runAppsPreviews(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsPreviewsPRStatus(prog, args[1:], stdout, stderr, lookupEnv)
 	case "groups":
 		return runAppsPreviewsGroups(prog, args[1:], stdout, stderr, lookupEnv)
+	case "replay":
+		return runAppsPreviewsReplay(prog, args[1:], stdout, stderr, lookupEnv)
+	case "reset":
+		return runAppsPreviewsReset(prog, args[1:], stdout, stderr, lookupEnv)
+	case "queue":
+		return runAppsPreviewsQueue(prog, args[1:], stdout, stderr, lookupEnv)
+	case "idle":
+		return runAppsPreviewsIdle(prog, args[1:], stdout, stderr, lookupEnv)
 	case "sweep":
 		return runAppsPreviewsSweep(prog, args[1:], stdout, stderr, lookupEnv)
 	case "limits":
@@ -77,6 +85,10 @@ func appsPreviewsUsage(prog string) string {
   %[1]s apps previews logs <app-name> <pr-number> [--follow]   print or stream one preview's container logs
   %[1]s apps previews extend <app-name> <pr-number> --hours N [flags]   keep one preview past its TTL
   %[1]s apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy
+  %[1]s apps previews replay <app-name> <pr-number>          compare captured requests with live
+  %[1]s apps previews reset <app-name> <pr-number> --yes     delete and recreate the preview data
+  %[1]s apps previews queue <app-name> [flags]               pull requests waiting for a slot
+  %[1]s apps previews idle <app-name> [flags]                sleeping previews and the memory saved
   %[1]s apps previews enable <app-name> [flags]              opt an app into preview environments
   %[1]s apps previews disable <app-name> [flags]             opt an app back out
   %[1]s apps previews pr-status enable <app-name> [flags]    opt into one pull request comment and commit status per preview

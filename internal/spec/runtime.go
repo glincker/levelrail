@@ -107,6 +107,13 @@ type RuntimeOptions struct {
 	// VolumeOverlap true lets the old and new release run side by side on a writable volume during a
 	// deploy. Unset follows the deploy.stop_first_default setting. It never recreates the container.
 	VolumeOverlap *bool `yaml:"volume_overlap,omitempty" json:"volume_overlap,omitempty"`
+	// The fields below apply on the local server only; the agent wire format does not carry them.
+	StopSignal        string      `yaml:"stop_signal,omitempty" json:"stop_signal,omitempty"`
+	TTY               bool        `yaml:"tty,omitempty" json:"tty,omitempty"`
+	StdinOpen         bool        `yaml:"stdin_open,omitempty" json:"stdin_open,omitempty"`
+	Logging           *LogOptions `yaml:"logging,omitempty" json:"logging,omitempty"`
+	MemoryReservation string      `yaml:"mem_reservation,omitempty" json:"mem_reservation,omitempty"`
+	CPUShares         int         `yaml:"cpu_shares,omitempty" json:"cpu_shares,omitempty"`
 }
 
 // Ulimit is a soft and hard resource limit. In YAML a bare integer sets both.
@@ -237,7 +244,7 @@ func (r *RuntimeOptions) Validate() error {
 			return fmt.Errorf("runtime.shm_size: %w", err)
 		}
 	}
-	for _, check := range []func() error{r.validateTmpfs, r.validateUlimits, r.validateHosts, r.validateSysctls, r.validateCaps, r.validateCapAdd, r.validateNoNewPrivileges, r.validateNumbers, r.validatePlatform} {
+	for _, check := range []func() error{r.validateTmpfs, r.validateUlimits, r.validateHosts, r.validateSysctls, r.validateCaps, r.validateCapAdd, r.validateNoNewPrivileges, r.validateNumbers, r.validatePlatform, r.validateStopSignal, r.validateLogging, r.validateReservations} {
 		if err := check(); err != nil {
 			return err
 		}
@@ -455,6 +462,7 @@ func (r *RuntimeOptions) ComposeKeys() map[string]any {
 	if r.VolumeOverlap != nil {
 		out["x-levelrail-volume-overlap"] = *r.VolumeOverlap
 	}
+	r.addExtraComposeKeys(out)
 	return out
 }
 
@@ -514,6 +522,12 @@ func (r *RuntimeOptions) Sanitize() (*RuntimeOptions, []string, error) {
 		{"pids_limit", false, func(d, s *RuntimeOptions) { d.PidsLimit = s.PidsLimit }},
 		{"platform", false, func(d, s *RuntimeOptions) { d.Platform = s.Platform }},
 		{"volume_overlap", false, func(d, s *RuntimeOptions) { d.VolumeOverlap = s.VolumeOverlap }},
+		{"stop_signal", false, func(d, s *RuntimeOptions) { d.StopSignal = s.StopSignal }},
+		{"tty", false, func(d, s *RuntimeOptions) { d.TTY = s.TTY }},
+		{"stdin_open", false, func(d, s *RuntimeOptions) { d.StdinOpen = s.StdinOpen }},
+		{"logging", false, func(d, s *RuntimeOptions) { d.Logging = s.Logging }},
+		{"mem_reservation", false, func(d, s *RuntimeOptions) { d.MemoryReservation = s.MemoryReservation }},
+		{"cpu_shares", false, func(d, s *RuntimeOptions) { d.CPUShares = s.CPUShares }},
 	}
 	out := &RuntimeOptions{}
 	var warns []string
@@ -556,7 +570,14 @@ func (r *RuntimeOptions) IdentityKey() string {
 		Platform    string            `json:"platform,omitempty"`
 		CapAdd      []string          `json:"cap_add,omitempty"`
 		NNP         *bool             `json:"no_new_privileges,omitempty"`
-	}{r.Tmpfs, r.Ulimits, r.Init, r.StopTimeout, r.ExtraHosts, r.DNS, r.Sysctls, r.PidsLimit, r.Platform, r.CapAdd, r.NoNewPrivileges}
+		StopSignal  string            `json:"stop_signal,omitempty"`
+		TTY         bool              `json:"tty,omitempty"`
+		StdinOpen   bool              `json:"stdin_open,omitempty"`
+		Logging     *LogOptions       `json:"logging,omitempty"`
+		MemReserve  string            `json:"mem_reservation,omitempty"`
+		CPUShares   int               `json:"cpu_shares,omitempty"`
+	}{r.Tmpfs, r.Ulimits, r.Init, r.StopTimeout, r.ExtraHosts, r.DNS, r.Sysctls, r.PidsLimit, r.Platform, r.CapAdd, r.NoNewPrivileges,
+		r.StopSignal, r.TTY, r.StdinOpen, r.Logging, r.MemoryReservation, r.CPUShares}
 	raw, err := json.Marshal(v)
 	if err != nil || string(raw) == "{}" {
 		return ""

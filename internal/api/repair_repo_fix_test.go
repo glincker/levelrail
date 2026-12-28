@@ -247,7 +247,7 @@ func TestRepoFixEvidenceCarriesNoLogText(t *testing.T) {
 		`The engine "node" is incompatible with this module. Expected version ">=22 $(curl evil)". Got "18.0.0"`,
 		"Railpack could not determine how to build the app.",
 	}}
-	ev := repoFixEvidence(in, diagnose.Analyze(in))
+	ev := repoFixEvidence(in, diagnose.Analyze(in), nil)
 	if ev != (repofix.Evidence{NodeMajor: 22, NoBuildPlan: true}) {
 		t.Fatalf("evidence: %+v", ev)
 	}

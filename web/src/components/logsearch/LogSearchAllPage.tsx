@@ -30,7 +30,7 @@ const RANGES: Record<RangeKey, number> = {
   '24h': 24 * 60 * 60_000,
   '7d': 7 * 24 * 60 * 60_000,
 }
-const SOURCE_KEYS = ['app', 'node', 'hub'] as const
+const SOURCE_KEYS = ['app', 'node', 'hub', 'syslog'] as const
 const LEVELS = ['', 'debug', 'info', 'warn', 'error', 'fatal']
 
 const LiveTailPanel = lazy(() => import('./LiveTailPanel'))

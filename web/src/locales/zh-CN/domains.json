@@ -567,6 +567,9 @@
     "openLive": "打开线上站点"
   },
   "baseDomain": {
+    "useDetected": "使用 {{domain}}（已指向本服务器）",
+    "stateOff": "已关闭：新应用不会自动获得域名。",
+    "stateOn": "已开启：新应用会获得 {{base}} 下的域名。",
     "title": "应用基础域名",
     "description": "没有域名的新应用会获得 app-name.base-domain,并自动为其创建 DNS 记录。",
     "label": "基础域名",

@@ -1,0 +1,20 @@
+{
+  "title": "Panel de pared",
+  "description": "Una pantalla de solo lectura con el estado de servidores, apps y copias. Sin inicio de sesión ni direcciones.",
+  "keywords": "panel pared tv pantalla kiosco",
+  "count_one": "{{count}} enlace",
+  "count_other": "{{count}} enlaces",
+  "name": "Nombre de la pantalla",
+  "create": "Crear enlace",
+  "once": "Copia este enlace ahora, solo se muestra una vez:",
+  "expires": "caduca el {{date}}",
+  "revoke": "Revocar",
+  "failed": "No funcionó",
+  "invalid": "Este enlace no es válido o ha caducado.",
+  "updated": "Actualizado {{time}}",
+  "stale": "(sin conexión)",
+  "servers": "Servidores",
+  "apps": "Apps",
+  "backups": "Copias de seguridad",
+  "count_many": "{{count}} enlaces"
+}

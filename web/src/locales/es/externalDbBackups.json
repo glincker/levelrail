@@ -1,0 +1,25 @@
+{
+  "title": "Copias de seguridad",
+  "description": "Los volcados se toman desde el servidor y se guardan en un destino de copias. Una prueba de restauración carga uno en una base de datos desechable. No se escribe nada en el origen.",
+  "noTargets": "Añade primero un destino de copias.",
+  "target": "Destino de copias",
+  "schedule": "Programación (cron)",
+  "keep": "Conservar (0 conserva todas)",
+  "save": "Guardar programación",
+  "saved": "Programación de copias guardada.",
+  "runNow": "Hacer copia ahora",
+  "started": "Copia iniciada.",
+  "remove": "Quitar programación",
+  "testRestore": "Probar restauración",
+  "noRuns": "Todavía no hay copias.",
+  "status": {
+    "running": "En curso",
+    "succeeded": "Correcta",
+    "failed": "Fallida"
+  },
+  "test": {
+    "running": "Prueba de restauración en curso",
+    "passed": "Prueba de restauración superada",
+    "failed": "Prueba de restauración fallida"
+  }
+}

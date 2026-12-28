@@ -16,6 +16,7 @@ import type {
   IncidentPostmortem as Postmortem,
   PostmortemEditInput,
 } from '../../types/incident'
+import { ActionItemIssues } from './ActionItemIssues'
 
 type TextField = 'summary' | 'impact' | 'root_cause' | 'resolution'
 const FIELDS: TextField[] = ['summary', 'impact', 'root_cause', 'resolution']
@@ -88,13 +89,10 @@ function Published({ pm }: { pm: Postmortem }) {
           <h4 className="text-xs font-medium">
             {t('incidents.postmortem.fields.action_items')}
           </h4>
-          <ul className="list-disc pl-4 text-sm">
-            {pm.action_items.map((it) => (
-              <li key={it} className="break-words">
-                {it}
-              </li>
-            ))}
-          </ul>
+          <ActionItemIssues
+            incidentId={pm.incident_id}
+            items={pm.action_items}
+          />
         </div>
       ) : null}
       {pm.published_at ? (

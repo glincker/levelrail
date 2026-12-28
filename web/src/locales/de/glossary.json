@@ -1,0 +1,50 @@
+{
+  "learnMore": "Mehr erfahren",
+  "terms": {
+    "ingress": {
+      "label": "Ingress",
+      "body": "Die Eingangstür: der Proxy, der Web-Traffic empfängt und an die richtige App weiterleitet."
+    },
+    "replica": {
+      "label": "Replicas",
+      "body": "Identische Kopien Ihrer App, die nebeneinander laufen, um Traffic zu teilen und einen Neustart zu überstehen."
+    },
+    "volume": {
+      "label": "Volume",
+      "body": "Speicher, der den Container überdauert, sodass Dateien und Daten nach einem Redeploy erhalten bleiben."
+    },
+    "cert": {
+      "label": "Zertifikat",
+      "body": "Die Datei, die belegt, dass Ihre Domain Ihnen gehört, und Browsern HTTPS ermöglicht. Sie wird automatisch erneuert."
+    },
+    "aRecord": {
+      "label": "DNS",
+      "body": "DNS-Einträge wie ein A-Record verweisen Ihren Domainnamen auf die IP-Adresse dieses Servers."
+    },
+    "reconciler": {
+      "label": "Reconciler",
+      "body": "Die Hintergrundschleife, die Ihre Vorgabe mit dem laufenden Zustand vergleicht und Abweichungen behebt."
+    },
+    "agent": {
+      "label": "Agent",
+      "body": "Das kleine Programm auf jeder Node, das Container für die Control Plane ausführt und Rückmeldung gibt."
+    },
+    "node": {
+      "label": "Node",
+      "body": "Ein Server, auf dem Ihre Apps laufen. Die Control Plane kann eine oder viele Nodes verwalten."
+    },
+    "environment": {
+      "label": "Umgebung",
+      "body": "Ein benannter Satz von Apps und Einstellungen, etwa Production oder Staging, getrennt von den anderen."
+    },
+    "deployment": {
+      "label": "Deployment",
+      "body": "Ein Rollout einer neuen Version Ihrer App: bauen, starten, Health-Check, dann Traffic umschalten."
+    },
+    "rollback": {
+      "label": "Rollback",
+      "body": "Rückkehr zu einem früheren Deployment, wenn das neue Probleme macht."
+    }
+  },
+  "seeInGlossary": "Im Glossar ansehen"
+}

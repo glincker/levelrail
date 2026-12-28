@@ -47,6 +47,8 @@ type platformImportRequest struct {
 	DBVersions map[string]string `json:"db_versions,omitempty"`
 	// TeamID scopes a Vercel import to one team (team_... or slug).
 	TeamID string `json:"team_id,omitempty"`
+	// CloudAccountID uses a connected cloud account's credential instead of Token (digitalocean only).
+	CloudAccountID string `json:"cloud_account_id,omitempty"`
 	// SSH is the login of a docker-ssh source: read-only access to its Docker socket.
 	SSH *sshConnection `json:"ssh,omitempty"`
 	// IncludeCredentials lets apply read the source's backup keys and notify URLs and pass
@@ -92,6 +94,9 @@ func (rt *Router) decodePlatformImport(w http.ResponseWriter, r *http.Request) (
 		writeError(w, http.StatusBadRequest, err.Error())
 		return req, nil, false
 	}
+	if !rt.resolveImportCloudAccount(w, r, &req) {
+		return req, nil, false
+	}
 	src, ok := rt.openImportSource(w, req)
 	return req, src, ok
 }
@@ -113,6 +118,9 @@ func openFileImportSource(w http.ResponseWriter, platform platformimport.Platfor
 		}
 		return platformimport.DokkuEnvSource{AppName: strings.TrimSpace(req.AppName), Data: req.Snapshot}, true
 	default:
+		if src, ok := platformimport.NewFileSource(platform, []byte(req.Snapshot)); ok {
+			return src, true
+		}
 		return platformimport.DockerSource{Data: []byte(req.Snapshot)}, true
 	}
 }
@@ -129,8 +137,8 @@ func (rt *Router) openImportSource(w http.ResponseWriter, req platformImportRequ
 		writeError(w, http.StatusBadRequest, "collision must be suffix or skip")
 		return nil, false
 	}
-	if req.TeamID != "" && platform != platformimport.Vercel {
-		writeError(w, http.StatusBadRequest, "team_id is only supported for the vercel platform")
+	if req.TeamID != "" && platform != platformimport.Vercel && platform != platformimport.Fly {
+		writeError(w, http.StatusBadRequest, "team_id is only supported for the vercel and fly platforms")
 		return nil, false
 	}
 	if req.Project != "" && platform != platformimport.Compose {
@@ -147,7 +155,8 @@ func (rt *Router) openImportSource(w http.ResponseWriter, req platformImportRequ
 	if platform == platformimport.DokkuSSH {
 		return rt.openDokkuSSHSource(w, req)
 	}
-	if platform == platformimport.Docker || platform == platformimport.Compose || platform == platformimport.Dokku {
+	_, isFile := platformimport.NewFileSource(platform, nil)
+	if isFile || platform == platformimport.Docker || platform == platformimport.Compose || platform == platformimport.Dokku {
 		return openFileImportSource(w, platform, req)
 	}
 	policy, err := platformImportPolicy(req)

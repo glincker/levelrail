@@ -1,0 +1,12 @@
+{
+  "title": "Discos nuevos",
+  "add": "Añadir disco",
+  "dialog": {
+    "title": "Añadir el disco {{disk}}",
+    "warning": "Se borrará todo el contenido de este disco.",
+    "confirm": "Escribe {{disk}} para confirmar",
+    "apply": "Formatear y montar",
+    "close": "Cerrar",
+    "done": "Montado en {{path}}. Úsalo para volúmenes, copias o caché."
+  }
+}

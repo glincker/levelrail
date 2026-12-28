@@ -71,6 +71,9 @@ func HelperEnv(c Conn) map[string]string {
 type Helper struct {
 	Runtime docker.Runtime
 	Logger  *slog.Logger
+	// Image and TTL override the client image and lifetime for long work such as a dump.
+	Image string
+	TTL   time.Duration
 }
 
 func (h *Helper) logger() *slog.Logger {
@@ -88,7 +91,14 @@ func (h *Helper) Start(ctx context.Context, name string, c Conn) (string, func()
 		return "", nil, fmt.Errorf("extdb: generate helper name: %w", err)
 	}
 	c = ResolveSource(ctx, h.Runtime, c)
-	image := database.ImageRef(c.Engine, "")
+	image := h.Image
+	if image == "" {
+		image = database.ImageRef(c.Engine, "")
+	}
+	ttl := helperTTLSeconds
+	if h.TTL > 0 {
+		ttl = strconv.Itoa(int(h.TTL.Seconds()))
+	}
 	if c.SourceContainer != "" {
 		if st, err := findContainer(ctx, h.Runtime, c.SourceContainer); err == nil && st != nil && st.Image != "" {
 			image = st.Image
@@ -98,7 +108,7 @@ func (h *Helper) Start(ctx context.Context, name string, c Conn) (string, func()
 		Name:       "extdb-" + hex.EncodeToString(buf),
 		Image:      image,
 		Entrypoint: []string{"sleep"},
-		Command:    []string{helperTTLSeconds},
+		Command:    []string{ttl},
 		Env:        HelperEnv(c),
 		Labels:     map[string]string{helperLabel: name},
 	}

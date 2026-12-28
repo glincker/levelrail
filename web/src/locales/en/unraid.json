@@ -1,0 +1,15 @@
+{
+  "title": "Unraid",
+  "connect": "Connect Unraid",
+  "url": "Server URL (https)",
+  "apiKey": "API key",
+  "fingerprint": "Certificate fingerprint (optional)",
+  "fingerprintHint": "For a self-signed certificate, paste the fingerprint shown in the error after checking it on the server.",
+  "disconnect": "Disconnect",
+  "disconnectConfirm": "Forget this Unraid connection and its key?",
+  "array": "Array {{state}}",
+  "parity": "Parity check: {{status}}",
+  "healthy": "No problems found",
+  "shares": "Shares",
+  "useShare": "Use a share as a network share"
+}

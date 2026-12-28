@@ -1291,5 +1291,15 @@
   "gitSource": {
     "title": "Source Git",
     "open": "Ouvrir la source"
+  },
+  "sbomDiff": {
+    "action": "Ce que cette version apporte",
+    "loading": "Comparaison des paquets",
+    "same": "Mêmes paquets que la version en cours.",
+    "newLicenses": "Licences jamais utilisées auparavant : {{licenses}}",
+    "added": "Ajoutés",
+    "changed": "Versions modifiées",
+    "removed": "Supprimés",
+    "truncated": "La liste a été coupée à la limite du serveur."
   }
 }

@@ -1,0 +1,54 @@
+{
+  "title": "Request-Inspektor",
+  "loading": "Aufzeichnung wird geladen",
+  "start": "Aufzeichnung starten",
+  "startAgain": "Erneut starten",
+  "stop": "Stoppen",
+  "discard": "Verwerfen",
+  "stopHint": "Beendet die Aufzeichnung und verwirft alles darin",
+  "timeLeft": "{{time}} verbleibend",
+  "ms": "{{value}} ms",
+  "duration": {
+    "label": "Aufzeichnungsdauer",
+    "default": "Standardzeit",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten"
+  },
+  "state": {
+    "off": "Aufzeichnung ist aus. Secrets werden maskiert und nichts wird auf die Festplatte geschrieben.",
+    "waiting": "Warten auf Traffic.",
+    "capturing_one": "{{count}} Anfrage aufgezeichnet.",
+    "capturing_other": "{{count}} Anfragen aufgezeichnet.",
+    "expired": "Aufzeichnung beendet. Das Aufgezeichnete bleibt für kurze Zeit lesbar.",
+    "dropped_one": "{{count}} ältere Anfrage verworfen.",
+    "dropped_other": "{{count}} ältere Anfragen verworfen.",
+    "noPermission": "Sie benötigen für diese App die Berechtigung read:sensitive, um aufgezeichnete Anfragen zu sehen."
+  },
+  "table": {
+    "method": "Methode",
+    "path": "Pfad",
+    "status": "Status",
+    "duration": "Dauer",
+    "time": "Zeit",
+    "replayed": "Wiederholung"
+  },
+  "detail": {
+    "masked": "Secrets maskiert",
+    "loading": "Anfrage wird geladen",
+    "headers": "Header",
+    "body": "Body",
+    "truncated": "gekürzt",
+    "noBody": "Kein Body."
+  },
+  "replay": {
+    "button": "Wiederholen",
+    "unavailable": "Diese Anfrage kann nicht wiederholt werden (Body nicht vollständig erfasst, Upgrade-Anfrage oder vom Ingress vor der App beantwortet).",
+    "result": "Antwort der Wiederholung",
+    "title": "Diese Anfrage wiederholen?",
+    "real": "Dies führt eine echte Anfrage erneut gegen die App aus, ohne ihre Authorization- und Cookie-Header, sofern die Wiederholungseinstellung sie nicht erlaubt.",
+    "sideEffects": "Nebeneffekte wie Abbuchungen oder E-Mails können erneut auftreten.",
+    "confirm": "Anfrage wiederholen",
+    "pending": "Wird wiederholt",
+    "omitted": "Ohne diese Anmelde-Header gesendet: {{headers}}"
+  }
+}

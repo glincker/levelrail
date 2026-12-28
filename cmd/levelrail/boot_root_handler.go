@@ -32,10 +32,12 @@ import (
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/hetznerhub"
+	"github.com/glincker/levelrail/internal/hostactions"
 	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/nodefailure"
+	"github.com/glincker/levelrail/internal/providerstatus"
 	"github.com/glincker/levelrail/internal/reconcile"
 	registryreconcile "github.com/glincker/levelrail/internal/reconcile/registry"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -387,6 +389,18 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// Volume backups reuse the database runner: one implementation serves both resource kinds.
 			api.WithServiceVolumeBackupRunner(backupRunner),
 			composeBackupOption(db, client, agentRegistry, backupRunner, restoreRunner),
+			externalDBBackupOption(bootCtx, db, client, agentRegistry, backupRunner, secretsManager, backupIdentities(backupRunner), logger),
+			deviceConfigOption(bootCtx, db, secretsManager, logger),
+			hostConfigOption(bootCtx, db, secretsManager, logger),
+			transferOption(bootCtx, db, d.telemetryDB, logger),
+			threatOption(db, client),
+			gpuMetricsOption(client),
+			outageOption(db),
+			api.WithLogPatterns(db),
+			api.WithWallboard(db),
+			api.WithProviderStatus(db, &providerstatus.Checker{}),
+			syslogOption(bootCtx, db, d.telemetryDB, logger),
+			serverAccountsOption(bootCtx, db, logger),
 			// Needs ExecWithInput on the local runtime, the same way ContainerDumper needs Exec.
 			api.WithRestoreRunner(restoreRunner),
 			api.WithRunCanceler(runCancels(backupRunner)),
@@ -500,7 +514,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 	if engine != nil {
 		modelGateway.SetWakeHook(engine.Nudge)
 	}
-	opts = append(opts, api.WithModels(modelSvc), api.WithHostHardening(hostdiag.CheckHardening))
+	opts = append(opts, api.WithModels(modelSvc), api.WithHostHardening(hostdiag.CheckHardening), api.WithHostActions(hostactions.System{}))
 	opts = append(opts, api.WithMeshSettings(db), api.WithServerProfile(db), api.WithFixit(db), api.WithBuildPerformance(db))
 	if client != nil {
 		opts = append(opts, api.WithGPUHostDiagnoser(func(ctx context.Context) gpu.HostDiagnosis {
@@ -567,6 +581,7 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	mux.Handle("/public/", apiHandler)
 	mux.Handle("/gate/", apiHandler)
 	mux.Handle("/s/", shareLinkHandler(apiHandler, webHandler))
+	mux.Handle("/secret-request/", tokenPageHandler(webHandler))
 	mux.Handle("/mail/unsubscribe", apiHandler)
 	// The ingress catch-all dials this exact path; without it the SPA would answer 200.
 	mux.Handle(ingressdriver.DiagnosticPath, apiHandler)
@@ -575,6 +590,18 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	}
 	mux.Handle("/", webHandler)
 	return mux
+}
+
+// tokenPageHandler serves a page whose URL holds a token: not indexed, cached or sent as a referrer.
+func tokenPageHandler(webHandler http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		anon := r.Clone(r.Context())
+		anon.Header.Del("Cookie")
+		webHandler.ServeHTTP(w, anon)
+	})
 }
 
 // shareLinkHandler serves the SPA page for a browser opening /s/{token} and the API for

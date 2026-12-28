@@ -327,7 +327,8 @@
     "confirmOthers": "This also changes things other than {{name}}. Apply these too?",
     "confirmApply": "Apply all changes",
     "previewAgain": "Preview again",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "loadCurrent": "Edit current app file"
   },
   "iacHelp": {
     "hint": "Click a key to see what it does.",

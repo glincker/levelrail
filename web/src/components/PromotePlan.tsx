@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { StatusPill } from '@/components/kit'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -8,6 +9,8 @@ import type { PromoteOptions } from '../lib/promoteOptions'
 import { PromoteSoakNotice } from './PromoteSoakNotice'
 import { PromoteSbomLink } from './PromoteSbomLink'
 import { PromoteVulnNotice } from './PromoteVulnNotice'
+
+const SbomDiffCard = lazy(() => import('./deploy/SbomDiffCard'))
 
 export function PromotePlan({
   preview,
@@ -76,6 +79,14 @@ export function PromotePlan({
         <PromoteVulnNotice vuln={preview.vulnerabilities} />
       ) : null}
       <PromoteSbomLink href={preview.sbom_url} />
+      {preview.sbom_url ? (
+        <Suspense fallback={null}>
+          <SbomDiffCard
+            appName={preview.source_app}
+            against={preview.target_app}
+          />
+        </Suspense>
+      ) : null}
       {preview.soak ? (
         <PromoteSoakNotice
           soak={preview.soak}

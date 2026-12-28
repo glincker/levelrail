@@ -68,7 +68,7 @@ Flags:
 
 func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps previews settings", "print the settings as JSON to stdout and nothing else", stderr)
-	onLimit := fs.String("on-limit", "", "when the cap is full: evict_oldest or reject")
+	onLimit := fs.String("on-limit", "", "when the cap is full: evict_oldest, reject or queue")
 	allowForks := fs.Bool("allow-forks", false, "deploy pull requests from forks without approval (they still get no environment unless --fork-secrets)")
 	forkSecrets := fs.Bool("fork-secrets", false, "give fork previews the app's environment variables and secrets")
 	ttlHours := fs.Int("ttl-hours", 0, "hours a preview lives without updates (0 uses the platform default)")
@@ -260,7 +260,7 @@ given. Safe defaults: no production database, no secrets for forks, hidden
 from search engines, smaller resources, sleep when idle.
 
 Flags:
-  --on-limit string          when the cap is full: evict_oldest (default) or reject
+  --on-limit string          when the cap is full: evict_oldest (default), reject or queue
   --max-previews int         most live previews for this app (0 uses the platform cap)
   --ttl-hours int            hours a preview lives without updates (0 uses the platform default)
   --memory string            memory limit per preview, for example 256Mi

@@ -1,0 +1,23 @@
+{
+  "title": "Comandos salvos",
+  "add": "Adicionar comando",
+  "empty": "Nenhum comando salvo ainda.",
+  "run": "Executar {{name}}",
+  "history": "Histórico",
+  "remove": "Remover",
+  "result": "Código de saída {{code}}",
+  "noOutput": "Sem saída",
+  "noRuns": "Nenhuma execução ainda.",
+  "confirmTitle": "Executar {{name}}?",
+  "confirmRun": "Executar comando",
+  "name": "Nome",
+  "nameHint": "Letras minúsculas, dígitos e hífens",
+  "command": "Comando",
+  "askFirst": "Perguntar antes de executar",
+  "allowDeploy": "Permitir que quem faz deploy execute",
+  "save": "Salvar",
+  "role": {
+    "root": "Requer acesso total",
+    "deploy": "Requer permissão de deploy"
+  }
+}

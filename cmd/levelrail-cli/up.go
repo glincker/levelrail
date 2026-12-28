@@ -51,7 +51,12 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	var f upFlags
 	var dryRun, yes, allowUnpushed, noWait, noUpload bool
 	var timeoutStr string
+	var watch upWatchFlags
 	f.env = newDeployEnv()
+	fs.BoolVar(&watch.on, "watch", false, "redeploy the folder after every change, to a preview by default")
+	fs.BoolVar(&watch.live, "live", false, "with --watch: deploy to the app itself instead of a preview")
+	fs.StringVar(&watch.poll, "poll", "", "with --watch: how often to look for changes (default: "+envUpWatchPoll+", then "+defaultUpWatchPoll+")")
+	fs.StringVar(&watch.debounce, "debounce", "", "with --watch: quiet time before deploying (default: "+envUpWatchDebounce+", then "+defaultUpWatchWait+")")
 	fs.StringVar(&f.name, "name", "", "app name (default: the directory name)")
 	fs.IntVar(&f.port, "port", 0, "container port (default: from the app spec, the Dockerfile or the detected framework)")
 	fs.StringVar(&f.domain, "domain", "", "domain to add once the app is live (default: none, the app keeps its automatic URL)")
@@ -104,6 +109,16 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	timeout, err := parseDurationOrZero(timeoutStr)
 	if err != nil || timeout <= 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--timeout must be a valid positive duration, got %q", timeoutStr))
+	}
+
+	if watch.on {
+		if dryRun || noUpload || f.repo != "" || !upUploadCompatible(f, noWait) {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--watch uploads the folder and follows each deploy: it cannot be combined with --dry-run, --no-upload, --repo, --no-wait, --with, --domain, --replicas, --strategy, --memory, --cpu or --ref"))
+		}
+		return runUpWatch(prog, upWatchRun{flags: f, watch: watch, dir: dir, yes: yes, timeout: timeoutStr, token: tokenFlag, apiURL: apiURLFlag, profile: profileFlag, jsonOut: jsonOut, of: of, lookupEnv: lookupEnv}, stdout, stderr, stdin)
+	}
+	if watch.live || watch.poll != "" || watch.debounce != "" {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--live, --poll and --debounce need --watch"))
 	}
 
 	gitSrc := detectGitAt(dir)
@@ -627,6 +642,12 @@ of --with, --domain, --replicas, --strategy, --memory, --cpu, --ref or --no-wait
 is given). --dry-run prints that line and uploads nothing; --no-upload
 refuses the upload and asks for a git remote or --repo.
 Running it again updates the same app and rebuilds; nothing is duplicated.
+
+--watch uploads the folder (even when it has a git remote), then does it again
+after each change, ignoring what .gitignore excludes. Changes made during a
+deploy are collapsed into one next deploy. An existing app gets a preview, so
+the app itself stays as it is; --live deploys to the app. A new app is created
+first and previewed after that. Ctrl-C stops watching, not the running build.
 A given --port, --env, --env-file or --secret is applied to the existing app before the build;
 without --port the app keeps its current port.
 Required secrets of the app spec and names left blank in .env.example that the
@@ -656,6 +677,10 @@ Flags:
   --no-upload         never upload the folder; require a git remote or --repo
   --allow-unpushed    build even when the remote branch lacks your local commit
   --no-wait           return once the build is started instead of waiting for a healthy deploy
+  --watch             redeploy after every change, to a preview of an existing app
+  --live              with --watch: deploy to the app itself
+  --poll string       with --watch: how often to look for changes (default 500ms)
+  --debounce string   with --watch: quiet time before deploying (default 1s)
   --timeout string    stop waiting after this long, the deploy keeps running (default %[5]s)
   --dry-run           print the inferred settings and the exact commands, change nothing
   --yes, -y           do not ask for confirmation on a terminal

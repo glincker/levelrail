@@ -223,6 +223,9 @@ func toBackupTargetResource(t store.BackupTarget) backupTargetResource {
 	if strings.HasPrefix(t.Endpoint, store.AzureEndpointScheme) {
 		provider, endpoint, region = backupProviderAzure, strings.TrimPrefix(t.Endpoint, store.AzureEndpointScheme), ""
 	}
+	if p := backup.CloudProvider(t.Endpoint); p != "" {
+		provider, endpoint, region = p, "", ""
+	}
 	shareID := ""
 	if strings.HasPrefix(t.Endpoint, store.ShareEndpointScheme) {
 		provider, endpoint, region = backupProviderShare, "", ""
@@ -335,6 +338,8 @@ func backupTargetDestination(provider, endpoint, region string) string {
 		kind, raw = backupProviderAzure, strings.TrimPrefix(endpoint, store.AzureEndpointScheme)
 	case strings.HasPrefix(endpoint, store.LocalEndpointScheme):
 		return backupProviderLocal
+	case backup.CloudProvider(endpoint) != "":
+		return backup.CloudProvider(endpoint)
 	case strings.HasPrefix(endpoint, store.AgentEndpointScheme), strings.HasPrefix(endpoint, store.ShareEndpointScheme):
 		return endpoint
 	}

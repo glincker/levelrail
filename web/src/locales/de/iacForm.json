@@ -1,0 +1,32 @@
+{
+  "kindLabel": "Art",
+  "beta": "Beta",
+  "betaHint": "Beta-Art: Das Schema kann sich noch ändern.",
+  "formLabel": "Formular für {{kind}}-Dokument",
+  "advanced": "Erweitert ({{count}})",
+  "required": "erforderlich",
+  "defaultHint": "Standard: {{value}}",
+  "listHint": "Ein Eintrag pro Zeile",
+  "listPlaceholder": "einer pro Zeile",
+  "keyPlaceholder": "Name",
+  "valuePlaceholder": "Wert",
+  "secretRefPlaceholder": "Name des Secrets",
+  "secretRefHint": "Nur der Referenzname. Rohe Secret-Werte werden hier nie akzeptiert.",
+  "secretToggle": "Secret-Referenz für {{key}} verwenden",
+  "secretToggleNew": "Secret-Referenz verwenden",
+  "addRow": "{{label}}-Eintrag hinzufügen",
+  "removeRow": "Eintrag {{key}} entfernen",
+  "removeRowNew": "Eintrag entfernen",
+  "unsupported": "{{count}} Felder sind nur in YAML bearbeitbar und bleiben unverändert.",
+  "parseError": "Dieses YAML kann nicht als Formular angezeigt werden (Zeile {{line}}). Korrigieren Sie es im Editor oder wählen Sie eine Art, um neu zu beginnen.",
+  "unknownKind": "Für die Art {{kind}} gibt es kein Formular. Wählen Sie eine Art, um neu zu beginnen.",
+  "issues": {
+    "required": "Erforderlich.",
+    "pattern": "Entspricht nicht dem erwarteten Format.",
+    "min": "Muss mindestens {{param}} sein.",
+    "max": "Darf höchstens {{param}} sein.",
+    "minLength": "Benötigt mindestens {{param}} Zeichen.",
+    "integer": "Geben Sie eine ganze Zahl ein.",
+    "secretLiteral": "{{param}} sieht wie ein Secret aus. Stellen Sie auf eine Secret-Referenz um."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Syslog receiver",
+  "description": "Logs from routers, NAS boxes and other LAN devices.",
+  "keywords": "syslog router nas logs",
+  "on": "Listening",
+  "off": "Off",
+  "counts": "{{received}} lines received, {{refused}} from sources not allowed, {{limited}} over the rate limit",
+  "search": "Search device logs",
+  "show": "Show last hour"
+}

@@ -1,0 +1,15 @@
+{
+  "title": "可疑进程",
+  "process": "{{name}} (PID {{pid}}),CPU {{cpu}}%",
+  "isolate": "断开网络",
+  "stop": "停止容器",
+  "confirm": "要对 {{name}} 执行吗?如果不同时停止应用,托管应用会被重新启动。",
+  "failed": "操作失败",
+  "reason": {
+    "miner_name": "已知挖矿程序名",
+    "stratum_url": "矿池地址",
+    "pool_port": "连接到矿池端口",
+    "runs_from_tmp": "从临时目录运行",
+    "sustained_cpu": "持续高 CPU 占用"
+  }
+}

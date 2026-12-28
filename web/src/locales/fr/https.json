@@ -580,5 +580,17 @@
     "connect": "Se connecter à l’application en HTTPS",
     "saved": "L’application est maintenant jointe en HTTPS.",
     "saveFailed": "Impossible de passer l’application en HTTPS."
+  },
+  "cloudFirewall": {
+    "button": "Ouvrir les ports dans le pare-feu cloud",
+    "title": "Ouvrir les ports sur {{firewall}} ?",
+    "willAdd": "L'entrée TCP {{ports}} depuis partout sera ajoutée sur {{server}}. Les règles existantes sont conservées.",
+    "shared": "Ce pare-feu s'applique à {{count}} ressources.",
+    "apply": "Ajouter les règles",
+    "added": "Règles ajoutées. Le domaine a été revérifié.",
+    "alreadyOpen": "Le pare-feu cloud autorise déjà les ports 80 et 443. Vérifiez le pare-feu du serveur.",
+    "noServer": "Aucun compte cloud connecté n'a de serveur avec cette adresse.",
+    "noFirewall": "Ce serveur n'a pas de pare-feu cloud. Vérifiez le pare-feu du serveur.",
+    "unread": "Lecture impossible : {{providers}}"
   }
 }

@@ -26,7 +26,8 @@
   "source": {
     "app": "Приложения",
     "node": "Узлы (root)",
-    "hub": "Активность хаба (root)"
+    "hub": "Активность хаба (root)",
+    "syslog": "Syslog"
   },
   "export": "Экспорт",
   "exportAs": "Экспортировать в {{format}}",

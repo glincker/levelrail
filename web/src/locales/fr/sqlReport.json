@@ -1,0 +1,25 @@
+{
+  "button": "Envoyer les résultats",
+  "title": "Envoyer les résultats",
+  "description": "Envoyer chaque résultat de cette requête vers un canal de notification (chat, e-mail, webhook).",
+  "channel": "Canal",
+  "when": "Envoyer",
+  "format": "Format",
+  "column": "Colonne",
+  "operator": "Opérateur",
+  "value": "Valeur",
+  "leaves": "Les résultats quittent ce serveur par le canal.",
+  "stale": "La requête a changé, rien n'est envoyé. Enregistrez à nouveau pour l'approuver.",
+  "last": "Dernier envoi : {{status}}",
+  "stop": "Ne plus envoyer",
+  "save": "Enregistrer",
+  "whenOption": {
+    "rows": "Quand des lignes sont renvoyées",
+    "always": "À chaque exécution",
+    "match": "Quand une ligne correspond"
+  },
+  "formatOption": {
+    "table": "Tableau",
+    "csv": "CSV"
+  }
+}

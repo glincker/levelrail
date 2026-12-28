@@ -118,6 +118,23 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	// boundary and nil-telemetry 501 shape as every route above, and the
 	// same query-param contract as GET /apps/{name}/metrics above it.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/metrics", rt.requireAbility(AbilityRoot, rt.handleQueryNodeMetrics))
+	rt.registerHostIORoutes(mux)
+	rt.registerKernelEventRoutes(mux)
+	rt.registerDiskHealthRoutes(mux)
+	rt.registerDiskAddRoutes(mux)
+	rt.registerPatchSafetyRoutes(mux)
+	rt.registerRuntimeUpdateRoutes(mux)
+	rt.registerNodeProfileRoutes(mux)
+	rt.registerStoragePoolRoutes(mux)
+	rt.registerVolumeSnapshotRoutes(mux)
+	rt.registerTransferRoutes(mux)
+	rt.registerThreatRoutes(mux)
+	rt.registerServerAccountRoutes(mux)
+	rt.registerOutageRoutes(mux)
+	rt.registerSyslogRoutes(mux)
+	rt.registerProviderStatusRoutes(mux)
+	rt.registerWallboardRoutes(mux)
+	rt.registerGPUMetricRoutes(mux)
 	mux.HandleFunc("GET /api/v1/nodes/{id}/thresholds", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeThresholds))
 	mux.HandleFunc("PUT /api/v1/nodes/{id}/thresholds", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleSetNodeThresholds))
 	// Fleet-wide latest CPU/memory/disk snapshot plus rollup

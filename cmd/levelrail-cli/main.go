@@ -154,6 +154,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runUp(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "dev":
 		return runDev(prog, args[1:], stdout, stderr, lookupEnv)
+	case "start":
+		return runStart(prog, args[1:], stdout, stderr, lookupEnv)
 	case "next":
 		return runNext(prog, args[1:], stdout, stderr, lookupEnv)
 	case "vm":
@@ -304,6 +306,10 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runLogs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "metrics":
 		return runMetrics(prog, args[1:], stdout, stderr, lookupEnv)
+	case "host-config":
+		return runHostConfig(prog, args[1:], stdout, stderr, lookupEnv)
+	case "device-configs":
+		return runDeviceConfigs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "backup-targets":
 		return runBackupTargets(prog, args[1:], stdout, stderr, lookupEnv)
 	case "bootstrap-script":
@@ -324,6 +330,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runPrivateNetworks(prog, args[1:], stdout, stderr, lookupEnv)
 	case "firewall":
 		return runFirewall(prog, args[1:], stdout, stderr, lookupEnv)
+	case "host-actions":
+		return runHostActions(prog, args[1:], stdout, stderr, lookupEnv)
 	case "security":
 		return runSecurity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "flags":
@@ -344,6 +352,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			return exitOK
 		}
 		return runHub(prog, args[1:], stdout, stderr, lookupEnv)
+	case "release-groups":
+		return runReleaseGroups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deployments", "deploys":
 		return runDeployments(prog, args[1:], stdout, stderr, lookupEnv)
 	case "traffic":
@@ -683,12 +693,20 @@ Usage:
   %[1]s dns zones|records|check|health-checks ...   DNS zones, records, delegation and propagation at Cloudflare or Route53
   %[1]s preview status|enable|disable|capture|prune <app> [flags]   deploy preview screenshots (opt-in per app)
   %[1]s previews list|delete|extend|settings|approve [flags]   per pull request preview environments
+  %[1]s release-groups list|set|deploy|history|rollback       ship several apps together, in order
   %[1]s deployments list|summary|watch [flags]   deploys across all apps, filterable, with live stream
   %[1]s errors list|causes|resolve|ignore [flags]   errors of all apps, grouped by shared cause
   %[1]s environments list|create|update|delete [flags]   instance-wide dev, test, uat, production and custom environments
   %[1]s apps move-env <name> <environment-id> [--confirm]   move an app to another environment
   %[1]s databases move-env <name> <environment-id> [--confirm]   move a database to another environment
   %[1]s backups list|trigger|restore <database> [flags]   database backup history, manual trigger, and restore
+  %[1]s databases link-login <name> --app APP [--yes|--undo]   give a linked app its own login
+  %[1]s databases maintain <name> [--table T --action A]   vacuum, analyze or reindex
+  %[1]s databases drill-assert <name> [--sql Q|--clear]    check restore drills against a query
+  %[1]s apps rebuild-schedule <app> [--weekly|--cron E|--off]   recurring rebuild without cache
+  %[1]s apps git-source build-args <app> [--arg K=V] [--secret NAME]   build arguments and secrets
+  %[1]s apps errors issue, incidents issue                 open a repository issue from an error or action item
+  %[1]s import processes <user@host> --ssh-key F --fingerprint FP   preview PM2 and systemd apps
   %[1]s pitr enable|disable|status|base-backups|restore <database> [flags]   point-in-time restore (postgres only)
   %[1]s app-volume-backups list|trigger|restore <app> <volume> [flags]   app volume backup history, manual trigger, and restore
   %[1]s cloudflare-tunnel get|set|disconnect [flags]   expose the control plane through a Cloudflare Tunnel
@@ -704,6 +722,8 @@ Usage:
   %[1]s env pull|push <app> [--file .env] [flags]   sync an app's env vars with a local .env file
   %[1]s shared-env list|set|delete|usage|rotate --scope SCOPE --id ID [flags]   manage project/organization/environment-scoped shared env vars, plain or secret
   %[1]s backup-targets list|get|create|update|delete [flags]   manage connected S3-compatible backup destinations
+  %[1]s device-configs list|add|run|versions|diff|delete        back up router and switch configurations
+  %[1]s host-config list|capture|files|preview|restore          snapshot and restore server configuration files
   %[1]s storage providers|list|add|test|delete [flags]   manage S3-compatible storage destinations (AWS S3, R2, B2, MinIO, Wasabi, custom)
   %[1]s logs archive set|status|remove, logs dump|ls|fetch [flags]   archive node-local logs to a storage destination
   %[1]s logs search|failure <app> [flags]   search stored logs by text, level, container and JSON fields; show the failing container's last lines
@@ -713,6 +733,7 @@ Usage:
   %[1]s cache status|rules|purge|history <app> [flags]   response cache at the ingress: hit rate, rules, purge by URL, prefix, tag or all
   %[1]s forms list|create|update|snippet|fields|test|delete|submissions|spam|unspam|remove|export <app> [flags]   form capture endpoints for static sites with spam trap, inbox and CSV export
   %[1]s builds list|show|cancel|retry|cache|prune [flags]   build queue and history, cancel and retry, BuildKit cache inventory and prune preview
+  %[1]s images load <file.tar|-> [--app NAME] [--deploy] [--yes]   load a docker save archive without a registry
   %[1]s images list|layers|gc|verify [flags] image inventory per node with size and owners, layer breakdown, retention GC that keeps rollback targets, signature check
   %[1]s bootstrap-script list|show|create|delete [flags]   saved cloud-init scripts appended to new cloud nodes
   %[1]s registries dockerhub tags <image> [flags]   browse Docker Hub tags with size, update time and pull limit
@@ -721,6 +742,7 @@ Usage:
   %[1]s nas list|set|health|delete [flags]                      NAS disk and volume health over SNMPv3
   %[1]s external-apps list|claim|get|logs|start|stop|set-project|release   stacks another tool runs, shown as they are
   %[1]s network-devices list|add|update|delete [flags]          routers, switches and other gear, and whether they answer
+  %[1]s network-devices scan|ports|lan-address [flags]          find hosts, forward router ports, repair after an address change
   %[1]s private-networks list|map|create|set|delete|allow|deny|apply [flags]    private networks and app to app allow rules
   %[1]s firewall list|allow|deny|delete [flags]                 manage declarative host firewall rules
   %[1]s security posture|host|sessions|policy                   security score, sessions and devices, security policy

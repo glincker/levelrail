@@ -66,6 +66,7 @@ func runOfflineDrive(ctx context.Context, logger *slog.Logger, syncer *offlinedr
 		select {
 		case <-ctx.Done():
 			return
+		case <-offlinedrive.PassRequested():
 		case <-time.After(max(settings.OfflineDrive(ctx).Interval, time.Second)):
 		}
 	}

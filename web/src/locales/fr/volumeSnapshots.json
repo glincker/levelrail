@@ -1,0 +1,15 @@
+{
+  "title": "Instantanés",
+  "volume": "Volume",
+  "take": "Prendre un instantané",
+  "rollback": "Restaurer",
+  "dialog": {
+    "title": "Restaurer le volume",
+    "warning": "Le volume revient à ce point. Les changements ultérieurs sont perdus.",
+    "inUse": "Arrêtez d'abord : {{names}}",
+    "destroys": "Des instantanés plus récents seront détruits : {{names}}",
+    "confirm": "Saisissez {{volume}} pour confirmer",
+    "done": "Restauré.",
+    "close": "Fermer"
+  }
+}

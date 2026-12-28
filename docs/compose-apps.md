@@ -146,12 +146,15 @@ More ignored keys and their alternatives:
 | `env_file` in a pasted file | Move the values into `environment:` or the app's env vars. |
 | `container_name`, `hostname`, `links` | Not applied or needed: containers are named `<app>-<service>` and services reach each other by name. |
 | `expose` | Add `ports:` for the port ingress should route to. |
-| `deploy.resources.reservations` CPU and memory | Only limits are applied. |
-| `tty`, `stdin_open`, `logging` | Remove them, they have no effect. |
+| `deploy.resources.reservations.cpus` | Only limits are applied. |
 | Top-level `volumes:` options, `name:` | Named volumes are always created for the app. |
 | `healthcheck.disable`, `healthcheck.start_interval`, `depends_on.restart`, `depends_on.required`, long-form `ports` `host_ip`, long-form `volumes` `bind` or `tmpfs` | Remove them. |
 
 `x-` extension fields are ignored by design, as the Compose spec allows. Anchors and merge keys (`<<: *common`) are resolved before keys are checked.
+
+`stop_signal`, `tty`, `stdin_open`, `logging` (file size limits), `mem_reservation`, `cpu_shares` and `cpuset` are applied. All but `cpuset` work on the local server only.
+
+Secrets and configs from `environment`, `file` or `external` are asked for at deploy (`--var NAME=value`, named `SECRET_<NAME>` or `CONFIG_<NAME>` for file and external) and mounted as secret files.
 
 ### What is rejected
 
@@ -162,7 +165,7 @@ These keys widen a container's access to the host, so a compose file that sets a
 - `pid`, `ipc`, `uts`, `userns_mode` or `cgroup` set to `host`
 - `cap_add` (so no `NET_ADMIN` yet, see [UDP published ports](/udp-ports#not-yet)), `devices`, `volumes_from`, and `security_opt` (except `no-new-privileges`)
 - a bind mount of the Docker socket (`docker.sock`, `podman.sock` or `containerd.sock`) from any path, plus system paths such as `/`, `/etc` and `/var/lib/docker`
-- top-level and per-service `secrets:` and `configs:`
+- `secrets:` and `configs:` entries with no `content`, `environment`, `file` or `external` source
 
 ## Bind mounts on an external disk
 

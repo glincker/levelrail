@@ -167,5 +167,23 @@
   "commit": {
     "copy": "复制提交 {{sha}}",
     "copied": "已复制提交"
+  },
+  "logDiff": {
+    "action": "与上次成功的构建比较",
+    "loading": "正在比较日志",
+    "identical": "输出与构建 {{id}} 相同。",
+    "summary": "与构建 {{id}} 比较：新增 {{added}} 行，缺少 {{missing}} 行。",
+    "stage": "首个不同的阶段：{{stage}}",
+    "firstLine": "首个新增行（第 {{line}} 行）",
+    "packages": "已更改的软件包版本",
+    "errors": "新错误",
+    "warnings": "新警告"
+  },
+  "vulnFix": {
+    "action": "修复有漏洞的依赖",
+    "loading": "正在检查代码仓库",
+    "open": "创建合并请求",
+    "opened": "已创建合并请求 #{{number}}",
+    "major": "主版本变更，可能破坏现有行为。"
   }
 }

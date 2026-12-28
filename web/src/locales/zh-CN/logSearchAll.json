@@ -26,7 +26,8 @@
   "source": {
     "app": "应用",
     "node": "节点（root）",
-    "hub": "中心活动（root）"
+    "hub": "中心活动（root）",
+    "syslog": "Syslog"
   },
   "export": "导出",
   "exportAs": "导出为 {{format}}",

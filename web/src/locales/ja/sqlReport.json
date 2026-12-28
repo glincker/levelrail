@@ -1,0 +1,25 @@
+{
+  "button": "結果を送信",
+  "title": "結果を送信",
+  "description": "このクエリの結果を通知チャネル（チャット、メール、Webhook）に送ります。",
+  "channel": "チャネル",
+  "when": "送信条件",
+  "format": "形式",
+  "column": "列",
+  "operator": "演算子",
+  "value": "値",
+  "leaves": "クエリ結果はチャネルを通じてこのサーバーの外に出ます。",
+  "stale": "クエリが変更されたため送信を停止しています。承認するには再度保存してください。",
+  "last": "前回の送信: {{status}}",
+  "stop": "送信を停止",
+  "save": "保存",
+  "whenOption": {
+    "rows": "行が返ったとき",
+    "always": "毎回",
+    "match": "行が一致したとき"
+  },
+  "formatOption": {
+    "table": "表",
+    "csv": "CSV"
+  }
+}

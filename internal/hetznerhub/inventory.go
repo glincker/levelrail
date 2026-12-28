@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Provider is the provider name every Hetzner row carries.
@@ -136,6 +137,11 @@ func (r serverRow) toItem() Item {
 	}
 	it.Attrs["volumes"] = strconv.Itoa(len(r.Volumes))
 	it.Attrs["firewalls"] = strconv.Itoa(len(r.PublicNet.Firewalls))
+	ids := make([]string, 0, len(r.PublicNet.Firewalls))
+	for _, f := range r.PublicNet.Firewalls {
+		ids = append(ids, strconv.FormatInt(f.ID, 10))
+	}
+	setIf(it.Attrs, "firewall_ids", strings.Join(ids, ","))
 	return it
 }
 

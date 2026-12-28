@@ -6,6 +6,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { toast } from '@/components/ui/toast'
+import { PreviewResetData } from './PreviewResetData'
 import {
   usePreviewRunAction,
   type PreviewRunAction,
@@ -17,10 +18,13 @@ export function PreviewRunControls({
   appName,
   prNumber,
   stopped,
+  resetTarget,
 }: {
   appName: string
   prNumber: number
   stopped: boolean
+  // The preview app name, set when the preview has its own database.
+  resetTarget?: string
 }) {
   const t = useUntypedNamespaceT('previews')
   const run = usePreviewRunAction(appName)
@@ -80,6 +84,13 @@ export function PreviewRunControls({
         )}
         {t(`run.${toggle}`)}
       </Button>
+      {resetTarget ? (
+        <PreviewResetData
+          appName={appName}
+          prNumber={prNumber}
+          previewApp={resetTarget}
+        />
+      ) : null}
     </>
   )
 }

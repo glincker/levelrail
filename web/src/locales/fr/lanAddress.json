@@ -1,0 +1,12 @@
+{
+  "title": "Ce serveur est passé de {{from}} à {{to}}",
+  "steps": {
+    "pinned_address": "L'adresse LAN enregistrée pointe encore vers l'ancienne.",
+    "lan_dns": "{{count}} enregistrements DNS locaux pointent vers l'ancienne adresse.",
+    "lan_domain_record": "L'enregistrement générique du domaine LAN doit prendre la nouvelle adresse (reconfigurez le domaine LAN).",
+    "lan_open_sources": "La plage réseau a changé, les applications ouvertes à votre réseau autorisent encore l'ancienne (rouvrez-les)."
+  },
+  "fixed": "Corrigé par Appliquer",
+  "manual": "À faire à la main",
+  "apply": "Appliquer la nouvelle adresse"
+}

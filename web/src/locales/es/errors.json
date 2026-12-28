@@ -124,6 +124,12 @@
     "info": "Información",
     "debug": "Depuración"
   },
+  "repoIssue": {
+    "open": "Abrir incidencia",
+    "view": "Incidencia #{{number}}",
+    "failed": "No se pudo abrir la incidencia",
+    "pickApp": "Elige una app para abrir incidencias"
+  },
   "detail": {
     "loading": "Cargando la incidencia...",
     "stack": "Traza de pila",

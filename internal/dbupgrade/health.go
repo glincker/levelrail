@@ -81,6 +81,9 @@ echo dynamodb-local`}, nil
 	case store.EngineNATS:
 		return []string{"sh", "-c", `wget -q -T 5 -O /dev/null http://127.0.0.1:8222/healthz || exit 1
 nats-server --version | sed 's/.*v//'`}, nil
+	case store.EngineRabbitMQ:
+		return []string{"sh", "-c", `rabbitmq-diagnostics -q check_running >/dev/null || exit 1
+rabbitmq-diagnostics -q server_version`}, nil
 	case store.EngineMemcached:
 		return []string{"bash", "-c", `exec 3<>/dev/tcp/127.0.0.1/11211 || exit 1
 printf 'stats\r\nquit\r\n' >&3

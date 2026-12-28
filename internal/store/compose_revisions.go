@@ -17,6 +17,7 @@ const (
 	ComposeRevisionSourceAPI      = "api"
 	ComposeRevisionSourceTemplate = "template"
 	ComposeRevisionSourceRollback = "rollback"
+	ComposeRevisionSourceUpdate   = "image-update"
 	ComposeRevisionSourceGit      = "git"
 )
 
@@ -132,6 +133,16 @@ func (db *DB) DeleteComposeRevisions(ctx context.Context, appID string) error {
 	}
 	if _, err := db.ExecContext(ctx, `DELETE FROM template_upgrade_runs WHERE app_id = ?`, appID); err != nil {
 		return fmt.Errorf("store: delete template upgrade runs for %q: %w", appID, err)
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM compose_service_overrides WHERE app_id = ?`, appID); err != nil {
+		return fmt.Errorf("store: delete compose overrides for %q: %w", appID, err)
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM compose_stack_moves WHERE app_id = ?`, appID); err != nil {
+		return fmt.Errorf("store: delete compose moves for %q: %w", appID, err)
+	}
+	// A later owner of the name must not inherit unattended updates.
+	if _, err := db.ExecContext(ctx, `DELETE FROM compose_update_policies WHERE app_id = ?`, appID); err != nil {
+		return fmt.Errorf("store: delete compose update policy for %q: %w", appID, err)
 	}
 	return nil
 }

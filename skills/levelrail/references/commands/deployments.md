@@ -9,6 +9,8 @@ Subcommands: ai-summary, list, summary, timeline, watch, why
 ```
 Usage:
   levelrail-cli deployments list [filters] [flags]      deployments across every app you can read, newest first
+  levelrail-cli deploys find <sha|#pr|branch|text>      where it is live, per app and environment
+  levelrail-cli deploys calendar [--from T] [--to T]    releases, scheduled deploys and freezes
   levelrail-cli deployments summary [--window 24h]      counts by status, failure rate, duration percentiles
   levelrail-cli deployments watch [flags]               stream deployment changes until interrupted
   levelrail-cli deployments timeline <deploy-id> [--follow]   one deploy's ordered story, live or replayed

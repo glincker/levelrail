@@ -12,10 +12,17 @@
     "confirmBody": "将发布 {{image}},即计划中错过的镜像。"
   },
   "open": {
+    "drive": "打开备份",
+    "address": "打开家庭实验室",
+    "approval": "打开项目",
+    "tokens": "打开令牌",
     "label": "{{action}}:{{name}}",
     "smoke": "查看检查结果",
     "stack": "打开修订版本",
     "publishLock": "查看发布锁",
-    "reboot": "打开服务器"
+    "reboot": "打开服务器",
+    "repo": "打开源码设置",
+    "target": "打开备份目标",
+    "disk": "扩展磁盘"
   }
 }

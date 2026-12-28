@@ -1,0 +1,25 @@
+{
+  "title": "Backups",
+  "description": "Dumps werden vom Server erstellt und auf einem Backup-Ziel gespeichert. Ein Wiederherstellungstest lädt einen davon in eine Wegwerfdatenbank. In die Quelle wird nichts zurückgeschrieben.",
+  "noTargets": "Füge zuerst ein Backup-Ziel hinzu.",
+  "target": "Backup-Ziel",
+  "schedule": "Zeitplan (Cron)",
+  "keep": "Behalten (0 behält alle)",
+  "save": "Zeitplan speichern",
+  "saved": "Backup-Zeitplan gespeichert.",
+  "runNow": "Jetzt sichern",
+  "started": "Backup gestartet.",
+  "remove": "Zeitplan entfernen",
+  "testRestore": "Wiederherstellung testen",
+  "noRuns": "Noch keine Backups.",
+  "status": {
+    "running": "Läuft",
+    "succeeded": "Erfolgreich",
+    "failed": "Fehlgeschlagen"
+  },
+  "test": {
+    "running": "Wiederherstellungstest läuft",
+    "passed": "Wiederherstellungstest bestanden",
+    "failed": "Wiederherstellungstest fehlgeschlagen"
+  }
+}

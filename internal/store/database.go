@@ -32,6 +32,7 @@ const (
 	EngineTypesense   = "typesense"
 	EngineMemcached   = "memcached"
 	EngineNATS        = "nats"
+	EngineRabbitMQ    = "rabbitmq"
 )
 
 // EngineSupportsBackups reports whether engine keeps data a backup can
@@ -618,6 +619,9 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		`DELETE FROM database_fences WHERE database_name = ?`,
 		`DELETE FROM database_query_watches WHERE database_name = ?`,
 		`DELETE FROM database_sql_schedules WHERE database_name = ?`,
+		`DELETE FROM database_redis_acl WHERE database_name = ?`,
+		`DELETE FROM database_schema_state WHERE database_name = ?`,
+		`DELETE FROM database_schema_changes WHERE database_name = ?`,
 	} {
 		if _, err := tx.ExecContext(ctx, q, name); err != nil {
 			return fmt.Errorf("store: delete desired database %q: cleanup: %w", name, err)

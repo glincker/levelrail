@@ -1,0 +1,10 @@
+{
+  "title": "Monatlicher Datenverkehr",
+  "used": "{{used}} GB in diesem Zeitraum genutzt",
+  "forecast": "Prognose {{forecast}} GB bis {{date}}",
+  "allowance": "Kontingent (GB)",
+  "billingDay": "Abrechnungstag",
+  "countBoth": "Eingehenden Verkehr mitzählen",
+  "save": "Speichern",
+  "failed": "Kontingent konnte nicht gespeichert werden"
+}

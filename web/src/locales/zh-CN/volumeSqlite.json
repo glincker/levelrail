@@ -1,0 +1,11 @@
+{
+  "scan": "查找 SQLite 数据库",
+  "scanning": "正在查找...",
+  "none": "此卷中没有 SQLite 数据库。",
+  "safe": "{{path}} 使用 SQLite 自带的备份方式复制。",
+  "unsafe": "此卷包含 {{path}}。直接复制文件可能得到损坏的备份。",
+  "use": "安全备份",
+  "needSchedule": "请先保存备份计划，再选择此数据库。",
+  "truncated": "扫描提前停止，可能还有更多。",
+  "failed": "无法检查此卷。"
+}

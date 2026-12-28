@@ -836,6 +836,12 @@
   },
   "buildLog": "Suivre le journal de build",
   "k8sImport": {
+    "clusterTitle": "Ou choisir depuis un cluster connecté",
+    "cluster": "Cluster",
+    "namespace": "Espace de noms",
+    "deployments": "Deployments",
+    "clusterEmpty": "Aucun deployment à importer dans cet espace de noms.",
+    "clusterMore": "Charger plus",
     "label": "Manifestes Kubernetes (YAML)",
     "file": "Ou choisissez un fichier",
     "preview": "Aperçu",

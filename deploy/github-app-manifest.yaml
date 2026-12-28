@@ -12,7 +12,7 @@
 # default_permissions: what the App requests when GitHub first creates
 # it: clone and branch listing (contents, metadata), webhook registration
 # (repository_hooks), commit status, deployment and check run reporting,
-# and pull request comments (pull_requests). Add more only once a feature
+# pull request comments (pull_requests) and issues. Add more only once a feature
 # calls for it. An existing installation keeps its old permissions until
 # they are added to the App on GitHub and accepted by the installation.
 default_permissions:
@@ -23,9 +23,11 @@ default_permissions:
   deployments: write
   checks: write
   pull_requests: write
+  # Opening an issue from an error group or post-mortem item.
+  issues: write
 
 # default_events: webhook event types the App subscribes to. The App's own
-# webhook (/api/v1/github-app/webhook) acts only on check re-run requests;
+# webhook (/api/v1/github-app/webhook) acts on check re-run requests;
 # any other event listed here is acknowledged and dropped.
 default_events:
   - check_run

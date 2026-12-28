@@ -39,6 +39,9 @@ type GitSource struct {
 	PublishDir   string
 	// StaticSPA serves index.html for unknown paths of a static source.
 	StaticSPA bool
+	// BuildArgs and BuildSecrets apply to every build of this source. Only secret names are kept.
+	BuildArgs    map[string]string
+	BuildSecrets []string
 	// AdditionalServices lets one push fan out to sibling services under
 	// the same store.App (apps_group.go): keyed by the sibling
 	// DesiredService's own name, each entry carries just enough to call
@@ -263,6 +266,9 @@ func (db *DB) GetGitSource(ctx context.Context, serviceName string) (*GitSource,
 	if err != nil {
 		return nil, fmt.Errorf("store: get git source for %q: %w", serviceName, err)
 	}
+	if err := db.loadBuildInputs(ctx, g); err != nil {
+		return nil, err
+	}
 	return g, nil
 }
 
@@ -392,6 +398,10 @@ func (g GitSource) SpecBuild() (spec.Build, error) {
 		return spec.Build{}, fmt.Errorf("git source %q build settings: %w", g.ServiceName, err)
 	}
 	b.Command, b.Publish = g.BuildCommand, g.PublishDir
+	// Only a Dockerfile or a static command build can receive these.
+	if b.Type == spec.BuildDockerfile || b.RunsStaticBuild() {
+		b.Args, b.Secrets = g.BuildArgs, g.BuildSecrets
+	}
 	return b, nil
 }
 

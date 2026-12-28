@@ -2,6 +2,24 @@
   "setUpPooling": "设置连接池",
   "title": "顾问发现",
   "openConsole": "在控制台中打开",
+  "maintenance": {
+    "action": {
+      "vacuum_analyze": "清理并分析",
+      "analyze": "分析",
+      "reindex": "重建索引",
+      "vacuum_full": "完全清理"
+    },
+    "state": {
+      "running": "运行中",
+      "succeeded": "已完成",
+      "failed": "失败",
+      "cancelled": "已取消"
+    },
+    "cancel": "取消",
+    "failed": "维护请求失败",
+    "fullTitle": "对 {{table}} 执行完全清理？",
+    "fullWarning": "完成前该表的读写会被锁定，并且需要用于副本的可用磁盘空间。"
+  },
   "empty": "没有发现问题，顾问认为无需更改。",
   "noAccess": "需要该数据库的查询权限才能查看顾问发现。",
   "error": "无法运行顾问：{{message}}",

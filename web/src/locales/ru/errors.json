@@ -135,6 +135,12 @@
     "info": "Информация",
     "debug": "Отладка"
   },
+  "repoIssue": {
+    "open": "Создать issue",
+    "view": "Issue #{{number}}",
+    "failed": "Не удалось создать issue",
+    "pickApp": "Выберите приложение для создания issue"
+  },
   "detail": {
     "loading": "Загрузка проблемы...",
     "stack": "Стек вызовов",

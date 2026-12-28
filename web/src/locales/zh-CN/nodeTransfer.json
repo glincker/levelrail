@@ -1,0 +1,10 @@
+{
+  "title": "每月流量",
+  "used": "本周期已用 {{used}} GB",
+  "forecast": "预计到 {{date}} 达到 {{forecast}} GB",
+  "allowance": "流量额度 (GB)",
+  "billingDay": "账单日",
+  "countBoth": "同时计入入站流量",
+  "save": "保存",
+  "failed": "无法保存额度"
+}

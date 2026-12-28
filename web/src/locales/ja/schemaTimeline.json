@@ -1,0 +1,22 @@
+{
+  "title": "スキーマの変更",
+  "failed": "スキーマの変更を読み込めませんでした",
+  "none": "変更は記録されていません。最終読み取り {{when}}。",
+  "notRead": "スキーマはまだ読み取られていません。",
+  "deploy": "{{app}} のデプロイ後",
+  "kind": {
+    "added": "追加",
+    "removed": "削除",
+    "changed": "変更"
+  },
+  "object": {
+    "schema": "スキーマ",
+    "table": "テーブル",
+    "column": "列",
+    "index": "インデックス",
+    "constraint": "制約",
+    "view": "ビュー",
+    "sequence": "シーケンス",
+    "enum": "列挙型"
+  }
+}

@@ -2035,6 +2035,8 @@ type WhoamiResource struct {
 	Abilities []string `json:"abilities"`
 	ExpiresAt string   `json:"expires_at"`
 	TokenID   string   `json:"token_id,omitempty"`
+	// ConfirmDestructive asks agent clients to refuse destructive tools they cannot ask a person about.
+	ConfirmDestructive bool `json:"confirm_destructive,omitempty"`
 }
 
 // RotatedToken mirrors internal/api rotateTokenResponse; Token is the new secret, shown once.
@@ -2504,6 +2506,9 @@ type GitSourceResource struct {
 	ComposePath string `json:"compose_path,omitempty"`
 	// BaseDirectory is the build context, relative to the repository root.
 	BaseDirectory string `json:"base_directory,omitempty"`
+	// BuildArgs and BuildSecretNames apply to every build of this source.
+	BuildArgs        map[string]string `json:"build_args,omitempty"`
+	BuildSecretNames []string          `json:"build_secret_names,omitempty"`
 	// BuildCommand and PublishDir build a static site before serving it.
 	BuildCommand string `json:"build_command,omitempty"`
 	PublishDir   string `json:"publish_dir,omitempty"`
@@ -5656,8 +5661,9 @@ func (b apiErrorBody) codeInError() bool {
 
 // MissingVariable is one required compose variable with no value.
 type MissingVariable struct {
-	Name    string `json:"name"`
-	Message string `json:"message"`
+	Name      string `json:"name"`
+	Message   string `json:"message"`
+	Multiline bool   `json:"multiline,omitempty"`
 }
 
 // fixText flattens the fix field, a plain string or an object with a label.

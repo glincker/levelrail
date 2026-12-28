@@ -19,6 +19,24 @@ func runSystem(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, systemUsage(prog))
 		return exitOK
+	case "mac-readiness":
+		return runSystemMacReadiness(prog, args[1:], stdout, stderr, lookupEnv)
+	case "unraid":
+		return runSystemUnraid(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "truenas":
+		return runSystemTrueNAS(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "proxmox":
+		return runSystemProxmox(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "outages":
+		return runSystemOutages(prog, args[1:], stdout, stderr, lookupEnv)
+	case "syslog":
+		return runSystemSyslog(prog, args[1:], stdout, stderr, lookupEnv)
+	case "wallboards":
+		return runSystemWallboards(prog, args[1:], stdout, stderr, lookupEnv)
+	case "provider-status":
+		return runSystemProviderStatus(prog, args[1:], stdout, stderr, lookupEnv)
+	case "mqtt":
+		return runSystemMQTT(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "ups":
 		return runSystemUPS(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "address":
@@ -61,6 +79,11 @@ func systemUsage(prog string) string {
   %[1]s system address [--domain NAME] [flags]   show this server's public IPv4 and IPv6
   %[1]s system address --ipv4 IP [--ipv6 IP]     override the detected addresses
   %[1]s system address --clear                   go back to detection
+  %[1]s system mac-readiness                      does a Mac server come back after a power cut
+  %[1]s system unraid                             array, parity and shares of the connected Unraid
+  %[1]s system truenas                            pools, disks and alerts of the connected TrueNAS
+  %[1]s system proxmox                            VMs and containers of the connected Proxmox
+  %[1]s system mqtt [--publish]                   state published for Home Assistant
   %[1]s system ups [--restore]                    battery state from the NUT server
   %[1]s system mirrors                            check each fallback mirror and which ones lag
   %[1]s system endpoints                          list this server's well known URLs

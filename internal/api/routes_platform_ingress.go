@@ -109,6 +109,7 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	rt.registerTLSInternalCARoutes(mux)
 	rt.registerTLSLibraryRequestRoutes(mux)
 	rt.registerDomainHTTPSFixRoutes(mux)
+	rt.registerDomainFirewallFixRoutes(mux)
 	rt.registerTLSServedRoutes(mux)
 	rt.registerTLSRenewHookRoutes(mux)
 	rt.registerTLSCalendarRoutes(mux)

@@ -1,0 +1,25 @@
+{
+  "title": "Aktion bestätigen",
+  "description": "Dieser Link stammt aus einer Benachrichtigung. Es passiert nichts, bis Sie bestätigen.",
+  "loading": "Link wird geprüft",
+  "invalid": "Dieser Link ist ungültig.",
+  "expired": "Dieser Link ist abgelaufen. Öffnen Sie die App, um darauf zu reagieren.",
+  "used": "Dieser Link wurde bereits verwendet.",
+  "off": "Aktionslinks sind in dieser Installation deaktiviert.",
+  "rollback": {
+    "heading": "{{app}} zurückrollen",
+    "summary": "Das frühere Release {{image}} für {{app}} nach dem fehlgeschlagenen Deploy {{deploy}} erneut deployen.",
+    "noTarget": "Es gibt kein früheres Release, auf das zurückgerollt werden kann.",
+    "confirm": "Zurückrollen",
+    "done": "Rollback gestartet."
+  },
+  "mute": {
+    "heading": "Alert für {{app}} stummschalten",
+    "summary": "Alert-Regel {{rule}} für {{app}} 1 Stunde lang stummschalten.",
+    "reason": "Über einen Benachrichtigungslink stummgeschaltet",
+    "confirm": "1 Stunde stummschalten",
+    "done": "Alert für 1 Stunde stummgeschaltet."
+  },
+  "cancel": "Stattdessen App öffnen",
+  "failed": "Die Aktion ist fehlgeschlagen: {{message}}"
+}

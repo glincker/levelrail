@@ -58,6 +58,8 @@ func runIncidents(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		})
 	case "note":
 		return runIncidentsNote(prog, rest, stdout, stderr, lookupEnv)
+	case "issue":
+		return runIncidentsIssue(prog, rest, stdout, stderr, lookupEnv)
 	case "promote":
 		return runIncidentsPromote(prog, rest, stdout, stderr, lookupEnv)
 	case "draft":

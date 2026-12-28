@@ -124,6 +124,12 @@
     "info": "Info",
     "debug": "Debug"
   },
+  "repoIssue": {
+    "open": "Ouvrir un ticket",
+    "view": "Ticket #{{number}}",
+    "failed": "Impossible d'ouvrir le ticket",
+    "pickApp": "Choisissez une application pour ouvrir des tickets"
+  },
   "detail": {
     "loading": "Chargement du problème...",
     "stack": "Stack trace",

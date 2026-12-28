@@ -23,6 +23,8 @@ type LocalNetwork struct {
 
 // ContainerMount is one mount: host Source at container Destination.
 type ContainerMount struct {
+	// Volume is the named volume, empty for a bind.
+	Volume      string
 	Source      string
 	Destination string
 }
@@ -38,9 +40,11 @@ type PortMapping struct {
 // the host's web ports. Args and ExtraHosts are only filled by
 // InspectLocalContainer.
 type LocalContainer struct {
-	Name     string
-	Image    string
-	Running  bool
+	Name    string
+	Image   string
+	Running bool
+	// Active is running, paused or between restarts. Only filled by ListLocalContainers.
+	Active   bool
 	Networks []LocalNetwork
 	// Ports are every port the image exposes, published or not.
 	Ports []int
@@ -70,7 +74,7 @@ func (c *Client) ListLocalContainers(ctx context.Context) ([]LocalContainer, err
 }
 
 func localFromSummary(s container.Summary) LocalContainer {
-	lc := LocalContainer{Image: s.Image, Running: s.State == "running", NetworkMode: s.HostConfig.NetworkMode, Labels: s.Labels}
+	lc := LocalContainer{Image: s.Image, Running: s.State == "running", Active: s.State != "exited" && s.State != "created" && s.State != "dead", NetworkMode: s.HostConfig.NetworkMode, Labels: s.Labels}
 	if len(s.Names) > 0 {
 		lc.Name = strings.TrimPrefix(s.Names[0], "/")
 	}
@@ -82,7 +86,7 @@ func localFromSummary(s container.Summary) LocalContainer {
 		}
 	}
 	for _, m := range s.Mounts {
-		lc.Mounts = append(lc.Mounts, ContainerMount{Source: m.Source, Destination: m.Destination})
+		lc.Mounts = append(lc.Mounts, ContainerMount{Volume: m.Name, Source: m.Source, Destination: m.Destination})
 	}
 	var mappings []PortMapping
 	for _, p := range s.Ports {
@@ -126,7 +130,7 @@ func localFromInspect(ctx context.Context, resp container.InspectResponse) Local
 		lc.RestartPolicy = string(resp.HostConfig.RestartPolicy.Name)
 	}
 	for _, m := range resp.Mounts {
-		lc.Mounts = append(lc.Mounts, ContainerMount{Source: m.Source, Destination: m.Destination})
+		lc.Mounts = append(lc.Mounts, ContainerMount{Volume: m.Name, Source: m.Source, Destination: m.Destination})
 	}
 	if resp.NetworkSettings != nil {
 		for name, ep := range resp.NetworkSettings.Networks {

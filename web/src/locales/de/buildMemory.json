@@ -1,0 +1,11 @@
+{
+  "title": "Diesem Build ist der Speicher ausgegangen",
+  "peak": "Der Build erreichte maximal {{peak}} MiB bei einer Obergrenze von {{limit}} MiB.",
+  "capOnly": "Der Build hat seine Obergrenze von {{limit}} MiB erreicht.",
+  "setCap": "Build-Speicher dieser App auf {{value}} MiB setzen",
+  "setCapHint": "Gilt nur für den nächsten Build dieser App.",
+  "routeHint": "{{value}} MiB sind mehr, als dieser Host für einen Build entbehren kann. Führen Sie Builds stattdessen auf einer Node mit mehr Speicher aus.",
+  "routeToNode": "Build-Node wählen",
+  "saved": "Build-Speicher auf {{value}} MiB gesetzt. Deployen Sie erneut, um ihn zu nutzen.",
+  "rootOnly": "Nur ein Admin kann Build-Limits ändern."
+}

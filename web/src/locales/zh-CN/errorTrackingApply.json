@@ -1,0 +1,16 @@
+{
+  "setAndDeploy": "设置 SENTRY_DSN 并重新部署",
+  "removeAndDeploy": "移除 SENTRY_DSN 并重新部署",
+  "confirm": "应用",
+  "replace": "替换现有的 SENTRY_DSN",
+  "cancel": "取消",
+  "redeploys": "更改后应用会重新部署。",
+  "failed": "无法更改错误追踪设置。",
+  "state": {
+    "will_add": "将为应用添加 SENTRY_DSN。",
+    "will_update": "SENTRY_DSN 将换用新密钥。",
+    "user_set": "应用已有指向其他位置的 SENTRY_DSN。",
+    "will_remove": "将从应用中移除 SENTRY_DSN。",
+    "not_set": "应用没有 SENTRY_DSN，仅删除接收密钥。"
+  }
+}

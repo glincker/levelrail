@@ -168,6 +168,12 @@
       "what": "Geben Sie Ihrem KI-Werkzeug ein eingeschränktes Token, damit es diesen Server lesen und helfen kann.",
       "why": "Ihr Agent erklärt Fehler und bereitet Änderungen vor, innerhalb Ihrer Grenzen.",
       "cta": "Agenten verbinden"
+    },
+    "onboarding": {
+      "title": "Onboarding abschließen",
+      "what": "Gehen Sie die kurze Einrichtung für Ihr Konto durch.",
+      "why": "Sie legt Ihre Einstellungen fest und zeigt, was dieser Server kann.",
+      "cta": "Onboarding öffnen"
     }
   },
   "chip": {

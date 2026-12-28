@@ -66,6 +66,7 @@ const STEP_ICON: Record<SetupGuideStepId, IconType> = {
   notifications: BellGlassIcon,
   teammate: UserPlusGlassIcon,
   upgrades: ArrowUpGlassIcon,
+  onboarding: RocketGlassIcon,
 }
 
 function StepRow({

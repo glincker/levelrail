@@ -1,7 +1,9 @@
 package api
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"net/http"
 	"slices"
 	"strings"
@@ -23,6 +25,74 @@ var destructiveVerbs = []string{
 	"purge", "remove", "reset", "restore", "revoke", "rollback", "rotate", "stop", "sweep", "teardown", "unbind", "wipe",
 }
 
+// agentHostRoutes change the server, a volume, an index or saved data as root under a name no verb above matches.
+var agentHostRoutes = []string{
+	"POST /api/v1/apps/{name}/volumes/{volume}/owner",
+	"POST /api/v1/databases/{name}/index-fixes",
+	"POST /api/v1/databases/{name}/index-fixes/{id}/undo",
+	"POST /api/v1/nodes/{id}/disk/grow",
+	"POST /api/v1/nodes/{id}/gpu-setup",
+	"PUT /api/v1/nodes/{id}/patch/window",
+	"POST /api/v1/cleanup/{id}/run",
+	"PUT /api/v1/cleanup/{id}/mode",
+	"POST /api/v1/system/host-actions/power",
+	"POST /api/v1/system/host-actions/ssh",
+	"POST /api/v1/system/host-actions/ssh/confirm",
+	"POST /api/v1/system/host-actions/docker",
+	"POST /api/v1/system/host-actions/docker/revert",
+	"POST /api/v1/nodes/{id}/accounts/actions",
+	"PUT /api/v1/nodes/{id}/bmc",
+	"POST /api/v1/nodes/{id}/bmc/power",
+	"POST /api/v1/nodes/{id}/disks/{disk}/format",
+	"POST /api/v1/nodes/{id}/disk-health/{disk}/self-test",
+	"PUT /api/v1/nodes/{id}/patch-safety",
+	"POST /api/v1/nodes/{id}/runtime-update",
+	"POST /api/v1/nodes/{id}/storage-pools/scrub",
+	"POST /api/v1/nodes/{id}/threats/actions",
+	"POST /api/v1/databases/{name}/maintenance",
+	"POST /api/v1/apps/{name}/sqlite-move/rehearse",
+	"POST /api/v1/apps/{name}/sqlite-move/switch",
+	"POST /api/v1/apps/{name}/sqlite-move/undo",
+	"POST /api/v1/apps/{name}/commands/{command}/run",
+	"PUT /api/v1/apps/{name}/deploy-gate",
+	"POST /api/v1/images/upload",
+	"POST /api/v1/network/port-mapping",
+	"POST /api/v1/domains/{domain}/firewall-fix",
+	"POST /api/v1/reverse-dns",
+	"POST /api/v1/proxmox/backups",
+}
+
+// agentPreviewRoutes take dry_run in the body; the value is what a missing field means there.
+var agentPreviewRoutes = map[string]bool{
+	"POST /api/v1/cleanup/{id}/run":           false,
+	"POST /api/v1/system/host-actions/power":  true,
+	"POST /api/v1/system/host-actions/ssh":    true,
+	"POST /api/v1/system/host-actions/docker": true,
+}
+
+// agentPreviewOnly reports a request that only plans. A body it cannot read counts as a real change.
+func (rt *Router) agentPreviewOnly(req agentRequest, r *http.Request) bool {
+	dry, ok := agentPreviewRoutes[req.Pattern]
+	if !ok {
+		return false
+	}
+	body, err := rt.peekBody(r)
+	if err != nil {
+		return false
+	}
+	// Decoded the way the handlers do it, so both read the same dry_run.
+	var gate struct {
+		DryRun *bool `json:"dry_run"`
+	}
+	if err := json.NewDecoder(bytes.NewReader(body)).Decode(&gate); err != nil {
+		return false
+	}
+	if gate.DryRun != nil {
+		dry = *gate.DryRun
+	}
+	return dry
+}
+
 func routePath(pattern string) string {
 	// ref: cdb24c8cd8b9
 	_, path, _ := strings.Cut(pattern, " ")
@@ -34,6 +104,8 @@ func isDestructiveAgentRequest(req agentRequest) bool {
 	case req.Method == http.MethodGet || req.Method == http.MethodHead || req.Ability == AbilityRead:
 		return false
 	case req.Method == http.MethodDelete:
+		return true
+	case slices.Contains(agentHostRoutes, req.Pattern):
 		return true
 	}
 	path := routePath(req.Pattern)
@@ -96,16 +168,31 @@ func agentHoldKey(rec *store.APIToken) string {
 	return "token:" + rec.ID
 }
 
-// agentDestructiveHold parks a destructive agent request until a person approves it. handled is false when it does not apply.
-func (rt *Router) agentDestructiveHold(ctx context.Context, rec *store.APIToken, req agentRequest, r *http.Request) (bool, agentBudgetVerdict, error) {
-	if rt.runtimeSettings == nil || !isDestructiveAgentRequest(req) {
-		return false, agentBudgetVerdict{}, nil
+// agentNeedsApproval reports whether the server or this token wants a person for destructive changes. The token
+// setting is checked here too, because a caller that skips the MCP tools never meets their question.
+func (rt *Router) agentNeedsApproval(ctx context.Context, rec *store.APIToken) (bool, error) {
+	if s := rt.tokenConfirmDB(); s != nil {
+		if required, err := s.GetAPITokenConfirm(ctx, rec.ID); required || err != nil {
+			return required, err
+		}
+	}
+	if rt.runtimeSettings == nil {
+		return false, nil
 	}
 	on, err := rt.runtimeSettings.StringChecked(ctx, runtimesettings.KeyAgentDestructiveApproval)
+	return on == "true", err
+}
+
+// agentDestructiveHold parks a destructive agent request until a person approves it. handled is false when it does not apply.
+func (rt *Router) agentDestructiveHold(ctx context.Context, rec *store.APIToken, req agentRequest, r *http.Request) (bool, agentBudgetVerdict, error) {
+	if !isDestructiveAgentRequest(req) || rt.agentPreviewOnly(req, r) {
+		return false, agentBudgetVerdict{}, nil
+	}
+	needed, err := rt.agentNeedsApproval(ctx, rec)
 	if err != nil {
 		return true, agentBudgetVerdict{}, err
 	}
-	if on != "true" {
+	if !needed {
 		return false, agentBudgetVerdict{}, nil
 	}
 	if rt.deployApprovals == nil {

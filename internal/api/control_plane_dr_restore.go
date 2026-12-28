@@ -7,6 +7,7 @@ import (
 
 	"filippo.io/age"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -105,6 +106,10 @@ func (rt *Router) fillRestoreSource(r *http.Request, targetID string, plan *cont
 	// The offline restore reads s3:// or a file, so no command is offered for Azure Blob.
 	if strings.HasPrefix(t.Endpoint, store.AzureEndpointScheme) {
 		plan.Warnings = append(plan.Warnings, "azure_blob_not_supported")
+		return
+	}
+	if kind := store.NonS3TargetKind(t.Endpoint); backup.CloudProvider(t.Endpoint) != "" {
+		plan.Warnings = append(plan.Warnings, strings.ToLower(strings.ReplaceAll(kind, " ", "_"))+"_not_supported")
 		return
 	}
 	plan.Source = "s3://" + t.Bucket + "/" + strings.TrimPrefix(plan.Backup.Key, "/")

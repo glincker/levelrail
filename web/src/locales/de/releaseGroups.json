@@ -1,0 +1,19 @@
+{
+  "title": "Release-Gruppen",
+  "link": "Release-Gruppen",
+  "help": "Apps, die gemeinsam ausgeliefert werden. Sie werden der Reihe nach deployt, jede muss stabil werden, und bei einem Fehler werden die geänderten zurückgesetzt.",
+  "empty": "Noch keine Release-Gruppen.",
+  "new": "Neue Gruppe",
+  "name": "Name",
+  "apps": "Apps in Deploy-Reihenfolge, durch Kommas getrennt",
+  "save": "Speichern",
+  "cancel": "Abbrechen",
+  "delete": "Löschen",
+  "deploy": "Deployen",
+  "image": "Image für {{app}} (leer lassen zum Überspringen)",
+  "start": "Starten",
+  "history": "Verlauf",
+  "rollback": "Zurückrollen",
+  "never": "Nie ausgeführt",
+  "noApps": "Keine Apps mehr"
+}

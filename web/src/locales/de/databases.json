@@ -893,7 +893,8 @@
       "qdrant": "Vektordatenbank für Embeddings, semantische Suche und RAG-Abruf.",
       "typesense": "Schnelle, tippfehlertolerante Suchmaschine mit Facetten und Geosuche.",
       "memcached": "Einfacher In-Memory-Cache für Sitzungen und Abfrageergebnisse. Nichts wird auf der Festplatte gehalten.",
-      "nats": "Message-Broker mit dauerhaften Streams. Passwortgeschützt."
+      "nats": "Message-Broker mit dauerhaften Streams. Passwortgeschützt.",
+      "rabbitmq": "Nachrichtenwarteschlange (AMQP). Passwortgeschützt."
     },
     "chips": {
       "port": "Port {{port}}",
@@ -1138,6 +1139,14 @@
     "title": "Backups",
     "body": "Backups sind für {{engine}} nicht verfügbar: Es hält alles im Speicher und nichts auf der Festplatte, daher gibt es keine Daten zu sichern.",
     "hint": "Ein Neustart, Upgrade oder Umzug startet es mit leerem Cache. Halten Sie alles, was Sie nicht verlieren dürfen, in einer Datenbank mit Backups."
+  },
+  "appLogin": {
+    "title": "App-Anmeldungen",
+    "hint": "Gib einer App eine eigene Datenbank-Anmeldung statt der des Eigentümers. Sie kann das Schema nicht ändern, Migrationen bleiben beim Eigentümer.",
+    "owner": "Eigentümer",
+    "use": "Eigene Anmeldung nutzen",
+    "undo": "Wieder den Eigentümer nutzen",
+    "failed": "Datenbank-Anmeldung konnte nicht geändert werden"
   },
   "links": {
     "title": "Verbundene Apps",

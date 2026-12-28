@@ -16,6 +16,7 @@ import { EmailDeliveryCard } from '../../components/email/EmailDeliveryCard'
 import { EmailProvidersCard } from '../../components/email/EmailProvidersCard'
 import { EmailSenderCard } from '../../components/email/EmailSenderCard'
 import { EmailStatusHeader } from '../../components/email/EmailStatusHeader'
+import { ReverseDnsFix } from '../../components/mail/ReverseDnsFix'
 import { EmailPageShell } from '../../components/settings/EmailPageShell'
 import {
   SettingsCardSkeleton,
@@ -62,6 +63,7 @@ function EmailSettingsPage() {
           <EmailDeliveryCard />
         </div>
         <EmailBrandingCard />
+        <ReverseDnsFix />
         <Banner
           variant="info"
           icon={<WebhookGlassIcon size="1.4em" />}

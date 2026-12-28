@@ -148,6 +148,7 @@ const PUBLIC_ROUTE_PATHS = [
   '/sign-in-alert',
   '/accept-team-invite',
   '/oauth/complete',
+  '/wallboard',
 ]
 
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -224,11 +225,11 @@ function RootLayout() {
   )
 }
 
-const TOKEN_LINK_PATHS = ['/accept-invite', '/reset-password']
+const TOKEN_LINK_PATHS = ['/accept-invite', '/reset-password', '/wallboard']
 
 // One-time share links carry the token in the path, so match by prefix.
 function isShareLinkPath(pathname: string) {
-  return pathname.startsWith('/s/')
+  return pathname.startsWith('/s/') || pathname.startsWith('/secret-request/')
 }
 
 // The sidebar shell only applies once a session exists: /login itself

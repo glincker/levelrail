@@ -573,6 +573,9 @@
     "openLive": "Abrir o site no ar"
   },
   "baseDomain": {
+    "useDetected": "Usar {{domain}}, já aponta para cá",
+    "stateOff": "Desativado: apps novos não recebem nome automático.",
+    "stateOn": "Ativado: apps novos recebem um nome em {{base}}.",
     "title": "Domínio base dos apps",
     "description": "Novos apps sem domínio recebem nome-do-app.domínio-base, e o registro DNS deles é criado para você.",
     "label": "Domínio base",

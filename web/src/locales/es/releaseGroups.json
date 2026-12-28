@@ -1,0 +1,19 @@
+{
+  "title": "Grupos de release",
+  "link": "Grupos de release",
+  "help": "Apps que se publican juntas. Se despliegan en orden, cada una debe quedar estable y, si algo falla, se restauran las modificadas.",
+  "empty": "Todavía no hay grupos de release.",
+  "new": "Nuevo grupo",
+  "name": "Nombre",
+  "apps": "Apps en orden de despliegue, separadas por comas",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "deploy": "Desplegar",
+  "image": "Imagen para {{app}} (déjelo vacío para omitirla)",
+  "start": "Iniciar",
+  "history": "Historial",
+  "rollback": "Revertir",
+  "never": "Nunca ejecutado",
+  "noApps": "No quedan apps"
+}

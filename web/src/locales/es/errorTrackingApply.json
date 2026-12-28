@@ -1,0 +1,16 @@
+{
+  "setAndDeploy": "Definir SENTRY_DSN y volver a desplegar",
+  "removeAndDeploy": "Quitar SENTRY_DSN y volver a desplegar",
+  "confirm": "Aplicar",
+  "replace": "Reemplazar el SENTRY_DSN actual",
+  "cancel": "Cancelar",
+  "redeploys": "La app se vuelve a desplegar tras el cambio.",
+  "failed": "No se pudo cambiar el seguimiento de errores.",
+  "state": {
+    "will_add": "Se añadirá SENTRY_DSN a la app.",
+    "will_update": "SENTRY_DSN recibirá una clave nueva.",
+    "user_set": "La app ya tiene un SENTRY_DSN que apunta a otro sitio.",
+    "will_remove": "Se quitará SENTRY_DSN de la app.",
+    "not_set": "La app no tiene SENTRY_DSN. Solo se elimina la clave de ingesta."
+  }
+}

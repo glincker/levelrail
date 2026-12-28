@@ -39,7 +39,10 @@
   "credential": {
     "pihole": "アプリパスワード",
     "adguard": "パスワード",
-    "technitium": "API トークン"
+    "technitium": "API トークン",
+    "opnsense": "API シークレット（ユーザー名は API キー）",
+    "mikrotik": "パスワード",
+    "unifi": "API キー"
   },
   "confirm": {
     "connect": "接続して名前を追加",

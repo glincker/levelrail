@@ -1,4 +1,28 @@
 {
+  "replayLive": {
+    "button": "Repetir tráfico real",
+    "title": "Repetir contra el PR #{{number}}",
+    "description": "Envía las peticiones GET capturadas a la app en producción y a la vista previa, sin la sesión del visitante. Inicie antes una captura en la app.",
+    "run": "Comparar",
+    "summary": "{{differs}} de {{total}} peticiones difieren",
+    "row": "Producción {{live}} en {{liveMs}} ms, vista previa {{preview}} en {{previewMs}} ms"
+  },
+  "reset": {
+    "button": "Restablecer datos",
+    "title": "¿Restablecer los datos del PR #{{number}}?",
+    "description": "Se elimina la base de datos propia de esta vista previa y se vuelve a crear y cargar. La URL y las variables se mantienen. Producción no se toca.",
+    "started": "Restableciendo los datos",
+    "error": "No se pudieron restablecer los datos"
+  },
+  "queue": {
+    "title": "Esperando un hueco",
+    "entry": "{{position}}. PR #{{number}} ({{branch}})"
+  },
+  "idleSavings": {
+    "asleep": "{{asleep}} de {{total}} vistas previas en reposo.",
+    "freed": "{{size}} de memoria liberada ahora.",
+    "week": "{{hours}} GiB-hora ahorradas en 7 días."
+  },
   "title": "Vistas previas",
   "age": "Creada",
   "extend": {

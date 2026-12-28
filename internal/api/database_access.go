@@ -177,14 +177,14 @@ func (rt *Router) databaseCredential(ctx context.Context, r *http.Request, d *st
 	host := database.ContainerName(d.Name)
 	cred := databaseCredentialResource{
 		Username: role, Password: password, Database: d.Name, Host: host, Port: port, SSLMode: mode,
-		InternalURL: postgresURL(role, password, host, port, d.Name, mode),
+		InternalURL: databaseUserURL(d.Engine, role, password, host, port, d.Name, mode),
 	}
 	if !expires.IsZero() {
 		cred.ExpiresAt = expires.UTC().Format(time.RFC3339)
 	}
 	if d.PubliclyAccessible && d.PublicPort != 0 {
 		pubHost := requestHostname(r)
-		cred.ExternalURL = postgresURL(role, password, pubHost, d.PublicPort, d.Name, mode)
+		cred.ExternalURL = databaseUserURL(d.Engine, role, password, pubHost, d.PublicPort, d.Name, mode)
 		cred.ExternalNote = "Uses this control plane's address. The port is bound to " + bindLabel(d.PublicBindAddress) + "."
 	}
 	return cred
@@ -250,11 +250,11 @@ func toDatabaseUserResource(role dbaccess.Role, admin string, rec *store.Databas
 
 // handleListDatabaseUsers handles GET /api/v1/databases/{name}/users.
 func (rt *Router) handleListDatabaseUsers(w http.ResponseWriter, r *http.Request) {
-	pg, desired, ok := rt.dbAccessTarget(w, r)
+	users, desired, ok := rt.dbUserTarget(w, r)
 	if !ok {
 		return
 	}
-	roles, err := pg.ListRoles(r.Context())
+	roles, err := users.ListRoles(r.Context())
 	if err != nil {
 		rt.writeDatabaseAccessError(w, "api: list database users failed", desired.Name, err)
 		return
@@ -326,11 +326,18 @@ func (rt *Router) handleCreateDatabaseUser(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	pg, desired, ok := rt.dbAccessTarget(w, r)
+	users, desired, ok := rt.dbUserTarget(w, r)
 	if !ok {
 		return
 	}
-	cred, err := pg.Create(r.Context(), dbaccess.CreateParamsIn{Role: req.Name, Preset: preset, ConnLimit: limit, ValidUntil: expires})
+	if !expires.IsZero() && desired.Engine != store.EnginePostgres {
+		writeError(w, http.StatusBadRequest, "this engine cannot expire a login: use temporary access instead")
+		return
+	}
+	if !engineLimitsConnections(desired.Engine) {
+		limit = 0
+	}
+	cred, err := users.Create(r.Context(), dbaccess.CreateParamsIn{Role: req.Name, Preset: preset, ConnLimit: limit, ValidUntil: expires})
 	if err != nil {
 		rt.writeDatabaseAccessError(w, "api: create database user failed", desired.Name, err)
 		return
@@ -347,7 +354,7 @@ func (rt *Router) handleCreateDatabaseUser(w http.ResponseWriter, r *http.Reques
 		err = rt.dbAccess.RecordDatabaseAccessUser(r.Context(), rec)
 	}
 	if err != nil {
-		_ = pg.Drop(r.Context(), req.Name)
+		_ = users.Drop(r.Context(), req.Name)
 		rt.internalError(w, "api: create database user: record failed, role rolled back", err, slog.String("name", desired.Name), slog.String("role", req.Name))
 		return
 	}
@@ -365,12 +372,12 @@ func (rt *Router) handleCreateDatabaseUser(w http.ResponseWriter, r *http.Reques
 
 // handleRotateDatabaseUser handles POST /api/v1/databases/{name}/users/{role}/rotate.
 func (rt *Router) handleRotateDatabaseUser(w http.ResponseWriter, r *http.Request) {
-	pg, desired, ok := rt.dbAccessTarget(w, r)
+	users, desired, ok := rt.dbUserTarget(w, r)
 	if !ok {
 		return
 	}
 	role := r.PathValue("role")
-	cred, err := pg.Rotate(r.Context(), role)
+	cred, err := users.Rotate(r.Context(), role)
 	if err != nil {
 		rt.writeDatabaseAccessError(w, "api: rotate database user failed", desired.Name, err)
 		return
@@ -385,12 +392,12 @@ func (rt *Router) handleRotateDatabaseUser(w http.ResponseWriter, r *http.Reques
 }
 
 func (rt *Router) setDatabaseUserLogin(w http.ResponseWriter, r *http.Request, login bool) {
-	pg, desired, ok := rt.dbAccessTarget(w, r)
+	users, desired, ok := rt.dbUserTarget(w, r)
 	if !ok {
 		return
 	}
 	role := r.PathValue("role")
-	if err := pg.SetLogin(r.Context(), role, login); err != nil {
+	if err := users.SetLogin(r.Context(), role, login); err != nil {
 		rt.writeDatabaseAccessError(w, "api: set database user login failed", desired.Name, err)
 		return
 	}
@@ -415,12 +422,12 @@ func (rt *Router) handleEnableDatabaseUser(w http.ResponseWriter, r *http.Reques
 
 // handleDeleteDatabaseUser handles DELETE /api/v1/databases/{name}/users/{role}.
 func (rt *Router) handleDeleteDatabaseUser(w http.ResponseWriter, r *http.Request) {
-	pg, desired, ok := rt.dbAccessTarget(w, r)
+	users, desired, ok := rt.dbUserTarget(w, r)
 	if !ok {
 		return
 	}
 	role := r.PathValue("role")
-	if err := pg.Drop(r.Context(), role); err != nil {
+	if err := users.Drop(r.Context(), role); err != nil {
 		rt.writeDatabaseAccessError(w, "api: delete database user failed", desired.Name, err)
 		return
 	}

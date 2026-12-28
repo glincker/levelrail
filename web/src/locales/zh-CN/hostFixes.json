@@ -1,0 +1,68 @@
+{
+  "checking": "正在检查...",
+  "working": "正在执行...",
+  "typeToConfirm": "输入 {{word}} 以确认",
+  "volume": {
+    "failed": "无法检查卷的所有者",
+    "open": "更改 {{volume}} 的所有者并重新部署",
+    "apply": "停止、更改所有者、启动",
+    "plan": "{{files}} 个条目归 {{uid}}:{{gid}} 所有。应用以 {{targetUid}}:{{targetGid}} 运行。更改期间应用会停止。",
+    "fine": "所有者已与应用的运行用户一致。",
+    "done": "所有者已更改，应用正在启动。",
+    "undo": "撤销",
+    "undoPlan": "将文件归还给 {{uid}}:{{gid}}。"
+  },
+  "platform": {
+    "failed": "无法检查 CPU 类型",
+    "open": "针对本服务器的 CPU 重新构建",
+    "apply": "重新构建并部署",
+    "plan": "为 {{arch}} 构建并重新部署。",
+    "done": "正在部署 {{arch}} 版本。"
+  },
+  "health": {
+    "failed": "无法探测应用",
+    "open": "查找健康检查路径",
+    "apply": "使用此路径并重启",
+    "plan": "{{path}} 返回成功状态。",
+    "none": "没有常见路径返回成功状态。",
+    "done": "健康检查已设为 {{path}}。若重启后失败，将自动移除。"
+  },
+  "disk": {
+    "title": "未使用的磁盘空间",
+    "failed": "无法读取磁盘布局",
+    "open": "检查未使用的空间",
+    "apply": "扩展磁盘",
+    "plan": "{{device}} 之后有 {{size}} 未使用。扩展后无法撤销。",
+    "done": "文件系统已扩展。"
+  },
+  "window": {
+    "title": "每周安全更新",
+    "failed": "无法加载更新时间窗口",
+    "hint": "安全更新会在此时间窗口内自动安装，并遵守冻结期。",
+    "hour": "开始小时",
+    "reboot": "需要时且本服务器上没有运行任何内容时重启",
+    "save": "保存时间窗口",
+    "off": "关闭",
+    "last": "上次运行：{{status}} {{detail}}"
+  },
+  "gpu": {
+    "title": "NVIDIA Container Toolkit",
+    "failed": "无法检查工具包",
+    "install": "安装容器工具包",
+    "running": "正在安装..."
+  },
+  "rename": {
+    "open": "重命名...",
+    "title": "重命名应用",
+    "hint": "仅预览，不会更改任何内容。",
+    "newName": "新名称",
+    "preview": "预览",
+    "failed": "无法生成预览",
+    "action": {
+      "copy": "复制：",
+      "move": "移动：",
+      "stays_behind": "保留在原处：",
+      "manual": "需手动处理："
+    }
+  }
+}

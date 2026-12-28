@@ -30,6 +30,7 @@ import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
 import { useIsStaticSite } from '../../queries/staticSites'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployTab } from './DeploySheet'
+import { useCopyAgentContext } from '@/hooks/useCopyAgentContext'
 import { useOverviewActions } from './useOverviewActions'
 import { useUrlReachability } from './useUrlReachability'
 import type { HeroPrimary } from './heroPrimary'
@@ -61,6 +62,7 @@ export function HeroActions({
   const [publishOpen, setPublishOpen] = useState(false)
   const { t: tp } = useTranslation('tunnelPublish')
   const publishLockItem = usePublishLockMenuItem(app.name)
+  const agentContext = useCopyAgentContext(app.name)
   const { t } = useTranslation('common')
   const { t: tOverview } = useTranslation('appOverview')
   const { reach } = useUrlReachability(app, url)
@@ -256,6 +258,13 @@ export function HeroActions({
                 },
               ]),
           ...(publishLockItem ? [publishLockItem] : []),
+          {
+            id: 'agent-context',
+            label: tOverview('agentContext.copy'),
+            icon: <CopyGlassIcon size="1.4em" />,
+            disabled: agentContext.pending,
+            onSelect: agentContext.copy,
+          },
           {
             id: 'copy-url',
             label: 'Copy URL',

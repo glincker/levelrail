@@ -1,0 +1,17 @@
+{
+  "title": "Atualização do Docker Engine",
+  "subtitle": "Somente o runtime de contêineres é atualizado, após o backup dos bancos.",
+  "check": "Verificar",
+  "checking": "Verificando...",
+  "current": "O runtime de contêineres está atualizado.",
+  "confirm": "Digite docker para confirmar",
+  "start": "Fazer backup e atualizar",
+  "close": "Fechar",
+  "started": "Atualização iniciada. Acompanhe nas execuções de patch.",
+  "backingUp": "Fazendo backup dos bancos...",
+  "status": {
+    "ok": "OK",
+    "warn": "Aviso",
+    "block": "Bloqueado"
+  }
+}

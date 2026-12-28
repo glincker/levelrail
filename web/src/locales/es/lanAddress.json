@@ -1,0 +1,12 @@
+{
+  "title": "Este servidor pasó de {{from}} a {{to}}",
+  "steps": {
+    "pinned_address": "La dirección LAN guardada aún apunta a la anterior.",
+    "lan_dns": "{{count}} registros DNS locales apuntan a la dirección anterior.",
+    "lan_domain_record": "El registro comodín del dominio LAN necesita la nueva dirección (configura de nuevo el dominio LAN).",
+    "lan_open_sources": "Cambió el rango de red, así que las apps abiertas a tu red aún permiten el anterior (vuelve a abrirlas)."
+  },
+  "fixed": "Se corrige al aplicar",
+  "manual": "Hazlo a mano",
+  "apply": "Aplicar la nueva dirección"
+}

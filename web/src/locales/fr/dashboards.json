@@ -41,7 +41,8 @@
       "security_findings": "Constats par gravité",
       "certs_expiring": "Certificats bientôt expirés",
       "backup_runs": "Dernières sauvegardes",
-      "cloud_resources": "Ressources cloud"
+      "cloud_resources": "Ressources cloud",
+      "saved_query": "Graphique de requête enregistrée"
     },
     "noTraffic": "Aucune requête dans la dernière fenêtre.",
     "p95": "latence p95",

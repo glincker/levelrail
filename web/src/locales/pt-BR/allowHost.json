@@ -1,0 +1,5 @@
+{
+  "add": "Adicionar {{host}} a {{variable}}",
+  "applied": "Salvo. Implante novamente para aplicar.",
+  "failed": "Não foi possível verificar os hosts permitidos."
+}

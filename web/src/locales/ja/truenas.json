@@ -1,0 +1,21 @@
+{
+  "title": "TrueNAS",
+  "connect": "TrueNAS に接続",
+  "host": "ホスト",
+  "apiKey": "API キー",
+  "fingerprint": "証明書のフィンガープリント（任意）",
+  "fingerprintHint": "自己署名証明書の場合は、NAS で確認してからエラーに表示されたフィンガープリントを貼り付けてください。",
+  "disconnect": "接続解除",
+  "disconnectConfirm": "この TrueNAS 接続とキーを削除しますか？",
+  "pool": "{{name}}: {{used}}% 使用中",
+  "disks": "ディスク {{count}} 台",
+  "dataset": "新しいデータセット（プール/名前）",
+  "protocol": "プロトコル",
+  "share": "共有を作成",
+  "shareConfirm": "データセット {{dataset}} を作成して {{protocol}} で共有しますか？",
+  "shared": "{{path}} で共有しました。",
+  "useShare": "ネットワーク共有として使う",
+  "noAlerts": "有効なアラートはありません",
+  "healthy": "正常",
+  "degraded": "要確認"
+}

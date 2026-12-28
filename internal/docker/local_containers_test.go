@@ -66,7 +66,7 @@ func TestLocalFromSummaryMappings(t *testing.T) {
 	s.HostConfig.NetworkMode = "host"
 	got := localFromSummary(s)
 	want := LocalContainer{
-		Name: "nginx", Image: "nginx", Running: true, Ports: []int{80, 9000}, Published: []int{8081},
+		Name: "nginx", Image: "nginx", Running: true, Active: true, Ports: []int{80, 9000}, Published: []int{8081},
 		Mappings: []PortMapping{{Private: 80, Public: 8081}}, Mounts: []ContainerMount{{Source: "/etc/nginx", Destination: "/etc/nginx"}},
 		NetworkMode: "host",
 	}

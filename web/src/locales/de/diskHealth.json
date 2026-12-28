@@ -1,0 +1,13 @@
+{
+  "title": "Verlauf der Festplattenzustände",
+  "counter": {
+    "reallocated": "Neu zugewiesene Sektoren",
+    "pending": "Ausstehende Sektoren",
+    "media_errors": "Medienfehler",
+    "percent_used": "Verschleiß (%)"
+  },
+  "test": {
+    "short": "Kurzer Test",
+    "long": "Langer Test"
+  }
+}

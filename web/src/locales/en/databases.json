@@ -893,6 +893,7 @@
       "typesense": "Fast, typo-tolerant search engine with faceting and geo search.",
       "memcached": "Plain in-memory cache for sessions and query results. Nothing is kept on disk.",
       "nats": "Message broker with durable streams. Password protected.",
+      "rabbitmq": "Message queue (AMQP). Password protected.",
       "documentdb": "Open source document database on PostgreSQL, compatible with the MongoDB protocol."
     },
     "chips": {
@@ -1138,6 +1139,14 @@
     "title": "Backups",
     "body": "Backups are not available for {{engine}}: it keeps everything in memory and nothing on disk, so there is no data to back up.",
     "hint": "A restart, upgrade or move starts it with an empty cache. Keep anything you cannot lose in a database that has backups."
+  },
+  "appLogin": {
+    "title": "App logins",
+    "hint": "Give an app its own database login instead of the owner. It cannot change the schema, so keep migrations on the owner.",
+    "owner": "Owner login",
+    "use": "Use its own login",
+    "undo": "Use the owner again",
+    "failed": "Could not change the database login"
   },
   "links": {
     "title": "Connected apps",

@@ -907,6 +907,19 @@
     "latestBackup": "Letztes Backup:",
     "offBoxBackup": "Letzte Kopie außerhalb des Servers:"
   },
+  "drillAssert": {
+    "label": "Wiederhergestellte Daten mit einer Abfrage prüfen",
+    "hint": "Ein SELECT mit genau einem Wert, nur lesend auf der wiederhergestellten Kopie. Trifft es nicht zu, schlägt der Drill fehl. Ergebnisse werden nicht gespeichert.",
+    "expected": "Erwarteter Wert",
+    "save": "Prüfung speichern",
+    "saved": "Drill-Prüfung gespeichert",
+    "failed": "Drill-Prüfung konnte nicht gespeichert werden",
+    "op": {
+      "true": "Liefert wahr",
+      "equals": "Ist gleich",
+      "at_least": "Ist mindestens"
+    }
+  },
   "drillSchedule": {
     "label": "Wiederherstellungstest",
     "none": "Noch kein Test",

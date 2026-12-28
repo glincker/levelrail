@@ -1,0 +1,15 @@
+{
+  "title": "Instantáneas",
+  "volume": "Volumen",
+  "take": "Crear instantánea",
+  "rollback": "Revertir",
+  "dialog": {
+    "title": "Revertir el volumen",
+    "warning": "El volumen vuelve a este punto. Los cambios posteriores se pierden.",
+    "inUse": "Detén primero: {{names}}",
+    "destroys": "Se destruirán instantáneas más nuevas: {{names}}",
+    "confirm": "Escribe {{volume}} para confirmar",
+    "done": "Revertido.",
+    "close": "Cerrar"
+  }
+}

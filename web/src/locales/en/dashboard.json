@@ -624,5 +624,11 @@
     "databases_other": "{{count}} databases healthy",
     "servers_one": "{{count}} server online",
     "servers_other": "{{count}} servers online"
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "title": "Followed apps",
+    "enablePush": "Turn on browser push under Settings, Notification channels to get deploy notices."
   }
 }

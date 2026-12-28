@@ -44,6 +44,7 @@ var appNameSettings = []struct{ table, column, extra string }{
 	{"preview_env_excludes", "service_name", ""},
 	{"rollout_policies", "service_name", ""},
 	{"scheduled_deploys", "service_name", " AND status = '" + ScheduledDeployPending + "'"},
+	{"secret_requests", "app_name", ""},
 	{"service_branch_env_overrides", "service_name", " AND is_secret = 0"},
 	{"split_tests", "app_name", ""},
 	{"storage_bucket_bindings", "app_name", ""},

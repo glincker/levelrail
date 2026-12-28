@@ -827,6 +827,12 @@
   },
   "buildLog": "Watch the build log",
   "k8sImport": {
+    "clusterTitle": "Or pick from a connected cluster",
+    "cluster": "Cluster",
+    "namespace": "Namespace",
+    "deployments": "Deployments",
+    "clusterEmpty": "No deployments to import in this namespace.",
+    "clusterMore": "Load more",
     "label": "Kubernetes manifests (YAML)",
     "file": "Or choose a file",
     "preview": "Preview",

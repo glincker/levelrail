@@ -1,0 +1,26 @@
+{
+  "intro": "Este app pode guardar os dados em um arquivo SQLite. Você pode movê-los para um banco Postgres gerenciado.",
+  "open": "Mover para Postgres",
+  "title": "Mover SQLite para Postgres",
+  "description": "Planeje, ensaie uma cópia em um banco vazio e depois troque. O arquivo nunca é alterado.",
+  "volume": "Volume",
+  "file": "Arquivo do banco",
+  "database": "Banco Postgres vazio",
+  "noFiles": "Nenhum arquivo SQLite neste volume.",
+  "rows": "{{total}} linhas",
+  "writesWarning": "Pare as gravações antes de trocar: o que for gravado durante a cópia fica só no arquivo. Seu app também precisa suportar Postgres.",
+  "envVar": "Variável que vai apontar para o Postgres",
+  "confirm": "Digite {{name}} para confirmar",
+  "plan": "Ver plano",
+  "rehearse": "Ensaiar",
+  "switch": "Trocar o app",
+  "undo": "Desfazer troca",
+  "phase": {
+    "rehearsing": "Ensaiando",
+    "rehearsed": "Ensaio aprovado",
+    "switching": "Trocando",
+    "switched": "Trocado",
+    "failed": "Falhou",
+    "undone": "Desfeito"
+  }
+}

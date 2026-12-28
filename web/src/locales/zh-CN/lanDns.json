@@ -39,7 +39,10 @@
   "credential": {
     "pihole": "应用密码",
     "adguard": "密码",
-    "technitium": "API 令牌"
+    "technitium": "API 令牌",
+    "opnsense": "API 密钥机密（用户名填 API key）",
+    "mikrotik": "密码",
+    "unifi": "API 密钥"
   },
   "confirm": {
     "connect": "连接并添加名称",

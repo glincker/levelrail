@@ -126,6 +126,14 @@
     "copy": "Copiar",
     "copied": "Copiado"
   },
+  "buildInputs": {
+    "args": "Argumentos de build",
+    "secrets": "Nomes dos segredos de build",
+    "hint": "Nomes de segredos do app montados no build, separados por vírgulas. Defina os valores em Segredos e libere-os para builds. Builds de prévia recusam segredos.",
+    "save": "Salvar entradas de build",
+    "saved": "Entradas de build salvas",
+    "failed": "Não foi possível salvar as entradas de build"
+  },
   "edit": {
     "connectedTo": "Conectado atualmente a {{repo}} @ {{branch}}. Escolha outro repositório abaixo para redirecioná-lo, ou deixe como está para atualizar apenas as configurações de build.",
     "connectIntro": "Conecte um repositório para que um push no branch de destino faça o deploy deste app automaticamente.",
@@ -404,5 +412,16 @@
       "buildOnly": "Este repositório só executa pipelines, nunca implanta.",
       "ciGate": "As verificações de CI obrigatórias não passaram."
     }
+  },
+  "testGate": {
+    "action": "Rodar testes antes dos deploys",
+    "checking": "Procurando testes",
+    "gated": "Os deploys esperam o pipeline de teste.",
+    "found": "Testes encontrados em {{file}}. Este pipeline os executaria.",
+    "store": "Salvar pipeline",
+    "storeAndGate": "Salvar e segurar deploys até passar",
+    "pullRequest": "Abrir um pull request com o arquivo",
+    "gate": "Segurar deploys até o teste passar",
+    "opened": "Pull request #{{number}} aberto"
   }
 }

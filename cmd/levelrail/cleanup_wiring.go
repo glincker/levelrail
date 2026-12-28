@@ -10,6 +10,7 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/cleanup"
+	"github.com/glincker/levelrail/internal/hostpatch"
 	"github.com/glincker/levelrail/internal/keyreminder"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -19,6 +20,7 @@ import (
 func setupCleanup(ctx context.Context, logger *slog.Logger, db *store.DB, alertingDB *alerting.DB, notifier keyreminder.Notifier, router *api.Router) {
 	settings := router.RuntimeSettings()
 	cleanup.RegisterBuiltins(cleanup.Default, cleanup.BuiltinDeps{Store: db, Alerts: alertingDB, Tokens: db, Janitor: db, Retention: db, RegistryTags: router.RegistryTagSource(), Settings: settings})
+	cleanup.RegisterHostCaches(cleanup.Default, cleanup.HostCaches{Runner: hostpatch.SystemRunner{}})
 	center := cleanup.New(cleanup.Config{
 		Registry:     cleanup.Default,
 		Store:        db,

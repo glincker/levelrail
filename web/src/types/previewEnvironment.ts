@@ -79,7 +79,7 @@ export interface PreviewDatabaseIsolation {
   updated_at: string
 }
 
-export type PreviewOnLimit = 'evict_oldest' | 'reject'
+export type PreviewOnLimit = 'evict_oldest' | 'reject' | 'queue'
 
 // GET/PUT /api/v1/apps/{name}/preview-policy (internal/api's
 // previewPolicyResource): the app's preview policy plus live usage against

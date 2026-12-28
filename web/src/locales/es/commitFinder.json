@@ -1,0 +1,25 @@
+{
+  "title": "¿Está mi commit en producción?",
+  "label": "SHA del commit, número de PR, rama o mensaje",
+  "placeholder": "abc1234, #42, main o unas palabras",
+  "search": "Buscar",
+  "searching": "Buscando...",
+  "error": "No se pudieron buscar los despliegues.",
+  "none": "Ningún despliegue coincide.",
+  "noEnvironment": "sin entorno",
+  "liveNow": "En producción: {{sha}}",
+  "promote": "Promover a {{env}}",
+  "state": {
+    "live": "En producción",
+    "replaced": "Reemplazado",
+    "not_deployed": "No desplegado aquí",
+    "building": "Compilando",
+    "failed": "Fallido",
+    "held": "Retenido",
+    "queued": "En cola",
+    "awaiting": "Pendiente de aprobación",
+    "canceled": "Cancelado",
+    "rolled_back": "Revertido",
+    "refused": "Rechazado"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Prepárate como desarrollador",
+  "loadError": "No se pudo cargar tu configuración.",
+  "done": "Hecho",
+  "todo": "Pendiente",
+  "install": "Instalar la herramienta de línea de comandos",
+  "run": "Ejecuta esto",
+  "noApps": "Aún no hay apps compartidas contigo. Pregunta a tu administrador.",
+  "dashboard": "Ir al panel",
+  "steps": {
+    "cli": "Inicia sesión desde tu terminal",
+    "apps": "Encuentra tus apps",
+    "preview": "Despliega tu primera vista previa",
+    "agent": "Conecta tu agente de programación"
+  }
+}

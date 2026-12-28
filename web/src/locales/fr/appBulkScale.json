@@ -1,0 +1,15 @@
+{
+  "action": {
+    "scale": "Mettre à l'échelle",
+    "rollback": "Rollback"
+  },
+  "value": {
+    "scale": "Réplicas (3) ou min-max (2-6)"
+  },
+  "hint": {
+    "scale": "Un nombre simple définit les réplicas des applications sans autoscaling. Une plage définit le minimum et le maximum de l'autoscaling. Les applications de l'autre type sont ignorées."
+  },
+  "warning": {
+    "rollback": "Ceci redéploie la release précédant l'actuelle sur {{count}} applications. Les applications sans release précédente sont ignorées, et celles d'un environnement protégé attendent une approbation."
+  }
+}

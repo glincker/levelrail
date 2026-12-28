@@ -28,6 +28,9 @@ func (rt *Router) registerEnvProtectionRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/env/notes/{key}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handlePutEnvNote))
 
 	mux.HandleFunc("POST /api/v1/apps/{name}/env/scan", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleScanEnvValues))
+	// Clones with the app's git credential, so it takes write like the value scan above.
+	mux.HandleFunc("POST /api/v1/apps/{name}/env/code-scan", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleScanEnvCode))
+	mux.HandleFunc("GET /api/v1/apps/{name}/env/app-refs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppRefs))
 	mux.HandleFunc("GET /api/v1/apps/{name}/env/check", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleCheckEnv))
 	mux.HandleFunc("POST /api/v1/apps/{name}/env/check/fix", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleFixEnv))
 	mux.HandleFunc("GET /api/v1/apps/{name}/env/contract", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetEnvContract))
@@ -44,4 +47,7 @@ func (rt *Router) registerEnvProtectionRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/env/apply", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleApplyEnvPlan))
 	mux.HandleFunc("GET /api/v1/databases/{name}/links", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListDatabaseLinks))
 	mux.HandleFunc("POST /api/v1/databases/{name}/links", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleConnectDatabaseApp))
+	mux.HandleFunc("GET /api/v1/databases/{name}/links/login", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handlePlanDatabaseLinkLogin))
+	mux.HandleFunc("POST /api/v1/databases/{name}/links/login", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleSetDatabaseLinkLogin))
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/links/login", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleUndoDatabaseLinkLogin))
 }

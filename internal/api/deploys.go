@@ -490,6 +490,12 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	if err := rt.appLockError(ctx, existing.Name); err != nil {
 		return store.DesiredService{}, err
 	}
+	// A rollback is the way out of a bad release, so no gate may hold it.
+	if !opts.rollback && !opts.claimedRollback {
+		if err := rt.checkExternalGate(ctx, existing.Name, "", image, ""); err != nil {
+			return store.DesiredService{}, err
+		}
+	}
 	// Read before Deploy, which records its own newest attempt.
 	recreate := rt.redeployNeedsRecreate(ctx, existing)
 	held, err := rt.matchingCopy(ctx, existing)
@@ -766,6 +772,9 @@ func (rt *Router) setDesiredImage(ctx context.Context, existing store.DesiredSer
 
 // promoteImage makes image live on target after its snapshot policy ran, and records the attempt.
 func (rt *Router) promoteImage(ctx context.Context, target store.DesiredService, image string) (store.DesiredService, error) {
+	if err := rt.checkExternalGate(ctx, target.Name, "", image, ""); err != nil {
+		return store.DesiredService{}, err
+	}
 	finish, err := rt.BeforeRelease(ctx, target.Name, "")
 	if err != nil {
 		return store.DesiredService{}, err

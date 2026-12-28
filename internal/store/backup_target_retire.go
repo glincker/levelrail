@@ -197,6 +197,9 @@ func backupTargetBlockers(ctx context.Context, q queryer, id string) ([]string, 
 		{"pending volume restore", `SELECT h.service_name FROM volume_clone_restores c JOIN backup_history h ON h.id = c.backup_history_id WHERE h.target_id = ? AND c.status = 'running'`},
 		{"backup history of existing database", `SELECT DISTINCT h.database_name FROM backup_history h JOIN desired_databases d ON d.name = h.database_name WHERE h.target_id = ? AND h.resource_kind = 'database'`},
 		{composeRunsBlocker, `SELECT DISTINCT r.app || '/' || r.service FROM compose_service_backup_runs r WHERE r.target_id = ? AND r.status IN ('succeeded', 'running') AND EXISTS (SELECT 1 FROM desired_services s WHERE s.app_id = r.app AND (s.name = r.app || '-' || r.service OR s.name = r.service))`},
+		{"external database backup", `SELECT name FROM external_database_backups WHERE target_id = ?`},
+		{"running external database backup", `SELECT name FROM external_database_backup_runs WHERE target_id = ? AND status = 'running'`},
+		{"backup history of external database", `SELECT DISTINCT r.name FROM external_database_backup_runs r JOIN external_databases d ON d.name = r.name WHERE r.target_id = ? AND r.status = 'succeeded'`},
 		{"backup history of existing app", `SELECT DISTINCT h.service_name FROM backup_history h JOIN desired_services s ON s.name = h.service_name WHERE h.target_id = ? AND h.resource_kind = 'volume'`},
 	})
 }

@@ -1,0 +1,20 @@
+{
+  "title": "Management-Controller (BMC)",
+  "connect": "BMC verbinden",
+  "url": "BMC-Adresse (https)",
+  "username": "Benutzername",
+  "password": "Passwort",
+  "fingerprint": "Zertifikat-Fingerabdruck (optional)",
+  "fingerprintHint": "BMCs haben meist selbstsignierte Zertifikate: den Fingerabdruck aus der Fehlermeldung am Gerät prüfen und einfügen.",
+  "disconnect": "Trennen",
+  "disconnectConfirm": "Diesen Controller und seine Anmeldung verwerfen?",
+  "power": "Strom: {{state}}, Zustand: {{health}}",
+  "on": "Einschalten",
+  "cycle": "Neustart (Power Cycle)",
+  "confirmTitle": "Stromzustand ändern?",
+  "confirm": "Dies trennt oder stellt die Stromversorgung der Maschine her. Laufende Arbeit kann verloren gehen.",
+  "events": "Ereignisprotokoll",
+  "sensors": "Sensoren",
+  "noEvents": "Keine Ereignisse gemeldet",
+  "nodeName": "Knotenname"
+}

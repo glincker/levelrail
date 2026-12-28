@@ -1,0 +1,15 @@
+{
+  "card": {
+    "title": "Image-Datei",
+    "hint": "Ein docker-save-Archiv, ohne Registry"
+  },
+  "hint": "Lade eine \"docker save\"-Datei (.tar oder .tar.gz) hoch. Sie wird auf diesen Server geladen.",
+  "choose": "Datei wählen oder hierher ziehen",
+  "upload": "Image hochladen",
+  "uploading": "Wird hochgeladen...",
+  "replace": "Vorhandene Tags ersetzen",
+  "loaded": "{{ref}} geladen",
+  "name": "App-Name",
+  "port": "Container-Port",
+  "create": "App erstellen"
+}

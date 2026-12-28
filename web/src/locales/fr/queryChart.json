@@ -1,0 +1,13 @@
+{
+  "failed": "La requête n'a pas pu s'exécuter",
+  "loading": "Chargement",
+  "noNumbers": "Le résultat ne contient aucun nombre à tracer.",
+  "savedQuery": "Requête enregistrée",
+  "noSaved": "Enregistrez d'abord une requête dans la console SQL.",
+  "chart": "Graphique",
+  "style": {
+    "line": "Courbe",
+    "bar": "Barres",
+    "stat": "Nombre unique"
+  }
+}

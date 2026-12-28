@@ -1,6 +1,6 @@
 import { copyText } from '@/lib/clipboard'
 import { Display } from '@/components/ui/typography'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowLeftGlassIcon,
@@ -27,6 +27,8 @@ import { BuildRecordLine } from './buildRunners/BuildRecordLine'
 import { ImageBloatNote } from './builds/ImageBloatNote'
 import type { BuildRunnerInfo } from '../queries/buildRunners'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+
+const BuildLogDiff = lazy(() => import('./builds/BuildLogDiff'))
 
 const OUTCOME_STATUS: Record<DeployOutcome, RailStatus> = {
   deploying: 'running',
@@ -244,6 +246,11 @@ export function DeployHeader({
           </Button>
         </div>
       </div>
+      {build && attempt.status === 'failed' ? (
+        <Suspense fallback={null}>
+          <BuildLogDiff appName={appName} buildId={attempt.id} />
+        </Suspense>
+      ) : null}
       {build ? (
         <BuildRecordLine deployId={attempt.id} runnerName={build.runner_name} />
       ) : null}

@@ -319,7 +319,7 @@ func (rt *Router) calendarEvents(ctx context.Context, v calendarViewer, now time
 	var out []calendarEvent
 	for _, source := range []func(context.Context, calendarViewer, time.Time) ([]calendarEvent, error){
 		rt.calendarScheduledEvents, rt.calendarRecurringEvents, rt.calendarCertificateEvents,
-		rt.calendarPipelineEvents,
+		rt.calendarPipelineEvents, rt.calendarDeployEvents,
 	} {
 		events, err := source(ctx, v, now)
 		if err != nil {

@@ -21,6 +21,10 @@ func runBackupTargets(prog string, args []string, stdout, stderr io.Writer, look
 		return runBackupTargetsGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "create":
 		return runBackupTargetsCreate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "forecast":
+		return runBackupTargetsForecast(prog, args[1:], stdout, stderr, lookupEnv)
+	case "connect-drive":
+		return runBackupTargetsConnectDrive(prog, args[1:], stdout, stderr, lookupEnv)
 	case "update":
 		return runBackupTargetsUpdate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
@@ -57,6 +61,7 @@ func backupTargetsUsage(prog string) string {
   %[1]s backup-targets list [flags]                                                              list connected backup targets
   %[1]s backup-targets get <id> [flags]                                                           show one backup target
   %[1]s backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [flags]   connect a new backup target
+  %[1]s backup-targets connect-drive --provider gdrive|dropbox|onedrive --name NAME --client-id ID [flags]  sign in to a cloud drive and connect it
   %[1]s backup-targets update <id> --name NAME --provider PROVIDER --bucket BUCKET [flags]        update a backup target, optionally rotating its credentials
   %[1]s backup-targets delete <id> [flags]                                                        disconnect a backup target
   %[1]s backup-targets move <old> <new> [--dry-run] [--yes] [--backup-now] [flags]             point every schedule at another target
@@ -67,6 +72,7 @@ func backupTargetsUsage(prog string) string {
   %[1]s backup-targets drill <id> [flags]                                                         write a sample object, restore it and compare, then clean up
   %[1]s backup-targets storage <id> [flags]                                                       what uses the space on a target and what was left behind
   %[1]s backup-targets clean <id> [--yes --confirm NAME] [flags]                                  preview, then repeat deletes that failed before
+  %[1]s backup-targets forecast <id> [--keep N] [--capacity-gb N]                                growth and estimated monthly price
   %[1]s backup-targets retention-plan <id> --keep N [--days N] [flags]                            preview what a shorter retention would free
   %[1]s backup-targets peer code [--url URL] [flags]                                              on the receiving server: create a single use pairing code
   %[1]s backup-targets peer add --name NAME --code CODE [flags]                                   on the sending server: pair and add the other server as a target

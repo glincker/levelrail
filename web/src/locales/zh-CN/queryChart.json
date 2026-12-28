@@ -1,0 +1,13 @@
+{
+  "failed": "无法执行查询",
+  "loading": "加载中",
+  "noNumbers": "结果中没有可绘图的数字。",
+  "savedQuery": "已保存的查询",
+  "noSaved": "请先在 SQL 控制台保存一个查询。",
+  "chart": "图表",
+  "style": {
+    "line": "折线",
+    "bar": "柱状",
+    "stat": "单个数值"
+  }
+}

@@ -9,6 +9,8 @@ import (
 type MissingVar struct {
 	Name    string `json:"name"`
 	Message string `json:"message"`
+	// Multiline asks for a whole file rather than one line.
+	Multiline bool `json:"multiline,omitempty"`
 }
 
 var requiredVarPattern = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)(:?)\?([^}]*)\}`)

@@ -890,6 +890,19 @@
     "latestBackup": "最新备份：",
     "offBoxBackup": "最新异机副本："
   },
+  "drillAssert": {
+    "label": "用查询检查恢复后的数据",
+    "hint": "一条返回单个值的 SELECT，以只读方式在恢复副本上运行。条件不成立时演练失败。结果不会保存。",
+    "expected": "期望值",
+    "save": "保存检查",
+    "saved": "演练检查已保存",
+    "failed": "无法保存演练检查",
+    "op": {
+      "true": "返回真",
+      "equals": "等于",
+      "at_least": "至少为"
+    }
+  },
   "drillSchedule": {
     "label": "恢复演练",
     "none": "尚无演练",

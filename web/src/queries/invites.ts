@@ -241,7 +241,7 @@ export function useAcceptInvite() {
     mutationFn: acceptInvite,
     onSuccess: (result) => {
       setStoredUsername(result.username)
-      void navigate({ to: '/' })
+      void navigate({ to: '/start-developer' })
     },
   })
 }

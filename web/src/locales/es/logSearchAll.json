@@ -26,7 +26,8 @@
   "source": {
     "app": "Aplicaciones",
     "node": "Nodos (root)",
-    "hub": "Actividad del hub (root)"
+    "hub": "Actividad del hub (root)",
+    "syslog": "Syslog"
   },
   "export": "Exportar",
   "exportAs": "Exportar como {{format}}",

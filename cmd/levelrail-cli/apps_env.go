@@ -40,6 +40,10 @@ func runAppsEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runEnvPush(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diff":
 		return runAppsEnvDiff(prog, args[1:], stdout, stderr, lookupEnv)
+	case "scan-code":
+		return runAppsEnvScanCode(prog, args[1:], stdout, stderr, lookupEnv)
+	case "refs":
+		return runAppsEnvRefs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "check":
 		return runAppsEnvCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "convert-to-secret":
@@ -69,6 +73,8 @@ func appsEnvUsage(prog string) string {
   %[1]s apps env rename <name> <OLD> <NEW> [--overwrite-locked] [flags]           rename a variable or secret and keep its value
   %[1]s apps env diff <app-a> <app-b> [flags]                                     compare two apps' env vars (secrets by key only)
   %[1]s apps env check <name> [--fix] [flags]                                     find empty, shadowed, duplicate and missing variables
+  %[1]s apps env scan-code <name> [flags]                                         compare the variables the code reads with the ones the app has
+  %[1]s apps env refs <name> [--set KEY=app.url] [flags]                          point a variable at another app's address
   %[1]s apps env history <name> [--limit N] [flags]                               list who added, changed or removed which variable
   %[1]s apps env contract show|set|check <name> [flags]                           declare required keys; check exits 1 when they are not met
 

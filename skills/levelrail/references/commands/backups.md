@@ -104,17 +104,30 @@ A drill proves a restore works. A failed drill exits non-zero.
 
 ## levelrail-cli backups drive
 
-Subcommands: init, status
+Subcommands: init, remote, status
 
 ```
 Usage:
   levelrail-cli backups drive init PATH [--replace] [flags]   mark the mounted drive at PATH and copy new backups to it
   levelrail-cli backups drive status [PATH] [flags]           is the drive there, and what is on it
+  levelrail-cli backups drive remote <status|approve|sync> [flags]   the same drive through the API
   --data-dir DIR   the server's data folder (default APP_DATA_DIR or /var/lib/levelrail-data)
 
 Run these on the server itself: they read and write PATH on this machine.
 Levelrail never formats or mounts the drive and deletes only its own unfinished
 files. Mount it with nodev,nosuid,noexec.
+```
+
+## levelrail-cli backups drive remote
+
+Subcommands: approve, status, sync
+
+```
+Usage:
+  levelrail-cli backups drive remote [status|approve|sync] [flags]
+
+The same drive through the server's API, from any machine. approve accepts the
+drive mounted at the saved folder, sync copies missing backups now.
 ```
 
 ## levelrail-cli backups encryption

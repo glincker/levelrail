@@ -1,0 +1,22 @@
+{
+  "title": "Schemaänderungen",
+  "failed": "Schemaänderungen konnten nicht geladen werden",
+  "none": "Keine Änderungen erfasst. Zuletzt gelesen {{when}}.",
+  "notRead": "Das Schema wurde noch nicht gelesen.",
+  "deploy": "nach Deploy von {{app}}",
+  "kind": {
+    "added": "Hinzugefügt",
+    "removed": "Entfernt",
+    "changed": "Geändert"
+  },
+  "object": {
+    "schema": "Schema",
+    "table": "Tabelle",
+    "column": "Spalte",
+    "index": "Index",
+    "constraint": "Constraint",
+    "view": "View",
+    "sequence": "Sequenz",
+    "enum": "Enum"
+  }
+}

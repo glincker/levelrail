@@ -84,8 +84,12 @@ import (
 	"github.com/glincker/levelrail/internal/compliance"
 	"github.com/glincker/levelrail/internal/dbaudit"
 	"github.com/glincker/levelrail/internal/dbmask"
+	"github.com/glincker/levelrail/internal/deviceconfig"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/functions"
+	"github.com/glincker/levelrail/internal/gpu"
+	"github.com/glincker/levelrail/internal/hostactions"
+	"github.com/glincker/levelrail/internal/hostconfig"
 	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/hostpressure"
 	"github.com/glincker/levelrail/internal/imagesig"
@@ -155,6 +159,7 @@ import (
 	"github.com/glincker/levelrail/internal/heartbeat"
 	"github.com/glincker/levelrail/internal/imagelife"
 	"github.com/glincker/levelrail/internal/importplan"
+	"github.com/glincker/levelrail/internal/outage"
 	"github.com/glincker/levelrail/internal/peerbackup"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/placement"
@@ -162,7 +167,10 @@ import (
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/registrycatalog"
 	"github.com/glincker/levelrail/internal/rehydrate"
+	"github.com/glincker/levelrail/internal/syslogin"
 	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/internal/threat"
+	"github.com/glincker/levelrail/internal/transfer"
 	"github.com/glincker/levelrail/internal/upgradesched"
 	"github.com/glincker/levelrail/kit/dockerhub"
 	"github.com/glincker/levelrail/kit/firewall"
@@ -172,6 +180,7 @@ import (
 
 // Router wires every internal/api handler onto one http.Handler.
 type Router struct {
+
 	// databaseBackups holds the names with a manual database backup in flight.
 	databaseBackups sync.Map
 
@@ -362,6 +371,7 @@ type Router struct {
 	nodeOnb                 *nodeOnboardingState                                          // nil is valid: onboarding routes report that no agent has sent facts
 	nodeHostReports         NodeHostReports                                               // nil is valid: remote rows keep the placed-services-only shape
 	dockerGuard             DockerGuardController                                         // nil is valid: the docker guard routes report it as not configured
+	diskUnused              diskUnusedState                                               // no host set: no unused disk space feed item
 	dockerPinger            DockerPinger                                                  // nil is valid: a control plane started without one reports DockerConnected: false, same shape as secrets/telemetry/alertRules above
 	images                  ImageLister                                                   // nil is valid: GET /apps/{name}/images returns an empty list, same shape as dockerPinger above
 	containers              ContainerLister                                               // nil is valid: GET /api/v1/system/containers returns 501, same shape as execRuntime above
@@ -734,6 +744,7 @@ type Router struct {
 	lanProbes                    lanProbeCache // recent open-network preview probes
 	nasScanBusy                  atomic.Bool   // one network scan at a time
 	nasSNMP                      NASSNMPStore
+	deviceSNMP                   NetworkDeviceSNMPStore
 	networkDevices               NetworkDeviceStore
 	externalApps                 ExternalAppStore
 	networkDeviceDial            func(context.Context, string, string) (net.Conn, error)
@@ -823,19 +834,33 @@ type Router struct {
 	functionKick                 func()
 	functionQueue                FunctionQueueControl // nil: queue status and actions return 501
 	functionWebhookLimit         *apiRateLimiter
-	appSleep                     AppSleepStore                                         // always set, sleep-when-idle settings
-	dataImports                  DataImportStore                                       // always set, live data copy status
-	migrationHub                 MigrationHubStore                                     // always set, server migration hub sessions
-	migrationVerify              MigrationVerifyStore                                  // always set, latest migration parity report
-	verifyLive                   *verifyLive                                           // in-memory source credential of the last parity check
-	migrationAgent               MigrationAgentService                                 // nil until the control plane registers the migration agent service
-	migrationChecklists          MigrationChecklistStore                               // always set, per-app cutover checklists
-	appImports                   AppImportStore                                        // always set, guided app import sessions
-	appImportLive                *appImportState                                       // in-memory source tokens and discoveries
-	usageCost                    usageCostState                                        // cost showback rollup lock and live-day cache, zero value ready
-	hubState                     *hubState                                             // in-memory source passwords and running sessions
-	advisor                      *advisorCache                                         // resource advisor findings, cached for a short TTL
-	externalDatabases            ExternalDatabaseStore                                 // always set, databases connected but not run
+	appSleep                     AppSleepStore           // always set, sleep-when-idle settings
+	dataImports                  DataImportStore         // always set, live data copy status
+	migrationHub                 MigrationHubStore       // always set, server migration hub sessions
+	migrationVerify              MigrationVerifyStore    // always set, latest migration parity report
+	verifyLive                   *verifyLive             // in-memory source credential of the last parity check
+	migrationAgent               MigrationAgentService   // nil until the control plane registers the migration agent service
+	migrationChecklists          MigrationChecklistStore // always set, per-app cutover checklists
+	appImports                   AppImportStore          // always set, guided app import sessions
+	appImportLive                *appImportState         // in-memory source tokens and discoveries
+	usageCost                    usageCostState          // cost showback rollup lock and live-day cache, zero value ready
+	hubState                     *hubState               // in-memory source passwords and running sessions
+	advisor                      *advisorCache           // resource advisor findings, cached for a short TTL
+	externalDatabases            ExternalDatabaseStore   // always set, databases connected but not run
+	hostConfig                   *hostconfig.Service     // nil is valid: server config routes return 501
+	outages                      *outage.Watcher         // nil: outage reports return 501
+	serverAccounts               *hostactions.Accounts   // nil: login review reports unsupported
+	threats                      *threat.Service         // nil: threat scan reports unsupported
+	syslog                       *syslogin.Server        // nil: the receiver status is empty
+	logPatterns                  *logPatternState        // nil: log pattern routes return 501
+	gpuRunner                    gpu.Runner              // nil: no per container GPU view
+	gpuContainers                ContainerNamer
+	wallboard                    *wallboardState       // nil: wall board routes return 501
+	providerStatus               *providerStatusState  // nil: provider status reports off
+	transfer                     *transfer.Service     // nil: transfer routes return 501
+	deviceConfigs                *deviceconfig.Service // nil is valid: device config routes return 501
+	externalDBBackups            ExternalDBBackupStore // nil is valid: external backup routes return 501
+	externalDBBackupRunner       ExternalDBBackupRunner
 	dnsResolver                  datamigrate.Resolver                                  // nil means the real resolver
 	migrationProber              *datamigrate.Prober                                   // nil means the real network, set in tests
 	sleepPortWake                appsleep.PortWaker                                    // nil disables port wake in the sleep routes
@@ -1281,6 +1306,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		networkShares:               s,
 		nasSNMP:                     s,
 		networkDevices:              s,
+		deviceSNMP:                  s,
 		externalApps:                s,
 		firewallRules:               s,
 		appStreams:                  s,

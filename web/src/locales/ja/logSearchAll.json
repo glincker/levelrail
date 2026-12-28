@@ -26,7 +26,8 @@
   "source": {
     "app": "アプリ",
     "node": "ノード（root）",
-    "hub": "ハブのアクティビティ（root）"
+    "hub": "ハブのアクティビティ（root）",
+    "syslog": "Syslog"
   },
   "export": "エクスポート",
   "exportAs": "{{format}} でエクスポート",

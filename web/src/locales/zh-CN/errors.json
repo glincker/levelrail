@@ -113,6 +113,12 @@
     "info": "信息",
     "debug": "调试"
   },
+  "repoIssue": {
+    "open": "创建 issue",
+    "view": "Issue #{{number}}",
+    "failed": "无法创建 issue",
+    "pickApp": "选择要创建 issue 的应用"
+  },
   "detail": {
     "loading": "正在加载问题...",
     "stack": "堆栈跟踪",

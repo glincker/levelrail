@@ -6,6 +6,8 @@ import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { toast } from '@/components/ui/toast'
 import { useErrorIssue, useSetErrorStatus } from '../../queries/errorTracking'
 import type { ErrorStatus } from '../../types/errorTracking'
+import { useErrorIssueLinks, useOpenErrorIssue } from '../../queries/issues'
+import { RepoIssueButton } from './RepoIssueButton'
 import { SourceMapHint } from './SourceMapHint'
 import { StackTrace } from './StackTrace'
 
@@ -22,6 +24,8 @@ export function ErrorIssueDetail({
   const { t } = useTranslation('errors')
   const { data, isPending, error } = useErrorIssue(app, fingerprint)
   const setStatus = useSetErrorStatus(app)
+  const links = useErrorIssueLinks(app)
+  const openIssue = useOpenErrorIssue(app)
 
   if (isPending) {
     return (
@@ -101,6 +105,11 @@ export function ErrorIssueDetail({
             {t('detail.reopen')}
           </Button>
         ) : null}
+        <RepoIssueButton
+          issue={links.data?.issues?.find((i) => i.ref === fingerprint)}
+          pending={openIssue.isPending}
+          onOpen={() => openIssue.mutateAsync(fingerprint)}
+        />
         <span className="text-xs text-muted-foreground">
           {t('detail.samples', { count: data.events.length })}
           {latest?.environment

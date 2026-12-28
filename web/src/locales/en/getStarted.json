@@ -168,6 +168,12 @@
       "what": "Give your AI tool a scoped token so it can read and help with this server.",
       "why": "Your agent can explain failures and prepare changes, within the limits you set.",
       "cta": "Connect an agent"
+    },
+    "onboarding": {
+      "title": "Complete onboarding",
+      "what": "Walk through the short setup made for your account.",
+      "why": "It sets your preferences and shows what this server can do.",
+      "cta": "Open onboarding"
     }
   },
   "chip": {

@@ -2,6 +2,24 @@
   "setUpPooling": "Configurar agrupación de conexiones",
   "title": "Hallazgos del asesor",
   "openConsole": "Abrir en la consola",
+  "maintenance": {
+    "action": {
+      "vacuum_analyze": "Vacuum y analyze",
+      "analyze": "Analyze",
+      "reindex": "Reindexar",
+      "vacuum_full": "Vacuum full"
+    },
+    "state": {
+      "running": "En curso",
+      "succeeded": "Terminado",
+      "failed": "Falló",
+      "cancelled": "Cancelado"
+    },
+    "cancel": "Cancelar",
+    "failed": "La solicitud de mantenimiento falló",
+    "fullTitle": "¿Vacuum full en {{table}}?",
+    "fullWarning": "La tabla queda bloqueada para lectura y escritura hasta terminar y necesita espacio libre para una copia."
+  },
   "empty": "Sin hallazgos. El asesor no ve nada que cambiar.",
   "noAccess": "Necesitas acceso de consulta a esta base de datos para ver los hallazgos.",
   "error": "No se pudo ejecutar el asesor: {{message}}",

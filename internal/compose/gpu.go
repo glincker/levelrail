@@ -21,6 +21,8 @@ type Deploy struct {
 	Resources struct {
 		Reservations struct {
 			Devices []Device `yaml:"devices"`
+			// Memory is applied as mem_reservation.
+			Memory yamlScalarString `yaml:"memory"`
 		} `yaml:"reservations"`
 		Limits deployLimits `yaml:"limits"`
 	} `yaml:"resources"`

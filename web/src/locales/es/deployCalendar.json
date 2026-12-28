@@ -1,0 +1,33 @@
+{
+  "title": "Calendario de despliegues",
+  "link": "Calendario",
+  "previous": "Anterior",
+  "today": "Hoy",
+  "next": "Siguiente",
+  "month": "Mes",
+  "week": "Semana",
+  "subscribe": "Nuevo enlace iCal",
+  "feedOnce": "Añada esta dirección a su calendario. Se muestra una sola vez y reemplaza cualquier enlace anterior:",
+  "truncated": "Hay demasiadas releases en este intervalo, solo se muestran las más recientes.",
+  "scheduleOn": "Programar un despliegue el {{date}}",
+  "freeze": "Congelación: {{name}}",
+  "more_one": "{{count}} más",
+  "more_other": "{{count}} más",
+  "kind": {
+    "release": "Release",
+    "scheduled": "Programado"
+  },
+  "schedule": {
+    "title": "Programar un despliegue",
+    "app": "App",
+    "pickApp": "Elija una app",
+    "when": "Cuándo",
+    "what": "Qué desplegar",
+    "image": "Imagen",
+    "ref": "Referencia Git",
+    "past": "Elija una hora en el futuro.",
+    "cancel": "Cancelar",
+    "submit": "Programar",
+    "done": "Despliegue programado"
+  }
+}

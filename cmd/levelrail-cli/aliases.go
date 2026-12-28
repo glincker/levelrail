@@ -20,6 +20,9 @@ func runAliasedDeploy(prog string, args []string, stdout, stderr io.Writer, look
 	if wantsRepoURLDeploy(args) {
 		return runDeployURL(prog, args, stdout, stderr, lookupEnv)
 	}
+	if wantsLocalBuildDeploy(args) {
+		return runDeployLocalBuild(prog, args, stdout, stderr, lookupEnv)
+	}
 	if wantsUploadDeploy(args) {
 		return runDeployUpload(prog, args, stdout, stderr, lookupEnv, os.Stdin)
 	}

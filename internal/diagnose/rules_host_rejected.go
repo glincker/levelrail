@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strings"
 )
 
 // CauseHostRejected is a web framework refusing the domain it is served on.
@@ -38,8 +37,8 @@ func ruleHostRejected(in Input, lines []line) *Cause {
 			if m == nil {
 				continue
 			}
-			host, _, _ := strings.Cut(m[1], ":")
-			if !rejectedHostRe.MatchString(host) {
+			host, named := rejectedName(m[1])
+			if !named {
 				continue
 			}
 			return &Cause{

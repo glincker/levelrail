@@ -56,6 +56,8 @@ var moveStayChecks = []targetCheck{
 	{"storage default", `SELECT data_class FROM storage_defaults WHERE target_id = ?`},
 	{"existing backup copy", `SELECT COALESCE(NULLIF(database_name, ''), service_name || '/' || volume_name) FROM backup_history WHERE target_id = ? AND status = 'succeeded'`},
 	{"existing compose backup copy", `SELECT app || '/' || service FROM compose_service_backup_runs WHERE target_id = ? AND status = 'succeeded'`},
+	{"existing external database backup copy", `SELECT name FROM external_database_backup_runs WHERE target_id = ? AND status = 'succeeded'`},
+	{"external database backup schedule", `SELECT name FROM external_database_backups WHERE target_id = ?`},
 	{"existing base backup copy", `SELECT database_name FROM base_backup_history WHERE target_id = ? AND status = 'succeeded'`},
 }
 

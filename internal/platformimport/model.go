@@ -18,8 +18,22 @@ const (
 	Render   Platform = "render"
 	// Portainer is read through its stacks API.
 	Portainer Platform = "portainer"
-	Compose   Platform = "compose"
-	Dokku     Platform = "dokku"
+	// DigitalOcean lists App Platform apps through the public API.
+	DigitalOcean Platform = "digitalocean"
+	// ECS reads pasted AWS task definitions, no AWS API.
+	ECS Platform = "ecs"
+	// Railway reads projects through the GraphQL API.
+	Railway Platform = "railway"
+	// Fly reads an organization through the Machines API.
+	Fly Platform = "fly"
+	// Easypanel reads a pasted export or a docker inspect snapshot.
+	Easypanel Platform = "easypanel"
+	// Netlify lists sites through the public API.
+	Netlify Platform = "netlify"
+	// Nomad reads pasted job JSON.
+	Nomad   Platform = "nomad"
+	Compose Platform = "compose"
+	Dokku   Platform = "dokku"
 	// Docker is a docker inspect snapshot of one host, no platform API.
 	Docker Platform = "docker"
 	// DockerSSH reads one host's Docker socket through an SSH login, no platform API.

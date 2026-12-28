@@ -1,0 +1,15 @@
+{
+  "title": "Sofort-Snapshots",
+  "volume": "Volume",
+  "take": "Snapshot erstellen",
+  "rollback": "Zurücksetzen",
+  "dialog": {
+    "title": "Volume zurücksetzen",
+    "warning": "Das Volume kehrt zu diesem Stand zurück. Spätere Änderungen gehen verloren.",
+    "inUse": "Zuerst stoppen: {{names}}",
+    "destroys": "Neuere Snapshots werden gelöscht: {{names}}",
+    "confirm": "Zur Bestätigung {{volume}} eingeben",
+    "done": "Zurückgesetzt.",
+    "close": "Schließen"
+  }
+}

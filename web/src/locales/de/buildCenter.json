@@ -168,5 +168,23 @@
   "commit": {
     "copy": "Commit {{sha}} kopieren",
     "copied": "Commit kopiert"
+  },
+  "logDiff": {
+    "action": "Mit letztem erfolgreichen Build vergleichen",
+    "loading": "Logs werden verglichen",
+    "identical": "Gleiche Ausgabe wie Build {{id}}.",
+    "summary": "Verglichen mit Build {{id}}: {{added}} neue Zeilen, {{missing}} fehlen.",
+    "stage": "Erste abweichende Phase: {{stage}}",
+    "firstLine": "Erste neue Zeile (Zeile {{line}})",
+    "packages": "Geänderte Paketversionen",
+    "errors": "Neue Fehler",
+    "warnings": "Neue Warnungen"
+  },
+  "vulnFix": {
+    "action": "Anfällige Abhängigkeiten beheben",
+    "loading": "Repository wird geprüft",
+    "open": "Pull Request öffnen",
+    "opened": "Pull Request #{{number}} geöffnet",
+    "major": "Hauptversionswechsel, das Verhalten kann sich ändern."
   }
 }

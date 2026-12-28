@@ -1,0 +1,16 @@
+{
+  "title": "Leituras SNMP",
+  "setup": "Configurar SNMP",
+  "edit": "Ajustes SNMP",
+  "setupTitle": "SNMP de {{name}}",
+  "version": "Versão",
+  "community": "Comunidade",
+  "username": "Usuário",
+  "secret": "Senha de autenticação",
+  "priv_secret": "Senha de privacidade",
+  "save": "Salvar",
+  "failed": "Não foi possível salvar",
+  "noAnswer": "O equipamento não respondeu. Verifique o endereço e as senhas.",
+  "summary": "Ligado há {{days}} dias, {{up}} de {{total}} portas ativas",
+  "unknown": "desconhecido"
+}

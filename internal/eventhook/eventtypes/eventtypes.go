@@ -27,7 +27,7 @@ var knownEventTypes = []string{
 	"apps.create", "apps.update", "apps.delete", "apps.deploy", "apps.rollback",
 	"databases.create", "databases.delete",
 	"users.create", "users.update", "users.delete",
-	"tokens.create", "tokens.delete", "tokens.rotated", "tokens.expiring", "tokens.expired",
+	"tokens.create", "tokens.delete", "tokens.rotated", "tokens.expiring", "tokens.expired", "tokens.new_source",
 	"git_connections.reauth_needed", "git_connections.expiring",
 	"settings.update",
 	"cleanup.run", "cleanup.failed",

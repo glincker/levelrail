@@ -27,6 +27,8 @@ func appsErrorsUsage(prog string) string {
   %[1]s apps error-tracking enable <app> [flags]          create (or rotate) the app's DSN and print it
   %[1]s apps error-tracking status <app> [flags]
   %[1]s apps error-tracking disable <app> [flags]         remove the key; SDKs get 401s
+  %[1]s apps error-tracking apply <app> [--preview] [--overwrite] [--confirm]   set SENTRY_DSN and redeploy
+  %[1]s apps error-tracking remove <app> [--preview] [--confirm]                take SENTRY_DSN off and redeploy
 
 Errors arrive from any Sentry SDK pointed at the app's DSN and are grouped into
 issues tied to the deploy that produced them.
@@ -44,6 +46,8 @@ func runAppsErrors(prog string, args []string, stdout, stderr io.Writer, lookupE
 	switch args[0] {
 	case "sourcemaps":
 		return runErrorsSourceMaps(prog, args[1:], stdout, stderr, lookupEnv)
+	case "issue":
+		return runErrorsIssue(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runErrorsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
@@ -232,6 +236,9 @@ func runAppsErrorTracking(prog string, args []string, stdout, stderr io.Writer, 
 		return exitOK
 	}
 	verb := args[0]
+	if verb == "apply" || verb == "remove" {
+		return runAppsErrorTrackingApply(prog, verb, args[1:], stdout, stderr, lookupEnv)
+	}
 	if verb != "enable" && verb != "status" && verb != "disable" {
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps error-tracking subcommand %q\n\n%s", prog, verb, appsErrorsUsage(prog))
 		return exitUsage

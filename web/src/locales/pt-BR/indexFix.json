@@ -1,0 +1,15 @@
+{
+  "drop": "Remover índice",
+  "create": "Adicionar índice",
+  "confirm": "Clique novamente para aplicar",
+  "started": "Iniciado",
+  "undo": "Desfazer",
+  "history": "Alterações de índices",
+  "failed": "A alteração do índice falhou.",
+  "state": {
+    "running": "em andamento",
+    "succeeded": "concluído",
+    "failed": "falhou",
+    "undone": "desfeito"
+  }
+}

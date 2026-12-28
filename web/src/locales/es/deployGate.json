@@ -1,0 +1,13 @@
+{
+  "title": "Control externo de despliegue",
+  "help": "Consulte su propia comprobación antes de que un despliegue pase a producción. La solicitud se firma con HMAC-SHA256. Los rollbacks nunca se retienen.",
+  "url": "URL del control",
+  "timeout": "Tiempo de espera (segundos)",
+  "onTimeout": "Si el control no responde",
+  "fail": "Bloquear el despliegue",
+  "pass": "Dejarlo pasar",
+  "save": "Guardar",
+  "remove": "Quitar",
+  "secret": "Secreto de firma, se muestra solo ahora:",
+  "runs": "Respuestas recientes"
+}

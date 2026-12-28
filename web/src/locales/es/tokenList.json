@@ -140,5 +140,11 @@
     "pending": "Revocando...",
     "failed": "No se pudo limpiar: {{message}}",
     "rootOnly": "Solo una sesión root puede revocar tokens sin uso."
+  },
+  "confirmDestructive": {
+    "badge": "Confirma borrados",
+    "hint": "Las acciones destructivas del agente requieren que una persona las confirme en el cliente. Los clientes que no pueden preguntar se rechazan.",
+    "require": "Exigir confirmación para borrados del agente",
+    "off": "Dejar de exigir confirmación"
   }
 }

@@ -1,4 +1,8 @@
 {
+  "prPreviews": {
+    "title": "Aperçus des pull requests",
+    "ownKv": "Stockage KV dédié"
+  },
   "title": "Functions",
   "description": "De petits handlers qui ne coûtent rien au repos. Une function se met en veille après une période d'inactivité, et la requête suivante la réveille et attend la réponse.",
   "triggers": {

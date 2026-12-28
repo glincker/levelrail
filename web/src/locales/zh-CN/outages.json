@@ -1,0 +1,15 @@
+{
+  "when": "自 {{from}} 起,约 {{minutes}} 分钟。",
+  "allBack": "全部已恢复,没有遗漏任务。",
+  "notBack": "{{name}} 尚未恢复",
+  "task": "{{app}} 遗漏的任务 ({{schedule}})",
+  "backup": "{{name}} 遗漏的备份",
+  "run": "立即运行",
+  "started": "已开始",
+  "failed": "无法启动",
+  "kind": {
+    "reboot": "服务器重启过",
+    "restart": "Levelrail 曾停止运行",
+    "uplink": "互联网连接曾中断"
+  }
+}

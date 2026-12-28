@@ -51,6 +51,9 @@ export const FIX_ACTIONS: Partial<
   stack_apply_failed: OpenFixPageAction,
   publish_lock_waiting: OpenFixPageAction,
   node_reboot_pending: OpenFixPageAction,
+  offline_drive_stale: OpenFixPageAction,
+  lan_address_moved: OpenFixPageAction,
+  disk_unused_space: OpenFixPageAction,
 }
 
 // ref: cead6c4a7e89

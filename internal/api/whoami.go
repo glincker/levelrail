@@ -29,6 +29,8 @@ type whoamiResponse struct {
 	ExpiresAt string   `json:"expires_at"`
 	// TokenID is set for a bearer token so it can rotate itself.
 	TokenID string `json:"token_id,omitempty"`
+	// ConfirmDestructive tells agent clients to refuse destructive tools they cannot ask about.
+	ConfirmDestructive bool `json:"confirm_destructive,omitempty"`
 }
 
 // handleWhoami handles GET /api/v1/auth/whoami: the caller's own identity
@@ -65,5 +67,13 @@ func (rt *Router) handleWhoami(w http.ResponseWriter, r *http.Request) {
 	if rec.ExpiresAt != nil {
 		expires = rec.ExpiresAt.UTC().Format(time.RFC3339)
 	}
-	writeJSON(w, http.StatusOK, whoamiResponse{Kind: "token", TokenID: rec.ID, Name: rec.Name, Abilities: nonNil(rec.Abilities), ExpiresAt: expires})
+	confirm := false
+	if s := rt.tokenConfirmDB(); s != nil {
+		var err error
+		if confirm, err = s.GetAPITokenConfirm(r.Context(), rec.ID); err != nil {
+			rt.internalError(w, "api: whoami: load confirm setting failed", err)
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, whoamiResponse{Kind: "token", ConfirmDestructive: confirm, TokenID: rec.ID, Name: rec.Name, Abilities: nonNil(rec.Abilities), ExpiresAt: expires})
 }

@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 266 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 298 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -29,6 +29,7 @@ description: The 266 runtime settings in the Networking area, with defaults, ran
 | `apps.bundle_import_max_entries` | `16` | Most files one app bundle may hold, from 1 to 64. A bundle with more entries is refused. A change applies to the next import. | int; value must be between 1 and 64; seed `APP_BUNDLE_IMPORT_MAX_ENTRIES` |
 | `apps.bundle_import_max_entry_bytes` | `1048576` | Largest single file in bytes inside an app bundle, from 1024 to 8388608. A bundle with a bigger file is refused. A change applies to the next import. | int; value must be between 1024 and 8388608; seed `APP_BUNDLE_IMPORT_MAX_ENTRY_BYTES` |
 | `apps.compose_import_max_bytes` | `524288` | Largest compose file in bytes that an import accepts, from 4096 to 1048576. A bigger file is refused. A change applies to the next import. | int; value must be between 4096 and 1048576; seed `APP_COMPOSE_IMPORT_MAX_BYTES` |
+| `apps.health_detect.verify_after` | `90s` | A one click health check is removed again if it fails this long after the restart. | duration; value must be a duration between 10s and 10m0s; seed `APP_HEALTH_DETECT_VERIFY_AFTER` |
 
 ## assets
 
@@ -254,6 +255,12 @@ description: The 266 runtime settings in the Networking area, with defaults, ran
 | `ingress.unmatched_mode` | `diagnostic` | What the ingress answers for a host no app claims, including the bare server address. diagnostic shows the help page, not_found answers a plain 404 with no detail, redirect sends visitors to the URL in ingress.unmatched_redirect_url. A saved change re-renders the ingress config at once, with no restart. | string; one of diagnostic, not_found, redirect; seed `APP_INGRESS_UNMATCHED_MODE` |
 | `ingress.unmatched_redirect_url` | empty | HTTP or HTTPS URL that unmatched hosts are redirected to when ingress.unmatched_mode is redirect. Empty with redirect mode falls back to the diagnostic page. A saved change re-renders the ingress config at once. | string; must be an absolute http or https URL; seed `APP_INGRESS_UNMATCHED_REDIRECT_URL` |
 
+## macos
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `macos.probe_timeout` | `10s` | How long reading the Mac power and login settings may take. | duration; value must be a duration between 1s and 1m0s; seed `APP_MACOS_PROBE_TIMEOUT` |
+
 ## mail
 
 | Key | Default | Description | Type, range, seed |
@@ -293,6 +300,20 @@ description: The 266 runtime settings in the Networking area, with defaults, ran
 | `models.hf_max_response_bytes` | `16777216` | Largest model hub listing response in bytes, from 1 MiB to 1 GiB. The next fetch uses a changed value. | int; value must be between 1048576 and 1073741824; seed `APP_HF_MAX_RESPONSE_BYTES` |
 | `models.hf_timeout_seconds` | `10` | Seconds one model hub request may take. From 1 to 300. The client is built at startup, so a change needs a restart. | int; value must be between 1 and 300; seed `APP_HF_TIMEOUT_SECONDS`; needs a restart |
 
+## mqtt
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `mqtt.discovery_prefix` | `homeassistant` | Must match the discovery prefix set in Home Assistant. | string; any valid string; seed `APP_MQTT_DISCOVERY_PREFIX` |
+| `mqtt.enabled` | `false` | Publish server, app, backup and UPS state with Home Assistant discovery. | bool; any valid bool; seed `APP_MQTT_ENABLED` |
+| `mqtt.host` | empty | Host name or IP of the broker. | string; any valid string; seed `APP_MQTT_HOST` |
+| `mqtt.port` | `1883` | Usually 1883, or 8883 with TLS. | int; value must be between 1 and 65535; seed `APP_MQTT_PORT` |
+| `mqtt.publish_interval` | `1m` | How often state is published, from 10s to 1h. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_MQTT_PUBLISH_INTERVAL` |
+| `mqtt.timeout` | `10s` | How long one publish may take, from 1s to 1m. | duration; value must be a duration between 1s and 1m0s; seed `APP_MQTT_TIMEOUT` |
+| `mqtt.tls` | `false` | Without TLS the password crosses the network in clear text. | bool; any valid bool; seed `APP_MQTT_TLS` |
+| `mqtt.topic_prefix` | `levelrail` | First part of every state topic. | string; any valid string; seed `APP_MQTT_TOPIC_PREFIX` |
+| `mqtt.username` | empty | Leave empty when the broker allows anonymous clients. | string; any valid string; seed `APP_MQTT_USERNAME` |
+
 ## nas
 
 | Key | Default | Description | Type, range, seed |
@@ -322,6 +343,13 @@ description: The 266 runtime settings in the Networking area, with defaults, ran
 | `network.devices.max` | `100` | Most network devices that can be added. | int; value must be between 1 and 1000; seed `APP_NETWORK_DEVICES_MAX` |
 | `network.devices.offline_alert_after` | `10m` | How long a device must give no answer before it is listed on Status, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_ATTENTION_DEVICE_OFFLINE_AFTER` |
 | `network.gc_max_removals` | `20` | The most orphaned app networks one cleanup pass removes on a node, from 1 to 1000. Only networks labeled with this control plane are ever removed. The next pass uses a changed value. | int; value must be between 1 and 1000; seed `APP_NETWORK_GC_MAX_REMOVALS` |
+| `network.port_mapping.lease` | `3h` | How long the router keeps a forward before it must be renewed. | duration; value must be a duration between 2h0m0s and 24h0m0s; seed `APP_PORT_MAPPING_LEASE` |
+| `network.port_mapping.ports` | `80:443` | TCP ports the router is asked to forward to this server. | string_list; colon separated list; seed `APP_PORT_MAPPING_PORTS` |
+| `network.port_mapping.timeout` | `1s` | How long one request waits for the router. | duration; value must be a duration between 200ms and 5s; seed `APP_PORT_MAPPING_TIMEOUT` |
+| `network.scan.max_duration` | `45s` | A scan stops here and returns what it has found. | duration; value must be a duration between 5s and 2m0s; seed `APP_NETWORK_SCAN_MAX_DURATION` |
+| `network.scan.ports` | `80:443:5000:5001:8006:8080:8123:8443:9000` | Web ports tried on every address during a device scan. | string_list; colon separated list; seed `APP_NETWORK_SCAN_PORTS` |
+| `network.scan.timeout` | `500ms` | How long one probe waits for an answer. | duration; value must be a duration between 100ms and 5s; seed `APP_NETWORK_SCAN_TIMEOUT` |
+| `network.scan.workers` | `64` | Connections attempted at the same time during a device scan. | int; value must be between 1 and 256; seed `APP_NETWORK_SCAN_WORKERS` |
 
 ## networking
 
@@ -336,6 +364,13 @@ description: The 266 runtime settings in the Networking area, with defaults, ran
 | `networking.lan_open_default_duration` | `1h0m0s` | How long a temporary network opening lasts when no duration is given. Never longer than the maximum. | duration; value must be between 1m0s and 24h0m0s |
 | `networking.lan_open_max_duration` | `8h0m0s` | Longest a temporary network opening may be requested for. | duration; value must be between 1m0s and 24h0m0s |
 | `networking.lan_open_unrestricted_max_duration` | `1h0m0s` | Longest an opening without a subnet limit may be requested for. | duration; value must be between 1m0s and 24h0m0s |
+
+## nodes
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `nodes.disk_grow.min_unused_mib` | `1024` | Growing the root disk is offered only when at least this much is unused. | int; value must be between 64 and 1048576; seed `APP_NODES_DISK_GROW_MIN_UNUSED_MIB` |
+| `nodes.patch_window.check_interval` | `5m` | How often an open security update window is looked for. | duration; value must be a duration between 1m0s and 1h0m0s; seed `APP_NODES_PATCH_WINDOW_CHECK_INTERVAL` |
 
 ## pages
 
@@ -373,11 +408,27 @@ description: The 266 runtime settings in the Networking area, with defaults, ran
 | `privateaccess.enabled` | `false` | When on, the private access page can bind chosen apps' published ports to this host's Tailscale or WireGuard address only. Off keeps the page read only. | bool; any valid bool; seed `APP_PRIVATE_ACCESS_ENABLED` |
 | `privateaccess.interface` | empty | Name of the Tailscale or WireGuard interface to use when the host has more than one. Empty uses the only one found. | string; any valid string; seed `APP_PRIVATE_ACCESS_INTERFACE` |
 
+## proxmox
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `proxmox.address_lookups` | `20` | Most running guests asked for their address to match them to servers; 0 matches by name only. | int; value must be between 0 and 500; seed `APP_PROXMOX_ADDRESS_LOOKUPS` |
+| `proxmox.backup_stale_after` | `48h` | A guest whose newest backup is older than this is marked stale. | duration; value must be a duration between 1h0m0s and 2160h0m0s; seed `APP_PROXMOX_BACKUP_STALE_AFTER` |
+| `proxmox.backup_task_limit` | `100` | Recent backup tasks read per node to find failures. | int; value must be between 10 and 500; seed `APP_PROXMOX_BACKUP_TASK_LIMIT` |
+| `proxmox.timeout` | `10s` | How long one Proxmox API request may take, from 1s to 1m. | duration; value must be a duration between 1s and 1m0s; seed `APP_PROXMOX_TIMEOUT` |
+
 ## proxy
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `proxy.unrouted_to_levelrail` | `false` | Write a low priority catch-all route so hosts no router claims reach the Levelrail diagnostic page instead of a bare proxy 503. Traefik only. Hosts with no Traefik router are then served by the Levelrail ingress over plain HTTP, with no HTTPS redirect. It also catches hosts of other apps on the same front proxy when they have no router at all. Applies on the next route sync. | bool; any valid bool; seed `LEVELRAIL_PROXY_UNROUTED_TO_LEVELRAIL` |
+
+## redfish
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `redfish.event_limit` | `20` | How many of the newest management controller log entries are returned. | int; value must be between 1 and 200; seed `APP_REDFISH_EVENT_LIMIT` |
+| `redfish.timeout` | `20s` | How long one request to a server management controller may take, from 2s to 2m. | duration; value must be a duration between 2s and 2m0s; seed `APP_REDFISH_TIMEOUT` |
 
 ## security
 
@@ -403,6 +454,15 @@ description: The 266 runtime settings in the Networking area, with defaults, ran
 | `shell.section_timeout` | `1s` | How long one section of GET /api/v1/shell may take, from 200ms to 1.2s, kept under the dashboard's 1.5s first paint wait. A slower section is left out and the dashboard fetches it on its own. The next request uses a changed value. | duration; value must be a duration between 200ms and 1.2s; seed `APP_SHELL_SECTION_TIMEOUT` |
 | `shell.warm_enabled` | `true` | Keeps the shared security posture fresh in the background so the first dashboard page after idle or a restart is not slow. Turn off to compute it only when asked. | bool; any valid bool; seed `APP_SHELL_WARM_ENABLED` |
 | `shell.warm_interval` | `20s` | How often a background task refreshes the security posture that dashboard summaries share, from 5s to 10m, so the first page after idle or a restart is not slow. Keep it under the posture cache time of 30s to stay warm. | duration; value must be a duration between 5s and 10m0s; seed `APP_SHELL_WARM_INTERVAL` |
+
+## syslog
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `syslog.allowed_sources` | empty | Comma separated addresses or CIDR blocks. Empty accepts nothing. | string; any valid string; seed `APP_SYSLOG_ALLOWED_SOURCES` |
+| `syslog.enabled` | `false` | Listen for syslog from routers and other LAN devices over UDP and TCP. | bool; any valid bool; seed `APP_SYSLOG_ENABLED` |
+| `syslog.listen` | `:5514` | Address and port. Open the port in the host firewall for LAN devices only. | string; any valid string; seed `APP_SYSLOG_LISTEN` |
+| `syslog.max_lines_per_second` | `200` | Lines accepted per second across all devices; the rest are dropped and counted. | int; value must be between 1 and 100000; seed `APP_SYSLOG_MAX_LINES_PER_SECOND` |
 
 ## templates
 
@@ -443,3 +503,15 @@ description: The 266 runtime settings in the Networking area, with defaults, ran
 | `tls.served_check.interval_minutes` | `360` | Minutes between checks of the certificate every routed host serves. 0 turns the scheduled check off. | int; value must be between 0 and 10080 |
 | `tls.served_check.max_hosts` | `500` | Most hosts checked in one cycle. From 1 to 5000. | int; value must be between 1 and 5000 |
 | `tls.served_check.timeout_seconds` | `10` | Seconds to wait for one host's handshake. From 1 to 60. | int; value must be between 1 and 60 |
+
+## truenas
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `truenas.timeout` | `20s` | How long one TrueNAS session may take, from 2s to 2m. | duration; value must be a duration between 2s and 2m0s; seed `APP_TRUENAS_TIMEOUT` |
+
+## unraid
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `unraid.timeout` | `15s` | How long one Unraid query may take, from 2s to 1m. | duration; value must be a duration between 2s and 1m0s; seed `APP_UNRAID_TIMEOUT` |

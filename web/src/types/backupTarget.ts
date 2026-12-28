@@ -7,8 +7,10 @@
 // resource's other fields have different write (and read) paths"
 // reasoning tokens.go's plaintext-once token establishes elsewhere.
 
+export type CloudProvider = 'gdrive' | 'dropbox' | 'onedrive'
+
 export type BackupProvider =
-  'aws' | 'r2' | 'custom' | 'azure' | 'local' | 'webdav' | 'sftp' | 'share'
+  'aws' | 'r2' | 'custom' | 'azure' | 'local' | 'webdav' | 'sftp' | 'share' | CloudProvider
 
 export const BACKUP_PROVIDERS: BackupProvider[] = [
   'aws',

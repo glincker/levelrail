@@ -1,0 +1,15 @@
+{
+  "when": "Seit {{from}}, etwa {{minutes}} Minuten lang.",
+  "allBack": "Alles läuft wieder und nichts wurde verpasst.",
+  "notBack": "{{name}} läuft noch nicht",
+  "task": "Verpasster Job von {{app}} ({{schedule}})",
+  "backup": "Verpasste Sicherung von {{name}}",
+  "run": "Jetzt ausführen",
+  "started": "Gestartet",
+  "failed": "Start fehlgeschlagen",
+  "kind": {
+    "reboot": "Der Server wurde neu gestartet",
+    "restart": "Levelrail war nicht erreichbar",
+    "uplink": "Die Internetverbindung war unterbrochen"
+  }
+}

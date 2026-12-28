@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/hostactions"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
@@ -282,6 +283,9 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := rt.patcher()
+	if !rt.patchSafetyBackup(w, r, p, id, req.PreviewID) {
+		return
+	}
 	before := rt.patchAppsBefore(r.Context(), id)
 	if node != nil {
 		rec := &patchBatchRecorder{header: http.Header{}, status: http.StatusOK}
@@ -619,6 +623,10 @@ func (rt *Router) executePatchRun(ctx context.Context, p *nodePatcher, run nodeP
 func (rt *Router) maybeRebootAfterPatch(ctx context.Context, p *nodePatcher, run *nodePatchRun) {
 	if !run.RebootIfRequired {
 		run.RebootNote = "a reboot is required to finish this update; drain the node, then apply again with reboot_if_required or reboot it yourself"
+		return
+	}
+	if hostactions.SSHPending(rt.sec.actions) {
+		run.RebootNote = "reboot skipped: an SSH change is waiting to be confirmed; confirm or undo it, then reboot"
 		return
 	}
 	n, err := rt.patchWorkloadCount(ctx, run.NodeID)

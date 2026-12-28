@@ -1,0 +1,15 @@
+{
+  "when": "Depuis {{from}}, pendant environ {{minutes}} minutes.",
+  "allBack": "Tout est revenu et rien n’a été manqué.",
+  "notBack": "{{name}} n’est pas revenu",
+  "task": "Tâche manquée de {{app}} ({{schedule}})",
+  "backup": "Sauvegarde manquée de {{name}}",
+  "run": "Exécuter maintenant",
+  "started": "Démarré",
+  "failed": "Impossible de démarrer",
+  "kind": {
+    "reboot": "Le serveur a redémarré",
+    "restart": "Levelrail était arrêté",
+    "uplink": "La connexion internet était coupée"
+  }
+}

@@ -121,7 +121,8 @@ func (s *Service) listBackupTargets(ctx context.Context) ([]Connection, error) {
 	out := make([]Connection, 0, len(rows))
 	for _, r := range rows {
 		// An Azure account key is not an S3 key, so it cannot be lent.
-		if strings.HasPrefix(r.Endpoint, store.AzureEndpointScheme) {
+		if strings.HasPrefix(r.Endpoint, store.AzureEndpointScheme) || strings.HasPrefix(r.Endpoint, store.GDriveEndpointScheme) ||
+			strings.HasPrefix(r.Endpoint, store.DropboxEndpointScheme) || strings.HasPrefix(r.Endpoint, store.OneDriveEndpointScheme) {
 			continue
 		}
 		out = append(out, Connection{

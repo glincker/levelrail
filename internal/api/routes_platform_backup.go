@@ -23,6 +23,9 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// Set the unattended restore drill cadence of one database.
 	mux.HandleFunc("PUT /api/v1/databases/{name}/drill-schedule", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleSetDatabaseDrillSchedule))
 	// Kept restore drill results of one database, newest first.
+	// The assertion is SQL run against a restored copy, so it sits behind the query and write gates.
+	mux.HandleFunc("GET /api/v1/databases/{name}/drill-assertion", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleGetDrillAssertion))
+	mux.HandleFunc("PUT /api/v1/databases/{name}/drill-assertion", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleSetDrillAssertion))
 	mux.HandleFunc("GET /api/v1/databases/{name}/drills", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListDatabaseDrills))
 	// Restore preview: read-only size, age, target and overwrite scope of one restore.
 	mux.HandleFunc("GET /api/v1/databases/{name}/restore-preview", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleDatabaseRestorePreview))
@@ -193,6 +196,9 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/volumes/{volume}/files/content", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.withReadSensitive(rt.handleDeleteVolumeFile)))
 	// AbilityRoot like the full volume restore: it writes backup content into the live volume.
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/files/restore", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRestoreVolumeFile))
+	// SQLite databases inside a volume, and backing one up with SQLite's own copy.
+	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/sqlite", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleDetectVolumeSqlite))
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/sqlite", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleApplyVolumeSqlite))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/volumes/{volume}/backup-schedule", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleClearVolumeBackupSchedule))
 	// AbilityRoot, matching the database restore route above exactly: see
 	// handleTriggerVolumeRestore's own doc comment for why this is not a

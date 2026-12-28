@@ -1,0 +1,8 @@
+{
+  "title": "Promover más tarde, solo si se mantiene estable",
+  "when": "Cuándo",
+  "healthy": "Estable durante al menos (minutos)",
+  "submit": "Programar",
+  "done": "Programado. Se cancela y se informa si la app pierde estabilidad o se vuelve a desplegar.",
+  "past": "Elija una hora en el futuro."
+}

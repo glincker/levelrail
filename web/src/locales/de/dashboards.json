@@ -41,7 +41,8 @@
       "security_findings": "Funde nach Schweregrad",
       "certs_expiring": "Ablaufende Zertifikate",
       "backup_runs": "Letzte Backup-Läufe",
-      "cloud_resources": "Cloud-Ressourcen"
+      "cloud_resources": "Cloud-Ressourcen",
+      "saved_query": "Diagramm aus gespeicherter Abfrage"
     },
     "noTraffic": "Keine Anfragen im letzten Zeitfenster.",
     "p95": "p95-Latenz",

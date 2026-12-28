@@ -1,0 +1,23 @@
+{
+  "title": "保存したコマンド",
+  "add": "コマンドを追加",
+  "empty": "保存したコマンドはまだありません。",
+  "run": "{{name}} を実行",
+  "history": "履歴",
+  "remove": "削除",
+  "result": "終了コード {{code}}",
+  "noOutput": "出力なし",
+  "noRuns": "実行履歴はまだありません。",
+  "confirmTitle": "{{name}} を実行しますか？",
+  "confirmRun": "コマンドを実行",
+  "name": "名前",
+  "nameHint": "英小文字、数字、ハイフン",
+  "command": "コマンド",
+  "askFirst": "実行前に確認する",
+  "allowDeploy": "デプロイ権限を持つ人も実行できる",
+  "save": "保存",
+  "role": {
+    "root": "フルアクセスが必要",
+    "deploy": "デプロイ権限が必要"
+  }
+}

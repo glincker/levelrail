@@ -14,6 +14,8 @@ import (
 const (
 	PreviewOnLimitEvictOldest = "evict_oldest"
 	PreviewOnLimitReject      = "reject"
+	// PreviewOnLimitQueue holds a new pull request until a slot frees.
+	PreviewOnLimitQueue = "queue"
 )
 
 // PreviewAppSettings is one app's preview policy: what happens at the

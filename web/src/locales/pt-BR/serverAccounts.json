@@ -1,0 +1,12 @@
+{
+  "title": "Logins do servidor",
+  "pending": "A alteração em {{name}} é desfeita às {{time}} se você não confirmar que ainda consegue entrar.",
+  "revert": "Desfazer agora",
+  "confirm": "Manter a alteração",
+  "admin": "administrador",
+  "seen": "visto pela primeira vez em {{date}}",
+  "lock": "Bloquear conta",
+  "remove": "Remover chave",
+  "warning": "Isso muda como {{name}} entra no servidor. É desfeito automaticamente sem confirmação.",
+  "failed": "A alteração falhou"
+}

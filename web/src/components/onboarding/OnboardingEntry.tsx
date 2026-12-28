@@ -1,4 +1,11 @@
-import { Suspense, lazy, useState, type ReactNode } from 'react'
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -26,7 +33,14 @@ function Notice({ body, children }: { body: string; children: ReactNode }) {
 }
 
 /** OnboardingEntry loads the first run only for an account that still needs it; anyone else gets a plain pointer. */
-export function OnboardingEntry({ onLeave }: { onLeave: () => void }) {
+export function OnboardingEntry({
+  onLeave,
+  reopen = false,
+}: {
+  onLeave: () => void
+  /** Restart a finished or dismissed flow without asking again. */
+  reopen?: boolean
+}) {
   const { t } = useTranslation('onboarding')
   const { data, isPending } = useMeOnboarding()
   const reset = useResetOnboarding()
@@ -36,8 +50,16 @@ export function OnboardingEntry({ onLeave }: { onLeave: () => void }) {
   // Finishing saves "completed" while the way out still plays, so an open flow stays until it leaves.
   const [open, setOpen] = useState(false)
   if (needed && !open) setOpen(true)
+  const closed = active && !needed && !open
+  const reopened = useRef(false)
+  const { mutate: restart } = reset
+  useEffect(() => {
+    if (!reopen || !closed || reopened.current) return
+    reopened.current = true
+    restart()
+  }, [reopen, closed, restart])
 
-  if (isPending) return <PageSpinner />
+  if (isPending || (reopen && closed && !reset.isError)) return <PageSpinner />
   if (needed || open)
     return (
       <Suspense fallback={<PageSpinner />}>

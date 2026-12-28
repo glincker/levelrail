@@ -1,0 +1,15 @@
+{
+  "title": "Unraid",
+  "connect": "Conectar Unraid",
+  "url": "URL do servidor (https)",
+  "apiKey": "Chave de API",
+  "fingerprint": "Impressão digital do certificado (opcional)",
+  "fingerprintHint": "Para certificado autoassinado, cole a impressão digital do erro após conferir no servidor.",
+  "disconnect": "Desconectar",
+  "disconnectConfirm": "Esquecer esta conexão Unraid e a chave?",
+  "array": "Array {{state}}",
+  "parity": "Verificação de paridade: {{status}}",
+  "healthy": "Nenhum problema encontrado",
+  "shares": "Compartilhamentos",
+  "useShare": "Usar um compartilhamento de rede"
+}

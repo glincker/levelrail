@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { Api, AppRow } from "./api";
+import { registerAppCommands } from "./appCommands";
 
 const TOKEN_KEY = "levelrail.token";
 
@@ -37,6 +38,8 @@ export function activate(ctx: vscode.ExtensionContext): void {
   };
   const tree = new AppTree(apiFor);
   const out = vscode.window.createOutputChannel("Levelrail");
+
+  registerAppCommands(ctx, apiFor);
 
   ctx.subscriptions.push(
     vscode.window.registerTreeDataProvider("levelrail.apps", tree),

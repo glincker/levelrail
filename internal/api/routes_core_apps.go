@@ -247,6 +247,13 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// secrets that no other route ever returns.
 	mux.HandleFunc("POST /api/v1/apps/{name}/exec", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleExecApp))
 
+	// Saved commands (app_commands.go): defining one is exec access; running also checks the command's own role limit.
+	mux.HandleFunc("GET /api/v1/apps/{name}/commands", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppCommands))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/commands/{command}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handlePutAppCommand))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/commands/{command}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleDeleteAppCommand))
+	mux.HandleFunc("POST /api/v1/apps/{name}/commands/{command}/run", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRunAppCommand))
+	mux.HandleFunc("GET /api/v1/apps/{name}/commands/{command}/runs", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleListAppCommandRuns))
+
 	// Interactive terminal (terminal.go): the same AbilityRoot tier as
 	// one-off exec above, since a shell can read the same secrets. A
 	// WebSocket rather than SSE, which that file's own doc comment
@@ -292,6 +299,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps-deploy-attempts", rt.requireAbility(AbilityRead, rt.handleBatchDeployAttempts))
 	mux.HandleFunc("GET /api/v1/deploys/failed", rt.requireAbility(AbilityRead, rt.handleListFailedDeploys))
 	mux.HandleFunc("GET /api/v1/deployments", rt.requireAbility(AbilityRead, rt.handleListDeployments))
+	mux.HandleFunc("GET /api/v1/deployments/find", rt.requireAbility(AbilityRead, rt.handleFindDeploys))
+	mux.HandleFunc("GET /api/v1/deployments/calendar", rt.requireAbility(AbilityRead, rt.handleDeployCalendar))
 	mux.HandleFunc("GET /api/v1/deployments/summary", rt.requireAbility(AbilityRead, rt.handleDeploymentsSummary))
 	mux.HandleFunc("GET /api/v1/deployments/timeline", rt.requireAbility(AbilityRead, rt.handleDeploymentsTimeline))
 	mux.HandleFunc("GET /api/v1/deployments/stream", rt.requireAbility(AbilityRead, rt.withStreamReauth(deploymentsStreamResource, rt.handleDeploymentsStream)))
@@ -331,10 +340,26 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// AbilityRead like the comparison view above; the trigger itself is
 	// AbilityDeploy, matching POST .../deploys.
 	mux.HandleFunc("GET /api/v1/apps/{name}/drift", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppDrift))
+	mux.HandleFunc("GET /api/v1/apps/{name}/shipped-comments", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetShippedComments))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/shipped-comments", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutShippedComments))
+	mux.HandleFunc("GET /api/v1/apps/{name}/archive-source", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetArchiveSource))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/archive-source", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutArchiveSource))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/archive-source", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeleteArchiveSource))
+	mux.HandleFunc("POST /api/v1/apps/{name}/archive-source/deploy", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleDeployArchiveSource)))
+	mux.HandleFunc("GET /api/v1/apps/{name}/deploy-gate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetExternalGate))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/deploy-gate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handlePutExternalGate))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/deploy-gate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleDeleteExternalGate))
+	mux.HandleFunc("GET /api/v1/release-groups", rt.requireAbility(AbilityRead, rt.handleListReleaseGroups))
+	mux.HandleFunc("PUT /api/v1/release-groups/{name}", rt.requireAbility(AbilityDeploy, rt.handlePutReleaseGroup))
+	mux.HandleFunc("DELETE /api/v1/release-groups/{name}", rt.requireAbility(AbilityDeploy, rt.handleDeleteReleaseGroup))
+	mux.HandleFunc("GET /api/v1/release-groups/{name}/runs", rt.requireAbility(AbilityRead, rt.handleListReleaseGroupRuns))
+	mux.HandleFunc("POST /api/v1/release-groups/{name}/runs", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleStartReleaseGroupRun)))
+	mux.HandleFunc("POST /api/v1/release-groups/{name}/runs/{id}/rollback", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleRollbackReleaseGroupRun)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/auto-promote", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAutoPromote))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/auto-promote", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutAutoPromote))
 	mux.HandleFunc("GET /api/v1/apps/{name}/promote/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePromotePreview))
 	mux.HandleFunc("POST /api/v1/apps/{name}/advisory-refresh", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleAdvisoryRefresh)))
+	mux.HandleFunc("POST /api/v1/apps/{name}/promote/conditional", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleConditionalPromote)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/promote", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handlePromoteApp)))
 
 	// Deploy-attempt build/log stream (deploy_attempts.go): SSE, serving

@@ -20,6 +20,10 @@ type PlatformImportRequest struct {
 	DBVersions map[string]string `json:"db_versions,omitempty"`
 	// TeamID scopes a Vercel import to one team (team_... or slug).
 	TeamID string `json:"team_id,omitempty"`
+	// CloudAccountID replaces Token with a connected account (digitalocean only).
+	CloudAccountID string `json:"cloud_account_id,omitempty"`
+	// Snapshot is pasted file content for the file based platforms.
+	Snapshot string `json:"snapshot,omitempty"`
 }
 
 // PlatformImportItem is one row of a platform import report.

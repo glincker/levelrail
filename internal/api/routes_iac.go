@@ -11,6 +11,8 @@ func (rt *Router) registerIaCRoutes(mux *http.ServeMux) {
 	// Apply declared documents to live state without a stack record. 503 apply_disabled while the kill switch is off. Error codes: docs/iac/errors.md.
 	mux.HandleFunc("POST /api/v1/apply", rt.requireAbility(AbilityWrite, rt.handleIaCApply))
 	mux.HandleFunc("POST /api/v1/import/k8s", rt.requireAbility(AbilityWrite, rt.handleImportK8s))
+	// Root, like every other read of a connected cluster.
+	mux.HandleFunc("POST /api/v1/import/k8s/cluster/{name}", rt.requireAbility(AbilityRoot, rt.handleImportK8sCluster))
 	// Export live state as declarative documents. Secret values are never included.
 	mux.HandleFunc("GET /api/v1/export", rt.requireAbility(AbilityRead, rt.handleIaCExport))
 	// Apps and databases that no stack owns, limited to what the caller can read. Previews are left out.

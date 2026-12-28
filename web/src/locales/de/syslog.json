@@ -1,0 +1,10 @@
+{
+  "title": "Syslog-Empfänger",
+  "description": "Protokolle von Routern, NAS und anderen Geräten im LAN.",
+  "keywords": "syslog router nas protokolle",
+  "on": "Lauscht",
+  "off": "Aus",
+  "counts": "{{received}} Zeilen empfangen, {{refused}} von nicht erlaubten Quellen, {{limited}} über dem Limit",
+  "search": "Geräteprotokolle durchsuchen",
+  "show": "Letzte Stunde anzeigen"
+}

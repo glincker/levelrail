@@ -1,8 +1,11 @@
 package docker
 
 import (
+	"cmp"
 	"context"
+	"maps"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -35,6 +38,38 @@ func applyRuntimeOptions(hc *container.HostConfig, spec ContainerSpec) {
 	if len(spec.CapDrop) > 0 {
 		hc.CapDrop = mergeCapDrop(hc.CapDrop, spec.CapDrop)
 	}
+	// Docker refuses a floor above the hard limit, which would fail the whole deploy.
+	if r := spec.MemoryReservationBytes; r > 0 && (hc.Memory == 0 || r <= hc.Memory) {
+		hc.MemoryReservation = r
+	}
+	applyTenantLogging(hc, spec.LogDriver, spec.LogMaxSizeBytes, spec.LogMaxFiles)
+}
+
+// applyTenantLogging lets an app tighten the platform's log rotation, never widen it.
+func applyTenantLogging(hc *container.HostConfig, driver string, size int64, files int) {
+	if driver == "" && size <= 0 && files <= 0 {
+		return
+	}
+	opts := map[string]string{}
+	maps.Copy(opts, hc.LogConfig.Config)
+	if size > 0 {
+		if have, ok := logSizeBytes(opts["max-size"]); !ok || size < have {
+			opts["max-size"] = strconv.FormatInt(size, 10)
+		}
+	}
+	if files > 0 {
+		if have, err := strconv.Atoi(opts["max-file"]); err != nil || files < have {
+			opts["max-file"] = strconv.Itoa(files)
+		}
+	}
+	hc.LogConfig = container.LogConfig{Type: cmp.Or(driver, hc.LogConfig.Type, "json-file"), Config: opts}
+}
+
+// logSizeBytes reads the "10m" form applyLogRotation writes.
+func logSizeBytes(s string) (int64, bool) {
+	mb, ok := strings.CutSuffix(s, "m")
+	n, err := strconv.ParseInt(mb, 10, 64)
+	return n << 20, ok && err == nil
 }
 
 func mergeCapDrop(have, extra []string) []string {

@@ -1,0 +1,13 @@
+{
+  "title": "磁盘健康历史",
+  "counter": {
+    "reallocated": "重映射扇区",
+    "pending": "待处理扇区",
+    "media_errors": "介质错误",
+    "percent_used": "磨损 (%)"
+  },
+  "test": {
+    "short": "短自检",
+    "long": "长自检"
+  }
+}
