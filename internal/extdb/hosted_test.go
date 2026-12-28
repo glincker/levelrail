@@ -178,6 +178,9 @@ func TestClientTLSScripts(t *testing.T) {
 	if !strings.Contains(mongo, `mongodb+srv://$EXT_HOST/`) || strings.Contains(mongo, "--tlsAllowInvalidCertificates;; verify-full") {
 		t.Errorf("mongo script: %s", mongo)
 	}
+	if strings.Contains(mongo, "--password") {
+		t.Errorf("the password is on the command line: %s", mongo)
+	}
 	for _, mode := range []string{TLSVerifyCA, TLSVerifyFull} {
 		env := HelperEnv(Conn{Engine: EnginePostgres, Host: "h", Port: 5432, TLSMode: mode})
 		if env["PGSSLROOTCERT"] != "/etc/ssl/certs/ca-certificates.crt" || env["PGSSLMODE"] != mode {

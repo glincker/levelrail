@@ -15,6 +15,7 @@ interface VolumeOwner {
   previous_uid: number
   previous_gid: number
   restart_error?: string
+  mixed_owners?: boolean
 }
 
 export function VolumeOwnerFix({ appName }: { appName: string }) {
@@ -57,9 +58,10 @@ function OneVolume({ appName, volume }: { appName: string; volume: string }) {
                 files: p.files,
               })
             : t('volume.fine')}
+          {p.needs_change && p.mixed_owners ? ` ${t('volume.mixed')}` : null}
         </p>
       )}
-      canApply={(p) => p.needs_change}
+      canApply={(p) => p.needs_change && !p.mixed_owners}
       apply={() => send()}
       done={(r) => (
         <>

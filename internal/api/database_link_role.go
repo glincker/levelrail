@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -38,8 +40,11 @@ type databaseLinkLoginResource struct {
 	Current string `json:"current,omitempty"`
 }
 
-// linkRoleName derives the app's role name from its name.
+// linkRoleName derives the app's role name. The hash keeps apps apart whose readable parts are
+// equal, such as "my-app" and "my.app", so no app can take over the role of another.
 func linkRoleName(app string) string {
+	hash := sha256.Sum256([]byte(app))
+	suffix := "_" + hex.EncodeToString(hash[:8])
 	b := strings.Builder{}
 	b.WriteString("app_")
 	for _, c := range strings.ToLower(app) {
@@ -50,10 +55,10 @@ func linkRoleName(app string) string {
 		}
 	}
 	name := b.String()
-	if len(name) > linkRoleNameMax {
-		name = name[:linkRoleNameMax]
+	if len(name) > linkRoleNameMax-len(suffix) {
+		name = name[:linkRoleNameMax-len(suffix)]
 	}
-	return name
+	return name + suffix
 }
 
 // credentialRefs lists the app's variables that carry the database login.
@@ -157,12 +162,12 @@ func (rt *Router) handleSetDatabaseLinkLogin(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusUnprocessableEntity, plan.Reason)
 		return
 	}
-	if plan.Current == plan.Role {
-		writeJSON(w, http.StatusOK, plan)
-		return
-	}
 	pg, desired, ok := rt.dbAccessTarget(w, r)
 	if !ok {
+		return
+	}
+	if plan.Current == plan.Role {
+		rt.changeLinkPreset(w, r, pg, desired.Name, plan)
 		return
 	}
 	if err := secrets.AppNamespace(desired.Name); err != nil {
@@ -172,6 +177,10 @@ func (rt *Router) handleSetDatabaseLinkLogin(w http.ResponseWriter, r *http.Requ
 	ours, err := rt.secrets.Exists(r.Context(), desired.Name, store.LinkRolePasswordKey(plan.Role))
 	if err != nil {
 		rt.internalError(w, "api: database link login: check password failed", err, slog.String("database", desired.Name))
+		return
+	}
+	if err := rt.dropLinkRoleRecord(r.Context(), desired.Name, plan.Role); err != nil {
+		rt.internalError(w, "api: database link login: update record failed", err, slog.String("database", desired.Name))
 		return
 	}
 	password, err := rt.ensureLinkRole(r.Context(), pg, plan.Role, dbaccess.Preset(plan.Preset), ours)
@@ -191,12 +200,42 @@ func (rt *Router) handleSetDatabaseLinkLogin(w http.ResponseWriter, r *http.Requ
 	writeJSON(w, http.StatusOK, plan)
 }
 
+// changeLinkPreset gives the login the app already uses the rights in plan, unless it has them.
+func (rt *Router) changeLinkPreset(w http.ResponseWriter, r *http.Request, pg dbaccess.Postgres, database string, plan databaseLinkLoginResource) {
+	rec, err := rt.dbAccess.GetDatabaseAccessUser(r.Context(), database, plan.Role)
+	if err == nil && rec != nil && rec.Preset == plan.Preset {
+		writeJSON(w, http.StatusOK, plan)
+		return
+	}
+	if err == nil {
+		err = rt.dropLinkRoleRecord(r.Context(), database, plan.Role)
+	}
+	if err != nil {
+		rt.internalError(w, "api: database link login: update record failed", err, slog.String("database", database))
+		return
+	}
+	if err := pg.SetPreset(r.Context(), plan.Role, dbaccess.Preset(plan.Preset)); err != nil {
+		rt.writeDatabaseAccessError(w, "api: database link login: change rights failed", database, err)
+		return
+	}
+	rt.recordLinkRole(r, database, plan)
+	writeJSON(w, http.StatusOK, plan)
+}
+
+// dropLinkRoleRecord forgets which rights the role has before they change. A failure in between
+// then leaves them unknown, and the next request sets them again.
+func (rt *Router) dropLinkRoleRecord(ctx context.Context, database, role string) error {
+	return rt.dbAccess.MarkDatabaseAccessUserRevoked(ctx, database, role, time.Now())
+}
+
 // ensureLinkRole creates the role. An existing one is only reused when we stored its password,
-// so a role someone made by hand is never taken over.
+// so a role someone made by hand is never taken over. It gets exactly the rights of preset.
 func (rt *Router) ensureLinkRole(ctx context.Context, pg dbaccess.Postgres, role string, preset dbaccess.Preset, ours bool) (string, error) {
 	cred, err := pg.Create(ctx, dbaccess.CreateParamsIn{Role: role, Preset: preset, ConnLimit: defaultUserConnLimit})
 	if errors.Is(err, dbaccess.ErrRoleExists) && ours {
-		cred, err = pg.Rotate(ctx, role)
+		if err = pg.SetPreset(ctx, role, preset); err == nil {
+			cred, err = pg.Rotate(ctx, role)
+		}
 	}
 	if err != nil {
 		return "", fmt.Errorf("login role %q: %w", role, err)

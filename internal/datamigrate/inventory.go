@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/mongoauth"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 )
 
@@ -74,10 +75,9 @@ SELECT CONCAT('version|', VERSION());
 SELECT CONCAT('db|', table_schema, '|', COALESCE(SUM(data_length + index_length), 0), '|', COUNT(*)) FROM information_schema.tables WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('mysql', 'information_schema', 'performance_schema', 'sys') GROUP BY table_schema ORDER BY table_schema;
 SQL`
 	case EngineMongoDB:
-		script = `set -- --quiet --host "$SRC_HOST" --port "$SRC_PORT" --authenticationDatabase "${SRC_AUTHDB:-admin}"
-if [ -n "$SRC_USER" ]; then set -- "$@" --username "$SRC_USER" --password "$SRC_PASSWORD"; fi
+		script = `set -- --quiet --host "$SRC_HOST" --port "$SRC_PORT"
 if [ -n "$SRC_TLS" ]; then set -- "$@" --tls; fi
-exec mongosh "$@" --eval '` + mongoListJS + `'`
+exec mongosh "$@" --eval '` + mongoauth.RemoteJS("SRC") + `` + mongoListJS + `'`
 	default:
 		return nil, fmt.Errorf("listing databases is not supported for engine %q", engine)
 	}

@@ -10,16 +10,18 @@ const portMappingPath = "/api/v1/network/port-mapping"
 
 // PortMapping is the router forwarding state.
 type PortMapping struct {
-	Enabled    bool      `json:"enabled"`
-	Method     string    `json:"method,omitempty"`
-	Ports      []int     `json:"ports,omitempty"`
-	RenewedAt  time.Time `json:"renewed_at,omitzero"`
-	LastError  string    `json:"last_error,omitempty"`
-	InternalIP string    `json:"internal_ip"`
-	Gateway    string    `json:"gateway"`
-	Wanted     []int     `json:"wanted"`
-	Found      string    `json:"found,omitempty"`
-	Applied    bool      `json:"applied"`
+	Enabled   bool      `json:"enabled"`
+	Method    string    `json:"method,omitempty"`
+	Ports     []int     `json:"ports,omitempty"`
+	RenewedAt time.Time `json:"renewed_at,omitzero"`
+	LastError string    `json:"last_error,omitempty"`
+	// Removing means the router has not confirmed a removal yet.
+	Removing   bool   `json:"removing,omitempty"`
+	InternalIP string `json:"internal_ip"`
+	Gateway    string `json:"gateway"`
+	Wanted     []int  `json:"wanted"`
+	Found      string `json:"found,omitempty"`
+	Applied    bool   `json:"applied"`
 }
 
 // GetPortMapping calls GET /api/v1/network/port-mapping.

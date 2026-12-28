@@ -16,7 +16,8 @@ import (
 // RebuildStore holds the per app rebuild schedules.
 type RebuildStore interface {
 	ListAppRebuildSchedules(ctx context.Context) ([]store.AppRebuildSchedule, error)
-	SaveAppRebuildSchedule(ctx context.Context, s store.AppRebuildSchedule) error
+	ArmAppRebuildSchedule(ctx context.Context, s store.AppRebuildSchedule, next time.Time) (bool, error)
+	RecordAppRebuildResult(ctx context.Context, app string, fired time.Time, result string) error
 }
 
 // RebuildTrigger builds an app's latest commit without cache and with fresh base images.
@@ -70,16 +71,16 @@ func (r *Rebuilder) tickOne(ctx context.Context, s store.AppRebuildSchedule) err
 		return nil
 	}
 	due := !s.NextFireAt.IsZero()
-	s.NextFireAt = cronexpr.NextInLocation(sched, now, loc)
-	if !validNext(s.NextFireAt, now) {
+	next := cronexpr.NextInLocation(sched, now, loc)
+	if !validNext(next, now) {
 		return nil
 	}
 	// Re-armed before firing, so a crash never fires the same run twice.
-	if err := r.Store.SaveAppRebuildSchedule(ctx, s); err != nil || !due {
+	armed, err := r.Store.ArmAppRebuildSchedule(ctx, s, next)
+	if err != nil || !armed || !due {
 		return err
 	}
-	s.LastFired, s.LastResult = now, r.fire(ctx, s.AppName, now)
-	return r.Store.SaveAppRebuildSchedule(ctx, s)
+	return r.Store.RecordAppRebuildResult(ctx, s.AppName, now, r.fire(ctx, s.AppName, now))
 }
 
 // fire applies the same lock and freeze checks as a scheduled deploy.

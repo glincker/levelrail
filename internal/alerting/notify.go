@@ -281,18 +281,24 @@ const (
 const truncationMark = "..."
 
 // discordPayload is Discord's incoming-webhook shape: the equivalent
-// top-level "content" field.
+// top-level "content" field. Build it with newDiscordPayload.
 type discordPayload struct {
-	Content string `json:"content"`
+	Content         string                 `json:"content"`
+	AllowedMentions discordAllowedMentions `json:"allowed_mentions"`
+}
+
+// An empty list, not a missing one, is what stops Discord from pinging anyone.
+type discordAllowedMentions struct {
+	Parse []string `json:"parse"`
+}
+
+// newDiscordPayload mutes mentions: log lines and commit text are not written by the channel's owner.
+func newDiscordPayload(text string) discordPayload {
+	return discordPayload{Content: capRunes(text, discordMaxContent), AllowedMentions: discordAllowedMentions{Parse: []string{}}}
 }
 
 func notifyDiscord(ctx context.Context, client *http.Client, url string, ev Event) error {
-	content := summaryTextCapped(ev, discordMaxContent)
-	// Discord parses mentions itself, so author-written owner text is muted here.
-	if appContextSuffix(ev) != "" {
-		return postJSON(ctx, client, url, discordQuietPayload{Content: content, AllowedMentions: discordAllowedMentions{Parse: []string{}}})
-	}
-	return postJSON(ctx, client, url, discordPayload{Content: content})
+	return postJSON(ctx, client, url, newDiscordPayload(summaryTextCapped(ev, discordMaxContent)))
 }
 
 // chat_id goes in the body, since Telegram does not reliably read it from a query string.

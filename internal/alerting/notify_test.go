@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/textproto"
 	"os"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -119,6 +120,10 @@ func TestNotifyDiscord_PostsContentField(t *testing.T) {
 	content, ok := got["content"].(string)
 	if !ok || !strings.Contains(content, "line 1") || !strings.Contains(content, "line 2") {
 		t.Errorf("Discord payload = %+v, want content including the log lines", got)
+	}
+	// A log line can hold anything the app prints, "@everyone" included.
+	if m, ok := got["allowed_mentions"].(map[string]any); !ok || !reflect.DeepEqual(m["parse"], []any{}) {
+		t.Errorf("allowed_mentions = %v, want an empty list so nobody is pinged", got["allowed_mentions"])
 	}
 }
 

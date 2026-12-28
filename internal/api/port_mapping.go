@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/portmap"
@@ -22,11 +23,16 @@ var (
 	portGateway        = portmap.DefaultGateway
 )
 
+// portMappingMu keeps a renewal from writing back a forward that was removed meanwhile.
+var portMappingMu sync.Mutex
+
 type portMappingState struct {
 	Method    string    `json:"method,omitempty"`
 	Ports     []int     `json:"ports,omitempty"`
 	RenewedAt time.Time `json:"renewed_at,omitzero"`
 	LastError string    `json:"last_error,omitempty"`
+	// Removing means Ports were given up but the router has not confirmed it yet.
+	Removing bool `json:"removing,omitempty"`
 }
 
 type portMappingResponse struct {
@@ -102,8 +108,16 @@ func (rt *Router) mapPorts(ctx context.Context, r portmap.Router, ports []int) (
 
 // renewPortMappings keeps enabled forwards alive; it runs from the hourly cleanup loop.
 func (rt *Router) renewPortMappings(ctx context.Context) {
+	portMappingMu.Lock()
+	defer portMappingMu.Unlock()
 	st, err := rt.portMappingState(ctx)
 	if err != nil || len(st.Ports) == 0 {
+		return
+	}
+	if st.Removing {
+		if err := rt.savePortMappingState(ctx, rt.removePorts(ctx, st), "system"); err != nil {
+			rt.logger.WarnContext(ctx, "api: save port mapping state failed", slog.String("error", err.Error()))
+		}
 		return
 	}
 	r, _, _, err := rt.portRouter(ctx)
@@ -141,7 +155,10 @@ func (rt *Router) handleSetPortMapping(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	ctx := r.Context()
+	// A client that disconnects must not leave a forward nobody recorded.
+	ctx := context.WithoutCancel(r.Context())
+	portMappingMu.Lock()
+	defer portMappingMu.Unlock()
 	st, err := rt.portMappingState(ctx)
 	if err != nil {
 		rt.internalError(w, "api: port mapping", err)
@@ -163,8 +180,9 @@ func (rt *Router) handleSetPortMapping(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	done, merr := rt.mapPorts(ctx, router, out.Wanted)
-	// Ports that did map are recorded even on failure, so removal reaches them.
-	st = portMappingState{Method: router.Method(), Ports: mergePorts(st.Ports, done), RenewedAt: time.Now()}
+	// Ports that did map are recorded even on failure, so removal reaches them. A removal
+	// that was still going on is only given up once every port is open again.
+	st = portMappingState{Removing: st.Removing && merr != nil, Method: router.Method(), Ports: mergePorts(st.Ports, done), RenewedAt: time.Now()}
 	if merr != nil {
 		st.LastError = merr.Error()
 	}
@@ -187,30 +205,43 @@ func mergePorts(a, b []int) []int {
 	return slices.Compact(out)
 }
 
-// handleDeletePortMapping removes the forwards; an unreachable router lets them lapse with the lease.
+// removePorts asks the router to drop the forwards and returns what is left to remove. A forward
+// that was not renewed for a whole lease is gone on its own.
+func (rt *Router) removePorts(ctx context.Context, st portMappingState) portMappingState {
+	if len(st.Ports) == 0 || (st.Removing && time.Since(st.RenewedAt) > rt.runtimeSettings.PortMapping(ctx).Lease) {
+		return portMappingState{}
+	}
+	router, _, _, failed := rt.portRouter(ctx)
+	left := st.Ports
+	if failed == nil {
+		left = nil
+		for _, p := range st.Ports {
+			if err := router.Unmap(ctx, portmap.Mapping{Internal: p, External: p}); err != nil {
+				failed = err
+				left = append(left, p)
+			}
+		}
+	}
+	if len(left) == 0 {
+		return portMappingState{}
+	}
+	st.Ports, st.Removing = left, true
+	st.LastError = "removal was not confirmed and is tried again every hour; the router drops the forwards when the lease ends: " + failed.Error()
+	return st
+}
+
+// handleDeletePortMapping removes the forwards. Ports the router did not confirm stay listed and
+// are removed again later.
 func (rt *Router) handleDeletePortMapping(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
+	ctx := context.WithoutCancel(r.Context())
+	portMappingMu.Lock()
+	defer portMappingMu.Unlock()
 	st, err := rt.portMappingState(ctx)
 	if err != nil {
 		rt.internalError(w, "api: port mapping", err)
 		return
 	}
-	var failed error
-	if len(st.Ports) > 0 {
-		router, _, _, derr := rt.portRouter(ctx)
-		failed = derr
-		if derr == nil {
-			for _, p := range st.Ports {
-				if err := router.Unmap(ctx, portmap.Mapping{Internal: p, External: p}); err != nil {
-					failed = err
-				}
-			}
-		}
-	}
-	next := portMappingState{}
-	if failed != nil {
-		next.LastError = "removal was not confirmed, the router drops the forwards when the lease ends: " + failed.Error()
-	}
+	next := rt.removePorts(ctx, st)
 	if err := rt.savePortMappingState(ctx, next, rt.accessActor(r).name); err != nil {
 		rt.internalError(w, "api: port mapping: save", err)
 		return

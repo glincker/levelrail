@@ -19,6 +19,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/extdb"
+	"github.com/glincker/levelrail/internal/mongoauth"
 	"github.com/glincker/levelrail/internal/mysqlssl"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
@@ -140,11 +141,8 @@ func ExternalDumpScript(engine string) (string, error) {
 		}
 		return mysqlssl.Case(engine == store.EngineMariaDB) + "\nexec \"" + bin + `" --protocol=tcp -h"$EXT_HOST" -P"$EXT_PORT" -u"$EXT_USER" $SSL --single-transaction --routines --events --no-tablespaces ` + extra + ` "$EXT_DB"`, nil
 	case store.EngineMongoDB:
-		// The password goes through a private file: arguments are readable by every process of the host.
-		return `f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT
-printf "password: '%s'\n" "$(printf %s "$EXT_PASSWORD" | sed "s/'/''/g")" > "$f" || exit 1
-if [ "$EXT_SRV" = 1 ]; then set -- --uri "mongodb+srv://$EXT_HOST/"; else set -- --host "$EXT_HOST" --port "$EXT_PORT"; fi
-if [ -n "$EXT_USER" ]; then set -- "$@" --username "$EXT_USER" --config "$f" --authenticationDatabase "${EXT_AUTHDB:-admin}"; fi
+		return mongoauth.ConfigFile("EXT_PASSWORD") + `if [ "$EXT_SRV" = 1 ]; then set -- --uri "mongodb+srv://$EXT_HOST/"; else set -- --host "$EXT_HOST" --port "$EXT_PORT"; fi
+if [ -n "$EXT_USER" ]; then set -- "$@" --username "$EXT_USER" --config "$MONGO_CONF" --authenticationDatabase "${EXT_AUTHDB:-admin}"; fi
 case "$EXT_TLS" in require) set -- "$@" --ssl --sslAllowInvalidCertificates;; verify-ca) set -- "$@" --ssl --sslAllowInvalidHostnames;; verify-full) set -- "$@" --ssl;; esac
 if [ -n "$EXT_DB" ]; then set -- "$@" --db "$EXT_DB"; fi
 mongodump "$@" --archive`, nil

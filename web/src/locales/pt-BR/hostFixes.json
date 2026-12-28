@@ -10,7 +10,8 @@
     "fine": "O dono já corresponde ao usuário do aplicativo.",
     "done": "Dono alterado, o aplicativo está iniciando.",
     "undo": "Desfazer",
-    "undoPlan": "Devolver os arquivos para {{uid}}:{{gid}}."
+    "undoPlan": "Devolver os arquivos para {{uid}}:{{gid}}.",
+    "mixed": "Os arquivos têm vários proprietários, então desfazer não conseguiria restaurá-los. Use a linha de comando com --allow-mixed para alterá-los mesmo assim."
   },
   "platform": {
     "failed": "Não foi possível verificar o tipo de CPU",

@@ -403,10 +403,14 @@ func (rt *Router) setDatabaseUserLogin(w http.ResponseWriter, r *http.Request, l
 		return
 	}
 	role := r.PathValue("role")
+	defer lockDatabaseLogins(desired.Name)()
 	if login && rt.refuseExpiredEnable(w, r, desired, role) {
 		return
 	}
-	if err := users.SetLogin(r.Context(), role, login); err != nil {
+	// Bounded, because the expiry sweep waits for the lock.
+	ctx, cancel := context.WithTimeout(r.Context(), defaultExecTimeout)
+	defer cancel()
+	if err := users.SetLogin(ctx, role, login); err != nil {
 		rt.writeDatabaseAccessError(w, "api: set database user login failed", desired.Name, err)
 		return
 	}

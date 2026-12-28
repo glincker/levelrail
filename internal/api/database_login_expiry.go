@@ -47,10 +47,7 @@ func (rt *Router) ExpireLogins(ctx context.Context, now time.Time) {
 		return
 	}
 	for _, u := range due {
-		// One hung database must not hold back the logins after it.
-		loginCtx, cancel := context.WithTimeout(ctx, defaultExecTimeout)
-		err := rt.expireLogin(loginCtx, u)
-		cancel()
+		err := rt.expireLoginLocked(ctx, u)
 		if err != nil {
 			rt.logger.Warn("api: block expired database login failed, will retry",
 				slog.String("database", u.Database), slog.String("role", u.Role), slog.String("error", err.Error()))
@@ -60,6 +57,18 @@ func (rt *Router) ExpireLogins(ctx context.Context, now time.Time) {
 			rt.logger.Warn("api: mark expired database login failed", slog.String("database", u.Database), slog.String("error", err.Error()))
 		}
 	}
+}
+
+// lockDatabaseLogins keeps "has it expired" and "switch it on" together, so an enable that
+// started before the expiry cannot land after the sweeper blocked the login.
+func lockDatabaseLogins(database string) func() { return lockAppName("logins/" + database) }
+
+func (rt *Router) expireLoginLocked(ctx context.Context, u store.DatabaseAccessUser) error {
+	defer lockDatabaseLogins(u.Database)()
+	// One hung database must not hold back the logins after it.
+	ctx, cancel := context.WithTimeout(ctx, defaultExecTimeout)
+	defer cancel()
+	return rt.expireLogin(ctx, u)
 }
 
 func (rt *Router) expireLogin(ctx context.Context, u store.DatabaseAccessUser) error {

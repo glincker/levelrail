@@ -173,7 +173,7 @@ func TestContainerDumper_Dump(t *testing.T) {
 			engine:      store.EngineMongoDB,
 			containerID: "db-mydb",
 			content:     "mongo-dump-bytes",
-			wantCmd:     []string{"sh", "-c", `exec mongodump --archive --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin`},
+			wantCmd:     mongoDumpCmd,
 		},
 		{
 			name:        "Redis",

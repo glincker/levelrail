@@ -77,3 +77,41 @@ func TestVolumeOwnerStaysInsideTheTeam(t *testing.T) {
 		t.Errorf("preview on its own app never reached the handler: %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestVolumeOwnerApplyRefusesMixedOwners(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	fake := &mixedOwnerRuntime{fakeExecAppRuntime: &fakeExecAppRuntime{}}
+	rt.execRuntime = func(string) (docker.Runtime, error) { return fake, nil }
+	svc := store.DesiredService{Name: "web", Image: "nginx:1", Port: 80, Volumes: []store.ServiceVolume{{Name: store.ServiceVolumeName("web", "data"), ContainerPath: "/data"}}}
+	if err := db.SaveDesiredService(context.Background(), svc); err != nil {
+		t.Fatal(err)
+	}
+	post := func(body string) *httptest.ResponseRecorder {
+		return serveMobile(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/volumes/data/owner", body))
+	}
+	if rec := post(`{"confirm":true}`); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "mixed_owners") || fake.chowned {
+		t.Fatalf("mixed = %d %s", rec.Code, rec.Body)
+	}
+	if rec := post(`{"confirm":true,"allow_mixed":true}`); rec.Code != http.StatusOK || !fake.chowned {
+		t.Fatalf("accepted = %d %s", rec.Code, rec.Body)
+	}
+}
+
+type mixedOwnerRuntime struct {
+	*fakeExecAppRuntime
+	chowned bool
+}
+
+func (*mixedOwnerRuntime) VolumeOwnership(context.Context, string) (docker.VolumeOwnership, error) {
+	return docker.VolumeOwnership{Files: 3, Mixed: true}, nil
+}
+
+func (*mixedOwnerRuntime) ImageRunUser(context.Context, string) (int, int, error) {
+	return 1000, 1000, nil
+}
+
+func (m *mixedOwnerRuntime) ChownVolumeTree(context.Context, string, int, int) error {
+	m.chowned = true
+	return nil
+}

@@ -310,7 +310,7 @@ func sendDeployOutcome(ctx context.Context, client *http.Client, sender email.Se
 	case NotifySlack:
 		return postJSON(ctx, client, t.NotifyURL, slackPayload{Text: deployText(t.NotifyKind, ev)})
 	case NotifyDiscord:
-		return postJSON(ctx, client, t.NotifyURL, discordPayload{Content: capRunes(deployText(t.NotifyKind, ev), discordMaxContent)})
+		return postJSON(ctx, client, t.NotifyURL, newDiscordPayload(deployText(t.NotifyKind, ev)))
 	case NotifyTelegram:
 		chatID, err := parseTelegramChatID(t.NotifyURL)
 		if err != nil {

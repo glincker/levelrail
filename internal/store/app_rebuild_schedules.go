@@ -62,6 +62,31 @@ func (db *DB) SaveAppRebuildSchedule(ctx context.Context, s AppRebuildSchedule) 
 	return nil
 }
 
+// ArmAppRebuildSchedule moves s to its next run. It returns false when the schedule was edited,
+// removed or armed since s was read, and then changes nothing.
+func (db *DB) ArmAppRebuildSchedule(ctx context.Context, s AppRebuildSchedule, next time.Time) (bool, error) {
+	res, err := db.ExecContext(ctx, `UPDATE app_rebuild_schedules SET next_fire_at = ?
+		WHERE app_name = ? AND cron = ? AND timezone = ? AND next_fire_at = ?`,
+		rebuildTime(next), s.AppName, s.Cron, s.Timezone, rebuildTime(s.NextFireAt))
+	if err != nil {
+		return false, fmt.Errorf("store: arm rebuild schedule: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: arm rebuild schedule: %w", err)
+	}
+	return n == 1, nil
+}
+
+// RecordAppRebuildResult notes how a run ended. It never brings back a schedule removed meanwhile.
+func (db *DB) RecordAppRebuildResult(ctx context.Context, app string, fired time.Time, result string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE app_rebuild_schedules SET last_fired_at = ?, last_result = ? WHERE app_name = ?`,
+		rebuildTime(fired), result, app); err != nil {
+		return fmt.Errorf("store: record rebuild result: %w", err)
+	}
+	return nil
+}
+
 // DeleteAppRebuildSchedule removes an app's schedule.
 func (db *DB) DeleteAppRebuildSchedule(ctx context.Context, app string) error {
 	if _, err := db.ExecContext(ctx, `DELETE FROM app_rebuild_schedules WHERE app_name = ?`, app); err != nil {

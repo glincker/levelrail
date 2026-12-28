@@ -192,3 +192,29 @@ func TestSweeperExpiresLoginsAfterTempCredentials(t *testing.T) {
 		t.Fatalf("order = %q, want temp,logins", got)
 	}
 }
+
+type hungRevoker struct{ fakeRevoker }
+
+func (r *hungRevoker) RevokeTemp(ctx context.Context, db, role string) error {
+	if db == "hung" {
+		<-ctx.Done()
+		return ctx.Err()
+	}
+	return r.fakeRevoker.RevokeTemp(ctx, db, role)
+}
+
+func TestSweeperGivesUpOnAHungDatabase(t *testing.T) {
+	now := time.Now()
+	due := now.Add(-time.Minute)
+	st := newFakeSweepStore(TempCredential{ID: "a", Database: "hung", Role: "lr_tmp_a", ExpiresAt: due}, TempCredential{ID: "b", Database: "main", Role: "lr_tmp_b", ExpiresAt: due})
+	s, _ := newSweeper(st, &hungRevoker{}, now)
+	s.Lease = 20 * time.Millisecond
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	if n := s.Sweep(ctx); n != 1 || ctx.Err() != nil {
+		t.Fatalf("revoked %d, ctx %v", n, ctx.Err())
+	}
+	if st.rows["a"].state != "active" || st.rows["b"].state != "revoked" {
+		t.Fatalf("states = %q %q", st.rows["a"].state, st.rows["b"].state)
+	}
+}

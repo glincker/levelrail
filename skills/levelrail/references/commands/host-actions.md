@@ -14,7 +14,7 @@ Usage:
   levelrail-cli host-actions cancel                                         drop a scheduled restart or shutdown
   levelrail-cli host-actions harden [--confirm HARDEN]                      turn off SSH password logins, undone unless confirmed
   levelrail-cli host-actions harden-confirm --confirm KEEP                  keep it, after a new SSH login worked
-  levelrail-cli host-actions harden-rollback                                undo it now
+  levelrail-cli host-actions harden-rollback [--confirm REVERT]             undo it now; a change that was kept needs --confirm
   levelrail-cli host-actions docker [--live-restore on|off] [--nofile N] [--confirm APPLY]
   levelrail-cli host-actions docker-revert --confirm REVERT                 restore the previous Docker configuration
 

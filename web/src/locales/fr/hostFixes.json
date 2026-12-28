@@ -10,7 +10,8 @@
     "fine": "Le propriétaire correspond déjà à l'utilisateur de l'application.",
     "done": "Propriétaire modifié, l'application redémarre.",
     "undo": "Annuler",
-    "undoPlan": "Rendre les fichiers à {{uid}}:{{gid}}."
+    "undoPlan": "Rendre les fichiers à {{uid}}:{{gid}}.",
+    "mixed": "Les fichiers ont plusieurs propriétaires, l'annulation ne pourrait donc pas les rétablir. Utilisez la ligne de commande avec --allow-mixed pour les changer quand même."
   },
   "platform": {
     "failed": "Impossible de vérifier le type de CPU",

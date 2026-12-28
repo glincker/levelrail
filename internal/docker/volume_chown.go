@@ -19,6 +19,8 @@ type VolumeOwnership struct {
 	GID       int
 	Files     int64
 	Truncated bool
+	// Mixed is true when entries do not all have the owner of the root, so one owner cannot restore them.
+	Mixed bool
 }
 
 // VolumeChowner is implemented by runtimes that can repair a volume's ownership.
@@ -30,24 +32,31 @@ type VolumeChowner interface {
 
 const volumeCountCap = 200000
 
-// VolumeOwnership reads the volume root owner and counts entries, without following links.
+// VolumeOwnership reads the volume root owner and counts entries and owners, without following links.
 func (c *Client) VolumeOwnership(ctx context.Context, volume string) (VolumeOwnership, error) {
-	script := "stat -c '%u %g' /v && find /v -xdev | head -n " + strconv.Itoa(volumeCountCap+1) + " | wc -l"
+	script := "stat -c '%u %g' /v && find /v -xdev | head -n " + strconv.Itoa(volumeCountCap+1) + " | wc -l &&" +
+		// Not capped: a chown changes every entry. The app may delete files meanwhile, which find skips.
+		" find /v -xdev -exec stat -c '%u %g' {} + 2>/dev/null | awk '!seen[$0]++' | wc -l"
 	out, err := c.runVolumeHelper(ctx, volume, true, []string{"sh", "-c", script}, []string{"DAC_READ_SEARCH"})
 	if err != nil {
 		return VolumeOwnership{}, err
 	}
 	f := strings.Fields(out)
-	if len(f) != 3 {
+	return parseVolumeOwnership(volume, f)
+}
+
+func parseVolumeOwnership(volume string, f []string) (VolumeOwnership, error) {
+	if len(f) != 4 {
 		return VolumeOwnership{}, fmt.Errorf("docker: unexpected ownership output for volume %q", volume)
 	}
 	uid, uerr := strconv.Atoi(f[0])
 	gid, gerr := strconv.Atoi(f[1])
 	n, nerr := strconv.ParseInt(f[2], 10, 64)
-	if uerr != nil || gerr != nil || nerr != nil {
+	owners, oerr := strconv.Atoi(f[3])
+	if uerr != nil || gerr != nil || nerr != nil || oerr != nil || owners < 1 {
 		return VolumeOwnership{}, fmt.Errorf("docker: unreadable ownership output for volume %q", volume)
 	}
-	return VolumeOwnership{UID: uid, GID: gid, Files: min(n, volumeCountCap), Truncated: n > volumeCountCap}, nil
+	return VolumeOwnership{UID: uid, GID: gid, Files: min(n, volumeCountCap), Truncated: n > volumeCountCap, Mixed: owners > 1}, nil
 }
 
 // ImageRunUser resolves the numeric ids an image runs as; root is 0, 0.

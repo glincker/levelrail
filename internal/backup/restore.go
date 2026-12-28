@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/mongoauth"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -72,7 +73,7 @@ var readyCmds = map[string][]string{
 	store.EnginePostgres:   {"sh", "-c", `exec pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER"`},
 	store.EngineMySQL:      {"sh", "-c", `exec mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent`},
 	store.EngineMariaDB:    {"sh", "-c", `exec mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent`},
-	store.EngineMongoDB:    {"sh", "-c", initDone + `exec mongosh --quiet --host 127.0.0.1 --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'db.adminCommand("ping")'`},
+	store.EngineMongoDB:    {"sh", "-c", initDone + `exec mongosh --quiet --host 127.0.0.1 --eval '` + mongoAuthJS + `db.adminCommand("ping")'`},
 	store.EngineClickHouse: {"sh", "-c", initDone + `exec clickhouse-client --host 127.0.0.1 --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "SELECT 1"`},
 	store.EngineRedis:      redisReadyCmd(redisTLSProbe, redisCLIBin),
 	store.EngineValkey:     redisReadyCmd(redisTLSProbe, redisCLIBin),
@@ -430,7 +431,7 @@ var mariadbRestoreCmd = []string{"sh", "-c", `mariadb -uroot -p"$MARIADB_ROOT_PA
 // cluster metadata; dropping any of them would break authentication or
 // cluster state rather than restore user data, so this exclusion list is
 // never optional and must never be narrowed or removed.
-var mongoRestoreCmd = []string{"sh", "-c", `mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'db.getMongo().getDBNames().forEach(function(n){if(n!=="admin"&&n!=="local"&&n!=="config"){db.getSiblingDB(n).dropDatabase()}})' && exec mongorestore --archive --drop --nsExclude "admin.*" --nsExclude "config.*" --nsExclude "local.*" --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin`}
+var mongoRestoreCmd = []string{"sh", "-c", mongoauth.RootConfig() + `mongosh --quiet --eval '` + mongoAuthJS + `db.getMongo().getDBNames().forEach(function(n){if(n!=="admin"&&n!=="local"&&n!=="config"){db.getSiblingDB(n).dropDatabase()}})' && mongorestore --archive --drop --nsExclude "admin.*" --nsExclude "config.*" --nsExclude "local.*" ` + mongoauth.RootFlags}
 
 // clickhouseRestoreCmd drops and recreates $CLICKHOUSE_DB (same
 // full-replace reasoning as mysqlRestoreCmd), then reconnects with it as

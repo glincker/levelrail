@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/mongoauth"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -125,7 +126,8 @@ const redisTLSProbe = `RTLS=""; [ -f /certs/tls.crt ] && RTLS="--tls --insecure 
 // entrypoint creates from $MONGO_INITDB_ROOT_USERNAME/PASSWORD.
 // --archive with no path streams the archive format to stdout instead of
 // a directory of BSON files.
-var mongoDumpCmd = []string{"sh", "-c", `exec mongodump --archive --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin`}
+// The password goes through a private file, never an argument.
+var mongoDumpCmd = []string{"sh", "-c", mongoauth.RootConfig() + `mongodump --archive ` + mongoauth.RootFlags}
 
 // mariadbDumpCmd is mysqlDumpCmd's MariaDB counterpart: mariadb-dump, not
 // mysqldump, because MariaDB 11's official image removes the mysqldump

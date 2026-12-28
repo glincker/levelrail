@@ -86,6 +86,13 @@ func (s *Sweeper) Run(ctx context.Context, interval time.Duration) error {
 	}
 }
 
+// revoke gives up when the claim runs out, so one hung database cannot stop the sweeps after it.
+func (s *Sweeper) revoke(ctx context.Context, c TempCredential, lease time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, lease)
+	defer cancel()
+	return s.Revoker.RevokeTemp(ctx, c.Database, c.Role)
+}
+
 // Sweep runs one pass and returns how many credentials it revoked.
 func (s *Sweeper) Sweep(ctx context.Context) int {
 	now := s.now()
@@ -114,7 +121,7 @@ func (s *Sweeper) Sweep(ctx context.Context) int {
 			}
 			continue
 		}
-		if err := s.Revoker.RevokeTemp(ctx, c.Database, c.Role); err != nil {
+		if err := s.revoke(ctx, c, lease); err != nil {
 			s.Logger.Warn("dbaccess: revoke temporary credential failed, will retry",
 				slog.String("credential_id", c.ID), slog.String("database", c.Database), slog.String("error", err.Error()))
 			if rerr := s.Store.ReleaseTempCredential(ctx, c.ID); rerr != nil && !errors.Is(rerr, context.Canceled) {

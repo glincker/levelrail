@@ -10,7 +10,8 @@
     "fine": "The owner already matches the user the app runs as.",
     "done": "Owner changed and the app is starting again.",
     "undo": "Undo",
-    "undoPlan": "Give the files back to {{uid}}:{{gid}}."
+    "undoPlan": "Give the files back to {{uid}}:{{gid}}.",
+    "mixed": "The files have several owners, so undo could not restore them. Use the command line with --allow-mixed to change them anyway."
   },
   "platform": {
     "failed": "Could not check the CPU type",

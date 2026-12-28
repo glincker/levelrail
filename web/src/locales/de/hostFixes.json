@@ -10,7 +10,8 @@
     "fine": "Der Besitzer passt bereits zum Benutzer der App.",
     "done": "Besitzer geändert, die App startet wieder.",
     "undo": "Rückgängig",
-    "undoPlan": "Die Dateien wieder an {{uid}}:{{gid}} übergeben."
+    "undoPlan": "Die Dateien wieder an {{uid}}:{{gid}} übergeben.",
+    "mixed": "Die Dateien haben mehrere Eigentümer, daher könnte Rückgängig sie nicht wiederherstellen. Mit --allow-mixed in der Befehlszeile geht es trotzdem."
   },
   "platform": {
     "failed": "Der CPU-Typ konnte nicht geprüft werden",

@@ -10,7 +10,8 @@
     "fine": "El propietario ya coincide con el usuario de la aplicación.",
     "done": "Propietario cambiado, la aplicación se está iniciando.",
     "undo": "Deshacer",
-    "undoPlan": "Devolver los archivos a {{uid}}:{{gid}}."
+    "undoPlan": "Devolver los archivos a {{uid}}:{{gid}}.",
+    "mixed": "Los archivos tienen varios propietarios, por lo que deshacer no podría restaurarlos. Usa la línea de comandos con --allow-mixed para cambiarlos de todos modos."
   },
   "platform": {
     "failed": "No se pudo comprobar el tipo de CPU",

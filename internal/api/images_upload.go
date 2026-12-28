@@ -12,12 +12,17 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path"
+	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/distribution/reference"
 
+	"github.com/glincker/levelrail/internal/diskfree"
+	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -41,8 +46,16 @@ type imageUploadConflict struct {
 	Existing []string `json:"existing"`
 }
 
-// readImageTags returns the repo tags named by the archive's manifest, gzipped or not.
-func readImageTags(r io.Reader) ([]string, error) {
+// Files that name images. Engines differ in which one they read and in which copy wins.
+const (
+	imageIndexName        = "index.json"
+	imageRepositoriesName = "repositories"
+)
+
+// readImageTags returns the repo tags named by the archive's manifest, gzipped or not. It reads the whole
+// archive and refuses one whose naming files repeat or name other images, because the engine may
+// use another of them. More than maxUnpacked bytes are refused.
+func readImageTags(ctx context.Context, r io.Reader, maxUnpacked int64) ([]string, error) {
 	br := bufio.NewReader(r)
 	var src io.Reader = br
 	if magic, err := br.Peek(2); err == nil && magic[0] == 0x1f && magic[1] == 0x8b {
@@ -53,41 +66,158 @@ func readImageTags(r io.Reader) ([]string, error) {
 		defer func() { _ = gz.Close() }()
 		src = gz
 	}
-	tr := tar.NewReader(src)
+	tr := tar.NewReader(&unpackLimit{ctx: ctx, r: src, left: maxUnpacked})
+	named := map[string][]byte{}
 	for {
 		h, err := tr.Next()
-		if err != nil {
-			return nil, errNotImageTar
+		if errors.Is(err, io.EOF) {
+			break
 		}
-		if strings.TrimPrefix(h.Name, "./") != imageManifestName {
+		if err != nil {
+			return nil, imageTarError(ctx, err)
+		}
+		name := path.Clean("/" + h.Name)[1:]
+		switch path.Base(name) {
+		case imageManifestName, imageIndexName, imageRepositoriesName:
+		default:
 			continue
 		}
-		var manifest []struct {
-			RepoTags []string `json:"RepoTags"`
-		}
-		raw, err := io.ReadAll(io.LimitReader(tr, imageManifestMax))
-		if err == nil {
-			err = json.Unmarshal(raw, &manifest)
-		}
-		if err != nil {
+		// A copy in a folder or behind a link could still land on the real name.
+		if _, again := named[name]; again || strings.Contains(name, "/") || h.Typeflag != tar.TypeReg || h.Size > imageManifestMax {
 			return nil, errNotImageTar
 		}
-		var tags []string
-		for _, m := range manifest {
-			for _, t := range m.RepoTags {
-				if _, err := reference.ParseNormalizedNamed(t); err != nil {
-					return nil, errNotImageTar
-				}
-				if !slices.Contains(tags, t) {
-					tags = append(tags, t)
-				}
+		raw, err := io.ReadAll(tr)
+		if err != nil {
+			return nil, imageTarError(ctx, err)
+		}
+		named[name] = raw
+	}
+	tags, err := manifestTags(named[imageManifestName])
+	if err != nil {
+		return nil, err
+	}
+	for _, other := range otherImageNames(named) {
+		if !slices.ContainsFunc(tags, func(t string) bool { return fullRef(t) == fullRef(other) }) {
+			return nil, errNotImageTar
+		}
+	}
+	return tags, nil
+}
+
+func imageTarError(ctx context.Context, err error) error {
+	if errors.Is(err, errImageUnpacksTooLarge) || ctx.Err() != nil {
+		return err
+	}
+	return errNotImageTar
+}
+
+func manifestTags(raw []byte) ([]string, error) {
+	var manifest []struct {
+		RepoTags []string `json:"RepoTags"`
+	}
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		return nil, errNotImageTar
+	}
+	var tags []string
+	for _, m := range manifest {
+		for _, t := range m.RepoTags {
+			if fullRef(t) == "" {
+				return nil, errNotImageTar
+			}
+			if !slices.Contains(tags, t) {
+				tags = append(tags, t)
 			}
 		}
-		if len(tags) == 0 || len(tags) > imageMaxTags {
-			return nil, errNotImageTar
-		}
-		return tags, nil
 	}
+	if len(tags) == 0 || len(tags) > imageMaxTags {
+		return nil, errNotImageTar
+	}
+	return tags, nil
+}
+
+// otherImageNames are the names index.json and repositories give. One that cannot be read is
+// returned as "", which matches no tag.
+func otherImageNames(named map[string][]byte) []string {
+	var out []string
+	if raw, ok := named[imageIndexName]; ok {
+		var index struct {
+			Manifests []struct {
+				Annotations map[string]string `json:"annotations"`
+			} `json:"manifests"`
+		}
+		if json.Unmarshal(raw, &index) != nil {
+			return []string{""}
+		}
+		for _, m := range index.Manifests {
+			name, ok := m.Annotations["io.containerd.image.name"]
+			if !ok {
+				// Alone, this is taken as the image name; docker save writes only the tag here.
+				name, ok = m.Annotations["org.opencontainers.image.ref.name"]
+			}
+			if ok {
+				out = append(out, name)
+			}
+		}
+	}
+	if raw, ok := named[imageRepositoriesName]; ok {
+		var repos map[string]map[string]string
+		if json.Unmarshal(raw, &repos) != nil {
+			return []string{""}
+		}
+		for repo, tags := range repos {
+			for tag := range tags {
+				out = append(out, repo+":"+tag)
+			}
+		}
+	}
+	return out
+}
+
+// fullRef is ref with its registry and tag written out, or "" when it is not valid.
+func fullRef(ref string) string {
+	named, err := reference.ParseNormalizedNamed(ref)
+	if err != nil {
+		return ""
+	}
+	return reference.TagNameOnly(named).String()
+}
+
+var errImageUnpacksTooLarge = errors.New("the image unpacks to more data than this server can hold")
+
+// unpackLimit stops a small archive from unpacking without end.
+type unpackLimit struct {
+	ctx  context.Context
+	r    io.Reader
+	left int64
+}
+
+func (u *unpackLimit) Read(p []byte) (int, error) {
+	if err := u.ctx.Err(); err != nil {
+		return 0, err
+	}
+	n, err := u.r.Read(p)
+	if u.left -= int64(n); u.left < 0 {
+		return 0, errImageUnpacksTooLarge
+	}
+	return n, err
+}
+
+// imageUploadMu allows one upload at a time, so parallel uploads cannot fill the disk together.
+var imageUploadMu sync.Mutex
+
+const imageSpoolPattern = ".image-upload-*.tar"
+
+// openImageSpool creates the spool file in dir. The caller holds imageUploadMu, so any other
+// spool file there was left by a crash.
+func openImageSpool(dir string) (*os.File, error) {
+	old, err := filepath.Glob(filepath.Join(dir, imageSpoolPattern))
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range old {
+		_ = os.Remove(f)
+	}
+	return os.CreateTemp(dir, imageSpoolPattern)
 }
 
 // refRepo is the repository part of a tagged ref.
@@ -121,7 +251,19 @@ func (rt *Router) handleUploadImage(w http.ResponseWriter, r *http.Request) {
 	_ = rc.SetReadDeadline(deadline)
 	_ = rc.SetWriteDeadline(deadline)
 
-	spool, err := os.CreateTemp("", "image-upload-*.tar")
+	if !imageUploadMu.TryLock() {
+		writeError(w, http.StatusTooManyRequests, "another image upload is running; wait for it to finish")
+		return
+	}
+	defer imageUploadMu.Unlock()
+	if rt.refuseLowDisk(w, diskguard.OpPull) {
+		return
+	}
+	dir := rt.dataDir
+	if dir == "" {
+		dir = os.TempDir()
+	}
+	spool, err := openImageSpool(dir)
 	if err != nil {
 		rt.internalError(w, "api: image upload: create spool file", err)
 		return
@@ -130,6 +272,18 @@ func (rt *Router) handleUploadImage(w http.ResponseWriter, r *http.Request) {
 		_ = spool.Close()
 		_ = os.Remove(spool.Name())
 	}()
+	need := r.ContentLength
+	if need < 0 {
+		need = limit
+	}
+	unpacked := limit
+	if info, err := diskfree.Stat(dir); err == nil {
+		if info.Free < need {
+			writeError(w, http.StatusInsufficientStorage, "there is not enough free disk space for this upload; free up space, or send the size with the upload if it is smaller")
+			return
+		}
+		unpacked = max(limit, info.Free)
+	}
 	if _, err := io.Copy(spool, http.MaxBytesReader(w, r.Body, limit)); err != nil {
 		var tooBig *http.MaxBytesError
 		if errors.As(err, &tooBig) {
@@ -143,9 +297,15 @@ func (rt *Router) handleUploadImage(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: image upload: rewind", err)
 		return
 	}
-	tags, err := readImageTags(spool)
+	scanCtx, cancel := context.WithDeadline(ctx, deadline)
+	defer cancel()
+	tags, err := readImageTags(scanCtx, spool, unpacked)
+	if errors.Is(err, errImageUnpacksTooLarge) {
+		writeError(w, http.StatusRequestEntityTooLarge, err.Error())
+		return
+	}
 	if err != nil {
-		writeError(w, http.StatusBadRequest, "send a docker save tar whose images have tags")
+		writeError(w, http.StatusBadRequest, "send a docker save tar whose images have tags and whose files agree on them")
 		return
 	}
 	for _, tag := range tags {

@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/mongoauth"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -53,7 +54,7 @@ q "$` + prefix + `_DATABASE" -e "SELECT CONCAT('views,routines,triggers,events='
 }
 
 // mongo authenticates inside the script, so the password stays out of the argument list.
-const mongoAuthJS = `db.getSiblingDB("admin").auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD); `
+const mongoAuthJS = mongoauth.RootJS
 
 const mongoBlockersJS = mongoAuthJS + `db.getSiblingDB("admin").system.users.find().forEach(function (u) { if (u.user !== process.env.MONGO_INITDB_ROOT_USERNAME) print("user " + u.user) })`
 

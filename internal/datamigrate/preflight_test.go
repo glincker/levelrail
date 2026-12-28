@@ -131,3 +131,15 @@ func TestSourceCommandsAreReadOnly(t *testing.T) {
 		t.Error("per-database inventory lacks the read-only session option")
 	}
 }
+
+func TestMongoCommandsKeepThePasswordOffTheCommandLine(t *testing.T) {
+	for i, build := range []func(string) ([]string, error){DumpCommand, SourceCountCommand, InventoryListCommand, TargetCountCommand} {
+		c, err := build(EngineMongoDB)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(c[2], "--password") || !strings.Contains(c[2], "PASSWORD") {
+			t.Errorf("command %d must sign in without a password argument:\n%s", i, c[2])
+		}
+	}
+}

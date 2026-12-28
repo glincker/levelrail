@@ -28,12 +28,16 @@ type volumeOwnerResource struct {
 	PreviousUID  int    `json:"previous_uid"`
 	PreviousGID  int    `json:"previous_gid"`
 	RestartError string `json:"restart_error,omitempty"`
+	// MixedOwners is true when undo could only give every file back to one owner.
+	MixedOwners bool `json:"mixed_owners,omitempty"`
 }
 
 type volumeOwnerRequest struct {
 	UID     *int `json:"uid,omitempty"`
 	GID     *int `json:"gid,omitempty"`
 	Confirm bool `json:"confirm"`
+	// AllowMixed accepts that the owners of a volume with several cannot be restored.
+	AllowMixed bool `json:"allow_mixed,omitempty"`
 }
 
 type volumeOwnerTarget struct {
@@ -84,7 +88,7 @@ func planVolumeOwner(ctx context.Context, t volumeOwnerTarget, uid, gid *int) (v
 	}
 	res := volumeOwnerResource{
 		App: t.app, Volume: t.volume, UID: cur.UID, GID: cur.GID, Files: cur.Files, Truncated: cur.Truncated,
-		PreviousUID: cur.UID, PreviousGID: cur.GID,
+		PreviousUID: cur.UID, PreviousGID: cur.GID, MixedOwners: cur.Mixed,
 	}
 	if uid != nil && gid != nil {
 		res.TargetUID, res.TargetGID = *uid, *gid
@@ -155,6 +159,11 @@ func (rt *Router) handleVolumeOwnerApply(w http.ResponseWriter, r *http.Request)
 	}
 	if !res.NeedsChange {
 		writeJSON(w, http.StatusOK, res)
+		return
+	}
+	if res.MixedOwners && !req.AllowMixed {
+		writeCodedError(w, http.StatusConflict, "mixed_owners",
+			"files in this volume have different owners, and undo could not restore them; send allow_mixed (CLI: --allow-mixed) to give every file one owner anyway")
 		return
 	}
 	ctx := context.WithoutCancel(r.Context())
