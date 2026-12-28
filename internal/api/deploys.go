@@ -491,8 +491,10 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 		return store.DesiredService{}, err
 	}
 	// A rollback is the way out of a bad release, so no gate may hold it.
+	var gate *gateAnswer
 	if !opts.rollback && !opts.claimedRollback {
-		if err := rt.checkExternalGate(ctx, existing.Name, "", image, ""); err != nil {
+		var err error
+		if gate, err = rt.askExternalGate(ctx, existing.Name, "", image, ""); err != nil {
 			return store.DesiredService{}, err
 		}
 	}
@@ -507,13 +509,21 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	if opts.claimedRollback {
 		trigger.KnownGood = func(ctx context.Context, digest string) bool { return rt.ranBefore(ctx, existing.Name, digest) }
 	}
-	if opts.attemptID != nil {
-		trigger.Store = attemptRecordingStore{deployTriggerImageStore{rt}, opts.attemptID}
+	// The gate was asked before the attempt existed, so its timeline step is written afterwards.
+	attemptID := opts.attemptID
+	if attemptID == nil && gate != nil {
+		attemptID = new(string)
+	}
+	if attemptID != nil {
+		trigger.Store = attemptRecordingStore{deployTriggerImageStore{rt}, attemptID}
 	}
 	if opts.source != "" {
 		trigger.Source = opts.source
 	}
 	updated, err := trigger.Deploy(ctx, existing, image)
+	if gate != nil && attemptID != nil {
+		rt.traceExternalGate(ctx, *attemptID, *gate)
+	}
 	if err != nil {
 		return store.DesiredService{}, err
 	}

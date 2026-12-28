@@ -17,7 +17,8 @@
     "scheduled": {
       "reboot": "Há uma reinicialização agendada para {{at}}.",
       "shutdown": "Há um desligamento agendado para {{at}}."
-    }
+    },
+    "skipBackup": "Reiniciar sem o backup de segurança de patches"
   },
   "ssh": {
     "title": "Login SSH com senha",

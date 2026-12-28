@@ -53,6 +53,8 @@
     "allRead": "No hay elementos sin leer"
   },
   "items": {
+    "cloudReconnectTitle": "Hay que volver a conectar la unidad {{name}}",
+    "cloudReconnectDetail": "El inicio de sesión caducó o fue revocado. Vuelve a conectarla antes de la próxima copia.",
     "pluginDownTitle": "El plugin {{name}} está caído",
     "pluginDownDetail": "Está activado pero no se ejecuta porque falló su última comprobación.",
     "pluginKeyTitle": "El plugin {{name}} está firmado con una clave en la que ya no confías",

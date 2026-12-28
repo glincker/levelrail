@@ -5,6 +5,7 @@ export type NotesKindPath = 'apps' | 'databases'
 
 export interface ResourceNotes {
   description: string
+  owner?: string
   notes: string
   updated_by?: string
   updated_at?: string
@@ -43,7 +44,11 @@ export function useSetResourceNotes(path: NotesKindPath, name: string) {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: async (body: { description: string; notes: string }) => {
+    mutationFn: async (body: {
+      description: string
+      owner: string
+      notes: string
+    }) => {
       const res = await fetch(notesUrl(path, name), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },

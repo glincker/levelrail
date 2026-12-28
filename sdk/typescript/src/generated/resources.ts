@@ -327,6 +327,8 @@ export function createResources(op: Bind) {
       cancelScheduledTaskRun: op("handleCancelScheduledTaskRun"),
       /** Capture Preview Requires `write`. POST /api/v1/apps/{name}/preview/capture */
       capturePreview: op("handleCapturePreview"),
+      /** Tests one database connection by logging in from a helper on the app's own network. Requires `write`. POST /api/v1/apps/{name}/connections/{env_var}/test */
+      checkAppConnection: op("handleCheckAppConnection"),
       /** Check App Exposure Requires `read`. POST /api/v1/apps/{name}/exposure/check */
       checkAppExposure: op("handleCheckAppExposure"),
       /** Mount the app's shares on its node now and record whether each one works. Requires `write:sensitive`. POST /api/v1/apps/{name}/shares/check */

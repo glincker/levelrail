@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -99,7 +100,8 @@ func parsePagesSourceURL(raw string) (*url.URL, *sourceURLError) {
 }
 
 // downloadPagesSource fetches the archive into a spool file capped by APP_PAGES_URL_MAX_MB.
-func (rt *Router) downloadPagesSource(ctx context.Context, u *url.URL) (*os.File, *sourceURLError) {
+// header is extra request headers; Go drops Authorization on a redirect to another host.
+func (rt *Router) downloadPagesSource(ctx context.Context, u *url.URL, header ...http.Header) (*os.File, *sourceURLError) {
 	limit := envInt64Positive(EnvPagesURLMaxMB, defaultPagesURLMaxMB) << 20
 	if used, uerr := rt.uploadStore().Usage(); uerr == nil && used+limit > envInt64Positive(EnvPagesURLStoreMaxMB, defaultPagesURLStoreMaxMB)<<20 {
 		return nil, &sourceURLError{http.StatusInsufficientStorage, "source storage is full, retry later"}
@@ -125,6 +127,9 @@ func (rt *Router) downloadPagesSource(ctx context.Context, u *url.URL) (*os.File
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
 		return nil, badSourceURL("source_url is not a valid URL")
+	}
+	for _, h := range header {
+		maps.Copy(req.Header, h)
 	}
 	resp, err := c.Do(req) //nolint:gosec // caller-supplied URL, sent through the SSRF-guarded client
 	if err != nil {

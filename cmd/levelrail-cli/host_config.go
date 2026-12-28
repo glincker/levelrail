@@ -18,6 +18,8 @@ func runHostConfig(prog string, args []string, stdout, stderr io.Writer, lookupE
 	name := "host-config " + sub
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, name, "print the result as JSON to stdout", stderr)
 	var confirm, otp string
+	var safe bool
+	fs.BoolVar(&safe, "safe", false, "preview: print only the lines of a redacted file that can be copied by hand")
 	fs.StringVar(&confirm, "confirm", "", "repeat the file path to restore it")
 	fs.StringVar(&otp, "otp", "", "authenticator code, needed to restore")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, hostConfigUsage(prog)) }
@@ -63,6 +65,12 @@ func runHostConfig(prog string, args []string, stdout, stderr io.Writer, lookupE
 		var out apiclient.HostConfigPreview
 		out, err = client.PreviewHostConfigRestore(ctx, fs.Arg(0), fs.Arg(1))
 		result, human = out, func() {
+			if safe {
+				for _, l := range out.SafeLines {
+					_, _ = fmt.Fprintln(stdout, l)
+				}
+				return
+			}
 			for _, l := range out.Lines {
 				_, _ = fmt.Fprintf(stdout, "%s %s\n", l.Op, l.Text)
 			}
@@ -86,7 +94,7 @@ func hostConfigUsage(prog string) string {
   %[1]s host-config list
   %[1]s host-config capture
   %[1]s host-config files <snapshot>
-  %[1]s host-config preview <snapshot> <path>
+  %[1]s host-config preview <snapshot> <path> [--safe]
   %[1]s host-config restore <snapshot> <path> --confirm PATH --otp CODE
 `, prog)
 }

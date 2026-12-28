@@ -56,6 +56,37 @@ export function useCreateSnapshot(volume: string) {
   })
 }
 
+export interface PrunePlan {
+  snapshots: string[]
+  replaced: string[]
+}
+
+export function usePrunePreview(volume: string, keep: number) {
+  return useQuery({
+    queryKey: [...key(volume), 'prune', keep],
+    queryFn: ({ signal }) =>
+      apiRequest<PrunePlan>(`${path(volume)}/prune?keep=${keep}`, {
+        signal,
+        fallbackMessage: 'preview cleanup failed',
+      }),
+    enabled: keep > 0,
+    retry: false,
+    gcTime: 0,
+  })
+}
+
+export function usePrune(volume: string) {
+  return useApiMutation({
+    fn: ({ keep, plan }: { keep: number; plan: PrunePlan }) =>
+      apiRequest(`${path(volume)}/prune`, {
+        method: 'POST',
+        body: { confirm: volume, keep, ...plan },
+        fallbackMessage: 'cleanup failed',
+      }),
+    invalidate: [key(volume)],
+  })
+}
+
 export function useRollback(volume: string) {
   return useApiMutation({
     fn: ({ snapshot, destroys }: { snapshot: string; destroys: string[] }) =>

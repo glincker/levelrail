@@ -22,6 +22,18 @@
   "stopTimeout": { "label": "Stop timeout (s)", "hint": "Up to {{max}}." },
   "pids": { "label": "Process limit", "hint": "Up to {{max}}." },
   "init": { "label": "Init process", "hint": "Run a minimal init as PID 1." },
+  "stopSignal": { "label": "Stop signal", "hint": "Such as SIGINT. Empty uses the image default." },
+  "memory": { "label": "Memory reservation", "hint": "A soft minimum such as 128m." },
+  "cpuShares": { "label": "CPU shares", "hint": "Relative weight, 2 to 1024." },
+  "logging": {
+    "label": "Container logs",
+    "hint": "Rotation for the log driver.",
+    "defaultDriver": "Default driver",
+    "maxSize": "Max size",
+    "maxFiles": "Max files"
+  },
+  "tty": { "label": "Allocate a terminal (TTY)" },
+  "localOnly": "Stop signal, TTY, logs, memory reservation and CPU shares apply on the control plane server only.",
   "badUlimit": "Use name=soft or name=soft:hard on each line.",
   "badSysctl": "Use key=value on each line.",
   "save": "Save",

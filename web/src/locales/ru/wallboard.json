@@ -17,5 +17,6 @@
   "apps": "Приложения",
   "backups": "Резервные копии",
   "count_few": "{{count}} ссылки",
-  "count_many": "{{count}} ссылок"
+  "count_many": "{{count}} ссылок",
+  "alerts": "Активные оповещения"
 }

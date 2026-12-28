@@ -9,6 +9,10 @@ export interface EnvCodeScan {
   truncated: boolean
   missing: { key: string; file: string; line: number; secret: boolean }[]
   unused: { key: string; kind: 'plain' | 'secret' | 'database' | 'vault' }[]
+  inherited?: {
+    key: string
+    source: 'organization' | 'project' | 'environment'
+  }[]
 }
 
 export type EnvCodeFix =

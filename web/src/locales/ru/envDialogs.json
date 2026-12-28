@@ -32,6 +32,8 @@
     "scheduledTasks_few": "{{count}} задачи по расписанию",
     "scheduledTasks_many": "{{count}} задач по расписанию",
     "scheduledTasks_other": "{{count}} задач по расписанию",
+    "armTasks": "Запускать задачи по расписанию в новом окружении",
+    "armTasksHint": "Если не отмечено, они копируются приостановленными.",
     "appNewName": "Новое имя для {{app}}",
     "appDomains": "Домены для {{app}}",
     "domainsPlaceholder": "новые домены через запятую",

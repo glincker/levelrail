@@ -64,12 +64,15 @@ type SqliteTable struct {
 	PrimaryKey  []string           `json:"primary_key,omitempty"`
 	Indexes     []SqliteIndex      `json:"indexes,omitempty"`
 	ForeignKeys []SqliteForeignKey `json:"foreign_keys,omitempty"`
+	skipped     []string
 }
 
 // SqlitePlan is what a move would create, and what it would leave behind.
 type SqlitePlan struct {
 	Tables   []SqliteTable `json:"tables"`
 	Warnings []string      `json:"warnings,omitempty"`
+	// LeftoverSQL recreates by hand what is not moved.
+	LeftoverSQL string `json:"leftover_sql,omitempty"`
 }
 
 // SqliteSource is a helper holding a consistent snapshot of one database file in a volume.
@@ -198,13 +201,22 @@ func (s *SqliteSource) Plan(ctx context.Context) (SqlitePlan, error) {
 		return SqlitePlan{}, err
 	}
 	plan := SqlitePlan{Tables: []SqliteTable{}}
+	indexSQL := map[string]string{}
+	for _, o := range objects {
+		if o.Type == "index" {
+			indexSQL[o.Name] = o.SQL
+		}
+	}
+	var leftover []sqliteLeftover
 	for _, o := range objects {
 		switch {
 		case o.Type == "trigger" || o.Type == "view":
 			plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s %q is not moved: recreate it by hand", o.Type, o.Name))
+			leftover = append(leftover, sqliteLeftover{kind: o.Type, name: o.Name, sql: o.SQL})
 		case o.Type != "table":
 		case strings.HasPrefix(strings.ToUpper(o.SQL), "CREATE VIRTUAL"):
 			plan.Warnings = append(plan.Warnings, fmt.Sprintf("virtual table %q is not moved", o.Name))
+			leftover = append(leftover, sqliteLeftover{kind: "virtual table", name: o.Name, sql: o.SQL})
 		default:
 			if len(plan.Tables) >= sqliteMaxTables {
 				return SqlitePlan{}, fmt.Errorf("datamigrate: more than %d tables", sqliteMaxTables)
@@ -215,11 +227,15 @@ func (s *SqliteSource) Plan(ctx context.Context) (SqlitePlan, error) {
 			}
 			plan.Tables = append(plan.Tables, t)
 			plan.Warnings = append(plan.Warnings, warns...)
+			for _, name := range t.skipped {
+				leftover = append(leftover, sqliteLeftover{kind: "index", name: name, sql: indexSQL[name]})
+			}
 		}
 	}
 	if len(plan.Tables) == 0 {
 		return SqlitePlan{}, errors.New("datamigrate: the file has no tables")
 	}
+	plan.LeftoverSQL = sqliteLeftoverSQL(leftover)
 	return plan, nil
 }
 
@@ -280,11 +296,11 @@ func (s *SqliteSource) table(ctx context.Context, name string) (SqliteTable, []s
 			}
 		}
 	}
-	idx, iw, err := s.indexes(ctx, name)
+	idx, skipped, iw, err := s.indexes(ctx, name)
 	if err != nil {
 		return t, nil, err
 	}
-	t.Indexes, warns = idx, append(warns, iw...)
+	t.Indexes, t.skipped, warns = idx, skipped, append(warns, iw...)
 	if t.ForeignKeys, err = s.foreignKeys(ctx, name); err != nil {
 		return t, nil, err
 	}
@@ -374,7 +390,7 @@ func postgresDefault(def, pgType string) (string, bool) {
 	return "", false
 }
 
-func (s *SqliteSource) indexes(ctx context.Context, table string) ([]SqliteIndex, []string, error) {
+func (s *SqliteSource) indexes(ctx context.Context, table string) ([]SqliteIndex, []string, []string, error) {
 	var list []struct {
 		Name    string `json:"name"`
 		Unique  int    `json:"unique"`
@@ -382,10 +398,10 @@ func (s *SqliteSource) indexes(ctx context.Context, table string) ([]SqliteIndex
 		Partial int    `json:"partial"`
 	}
 	if err := s.query(ctx, "SELECT * FROM pragma_index_list("+sqliteLiteral(table)+")", &list); err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	var out []SqliteIndex
-	var warns []string
+	var skipped, warns []string
 	for _, i := range list {
 		if i.Origin == "pk" {
 			continue
@@ -394,7 +410,7 @@ func (s *SqliteSource) indexes(ctx context.Context, table string) ([]SqliteIndex
 			Name *string `json:"name"`
 		}
 		if err := s.query(ctx, "SELECT name FROM pragma_index_info("+sqliteLiteral(i.Name)+") ORDER BY seqno", &cols); err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		ix := SqliteIndex{Name: i.Name, Unique: i.Unique != 0}
 		for _, c := range cols {
@@ -404,11 +420,12 @@ func (s *SqliteSource) indexes(ctx context.Context, table string) ([]SqliteIndex
 		}
 		if i.Partial != 0 || len(ix.Columns) == 0 || len(ix.Columns) != len(cols) {
 			warns = append(warns, fmt.Sprintf("index %q is partial or on an expression and is not moved", i.Name))
+			skipped = append(skipped, i.Name)
 			continue
 		}
 		out = append(out, ix)
 	}
-	return out, warns, nil
+	return out, skipped, warns, nil
 }
 
 func (s *SqliteSource) foreignKeys(ctx context.Context, table string) ([]SqliteForeignKey, error) {

@@ -7,7 +7,7 @@ export const Route = createFileRoute('/wallboard')({
 })
 
 const GOOD = ['ready', 'running', 'succeeded', 'asleep']
-const BAD = ['failing', 'failed', 'unreachable', 'offline']
+const BAD = ['failing', 'failed', 'unreachable', 'offline', 'critical']
 
 function Group({
   title,
@@ -19,7 +19,7 @@ function Group({
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((i) => (
           <li
-            key={i.name}
+            key={`${i.name}-${i.state}`}
             className={`rounded-lg border p-3 ${
               BAD.includes(i.state)
                 ? 'text-tone-danger border-current'
@@ -61,6 +61,9 @@ function WallboardPage() {
         })}
         {isError ? ` ${t('stale')}` : ''}
       </p>
+      {data.alerts?.length ? (
+        <Group title={t('alerts')} items={data.alerts} />
+      ) : null}
       <Group title={t('servers')} items={data.servers} />
       <Group title={t('apps')} items={data.apps} />
       <Group title={t('backups')} items={data.backups} />

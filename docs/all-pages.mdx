@@ -532,6 +532,11 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Migrate from Vercel to Levelrail](/migrate-from-vercel): Move one Vercel project to Levelrail with a dry run, deploy it from your folder, check it, then switch DNS yourself. Vercel is left untouched.
 - [Migrate from Netlify to Levelrail](/migrate-from-netlify): Move a Netlify site to Levelrail: read netlify.toml, deploy the built site, check redirects and headers, then switch DNS.
 - [Migrate from Cloud Run to Levelrail](/migrate-from-cloud-run): Move a Cloud Run service to Levelrail: export its YAML, run the same image, copy secrets and Cloud SQL data, then switch DNS.
+- [Migrate from Fly.io to Levelrail](/migrate-from-fly): Read the apps of a Fly.io organization through its API, review a dry run, then create them on Levelrail.
+- [Migrate from DigitalOcean App Platform to Levelrail](/migrate-from-digitalocean): Read DigitalOcean App Platform apps through the API or a connected cloud account, then create them on Levelrail.
+- [Migrate from AWS ECS to Levelrail](/migrate-from-ecs): Turn pasted ECS task definitions into Levelrail apps. The importer reads a file and never calls AWS.
+- [Migrate from Easypanel to Levelrail](/migrate-from-easypanel): Turn an Easypanel project export, or a docker inspect snapshot of the host, into Levelrail apps and databases.
+- [Migrate from Nomad to Levelrail](/migrate-from-nomad): Turn Nomad job JSON into Levelrail apps and databases. The importer reads a file and never calls Nomad.
 - [Migrate from Kubernetes to Levelrail](/import-kubernetes): Convert Kubernetes YAML into Levelrail apps with import k8s. Text only: nothing is fetched, executed or sent to a cluster.
 
 ### Same server and SSH
@@ -568,8 +573,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
 - [Security runtime settings](/runtime-settings-security): The 313 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 - [Networking runtime settings](/runtime-settings-networking): The 298 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
-- [Deploys runtime settings](/runtime-settings-deploys): The 677 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 592 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Deploys runtime settings](/runtime-settings-deploys): The 679 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 595 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 - [Data retention runtime settings](/runtime-settings-data-retention): The 158 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 - [Experimental runtime settings](/runtime-settings-experimental): The 97 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.

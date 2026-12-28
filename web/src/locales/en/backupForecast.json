@@ -4,6 +4,8 @@
   "hide": "Hide",
   "target": "Backup target",
   "keep": "What if I keep only N",
+  "capacity": "Capacity in GB",
+  "untilFull": "Full in about {{days}} days at this rate.",
   "now": "Now {{size}}, about {{price}} per month",
   "collecting": "A forecast needs a week of samples. {{days}} days so far.",
   "inDays": "In {{days}} days: {{size}}, about {{price}} per month",

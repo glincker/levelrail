@@ -327,7 +327,8 @@
     "confirmOthers": "Dies ändert auch anderes als {{name}}. Auch diese Änderungen anwenden?",
     "confirmApply": "Alle Änderungen anwenden",
     "previewAgain": "Erneut prüfen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "loadCurrent": "Aktuelle App-Datei bearbeiten"
   },
   "iacHelp": {
     "hint": "Klicken Sie auf einen Schlüssel, um zu sehen, was er bewirkt.",

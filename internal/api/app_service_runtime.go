@@ -27,7 +27,7 @@ const (
 
 // editableRuntimeKeys is what this endpoint may change. Keys outside it
 // (shm_size, read_only, cap_drop) stay as the app spec set them.
-var editableRuntimeKeys = []string{"dns", "extra_hosts", "init", "pids_limit", "stop_timeout", "sysctls", "tmpfs", "ulimits", "volume_overlap"}
+var editableRuntimeKeys = []string{"cpu_shares", "dns", "extra_hosts", "init", "logging", "mem_reservation", "pids_limit", "stop_signal", "stop_timeout", "sysctls", "tmpfs", "tty", "ulimits", "volume_overlap"}
 
 // neverRuntimeKeys widen the container's reach into the host and are named in the refusal.
 var neverRuntimeKeys = map[string]bool{"cap_add": true, "privileged": true, "devices": true, "security_opt": true}
@@ -178,7 +178,10 @@ func mergeServiceRuntime(svc *store.DesiredService, raw map[string]json.RawMessa
 	// PUT replaces the editable keys; the ones the spec owns carry over.
 	next := spec.RuntimeOptions{}
 	if svc.Runtime != nil {
-		next = spec.RuntimeOptions{ShmSize: svc.Runtime.ShmSize, ReadOnly: svc.Runtime.ReadOnly, CapDrop: svc.Runtime.CapDrop, CapAdd: svc.Runtime.CapAdd, NoNewPrivileges: svc.Runtime.NoNewPrivileges}
+		next = *svc.Runtime
+		for _, k := range editableRuntimeKeys {
+			_ = setRuntimeKey(&next, k, json.RawMessage("null"))
+		}
 	}
 	for key, val := range raw {
 		if !slices.Contains(editableRuntimeKeys, key) {
@@ -221,6 +224,16 @@ func mergeServiceRuntime(svc *store.DesiredService, raw map[string]json.RawMessa
 func setRuntimeKey(o *spec.RuntimeOptions, key string, val json.RawMessage) error {
 	var dst any
 	switch key {
+	case "cpu_shares":
+		o.CPUShares, dst = 0, &o.CPUShares
+	case "logging":
+		o.Logging, dst = nil, &o.Logging
+	case "mem_reservation":
+		o.MemoryReservation, dst = "", &o.MemoryReservation
+	case "stop_signal":
+		o.StopSignal, dst = "", &o.StopSignal
+	case "tty":
+		o.TTY, dst = false, &o.TTY
 	case "dns":
 		o.DNS, dst = nil, &o.DNS
 	case "extra_hosts":

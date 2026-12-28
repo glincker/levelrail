@@ -53,9 +53,19 @@ func (rt *Router) forgetConnection(w http.ResponseWriter, r *http.Request, servi
 		writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
 		return
 	}
-	if err := rt.secrets.SetValueGuarded(r.Context(), service, connectionSecretKey, "", false); err != nil {
+	if err := rt.deleteConnectionSecret(r.Context(), service); err != nil {
 		rt.internalError(w, "api: forget connection failed", err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// deleteConnectionSecret removes the stored credential; a store that cannot delete blanks it instead.
+func (rt *Router) deleteConnectionSecret(ctx context.Context, service string) error {
+	if del, ok := rt.secrets.(interface {
+		DeleteValue(ctx context.Context, serviceName, envKey string) error
+	}); ok {
+		return del.DeleteValue(ctx, service, connectionSecretKey)
+	}
+	return rt.secrets.SetValueGuarded(ctx, service, connectionSecretKey, "", false)
 }

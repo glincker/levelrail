@@ -28,6 +28,8 @@
     "scheduledTasks_one": "{{count}} tarefa agendada",
     "scheduledTasks_many": "{{count}} tarefas agendadas",
     "scheduledTasks_other": "{{count}} tarefas agendadas",
+    "armTasks": "Executar as tarefas agendadas no novo ambiente",
+    "armTasksHint": "Desmarcado, elas são copiadas pausadas.",
     "appNewName": "Novo nome para {{app}}",
     "appDomains": "Domínios para {{app}}",
     "domainsPlaceholder": "novos domínios, separados por vírgula",

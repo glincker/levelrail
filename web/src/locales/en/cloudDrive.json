@@ -1,4 +1,8 @@
 {
+  "rename": "Rename",
+  "renameSave": "Save name",
+  "reconnect": "Reconnect",
+  "reconnectTitle": "Reconnect {{name}}",
   "open": "Connect cloud drive",
   "title": "Connect a cloud drive",
   "subtitle": "Use Google Drive, Dropbox or OneDrive as a backup destination, with your own OAuth app.",

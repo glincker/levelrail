@@ -14,6 +14,7 @@ type SqliteMoveRequest struct {
 	Database string `json:"database,omitempty"`
 	EnvVar   string `json:"env_var,omitempty"`
 	Confirm  string `json:"confirm,omitempty"`
+	StopApp  bool   `json:"stop_app,omitempty"`
 }
 
 // SqliteMove is the state of an app's move.

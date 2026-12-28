@@ -1,4 +1,7 @@
 {
+  "developerStart": {
+    "reopen": "Entwickler-Einstieg: CLI, Apps, Previews und Agent einrichten"
+  },
   "page": {
     "title": "Erste Schritte",
     "subtitle": "Der schnellste Weg von einer frischen Installation zu einer ersten App, die live, gesichert und überwacht ist.",

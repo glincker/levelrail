@@ -372,6 +372,7 @@ func (s *bootState) startAlerting() {
 	runCostBudgets(ctx, apiRouter)
 	runAutoscaler(ctx, apiRouter, autoscale.IntervalFromEnv(autoscale.OSEnv))
 	alertingEngine.SetChanges(withLogSignatures(changes.New(db, db, db, logger), alertingFederator), alertDashboardLink())
+	alertingEngine.SetAppContext(db)
 	alertingEngine.SetActionLinks(s.actionLinks)
 	noiseControl := alerting.NewNoiseControl(alertNoiseConfig(logger, apiRouter.RuntimeSettings()), alertingDB, db, logger)
 	if runner := wireAnalysisHook(noiseControl, db, alertingFederator, alertingDB, logger); runner != nil {
@@ -718,6 +719,7 @@ func (s *bootState) startSchedulers() {
 	startLANDNS(ctx, logger, apiRouter)
 	startLANNames(ctx, logger, apiRouter)
 	apiRouter.StartCertRenewalWatch(ctx)
+	apiRouter.StartCloudTokenWatch(ctx)
 	apiRouter.StartCloudflareProtectRevert(ctx)
 	go func() {
 		if err := apiRouter.RunAppRestartScheduler(ctx, api.RestartScheduleTick()); err != nil && !errors.Is(err, context.Canceled) {

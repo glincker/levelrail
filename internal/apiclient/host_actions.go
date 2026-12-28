@@ -35,6 +35,7 @@ type HostActionRequest struct {
 	DelayMinutes int          `json:"delay_minutes,omitempty"`
 	LiveRestore  *bool        `json:"live_restore,omitempty"`
 	Nofile       int          `json:"nofile,omitempty"`
+	SkipBackup   bool         `json:"skip_backup,omitempty"`
 }
 
 // HostActionResult is a plan, or what was done.

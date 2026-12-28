@@ -17,7 +17,8 @@
     "scheduled": {
       "reboot": "Un redémarrage est prévu le {{at}}.",
       "shutdown": "Une extinction est prévue le {{at}}."
-    }
+    },
+    "skipBackup": "Redémarrer sans la sauvegarde de sécurité des correctifs"
   },
   "ssh": {
     "title": "Connexion SSH par mot de passe",

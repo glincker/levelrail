@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { useApiMutation } from './useApiMutation'
 
 export type DeviceConfigKind = 'opnsense' | 'mikrotik' | 'openwrt'
 
@@ -8,6 +9,8 @@ export interface DeviceConfigSource {
   name: string
   kind: DeviceConfigKind
   address: string
+  username?: string
+  fingerprint?: string
   last_run_at?: string
   last_error?: string
   change_unread: boolean
@@ -91,17 +94,20 @@ export function useDeviceConfigDiff(id: string, version: string | null) {
 }
 
 function useInvalidating<V, R>(fn: (v: V) => Promise<R>) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: fn,
-    onSettled: () => {
-      void client.invalidateQueries({ queryKey: keys.all })
-    },
+  return useApiMutation({
+    fn,
+    invalidate: [keys.all],
+    invalidateOnError: [keys.all],
   })
 }
 
 export const useAddDeviceConfig = () =>
   useInvalidating((req: NewDeviceConfig) => call(BASE, 'POST', req))
+
+export const useUpdateDeviceConfig = () =>
+  useInvalidating(({ id, req }: { id: string; req: NewDeviceConfig }) =>
+    call(deviceConfigPath(id), 'PUT', req),
+  )
 
 export const useRunDeviceConfig = () =>
   useInvalidating(

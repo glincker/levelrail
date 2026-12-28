@@ -17,7 +17,8 @@
     "scheduled": {
       "reboot": "已计划在 {{at}} 重启。",
       "shutdown": "已计划在 {{at}} 关机。"
-    }
+    },
+    "skipBackup": "跳过补丁安全备份直接重启"
   },
   "ssh": {
     "title": "SSH 密码登录",

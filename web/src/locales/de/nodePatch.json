@@ -40,7 +40,8 @@
     "rebootRequired": "Ein Neustart ist weiterhin erforderlich.",
     "after": "Nach dem Lauf ausstehend: {{total}} insgesamt, {{security}} Sicherheit",
     "output": "Ausgabe (Ende)",
-    "packages": "Pakete: {{names}}"
+    "packages": "Pakete: {{names}}",
+    "backingUp": "Datenbanken werden vor der Installation gesichert."
   },
   "dialog": {
     "title": "{{name}} aktualisieren",

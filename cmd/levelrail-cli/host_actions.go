@@ -60,10 +60,14 @@ func runHostActions(prog string, args []string, stdout, stderr io.Writer, lookup
 	verb := args[0]
 	var confirm, liveRestore string
 	var delay, nofile int
+	var skipBackup bool
 	setup := func(fs *flag.FlagSet) {
 		switch verb {
 		case "reboot", "shutdown":
 			fs.IntVar(&delay, "delay", 1, "minutes to wait, so the action can still be cancelled")
+			if verb == "reboot" {
+				fs.BoolVar(&skipBackup, "skip-backup", false, "restart without the patch safety backups")
+			}
 		case "docker":
 			fs.StringVar(&liveRestore, "live-restore", "", "on or off")
 			fs.IntVar(&nofile, "nofile", 0, "default open file limit for new containers")
@@ -82,7 +86,7 @@ func runHostActions(prog string, args []string, stdout, stderr io.Writer, lookup
 			st, err := c.GetHostActions(ctx)
 			return st, func() { printHostActions(stdout, st) }, err
 		}
-		req := apiclient.HostActionRequest{Confirm: confirm, DelayMinutes: delay, Nofile: nofile}
+		req := apiclient.HostActionRequest{Confirm: confirm, DelayMinutes: delay, Nofile: nofile, SkipBackup: skipBackup}
 		switch verb {
 		case "reboot", "shutdown":
 			req.Action = verb

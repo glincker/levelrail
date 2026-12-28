@@ -56,6 +56,7 @@ export interface PatchRun {
   apps_before?: string[]
   apps_down?: string[]
   apps_checking?: boolean
+  phase?: string
 }
 
 // Poll interval for a running patch run, from env with a safe fallback.

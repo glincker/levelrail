@@ -10,16 +10,25 @@ import (
 // runComposeMove previews, starts or reports a whole stack move.
 func runComposeMove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var node string
-	var dryRun bool
-	cmd, code, ok := parseComposeCmd(prog, "compose move", "compose move <app> [--node N [--dry-run]]   without --node: show the latest move", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var dryRun, cancel bool
+	cmd, code, ok := parseComposeCmd(prog, "compose move", "compose move <app> [--node N [--dry-run] | --cancel]   without flags: show the latest move", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&node, "node", "", "target node id")
 		fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
+		fs.BoolVar(&cancel, "cancel", false, "stop the running move and put the stack back")
 	})
 	if !ok {
 		return code
 	}
 	ctx, app := context.Background(), cmd.args[0]
 	switch {
+	case cancel:
+		m, err := cmd.client.CancelComposeMove(ctx, app)
+		if err != nil {
+			return reportError(stdout, stderr, cmd.json, fmt.Errorf("cancel stack move: %w", err))
+		}
+		return renderOrFail(stdout, stderr, cmd.of, m, func() {
+			_, _ = fmt.Fprintf(stdout, "cancelling, follow with: compose move %s\n", app)
+		})
 	case node == "":
 		m, err := cmd.client.GetComposeMove(ctx, app)
 		if err != nil {
@@ -39,6 +48,7 @@ func runComposeMove(prog string, args []string, stdout, stderr io.Writer, lookup
 			return reportError(stdout, stderr, cmd.json, fmt.Errorf("preview stack move: %w", err))
 		}
 		return renderOrFail(stdout, stderr, cmd.of, p, func() {
+			printComposeDatabaseLinks(stdout, p.DatabaseLinks)
 			for _, s := range p.Services {
 				state := "ok"
 				if s.Refusal != "" {

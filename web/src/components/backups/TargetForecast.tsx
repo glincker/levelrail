@@ -26,9 +26,11 @@ export function TargetForecast({
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState('')
   const [keep, setKeep] = useState('')
+  const [capacity, setCapacity] = useState('')
   const id = picked || (targets[0]?.id ?? '')
   const keepCount = Math.max(0, Math.floor(Number(keep) || 0))
-  const forecast = useBackupForecast(open ? id : '', keepCount)
+  const capacityGB = Math.max(0, Math.floor(Number(capacity) || 0))
+  const forecast = useBackupForecast(open ? id : '', keepCount, capacityGB)
   const data = forecast.data
 
   return (
@@ -80,6 +82,17 @@ export function TargetForecast({
                 setKeep(e.target.value)
               }}
             />
+            <Input
+              type="number"
+              min={1}
+              className="w-44"
+              aria-label={t('capacity')}
+              placeholder={t('capacity')}
+              value={capacity}
+              onChange={(e) => {
+                setCapacity(e.target.value)
+              }}
+            />
           </div>
           {forecast.error && (
             <p role="alert" className="text-destructive">
@@ -110,6 +123,9 @@ export function TargetForecast({
                     </li>
                   ))}
                 </ul>
+              )}
+              {data.days_until_full !== undefined && (
+                <p>{t('untilFull', { days: data.days_until_full })}</p>
               )}
               {data.what_if && (
                 <p>

@@ -1,4 +1,7 @@
 {
+  "developerStart": {
+    "reopen": "Inicio para desarrolladores: CLI, apps, vistas previas y agente"
+  },
   "page": {
     "title": "Primeros pasos",
     "subtitle": "El camino más corto desde una instalación nueva hasta una primera aplicación en vivo, con backup y monitoreo.",

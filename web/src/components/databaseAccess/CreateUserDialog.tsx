@@ -72,8 +72,8 @@ export function CreateUserDialog({
         )
   const nameValid = name !== '' && !problem
   const limitNum = Number(limit)
-  // Only Postgres expires a login itself; key and document stores cannot cap connections.
-  const canExpire = engine === 'postgres'
+  // Postgres expires a login itself, Redis, Valkey and MongoDB logins are blocked by the sweeper.
+  const canExpire = ['postgres', 'redis', 'valkey', 'mongodb'].includes(engine)
   const canLimit = ['postgres', 'mysql', 'mariadb'].includes(engine)
   const limitValid = Number.isInteger(limitNum) && limitNum >= 0
 

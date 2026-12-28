@@ -11,5 +11,14 @@
     "confirm": "Zur Bestätigung {{volume}} eingeben",
     "done": "Zurückgesetzt.",
     "close": "Schließen"
+  },
+  "prune": {
+    "apply": "Löschen",
+    "done": "Aufgeräumt.",
+    "keep": "Zu behaltende Snapshots",
+    "nothing": "Nichts zu löschen.",
+    "open": "Aufräumen",
+    "title": "Snapshots aufräumen",
+    "warning": "Gelöschte Snapshots und ersetzte Daten können nicht wiederhergestellt werden."
   }
 }

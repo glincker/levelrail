@@ -12,5 +12,7 @@
   "failed": "Enregistrement impossible",
   "noAnswer": "L’appareil n’a pas répondu. Vérifiez l’adresse et les secrets.",
   "summary": "Actif depuis {{days}} jours, {{up}} ports actifs sur {{total}}",
-  "unknown": "inconnu"
+  "unknown": "inconnu",
+  "supplyHistory": "Consommable le plus bas au fil du temps",
+  "tempHistory": "Température la plus élevée au fil du temps"
 }

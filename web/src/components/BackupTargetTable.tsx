@@ -31,6 +31,7 @@ import {
   type BackupTargetDrillReport,
 } from '../queries/backupTargets'
 import { BackupProbeButton } from './BackupProbeButton'
+import { CloudTargetActions } from './backups/CloudTargetActions'
 import { useBackupCoverage } from '../queries/backupCoverage'
 import { lastWrittenTo } from './targetUsage'
 import type { BackupTarget } from '../types/backupTarget'
@@ -297,6 +298,7 @@ export function BackupTargetTable({
           >
             {t('backupTargetsPage.table.storage')}
           </Button>
+          <CloudTargetActions target={target} />
           <DeleteBackupTargetDialog target={target} />
         </div>
       )}

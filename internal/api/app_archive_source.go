@@ -8,18 +8,20 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/netguard"
 	"github.com/glincker/levelrail/kit/ticker"
 )
 
 const (
-	envArchiveSourceInterval     = "APP_ARCHIVE_SOURCE_CHECK_INTERVAL"
 	defaultArchiveSourceInterval = 15 * time.Minute
 	archiveSourceMetaLimit       = 4 << 20
 	archiveSourceMetaTimeout     = 30 * time.Second
@@ -177,13 +179,35 @@ func (rt *Router) handleDeployArchiveSource(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, http.StatusAccepted, out)
 }
 
-func (rt *Router) fetchArchiveMeta(ctx context.Context, url string) ([]byte, error) {
+// releaseToken is the app's own git credential, and only when the release repo is its git source.
+func (rt *Router) releaseToken(ctx context.Context, src store.AppArchiveSource) string {
+	if src.Kind != store.ArchiveSourceRelease || rt.gitSources == nil {
+		return ""
+	}
+	gs, err := rt.gitSources.GetGitSource(ctx, src.AppName)
+	if err != nil || gs == nil || !sameRepoURL(gs.RepoURL, "https://github.com/"+src.Repo) {
+		return ""
+	}
+	token, _ := rt.cloneCredential(ctx, src.AppName, gs.RepoURL, gs.AppAuth)
+	return token
+}
+
+// assetRequest picks the URL and headers for a release file. The token only ever goes to the release API.
+func assetRequest(public, api, token string) (string, http.Header) {
+	if token == "" || !strings.HasPrefix(api, archiveReleaseAPI) {
+		return public, http.Header{}
+	}
+	return api, http.Header{"Authorization": {"Bearer " + token}, "Accept": {"application/octet-stream"}}
+}
+
+func (rt *Router) fetchArchiveMeta(ctx context.Context, url string, header http.Header) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, archiveSourceMetaTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
+	maps.Copy(req.Header, header)
 	resp, err := archiveMetaClient().Do(req) //nolint:gosec // sent through the SSRF-guarded client
 	if err != nil {
 		return nil, errors.New(fetchErrDetail(err))
@@ -196,11 +220,15 @@ func (rt *Router) fetchArchiveMeta(ctx context.Context, url string) ([]byte, err
 }
 
 // resolveArchive names the version, download URL and expected digest of a source.
-func (rt *Router) resolveArchive(ctx context.Context, src store.AppArchiveSource) (deploy.ReleaseAsset, error) {
+func (rt *Router) resolveArchive(ctx context.Context, src store.AppArchiveSource, token string) (deploy.ReleaseAsset, error) {
 	if src.Kind == store.ArchiveSourceURL {
 		return deploy.ReleaseAsset{Version: src.SHA256, URL: src.URL, SHA256: src.SHA256}, nil
 	}
-	body, err := rt.fetchArchiveMeta(ctx, archiveReleaseAPI+src.Repo+"/releases/latest")
+	auth := http.Header{}
+	if token != "" {
+		auth.Set("Authorization", "Bearer "+token)
+	}
+	body, err := rt.fetchArchiveMeta(ctx, archiveReleaseAPI+src.Repo+"/releases/latest", auth)
 	if err != nil {
 		return deploy.ReleaseAsset{}, fmt.Errorf("read the latest release of %s: %w", src.Repo, err)
 	}
@@ -208,7 +236,8 @@ func (rt *Router) resolveArchive(ctx context.Context, src store.AppArchiveSource
 	if err != nil || asset.SHA256 != "" {
 		return asset, err
 	}
-	sum, err := rt.fetchArchiveMeta(ctx, asset.ChecksumURL)
+	sumURL, sumHeader := assetRequest(asset.ChecksumURL, asset.ChecksumAPIURL, token)
+	sum, err := rt.fetchArchiveMeta(ctx, sumURL, sumHeader)
 	if err != nil {
 		return asset, fmt.Errorf("read the checksum file: %w", err)
 	}
@@ -234,7 +263,8 @@ func (rt *Router) deployArchive(ctx context.Context, src store.AppArchiveSource)
 	if err := rt.appLockError(ctx, src.AppName); err != nil {
 		return fail(http.StatusLocked, err.Error())
 	}
-	asset, err := rt.resolveArchive(ctx, src)
+	token := rt.releaseToken(ctx, src)
+	asset, err := rt.resolveArchive(ctx, src, token)
 	if err != nil {
 		return fail(http.StatusBadGateway, err.Error())
 	}
@@ -265,11 +295,12 @@ func (rt *Router) deployArchive(ctx context.Context, src store.AppArchiveSource)
 	if st == nil {
 		return fail(http.StatusNotImplemented, "source upload is not configured on this control plane")
 	}
-	u, serr := parsePagesSourceURL(asset.URL)
+	fileURL, fileHeader := assetRequest(asset.URL, asset.APIURL, token)
+	u, serr := parsePagesSourceURL(fileURL)
 	if serr != nil {
 		return none, serr
 	}
-	f, serr := rt.downloadPagesSource(ctx, u)
+	f, serr := rt.downloadPagesSource(ctx, u, fileHeader)
 	if serr != nil {
 		return none, serr
 	}
@@ -323,8 +354,10 @@ func (rt *Router) deployArchive(ctx context.Context, src store.AppArchiveSource)
 
 // RunArchiveSources deploys new releases of release sources until ctx is done.
 func (rt *Router) RunArchiveSources(ctx context.Context) error {
-	interval := envDuration(envArchiveSourceInterval, defaultArchiveSourceInterval)
-	t := time.NewTicker(ticker.Safe(interval, defaultArchiveSourceInterval))
+	next := func() time.Duration {
+		return ticker.Safe(rt.runtimeSettings.Duration(ctx, runtimesettings.KeyArchiveSourceInterval), defaultArchiveSourceInterval)
+	}
+	t := time.NewTimer(next())
 	defer t.Stop()
 	for {
 		select {
@@ -332,6 +365,7 @@ func (rt *Router) RunArchiveSources(ctx context.Context) error {
 			return ctx.Err()
 		case <-t.C:
 			rt.checkArchiveSources(ctx)
+			t.Reset(next())
 		}
 	}
 }

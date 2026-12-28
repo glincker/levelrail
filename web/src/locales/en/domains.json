@@ -496,6 +496,9 @@
   },
   "dnsCheck": {
     "staleIpv6": {
+      "remove": "Remove the AAAA record",
+      "removeTitle": "Remove the leftover AAAA record?",
+      "removeDescription": "This deletes it from the {{provider}} zone of {{domain}}. IPv4 keeps working.",
       "text": "IPv4 is right, but this AAAA record sends IPv6 visitors somewhere else. Delete it at your DNS provider.",
       "type": "Type",
       "value": "Value",

@@ -10,6 +10,9 @@ import (
 
 const deployGateRunsKept = 20
 
+// DeployGateSecretsPrefix namespaces a gate's signing secret; app names cannot contain a colon.
+const DeployGateSecretsPrefix = "deploy-gate:"
+
 // DeployGate is an app's external go-live check; its signing secret lives in the secrets store.
 type DeployGate struct {
 	AppName        string

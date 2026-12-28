@@ -56,7 +56,10 @@ export function RenameAppDialog({
             ))}
             <ul className="space-y-1 text-muted-foreground">
               {plan.data.items.map((i) => (
-                <li key={`${i.kind}-${i.name ?? ''}`} className="break-words">
+                <li
+                  key={`${i.kind}-${i.name ?? ''}-${i.detail ?? ''}`}
+                  className="break-words"
+                >
                   <span className="font-medium text-foreground">
                     {t(`rename.action.${i.action}`)}
                   </span>{' '}

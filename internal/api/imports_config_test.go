@@ -28,3 +28,20 @@ func TestImportConfigPlanRejectsOtherFiles(t *testing.T) {
 		t.Fatalf("status %d", rec.Code)
 	}
 }
+
+func TestImportConfigPlanAcceptsBothDevcontainerNames(t *testing.T) {
+	rt := &Router{}
+	for name, want := range map[string]int{
+		".devcontainer/devcontainer.json":    http.StatusOK,
+		".devcontainer.json":                 http.StatusOK,
+		".devcontainer/../devcontainer.json": http.StatusBadRequest,
+		"devcontainer.json":                  http.StatusBadRequest,
+	} {
+		body := `{"image_repo":"registry.example.com/team","files":{"` + name + `":"{\"image\":\"node:22\",\"forwardPorts\":[3000]}"}}`
+		rec := httptest.NewRecorder()
+		rt.handleImportConfigPlan(rec, httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body)))
+		if rec.Code != want {
+			t.Errorf("%s: status %d: %s", name, rec.Code, rec.Body)
+		}
+	}
+}

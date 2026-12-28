@@ -17,7 +17,8 @@
     "scheduled": {
       "reboot": "A restart is scheduled for {{at}}.",
       "shutdown": "A shutdown is scheduled for {{at}}."
-    }
+    },
+    "skipBackup": "Restart without the patch safety backup"
   },
   "ssh": {
     "title": "SSH password login",

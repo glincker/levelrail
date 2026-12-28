@@ -56,8 +56,8 @@ type externalGateResource struct {
 	Runs          []store.DeployGateRun `json:"runs"`
 }
 
-// deployGateScope is the secrets store namespace; app names cannot contain a colon.
-func deployGateScope(app string) string { return "deploy-gate:" + app }
+// deployGateScope is the secrets store namespace of an app's gate.
+func deployGateScope(app string) string { return store.DeployGateSecretsPrefix + app }
 
 func (rt *Router) deployGates(w http.ResponseWriter) (deployGateStore, bool) {
 	s, ok := rt.gitSources.(deployGateStore)
@@ -195,26 +195,38 @@ func (rt *Router) handleDeleteExternalGate(w http.ResponseWriter, r *http.Reques
 // checkExternalGate asks the app's gate, if it has one. Anything that stops the question
 // from being asked refuses the deploy: a configured gate fails closed.
 func (rt *Router) checkExternalGate(ctx context.Context, app, deployID, image, commit string) error {
+	_, err := rt.askExternalGate(ctx, app, deployID, image, commit)
+	return err
+}
+
+// gateAnswer is an asked gate, kept so a deploy whose attempt does not exist yet can still trace it.
+type gateAnswer struct {
+	status, reason string
+	started, ended time.Time
+}
+
+// askExternalGate is checkExternalGate that also reports the answer, nil when there is no gate.
+func (rt *Router) askExternalGate(ctx context.Context, app, deployID, image, commit string) (*gateAnswer, error) {
 	s, ok := rt.gitSources.(deployGateStore)
 	if !ok {
-		return nil
+		return nil, nil
 	}
 	g, err := s.GetDeployGate(ctx, app)
 	if err != nil {
-		return fmt.Errorf("%w: could not read the gate", deploy.ErrGateRefused)
+		return nil, fmt.Errorf("%w: could not read the gate", deploy.ErrGateRefused)
 	}
 	if g == nil {
-		return nil
+		return nil, nil
 	}
 	if rt.gitConnSecrets == nil {
-		return fmt.Errorf("%w: the signing secret is unavailable", deploy.ErrGateRefused)
+		return nil, fmt.Errorf("%w: the signing secret is unavailable", deploy.ErrGateRefused)
 	}
 	secret, err := rt.gitConnSecrets.Resolve(ctx, deployGateScope(app), deployGateSecretKey)
 	if err != nil {
-		return fmt.Errorf("%w: the signing secret is unavailable", deploy.ErrGateRefused)
+		return nil, fmt.Errorf("%w: the signing secret is unavailable", deploy.ErrGateRefused)
 	}
 	started := time.Now()
-	rt.traceExternalGate(ctx, deployID, store.TraceStatusRunning, "", started)
+	rt.traceExternalGate(ctx, deployID, gateAnswer{status: store.TraceStatusRunning, started: started})
 	res := deploy.CallGate(ctx, deployGateClient(), g.URL, secret, time.Duration(g.TimeoutSeconds)*time.Second, g.OnTimeout,
 		deploy.GatePayload{App: app, DeployID: deployID, Image: image, CommitSHA: commit})
 	status := store.TraceStatusDone
@@ -224,27 +236,25 @@ func (rt *Router) checkExternalGate(ctx context.Context, app, deployID, image, c
 	case res.Status != deploy.GatePassed:
 		status = store.TraceStatusWarning
 	}
-	rt.traceExternalGate(ctx, deployID, status, res.Status+": "+res.Reason, started)
+	answer := &gateAnswer{status: status, reason: res.Status + ": " + res.Reason, started: started, ended: time.Now()}
+	rt.traceExternalGate(ctx, deployID, *answer)
 	if err := s.AddDeployGateRun(context.WithoutCancel(ctx), app, store.DeployGateRun{DeployID: deployID, Status: res.Status, Allowed: res.Allowed, Reason: res.Reason, CreatedAt: time.Now()}); err != nil {
 		rt.logger.Warn("api: record deploy gate run failed", slog.String("app", app), slog.String("error", err.Error()))
 	}
 	if !res.Allowed {
-		return fmt.Errorf("%w: %s", deploy.ErrGateRefused, res.Reason)
+		return answer, fmt.Errorf("%w: %s", deploy.ErrGateRefused, res.Reason)
 	}
-	return nil
+	return answer, nil
 }
 
-func (rt *Router) traceExternalGate(ctx context.Context, deployID, status, reason string, started time.Time) {
+func (rt *Router) traceExternalGate(ctx context.Context, deployID string, a gateAnswer) {
 	sink, ok := rt.deployAttempts.(interface {
 		SaveDeployTraceStep(ctx context.Context, s store.DeployTraceStep) error
 	})
 	if !ok || deployID == "" {
 		return
 	}
-	s := store.DeployTraceStep{AttemptID: deployID, Key: deployGateTraceStep, Step: deployGateTraceStep, Status: status, Reason: reason, StartedAt: started}
-	if status != store.TraceStatusRunning {
-		s.EndedAt = time.Now()
-	}
+	s := store.DeployTraceStep{AttemptID: deployID, Key: deployGateTraceStep, Step: deployGateTraceStep, Status: a.status, Reason: a.reason, StartedAt: a.started, EndedAt: a.ended}
 	if err := sink.SaveDeployTraceStep(context.WithoutCancel(ctx), s); err != nil {
 		rt.logger.Warn("api: trace deploy gate failed", slog.String("deploy_id", deployID), slog.String("error", err.Error()))
 	}

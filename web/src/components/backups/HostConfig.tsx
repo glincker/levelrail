@@ -67,6 +67,21 @@ function RestoreDialog({
         )}
       </div>
       <ModalFooter>
+        {(preview.data?.safe_lines?.length ?? 0) > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void navigator.clipboard
+                .writeText(preview.data?.safe_lines?.join('\n') ?? '')
+                .then(() => {
+                  toast.add({ title: t('copied'), type: 'success' })
+                })
+            }}
+          >
+            {t('copySafe')}
+          </Button>
+        )}
         <Button
           type="button"
           variant="destructive"

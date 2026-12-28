@@ -227,6 +227,7 @@ backup.cloud_idle_timeout
 backup.cloud_max_entries
 backup.cloud_request_timeout
 backup.cloud_signin_ttl
+backup.cloud_token_check_interval
 backup.default_retention_hours
 backup.hook_max_output_bytes
 backup.hook_timeout_seconds
@@ -751,6 +752,7 @@ deploy.ai_failure_summary_timeout
 deploy.approval_claim_timeout_seconds
 deploy.approval_max_required
 deploy.approve_digest_check_timeout_seconds
+deploy.archive_source_check_interval
 deploy.build_hook_max_cidrs
 deploy.build_hook_triggers_per_minute
 deploy.ci_gate_max_waits_per_app
@@ -1784,6 +1786,8 @@ sleep.bulk.ready_wait_seconds
 sleep.schedules.enabled
 sleep.schedules.grace_minutes
 sleep.stack
+snmp.history_samples
+snmp.sample_interval
 snmp.supply_warn_percent
 snmp.temp_warn_celsius
 spend.pause_stops_apps
@@ -1975,6 +1979,7 @@ tracking.request_timeout
 tracking.retry_base
 tracking.retry_max
 tracking.sync_interval
+transfer.history_days
 transfer.warn_percent
 truenas.timeout
 ui.mode

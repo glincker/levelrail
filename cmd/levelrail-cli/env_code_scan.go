@@ -33,6 +33,9 @@ func runAppsEnvScanCode(prog string, args []string, stdout, stderr io.Writer, lo
 		for _, u := range res.Unused {
 			_, _ = fmt.Fprintf(stdout, "unused   %s  (%s)\n", u.Key, u.Kind)
 		}
+		for _, i := range res.Inherited {
+			_, _ = fmt.Fprintf(stdout, "shared   %s  (from the %s)\n", i.Key, i.Source)
+		}
 		if res.Truncated {
 			_, _ = fmt.Fprintln(stdout, "the scan hit its size limit, unused variables are not listed")
 		}

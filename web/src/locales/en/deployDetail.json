@@ -127,6 +127,7 @@
       "image_pull_layer": "Layer",
       "image_inspect": "Inspect image",
       "config_validate": "Check settings",
+      "external_gate": "External deploy gate",
       "ensure_network": "Set up network",
       "ensure_volume": "Set up volume",
       "container_create": "Create container",

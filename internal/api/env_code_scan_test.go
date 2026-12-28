@@ -24,3 +24,14 @@ func TestEnvCodeCompare(t *testing.T) {
 		t.Fatalf("a cut off scan must not call anything unused: %+v", got.Unused)
 	}
 }
+
+func TestEnvCodeApplyInherited(t *testing.T) {
+	res := envCodeCompare(map[string]string{}, importplan.EnvScan{Reads: []importplan.EnvRead{{Key: "SHARED"}, {Key: "OWN"}}})
+	envCodeApplyInherited(&res, map[string]string{"SHARED": envSourceProject, "UNREAD": envSourceEnvironment})
+	if len(res.Missing) != 1 || res.Missing[0].Key != "OWN" {
+		t.Fatalf("missing = %+v", res.Missing)
+	}
+	if len(res.Inherited) != 1 || res.Inherited[0] != (envCodeInherited{Key: "SHARED", Source: envSourceProject}) {
+		t.Fatalf("inherited = %+v", res.Inherited)
+	}
+}

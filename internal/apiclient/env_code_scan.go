@@ -20,6 +20,12 @@ type EnvCodeUnused struct {
 	Kind string `json:"kind"`
 }
 
+// EnvCodeInherited is a variable the code reads that a shared scope provides.
+type EnvCodeInherited struct {
+	Key    string `json:"key"`
+	Source string `json:"source"`
+}
+
 // EnvCodeScan mirrors internal/api's envCodeScanResponse.
 type EnvCodeScan struct {
 	Commit    string           `json:"commit"`
@@ -27,6 +33,8 @@ type EnvCodeScan struct {
 	Truncated bool             `json:"truncated"`
 	Missing   []EnvCodeMissing `json:"missing"`
 	Unused    []EnvCodeUnused  `json:"unused"`
+
+	Inherited []EnvCodeInherited `json:"inherited"`
 }
 
 // ScanEnvCode compares the variables an app's code reads with the ones it has.

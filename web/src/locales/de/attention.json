@@ -53,6 +53,8 @@
     "allRead": "Keine ungelesenen Einträge"
   },
   "items": {
+    "cloudReconnectTitle": "Cloud-Laufwerk {{name}} muss neu verbunden werden",
+    "cloudReconnectDetail": "Die Anmeldung ist abgelaufen oder wurde widerrufen. Verbinde es vor der nächsten Sicherung neu.",
     "pluginDownTitle": "Plugin {{name}} läuft nicht",
     "pluginDownDetail": "Es ist aktiviert, läuft aber nicht, weil die letzte Prüfung fehlgeschlagen ist.",
     "pluginKeyTitle": "Plugin {{name}} ist mit einem Schlüssel signiert, dem Sie nicht mehr vertrauen",

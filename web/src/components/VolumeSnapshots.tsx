@@ -13,6 +13,8 @@ import {
 import { useSystemVolumes } from '../queries/systemVolumes'
 import {
   useCreateSnapshot,
+  usePrune,
+  usePrunePreview,
   useRollback,
   useRollbackPreview,
   useVolumeSnapshots,
@@ -89,6 +91,81 @@ function RollbackDialog({
   )
 }
 
+function PruneDialog({
+  volume,
+  onClose,
+}: Readonly<{ volume: string; onClose: () => void }>) {
+  const { t } = useTranslation('volumeSnapshots')
+  const [keep, setKeep] = useState('5')
+  const [typed, setTyped] = useState('')
+  const count = Math.max(0, Math.floor(Number(keep)) || 0)
+  const preview = usePrunePreview(volume, count)
+  const prune = usePrune(volume)
+  const plan = preview.data
+  const names = plan ? [...plan.snapshots, ...plan.replaced] : []
+  const error = preview.error ?? prune.error
+
+  return (
+    <ModalShell
+      open
+      onOpenChange={(open) => !open && !prune.isPending && onClose()}
+      keepOpenOnOutsidePress
+      size="sm"
+      title={t('prune.title')}
+      subtitle={t('prune.warning')}
+    >
+      <div className="space-y-3 text-sm">
+        <label className="block space-y-1">
+          <span>{t('prune.keep')}</span>
+          <Input
+            type="number"
+            min={1}
+            value={keep}
+            onChange={(e) => setKeep(e.target.value)}
+          />
+        </label>
+        {plan && names.length === 0 ? <p>{t('prune.nothing')}</p> : null}
+        <ul className="max-h-40 overflow-auto font-mono text-xs">
+          {names.map((n) => (
+            <li key={n} className="break-all">
+              {n}
+            </li>
+          ))}
+        </ul>
+        {prune.isSuccess ? (
+          <p>{t('prune.done')}</p>
+        ) : (
+          <label className="block space-y-1">
+            <span>{t('dialog.confirm', { volume })}</span>
+            <Input value={typed} onChange={(e) => setTyped(e.target.value)} />
+          </label>
+        )}
+        {error ? (
+          <p role="alert" className="text-tone-danger">
+            {error.message}
+          </p>
+        ) : null}
+      </div>
+      <ModalFooter>
+        <Button variant="outline" onClick={onClose}>
+          {t('dialog.close')}
+        </Button>
+        {prune.isSuccess ? null : (
+          <Button
+            variant="destructive"
+            disabled={
+              !plan || !names.length || typed !== volume || prune.isPending
+            }
+            onClick={() => plan && prune.mutate({ keep: count, plan })}
+          >
+            {t('prune.apply')}
+          </Button>
+        )}
+      </ModalFooter>
+    </ModalShell>
+  )
+}
+
 // Instant snapshots for volumes that live on their own ZFS dataset or Btrfs subvolume.
 export function VolumeSnapshots() {
   const { t, i18n } = useTranslation('volumeSnapshots')
@@ -97,6 +174,7 @@ export function VolumeSnapshots() {
   const [picked, setPicked] = useState<string | null>(null)
   const { data } = useVolumeSnapshots(volume)
   const create = useCreateSnapshot(volume)
+  const [pruning, setPruning] = useState(false)
   if (!volumes.data?.length) return null
   const when = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: 'medium',
@@ -129,6 +207,11 @@ export function VolumeSnapshots() {
             {t('take')}
           </Button>
         ) : null}
+        {data?.supported ? (
+          <Button size="sm" variant="ghost" onClick={() => setPruning(true)}>
+            {t('prune.open')}
+          </Button>
+        ) : null}
       </div>
       {data && !data.supported ? (
         <p className="text-xs text-muted-foreground">{data.reason}</p>
@@ -150,6 +233,9 @@ export function VolumeSnapshots() {
         <p role="alert" className="text-tone-danger text-xs">
           {create.error.message}
         </p>
+      ) : null}
+      {pruning ? (
+        <PruneDialog volume={volume} onClose={() => setPruning(false)} />
       ) : null}
       {picked ? (
         <RollbackDialog

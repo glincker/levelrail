@@ -23,8 +23,10 @@ type composeCloneRequest struct {
 	// CopySecrets carries variables, secret values and generated passwords; needs read:sensitive.
 	CopySecrets bool `json:"copy_secrets,omitempty"`
 	// CopyData copies volume data on the source's node; needs write:sensitive.
-	CopyData  bool              `json:"copy_data,omitempty"`
-	Variables map[string]string `json:"variables,omitempty"`
+	CopyData bool `json:"copy_data,omitempty"`
+	// RelinkDatabases connects the copy to the same databases; needs read:sensitive and database write.
+	RelinkDatabases bool              `json:"relink_databases,omitempty"`
+	Variables       map[string]string `json:"variables,omitempty"`
 }
 
 type composeClonePlanResponse struct {
@@ -33,7 +35,8 @@ type composeClonePlanResponse struct {
 	Revision int    `json:"revision"`
 	compose.ClonePlan
 	// Variables are the ${VAR} names the source holds values for, never the values.
-	Variables []string `json:"variables,omitempty"`
+	Variables     []string            `json:"variables,omitempty"`
+	DatabaseLinks []stackDatabaseLink `json:"database_links,omitempty"`
 }
 
 func (rt *Router) registerComposeCloneRoutes(mux *http.ServeMux) {
@@ -82,7 +85,7 @@ func (rt *Router) loadComposeClone(w http.ResponseWriter, r *http.Request, appID
 		out.plan.Blockers = append(out.plan.Blockers, "the name "+req.NewName+" is already in use")
 	}
 	for _, m := range out.members {
-		if len(m.DatabaseEnv) > 0 || m.DatabaseAttachment != nil {
+		if !req.RelinkDatabases && (len(m.DatabaseEnv) > 0 || m.DatabaseAttachment != nil) {
 			out.plan.Warnings = append(out.plan.Warnings, m.Name+": managed database connections are not carried over")
 		}
 	}
@@ -118,6 +121,7 @@ func (rt *Router) handlePreviewComposeClone(w http.ResponseWriter, r *http.Reque
 	req := composeCloneRequest{
 		NewName: q.Get("new_name"), Domains: q.Get("domains"), DomainSuffix: q.Get("domain_suffix"),
 		CopySecrets: q.Get("copy_secrets") == "true", CopyData: q.Get("copy_data") == "true",
+		RelinkDatabases: q.Get("relink_databases") == "true",
 	}
 	appID := r.PathValue("name")
 	src, ok := rt.loadComposeClone(w, r, appID, req)
@@ -129,8 +133,10 @@ func (rt *Router) handlePreviewComposeClone(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: compose clone: load variables failed", err, slog.String("app", appID))
 		return
 	}
+	src.plan.Warnings = append(src.plan.Warnings, rt.composeCloneCarryNotes(r.Context(), appID, src, req.CopySecrets)...)
 	writeJSON(w, http.StatusOK, composeClonePlanResponse{
 		AppID: appID, NewName: req.NewName, Revision: src.rev.Revision, ClonePlan: src.plan, Variables: slices.Sorted(maps.Keys(vars)),
+		DatabaseLinks: stackDatabaseLinks(appID, src.members, cloneLinkAction),
 	})
 }
 
@@ -139,6 +145,9 @@ func (rt *Router) authorizeComposeClone(w http.ResponseWriter, r *http.Request, 
 	refs := []resourceRef{appRef(appID)}
 	for _, m := range members {
 		refs = append(refs, appRef(m.Name))
+	}
+	if req.RelinkDatabases && !rt.authorizeStackRelink(w, r, members) {
+		return false
 	}
 	if req.CopySecrets {
 		if rt.secrets == nil {
@@ -216,7 +225,7 @@ func (rt *Router) handleCloneComposeStack(w http.ResponseWriter, r *http.Request
 		rt.dropComposeCloneSecrets(r.Context(), req.NewName)
 		return
 	}
-	if !rt.finishComposeClone(w, r, appID, req, src.members) {
+	if !rt.finishComposeClone(w, r, appID, req, src) {
 		return
 	}
 	rt.logger.Info("api: compose: cloned", slog.String("app", appID), slog.String("new_name", req.NewName), slog.Bool("data", req.CopyData))
@@ -261,11 +270,15 @@ func (rt *Router) dropComposeCloneSecrets(ctx context.Context, name string) {
 }
 
 // finishComposeClone carries per-app secrets and env, then the data, and only then starts the copy.
-func (rt *Router) finishComposeClone(w http.ResponseWriter, r *http.Request, appID string, req composeCloneRequest, members []store.DesiredService) bool {
-	ctx := r.Context()
+func (rt *Router) finishComposeClone(w http.ResponseWriter, r *http.Request, appID string, req composeCloneRequest, src composeCloneSource) bool {
+	ctx, members := r.Context(), src.members
 	fail := func(step, service string, err error) bool {
 		rt.internalError(w, "api: compose clone: "+step+" failed after the stack was created", err, slog.String("service", service))
 		return false
+	}
+	base, err := composeBaseEnv(src.rev.Compose)
+	if err != nil {
+		return fail("reading the compose file", appID, err)
 	}
 	for _, m := range members {
 		name := req.NewName + strings.TrimPrefix(m.Name, appID)
@@ -276,12 +289,20 @@ func (rt *Router) finishComposeClone(w http.ResponseWriter, r *http.Request, app
 		if err != nil {
 			return fail("loading the copy", name, err)
 		}
+		if err := rt.carryComposeCloneSettings(ctx, appID, m, clone, base[strings.TrimPrefix(m.Name, appID+"-")], req.CopySecrets); err != nil {
+			return fail("carrying settings", name, err)
+		}
 		if req.CopySecrets {
 			if err := rt.applyCloneExtras(ctx, m, cloneAppRequest{NewName: name, CopySecrets: true}); err != nil {
 				return fail("copying secrets", name, err)
 			}
 			rt.copyEnvSettings(ctx, m.Name, name)
 			rt.copyVariableNotes(ctx, m.Name, name)
+		}
+		if req.RelinkDatabases {
+			if err := rt.relinkCloneDatabases(ctx, m, name); err != nil {
+				return fail("connecting databases", name, err)
+			}
 		}
 		if req.CopyData && !rt.copyComposeCloneData(w, r, m, *clone) {
 			return false

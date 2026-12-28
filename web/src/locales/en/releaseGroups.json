@@ -14,5 +14,6 @@
   "start": "Start",
   "history": "History",
   "rollback": "Roll back",
-  "never": "Never run"
+  "never": "Never run",
+  "noApps": "No apps left"
 }

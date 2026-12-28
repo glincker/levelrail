@@ -37,6 +37,7 @@ export function HostActionsCard() {
   const [delay, setDelay] = useState('1')
   const [nofile, setNofile] = useState('')
   const [liveRestore, setLiveRestore] = useState(false)
+  const [skipBackup, setSkipBackup] = useState(false)
 
   const fail = (e: unknown) => {
     toast.add({
@@ -134,11 +135,20 @@ export function HostActionsCard() {
                   {ask(t('power.reboot'), 'REBOOT', 'power', {
                     action: 'reboot',
                     delay_minutes: Number(delay),
+                    skip_backup: skipBackup || undefined,
                   })}
                   {ask(t('power.shutdown'), 'SHUTDOWN', 'power', {
                     action: 'shutdown',
                     delay_minutes: Number(delay),
                   })}
+                  <Label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={skipBackup}
+                      onChange={(e) => setSkipBackup(e.target.checked)}
+                    />
+                    {t('power.skipBackup')}
+                  </Label>
                 </div>
               )}
             </section>

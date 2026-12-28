@@ -37,6 +37,8 @@ type composeMovePreviewResource struct {
 	// Order is the start order; services stop in reverse.
 	Order    []string              `json:"order"`
 	Services []movePreviewResource `json:"services"`
+	// DatabaseLinks says what each service's database links need after the move.
+	DatabaseLinks []stackDatabaseLink `json:"database_links,omitempty"`
 }
 
 type composeMoveResource struct {
@@ -57,6 +59,28 @@ func (rt *Router) registerComposeMoveRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/move", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleGetComposeMove))
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/move/preview", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handlePreviewComposeMove))
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose/move", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleStartComposeMove))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/compose/move", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCancelComposeMove))
+}
+
+// handleCancelComposeMove handles DELETE /api/v1/apps/{name}/compose/move: the move stops and reverts.
+func (rt *Router) handleCancelComposeMove(w http.ResponseWriter, r *http.Request) {
+	st, ok := rt.composeMoves(w)
+	if !ok {
+		return
+	}
+	appID := r.PathValue("name")
+	cancel, ok := rt.composeMoveCancels.Load(appID)
+	if !ok {
+		writeError(w, http.StatusConflict, "no move of this stack is running")
+		return
+	}
+	cancel.(context.CancelCauseFunc)(fmt.Errorf("cancelled by %s", rt.actorLabel(r)))
+	m, err := st.GetComposeMove(r.Context(), appID)
+	if err != nil {
+		rt.internalError(w, "api: compose move: load failed", err)
+		return
+	}
+	writeJSON(w, http.StatusAccepted, toComposeMoveResource(m))
 }
 
 func (rt *Router) composeMoves(w http.ResponseWriter) (composeMoveStore, bool) {
@@ -111,6 +135,7 @@ func (rt *Router) planComposeMove(w http.ResponseWriter, r *http.Request, appID,
 		out.Services = append(out.Services, p)
 		ordered = append(ordered, m)
 	}
+	out.DatabaseLinks = stackDatabaseLinks(appID, ordered, rt.moveLinkAction(r.Context(), out.ToNodeID))
 	if len(ordered) == 0 {
 		out.Allowed = false
 	}
@@ -194,9 +219,13 @@ func (rt *Router) handleStartComposeMove(w http.ResponseWriter, r *http.Request)
 	}
 	started = true
 	ctx := context.WithoutCancel(r.Context())
+	moveCtx, cancel := context.WithCancelCause(ctx)
+	rt.composeMoveCancels.Store(appID, cancel)
 	go func() {
 		defer mu.Unlock()
-		rt.runComposeMove(ctx, st, move)
+		defer cancel(nil)
+		defer rt.composeMoveCancels.Delete(appID)
+		rt.runComposeMove(ctx, moveCtx, st, move)
 	}()
 	writeJSON(w, http.StatusAccepted, toComposeMoveResource(move))
 }
@@ -209,8 +238,12 @@ func (rt *Router) saveComposeMoveState(ctx context.Context, st composeMoveStore,
 }
 
 // runComposeMove moves the whole stack and puts it back on any failure.
-func (rt *Router) runComposeMove(ctx context.Context, st composeMoveStore, m store.ComposeMove) {
-	err := rt.moveComposeStack(ctx, st, &m)
+// Cancelling moveCtx stops the move; the revert always runs on ctx.
+func (rt *Router) runComposeMove(ctx, moveCtx context.Context, st composeMoveStore, m store.ComposeMove) {
+	err := rt.moveComposeStack(moveCtx, st, &m)
+	if cause := context.Cause(moveCtx); err != nil && cause != nil {
+		err = cause
+	}
 	if err == nil {
 		m.Status = store.ComposeMoveDone
 		rt.saveComposeMoveState(ctx, st, &m, "")
@@ -260,6 +293,9 @@ func (rt *Router) moveComposeStack(ctx context.Context, st composeMoveStore, m *
 		return err
 	}
 	for _, s := range m.Members {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if err := exec.Place(ctx, store.NodeMoveKindApp, s.Name, m.ToNodeID); err != nil {
 			return fmt.Errorf("place %s: %w", s.Name, err)
 		}

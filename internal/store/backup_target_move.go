@@ -26,13 +26,14 @@ type BackupTargetMovePlan struct {
 	Databases []string           `json:"databases"`
 	Volumes   []string           `json:"volumes"`
 	Compose   []string           `json:"compose"`
+	External  []string           `json:"external_databases"`
 	Stays     []BackupTargetStay `json:"stays"`
 }
 
 // Hash binds a confirmation to the schedules that were shown.
 func (p BackupTargetMovePlan) Hash(from, to string) string {
 	// ref: 3d436277984a
-	raw, _ := json.Marshal([]any{from, to, p.Databases, p.Volumes, p.Compose})
+	raw, _ := json.Marshal([]any{from, to, p.Databases, p.Volumes, p.Compose, p.External})
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
 }
@@ -57,7 +58,6 @@ var moveStayChecks = []targetCheck{
 	{"existing backup copy", `SELECT COALESCE(NULLIF(database_name, ''), service_name || '/' || volume_name) FROM backup_history WHERE target_id = ? AND status = 'succeeded'`},
 	{"existing compose backup copy", `SELECT app || '/' || service FROM compose_service_backup_runs WHERE target_id = ? AND status = 'succeeded'`},
 	{"existing external database backup copy", `SELECT name FROM external_database_backup_runs WHERE target_id = ? AND status = 'succeeded'`},
-	{"external database backup schedule", `SELECT name FROM external_database_backups WHERE target_id = ?`},
 	{"existing base backup copy", `SELECT database_name FROM base_backup_history WHERE target_id = ? AND status = 'succeeded'`},
 }
 
@@ -74,7 +74,7 @@ func (db *DB) PlanBackupTargetMove(ctx context.Context, from, to string) (Backup
 	return planBackupTargetMove(ctx, tx, from)
 }
 
-// MoveBackupTarget repoints database, volume and compose schedules in one transaction.
+// MoveBackupTarget repoints database, volume, compose and external database schedules in one transaction.
 // It changes nothing unless planHash still matches.
 func (db *DB) MoveBackupTarget(ctx context.Context, from, to, planHash string) (BackupTargetMovePlan, error) {
 	tx, err := db.BeginTx(ctx, nil)
@@ -101,6 +101,7 @@ func (db *DB) MoveBackupTarget(ctx context.Context, from, to, planHash string) (
 		{`UPDATE desired_databases SET backup_target_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE ` + movableDatabase, []any{to, from}},
 		{`UPDATE service_volume_backups SET backup_target_id = ? WHERE backup_target_id = ?`, []any{to, from}},
 		{`UPDATE compose_service_backups SET backup_target_id = ? WHERE backup_target_id = ?`, []any{to, from}},
+		{`UPDATE external_database_backups SET target_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE target_id = ?`, []any{to, from}},
 	} {
 		if _, err := tx.ExecContext(ctx, q.query, q.args...); err != nil {
 			return BackupTargetMovePlan{}, fmt.Errorf("store: move backup target %q: %w", from, err)
@@ -134,6 +135,7 @@ func planBackupTargetMove(ctx context.Context, q queryer, from string) (BackupTa
 		{&plan.Databases, `SELECT name FROM desired_databases WHERE ` + movableDatabase},
 		{&plan.Volumes, `SELECT service_name || '/' || volume_name FROM service_volume_backups WHERE backup_target_id = ?`},
 		{&plan.Compose, `SELECT app || '/' || service FROM compose_service_backups WHERE backup_target_id = ?`},
+		{&plan.External, `SELECT name FROM external_database_backups WHERE target_id = ?`},
 	} {
 		names, err := targetNames(ctx, q, from, m.query)
 		if err != nil {

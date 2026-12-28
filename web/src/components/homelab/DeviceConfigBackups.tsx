@@ -26,6 +26,7 @@ import {
   useDeviceConfigs,
   useDeviceConfigVersions,
   useRunDeviceConfig,
+  useUpdateDeviceConfig,
   type DeviceConfigKind,
   type DeviceConfigSource,
   type NewDeviceConfig,
@@ -51,12 +52,34 @@ const onError = (e: Error) => {
   toast.add({ title: e.message, type: 'error' })
 }
 
-function AddDialog({ onClose }: Readonly<{ onClose: () => void }>) {
+function SourceDialog({
+  source,
+  onClose,
+}: Readonly<{ source?: DeviceConfigSource; onClose: () => void }>) {
   const { t } = useTranslation('deviceConfigs')
   const add = useAddDeviceConfig()
-  const [form, setForm] = useState(EMPTY)
+  const update = useUpdateDeviceConfig()
+  const [form, setForm] = useState<NewDeviceConfig>(
+    source
+      ? {
+          name: source.name,
+          kind: source.kind,
+          address: source.address,
+          username: source.username ?? '',
+          credential: '',
+          fingerprint: source.fingerprint ?? '',
+        }
+      : EMPTY,
+  )
+  // An empty credential keeps the stored one, except for a new address.
+  const needsCredential = !source || form.address.trim() !== source.address
   const ready =
-    form.name && form.address && form.username && form.credential !== ''
+    form.name &&
+    form.address &&
+    form.username &&
+    (!needsCredential || form.credential !== '')
+  const saving = add.isPending || update.isPending
+  const error = add.error ?? update.error
 
   const field = (
     key: 'name' | 'address' | 'username' | 'credential' | 'fingerprint',
@@ -83,13 +106,14 @@ function AddDialog({ onClose }: Readonly<{ onClose: () => void }>) {
         if (!open) onClose()
       }}
       size="md"
-      title={t('add')}
+      title={source ? t('editTitle') : t('add')}
     >
       <div className="space-y-4">
         <Field>
           <FieldLabel htmlFor="devcfg-kind">{t('kind')}</FieldLabel>
           <Select
             value={form.kind}
+            disabled={source !== undefined}
             onValueChange={(v) => {
               setForm((f) => ({ ...f, kind: v as DeviceConfigKind }))
             }}
@@ -111,18 +135,28 @@ function AddDialog({ onClose }: Readonly<{ onClose: () => void }>) {
         {field('address')}
         {field('username')}
         {field('credential', 'password')}
+        {!needsCredential && (
+          <p className="text-sm text-muted-foreground">{t('keepCredential')}</p>
+        )}
         {field('fingerprint')}
-        {add.error && (
+        {error && (
           <p role="alert" className="text-sm break-all text-destructive">
-            {add.error.message}
+            {error.message}
           </p>
         )}
       </div>
       <ModalFooter>
         <Button
           type="button"
-          disabled={!ready || add.isPending}
+          disabled={!ready || saving}
           onClick={() => {
+            if (source) {
+              update.mutate(
+                { id: source.id, req: form },
+                { onSuccess: onClose },
+              )
+              return
+            }
             add.mutate(form, { onSuccess: onClose })
           }}
         >
@@ -233,6 +267,7 @@ function SourceRow({ source }: Readonly<{ source: DeviceConfigSource }>) {
   const ack = useAckDeviceConfig()
   const [history, setHistory] = useState(false)
   const [removing, setRemoving] = useState(false)
+  const [editing, setEditing] = useState(false)
   return (
     <li className="space-y-2 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -301,6 +336,16 @@ function SourceRow({ source }: Readonly<{ source: DeviceConfigSource }>) {
           size="sm"
           variant="ghost"
           onClick={() => {
+            setEditing(true)
+          }}
+        >
+          {t('edit')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => {
             setRemoving(true)
           }}
         >
@@ -308,6 +353,14 @@ function SourceRow({ source }: Readonly<{ source: DeviceConfigSource }>) {
         </Button>
       </div>
       {history && <Versions id={source.id} />}
+      {editing && (
+        <SourceDialog
+          source={source}
+          onClose={() => {
+            setEditing(false)
+          }}
+        />
+      )}
       {removing && (
         <DeleteDialog
           source={source}
@@ -352,7 +405,7 @@ export function DeviceConfigBackups() {
           </ul>
         )}
       </CardContent>
-      {adding ? <AddDialog onClose={() => setAdding(false)} /> : null}
+      {adding ? <SourceDialog onClose={() => setAdding(false)} /> : null}
     </Card>
   )
 }

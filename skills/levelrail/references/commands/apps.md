@@ -950,6 +950,7 @@ Subcommands: list, suggest
 Usage:
   levelrail-cli apps connections list <app> [flags]      list an app's current database connections
   levelrail-cli apps connections suggest <app> [flags]   list managed databases this app could connect to
+  levelrail-cli apps connections test <app> <env-var>    log in to the database from the app's network
 
 See "levelrail-cli apps connect" and "levelrail-cli apps disconnect" to add or remove a
 connection.
@@ -2025,7 +2026,8 @@ Usage:
   levelrail-cli apps runtime set <app> [--service NAME] [option flags]
 
 Container options a service may set: tmpfs, ulimits, init, stop timeout, extra
-hosts, dns, sysctls and a process limit. Changing them recreates the container.
+hosts, dns, sysctls, a process limit, stop signal, tty, log rotation, memory
+reservation and CPU shares. Changing them recreates the container.
 Options that widen access to the host are never accepted.
 
 Run "levelrail-cli apps runtime <subcommand> -h" for a subcommand's own flags.

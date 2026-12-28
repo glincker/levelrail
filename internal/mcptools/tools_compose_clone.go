@@ -15,6 +15,8 @@ type composeCloneInput struct {
 	DomainSuffix string `json:"domain_suffix,omitempty" jsonschema:"suffix for copied domains, none without it"`
 	CopySecrets  bool   `json:"copy_secrets,omitempty"`
 	CopyData     bool   `json:"copy_data,omitempty"`
+
+	RelinkDatabases bool `json:"relink_databases,omitempty" jsonschema:"connect the copy to the same databases"`
 }
 
 type composeCloneApplyInput struct {
@@ -23,7 +25,7 @@ type composeCloneApplyInput struct {
 }
 
 func composeCloneRequestFrom(in composeCloneInput) apiclient.ComposeCloneRequest {
-	req := apiclient.ComposeCloneRequest{NewName: in.NewName, CopySecrets: in.CopySecrets, CopyData: in.CopyData, DomainSuffix: in.DomainSuffix}
+	req := apiclient.ComposeCloneRequest{NewName: in.NewName, CopySecrets: in.CopySecrets, CopyData: in.CopyData, DomainSuffix: in.DomainSuffix, RelinkDatabases: in.RelinkDatabases}
 	if in.DomainSuffix != "" {
 		req.Domains = "suffix"
 	}

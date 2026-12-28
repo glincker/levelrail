@@ -15,5 +15,6 @@
   "stale": "(connection lost)",
   "servers": "Servers",
   "apps": "Apps",
-  "backups": "Backups"
+  "backups": "Backups",
+  "alerts": "Firing alerts"
 }

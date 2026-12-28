@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"slices"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/alerting"
 )
@@ -21,6 +22,8 @@ type pushPreferences struct {
 	MutedProjects []string `json:"muted_projects"`
 	// MinSeverity is "", "warning" or "critical"; notices without a severity always pass.
 	MinSeverity string `json:"min_severity"`
+	// MutedEvents holds alerting.PushCategories the user does not want.
+	MutedEvents []string `json:"muted_events"`
 }
 
 var pushSeverityRank = map[string]int{
@@ -35,7 +38,7 @@ func parsePushPreferences(raw []byte) (pushPreferences, error) {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&doc); err != nil {
-		return doc, errors.New("body must be a JSON object with muted_projects and min_severity")
+		return doc, errors.New("body must be a JSON object with muted_projects, min_severity and muted_events")
 	}
 	switch doc.MinSeverity {
 	case "", alerting.SeverityWarning, alerting.SeverityCritical:
@@ -45,6 +48,16 @@ func parsePushPreferences(raw []byte) (pushPreferences, error) {
 	if doc.MutedProjects == nil {
 		doc.MutedProjects = []string{}
 	}
+	for _, e := range doc.MutedEvents {
+		if !slices.Contains(alerting.PushCategories, e) {
+			return doc, errors.New("muted_events must be any of " + strings.Join(alerting.PushCategories, ", "))
+		}
+	}
+	if doc.MutedEvents == nil {
+		doc.MutedEvents = []string{}
+	}
+	slices.Sort(doc.MutedEvents)
+	doc.MutedEvents = slices.Compact(doc.MutedEvents)
 	slices.Sort(doc.MutedProjects)
 	doc.MutedProjects = slices.Compact(doc.MutedProjects)
 	return doc, nil
@@ -70,6 +83,9 @@ func (p *PushRecipients) wanted(ctx context.Context, userID string, audience ale
 		return true
 	}
 	if rank := pushSeverityRank[audience.Severity]; rank > 0 && rank < pushSeverityRank[prefs.MinSeverity] {
+		return false
+	}
+	if slices.Contains(prefs.MutedEvents, alerting.PushCategoryOf(ctx, audience)) {
 		return false
 	}
 	if len(prefs.MutedProjects) == 0 {
@@ -104,7 +120,7 @@ func (rt *Router) handleGetMePushPreferences(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: get push preferences failed", err)
 		return
 	}
-	out := pushPreferences{MutedProjects: []string{}}
+	out := pushPreferences{MutedProjects: []string{}, MutedEvents: []string{}}
 	if found {
 		if doc, err := parsePushPreferences([]byte(v)); err == nil {
 			out = doc

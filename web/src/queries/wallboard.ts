@@ -12,6 +12,7 @@ export interface WallboardBoard {
   servers: WallboardItem[]
   apps: WallboardItem[]
   backups: WallboardItem[]
+  alerts?: WallboardItem[]
 }
 
 export interface WallboardLink {

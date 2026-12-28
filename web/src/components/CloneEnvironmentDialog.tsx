@@ -13,6 +13,7 @@ import {
   ModalShell,
 } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -89,6 +90,7 @@ export function CloneEnvironmentDialog({
   const [typedName, setTypedName] = useState<string | null>(null)
   const [copyMode, setCopyMode] = useState(COPY_CONFIG)
   const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [armTasks, setArmTasks] = useState(false)
   const [overrides, setOverrides] = useState<Record<string, AppOverride>>({})
   const [domainRewrite, setDomainRewrite] =
     useState<CloneDomainRewrite>(EMPTY_DOMAIN_REWRITE)
@@ -113,6 +115,7 @@ export function CloneEnvironmentDialog({
       setTypedName(null)
       setCopyMode(COPY_CONFIG)
       setAdvancedOpen(false)
+      setArmTasks(false)
       setOverrides({})
       setDomainRewrite(EMPTY_DOMAIN_REWRITE)
       clone.reset()
@@ -146,6 +149,7 @@ export function CloneEnvironmentDialog({
           newEnvironmentName: newName.trim(),
           copySecretValues,
           apps,
+          armScheduledTasks: armTasks,
           domainRewrite: domainRewritePayload(domainRewrite) ?? undefined,
         },
       },
@@ -256,6 +260,23 @@ export function CloneEnvironmentDialog({
                   />
                   {tx('clone.secretsConsequence')}
                 </p>
+              ) : null}
+
+              {apps.some((a) => a.scheduled_task_count > 0) ? (
+                <label className="flex items-start gap-2 text-sm">
+                  <Checkbox
+                    checked={armTasks}
+                    onCheckedChange={(c) => {
+                      setArmTasks(c === true)
+                    }}
+                  />
+                  <span>
+                    {tx('clone.armTasks')}
+                    <span className="block text-xs text-muted-foreground">
+                      {tx('clone.armTasksHint')}
+                    </span>
+                  </span>
+                </label>
               ) : null}
 
               {newName.trim() && preview.isPending ? (

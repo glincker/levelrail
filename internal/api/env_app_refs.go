@@ -33,7 +33,7 @@ type appRefsResponse struct {
 	Refs    []appRefUse    `json:"refs"`
 }
 
-func appEnvRefs(svc *store.DesiredService, all []store.DesiredService, canSee func(string) bool) appRefsResponse {
+func appEnvRefs(svc *store.DesiredService, all []store.DesiredService, canSee func(string) bool, autoHost func(string) (string, bool)) appRefsResponse {
 	out := appRefsResponse{Targets: []appRefTarget{}, Refs: []appRefUse{}}
 	byName := map[string]*store.DesiredService{}
 	for i := range all {
@@ -46,8 +46,8 @@ func appEnvRefs(svc *store.DesiredService, all []store.DesiredService, canSee fu
 			continue
 		}
 		e := appRefTarget{App: t.Name}
-		e.URL, _ = application.AppRefValue(svc, t, spec.AppRefURL)
-		e.InternalURL, _ = application.AppRefValue(svc, t, spec.AppRefInternalURL)
+		e.URL, _ = application.AppRefValue(svc, t, spec.AppRefURL, autoHost)
+		e.InternalURL, _ = application.AppRefValue(svc, t, spec.AppRefInternalURL, autoHost)
 		if e.URL != "" || e.InternalURL != "" {
 			out.Targets = append(out.Targets, e)
 		}
@@ -58,7 +58,7 @@ func appEnvRefs(svc *store.DesiredService, all []store.DesiredService, canSee fu
 			var err error
 			if t := byName[m[1]]; t == nil {
 				use.Error = "no such app in this project"
-			} else if use.Value, err = application.AppRefValue(svc, t, m[2]); err != nil {
+			} else if use.Value, err = application.AppRefValue(svc, t, m[2], autoHost); err != nil {
 				use.Error = err.Error()
 			}
 			out.Refs = append(out.Refs, use)
@@ -67,6 +67,15 @@ func appEnvRefs(svc *store.DesiredService, all []store.DesiredService, canSee fu
 	slices.SortFunc(out.Targets, func(a, b appRefTarget) int { return strings.Compare(a.App, b.App) })
 	slices.SortFunc(out.Refs, func(a, b appRefUse) int { return strings.Compare(a.Key, b.Key) })
 	return out
+}
+
+// refuseAppRefSecret rejects ${apps.x.url} in a secret: secrets are never expanded.
+func refuseAppRefSecret(w http.ResponseWriter, value string) bool {
+	if !spec.AppRefPattern.MatchString(value) {
+		return false
+	}
+	writeError(w, http.StatusBadRequest, "app references such as ${apps.web.url} are not expanded in secrets, use a plain variable")
+	return true
 }
 
 // handleListAppRefs lists apps this app can reference in its variables.
@@ -92,5 +101,5 @@ func (rt *Router) handleListAppRefs(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: app refs: visibility", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, appEnvRefs(svc, all, canSee))
+	writeJSON(w, http.StatusOK, appEnvRefs(svc, all, canSee, rt.fallbackResolver(r.Context()).Domain))
 }

@@ -1,4 +1,8 @@
 {
+  "runAll": "Alle verpassten ausführen",
+  "runAllHint": "{{number}} Jobs werden jetzt nacheinander ausgeführt.",
+  "someFailed": "{{number}} Jobs konnten nicht gestartet werden",
+  "logs": "Logs von {{name}}",
   "when": "Seit {{from}}, etwa {{minutes}} Minuten lang.",
   "allBack": "Alles läuft wieder und nichts wurde verpasst.",
   "notBack": "{{name}} läuft noch nicht",

@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -22,6 +23,17 @@ type Answer struct {
 	Generated bool
 	// Editable is false when the setting's lines were removed or rewritten by hand.
 	Editable bool
+	// File marks a config file input: Value is the whole file.
+	File bool
+}
+
+// fileNode is the content of the config or secret entry addFiles made for p, nil when it was removed.
+func fileNode(root *yaml.Node, p EnvPrompt) *yaml.Node {
+	kind := "configs"
+	if p.Secret {
+		kind = "secrets"
+	}
+	return mapValue(mapValue(mapValue(root, kind), "lr_file_"+strings.ToLower(p.Key)), "content")
 }
 
 // AnswerChange is one line of the installed file a reconfigure rewrites.
@@ -173,6 +185,11 @@ func (m Manifest) InstalledAnswers(installed []byte) ([]Answer, map[string]strin
 	answers := make([]Answer, 0, len(m.Env))
 	for _, p := range m.Env {
 		if p.isFile() {
+			a := Answer{Key: p.Key, Label: p.Label, Description: p.Description, Secret: p.Secret, File: true}
+			if n := fileNode(doc.Content[0], p); n != nil {
+				a.Value, a.Editable = n.Value, true
+			}
+			answers = append(answers, a)
 			continue
 		}
 		v, found := values[p.Key]
@@ -198,6 +215,12 @@ func (m Manifest) Reconfigure(installed []byte, env, domains map[string]string) 
 	if err != nil {
 		return nil, nil, nil, err
 	}
+	env = maps.Clone(env)
+	fileChanges, err := m.reconfigureFiles(doc.Content[0], env)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	changes = fileChanges
 	for k := range env {
 		if _, ok := m.editablePrompt(k); !ok {
 			return nil, nil, nil, fmt.Errorf("template %s has no setting %q that can change", m.ID, k)
@@ -239,6 +262,34 @@ func (m Manifest) Reconfigure(installed []byte, env, domains map[string]string) 
 		return nil, nil, nil, fmt.Errorf("template %s: encode compose: %w", m.ID, err)
 	}
 	return out, append(changes, more...), kept, nil
+}
+
+// reconfigureFiles rewrites changed file inputs and takes their keys out of env.
+func (m Manifest) reconfigureFiles(root *yaml.Node, env map[string]string) ([]AnswerChange, error) {
+	var changes []AnswerChange
+	for _, p := range m.Env {
+		body, ok := env[p.Key]
+		if !p.isFile() || !ok {
+			continue
+		}
+		delete(env, p.Key)
+		n := fileNode(root, p)
+		if n == nil {
+			return nil, fmt.Errorf("setting %q cannot be changed here: the file was removed by hand, edit the compose file instead", p.Key)
+		}
+		if body == "" {
+			return nil, fmt.Errorf("setting %q: a file cannot be empty", p.Key)
+		}
+		if body == n.Value {
+			continue
+		}
+		changes = append(changes, AnswerChange{Key: p.Key, Path: p.Path, From: n.Value, To: body, Secret: p.Secret})
+		n.Value, n.Style = body, 0
+		if strings.Contains(body, "\n") {
+			n.Style = yaml.LiteralStyle
+		}
+	}
+	return changes, nil
 }
 
 func (m Manifest) reconfigureDomains(root *yaml.Node, domains map[string]string) ([]AnswerChange, error) {

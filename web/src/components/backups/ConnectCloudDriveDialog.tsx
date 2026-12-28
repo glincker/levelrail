@@ -25,10 +25,16 @@ const PROVIDERS: CloudProvider[] = ['gdrive', 'dropbox', 'onedrive']
 
 const EMPTY = { name: '', folder: '', clientId: '', clientSecret: '' }
 
-export function ConnectCloudDriveDialog() {
+export function ConnectCloudDriveDialog({
+  target,
+}: Readonly<{
+  target?: { id: string; name: string; provider: CloudProvider }
+}>) {
   const { t } = useTranslation('cloudDrive')
   const [open, setOpen] = useState(false)
-  const [provider, setProvider] = useState<CloudProvider>('gdrive')
+  const [provider, setProvider] = useState<CloudProvider>(
+    target?.provider ?? 'gdrive',
+  )
   const [form, setForm] = useState(EMPTY)
   const [code, setCode] = useState('')
   const [started, setStarted] = useState<CloudConnectStarted | null>(null)
@@ -47,7 +53,7 @@ export function ConnectCloudDriveDialog() {
   }
 
   const ready =
-    form.name.trim() !== '' &&
+    (target !== undefined || form.name.trim() !== '') &&
     form.clientId.trim() !== '' &&
     (provider === 'onedrive' || form.clientSecret.trim() !== '')
 
@@ -55,7 +61,8 @@ export function ConnectCloudDriveDialog() {
     start.mutate(
       {
         provider,
-        name: form.name.trim(),
+        name: target?.name ?? form.name.trim(),
+        target_id: target?.id,
         folder: form.folder.trim(),
         client_id: form.clientId.trim(),
         client_secret: form.clientSecret.trim(),
@@ -100,11 +107,12 @@ export function ConnectCloudDriveDialog() {
       <Button
         type="button"
         variant="outline"
+        size={target ? 'sm' : undefined}
         onClick={() => {
           change(true)
         }}
       >
-        {t('open')}
+        {target ? t('reconnect') : t('open')}
       </Button>
       <ModalShell
         open={open}
@@ -116,7 +124,7 @@ export function ConnectCloudDriveDialog() {
             label={PROVIDER_LABEL[provider]}
           />
         }
-        title={t('title')}
+        title={target ? t('reconnectTitle', { name: target.name }) : t('title')}
         subtitle={t('subtitle')}
       >
         <div className="space-y-4">
@@ -160,8 +168,11 @@ export function ConnectCloudDriveDialog() {
           ) : (
             <>
               <Field>
-                <FieldLabel htmlFor="cloud-provider">{t('provider')}</FieldLabel>
+                <FieldLabel htmlFor="cloud-provider">
+                  {t('provider')}
+                </FieldLabel>
                 <Select
+                  disabled={target !== undefined}
                   value={provider}
                   onValueChange={(v) => {
                     setProvider(v as CloudProvider)
@@ -186,8 +197,8 @@ export function ConnectCloudDriveDialog() {
               <p className="text-sm text-muted-foreground">
                 {t(`help.${provider}`)}
               </p>
-              {field('name')}
-              {field('folder')}
+              {target ? null : field('name')}
+              {target ? null : field('folder')}
               {field('clientId')}
               {field('clientSecret', 'password')}
             </>
@@ -202,7 +213,9 @@ export function ConnectCloudDriveDialog() {
           {started ? (
             <Button
               type="button"
-              disabled={finish.isPending || (started.paste_code && !code.trim())}
+              disabled={
+                finish.isPending || (started.paste_code && !code.trim())
+              }
               onClick={onFinish}
             >
               {t('finish')}

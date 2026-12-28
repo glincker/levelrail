@@ -46,6 +46,8 @@ type hostPowerRequest struct {
 	hostGate
 	Action       string `json:"action"`
 	DelayMinutes int    `json:"delay_minutes"`
+	// SkipBackup restarts without the backups patch safety asks for.
+	SkipBackup bool `json:"skip_backup,omitempty"`
 }
 
 type hostDockerRequest struct {
@@ -149,6 +151,9 @@ func (rt *Router) handleHostPower(w http.ResponseWriter, r *http.Request) {
 	}
 	if rt.hostWorkBusy(r.Context()) {
 		writeCodedError(w, http.StatusConflict, "host_busy", "a deploy or an OS update is running; try again when it finishes")
+		return
+	}
+	if plan.Action == hostactions.PowerReboot && !req.SkipBackup && !rt.rebootSafetyBackup(w, r) {
 		return
 	}
 	if err := hostactions.RunPower(context.WithoutCancel(r.Context()), rt.sec.actions, plan); err != nil {

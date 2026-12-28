@@ -230,6 +230,7 @@ function ResultRow({
             app={appName}
             fallback={
               <DomainCheckPanel
+                appName={appName}
                 domain={outcome.domain}
                 data={check.data}
                 isFetching={check.isFetching}

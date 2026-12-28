@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ticker"
 )
@@ -186,7 +187,7 @@ func (rt *Router) announceShipped(ctx context.Context, s shippedCommentStore, ap
 	numbers := state.LastNumbers
 	next := store.ShippedComment{AppName: app, LastDeployID: live.Attempt.ID}
 	if !rolledBack {
-		numbers = deploy.ShippedRefs(f.kind == forgeGitLab, live.Attempt.CommitMessage)
+		numbers = deploy.ShippedRefs(f.kind == forgeGitLab, rt.shippedMessages(ctx, f, state.LastDeployID, live.Attempt))
 		next.LastNumbers = numbers
 	}
 	// Saved first: a failed post is logged, never repeated on every tick.
@@ -224,4 +225,34 @@ func (rt *Router) isProductionService(ctx context.Context, svc store.DesiredServ
 	}
 	name := strings.ToLower(env.Name)
 	return env.Protected || name == "production" || name == "prod", nil
+}
+
+type commitRangeClient interface {
+	CommitsBetween(ctx context.Context, instanceURL, token, owner, repo, base, head string) ([]githubapp.ReleaseCommit, int, bool, error)
+}
+
+// shippedMessages is every commit message since the last announced deploy (GitHub only),
+// else the deployed commit's own.
+func (rt *Router) shippedMessages(ctx context.Context, f *forge, lastDeployID string, live store.DeployAttempt) string {
+	client, ok := f.github.(commitRangeClient)
+	owner, repo, split := strings.Cut(f.repo, "/")
+	if !ok || !split || f.kind != forgeGitHub || lastDeployID == "" || live.CommitSHA == "" {
+		return live.CommitMessage
+	}
+	last, err := rt.deployAttempts.GetDeployAttempt(ctx, lastDeployID)
+	if err != nil || last == nil || last.CommitSHA == "" || last.CommitSHA == live.CommitSHA {
+		return live.CommitMessage
+	}
+	commits, _, found, err := client.CommitsBetween(ctx, f.instanceURL, f.token, owner, repo, last.CommitSHA, live.CommitSHA)
+	if err != nil {
+		rt.logger.Warn("api: shipped comments: list commits failed", slog.String("app", live.ServiceName), slog.String("error", err.Error()))
+	}
+	if err != nil || !found {
+		return live.CommitMessage
+	}
+	messages := []string{live.CommitMessage}
+	for _, c := range commits {
+		messages = append(messages, c.Message)
+	}
+	return strings.Join(messages, "\n\n")
 }

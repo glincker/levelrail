@@ -351,6 +351,7 @@
     "title": "{{service}}: shell and commands"
   },
   "move": {
+    "cancel": "Cancel move",
     "open": "Move stack",
     "title": "Move {{app}}",
     "description": "Stops the stack, copies its volumes, starts it on the other server and puts it back if a check fails. The source volumes are kept.",
@@ -378,5 +379,16 @@
     "kept": "Your edit at {{path}} was kept",
     "preview": "Show changes",
     "apply": "Apply"
+  },
+  "dbLinks": {
+    "title": "Database links",
+    "relink": "Connect the copy to the same databases",
+    "action": {
+      "relink": "connects to the same database",
+      "skip": "not connected, it uses its own login",
+      "keep": "keeps working",
+      "reachable_over_mesh": "reaches it over the private network",
+      "move_database": "move this database to the target server too"
+    }
   }
 }

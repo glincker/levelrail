@@ -716,6 +716,24 @@ func (c *Client) DeleteAppConnection(ctx context.Context, name, envVar string) e
 	return c.do(ctx, http.MethodDelete, "/api/v1/apps/"+PathEscape(name)+"/connections/"+PathEscape(envVar), nil, nil)
 }
 
+// AppConnectionCheck is the verdict of logging in to a database from an app's network.
+type AppConnectionCheck struct {
+	EnvVar    string `json:"env_var"`
+	Database  string `json:"database_name"`
+	Result    string `json:"result"`
+	Detail    string `json:"detail,omitempty"`
+	Host      string `json:"host,omitempty"`
+	Port      int    `json:"port,omitempty"`
+	LatencyMs int    `json:"latency_ms"`
+}
+
+// CheckAppConnection calls POST /api/v1/apps/{name}/connections/{env_var}/test.
+func (c *Client) CheckAppConnection(ctx context.Context, name, envVar string) (AppConnectionCheck, error) {
+	var out AppConnectionCheck
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/connections/"+PathEscape(envVar)+"/test", nil, &out)
+	return out, err
+}
+
 // ListAppConnections calls GET /api/v1/apps/{name}/connections: every
 // DatabaseEnv entry, each resolved against its database's real
 // placement so the response says whether it's cross-node-capable today.

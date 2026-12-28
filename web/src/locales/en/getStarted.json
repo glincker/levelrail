@@ -1,4 +1,7 @@
 {
+  "developerStart": {
+    "reopen": "Developer start: CLI, apps, previews and agent setup"
+  },
   "page": {
     "title": "Get started",
     "subtitle": "The quickest way from a fresh install to a first app that is live, backed up and monitored.",

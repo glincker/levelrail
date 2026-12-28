@@ -70,6 +70,8 @@ type snmpReportResource struct {
 func (rt *Router) registerNetworkDeviceSNMPRoutes(mux *http.ServeMux) {
 	// Reads uptime, interfaces, supplies and temperatures from a device over SNMP.
 	mux.HandleFunc("GET /api/v1/network-devices/{id}/snmp", rt.requireAbility(AbilityRead, rt.handleReadDeviceSNMP))
+	// Lowest supply and highest temperature of the scheduled readings.
+	mux.HandleFunc("GET /api/v1/network-devices/{id}/snmp/history", rt.requireAbility(AbilityRead, rt.handleDeviceSNMPHistory))
 	// Saves a device's SNMP settings; secrets are write only.
 	mux.HandleFunc("PUT /api/v1/network-devices/{id}/snmp", rt.requireAbility(AbilityRoot, rt.handleSaveDeviceSNMP))
 	// Removes a device's SNMP settings and secrets.
@@ -168,12 +170,7 @@ func (rt *Router) handleReadDeviceSNMP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res.Configured = true
-	cfg := snmp.Config{Host: snmpHost(d.Address), Version: c.Version, Port: c.Port, Username: c.Username,
-		AuthProtocol: c.AuthProtocol, PrivProtocol: c.PrivProtocol, Timeout: snmpTimeout}
-	cfg.Secret, err = sec.Resolve(ctx, snmpSecretsName(d.ID), snmpSecretKey)
-	if err == nil && c.Version == snmp.V3 {
-		cfg.PrivSecret, err = sec.Resolve(ctx, snmpSecretsName(d.ID), snmpPrivKey)
-	}
+	cfg, err := rt.snmpDeviceConfig(ctx, sec, d, c)
 	if err != nil {
 		rt.internalError(w, "api: snmp: resolve secret failed", err)
 		return

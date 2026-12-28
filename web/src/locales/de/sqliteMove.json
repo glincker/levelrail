@@ -22,5 +22,7 @@
     "switched": "Umgeschaltet",
     "failed": "Fehlgeschlagen",
     "undone": "Rückgängig gemacht"
-  }
+  },
+  "stopApp": "App während des Kopierens stoppen und danach wieder starten",
+  "leftoverSql": "SQL für nicht übertragene Objekte herunterladen"
 }

@@ -25,6 +25,11 @@ export interface RuntimeOptionValues {
   pids_limit?: number
   // Absent follows the deploy.stop_first_default instance setting.
   volume_overlap?: boolean
+  stop_signal?: string
+  tty?: boolean
+  logging?: { driver?: string; max_size?: string; max_files?: number }
+  mem_reservation?: string
+  cpu_shares?: number
 }
 
 export interface RuntimeBounds {

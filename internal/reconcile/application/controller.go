@@ -298,6 +298,7 @@ type Controller struct {
 	traceStore             TraceStore                                                   // nil is valid: no deploy trace is written, see WithTraceStore
 	probeAttempts          ProbeAttemptRecorder                                         // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
 	preDeployCheck         func(ctx context.Context, command string) (string, error)    // nil runs every hook unchecked
+	autoHost               func(ctx context.Context, app string) (string, bool)         // nil leaves app refs without a generated host
 	initTimeout            func(ctx context.Context) time.Duration                      // nil uses hookTimeout
 	hookTimeoutSource      func(ctx context.Context) time.Duration                      // nil or zero uses hookTimeout, see WithHookTimeoutSource
 	hookTimeout            time.Duration                                                // defaults to defaultHookTimeout, see WithHookTimeout
@@ -625,6 +626,11 @@ func WithHookRunRecorder(r HookRunRecorder) Option {
 // hook run; an error stops the command from running and fails the hook.
 func WithPreDeployCheck(check func(ctx context.Context, command string) (string, error)) Option {
 	return func(ctrl *Controller) { ctrl.preDeployCheck = check }
+}
+
+// WithAutoHost resolves the generated hostname of an app that has no domain, for ${apps.x.url}.
+func WithAutoHost(resolve func(ctx context.Context, app string) (string, bool)) Option {
+	return func(ctrl *Controller) { ctrl.autoHost = resolve }
 }
 
 // WithLivenessTracker shares one liveness failure history across every
@@ -2242,7 +2248,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	for k, v := range desired.Env {
 		env[k] = v
 	}
-	if err := c.expandAppRefs(ctx, desired, env); err != nil {
+	if err := c.expandAppRefs(ctx, desired, env, orgVars, projectVars, environmentVars); err != nil {
 		return nil, fmt.Errorf("resolve app references: %w", err)
 	}
 

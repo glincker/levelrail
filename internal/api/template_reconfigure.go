@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/catalog"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -19,6 +20,7 @@ type reconfigureField struct {
 	Value     string `json:"value,omitempty"`
 	Generated bool   `json:"generated,omitempty"`
 	Editable  bool   `json:"editable"`
+	File      bool   `json:"file,omitempty"`
 }
 
 type reconfigureDomain struct {
@@ -91,7 +93,7 @@ func (rt *Router) handleGetTemplateReconfigure(w http.ResponseWriter, r *http.Re
 	}
 	out := reconfigureForm{AppID: appID, TemplateID: rev.TemplateID, Revision: rev.Revision, Fields: []reconfigureField{}, Domains: []reconfigureDomain{}}
 	for _, a := range answers {
-		f := reconfigureField{Key: a.Key, Label: a.Label, Description: a.Description, Secret: a.Secret, Generated: a.Generated, Editable: a.Editable}
+		f := reconfigureField{Key: a.Key, Label: a.Label, Description: a.Description, Secret: a.Secret, Generated: a.Generated, Editable: a.Editable, File: a.File}
 		if !a.Secret {
 			f.Value = a.Value
 		}
@@ -129,6 +131,10 @@ func (rt *Router) handleApplyTemplateReconfigure(w http.ResponseWriter, r *http.
 	}
 	if req.Revision != 0 && req.Revision != rev.Revision {
 		writeError(w, http.StatusConflict, "the compose file changed since you opened the form, reload it")
+		return
+	}
+	if err := m.CheckFileInputs(req.Env, rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyTemplatesFileInputMaxBytes)); err != nil {
+		writeError(w, http.StatusRequestEntityTooLarge, err.Error())
 		return
 	}
 	body, changes, kept, err := m.Reconfigure([]byte(rev.Compose), req.Env, req.Domains)

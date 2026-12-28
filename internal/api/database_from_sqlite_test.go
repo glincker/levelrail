@@ -50,7 +50,7 @@ func TestSqliteSwitchNeedsAStoppedUngatedApp(t *testing.T) {
 			if err := db.UpdateServiceSuspended(ctx, "web", !tc.running); err != nil {
 				t.Fatal(err)
 			}
-			got := rt.sqliteSwitchRefusal(ctx, "web", "DATABASE_URL", link)
+			got := rt.sqliteSwitchRefusal(ctx, "web", "DATABASE_URL", link, false)
 			if tc.want == "" && got != "" || !strings.Contains(got, tc.want) {
 				t.Fatalf("refusal = %q, want %q", got, tc.want)
 			}

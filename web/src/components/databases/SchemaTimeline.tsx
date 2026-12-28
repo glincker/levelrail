@@ -19,7 +19,7 @@ interface SchemaHistory {
   }[]
 }
 
-/** SchemaTimeline lists what changed in a PostgreSQL schema and which deploys came before. */
+/** SchemaTimeline lists what changed in a SQL schema and which deploys came before. */
 export function SchemaTimeline({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('schemaTimeline')
   const history = useQuery({

@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 export interface SqliteMove {
   volume?: string
@@ -17,6 +18,7 @@ export interface SqlitePlan {
     columns: { name: string; postgres_type: string }[]
   }[]
   warnings?: string[]
+  leftover_sql?: string
 }
 
 export interface SqliteMoveRequest {
@@ -25,6 +27,7 @@ export interface SqliteMoveRequest {
   database?: string
   env_var?: string
   confirm?: string
+  stop_app?: boolean
 }
 
 const base = (app: string) =>
@@ -68,21 +71,19 @@ export function useSqliteFiles(app: string, volume: string) {
 }
 
 export function useSqlitePlan(app: string) {
-  return useMutation({
-    mutationFn: (req: SqliteMoveRequest) =>
+  return useApiMutation({
+    fn: (req: SqliteMoveRequest) =>
       send<SqlitePlan>('POST', `${base(app)}/plan`, req),
+    invalidate: [],
   })
 }
 
 export function useSqliteMoveAction(app: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (v: {
+  return useApiMutation({
+    fn: (v: {
       action: 'rehearse' | 'switch' | 'undo'
       req: SqliteMoveRequest
     }) => send<SqliteMove>('POST', `${base(app)}/${v.action}`, v.req),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: key(app) })
-    },
+    invalidate: [key(app)],
   })
 }

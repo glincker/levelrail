@@ -22,5 +22,7 @@
     "switched": "Basculée",
     "failed": "Échec",
     "undone": "Annulée"
-  }
+  },
+  "stopApp": "Arrêter l'application pendant la copie puis la redémarrer",
+  "leftoverSql": "Télécharger le SQL de ce qui n'est pas déplacé"
 }

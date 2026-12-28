@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { useApiMutation } from './useApiMutation'
 
 export interface HostConfigSnapshot {
   id: string
@@ -14,6 +15,7 @@ export interface HostConfigFile {
 
 export interface HostConfigPreview {
   lines: { op: '+' | '-'; text: string }[]
+  safe_lines?: string[]
 }
 
 const BASE = '/api/v1/host-config/snapshots'
@@ -64,25 +66,19 @@ export function useHostConfigPreview(id: string, path: string) {
 }
 
 export function useCaptureHostConfig() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: () => call<{ changed: boolean }>(BASE, 'POST'),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: KEY })
-    },
+  return useApiMutation({
+    fn: () => call<{ changed: boolean }>(BASE, 'POST'),
+    invalidate: [KEY],
   })
 }
 
 export function useRestoreHostConfigFile() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, path }: { id: string; path: string }) =>
+  return useApiMutation({
+    fn: ({ id, path }: { id: string; path: string }) =>
       call<void>(`${BASE}/${encodeURIComponent(id)}/restore`, 'POST', {
         path,
         confirm: path,
       }),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: KEY })
-    },
+    invalidate: [KEY],
   })
 }

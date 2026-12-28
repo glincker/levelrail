@@ -17,6 +17,11 @@ Pick your platform below. In every guide the old setup keeps running while you p
   <Card title="Heroku" href="/migrate-from-heroku">API import and Postgres copy</Card>
   <Card title="Render" href="/migrate-from-render">API import</Card>
   <Card title="Railway" href="/migrate-from-railway">Config file and repo deploy</Card>
+  <Card title="Fly.io" href="/migrate-from-fly">Read the organization through the API</Card>
+  <Card title="DigitalOcean" href="/migrate-from-digitalocean">API or connected cloud account</Card>
+  <Card title="AWS ECS" href="/migrate-from-ecs">Task definition file</Card>
+  <Card title="Easypanel" href="/migrate-from-easypanel">Project export file</Card>
+  <Card title="Nomad" href="/migrate-from-nomad">Job JSON file</Card>
   <Card title="Vercel" href="/migrate-from-vercel">One project at a time</Card>
   <Card title="Netlify" href="/migrate-from-netlify">Static sites</Card>
   <Card title="Cloud Run" href="/migrate-from-cloud-run">Same container image</Card>

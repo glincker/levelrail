@@ -51,7 +51,8 @@ func runAppsSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	var commands, forks onOffFlag
 	fs.Var(&commands, "pr-comment-commands", "on or off: let write-access users run /levelrail commands from pull request comments")
 	fs.Var(&forks, "pr-comment-commands-forks", "on or off: also accept those commands on pull requests from forks")
-	var desc, notesFile optionalString
+	var desc, owner, notesFile optionalString
+	fs.Var(&owner, "owner", "who owns the app, shown in its alerts (empty clears it)")
 	fs.Var(&desc, "description", "one line description of the app (empty clears it)")
 	fs.Var(&notesFile, "notes-file", "markdown file with the app's notes, - reads stdin (an empty file clears them)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsSetUsage(prog)) }
@@ -64,12 +65,12 @@ func runAppsSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	if !ok {
 		return exitUsage
 	}
-	update, notesSet, err := notesUpdate(desc, notesFile)
+	update, notesSet, err := notesUpdate(desc, owner, notesFile)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	if !commands.set && !forks.set && !notesSet {
-		return reportError(stdout, stderr, jsonOut, newValidationError("apps set needs --description, --notes-file, --pr-comment-commands or --pr-comment-commands-forks"))
+		return reportError(stdout, stderr, jsonOut, newValidationError("apps set needs --description, --owner, --notes-file, --pr-comment-commands or --pr-comment-commands-forks"))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -81,7 +82,7 @@ func runAppsSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		if !commands.set && !forks.set {
 			return writeScheduledTaskResult(stdout, stderr, of, n, func() {
 				_, _ = fmt.Fprintf(stdout, "app %q: description and notes saved\n", name)
-				printAppNotes(stdout, n.Description, n.Notes)
+				printAppNotes(stdout, n.Description, n.Owner, n.Notes)
 			})
 		}
 	}
@@ -99,7 +100,7 @@ func printPRCommentCommands(out io.Writer, name string, res apiclient.PreviewSet
 
 func appsSetUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps set <app-name> [--description text] [--notes-file path|-] [--pr-comment-commands on|off] [--pr-comment-commands-forks on|off] [flags]
+  %[1]s apps set <app-name> [--description text] [--owner text] [--notes-file path|-] [--pr-comment-commands on|off] [--pr-comment-commands-forks on|off] [flags]
 
 Changes app settings. --description sets a one line summary shown on the
 apps list and --notes-file sets markdown notes (owner, purpose, runbook

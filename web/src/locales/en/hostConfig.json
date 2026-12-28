@@ -10,5 +10,7 @@
   "redacted": "Secret values were left out, so this file can be compared but not restored.",
   "same": "The file on the server matches this snapshot.",
   "confirm": "Type the file path to confirm",
-  "restored": "File restored"
+  "restored": "File restored",
+  "copySafe": "Copy the safe lines",
+  "copied": "Lines copied. Fill in the secret values yourself."
 }

@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 677 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 679 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -89,6 +89,7 @@ description: The 677 runtime settings in the Deploys area, with defaults, ranges
 | `backup.cloud_max_entries` | `100000` | Most files one cloud drive listing may return. Between 100 and 1000000. | int; value must be between 100 and 1000000; seed `APP_BACKUP_CLOUD_MAX_ENTRIES` |
 | `backup.cloud_request_timeout` | `2m` | Overall cap for one small Google Drive, Dropbox or OneDrive call, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_BACKUP_CLOUD_REQUEST_TIMEOUT` |
 | `backup.cloud_signin_ttl` | `15m` | How long a started cloud drive sign-in can still be finished, from 1m to 1h. | duration; value must be a duration between 1m0s and 1h0m0s; seed `APP_BACKUP_CLOUD_SIGNIN_TTL` |
+| `backup.cloud_token_check_interval` | `24h` | How often each cloud drive target is probed so a dead sign-in shows before a backup fails. 0 turns it off. | duration; value must be a duration between 0s and 720h0m0s; seed `APP_BACKUP_CLOUD_TOKEN_CHECK_INTERVAL` |
 | `backup.local_root` | empty | Absolute directory on the control plane that confines local backup targets. Empty uses backups/ under the data directory. The next backup or restore uses a changed value; target paths stay relative to it and cannot leave it. | string; path must be an absolute directory other than /; seed `APP_BACKUP_LOCAL_ROOT` |
 | `backup.peer_max_concurrent_uploads` | `4` | Most uploads one other server may run here at the same time. Between 1 and 64. | int; value must be between 1 and 64; seed `APP_PEER_MAX_CONCURRENT_UPLOADS` |
 | `backup.peer_quota_mib` | `102400` | Most disk space, in MiB, that each other server may use for its backups here. A change applies to the next upload. | int; value must be between 1 and 1073741824; seed `APP_PEER_QUOTA_MIB` |
@@ -406,6 +407,7 @@ description: The 677 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.approval_claim_timeout_seconds` | `900` | Seconds an approving claim may stand before recovery treats its claimer as gone. From 30 to 86400. The next recovery pass uses a changed value. | int; value must be between 30 and 86400; seed `APP_DEPLOY_APPROVAL_CLAIM_TIMEOUT_SECONDS` |
 | `deploy.approval_max_required` | `10` | Highest number of distinct approvers a protected environment may require before a deploy is released. From 1 to 50. An environment set above a lowered value uses this value at release time. | int; value must be between 1 and 50; seed `APP_DEPLOY_APPROVAL_MAX_REQUIRED` |
 | `deploy.approve_digest_check_timeout_seconds` | `0` | Seconds the registry digest check may take when an approval is granted. 0 uses the request deadline. From 0 to 600. | int; value must be between 0 and 600; seed `APP_APPROVE_DIGEST_CHECK_TIMEOUT_SECONDS` |
+| `deploy.archive_source_check_interval` | `15m` | How often apps that deploy from a release archive look for a new release. Between 1m and 168h. A change applies after the next check. | duration; value must be a duration between 1m0s and 168h0m0s; seed `APP_ARCHIVE_SOURCE_CHECK_INTERVAL` |
 | `deploy.build_hook_max_cidrs` | `32` | Most source address ranges (CIDRs) one build hook's allowlist may hold, from 1 to 256. Lowering it keeps longer lists already saved; the next edit must fit. | int; value must be between 1 and 256; seed `APP_BUILD_HOOK_MAX_CIDRS` |
 | `deploy.build_hook_triggers_per_minute` | `6` | Most calls one build hook accepts per minute, from 1 to 600. Calls refused by the source allowlist use a separate bucket of the same size, so a blocked caller is throttled without using up the allowed budget. Over the limit the hook answers 429. The next call uses a changed value. | int; value must be between 1 and 600; seed `APP_BUILD_HOOK_TRIGGERS_PER_MINUTE` |
 | `deploy.ci_gate_max_waits_per_app` | `4` | How many refs of one app may wait for CI at once. A newer deploy of the same ref replaces the wait; one past the limit is refused and can be retried. | int; value must be between 1 and 50; seed `APP_CI_GATE_MAX_WAITS_PER_APP` |

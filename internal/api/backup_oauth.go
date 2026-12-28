@@ -182,6 +182,7 @@ func (rt *Router) handleFinishCloudConnect(w http.ResponseWriter, r *http.Reques
 	cloudSessions.Lock()
 	delete(cloudSessions.m, id)
 	cloudSessions.Unlock()
+	rt.recordCloudHealth(r.Context(), target.ID, true)
 	out := toBackupTargetResource(target)
 	writeJSON(w, http.StatusCreated, cloudConnectStatus{Status: "connected", Target: &out})
 }

@@ -69,6 +69,20 @@ func TestSecretRequestIsAnsweredOnceAndNeverEchoes(t *testing.T) {
 	}
 }
 
+func TestSecretRequesterIsEmailedWithoutValues(t *testing.T) {
+	sender := newFakeEmailSender()
+	rt, db := newTestRouterWithEmailSender(t, sender)
+	if err := db.CreateUser(t.Context(), store.User{ID: "u_ask", Email: "ask@example.com", CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	rt.notifySecretRequester(t.Context(), store.SecretRequest{App: "web", OwnerType: "token", OwnerID: "tok"}, "Secrets received")
+	assertNoSend(t, sender.calls)
+	rt.notifySecretRequester(t.Context(), store.SecretRequest{App: "web", OwnerType: "session", OwnerID: "u_ask"}, "Secrets received")
+	if got := waitForSend(t, sender.calls); got.to != "ask@example.com" || !strings.Contains(got.body, "web") {
+		t.Fatalf("mail = %+v", got)
+	}
+}
+
 func TestSecretRequestLinkDiesWithTheRequester(t *testing.T) {
 	ctx := context.Background()
 	rt, db := newTestRouter(t)

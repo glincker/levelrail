@@ -12,5 +12,7 @@
   "failed": "保存失败",
   "noAnswer": "设备未响应。请检查地址和密钥。",
   "summary": "已运行 {{days}} 天,{{total}} 个端口中 {{up}} 个已连接",
-  "unknown": "未知"
+  "unknown": "未知",
+  "supplyHistory": "耗材最低余量变化",
+  "tempHistory": "最高温度变化"
 }

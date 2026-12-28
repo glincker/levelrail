@@ -16,5 +16,6 @@
   "servers": "Serveurs",
   "apps": "Applications",
   "backups": "Sauvegardes",
-  "count_many": "{{count}} liens"
+  "count_many": "{{count}} liens",
+  "alerts": "Alertes actives"
 }

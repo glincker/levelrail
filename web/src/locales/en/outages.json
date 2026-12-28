@@ -1,4 +1,8 @@
 {
+  "runAll": "Run all missed",
+  "runAllHint": "{{number}} jobs will run now, one after another.",
+  "someFailed": "{{number}} jobs could not be started",
+  "logs": "Logs of {{name}}",
   "when": "Since {{from}}, for about {{minutes}} minutes.",
   "allBack": "Everything is back and nothing was missed.",
   "notBack": "{{name}} is not back",

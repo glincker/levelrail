@@ -97,7 +97,10 @@
     "submit": "Installieren",
     "working": "Wird installiert...",
     "success": "{{app}} installiert",
-    "requiredMissing": "{{field}} ist erforderlich"
+    "requiredMissing": "{{field}} ist erforderlich",
+    "existingDatabase": "Datenbank",
+    "bundledDatabase": "Mit der Vorlage mitgeliefert",
+    "existingDatabaseHint": "Eine laufende Datenbank erhält für diese App eine neue Anmeldung und Datenbank."
   },
   "publishedPortError": {
     "published_port_invalid": "Verwenden Sie HOST:CONTAINER mit optionalem /udp, zum Beispiel 51820:51820/udp. Jeder Host-Port und jedes Protokoll darf nur einmal vorkommen.",
@@ -231,7 +234,8 @@
     "stopTitle": "{{service}} stoppen?",
     "stopDescription": "Der Dienst bleibt aus, bis du ihn wieder startest.",
     "stopDependents": "Diese Dienste hängen davon ab: {{names}}",
-    "stopConfirm": "Dienst stoppen"
+    "stopConfirm": "Dienst stoppen",
+    "shell": "Shell und Befehle"
   },
   "rollbackDiff": {
     "tooLarge": "Die Unterschiede sind zu groß, um sie hier zu vergleichen",
@@ -291,5 +295,100 @@
     "review": "Änderungen prüfen",
     "deploy": "Änderungen bereitstellen",
     "done": "Compose-Datei bereitgestellt"
+  },
+  "updates": {
+    "title": "Image-Updates",
+    "description": "Neuere Images je Dienst. Beim Anwenden wird eine neue Revision deployt, die Sie zurückrollen können.",
+    "check": "Auf Updates prüfen",
+    "checking": "Wird geprüft",
+    "apply": "Ausgewählte aktualisieren ({{n}})",
+    "applied": "Updates deployt",
+    "gitManaged": "Dieser Stack deployt aus Git, daher ersetzt der nächste Push ein angewendetes Update.",
+    "notChecked": "Nicht geprüft: {{reason}}",
+    "newTag": "{{tag}} verfügbar",
+    "newImage": "Gleicher Tag, neues Image",
+    "current": "Aktuell",
+    "nextMajor": "Major-Version {{tag}} vorhanden",
+    "changelog": "Änderungsprotokoll",
+    "auto": "Automatisch aktualisieren",
+    "windowCron": "Fenster öffnet (Cron, UTC)",
+    "windowMinutes": "Fensterdauer (Minuten)",
+    "save": "Speichern",
+    "saved": "Update-Einstellung gespeichert",
+    "lastRun": "Letzter Lauf: {{result}}"
+  },
+  "clone": {
+    "open": "Stack klonen",
+    "title": "{{app}} klonen",
+    "description": "Deployt eine Kopie der neuesten Compose-Datei unter neuem Namen.",
+    "name": "Name des neuen Stacks",
+    "suffix": "Domain-Suffix (leer entfernt Domains)",
+    "copySecrets": "Variablen, Secrets und generierte Passwörter kopieren",
+    "copyData": "Volume-Daten kopieren",
+    "services": "Dienste",
+    "volumes": "Volumes",
+    "domains": "Domains",
+    "dropped": "nicht kopiert",
+    "variablesLeft": "Nicht kopierte Werte: {{names}}",
+    "preview": "Vorschau",
+    "submit": "Klonen",
+    "cloning": "Wird geklont",
+    "done": "{{app}} öffnen"
+  },
+  "sizes": {
+    "title": "Dienstgrößen",
+    "description": "Hier festgelegte Werte für Speicher, CPU und Replicas bleiben bei Redeploys erhalten. Leer verwendet die Compose-Datei.",
+    "memory": "Speicher (MiB)",
+    "cpus": "CPUs",
+    "replicas": "Replicas",
+    "unlimited": "unbegrenzt",
+    "differs": "Weicht von Datei ab",
+    "save": "Speichern",
+    "reset": "Werte aus Datei verwenden",
+    "saved": "Größe gespeichert"
+  },
+  "shell": {
+    "title": "{{service}}: Shell und Befehle"
+  },
+  "move": {
+    "open": "Stack verschieben",
+    "title": "{{app}} verschieben",
+    "description": "Stoppt den Stack, kopiert seine Volumes, startet ihn auf dem anderen Server und setzt ihn zurück, wenn eine Prüfung fehlschlägt. Die Quell-Volumes bleiben erhalten.",
+    "target": "Zielserver",
+    "pick": "Server wählen",
+    "volumes": "{{n}} Volumes",
+    "alreadyThere": "Alle Dienste sind bereits auf diesem Server.",
+    "submit": "Verschieben",
+    "status": {
+      "running": "Wird verschoben",
+      "done": "Letztes Verschieben abgeschlossen",
+      "reverted": "Letztes Verschieben wurde rückgängig gemacht",
+      "failed": "Letztes Verschieben fehlgeschlagen und konnte nicht rückgängig gemacht werden"
+    },
+    "cancel": "Verschieben abbrechen"
+  },
+  "reconfigure": {
+    "open": "Einstellungen ändern",
+    "title": "Einstellungen von {{app}}",
+    "description": "Das ausgefüllte Installationsformular. Nur die geänderten Zeilen werden neu geschrieben.",
+    "handEdited": "Manuell in der Compose-Datei bearbeitet",
+    "keep": "Leer lassen, um den aktuellen Wert zu behalten",
+    "domain": "Domain für {{service}}",
+    "applied": "Einstellungen angewendet",
+    "noChange": "Nichts zu ändern",
+    "kept": "Ihre Änderung unter {{path}} wurde beibehalten",
+    "preview": "Änderungen anzeigen",
+    "apply": "Anwenden"
+  },
+  "dbLinks": {
+    "title": "Datenbankverknüpfungen",
+    "relink": "Kopie mit denselben Datenbanken verbinden",
+    "action": {
+      "relink": "verbindet mit derselben Datenbank",
+      "skip": "nicht verbunden, nutzt eigene Anmeldung",
+      "keep": "funktioniert weiter",
+      "reachable_over_mesh": "erreicht sie über das private Netzwerk",
+      "move_database": "diese Datenbank ebenfalls auf den Zielserver verschieben"
+    }
   }
 }

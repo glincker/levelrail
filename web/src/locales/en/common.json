@@ -1892,6 +1892,9 @@
     }
   },
   "resourceNotes": {
+    "ownerLabel": "Owner",
+    "ownerPlaceholder": "Person or team to ask",
+    "ownerValue": "Owner: {{owner}}",
     "title": "Description and notes",
     "hint": "Record the owner, purpose and runbook links. Markdown is supported.",
     "empty": "No description or notes yet.",
@@ -2188,5 +2191,17 @@
     "cancel": "Cancel",
     "confirm": "Move",
     "success": "Backup schedules moved."
+  },
+  "connectionTest": {
+    "button": "Test from app",
+    "testing": "Testing...",
+    "result": {
+      "ok": "The app can log in to the database.",
+      "dns": "The app cannot resolve the database name (DNS).",
+      "network": "The app resolves the database but cannot reach it (network).",
+      "password": "The database refused the password.",
+      "tls": "The TLS handshake failed.",
+      "unknown": "The test could not decide."
+    }
   }
 }

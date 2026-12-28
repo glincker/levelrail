@@ -45,5 +45,8 @@ func (db *DB) DeleteNetworkDeviceSNMP(ctx context.Context, deviceID string) erro
 	if _, err := db.ExecContext(ctx, `DELETE FROM network_device_snmp WHERE device_id = ?`, deviceID); err != nil {
 		return fmt.Errorf("store: delete device snmp: %w", err)
 	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM network_device_snmp_samples WHERE device_id = ?`, deviceID); err != nil {
+		return fmt.Errorf("store: delete device snmp samples: %w", err)
+	}
 	return nil
 }

@@ -53,6 +53,8 @@
     "allRead": "No unread items"
   },
   "items": {
+    "cloudReconnectTitle": "Cloud drive {{name}} needs to be reconnected",
+    "cloudReconnectDetail": "The sign-in expired or was revoked. Reconnect it before the next backup.",
     "pluginDownTitle": "Plugin {{name}} is down",
     "pluginDownDetail": "It is enabled but not running because its last check failed.",
     "pluginKeyTitle": "Plugin {{name}} is signed by a key you no longer trust",

@@ -24,6 +24,8 @@
     "secretVars_other": "{{count}} geheime Env-Variablen",
     "scheduledTasks_one": "{{count}} geplante Aufgabe",
     "scheduledTasks_other": "{{count}} geplante Aufgaben",
+    "armTasks": "Geplante Aufgaben in der neuen Umgebung ausführen",
+    "armTasksHint": "Ohne Haken werden sie pausiert kopiert.",
     "appNewName": "Neuer Name für {{app}}",
     "appDomains": "Domains für {{app}}",
     "domainsPlaceholder": "neue Domains, durch Komma getrennt",

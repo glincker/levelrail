@@ -42,7 +42,8 @@
     "rebootRequired": "Un redémarrage est toujours nécessaire.",
     "after": "En attente après l'exécution : {{total}} au total, {{security}} de sécurité",
     "output": "Sortie (fin)",
-    "packages": "Paquets : {{names}}"
+    "packages": "Paquets : {{names}}",
+    "backingUp": "Sauvegarde des bases de données avant l'installation."
   },
   "dialog": {
     "title": "Mettre à jour {{name}}",

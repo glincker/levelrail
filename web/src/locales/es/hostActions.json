@@ -17,7 +17,8 @@
     "scheduled": {
       "reboot": "Hay un reinicio programado para {{at}}.",
       "shutdown": "Hay un apagado programado para {{at}}."
-    }
+    },
+    "skipBackup": "Reiniciar sin la copia de seguridad previa a parches"
   },
   "ssh": {
     "title": "Acceso SSH con contraseña",

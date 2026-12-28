@@ -33,6 +33,8 @@ type hostConfigPreview struct {
 	Path     string              `json:"path"`
 	Redacted bool                `json:"redacted"`
 	Lines    []deviceconfig.Line `json:"lines"`
+	// SafeLines is set for redacted files: snapshot lines that can be copied by hand.
+	SafeLines []string `json:"safe_lines,omitempty"`
 }
 
 type hostConfigRestoreRequest struct {
@@ -118,7 +120,11 @@ func (rt *Router) handlePreviewHostConfigRestore(w http.ResponseWriter, r *http.
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(w, http.StatusOK, hostConfigPreview{Path: f.Path, Redacted: f.Redacted, Lines: deviceconfig.Diff(live, f.Content)})
+	out := hostConfigPreview{Path: f.Path, Redacted: f.Redacted, Lines: deviceconfig.Diff(live, f.Content)}
+	if f.Redacted {
+		out.SafeLines = hostconfig.SafeLines(out.Lines)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // handleRestoreHostConfigFile writes one captured file back; the caller types its path to confirm.

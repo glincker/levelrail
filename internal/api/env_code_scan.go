@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -13,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/importplan"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sourcecache"
+	"github.com/glincker/levelrail/internal/sourceupload"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -44,6 +46,8 @@ type envCodeScanResponse struct {
 	Truncated bool             `json:"truncated"`
 	Missing   []envCodeMissing `json:"missing"`
 	Unused    []envCodeUnused  `json:"unused"`
+	// Inherited are read names a shared scope provides.
+	Inherited []envCodeInherited `json:"inherited"`
 }
 
 // envCodeDefined maps every name the app defines to its kind; values are never read.
@@ -71,7 +75,7 @@ func (rt *Router) envCodeDefined(ctx context.Context, svc *store.DesiredService)
 }
 
 func envCodeCompare(defined map[string]string, scan importplan.EnvScan) envCodeScanResponse {
-	out := envCodeScanResponse{Files: scan.Files, Truncated: scan.Truncated, Missing: []envCodeMissing{}, Unused: []envCodeUnused{}}
+	out := envCodeScanResponse{Files: scan.Files, Truncated: scan.Truncated, Missing: []envCodeMissing{}, Unused: []envCodeUnused{}, Inherited: []envCodeInherited{}}
 	for _, r := range scan.Reads {
 		if defined[r.Key] == "" && !envCodeScanProvided[r.Key] {
 			out.Missing = append(out.Missing, envCodeMissing{Key: r.Key, File: r.File, Line: r.Line, Secret: importplan.KeyLooksSecret(r.Key)})
@@ -105,35 +109,23 @@ func (rt *Router) handleScanEnvCode(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if rt.gitSources == nil || rt.sourceCache == nil {
-		writeError(w, http.StatusNotImplemented, "git fetches are not configured on this control plane")
-		return
-	}
-	gs, err := rt.gitSources.GetGitSource(r.Context(), name)
-	if errors.Is(err, store.ErrGitSourceNotFound) {
-		writeError(w, http.StatusConflict, "connect a git source to scan this app's code")
-		return
-	}
-	if err != nil {
-		rt.internalError(w, "api: env code scan: load git source failed", err, slog.String("name", name))
-		return
-	}
 	defined, err := rt.envCodeDefined(r.Context(), svc)
 	if err != nil {
 		rt.internalError(w, "api: env code scan: list variables failed", err, slog.String("name", name))
 		return
 	}
+	inherited, err := rt.envCodeInheritedKeys(r.Context(), svc)
+	if err != nil {
+		rt.internalError(w, "api: env code scan: list shared variables failed", err, slog.String("name", name))
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), envCodeScanTimeout)
 	defer cancel()
-	token, scope := rt.cloneCredential(ctx, name, gs.RepoURL, true)
-	dir, commit, cleanup, err := rt.gitCheckout(sourcecache.WithScope(ctx, scope), gs.RepoURL, gs.Branch, token)
-	if err != nil {
-		rt.logger.Warn("api: env code scan: checkout failed", slog.String("name", name), slog.String("error", err.Error()))
-		writeError(w, http.StatusBadGateway, "the repository could not be fetched")
+	root, commit, cleanup, ok := rt.envCodeSource(ctx, w, name)
+	if !ok {
 		return
 	}
 	defer cleanup()
-	root := filepath.Join(dir, filepath.Clean("/"+gs.BaseDirectory))
 	wanted := make([]string, 0, len(defined))
 	for k := range defined {
 		wanted = append(wanted, k)
@@ -145,6 +137,60 @@ func (rt *Router) handleScanEnvCode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res := envCodeCompare(defined, scan)
+	envCodeApplyInherited(&res, inherited)
 	res.Commit = commit
 	writeJSON(w, http.StatusOK, res)
+}
+
+// envCodeSource puts the app's code in a temporary directory: its git source, else its newest upload.
+func (rt *Router) envCodeSource(ctx context.Context, w http.ResponseWriter, name string) (root, commit string, cleanup func(), ok bool) {
+	gitErr := error(store.ErrGitSourceNotFound)
+	var gs *store.GitSource
+	if rt.gitSources != nil && rt.sourceCache != nil {
+		gs, gitErr = rt.gitSources.GetGitSource(ctx, name)
+	}
+	if errors.Is(gitErr, store.ErrGitSourceNotFound) {
+		return rt.envCodeUploadSource(ctx, w, name)
+	}
+	if gitErr != nil {
+		rt.internalError(w, "api: env code scan: load git source failed", gitErr, slog.String("name", name))
+		return "", "", nil, false
+	}
+	token, scope := rt.cloneCredential(ctx, name, gs.RepoURL, true)
+	dir, commit, cleanup, err := rt.gitCheckout(sourcecache.WithScope(ctx, scope), gs.RepoURL, gs.Branch, token)
+	if err != nil {
+		rt.logger.Warn("api: env code scan: checkout failed", slog.String("name", name), slog.String("error", err.Error()))
+		writeError(w, http.StatusBadGateway, "the repository could not be fetched")
+		return "", "", nil, false
+	}
+	return filepath.Join(dir, filepath.Clean("/"+gs.BaseDirectory)), commit, cleanup, true
+}
+
+func (rt *Router) envCodeUploadSource(ctx context.Context, w http.ResponseWriter, name string) (root, commit string, cleanup func(), ok bool) {
+	st := rt.uploadStore()
+	var uploads []sourceupload.Meta
+	if st != nil {
+		var err error
+		if uploads, err = st.List(name); err != nil {
+			rt.internalError(w, "api: env code scan: list uploads failed", err, slog.String("name", name))
+			return "", "", nil, false
+		}
+	}
+	if len(uploads) == 0 {
+		writeError(w, http.StatusConflict, "connect a git source or upload the code to scan this app")
+		return "", "", nil, false
+	}
+	dir, err := os.MkdirTemp("", "envscan-*")
+	if err != nil {
+		rt.internalError(w, "api: env code scan: temp dir failed", err)
+		return "", "", nil, false
+	}
+	cleanup = func() { _ = os.RemoveAll(dir) }
+	if _, err := st.Extract(ctx, name, uploads[0].Hash, dir); err != nil {
+		cleanup()
+		rt.logger.Warn("api: env code scan: extract upload failed", slog.String("name", name), slog.String("error", err.Error()))
+		writeError(w, http.StatusUnprocessableEntity, "the uploaded code could not be read, upload it again")
+		return "", "", nil, false
+	}
+	return dir, "", cleanup, true
 }

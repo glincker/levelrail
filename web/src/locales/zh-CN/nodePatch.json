@@ -38,7 +38,8 @@
     "rebootRequired": "仍需要重启。",
     "after": "运行后待处理：共 {{total}} 个，其中 {{security}} 个安全更新",
     "output": "输出（末尾）",
-    "packages": "软件包：{{names}}"
+    "packages": "软件包：{{names}}",
+    "backingUp": "安装前正在备份数据库。"
   },
   "dialog": {
     "title": "更新 {{name}}",

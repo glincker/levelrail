@@ -11,5 +11,14 @@
     "confirm": "Digite {{volume}} para confirmar",
     "done": "Revertido.",
     "close": "Fechar"
+  },
+  "prune": {
+    "apply": "Excluir",
+    "done": "Limpeza concluída.",
+    "keep": "Snapshots a manter",
+    "nothing": "Nada para excluir.",
+    "open": "Limpar",
+    "title": "Limpar snapshots",
+    "warning": "Snapshots excluídos e dados substituídos não podem ser recuperados."
   }
 }

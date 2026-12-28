@@ -22,5 +22,7 @@
     "switched": "Cambiada",
     "failed": "Fallida",
     "undone": "Deshecho"
-  }
+  },
+  "stopApp": "Detener la app durante la copia e iniciarla de nuevo",
+  "leftoverSql": "Descargar el SQL de lo que no se traslada"
 }

@@ -408,6 +408,14 @@
     "hint": "Notifies this browser even when no dashboard tab is open or focused. Works only over HTTPS (or localhost)."
   },
   "pushPrefs": {
+    "events": "Notify me about",
+    "event": {
+      "alert": "Alerts",
+      "deploy": "Deploys",
+      "pipeline": "Pipelines",
+      "form": "Form submissions",
+      "server": "Server and security"
+    },
     "title": "Your browser notifications",
     "description": "Only affects you. Deploy approvals and notices sent to you always arrive.",
     "severity": "Alerts from",

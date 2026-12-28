@@ -14,6 +14,7 @@
   "plan": "Preview plan",
   "rehearse": "Rehearse",
   "switch": "Switch app",
+  "stopApp": "Stop the app during the copy and start it again",
   "undo": "Undo switch",
   "phase": {
     "rehearsing": "Rehearsing",
@@ -22,5 +23,6 @@
     "switched": "Switched",
     "failed": "Failed",
     "undone": "Undone"
-  }
+  },
+  "leftoverSql": "Download SQL for what is not moved"
 }

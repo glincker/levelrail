@@ -9,12 +9,14 @@ import (
 
 // ComposeCloneRequest copies a compose stack under a new app name.
 type ComposeCloneRequest struct {
-	NewName      string            `json:"new_name"`
-	Domains      string            `json:"domains,omitempty"`
-	DomainSuffix string            `json:"domain_suffix,omitempty"`
-	CopySecrets  bool              `json:"copy_secrets,omitempty"`
-	CopyData     bool              `json:"copy_data,omitempty"`
-	Variables    map[string]string `json:"variables,omitempty"`
+	NewName      string `json:"new_name"`
+	Domains      string `json:"domains,omitempty"`
+	DomainSuffix string `json:"domain_suffix,omitempty"`
+	CopySecrets  bool   `json:"copy_secrets,omitempty"`
+	CopyData     bool   `json:"copy_data,omitempty"`
+	// RelinkDatabases connects the copy to the same databases.
+	RelinkDatabases bool              `json:"relink_databases,omitempty"`
+	Variables       map[string]string `json:"variables,omitempty"`
 }
 
 // ComposeCloneName pairs a source value with the copy's, To empty when dropped.
@@ -22,6 +24,14 @@ type ComposeCloneName struct {
 	Service string `json:"service"`
 	From    string `json:"from"`
 	To      string `json:"to,omitempty"`
+}
+
+// ComposeDatabaseLink is what a stack copy or move does with one database link.
+type ComposeDatabaseLink struct {
+	Service  string `json:"service"`
+	EnvVar   string `json:"env_var"`
+	Database string `json:"database_name"`
+	Action   string `json:"action"`
 }
 
 // ComposeClonePlan is GET /api/v1/apps/{name}/compose/clone/preview.
@@ -36,6 +46,8 @@ type ComposeClonePlan struct {
 	Blockers         []string           `json:"blockers,omitempty"`
 	Warnings         []string           `json:"warnings,omitempty"`
 	Variables        []string           `json:"variables,omitempty"`
+
+	DatabaseLinks []ComposeDatabaseLink `json:"database_links,omitempty"`
 }
 
 // ComposeCloned is the answer to a clone; Status is "held" when approval is needed.
@@ -53,7 +65,8 @@ func composeClonePath(name string) string {
 // PreviewComposeClone plans a clone without writing anything; Variables of req are ignored.
 func (c *Client) PreviewComposeClone(ctx context.Context, name string, req ComposeCloneRequest) (ComposeClonePlan, error) {
 	q := url.Values{"new_name": {req.NewName}, "domains": {req.Domains}, "domain_suffix": {req.DomainSuffix},
-		"copy_secrets": {strconv.FormatBool(req.CopySecrets)}, "copy_data": {strconv.FormatBool(req.CopyData)}}
+		"copy_secrets": {strconv.FormatBool(req.CopySecrets)}, "copy_data": {strconv.FormatBool(req.CopyData)},
+		"relink_databases": {strconv.FormatBool(req.RelinkDatabases)}}
 	return getJSON[ComposeClonePlan](ctx, c, composeClonePath(name)+"/preview?"+q.Encode())
 }
 

@@ -10,8 +10,9 @@ import {
 import { useProjectListOptional } from '../queries/projects'
 
 const LEVELS = ['', 'warning', 'critical'] as const
+const EVENTS = ['alert', 'deploy', 'pipeline', 'form', 'server'] as const
 
-/** The signed in user's own browser push choices, by severity and project. */
+/** The signed in user's own browser push choices, by severity, kind and project. */
 export function NotifyPrefsCard() {
   const { t } = useTranslation('integrations')
   const { data: prefs } = usePushPreferences()
@@ -25,6 +26,14 @@ export function NotifyPrefsCard() {
       muted_projects: prefs.muted_projects.includes(id)
         ? prefs.muted_projects.filter((p) => p !== id)
         : [...prefs.muted_projects, id],
+    })
+
+  const mutedEvents = prefs.muted_events ?? []
+  const toggleEvent = (kind: string) =>
+    update({
+      muted_events: mutedEvents.includes(kind)
+        ? mutedEvents.filter((e) => e !== kind)
+        : [...mutedEvents, kind],
     })
 
   return (
@@ -55,6 +64,20 @@ export function NotifyPrefsCard() {
             </Button>
           ))}
         </div>
+        <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <legend className="mb-1">{t('pushPrefs.events')}</legend>
+          {EVENTS.map((kind) => (
+            <label key={kind} className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={!mutedEvents.includes(kind)}
+                disabled={save.isPending}
+                onChange={() => toggleEvent(kind)}
+              />
+              {t(`pushPrefs.event.${kind}`)}
+            </label>
+          ))}
+        </fieldset>
         {projects?.length ? (
           <fieldset className="space-y-1">
             <legend>{t('pushPrefs.projects')}</legend>

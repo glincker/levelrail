@@ -53,6 +53,8 @@ type ReleaseAsset struct {
 	Version, URL string
 	// SHA256 is the forge's recorded digest; ChecksumURL is the sidecar used when it has none.
 	SHA256, ChecksumURL string
+	// APIURL and ChecksumAPIURL download the same files with a token, for private repositories.
+	APIURL, ChecksumAPIURL string
 }
 
 // PickReleaseAsset reads a GitHub "latest release" document.
@@ -62,6 +64,7 @@ func PickReleaseAsset(body []byte, pattern string) (ReleaseAsset, error) {
 		Assets []struct {
 			Name   string `json:"name"`
 			URL    string `json:"browser_download_url"`
+			API    string `json:"url"`
 			Digest string `json:"digest"`
 		} `json:"assets"`
 	}
@@ -72,14 +75,14 @@ func PickReleaseAsset(body []byte, pattern string) (ReleaseAsset, error) {
 		if ok, _ := path.Match(pattern, a.Name); !ok || strings.HasSuffix(a.Name, ".sha256") {
 			continue
 		}
-		out := ReleaseAsset{Version: rel.Tag, URL: a.URL}
+		out := ReleaseAsset{Version: rel.Tag, URL: a.URL, APIURL: a.API}
 		if sum, ok := strings.CutPrefix(a.Digest, "sha256:"); ok && archiveSHA256Pattern.MatchString(sum) {
 			out.SHA256 = sum
 			return out, nil
 		}
 		for _, side := range rel.Assets {
 			if side.Name == a.Name+".sha256" {
-				out.ChecksumURL = side.URL
+				out.ChecksumURL, out.ChecksumAPIURL = side.URL, side.API
 				return out, nil
 			}
 		}

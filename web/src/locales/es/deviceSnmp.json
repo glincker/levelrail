@@ -12,5 +12,7 @@
   "failed": "No se pudo guardar",
   "noAnswer": "El equipo no respondió. Revisa la dirección y las claves.",
   "summary": "Activo {{days}} días, {{up}} de {{total}} puertos activos",
-  "unknown": "desconocido"
+  "unknown": "desconocido",
+  "supplyHistory": "Consumible más bajo a lo largo del tiempo",
+  "tempHistory": "Temperatura más alta a lo largo del tiempo"
 }

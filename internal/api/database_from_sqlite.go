@@ -25,7 +25,9 @@ const (
 
 	sqliteMoveDefaultEnv = "DATABASE_URL"
 	// A move that has not reported for this long was cut off by a restart.
-	sqliteMoveStale = 4 * time.Hour
+	sqliteMoveStale    = 4 * time.Hour
+	sqliteMoveStopWait = 5 * time.Minute
+	sqliteMoveStopPoll = 2 * time.Second
 )
 
 // SqliteMoveStore persists the state of SQLite to Postgres moves.
@@ -40,6 +42,14 @@ type sqliteMoveRequest struct {
 	Database string `json:"database,omitempty"`
 	EnvVar   string `json:"env_var,omitempty"`
 	Confirm  string `json:"confirm,omitempty"`
+	// StopApp stops a running app for the copy and starts it again afterwards.
+	StopApp bool `json:"stop_app,omitempty"`
+}
+
+// sqliteMoveHooks run around the background copy; finally runs whatever the outcome.
+type sqliteMoveHooks struct {
+	before, after func(context.Context) error
+	finally       func(context.Context)
 }
 
 type sqliteMoveResource struct {
@@ -302,7 +312,7 @@ func (rt *Router) handleRehearseSqliteMove(w http.ResponseWriter, r *http.Reques
 	if m != nil && m.Database == d.Name && m.Phase != sqliteMoveUndone {
 		next.Tables = m.Tables
 	}
-	rt.runSqliteMove(w, r, st, next, volume, svc.NodeID, d, sqliteMoveRehearsed, nil)
+	rt.runSqliteMove(w, r, st, next, volume, svc.NodeID, d, sqliteMoveRehearsed, sqliteMoveHooks{})
 }
 
 func sqliteTargetInUse(svc *store.DesiredService, database string) bool {
@@ -316,7 +326,7 @@ func sqliteTargetInUse(svc *store.DesiredService, database string) bool {
 
 // sqliteSwitchRefusal says why the app may not change databases now, or "". It holds the switch to what a deploy
 // must pass, and to a stopped app: rows written during the copy would be lost. Unknown refuses.
-func (rt *Router) sqliteSwitchRefusal(ctx context.Context, app, envVar string, link store.DatabaseEnvRef) string {
+func (rt *Router) sqliteSwitchRefusal(ctx context.Context, app, envVar string, link store.DatabaseEnvRef, willStop bool) string {
 	svc, err := rt.apps.GetDesiredService(ctx, app)
 	if err != nil {
 		return "the app could not be read, try again"
@@ -344,6 +354,9 @@ func (rt *Router) sqliteSwitchRefusal(ctx context.Context, app, envVar string, l
 	after.DatabaseEnv[envVar] = link
 	if err := rt.envContractBuildRefusal(ctx, &after, "sqlite move"); err != nil {
 		return err.Error()
+	}
+	if willStop {
+		return ""
 	}
 	if !svc.Suspended {
 		return "stop the app first: rows it writes during the copy would be lost"
@@ -400,7 +413,8 @@ func (rt *Router) handleSwitchSqliteMove(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	link := store.DatabaseEnvRef{Database: d.Name, Field: defaultConnectionFieldRequest}
-	if msg := rt.sqliteSwitchRefusal(r.Context(), app, req.EnvVar, link); msg != "" {
+	stop := req.StopApp && !svc.Suspended
+	if msg := rt.sqliteSwitchRefusal(r.Context(), app, req.EnvVar, link, stop); msg != "" {
 		writeError(w, http.StatusConflict, msg)
 		return
 	}
@@ -410,9 +424,9 @@ func (rt *Router) handleSwitchSqliteMove(w http.ResponseWriter, r *http.Request)
 	if ref, linked := svc.DatabaseEnv[req.EnvVar]; linked {
 		next.PrevDatabase, next.PrevField = ref.Database, ref.Field
 	}
-	started := rt.runSqliteMove(w, r, st, next, volume, svc.NodeID, d, sqliteMoveSwitched, func(ctx context.Context) error {
+	hooks := sqliteMoveHooks{after: func(ctx context.Context) error {
 		defer lockAppName(app)()
-		if msg := rt.sqliteSwitchRefusal(ctx, app, req.EnvVar, link); msg != "" {
+		if msg := rt.sqliteSwitchRefusal(ctx, app, req.EnvVar, link, false); msg != "" {
 			return errors.New(msg)
 		}
 		if err := rt.apps.SetServiceDatabaseEnvVar(ctx, app, req.EnvVar, &link); err != nil {
@@ -420,8 +434,23 @@ func (rt *Router) handleSwitchSqliteMove(w http.ResponseWriter, r *http.Request)
 		}
 		rt.nudgeReconciler()
 		return nil
-	})
-	if !started {
+	}}
+	if stop {
+		if err := rt.apps.UpdateServiceSuspended(r.Context(), app, true); err != nil {
+			rt.internalError(w, "api: sqlite switch: stop app failed", err, slog.String("name", app))
+			return
+		}
+		rt.nudgeReconciler()
+		hooks.before = func(ctx context.Context) error { return rt.waitSqliteAppStopped(ctx, app) }
+		hooks.finally = func(ctx context.Context) {
+			if err := rt.apps.UpdateServiceSuspended(ctx, app, false); err != nil {
+				rt.logger.Error("api: sqlite switch: start app again failed", slog.String("app", app), slog.String("error", err.Error()))
+				return
+			}
+			rt.nudgeReconciler()
+		}
+	}
+	if !rt.runSqliteMove(w, r, st, next, volume, svc.NodeID, d, sqliteMoveSwitched, hooks) {
 		return
 	}
 	rt.recordAppEvent(r, store.AppEvent{
@@ -430,10 +459,36 @@ func (rt *Router) handleSwitchSqliteMove(w http.ResponseWriter, r *http.Request)
 	})
 }
 
+// waitSqliteAppStopped returns once no container of the app runs, so no write is lost.
+func (rt *Router) waitSqliteAppStopped(ctx context.Context, app string) error {
+	ctx, cancel := context.WithTimeout(ctx, sqliteMoveStopWait)
+	defer cancel()
+	tick := time.NewTicker(sqliteMoveStopPoll)
+	defer tick.Stop()
+	for {
+		svc, err := rt.apps.GetDesiredService(ctx, app)
+		if err != nil {
+			return fmt.Errorf("read the app: %w", err)
+		}
+		containers, err := rt.listProcessContainers(ctx, svc)
+		if err == nil && !slices.ContainsFunc(containers, func(c processContainer) bool { return c.Running }) {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return errors.New("the app did not stop in time, nothing was switched")
+		case <-tick.C:
+		}
+	}
+}
+
 // runSqliteMove records the running phase, answers, and does the copy in the background.
 func (rt *Router) runSqliteMove(w http.ResponseWriter, r *http.Request, st SqliteMoveStore, m store.AppSqliteMove,
-	volume, nodeID string, d *store.DesiredDatabase, done string, after func(context.Context) error) bool {
+	volume, nodeID string, d *store.DesiredDatabase, done string, hooks sqliteMoveHooks) bool {
 	if err := st.SaveAppSqliteMove(r.Context(), m); err != nil {
+		if hooks.finally != nil {
+			hooks.finally(context.WithoutCancel(r.Context()))
+		}
 		rt.internalError(w, "api: sqlite move: save state failed", err)
 		return false
 	}
@@ -441,9 +496,19 @@ func (rt *Router) runSqliteMove(w http.ResponseWriter, r *http.Request, st Sqlit
 	go func() { //nolint:gosec // the copy must outlive this request
 		ctx, cancel := context.WithTimeout(context.Background(), sqliteMoveStale)
 		defer cancel()
-		detail, err := rt.sqliteLoad(ctx, &m, volume, nodeID, d)
-		if err == nil && after != nil {
-			err = after(ctx)
+		var detail string
+		var err error
+		if hooks.before != nil {
+			err = hooks.before(ctx)
+		}
+		if err == nil {
+			detail, err = rt.sqliteLoad(ctx, &m, volume, nodeID, d)
+		}
+		if err == nil && hooks.after != nil {
+			err = hooks.after(ctx)
+		}
+		if hooks.finally != nil {
+			hooks.finally(context.WithoutCancel(ctx))
 		}
 		m.Phase, m.Detail = done, detail
 		if err != nil {

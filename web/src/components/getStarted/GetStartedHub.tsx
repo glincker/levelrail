@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { RocketGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -245,6 +246,15 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
       ) : null}
 
       <RuntimeSettingsReview />
+
+      <p className="text-sm text-muted-foreground">
+        <Link
+          to="/start-developer"
+          className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {t('developerStart.reopen')}
+        </Link>
+      </p>
 
       <ConfirmDialog
         open={confirmReset}

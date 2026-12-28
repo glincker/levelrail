@@ -41,6 +41,7 @@ export interface HostActionBody {
   confirm?: string
   action?: 'reboot' | 'shutdown'
   delay_minutes?: number
+  skip_backup?: boolean
   live_restore?: boolean
   nofile?: number
 }

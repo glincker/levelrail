@@ -614,6 +614,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_CLOUD_MAX_ENTRIES` | [`backup.cloud_max_entries`](/runtime-settings-deploys#backup) | `100000` |
 | `APP_BACKUP_CLOUD_REQUEST_TIMEOUT` | [`backup.cloud_request_timeout`](/runtime-settings-deploys#backup) | `2m` |
 | `APP_BACKUP_CLOUD_SIGNIN_TTL` | [`backup.cloud_signin_ttl`](/runtime-settings-deploys#backup) | `15m` |
+| `APP_BACKUP_CLOUD_TOKEN_CHECK_INTERVAL` | [`backup.cloud_token_check_interval`](/runtime-settings-deploys#backup) | `24h` |
 | `APP_BACKUP_LOCAL_ROOT` | [`backup.local_root`](/runtime-settings-deploys#backup) | empty |
 | `APP_PEER_MAX_CONCURRENT_UPLOADS` | [`backup.peer_max_concurrent_uploads`](/runtime-settings-deploys#backup) | `4` |
 | `APP_PEER_QUOTA_MIB` | [`backup.peer_quota_mib`](/runtime-settings-deploys#backup) | `102400` |
@@ -819,6 +820,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_APPROVAL_CLAIM_TIMEOUT_SECONDS` | [`deploy.approval_claim_timeout_seconds`](/runtime-settings-deploys#deploy) | `900` |
 | `APP_DEPLOY_APPROVAL_MAX_REQUIRED` | [`deploy.approval_max_required`](/runtime-settings-deploys#deploy) | `10` |
 | `APP_APPROVE_DIGEST_CHECK_TIMEOUT_SECONDS` | [`deploy.approve_digest_check_timeout_seconds`](/runtime-settings-deploys#deploy) | `0` |
+| `APP_ARCHIVE_SOURCE_CHECK_INTERVAL` | [`deploy.archive_source_check_interval`](/runtime-settings-deploys#deploy) | `15m` |
 | `APP_BUILD_HOOK_MAX_CIDRS` | [`deploy.build_hook_max_cidrs`](/runtime-settings-deploys#deploy) | `32` |
 | `APP_BUILD_HOOK_TRIGGERS_PER_MINUTE` | [`deploy.build_hook_triggers_per_minute`](/runtime-settings-deploys#deploy) | `6` |
 | `APP_CI_GATE_MAX_WAITS_PER_APP` | [`deploy.ci_gate_max_waits_per_app`](/runtime-settings-deploys#deploy) | `4` |
@@ -1607,6 +1609,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SIZING_MIN_COVERAGE` | [`sizing.min_coverage`](/runtime-settings-observability#sizing) | `6h` |
 | `APP_SIZING_MIN_SAMPLES` | [`sizing.min_samples`](/runtime-settings-observability#sizing) | `20` |
 | `APP_SIZING_RAISE_AT_PCT` | [`sizing.raise_at_pct`](/runtime-settings-observability#sizing) | `85` |
+| `APP_SNMP_HISTORY_SAMPLES` | [`snmp.history_samples`](/runtime-settings-observability#snmp) | `672` |
+| `APP_SNMP_SAMPLE_INTERVAL` | [`snmp.sample_interval`](/runtime-settings-observability#snmp) | `15m` |
 | `APP_SNMP_SUPPLY_WARN_PERCENT` | [`snmp.supply_warn_percent`](/runtime-settings-observability#snmp) | `10` |
 | `APP_SNMP_TEMP_WARN_CELSIUS` | [`snmp.temp_warn_celsius`](/runtime-settings-observability#snmp) | `60` |
 | `APP_STACK_DRIFT_SUMMARY_MAX` | [`stacks.drift_summary_max`](/runtime-settings-observability#stacks) | `50` |
@@ -1676,6 +1680,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_TRACKING_RETRY_MAX` | [`tracking.retry_max`](/runtime-settings-observability#tracking) | `1h` |
 | `APP_TRACKING_SYNC_INTERVAL` | [`tracking.sync_interval`](/runtime-settings-observability#tracking) | `1m` |
 | `APP_TRAFFIC_ZONE_STATE_TTL` | [`traffic.zone_state_ttl`](/runtime-settings-observability#traffic) | `24h0m0s` |
+| `APP_TRANSFER_HISTORY_DAYS` | [`transfer.history_days`](/runtime-settings-observability#transfer) | `400` |
 | `APP_TRANSFER_WARN_PERCENT` | [`transfer.warn_percent`](/runtime-settings-observability#transfer) | `80` |
 | `APP_UI_OUTBOUND_UTM` | [`ui.outbound_utm`](/runtime-settings-observability#ui) | `true` |
 | `APP_VITALS_ENABLED` | [`vitals.enabled`](/runtime-settings-observability#vitals) | `false` |

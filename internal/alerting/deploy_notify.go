@@ -653,7 +653,7 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 			sendCtx := ctx
 			if t.NotifyKind == NotifyWebpush {
 				aud := withChannelProject(ctx, d.db, t.ChannelID, PushAudience{AppName: ev.AppName})
-				sendCtx = WithPushAudience(ctx, aud)
+				sendCtx = WithPushCategory(WithPushAudience(ctx, aud), PushCategoryDeploy)
 			}
 			if IsPluginKind(t.NotifyKind) {
 				sendErr = d.sendPluginDeploy(sendCtx, t, sendEv)

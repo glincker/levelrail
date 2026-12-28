@@ -16,8 +16,9 @@ func runVolumesSnapshots(prog string, args []string, stdout, stderr io.Writer, l
 	rollback := fs.String("rollback", "", "snapshot to roll back to, previews without --confirm")
 	confirm := fs.String("confirm", "", "type the volume name to roll back")
 	destroys := fs.String("destroys", "", "newer snapshots the preview says will be destroyed, comma separated")
+	keep := fs.Int("prune-keep", 0, "delete all but the newest N snapshots, previews without --confirm")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s volumes snapshots <volume> [--create | --rollback SNAPSHOT [--confirm VOLUME [--destroys NAMES]]] [flags]\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s volumes snapshots <volume> [--create | --rollback SNAPSHOT [--confirm VOLUME [--destroys NAMES]] | --prune-keep N [--confirm VOLUME]] [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
@@ -37,6 +38,26 @@ func runVolumesSnapshots(prog string, args []string, stdout, stderr io.Writer, l
 	var res any
 	var human func()
 	switch {
+	case *keep > 0:
+		p, err := client.PreviewVolumePrune(ctx, name, *keep)
+		if err != nil {
+			return fail(err)
+		}
+		if *confirm != "" {
+			if err := client.PruneVolumeSnapshots(ctx, name, *keep, *confirm, p); err != nil {
+				return fail(err)
+			}
+		}
+		res, human = p, func() {
+			verb := "would delete"
+			if *confirm != "" {
+				verb = "deleted"
+			}
+			_, _ = fmt.Fprintf(stdout, "%s %d snapshot(s) and %d replaced data folder(s)\n", verb, len(p.Snapshots), len(p.Replaced))
+			for _, n := range append(append([]string{}, p.Snapshots...), p.Replaced...) {
+				_, _ = fmt.Fprintln(stdout, "  "+n)
+			}
+		}
 	case *rollback != "" && *confirm == "":
 		p, err := client.PreviewVolumeRollback(ctx, name, *rollback)
 		if err != nil {

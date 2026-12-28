@@ -56,6 +56,8 @@
     "allRead": "Nenhum item não lido"
   },
   "items": {
+    "cloudReconnectTitle": "O drive {{name}} precisa ser reconectado",
+    "cloudReconnectDetail": "O login expirou ou foi revogado. Reconecte antes do próximo backup.",
     "pluginDownTitle": "O plugin {{name}} está fora do ar",
     "pluginDownDetail": "Está ativado, mas não está em execução porque a última verificação falhou.",
     "pluginKeyTitle": "O plugin {{name}} é assinado por uma chave em que você não confia mais",

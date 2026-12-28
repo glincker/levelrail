@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrandIcon } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -67,6 +68,7 @@ function MoveBody({ app, volumes }: { app: string; volumes: string[] }) {
   const [database, setDatabase] = useState('')
   const [envVar, setEnvVar] = useState('DATABASE_URL')
   const [confirm, setConfirm] = useState('')
+  const [stopApp, setStopApp] = useState(false)
   const files = useSqliteFiles(app, volume)
   const databases = (useDatabases().data ?? [])
     .filter((d) => d.engine === 'postgres' && !d.external)
@@ -145,11 +147,29 @@ function MoveBody({ app, volumes }: { app: string; volumes: string[] }) {
               {w}
             </p>
           ))}
+          {plan.data.leftover_sql ? (
+            <a
+              className="underline underline-offset-2"
+              download="not-moved.sql"
+              href={`data:application/sql;charset=utf-8,${encodeURIComponent(plan.data.leftover_sql)}`}
+            >
+              {t('leftoverSql')}
+            </a>
+          ) : null}
         </div>
       ) : null}
       {phase === 'rehearsed' ? (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">{t('writesWarning')}</p>
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox
+              checked={stopApp}
+              onCheckedChange={(on) => {
+                setStopApp(on === true)
+              }}
+            />
+            {t('stopApp')}
+          </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="sqlite-env">{t('envVar')}</FieldLabel>
@@ -234,7 +254,10 @@ function MoveBody({ app, volumes }: { app: string; volumes: string[] }) {
               }
               onClick={() => {
                 action.mutate(
-                  { action: 'switch', req: { env_var: envVar, confirm } },
+                  {
+                    action: 'switch',
+                    req: { env_var: envVar, confirm, stop_app: stopApp },
+                  },
                   { onError },
                 )
               }}

@@ -12,5 +12,7 @@
   "failed": "保存できませんでした",
   "noAnswer": "機器が応答しません。アドレスと認証情報を確認してください。",
   "summary": "稼働 {{days}} 日、{{total}} ポート中 {{up}} ポートが稼働",
-  "unknown": "不明"
+  "unknown": "不明",
+  "supplyHistory": "消耗品の最低残量の推移",
+  "tempHistory": "最高温度の推移"
 }

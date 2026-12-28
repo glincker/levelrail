@@ -35,6 +35,19 @@ type ServiceRuntimeOptions struct {
 	PidsLimit   int                      `json:"pids_limit,omitempty"`
 	// VolumeOverlap nil follows deploy.stop_first_default.
 	VolumeOverlap *bool `json:"volume_overlap,omitempty"`
+	// The fields below apply on the local server only.
+	StopSignal        string             `json:"stop_signal,omitempty"`
+	TTY               bool               `json:"tty,omitempty"`
+	Logging           *RuntimeLogOptions `json:"logging,omitempty"`
+	MemoryReservation string             `json:"mem_reservation,omitempty"`
+	CPUShares         int                `json:"cpu_shares,omitempty"`
+}
+
+// RuntimeLogOptions configures the container log driver.
+type RuntimeLogOptions struct {
+	Driver   string `json:"driver,omitempty"`
+	MaxSize  string `json:"max_size,omitempty"`
+	MaxFiles int    `json:"max_files,omitempty"`
 }
 
 // ServiceRuntimeBounds are the server's live limits.

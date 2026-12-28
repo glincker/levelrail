@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3599 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3601 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -286,6 +286,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/connections", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppConnections", Description: "Multi-connection app-to-database (apps_connections.go): the DatabaseEnv-map-backed sibling of PUT/DELETE .../database just above, for an app that connects to more than one managed database. Same AbilityWrite tier and \"config write, not a deploy trigger\" reasoning; GET is AbilityRead like any other app-detail read."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/connections", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateAppConnection", Description: "Replaces an existing entry for env_var; validates database and field before saving, so failures surface at request time."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/connections/{env_var}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppConnection", Description: "Idempotent: removing an already-removed connection is not an error."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/connections/{env_var}/test", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckAppConnection", Description: "Tests one database connection by logging in from a helper on the app's own network."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/container-changes", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppContainerChanges", Description: "Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/container-files", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleContainerFilesDelete", Description: "Removes a file or an empty folder, or a whole folder with recursive=true."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/container-files", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleContainerFilesList", Description: "Lists one directory by reading the top level of its archive."},
@@ -3042,6 +3043,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/teams/{id}/invites", Ability: "AbilityRead", Group: "Other", Handler: "handleListTeamInvites", Description: ""},
 	{Method: "POST", Path: "/api/v1/teams/{id}/invites", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateTeamInvite", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/teams/{id}/invites/{invite}", Ability: "AbilityWrite", Group: "Other", Handler: "handleRevokeTeamInvite", Description: ""},
+	{Method: "POST", Path: "/api/v1/teams/{id}/invites/{invite}/resend", Ability: "AbilityWrite", Group: "Other", Handler: "handleResendTeamInvite", Description: "Gives a pending or expired invite a new link with the same terms."},
 	{Method: "GET", Path: "/api/v1/teams/{id}/members", Ability: "AbilityRead", Group: "Other", Handler: "handleListTeamMembers", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/teams/{id}/members/me", Ability: "AbilityRead", Group: "Other", Handler: "handleLeaveTeam", Description: "Read tier: it only ever removes the caller's own membership."},
 	{Method: "DELETE", Path: "/api/v1/teams/{id}/members/{user}", Ability: "AbilityWrite", Group: "Other", Handler: "handleRemoveTeamMember", Description: ""},

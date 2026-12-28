@@ -11,5 +11,14 @@
     "confirm": "Type {{volume}} to confirm",
     "done": "Rolled back.",
     "close": "Close"
+  },
+  "prune": {
+    "open": "Clean up",
+    "title": "Clean up snapshots",
+    "warning": "Deleted snapshots and replaced data cannot be brought back.",
+    "keep": "Snapshots to keep",
+    "nothing": "Nothing to delete.",
+    "apply": "Delete",
+    "done": "Cleaned up."
   }
 }

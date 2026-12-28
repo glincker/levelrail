@@ -167,6 +167,17 @@ function RuntimeOptionsForm({
         ? 'keep'
         : 'stop',
   )
+  const [signal, setSignal] = useState(runtime.stop_signal ?? '')
+  const [tty, setTty] = useState(runtime.tty ?? false)
+  const [logDriver, setLogDriver] = useState(runtime.logging?.driver ?? '')
+  const [logSize, setLogSize] = useState(runtime.logging?.max_size ?? '')
+  const [logFiles, setLogFiles] = useState(
+    runtime.logging?.max_files ? String(runtime.logging.max_files) : '',
+  )
+  const [memory, setMemory] = useState(runtime.mem_reservation ?? '')
+  const [shares, setShares] = useState(
+    runtime.cpu_shares ? String(runtime.cpu_shares) : '',
+  )
   // Read-only hint; a role that cannot list settings simply sees no default.
   const settings = useRuntimeSettings(['deploy.stop_first_default'])
   const stopFirstDefault = settings.data?.settings.find(
@@ -200,6 +211,19 @@ function RuntimeOptionsForm({
     }
     if (has('volume_overlap') && overlap !== 'default') {
       values.volume_overlap = overlap === 'keep'
+    }
+    if (has('stop_signal')) values.stop_signal = signal.trim()
+    if (has('tty')) values.tty = tty
+    if (has('logging') && (logDriver || logSize.trim() || logFiles.trim())) {
+      values.logging = {
+        driver: logDriver || undefined,
+        max_size: logSize.trim() || undefined,
+        max_files: logFiles.trim() ? Number(logFiles) : undefined,
+      }
+    }
+    if (has('mem_reservation')) values.mem_reservation = memory.trim()
+    if (has('cpu_shares') && shares.trim() !== '') {
+      values.cpu_shares = Number(shares)
     }
     setFailure(null)
     setErrors(next)
@@ -268,6 +292,18 @@ function RuntimeOptionsForm({
     />
   )
 
+  const text = (key: string, value: string, set: (v: string) => void) => (
+    <Input
+      id={`${base}-${key}`}
+      value={value}
+      onChange={(e) => set(e.target.value)}
+      disabled={!writable || save.isPending}
+      aria-invalid={errors[key] ? true : undefined}
+      aria-describedby={`${base}-${key}-msg`}
+      spellCheck={false}
+    />
+  )
+
   return (
     <Card>
       <CardHeader>
@@ -311,6 +347,69 @@ function RuntimeOptionsForm({
             t('sysctls.label'),
             t('sysctls.hint', { names: bounds.sysctls.join(', ') }),
             area('sysctls', sysctls, setSysctls),
+          )}
+          {field(
+            'stop_signal',
+            t('stopSignal.label'),
+            t('stopSignal.hint'),
+            text('stop_signal', signal, setSignal),
+          )}
+          {field(
+            'mem_reservation',
+            t('memory.label'),
+            t('memory.hint'),
+            text('mem_reservation', memory, setMemory),
+          )}
+          {field(
+            'cpu_shares',
+            t('cpuShares.label'),
+            t('cpuShares.hint'),
+            num('cpu_shares', shares, setShares),
+          )}
+          {has('logging') && (
+            <div className="space-y-1">
+              <Label htmlFor={`${base}-logging`}>{t('logging.label')}</Label>
+              <div className="flex flex-wrap gap-2">
+                <NativeSelect
+                  id={`${base}-logging`}
+                  value={logDriver}
+                  onChange={(e) => setLogDriver(e.target.value)}
+                  disabled={!writable || save.isPending}
+                >
+                  <option value="">{t('logging.defaultDriver')}</option>
+                  <option value="json-file">json-file</option>
+                  <option value="local">local</option>
+                </NativeSelect>
+                <Input
+                  className="w-32"
+                  aria-label={t('logging.maxSize')}
+                  placeholder={t('logging.maxSize')}
+                  value={logSize}
+                  onChange={(e) => setLogSize(e.target.value)}
+                  disabled={!writable || save.isPending}
+                />
+                <Input
+                  className="w-32"
+                  type="number"
+                  min={0}
+                  aria-label={t('logging.maxFiles')}
+                  placeholder={t('logging.maxFiles')}
+                  value={logFiles}
+                  onChange={(e) => setLogFiles(e.target.value)}
+                  disabled={!writable || save.isPending}
+                />
+              </div>
+              <p
+                role={errors.logging ? 'alert' : undefined}
+                className={
+                  errors.logging
+                    ? 'text-xs text-destructive'
+                    : 'text-xs text-muted-foreground'
+                }
+              >
+                {errors.logging ?? t('logging.hint')}
+              </p>
+            </div>
           )}
           <div className="grid grid-cols-2 gap-4">
             {field(
@@ -381,6 +480,21 @@ function RuntimeOptionsForm({
               {t('init.hint')}
             </span>
           </div>
+        )}
+        {has('tty') && (
+          <div className="flex items-center gap-2">
+            <Switch
+              id={`${base}-tty`}
+              checked={tty}
+              onCheckedChange={setTty}
+              disabled={!writable || save.isPending}
+              aria-label={t('tty.label')}
+            />
+            <Label htmlFor={`${base}-tty`}>{t('tty.label')}</Label>
+          </div>
+        )}
+        {has('stop_signal') && (
+          <p className="text-xs text-muted-foreground">{t('localOnly')}</p>
         )}
         {failure && (
           <Alert variant="destructive" role="alert">

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -54,6 +55,18 @@ func (rt *Router) handleGetNodeHostIO(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: host io: load node failed", err, slog.String("node_id", id))
 		return
 	}
+	metrics, err := rt.hostIOMetrics(r.Context(), id, time.Now())
+	if err != nil {
+		rt.internalError(w, "api: host io: query failed", err, slog.String("node_id", id))
+		return
+	}
+	out := hostIOResource{Metrics: metrics}
+	out.Available = len(out.Metrics) > 0
+	writeJSON(w, http.StatusOK, out)
+}
+
+// hostIOMetrics averages one server's disk and interface samples over hostIOWindow.
+func (rt *Router) hostIOMetrics(ctx context.Context, nodeID string, now time.Time) ([]hostIOMetric, error) {
 	defs := []struct {
 		metric, key string
 		below       bool // the link warns when it is slower than the threshold
@@ -64,18 +77,16 @@ func (rt *Router) handleGetNodeHostIO(w http.ResponseWriter, r *http.Request) {
 		{telemetry.MetricHostNetErrorsPerSec, runtimesettings.KeyHostIONetErrorsWarn, false},
 		{telemetry.MetricHostNetDropsPerSec, runtimesettings.KeyHostIONetErrorsWarn, false},
 	}
-	out := hostIOResource{Metrics: []hostIOMetric{}}
-	now := time.Now()
+	out := []hostIOMetric{}
 	for _, d := range defs {
-		samples, err := rt.telemetry.QueryMetrics(r.Context(), nodeResourceID(id), d.metric, now.Add(-hostIOWindow), now)
+		samples, err := rt.telemetry.QueryMetrics(ctx, nodeResourceID(nodeID), d.metric, now.Add(-hostIOWindow), now)
 		if err != nil {
-			rt.internalError(w, "api: host io: query failed", err, slog.String("node_id", id))
-			return
+			return nil, fmt.Errorf("query %s: %w", d.metric, err)
 		}
 		if len(samples) == 0 {
 			continue
 		}
-		m := hostIOMetric{Metric: d.metric, Threshold: rt.hostIOThreshold(r.Context(), d.key), Values: make([]float64, len(samples))}
+		m := hostIOMetric{Metric: d.metric, Threshold: rt.hostIOThreshold(ctx, d.key), Values: make([]float64, len(samples))}
 		var sum float64
 		for i, s := range samples {
 			m.Values[i] = s.Value
@@ -89,8 +100,7 @@ func (rt *Router) handleGetNodeHostIO(w http.ResponseWriter, r *http.Request) {
 				m.Warn = m.Average >= float64(m.Threshold)
 			}
 		}
-		out.Metrics = append(out.Metrics, m)
+		out = append(out, m)
 	}
-	out.Available = len(out.Metrics) > 0
-	writeJSON(w, http.StatusOK, out)
+	return out, nil
 }

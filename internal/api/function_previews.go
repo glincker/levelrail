@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"time"
@@ -42,7 +43,25 @@ func (rt *Router) setupFunctionPreview(ctx context.Context, appName, previewName
 			rt.logger.Warn("api: function preview: copy limits failed", slog.String("error", err.Error()), slog.String("preview_app", previewName))
 		}
 	}
+	notes = append(notes, rt.copyFunctionPreviewSchedules(ctx, appName, previewName)...)
 	return append(notes, rt.isolateFunctionPreviewKV(ctx, appName, *svc)...)
+}
+
+// copyFunctionPreviewSchedules copies the schedules paused, so a preview never runs them unasked.
+// A preview that already has tasks is left alone: setup runs again on every redeploy.
+func (rt *Router) copyFunctionPreviewSchedules(ctx context.Context, appName, previewName string) []string {
+	if rt.scheduledTasks == nil {
+		return nil
+	}
+	have, err := rt.scheduledTasks.ListScheduledTasksForService(ctx, previewName)
+	if err == nil && len(have) == 0 {
+		err = rt.copyScheduledTasks(ctx, appName, previewName, true)
+	}
+	if err != nil {
+		rt.logger.Warn("api: function preview: copy schedules failed", slog.String("error", err.Error()), slog.String("preview_app", previewName))
+		return []string{"the schedules of this function preview could not be copied"}
+	}
+	return nil
 }
 
 // isolateFunctionPreviewKV never lets a preview read or write the live store.
@@ -95,6 +114,24 @@ func (rt *Router) isolateFunctionPreviewKV(ctx context.Context, appName string, 
 		return []string{"this function preview has no key-value store"}
 	}
 	return []string{"this function preview has its own empty key-value store"}
+}
+
+// removeFunctionPreviewSchedules drops a closed preview's scheduled tasks.
+func (rt *Router) removeFunctionPreviewSchedules(ctx context.Context, previewName string) []string {
+	if rt.scheduledTasks == nil {
+		return nil
+	}
+	tasks, err := rt.scheduledTasks.ListScheduledTasksForService(ctx, previewName)
+	for _, t := range tasks {
+		if derr := rt.scheduledTasks.DeleteScheduledTask(ctx, t.ID); derr != nil && !errors.Is(derr, store.ErrScheduledTaskNotFound) {
+			err = derr
+		}
+	}
+	if err != nil {
+		rt.logger.Warn("api: function preview: remove schedules failed", slog.String("error", err.Error()), slog.String("preview_app", previewName))
+		return []string{previewName + ":schedules"}
+	}
+	return nil
 }
 
 // removeFunctionPreviewKV drops a closed preview's store. A preview without one is a no-op.

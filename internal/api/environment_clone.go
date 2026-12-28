@@ -35,7 +35,7 @@ import (
 // declarations (names only, see below), resources, health checks, hooks,
 // egress policy, bind mounts, init containers, sidecars, depends_on,
 // labels, strategy/replicas, storage target,
-// log drain, auto-rollback flag, exec-enabled flag, and scheduled tasks.
+// log drain, auto-rollback flag, exec-enabled flag, and scheduled tasks (paused unless armed).
 //
 // What is regenerated: the app's own name (desired_services.name is
 // globally unique, so a straight copy would collide with the source) and
@@ -60,7 +60,7 @@ import (
 // the POST request. See internal/api/promote.go's own
 // promotePreviewUnsnapshottedFields doc comment for the precedent this
 // follows: being careful about what crosses a tier boundary unprompted.
-const environmentClonePreviewNote = "Domains are not copied by default: a domain can only ever belong to one service, so every cloned app starts with none unless you assign new ones, or set copy_domains with a domain_rewrite to copy every domain set under new hostnames. Host port pins are cleared for the same reason. Mounted files are cloned only with read:sensitive on the source app, database connections only with write on the database too (the clone uses the same database). Git build source and node placement are not cloned either. Vault references and the registry credential follow the same rule. Secret values (per-app and environment-wide alike) are declared on the clone with no value set unless you opt in with copy_secret_values: true on the actual clone request; every declared secret otherwise behaves like a brand-new required secret until you set it."
+const environmentClonePreviewNote = "Domains are not copied by default: a domain can only ever belong to one service, so every cloned app starts with none unless you assign new ones, or set copy_domains with a domain_rewrite to copy every domain set under new hostnames. Host port pins are cleared for the same reason. Mounted files are cloned only with read:sensitive on the source app, database connections only with write on the database too (the clone uses the same database). Git build source and node placement are not cloned either. Vault references and the registry credential follow the same rule. Secret values (per-app and environment-wide alike) are declared on the clone with no value set unless you opt in with copy_secret_values: true on the actual clone request; every declared secret otherwise behaves like a brand-new required secret until you set it. Scheduled tasks are copied paused, so a new environment never runs the source's jobs, unless you set arm_scheduled_tasks: true."
 
 // environmentCloneUnclonedFields lists what a clone never carries over
 // regardless of flags, the read-only-preview counterpart to
@@ -214,6 +214,8 @@ type environmentCloneRequest struct {
 	// app, so copying verbatim would always conflict).
 	CopyDomains   bool                 `json:"copy_domains,omitempty"`
 	DomainRewrite *store.DomainRewrite `json:"domain_rewrite,omitempty"`
+	// ArmScheduledTasks keeps cloned tasks running on their schedules; by default they are paused.
+	ArmScheduledTasks bool `json:"arm_scheduled_tasks,omitempty"`
 }
 
 // environmentCloneAppResult is one cloned app's own entry inside POST
@@ -415,6 +417,7 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		}
 		stack := stacks[composeAppOf(svc)]
 		stack.wiring = wiring[svc.Name]
+		stack.pauseTasks = !req.ArmScheduledTasks
 		final, err := rt.cloneOneApp(r.Context(), svc, newName, stack, newEnvID, domains, req.CopySecretValues)
 		if err == nil {
 			err = rt.copyEnvironmentDomainSets(r.Context(), newName, extraSets)
@@ -680,7 +683,7 @@ func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredSer
 		}
 	}
 
-	if err := rt.copyScheduledTasks(ctx, source.Name, newName); err != nil {
+	if err := rt.copyScheduledTasks(ctx, source.Name, newName, stack.pauseTasks); err != nil {
 		return store.DesiredService{}, fmt.Errorf("copy scheduled tasks: %w", err)
 	}
 
@@ -697,7 +700,7 @@ func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredSer
 // run history starts empty, the same "a clone is a new resource with no
 // history of its own" shape a fresh deploy_attempts row already has for
 // the app itself).
-func (rt *Router) copyScheduledTasks(ctx context.Context, sourceApp, newApp string) error {
+func (rt *Router) copyScheduledTasks(ctx context.Context, sourceApp, newApp string, paused bool) error {
 	tasks, err := rt.scheduledTasks.ListScheduledTasksForService(ctx, sourceApp)
 	if err != nil {
 		return fmt.Errorf("list source scheduled tasks: %w", err)
@@ -717,6 +720,7 @@ func (rt *Router) copyScheduledTasks(ctx context.Context, sourceApp, newApp stri
 		c.Command = append([]string(nil), t.Command...)
 		c.LastRunAt, c.LastRunStatus, c.LastRunOutput, c.ConsecutiveFailures, c.RunningSince = nil, "", "", 0, nil
 		c.LastScheduledFor, c.ArmedAt, c.ConsecutiveMissed = nil, nil, 0
+		c.Enabled = t.Enabled && !paused
 		if err := rt.scheduledTasks.SaveScheduledTask(ctx, c); err != nil {
 			return fmt.Errorf("save scheduled task %q: %w", t.ID, err)
 		}
@@ -882,6 +886,8 @@ type clonedStack struct {
 	siblings map[string]string
 	// wiring is what the caller may carry over; the zero value carries nothing.
 	wiring cloneWiring
+	// pauseTasks copies scheduled tasks disabled, so a clone does not run the source's crons.
+	pauseTasks bool
 }
 
 // keepSiblingDependencies drops depends_on names the clone's stack has no member for,

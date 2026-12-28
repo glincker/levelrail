@@ -12,5 +12,7 @@
   "failed": "Não foi possível salvar",
   "noAnswer": "O equipamento não respondeu. Verifique o endereço e as senhas.",
   "summary": "Ligado há {{days}} dias, {{up}} de {{total}} portas ativas",
-  "unknown": "desconhecido"
+  "unknown": "desconhecido",
+  "supplyHistory": "Menor nível de suprimento ao longo do tempo",
+  "tempHistory": "Maior temperatura ao longo do tempo"
 }

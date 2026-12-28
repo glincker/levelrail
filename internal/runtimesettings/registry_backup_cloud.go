@@ -7,11 +7,12 @@ import (
 
 // Cloud drive backup target tunables. Env vars only seed the defaults; a saved value applies to the next request.
 const (
-	KeyBackupCloudRequestTimeout = "backup.cloud_request_timeout"  //nolint:gosec // setting key, not a credential
-	KeyBackupCloudIdleTimeout    = "backup.cloud_idle_timeout"     //nolint:gosec // setting key, not a credential
-	KeyBackupCloudChunkSize      = "backup.cloud_chunk_size_bytes" //nolint:gosec // setting key, not a credential
-	KeyBackupCloudMaxEntries     = "backup.cloud_max_entries"      //nolint:gosec // setting key, not a credential
-	KeyBackupCloudSignInTTL      = "backup.cloud_signin_ttl"       //nolint:gosec // setting key, not a credential
+	KeyBackupCloudRequestTimeout     = "backup.cloud_request_timeout"      //nolint:gosec // setting key, not a credential
+	KeyBackupCloudIdleTimeout        = "backup.cloud_idle_timeout"         //nolint:gosec // setting key, not a credential
+	KeyBackupCloudChunkSize          = "backup.cloud_chunk_size_bytes"     //nolint:gosec // setting key, not a credential
+	KeyBackupCloudMaxEntries         = "backup.cloud_max_entries"          //nolint:gosec // setting key, not a credential
+	KeyBackupCloudSignInTTL          = "backup.cloud_signin_ttl"           //nolint:gosec // setting key, not a credential
+	KeyBackupCloudTokenCheckInterval = "backup.cloud_token_check_interval" //nolint:gosec // setting key, not a credential
 )
 
 func init() {
@@ -27,6 +28,8 @@ func init() {
 		"Longest stall in a cloud drive transfer before it is cancelled, from 1s to 1h.", time.Second, time.Hour)
 	durDef(KeyBackupCloudSignInTTL, "APP_BACKUP_CLOUD_SIGNIN_TTL", "15m", "Cloud drive sign-in window",
 		"How long a started cloud drive sign-in can still be finished, from 1m to 1h.", time.Minute, time.Hour)
+	durDef(KeyBackupCloudTokenCheckInterval, "APP_BACKUP_CLOUD_TOKEN_CHECK_INTERVAL", "24h", "Cloud drive sign-in check",
+		"How often each cloud drive target is probed so a dead sign-in shows before a backup fails. 0 turns it off.", 0, 30*24*time.Hour)
 	registerLimit(Definition{
 		Key: KeyBackupCloudChunkSize, Category: CategoryDeploys, Default: strconv.Itoa(10 << 20), Env: "APP_BACKUP_CLOUD_CHUNK_SIZE_BYTES", Apply: ApplyLive,
 		Title:       "Cloud drive upload block size",

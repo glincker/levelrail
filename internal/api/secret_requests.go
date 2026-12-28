@@ -340,7 +340,8 @@ func (rt *Router) handleFulfillSecretRequest(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
-	defer lockAppName(peek.App)()
+	release := lockAppName(peek.App)
+	defer release()
 	app, err := rt.apps.GetDesiredService(r.Context(), peek.App)
 	if err != nil || rt.appLockError(r.Context(), peek.App) != nil {
 		writeError(w, http.StatusConflict, "this app cannot take new values right now, ask the person who sent the link")
@@ -363,6 +364,8 @@ func (rt *Router) handleFulfillSecretRequest(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusConflict, "the values could not be saved, ask the person who sent the link")
 		return
 	}
+	// Sending mail must not hold up writes to the app.
+	release()
 	rt.secretRequestDone(r, claimed)
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -422,5 +425,6 @@ func (rt *Router) secretRequestDone(r *http.Request, s store.SecretRequest) {
 			rt.logger.Warn("api: secret request inbox entry failed", slog.String("error", err.Error()))
 		}
 	}
+	rt.notifySecretRequester(ctx, s, title)
 	rt.nudgeReconciler()
 }

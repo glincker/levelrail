@@ -11,5 +11,14 @@
     "confirm": "Escribe {{volume}} para confirmar",
     "done": "Revertido.",
     "close": "Cerrar"
+  },
+  "prune": {
+    "apply": "Eliminar",
+    "done": "Limpieza completada.",
+    "keep": "Instantáneas a conservar",
+    "nothing": "No hay nada que eliminar.",
+    "open": "Limpiar",
+    "title": "Limpiar instantáneas",
+    "warning": "Las instantáneas eliminadas y los datos reemplazados no se pueden recuperar."
   }
 }

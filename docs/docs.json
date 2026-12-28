@@ -660,6 +660,11 @@
               "migrate-from-vercel",
               "migrate-from-netlify",
               "migrate-from-cloud-run",
+              "migrate-from-fly",
+              "migrate-from-digitalocean",
+              "migrate-from-ecs",
+              "migrate-from-easypanel",
+              "migrate-from-nomad",
               "import-kubernetes"
             ]
           },

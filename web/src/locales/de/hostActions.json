@@ -17,7 +17,8 @@
     "scheduled": {
       "reboot": "Ein Neustart ist für {{at}} geplant.",
       "shutdown": "Ein Herunterfahren ist für {{at}} geplant."
-    }
+    },
+    "skipBackup": "Ohne die Sicherung vor Patches neu starten"
   },
   "ssh": {
     "title": "SSH-Anmeldung mit Passwort",

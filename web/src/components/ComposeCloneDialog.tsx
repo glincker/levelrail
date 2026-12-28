@@ -10,6 +10,12 @@ import { toast } from '@/components/ui/toast'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 type CloneName = { service: string; from: string; to?: string }
+export type DatabaseLinkPlan = {
+  service: string
+  env_var: string
+  database_name: string
+  action: 'relink' | 'skip' | 'keep' | 'reachable_over_mesh' | 'move_database'
+}
 
 export type ComposeClonePlan = {
   volumes: CloneName[]
@@ -18,6 +24,7 @@ export type ComposeClonePlan = {
   blockers?: string[]
   warnings?: string[]
   variables?: string[]
+  database_links?: DatabaseLinkPlan[]
 }
 
 type CloneResult = { app_id?: string; status?: string; message?: string }
@@ -28,6 +35,31 @@ async function send<T>(url: string, init?: RequestInit) {
     throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
   }
   return (await res.json()) as T
+}
+
+export function DatabaseLinkList({ links }: { links?: DatabaseLinkPlan[] }) {
+  const { t } = useTranslation('compose')
+  if (!links?.length) return null
+  return (
+    <div>
+      <p className="font-medium">{t('dbLinks.title')}</p>
+      <ul className="text-muted-foreground">
+        {links.map((l) => (
+          <li
+            key={`${l.service}/${l.env_var}`}
+            className={
+              l.action === 'move_database'
+                ? 'break-all text-destructive'
+                : 'break-all'
+            }
+          >
+            {l.service} {l.env_var} {'->'} {l.database_name}:{' '}
+            {t(`dbLinks.action.${l.action}`)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
 function PlanList({ title, names }: { title: string; names: CloneName[] }) {
@@ -55,6 +87,7 @@ export function ComposeCloneDialog({ appId }: { appId: string }) {
   const [suffix, setSuffix] = useState('')
   const [secrets, setSecrets] = useState(false)
   const [data, setData] = useState(false)
+  const [relink, setRelink] = useState(false)
   const base = `/api/v1/apps/${encodeURIComponent(appId)}/compose/clone`
   const request = {
     new_name: name.trim(),
@@ -62,6 +95,7 @@ export function ComposeCloneDialog({ appId }: { appId: string }) {
     domain_suffix: suffix.trim(),
     copy_secrets: secrets,
     copy_data: data,
+    relink_databases: relink,
   }
   const preview = useMutation({
     mutationFn: () =>
@@ -153,11 +187,22 @@ export function ComposeCloneDialog({ appId }: { appId: string }) {
           />
           {t('clone.copyData')}
         </label>
+        <label className="flex items-center gap-2">
+          <Checkbox
+            checked={relink}
+            onCheckedChange={(on) => {
+              setRelink(on === true)
+              edited()
+            }}
+          />
+          {t('dbLinks.relink')}
+        </label>
         {plan ? (
           <div className="space-y-2">
             <PlanList title={t('clone.services')} names={plan.services} />
             <PlanList title={t('clone.volumes')} names={plan.volumes} />
             <PlanList title={t('clone.domains')} names={plan.domains} />
+            {relink ? <DatabaseLinkList links={plan.database_links} /> : null}
             {plan.variables?.length && !secrets ? (
               <p className="text-muted-foreground">
                 {t('clone.variablesLeft', {

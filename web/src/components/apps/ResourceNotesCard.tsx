@@ -46,6 +46,7 @@ export function ResourceNotesCard({
   const save = useSetResourceNotes(path, name)
   const [draft, setDraft] = useState<{
     description: string
+    owner: string
     notes: string
   } | null>(null)
   const [preview, setPreview] = useState(false)
@@ -74,7 +75,7 @@ export function ResourceNotesCard({
       <CardContent className="space-y-3">
         {draft === null ? (
           <>
-            {saved.description === '' && saved.notes === '' ? (
+            {saved.description === '' && !saved.owner && saved.notes === '' ? (
               <p className="text-sm text-muted-foreground">
                 {t('resourceNotes.empty')}
               </p>
@@ -83,6 +84,11 @@ export function ResourceNotesCard({
                 {saved.description !== '' && (
                   <p className="text-sm font-medium text-foreground">
                     {saved.description}
+                  </p>
+                )}
+                {saved.owner && (
+                  <p className="text-sm text-muted-foreground">
+                    {t('resourceNotes.ownerValue', { owner: saved.owner })}
                   </p>
                 )}
                 {saved.notes !== '' && <NotesMarkdown source={saved.notes} />}
@@ -96,6 +102,7 @@ export function ResourceNotesCard({
               onClick={() =>
                 setDraft({
                   description: saved.description,
+                  owner: saved.owner ?? '',
                   notes: saved.notes,
                 })
               }
@@ -116,6 +123,17 @@ export function ResourceNotesCard({
                 onChange={(e) =>
                   setDraft({ ...draft, description: e.target.value })
                 }
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor={`${ids}-owner`}>
+                {t('resourceNotes.ownerLabel')}
+              </Label>
+              <Input
+                id={`${ids}-owner`}
+                value={draft.owner}
+                placeholder={t('resourceNotes.ownerPlaceholder')}
+                onChange={(e) => setDraft({ ...draft, owner: e.target.value })}
               />
             </div>
             <div className="space-y-1">

@@ -82,6 +82,7 @@ func teamInvitesUsage(prog string) string {
   %[1]s teams invites list <team>
   %[1]s teams invites create <team> --role ROLE [--email ADDR] [--expires-in-hours N] [--project P1,P2] [--expires 72h]
         no --email makes a single use link anyone holding it can redeem
+  %[1]s teams invites resend <team> <invite-id>    new link for a pending or expired invite
   %[1]s teams invites revoke <team> <invite-id>
   %[1]s teams invites accept <token>               join with the signed in profile's account
 `, prog)
@@ -132,13 +133,14 @@ func runTeamInvites(prog string, args []string, stdout, stderr io.Writer, lookup
 			req.ExpiresInHours = int((d + time.Hour - 1) / time.Hour)
 		}
 		inv, err := c.client.CreateTeamInvite(context.Background(), c.args[0], req)
-		return c.finish(stdout, stderr, inv, err, func() {
-			printTeamInvites(stdout, []apiclient.TeamInviteResource{inv})
-			_, _ = fmt.Fprintf(stdout, "\nShare once, it is not shown again:\n  %s\n", inviteShareText(inv))
-			if inv.EmailQueued {
-				_, _ = fmt.Fprintf(stdout, "The link is also being emailed to %s.\n", inv.Email)
-			}
-		})
+		return c.finish(stdout, stderr, inv, err, func() { printNewTeamInvite(stdout, inv) })
+	case "resend":
+		c, code, ok := parseTeamsCmd(prog, "teams invites resend", "teams invites resend <team> <invite-id>", 2, rest, stderr, lookupEnv, nil)
+		if !ok {
+			return code
+		}
+		inv, err := c.client.ResendTeamInvite(context.Background(), c.args[0], c.args[1])
+		return c.finish(stdout, stderr, inv, err, func() { printNewTeamInvite(stdout, inv) })
 	case "revoke":
 		c, code, ok := parseTeamsCmd(prog, "teams invites revoke", "teams invites revoke <team> <invite-id>", 2, rest, stderr, lookupEnv, nil)
 		if !ok {
@@ -160,6 +162,14 @@ func runTeamInvites(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown teams invites subcommand %q\n\n%s", prog, args[0], teamInvitesUsage(prog))
 	return exitUsage
+}
+
+func printNewTeamInvite(out io.Writer, inv apiclient.TeamInviteResource) {
+	printTeamInvites(out, []apiclient.TeamInviteResource{inv})
+	_, _ = fmt.Fprintf(out, "\nShare once, it is not shown again:\n  %s\n", inviteShareText(inv))
+	if inv.EmailQueued {
+		_, _ = fmt.Fprintf(out, "The link is also being emailed to %s.\n", inv.Email)
+	}
 }
 
 func inviteShareText(inv apiclient.TeamInviteResource) string {

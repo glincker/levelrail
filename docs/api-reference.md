@@ -1149,6 +1149,7 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/secret-requests` | AbilityRead | handleListSecretRequests |
 | DELETE | `/api/v1/apps/{name}/secret-requests/{id}` | AbilityWriteSensitive | handleRevokeSecretRequest |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
+| POST | `/api/v1/apps/{name}/connections/{env_var}/test` | AbilityWrite | handleCheckAppConnection |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
 
@@ -3831,6 +3832,7 @@ Routes that do not fit an existing group.
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |
+| POST | `/api/v1/teams/{id}/invites/{invite}/resend` | AbilityWrite | handleResendTeamInvite |
 
 ## See also
 

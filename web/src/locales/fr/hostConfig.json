@@ -10,5 +10,7 @@
   "redacted": "Les valeurs secrètes ont été omises, ce fichier peut donc être comparé mais pas restauré.",
   "same": "Le fichier sur le serveur correspond à cet instantané.",
   "confirm": "Saisissez le chemin du fichier pour confirmer",
-  "restored": "Fichier restauré"
+  "restored": "Fichier restauré",
+  "copySafe": "Copier les lignes sûres",
+  "copied": "Lignes copiées. Saisissez les valeurs secrètes vous-même."
 }

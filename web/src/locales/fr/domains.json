@@ -496,6 +496,9 @@
   },
   "dnsCheck": {
     "staleIpv6": {
+      "remove": "Supprimer l’enregistrement AAAA",
+      "removeTitle": "Supprimer l’enregistrement AAAA restant ?",
+      "removeDescription": "Il est supprimé de la zone {{provider}} de {{domain}}. IPv4 continue de fonctionner.",
       "text": "L'IPv4 est correcte, mais cet enregistrement AAAA envoie les visiteurs IPv6 ailleurs. Supprimez-le chez votre fournisseur DNS.",
       "type": "Type",
       "value": "Valeur",

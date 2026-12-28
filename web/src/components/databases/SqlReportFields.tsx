@@ -18,6 +18,7 @@ import {
   useSqlReport,
   type SqlReport,
 } from '../../queries/sqlReport'
+import { useDatabase } from '../../queries/databases'
 
 const WHEN = ['rows', 'always', 'match']
 const FORMAT = ['table', 'csv']
@@ -75,6 +76,7 @@ function ReportForm({
 }) {
   const { t } = useTranslation('sqlReport')
   const channels = useNotificationChannelsOptional()
+  const project = useDatabase(databaseName).data.project_id
   const save = useSaveSqlReport(databaseName, scheduleId)
   const [report, setReport] = useState<SqlReport>({
     channel_id: saved.channel_id,
@@ -112,7 +114,9 @@ function ReportForm({
         label={t('channel')}
         value={report.channel_id}
         options={(channels.data ?? [])
-          .filter((c) => c.enabled)
+          .filter(
+            (c) => c.enabled && (!c.project_id || c.project_id === project),
+          )
           .map((c) => ({ value: c.id, label: c.name }))}
         onChange={(v) => {
           set({ channel_id: v })

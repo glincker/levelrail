@@ -76,7 +76,19 @@ func (rt *Router) handleGetSchemaHistory(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, out)
 }
 
-// RunSchemaHistory reads managed PostgreSQL schemas after deploys and on an interval, until ctx ends.
+func schemaHistoryDialect(engine string) (dbviewer.Dialect, bool) {
+	switch engine {
+	case store.EnginePostgres:
+		return dbviewer.DialectPostgres, true
+	case store.EngineMySQL:
+		return dbviewer.DialectMySQL, true
+	case store.EngineMariaDB:
+		return dbviewer.DialectMariaDB, true
+	}
+	return "", false
+}
+
+// RunSchemaHistory reads managed PostgreSQL, MySQL and MariaDB schemas after deploys and on an interval, until ctx ends.
 func (rt *Router) RunSchemaHistory(ctx context.Context) error {
 	st, ok := rt.databases.(SchemaHistoryStore)
 	if !ok || rt.execRuntime == nil {
@@ -110,7 +122,7 @@ func (rt *Router) schemaHistoryPass(ctx context.Context, st SchemaHistoryStore, 
 	}
 	interval := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyDatabasesSchemaHistoryIntervalHours)) * time.Hour
 	for _, d := range databases {
-		if d.Engine != store.EnginePostgres || d.Suspended {
+		if _, ok := schemaHistoryDialect(d.Engine); !ok || d.Suspended {
 			continue
 		}
 		var apps []string
@@ -154,8 +166,13 @@ func (rt *Router) recordSchema(ctx context.Context, st SchemaHistoryStore, d sto
 	limits.Timeout = timeout
 	readCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	snap, err := dbschema.Read(readCtx, dbviewer.Target{
-		Exec: node, ContainerID: state.ID, Dialect: dbviewer.DialectPostgres, Limits: limits,
+	dialect, _ := schemaHistoryDialect(d.Engine)
+	read := dbschema.Read
+	if dialect != dbviewer.DialectPostgres {
+		read = dbschema.ReadMySQL
+	}
+	snap, err := read(readCtx, dbviewer.Target{
+		Exec: node, ContainerID: state.ID, Dialect: dialect, Limits: limits,
 		SuperuserReads: rt.runtimeSettings.ExplorerSuperuserReads(ctx),
 	}, rt.runtimeSettings.Int(ctx, runtimesettings.KeyDatabasesSchemaDiffMaxObjects))
 	if err != nil {

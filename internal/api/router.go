@@ -1066,6 +1066,8 @@ type Router struct {
 	pipelineProg                 pipelineProgress
 	containerChanges             singleflight.Group // one diff per container at a time
 	unsaved                      unsavedState       // cached checks and keep runs; zero value works
+	appliances                   applianceState     // last appliance reads for the attention feed
+	composeMoveCancels           sync.Map           // app id to the cancel of its running stack move
 	languageVersions             languageState      // cached versions and hourly provider caps; zero value works
 	settle                       settleGate
 	changes                      changeBus            // topic nudges for GET /api/v1/events/changes; the zero value is ready

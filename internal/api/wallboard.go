@@ -10,10 +10,12 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -75,6 +77,7 @@ type wallboardBoard struct {
 	Servers     []wallboardItem `json:"servers"`
 	Apps        []wallboardItem `json:"apps"`
 	Backups     []wallboardItem `json:"backups"`
+	Alerts      []wallboardItem `json:"alerts"`
 }
 
 func (rt *Router) registerWallboardRoutes(mux *http.ServeMux) {
@@ -223,7 +226,7 @@ func (rt *Router) handlePublicWallboard(w http.ResponseWriter, r *http.Request) 
 }
 
 func (rt *Router) wallboardBoard(ctx context.Context) (wallboardBoard, error) {
-	b := wallboardBoard{GeneratedAt: time.Now().UTC(), Servers: []wallboardItem{}, Apps: []wallboardItem{}, Backups: []wallboardItem{}}
+	b := wallboardBoard{GeneratedAt: time.Now().UTC(), Servers: []wallboardItem{}, Apps: []wallboardItem{}, Backups: []wallboardItem{}, Alerts: []wallboardItem{}}
 	if rt.nodes != nil {
 		nodes, err := rt.nodes.ListNodes(ctx)
 		if err != nil {
@@ -264,5 +267,40 @@ func (rt *Router) wallboardBoard(ctx context.Context) (wallboardBoard, error) {
 		}
 		b.Backups = append(b.Backups, wallboardItem{Name: d.Name, State: state})
 	}
-	return b, nil
+	b.Alerts, err = rt.wallboardAlerts(ctx)
+	return b, err
+}
+
+// wallboardAlerts counts firing rules by kind and severity: rule names and targets are free text and stay private.
+func (rt *Router) wallboardAlerts(ctx context.Context) ([]wallboardItem, error) {
+	out := []wallboardItem{}
+	lister, ok := rt.alertRules.(interface {
+		ListRules(ctx context.Context) ([]alerting.Rule, error)
+	})
+	if !ok {
+		return out, nil
+	}
+	rules, err := lister.ListRules(ctx)
+	if err != nil {
+		return out, err
+	}
+	counts := map[wallboardItem]int{}
+	for _, r := range rules {
+		if !r.Firing || !r.Enabled {
+			continue
+		}
+		severity := r.Severity
+		if severity == "" {
+			severity = alerting.SeverityWarning
+		}
+		counts[wallboardItem{Name: strings.ReplaceAll(string(r.Kind), "_", " "), State: severity}]++
+	}
+	for item, n := range counts {
+		if n > 1 {
+			item.Name += " x" + strconv.Itoa(n)
+		}
+		out = append(out, item)
+	}
+	slices.SortFunc(out, func(x, y wallboardItem) int { return strings.Compare(x.Name+x.State, y.Name+y.State) })
+	return out, nil
 }

@@ -797,6 +797,10 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	if backup.CloudProvider(current.Endpoint) != "" {
+		rt.renameCloudTarget(w, r, current, req)
+		return
+	}
 	if err := validateUpdateBackupTargetRequest(r.Context(), req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -913,6 +917,30 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	rt.writeUpdatedBackupTarget(w, r, id, "")
+}
+
+// renameCloudTarget is the only update of a cloud drive target: its destination and key change by reconnecting.
+func (rt *Router) renameCloudTarget(w http.ResponseWriter, r *http.Request, current store.BackupTarget, req updateBackupTargetRequest) {
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		writeError(w, http.StatusBadRequest, "name is required")
+		return
+	}
+	if err := descriptorProblem(map[string]string{"name": name}); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	changed := func(got, have string) bool { return got != "" && got != have }
+	if changed(req.Endpoint, current.Endpoint) || changed(req.Bucket, current.Bucket) || changed(req.Region, current.Region) ||
+		req.AccessKeyID != "" || req.SecretAccessKey != "" || req.UseConnection != "" {
+		writeError(w, http.StatusBadRequest, "only the name of a cloud drive target can change, reconnect it to sign in again")
+		return
+	}
+	if err := rt.backupTargets.UpdateBackupTarget(r.Context(), current.ID, name, current.Provider, current.Endpoint, current.Region, current.Bucket); err != nil {
+		rt.internalError(w, "api: rename cloud backup target failed", err, slog.String("id", current.ID))
+		return
+	}
+	rt.writeUpdatedBackupTarget(w, r, current.ID, "")
 }
 
 // writeUpdatedBackupTarget answers an update; ref is the connection it just switched to, if any.

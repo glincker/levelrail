@@ -146,6 +146,13 @@ func (c *Client) RevokeTeamInvite(ctx context.Context, id, inviteID string) erro
 	return c.del(ctx, teamPath(id)+"/invites/"+PathEscape(inviteID))
 }
 
+// ResendTeamInvite calls POST /api/v1/teams/{id}/invites/{invite}/resend.
+func (c *Client) ResendTeamInvite(ctx context.Context, id, inviteID string) (TeamInviteResource, error) {
+	var out TeamInviteResource
+	err := c.do(ctx, http.MethodPost, teamPath(id)+"/invites/"+PathEscape(inviteID)+"/resend", nil, &out)
+	return out, err
+}
+
 // AcceptTeamInvite calls POST /api/v1/team-invites/accept.
 func (c *Client) AcceptTeamInvite(ctx context.Context, req AcceptTeamInviteRequest) error {
 	return c.do(ctx, http.MethodPost, "/api/v1/team-invites/accept", req, nil)

@@ -97,7 +97,10 @@
     "submit": "安装",
     "working": "安装中...",
     "success": "已安装 {{app}}",
-    "requiredMissing": "{{field}}为必填项"
+    "requiredMissing": "{{field}}为必填项",
+    "existingDatabase": "数据库",
+    "bundledDatabase": "随模板捆绑",
+    "existingDatabaseHint": "正在运行的数据库会为此应用创建新的登录账号和数据库。"
   },
   "publishedPortError": {
     "published_port_invalid": "请使用 HOST:CONTAINER，可选加上 /udp，例如 51820:51820/udp。每个主机端口和协议只能出现一次。",
@@ -230,7 +233,8 @@
     "stopTitle": "停止 {{service}}?",
     "stopDescription": "该服务会保持停止，直到你再次启动。",
     "stopDependents": "以下服务依赖它: {{names}}",
-    "stopConfirm": "停止服务"
+    "stopConfirm": "停止服务",
+    "shell": "Shell 和命令"
   },
   "rollbackDiff": {
     "tooLarge": "更改内容过大，无法在此比较",
@@ -289,5 +293,100 @@
     "review": "查看更改",
     "deploy": "部署更改",
     "done": "Compose 文件已部署"
+  },
+  "updates": {
+    "title": "镜像更新",
+    "description": "各服务的较新镜像。应用后会部署一个可回滚的新修订版。",
+    "check": "检查更新",
+    "checking": "正在检查",
+    "apply": "更新所选项 ({{n}})",
+    "applied": "更新已部署",
+    "gitManaged": "此栈从 Git 部署，因此下一次 push 会覆盖已应用的更新。",
+    "notChecked": "未检查：{{reason}}",
+    "newTag": "{{tag}} 可用",
+    "newImage": "相同标签，新镜像",
+    "current": "已是最新",
+    "nextMajor": "存在大版本 {{tag}}",
+    "changelog": "更新日志",
+    "auto": "自动更新",
+    "windowCron": "窗口开启时间（cron，UTC）",
+    "windowMinutes": "窗口时长（分钟）",
+    "save": "保存",
+    "saved": "更新设置已保存",
+    "lastRun": "上次运行：{{result}}"
+  },
+  "clone": {
+    "open": "克隆栈",
+    "title": "克隆 {{app}}",
+    "description": "以新名称部署最新 Compose 文件的副本。",
+    "name": "新栈名称",
+    "suffix": "域名后缀（留空则删除域名）",
+    "copySecrets": "复制变量、密钥和生成的密码",
+    "copyData": "复制卷数据",
+    "services": "服务",
+    "volumes": "卷",
+    "domains": "域名",
+    "dropped": "未复制",
+    "variablesLeft": "未复制的值：{{names}}",
+    "preview": "预览",
+    "submit": "克隆",
+    "cloning": "正在克隆",
+    "done": "打开 {{app}}"
+  },
+  "sizes": {
+    "title": "服务大小",
+    "description": "在此设置的内存、CPU 和副本数在重新部署后保持有效。留空则使用 Compose 文件。",
+    "memory": "内存 (MiB)",
+    "cpus": "CPUs",
+    "replicas": "副本",
+    "unlimited": "不限",
+    "differs": "与文件不同",
+    "save": "保存",
+    "reset": "使用文件中的值",
+    "saved": "大小已保存"
+  },
+  "shell": {
+    "title": "{{service}}：Shell 和命令"
+  },
+  "move": {
+    "open": "迁移栈",
+    "title": "迁移 {{app}}",
+    "description": "停止栈，复制其卷，在另一台服务器上启动；如果检查失败则恢复原状。源卷会保留。",
+    "target": "目标服务器",
+    "pick": "选择服务器",
+    "volumes": "{{n}} 个卷",
+    "alreadyThere": "所有服务都已在该服务器上。",
+    "submit": "迁移",
+    "status": {
+      "running": "正在迁移",
+      "done": "上次迁移已完成",
+      "reverted": "上次迁移已还原",
+      "failed": "上次迁移失败且无法还原"
+    },
+    "cancel": "取消迁移"
+  },
+  "reconfigure": {
+    "open": "更改设置",
+    "title": "{{app}} 的设置",
+    "description": "已填好的安装表单。只会重写你修改过的行。",
+    "handEdited": "已在 Compose 文件中手动编辑",
+    "keep": "留空以保留当前值",
+    "domain": "{{service}} 的域名",
+    "applied": "设置已应用",
+    "noChange": "没有可更改的内容",
+    "kept": "已保留你在 {{path}} 处的修改",
+    "preview": "显示更改",
+    "apply": "应用"
+  },
+  "dbLinks": {
+    "title": "数据库连接",
+    "relink": "将副本连接到相同的数据库",
+    "action": {
+      "relink": "连接到同一数据库",
+      "skip": "不连接，使用独立登录",
+      "keep": "继续可用",
+      "reachable_over_mesh": "通过私有网络访问",
+      "move_database": "请将此数据库也迁移到目标服务器"
+    }
   }
 }

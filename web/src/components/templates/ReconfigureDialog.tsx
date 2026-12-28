@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
+import { Textarea } from '@/components/ui/textarea'
 import { ApiError, readErrorMessage } from '../../lib/apiError'
 
 type Field = {
@@ -13,6 +14,7 @@ type Field = {
   value?: string
   generated?: boolean
   editable: boolean
+  file?: boolean
 }
 
 export type ReconfigureForm = {
@@ -95,22 +97,41 @@ export function ReconfigureDialog({ appId }: { appId: string }) {
         {form.data?.fields.map((f) => (
           <label key={f.key} className="grid gap-1">
             {f.label ?? f.key}
-            <Input
-              type={f.secret ? 'password' : 'text'}
-              disabled={!f.editable}
-              value={env[f.key] ?? f.value ?? ''}
-              placeholder={
-                !f.editable
-                  ? t('reconfigure.handEdited')
-                  : f.generated || f.secret
-                    ? t('reconfigure.keep')
-                    : undefined
-              }
-              onChange={(e) => {
-                setEnv((cur) => ({ ...cur, [f.key]: e.target.value }))
-                submit.reset()
-              }}
-            />
+            {f.file ? (
+              <Textarea
+                className="min-h-32 font-mono text-xs"
+                disabled={!f.editable}
+                value={env[f.key] ?? f.value ?? ''}
+                placeholder={
+                  !f.editable
+                    ? t('reconfigure.handEdited')
+                    : f.secret
+                      ? t('reconfigure.keep')
+                      : undefined
+                }
+                onChange={(e) => {
+                  setEnv((cur) => ({ ...cur, [f.key]: e.target.value }))
+                  submit.reset()
+                }}
+              />
+            ) : (
+              <Input
+                type={f.secret ? 'password' : 'text'}
+                disabled={!f.editable}
+                value={env[f.key] ?? f.value ?? ''}
+                placeholder={
+                  !f.editable
+                    ? t('reconfigure.handEdited')
+                    : f.generated || f.secret
+                      ? t('reconfigure.keep')
+                      : undefined
+                }
+                onChange={(e) => {
+                  setEnv((cur) => ({ ...cur, [f.key]: e.target.value }))
+                  submit.reset()
+                }}
+              />
+            )}
           </label>
         ))}
         {form.data?.domains.map((d) => (
@@ -135,11 +156,21 @@ export function ReconfigureDialog({ appId }: { appId: string }) {
             {result.status !== 'held' && !result.changes?.length ? (
               <p>{t('reconfigure.noChange')}</p>
             ) : null}
-            {result.changes?.map((c) => (
-              <p key={c.path} className="break-all font-mono text-xs">
-                {c.path}: {c.from} {'->'} {c.to}
-              </p>
-            ))}
+            {result.changes?.map((c) =>
+              c.from.includes('\n') || c.to.includes('\n') ? (
+                <div key={c.path} className="font-mono text-xs">
+                  <p>{c.path}</p>
+                  <pre className="max-h-32 overflow-auto text-destructive">
+                    {c.from}
+                  </pre>
+                  <pre className="max-h-32 overflow-auto">{c.to}</pre>
+                </div>
+              ) : (
+                <p key={c.path} className="break-all font-mono text-xs">
+                  {c.path}: {c.from} {'->'} {c.to}
+                </p>
+              ),
+            )}
             {result.kept?.map((p) => (
               <p key={p} className="text-muted-foreground">
                 {t('reconfigure.kept', { path: p })}

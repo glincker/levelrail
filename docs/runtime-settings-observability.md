@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 592 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 595 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -829,6 +829,8 @@ description: The 592 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `snmp.history_samples` | `672` | How many readings are kept for each SNMP device. | int; value must be between 1 and 10000; seed `APP_SNMP_HISTORY_SAMPLES` |
+| `snmp.sample_interval` | `15m` | How often SNMP devices are read for history and alerts. 0 turns sampling off. | duration; value must be a duration between 0s and 24h0m0s; seed `APP_SNMP_SAMPLE_INTERVAL` |
 | `snmp.supply_warn_percent` | `10` | Mark a printer supply when it is at or below this percent. 0 ignores the signal. | int; value must be between 0 and 100; seed `APP_SNMP_SUPPLY_WARN_PERCENT` |
 | `snmp.temp_warn_celsius` | `60` | Mark a device sensor at or above this many degrees Celsius. 0 ignores the signal. | int; value must be between 0 and 150; seed `APP_SNMP_TEMP_WARN_CELSIUS` |
 
@@ -954,6 +956,7 @@ description: The 592 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `transfer.history_days` | `400` | How many days of daily transfer counts are kept. At least 62, so the current billing period stays whole. | int; value must be between 62 and 3650; seed `APP_TRANSFER_HISTORY_DAYS` |
 | `transfer.warn_percent` | `80` | Warn when a server has used this percent of its monthly transfer allowance. A forecast above the allowance always warns. 0 warns on the forecast only. | int; value must be between 0 and 100; seed `APP_TRANSFER_WARN_PERCENT` |
 
 ## ui

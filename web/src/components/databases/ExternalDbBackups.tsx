@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldLabel } from '@/components/ui/field'
+import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -108,6 +109,18 @@ function ScheduleFields({
         </Field>
       </div>
       <CronPreview cron={cron} timezone={saved?.timezone ?? ''} />
+      {saved ? (
+        <label className="flex items-center gap-2 text-sm">
+          <Switch
+            checked={saved.paused === true}
+            disabled={!canEdit || save.isPending}
+            onCheckedChange={(paused: boolean) => {
+              save.mutate({ ...saved, paused }, { onError })
+            }}
+          />
+          {t('paused')}
+        </label>
+      ) : null}
       {canEdit ? (
         <div className="flex flex-wrap gap-2">
           <Button
@@ -122,6 +135,7 @@ function ScheduleFields({
                   timezone: saved?.timezone,
                   retain: keepCount,
                   retain_days: saved?.retain_days,
+                  paused: saved?.paused,
                 },
                 {
                   onSuccess: () => {

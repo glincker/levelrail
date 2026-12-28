@@ -22,5 +22,7 @@
     "switched": "已切换",
     "failed": "失败",
     "undone": "已撤销"
-  }
+  },
+  "stopApp": "复制期间停止应用，完成后重新启动",
+  "leftoverSql": "下载未迁移对象的 SQL"
 }

@@ -13,6 +13,8 @@ type ComposeMovePreview struct {
 	Allowed  bool          `json:"allowed"`
 	Order    []string      `json:"order"`
 	Services []MovePreview `json:"services"`
+
+	DatabaseLinks []ComposeDatabaseLink `json:"database_links,omitempty"`
 }
 
 // ComposeMove is a stack move's progress: running, done, reverted or failed.
@@ -38,6 +40,13 @@ func (c *Client) PreviewComposeMove(ctx context.Context, name, nodeID string) (C
 func (c *Client) StartComposeMove(ctx context.Context, name, nodeID string) (ComposeMove, error) {
 	var out ComposeMove
 	err := c.do(ctx, http.MethodPost, composeMovePath(name), map[string]string{"node_id": nodeID}, &out)
+	return out, err
+}
+
+// CancelComposeMove stops a running move, which then reverts.
+func (c *Client) CancelComposeMove(ctx context.Context, name string) (ComposeMove, error) {
+	var out ComposeMove
+	err := c.do(ctx, http.MethodDelete, composeMovePath(name), nil, &out)
 	return out, err
 }
 

@@ -21,5 +21,6 @@
     "running": "Prueba de restauración en curso",
     "passed": "Prueba de restauración superada",
     "failed": "Prueba de restauración fallida"
-  }
+  },
+  "paused": "En pausa"
 }

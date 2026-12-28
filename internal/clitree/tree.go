@@ -588,7 +588,7 @@ var Tree = map[string]*Node{
 	"teams": {Subs: map[string]*Node{"list": nil, "create": nil, "show": nil, "rename": nil, "delete": nil, "use": nil, "roles": nil, "transfer": nil, "events": nil,
 		"set-slug": nil, "set-description": nil, "avatar": {Subs: map[string]*Node{"set": nil, "rm": nil}},
 		"members": {Subs: map[string]*Node{"list": nil, "set-role": nil, "remove": nil, "leave": nil}},
-		"invites": {Subs: map[string]*Node{"list": nil, "create": nil, "revoke": nil, "accept": nil}}}},
+		"invites": {Subs: map[string]*Node{"list": nil, "create": nil, "resend": nil, "revoke": nil, "accept": nil}}}},
 	"quota":   {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil}},
 	"members": {Subs: map[string]*Node{"list": nil, "set-role": nil, "remove": nil, "leave": nil}},
 	"mail":    {Subs: map[string]*Node{"status": nil, "backup": {Subs: map[string]*Node{"run": nil, "list": nil, "verify": nil, "restore": nil, "schedule": {Subs: map[string]*Node{"show": nil, "set": nil}}}}, "delivery": {Subs: map[string]*Node{"check": nil}}, "broadcasts": {Subs: map[string]*Node{"list": nil, "send": nil, "cancel": nil}}, "audiences": {Subs: map[string]*Node{"list": nil}}, "suppressions": {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil}}, "dns": {Subs: map[string]*Node{"plan": nil, "apply": nil, "check": nil, "status": nil}}}},

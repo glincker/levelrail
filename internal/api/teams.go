@@ -23,6 +23,7 @@ type teamAdminStore interface {
 	TransferTeamOwnership(ctx context.Context, teamID, from, to string) error
 	CountTeamProjects(ctx context.Context, teamID string) (int, error)
 	CreateTeamInvite(ctx context.Context, inv store.TeamInvite) error
+	RenewTeamInvite(ctx context.Context, inv store.TeamInvite) error
 	ListTeamInvites(ctx context.Context, teamID string) ([]store.TeamInvite, error)
 	GetTeamInviteByHash(ctx context.Context, tokenHash string) (store.TeamInvite, error)
 	RevokeTeamInvite(ctx context.Context, teamID, id string, now time.Time) error

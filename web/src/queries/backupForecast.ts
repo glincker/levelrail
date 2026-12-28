@@ -11,14 +11,22 @@ export interface BackupForecast {
   what_if?: { keep: number; delete_count: number; freed_bytes: number }
 }
 
-export function useBackupForecast(id: string, keep: number) {
+export function useBackupForecast(
+  id: string,
+  keep: number,
+  capacityGB: number,
+) {
   return useQuery({
-    queryKey: ['backup-forecast', id, keep],
+    queryKey: ['backup-forecast', id, keep, capacityGB],
     enabled: id !== '',
     retry: false,
     queryFn: async () => {
+      const params = new URLSearchParams()
+      if (keep > 0) params.set('keep', String(keep))
+      if (capacityGB > 0) params.set('capacity_gb', String(capacityGB))
+      const query = params.size > 0 ? `?${params.toString()}` : ''
       const res = await fetch(
-        `/api/v1/backup-targets/${encodeURIComponent(id)}/forecast${keep > 0 ? `?keep=${keep}` : ''}`,
+        `/api/v1/backup-targets/${encodeURIComponent(id)}/forecast${query}`,
       )
       if (!res.ok) {
         throw new ApiError(

@@ -1,7 +1,7 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { CloudProvider } from '../types/backupTarget'
 import { backupTargetKeys } from './backupTargets'
+import { useApiMutation } from './useApiMutation'
 
 export interface CloudConnectRequest {
   provider: CloudProvider
@@ -9,6 +9,8 @@ export interface CloudConnectRequest {
   folder?: string
   client_id: string
   client_secret?: string
+  /** Reconnects this target instead of creating one. */
+  target_id?: string
 }
 
 export interface CloudConnectStarted {
@@ -23,9 +25,13 @@ export interface CloudConnectStatus {
   status: 'pending' | 'connected'
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+async function post<T>(
+  path: string,
+  body: unknown,
+  method = 'POST',
+): Promise<T> {
   const res = await fetch(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
@@ -39,24 +45,33 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export function useStartCloudConnect() {
-  return useMutation({
-    mutationFn: (req: CloudConnectRequest) =>
+  return useApiMutation({
+    fn: (req: CloudConnectRequest) =>
       post<CloudConnectStarted>('/api/v1/backup-targets/cloud/connect', req),
+    invalidate: [],
+  })
+}
+
+export function useRenameCloudTarget() {
+  return useApiMutation({
+    fn: ({ id, name }: { id: string; name: string }) =>
+      post<unknown>(
+        `/api/v1/backup-targets/${encodeURIComponent(id)}`,
+        { name },
+        'PUT',
+      ),
+    invalidate: [backupTargetKeys.all],
   })
 }
 
 export function useFinishCloudConnect() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: ({ session, code }: { session: string; code?: string }) =>
+  return useApiMutation({
+    fn: ({ session, code }: { session: string; code?: string }) =>
       post<CloudConnectStatus>(
         `/api/v1/backup-targets/cloud/connect/${encodeURIComponent(session)}`,
         { code: code ?? '' },
       ),
-    onSuccess: (out) => {
-      if (out.status === 'connected') {
-        void client.invalidateQueries({ queryKey: backupTargetKeys.all })
-      }
-    },
+    invalidate: (_vars, out) =>
+      out.status === 'connected' ? [backupTargetKeys.all] : [],
   })
 }

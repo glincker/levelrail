@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -14,7 +15,7 @@ const fromSqliteUsage = `usage: %[1]s databases from-sqlite APP [--json]        
        %[1]s databases from-sqlite APP --volume V --list                                     list database files in a volume
        %[1]s databases from-sqlite APP --volume V --path FILE --plan                         show what would be created
        %[1]s databases from-sqlite APP --volume V --path FILE --database DB --rehearse       copy into an empty Postgres
-       %[1]s databases from-sqlite APP --switch [--env DATABASE_URL] --confirm APP           copy again and point the app at it
+       %[1]s databases from-sqlite APP --switch [--stop-app] [--env DATABASE_URL] --confirm APP copy again and point the app at it
        %[1]s databases from-sqlite APP --undo --confirm APP                                  point the app back at the file
 `
 
@@ -30,6 +31,7 @@ func runDatabasesFromSqlite(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&req.Database, "database", "", "empty managed Postgres database")
 	fs.StringVar(&req.EnvVar, "env", "", "variable to point at Postgres, default DATABASE_URL")
 	fs.StringVar(&req.Confirm, "confirm", "", "repeat the app name to switch or undo")
+	fs.BoolVar(&req.StopApp, "stop-app", false, "with --switch, stop a running app for the copy and start it again")
 	list := fs.Bool("list", false, "list database files")
 	plan := fs.Bool("plan", false, "show the plan")
 	rehearse := fs.Bool("rehearse", false, "copy into the database, leaving the app as it is")
@@ -96,7 +98,8 @@ func printSqlitePlan(w io.Writer, raw json.RawMessage) {
 				Type string `json:"postgres_type"`
 			} `json:"columns"`
 		} `json:"tables"`
-		Warnings []string `json:"warnings"`
+		Warnings    []string `json:"warnings"`
+		LeftoverSQL string   `json:"leftover_sql"`
 	}
 	if err := json.Unmarshal(raw, &p); err != nil {
 		_, _ = fmt.Fprintln(w, safeTerminalText(string(raw)))
@@ -110,5 +113,11 @@ func printSqlitePlan(w io.Writer, raw json.RawMessage) {
 	}
 	for _, warning := range p.Warnings {
 		_, _ = fmt.Fprintf(w, "warning: %s\n", safeTerminalText(warning))
+	}
+	if p.LeftoverSQL != "" {
+		_, _ = fmt.Fprintln(w)
+		for _, line := range strings.Split(strings.TrimRight(p.LeftoverSQL, "\n"), "\n") {
+			_, _ = fmt.Fprintln(w, safeTerminalText(line))
+		}
 	}
 }

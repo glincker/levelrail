@@ -22,8 +22,14 @@
     "label": "Sysctls",
     "hint": "Uno por linea, clave=valor. Permitidos: {{names}}."
   },
-  "stopTimeout": { "label": "Tiempo de parada (s)", "hint": "Hasta {{max}}." },
-  "pids": { "label": "Limite de procesos", "hint": "Hasta {{max}}." },
+  "stopTimeout": {
+    "label": "Tiempo de parada (s)",
+    "hint": "Hasta {{max}}."
+  },
+  "pids": {
+    "label": "Limite de procesos",
+    "hint": "Hasta {{max}}."
+  },
   "init": {
     "label": "Proceso init",
     "hint": "Ejecuta un init minimo como PID 1."
@@ -45,5 +51,28 @@
     "keepShort": "mantener en marcha",
     "hint": "Se aplica desde el próximo despliegue. Solo importa con una sola copia y un volumen con escritura.",
     "warning": "Solo para apps que pueden compartir sus datos. Nunca para una base de datos o un broker de mensajes: dos copias escribiendo en un volumen pueden dañarlo."
+  },
+  "cpuShares": {
+    "hint": "Peso relativo, de 2 a 1024.",
+    "label": "Cuotas de CPU"
+  },
+  "localOnly": "La señal de parada, TTY, los registros, la reserva de memoria y las cuotas de CPU solo se aplican en el servidor del plano de control.",
+  "logging": {
+    "defaultDriver": "Controlador predeterminado",
+    "hint": "Rotación del controlador de registros.",
+    "label": "Registros del contenedor",
+    "maxFiles": "Máx. de archivos",
+    "maxSize": "Tamaño máx."
+  },
+  "memory": {
+    "hint": "Un mínimo flexible, como 128m.",
+    "label": "Reserva de memoria"
+  },
+  "stopSignal": {
+    "hint": "Por ejemplo SIGINT. Vacío usa el valor de la imagen.",
+    "label": "Señal de parada"
+  },
+  "tty": {
+    "label": "Asignar un terminal (TTY)"
   }
 }

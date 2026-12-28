@@ -21,5 +21,6 @@
     "running": "Test de restauration en cours",
     "passed": "Test de restauration réussi",
     "failed": "Test de restauration échoué"
-  }
+  },
+  "paused": "En pause"
 }

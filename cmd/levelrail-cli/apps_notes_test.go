@@ -54,7 +54,7 @@ func TestRun_AppsGet_IncludesNotesInJSON(t *testing.T) {
 
 func TestPrintAppNotesStripsTerminalEscapes(t *testing.T) {
 	var out strings.Builder
-	printAppNotes(&out, "ok\u202eevil", "line one\x1b]52;c;ZXZpbA==\x07\n\x1b[2Jline two\u200b\ttabbed")
+	printAppNotes(&out, "ok\u202eevil", "", "line one\x1b]52;c;ZXZpbA==\x07\n\x1b[2Jline two\u200b\ttabbed")
 	got := out.String()
 	for _, bad := range []string{"\x1b", "\x07", "\u202e", "\u200b", "\t"} {
 		if strings.Contains(got, bad) {

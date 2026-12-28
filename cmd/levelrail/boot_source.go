@@ -499,6 +499,13 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 			return 0
 		}),
 		application.WithPreDeployCheck(migrationPreDeployCheck(deps.settingsService)),
+		application.WithAutoHost(func(ctx context.Context, app string) (string, bool) {
+			if deps.livePublicHosts == nil {
+				return "", false
+			}
+			live, _ := deps.livePublicHosts(ctx)
+			return ingressdriver.LoadFallbackResolver(ctx, deps.db, live).Domain(app)
+		}),
 		application.WithProbeAttemptRecorder(deps.db),
 		application.WithWakeProbe(deps.db, appsleep.ConfigFromEnv(os.Getenv).WakeProbeInterval),
 		application.WithStorageTargets(deps.db),

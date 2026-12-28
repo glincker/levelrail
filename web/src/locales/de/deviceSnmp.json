@@ -12,5 +12,7 @@
   "failed": "Speichern nicht möglich",
   "noAnswer": "Das Gerät antwortet nicht. Adresse und Kennwörter prüfen.",
   "summary": "Seit {{days}} Tagen aktiv, {{up}} von {{total}} Ports aktiv",
-  "unknown": "unbekannt"
+  "unknown": "unbekannt",
+  "supplyHistory": "Niedrigster Verbrauchsmaterialstand im Zeitverlauf",
+  "tempHistory": "Höchste Temperatur im Zeitverlauf"
 }

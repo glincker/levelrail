@@ -403,6 +403,14 @@
     "hint": "即使没有打开或聚焦控制台标签页，也会通知此浏览器。仅在 HTTPS（或 localhost）下可用。"
   },
   "pushPrefs": {
+    "events": "通知内容",
+    "event": {
+      "alert": "告警",
+      "deploy": "部署",
+      "pipeline": "流水线",
+      "form": "表单提交",
+      "server": "服务器与安全"
+    },
     "title": "你的浏览器通知",
     "description": "仅影响你自己。部署审批和发给你的通知始终会送达。",
     "severity": "告警级别",

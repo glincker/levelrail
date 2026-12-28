@@ -12,6 +12,7 @@
   "remove": "Remove schedule",
   "testRestore": "Test restore",
   "noRuns": "No backups yet.",
+  "paused": "Paused",
   "status": {
     "running": "Running",
     "succeeded": "Succeeded",

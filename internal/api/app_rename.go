@@ -3,7 +3,9 @@ package api
 import (
 	"errors"
 	"log/slog"
+	"maps"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apprename"
@@ -36,5 +38,27 @@ func (rt *Router) handleAppRenamePlan(w http.ResponseWriter, r *http.Request) {
 		gs, gerr := rt.gitSources.GetGitSource(r.Context(), name)
 		hasGit = gerr == nil && gs != nil
 	}
-	writeJSON(w, http.StatusOK, apprename.Build(*svc, to, terr == nil, hasGit))
+	plan := apprename.Build(*svc, to, terr == nil, hasGit)
+	all, err := rt.apps.ListDesiredServices(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: rename plan: list apps failed", err)
+		return
+	}
+	canSee, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		rt.internalError(w, "api: rename plan: visibility", err)
+		return
+	}
+	for _, other := range all {
+		if other.Name == name || other.ProjectID != svc.ProjectID || !canSee(other.Name) {
+			continue
+		}
+		for _, key := range slices.Sorted(maps.Keys(other.Env)) {
+			if holdsAppRef(other.Env[key], name) {
+				plan.Items = append(plan.Items, apprename.Item{Kind: "app_ref", Name: other.Name, Action: apprename.ActionManual,
+					Detail: other.Name + " references this app in " + key + ", change it to the new name"})
+			}
+		}
+	}
+	writeJSON(w, http.StatusOK, plan)
 }

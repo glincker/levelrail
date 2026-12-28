@@ -65,6 +65,12 @@
     "convert": "Converter em segredo",
     "rename": "Renomear"
   },
+  "drop": {
+    "hint": "Arraste um arquivo de ambiente para este cartão para revisar suas variáveis antes de salvar.",
+    "release": "Solte para revisar as variáveis deste arquivo.",
+    "tooLarge": "Esse arquivo é grande demais para importar.",
+    "noVariables": "Nenhuma variável encontrada nesse arquivo."
+  },
   "toolbar": {
     "add": "Adicionar variável",
     "bulk": "Editar como .env",
@@ -291,12 +297,6 @@
     "current": "Excluídas agora:",
     "none": "Todas as variáveis são copiadas para novas prévias."
   },
-  "drop": {
-    "hint": "Arraste um arquivo de ambiente para este cartão para revisar suas variáveis antes de salvar.",
-    "release": "Solte para revisar as variáveis deste arquivo.",
-    "tooLarge": "Esse arquivo é grande demais para importar.",
-    "noVariables": "Nenhuma variável encontrada nesse arquivo."
-  },
   "quickAdd": {
     "label": "Adição rápida",
     "chip": "Adicionar a chave {{key}}"
@@ -320,5 +320,24 @@
     "title": "Este ambiente exige referências a segredos",
     "make": "Tornar segredo",
     "makeFor": "Tornar {{key}} um segredo"
+  },
+  "codeScan": {
+    "title": "Variáveis que seu código lê",
+    "description": "Compare o repositório com o que este app tem.",
+    "scan": "Analisar o código",
+    "scanning": "Analisando...",
+    "clean": "O código e o app estão de acordo.",
+    "truncated": "O repositório é grande demais para ser analisado por completo, variáveis não usadas não são listadas.",
+    "missing": "não definida",
+    "unused": "não usada",
+    "value": "Valor de {{key}}",
+    "add": "Adicionar",
+    "remove": "Remover"
+  },
+  "appRefs": {
+    "title": "Apontar para outro app",
+    "name": "Nome da variável",
+    "target": "Escolha um endereço de app",
+    "add": "Adicionar"
   }
 }

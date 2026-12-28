@@ -91,6 +91,9 @@ type Event struct {
 	DeployLink string
 	// muteApp is the app a firing alert can be muted for; the link itself is minted per channel in deliverTo.
 	muteApp, muteRuleID string
+	// Owner and AppLinks come from the app's notes and links.
+	Owner    string
+	AppLinks []string
 	// MuteLine is the signed "Mute 1 hour" line, empty unless action links are on.
 	MuteLine string
 
@@ -220,6 +223,8 @@ type genericPayload struct {
 	LogsLink      string           `json:"logs_link,omitempty"`
 	DeployLink    string           `json:"deploy_link,omitempty"`
 	Runbook       string           `json:"runbook,omitempty"`
+	Owner         string           `json:"owner,omitempty"`
+	AppLinks      []string         `json:"app_links,omitempty"`
 	Replica       *int             `json:"replica,omitempty"`
 }
 
@@ -248,6 +253,8 @@ func notifyGeneric(ctx context.Context, client *http.Client, url string, ev Even
 		SLONotice:            ev.SLONotice,
 		LogNotice:            ev.LogNotice,
 		Runbook:              ev.Rule.Runbook,
+		Owner:                ev.Owner,
+		AppLinks:             ev.AppLinks,
 	}
 	if ev.Changes != nil {
 		payload.RecentChanges = ev.Changes.Changes[:min(len(ev.Changes.Changes), changes.NotifyMaxLines)]
@@ -694,12 +701,12 @@ func capRunes(s string, limit int) string {
 
 func changesSuffix(ev Event) string {
 	if ev.Changes == nil || ev.Resolved {
-		return linksSuffix(ev) + runbookSuffix(ev)
+		return linksSuffix(ev) + runbookSuffix(ev) + appContextSuffix(ev)
 	}
 	if block := changes.NotifyBlock(*ev.Changes, ev.ChangesLink); block != "" {
-		return "\n" + block + linksSuffix(ev) + runbookSuffix(ev)
+		return "\n" + block + linksSuffix(ev) + runbookSuffix(ev) + appContextSuffix(ev)
 	}
-	return linksSuffix(ev) + runbookSuffix(ev)
+	return linksSuffix(ev) + runbookSuffix(ev) + appContextSuffix(ev)
 }
 
 // runbookSuffix tells the responder what to do; it stays off resolved messages.

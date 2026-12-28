@@ -10,5 +10,7 @@
   "redacted": "Secret-Werte wurden ausgelassen, daher kann diese Datei verglichen, aber nicht wiederhergestellt werden.",
   "same": "Die Datei auf dem Server entspricht diesem Snapshot.",
   "confirm": "Geben Sie zur Bestätigung den Dateipfad ein",
-  "restored": "Datei wiederhergestellt"
+  "restored": "Datei wiederhergestellt",
+  "copySafe": "Sichere Zeilen kopieren",
+  "copied": "Zeilen kopiert. Trage die geheimen Werte selbst ein."
 }

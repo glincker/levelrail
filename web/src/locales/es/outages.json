@@ -1,4 +1,8 @@
 {
+  "runAll": "Ejecutar todo lo pendiente",
+  "runAllHint": "Se ejecutarán {{number}} trabajos ahora, uno tras otro.",
+  "someFailed": "No se pudieron iniciar {{number}} trabajos",
+  "logs": "Registros de {{name}}",
   "when": "Desde {{from}}, durante unos {{minutes}} minutos.",
   "allBack": "Todo ha vuelto y no se perdió nada.",
   "notBack": "{{name}} no ha vuelto",

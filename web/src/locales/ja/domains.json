@@ -490,6 +490,9 @@
   },
   "dnsCheck": {
     "staleIpv6": {
+      "remove": "AAAA レコードを削除",
+      "removeTitle": "残っている AAAA レコードを削除しますか？",
+      "removeDescription": "{{domain}} の {{provider}} ゾーンから削除します。IPv4 は引き続き動作します。",
       "text": "IPv4 は正しいですが、この AAAA レコードは IPv6 の訪問者を別の場所へ送っています。DNS プロバイダーで削除してください。",
       "type": "種類",
       "value": "値",

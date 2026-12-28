@@ -493,15 +493,15 @@
   "sleepCard": {
     "title": "Mise en veille si inactive",
     "asleep_one": "{{sleeping}} sur {{count}} en veille",
+    "asleep_many": "{{sleeping}} sur {{count}} en veille",
     "asleep_other": "{{sleeping}} sur {{count}} en veille",
     "freed": "{{size}} de mémoire libérée actuellement",
     "partial": "(mesuré sur {{measured}} sur {{total}})",
     "week": "{{duration}} de temps de veille cumulé, 7 derniers jours",
     "view": "Voir les applications en veille",
     "suggestions_one": "{{count}} application inactive à examiner",
-    "suggestions_other": "{{count}} applications inactives à examiner",
-    "asleep_many": "{{sleeping}} sur {{count}} en veille",
-    "suggestions_many": "{{count}} applications inactives à examiner"
+    "suggestions_many": "{{count}} applications inactives à examiner",
+    "suggestions_other": "{{count}} applications inactives à examiner"
   },
   "updateCard": {
     "label": "Mise à jour disponible",
@@ -525,25 +525,25 @@
     "eveningPlain": "Bonsoir",
     "latePlain": "Encore au travail",
     "firstRun": "Aucune application pour l'instant. Mettez la première en ligne ci-dessous.",
-    "failing_many": "{{count}} applications en échec",
     "failing_one": "{{count}} application en échec",
+    "failing_many": "{{count}} applications en échec",
     "failing_other": "{{count}} applications en échec",
     "disk": "Disque plein à {{percent}} %",
-    "backups_many": "{{count}} ressources à vérifier côté sauvegarde",
     "backups_one": "{{count}} ressource à vérifier côté sauvegarde",
+    "backups_many": "{{count}} ressources à vérifier côté sauvegarde",
     "backups_other": "{{count}} ressources à vérifier côté sauvegarde",
-    "more_many": "et {{count}} autres",
     "more_one": "et {{count}} autre",
+    "more_many": "et {{count}} autres",
     "more_other": "et {{count}} autres",
-    "running_many": "{{running}} sur {{count}} applications actives",
     "running_one": "{{running}} sur {{count}} application active",
+    "running_many": "{{running}} sur {{count}} applications actives",
     "running_other": "{{running}} sur {{count}} applications actives",
-    "deploys_many": "{{count}} déploiements aujourd'hui",
     "deploys_one": "{{count}} déploiement aujourd'hui",
+    "deploys_many": "{{count}} déploiements aujourd'hui",
     "deploys_other": "{{count}} déploiements aujourd'hui",
     "updatedNow": "Mis à jour à l'instant",
-    "updatedAgo_many": "Mis à jour il y a {{count}} minutes",
     "updatedAgo_one": "Mis à jour il y a {{count}} minute",
+    "updatedAgo_many": "Mis à jour il y a {{count}} minutes",
     "updatedAgo_other": "Mis à jour il y a {{count}} minutes",
     "namePrompt": "Comment devons-nous vous appeler ?",
     "nameSave": "Enregistrer",
@@ -631,8 +631,8 @@
     }
   },
   "rail": {
-    "allRunning_many": "Les {{count}} applications sont actives",
     "allRunning_one": "{{count}} application active",
+    "allRunning_many": "Les {{count}} applications sont actives",
     "allRunning_other": "Les {{count}} applications sont actives",
     "problems": "Vous êtes attendu"
   },
@@ -650,14 +650,20 @@
   },
   "runningSummary": {
     "label": "Actifs en ce moment",
-    "apps_many": "{{count}} applications actives",
     "apps_one": "{{count}} application active",
+    "apps_many": "{{count}} applications actives",
     "apps_other": "{{count}} applications actives",
-    "databases_many": "{{count}} bases de données en bon état",
     "databases_one": "{{count}} base de données en bon état",
+    "databases_many": "{{count}} bases de données en bon état",
     "databases_other": "{{count}} bases de données en bon état",
-    "servers_many": "{{count}} serveurs en ligne",
     "servers_one": "{{count}} serveur en ligne",
+    "servers_many": "{{count}} serveurs en ligne",
     "servers_other": "{{count}} serveurs en ligne"
+  },
+  "follow": {
+    "follow": "Suivre",
+    "following": "Suivi",
+    "title": "Applications suivies",
+    "enablePush": "Activez les notifications push du navigateur dans Paramètres, Canaux de notification, pour recevoir les avis de déploiement."
   }
 }

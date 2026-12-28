@@ -267,6 +267,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/connections", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppConnections))
 	mux.HandleFunc("POST /api/v1/apps/{name}/connections", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleCreateAppConnection))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/connections/{env_var}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteAppConnection))
+	mux.HandleFunc("POST /api/v1/apps/{name}/connections/{env_var}/test", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleCheckAppConnection))
 	mux.HandleFunc("GET /api/v1/apps/{name}/connectable-databases", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListConnectableDatabases))
 	// One Vault-sourced env var declaration at a time (apps_vault_env.go):
 	// same AbilityWrite tier and "config write, not a deploy trigger"

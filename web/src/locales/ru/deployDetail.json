@@ -142,7 +142,8 @@
       "compose_plan": "План Compose",
       "compose_service": "Сервис Compose",
       "depends_on": "Порядок зависимостей",
-      "deploy_summary": "Результат деплоя"
+      "deploy_summary": "Результат деплоя",
+      "external_gate": "Внешняя проверка перед деплоем"
     },
     "group": {
       "build": "Сборка",

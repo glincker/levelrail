@@ -50,6 +50,8 @@
     "allRead": "没有未读项"
   },
   "items": {
+    "cloudReconnectTitle": "云盘 {{name}} 需要重新连接",
+    "cloudReconnectDetail": "登录已过期或被撤销。请在下次备份前重新连接。",
     "pluginDownTitle": "插件 {{name}} 未运行",
     "pluginDownDetail": "它已启用，但上次检查失败，因此未在运行。",
     "pluginKeyTitle": "插件 {{name}} 的签名密钥已不再受信任",

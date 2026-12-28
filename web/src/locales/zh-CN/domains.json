@@ -490,6 +490,9 @@
   },
   "dnsCheck": {
     "staleIpv6": {
+      "remove": "删除 AAAA 记录",
+      "removeTitle": "删除遗留的 AAAA 记录？",
+      "removeDescription": "将从 {{domain}} 的 {{provider}} 区域中删除。IPv4 继续正常工作。",
       "text": "IPv4 正确，但这条 AAAA 记录把 IPv6 访问者引到了别处。请在 DNS 服务商处删除它。",
       "type": "类型",
       "value": "值",

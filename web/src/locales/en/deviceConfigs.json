@@ -1,6 +1,9 @@
 {
   "title": "Router and switch config backups",
   "add": "Add device",
+  "edit": "Edit",
+  "editTitle": "Edit device",
+  "keepCredential": "Leave the password empty to keep the stored one.",
   "empty": "No device configurations are backed up yet.",
   "name": "Name",
   "kind": "Device type",

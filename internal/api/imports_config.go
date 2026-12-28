@@ -12,7 +12,14 @@ import (
 
 // importConfigFileNames are the only files the config plan reads, so an
 // uploaded bundle cannot smuggle other names into the translator.
-var importConfigFileNames = map[string]bool{"Procfile": true, "app.json": true, "CHECKS": true}
+// Names are matched exactly, so the nested devcontainer path is not a way to send other paths.
+var importConfigFileNames = func() map[string]bool {
+	out := map[string]bool{"Procfile": true, "app.json": true, "CHECKS": true}
+	for _, name := range configtranslate.DevcontainerFiles {
+		out[name] = true
+	}
+	return out
+}()
 
 type importConfigPlanRequest struct {
 	Files     map[string]string `json:"files"`
@@ -47,14 +54,14 @@ func (rt *Router) handleImportConfigPlan(w http.ResponseWriter, r *http.Request)
 	files := map[string][]byte{}
 	for name, content := range req.Files {
 		if !importConfigFileNames[name] {
-			writeError(w, http.StatusBadRequest, "files may only be Procfile, app.json or CHECKS")
+			writeError(w, http.StatusBadRequest, "files may only be Procfile, app.json, CHECKS or devcontainer.json")
 			return
 		}
 		files[name] = []byte(content)
 	}
 	res := configtranslate.Translate(files)
 	if len(res.Detected) == 0 {
-		writeError(w, http.StatusBadRequest, "no Procfile or app.json found in the upload")
+		writeError(w, http.StatusBadRequest, "no Procfile, app.json or devcontainer.json found in the upload")
 		return
 	}
 	stack := strings.TrimSpace(req.Stack)

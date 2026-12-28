@@ -14,10 +14,11 @@ func runComposeClone(prog string, args []string, stdout, stderr io.Writer, looku
 	var req apiclient.ComposeCloneRequest
 	var envFile string
 	var dryRun bool
-	cmd, code, ok := parseComposeCmd(prog, "compose clone", "compose clone <app> <new-name> [--domain-suffix S] [--copy-secrets] [--copy-data] [--env-file F] [--dry-run]", args, 2, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	cmd, code, ok := parseComposeCmd(prog, "compose clone", "compose clone <app> <new-name> [--domain-suffix S] [--copy-secrets] [--copy-data] [--relink-databases] [--env-file F] [--dry-run]", args, 2, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&req.DomainSuffix, "domain-suffix", "", "give each domain of the copy this suffix on its first label; without it the copy has none")
 		fs.BoolVar(&req.CopySecrets, "copy-secrets", false, "carry variables, secret values and generated passwords")
 		fs.BoolVar(&req.CopyData, "copy-data", false, "copy volume data")
+		fs.BoolVar(&req.RelinkDatabases, "relink-databases", false, "connect the copy to the same databases, not copies of them")
 		fs.StringVar(&envFile, "env-file", "", composeEnvFileHelp)
 		fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
 	})
@@ -51,6 +52,7 @@ func runComposeClone(prog string, args []string, stdout, stderr io.Writer, looku
 					_, _ = fmt.Fprintf(stdout, "%s %s -> %s\n", group.label, n.From, orDash(n.To))
 				}
 			}
+			printComposeDatabaseLinks(stdout, plan.DatabaseLinks)
 			for _, w := range plan.Warnings {
 				_, _ = fmt.Fprintln(stdout, "warning: "+w)
 			}
@@ -70,4 +72,10 @@ func runComposeClone(prog string, args []string, stdout, stderr io.Writer, looku
 		}
 		_, _ = fmt.Fprintf(stdout, "cloned %s to %s\n", app, res.AppID)
 	})
+}
+
+func printComposeDatabaseLinks(w io.Writer, links []apiclient.ComposeDatabaseLink) {
+	for _, l := range links {
+		_, _ = fmt.Fprintf(w, "database %s %s -> %s: %s\n", l.Service, l.EnvVar, l.Database, l.Action)
+	}
 }

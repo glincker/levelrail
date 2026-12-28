@@ -408,6 +408,14 @@
     "hint": "Benachrichtigt diesen Browser auch ohne geöffneten oder fokussierten Dashboard-Tab. Funktioniert nur über HTTPS (oder localhost)."
   },
   "pushPrefs": {
+    "events": "Benachrichtige mich über",
+    "event": {
+      "alert": "Alarme",
+      "deploy": "Deployments",
+      "pipeline": "Pipelines",
+      "form": "Formulareingänge",
+      "server": "Server und Sicherheit"
+    },
     "title": "Deine Browser-Benachrichtigungen",
     "description": "Gilt nur für dich. Deployment-Freigaben und an dich gerichtete Hinweise kommen immer an.",
     "severity": "Alarme ab",

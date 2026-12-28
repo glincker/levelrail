@@ -37,6 +37,26 @@ export function useDeviceSnmp(id: string) {
   })
 }
 
+export interface SnmpSample {
+  at: string
+  supply_percent: number
+  temp_celsius: number
+}
+
+export function useDeviceSnmpHistory(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['device-snmp', id, 'history'],
+    queryFn: ({ signal }) =>
+      apiRequest<SnmpSample[]>(`${path(id)}/history`, {
+        signal,
+        fallbackMessage: 'read SNMP history failed',
+      }),
+    enabled,
+    retry: false,
+    staleTime: 60_000,
+  })
+}
+
 export function useSaveDeviceSnmp(id: string) {
   return useApiMutation({
     fn: (body: SnmpSettings) =>

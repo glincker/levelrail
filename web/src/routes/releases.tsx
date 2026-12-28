@@ -137,12 +137,12 @@ function GroupCard({ group }: { group: Group }) {
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-medium">{group.name}</h2>
         <span className="text-muted-foreground">
-          {group.apps.join(' > ')}
+          {group.apps.length > 0 ? group.apps.join(' > ') : t('noApps')}
         </span>
         <span className="ml-auto">{group.last_run?.status ?? t('never')}</span>
         <Button
           size="sm"
-          disabled={running}
+          disabled={running || group.apps.length === 0}
           onClick={() => {
             setDeploying(true)
           }}

@@ -21,5 +21,6 @@
     "running": "Wiederherstellungstest läuft",
     "passed": "Wiederherstellungstest bestanden",
     "failed": "Wiederherstellungstest fehlgeschlagen"
-  }
+  },
+  "paused": "Pausiert"
 }

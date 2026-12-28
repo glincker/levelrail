@@ -14,5 +14,6 @@
   "stale": "(连接已断开)",
   "servers": "服务器",
   "apps": "应用",
-  "backups": "备份"
+  "backups": "备份",
+  "alerts": "正在触发的告警"
 }

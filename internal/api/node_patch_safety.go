@@ -105,6 +105,52 @@ func (rt *Router) patchSafetyBackup(w http.ResponseWriter, r *http.Request, p *n
 	return true
 }
 
+const patchPhaseBackup = "backup"
+
+// patchSafetyWanted reads the server's setting; false ok means the request was answered.
+func (rt *Router) patchSafetyWanted(w http.ResponseWriter, r *http.Request, nodeID string) (on, ok bool) {
+	st, has := rt.nodes.(patchSafetyStore)
+	if !has {
+		return false, true
+	}
+	on, err := st.PatchSafetyEnabled(r.Context(), nodeID)
+	if err != nil {
+		rt.internalError(w, "api: node patch: read safety setting failed", err, slog.String("node_id", nodeID))
+		return false, false
+	}
+	return on, true
+}
+
+// rebootSafetyBackup applies the patch safety setting to a manual restart; false means answered.
+func (rt *Router) rebootSafetyBackup(w http.ResponseWriter, r *http.Request) bool {
+	key := rt.guardKey(rt.localNodeID)
+	on, ok := rt.patchSafetyWanted(w, r, key)
+	if !ok || !on {
+		return ok
+	}
+	if err := rt.backupBeforeHostChange(r.Context(), key); err != nil {
+		writeCodedError(w, http.StatusConflict, "safety_backup_failed", "the server was not restarted: "+err.Error())
+		return false
+	}
+	return true
+}
+
+// backupBeforePatchRun fails the run when a backup fails or a deploy began meanwhile.
+func (rt *Router) backupBeforePatchRun(ctx context.Context, p *nodePatcher, run *nodePatchRun) bool {
+	err := rt.backupBeforeHostChange(ctx, run.NodeID)
+	if err == nil && rt.patchDeployBusy(ctx) {
+		err = errors.New("a deploy started during the backups")
+	}
+	run.Phase = ""
+	if err != nil {
+		now := time.Now()
+		run.Status, run.FinishedAt = patchRunFailed, &now
+		run.Error = "the patch did not start: " + err.Error()
+	}
+	p.update(*run)
+	return err == nil
+}
+
 // backupBeforeHostChange backs up every database of a server, within the time limit.
 func (rt *Router) backupBeforeHostChange(ctx context.Context, nodeID string) error {
 	targets, err := rt.patchSafetyTargets(ctx, nodeID)

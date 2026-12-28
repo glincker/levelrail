@@ -441,6 +441,7 @@ var toolTable = map[string]Meta{
 	"list_database_links":                   {clsR, "databases", 0},
 	"create_database":                       {clsM, "databases", 0},
 	"link_database_app":                     {clsM, "databases", 0},
+	"test_app_database_connection":          {clsM, "databases", 0},
 	"get_build_cache":                       {clsR, "logs", 0},
 	"get_janitor":                           {clsR, "system", 0},
 	"set_build_cache":                       {clsM, "logs", outb},

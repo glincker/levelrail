@@ -185,6 +185,7 @@ func (rt *Router) removePreviewParts(ctx context.Context, p store.PreviewEnviron
 		failed = append(failed, rt.teardownPreviewApp(ctx, p.PreviewAppID)...)
 		failed = append(failed, rt.teardownPreviewStatic(ctx, p.PreviewAppID)...)
 		failed = append(failed, rt.removeFunctionPreviewKV(ctx, p.PreviewAppID)...)
+		failed = append(failed, rt.removeFunctionPreviewSchedules(ctx, p.PreviewAppID)...)
 	}
 	failed = append(failed, rt.teardownPreviewEphemeralDatabases(ctx, p.ID)...)
 	return append(failed, rt.teardownPreviewDatabaseIsolations(ctx, p.ID)...)

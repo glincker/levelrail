@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useNodeListOptional } from '../queries/nodes'
+import { DatabaseLinkList, type DatabaseLinkPlan } from './ComposeCloneDialog'
 
 type ServicePreview = {
   resource: string
@@ -16,6 +17,7 @@ type ServicePreview = {
 export type ComposeMovePreview = {
   allowed: boolean
   services: ServicePreview[]
+  database_links?: DatabaseLinkPlan[]
 }
 
 type ComposeMove = { status: string; phase?: string; detail?: string }
@@ -69,7 +71,12 @@ export function ComposeMoveDialog({ appId }: { appId: string }) {
       q.state.data?.status === 'running' ? POLL_MS : false,
   })
   const running = move.data?.status === 'running'
-  const error = start.error ?? preview.error
+  const cancel = useMutation({
+    mutationFn: () => send<ComposeMove>(url, { method: 'DELETE' }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ['composeMove', appId] }),
+  })
+  const error = start.error ?? cancel.error ?? preview.error
 
   return (
     <ModalShell
@@ -123,6 +130,7 @@ export function ComposeMoveDialog({ appId }: { appId: string }) {
             ))}
           </ul>
         ) : null}
+        <DatabaseLinkList links={preview.data?.database_links} />
         {move.data ? (
           <p role="status">
             {t(`move.status.${move.data.status}`)}
@@ -137,6 +145,16 @@ export function ComposeMoveDialog({ appId }: { appId: string }) {
         ) : null}
       </div>
       <ModalFooter>
+        {running ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={cancel.isPending}
+            onClick={() => cancel.mutate()}
+          >
+            {t('move.cancel')}
+          </Button>
+        ) : null}
         <Button
           type="button"
           disabled={!preview.data?.allowed || start.isPending || running}

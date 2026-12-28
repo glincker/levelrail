@@ -94,8 +94,8 @@ func (rt *Router) handlePutSQLReport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ch, err := rt.notificationChannels.GetNotificationChannel(r.Context(), req.ChannelID)
-	if errors.Is(err, alerting.ErrNotificationChannelNotFound) || (err == nil && ch.ProjectID != "") {
-		writeError(w, http.StatusBadRequest, "choose a notification channel that serves every project")
+	if errors.Is(err, alerting.ErrNotificationChannelNotFound) || (err == nil && !rt.sqlReportChannelAllowed(r.Context(), ch.ProjectID, s.DatabaseName)) {
+		writeError(w, http.StatusBadRequest, "choose a notification channel of this database's project, or one that serves every project")
 		return
 	}
 	if err != nil {
@@ -123,6 +123,15 @@ func (rt *Router) handleDeleteSQLReport(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// sqlReportChannelAllowed: a project's channel only receives rows of that project's databases.
+func (rt *Router) sqlReportChannelAllowed(ctx context.Context, channelProject, databaseName string) bool {
+	if channelProject == "" {
+		return true
+	}
+	d, err := rt.databases.GetDesiredDatabase(ctx, databaseName)
+	return err == nil && d != nil && d.ProjectID == channelProject
 }
 
 // deliverSQLReport sends a successful run's rows where the schedule asks. Never fails the run.
@@ -159,7 +168,7 @@ func (rt *Router) sendSQLReport(ctx context.Context, s store.DatabaseSQLSchedule
 		return "not sent: condition not met"
 	}
 	ch, err := rt.notificationChannels.GetNotificationChannel(ctx, rep.ChannelID)
-	if err != nil || !ch.Enabled || ch.ProjectID != "" {
+	if err != nil || !ch.Enabled || !rt.sqlReportChannelAllowed(ctx, ch.ProjectID, s.DatabaseName) {
 		return "failed: the channel is gone or disabled"
 	}
 	sendCtx := alerting.WithPushAudience(ctx, alerting.PushAudience{RootOnly: true})

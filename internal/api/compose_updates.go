@@ -153,6 +153,11 @@ func (rt *Router) composeServiceUpdate(ctx context.Context, key, image string, s
 	}
 	if u.LatestTag != "" {
 		u.Available, u.TargetImage = true, imageupdate.JoinImage(repo, u.LatestTag, "")
+		current := tag
+		if d := rt.runningDigest(ctx, image, svc); d != "" {
+			current = d
+		}
+		rt.labelChangelog(ctx, &u, tagRef, current, u.LatestTag, auth)
 		return u
 	}
 	remote, err := rt.imageResolver.ResolveImage(ctx, tagRef, auth, true)
@@ -166,8 +171,36 @@ func (rt *Router) composeServiceUpdate(ctx context.Context, key, image string, s
 	if remote.Digest != "" && u.CurrentDigest != "" && remote.Digest != u.CurrentDigest {
 		u.Available, u.DigestMoved = true, true
 		u.TargetImage = imageupdate.JoinImage(repo, tag, remote.Digest)
+		rt.labelChangelog(ctx, &u, tagRef, u.CurrentDigest, remote.Digest, auth)
 	}
 	return u
+}
+
+type imageSourceReader interface {
+	SourceInfo(ctx context.Context, ref, want string, auth *docker.RegistryAuth) (imageupdate.ImageSource, error)
+}
+
+// labelChangelog replaces the registry page with the source the image names, when it names one.
+func (rt *Router) labelChangelog(ctx context.Context, u *composeServiceUpdate, ref, current, latest string, auth *docker.RegistryAuth) {
+	var reader imageSourceReader = imageupdate.HTTPTagLister{}
+	if rt.imageTagLister != nil {
+		r, ok := rt.imageTagLister.(imageSourceReader)
+		if !ok {
+			return
+		}
+		reader = r
+	}
+	to, err := reader.SourceInfo(ctx, ref, latest, auth)
+	if err != nil || to.URL == "" {
+		return
+	}
+	from, err := reader.SourceInfo(ctx, ref, current, auth)
+	if err != nil {
+		from = imageupdate.ImageSource{}
+	}
+	if link := imageupdate.SourceChangelogURL(from, to); link != "" {
+		u.ChangelogURL = link
+	}
 }
 
 // runningDigest is the digest the file or service pins, else what the last successful deploy resolved.

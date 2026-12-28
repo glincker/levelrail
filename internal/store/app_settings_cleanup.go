@@ -14,23 +14,29 @@ var appNameSettings = []struct{ table, column, extra string }{
 	{"app_predeploy_snapshot_settings", "app", ""},
 	{"build_cache_settings", "app_name", ""},
 	{"log_archive_policies", "app_name", " AND app_name <> ''"},
+	{"app_archive_sources", "app_name", ""},
 	{"app_auto_host_optout", "app_name", ""},
 	{"app_build_runner", "app_name", ""},
 	{"app_context_config", "app_name", ""},
 	{"app_credential_brokers", "app", ""},
+	{"app_follows", "app_name", ""},
 	{"app_github_actions", "service_name", ""},
 	{"app_k8s_targets", "app", ""},
 	{"app_login_gate", "app", ""},
 	{"app_pools", "app", ""},
 	{"app_protection", "app_name", ""},
 	{"app_publish_locks", "service_name", ""},
+	{"app_rebuild_schedules", "app_name", ""},
 	{"app_schedules", "service_name", ""},
 	{"app_warm", "app", ""},
 	{"backup_owed_post_hooks", "service_name", ""},
 	{"base_image_auto_rebuilds", "app_name", ""},
 	{"branch_deploy_settings", "app_name", ""},
 	{"canary_policies", "service_name", ""},
+	{"committer_notify", "app_name", ""},
 	{"database_seed_grants", "app_name", ""},
+	{"deploy_gate_runs", "app_name", ""},
+	{"deploy_gates", "app_name", ""},
 	{"deploy_safety_settings", "service_name", ""},
 	{"deploy_smoke_settings", "service_name", ""},
 	{"environment_bindings", "app", ""},
@@ -38,14 +44,17 @@ var appNameSettings = []struct{ table, column, extra string }{
 	{"function_settings", "service_name", ""},
 	{"held_builds", "service_name", ""},
 	{"iac_export_targets", "app", ""},
+	{"issue_links", "app_name", ""},
+	{"log_pattern_mutes", "app", ""},
 	{"image_parts", "app_name", " AND NOT EXISTS (SELECT 1 FROM desired_services s WHERE s.image = image_parts.tag AND s.name <> image_parts.app_name)"},
 	{"pipeline_sync", "app_name", ""},
 	{"preview_app_settings", "app_name", ""},
 	{"preview_env_excludes", "service_name", ""},
 	{"rollout_policies", "service_name", ""},
 	{"scheduled_deploys", "service_name", " AND status = '" + ScheduledDeployPending + "'"},
-	{"secret_requests", "app_name", ""},
 	{"service_branch_env_overrides", "service_name", " AND is_secret = 0"},
+	{"secret_requests", "app_name", ""},
+	{"shipped_comments", "app_name", ""},
 	{"split_tests", "app_name", ""},
 	{"storage_bucket_bindings", "app_name", ""},
 }
@@ -65,9 +74,21 @@ func dropAppSettingsWhere(ctx context.Context, tx *sql.Tx, match, arg string) er
 	if err := dropAppPipelines(ctx, tx, match, arg); err != nil {
 		return err
 	}
+	// The gate's signing secret, found through the gate row before that row goes.
+	for _, table := range []string{"service_secret_values", "service_secrets"} {
+		//nolint:gosec // table and match are constants from this file
+		if _, err := tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE service_name IN (SELECT '`+DeployGateSecretsPrefix+`' || app_name FROM deploy_gates WHERE app_name `+match+`)`, arg); err != nil {
+			return fmt.Errorf("deploy gate secret: %w", err)
+		}
+	}
 	//nolint:gosec // match is a constant from this file
 	if _, err := tx.ExecContext(ctx, `DELETE FROM split_test_stats WHERE test_id IN (SELECT id FROM split_tests WHERE app_name `+match+`)`, arg); err != nil {
 		return fmt.Errorf("split test stats: %w", err)
+	}
+	// Before scheduled_deploys goes: a condition is only found through its deploy.
+	//nolint:gosec // match is a constant from this file
+	if _, err := tx.ExecContext(ctx, `DELETE FROM conditional_promotions WHERE scheduled_deploy_id IN (SELECT id FROM scheduled_deploys WHERE service_name `+match+`)`, arg); err != nil {
+		return fmt.Errorf("conditional promotions: %w", err)
 	}
 	for _, s := range appNameSettings {
 		//nolint:gosec // every fragment is a constant from this file
@@ -75,7 +96,25 @@ func dropAppSettingsWhere(ctx context.Context, tx *sql.Tx, match, arg string) er
 			return fmt.Errorf("%s: %w", s.table, err)
 		}
 	}
+	if err := dropReleaseGroupMembers(ctx, tx, match, arg); err != nil {
+		return err
+	}
 	return cancelPromotionsFrom(ctx, tx, match, arg)
+}
+
+// dropReleaseGroupMembers takes a freed name out of every release group.
+// An emptied group stays, without its run history: no app is left to authorize reading it.
+func dropReleaseGroupMembers(ctx context.Context, tx *sql.Tx, match, arg string) error {
+	//nolint:gosec // match is a constant from this file
+	if _, err := tx.ExecContext(ctx, `UPDATE release_groups SET apps =
+		(SELECT json_group_array(value) FROM (SELECT value FROM json_each(release_groups.apps) WHERE NOT value `+match+` ORDER BY key))
+		WHERE EXISTS (SELECT 1 FROM json_each(release_groups.apps) WHERE value `+match+`)`, arg, arg); err != nil {
+		return fmt.Errorf("release group members: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM release_group_runs WHERE group_name IN (SELECT name FROM release_groups WHERE apps = '[]')`); err != nil {
+		return fmt.Errorf("release group runs: %w", err)
+	}
+	return nil
 }
 
 // cancelPromotionsFrom stops pending promotions out of a freed name, so a new app of that name is never their source.

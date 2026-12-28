@@ -11,7 +11,7 @@ Usage:
   levelrail-cli host-config list
   levelrail-cli host-config capture
   levelrail-cli host-config files <snapshot>
-  levelrail-cli host-config preview <snapshot> <path>
-  levelrail-cli host-config restore <snapshot> <path> --confirm PATH
+  levelrail-cli host-config preview <snapshot> <path> [--safe]
+  levelrail-cli host-config restore <snapshot> <path> --confirm PATH --otp CODE
 ```
 

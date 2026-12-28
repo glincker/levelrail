@@ -1,4 +1,7 @@
 {
+  "developerStart": {
+    "reopen": "Démarrage développeur : CLI, applications, aperçus et agent"
+  },
   "page": {
     "title": "Prise en main",
     "subtitle": "Le chemin le plus rapide d'une installation neuve à une première app en ligne, sauvegardée et surveillée.",

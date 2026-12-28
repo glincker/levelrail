@@ -37,6 +37,7 @@ type Store interface {
 	GetTransferState(ctx context.Context, nodeID string) (store.TransferState, bool, error)
 	RecordTransfer(ctx context.Context, s store.TransferState, days []store.TransferDay) error
 	SumTransfer(ctx context.Context, nodeID, fromDay string) (rx, tx int64, err error)
+	PruneTransferDays(ctx context.Context, beforeDay string) error
 }
 
 // Metrics reads the host byte counters.
@@ -52,6 +53,8 @@ type Service struct {
 	LocalID string
 	Logger  *slog.Logger
 	Now     func() time.Time
+	// HistoryDays is how long day rows are kept; nil or 0 keeps them all.
+	HistoryDays func(ctx context.Context) int
 }
 
 // Usage is one server's current billing period.
@@ -182,6 +185,13 @@ func (s *Service) Tick(ctx context.Context) error {
 	for _, id := range ids {
 		if err := s.Collect(ctx, id); err != nil {
 			errs = append(errs, err)
+		}
+	}
+	if s.HistoryDays != nil {
+		if days := s.HistoryDays(ctx); days > 0 {
+			if err := s.Store.PruneTransferDays(ctx, s.now().AddDate(0, 0, -days).Format(dayLayout)); err != nil {
+				errs = append(errs, err)
+			}
 		}
 	}
 	return errors.Join(errs...)

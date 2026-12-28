@@ -14,6 +14,7 @@ type ReconfigureField struct {
 	Value       string `json:"value,omitempty"`
 	Generated   bool   `json:"generated,omitempty"`
 	Editable    bool   `json:"editable"`
+	File        bool   `json:"file,omitempty"`
 }
 
 // ReconfigureDomain is one domain the template offers.

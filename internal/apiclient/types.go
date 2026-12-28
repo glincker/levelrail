@@ -3640,6 +3640,7 @@ type EnvironmentCloneRequest struct {
 	Apps               []EnvironmentCloneAppInput `json:"apps,omitempty"`
 	CopyDomains        bool                       `json:"copy_domains,omitempty"`
 	DomainRewrite      *DomainRewrite             `json:"domain_rewrite,omitempty"`
+	ArmScheduledTasks  bool                       `json:"arm_scheduled_tasks,omitempty"`
 }
 
 // DomainRewrite mirrors store.DomainRewrite: Prefix is prepended to every

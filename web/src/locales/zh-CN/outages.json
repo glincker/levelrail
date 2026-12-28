@@ -1,4 +1,8 @@
 {
+  "runAll": "运行所有错过的任务",
+  "runAllHint": "将立即依次运行 {{number}} 个任务。",
+  "someFailed": "{{number}} 个任务无法启动",
+  "logs": "{{name}} 的日志",
   "when": "自 {{from}} 起,约 {{minutes}} 分钟。",
   "allBack": "全部已恢复,没有遗漏任务。",
   "notBack": "{{name}} 尚未恢复",

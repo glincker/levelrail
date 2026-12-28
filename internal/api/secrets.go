@@ -76,6 +76,9 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "value is required")
 		return
 	}
+	if refuseAppRefSecret(w, req.Value) {
+		return
+	}
 	if _, ok := rt.checkEnvWrite(r.Context(), w, map[string]string{key: req.Value}, existingEnv(app), envrules.Options{Secret: true, Multiline: true}); !ok {
 		return
 	}

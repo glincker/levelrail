@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Sparkline } from '@/components/kit/Sparkline'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -8,6 +9,7 @@ import { toast } from '@/components/ui/toast'
 import type { NetworkDevice } from '../../queries/networkDevices'
 import {
   useDeviceSnmp,
+  useDeviceSnmpHistory,
   useSaveDeviceSnmp,
   type SnmpSettings,
 } from '../../queries/deviceSnmp'
@@ -29,10 +31,7 @@ function SetupDialog({
   const save = useSaveDeviceSnmp(device.id)
   const [form, setForm] = useState(EMPTY)
   const v3 = form.version === '3'
-  const field = (
-    key: 'username' | 'secret' | 'priv_secret',
-    type = 'text',
-  ) => (
+  const field = (key: 'username' | 'secret' | 'priv_secret', type = 'text') => (
     <label className="block space-y-1 text-sm">
       {t(key === 'secret' && !v3 ? 'community' : key)}
       <Input
@@ -92,6 +91,34 @@ function SetupDialog({
   )
 }
 
+function History({ id }: Readonly<{ id: string }>) {
+  const { t } = useTranslation('deviceSnmp')
+  const { data } = useDeviceSnmpHistory(id, true)
+  if (!data) return null
+  const series = [
+    { key: 'supplyHistory', values: data.map((s) => s.supply_percent) },
+    { key: 'tempHistory', values: data.map((s) => s.temp_celsius) },
+  ] as const
+  return (
+    <>
+      {series.map(({ key, values }) => {
+        const present = values.filter((v) => v >= 0)
+        return present.length > 1 ? (
+          <div key={key} className="space-y-1">
+            <p className="text-xs text-muted-foreground">{t(key)}</p>
+            <Sparkline
+              values={present}
+              width="fill"
+              tone="neutral"
+              ariaLabel={t(key)}
+            />
+          </div>
+        ) : null
+      })}
+    </>
+  )
+}
+
 function DeviceReport({ device }: Readonly<{ device: NetworkDevice }>) {
   const { t } = useTranslation('deviceSnmp')
   const { data } = useDeviceSnmp(device.id)
@@ -132,6 +159,7 @@ function DeviceReport({ device }: Readonly<{ device: NetworkDevice }>) {
           ) : null}
         </>
       ) : null}
+      {data.configured ? <History id={device.id} /> : null}
       {setup ? (
         <SetupDialog device={device} onClose={() => setSetup(false)} />
       ) : null}
@@ -140,9 +168,7 @@ function DeviceReport({ device }: Readonly<{ device: NetworkDevice }>) {
 }
 
 // SNMP readings of switches, routers and printers.
-export function SnmpPanel({
-  devices,
-}: Readonly<{ devices: NetworkDevice[] }>) {
+export function SnmpPanel({ devices }: Readonly<{ devices: NetworkDevice[] }>) {
   const { t } = useTranslation('deviceSnmp')
   if (!devices.length) return null
   return (

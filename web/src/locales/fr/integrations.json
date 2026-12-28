@@ -408,6 +408,14 @@
     "hint": "Prévient ce navigateur même sans onglet du tableau de bord ouvert ou actif. Fonctionne uniquement en HTTPS (ou localhost)."
   },
   "pushPrefs": {
+    "events": "Me notifier pour",
+    "event": {
+      "alert": "Alertes",
+      "deploy": "Déploiements",
+      "pipeline": "Pipelines",
+      "form": "Envois de formulaires",
+      "server": "Serveur et sécurité"
+    },
     "title": "Vos notifications navigateur",
     "description": "Ne concerne que vous. Les approbations de déploiement et les messages qui vous sont adressés arrivent toujours.",
     "severity": "Alertes à partir de",

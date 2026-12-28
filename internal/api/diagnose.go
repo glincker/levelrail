@@ -162,6 +162,9 @@ func (rt *Router) diagnosisInput(ctx context.Context, svc *store.DesiredService,
 		RecentLogLines: recentLogs,
 		Facts:          rt.diagnoseFacts(ctx, svc, attemptFailedDuringBuild(attempt)),
 	}
+	if attempt != nil && attempt.Status == store.DeployAttemptStatusFailed {
+		in.Facts.ProviderOutage = rt.providerOutageNote(ctx)
+	}
 	return diagnose.OnlyOwnRejectedHosts(in, rt.appOwnHosts(ctx, svc)), conditions, nil
 }
 

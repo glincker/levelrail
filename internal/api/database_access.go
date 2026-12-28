@@ -240,6 +240,12 @@ func toDatabaseUserResource(role dbaccess.Role, admin string, rec *store.Databas
 	if rec != nil {
 		res.Managed, res.Preset, res.CreatedBy, res.CreatedAt = true, rec.Preset, rec.CreatedBy, rec.CreatedAt
 	}
+	if res.ValidUntil == "" && rec != nil && rec.ExpiresAt != "" && res.Kind == databaseKindRoleUser {
+		if t, err := time.Parse(store.DatabaseAccessTimeLayout, rec.ExpiresAt); err == nil {
+			res.ValidUntil = t.UTC().Format(time.RFC3339)
+			res.Expired = !t.After(now)
+		}
+	}
 	if role.ValidUntil != "" {
 		if t, err := time.Parse(time.RFC3339, role.ValidUntil); err == nil && !t.After(now) {
 			res.Expired = true
@@ -330,7 +336,7 @@ func (rt *Router) handleCreateDatabaseUser(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	if !expires.IsZero() && desired.Engine != store.EnginePostgres {
+	if !expires.IsZero() && desired.Engine != store.EnginePostgres && !engineExpiresLogins(desired.Engine) {
 		writeError(w, http.StatusBadRequest, "this engine cannot expire a login: use temporary access instead")
 		return
 	}
@@ -397,6 +403,9 @@ func (rt *Router) setDatabaseUserLogin(w http.ResponseWriter, r *http.Request, l
 		return
 	}
 	role := r.PathValue("role")
+	if login && rt.refuseExpiredEnable(w, r, desired, role) {
+		return
+	}
 	if err := users.SetLogin(r.Context(), role, login); err != nil {
 		rt.writeDatabaseAccessError(w, "api: set database user login failed", desired.Name, err)
 		return

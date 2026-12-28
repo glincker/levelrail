@@ -50,6 +50,8 @@
     "allRead": "未読の項目はありません"
   },
   "items": {
+    "cloudReconnectTitle": "クラウドドライブ {{name}} の再接続が必要です",
+    "cloudReconnectDetail": "サインインが期限切れか取り消されました。次のバックアップの前に再接続してください。",
     "pluginDownTitle": "プラグイン {{name}} が停止しています",
     "pluginDownDetail": "有効ですが、直近の確認に失敗したため実行されていません。",
     "pluginKeyTitle": "プラグイン {{name}} は信頼されなくなったキーで署名されています",

@@ -111,6 +111,14 @@ ON CONFLICT(node_id) DO UPDATE SET last_at = excluded.last_at, last_rx = exclude
 	return tx.Commit()
 }
 
+// PruneTransferDays drops day rows older than beforeDay (YYYY-MM-DD).
+func (db *DB) PruneTransferDays(ctx context.Context, beforeDay string) error {
+	if _, err := db.ExecContext(ctx, `DELETE FROM node_transfer_days WHERE day < ?`, beforeDay); err != nil {
+		return fmt.Errorf("store: prune transfer days: %w", err)
+	}
+	return nil
+}
+
 // SumTransfer adds the days from fromDay (YYYY-MM-DD) on.
 func (db *DB) SumTransfer(ctx context.Context, nodeID, fromDay string) (rx, tx int64, err error) {
 	err = db.QueryRowContext(ctx, `SELECT COALESCE(SUM(rx_bytes),0), COALESCE(SUM(tx_bytes),0) FROM node_transfer_days WHERE node_id = ? AND day >= ?`,

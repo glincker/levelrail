@@ -30,6 +30,8 @@ type HostConfigPreview struct {
 	Path     string             `json:"path"`
 	Redacted bool               `json:"redacted"`
 	Lines    []DeviceConfigLine `json:"lines"`
+	// SafeLines is set for redacted files: snapshot lines that can be copied by hand.
+	SafeLines []string `json:"safe_lines,omitempty"`
 }
 
 const hostConfigPath = "/api/v1/host-config/snapshots"

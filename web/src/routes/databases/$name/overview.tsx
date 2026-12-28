@@ -276,7 +276,7 @@ function OverviewSection() {
         </div>
       ) : null}
 
-      {database.engine === 'postgres' ? (
+      {['postgres', 'mysql', 'mariadb'].includes(database.engine) ? (
         <SchemaTimeline databaseName={database.name} />
       ) : null}
     </div>
