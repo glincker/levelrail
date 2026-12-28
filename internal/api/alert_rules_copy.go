@@ -132,6 +132,11 @@ func (rt *Router) copyAlertRulesTo(r *http.Request, p bulkPrincipal, source, tar
 	if !p.allowed(AbilityWrite, target) {
 		return fail(bulkStatusDenied, "your account lacks write on this app")
 	}
+	if reason, err := rt.agentTargetRefusal(r, refKindApp, AbilityWrite, target); err != nil {
+		return internal("check agent access", err)
+	} else if reason != "" {
+		return fail(bulkStatusDenied, reason)
+	}
 	defer lockAppName(target)()
 	if _, err := rt.apps.GetDesiredService(ctx, target); errors.Is(err, store.ErrServiceNotFound) {
 		return fail(bulkStatusNotFound, "app not found")

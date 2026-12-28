@@ -870,6 +870,10 @@ func (rt *Router) handleSetDatabaseProject(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	if !rt.authorizeAgentDestination(w, r, req.ProjectID) {
+		return
+	}
+
 	quotaRelease, quotaOK := rt.admitDatabaseMoveQuota(w, r, name, req.ProjectID)
 	if !quotaOK {
 		return

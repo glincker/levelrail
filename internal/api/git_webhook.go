@@ -1050,13 +1050,21 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 	return failed, warnings, ""
 }
 
-// claimFanoutName refuses a sibling name that another project's static site holds, then drops history a freed name left.
+// claimFanoutName refuses a sibling name held outside this app, then drops history a freed name left.
 func (rt *Router) claimFanoutName(ctx context.Context, appName, name string) error {
 	defer lockAppName(name)()
-	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
-		return nil
+	row, err := rt.apps.GetDesiredService(ctx, name)
+	if err == nil {
+		// A service with no group yet may be relinked from the app's own project.
+		if row.AppID == appName || (row.AppID == "" && (name == appName || row.ProjectID == rt.ownerProjectOfApp(ctx, appName))) {
+			return nil
+		}
+		return fmt.Errorf("an app named %s already exists", name)
 	}
-	foreign, err := rt.staticSiteForeign(ctx, appName, name)
+	var foreign bool
+	if errors.Is(err, store.ErrServiceNotFound) {
+		foreign, err = rt.staticSiteForeign(ctx, appName, name)
+	}
 	if err == nil && !foreign && name != appName {
 		foreign, err = rt.siteGroupTaken(ctx, name)
 	}

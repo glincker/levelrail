@@ -90,7 +90,7 @@ func (rt *Router) handleCheckAppConnection(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusNotFound, "this app has no database connection under that variable")
 		return
 	}
-	if !rt.authorizeDatabaseRefs(w, r, ref.Database) {
+	if !rt.authorizeDatabaseRefs(w, r, name, ref.Database) {
 		return
 	}
 	d, external, err := rt.lookupAppDatabase(ctx, ref.Database)

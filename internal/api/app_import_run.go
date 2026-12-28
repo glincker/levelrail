@@ -117,7 +117,7 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 		connectDBs = append(connectDBs, dbs...)
 	}
 	connectDBs = append(connectDBs, calc.existing...)
-	if !rt.authorizeDatabaseRefs(w, r, connectDBs...) {
+	if !rt.authorizeDatabaseRefs(w, r, "", connectDBs...) {
 		return
 	}
 	// A target project may appear after the session was created, so the

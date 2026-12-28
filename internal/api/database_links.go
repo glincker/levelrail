@@ -92,6 +92,9 @@ func (rt *Router) handleConnectDatabaseApp(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	}
+	if !rt.authorizeAgentTargets(w, r, refKindApp, AbilityWrite, req.App) {
+		return
+	}
 	if req.Replaces != "" {
 		rt.replaceDatabaseLink(w, r, req)
 		return
@@ -111,7 +114,7 @@ func (rt *Router) replaceDatabaseLink(w http.ResponseWriter, r *http.Request, re
 		writeError(w, http.StatusBadRequest, "replaces must name another database")
 		return
 	}
-	if !rt.authorizeDatabaseRefs(w, r, req.Replaces, to) {
+	if !rt.authorizeDatabaseRefs(w, r, req.App, req.Replaces, to) {
 		return
 	}
 	// Moving a link away changes who uses that database, so reading it is not enough.

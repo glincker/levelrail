@@ -55,7 +55,7 @@ func (rt *Router) handleSetAppDatabase(w http.ResponseWriter, r *http.Request) {
 		field = defaultDatabaseAttachmentField
 	}
 
-	if !rt.authorizeDatabaseRefs(w, r, req.DatabaseName) {
+	if !rt.authorizeDatabaseRefs(w, r, name, req.DatabaseName) {
 		return
 	}
 	desiredDB, external, err := rt.lookupAppDatabase(r.Context(), req.DatabaseName)
