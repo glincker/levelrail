@@ -17,6 +17,7 @@ import type { DnsRecord } from '../../../queries/cloudflareDnsEditor'
 import { ManagedByChip } from '../ManagedByChip'
 import { isProxiable } from './dnsValidate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { TruncatedText } from '../../ui/TruncatedText'
 
 const TTL_AUTO = 1
 const COLS =
@@ -104,13 +105,15 @@ export function RecordsTable({
             <ClipReveal text={r.name} />
             {r.name}
             {owners?.has(r.name) ? (
-              <Link
-                to="/apps/$name"
-                params={{ name: owners.get(r.name) ?? '' }}
-                className="block truncate font-sans text-xs text-muted-foreground underline underline-offset-2"
-              >
-                {owners.get(r.name)}
-              </Link>
+              <TruncatedText
+                as={Link}
+                tagProps={{
+                  to: '/apps/$name',
+                  params: { name: owners.get(r.name) ?? '' },
+                }}
+                text={owners.get(r.name) ?? ''}
+                className="block font-sans text-xs text-muted-foreground underline underline-offset-2"
+              />
             ) : null}
           </span>
           <span
