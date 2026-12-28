@@ -145,7 +145,7 @@ func (rt *Router) tokenStillActive(ctx context.Context, tokenID string) (abiliti
 			if rec.RevokedAt != nil || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(now)) {
 				return nil, "", false
 			}
-			return rec.Abilities, rec.OwnerUserID, true
+			return rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities), rec.OwnerUserID, true
 		}
 		if err != nil && !errors.Is(err, store.ErrAPITokenNotFound) {
 			return nil, "", false
@@ -157,7 +157,7 @@ func (rt *Router) tokenStillActive(ctx context.Context, tokenID string) (abiliti
 			if rec.RevokedAt != nil || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(now)) {
 				return nil, "", false
 			}
-			return rec.Abilities, rec.OwnerLegacyID, true
+			return rt.clampToOwnerAbilities(ctx, rec.OwnerLegacyID, rec.Abilities), rec.OwnerLegacyID, true
 		}
 		if !errors.Is(err, authengine.ErrTokenUnknown) {
 			return nil, "", false

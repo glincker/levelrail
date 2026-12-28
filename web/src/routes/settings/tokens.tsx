@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { KeyGlassIcon } from '@thesvg/ui-react'
 import { tokenListQueryOptions } from '../../queries/tokens'
@@ -26,9 +26,13 @@ const TokensExplorer = lazy(() =>
   })),
 )
 
+import { parseTokensSearch, type TokensSearch } from '../../lib/tokensSearch'
+
 // Account-level, so it lives under routes/settings/. The loader primes
 // the cache; the component only reads it.
 export const Route = createFileRoute('/settings/tokens')({
+  validateSearch: (search: Record<string, unknown>): TokensSearch =>
+    parseTokensSearch(search),
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(tokenCountsQueryOptions({})),
   component: TokensPage,
@@ -40,7 +44,18 @@ function TokensPage() {
   const brand = useBrand()
   const policy = useTokenExpiryPolicy()
   const { t: te } = useTranslation('tokenExpiry')
-  const [status, setStatus] = useState<StatusFilter>('active')
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const status = search.status ?? 'active'
+  const setView = (patch: TokensSearch) => {
+    void navigate({
+      search: (prev) => parseTokensSearch({ ...prev, ...patch }),
+      replace: true,
+    })
+  }
+  const setStatus = (next: StatusFilter) => {
+    setView({ status: next })
+  }
   const counts = useQuery(tokenCountsQueryOptions({})).data?.counts
   const longLivedRoot = useQuery(rootTokensQueryOptions()).data ?? 0
   const active = counts?.active ?? 0
@@ -92,7 +107,12 @@ function TokensPage() {
       }
     >
       <Suspense fallback={<TableSkeleton columnCount={6} />}>
-        <TokensExplorer status={status} onStatus={setStatus} />
+        <TokensExplorer
+          status={status}
+          onStatus={setStatus}
+          initial={search}
+          onView={setView}
+        />
       </Suspense>
       {tokens ? <RevokedTokensCard tokens={tokens} /> : null}
     </PageTemplate>

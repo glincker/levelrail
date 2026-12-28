@@ -15,6 +15,7 @@ import type { DeployAttempt } from '../../types/deployAttempt'
 import { ERROR_RATE_DANGER } from './config'
 import { DEPLOY_STATE, errorShare } from './staticStripModel'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { formatNumber } from '@/lib/formatDate'
 
 const DASH = '-'
 const TILE =
@@ -105,14 +106,14 @@ export function StaticStatStrip({
         <Tile
           appName={appName}
           label={t('staticStrip.visitors')}
-          value={visitors ? visitors.visitors.toLocaleString() : DASH}
+          value={visitors ? formatNumber(visitors.visitors) : DASH}
           sub={range}
           tip={t('staticStrip.visitorsInfo')}
         />
         <Tile
           appName={appName}
           label={t('staticStrip.requests')}
-          value={visitors ? visitors.requests.toLocaleString() : DASH}
+          value={visitors ? formatNumber(visitors.requests) : DASH}
           sub={range}
         />
         <Tile
@@ -124,8 +125,8 @@ export function StaticStatStrip({
           tip={
             visitors
               ? t('staticStrip.errorsInfo', {
-                  c4: visitors.status['4xx'].toLocaleString(),
-                  c5: visitors.status['5xx'].toLocaleString(),
+                  c4: formatNumber(visitors.status['4xx']),
+                  c5: formatNumber(visitors.status['5xx']),
                 })
               : t('staticStrip.errorsNone')
           }

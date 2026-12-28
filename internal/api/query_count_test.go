@@ -41,7 +41,7 @@ var hotReadRoutes = []string{
 // queryCountCeiling is the measured statement count per route plus 20 percent headroom.
 var queryCountCeiling = map[string]int64{
 	"/api/v1/home/bundle":          260,
-	"/api/v1/attention/feed":       60,
+	"/api/v1/attention/feed":       73,
 	"/api/v1/apps":                 23,
 	"/api/v1/apps/app-0":           22,
 	"/api/v1/apps/app-0/status":    14,

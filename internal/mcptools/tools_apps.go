@@ -132,7 +132,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 		Name:        "deploy_compose",
 		Description: "Deploy a Docker Compose YAML document as an app: one member service per compose service, all created in a single synchronous call.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployComposeInput) (*mcp.CallToolResult, apiclient.ComposeDeployResult, error) {
-		result, err := client.DeployCompose(ctx, in.Name, []byte(in.Compose))
+		result, err := client.DeployComposeWithVariables(ctx, in.Name, []byte(in.Compose), in.Variables)
 		if err != nil {
 			return nil, apiclient.ComposeDeployResult{}, fmt.Errorf("deploy compose to app %q: %w", in.Name, err)
 		}
@@ -405,6 +405,8 @@ type rollbackToDeployInput struct {
 type deployComposeInput struct {
 	Name    string `json:"name" jsonschema:"the app's name to create or update"`
 	Compose string `json:"compose" jsonschema:"the full Docker Compose YAML document, as raw text, not a file path"`
+	// Variables answers a missing_variables refusal.
+	Variables map[string]string `json:"variables,omitempty" jsonschema:"values for ${VAR} forms and for file or external secrets and configs"`
 }
 
 type appLogsInput struct {

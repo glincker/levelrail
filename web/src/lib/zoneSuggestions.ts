@@ -28,3 +28,14 @@ export const ROUTE53_IAM_ACTIONS = [
   'route53:ChangeResourceRecordSets',
   'route53:GetChange',
 ]
+
+// apps.<parent> of the dashboard hostname, or '' when there is none.
+export function appsDomainCandidate(primary: string): string {
+  const labels = primary.toLowerCase().replace(/\.$/, '').split('.')
+  if (labels.length < 2 || /^\d+$/.test(labels[labels.length - 1] ?? '')) {
+    return ''
+  }
+  return `apps.${labels.slice(labels.length > 2 ? 1 : 0).join('.')}`
+}
+
+// ref: 283e6499ecd1

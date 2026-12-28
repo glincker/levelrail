@@ -48,6 +48,7 @@ import type {
 } from '../../types/cleanup'
 import { ModeControl } from './ModeControl'
 import { UsageBar } from './UsageBar'
+import { formatNumber } from '@/lib/formatDate'
 
 const MODE_TONE: Record<CleanupMode, Tone> = {
   on: 'success',
@@ -272,7 +273,7 @@ export function CleanupTargetRow({
             {target.usage.rows > 0 || (target.usage.bytes ?? 0) > 0
               ? t('target.usage', {
                   count: target.usage.rows,
-                  rows: target.usage.rows.toLocaleString(),
+                  rows: formatNumber(target.usage.rows),
                   size:
                     target.usage.bytes === null
                       ? t('target.unknown')
@@ -426,7 +427,7 @@ export function CleanupTargetRow({
                 {impact.rows > 0
                   ? t('impact.summary', {
                       count: impact.rows,
-                      rows: impact.rows.toLocaleString(),
+                      rows: formatNumber(impact.rows),
                       size: formatSize(impact.bytes),
                       days,
                     })
@@ -482,7 +483,7 @@ export function CleanupTargetRow({
                     ? t('run.nothing')
                     : t('run.done', {
                         count: result.rows,
-                        rows: result.rows.toLocaleString(),
+                        rows: formatNumber(result.rows),
                         size: formatSize(result.bytes),
                       })}
                 {result.more_remaining ? ` ${t('run.more')}` : ''}
@@ -507,7 +508,7 @@ export function CleanupTargetRow({
         title={t('confirmRun.title', { title: target.title })}
         description={t('confirmRun.body', {
           count: impact?.rows ?? 0,
-          rows: (impact?.rows ?? 0).toLocaleString(),
+          rows: formatNumber(impact?.rows ?? 0),
           size: formatSize(impact?.bytes ?? 0),
           days,
         })}

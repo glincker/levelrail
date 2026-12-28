@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/brand"
+	"github.com/glincker/levelrail/internal/websec"
 )
 
 // Handler serves the embedded frontend. If this binary wasn't built
@@ -146,18 +147,8 @@ func (h spaHandler) serveIndex(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "index.html", time.Time{}, bytes.NewReader(body))
 }
 
-// DashboardCSP mirrors internal/api's contentSecurityPolicy; img-src also
-// allows https: because bundled docs pages embed remote badge images.
-const DashboardCSP = "default-src 'self'; " +
-	"script-src 'self'; " +
-	"style-src 'self' 'unsafe-inline'; " +
-	"img-src 'self' data: https:; " +
-	"font-src 'self' data:; " +
-	"connect-src 'self'; " +
-	"object-src 'none'; " +
-	"base-uri 'self'; " +
-	"form-action 'self'; " +
-	"frame-ancestors 'none'"
+// DashboardCSP is the dashboard document's policy, see internal/websec.
+const DashboardCSP = websec.DashboardCSP
 
 // setDashboardSecurityHeaders guards the HTML document itself: the API's
 // header middleware never wraps this handler, so without it the dashboard
@@ -172,7 +163,7 @@ func setDashboardSecurityHeaders(h http.Header, csp string) {
 	h.Set("Content-Security-Policy", csp)
 	h.Set("Permissions-Policy", dashboardPermissionsPolicy)
 	h.Set("Cross-Origin-Opener-Policy", "same-origin")
+	h.Set("Cross-Origin-Resource-Policy", websec.ResourcePolicy)
 }
 
-// dashboardPermissionsPolicy mirrors internal/api's permissionsPolicy.
-const dashboardPermissionsPolicy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-write=(self)"
+const dashboardPermissionsPolicy = websec.PermissionsPolicy

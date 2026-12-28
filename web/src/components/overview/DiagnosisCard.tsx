@@ -20,6 +20,7 @@ import type { DeployAttempt } from '../../types/deployAttempt'
 import { ActionButton, CauseCard } from '../StuckPanel'
 import { ContainerExitBanner } from '../ContainerExitBanner'
 import { DiagnosisFixes } from '../DiagnosisFixes'
+import { AllowHostFix } from './AllowHostFix'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
@@ -152,6 +153,7 @@ export function DiagnosisCard({
           {failing ? (
             <div className="mt-2">
               <DiagnosisFixes appName={appName} deployId={deployId} />
+              <AllowHostFix appName={appName} />
             </div>
           ) : null}
         </div>

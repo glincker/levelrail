@@ -18,7 +18,9 @@
     "open": "サーバーを開く",
     "deploy": "このサーバーにデプロイ",
     "deployWaiting": "オンラインになると使えます。",
-    "deployingTo": "デプロイ先: {{name}}"
+    "deployingTo": "デプロイ先: {{name}}",
+    "untrackedTitle": "サーバーを接続する",
+    "untrackedLine": "サーバーでコマンドを実行してください。実行後、サーバー一覧に表示されます。"
   },
   "picker": {
     "more": "その他のプロバイダー",

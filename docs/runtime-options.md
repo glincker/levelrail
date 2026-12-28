@@ -21,6 +21,9 @@ description: The allowlisted container options a service can set under runtime, 
 | `cap_add` | `NET_RAW`, `SYS_CHROOT`, `AUDIT_WRITE`, `MKNOD`, `SETFCAP`, `SETPCAP`. Refused unless the `runtime.cap_add_enabled` setting is 1. Dangerous capabilities are never accepted. |
 | `no_new_privileges` | `false` needs the `runtime.no_new_privileges_off_enabled` setting; `true` is always accepted. |
 | `volume_overlap` | `true` lets the old and new release overlap on a writable volume during a deploy (no downtime). Unset follows the `deploy.stop_first_default` setting. Never use it for a database or broker. In compose it is `x-levelrail-volume-overlap`. |
+| `stop_signal`, `tty`, `stdin_open` | Signal that asks the app to stop, a terminal, and an open stdin. Local server only. |
+| `logging` | `driver` (`json-file` or `local`), `max_size`, `max_files`. They can tighten the platform log rotation, not widen it. Local server only. |
+| `mem_reservation`, `cpu_shares` | Soft memory floor (at least 6m) and CPU weight from 2 to 1024. Local server only. Compose `cpuset` sets the app's CPU pinning. |
 | `pids_limit` | Process cap, at most the `runtime.pids_limit_max` setting (default 32768). Unset, the container keeps the platform default, `APP_CONTAINER_PIDS_LIMIT` (4096). |
 
 If an app is killed on its stops, [Clean stops](clean-stops.md) says why and can set `init` or `stop_timeout` for you.

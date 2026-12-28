@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "显示 {{loaded}} / {{total}}",
-    "button": "加载更多"
+    "button": "加载更多",
+    "allLoaded": "{{count}} 行，已全部加载",
+    "moreAvailable": "已加载 {{count}} 行，还有更多"
   },
   "appsList": {
     "quick": {
@@ -781,7 +783,8 @@
       "more_other": "另外 {{count}} 条",
       "region": "通知",
       "details": "详情",
-      "detailsOf": "详情：{{title}}"
+      "detailsOf": "详情：{{title}}",
+      "stale": "实时更新已中断。上次更新于 {{n}} 秒前。"
     },
     "notifications": {
       "markAllRead": "全部标为已读",
@@ -1891,6 +1894,9 @@
     }
   },
   "resourceNotes": {
+    "ownerLabel": "负责人",
+    "ownerPlaceholder": "可联系的个人或团队",
+    "ownerValue": "负责人：{{owner}}",
     "title": "描述和备注",
     "hint": "记录所有者、用途和运行手册链接。支持 Markdown。",
     "empty": "还没有描述或备注。",
@@ -2187,5 +2193,17 @@
     "cancel": "取消",
     "confirm": "移动",
     "success": "备份计划已移动。"
+  },
+  "connectionTest": {
+    "button": "从应用测试",
+    "testing": "测试中...",
+    "result": {
+      "ok": "应用可以登录数据库。",
+      "dns": "应用无法解析数据库名称（DNS）。",
+      "network": "应用能解析数据库，但无法连接（网络）。",
+      "password": "数据库拒绝了密码。",
+      "tls": "TLS 握手失败。",
+      "unknown": "测试无法得出结论。"
+    }
   }
 }

@@ -1,0 +1,25 @@
+{
+  "title": "自分のコミットは公開されていますか?",
+  "label": "コミットSHA、PR番号、ブランチ、またはメッセージ",
+  "placeholder": "abc1234、#42、main、またはいくつかの単語",
+  "search": "検索",
+  "searching": "検索中...",
+  "error": "デプロイを検索できませんでした。",
+  "none": "一致するデプロイはありません。",
+  "noEnvironment": "環境なし",
+  "liveNow": "公開中: {{sha}}",
+  "promote": "{{env}}に昇格",
+  "state": {
+    "live": "公開中",
+    "replaced": "置き換え済み",
+    "not_deployed": "ここには未デプロイ",
+    "building": "ビルド中",
+    "failed": "失敗",
+    "held": "保留中",
+    "queued": "待機中",
+    "awaiting": "承認待ち",
+    "canceled": "キャンセル済み",
+    "rolled_back": "ロールバック済み",
+    "refused": "拒否"
+  }
+}

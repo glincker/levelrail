@@ -7,7 +7,10 @@ import (
 
 // appRollbackTools are per-app deploy rollbacks, unrelated to the control
 // plane's own release.
-var appRollbackTools = map[string]bool{"rollback_app": true, "rollback_app_to_deploy": true}
+var appRollbackTools = map[string]bool{
+	"rollback_app": true, "rollback_app_to_deploy": true,
+	"rollback_release_group": true, "rollback_volume_snapshot": true,
+}
 
 func TestNoToolAppliesAControlPlaneUpgradeOrRollback(t *testing.T) {
 	registered := map[string]bool{}
@@ -17,6 +20,11 @@ func TestNoToolAppliesAControlPlaneUpgradeOrRollback(t *testing.T) {
 		isRead := strings.HasPrefix(name, "get_") || strings.HasPrefix(name, "list_")
 		if (strings.Contains(name, "rollback") || strings.Contains(name, "upgrade")) && !isRead && !appRollbackTools[name] {
 			t.Errorf("tool %q looks like it applies a control plane upgrade or rollback", tool.Name)
+		}
+	}
+	for _, name := range []string{"rollback_release_group", "rollback_volume_snapshot"} {
+		if toolTable[name].Class != ClassDestructive {
+			t.Errorf("%s must be destructive class", name)
 		}
 	}
 	for _, name := range []string{"list_releases", "get_rollback_plan", "list_upgrade_history"} {

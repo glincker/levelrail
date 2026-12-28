@@ -1,0 +1,10 @@
+{
+  "title": "Transferência mensal",
+  "used": "{{used}} GB usados neste período",
+  "forecast": "Previsão de {{forecast}} GB até {{date}}",
+  "allowance": "Franquia (GB)",
+  "billingDay": "Dia de cobrança",
+  "countBoth": "Contar também a entrada",
+  "save": "Salvar",
+  "failed": "Não foi possível salvar a franquia"
+}

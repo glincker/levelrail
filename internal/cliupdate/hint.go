@@ -68,7 +68,7 @@ func (h Hinter) Check(ctx context.Context) string {
 	if !Newer(h.Current, latest) {
 		return ""
 	}
-	return fmt.Sprintf("A newer release is available: %s (you have %s).", latest, h.Current)
+	return fmt.Sprintf("%s available", latest)
 }
 
 func readState(path string) hintState {
@@ -135,7 +135,7 @@ func (h Hinter) Notice(every time.Duration) string {
 		return ""
 	}
 	mergeState(path, func(s *hintState) { s.NoticedAt = t })
-	return fmt.Sprintf("A newer release is available: %s (you have %s).", st.Latest, h.Current)
+	return fmt.Sprintf("%s available", st.Latest)
 }
 
 // Cached returns the last stored check result without touching the network;

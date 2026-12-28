@@ -46,3 +46,38 @@ func (a StoreAdapter) CompleteTempCredential(ctx context.Context, id string, now
 func (a StoreAdapter) ReleaseTempCredential(ctx context.Context, id string) error {
 	return a.DB.ReleaseDatabaseAccessUser(ctx, id)
 }
+
+// RedisStore is the persistence behind RedisLedger.
+type RedisStore interface {
+	PutDatabaseRedisACL(ctx context.Context, a store.DatabaseRedisACL) error
+	ListDatabaseRedisACLs(ctx context.Context, database string) ([]store.DatabaseRedisACL, error)
+	DeleteDatabaseRedisACL(ctx context.Context, database, role string) error
+}
+
+// RedisLedgerAdapter exposes the store's Redis login table as a RedisLedger.
+type RedisLedgerAdapter struct{ Store RedisStore }
+
+// PutRedisACL implements RedisLedger.
+func (a RedisLedgerAdapter) PutRedisACL(ctx context.Context, r RedisACL) error {
+	return a.Store.PutDatabaseRedisACL(ctx, store.DatabaseRedisACL{
+		Database: r.Database, Role: r.Role, PasswordHash: r.PasswordHash, Preset: string(r.Preset), Enabled: r.Enabled,
+	})
+}
+
+// ListRedisACLs implements RedisLedger.
+func (a RedisLedgerAdapter) ListRedisACLs(ctx context.Context, database string) ([]RedisACL, error) {
+	rows, err := a.Store.ListDatabaseRedisACLs(ctx, database)
+	if err != nil {
+		return nil, fmt.Errorf("list redis logins: %w", err)
+	}
+	out := make([]RedisACL, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, RedisACL{Database: r.Database, Role: r.Role, PasswordHash: r.PasswordHash, Preset: Preset(r.Preset), Enabled: r.Enabled})
+	}
+	return out, nil
+}
+
+// DeleteRedisACL implements RedisLedger.
+func (a RedisLedgerAdapter) DeleteRedisACL(ctx context.Context, database, role string) error {
+	return a.Store.DeleteDatabaseRedisACL(ctx, database, role)
+}

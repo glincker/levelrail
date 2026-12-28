@@ -1,0 +1,14 @@
+{
+  "include": "Include",
+  "overwrite": "Replace the files already there",
+  "retry": "Retry",
+  "skip": "Skip",
+  "cancel": "Stop starting new items",
+  "canceled_toast": "No new items will start",
+  "held": "{{app}} is still stopped: {{reason}}",
+  "stepUp": "Confirm it is you to overwrite this server's data with backups.",
+  "hasData": "The volume already holds files",
+  "lowDisk": "Not enough free disk space",
+  "skipped": "Left out by you",
+  "canceledReason": "Canceled before it started"
+}

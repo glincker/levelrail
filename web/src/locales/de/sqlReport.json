@@ -1,0 +1,25 @@
+{
+  "button": "Ergebnisse senden",
+  "title": "Ergebnisse senden",
+  "description": "Jedes Ergebnis dieser Abfrage an einen Benachrichtigungskanal senden (Chat, E-Mail, Webhook).",
+  "channel": "Kanal",
+  "when": "Senden",
+  "format": "Als",
+  "column": "Spalte",
+  "operator": "Operator",
+  "value": "Wert",
+  "leaves": "Abfrageergebnisse verlassen über den Kanal diesen Server.",
+  "stale": "Die Abfrage wurde geändert, daher wird nichts gesendet. Zum Freigeben erneut speichern.",
+  "last": "Letzter Versand: {{status}}",
+  "stop": "Nicht mehr senden",
+  "save": "Speichern",
+  "whenOption": {
+    "rows": "Wenn Zeilen zurückkommen",
+    "always": "Bei jedem Lauf",
+    "match": "Wenn eine Zeile passt"
+  },
+  "formatOption": {
+    "table": "Tabelle",
+    "csv": "CSV"
+  }
+}

@@ -94,6 +94,14 @@ func BuildConnectSnippets(t ConnectSnippetTarget, password string, reveal bool) 
 			{"node", "Node.js (nats)", fmt.Sprintf("const nc = await connect({ servers: %q, user: %q, pass: %q });", addr, t.User, pw)},
 			{"python", "Python (nats-py)", fmt.Sprintf("nc = await nats.connect(%q)", u)},
 		}
+	case "rabbitmq":
+		u := snippetURL("amqp", t, pw, addr, "", nil)
+		return []ConnectSnippet{
+			{"url", "Connection URL", u},
+			{"go", "Go (amqp091-go)", fmt.Sprintf("conn, err := amqp.Dial(%q)", u)},
+			{"node", "Node.js (amqplib)", fmt.Sprintf("const conn = await amqp.connect(%q);", u)},
+			{"python", "Python (pika)", fmt.Sprintf("conn = pika.BlockingConnection(pika.URLParameters(%q))", u)},
+		}
 	case "dynamodb":
 		// No authentication exists in the engine: the keys are dummy values the SDKs insist on.
 		ep := "http://" + addr

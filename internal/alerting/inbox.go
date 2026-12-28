@@ -3,6 +3,7 @@ package alerting
 import (
 	"context"
 	"database/sql"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"strings"
@@ -42,14 +43,58 @@ type InboxItem struct {
 	// Repeats counts older identical items folded into this one; RepeatIDs are their ids.
 	Repeats   int
 	RepeatIDs []string
+	// Oldest is the position of the oldest row folded into this one, where the next page starts.
+	Oldest InboxCursor
+}
+
+// InboxCursor is a position in the history: time plus id, so equal timestamps stay ordered.
+type InboxCursor struct {
+	At time.Time
+	ID string
+}
+
+// String is the opaque form clients send back.
+func (c InboxCursor) String() string {
+	return base64.RawURLEncoding.EncodeToString([]byte(fmtTime(c.At) + "|" + c.ID))
+}
+
+// ParseInboxCursor reads a cursor made by InboxCursor.String.
+func ParseInboxCursor(s string) (InboxCursor, error) {
+	bad := fmt.Errorf("%w: cursor is not valid", ErrInboxInvalid)
+	raw, err := base64.RawURLEncoding.DecodeString(s)
+	if err != nil {
+		return InboxCursor{}, bad
+	}
+	at, id, ok := strings.Cut(string(raw), "|")
+	if !ok || id == "" {
+		return InboxCursor{}, bad
+	}
+	t, err := time.Parse(time.RFC3339Nano, at)
+	if err != nil {
+		return InboxCursor{}, bad
+	}
+	return InboxCursor{At: t, ID: id}, nil
+}
+
+// InboxPageSize is the number of rows ListInbox returns at most for a requested limit.
+func InboxPageSize(limit int) int {
+	if limit <= 0 || limit > inboxMaxLimit {
+		return inboxDefaultLimit
+	}
+	return limit
 }
 
 // InboxFilter narrows ListInbox.
 type InboxFilter struct {
 	UnreadOnly bool
 	Archived   bool
-	Before     *time.Time
-	Limit      int
+	// Before pages back, newest first. A cursor with no id means strictly older than At.
+	Before *InboxCursor
+	// After returns items newer than the cursor, oldest first and not collapsed.
+	After *InboxCursor
+	Limit int
+	// CanSee drops rows the caller cannot read, before the limit is applied.
+	CanSee func(e HistoryEntry) bool
 }
 
 func severityRank(s string) int {
@@ -160,15 +205,22 @@ func (db *DB) SaveInboxPrefs(ctx context.Context, p InboxPrefs, now time.Time) e
 	return nil
 }
 
-// ListInbox returns the principal's items newest first, honoring its routing rules.
+// The stored text trims trailing zeros, so it does not sort by time; this pads the fraction to nine digits.
+const inboxTimeKey = `(substr(h.at, 1, 19) || substr(replace(substr(h.at, 21), 'Z', '') || '000000000', 1, 9))`
+
+// Go formats a fraction only after a period, so the nanoseconds are appended.
+func inboxKeyOf(t time.Time) string {
+	return t.UTC().Format("2006-01-02T15:04:05") + fmt.Sprintf("%09d", t.Nanosecond())
+}
+
+// ListInbox returns the principal's items newest first (oldest first with f.After), honoring its routing rules.
 func (db *DB) ListInbox(ctx context.Context, principal string, f InboxFilter) ([]InboxItem, error) {
-	limit := f.Limit
-	if limit <= 0 || limit > inboxMaxLimit {
-		limit = inboxDefaultLimit
-	}
-	items, err := db.listInbox(ctx, principal, f, limit)
+	items, err := db.listInbox(ctx, principal, f, InboxPageSize(f.Limit))
 	if err != nil {
 		return nil, err
+	}
+	if f.After != nil {
+		return items, nil
 	}
 	return CollapseRepeats(items), nil
 }
@@ -181,6 +233,7 @@ func CollapseRepeats(items []InboxItem) []InboxItem {
 		if n := len(out); n > 0 && sameInboxAlert(out[n-1], it) {
 			out[n-1].Repeats++
 			out[n-1].RepeatIDs = append(out[n-1].RepeatIDs, it.ID)
+			out[n-1].Oldest = it.Oldest
 			continue
 		}
 		out = append(out, it)
@@ -198,67 +251,85 @@ func (db *DB) listInbox(ctx context.Context, principal string, f InboxFilter, li
 	if err != nil {
 		return nil, err
 	}
-	before := f.Before
+	pos := f.Before
+	if f.After != nil {
+		pos = f.After
+	}
 	var out []InboxItem
 	for len(out) < limit {
-		q := `SELECT h.id, h.at, h.rule_id, h.rule_name, h.rule_kind, h.resource_id, h.app, h.node, h.severity, h.event, h.outcome, h.detail, h.silence_id, h.channel_id, h.error, h.cert_json, ` + inboxReadExpr + `, ` + inboxResolvedExpr + inboxBase
-		archivedArg := 0
-		if f.Archived {
-			archivedArg = 1
-		}
-		args := []any{principal, principal, principal, archivedArg, principal}
-		if before != nil {
-			q += ` AND h.at < ?`
-			args = append(args, fmtTime(*before))
-		}
-		if f.UnreadOnly {
-			q += ` AND NOT ` + inboxReadExpr
-		}
-		q += ` ORDER BY h.at DESC, h.id DESC LIMIT ?`
-		args = append(args, limit*2)
-		rows, err := db.QueryContext(ctx, q, args...)
+		batch, err := db.inboxBatch(ctx, principal, f, pos, limit*2)
 		if err != nil {
-			return nil, fmt.Errorf("alerting: list inbox: %w", err)
+			return nil, err
 		}
-		n := 0
-		var last time.Time
-		for rows.Next() {
-			var (
-				it       InboxItem
-				at       string
-				certJSON string
-				read     int
-				resolved int
-			)
-			if err := rows.Scan(&it.ID, &at, &it.RuleID, &it.RuleName, &it.RuleKind, &it.ResourceID, &it.App, &it.Node, &it.Severity,
-				&it.Event, &it.Outcome, &it.Detail, &it.SilenceID, &it.ChannelID, &it.Error, &certJSON, &read, &resolved); err != nil {
-				_ = rows.Close()
-				return nil, fmt.Errorf("alerting: scan inbox row: %w", err)
-			}
-			if it.At, err = time.Parse(time.RFC3339Nano, at); err != nil {
-				_ = rows.Close()
-				return nil, fmt.Errorf("alerting: parse inbox time: %w", err)
-			}
-			it.Cert = decodeCertPayload(certJSON)
-			it.Read = read != 0
-			it.Resolved = resolved != 0
-			n++
-			last = it.At
-			if len(out) < limit && prefs.Visible(it.HistoryEntry) {
+		// Rows are closed here, so CanSee may query without holding a connection.
+		for _, it := range batch {
+			if len(out) < limit && prefs.Visible(it.HistoryEntry) && (f.CanSee == nil || f.CanSee(it.HistoryEntry)) {
 				out = append(out, it)
 			}
 		}
-		err = rows.Err()
-		_ = rows.Close()
-		if err != nil {
-			return nil, fmt.Errorf("alerting: iterate inbox rows: %w", err)
-		}
-		if n < limit*2 {
+		if len(batch) < limit*2 {
 			break
 		}
-		before = &last
+		pos = &batch[len(batch)-1].Oldest
 	}
 	db.fillRunbooks(ctx, out)
+	return out, nil
+}
+
+func (db *DB) inboxBatch(ctx context.Context, principal string, f InboxFilter, pos *InboxCursor, n int) ([]InboxItem, error) {
+	q := `SELECT h.id, h.at, h.rule_id, h.rule_name, h.rule_kind, h.resource_id, h.app, h.node, h.severity, h.event, h.outcome, h.detail, h.silence_id, h.channel_id, h.error, h.cert_json, h.scope, ` + inboxReadExpr + `, ` + inboxResolvedExpr + inboxBase
+	archivedArg := 0
+	if f.Archived {
+		archivedArg = 1
+	}
+	args := []any{principal, principal, principal, archivedArg, principal}
+	order := ` ORDER BY ` + inboxTimeKey + ` DESC, h.id DESC LIMIT ?`
+	switch {
+	case f.After != nil:
+		key := inboxKeyOf(pos.At)
+		// The bare h.at bound lets the index skip everything before the cursor's second.
+		q += ` AND h.at >= ? AND (` + inboxTimeKey + ` > ? OR (` + inboxTimeKey + ` = ? AND h.id > ?))`
+		args = append(args, pos.At.UTC().Format("2006-01-02T15:04:05"), key, key, pos.ID)
+		order = ` ORDER BY ` + inboxTimeKey + `, h.id LIMIT ?`
+	case pos != nil:
+		key := inboxKeyOf(pos.At)
+		// "~" sorts after both "." and "Z", so the bound keeps the cursor's whole second.
+		q += ` AND h.at < ? AND (` + inboxTimeKey + ` < ? OR (` + inboxTimeKey + ` = ? AND h.id < ?))`
+		args = append(args, pos.At.UTC().Format("2006-01-02T15:04:05")+"~", key, key, pos.ID)
+	}
+	if f.UnreadOnly {
+		q += ` AND NOT ` + inboxReadExpr
+	}
+	rows, err := db.QueryContext(ctx, q+order, append(args, n)...)
+	if err != nil {
+		return nil, fmt.Errorf("alerting: list inbox: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []InboxItem
+	for rows.Next() {
+		var (
+			it       InboxItem
+			at       string
+			certJSON string
+			read     int
+			resolved int
+		)
+		if err := rows.Scan(&it.ID, &at, &it.RuleID, &it.RuleName, &it.RuleKind, &it.ResourceID, &it.App, &it.Node, &it.Severity,
+			&it.Event, &it.Outcome, &it.Detail, &it.SilenceID, &it.ChannelID, &it.Error, &certJSON, &it.Scope, &read, &resolved); err != nil {
+			return nil, fmt.Errorf("alerting: scan inbox row: %w", err)
+		}
+		if it.At, err = time.Parse(time.RFC3339Nano, at); err != nil {
+			return nil, fmt.Errorf("alerting: parse inbox time: %w", err)
+		}
+		it.Cert = decodeCertPayload(certJSON)
+		it.Read = read != 0
+		it.Resolved = resolved != 0
+		it.Oldest = InboxCursor{At: it.At, ID: it.ID}
+		out = append(out, it)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("alerting: iterate inbox rows: %w", err)
+	}
 	return out, nil
 }
 
@@ -294,9 +365,9 @@ func (db *DB) fillRunbooks(ctx context.Context, items []InboxItem) {
 	}
 }
 
-// InboxUnreadCount counts visible unread items, capped at the newest 200.
-func (db *DB) InboxUnreadCount(ctx context.Context, principal string) (int, error) {
-	items, err := db.ListInbox(ctx, principal, InboxFilter{UnreadOnly: true, Limit: inboxMaxLimit})
+// InboxUnreadCount counts the unread items canSee allows (nil allows all), capped at the newest 200.
+func (db *DB) InboxUnreadCount(ctx context.Context, principal string, canSee func(HistoryEntry) bool) (int, error) {
+	items, err := db.ListInbox(ctx, principal, InboxFilter{UnreadOnly: true, Limit: inboxMaxLimit, CanSee: canSee})
 	if err != nil {
 		return 0, err
 	}

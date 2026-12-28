@@ -1,0 +1,17 @@
+{
+  "title": "URL d'un artefact de release ou d'une archive",
+  "help": "Déployez un .zip ou .tar.gz publié au lieu de construire depuis Git. Il est vérifié par sha256 avant d'être construit.",
+  "kind": "Source",
+  "url": "URL de l'archive",
+  "release": "Releases GitHub",
+  "urlField": "URL https",
+  "sha256": "sha256",
+  "repo": "Dépôt (propriétaire/nom)",
+  "asset": "Nom ou motif de l'artefact",
+  "build": "Type de build",
+  "save": "Enregistrer",
+  "deploy": "Déployer maintenant",
+  "remove": "Retirer",
+  "last": "Dernière version : {{version}}",
+  "started": "Déploiement démarré."
+}

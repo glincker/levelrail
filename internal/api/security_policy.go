@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/hostactions"
 	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -69,6 +70,7 @@ type securityState struct {
 	alertLimit *apiRateLimiter
 	hygiene    hygieneClock
 	hardening  func() hostdiag.HardeningReport
+	actions    hostactions.Host
 }
 
 func newSecurityState() *securityState {

@@ -28,6 +28,8 @@ const (
 	StepNotifications  StepID = "notifications"
 	StepTeammate       StepID = "teammate"
 	StepUpgrades       StepID = "upgrades"
+	// StepOnboarding is per user: the signed-in account's own first-run flow.
+	StepOnboarding StepID = "onboarding"
 )
 
 // State is a step's current state.
@@ -100,6 +102,9 @@ type Input struct {
 	Users                int
 	PendingInvites       int
 	AutomaticUpgrades    bool
+
+	// Onboarding is the caller's flow state (store.UserOnboardingState); empty leaves the step out.
+	Onboarding string
 
 	// Mode is the stored usage mode; it reorders steps and drops the ones that cannot apply.
 	Mode string
@@ -175,6 +180,7 @@ var catalog = []stepMeta{
 	{id: StepNotifications, title: "Add a notification channel and alert rule", minutes: 4, href: "/settings/notification-channels"},
 	{id: StepTeammate, title: "Invite a teammate", optional: true, minutes: 2, href: "/settings/users?invite=1"},
 	{id: StepUpgrades, title: "Choose an upgrade policy", optional: true, minutes: 2, href: "/settings/updates#auto-updates"},
+	{id: StepOnboarding, title: "Complete onboarding", optional: true, minutes: 3, href: "/welcome?again=1"},
 }
 
 // StepIDs returns every step id in presentation order.
@@ -266,6 +272,21 @@ func derive(id StepID, in Input) verdict {
 		return flag(in.Users > 1 || in.PendingInvites > 0)
 	case StepUpgrades:
 		return flag(in.AutomaticUpgrades)
+	case StepOnboarding:
+		return deriveOnboarding(in.Onboarding)
+	}
+	return verdict{state: StateTodo}
+}
+
+// deriveOnboarding counts "later" and "dismiss" as skipped, so the step never stays pending.
+func deriveOnboarding(state string) verdict {
+	switch state {
+	case "completed":
+		return verdict{state: StateDone}
+	case "dismissed", "snoozed":
+		return verdict{state: StateSkipped}
+	case "in_progress":
+		return verdict{state: StateInProgress}
 	}
 	return verdict{state: StateTodo}
 }
@@ -310,6 +331,9 @@ func Derive(in Input) Guide {
 	steps := make([]Step, 0, len(catalog))
 	byID := make(map[StepID]State, len(catalog))
 	for _, m := range catalog {
+		if m.id == StepOnboarding && in.Onboarding == "" {
+			continue
+		}
 		v := derive(m.id, in)
 		step := Step{
 			ID: m.id, Title: m.title, Optional: m.optional,
@@ -322,7 +346,7 @@ func Derive(in Input) Guide {
 		if outsideMode(in.Mode, m.id) && step.State != StateDone {
 			step.State, step.Reason, step.Progress = StateNotApplicable, "", nil
 		}
-		if step.State != StateDone && step.State != StateNotApplicable {
+		if m.id != StepOnboarding && step.State != StateDone && step.State != StateNotApplicable {
 			switch in.Overrides[m.id] {
 			case OverrideDone:
 				step.State, step.Reason, step.Manual = StateDone, ReasonManual, true
@@ -333,8 +357,12 @@ func Derive(in Input) Guide {
 		byID[m.id] = step.State
 		steps = append(steps, step)
 	}
-	for i, m := range catalog {
-		for _, dep := range m.needs {
+	needs := make(map[StepID][]StepID, len(catalog))
+	for _, m := range catalog {
+		needs[m.id] = m.needs
+	}
+	for i := range steps {
+		for _, dep := range needs[steps[i].ID] {
 			// The access choice is a prerequisite that can be skipped.
 			skipped := dep == StepAccess && byID[dep] == StateSkipped
 			if !skipped && byID[dep] != StateDone && byID[dep] != StateNotApplicable {

@@ -123,7 +123,9 @@
     "expiresIn": "Uso único, expira em {{time}}.",
     "expired": "Este comando expirou. Gere um novo.",
     "failed": "Não foi possível criar um código de pareamento",
-    "rateLimited": "Tentativas demais. Aguarde um momento e tente novamente."
+    "rateLimited": "Tentativas demais. Aguarde um momento e tente novamente.",
+    "openInApp": "Abrir no app {{name}}",
+    "plainHttp": "Este endereço é http sem criptografia, então o comando é recusado. Use um endereço https ou adicione --insecure-http apenas em uma rede privada confiável."
   },
   "cliModal": {
     "badge": "Conectar CLI",

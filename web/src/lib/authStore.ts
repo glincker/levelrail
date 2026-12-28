@@ -20,6 +20,8 @@ const STORAGE_KEY = 'app-auth-username'
 // username is already filled in on the next visit instead of retyped.
 const LAST_USERNAME_STORAGE_KEY = 'app-last-username'
 
+import { clearUserStorage, unsubscribeBrowserPush } from './clearUserStorage'
+
 type Listener = () => void
 
 const listeners = new Set<Listener>()
@@ -63,6 +65,12 @@ export function getStoredUsername(): string | null {
 }
 
 export function setStoredUsername(username: string): void {
+  // A different account on this browser must not inherit the last one's content.
+  const previous = getLastUsername()
+  if (previous && previous !== username) {
+    clearUserStorage()
+    void unsubscribeBrowserPush()
+  }
   cachedUsername = username
   writeToStorage(username)
   try {

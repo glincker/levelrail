@@ -1,4 +1,28 @@
 {
+  "replayLive": {
+    "button": "実トラフィックを再生",
+    "title": "PR #{{number}} に再生",
+    "description": "キャプチャした GET リクエストを、訪問者の認証情報なしで本番アプリとプレビューに送ります。先にアプリのリクエストキャプチャを開始してください。",
+    "run": "比較を実行",
+    "summary": "{{total}}件中{{differs}}件に差異があります",
+    "row": "本番 {{live}}（{{liveMs}} ms）、プレビュー {{preview}}（{{previewMs}} ms）"
+  },
+  "reset": {
+    "button": "データをリセット",
+    "title": "PR #{{number}} のデータをリセットしますか？",
+    "description": "このプレビュー専用のデータベースを削除し、再作成してシードします。URL と変数は変わりません。本番環境には触れません。",
+    "started": "プレビューのデータをリセットしています",
+    "error": "データをリセットできませんでした"
+  },
+  "queue": {
+    "title": "空き待ち",
+    "entry": "{{position}}. PR #{{number}}（{{branch}}）"
+  },
+  "idleSavings": {
+    "asleep": "{{total}}件中{{asleep}}件のプレビューがスリープ中です。",
+    "freed": "現在{{size}}のメモリを解放しています。",
+    "week": "7日間で{{hours}} GiB時間を節約しました。"
+  },
   "title": "プレビュー",
   "age": "作成",
   "extend": {

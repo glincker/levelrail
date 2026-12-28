@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useFunctions } from '../../queries/functions'
 import { useFunctionSettings } from '../../queries/functionControls'
 import { FunctionInvokeCard } from './FunctionInvokeCard'
+import { FunctionPreviews } from './FunctionPreviews'
 import { LazyFunctionQueueCard } from './LazyFunctionQueueCard'
 
 function Stat({ label, value }: Readonly<{ label: string; value: string }>) {
@@ -31,6 +32,7 @@ export function FunctionOverviewTab({ name }: Readonly<{ name: string }>) {
     <div className="space-y-4">
       <LazyFunctionQueueCard name={name} hideWhenIdle />
       {fn.url ? <FunctionInvokeCard url={fn.url} /> : null}
+      <FunctionPreviews name={name} />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

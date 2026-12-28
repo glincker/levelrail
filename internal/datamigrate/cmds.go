@@ -3,6 +3,8 @@ package datamigrate
 import (
 	"fmt"
 	"strconv"
+
+	"github.com/glincker/levelrail/internal/mongoauth"
 )
 
 // Source credentials reach the helper container as environment variables
@@ -70,11 +72,11 @@ exec mysqldump --protocol=tcp -h"$SRC_HOST" -P"$SRC_PORT" -u"$SRC_USER" $ssl --s
 ssl=""; if [ -n "$SRC_TLS" ]; then ssl="--ssl"; fi
 exec mariadb-dump --protocol=tcp -h"$SRC_HOST" -P"$SRC_PORT" -u"$SRC_USER" $ssl --single-transaction --routines --no-tablespaces "$SRC_DB"`
 	case EngineMongoDB:
-		script = `set -- --host "$SRC_HOST" --port "$SRC_PORT" --authenticationDatabase "${SRC_AUTHDB:-admin}"
-if [ -n "$SRC_USER" ]; then set -- "$@" --username "$SRC_USER" --password "$SRC_PASSWORD"; fi
+		script = mongoauth.ConfigFile("SRC_PASSWORD") + `set -- --host "$SRC_HOST" --port "$SRC_PORT" --authenticationDatabase "${SRC_AUTHDB:-admin}"
+if [ -n "$SRC_USER" ]; then set -- "$@" --username "$SRC_USER" --config "$MONGO_CONF"; fi
 if [ -n "$SRC_DB" ]; then set -- "$@" --db "$SRC_DB"; fi
 if [ -n "$SRC_TLS" ]; then set -- "$@" --tls; fi
-exec mongodump --archive "$@"`
+mongodump --archive "$@"`
 	case EngineRedis, EngineValkey:
 		script = `if [ -n "$SRC_PASSWORD" ]; then export REDISCLI_AUTH="$SRC_PASSWORD"; fi
 set -- -h "$SRC_HOST" -p "$SRC_PORT"
@@ -108,10 +110,9 @@ q() { mysql --protocol=tcp -h"$SRC_HOST" -P"$SRC_PORT" -u"$SRC_USER" $ssl -N -B 
 ssl=""; if [ -n "$SRC_TLS" ]; then ssl="--ssl"; fi
 q() { mariadb --protocol=tcp -h"$SRC_HOST" -P"$SRC_PORT" -u"$SRC_USER" $ssl -N -B "$@" "$SRC_DB"; }`)
 	case EngineMongoDB:
-		script = `set -- --quiet --host "$SRC_HOST" --port "$SRC_PORT" --authenticationDatabase "${SRC_AUTHDB:-admin}"
-if [ -n "$SRC_USER" ]; then set -- "$@" --username "$SRC_USER" --password "$SRC_PASSWORD"; fi
+		script = `set -- --quiet --host "$SRC_HOST" --port "$SRC_PORT"
 if [ -n "$SRC_TLS" ]; then set -- "$@" --tls; fi
-exec mongosh "$@" --eval '` + mongoCountJS + `'`
+exec mongosh "$@" --eval '` + mongoauth.RemoteJS("SRC") + mongoCountJS + `'`
 	case EngineRedis, EngineValkey:
 		script = `if [ -n "$SRC_PASSWORD" ]; then export REDISCLI_AUTH="$SRC_PASSWORD"; fi
 set -- -h "$SRC_HOST" -p "$SRC_PORT"
@@ -151,11 +152,13 @@ func TargetCountCommand(engine string) ([]string, error) {
 ` + pgCountQuery + `
 SQL`
 	case EngineMySQL:
-		script = mysqlCountScript(`q() { mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -B "$@" "$MYSQL_DATABASE"; }`)
+		script = mysqlCountScript(`export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
+q() { mysql -uroot -N -B "$@" "$MYSQL_DATABASE"; }`)
 	case EngineMariaDB:
-		script = mysqlCountScript(`q() { mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -B "$@" "$MARIADB_DATABASE"; }`)
+		script = mysqlCountScript(`export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"
+q() { mariadb -uroot -N -B "$@" "$MARIADB_DATABASE"; }`)
 	case EngineMongoDB:
-		script = `exec mongosh --quiet --host 127.0.0.1 --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval '` + mongoCountJS + `'`
+		script = `exec mongosh --quiet --host 127.0.0.1 --eval '` + mongoauth.RootJS + mongoCountJS + `'`
 	case EngineRedis, EngineValkey:
 		script = `RTLS=""; if [ -f /certs/tls.crt ]; then RTLS="--tls --insecure -p 6380"; fi
 n=$(redis-cli $RTLS DBSIZE) || exit 1

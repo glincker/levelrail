@@ -2,6 +2,24 @@
   "setUpPooling": "Configurer le pool de connexions",
   "title": "Constats du conseiller",
   "openConsole": "Ouvrir dans la console",
+  "maintenance": {
+    "action": {
+      "vacuum_analyze": "Vacuum et analyze",
+      "analyze": "Analyze",
+      "reindex": "Réindexer",
+      "vacuum_full": "Vacuum full"
+    },
+    "state": {
+      "running": "En cours",
+      "succeeded": "Terminé",
+      "failed": "Échec",
+      "cancelled": "Annulé"
+    },
+    "cancel": "Annuler",
+    "failed": "La demande de maintenance a échoué",
+    "fullTitle": "Vacuum full sur {{table}} ?",
+    "fullWarning": "La table est verrouillée en lecture et en écriture jusqu'à la fin et il faut de l'espace libre pour une copie."
+  },
   "empty": "Aucun constat. Le conseiller ne voit rien à modifier.",
   "noAccess": "Il faut un accès en requête à cette base de données pour voir les constats.",
   "error": "Impossible de lancer le conseiller : {{message}}",

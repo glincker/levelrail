@@ -65,18 +65,25 @@ var failureRules = []failureRule{
 	{StepSignature, nil, StepFailure{Cause: CauseSignature, Primary: FixActionNone}},
 	{StepProbe, nil, StepFailure{Cause: CauseBinaryUnusable, Primary: FixActionRetry, Retryable: true}},
 	{StepBackup, nil, StepFailure{Cause: CauseBackupFailed, Primary: FixActionRetry, Retryable: true}},
-	{StepMigrationCheck, nil, StepFailure{Cause: CauseMigration, Primary: FixActionRollback, Rollbackable: true}},
+	// Nothing before the stop step changed the host, so restoring the old database would only drop later writes.
+	{StepMigrationCheck, nil, StepFailure{Cause: CauseMigration, Primary: FixActionRetry, Retryable: true}},
 	{StepStop, nil, StepFailure{Cause: CauseServiceControl, Primary: FixActionRetry, Retryable: true}},
 	{StepStart, nil, StepFailure{Cause: CauseServiceControl, Primary: FixActionRollback, Retryable: true, Rollbackable: true}},
-	{StepSwap, nil, StepFailure{Cause: CauseSwapFailed, Primary: FixActionRetry, Retryable: true, Rollbackable: true}},
+	{StepSwap, nil, StepFailure{Cause: CauseSwapFailed, Primary: FixActionRetry, Retryable: true}},
 	{StepHealth, nil, StepFailure{Cause: CauseNotHealthy, Primary: FixActionRollback, Retryable: true, Rollbackable: true}},
+	{StepSoak, nil, StepFailure{Cause: CauseNotHealthy, Primary: FixActionRollback, Retryable: true, Rollbackable: true}},
 }
 
 // ClassifyFailure maps a failed step and its reason to a typed cause and fix.
 // Message matches win over step defaults, so a full disk is cleanup anywhere.
 func ClassifyFailure(step, reason string) StepFailure {
 	low := strings.ToLower(reason)
+	// A refused connection after the swap is the new release not answering, not a failed download.
+	local := step == StepStop || step == StepSwap || step == StepStart || step == StepHealth || step == StepSoak
 	for _, r := range failureRules {
+		if local && r.out.Cause == CauseNetwork {
+			continue
+		}
 		for _, c := range r.contains {
 			if strings.Contains(low, c) {
 				return withCLI(r.out)

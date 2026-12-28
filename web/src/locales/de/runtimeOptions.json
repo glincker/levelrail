@@ -22,8 +22,14 @@
     "label": "Sysctls",
     "hint": "Eines pro Zeile, key=value. Erlaubt: {{names}}."
   },
-  "stopTimeout": { "label": "Stopp-Timeout (s)", "hint": "Bis zu {{max}}." },
-  "pids": { "label": "Prozesslimit", "hint": "Bis zu {{max}}." },
+  "stopTimeout": {
+    "label": "Stopp-Timeout (s)",
+    "hint": "Bis zu {{max}}."
+  },
+  "pids": {
+    "label": "Prozesslimit",
+    "hint": "Bis zu {{max}}."
+  },
   "init": {
     "label": "Init-Prozess",
     "hint": "Einen minimalen Init als PID 1 ausführen."
@@ -45,5 +51,29 @@
     "keepShort": "weiterlaufen lassen",
     "hint": "Gilt ab dem nächsten Deploy. Nur relevant bei einer einzelnen Kopie mit beschreibbarem Volume.",
     "warning": "Nur für Apps, die ihre Daten teilen können. Nie für eine Datenbank oder einen Message Broker: Zwei Kopien auf einem Volume können es beschädigen."
-  }
+  },
+  "cpuShares": {
+    "hint": "Relatives Gewicht, 2 bis 1024.",
+    "label": "CPU-Anteile"
+  },
+  "localOnly": "Stoppsignal, TTY, Logs, Speicherreservierung und CPU-Anteile gelten nur auf dem Control-Plane-Server.",
+  "logging": {
+    "defaultDriver": "Standardtreiber",
+    "hint": "Rotation für den Log-Treiber.",
+    "label": "Container-Logs",
+    "maxFiles": "Max. Dateien",
+    "maxSize": "Max. Größe"
+  },
+  "memory": {
+    "hint": "Ein weiches Minimum, z. B. 128m.",
+    "label": "Speicherreservierung"
+  },
+  "stopSignal": {
+    "hint": "Zum Beispiel SIGINT. Leer verwendet den Standard des Images.",
+    "label": "Stoppsignal"
+  },
+  "tty": {
+    "label": "Terminal zuweisen (TTY)"
+  },
+  "notApplied": "Diese App läuft auf einem anderen Server, der diese Optionen noch nicht erhält: {{keys}}."
 }

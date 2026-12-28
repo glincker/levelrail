@@ -260,6 +260,12 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	}
 	defer quotaRelease()
 
+	// A gate outlives a deleted app, so a new app of that name must pass it too.
+	if err := rt.checkExternalGate(r.Context(), req.Name, "", req.Image, ""); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
+
 	// Secret values are stored before SaveDesiredService, not after: the
 	// reconciler converges as soon as the desired state exists, so a
 	// required secret must already be resolvable by then rather than

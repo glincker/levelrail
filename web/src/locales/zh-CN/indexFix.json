@@ -1,0 +1,15 @@
+{
+  "drop": "删除索引",
+  "create": "添加索引",
+  "confirm": "再次点击以应用",
+  "started": "已开始",
+  "undo": "撤销",
+  "history": "索引变更",
+  "failed": "索引变更失败。",
+  "state": {
+    "running": "进行中",
+    "succeeded": "已完成",
+    "failed": "失败",
+    "undone": "已撤销"
+  }
+}

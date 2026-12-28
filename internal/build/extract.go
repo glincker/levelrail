@@ -11,9 +11,8 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/image"
-	dockerclient "github.com/docker/docker/client"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // Environment override and default for the size cap on an extracted static build.
@@ -51,27 +50,27 @@ func NewImageExtractor(docker *dockerclient.Client, maxBytes int64) *ImageExtrac
 // ExtractDir copies srcPath of image tag into destDir and removes the image.
 func (e *ImageExtractor) ExtractDir(ctx context.Context, tag, srcPath, destDir string) error {
 	defer e.removeImage(tag)
-	created, err := e.docker.ContainerCreate(ctx, &container.Config{Image: tag, Cmd: []string{"/none"}}, nil, nil, nil, "")
+	created, err := e.docker.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{Config: &container.Config{Image: tag, Cmd: []string{"/none"}}})
 	if err != nil {
 		return fmt.Errorf("build: create extraction container: %w", err)
 	}
 	defer func() {
 		rmCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recordTimeout)
 		defer cancel()
-		_ = e.docker.ContainerRemove(rmCtx, created.ID, container.RemoveOptions{Force: true})
+		_, _ = e.docker.ContainerRemove(rmCtx, created.ID, dockerclient.ContainerRemoveOptions{Force: true})
 	}()
-	rc, _, err := e.docker.CopyFromContainer(ctx, created.ID, path.Join(srcPath, "."))
+	res, err := e.docker.CopyFromContainer(ctx, created.ID, dockerclient.CopyFromContainerOptions{SourcePath: path.Join(srcPath, ".")})
 	if err != nil {
 		return fmt.Errorf("build: copy %s from image: %w", srcPath, err)
 	}
-	defer rc.Close() //nolint:errcheck // read side of a finished copy
-	return UntarConfined(rc, destDir, e.maxBytes)
+	defer res.Content.Close() //nolint:errcheck // read side of a finished copy
+	return UntarConfined(res.Content, destDir, e.maxBytes)
 }
 
 func (e *ImageExtractor) removeImage(tag string) {
 	ctx, cancel := context.WithTimeout(context.Background(), recordTimeout)
 	defer cancel()
-	_, _ = e.docker.ImageRemove(ctx, tag, image.RemoveOptions{PruneChildren: true})
+	_, _ = e.docker.ImageRemove(ctx, tag, dockerclient.ImageRemoveOptions{PruneChildren: true})
 }
 
 // UntarConfined unpacks regular files and directories of r under destDir,

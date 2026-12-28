@@ -16,7 +16,7 @@ import (
 const defaultDevicePollInterval = 5 * time.Second
 
 // Cookie-free JSON POSTs, so it works against a plain-http control plane.
-func runAuthLoginDevice(prog, apiURLFlag, profileFlag, clientNameFlag string, reauth, printToken bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), of outputFlags, jsonOut bool) int {
+func runAuthLoginDevice(prog, apiURLFlag, profileFlag, clientNameFlag, access string, reauth, printToken bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), of outputFlags, jsonOut bool) int {
 	profile := resolveProfile(profileFlag, lookupEnv)
 	apiURL := resolveAPIURL(apiURLFlag, lookupEnv, prog, profile)
 	var opts []apiclient.Option
@@ -37,7 +37,7 @@ func runAuthLoginDevice(prog, apiURLFlag, profileFlag, clientNameFlag string, re
 	}
 
 	ctx := context.Background()
-	started, err := client.StartDeviceAuth(ctx, deviceStartRequest{ClientName: clientName})
+	started, err := client.StartDeviceAuth(ctx, deviceStartRequest{ClientName: clientName, Profile: access})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start device login: %w", err))
 	}
@@ -68,6 +68,7 @@ func runAuthLoginDevice(prog, apiURLFlag, profileFlag, clientNameFlag string, re
 	if err := writeCredentialsFile(prog, profile, withServerPin(credentials{APIURL: apiURL, Token: granted.Token, TokenExpiresAt: expiryString(granted.ExpiresAt)}, serverInfo)); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save credentials: %w", err))
 	}
+	defer offerProfileDefault(prog, profile, serverInfo, stderr)
 
 	// The token is already saved; keep it off stdout unless asked.
 	shown := granted

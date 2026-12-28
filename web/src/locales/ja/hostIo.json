@@ -1,0 +1,17 @@
+{
+  "title": "ディスクとネットワーク",
+  "metric": {
+    "host_disk_busy_percent": "ディスク使用時間 (%)",
+    "host_disk_latency_ms": "ディスク遅延 (ms)",
+    "host_net_link_mbps": "リンク速度 (Mbit/s)",
+    "host_net_errors_per_sec": "1秒あたりのインターフェースエラー",
+    "host_net_drops_per_sec": "1秒あたりの破棄パケット"
+  },
+  "warn": {
+    "host_disk_busy_percent": "15分間 {{threshold}}% 以上",
+    "host_disk_latency_ms": "15分間 {{threshold}} ms 以上",
+    "host_net_link_mbps": "{{threshold}} Mbit/s 未満です。ケーブルとスイッチのポートを確認してください",
+    "host_net_errors_per_sec": "1秒あたり {{threshold}} 以上",
+    "host_net_drops_per_sec": "1秒あたり {{threshold}} 以上"
+  }
+}

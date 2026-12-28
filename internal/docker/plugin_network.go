@@ -8,7 +8,8 @@ import (
 	"strings"
 
 	cerrdefs "github.com/containerd/errdefs"
-	dockernetwork "github.com/docker/docker/api/types/network"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 const (
@@ -77,7 +78,7 @@ func (c *Client) EnsureIsolatedNetwork(ctx context.Context, name string, opts Is
 			return "", false, err
 		}
 	}
-	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
+	inspect, err := c.networkInspect(ctx, name)
 	switch {
 	case err == nil:
 		replace := opts.Recreate || (opts.ReplaceInternal && inspect.Internal && !opts.Internal)
@@ -91,7 +92,7 @@ func (c *Client) EnsureIsolatedNetwork(ctx context.Context, name string, opts Is
 		return "", false, fmt.Errorf("docker: inspect network %q: %w", name, err)
 	}
 
-	create := dockernetwork.CreateOptions{Driver: "bridge", Labels: c.networkLabels(name), Internal: opts.Internal}
+	create := dockerclient.NetworkCreateOptions{Driver: "bridge", Labels: c.networkLabels(name), Internal: opts.Internal}
 	if opts.DisableICC {
 		create.Options = map[string]string{iccOption: "false"}
 	}
@@ -102,7 +103,7 @@ func (c *Client) EnsureIsolatedNetwork(ctx context.Context, name string, opts Is
 		create.Options[gatewayModeIPv4], create.Options[gatewayModeIPv6] = gatewayModeIsolated, gatewayModeIsolated
 	}
 	if opts.Pooled && c.pool != nil {
-		id, err := c.alloc.create(ctx, c.cli, *c.pool, name, create.Labels, func(o *dockernetwork.CreateOptions) {
+		id, err := c.alloc.create(ctx, c.cli, *c.pool, name, create.Labels, func(o *dockerclient.NetworkCreateOptions) {
 			o.Options, o.Internal = create.Options, create.Internal
 		})
 		if err != nil {

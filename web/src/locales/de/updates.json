@@ -335,6 +335,8 @@
       "cliSummary": "Per CLI beheben",
       "cliHint": "Auf einem bei diesem Server angemeldeten Rechner ausführen:",
       "skipCheck": "Ohne Wiederherstellungsprüfung aktualisieren",
+      "rollbackTitle": "Auf {{version}} zurücksetzen?",
+      "rollbackBody": "Programm und Datenbank werden aus dem Wiederherstellungspunkt von vor diesem Upgrade wiederhergestellt. Seitdem vorgenommene Änderungen gehen verloren.",
       "skipCheckTitle": "Ohne Wiederherstellungsprüfung aktualisieren?",
       "skipCheckBody": "Die Sicherung wird weiterhin erstellt, aber vorher nicht testweise wiederhergestellt. Falls das Upgrade zurückgerollt werden muss und die Sicherung defekt ist, können Daten verloren gehen."
     }

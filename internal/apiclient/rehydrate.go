@@ -53,25 +53,48 @@ type RehydrateReport struct {
 	AllowStale          bool             `json:"allow_stale"`
 	Items               []RehydrateItem  `json:"items"`
 	Summary             RehydrateSummary `json:"summary"`
+	// Held lists the apps the run keeps stopped until their data is in.
+	Held []RehydrateHeldApp `json:"held_apps,omitempty"`
 }
 
-type rehydrateRequest struct {
+// RehydrateHeldApp is an app a recovery run stopped.
+type RehydrateHeldApp struct {
+	App      string `json:"app"`
+	Released bool   `json:"released"`
+	Reason   string `json:"reason,omitempty"`
+}
+
+// RehydrateRequest narrows a plan or a run.
+type RehydrateRequest struct {
 	AllowStale bool `json:"allow_stale"`
+	// OnlyFailed retries what the last run failed or blocked. Run only.
 	OnlyFailed bool `json:"only_failed,omitempty"`
+	// Items narrows a retry to these item IDs. Run only.
+	Items []string `json:"items,omitempty"`
+	Skip  []string `json:"skip,omitempty"`
+	// Overwrite names volume item IDs ("all" for every one) that may be replaced although they hold files.
+	Overwrite []string     `json:"overwrite,omitempty"`
+	StepUp    *StepUpProof `json:"step_up,omitempty"`
 }
 
 // PlanRehydrate calls POST /api/v1/control-plane/rehydrate/plan (a dry run).
-func (c *Client) PlanRehydrate(ctx context.Context, allowStale bool) (RehydrateReport, error) {
+func (c *Client) PlanRehydrate(ctx context.Context, req RehydrateRequest) (RehydrateReport, error) {
 	var out RehydrateReport
-	err := c.do(ctx, http.MethodPost, "/api/v1/control-plane/rehydrate/plan", rehydrateRequest{AllowStale: allowStale}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/control-plane/rehydrate/plan", req, &out)
 	return out, err
 }
 
 // RunRehydrate calls POST /api/v1/control-plane/rehydrate/run.
-// onlyFailed retries what the last run failed or blocked.
-func (c *Client) RunRehydrate(ctx context.Context, allowStale, onlyFailed bool) (RehydrateReport, error) {
+func (c *Client) RunRehydrate(ctx context.Context, req RehydrateRequest) (RehydrateReport, error) {
 	var out RehydrateReport
-	err := c.do(ctx, http.MethodPost, "/api/v1/control-plane/rehydrate/run", rehydrateRequest{AllowStale: allowStale, OnlyFailed: onlyFailed}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/control-plane/rehydrate/run", req, &out)
+	return out, err
+}
+
+// CancelRehydrate calls POST /api/v1/control-plane/rehydrate/cancel.
+func (c *Client) CancelRehydrate(ctx context.Context) (RehydrateReport, error) {
+	var out RehydrateReport
+	err := c.do(ctx, http.MethodPost, "/api/v1/control-plane/rehydrate/cancel", nil, &out)
 	return out, err
 }
 

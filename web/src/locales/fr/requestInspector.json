@@ -1,0 +1,57 @@
+{
+  "title": "Inspecteur de requêtes",
+  "loading": "Chargement de la capture",
+  "start": "Démarrer la capture",
+  "startAgain": "Redémarrer",
+  "stop": "Arrêter",
+  "discard": "Abandonner",
+  "stopHint": "Met fin à la capture et supprime tout son contenu",
+  "timeLeft": "{{time}} restant",
+  "ms": "{{value}} ms",
+  "duration": {
+    "label": "Durée de capture",
+    "default": "Durée par défaut",
+    "minutes_one": "{{count}} minute",
+    "minutes_many": "{{count}} minutes",
+    "minutes_other": "{{count}} minutes"
+  },
+  "state": {
+    "off": "La capture est désactivée. Les secrets sont masqués et rien n'est écrit sur le disque.",
+    "waiting": "En attente de trafic.",
+    "capturing_one": "{{count}} requête capturée.",
+    "capturing_many": "{{count}} requêtes capturées.",
+    "capturing_other": "{{count}} requêtes capturées.",
+    "expired": "Capture terminée. Son contenu reste lisible pendant une courte durée.",
+    "dropped_one": "{{count}} requête ancienne écartée.",
+    "dropped_many": "{{count}} requêtes anciennes écartées.",
+    "dropped_other": "{{count}} requêtes anciennes écartées.",
+    "noPermission": "Vous avez besoin de la capacité read:sensitive sur cette application pour voir les requêtes capturées."
+  },
+  "table": {
+    "method": "Méthode",
+    "path": "Chemin",
+    "status": "Statut",
+    "duration": "Durée",
+    "time": "Heure",
+    "replayed": "relecture"
+  },
+  "detail": {
+    "masked": "secrets masqués",
+    "loading": "Chargement de la requête",
+    "headers": "En-têtes",
+    "body": "Corps",
+    "truncated": "tronqué",
+    "noBody": "Aucun corps."
+  },
+  "replay": {
+    "button": "Rejouer",
+    "unavailable": "Cette requête ne peut pas être rejouée (corps non capturé en entier, requête d'upgrade ou réponse donnée par l'ingress avant l'application).",
+    "result": "Réponse de la relecture",
+    "title": "Rejouer cette requête ?",
+    "real": "Ceci réexécute une requête réelle sur l'application, sans ses en-têtes Authorization et Cookie sauf si le paramètre de relecture les autorise.",
+    "sideEffects": "Des effets de bord tels que des débits ou des e-mails peuvent se reproduire.",
+    "confirm": "Rejouer la requête",
+    "pending": "Relecture en cours",
+    "omitted": "Envoyée sans ces en-têtes de connexion : {{headers}}"
+  }
+}

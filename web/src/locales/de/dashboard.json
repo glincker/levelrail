@@ -624,5 +624,11 @@
     "databases_other": "{{count}} Datenbanken in Ordnung",
     "servers_one": "{{count}} Server online",
     "servers_other": "{{count}} Server online"
+  },
+  "follow": {
+    "follow": "Folgen",
+    "following": "Gefolgt",
+    "title": "Gefolgte Apps",
+    "enablePush": "Aktivieren Sie Browser-Push unter Einstellungen, Benachrichtigungskanäle, um Deploy-Meldungen zu erhalten."
   }
 }

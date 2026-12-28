@@ -121,6 +121,14 @@
     "copy": "Kopieren",
     "copied": "Kopiert"
   },
+  "buildInputs": {
+    "args": "Build-Argumente",
+    "secrets": "Namen der Build-Secrets",
+    "hint": "Namen von App-Secrets, die in den Build eingebunden werden, durch Kommas getrennt. Werte unter Secrets setzen und für Builds freigeben. Vorschau-Builds lehnen Secrets ab.",
+    "save": "Build-Eingaben speichern",
+    "saved": "Build-Eingaben gespeichert",
+    "failed": "Build-Eingaben konnten nicht gespeichert werden"
+  },
   "edit": {
     "connectedTo": "Aktuell verbunden mit {{repo}} @ {{branch}}. Wählen Sie unten ein anderes Repository, um es umzuleiten, oder lassen Sie es, wie es ist, um nur die Build-Einstellungen zu aktualisieren.",
     "connectIntro": "Verbinden Sie ein Repository, damit ein Push auf seinen Ziel-Branch diese App automatisch deployt.",
@@ -399,5 +407,16 @@
       "buildOnly": "Dieses Repository führt nur Pipelines aus und deployt nie.",
       "ciGate": "Erforderliche CI-Prüfungen waren nicht erfolgreich."
     }
+  },
+  "testGate": {
+    "action": "Tests vor Deployments ausführen",
+    "checking": "Suche nach Tests",
+    "gated": "Deployments warten auf die Test-Pipeline.",
+    "found": "Tests in {{file}} gefunden. Diese Pipeline würde sie ausführen.",
+    "store": "Pipeline speichern",
+    "storeAndGate": "Speichern und Deployments bis zum Erfolg anhalten",
+    "pullRequest": "Pull Request mit der Datei öffnen",
+    "gate": "Deployments bis zum Testerfolg anhalten",
+    "opened": "Pull Request #{{number}} geöffnet"
   }
 }

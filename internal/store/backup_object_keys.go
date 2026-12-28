@@ -44,6 +44,9 @@ UNION ALL
 SELECT id, target_id, object_key, 'compose', app || '/' || service, status, size_bytes, started_at, 0, ''
 FROM compose_service_backup_runs WHERE object_key != ''
 UNION ALL
+SELECT id, target_id, object_key, 'database', name, status, size_bytes, started_at, 0, ''
+FROM external_database_backup_runs WHERE object_key != ''
+UNION ALL
 SELECT h.id, c.target_id, h.object_key, 'copy',
 	CASE WHEN h.resource_kind = 'volume' THEN h.service_name || '/' || h.volume_name ELSE h.database_name END,
 	c.status, c.size_bytes, h.started_at, 0, ''
@@ -77,7 +80,8 @@ func (db *DB) BackupKeyReferenced(ctx context.Context, key string) (bool, error)
 	err := db.QueryRowContext(ctx, `SELECT
 		EXISTS (SELECT 1 FROM backup_history WHERE object_key = ?1)
 		OR EXISTS (SELECT 1 FROM base_backup_history WHERE object_key = ?1)
-		OR EXISTS (SELECT 1 FROM compose_service_backup_runs WHERE object_key = ?1)`, key).Scan(&referenced)
+		OR EXISTS (SELECT 1 FROM compose_service_backup_runs WHERE object_key = ?1)
+		OR EXISTS (SELECT 1 FROM external_database_backup_runs WHERE object_key = ?1)`, key).Scan(&referenced)
 	if err != nil {
 		return false, fmt.Errorf("store: records of backup object %q: %w", key, err)
 	}

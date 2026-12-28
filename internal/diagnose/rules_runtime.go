@@ -383,7 +383,7 @@ func rulePermissionDenied(_ Input, lines []line) *Cause {
 		Fixes: []Fix{{
 			Label: "Change the owner of " + path + " to the container's user",
 			Kind:  FixManual,
-			Hint:  "Volumes and bind mounts cannot be edited here. On the node, chown the host directory (or volume) to the UID the container runs as, for example: chown -R <uid>:<gid> <host path>, then redeploy.",
+			Hint:  "For a named volume use Change owner and redeploy below. For a bind mount, on the node, chown the host directory (or volume) to the UID the container runs as, for example: chown -R <uid>:<gid> <host path>, then redeploy.",
 		}},
 	}
 }

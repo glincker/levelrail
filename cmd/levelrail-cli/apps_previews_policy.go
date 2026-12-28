@@ -15,7 +15,7 @@ const forkApprovalWarning = "Approving deploys code from a fork. It runs on this
 
 func runAppsPreviewsLimits(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps previews limits", "print the policy as JSON to stdout and nothing else", stderr)
-	onLimit := fs.String("on-limit", "", "when the preview cap is full: evict_oldest or reject")
+	onLimit := fs.String("on-limit", "", "when the preview cap is full: evict_oldest, reject or queue")
 	allowForks := fs.Bool("allow-forks", false, "allow previews for pull requests from forks without approval (they still get no environment unless fork secrets are on)")
 	ttlHours := fs.Int("ttl-hours", 0, "hours a preview lives without updates (0 uses the platform default)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsPreviewsLimitsUsage(prog)) }
@@ -97,7 +97,7 @@ Caps come from APP_PREVIEW_ENV_MAX_PER_APP and APP_PREVIEW_ENV_MAX_TOTAL on
 the control plane. Give any of the policy flags to change the app's policy.
 
 Flags:
-  --on-limit string       when the cap is full: evict_oldest (default) or reject
+  --on-limit string       when the cap is full: evict_oldest (default), reject or queue
   --allow-forks           deploy pull requests from forks without approval (no environment unless fork secrets are on)
   --ttl-hours int         hours a preview lives without updates (0 uses the platform default)
   --token string          API token (default: %[2]s env var, then the credentials file)

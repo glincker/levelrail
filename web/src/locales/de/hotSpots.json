@@ -1,0 +1,9 @@
+{
+  "routesTitle": "Meistgenutzte API-Routen",
+  "statementsTitle": "Teuerste Datenbankabfragen",
+  "noRoutes": "Seit dem letzten Start oder Zurücksetzen wurde keine API-Anfrage bedient.",
+  "noStatements": "Seit dem letzten Start oder Zurücksetzen wurde keine Abfrage gemessen.",
+  "routeRow": "{{count}} Aufrufe, {{errors}} Fehler, Ø {{avg}} ms, max. {{max}} ms, gesamt {{total}} ms",
+  "statementRow": "{{count}} Ausführungen, Ø {{avg}} ms, max. {{max}} ms, gesamt {{total}} ms",
+  "hint": "Sortiert nach Gesamtzeit seit dem Start. Leeren Sie das Slow-Log, um die Zählung neu zu beginnen."
+}

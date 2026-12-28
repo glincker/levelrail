@@ -56,6 +56,8 @@ type File struct {
 	// values an operator would reasonably expect to reach a container.
 	HasSecrets bool
 	HasConfigs bool
+	// Sourced lists files whose content FillSourced supplies from variables.
+	Sourced []SourcedFile
 	// Unsupported lists keys that parsed but are not read, so Notices can
 	// report them instead of dropping them silently.
 	Unsupported []UnsupportedKey
@@ -155,6 +157,14 @@ type Service struct {
 	Node string
 	// VolumeOverlap is x-levelrail-volume-overlap: true lets old and new releases overlap on a writable volume.
 	VolumeOverlap *bool
+	// Keys applied on the local server only, see runtimeFromService.
+	StopSignal     string
+	TTY            bool
+	StdinOpen      bool
+	Logging        *rawLogging
+	MemReservation yamlScalarString
+	CPUShares      yamlScalarString
+	CPUSet         yamlScalarString
 	// RequireMount is x-levelrail-require-mount, see bindmount.RequireMounted.
 	RequireMount stringList
 	// DependsOnHealthy lists the DependsOn entries declared with

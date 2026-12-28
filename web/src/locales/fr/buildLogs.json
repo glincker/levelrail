@@ -1,0 +1,19 @@
+{
+  "cacheMiss": {
+    "title": "Pourquoi le cache a échoué",
+    "body": "La première étape non mise en cache de la phase {{stage}} était {{step}}. {{cause}}",
+    "cause": {
+      "base_changed": "L'image de base a changé, toutes les étapes suivantes ont donc été reconstruites. Épinglez le digest de l'image de base pour maîtriser ce moment.",
+      "arg_changed": "Un argument de build a changé. Les étapes qui le lisent ne peuvent pas réutiliser le cache.",
+      "source_changed": "Des fichiers copiés dans l'image ont changé. Copiez d'abord uniquement ce dont l'installation a besoin, puis le reste.",
+      "copy_before_install": "Un COPY antérieur a changé avant l'installation. Copiez le lockfile et le manifeste seuls avant l'étape d'installation.",
+      "earlier_step_changed": "Une étape antérieure a changé, ce qui invalide toutes les étapes suivantes.",
+      "step_changed": "L'étape elle-même ou ses entrées ont changé."
+    }
+  },
+  "logSearch": {
+    "allTime": "Rechercher sur toute la période",
+    "backToHour": "Revenir à la dernière heure",
+    "hint": "Affichage de la dernière heure pour une première recherche rapide."
+  }
+}

@@ -16,6 +16,7 @@ import { useMemo } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { MetricSeries } from '../types/metrics'
 import { formatCpuPercent } from './cpuAlerts'
+import { formatDate, formatTime } from './formatDate'
 
 export type ChartUnit =
   'percent' | 'cpu' | 'bytes' | 'count' | 'seconds' | 'rate' | 'ms'
@@ -120,12 +121,12 @@ export function formatAxisTick(ms: number, spanMs: number): string {
   // Longer than ~36h: bare hour:minute stops being enough to tell points
   // apart across days, so a short date prefix is added.
   if (spanMs > 36 * 60 * 60 * 1000) {
-    return date.toLocaleDateString(undefined, {
+    return formatDate(date, {
       month: 'short',
       day: 'numeric',
     })
   }
-  return date.toLocaleTimeString(undefined, {
+  return formatTime(date, {
     hour: '2-digit',
     minute: '2-digit',
   })

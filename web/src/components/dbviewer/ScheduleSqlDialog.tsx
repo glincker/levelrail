@@ -21,7 +21,9 @@ const PRESETS = [
   { key: 'weekly', cron: '0 3 * * 1' },
 ] as const
 
-const READS = /^(?:\s|--[^\n]*\n|\/\*[\s\S]*?\*\/|\()*(?:select|with|values)\b/i
+// A block comment ends at its first terminator, so skipping never backtracks.
+const READS =
+  /^(?:\s|--[^\n]*\n|\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/|\()*(?:select|with|values)\b/i
 
 interface ScheduleSqlDialogProps {
   databaseName: string

@@ -121,6 +121,14 @@
     "copy": "Copiar",
     "copied": "Copiado"
   },
+  "buildInputs": {
+    "args": "Argumentos de compilación",
+    "secrets": "Nombres de secretos de compilación",
+    "hint": "Nombres de secretos de la app que se montan en la compilación, separados por comas. Define sus valores en Secretos y permítelos para compilaciones. Las compilaciones de vista previa rechazan secretos.",
+    "save": "Guardar entradas de compilación",
+    "saved": "Entradas de compilación guardadas",
+    "failed": "No se pudieron guardar las entradas de compilación"
+  },
   "edit": {
     "connectedTo": "Conectado actualmente a {{repo}} @ {{branch}}. Elige otro repositorio abajo para redirigirlo, o déjalo como está para actualizar solo los ajustes de compilación.",
     "connectIntro": "Conecta un repositorio para que un push a su rama de destino despliegue esta app automáticamente.",
@@ -399,5 +407,16 @@
       "buildOnly": "Este repositorio solo ejecuta pipelines, nunca despliega.",
       "ciGate": "Las comprobaciones de CI requeridas no pasaron."
     }
+  },
+  "testGate": {
+    "action": "Ejecutar pruebas antes de desplegar",
+    "checking": "Buscando pruebas",
+    "gated": "Los despliegues esperan al pipeline de pruebas.",
+    "found": "Se encontraron pruebas en {{file}}. Este pipeline las ejecutaría.",
+    "store": "Guardar pipeline",
+    "storeAndGate": "Guardar y retener despliegues hasta que pase",
+    "pullRequest": "Abrir una pull request con el archivo",
+    "gate": "Retener despliegues hasta que la prueba pase",
+    "opened": "Pull request #{{number}} abierta"
   }
 }

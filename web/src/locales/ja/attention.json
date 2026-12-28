@@ -40,7 +40,8 @@
     "dismissed": "閉じました。記録は監査ログに残ります。",
     "viewAudit": "監査エントリを表示",
     "emptyTitle": "承認待ちのCLIログインはありません",
-    "emptyBody": "ターミナルで {{cliName}} auth login --device を実行すると、コードがここに表示されます。"
+    "emptyBody": "ターミナルで {{cliName}} auth login --device を実行すると、コードがここに表示されます。",
+    "linkGone": "コード {{code}} のログインリンクは待機中ではありません。有効期限が切れたか、すでに処理されています。ログインコマンドをもう一度実行してください。"
   },
   "panel": {
     "title": "要対応",
@@ -50,6 +51,8 @@
     "allRead": "未読の項目はありません"
   },
   "items": {
+    "cloudReconnectTitle": "クラウドドライブ {{name}} の再接続が必要です",
+    "cloudReconnectDetail": "サインインが期限切れか取り消されました。次のバックアップの前に再接続してください。",
     "pluginDownTitle": "プラグイン {{name}} が停止しています",
     "pluginDownDetail": "有効ですが、直近の確認に失敗したため実行されていません。",
     "pluginKeyTitle": "プラグイン {{name}} は信頼されなくなったキーで署名されています",
@@ -245,5 +248,28 @@
         "checks": "チェック"
       }
     }
+  },
+  "history": {
+    "title": "警告の履歴",
+    "empty": "記録された警告はまだありません。",
+    "open": "発生中",
+    "cleared": "解消済み",
+    "lasted": "継続時間 {{time}}",
+    "silencedBy": "{{who}} が消音",
+    "sendFailed": "メッセージを配信できませんでした: {{error}}"
+  },
+  "delivery": {
+    "title": "サーバーの警告",
+    "description": "サーバーの警告が発生したときと解消したときにメッセージを送ります。",
+    "enabled": "サーバーの警告を送る",
+    "push": "管理者にプッシュ通知",
+    "floor": "送信する重大度",
+    "level": {
+      "critical": "重大",
+      "warning": "警告",
+      "info": "情報"
+    },
+    "channels": "チャンネル",
+    "noChannels": "サーバー全体のチャンネルはまだありません。"
   }
 }

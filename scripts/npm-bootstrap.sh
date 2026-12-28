@@ -25,7 +25,8 @@ done
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 npm() { command npx -y "npm@${npm_version}" "$@"; }
 
-[ -n "$tag" ] || tag="$(gh release list --repo "$repo" --limit 1 --json tagName --jq '.[0].tagName')"
+[ -n "$tag" ] || tag="$(gh release list --repo "$repo" --limit 30 --json tagName --jq '[.[].tagName | select(startswith("v"))][0] // empty')"
+[ -n "$tag" ] || { echo "no v release found" >&2; exit 1; }
 version="${tag#v}"
 dist_tag=latest
 case "$tag" in *-*) dist_tag=beta ;; esac

@@ -24,6 +24,7 @@ func newSelfUpgradeRouter(t *testing.T, canLaunch bool, notesErr error) (*Router
 		launched = append(launched, args)
 		return nil
 	})(rt)
+	WithUpgradeHistory(db)(rt)
 	rt.selfUpgrade.canLaunch = func() (bool, string) {
 		if canLaunch {
 			return true, ""

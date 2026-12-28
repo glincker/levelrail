@@ -8,5 +8,12 @@
     {"items": [{"name": "c"}], "next_cursor": ""}
   ],
   "idempotency_key": "idem-contract-1",
+  "device": {
+    "start": {"device_code": "dc-contract-1", "user_code": "ABCD-EFGH", "verification_uri": "https://panel.example.com/cli", "verification_uri_complete": "https://panel.example.com/cli?user_code=ABCD-EFGH", "expires_in": 600, "interval": 5},
+    "pending": {"error": "authorization_pending"},
+    "token": {"id": "tok-contract-1", "name": "laptop", "abilities": ["read"], "token": "example-token"}
+  },
+  "changes": "event: ping\ndata: {\"heartbeat_ms\":15000}\n\nevent: changes\ndata: {\"topics\":[\"apps\",\"inbox\"]}\n\n",
+  "inbox": [{"id": "ah_contract1", "rule_name": "disk", "severity": "warning", "event": "fired", "read": false, "cursor": "c1"}],
   "rate_limit": {"status": 429, "retry_after_seconds": 1, "body": {"error": "slow down", "code": "rate_limited"}}
 }

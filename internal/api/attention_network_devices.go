@@ -43,6 +43,7 @@ func (rt *Router) networkDeviceAttentionItems(r *http.Request, abilities []strin
 		if it, ok := deviceOfflineItem(d, now, after); ok {
 			items = append(items, it)
 		}
+		items = append(items, rt.deviceSNMPItems(r.Context(), d)...)
 	}
 	return items
 }

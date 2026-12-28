@@ -59,7 +59,7 @@ Pass `override_policy: true`, `override_policy_reason` and `override_policy_code
 
 Settings, Deploy policies. Pick a scope, set each rule, then use the dry run to see which current apps would be blocked before you save.
 
-On the **Deploy approvals** page, rejecting a request lets you give a reason that the requester sees. Each request shows its expiry and, once decided, who decided it.
+On the **Deploy approvals** page, rejecting a request lets you give a reason that the requester sees. Each request shows its expiry and, once decided, who decided it. A [release group](/release-groups) run raises one request per protected app, and the run rolls out only when all of them are approved.
 
 ## CLI
 

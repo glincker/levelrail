@@ -1,14 +1,8 @@
-const UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
+import { formatSize } from '../lib/format'
 
+// A negative size means it could not be measured.
 export function formatBytes(n: number): string {
-  if (n < 0) return '?'
-  let v = n
-  let i = 0
-  while (v >= 1024 && i < UNITS.length - 1) {
-    v /= 1024
-    i++
-  }
-  return `${i === 0 ? v : v.toFixed(1)} ${UNITS[i]}`
+  return n < 0 ? '?' : formatSize(n)
 }
 
 export function formatSeconds(sec: number): string {

@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/netip"
 	"strings"
 	"testing"
 
-	dockernetwork "github.com/docker/docker/api/types/network"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 func TestReservedNetworkRefusesOthers(t *testing.T) {
@@ -39,7 +41,7 @@ func TestReservedNetworkRefusesOthers(t *testing.T) {
 }
 
 func TestEnsureReservedNetworkDisablesICC(t *testing.T) {
-	var created dockernetwork.CreateOptions
+	var created dockerclient.NetworkCreateOptions
 	exists := false
 	c := fakeDockerClient(t, func(w http.ResponseWriter, r *http.Request) {
 		switch {
@@ -50,8 +52,8 @@ func TestEnsureReservedNetworkDisablesICC(t *testing.T) {
 		case strings.HasSuffix(r.URL.Path, "/networks"):
 			jsonOK(w, []dockernetwork.Summary{})
 		case strings.Contains(r.URL.Path, "/networks/") && exists:
-			jsonOK(w, dockernetwork.Inspect{ID: "n1", Options: created.Options,
-				IPAM: dockernetwork.IPAM{Config: []dockernetwork.IPAMConfig{{Subnet: "10.88.4.0/24"}}}})
+			jsonOK(w, dockernetwork.Inspect{Network: dockernetwork.Network{ID: "n1", Options: created.Options,
+				IPAM: dockernetwork.IPAM{Config: []dockernetwork.IPAMConfig{{Subnet: netip.MustParsePrefix("10.88.4.0/24")}}}}})
 		case strings.Contains(r.URL.Path, "/networks/"):
 			jsonError(w, http.StatusNotFound, "no such network")
 		default:

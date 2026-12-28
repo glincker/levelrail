@@ -28,6 +28,8 @@ type DeviceStartInput struct {
 	ClientName string
 	IP         string
 	UserAgent  string
+	// Abilities narrows the request; empty asks for every non-root ability.
+	Abilities []string
 }
 
 // DeviceStartResult is the new request's codes and timing.
@@ -48,6 +50,8 @@ type PendingDevice struct {
 	// presented, shown to the approver so they can spot a stranger's request.
 	RequesterIP string
 	UserAgent   string
+	// Abilities is what the client asked for.
+	Abilities []string
 }
 
 // DeviceDecision is an approver's verdict. Abilities are legacy names already
@@ -60,10 +64,14 @@ type DeviceDecision struct {
 	Abilities        []string
 }
 
-// StartDevice opens a request that may be approved for any non-root ability.
+// StartDevice opens a request for the given abilities, or any non-root ability.
 func (e *Engine) StartDevice(ctx context.Context, in DeviceStartInput) (DeviceStartResult, error) {
+	abilities := in.Abilities
+	if len(abilities) == 0 {
+		abilities = EngineAbilities()
+	}
 	s, err := e.auth.StartDeviceAuth(ctx, theauth.StartDeviceAuthInput{
-		ClientName: in.ClientName, Abilities: EngineAbilities(), IP: in.IP, UserAgent: in.UserAgent,
+		ClientName: in.ClientName, Abilities: abilities, IP: in.IP, UserAgent: in.UserAgent,
 	})
 	if err != nil {
 		return DeviceStartResult{}, fmt.Errorf("authengine: start device login: %w", err)
@@ -181,8 +189,20 @@ func (e *Engine) PendingDevices(ctx context.Context) ([]PendingDevice, error) {
 	for _, r := range rows {
 		out = append(out, PendingDevice{
 			UserCode: theauth.FormatUserCode(r.UserCode), ClientName: r.ClientName, CreatedAt: r.CreatedAt, ExpiresAt: r.ExpiresAt,
-			RequesterIP: r.RequesterIP, UserAgent: r.RequesterUA,
+			RequesterIP: r.RequesterIP, UserAgent: r.RequesterUA, Abilities: r.RequestedAbilities,
 		})
 	}
 	return out, nil
+}
+
+// RequestedDeviceAbilities is what the client behind a user code asked for.
+func (e *Engine) RequestedDeviceAbilities(ctx context.Context, userCode string) ([]string, error) {
+	rec, err := e.store.DeviceCodeByUserCode(ctx, normalizeCode(userCode))
+	if errors.Is(err, theauth.ErrStorageNotFound) {
+		return nil, ErrDeviceNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("authengine: read device request: %w", err)
+	}
+	return rec.RequestedAbilities, nil
 }

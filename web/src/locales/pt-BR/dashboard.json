@@ -493,15 +493,15 @@
   "sleepCard": {
     "title": "Suspensão por inatividade",
     "asleep_one": "{{sleeping}} de {{count}} suspensos",
+    "asleep_many": "{{sleeping}} de {{count}} suspensos",
     "asleep_other": "{{sleeping}} de {{count}} suspensos",
     "freed": "{{size}} de memória liberada agora",
     "partial": "(medido em {{measured}} de {{total}})",
     "week": "{{duration}} de tempo de apps suspensos, últimos 7 dias",
     "view": "Ver apps suspensos",
     "suggestions_one": "{{count}} app ocioso para revisar",
-    "suggestions_other": "{{count}} apps ociosos para revisar",
-    "asleep_many": "{{sleeping}} de {{count}} suspensos",
-    "suggestions_many": "{{count}} apps ociosos para revisar"
+    "suggestions_many": "{{count}} apps ociosos para revisar",
+    "suggestions_other": "{{count}} apps ociosos para revisar"
   },
   "updateCard": {
     "label": "Atualização disponível",
@@ -525,25 +525,25 @@
     "eveningPlain": "Boa noite",
     "latePlain": "Trabalhando até tarde",
     "firstRun": "Nenhum app ainda. Coloque o primeiro no ar abaixo.",
-    "failing_many": "{{count}} apps estão falhando",
     "failing_one": "{{count}} app está falhando",
+    "failing_many": "{{count}} apps estão falhando",
     "failing_other": "{{count}} apps estão falhando",
     "disk": "Disco {{percent}}% cheio",
-    "backups_many": "{{count}} recursos precisam de revisão de backup",
     "backups_one": "{{count}} recurso precisa de revisão de backup",
+    "backups_many": "{{count}} recursos precisam de revisão de backup",
     "backups_other": "{{count}} recursos precisam de revisão de backup",
-    "more_many": "e mais {{count}}",
     "more_one": "e mais {{count}}",
+    "more_many": "e mais {{count}}",
     "more_other": "e mais {{count}}",
-    "running_many": "{{running}} de {{count}} apps em execução",
     "running_one": "{{running}} de {{count}} app em execução",
+    "running_many": "{{running}} de {{count}} apps em execução",
     "running_other": "{{running}} de {{count}} apps em execução",
-    "deploys_many": "{{count}} deploys hoje",
     "deploys_one": "{{count}} deploy hoje",
+    "deploys_many": "{{count}} deploys hoje",
     "deploys_other": "{{count}} deploys hoje",
     "updatedNow": "Atualizado agora",
-    "updatedAgo_many": "Atualizado há {{count}} minutos",
     "updatedAgo_one": "Atualizado há {{count}} minuto",
+    "updatedAgo_many": "Atualizado há {{count}} minutos",
     "updatedAgo_other": "Atualizado há {{count}} minutos",
     "namePrompt": "Como devemos chamar você?",
     "nameSave": "Salvar",
@@ -631,8 +631,8 @@
     }
   },
   "rail": {
-    "allRunning_many": "Todos os {{count}} apps em execução",
     "allRunning_one": "{{count}} app em execução",
+    "allRunning_many": "Todos os {{count}} apps em execução",
     "allRunning_other": "Todos os {{count}} apps em execução",
     "problems": "Precisa de você"
   },
@@ -650,14 +650,20 @@
   },
   "runningSummary": {
     "label": "Em execução agora",
-    "apps_many": "{{count}} apps em execução",
     "apps_one": "{{count}} app em execução",
+    "apps_many": "{{count}} apps em execução",
     "apps_other": "{{count}} apps em execução",
-    "databases_many": "{{count}} bancos de dados saudáveis",
     "databases_one": "{{count}} banco de dados saudável",
+    "databases_many": "{{count}} bancos de dados saudáveis",
     "databases_other": "{{count}} bancos de dados saudáveis",
-    "servers_many": "{{count}} servidores online",
     "servers_one": "{{count}} servidor online",
+    "servers_many": "{{count}} servidores online",
     "servers_other": "{{count}} servidores online"
+  },
+  "follow": {
+    "follow": "Seguir",
+    "following": "Seguindo",
+    "title": "Apps seguidos",
+    "enablePush": "Ative o push do navegador em Configurações, Canais de notificação, para receber avisos de deploy."
   }
 }

@@ -1,0 +1,18 @@
+{
+  "title": "Relevés SNMP",
+  "setup": "Configurer SNMP",
+  "edit": "Réglages SNMP",
+  "setupTitle": "SNMP pour {{name}}",
+  "version": "Version",
+  "community": "Communauté",
+  "username": "Nom d’utilisateur",
+  "secret": "Mot de passe d’authentification",
+  "priv_secret": "Mot de passe de chiffrement",
+  "save": "Enregistrer",
+  "failed": "Enregistrement impossible",
+  "noAnswer": "L’appareil n’a pas répondu. Vérifiez l’adresse et les secrets.",
+  "summary": "Actif depuis {{days}} jours, {{up}} ports actifs sur {{total}}",
+  "unknown": "inconnu",
+  "supplyHistory": "Consommable le plus bas au fil du temps",
+  "tempHistory": "Température la plus élevée au fil du temps"
+}

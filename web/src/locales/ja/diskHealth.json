@@ -1,0 +1,13 @@
+{
+  "title": "ディスク状態の履歴",
+  "counter": {
+    "reallocated": "代替処理済みセクタ",
+    "pending": "保留中セクタ",
+    "media_errors": "メディアエラー",
+    "percent_used": "消耗度 (%)"
+  },
+  "test": {
+    "short": "短いテスト",
+    "long": "長いテスト"
+  }
+}

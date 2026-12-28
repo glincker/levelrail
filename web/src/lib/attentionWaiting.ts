@@ -351,6 +351,12 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
             ? t('items.backupOverdueDetail', { date: shortDate(p.since) })
             : f.detail,
         }
+      case 'cloud_drive_reconnect':
+        return {
+          ...base,
+          title: t('items.cloudReconnectTitle', { name }),
+          detail: t('items.cloudReconnectDetail'),
+        }
       case 'backup_retention_removed':
         return {
           ...base,

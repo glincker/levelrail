@@ -132,6 +132,10 @@ type Credentials struct {
 	TokenID string
 	// LocalDevDataDir marks a token of a "dev" instance: it binds the token to that instance.
 	LocalDevDataDir string
+	// TLSFingerprint pins an internal or self signed server certificate.
+	TLSFingerprint string
+	// TLSRoot is the server's own CA root (base64 DER), used instead of TLSFingerprint once known.
+	TLSRoot string
 }
 
 // Credentials file keys for the server pin. Not env vars: the file is the only reader.
@@ -143,6 +147,7 @@ const (
 	keyTokenExpiry = "APP_TOKEN_EXPIRES_AT" //nolint:gosec // a file key name, not a credential
 	keyTokenID     = "APP_TOKEN_ID"         //nolint:gosec // a file key name, not a credential
 	keyLocalDevDir = "APP_LOCAL_DEV_DATA_DIR"
+	keyTLSRoot     = "APP_TLS_ROOT"
 )
 
 // ConfigDir is "~/.config/<prog>", prog being the caller's own binary
@@ -269,6 +274,10 @@ func (p *parsedCredentialsFile) setKeyValueLine(section, line string) {
 		creds.TokenID = value
 	case keyLocalDevDir:
 		creds.LocalDevDataDir = value
+	case EnvTLSFingerprint:
+		creds.TLSFingerprint = value
+	case keyTLSRoot:
+		creds.TLSRoot = value
 	}
 	p.sections[section] = creds
 }
@@ -293,6 +302,8 @@ func ReadCredentialsFile(prog, profile string) (Credentials, error) {
 		return Credentials{}, err
 	}
 	creds := parsed.sections[profile]
+	registerTLSPin(creds.APIURL, creds.TLSFingerprint)
+	registerTLSRoot(creds.APIURL, creds.TLSRoot)
 	// A dev token stays bound to its instance after its profile is renamed.
 	if profile == LocalProfile || creds.LocalDevDataDir != "" {
 		registerLocalToken(creds)
@@ -327,6 +338,16 @@ func ListProfiles(prog string) ([]ProfileSummary, error) {
 	return summaries, nil
 }
 
+// checkOneLine refuses a value that would spill into another line, and so another profile, of the file.
+func (c Credentials) checkOneLine(profile string) error {
+	for _, kv := range [][2]string{{"profile name", profile}, {EnvAPIURL, c.APIURL}, {EnvAPIToken, c.Token}, {keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}, {keyLocalDevDir, c.LocalDevDataDir}, {EnvTLSFingerprint, c.TLSFingerprint}, {keyTLSRoot, c.TLSRoot}} {
+		if strings.ContainsAny(kv[1], "\r\n") {
+			return fmt.Errorf("credentials not saved: %s has a line break", kv[0])
+		}
+	}
+	return nil
+}
+
 // WriteCredentialsFile writes creds under profile's section in prog's
 // credentials file, creating ConfigDir(prog) if it doesn't exist yet,
 // and leaving every other profile section already in the file
@@ -338,6 +359,9 @@ func ListProfiles(prog string) ([]ProfileSummary, error) {
 // value that should ever be group- or world-readable by default.
 // protect limits the file to this user where a mode cannot, before the token is written to it.
 func WriteCredentialsFile(prog, profile string, creds Credentials, protect func(path string) error) error {
+	if err := creds.checkOneLine(profile); err != nil {
+		return err
+	}
 	dir, err := ConfigDir(prog)
 	if err != nil {
 		return err
@@ -362,6 +386,10 @@ func WriteCredentialsFile(prog, profile string, creds Credentials, protect func(
 	if prev := parsed.sections[profile]; creds.TrustedDevice == "" && prev.InstanceID == creds.InstanceID {
 		creds.TrustedDevice = prev.TrustedDevice
 	}
+	// A login made under a pin keeps it for the next run.
+	if creds.TLSFingerprint == "" && creds.TLSRoot == "" {
+		creds.TLSFingerprint, creds.TLSRoot = savedTLSPin(creds.APIURL)
+	}
 	parsed.sections[profile] = creds
 
 	var sb strings.Builder
@@ -375,7 +403,7 @@ func WriteCredentialsFile(prog, profile string, creds Credentials, protect func(
 		if c.Token != "" {
 			sb.WriteString(EnvAPIToken + "=" + c.Token + "\n")
 		}
-		for _, kv := range [][2]string{{keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}, {keyLocalDevDir, c.LocalDevDataDir}} {
+		for _, kv := range [][2]string{{keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}, {keyLocalDevDir, c.LocalDevDataDir}, {EnvTLSFingerprint, c.TLSFingerprint}, {keyTLSRoot, c.TLSRoot}} {
 			if kv[1] != "" {
 				sb.WriteString(kv[0] + "=" + kv[1] + "\n")
 			}

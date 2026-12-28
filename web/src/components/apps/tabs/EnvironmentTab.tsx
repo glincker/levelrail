@@ -12,6 +12,9 @@ import { SecretRotationSection } from '../../env/SecretRotationSection'
 import { EnvHealthCard } from '../../env/EnvHealthCard'
 import { RunLocallyCard } from '../../env/RunLocallyCard'
 import { RequireRefNotice } from '../../env/RequireRefNotice'
+import { RequestSecretDialog } from '../../env/RequestSecretDialog'
+import { CodeEnvCard } from '../../env/CodeEnvCard'
+import { AppRefPicker } from '../../env/AppRefPicker'
 import { EnvActivityPanel } from '../../EnvActivityPanel'
 import { PreviewEnvOverridesEditor } from '../../PreviewEnvOverridesEditor'
 import { BranchEnvOverridesEditor } from '../../BranchEnvOverridesEditor'
@@ -49,6 +52,8 @@ export function EnvironmentTab({ name }: { name: string }) {
       {app.env_dirty ? null : <PendingChangesNotice appName={name} />}
       <RequireRefNotice app={app} />
       <EnvironmentEditor app={app} request={request} />
+      <AppRefPicker appName={app.name} />
+      <RequestSecretDialog appName={app.name} />
       <Suspense fallback={null}>
         <EnvContractCard
           app={app}
@@ -57,6 +62,7 @@ export function EnvironmentTab({ name }: { name: string }) {
           }}
         />
       </Suspense>
+      <CodeEnvCard appName={app.name} />
       <RunLocallyCard appName={app.name} />
       <SecretLeaksSection appName={app.name} />
       <SecretRotationSection appName={app.name} />

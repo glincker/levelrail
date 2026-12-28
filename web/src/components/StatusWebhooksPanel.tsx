@@ -69,35 +69,37 @@ function DeliveryLog({ id }: { id: string }) {
     )
   }
   return (
-    <table
-      aria-label={t('a11y.tables.statusWebhooks', { ns: 'common' })}
-      className="w-full text-left text-xs"
-    >
-      <thead className="text-muted-foreground">
-        <tr>
-          <th className="py-1 pr-2 font-medium">{t('webhooks.logWhen')}</th>
-          <th className="py-1 pr-2 font-medium">{t('webhooks.logEvent')}</th>
-          <th className="py-1 pr-2 font-medium">{t('webhooks.logState')}</th>
-          <th className="py-1 pr-2 font-medium">{t('webhooks.logCode')}</th>
-          <th className="py-1 font-medium">{t('webhooks.logError')}</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-border">
-        {data.map((d) => (
-          <tr key={d.id}>
-            <td className="py-1 pr-2">
-              {formatDateTime(new Date(d.created_at))}
-            </td>
-            <td className="py-1 pr-2">{d.event_type}</td>
-            <td className="py-1 pr-2">
-              {d.state} ({d.attempts})
-            </td>
-            <td className="py-1 pr-2">{d.status_code || '-'}</td>
-            <td className="py-1 break-all">{d.last_error ?? ''}</td>
+    <div className="overflow-x-auto">
+      <table
+        aria-label={t('a11y.tables.statusWebhooks', { ns: 'common' })}
+        className="w-full text-left text-xs"
+      >
+        <thead className="text-muted-foreground">
+          <tr>
+            <th className="py-1 pr-2 font-medium">{t('webhooks.logWhen')}</th>
+            <th className="py-1 pr-2 font-medium">{t('webhooks.logEvent')}</th>
+            <th className="py-1 pr-2 font-medium">{t('webhooks.logState')}</th>
+            <th className="py-1 pr-2 font-medium">{t('webhooks.logCode')}</th>
+            <th className="py-1 font-medium">{t('webhooks.logError')}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {data.map((d) => (
+            <tr key={d.id}>
+              <td className="py-1 pr-2">
+                {formatDateTime(new Date(d.created_at))}
+              </td>
+              <td className="py-1 pr-2">{d.event_type}</td>
+              <td className="py-1 pr-2">
+                {d.state} ({d.attempts})
+              </td>
+              <td className="py-1 pr-2">{d.status_code || '-'}</td>
+              <td className="py-1 break-all">{d.last_error ?? ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

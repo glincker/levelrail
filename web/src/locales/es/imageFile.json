@@ -1,0 +1,15 @@
+{
+  "card": {
+    "title": "Archivo de imagen",
+    "hint": "Un archivo docker save, sin registro"
+  },
+  "hint": "Sube un archivo \"docker save\" .tar o .tar.gz. Se carga en este servidor.",
+  "choose": "Elige o suelta un archivo",
+  "upload": "Subir imagen",
+  "uploading": "Subiendo...",
+  "replace": "Reemplazar etiquetas existentes",
+  "loaded": "{{ref}} cargada",
+  "name": "Nombre de la app",
+  "port": "Puerto del contenedor",
+  "create": "Crear app"
+}

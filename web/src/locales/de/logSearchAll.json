@@ -26,7 +26,8 @@
   "source": {
     "app": "Apps",
     "node": "Knoten (Root)",
-    "hub": "Hub-Aktivität (Root)"
+    "hub": "Hub-Aktivität (Root)",
+    "syslog": "Syslog"
   },
   "export": "Exportieren",
   "exportAs": "Als {{format}} exportieren",
@@ -44,5 +45,35 @@
     "ndjson": "NDJSON",
     "text": "Text"
   },
-  "searchWeek": "Letzte 7 Tage durchsuchen"
+  "searchWeek": "Letzte 7 Tage durchsuchen",
+  "scoped": {
+    "title": "Alarme über alle Quellen",
+    "open": "Bei dieser Suche alarmieren",
+    "hint": "Überwacht Apps, Server, Hub-Aktivität und Syslog. Nur Root.",
+    "empty": "Noch keine Regeln.",
+    "name": "Regelname",
+    "sources": "Quellen",
+    "watch": "Überwachen",
+    "all": "Alle",
+    "app": "Eine App",
+    "project": "Projekt",
+    "tag": "Tag",
+    "server": "Server",
+    "device": "Syslog-Gerät",
+    "value": "Name oder ID",
+    "count": "Passende Zeilen",
+    "window": "Innerhalb",
+    "channel": "Benachrichtigungskanal",
+    "noChannel": "Keiner (nur Posteingang)",
+    "preview": "Letzte 24 Stunden prüfen",
+    "result": "{{matched}} passende Zeilen. Diese Regel hätte {{fires}} Mal ausgelöst.",
+    "silent": "Keine Zeilen von: {{names}}",
+    "partial": "Nicht alle Zeilen wurden gelesen, die Zahlen sind unvollständig.",
+    "sourceLine": "{{source}}: {{matched}} von {{lines}}",
+    "create": "Regel erstellen",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "deleteRule": "Regel {{name}} löschen",
+    "created": "Alarmregel erstellt"
+  }
 }

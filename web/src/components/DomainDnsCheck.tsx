@@ -38,6 +38,7 @@ import { ProxyManagedCertNote } from './ProxyManagedCertNote'
 import { DomainReadinessSteps } from './domains/DomainReadinessSteps'
 import { useDomainCheckState } from './domains/useDomainCheckState'
 import { useStoredCertTrusted } from '../queries/certificates'
+import { RemoveStaleAaaa } from './domains/RemoveStaleAaaa'
 import { DomainProblemCard } from './domains/DomainProblemCard'
 import { dnsRecordOptions, type DnsRecordType } from '../lib/dnsRecordOptions'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -366,11 +367,13 @@ export function ServerAddressUnset({ domain }: { domain: string }) {
 
 /** IPv4 is right but an AAAA record still sends IPv6 visitors elsewhere. */
 export function StaleIpv6Fix({
+  appName,
   domain,
   addresses,
   isFetching,
   onRefetch,
 }: Readonly<{
+  appName?: string
   domain: string
   addresses: string[]
   isFetching: boolean
@@ -399,6 +402,14 @@ export function StaleIpv6Fix({
         />
         {isFetching ? t('dnsCheck.checking') : t('dnsCheck.staleIpv6.recheck')}
       </Button>
+      {appName ? (
+        <RemoveStaleAaaa
+          appName={appName}
+          domain={domain}
+          addresses={addresses}
+          onRemoved={onRefetch}
+        />
+      ) : null}
     </div>
   )
 }
@@ -409,6 +420,7 @@ export function StaleIpv6Fix({
 // domain check (IngressSettingsCard) render it identically without
 // duplicating this markup.
 export function DomainCheckPanel({
+  appName,
   domain,
   data,
   isFetching,
@@ -416,6 +428,7 @@ export function DomainCheckPanel({
   proxyRow,
   storedTrusted = false,
 }: {
+  appName?: string
   domain: string
   data?: DomainCheckPanelData
   isFetching: boolean
@@ -461,6 +474,7 @@ export function DomainCheckPanel({
 
       {data?.stale_ipv6?.length ? (
         <StaleIpv6Fix
+          appName={appName}
           domain={domain}
           addresses={data.stale_ipv6}
           isFetching={isFetching}
@@ -622,6 +636,7 @@ export function DomainDnsCheck({
   const storedTrusted = useStoredCertTrusted(domain, data?.tls_owner)
   const panel = (
     <DomainCheckPanel
+      appName={appName}
       storedTrusted={storedTrusted}
       proxyRow={proxyRow}
       domain={domain}

@@ -12,10 +12,17 @@
     "confirmBody": "Ships {{image}}, the image the schedule missed."
   },
   "open": {
+    "drive": "Open backups",
+    "address": "Open homelab",
+    "approval": "Open projects",
+    "tokens": "Open tokens",
     "label": "{{action}}: {{name}}",
     "smoke": "Read checks",
     "stack": "Open revision",
     "publishLock": "Review publish lock",
-    "reboot": "Open server"
+    "reboot": "Open server",
+    "repo": "Open source",
+    "target": "Open backup targets",
+    "disk": "Grow disk"
   }
 }

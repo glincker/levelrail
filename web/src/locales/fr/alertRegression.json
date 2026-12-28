@@ -1,0 +1,3 @@
+{
+  "hint": "Se déclenche tant que le p50 récent de build ou de déploiement d'une application est bien supérieur à son propre p50 antérieur, et indique l'étape qui a augmenté. Définissez le pourcentage et les fenêtres d'exécutions dans Paramètres, Paramètres d'exécution (alerts.duration_regression_percent, alerts.duration_regression_recent, alerts.duration_regression_baseline). Se résout quand les durées reviennent à la normale."
+}

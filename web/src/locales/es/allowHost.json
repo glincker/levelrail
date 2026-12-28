@@ -1,0 +1,5 @@
+{
+  "add": "Añadir {{host}} a {{variable}}",
+  "applied": "Guardado. Vuelve a desplegar para aplicarlo.",
+  "failed": "No se pudieron comprobar los hosts permitidos."
+}

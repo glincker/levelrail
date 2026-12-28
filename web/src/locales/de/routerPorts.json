@@ -1,0 +1,8 @@
+{
+  "title": "Router-Ports",
+  "on": "Der Router leitet die Ports {{ports}} an {{ip}} weiter.",
+  "off": "Den Router bitten, die Ports {{ports}} an {{ip}} weiterzuleiten. Der Server wird damit aus dem Internet erreichbar.",
+  "manual": "Oder leite die TCP-Ports {{ports}} in den Router-Einstellungen ({{gateway}}) an {{ip}} weiter.",
+  "open": "Ports öffnen",
+  "close": "Ports schließen"
+}

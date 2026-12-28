@@ -14,6 +14,7 @@ Usage:
   levelrail-cli secrets rebind [flags]
   levelrail-cli secrets ages <app> | stale | expiring [--days N] [flags]
   levelrail-cli secrets share create [--from-app APP --key KEY | --stdin] [--ttl 24h] | list | revoke ID [flags]
+  levelrail-cli secrets request create <app> --field KEY... [--note TEXT] [--ttl 24h] | list <app> | revoke <app> ID [flags]
   levelrail-cli secrets reuse [--project P] | share <group> --to project:ID | replace <group> --value-stdin [flags]
   levelrail-cli secrets scan [<app> | --path DIR] [flags]
   levelrail-cli secrets connection list|create|update|delete|test [flags]

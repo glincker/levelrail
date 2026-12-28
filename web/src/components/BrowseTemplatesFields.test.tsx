@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createInstance } from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -62,6 +62,16 @@ function renderFields() {
   )
 }
 
+async function nameAndDeploy() {
+  const input = await screen.findByLabelText(templatesEn.wizard.name)
+  expect(input).toHaveValue('n8n')
+  await userEvent.clear(input)
+  await userEvent.type(input, 'shop-n8n')
+  const submit = screen.getByRole('button', { name: templatesEn.wizard.deploy })
+  await waitFor(() => expect(submit).toBeEnabled())
+  await userEvent.click(submit)
+}
+
 describe('BrowseTemplatesFields', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -103,19 +113,24 @@ describe('BrowseTemplatesFields', () => {
     expect(screen.getAllByText(/RAM recommended/)).toHaveLength(1)
   })
 
-  it('opens the access details dialog after a one-click deploy', async () => {
+  it('asks for a prefilled name before it installs, then shows access details', async () => {
     const calls: string[] = []
     vi.stubGlobal(
       'fetch',
       vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
         const url = input instanceof Request ? input.url : input.toString()
         calls.push(`${init?.method ?? 'GET'} ${url}`)
-        if (url.endsWith('/service-templates/n8n/deploy')) {
+        if (url.includes('/apps/shop-n8n/compose')) {
           return Promise.resolve(
             fakeJsonResponse({
               app_id: 'n8n-ab12c',
               services: [{ name: 'n8n-ab12c', secret_env: [] }],
             }),
+          )
+        }
+        if (url.endsWith('/service-templates/n8n')) {
+          return Promise.resolve(
+            fakeJsonResponse({ id: 'n8n', compose: 'services: {}' }),
           )
         }
         if (url.endsWith('/service-templates')) {
@@ -138,9 +153,13 @@ describe('BrowseTemplatesFields', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: templatesEn.card.deployNow }),
     )
+    await nameAndDeploy()
     expect(
       await screen.findByText(templatesEn.result.noCredentials),
     ).toBeInTheDocument()
+    expect(calls.filter((c) => c.startsWith('POST'))).toEqual([
+      'POST /api/v1/apps/shop-n8n/compose?template=n8n&create_only=true',
+    ])
   })
 
   it('files a one-click deploy under the chosen project', async () => {
@@ -153,12 +172,17 @@ describe('BrowseTemplatesFields', () => {
         if (url.endsWith('/projects')) {
           return Promise.resolve(fakeJsonResponse([{ id: 'p1', name: 'Shop' }]))
         }
-        if (url.endsWith('/service-templates/n8n/deploy')) {
+        if (url.includes('/apps/shop-n8n/compose')) {
           return Promise.resolve(
             fakeJsonResponse({
               app_id: 'n8n-ab12c',
               services: [{ name: 'n8n-ab12c', secret_env: [] }],
             }),
+          )
+        }
+        if (url.endsWith('/service-templates/n8n')) {
+          return Promise.resolve(
+            fakeJsonResponse({ id: 'n8n', compose: 'services: {}' }),
           )
         }
         if (url.endsWith('/service-templates')) {
@@ -183,6 +207,7 @@ describe('BrowseTemplatesFields', () => {
     await userEvent.click(
       screen.getByRole('button', { name: templatesEn.card.deployNow }),
     )
+    await nameAndDeploy()
     await screen.findByText(templatesEn.result.noCredentials)
     expect(calls.some((c) => c.includes('n8n-ab12c/project'))).toBe(true)
   })

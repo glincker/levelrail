@@ -135,60 +135,62 @@ export default function TokenTab({ hub, canWrite }: CloudflareTabProps) {
           onDone={() => setReplacing(false)}
         />
       ) : null}
-      <table className="w-full text-sm">
-        <caption className="sr-only">{t('permissionsTitle')}</caption>
-        <thead>
-          <tr className="text-left text-xs text-muted-foreground">
-            <th scope="col" className="pb-2 font-normal">
-              {t('permission')}
-            </th>
-            <th scope="col" className="hidden pb-2 font-normal md:table-cell">
-              {t('unlocksColumn')}
-            </th>
-            <th scope="col" className="pb-2 text-right font-normal">
-              {t('status')}
-            </th>
-          </tr>
-        </thead>
-        <tbody className="rounded-xl bg-muted/40">
-          {perms.map((p) => {
-            const st = permissionStatus(p, check)
-            return (
-              <tr
-                key={p.name}
-                className="transition-colors duration-150 hover:bg-accent motion-reduce:transition-none"
-              >
-                <td className="rounded-l-lg px-3 py-2 font-mono text-xs">
-                  {p.name}
-                  {p.optional ? (
-                    <span className="ml-2 font-sans text-muted-foreground">
-                      {t('optional')}
-                    </span>
-                  ) : null}
-                </td>
-                <td className="hidden px-3 py-2 text-xs text-muted-foreground md:table-cell">
-                  {p.features
-                    .map((f) => t(`features.${f}`, { defaultValue: f }))
-                    .join(', ')}
-                </td>
-                <td className="rounded-r-lg px-3 py-2 text-right">
-                  <Badge
-                    variant={
-                      st === 'granted'
-                        ? 'success'
-                        : st === 'missing'
-                          ? 'warning'
-                          : 'muted'
-                    }
-                  >
-                    {t(`permState.${st}`)}
-                  </Badge>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <caption className="sr-only">{t('permissionsTitle')}</caption>
+          <thead>
+            <tr className="text-left text-xs text-muted-foreground">
+              <th scope="col" className="pb-2 font-normal">
+                {t('permission')}
+              </th>
+              <th scope="col" className="hidden pb-2 font-normal md:table-cell">
+                {t('unlocksColumn')}
+              </th>
+              <th scope="col" className="pb-2 text-right font-normal">
+                {t('status')}
+              </th>
+            </tr>
+          </thead>
+          <tbody className="rounded-xl bg-muted/40">
+            {perms.map((p) => {
+              const st = permissionStatus(p, check)
+              return (
+                <tr
+                  key={p.name}
+                  className="transition-colors duration-150 hover:bg-accent motion-reduce:transition-none"
+                >
+                  <td className="rounded-l-lg px-3 py-2 font-mono text-xs">
+                    {p.name}
+                    {p.optional ? (
+                      <span className="ml-2 font-sans text-muted-foreground">
+                        {t('optional')}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="hidden px-3 py-2 text-xs text-muted-foreground md:table-cell">
+                    {p.features
+                      .map((f) => t(`features.${f}`, { defaultValue: f }))
+                      .join(', ')}
+                  </td>
+                  <td className="rounded-r-lg px-3 py-2 text-right">
+                    <Badge
+                      variant={
+                        st === 'granted'
+                          ? 'success'
+                          : st === 'missing'
+                            ? 'warning'
+                            : 'muted'
+                      }
+                    >
+                      {t(`permState.${st}`)}
+                    </Badge>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
       {check.permissions_readable ? null : (
         <p className="text-xs text-muted-foreground">{t('probeNote')}</p>
       )}

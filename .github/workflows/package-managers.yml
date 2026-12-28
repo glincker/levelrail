@@ -17,6 +17,8 @@ env:
   # A tag push makes head_branch the tag name; branch runs fail the v* check.
   PKG_TAG: ${{ inputs.tag || github.event.workflow_run.head_branch }}
 
+permissions: {}
+
 jobs:
   linux-packages:
     name: Build CLI deb and rpm

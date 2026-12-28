@@ -28,7 +28,8 @@
       "deploy": "Déploiement",
       "promote": "Promotion",
       "delete_app": "Supprimer l'application",
-      "restore_app": "Restaurer l'application"
+      "restore_app": "Restaurer l'application",
+      "release_group": "Groupe de versions"
     },
     "emptyPendingTitle": "Rien en attente",
     "emptyPendingBody": "Aucun déploiement ni promotion n'attend d'approbation.",
@@ -55,6 +56,19 @@
       "cancel": "Annuler",
       "confirm": "Refuser la demande",
       "busy": "Refus en cours..."
-    }
+    },
+    "exportCsv": "Exporter en CSV"
+  },
+  "bulk": {
+    "select": "Sélectionner {{app}}",
+    "selected": "Sélectionnées : {{n}}",
+    "approve": "Approuver la sélection",
+    "reject": "Refuser la sélection",
+    "approveTitle": "Approuver les demandes sélectionnées ?",
+    "rejectTitle": "Refuser les demandes sélectionnées ?",
+    "body": "Chaque demande est traitée séparément et vérifiée par le serveur.",
+    "clear": "Effacer la sélection",
+    "done": "Terminé",
+    "recorded": "Enregistrée, en attente d’autres approbations"
   }
 }

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"net/http"
 	"sync/atomic"
 	"time"
 
@@ -70,3 +71,9 @@ func (rt *Router) NoteStoreChange(k store.ChangeKind) {
 
 // NoteInboxChange nudges open dashboards after an alert history row or an inbox read mark.
 func (rt *Router) NoteInboxChange() { rt.settledPublish(changeInbox) }
+
+// NoteInboxItem sends the new item id to the callers the inbox topic reaches. With no app
+// name on the event, the stream shows it only to callers that read the whole inbox.
+func (rt *Router) NoteInboxItem(id string) {
+	rt.changes.publish(changeInbox, "", &changeDetail{Type: "inbox.item", ResourceID: id, Status: http.StatusCreated})
+}

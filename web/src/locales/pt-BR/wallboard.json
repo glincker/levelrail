@@ -1,0 +1,21 @@
+{
+  "title": "Painel de parede",
+  "description": "Uma tela somente leitura com o estado de servidores, apps e backups. Sem login e sem endereços.",
+  "keywords": "painel parede tv tela quiosque",
+  "count_one": "{{count}} link",
+  "count_other": "{{count}} links",
+  "name": "Nome da tela",
+  "create": "Criar link",
+  "once": "Copie este link agora, ele aparece só uma vez:",
+  "expires": "expira em {{date}}",
+  "revoke": "Revogar",
+  "failed": "Não funcionou",
+  "invalid": "Este link não é válido ou expirou.",
+  "updated": "Atualizado {{time}}",
+  "stale": "(sem conexão)",
+  "servers": "Servidores",
+  "apps": "Apps",
+  "backups": "Backups",
+  "count_many": "{{count}} links",
+  "alerts": "Alertas ativos"
+}

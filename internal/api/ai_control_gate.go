@@ -24,15 +24,18 @@ const (
 	aiControlCacheTTL   = 5 * time.Second
 	aiControlKindCustom = "custom"
 
-	msgAgentDisabled    = "agent access is disabled by an administrator"
-	msgAgentModeLimit   = "agent access is limited by the current AI control mode"
-	msgAgentEnvLimit    = "agent access is not allowed in this environment"
-	msgAgentNoPosture   = "agents cannot read the instance encryption view"
-	msgAgentNoApprove   = "agents cannot decide approvals, a human must"
-	msgAgentNoSelfAdmin = "agents cannot change AI control settings"
-	msgAgentNoSafety    = "agents cannot change safety runtime settings"
-	msgAgentNoLift      = "agents cannot lift or change a human safeguard"
-	msgAgentNoAccounts  = "agents cannot create or raise accounts"
+	msgAgentDisabled       = "agent access is disabled by an administrator"
+	msgAgentModeLimit      = "agent access is limited by the current AI control mode"
+	msgAgentEnvLimit       = "agent access is not allowed in this environment"
+	msgAgentNoPosture      = "agents cannot read the instance encryption view"
+	msgAgentNoDataRecovery = "agents cannot run data recovery"
+	msgAgentNoLogAlerts    = "agents cannot manage server wide log alerts"
+	msgAgentNoDelivery     = "agents cannot change who is told about server warnings"
+	msgAgentNoApprove      = "agents cannot decide approvals, a human must"
+	msgAgentNoSelfAdmin    = "agents cannot change AI control settings"
+	msgAgentNoSafety       = "agents cannot change safety runtime settings"
+	msgAgentNoLift         = "agents cannot lift or change a human safeguard"
+	msgAgentNoAccounts     = "agents cannot create or raise accounts"
 )
 
 // agentRefusedRoutes are human sign-offs and safeguard changes, keyed by mux pattern so no path spelling can slip past.
@@ -82,7 +85,16 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"DELETE /api/v1/iam/policies/{id}/attachments/{principal_type}/{principal_id}",
 		"POST /api/v1/iam/policy-templates/{id}/apply",
 		"POST /api/v1/auth/sign-in-requests/codes/{id}/reveal",
+		"POST /api/v1/teams/{id}/invites/{invite}/resend",
+		"DELETE /api/v1/sso/saml/connections/{id}",
+		"POST /api/v1/system/proxy-integration/setup",
+		"PUT /api/v1/settings/proxy-integration",
 	},
+	// Recovery overwrites every database and volume, so only a person starts or stops it.
+	msgAgentNoDataRecovery: {"POST /api/v1/control-plane/rehydrate/run", "POST /api/v1/control-plane/rehydrate/cancel"},
+	// Server wide log alerts send samples of every log out through notification channels.
+	msgAgentNoLogAlerts: {"POST /api/v1/log-alerts", "POST /api/v1/log-alerts/preview", "DELETE /api/v1/log-alerts/{id}"},
+	msgAgentNoDelivery:  {"PUT /api/v1/attention/delivery"},
 	msgAgentNoApprove: {
 		"POST /api/v1/deploy-approvals/{id}/approve",
 		"POST /api/v1/deploy-approvals/batches/{batch}/approve",
@@ -378,7 +390,10 @@ func (rt *Router) agentAccessRefusal(ctx context.Context, rec *store.APIToken, r
 
 // aiControlRejects applies the AI control mode to an agent class request, writes the rejection and audits it, and reports whether the request was stopped.
 func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *store.APIToken, required string) bool {
-	if rec.AgentName == "" || rt.aiControl == nil {
+	if rec.AgentName == "" {
+		return rt.confirmTokenHolds(w, r, rec, required)
+	}
+	if rt.aiControl == nil {
 		return false
 	}
 	ctx := r.Context()
@@ -411,6 +426,41 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 	rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, status)
 	writeError(w, status, reason)
 	return true
+}
+
+// confirmTokenHolds runs only the destructive hold for a token with confirm on and no agent name.
+func (rt *Router) confirmTokenHolds(w http.ResponseWriter, r *http.Request, rec *store.APIToken, required string) bool {
+	s := rt.tokenConfirmDB()
+	if s == nil {
+		return false
+	}
+	ctx := r.Context()
+	confirm, err := s.GetAPITokenConfirm(ctx, rec.ID)
+	if err != nil {
+		rt.internalError(w, "api: token confirm lookup failed", err, slog.String("token_id", rec.ID))
+		return true
+	}
+	if !confirm {
+		return false
+	}
+	held, verdict, err := rt.agentDestructiveHold(ctx, rec, newAgentRequest(r, required), r)
+	if err != nil {
+		rt.internalError(w, "api: token confirm hold failed", err, slog.String("token_id", rec.ID))
+		return true
+	}
+	switch {
+	case !held:
+		return false
+	case verdict.Held != nil:
+		rt.recordAudit(ctx, r, required, "token", rec.ID, rec.Name, http.StatusAccepted)
+		writeJSON(w, http.StatusAccepted, newHeldActionResponse(*verdict.Held))
+		return true
+	case verdict.Reason != "":
+		rt.recordAudit(ctx, r, required, "token", rec.ID, rec.Name, http.StatusForbidden)
+		writeError(w, http.StatusForbidden, verdict.Reason)
+		return true
+	}
+	return false
 }
 
 // aiControlRejectsPinned applies the gate to a session link minted from an agent token.

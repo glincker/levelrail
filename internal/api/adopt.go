@@ -2,7 +2,11 @@ package api
 
 import (
 	"context"
+	"errors"
+	"log/slog"
 	"net/http"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/adopt"
@@ -37,11 +41,25 @@ func (rt *Router) handleAdoptDiscovery(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), envDuration(envAdoptTimeout, defaultAdoptTimeout))
 	defer cancel()
 	hosts, err := inspector.InspectHostContainers(ctx, adoptEnvSecret)
+	self := readSelf()
+	if skipped := (*docker.UndecodableContainersError)(nil); errors.As(err, &skipped) && !maybeOwnContainer(self, skipped.IDs) {
+		rt.logger.Warn("api: adopt discovery skipped containers it cannot read", slog.Any("containers", skipped.IDs), slog.String("error", err.Error()))
+		err = nil
+	}
 	if err != nil {
 		rt.internalError(w, "api: adopt discovery failed", err)
 		return
 	}
-	rep := adopt.FindOwn(hosts, readSelf()).Hide(adopt.Build(hosts))
+	rep := adopt.FindOwn(hosts, self).Hide(adopt.Build(hosts))
 	rt.markAdopted(ctx, &rep)
 	writeJSON(w, http.StatusOK, rep)
+}
+
+// maybeOwnContainer is true when one of ids can be the control plane itself. Without it
+// in the list, the rest of its stack could not be recognized and hidden.
+func maybeOwnContainer(self docker.Self, ids []string) bool {
+	if self.ID == "" {
+		return self.InContainer
+	}
+	return slices.ContainsFunc(ids, func(id string) bool { return strings.HasPrefix(id, self.ID) })
 }

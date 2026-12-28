@@ -14,14 +14,26 @@
     "label": "额外主机",
     "hint": "每行一个,hostname:ip。最多 {{max}} 个。"
   },
-  "dns": { "label": "DNS 服务器", "hint": "每行一个 IP。最多 {{max}} 个。" },
+  "dns": {
+    "label": "DNS 服务器",
+    "hint": "每行一个 IP。最多 {{max}} 个。"
+  },
   "sysctls": {
     "label": "Sysctl",
     "hint": "每行一个,key=value。允许:{{names}}。"
   },
-  "stopTimeout": { "label": "停止超时(秒)", "hint": "最多 {{max}}。" },
-  "pids": { "label": "进程数限制", "hint": "最多 {{max}}。" },
-  "init": { "label": "Init 进程", "hint": "以最小化的 init 作为 PID 1 运行。" },
+  "stopTimeout": {
+    "label": "停止超时(秒)",
+    "hint": "最多 {{max}}。"
+  },
+  "pids": {
+    "label": "进程数限制",
+    "hint": "最多 {{max}}。"
+  },
+  "init": {
+    "label": "Init 进程",
+    "hint": "以最小化的 init 作为 PID 1 运行。"
+  },
   "badUlimit": "每行使用 name=soft 或 name=soft:hard。",
   "badSysctl": "每行使用 key=value。",
   "save": "保存",
@@ -39,5 +51,29 @@
     "keepShort": "保持运行",
     "hint": "从下一次部署起生效。仅对带可写卷的单副本有意义。",
     "warning": "仅适用于可以共享数据的应用。切勿用于数据库或消息代理:两个副本写入同一个卷可能损坏数据。"
-  }
+  },
+  "cpuShares": {
+    "hint": "相对权重，2 到 1024。",
+    "label": "CPU 份额"
+  },
+  "localOnly": "停止信号、TTY、日志、内存预留和 CPU 份额仅在控制平面服务器上生效。",
+  "logging": {
+    "defaultDriver": "默认驱动",
+    "hint": "日志驱动的轮转设置。",
+    "label": "容器日志",
+    "maxFiles": "最大文件数",
+    "maxSize": "最大大小"
+  },
+  "memory": {
+    "hint": "软性下限，例如 128m。",
+    "label": "内存预留"
+  },
+  "stopSignal": {
+    "hint": "例如 SIGINT。留空则使用镜像默认值。",
+    "label": "停止信号"
+  },
+  "tty": {
+    "label": "分配终端（TTY）"
+  },
+  "notApplied": "此应用运行在另一台服务器上，以下选项暂时不会下发到该服务器：{{keys}}。"
 }

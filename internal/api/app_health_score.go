@@ -115,22 +115,18 @@ func (rt *Router) healthScoreDeploy(ctx context.Context, name string) healthScor
 		cat.Reason = "deploy history is not available on this control plane"
 		return cat
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	var finished []store.DeployAttempt
+	err := rt.walkDeployAttempts(ctx, name, func(a store.DeployAttempt) bool {
+		if a.Status == store.DeployAttemptStatusSucceeded || a.Status == store.DeployAttemptStatusFailed {
+			finished = append(finished, a)
+		}
+		return len(finished) == recentDeployAttemptWindow
+	})
 	if err != nil {
 		rt.logger.Warn("api: health score: list deploy attempts failed", slog.String("app", name), slog.String("error", err.Error()))
 		cat.Status = HealthScoreStatusWarn
 		cat.Reason = "could not read deploy history"
 		return cat
-	}
-
-	var finished []store.DeployAttempt
-	for _, a := range attempts {
-		if a.Status == store.DeployAttemptStatusSucceeded || a.Status == store.DeployAttemptStatusFailed {
-			finished = append(finished, a)
-		}
-		if len(finished) == recentDeployAttemptWindow {
-			break
-		}
 	}
 
 	if len(finished) == 0 {
@@ -291,7 +287,19 @@ func (rt *Router) healthScoreResilience(ctx context.Context, svc store.DesiredSe
 	}
 
 	var unscheduled, neverRun, failed []string
+	states, batched := rt.volumeBackupStates(ctx, svc.Name)
 	for _, vol := range svc.Volumes {
+		if batched {
+			switch status, scheduled := states[vol.Name]; {
+			case !scheduled:
+				unscheduled = append(unscheduled, vol.Name)
+			case status == "":
+				neverRun = append(neverRun, vol.Name)
+			case status == store.BackupStatusFailed:
+				failed = append(failed, vol.Name)
+			}
+			continue
+		}
 		_, err := rt.serviceVolumeBackupSchedule.GetServiceVolumeBackupSchedule(ctx, svc.Name, vol.Name)
 		if errors.Is(err, store.ErrServiceVolumeBackupNotFound) {
 			unscheduled = append(unscheduled, vol.Name)
@@ -334,6 +342,25 @@ func (rt *Router) healthScoreResilience(ctx context.Context, svc store.DesiredSe
 		cat.Reason = "health checks configured and all volume backups healthy"
 	}
 	return cat
+}
+
+type volumeBackupStateLister interface {
+	ListVolumeBackupStates(ctx context.Context, serviceName string) (map[string]string, error)
+}
+
+// volumeBackupStates reads every volume's schedule and newest scheduled run at once; false
+// when the store cannot, so the caller reads them one volume at a time.
+func (rt *Router) volumeBackupStates(ctx context.Context, app string) (map[string]string, bool) {
+	lister, ok := rt.serviceVolumeBackupHistory.(volumeBackupStateLister)
+	if !ok {
+		return nil, false
+	}
+	states, err := lister.ListVolumeBackupStates(store.ScheduledBackupsOnly(ctx), app)
+	if err != nil {
+		rt.logger.Warn("api: health score: list volume backup states failed", slog.String("app", app), slog.String("error", err.Error()))
+		return nil, false
+	}
+	return states, true
 }
 
 // A rule with no channel and no legacy notify target fires into nothing, so it does not count.

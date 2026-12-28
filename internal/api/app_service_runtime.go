@@ -27,7 +27,7 @@ const (
 
 // editableRuntimeKeys is what this endpoint may change. Keys outside it
 // (shm_size, read_only, cap_drop) stay as the app spec set them.
-var editableRuntimeKeys = []string{"dns", "extra_hosts", "init", "pids_limit", "stop_timeout", "sysctls", "tmpfs", "ulimits", "volume_overlap"}
+var editableRuntimeKeys = []string{"cpu_shares", "dns", "extra_hosts", "init", "logging", "mem_reservation", "pids_limit", "stop_signal", "stop_timeout", "sysctls", "tmpfs", "tty", "ulimits", "volume_overlap"}
 
 // neverRuntimeKeys widen the container's reach into the host and are named in the refusal.
 var neverRuntimeKeys = map[string]bool{"cap_add": true, "privileged": true, "devices": true, "security_opt": true}
@@ -39,6 +39,8 @@ type serviceRuntimeResource struct {
 	Runtime  spec.RuntimeOptions `json:"runtime"`
 	Editable []string            `json:"editable"`
 	Bounds   spec.RuntimeBounds  `json:"bounds"`
+	// NotApplied lists set keys the app's server does not receive.
+	NotApplied []string `json:"not_applied,omitempty"`
 }
 
 type serviceRuntimeErrors struct {
@@ -99,13 +101,41 @@ func serviceRuntimeView(svc *store.DesiredService, app, service string) serviceR
 	return res
 }
 
+// remoteNotApplied names the set options the agent wire format does not carry.
+func remoteNotApplied(o spec.RuntimeOptions) []string {
+	var out []string
+	for _, k := range []struct {
+		key string
+		set bool
+	}{
+		{"cpu_shares", o.CPUShares != 0},
+		{"logging", o.Logging != nil},
+		{"mem_reservation", o.MemoryReservation != ""},
+		{"stop_signal", o.StopSignal != ""},
+		{"tty", o.TTY},
+	} {
+		if k.set {
+			out = append(out, k.key)
+		}
+	}
+	return out
+}
+
+func (rt *Router) serviceRuntimeResponse(svc *store.DesiredService, app, service string) serviceRuntimeResource {
+	res := serviceRuntimeView(svc, app, service)
+	if !rt.isLocalNode(svc.NodeID) {
+		res.NotApplied = remoteNotApplied(res.Runtime)
+	}
+	return res
+}
+
 // handleGetServiceRuntime handles GET /api/v1/apps/{name}/services/{service}/runtime.
 func (rt *Router) handleGetServiceRuntime(w http.ResponseWriter, r *http.Request) {
 	svc, service, ok := rt.serviceRuntimeTarget(w, r)
 	if !ok {
 		return
 	}
-	res := serviceRuntimeView(svc, r.PathValue("name"), service)
+	res := rt.serviceRuntimeResponse(svc, r.PathValue("name"), service)
 	w.Header().Set("ETag", `"`+res.Revision+`"`)
 	writeJSON(w, http.StatusOK, res)
 }
@@ -166,7 +196,7 @@ func (rt *Router) handlePutServiceRuntime(w http.ResponseWriter, r *http.Request
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: store.AppEventConfigChange, Title: "Runtime options changed, the container is recreated", Keys: slices.Sorted(maps.Keys(raw))})
 	rt.nudgeReconciler()
-	res := serviceRuntimeView(svc, r.PathValue("name"), service)
+	res := rt.serviceRuntimeResponse(svc, r.PathValue("name"), service)
 	w.Header().Set("ETag", `"`+res.Revision+`"`)
 	writeJSON(w, http.StatusOK, res)
 }
@@ -178,7 +208,10 @@ func mergeServiceRuntime(svc *store.DesiredService, raw map[string]json.RawMessa
 	// PUT replaces the editable keys; the ones the spec owns carry over.
 	next := spec.RuntimeOptions{}
 	if svc.Runtime != nil {
-		next = spec.RuntimeOptions{ShmSize: svc.Runtime.ShmSize, ReadOnly: svc.Runtime.ReadOnly, CapDrop: svc.Runtime.CapDrop, CapAdd: svc.Runtime.CapAdd, NoNewPrivileges: svc.Runtime.NoNewPrivileges}
+		next = *svc.Runtime
+		for _, k := range editableRuntimeKeys {
+			_ = setRuntimeKey(&next, k, json.RawMessage("null"))
+		}
 	}
 	for key, val := range raw {
 		if !slices.Contains(editableRuntimeKeys, key) {
@@ -221,6 +254,16 @@ func mergeServiceRuntime(svc *store.DesiredService, raw map[string]json.RawMessa
 func setRuntimeKey(o *spec.RuntimeOptions, key string, val json.RawMessage) error {
 	var dst any
 	switch key {
+	case "cpu_shares":
+		o.CPUShares, dst = 0, &o.CPUShares
+	case "logging":
+		o.Logging, dst = nil, &o.Logging
+	case "mem_reservation":
+		o.MemoryReservation, dst = "", &o.MemoryReservation
+	case "stop_signal":
+		o.StopSignal, dst = "", &o.StopSignal
+	case "tty":
+		o.TTY, dst = false, &o.TTY
 	case "dns":
 		o.DNS, dst = nil, &o.DNS
 	case "extra_hosts":

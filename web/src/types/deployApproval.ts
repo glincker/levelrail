@@ -12,7 +12,7 @@ export type DeployApprovalStatus =
   'pending' | 'approving' | 'approved' | 'rejected' | 'expired'
 
 export type DeployApprovalAction =
-  'deploy' | 'promote' | 'delete_app' | 'restore_app'
+  'deploy' | 'promote' | 'delete_app' | 'restore_app' | 'release_group'
 
 export interface DeployApprovalResource {
   id: string

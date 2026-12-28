@@ -135,7 +135,7 @@ func (rt *Router) handleDatabaseWhoCanAccess(w http.ResponseWriter, r *http.Requ
 		if t.RevokedAt != nil || (t.ExpiresAt != nil && t.ExpiresAt.Before(time.Now())) {
 			continue
 		}
-		view, include, err := rt.principalView(ctx, store.PrincipalTypeToken, t.ID, t.Name, t.Abilities, resource, extra, false)
+		view, include, err := rt.principalView(ctx, store.PrincipalTypeToken, t.ID, t.Name, rt.clampToOwnerAbilities(ctx, t.OwnerUserID, t.Abilities), resource, extra, false)
 		if err != nil {
 			rt.internalError(w, "api: database access: evaluate token failed", err)
 			return

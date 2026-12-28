@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -221,7 +223,12 @@ func printStatus(w io.Writer, st sessionStatus) {
 	if st.ExpiresAt != "" {
 		_, _ = fmt.Fprintf(w, "expires at:  %s\n", expiryNote(st.ExpiresAt))
 	}
-	_, _ = fmt.Fprintf(w, "verified:    %t\n", st.Verified)
+	style, unicode := outputStyler(w)
+	state := markOK
+	if !st.Verified {
+		state = markFail
+	}
+	_, _ = fmt.Fprintf(w, "verified:    %s\n", paintMark(style, state, markText(style, unicode, state, strconv.FormatBool(st.Verified))))
 	_, _ = fmt.Fprintf(w, "trusted device on this machine: %t\n", st.TrustedDevice)
 	if st.Problem != "" {
 		_, _ = fmt.Fprintf(w, "problem:     %s\n", st.Problem)
@@ -326,16 +333,30 @@ func printProfileRows(out io.Writer, rows []profileRow) {
 		_, _ = fmt.Fprintln(out, "no profiles configured")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	style, unicode := outputStyler(out)
+	var table bytes.Buffer
+	var cells []string
+	tw := tabwriter.NewWriter(&table, 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tAPI URL\tACTIVE\tTOKEN\tEXPIRES\tVERIFIED\tIDENTITY")
 	for _, r := range rows {
 		verified := "not checked"
 		if r.Verified != nil {
 			verified = fmt.Sprintf("%t", *r.Verified)
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%t\t%s\t%s\t%s\n", r.Name, r.APIURL, r.Active, r.HasToken, expiryNote(r.ExpiresAt), verified, r.Identity)
+		name := r.Name
+		if r.Active {
+			name = markText(style, unicode, markOK, name)
+		}
+		cells = append(cells, name)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%t\t%s\t%s\t%s\n", name, r.APIURL, r.Active, r.HasToken, expiryNote(r.ExpiresAt), verified, r.Identity)
 	}
 	_ = tw.Flush()
+	for i, line := range strings.SplitAfter(table.String(), "\n") {
+		if row := i - 1; row >= 0 && row < len(cells) && row < len(rows) && rows[row].Active {
+			line = strings.Replace(line, cells[row], paintMark(style, markOK, cells[row]), 1)
+		}
+		_, _ = io.WriteString(out, line)
+	}
 	for _, r := range rows {
 		if r.NextCommand != "" {
 			_, _ = fmt.Fprintf(out, "%s: a person runs: %s\n", r.Name, r.NextCommand)

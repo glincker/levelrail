@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "{{total}}件中{{loaded}}件を表示中",
-    "button": "さらに読み込む"
+    "button": "さらに読み込む",
+    "allLoaded": "{{count}} 件、すべて読み込み済み",
+    "moreAvailable": "{{count}} 件読み込み済み、さらにあります"
   },
   "appsList": {
     "quick": {
@@ -781,7 +783,8 @@
       "more_other": "ほか {{count}} 件",
       "region": "お知らせ",
       "details": "詳細",
-      "detailsOf": "詳細: {{title}}"
+      "detailsOf": "詳細: {{title}}",
+      "stale": "ライブ更新は停止しています。最終更新は {{n}} 秒前です。"
     },
     "notifications": {
       "markAllRead": "すべて既読にする",
@@ -1891,6 +1894,9 @@
     }
   },
   "resourceNotes": {
+    "ownerLabel": "担当者",
+    "ownerPlaceholder": "問い合わせ先の担当者またはチーム",
+    "ownerValue": "担当者: {{owner}}",
     "title": "説明とメモ",
     "hint": "オーナー、目的、運用手順書へのリンクを記録します。Markdownに対応しています。",
     "empty": "説明やメモはまだありません。",
@@ -2187,5 +2193,17 @@
     "cancel": "キャンセル",
     "confirm": "移動",
     "success": "バックアップのスケジュールを移動しました。"
+  },
+  "connectionTest": {
+    "button": "アプリからテスト",
+    "testing": "テスト中...",
+    "result": {
+      "ok": "アプリはデータベースにログインできます。",
+      "dns": "アプリはデータベース名を解決できません (DNS)。",
+      "network": "名前は解決できますが接続できません (ネットワーク)。",
+      "password": "データベースがパスワードを拒否しました。",
+      "tls": "TLSハンドシェイクに失敗しました。",
+      "unknown": "テストでは判定できませんでした。"
+    }
   }
 }

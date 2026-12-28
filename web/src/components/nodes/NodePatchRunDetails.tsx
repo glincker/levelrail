@@ -46,6 +46,7 @@ export function PatchRunDetails({ run }: { run: PatchRun }) {
           {t('run.packages', { names: run.packages.join(', ') })}
         </p>
       ) : null}
+      {run.phase === 'backup' ? <p>{t('run.backingUp')}</p> : null}
       {run.include_all ? <p>{t('run.withHeld')}</p> : null}
       {run.held.length > 0 ? (
         <p className="break-words font-mono">

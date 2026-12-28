@@ -1,0 +1,12 @@
+{
+  "title": "Accès au serveur",
+  "pending": "La modification de {{name}} est annulée à {{time}} sauf si vous confirmez pouvoir encore vous connecter.",
+  "revert": "Annuler maintenant",
+  "confirm": "Conserver la modification",
+  "admin": "administrateur",
+  "seen": "vu pour la première fois le {{date}}",
+  "lock": "Verrouiller le compte",
+  "remove": "Retirer la clé",
+  "warning": "Cela change la façon dont {{name}} peut se connecter. C’est annulé automatiquement sans confirmation.",
+  "failed": "La modification a échoué"
+}

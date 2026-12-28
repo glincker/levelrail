@@ -32,6 +32,7 @@ import type { PreviewOnLimit, PreviewPolicy } from '../types/previewEnvironment'
 const ON_LIMIT_LABEL: Record<PreviewOnLimit, string> = {
   evict_oldest: 'Remove the oldest preview',
   reject: 'Skip the new pull request',
+  queue: 'Queue the new pull request',
 }
 
 function capText(cap: number): string {
@@ -163,7 +164,11 @@ function PreviewPolicyForm({
         <Select
           value={policy.on_limit}
           onValueChange={(value) => {
-            if (value === 'evict_oldest' || value === 'reject') {
+            if (
+              value === 'evict_oldest' ||
+              value === 'reject' ||
+              value === 'queue'
+            ) {
               save({ on_limit: value }, 'Limit policy saved.')
             }
           }}

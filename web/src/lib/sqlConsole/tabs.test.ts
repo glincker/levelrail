@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { initialTabs, isDirty, parseStoredTabs, tabsReducer } from './tabs'
+import {
+  saveTabs,
+  loadTabs,
+  initialTabs,
+  isDirty,
+  parseStoredTabs,
+  tabsReducer,
+} from './tabs'
 
 describe('tabsReducer', () => {
   it('reuses an untouched empty tab when opening a statement', () => {
@@ -67,5 +74,24 @@ describe('parseStoredTabs', () => {
     )
     expect(s?.tabs).toHaveLength(1)
     expect(s?.activeId).toBe('t2')
+  })
+})
+
+describe('saveTabs', () => {
+  it('never stores a statement that carries a credential', () => {
+    const secrets = [
+      "ALTER USER app WITH PASSWORD 'hunter2'",
+      "CREATE USER app IDENTIFIED BY 'hunter2'",
+      'SELECT 1 -- postgres://app:hunter2@db:5432/main',
+    ]
+    for (const sql of secrets) {
+      saveTabs('db1', tabsReducer(initialTabs(), { type: 'open', sql }))
+      expect(JSON.stringify(window.localStorage)).not.toContain('hunter2')
+    }
+    saveTabs(
+      'db1',
+      tabsReducer(initialTabs(), { type: 'open', sql: 'SELECT 1' }),
+    )
+    expect(loadTabs('db1').tabs[0]?.sql).toBe('SELECT 1')
   })
 })

@@ -6,6 +6,9 @@ import type { TFunction } from 'i18next'
 import { z } from 'zod'
 import { LockGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useChangePassword } from '../queries/account'
+import { fetchMyCredentials } from '../queries/myCredentials'
+import type { TokenResource } from '../types/token'
+import { LiveTokensStep } from './account/LiveTokensStep'
 import { useSession } from '../queries/security'
 import { MIN_PASSWORD_LENGTH } from '../lib/passwordStrength'
 import { PasswordStrengthMeter } from './account/PasswordStrengthMeter'
@@ -113,6 +116,19 @@ function PasswordModal({
       },
     })
   const newPassword = watch('newPassword')
+  const [liveTokens, setLiveTokens] = useState<TokenResource[] | null>(null)
+
+  async function showLiveTokens() {
+    const mine = await fetchMyCredentials().catch(() => null)
+    const now = Date.now()
+    const live = (mine?.tokens ?? []).filter(
+      (token) =>
+        !token.revoked_at &&
+        (!token.expires_at || Date.parse(token.expires_at) > now),
+    )
+    if (live.length > 0) setLiveTokens(live)
+    else onClose()
+  }
 
   const onSubmit = handleSubmit((values) => {
     changePassword.mutate(values, {
@@ -122,7 +138,7 @@ function PasswordModal({
           description: t('accountPage.password.changedBody'),
           type: 'success',
         })
-        onClose()
+        void showLiveTokens()
       },
     })
   })
@@ -141,7 +157,11 @@ function PasswordModal({
           : t('accountPage.password.descSet')
       }
     >
+      {liveTokens ? (
+        <LiveTokensStep tokens={liveTokens} onDone={onClose} />
+      ) : null}
       <form
+        hidden={liveTokens !== null}
         id={formId}
         onSubmit={(e) => {
           void onSubmit(e)
@@ -209,18 +229,24 @@ function PasswordModal({
           </Alert>
         ) : null}
       </form>
-      <ModalFooter>
-        <Button type="button" variant="outline" onClick={onClose}>
-          {t('accountPage.twoFactor.cancel')}
-        </Button>
-        <Button type="submit" form={formId} disabled={changePassword.isPending}>
-          {changePassword.isPending
-            ? t('accountPage.password.saving')
-            : session.has_password
-              ? t('accountPage.password.submitChange')
-              : t('accountPage.password.submitSet')}
-        </Button>
-      </ModalFooter>
+      {liveTokens ? null : (
+        <ModalFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('accountPage.twoFactor.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={changePassword.isPending}
+          >
+            {changePassword.isPending
+              ? t('accountPage.password.saving')
+              : session.has_password
+                ? t('accountPage.password.submitChange')
+                : t('accountPage.password.submitSet')}
+          </Button>
+        </ModalFooter>
+      )}
     </ModalShell>
   )
 }

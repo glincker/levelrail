@@ -60,6 +60,20 @@ export function formatTime(
   return render(value, opts, fallback)
 }
 
+// For calendar days built in browser time: the chosen language, without shifting into the chosen zone.
+export function formatCalendarDate(
+  value: DateInput,
+  opts: Intl.DateTimeFormatOptions = { dateStyle: 'medium' },
+): string {
+  const d = toDate(value)
+  if (!d) return ''
+  try {
+    return new Intl.DateTimeFormat(getActiveLocale(), opts).format(d)
+  } catch {
+    return new Intl.DateTimeFormat(undefined, opts).format(d)
+  }
+}
+
 export function formatNumber(
   value: number,
   opts?: Intl.NumberFormatOptions,

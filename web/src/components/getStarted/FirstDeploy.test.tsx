@@ -135,7 +135,13 @@ describe('FirstDeploy', () => {
     stubFetch(500)
     renderIt()
     fireEvent.click(screen.getByRole('button', { name: 'Deploy sample app' }))
-    expect(await screen.findByRole('alert')).toBeTruthy()
+    const alert = await screen.findByRole('alert')
+    // The reason sits above the secondary links, near the button that failed.
+    expect(
+      alert.compareDocumentPosition(
+        screen.getByRole('link', { name: /Connect GitHub/ }),
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
   })
 

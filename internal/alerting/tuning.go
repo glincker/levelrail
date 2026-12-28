@@ -36,7 +36,7 @@ func WatchesWholeServer(r Rule) bool {
 	if IsDatabaseKind(r.Kind) {
 		return r.BackupDatabaseName == ""
 	}
-	return !appKinds[r.Kind]
+	return !appKinds[r.Kind] || r.ResourceID == LogScopeResource
 }
 
 // CrashRestart reports whether a restart followed a crash or a memory kill rather than a clean stop.

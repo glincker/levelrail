@@ -1,0 +1,21 @@
+{
+  "title": "TrueNAS",
+  "connect": "连接 TrueNAS",
+  "host": "主机",
+  "apiKey": "API 密钥",
+  "fingerprint": "证书指纹（可选）",
+  "fingerprintHint": "如果是自签名证书，请在 NAS 上核对后粘贴错误中显示的指纹。",
+  "disconnect": "断开连接",
+  "disconnectConfirm": "要删除此 TrueNAS 连接及其密钥吗？",
+  "pool": "{{name}}：已用 {{used}}%",
+  "disks": "{{count}} 块磁盘",
+  "dataset": "新数据集（存储池/名称）",
+  "protocol": "协议",
+  "share": "创建共享",
+  "shareConfirm": "要创建数据集 {{dataset}} 并通过 {{protocol}} 共享吗？",
+  "shared": "已共享于 {{path}}。",
+  "useShare": "用作网络共享",
+  "noAlerts": "没有活动告警",
+  "healthy": "正常",
+  "degraded": "需要关注"
+}

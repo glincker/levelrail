@@ -11,6 +11,7 @@ import type { ErrorStep, LogFilter, LogLevelFilter } from '../lib/logFilter'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { SegmentedControl } from './ui/segmented-control'
+import { formatNumber } from '@/lib/formatDate'
 
 const LEVELS: readonly LogLevelFilter[] = [
   'all',
@@ -164,8 +165,8 @@ export function LogToolbar({
       >
         {shown !== total
           ? t('logToolbar.shownOf', {
-              shown: shown.toLocaleString(),
-              total: total.toLocaleString(),
+              shown: formatNumber(shown),
+              total: formatNumber(total),
             })
           : copied !== null
             ? t('logToolbar.copiedAnnounce')

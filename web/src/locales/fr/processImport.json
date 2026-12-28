@@ -1,0 +1,11 @@
+{
+  "title": "Applications sans conteneurs",
+  "hint": "Lit par SSH les applications PM2 et systemd d'un ancien serveur. Rien n'y change et les valeurs des variables ne sont jamais affichées.",
+  "host": "Hôte",
+  "user": "Utilisateur SSH",
+  "fingerprint": "Empreinte de la clé d'hôte (SHA256:...)",
+  "key": "Clé privée",
+  "scan": "Analyser le serveur",
+  "scanning": "Analyse...",
+  "found": "{{count}} applications trouvées"
+}

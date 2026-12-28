@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/api/types/registry"
+	"github.com/moby/moby/api/pkg/authconfig"
+	"github.com/moby/moby/api/types/registry"
 
 	"github.com/glincker/levelrail/internal/registrypin"
 
-	"github.com/docker/docker/api/types/image"
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/build"
@@ -52,11 +52,11 @@ func warmPull(registry *agent.Registry, local *dockerclient.Client) func(ctx con
 // warmLocal pulls through the image mirror and keeps the requested name.
 func warmLocal(ctx context.Context, local *dockerclient.Client, ref string) error {
 	from, mirrored := registrypin.Current(ctx).Rewrite(ref)
-	opts := image.PullOptions{}
+	opts := dockerclient.ImagePullOptions{}
 	if mirrored {
 		host, _, _ := strings.Cut(from, "/")
 		if user, password, ok := registrypin.Credential(ctx, host); ok {
-			auth, err := registry.EncodeAuthConfig(registry.AuthConfig{Username: user, Password: password})
+			auth, err := authconfig.Encode(registry.AuthConfig{Username: user, Password: password})
 			if err != nil {
 				return fmt.Errorf("pull %s: encode mirror login: %w", from, err)
 			}
@@ -74,7 +74,8 @@ func warmLocal(ctx context.Context, local *dockerclient.Client, ref string) erro
 	if !mirrored || strings.Contains(ref, "@") {
 		return nil
 	}
-	return local.ImageTag(ctx, from, ref)
+	_, err = local.ImageTag(ctx, dockerclient.ImageTagOptions{Source: from, Target: ref})
+	return err
 }
 
 // runBaseWarm starts the warm loop; interval and timeout are read live each round.

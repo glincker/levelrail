@@ -1,0 +1,13 @@
+{
+  "failed": "No se pudo ejecutar la consulta",
+  "loading": "Cargando",
+  "noNumbers": "El resultado no tiene números para graficar.",
+  "savedQuery": "Consulta guardada",
+  "noSaved": "Guarda primero una consulta en la consola SQL.",
+  "chart": "Gráfico",
+  "style": {
+    "line": "Líneas",
+    "bar": "Barras",
+    "stat": "Un número"
+  }
+}

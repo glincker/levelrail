@@ -44,6 +44,8 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/git-source", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetGitSource))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/git-source/deploy-settings", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetGitDeploySettings))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/git-source/build", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetGitSourceBuild))
+	mux.HandleFunc("GET /api/v1/apps/{name}/git-source/build-args", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetGitBuildInputs))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/git-source/build-args", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetGitBuildInputs))
 	mux.HandleFunc("GET /api/v1/apps/{name}/git-source/commits", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleListGitSourceCommits))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/detect", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDetectGitSourceBuild))
 	// Plan is a dry run for attaching a repo to an existing app; deploy builds the connected branch now.
@@ -128,9 +130,13 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	// tier POST .../restart and POST .../stop already use.
 	mux.HandleFunc("PUT /api/v1/apps/{name}/preview-settings", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetPreviewEnabled))
 	mux.HandleFunc("GET /api/v1/apps/{name}/previews", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPreviewEnvironments))
+	mux.HandleFunc("GET /api/v1/apps/{name}/previews/queue", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePreviewQueue))
+	mux.HandleFunc("GET /api/v1/apps/{name}/previews/idle", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePreviewIdleReport))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCreatePreviewFromImage))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/teardown", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleTeardownPreviewEnvironment))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/redeploy", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleRedeployPreviewEnvironment)))
+	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/reset-data", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleResetPreviewData))
+	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/replay", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePreviewReplay))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/stop", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStopPreviewEnvironment))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/wake", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleWakePreviewEnvironment))
 

@@ -61,6 +61,10 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/growth", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseGrowth))
 	// Read-only performance findings; they carry other sessions' statement text, so they need query access.
 	mux.HandleFunc("GET /api/v1/databases/{name}/advisor", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleGetDatabaseAdvisor))
+	// Fixed maintenance statements from the advisor; they change the database, so they need write access.
+	mux.HandleFunc("GET /api/v1/databases/{name}/maintenance", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleListDatabaseMaintenance))
+	mux.HandleFunc("POST /api/v1/databases/{name}/maintenance", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleStartDatabaseMaintenance))
+	mux.HandleFunc("POST /api/v1/databases/{name}/maintenance/{id}/cancel", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCancelDatabaseMaintenance))
 	// Lists live sessions and who blocks whom; statement text is masked, so it needs query access.
 	mux.HandleFunc("GET /api/v1/databases/{name}/sessions", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleListDatabaseSessions))
 	// Names the root blocker, how many wait behind it and the next step.
@@ -101,6 +105,7 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/saved-queries", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleSaveDatabaseQuery))
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/saved-queries/{id}", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleDeleteDatabaseSavedQuery))
 	// Watches one of your saved queries on an interval and alerts when its first cell meets a condition.
+	mux.HandleFunc("GET /api/v1/databases/{name}/saved-queries/{id}/chart", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDatabaseQueryChart))
 	mux.HandleFunc("PUT /api/v1/databases/{name}/saved-queries/{id}/watch", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handlePutDatabaseQueryWatch))
 	// Stops watching a saved query and clears its alert state. Only the watch owner or an administrator may.
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/saved-queries/{id}/watch", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDeleteDatabaseQueryWatch))
@@ -109,6 +114,10 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 
 	// Scheduled SQL. A statement that writes has its own route, behind the same gate as the write console.
 	// Lists your scheduled statements of a database with their last run. Administrators see all.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sql-schedules/{id}/report", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetSQLReport))
+	mux.HandleFunc("PUT /api/v1/databases/{name}/sql-schedules/{id}/report", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handlePutSQLReport))
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/sql-schedules/{id}/report", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleDeleteSQLReport))
+	mux.HandleFunc("GET /api/v1/databases/{name}/schema-history", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetSchemaHistory))
 	mux.HandleFunc("GET /api/v1/databases/{name}/sql-schedules", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListSQLSchedules))
 	// Runs a read only SELECT on a cron schedule as you.
 	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleCreateSQLSchedule))
@@ -149,5 +158,16 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/external-databases/{name}", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleUpdateExternalDatabase))
 	mux.HandleFunc("DELETE /api/v1/external-databases/{name}", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleDeleteExternalDatabase))
 	mux.HandleFunc("POST /api/v1/external-databases/{name}/probe", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleProbeExternalDatabase))
+	mux.HandleFunc("GET /api/v1/apps/{name}/sqlite-move", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetSqliteMove))
+	mux.HandleFunc("GET /api/v1/apps/{name}/sqlite-move/files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListSqliteFiles))
+	mux.HandleFunc("POST /api/v1/apps/{name}/sqlite-move/plan", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handlePlanSqliteMove))
+	mux.HandleFunc("POST /api/v1/apps/{name}/sqlite-move/rehearse", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRehearseSqliteMove))
+	mux.HandleFunc("POST /api/v1/apps/{name}/sqlite-move/switch", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSwitchSqliteMove))
+	mux.HandleFunc("POST /api/v1/apps/{name}/sqlite-move/undo", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleUndoSqliteMove))
+	mux.HandleFunc("GET /api/v1/external-databases/{name}/backups", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListExternalDatabaseBackups))
+	mux.HandleFunc("POST /api/v1/external-databases/{name}/backups", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleTriggerExternalDatabaseBackup))
+	mux.HandleFunc("POST /api/v1/external-databases/{name}/backups/{runId}/restore-test", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleTestExternalDatabaseBackup))
+	mux.HandleFunc("PUT /api/v1/external-databases/{name}/backup-schedule", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleSetExternalDatabaseBackupSchedule))
+	mux.HandleFunc("DELETE /api/v1/external-databases/{name}/backup-schedule", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleClearExternalDatabaseBackupSchedule))
 	mux.HandleFunc("GET /api/v1/external-databases/{name}/password", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleRevealExternalDatabasePassword))
 }

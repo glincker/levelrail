@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "{{loaded}} von {{total}} angezeigt",
-    "button": "Mehr laden"
+    "button": "Mehr laden",
+    "allLoaded": "{{count}} Zeilen, alle geladen",
+    "moreAvailable": "{{count}} geladen, weitere verfügbar"
   },
   "appsList": {
     "quick": {
@@ -782,7 +784,8 @@
       "more_other": "+{{count}} weitere",
       "region": "Hinweise",
       "details": "Details",
-      "detailsOf": "Details: {{title}}"
+      "detailsOf": "Details: {{title}}",
+      "stale": "Live-Aktualisierungen sind aus. Zuletzt vor {{n}} s aktualisiert."
     },
     "notifications": {
       "markAllRead": "Alle als gelesen markieren",
@@ -1893,6 +1896,9 @@
     }
   },
   "resourceNotes": {
+    "ownerLabel": "Verantwortlich",
+    "ownerPlaceholder": "Ansprechperson oder Team",
+    "ownerValue": "Verantwortlich: {{owner}}",
     "title": "Beschreibung und Notizen",
     "hint": "Halten Sie den Verantwortlichen, den Zweck und Runbook-Links fest. Markdown wird unterstützt.",
     "empty": "Noch keine Beschreibung oder Notizen.",
@@ -2189,5 +2195,17 @@
     "cancel": "Abbrechen",
     "confirm": "Verschieben",
     "success": "Backup-Zeitpläne verschoben."
+  },
+  "connectionTest": {
+    "button": "Von der App testen",
+    "testing": "Wird getestet...",
+    "result": {
+      "ok": "Die App kann sich bei der Datenbank anmelden.",
+      "dns": "Die App kann den Datenbanknamen nicht auflösen (DNS).",
+      "network": "Die App löst die Datenbank auf, erreicht sie aber nicht (Netzwerk).",
+      "password": "Die Datenbank hat das Passwort abgelehnt.",
+      "tls": "Der TLS-Handshake ist fehlgeschlagen.",
+      "unknown": "Der Test kam zu keinem Ergebnis."
+    }
   }
 }

@@ -1506,6 +1506,8 @@ type BackupHistoryResource struct {
 	ChecksumSHA256 string `json:"checksum_sha256,omitempty"`
 	Label          string `json:"label,omitempty"`
 	Pinned         bool   `json:"pinned,omitempty"`
+	// Contents lists the logical databases held; empty on a SQL engine means main database only.
+	Contents []BackupContent `json:"contents,omitempty"`
 }
 
 // BackupVerificationResource mirrors internal/api's
@@ -1927,6 +1929,8 @@ type TriggerCloneRestoreRequest struct {
 	Version   string            `json:"version,omitempty"`
 	ProjectID string            `json:"project_id,omitempty"`
 	Resources *ServiceResources `json:"resources,omitempty"`
+	// AllDatabases also copies the other databases and the logins the backup holds.
+	AllDatabases bool `json:"all_databases,omitempty"`
 }
 
 // CreateDatabaseBranchRequest mirrors internal/api's databaseBranchRequest.
@@ -2035,6 +2039,8 @@ type WhoamiResource struct {
 	Abilities []string `json:"abilities"`
 	ExpiresAt string   `json:"expires_at"`
 	TokenID   string   `json:"token_id,omitempty"`
+	// ConfirmDestructive asks agent clients to refuse destructive tools they cannot ask a person about.
+	ConfirmDestructive bool `json:"confirm_destructive,omitempty"`
 }
 
 // RotatedToken mirrors internal/api rotateTokenResponse; Token is the new secret, shown once.
@@ -2504,6 +2510,9 @@ type GitSourceResource struct {
 	ComposePath string `json:"compose_path,omitempty"`
 	// BaseDirectory is the build context, relative to the repository root.
 	BaseDirectory string `json:"base_directory,omitempty"`
+	// BuildArgs and BuildSecretNames apply to every build of this source.
+	BuildArgs        map[string]string `json:"build_args,omitempty"`
+	BuildSecretNames []string          `json:"build_secret_names,omitempty"`
 	// BuildCommand and PublishDir build a static site before serving it.
 	BuildCommand string `json:"build_command,omitempty"`
 	PublishDir   string `json:"publish_dir,omitempty"`
@@ -3635,6 +3644,7 @@ type EnvironmentCloneRequest struct {
 	Apps               []EnvironmentCloneAppInput `json:"apps,omitempty"`
 	CopyDomains        bool                       `json:"copy_domains,omitempty"`
 	DomainRewrite      *DomainRewrite             `json:"domain_rewrite,omitempty"`
+	ArmScheduledTasks  bool                       `json:"arm_scheduled_tasks,omitempty"`
 }
 
 // DomainRewrite mirrors store.DomainRewrite: Prefix is prepended to every
@@ -5656,8 +5666,9 @@ func (b apiErrorBody) codeInError() bool {
 
 // MissingVariable is one required compose variable with no value.
 type MissingVariable struct {
-	Name    string `json:"name"`
-	Message string `json:"message"`
+	Name      string `json:"name"`
+	Message   string `json:"message"`
+	Multiline bool   `json:"multiline,omitempty"`
 }
 
 // fixText flattens the fix field, a plain string or an object with a label.

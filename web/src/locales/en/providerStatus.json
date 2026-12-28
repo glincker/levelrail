@@ -1,0 +1,4 @@
+{
+  "down": "{{name}} reports a problem: {{detail}}",
+  "open": "Status page"
+}

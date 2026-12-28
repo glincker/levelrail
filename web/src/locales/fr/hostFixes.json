@@ -1,0 +1,69 @@
+{
+  "checking": "Vérification...",
+  "working": "En cours...",
+  "typeToConfirm": "Saisissez {{word}} pour confirmer",
+  "volume": {
+    "failed": "Impossible de vérifier le propriétaire du volume",
+    "open": "Changer le propriétaire de {{volume}} et redéployer",
+    "apply": "Arrêter, changer le propriétaire, démarrer",
+    "plan": "{{files}} entrées appartiennent à {{uid}}:{{gid}}. L'application s'exécute en {{targetUid}}:{{targetGid}}. Elle est arrêtée pendant le changement.",
+    "fine": "Le propriétaire correspond déjà à l'utilisateur de l'application.",
+    "done": "Propriétaire modifié, l'application redémarre.",
+    "undo": "Annuler",
+    "undoPlan": "Rendre les fichiers à {{uid}}:{{gid}}.",
+    "mixed": "Les fichiers ont plusieurs propriétaires, l'annulation ne pourrait donc pas les rétablir. Utilisez la ligne de commande avec --allow-mixed pour les changer quand même."
+  },
+  "platform": {
+    "failed": "Impossible de vérifier le type de CPU",
+    "open": "Reconstruire pour le CPU de ce serveur",
+    "apply": "Reconstruire et déployer",
+    "plan": "Construire pour {{arch}} et redéployer.",
+    "done": "Déploiement d'une version pour {{arch}}."
+  },
+  "health": {
+    "failed": "Impossible de sonder l'application",
+    "open": "Trouver un chemin de contrôle de santé",
+    "apply": "Utiliser ce chemin et redémarrer",
+    "plan": "{{path}} répond avec un statut de succès.",
+    "none": "Aucun chemin courant n'a répondu avec un statut de succès.",
+    "done": "Contrôle de santé défini sur {{path}}. Il est retiré s'il échoue après le redémarrage."
+  },
+  "disk": {
+    "title": "Espace disque inutilisé",
+    "failed": "Impossible de lire la disposition du disque",
+    "open": "Chercher de l'espace inutilisé",
+    "apply": "Agrandir le disque",
+    "plan": "{{size}} sont inutilisés après {{device}}. L'agrandissement est irréversible.",
+    "done": "Le système de fichiers a été agrandi."
+  },
+  "window": {
+    "title": "Mises à jour de sécurité hebdomadaires",
+    "failed": "Impossible de charger la fenêtre de mise à jour",
+    "hint": "Les mises à jour de sécurité s'installent seules pendant cette fenêtre. Les gels sont respectés.",
+    "hour": "Heure de début",
+    "reboot": "Redémarrer si nécessaire et si rien ne tourne sur ce serveur",
+    "save": "Enregistrer la fenêtre",
+    "off": "Désactiver",
+    "last": "Dernière exécution : {{status}} {{detail}}"
+  },
+  "gpu": {
+    "title": "NVIDIA Container Toolkit",
+    "failed": "Impossible de vérifier le toolkit",
+    "install": "Installer le toolkit de conteneurs",
+    "running": "Installation..."
+  },
+  "rename": {
+    "open": "Renommer...",
+    "title": "Renommer l'application",
+    "hint": "Aperçu uniquement. Rien n'est modifié.",
+    "newName": "Nouveau nom",
+    "preview": "Voir l'aperçu",
+    "failed": "Impossible de générer l'aperçu",
+    "action": {
+      "copy": "Copié :",
+      "move": "Déplacé :",
+      "stays_behind": "Reste en place :",
+      "manual": "À faire à la main :"
+    }
+  }
+}

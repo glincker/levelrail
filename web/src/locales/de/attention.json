@@ -42,7 +42,8 @@
     "dismissed": "Ausgeblendet. Das Audit-Log behält den Eintrag.",
     "viewAudit": "Audit-Einträge ansehen",
     "emptyTitle": "Keine ausstehenden CLI-Anmeldungen",
-    "emptyBody": "Führen Sie {{cliName}} auth login --device in einem Terminal aus, dann erscheint der Code hier."
+    "emptyBody": "Führen Sie {{cliName}} auth login --device in einem Terminal aus, dann erscheint der Code hier.",
+    "linkGone": "Der Anmeldelink für den Code {{code}} wartet nicht mehr. Er ist abgelaufen oder wurde bereits beantwortet. Führen Sie den Anmeldebefehl erneut aus."
   },
   "panel": {
     "title": "Erfordert Aufmerksamkeit",
@@ -53,6 +54,8 @@
     "allRead": "Keine ungelesenen Einträge"
   },
   "items": {
+    "cloudReconnectTitle": "Cloud-Laufwerk {{name}} muss neu verbunden werden",
+    "cloudReconnectDetail": "Die Anmeldung ist abgelaufen oder wurde widerrufen. Verbinde es vor der nächsten Sicherung neu.",
     "pluginDownTitle": "Plugin {{name}} läuft nicht",
     "pluginDownDetail": "Es ist aktiviert, läuft aber nicht, weil die letzte Prüfung fehlgeschlagen ist.",
     "pluginKeyTitle": "Plugin {{name}} ist mit einem Schlüssel signiert, dem Sie nicht mehr vertrauen",
@@ -261,5 +264,28 @@
         "checks": "Prüfungen"
       }
     }
+  },
+  "history": {
+    "title": "Warnverlauf",
+    "empty": "Noch keine Warnungen aufgezeichnet.",
+    "open": "Offen",
+    "cleared": "Behoben",
+    "lasted": "Dauer {{time}}",
+    "silencedBy": "Stummgeschaltet von {{who}}",
+    "sendFailed": "Nachricht nicht zugestellt: {{error}}"
+  },
+  "delivery": {
+    "title": "Serverwarnungen",
+    "description": "Eine Nachricht senden, wenn eine Serverwarnung auftritt und wenn sie behoben ist.",
+    "enabled": "Serverwarnungen senden",
+    "push": "Push an Administratoren",
+    "floor": "Senden ab Schweregrad",
+    "level": {
+      "critical": "Kritisch",
+      "warning": "Warnung",
+      "info": "Info"
+    },
+    "channels": "Kanäle",
+    "noChannels": "Noch kein serverweiter Kanal."
   }
 }

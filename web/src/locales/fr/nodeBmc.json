@@ -1,0 +1,20 @@
+{
+  "title": "Contrôleur de gestion (BMC)",
+  "connect": "Connecter le BMC",
+  "url": "Adresse du BMC (https)",
+  "username": "Nom d'utilisateur",
+  "password": "Mot de passe",
+  "fingerprint": "Empreinte du certificat (facultatif)",
+  "fingerprintHint": "Les BMC ont souvent un certificat auto-signé : vérifiez sur la machine l'empreinte de l'erreur, puis collez-la.",
+  "disconnect": "Déconnecter",
+  "disconnectConfirm": "Oublier ce contrôleur et ses identifiants ?",
+  "power": "Alimentation : {{state}}, état : {{health}}",
+  "on": "Allumer",
+  "cycle": "Redémarrage électrique",
+  "confirmTitle": "Changer l'alimentation ?",
+  "confirm": "Cela coupe ou rétablit l'alimentation de la machine. Le travail en cours peut être perdu.",
+  "events": "Journal d'événements",
+  "sensors": "Capteurs",
+  "noEvents": "Aucun événement",
+  "nodeName": "Nom du nœud"
+}

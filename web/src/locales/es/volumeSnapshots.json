@@ -1,0 +1,24 @@
+{
+  "title": "Instantáneas",
+  "volume": "Volumen",
+  "take": "Crear instantánea",
+  "rollback": "Revertir",
+  "dialog": {
+    "title": "Revertir el volumen",
+    "warning": "El volumen vuelve a este punto. Los cambios posteriores se pierden.",
+    "inUse": "Detén primero: {{names}}",
+    "destroys": "Se destruirán instantáneas más nuevas: {{names}}",
+    "confirm": "Escribe {{volume}} para confirmar",
+    "done": "Revertido.",
+    "close": "Cerrar"
+  },
+  "prune": {
+    "apply": "Eliminar",
+    "done": "Limpieza completada.",
+    "keep": "Instantáneas a conservar",
+    "nothing": "No hay nada que eliminar.",
+    "open": "Limpiar",
+    "title": "Limpiar instantáneas",
+    "warning": "Las instantáneas eliminadas y los datos reemplazados no se pueden recuperar."
+  }
+}

@@ -24,7 +24,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `agents` | create, list, me, production, resume, revoke, show, sign-in-approve, sign-in-deny, sign-in-list, sign-in-show, skills, suspend, timeline, token |
 | `ai` | chat, sessions |
 | `ai-control` | revoke-agents, set, status |
-| `alerts` | backtest, defaults, digest, history, inbox, maintenance, silence, silences, tune |
+| `alerts` | backtest, committer, defaults, digest, history, inbox, log-rules, maintenance, silence, silences, tune |
 | `alias` | delete, list, set |
 | `analysis` | list, run, show |
 | `announcements` | dismiss, ls, read, snooze |
@@ -34,10 +34,10 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `app-types` | apply, check, list |
 | `app-volume-backups` | clone-restores, delete, download, list, pin, restore, restore-as-new, restores, schedule, trigger, unpin, verifications, verify |
 | `apply` |  |
-| `apps` | abuse, access, access-search, addresses, agent-safe, alert-history, alerts, aliases, analyze, apply, at, attestation, audit, auto-host, auto-promote, auto-rollback, auto-rollback-slo-burn, auto-update, autoscale, backups, badge, badge-svg, base-image, branch-deploys, branch-env, broker, buckets, build-cache, build-hooks, build-limits, build-settings, build-speed, build-stats, builds, bulk, bundle, canary, cancel-superseded, candidate, cdn, changes, ci, clear-environment, clear-node, clear-project, clone, compose-service, connect, connections, console, container-changes, container-files, container-files-download, containers, contexts, copy-settings, cost, create, database, debug, delete, deploy, deploy-attempts, deploy-compose, deploy-notify-targets, deploy-safety, deploy-spec, deploys, detect, devices, diagnose, diff, disconnect, domains, drift, egress, env, environments, error-tracking, errors, exec, exec-access, expiry, export, files, find-bad-release, freeze, from-run, game-status, get, git-source, git-sources, github-actions, group, guest-link, health, health-score, hook-runs, identity, images, import-bundle, incident, init, inspect, integrations, kafka, keep, links, list, listening-ports, loadbalancer-import, lock, log-budget, log-drain, log-files, log-pipeline, login-gate, logs, maintenance, metrics, models, move-env, moves, network, next-advisor, next-cache, next-image-cache, office-hours, open, open-network, organizations, overview, pending-changes, placement, plan, pr-env, preflight, preview-env, preview-policy, previews, processes, projects, promote, protect, publish, recently-deleted, registry-login, rehearse, repair, requests, resource-recommendation, resource-usage, restart, restart-history, restart-schedule, restore, revert, revert-to, rollback, run, runtime, runtimes, save-as-template, sbom, scale, scan, scheduled-tasks, secrets, self-heal, set, set-environment, set-node, set-project, settings, skew, sleep, smoke, split, start, start-after, start-order, status, status-link-create, status-link-revoke, stop, stops, storage, streams, summary, tag, template-upgrade, timeline, traces, tracing, tracking, tree, unlock, unprotect, unsaved, untag, update, upgrade, upgrade-plan, urls, validate, validate-spec, vault-env, visitors, visual-compare, vitals, volumes, wait, watch, webhook-deliveries |
+| `apps` | abuse, access, access-search, addresses, agent-context, agent-safe, alert-history, alerts, aliases, allow-host, analyze, apply, archive-source, at, attestation, audit, auto-host, auto-promote, auto-rollback, auto-rollback-slo-burn, auto-update, autoscale, backups, badge, badge-svg, base-image, branch-deploys, branch-env, broker, buckets, build-cache, build-hooks, build-limits, build-settings, build-speed, build-stats, builds, bulk, bundle, canary, cancel-superseded, candidate, cdn, changes, ci, clear-environment, clear-node, clear-project, clone, commands, compose-service, connect, connections, console, container-changes, container-files, container-files-download, containers, contexts, copy-settings, cost, create, database, debug, delete, deploy, deploy-attempts, deploy-compose, deploy-notify-targets, deploy-safety, deploy-spec, deploys, detect, devices, diagnose, diff, disconnect, domains, drift, egress, env, environments, error-tracking, errors, exec, exec-access, expiry, export, files, find-bad-release, follow, follows, freeze, from-run, game-status, get, git-source, git-sources, github-actions, group, guest-link, health, health-detect, health-score, helpers, hook-runs, identity, images, import-bundle, import-repos, incident, init, inspect, integrations, kafka, keep, links, list, listening-ports, loadbalancer-import, lock, log-budget, log-drain, log-files, log-pipeline, login-gate, logs, maintenance, metrics, models, move-env, moves, network, next-advisor, next-cache, next-image-cache, office-hours, open, open-network, organizations, overview, pending-changes, placement, plan, pr-env, predeploy-suggest, preflight, preview-env, preview-policy, previews, processes, projects, promote, promote-if-healthy, protect, publish, rebuild-platform, rebuild-schedule, recently-deleted, registry-login, rehearse, rename, repair, requests, resource-recommendation, resource-usage, restart, restart-history, restart-schedule, restore, revert, revert-to, rollback, run, runtime, runtimes, save-as-template, sbom, sbom-diff, scale, scan, scheduled-tasks, secrets, self-heal, set, set-environment, set-node, set-project, settings, shipped-comments, skew, sleep, smoke, split, start, start-after, start-order, status, status-link-create, status-link-revoke, stop, stops, storage, streams, summary, tag, template-upgrade, test-gate, timeline, traces, tracing, tracking, tree, unfollow, unlock, unprotect, unsaved, untag, update, upgrade, upgrade-plan, urls, validate, validate-spec, vault-env, visitors, visual-compare, vitals, volumes, vuln-fix, wait, watch, webhook-deliveries |
 | `archive` | create, delete, download, ls, policy, restore, verify |
 | `assets` | buckets, ls, rm, upload, url, usage |
-| `attention` |  |
+| `attention` | fix, history, notify |
 | `audit-anchor-key` |  |
 | `audit-log` |  |
 | `audit-purge` |  |
@@ -45,7 +45,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `auth` | 2fa, activity, approve, code, code-login, delete-account, deny, device-approve, device-deny, device-requests, devices, email-change, export, login, login-link, passkeys, preferences, recovery, revoke-other-sessions, session-link, sign-in-requests, status, step-up-status, trust-server, ui, unlink, whoami |
 | `auth-engine` | status |
 | `backup` |  |
-| `backup-targets` | clean, create, delete, get, incremental, list, peer, recover, retention-plan, scan-host-key, storage, test, update |
+| `backup-targets` | clean, connect-drive, create, delete, forecast, get, incremental, list, peer, recover, retention-plan, scan-host-key, storage, test, update |
 | `backups` | cancel, clone-restores, copies, coverage, delete, destinations, download, drill, drive, encryption, encryption-key-ack, health, list, list-all, local-status, orphans, pin, protect, protect-all, protection, readiness, restore, restore-app, restore-as-new, restore-report, restore-table, restore-verify, restores, schedule, table-restores, targets, trigger, unpin, verifications, verify, volume-restore-report, volumes |
 | `bench` | chaos, results, run, soak |
 | `bootstrap-script` | create, delete, list, show |
@@ -53,7 +53,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `build` | branches, detect, frameworks |
 | `builder` | doctor, join, logout, start, status, stop |
 | `builders` | add, list, pause, remove, resume, show, test |
-| `builds` | cache, cancel, drain, drivers, guardrails, kill-all, list, logs, pause, placement, prune, queue, record, resume, retry, runner, runners, show |
+| `builds` | cache, cancel, drain, drivers, guardrails, kill-all, list, logdiff, logs, pause, placement, prune, queue, record, resume, retry, runner, runners, show |
 | `bundle` | apply, create, push, verify |
 | `cache` | history, purge, rules, status |
 | `calendar` | create, revoke, status |
@@ -73,6 +73,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `compliance` | access-review, evidence |
 | `compose` | deploy, down, list, logs, ls, preview, redeploy, revisions, rollback, schedules, status |
 | `config` | current-context, delete-context, get, get-contexts, set, set-context, use-context |
+| `connect` |  |
 | `connections` | bind, bindings, catalog, compatible, list, show, unbind |
 | `containers` | after-restore, claim, list, orphans, reap, remove, stop |
 | `context` | list, set, show, unprotect, use |
@@ -81,8 +82,8 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `costs` | anomalies, budgets, explore, export |
 | `cp` |  |
 | `dashboards` | create, delete, export, import, import-url, list, show |
-| `databases` | access, adopt, advisor, audit, branch, branch-capabilities, catalog, clear-node, clear-project, clone, collation, connect, connection-string, create, delete, dynamo, engine-stats, explorer, export, extensions, external-parse, get, grant-delete, growth, import, import-csv, import-hosted, key, keys, link, links, lint, list, logs, major-upgrade, major-upgrade-discard, major-upgrade-rollback, major-upgrades, masking, metrics, mongo, move-env, network, notes, params, pending-settings, pooler, probe, provision-discard, provision-retry, provision-stream, public-access, query, query-history, redis, replica, resource-recommendation, restore-preview, restore-test, retire, rotate-password, rows, saved-queries, schema, sessions, set-node, set-project, set-resources, set-version, sleep, slow-queries, sql-schedules, start, status, stop, switch, table-rows, table-structure, tag, tags, tunnel, unblock, untag, upgrade-now, upgrade-policy, upgrades, users, versions, wake |
-| `db` | access, adopt, advisor, audit, branch, branch-capabilities, catalog, clear-node, clear-project, clone, collation, connect, connection-string, create, delete, dynamo, engine-stats, explorer, export, extensions, external-parse, get, grant-delete, growth, import, import-csv, import-hosted, key, keys, link, links, lint, list, logs, major-upgrade, major-upgrade-discard, major-upgrade-rollback, major-upgrades, masking, metrics, mongo, move-env, network, notes, params, pending-settings, pooler, probe, provision-discard, provision-retry, provision-stream, public-access, query, query-history, redis, replica, resource-recommendation, restore-preview, restore-test, retire, rotate-password, rows, saved-queries, schema, sessions, set-node, set-project, set-resources, set-version, sleep, slow-queries, sql-schedules, start, status, stop, switch, table-rows, table-structure, tag, tags, tunnel, unblock, untag, upgrade-now, upgrade-policy, upgrades, users, versions, wake |
+| `databases` | access, adopt, advisor, audit, branch, branch-capabilities, catalog, clear-node, clear-project, clone, collation, connect, connection-string, create, delete, drill-assert, dynamo, engine-stats, explorer, export, extensions, external-backups, external-parse, from-sqlite, get, grant-delete, growth, import, import-csv, import-hosted, index-fix, key, keys, link, link-login, links, lint, list, logs, maintain, major-upgrade, major-upgrade-discard, major-upgrade-rollback, major-upgrades, masking, metrics, mongo, move-env, network, notes, params, pending-settings, pooler, probe, provision-discard, provision-retry, provision-stream, public-access, query, query-chart, query-history, redis, replica, resource-recommendation, restore-preview, restore-test, retire, rotate-password, rows, saved-queries, schema, schema-history, sessions, set-node, set-project, set-resources, set-version, sleep, slow-queries, sql-report, sql-schedules, start, status, stop, switch, table-rows, table-structure, tag, tags, tunnel, unblock, untag, upgrade-now, upgrade-policy, upgrades, users, versions, wake |
+| `db` | access, adopt, advisor, audit, branch, branch-capabilities, catalog, clear-node, clear-project, clone, collation, connect, connection-string, create, delete, drill-assert, dynamo, engine-stats, explorer, export, extensions, external-backups, external-parse, from-sqlite, get, grant-delete, growth, import, import-csv, import-hosted, index-fix, key, keys, link, link-login, links, lint, list, logs, maintain, major-upgrade, major-upgrade-discard, major-upgrade-rollback, major-upgrades, masking, metrics, mongo, move-env, network, notes, params, pending-settings, pooler, probe, provision-discard, provision-retry, provision-stream, public-access, query, query-chart, query-history, redis, replica, resource-recommendation, restore-preview, restore-test, retire, rotate-password, rows, saved-queries, schema, schema-history, sessions, set-node, set-project, set-resources, set-version, sleep, slow-queries, sql-report, sql-schedules, start, status, stop, switch, table-rows, table-structure, tag, tags, tunnel, unblock, untag, upgrade-now, upgrade-policy, upgrades, users, versions, wake |
 | `delete` |  |
 | `delivery-metrics` |  |
 | `deploy` |  |
@@ -91,17 +92,18 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `deployments` | ai-summary, list, summary, timeline, watch, why |
 | `describe` |  |
 | `dev` | login, login-link, reset-password, status, stop |
+| `device-configs` | add, delete, diff, list, run, versions |
 | `diagnose` |  |
 | `diff` |  |
 | `dns` | check, health-checks, leftovers, queries, records, stats, who-answers, zone-discover, zones |
 | `docker-guard` | set, status |
 | `docs` |  |
 | `doctor` | client, cloud, disk, explain, macos, node, paths, reachability, selftest, system-check-run, system-checks |
-| `domains` | activity, add, attach, auth-gate, backfill-base-domain, base-wildcard, basic-auth, batch, cache, cert, certificates, changes, check, check-all, cloudflare-dns, connect, connectivity, cutover, detach, diagnose, dns, dns-connect, dns-status, doctor, error-pages, fix-dns, fix-https, forwarders, geo, go-live, google-cloud-dns, headers, lan, lan-dns, lan-names, limits, list, maintenance, move, move-all, park, parked, ports, preview-domain, provider, publish, published, reach, redirect, redirects, rename, rollback, route53-dns, search-visibility, shield, standalone, standalone-candidates, standalone-validate, summary, tls-cert, tls-check, tuning, unpublish, waf, www-apply, www-plan |
+| `domains` | activity, add, attach, auth-gate, backfill-base-domain, base-wildcard, basic-auth, batch, cache, cert, certificates, changes, check, check-all, cloudflare-dns, connect, connectivity, cutover, detach, diagnose, dns, dns-connect, dns-status, doctor, error-pages, fix-dns, fix-https, forwarders, geo, go-live, google-cloud-dns, headers, lan, lan-dns, lan-names, limits, list, maintenance, move, move-all, open-ports, park, parked, ports, preview-domain, provider, publish, published, reach, redirect, redirects, rename, reverse-dns, rollback, route53-dns, search-visibility, shield, standalone, standalone-candidates, standalone-validate, summary, tls-cert, tls-check, tuning, unpublish, waf, www-apply, www-plan |
 | `edit` |  |
 | `email` | check-domain, groups, log, send, settings, templates, test, tokens |
 | `env` | pull, push, revisions, run, set, unset |
-| `environments` | builders, compare, create, defaults, delete, env, list, promote, promotions, set-default, undo-promotion, update |
+| `environments` | builders, compare, create, defaults, delete, env, hours, list, promote, promotions, set-default, undo-promotion, update |
 | `errors` | causes, ignore, list, resolve |
 | `event-webhooks` | create, delete, deliveries, disable, enable, list, replay, rotate-secret, test |
 | `explain` |  |
@@ -120,12 +122,14 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `git-providers` | add, branches, connections, default, disconnect, list, rename, replace-token, repos, test, use-as-source, validate |
 | `github-app` | branches, disconnect, installations, quick, register-url, repos, status, use-as-source, use-existing |
 | `go-live` |  |
+| `host-actions` | cancel, docker, docker-revert, harden, harden-confirm, harden-rollback, reboot, shutdown, status |
+| `host-config` | capture, files, list, preview, restore |
 | `hub` | cloudflare, digitalocean, hetzner, inventory, list, queue |
 | `iam` | analyze, effective, policies, simulate, suggest, templates |
-| `images` | gc, health, keep, kept, layers, lint, list, policy, prepull, prune, retention, rm, status, upstream, verify |
-| `import` | adopt, casaos, cloud-run, compose, compose-ref, config, config-plan, cutover, deploy-yml, do-app, fly, gap, k8s, netlify, platform, portainer, quadlet, railway, record, render, repo, swarm, takeover, umbrel, vercel |
+| `images` | gc, health, keep, kept, layers, lint, list, load, policy, prepull, prune, retention, rm, status, upstream, verify |
+| `import` | adopt, casaos, cloud-run, compose, compose-ref, config, config-plan, cutover, deploy-yml, do-app, fly, gap, k8s, k8s-cluster, netlify, platform, portainer, processes, quadlet, railway, record, render, repo, swarm, takeover, umbrel, vercel |
 | `inbox` | archive, clear, delete, do, list, read |
-| `incidents` | ack, draft, list, note, postmortem, promote, publish, resolve, show |
+| `incidents` | ack, draft, issue, list, note, postmortem, promote, publish, resolve, show |
 | `ingress-limits` | clear, set, show, upload-hint |
 | `init` |  |
 | `instance` | show |
@@ -135,11 +139,11 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `label` |  |
 | `launchd` | install, print, status, uninstall |
 | `lb` | check, clear, export, history, import, list, set, show, status, upstream |
-| `limits` | environment-clear, environment-set, environment-show, project-clear, project-set, project-show, team-clear, team-set, team-show |
+| `limits` | bootstrap-set, bootstrap-show, environment-clear, environment-set, environment-show, project-clear, project-set, project-show, team-clear, team-set, team-show |
 | `link` |  |
 | `lint-migration` |  |
 | `login` |  |
-| `logs` | access, alert-from, archive, dump, failure, fetch, find, ls, query, saved, search, signatures, usage |
+| `logs` | access, alert-from, archive, dump, failure, fetch, find, ls, patterns, query, saved, search, signatures, usage |
 | `ls` |  |
 | `mail` | audiences, backup, broadcasts, delivery, dns, status, suppressions |
 | `mailtools` | alert-email-set, alert-email-show, audience-preview, broadcast-test, system-disable, system-rotate, template-restore, template-test, template-versions |
@@ -148,17 +152,17 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `mcp-clients` | create, delete, list |
 | `me` | appearance, template-favorites |
 | `members` | leave, list, remove, set-role |
-| `metrics` | investigate, query, top |
+| `metrics` | grafana, investigate, query, top |
 | `migrate` | agent, app-session-cutover, app-session-cutover-verify, app-session-events, app-session-volumes, caprover, checklist, coolify, cutover, db-copy, db-status, dokploy, exit-report, hub, plan, server, status, step, volumes |
 | `mobile` | devices, pair |
 | `models` | benchmark, cache, catalog, delete, deploy, endpoint, fit, get, gpus, keys, list, logs, metrics, preflight, residency, restart, rotate-key, sleep, swap-group, usage, wake |
 | `monitors` | create, delete, edit, list, pause, results, resume, rotate-token, update |
 | `nas` | delete, health, history, list, set |
 | `network` | mesh |
-| `network-devices` | add, delete, list, update |
+| `network-devices` | add, delete, lan-address, list, ports, scan, update |
 | `network-shares` | create, delete, discover, get, list, test, update |
 | `next` | doctor |
-| `nodes` | add, agent-update, allocations, autopilot, build-pool, build-trust, bulk, capacity, capacity-forecast, cert, cleanup, connectivity, copy-settings, cordon, delete, doctor, drain, drains, events, failure, failure-policy, failure-resolve, failure-timeline, get, hardware, health, host-key, join-token, join-tokens, labels, list, lost, maintenance, mesh, metrics, move, moves, os-updates, patch, patch-batch, patch-status, placement, pools, pressure, provider-spend, providers, provision, provisions, reenroll-token, rejoin-mesh, reserve, resource-usage, resources, revoke-cert, revoke-join-token, rotate-key, scale-in, security, set-labels, simulate, ssh-guard, ssh-provision, ssh-provisions, taint, thresholds, timeline, topology, traffic, uncordon, undrain, version-skew, wait, wake, workloads, zones |
+| `nodes` | add, add-disk, agent-update, allocations, apply-settings, autopilot, bmc, build-pool, build-trust, bulk, capacity, capacity-forecast, cert, cleanup, connectivity, copy-settings, cordon, delete, disk-grow, disks, doctor, drain, drains, events, failure, failure-policy, failure-resolve, failure-timeline, get, gpu-metrics, gpu-setup, hardware, health, host-key, io, join-token, join-tokens, kernel-events, labels, list, lost, maintenance, mesh, metrics, move, moves, os-updates, patch, patch-batch, patch-safety, patch-status, patch-window, placement, pools, pressure, provider-spend, providers, provision, provisions, reenroll-token, rejoin-mesh, reserve, resource-usage, resources, revoke-cert, revoke-join-token, rotate-key, runtime-update, scale-in, security, set-labels, simulate, ssh-guard, ssh-provision, ssh-provisions, storage-pools, taint, threats, thresholds, timeline, topology, traffic, uncordon, undrain, version-skew, wait, wake, workloads, zones |
 | `observability` | add, list, presets, rm, test |
 | `onboarding` | complete, progress-set, reset, skip, status |
 | `oncall` | check, cover, now, override, schedules |
@@ -193,6 +197,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `registries` | dockerhub |
 | `registry` | credentials, disable, dockerhub-search, dockerhub-tags, enable, package-registries, repositories, status, tags |
 | `registry-credentials` | create, delete, get, limits, list, repositories, status, tags, test, test-dockerhub, test-new, test-preset, update |
+| `release-groups` |  |
 | `releases` | list |
 | `repo-preview` |  |
 | `resilience` | check |
@@ -221,22 +226,23 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `spend` | caps |
 | `sso` | mappings, oidc, oidc-test-result, saml, saml-test-result, scim, settings |
 | `stack` | adopt-from-export, apply, approve, cloud-state, create, delete, diff, drift, history, init, list, pin, plan, reject, rollback, settings, show, show-revision, sync, templates, trust, unlock, unmanaged, unpin |
+| `start` |  |
 | `static-sites` | delete, list, routes |
 | `status` | silence, silences, unsilence |
 | `status-page` | badge, component, components, domain, get, group, incidents, preview, set, subscriber, subscribers, template, templates, uptime-report, webhook, webhooks |
 | `status-reasons` |  |
 | `storage` | add, buckets, builtin, delete, destinations, list, providers, test |
-| `summary` | backup-status, backups, backups-fleet, build-farm, changes, cloud, cloud-resources, cloudflare, expiring-certs, findings, go-live, home, host-readiness, mobile, observability, pipelines, security, sleep, slo, storage, usage |
+| `summary` | app-login-create, app-login-delete, backup-status, backups, backups-fleet, build-farm, changes, client-capabilities, cloud, cloud-resources, cloudflare, connect-info, csp-reports, digitalocean-oauth, existing-databases, expiring-certs, findings, go-live, home, host-readiness, mobile, node-inventory, node-profile, observability, pipelines, security, session-policy-impact, sleep, slo, snmp-history, storage, usage |
 | `supply-chain` | gate, search |
 | `swap` |  |
-| `system` | address, cli-console-commands, cli-console-session, db-space, disk, dr-key-create, endpoints, engine, health, integrity, local-mode, local-mode-reset, mirrors, mode-suggestion, networks, private-access-apply, processes, restart, slow-statements, ups |
+| `system` | address, cli-console-commands, cli-console-session, db-space, disk, dr-key-create, endpoints, engine, health, integrity, local-mode, local-mode-reset, mac-readiness, mirrors, mode-suggestion, mqtt, networks, outages, private-access-apply, processes, provider-status, proxmox, restart, slow-statements, syslog, truenas, unraid, ups, wallboards |
 | `system-prune` |  |
 | `tags` | apps, create, databases, delete, list, rename |
 | `tailscale` | connect, disconnect, pause, serve, status, unserve |
 | `teams` | avatar, create, delete, events, invites, list, members, rename, roles, set-description, set-slug, show, transfer, use |
-| `templates` | compat, delete, deploy, get, install, list, login, proof, recent, service, show, sources, star, starred, unstar |
+| `templates` | compat, delete, deploy, get, install, list, login, proof, recent, reconfigure, service, show, sources, star, starred, unstar |
 | `theme` | list, preview, set, show, sync |
-| `tokens` | cleanup, create, list, ls, mint, networks, prune, revoke, scrape, unused |
+| `tokens` | cleanup, confirm, create, list, ls, mint, networks, prune, revoke, scrape, unused |
 | `traffic` |  |
 | `tui` |  |
 | `unused` |  |
@@ -248,7 +254,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `vault` | disconnect, get, rotate-credential, set |
 | `version` |  |
 | `views` | apply, delete, list, save |
-| `vm` | autostart, destroy, docker-context, export, init, login, logs, recheck, recover, recreate, reset, restart, set, share, shell, start, status, stop, token, uninstall, upgrade, watch |
+| `vm` | autostart, destroy, docker-context, export, init, login, logs, recheck, reclaim, recover, recreate, reset, restart, set, share, shell, start, status, stop, token, uninstall, upgrade, watch |
 | `volumes-orphaned` |  |
 | `volumes-orphaned-cleanup` |  |
 | `webhooks` | deliveries |
@@ -280,7 +286,7 @@ Login pins the server. `auth login` prints the server's name and fingerprint (co
 
 Manage more than one control plane with named profiles: `levelrail-cli auth login --profile staging`, then `--profile staging` on any command. `levelrail-cli profile list` shows them.
 
-Sign-in reuses what already works. `auth login` first checks the profile's saved or env token with one cheap call; if the server accepts it, it stops (no new session, no approval) and `--force` signs in again. A password login stores the trusted-device cookie the server issued, when it issued one, in the profile (mode 0600). A repeat login from this machine skips new-device approval only when the server issued that cookie (dashboard approval, first-login trust or MFA remember device) and the server is the one the profile is pinned to; signing in to another server clears it. Credentials (a saved token, a `--token` value, `APP_API_TOKEN` or `LEVELRAIL_TOKEN`, and a password) are only sent to an address you saved or typed. A repo pointer `api_url` is used only when it equals the address of a saved profile, and that profile's server pin applies; any other pointer address is refused with the two ways forward: pass `--api-url` for one command, or save it with `auth login --api-url`. The first-run sign-in shows a pointer-only address and asks you to type yes; without a terminal it refuses. `--api-url`, `APP_API_URL` and `LEVELRAIL_API_URL` always win. The pointer accepts https, and plain http only for localhost, 127.0.0.1 and ::1. Login ends its throwaway session once the token is minted. A new machine, or a device the server issued no cookie for, still needs approval.
+Sign-in reuses what already works. `auth login` first checks the profile's saved or env token with one cheap call; if the server accepts it, it stops (no new session, no approval) and `--force` signs in again. An environment token is not reused when you pass `--api-url`. A password login stores the trusted-device cookie the server issued, when it issued one, in the profile (mode 0600). A repeat login from this machine skips new-device approval only when the server issued that cookie (dashboard approval, first-login trust or MFA remember device) and the server is the one the profile is pinned to; signing in to another server clears it. Credentials (a saved token, a `--token` value, `APP_API_TOKEN` or `LEVELRAIL_TOKEN`, and a password) are only sent to an address you saved or typed. A repo pointer `api_url` is used only when it equals the address of a saved profile, and that profile's server pin applies; any other pointer address is refused with the two ways forward: pass `--api-url` for one command, or save it with `auth login --api-url`. The first-run sign-in shows a pointer-only address and asks you to type yes; without a terminal it refuses. `--api-url`, `APP_API_URL` and `LEVELRAIL_API_URL` always win. The pointer accepts https, and plain http only for localhost, 127.0.0.1 and ::1. Login ends its throwaway session once the token is minted. A new machine, or a device the server issued no cookie for, still needs approval.
 
 `levelrail-cli whoami [--json]` shows the profile and where its name came from, API URL, identity, scope, expiry and whether the server accepted the login just now. It exits non-zero when nothing is usable and prints the exact command a person must run. The profile is picked by `--profile`, then `APP_PROFILE`, then a `.levelrail/profile` file found by walking up from the current directory (profile name and API URL only, written by `init --profile NAME`), then `default`. With no terminal (agents, CI) a missing login never starts a prompt: it exits non-zero and names the command. A warning goes to stderr, once per run, when the saved token expires within `APP_EXPIRY_WARN_WINDOW` (a Go duration, default 168h).
 

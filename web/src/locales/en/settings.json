@@ -1773,18 +1773,30 @@
         "note": "No root or admin rights needed, it installs for your user only.",
         "alias": "{{cliName}} is the short name. {{cliLongName}} works too."
       },
-      "point": {
-        "title": "Point it at this server",
-        "body": "Set this once per shell or in your shell profile. Every command talks to that address, and defaults to localhost otherwise."
-      },
-      "login": {
-        "title": "Log in",
-        "body": "Opens a code here to approve, the same flow gh auth login and aws sso login use: no SSH key, no server port to open. Approval needs a signed-in dashboard session, so it inherits that session's 2FA or passkey."
+      "connect": {
+        "title": "Connect it to this server",
+        "body": "Opens a code to approve here. It signs in with read access; add --access deploy or --access full for more."
       }
     },
     "setup": {
-      "toggle": "Set up the CLI on a new machine",
+      "toggle": "Connect a computer",
       "hint": "Already have the CLI? Start the device login there and approve the code above. These steps are only for a fresh machine."
+    },
+    "connect": {
+      "title": "Check the server identity",
+      "summary": "Compare these with what your computer prints",
+      "unset": "No dashboard address is set, so this is the address you are using now. Set it under Settings, Ingress so other computers get a lasting one.",
+      "address": "Address",
+      "certificate": "Certificate",
+      "certFingerprint": "Certificate SHA-256",
+      "state": {
+        "public": "Publicly trusted",
+        "internal": "Internal, confirm the fingerprint",
+        "plain_http": "Plain HTTP, not encrypted",
+        "unverified": "Could not be checked from this server"
+      },
+      "qrLabel": "QR code of the server address",
+      "note": "Check that your computer prints the same values. The QR code holds only the address."
     }
   },
   "accountPage": {
@@ -1910,6 +1922,10 @@
       "new": "New password",
       "confirm": "Confirm new password",
       "tooShort": "New password must be at least {{min}} characters",
+      "tokensBody": "These API and device tokens keep working after a password change. Revoke any you do not recognize or need.",
+      "tokensRevoke": "Revoke all",
+      "tokensKeep": "Keep them",
+      "tokensRevoked": "Tokens revoked",
       "mismatch": "Passwords do not match",
       "changed": "Password changed",
       "changedBody": "Your other sessions have been signed out. This one stays signed in.",

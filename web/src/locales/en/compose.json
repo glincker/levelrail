@@ -97,7 +97,10 @@
     "submit": "Install",
     "working": "Installing...",
     "success": "Installed {{app}}",
-    "requiredMissing": "{{field}} is required"
+    "requiredMissing": "{{field}} is required",
+    "existingDatabase": "Database",
+    "bundledDatabase": "Bundled with the template",
+    "existingDatabaseHint": "A running database gets a new login and database for this app."
   },
   "publishedPortError": {
     "published_port_invalid": "Use HOST:CONTAINER with an optional /udp, for example 51820:51820/udp. Each host port and protocol can appear once.",
@@ -231,7 +234,8 @@
     "stopTitle": "Stop {{service}}?",
     "stopDescription": "The service stays off until you start it again.",
     "stopDependents": "These services depend on it: {{names}}",
-    "stopConfirm": "Stop service"
+    "stopConfirm": "Stop service",
+    "shell": "Shell and commands"
   },
   "rollbackDiff": {
     "tooLarge": "The changes are too large to compare here",
@@ -291,5 +295,100 @@
     "review": "Review changes",
     "deploy": "Deploy changes",
     "done": "Compose file deployed"
+  },
+  "updates": {
+    "title": "Image updates",
+    "description": "Newer images per service. Applying deploys a new revision you can roll back.",
+    "check": "Check for updates",
+    "checking": "Checking",
+    "apply": "Update selected ({{n}})",
+    "applied": "Updates deployed",
+    "gitManaged": "This stack deploys from git, so the next push replaces an applied update.",
+    "notChecked": "Not checked: {{reason}}",
+    "newTag": "{{tag}} available",
+    "newImage": "Same tag, new image",
+    "current": "Up to date",
+    "nextMajor": "Major {{tag}} exists",
+    "changelog": "Changelog",
+    "auto": "Update automatically",
+    "windowCron": "Window opens (cron, UTC)",
+    "windowMinutes": "Window length (minutes)",
+    "save": "Save",
+    "saved": "Update setting saved",
+    "lastRun": "Last run: {{result}}"
+  },
+  "clone": {
+    "open": "Clone stack",
+    "title": "Clone {{app}}",
+    "description": "Deploys a copy of the latest compose file under a new name.",
+    "name": "New stack name",
+    "suffix": "Domain suffix (empty drops domains)",
+    "copySecrets": "Copy variables, secrets and generated passwords",
+    "copyData": "Copy volume data",
+    "services": "Services",
+    "volumes": "Volumes",
+    "domains": "Domains",
+    "dropped": "not copied",
+    "variablesLeft": "Values not copied: {{names}}",
+    "preview": "Preview",
+    "submit": "Clone",
+    "cloning": "Cloning",
+    "done": "Open {{app}}"
+  },
+  "sizes": {
+    "title": "Service sizes",
+    "description": "Memory, CPU and replicas set here survive redeploys. Empty uses the compose file.",
+    "memory": "Memory (MiB)",
+    "cpus": "CPUs",
+    "replicas": "Replicas",
+    "unlimited": "unlimited",
+    "differs": "Differs from file",
+    "save": "Save",
+    "reset": "Use file values",
+    "saved": "Size saved"
+  },
+  "shell": {
+    "title": "{{service}}: shell and commands"
+  },
+  "move": {
+    "cancel": "Cancel move",
+    "open": "Move stack",
+    "title": "Move {{app}}",
+    "description": "Stops the stack, copies its volumes, starts it on the other server and puts it back if a check fails. The source volumes are kept.",
+    "target": "Target server",
+    "pick": "Choose a server",
+    "volumes": "{{n}} volumes",
+    "alreadyThere": "Every service is already on that server.",
+    "submit": "Move",
+    "status": {
+      "running": "Moving",
+      "done": "Last move finished",
+      "reverted": "Last move was reverted",
+      "failed": "Last move failed and could not be reverted"
+    }
+  },
+  "reconfigure": {
+    "open": "Change settings",
+    "title": "Settings of {{app}}",
+    "description": "The install form, filled in. Only the lines you change are rewritten.",
+    "handEdited": "Edited by hand in the compose file",
+    "keep": "Leave empty to keep the current value",
+    "domain": "Domain for {{service}}",
+    "applied": "Settings applied",
+    "noChange": "Nothing to change",
+    "kept": "Your edit at {{path}} was kept",
+    "preview": "Show changes",
+    "apply": "Apply"
+  },
+  "dbLinks": {
+    "title": "Database links",
+    "relink": "Connect the copy to the same databases",
+    "action": {
+      "relink": "connects to the same database",
+      "skip": "not connected, it uses its own login",
+      "keep": "keeps working",
+      "reachable_over_mesh": "reaches it over the private network",
+      "move_database": "move this database to the target server too"
+    }
   }
 }

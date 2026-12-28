@@ -44,6 +44,7 @@ const (
 	EventTokensDelete               = "tokens.delete"
 	EventTokensExpired              = "tokens.expired"
 	EventTokensExpiring             = "tokens.expiring"
+	EventTokensNewSource            = "tokens.new_source"
 	EventTokensRotated              = "tokens.rotated"
 	EventUsersCreate                = "users.create"
 	EventUsersDelete                = "users.delete"
@@ -92,6 +93,7 @@ var EventTypes = []string{
 	EventTokensDelete,
 	EventTokensExpired,
 	EventTokensExpiring,
+	EventTokensNewSource,
 	EventTokensRotated,
 	EventUsersCreate,
 	EventUsersDelete,

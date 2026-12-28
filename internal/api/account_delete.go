@@ -149,10 +149,18 @@ func (rt *Router) deleteUserAndTrust(r *http.Request, userID string) error {
 		return err
 	}
 	rt.dropCloudGrantsFor(ctx, store.CloudPrincipalUser, userID)
+	rt.dropPushSubscriptions(ctx, userID)
 	rt.sessions.revokeAll(userID)
 	rt.revokeTrustedDevices(ctx, r, anonymousSignIn(userID), userID, "user_deleted")
 	rt.retireSignInRequests(ctx, r, userID, "user_deleted")
 	return nil
+}
+
+// dropPushSubscriptions only logs a failure: a push row must never keep a session alive.
+func (rt *Router) dropPushSubscriptions(ctx context.Context, userID string) {
+	if err := rt.pushSubscriptions.DeletePushSubscriptionsForUser(ctx, userID); err != nil {
+		rt.logger.Warn("api: delete push subscriptions failed", slog.String("user_id", userID), slog.String("error", err.Error()))
+	}
 }
 
 // soleOwnedTeams finds teams the user alone owns that still have other members or projects.

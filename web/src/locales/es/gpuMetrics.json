@@ -1,0 +1,13 @@
+{
+  "title": "GPU",
+  "metric": {
+    "host_gpu_util_percent": "Uso (%)",
+    "host_gpu_vram_percent": "Memoria usada (%)",
+    "host_gpu_temp_celsius": "Temperatura (°C)"
+  },
+  "warn": {
+    "host_gpu_vram_percent": "Memoria de GPU al {{threshold}} % o más, los modelos pueden no cargar",
+    "host_gpu_temp_celsius": "{{threshold}} °C o más, revisa la refrigeración"
+  },
+  "holds": "{{name}} ocupa {{mib}} MiB"
+}

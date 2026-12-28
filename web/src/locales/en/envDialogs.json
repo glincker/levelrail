@@ -24,6 +24,8 @@
     "secretVars_other": "{{count}} secret env vars",
     "scheduledTasks_one": "{{count}} scheduled task",
     "scheduledTasks_other": "{{count}} scheduled tasks",
+    "armTasks": "Run scheduled tasks in the new environment",
+    "armTasksHint": "Left off, they are copied paused.",
     "appNewName": "New name for {{app}}",
     "appDomains": "Domains for {{app}}",
     "domainsPlaceholder": "new domains, comma-separated",

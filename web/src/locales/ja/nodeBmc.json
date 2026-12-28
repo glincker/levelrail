@@ -1,0 +1,20 @@
+{
+  "title": "管理コントローラー（BMC）",
+  "connect": "BMC を接続",
+  "url": "BMC アドレス（https）",
+  "username": "ユーザー名",
+  "password": "パスワード",
+  "fingerprint": "証明書のフィンガープリント（任意）",
+  "fingerprintHint": "BMC は自己署名証明書が一般的です。エラーに表示されたフィンガープリントを実機で確認して貼り付けてください。",
+  "disconnect": "接続解除",
+  "disconnectConfirm": "このコントローラーと認証情報を削除しますか？",
+  "power": "電源: {{state}}、状態: {{health}}",
+  "on": "電源オン",
+  "cycle": "電源の再投入",
+  "confirmTitle": "電源を変更しますか？",
+  "confirm": "物理マシンの電源を切るか入れます。実行中の作業が失われる可能性があります。",
+  "events": "イベントログ",
+  "sensors": "センサー",
+  "noEvents": "イベントはありません",
+  "nodeName": "ノード名"
+}

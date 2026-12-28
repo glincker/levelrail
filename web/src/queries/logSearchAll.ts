@@ -7,7 +7,7 @@ import { useApiMutation } from './useApiMutation'
 
 export interface AllLogEntry extends LogEntry {
   app: string
-  source: 'app' | 'node' | 'hub'
+  source: 'app' | 'node' | 'hub' | 'syslog'
 }
 
 export interface AllLogSearchResponse {

@@ -42,6 +42,7 @@ export const EventType = {
   TokensDelete: "tokens.delete",
   TokensExpired: "tokens.expired",
   TokensExpiring: "tokens.expiring",
+  TokensNewSource: "tokens.new_source",
   TokensRotated: "tokens.rotated",
   UsersCreate: "users.create",
   UsersDelete: "users.delete",

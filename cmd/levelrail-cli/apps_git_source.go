@@ -54,6 +54,8 @@ func runAppsGitSource(prog string, args []string, stdout, stderr io.Writer, look
 		return runAppsGitSourceCompose(prog, args[1:], stdout, stderr, lookupEnv)
 	case "compose-deploy":
 		return runAppsGitSourceComposeDeploy(prog, args[1:], stdout, stderr, lookupEnv)
+	case "build-args":
+		return runAppsGitSourceBuildArgs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy":
 		return runAppsGitSourceDeploy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete", "disconnect":

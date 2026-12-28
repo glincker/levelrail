@@ -21,23 +21,24 @@ import { DomainMaintenanceForm } from './domains/DomainMaintenanceForm'
 import { EnableMaintenanceDialog } from './maintenance/EnableMaintenanceDialog'
 import { useDomainEnforcement } from '../hooks/useDomainEnforcement'
 import { isEnforced } from '../lib/domainEnforcement'
+import { formatDateTime } from '@/lib/formatDate'
 
 function MaintenanceSummary({ m }: { m: DomainMaintenance }) {
-  const { t, i18n } = useTranslation('domains')
+  const { t } = useTranslation('domains')
   const bypass = m.bypass?.length ?? 0
   return (
     <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
       {m.until ? (
         <li>
           {t('maintenance.ends', {
-            date: new Date(m.until).toLocaleString(i18n.language),
+            date: formatDateTime(m.until),
           })}
         </li>
       ) : null}
       {m.auto_off_at && !m.until ? (
         <li>
           {t('maintenance.autoOffAt', {
-            date: new Date(m.auto_off_at).toLocaleString(i18n.language),
+            date: formatDateTime(m.auto_off_at),
           })}
         </li>
       ) : null}

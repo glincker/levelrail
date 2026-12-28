@@ -1,0 +1,17 @@
+{
+  "title": "磁盘和网络",
+  "metric": {
+    "host_disk_busy_percent": "磁盘繁忙 (%)",
+    "host_disk_latency_ms": "磁盘延迟 (ms)",
+    "host_net_link_mbps": "链路速率 (Mbit/s)",
+    "host_net_errors_per_sec": "每秒网卡错误数",
+    "host_net_drops_per_sec": "每秒丢包数"
+  },
+  "warn": {
+    "host_disk_busy_percent": "连续 15 分钟达到或超过 {{threshold}}%",
+    "host_disk_latency_ms": "连续 15 分钟达到或超过 {{threshold}} ms",
+    "host_net_link_mbps": "低于 {{threshold}} Mbit/s,请检查网线和交换机端口",
+    "host_net_errors_per_sec": "每秒达到或超过 {{threshold}}",
+    "host_net_drops_per_sec": "每秒达到或超过 {{threshold}}"
+  }
+}

@@ -6,6 +6,8 @@ description: Point a client at your own control plane, check it is reachable, co
 
 Every Levelrail instance serves its own REST API under `/api/v1`. There is no hosted API: you call the control plane you installed, and every request is authenticated with an API token. This guide makes the first calls. For the full route list, see the [API reference](/api-reference).
 
+Building an app against this API? Read [Client compatibility](/client-compatibility) for how to check what a server supports.
+
 ## Prerequisites
 
 - **A control plane URL.** The address of your instance, for example `https://control-plane.example.com`.

@@ -99,6 +99,26 @@ func TestTeamInvites_ClaimOnce(t *testing.T) {
 	}
 }
 
+func TestTeamInvites_ClaimWriteRechecksTokenAndExpiry(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	now := time.Now()
+	inv := TeamInvite{ID: "i1", TeamID: DefaultTeamID, Role: TeamRoleViewer, TokenHash: "new-hash", CreatedAt: now, ExpiresAt: now.Add(time.Hour)}
+	if err := db.CreateTeamInvite(ctx, inv); err != nil {
+		t.Fatal(err)
+	}
+	// The claim read the invite before a resend replaced its token.
+	if err := db.markTeamInviteAccepted(ctx, "i1", "old-hash", "u1", now); !errors.Is(err, ErrTeamInviteInvalid) {
+		t.Errorf("stale token = %v, want ErrTeamInviteInvalid", err)
+	}
+	if err := db.markTeamInviteAccepted(ctx, "i1", "new-hash", "u1", now.Add(2*time.Hour)); !errors.Is(err, ErrTeamInviteInvalid) {
+		t.Errorf("expired = %v, want ErrTeamInviteInvalid", err)
+	}
+	if err := db.markTeamInviteAccepted(ctx, "i1", "new-hash", "u1", now); err != nil {
+		t.Errorf("valid claim = %v", err)
+	}
+}
+
 func TestResourceOwner_DefaultsToDefaultTeam(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()

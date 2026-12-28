@@ -1,0 +1,10 @@
+{
+  "title": "Kernel-Fehler",
+  "kind": {
+    "oom_kill": "Wegen Speichermangel beendet",
+    "disk_error": "Festplattenfehler",
+    "read_only_remount": "Dateisystem nur noch lesbar"
+  },
+  "seen_one": "{{count}}-mal gesehen",
+  "seen_other": "{{count}}-mal gesehen"
+}

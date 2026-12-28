@@ -20,4 +20,5 @@ func (rt *Router) registerOnCallRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/oncall/schedules/{id}/overrides", rt.requireAbility(AbilityWrite, rt.handleAddOnCallOverride))
 	// Removes one on-call override.
 	mux.HandleFunc("DELETE /api/v1/oncall/schedules/{id}/overrides/{override_id}", rt.requireAbility(AbilityWrite, rt.handleDeleteOnCallOverride))
+	rt.registerHostFixRoutes(mux)
 }

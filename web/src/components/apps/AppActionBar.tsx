@@ -50,6 +50,8 @@ import { CopyAsCommand } from '../CopyAsCommand'
 import { useIacExportDialog } from '../useIacExportDialog'
 import { IacImportPreview } from '../IacImportPreview'
 import { ExportToGitDialog } from './ExportToGitDialog'
+import { RenameAppDialog } from './RenameAppDialog'
+import { useCopyAgentContext } from '@/hooks/useCopyAgentContext'
 import { downloadAppCompose } from '../../queries/appCompose'
 import PublishDialog from '../tunnelPublish/PublishDialog'
 import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
@@ -80,6 +82,8 @@ export function AppActionBar({
   const [publishOpen, setPublishOpen] = useState(false)
   const { t: tp } = useTranslation('tunnelPublish')
   const [cloneOpen, setCloneOpen] = useState(false)
+  const [renameOpen, setRenameOpen] = useState(false)
+  const { t: th } = useTranslation('hostFixes')
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [linkOpen, setLinkOpen] = useState(false)
   const [accessOpen, setAccessOpen] = useState(false)
@@ -90,6 +94,8 @@ export function AppActionBar({
   const inMaintenance = useAppInMaintenance(app.name)
   const { t: ts } = useTranslation('settingsIac')
   const publishLockItem = usePublishLockMenuItem(app.name)
+  const agentContext = useCopyAgentContext(app.name)
+  const { t: to } = useTranslation('appOverview')
   const exportDialog = useIacExportDialog('app', app.name)
   const [importOpen, setImportOpen] = useState(false)
   const [gitExportOpen, setGitExportOpen] = useState(false)
@@ -278,6 +284,14 @@ export function AppActionBar({
               setCloneOpen(true)
             },
           },
+          {
+            id: 'rename',
+            label: th('rename.open'),
+            icon: <CopyGlassIcon size="1.4em" />,
+            onSelect: () => {
+              setRenameOpen(true)
+            },
+          },
           ...(hasTemplateAccess(app)
             ? [
                 {
@@ -303,6 +317,13 @@ export function AppActionBar({
               ]
             : []),
           ...(publishLockItem ? [publishLockItem] : []),
+          {
+            id: 'agent-context',
+            label: to('agentContext.copy'),
+            icon: <CopyGlassIcon size="1.4em" />,
+            disabled: agentContext.pending,
+            onSelect: agentContext.copy,
+          },
           {
             id: 'export-code',
             label: ts('iacExport.button'),
@@ -375,6 +396,9 @@ export function AppActionBar({
           hideTrigger: true,
         }}
       />
+      {renameOpen ? (
+        <RenameAppDialog appName={app.name} open onOpenChange={setRenameOpen} />
+      ) : null}
       <CloneAppDialog
         name={app.name}
         control={{

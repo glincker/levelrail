@@ -1,0 +1,26 @@
+{
+  "title": "Backups",
+  "description": "Os dumps são feitos pelo servidor e armazenados em um destino de backup. Um teste de restauração carrega um deles em um banco descartável. Nada é gravado de volta na origem.",
+  "noTargets": "Adicione primeiro um destino de backup.",
+  "target": "Destino de backup",
+  "schedule": "Agendamento (cron)",
+  "keep": "Manter (0 mantém todos)",
+  "save": "Salvar agendamento",
+  "saved": "Agendamento de backup salvo.",
+  "runNow": "Fazer backup agora",
+  "started": "Backup iniciado.",
+  "remove": "Remover agendamento",
+  "testRestore": "Testar restauração",
+  "noRuns": "Nenhum backup ainda.",
+  "status": {
+    "running": "Em andamento",
+    "succeeded": "Concluído",
+    "failed": "Falhou"
+  },
+  "test": {
+    "running": "Teste de restauração em andamento",
+    "passed": "Teste de restauração aprovado",
+    "failed": "Teste de restauração falhou"
+  },
+  "paused": "Pausado"
+}

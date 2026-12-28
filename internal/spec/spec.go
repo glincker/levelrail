@@ -464,6 +464,7 @@ const (
 	EngineTypesense   = "typesense"
 	EngineMemcached   = "memcached"
 	EngineNATS        = "nats"
+	EngineRabbitMQ    = "rabbitmq"
 )
 
 // Database is one entry under databases:.

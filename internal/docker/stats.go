@@ -6,7 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ContainerStats is one point-in-time resource usage snapshot, trimmed
@@ -57,7 +58,7 @@ type StatsInspector interface {
 // unlike the streaming variant which is built for a
 // live-updating `docker stats`-style display instead.
 func (c *Client) Stats(ctx context.Context, containerID string) (ContainerStats, error) {
-	reader, err := c.cli.ContainerStatsOneShot(ctx, containerID)
+	reader, err := c.cli.ContainerStats(ctx, containerID, dockerclient.ContainerStatsOptions{})
 	if err != nil {
 		return ContainerStats{}, fmt.Errorf("docker: stats %s: %w", containerID, err)
 	}

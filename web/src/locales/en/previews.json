@@ -1,4 +1,28 @@
 {
+  "replayLive": {
+    "button": "Replay live traffic",
+    "title": "Replay against PR #{{number}}",
+    "description": "Sends recently captured GET requests to the live app and to the preview, without visitor sign-in. Start a request capture on the app first.",
+    "run": "Run comparison",
+    "summary": "{{differs}} of {{total}} requests differ",
+    "row": "Live {{live}} in {{liveMs}} ms, preview {{preview}} in {{previewMs}} ms"
+  },
+  "reset": {
+    "button": "Reset data",
+    "title": "Reset data for PR #{{number}}?",
+    "description": "This preview's own database is deleted, then created and seeded again. The URL and variables stay. Production is not touched.",
+    "started": "Resetting preview data",
+    "error": "Could not reset the data"
+  },
+  "queue": {
+    "title": "Waiting for a slot",
+    "entry": "{{position}}. PR #{{number}} ({{branch}})"
+  },
+  "idleSavings": {
+    "asleep": "{{asleep}} of {{total}} previews asleep.",
+    "freed": "{{size}} of memory freed now.",
+    "week": "{{hours}} GiB hours saved in 7 days."
+  },
   "title": "Previews",
   "age": "Created",
   "extend": {

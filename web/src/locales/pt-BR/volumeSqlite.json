@@ -1,0 +1,11 @@
+{
+  "scan": "Procurar bancos SQLite",
+  "scanning": "Procurando...",
+  "none": "Nenhum banco SQLite neste volume.",
+  "safe": "{{path}} é copiado com o backup próprio do SQLite.",
+  "unsafe": "Este volume contém {{path}}. Uma cópia simples do arquivo pode ficar corrompida.",
+  "use": "Fazer backup com segurança",
+  "needSchedule": "Salve primeiro um agendamento de backup e depois escolha este banco.",
+  "truncated": "A busca parou antes do fim, pode haver mais.",
+  "failed": "Não foi possível verificar este volume."
+}

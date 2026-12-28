@@ -13,6 +13,7 @@ import {
 } from '../../lib/deploySuggestionDismissal'
 import { useSetPreviewEnabled } from '../../queries/previewEnvironments'
 import type { DeploySuggestion } from '../../queries/gitSourceCommits'
+import { HealthDetect } from './HealthDetect'
 
 function copyKey(
   s: DeploySuggestion,
@@ -91,6 +92,9 @@ export function DeploySuggestions({
 
   return (
     <section aria-label={t('suggestions.title')} className="space-y-2">
+      {visible.some((s) => s.action.type === 'open_health_settings') ? (
+        <HealthDetect appName={appName} />
+      ) : null}
       {visible.map((s) => (
         <Suggestion
           key={dismissalKey(s)}

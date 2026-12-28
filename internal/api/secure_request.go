@@ -66,6 +66,31 @@ func isLoopbackName(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
+// hostSessionCookieName cannot be planted by a sibling subdomain; browsers only
+// accept it from this exact host over HTTPS.
+const hostSessionCookieName = "__Host-" + sessionCookieName
+
+// hostSessionCookieMiddleware lets every reader keep asking for sessionCookieName:
+// the prefixed cookie replaces any unprefixed one, which alone still works.
+func hostSessionCookieMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host, err := r.Cookie(hostSessionCookieName)
+		if err != nil || host.Value == "" {
+			next.ServeHTTP(w, r)
+			return
+		}
+		out := r.Clone(r.Context())
+		out.Header.Del("Cookie")
+		for _, c := range r.Cookies() {
+			if c.Name != sessionCookieName && c.Name != hostSessionCookieName {
+				out.AddCookie(c)
+			}
+		}
+		out.AddCookie(&http.Cookie{Name: sessionCookieName, Value: host.Value}) //nolint:gosec // request cookie, not a response Set-Cookie
+		next.ServeHTTP(w, out)
+	})
+}
+
 // setSessionCookie writes the session cookie; an empty token clears it.
 func setSessionCookie(w http.ResponseWriter, r *http.Request, token string, expires time.Time) {
 	c := &http.Cookie{ //nolint:gosec // Secure follows the transport, see requestIsHTTPS
@@ -78,8 +103,20 @@ func setSessionCookie(w http.ResponseWriter, r *http.Request, token string, expi
 	}
 	if token == "" {
 		c.MaxAge = -1
+		if c.Secure {
+			host := *c //nolint:gosec // copy of c, which sets HttpOnly and SameSite, and Secure is true in this branch
+			host.Name = hostSessionCookieName
+			http.SetCookie(w, &host) // NOSONAR: Secure is set in this branch
+		}
 	} else {
 		c.Expires = expires
+		if c.Secure {
+			c.Name = hostSessionCookieName
+		}
 	}
 	http.SetCookie(w, c) // NOSONAR: Secure is set whenever the client connection is HTTPS, see requestIsHTTPS
+	if !c.Secure {
+		// A leftover prefixed cookie would win over the one just written.
+		http.SetCookie(w, &http.Cookie{Name: hostSessionCookieName, Path: "/", MaxAge: -1, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode})
+	}
 }

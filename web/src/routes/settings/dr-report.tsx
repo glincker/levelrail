@@ -2,7 +2,6 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
 import {
   ClipboardListGlassIcon,
   PlayGlassIcon,
@@ -13,17 +12,23 @@ import { PageHeader } from '@/components/shell/PageHeader'
 import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { Banner } from '@/components/ui/banner'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import {
+  rehydrateStepUp,
+  useRehydrateCancel,
   useRehydratePlan,
   useRehydrateReport,
   useRehydrateRun,
-  type RehydrateItem,
   type RehydrateReport,
+  type RehydrateRunInput,
 } from '../../queries/rehydrate'
-import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ApiError } from '../../lib/apiError'
+import { StepUpDialog } from '../../components/env/StepUpDialog'
+import {
+  DataRecoveryRows,
+  type RowChoices,
+} from '../../components/recovery/DataRecoveryRows'
 
 export const Route = createFileRoute('/settings/dr-report')({
   component: DrReportPage,
@@ -40,28 +45,6 @@ function formatDuration(seconds: number): string {
   return `${Math.max(0, Math.floor(seconds / 60))}m`
 }
 
-function itemLabel(it: RehydrateItem): string {
-  if (it.kind === 'volume') return `${it.app ?? ''} / ${it.volume ?? ''}`
-  return it.database ?? it.id
-}
-
-function reasonLabel(reason: string, t: TFunction<'settings'>): string {
-  switch (reason) {
-    case 'no_backup':
-      return t('rehydrate.reason.no_backup')
-    case 'backup_too_old':
-      return t('rehydrate.reason.backup_too_old')
-    case 'already_restored':
-      return t('rehydrate.reason.already_restored')
-    case 'not_retried':
-      return t('rehydrate.reason.not_retried')
-    case 'engine_keeps_no_data':
-      return t('rehydrate.reason.engine_keeps_no_data')
-    default:
-      return reason
-  }
-}
-
 function DrReportPage() {
   const { t } = useTranslation('settings')
   const { t: ts } = useTranslation('settingsSections')
@@ -71,6 +54,13 @@ function DrReportPage() {
   const run = useRehydrateRun()
   const [allowStale, setAllowStale] = useState(false)
   const [confirming, setConfirming] = useState<'all' | 'failed' | null>(null)
+  const cancel = useRehydrateCancel()
+  const { t: tData } = useTranslation('dataRecovery')
+  const [choices, setChoices] = useState<RowChoices>({
+    skip: [],
+    overwrite: [],
+  })
+  const [pending, setPending] = useState<RehydrateRunInput | null>(null)
 
   // The live run wins over a stale dry run so progress is never hidden.
   const report: RehydrateReport | null | undefined =
@@ -81,19 +71,35 @@ function DrReportPage() {
       ? saved.summary.failed + saved.summary.blocked
       : 0
 
-  const onRun = () => {
-    run.mutate(
-      { allowStale, onlyFailed: confirming === 'failed' },
-      {
-        onSuccess: () => {
-          setConfirming(null)
-          // A leftover dry run would otherwise hide the finished report.
-          plan.reset()
-          toast.add({ title: t('rehydrate.started'), type: 'success' })
-        },
-        onError: (err) => toast.add({ title: err.message, type: 'error' }),
+  const start = (input: RehydrateRunInput) => {
+    run.mutate(input, {
+      onSuccess: () => {
+        setConfirming(null)
+        setPending(null)
+        // A leftover dry run would otherwise hide the finished report.
+        plan.reset()
+        toast.add({ title: t('rehydrate.started'), type: 'success' })
       },
-    )
+      onError: (err) => {
+        if (err instanceof ApiError && err.code === 'step_up_required') {
+          setPending(input)
+          return
+        }
+        setPending(null)
+        toast.add({ title: err.message, type: 'error' })
+      },
+    })
+  }
+
+  const chosen = (list: string[]) => (list.length > 0 ? list : undefined)
+
+  const onRun = () => {
+    start({
+      allowStale,
+      onlyFailed: confirming === 'failed',
+      skip: chosen(choices.skip),
+      overwrite: chosen(choices.overwrite),
+    })
   }
 
   return (
@@ -163,6 +169,25 @@ function DrReportPage() {
                   {t('rehydrate.retry', { count: retryCount })}
                 </Button>
               ) : null}
+              {running ? (
+                <Button
+                  variant="outline"
+                  disabled={cancel.isPending}
+                  onClick={() =>
+                    cancel.mutate(undefined, {
+                      onSuccess: () =>
+                        toast.add({
+                          title: tData('canceled_toast'),
+                          type: 'success',
+                        }),
+                      onError: (err) =>
+                        toast.add({ title: err.message, type: 'error' }),
+                    })
+                  }
+                >
+                  {tData('cancel')}
+                </Button>
+              ) : null}
               <Button
                 variant="ghost"
                 render={
@@ -197,7 +222,20 @@ function DrReportPage() {
         </SettingsSection>
 
         {isLoading ? null : report ? (
-          <ReportCard report={report} />
+          <ReportCard
+            report={report}
+            choices={choices}
+            onChoices={setChoices}
+            onRow={(id, action) =>
+              start({
+                allowStale,
+                onlyFailed: true,
+                items: action === 'retry' ? [id] : undefined,
+                skip: action === 'skip' ? [id] : chosen(choices.skip),
+                overwrite: chosen(choices.overwrite),
+              })
+            }
+          />
         ) : (
           <SettingsSection
             id="report"
@@ -213,11 +251,31 @@ function DrReportPage() {
           </SettingsSection>
         )}
       </SettingsPanelGrid>
+      <StepUpDialog
+        scope={pending ? rehydrateStepUp : null}
+        description={tData('stepUp')}
+        onVerified={() => {
+          if (pending) start(pending)
+        }}
+        onCancel={() => {
+          setPending(null)
+        }}
+      />
     </div>
   )
 }
 
-function ReportCard({ report }: { report: RehydrateReport }) {
+function ReportCard({
+  report,
+  choices,
+  onChoices,
+  onRow,
+}: {
+  report: RehydrateReport
+  choices: RowChoices
+  onChoices: (next: RowChoices) => void
+  onRow: (id: string, action: 'retry' | 'skip') => void
+}) {
   const { t } = useTranslation('settings')
   const { t: ts } = useTranslation('settingsSections')
   const s = report.summary
@@ -247,33 +305,13 @@ function ReportCard({ report }: { report: RehydrateReport }) {
             {t('rehydrate.noItems')}
           </p>
         ) : (
-          <ul className="divide-y divide-border">
-            {report.items.map((it) => (
-              <li
-                key={it.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
-              >
-                <div className="min-w-0">
-                  <TruncatedText
-                    as="p"
-                    text={itemLabel(it)}
-                    className="truncate font-medium"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    {t(`rehydrate.kind.${it.kind}`)}
-                    {it.backup
-                      ? ` · ${t('rehydrate.backupAge', { age: formatDuration(it.backup.age_seconds) })}`
-                      : ''}
-                    {it.reason ? ` · ${reasonLabel(it.reason, t)}` : ''}
-                    {it.error ? ` · ${it.error}` : ''}
-                  </p>
-                </div>
-                <Badge variant="outline">
-                  {t(`rehydrate.itemStatus.${it.status}`)}
-                </Badge>
-              </li>
-            ))}
-          </ul>
+          <DataRecoveryRows
+            report={report}
+            choices={choices}
+            onChoices={onChoices}
+            onRow={onRow}
+            formatDuration={formatDuration}
+          />
         )}
       </div>
     </SettingsSection>

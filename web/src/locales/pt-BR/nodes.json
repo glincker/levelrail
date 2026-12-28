@@ -827,7 +827,13 @@
       "mesh_port": "Porta da mesh",
       "firewall": "Firewall e grupo de segurança"
     },
-    "showCliFix": "Mostrar comando de CLI para corrigir"
+    "showCliFix": "Mostrar comando de CLI para corrigir",
+    "slow": {
+      "title": "Isso está demorando mais que o esperado",
+      "ran": "Confira se o comando foi executado no servidor e não mostrou nenhum erro.",
+      "reach": "Confira se o servidor consegue acessar o endereço do plano de controle que está no comando.",
+      "expired": "O token de entrada funciona uma vez e expira. Se não for mais válido, crie um novo comando."
+    }
   },
   "domains": {
     "title": "Capacidade por domínio de falha",
@@ -1577,5 +1583,9 @@
     "done": "Concluído",
     "failed": "Falhou: {{message}}",
     "close": "Fechar"
+  },
+  "remoteLimits": {
+    "title": "Alguns recursos funcionam apenas no servidor do plano de controle",
+    "body": "Neste servidor ainda não estão disponíveis: varredura e ações contra ameaças, revisão de logins, log de falhas do kernel, pools de armazenamento e scrub, autotestes de disco, expansão de disco, instalação do toolkit da NVIDIA e atualizações do Docker Engine. As opções do app sinal de parada, tty, logging, reserva de memória e cotas de CPU não são aplicadas aqui."
   }
 }

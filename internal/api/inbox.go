@@ -3,18 +3,23 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // InboxStore is the surface the notification inbox handlers need from alerting.DB.
 type InboxStore interface {
 	ListInbox(ctx context.Context, principal string, f alerting.InboxFilter) ([]alerting.InboxItem, error)
-	InboxUnreadCount(ctx context.Context, principal string) (int, error)
+	InboxUnreadCount(ctx context.Context, principal string, canSee func(alerting.HistoryEntry) bool) (int, error)
 	MarkInboxRead(ctx context.Context, principal string, ids []string) error
 	MarkAllInboxRead(ctx context.Context, principal string, now time.Time) error
 	GetInboxState(ctx context.Context, principal string) (alerting.InboxState, error)
@@ -39,6 +44,10 @@ type inboxItemResource struct {
 	// Repeats counts older identical items folded into this row.
 	Repeats   int      `json:"repeats,omitempty"`
 	RepeatIDs []string `json:"repeat_ids,omitempty"`
+	// Cursor is this item's position, sent back as after= to get only newer items.
+	Cursor string `json:"cursor"`
+	// NextCursor is set on the last item of a full page: before= (or after=) for the next one.
+	NextCursor string `json:"next_cursor,omitempty"`
 }
 
 type inboxPrefsResource struct {
@@ -126,6 +135,144 @@ func (rt *Router) inboxPrincipal(w http.ResponseWriter, r *http.Request) (string
 	return typ + ":" + id, true
 }
 
+// inboxVisibility reports which inbox rows the caller, keyed as principal, may read.
+func (rt *Router) inboxVisibility(r *http.Request, principal string) (func(alerting.HistoryEntry) bool, error) {
+	abilities, err := rt.callerAbilities(r)
+	if err != nil {
+		return nil, err
+	}
+	if rt.isInstanceAdmin(r, abilities) {
+		return func(alerting.HistoryEntry) bool { return true }, nil
+	}
+	return rt.inboxRowFilter(r, principal)
+}
+
+// inboxRowFilter judges each row by the resource it is about; a row about no single one is for instance admins.
+func (rt *Router) inboxRowFilter(r *http.Request, principal string) (func(alerting.HistoryEntry) bool, error) {
+	canSee, err := rt.scopeVisibility(r)
+	if err != nil {
+		return nil, err
+	}
+	return func(e alerting.HistoryEntry) bool {
+		if user, ok := strings.CutPrefix(e.ResourceID, "recovery:"); ok && e.RuleID == recoveryNudgeRuleID {
+			user, _, _ = strings.Cut(user, "@")
+			return principal == store.PrincipalTypeUser+":"+user
+		}
+		return canSee(historyScope(e))
+	}, nil
+}
+
+// historyScope is the resource a history row is about, empty for the server.
+func historyScope(e alerting.HistoryEntry) string {
+	// An old warning row can hold a database in App, so only its scope counts.
+	if e.Scope != "" || e.RuleKind == attentionInboxRuleKind {
+		return e.Scope
+	}
+	if e.App != "" {
+		return resourcePrefixApp + e.App
+	}
+	if db, ok := strings.CutPrefix(e.ResourceID, "database-branch:"); ok {
+		db, _, _ = strings.Cut(db, "@")
+		return resourcePrefixDatabase + db
+	}
+	return ""
+}
+
+const (
+	scopePrefixDomain = "domain:"
+	scopePrefixStack  = "stack:"
+)
+
+// scopeVisibility reports whether the caller can read the typed resource a warning is about.
+// The empty scope, an unknown type and a failed lookup are not readable.
+func (rt *Router) scopeVisibility(r *http.Request) (func(scope string) bool, error) {
+	ctx := r.Context()
+	canSeeApp, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		return nil, err
+	}
+	canSeeDB, err := rt.databaseVisibilityFilter(r)
+	if err != nil {
+		return nil, err
+	}
+	caller, err := rt.newRefCaller(r)
+	if err != nil {
+		return nil, err
+	}
+	owners := sync.OnceValue(func() map[string][]string {
+		m, err := rt.domainOwners(ctx)
+		if err != nil {
+			rt.logger.Warn("api: warning visibility: list domain owners failed", slog.String("error", err.Error()))
+		}
+		return m
+	})
+	return func(scope string) bool {
+		kind, name, ok := strings.Cut(scope, ":")
+		if !ok || name == "" {
+			return false
+		}
+		switch kind + ":" {
+		case resourcePrefixApp:
+			return canSeeApp(name)
+		case resourcePrefixDatabase:
+			return canSeeDB(name)
+		case scopePrefixDomain:
+			return slices.ContainsFunc(owners()[strings.ToLower(name)], canSeeApp)
+		case scopePrefixStack:
+			allowed, hidden, err := rt.authorizeResourceInEnvironment(ctx, caller.principalType, caller.principalID, caller.abilities, caller.policies, AbilityRead, scope)
+			if err != nil {
+				rt.logger.Warn("api: warning visibility: stack lookup failed", slog.String("error", err.Error()))
+			}
+			return err == nil && allowed && !hidden
+		}
+		return false
+	}, nil
+}
+
+// InboxVisibilityFor is inboxVisibility for work with no request, such as the daily digest. principal
+// is the inbox key. A token never counts as an instance admin here.
+func (rt *Router) InboxVisibilityFor(ctx context.Context, principal string) (func(alerting.HistoryEntry) bool, error) {
+	typ, id, _ := strings.Cut(principal, ":")
+	var abilities []string
+	switch typ {
+	case store.PrincipalTypeUser:
+		if err := rt.expireRoleGrantsCtx(ctx, id); err != nil {
+			return nil, fmt.Errorf("api: inbox visibility: expire role grants: %w", err)
+		}
+		user, err := rt.auth.GetUserByID(ctx, id)
+		if err != nil {
+			return nil, fmt.Errorf("api: inbox visibility: load user: %w", err)
+		}
+		abilities = user.Abilities
+	case store.PrincipalTypeToken:
+		var active bool
+		if abilities, _, active = rt.tokenStillActive(ctx, id); !active {
+			return nil, errors.New("api: inbox visibility: the token is no longer active")
+		}
+	}
+	if !hasAbility(abilities, AbilityRead) {
+		return nil, errors.New("api: inbox visibility: the principal can no longer read")
+	}
+	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, typ, id)
+	if err != nil {
+		return nil, fmt.Errorf("api: inbox visibility: list policies: %w", err)
+	}
+	teams, err := rt.principalTeamScope(ctx, typ, id)
+	if err != nil {
+		return nil, err
+	}
+	ctx = context.WithValue(ctx, readCallerKey{}, refCaller{principalType: typ, principalID: id, abilities: abilities, policies: policies})
+	ctx = context.WithValue(ctx, teamScopeKey{}, teams)
+	r, err := http.NewRequestWithContext(ctx, http.MethodGet, "/api/v1/inbox", nil)
+	if err != nil {
+		return nil, fmt.Errorf("api: inbox visibility: build request: %w", err)
+	}
+	if typ == store.PrincipalTypeUser && rt.isInstanceAdmin(r, abilities) {
+		return func(alerting.HistoryEntry) bool { return true }, nil
+	}
+	return rt.inboxRowFilter(r, principal)
+}
+
 func (rt *Router) handleListInbox(w http.ResponseWriter, r *http.Request) {
 	principal, ok := rt.inboxPrincipal(w, r)
 	if !ok {
@@ -141,33 +288,55 @@ func (rt *Router) handleListInbox(w http.ResponseWriter, r *http.Request) {
 		}
 		f.Limit = n
 	}
-	if v := q.Get("before"); v != "" {
-		t, err := time.Parse(time.RFC3339Nano, v)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, "before must be an RFC 3339 timestamp")
+	before, after := q.Get("before"), q.Get("after")
+	if before != "" && after != "" {
+		writeError(w, http.StatusBadRequest, "send before or after, not both")
+		return
+	}
+	if before != "" {
+		// A plain timestamp stays accepted from older clients.
+		if t, err := time.Parse(time.RFC3339Nano, before); err == nil {
+			f.Before = &alerting.InboxCursor{At: t}
+		} else if c, err := alerting.ParseInboxCursor(before); err == nil {
+			f.Before = &c
+		} else {
+			writeError(w, http.StatusBadRequest, "before must be a cursor or an RFC 3339 timestamp")
 			return
 		}
-		f.Before = &t
 	}
-	canSee, err := rt.appVisibilityFilter(r)
+	if after != "" {
+		c, err := alerting.ParseInboxCursor(after)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "after must be a cursor")
+			return
+		}
+		f.After = &c
+	}
+	canSee, err := rt.inboxVisibility(r, principal)
 	if err != nil {
 		rt.internalError(w, "api: list inbox: visibility", err)
 		return
 	}
+	f.CanSee = canSee
 	items, err := rt.inbox.ListInbox(r.Context(), principal, f)
 	if err != nil {
 		rt.internalError(w, "api: list inbox failed", err)
 		return
 	}
 	out := make([]inboxItemResource, 0, len(items))
+	rows := 0
 	for _, e := range items {
-		if e.App != "" && !canSee(e.App) {
+		rows += 1 + e.Repeats
+		if e.ResourceID == alerting.LogScopeResource && !rt.callerIsAdmin(r) {
 			continue
 		}
-		out = append(out, inboxItemResource{Read: e.Read, Resolved: e.Resolved, Runbook: e.Runbook, Repeats: e.Repeats, RepeatIDs: e.RepeatIDs, alertHistoryResource: alertHistoryResource{
+		out = append(out, inboxItemResource{Read: e.Read, Resolved: e.Resolved, Runbook: e.Runbook, Repeats: e.Repeats, RepeatIDs: e.RepeatIDs, Cursor: alerting.InboxCursor{At: e.At, ID: e.ID}.String(), alertHistoryResource: alertHistoryResource{
 			ID: e.ID, At: e.At.UTC(), RuleID: e.RuleID, RuleName: e.RuleName, RuleKind: e.RuleKind, ResourceID: e.ResourceID,
 			App: e.App, Node: e.Node, Severity: e.Severity, Event: e.Event, Outcome: e.Outcome, Detail: e.Detail,
 			SilenceID: e.SilenceID, ChannelID: e.ChannelID, Error: alerting.RedactDeliveryError(e.Error), Cert: certPayloadFrom(e.Cert)}})
+	}
+	if n := len(out); n > 0 && rows >= alerting.InboxPageSize(f.Limit) {
+		out[n-1].NextCursor = items[len(items)-1].Oldest.String()
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -177,7 +346,12 @@ func (rt *Router) handleInboxUnreadCount(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	n, err := rt.inbox.InboxUnreadCount(r.Context(), principal)
+	canSee, err := rt.inboxVisibility(r, principal)
+	if err != nil {
+		rt.internalError(w, "api: inbox unread count: visibility", err)
+		return
+	}
+	n, err := rt.inbox.InboxUnreadCount(r.Context(), principal, canSee)
 	if err != nil {
 		rt.internalError(w, "api: inbox unread count failed", err)
 		return

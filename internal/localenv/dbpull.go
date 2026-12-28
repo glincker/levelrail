@@ -71,8 +71,8 @@ var pullEngines = map[string]pullEngine{
 		env: func(db, pw string) []string {
 			return []string{"MYSQL_ROOT_PASSWORD=" + pw, "MYSQL_DATABASE=" + db}
 		},
-		ready: `mysqladmin ping --silent --protocol=tcp -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"`,
-		load:  `exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"`,
+		ready: `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysqladmin ping --silent --protocol=tcp -h127.0.0.1 -uroot`,
+		load:  `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql -uroot "$MYSQL_DATABASE"`,
 	},
 	"mariadb": {
 		port: "3306", scheme: "mysql", user: "root",
@@ -80,8 +80,8 @@ var pullEngines = map[string]pullEngine{
 		env: func(db, pw string) []string {
 			return []string{"MARIADB_ROOT_PASSWORD=" + pw, "MARIADB_DATABASE=" + db}
 		},
-		ready: `mariadb-admin ping --silent --protocol=tcp -h127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD"`,
-		load:  `exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"`,
+		ready: `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; mariadb-admin ping --silent --protocol=tcp -h127.0.0.1 -uroot`,
+		load:  `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb -uroot "$MARIADB_DATABASE"`,
 	},
 }
 

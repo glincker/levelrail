@@ -12,6 +12,22 @@ import (
 
 // agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
 var agentRefusedReads = routeSet(
+	"GET /api/v1/mobile/overview",
+	"GET /api/v1/overview",
+	// Siblings of these are refused too: history, config and run lists across apps.
+	"GET /api/v1/deployments/calendar",
+	"GET /api/v1/deployments/find",
+	"GET /api/v1/incidents/{id}/postmortem/issues",
+	"GET /api/v1/external-databases/{name}/backups",
+	"GET /api/v1/functions/{name}/previews",
+	"GET /api/v1/device-configs",
+	"GET /api/v1/device-configs/{id}/versions",
+	"GET /api/v1/release-groups",
+	"GET /api/v1/release-groups/{name}/runs",
+	"GET /api/v1/release-groups/{name}/runs/{id}",
+	"GET /api/v1/attention/history",
+	"GET /api/v1/network-devices/{id}/snmp",
+	"GET /api/v1/network-devices/{id}/snmp/history",
 	// These answer for apps, projects or people the agent was not given.
 	"GET /api/v1/dns/zones/{zone}/leftovers",
 	"GET /api/v1/images/keep",
@@ -300,6 +316,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/system/control-plane-dr/gameday",
 	"GET /api/v1/system/control-plane-dr/backups",
 	"GET /api/v1/system/control-plane-dr/restore-plan",
+	"GET /api/v1/docker/health",
 	"GET /api/v1/system/control-plane-health",
 	"GET /api/v1/system/disk/history",
 	"GET /api/v1/system/doctor/stream",
@@ -329,7 +346,6 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/domains/parked/retention",
 	"GET /api/v1/domains/{domain}/changes",
 	"GET /api/v1/health-presets",
-	"GET /api/v1/mobile/overview",
 	"GET /api/v1/oncall/schedules",
 	"GET /api/v1/oncall/schedules/{id}",
 	"GET /api/v1/preview-groups",
@@ -431,9 +447,9 @@ func (rt *Router) agentMayReachDatabase(r *http.Request, ability, name string) b
 	return reason == ""
 }
 
-// agentMayActOnApps applies the agent limits a direct root call to pattern would meet, once per app.
+// agentMayActOnApps applies the agent limits a direct call to pattern with ability would meet, once per app.
 // Callers that are not agents pass; a failed lookup refuses.
-func (rt *Router) agentMayActOnApps(r *http.Request, pattern string, apps ...string) (bool, error) {
+func (rt *Router) agentMayActOnApps(r *http.Request, ability, pattern string, apps ...string) (bool, error) {
 	rec, err := rt.callerTokenRecord(r)
 	if err != nil {
 		return false, fmt.Errorf("resolve caller token: %w", err)
@@ -442,7 +458,7 @@ func (rt *Router) agentMayActOnApps(r *http.Request, pattern string, apps ...str
 		return true, nil
 	}
 	for _, app := range apps {
-		req := agentRequest{Ability: AbilityRoot, Method: r.Method, Path: routePath(pattern), Pattern: pattern, ResourceKind: "app", ResourceName: app}
+		req := agentRequest{Ability: ability, Method: r.Method, Path: routePath(pattern), Pattern: pattern, ResourceKind: "app", ResourceName: app}
 		reason, err := rt.agentAccessRefusal(r.Context(), rec, req)
 		if err != nil {
 			return false, fmt.Errorf("agent access: %w", err)

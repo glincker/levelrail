@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CodeGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
+import {
+  CodeGlassIcon,
+  PencilGlassIcon,
+  UploadGlassIcon,
+} from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -11,7 +15,12 @@ import {
 } from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { IacIssuesError, useApplyIac, usePlanIac } from '../queries/iac'
+import {
+  IacIssuesError,
+  useApplyIac,
+  useExportIac,
+  usePlanIac,
+} from '../queries/iac'
 import { IacPlanView, IacResultView } from './IacPlanView'
 import { activeClient } from '../lib/cliCommand'
 
@@ -26,11 +35,12 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
   const { t } = useTranslation('settingsIac')
   const planIac = usePlanIac()
   const applyIac = useApplyIac()
+  const exportIac = useExportIac()
   const [ownOpen, setOwnOpen] = useState(false)
   const [text, setText] = useState('')
   const [fileName, setFileName] = useState('pasted.yaml')
   const uploadRef = useRef<HTMLInputElement>(null)
-  const error = planIac.error ?? applyIac.error
+  const error = exportIac.error ?? planIac.error ?? applyIac.error
   const plan = planIac.data
   const summary = plan?.summary
   const canApply =
@@ -66,6 +76,20 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
     setConfirming(false)
     applyIac.reset()
     planIac.mutate({ files: [{ name: fileName, content: text }] })
+  }
+
+  // The export is the same document apply reads, so editing it is a safe round trip.
+  function loadCurrent() {
+    exportIac.mutate(
+      { app: name, includeEnvValues: true },
+      {
+        onSuccess: (res) => {
+          setText(res.files.map((f) => f.content).join('---\n'))
+          setFileName(`${name}.yaml`)
+          resetPlan()
+        },
+      },
+    )
   }
 
   async function onUpload(e: ChangeEvent<HTMLInputElement>) {
@@ -107,7 +131,7 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
             <Label htmlFor="iac-import-yaml">{t('iacImport.textLabel')}</Label>
             <Textarea
               id="iac-import-yaml"
-              className="min-h-32 font-mono text-xs"
+              className="max-h-[50vh] min-h-32 font-mono text-xs"
               value={text}
               placeholder={t('iacImport.placeholder')}
               spellCheck={false}
@@ -128,6 +152,16 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
                 {planIac.isPending
                   ? t('iacImport.previewing')
                   : t('iacImport.preview')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={exportIac.isPending}
+                onClick={loadCurrent}
+              >
+                <PencilGlassIcon className="size-4" aria-hidden="true" />
+                {t('iacImport.loadCurrent')}
               </Button>
               <Button
                 type="button"

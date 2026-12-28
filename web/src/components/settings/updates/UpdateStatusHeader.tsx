@@ -176,7 +176,8 @@ export function UpdateStatusHeader({ initial }: { initial: UpdateStatus }) {
     canCancel: upgrade.canCancel,
     cancelRequested: upgrade.cancelRequested,
   })
-  const busy = cancel.isPending || retry.isPending || restart.isPending
+  const busy =
+    cancel.isPending || retry.isPending || restart.isPending || upgrade.starting
   const startedAtMs = upgrade.startedAt ?? Number.NaN
 
   const fail = (e: Error) => toast.add({ title: e.message, type: 'error' })
@@ -462,6 +463,11 @@ export function UpdateStatusHeader({ initial }: { initial: UpdateStatus }) {
           />
         </Suspense>
       ) : null}
+      {upgrade.starting && !isRunning ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('control.starting')}
+        </p>
+      ) : null}
       {isRunning ? (
         <UpgradeLiveProgress
           stage={upgrade.stage}
@@ -477,6 +483,7 @@ export function UpdateStatusHeader({ initial }: { initial: UpdateStatus }) {
           reconnecting={upgrade.state === 'reconnecting'}
           actions={actions}
           busy={busy}
+          message={live?.message}
           onCancel={cancelRun}
           onRetry={onRetry}
           onRestart={() => setRestartOpen(true)}

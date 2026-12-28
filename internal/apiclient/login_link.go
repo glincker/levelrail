@@ -96,7 +96,7 @@ func RedeemLoginLink(ctx context.Context, baseURL, token, userAgent string) (*ht
 		return nil, errors.New("this account has two-factor sign-in, which a local login cannot answer; use auth login instead")
 	}
 	for _, c := range resp.Cookies() {
-		if c.Name == sessionCookie && c.Value != "" {
+		if (c.Name == sessionCookie || c.Name == "__Host-"+sessionCookie) && c.Value != "" {
 			return c, nil
 		}
 	}

@@ -140,5 +140,11 @@
     "pending": "Revogando...",
     "failed": "Não foi possível limpar: {{message}}",
     "rootOnly": "Somente uma sessão root pode revogar tokens não usados."
+  },
+  "confirmDestructive": {
+    "badge": "Confirma exclusões",
+    "hint": "Ações destrutivas do agente precisam de confirmação de uma pessoa no cliente. Clientes que não podem perguntar são recusados.",
+    "require": "Exigir confirmação para exclusões do agente",
+    "off": "Deixar de exigir confirmação"
   }
 }

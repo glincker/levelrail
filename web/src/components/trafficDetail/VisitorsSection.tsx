@@ -132,42 +132,44 @@ function TopTable({
 }>) {
   const { t } = useTranslation('common')
   return (
-    <table className="w-full text-xs">
-      <caption className="mb-1 text-left text-xs font-medium text-muted-foreground">
-        {caption}
-      </caption>
-      <thead>
-        <tr className="text-left text-muted-foreground">
-          <th scope="col" className="pb-1 font-medium">
-            {head}
-          </th>
-          <th scope="col" className="pb-1 text-right font-medium">
-            {countHead ?? t('visitors.countHeader')}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.length === 0 ? (
-          <tr>
-            <td colSpan={2} className="py-1 text-muted-foreground">
-              {emptyText ?? t('visitors.none')}
-            </td>
+    <div className="overflow-x-auto">
+      <table className="w-full text-xs">
+        <caption className="mb-1 text-left text-xs font-medium text-muted-foreground">
+          {caption}
+        </caption>
+        <thead>
+          <tr className="text-left text-muted-foreground">
+            <th scope="col" className="pb-1 font-medium">
+              {head}
+            </th>
+            <th scope="col" className="pb-1 text-right font-medium">
+              {countHead ?? t('visitors.countHeader')}
+            </th>
           </tr>
-        ) : (
-          rows.slice(0, TOP_ROWS).map((r) => (
-            <tr key={r.label} className="border-t border-border">
-              <td className="max-w-0 truncate py-1 font-mono">
-                <ClipReveal text={r.label} />
-                {r.label}
-              </td>
-              <td className="py-1 text-right tabular-nums text-muted-foreground">
-                {r.count}
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={2} className="py-1 text-muted-foreground">
+                {emptyText ?? t('visitors.none')}
               </td>
             </tr>
-          ))
-        )}
-      </tbody>
-    </table>
+          ) : (
+            rows.slice(0, TOP_ROWS).map((r) => (
+              <tr key={r.label} className="border-t border-border">
+                <td className="max-w-0 truncate py-1 font-mono">
+                  <ClipReveal text={r.label} />
+                  {r.label}
+                </td>
+                <td className="py-1 text-right tabular-nums text-muted-foreground">
+                  {r.count}
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

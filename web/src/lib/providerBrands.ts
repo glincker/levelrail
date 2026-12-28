@@ -66,6 +66,8 @@ export function backupTargetBrand(
 ): string {
   if (provider === 'aws') return 's3'
   if (provider === 'r2') return 'cloudflare'
+  if (provider === 'gdrive') return 'google-drive'
+  if (provider === 'dropbox' || provider === 'onedrive') return provider
   const host = endpointHostname(endpoint)
   if (isHostOrSubdomain(host, 'backblazeb2.com')) return 'backblaze'
   if (isHostOrSubdomain(host, 'googleapis.com')) return 'google-cloud'

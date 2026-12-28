@@ -1,0 +1,25 @@
+{
+  "title": "Confirmer l'action",
+  "description": "Ce lien provient d'une notification. Rien ne se passe tant que vous n'avez pas confirmé.",
+  "loading": "Vérification du lien",
+  "invalid": "Ce lien n'est pas valide.",
+  "expired": "Ce lien a expiré. Ouvrez l'application pour agir.",
+  "used": "Ce lien a déjà été utilisé.",
+  "off": "Les liens d'action sont désactivés sur cette installation.",
+  "rollback": {
+    "heading": "Rollback de {{app}}",
+    "summary": "Redéployer la release précédente {{image}} de {{app}} après l'échec du déploiement {{deploy}}.",
+    "noTarget": "Il n'existe aucune release antérieure vers laquelle revenir.",
+    "confirm": "Rollback",
+    "done": "Rollback démarré."
+  },
+  "mute": {
+    "heading": "Mettre en sourdine une alerte de {{app}}",
+    "summary": "Faire taire la règle d'alerte {{rule}} sur {{app}} pendant 1 heure.",
+    "reason": "Mise en sourdine depuis un lien de notification",
+    "confirm": "Sourdine pendant 1 heure",
+    "done": "Alerte en sourdine pendant 1 heure."
+  },
+  "cancel": "Ouvrir plutôt l'application",
+  "failed": "L'action a échoué : {{message}}"
+}

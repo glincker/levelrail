@@ -1,4 +1,28 @@
 {
+  "replayLive": {
+    "button": "Repetir tráfego real",
+    "title": "Repetir contra o PR #{{number}}",
+    "description": "Envia as requisições GET capturadas ao app em produção e à prévia, sem o login do visitante. Inicie antes uma captura no app.",
+    "run": "Comparar",
+    "summary": "{{differs}} de {{total}} requisições diferem",
+    "row": "Produção {{live}} em {{liveMs}} ms, prévia {{preview}} em {{previewMs}} ms"
+  },
+  "reset": {
+    "button": "Redefinir dados",
+    "title": "Redefinir os dados do PR #{{number}}?",
+    "description": "O banco de dados próprio desta prévia é excluído, recriado e populado. A URL e as variáveis permanecem. A produção não é alterada.",
+    "started": "Redefinindo os dados",
+    "error": "Não foi possível redefinir os dados"
+  },
+  "queue": {
+    "title": "Aguardando uma vaga",
+    "entry": "{{position}}. PR #{{number}} ({{branch}})"
+  },
+  "idleSavings": {
+    "asleep": "{{asleep}} de {{total}} prévias em repouso.",
+    "freed": "{{size}} de memória liberada agora.",
+    "week": "{{hours}} GiB-hora economizadas em 7 dias."
+  },
   "title": "Previews",
   "age": "Criado",
   "extend": {

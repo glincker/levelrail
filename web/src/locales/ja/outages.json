@@ -1,0 +1,19 @@
+{
+  "runAll": "未実行をすべて実行",
+  "runAllHint": "{{number}} 件のジョブを順に実行します。",
+  "someFailed": "{{number}} 件のジョブを開始できませんでした",
+  "logs": "{{name}} のログ",
+  "when": "{{from}} から約 {{minutes}} 分間。",
+  "allBack": "すべて復旧し、実行漏れはありません。",
+  "notBack": "{{name}} が復旧していません",
+  "task": "{{app}} の未実行ジョブ ({{schedule}})",
+  "backup": "{{name}} の未実行バックアップ",
+  "run": "今すぐ実行",
+  "started": "開始しました",
+  "failed": "開始できませんでした",
+  "kind": {
+    "reboot": "サーバーが再起動しました",
+    "restart": "Levelrail が停止していました",
+    "uplink": "インターネット回線が切断されていました"
+  }
+}

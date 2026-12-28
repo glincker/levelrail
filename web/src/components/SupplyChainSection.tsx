@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { CardSkeleton } from '@/components/ui/card-skeleton'
 import { Link } from '@tanstack/react-router'
 import { DownloadGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
@@ -17,6 +18,8 @@ import type {
   VulnReport,
   VulnSeverity,
 } from '../types/supplyChain'
+
+const VulnFixButton = lazy(() => import('./security/VulnFixButton'))
 
 const SEVERITIES: { key: VulnSeverity; label: string; tone: Tone }[] = [
   { key: 'critical', label: 'Critical', tone: 'danger' },
@@ -207,6 +210,11 @@ export function SupplyChainSection({
         </ul>
       )}
       {vulns.data ? <ScanResult report={vulns.data} /> : null}
+      {vulns.data && (vulns.data.scan.fixable ?? 0) > 0 ? (
+        <Suspense fallback={null}>
+          <VulnFixButton appName={appName} deploymentId={deploymentId} />
+        </Suspense>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"

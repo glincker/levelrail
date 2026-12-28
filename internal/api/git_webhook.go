@@ -293,6 +293,7 @@ func (rt *Router) processPushEvent(ctx context.Context, name string, gs store.Gi
 		return http.StatusOK, "ignored: the tag was deleted, nothing to deploy\n"
 	}
 	ctx = withPushCommitMeta(ctx, ev)
+	rt.recordPushAuthor(ctx, name, ev)
 
 	if status, msg, handled := rt.handleBranchDeployPush(ctx, name, gs, ev); handled {
 		return status, msg

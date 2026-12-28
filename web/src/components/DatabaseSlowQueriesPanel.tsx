@@ -19,7 +19,7 @@ import { EmptyState } from './ui/empty-state'
 import { Skeleton } from './ui/skeleton'
 import { TimeRangeControls } from './TimeRangeControls'
 import { ResponsiveTable, type ResponsiveColumn } from './ui/responsive-table'
-import { formatDateTime } from '@/lib/formatDate'
+import { formatDateTime, formatNumber } from '@/lib/formatDate'
 
 // Slow query log viewer for a Postgres/MySQL database, the slow-query
 // counterpart to DatabaseLogSearchPanel: same time-range presets and
@@ -200,7 +200,7 @@ export function DatabaseSlowQueriesPanel({
             ) : (
               <>
                 <p className="mb-1.5 px-1 text-xs text-muted-foreground">
-                  {filtered.length.toLocaleString()} of {total.toLocaleString()}{' '}
+                  {formatNumber(filtered.length)} of {formatNumber(total)}{' '}
                   {total === 1 ? 'entry' : 'entries'} in range
                   {minDurationNum !== undefined
                     ? ` at or above ${minDurationNum}ms`
@@ -330,7 +330,7 @@ function buildColumns(
               : 'font-medium text-foreground'
           }
         >
-          {entry.duration_ms.toLocaleString(undefined, {
+          {formatNumber(entry.duration_ms, {
             maximumFractionDigits: 2,
           })}{' '}
           ms
@@ -344,7 +344,7 @@ function buildColumns(
       cell: ({ entry }) => (
         <span className="text-xs text-muted-foreground">
           {entry.rows_examined !== undefined
-            ? entry.rows_examined.toLocaleString()
+            ? formatNumber(entry.rows_examined)
             : '-'}
         </span>
       ),

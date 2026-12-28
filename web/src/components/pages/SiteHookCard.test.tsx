@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SiteHookCard from './SiteHookCard'
 
@@ -20,7 +20,6 @@ vi.mock('../../queries/pagesHook', () => ({
 
 beforeEach(() => {
   h.mint.mockReset()
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
 })
 
 describe('SiteHookCard', () => {
@@ -35,6 +34,12 @@ describe('SiteHookCard', () => {
     h.enabled = true
     render(<SiteHookCard name="docs" />)
     fireEvent.click(screen.getByText('hook.rotate'))
+    expect(h.mint).not.toHaveBeenCalled()
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'hook.rotate',
+      }),
+    )
     expect(h.mint.mock.calls[0]?.[0]).toBe(true)
   })
 })

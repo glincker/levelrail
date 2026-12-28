@@ -15,11 +15,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/api/types/registry"
-	dockerclient "github.com/docker/docker/client"
+	"github.com/moby/moby/api/pkg/authconfig"
+	"github.com/moby/moby/api/types/registry"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/docker"
 	registryreconcile "github.com/glincker/levelrail/internal/reconcile/registry"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -212,12 +213,12 @@ func (t *registryTransfer) pull(ctx context.Context, cli *dockerclient.Client, r
 	if err != nil {
 		return err
 	}
-	auth, err := registry.EncodeAuthConfig(registry.AuthConfig{RegistryToken: tok})
+	auth, err := authconfig.Encode(registry.AuthConfig{RegistryToken: tok})
 	if err != nil {
 		return errors.New("registry transfer: encode pull auth")
 	}
 	byDigest := repo + "@" + digest
-	rc, err := cli.ImagePull(ctx, byDigest, image.PullOptions{RegistryAuth: auth, Platform: platform})
+	rc, err := cli.ImagePull(ctx, byDigest, dockerclient.ImagePullOptions{RegistryAuth: auth, Platforms: docker.PullPlatforms(platform)})
 	if err != nil {
 		return fmt.Errorf("registry transfer: pull by digest: %w", err)
 	}
@@ -239,7 +240,8 @@ func (t *registryTransfer) pull(ctx context.Context, cli *dockerclient.Client, r
 	if !found {
 		return errors.New("registry transfer: pulled image does not carry the expected digest")
 	}
-	return cli.ImageTag(ctx, byDigest, tag)
+	_, err = cli.ImageTag(ctx, dockerclient.ImageTagOptions{Source: byDigest, Target: tag})
+	return err
 }
 
 func decodeECPEM(b []byte) ([]byte, error) {

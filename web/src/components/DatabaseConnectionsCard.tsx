@@ -31,6 +31,7 @@ import {
   useConnectableDatabases,
   useCreateAppConnection,
   useDeleteAppConnection,
+  useTestAppConnection,
   type AppConnection,
 } from '../queries/appConnections'
 import type { AppDetail } from '../types/appDetail'
@@ -79,11 +80,55 @@ function ConnectionReachabilityBadge({
   )
 }
 
+function ConnectionTest({
+  appName,
+  envVar,
+}: Readonly<{ appName: string; envVar: string }>) {
+  const { t } = useTranslation('common')
+  const test = useTestAppConnection(appName)
+  const result = test.data?.result
+  return (
+    <div className="space-y-1">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={test.isPending}
+        onClick={() => test.mutate(envVar)}
+      >
+        <PlugGlassIcon className="size-5" aria-hidden="true" />
+        {test.isPending
+          ? t('connectionTest.testing')
+          : t('connectionTest.button')}
+      </Button>
+      <output className="block text-sm" aria-live="polite">
+        {result ? (
+          <span
+            className={result === 'ok' ? 'text-foreground' : 'text-destructive'}
+          >
+            {t(`connectionTest.result.${result}`)}
+          </span>
+        ) : null}
+        {test.data?.detail ? (
+          <span className="block break-all text-muted-foreground">
+            {test.data.detail}
+          </span>
+        ) : null}
+        {test.isError ? (
+          <span className="text-destructive">{test.error.message}</span>
+        ) : null}
+      </output>
+    </div>
+  )
+}
+
 function ConnectionRow({
+  appName,
   connection,
   onDisconnect,
   pending,
 }: Readonly<{
+  appName: string
   connection: AppConnection
   onDisconnect: (envVar: string) => void
   pending: boolean
@@ -117,6 +162,7 @@ function ConnectionRow({
               the same node.
             </p>
           ) : null}
+          <ConnectionTest appName={appName} envVar={connection.env_var} />
           <LazyConnectedDatabaseActions
             databaseName={connection.database_name}
           />
@@ -229,6 +275,7 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
             {connections.map((c) => (
               <ConnectionRow
                 key={c.env_var}
+                appName={app.name}
                 connection={c}
                 onDisconnect={handleDisconnect}
                 pending={

@@ -1,0 +1,17 @@
+{
+  "title": "Disco e rede",
+  "metric": {
+    "host_disk_busy_percent": "Disco ocupado (%)",
+    "host_disk_latency_ms": "Latência do disco (ms)",
+    "host_net_link_mbps": "Velocidade do link (Mbit/s)",
+    "host_net_errors_per_sec": "Erros de interface por segundo",
+    "host_net_drops_per_sec": "Pacotes descartados por segundo"
+  },
+  "warn": {
+    "host_disk_busy_percent": "{{threshold}}% ou mais por 15 minutos",
+    "host_disk_latency_ms": "{{threshold}} ms ou mais por 15 minutos",
+    "host_net_link_mbps": "Abaixo de {{threshold}} Mbit/s, verifique o cabo e a porta do switch",
+    "host_net_errors_per_sec": "{{threshold}} por segundo ou mais",
+    "host_net_drops_per_sec": "{{threshold}} por segundo ou mais"
+  }
+}

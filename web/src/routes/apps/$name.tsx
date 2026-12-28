@@ -18,6 +18,7 @@ import { AppPaletteActions } from '../../components/apps/AppPaletteActions'
 import { parseAppAction, type AppPaletteAction } from '../../lib/paletteAction'
 import { ManagedByStackBanner } from '../../components/stacks/ManagedByStackNotice'
 import { AppHeaderBadges } from '../../components/apps/AppHeaderBadges'
+import { FollowButton } from '../../components/apps/FollowButton'
 import { ShareFromThisMac } from '../../components/apps/ShareFromThisMac'
 import type { DeployTab } from '../../components/overview/DeploySheet'
 import { LazyDeploySheet } from '../../components/overview/LazyDeploySheet'
@@ -224,6 +225,7 @@ function AppDetailLayout() {
             className="hidden h-5 w-px bg-border lg:block"
           />
           <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <FollowButton app={app.name} />
             <AppActionBar app={app} onDeploy={setDeployTab} />
           </div>
         </>

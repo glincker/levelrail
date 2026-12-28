@@ -10,7 +10,18 @@ import { Input } from '@/components/ui/input'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 
+interface ExplorerSearch {
+  q?: string
+  route?: string
+}
+
 export const Route = createFileRoute('/settings/api-explorer')({
+  validateSearch: (search: Record<string, unknown>): ExplorerSearch => ({
+    ...(typeof search.q === 'string' && search.q ? { q: search.q } : {}),
+    ...(typeof search.route === 'string' && search.route
+      ? { route: search.route }
+      : {}),
+  }),
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(openAPISpecQueryOptions()),
   component: ApiExplorerPage,
@@ -43,7 +54,26 @@ export function matchesFilter(route: OpenAPIRoute, filter: string): boolean {
 function ApiExplorerPage() {
   const { t } = useTranslation('settings')
   const { data } = useOpenAPISpec()
-  const [filter, setFilter] = useState('')
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const [filter, setFilterState] = useState(search.q ?? '')
+  const setView = (patch: ExplorerSearch) => {
+    void navigate({
+      search: (prev) => {
+        const next = { ...prev, ...patch }
+        return {
+          ...(next.q ? { q: next.q } : {}),
+          ...(next.route ? { route: next.route } : {}),
+        }
+      },
+      replace: true,
+      resetScroll: false,
+    })
+  }
+  const setFilter = (q: string) => {
+    setFilterState(q)
+    setView({ q })
+  }
 
   const filteredGroups = useMemo(() => {
     const filtered = data.routes.filter((r) => matchesFilter(r, filter))
@@ -92,6 +122,12 @@ function ApiExplorerPage() {
                 <ApiExplorerRoute
                   key={`${route.method} ${route.path}`}
                   route={route}
+                  initialOpen={search.route === `${route.method} ${route.path}`}
+                  onToggle={(open) => {
+                    setView({
+                      route: open ? `${route.method} ${route.path}` : '',
+                    })
+                  }}
                 />
               ))}
             </CardContent>

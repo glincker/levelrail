@@ -1,0 +1,5 @@
+{
+  "label": "Copiar las bases de datos antes de parchear",
+  "hint": "El parcheo no empieza si falla alguna copia.",
+  "missing": "Sin destino de copia: {{names}}. El parcheo está bloqueado."
+}

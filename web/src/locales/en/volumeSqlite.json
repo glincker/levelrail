@@ -1,0 +1,11 @@
+{
+  "scan": "Look for SQLite databases",
+  "scanning": "Looking...",
+  "none": "No SQLite database found in this volume.",
+  "safe": "{{path}} is copied with SQLite's own backup.",
+  "unsafe": "This volume holds {{path}}. A plain file copy can be corrupt.",
+  "use": "Back it up safely",
+  "needSchedule": "Save a backup schedule first, then choose this database.",
+  "truncated": "The scan stopped early, there may be more.",
+  "failed": "Could not check this volume."
+}

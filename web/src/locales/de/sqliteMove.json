@@ -1,0 +1,28 @@
+{
+  "intro": "Diese App speichert ihre Daten möglicherweise in einer SQLite-Datei. Du kannst sie in eine verwaltete Postgres-Datenbank verschieben.",
+  "open": "Zu Postgres wechseln",
+  "title": "SQLite nach Postgres verschieben",
+  "description": "Planen, eine Kopie in eine leere Datenbank proben, dann umschalten. Die Datei wird nie verändert.",
+  "volume": "Volume",
+  "file": "Datenbankdatei",
+  "database": "Leere Postgres-Datenbank",
+  "noFiles": "Keine SQLite-Dateien in diesem Volume gefunden.",
+  "rows": "{{total}} Zeilen",
+  "writesWarning": "Stoppe vor dem Umschalten Schreibzugriffe auf die App: was während des Kopierens geschrieben wird, bleibt nur in der Datei. Deine App muss außerdem Postgres unterstützen.",
+  "envVar": "Variable, die auf Postgres zeigen soll",
+  "confirm": "Zum Bestätigen {{name}} eingeben",
+  "plan": "Plan ansehen",
+  "rehearse": "Proben",
+  "switch": "App umschalten",
+  "undo": "Umschalten rückgängig",
+  "phase": {
+    "rehearsing": "Probe läuft",
+    "rehearsed": "Probe bestanden",
+    "switching": "Schaltet um",
+    "switched": "Umgeschaltet",
+    "failed": "Fehlgeschlagen",
+    "undone": "Rückgängig gemacht"
+  },
+  "stopApp": "App während des Kopierens stoppen und danach wieder starten",
+  "leftoverSql": "SQL für nicht übertragene Objekte herunterladen"
+}

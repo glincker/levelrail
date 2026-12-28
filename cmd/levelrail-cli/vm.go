@@ -340,7 +340,7 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 		fs.BoolVar(&f.exchange, "exchange", false, "exchange the token for a dashboard session")
 		fs.StringVar(&f.cookieJar, "cookie-jar", "", "file that receives the session cookie (mode 0600)")
 		fs.BoolVar(&f.jsonOut, "json", false, "print the result as JSON")
-	case "login":
+	case "login", "reclaim":
 		fs.BoolVar(&f.jsonOut, "json", false, "print the result as JSON")
 	}
 	if err := fs.Parse(args); err != nil {
@@ -352,9 +352,9 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	sub := args[0]
 	switch sub {
-	case "init", "start", "recreate", "stop", "restart", "autostart", "status", "logs", "shell", "set", "share", "egress", "export", "upgrade", "recover", "reset", "uninstall", "destroy", "token", "login", "docker-context", "recheck", "watch":
+	case "init", "start", "recreate", "stop", "restart", "autostart", "status", "logs", "shell", "set", "share", "egress", "export", "upgrade", "recover", "reset", "uninstall", "destroy", "token", "login", "docker-context", "recheck", "watch", "reclaim":
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, recreate, stop, restart, autostart, status, logs, shell, set, share, egress, export, upgrade, recover, reset, uninstall, destroy, token, login, docker-context, recheck, watch)\n", prog, sub)
+		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, recreate, stop, restart, autostart, status, logs, shell, set, share, egress, export, upgrade, recover, reset, uninstall, destroy, token, login, docker-context, recheck, watch, reclaim)\n", prog, sub)
 		return exitUsage
 	}
 	if sub == "share" {
@@ -431,6 +431,8 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 			return exitUsage
 		}
 		err = env.exclusive(sub, func() error { return env.reset(ctx, uninstall, f.keepCreds, stdout) })
+	case "reclaim":
+		err = env.exclusive(sub, func() error { return env.reclaim(ctx, f.jsonOut, stdout) })
 	case "token":
 		err = env.token(ctx, f, stdout)
 	case "login":

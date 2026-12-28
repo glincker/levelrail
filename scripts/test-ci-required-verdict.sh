@@ -12,7 +12,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 2
 fail=0
 checks=0
 
-jobs="changes plan build-vet regen-drift cross-compile lint kit tfprovider test-go test-api test-rest web-check web-test install-sh install-cli-macos install-cli-windows release-pacing"
+jobs="changes plan build-vet regen-drift cross-compile lint kit tfprovider test-go test-api test-rest web-check web-test install-sh install-cli-macos install-cli-windows release-pacing upgrade-check"
 
 needs_json() {
 	local spec="$*" job doc='{}' kv key val
@@ -101,6 +101,11 @@ case_ "release-pacing skipped on a normal PR" PASS release-pacing=skipped
 case_ "release-pacing success on a release PR" PASS release-pacing=success
 case_ "release-pacing failed on a release PR" FAIL release-pacing=failure
 case_ "release-pacing cancelled" FAIL release-pacing=cancelled
+case_ "release PR, upgrade check passed" PASS changes.release_pr=true
+case_ "release PR, upgrade check failed" FAIL changes.release_pr=true upgrade-check=failure
+case_ "release PR, upgrade check skipped" FAIL changes.release_pr=true upgrade-check=skipped
+case_ "draft release PR, upgrade check skipped" PASS changes.release_pr=true changes.draft=true upgrade-check=skipped
+case_ "normal PR, upgrade check skipped" PASS changes.release_pr=false upgrade-check=skipped
 case_ "changes skipped" FAIL changes=skipped
 case_ "changes cancelled" FAIL changes=cancelled
 case_ "changes job missing from needs" FAIL changes=DROP

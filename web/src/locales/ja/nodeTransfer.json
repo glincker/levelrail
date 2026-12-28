@@ -1,0 +1,10 @@
+{
+  "title": "月間転送量",
+  "used": "今期の使用量 {{used}} GB",
+  "forecast": "{{date}} までの予測 {{forecast}} GB",
+  "allowance": "上限 (GB)",
+  "billingDay": "請求基準日",
+  "countBoth": "受信も含める",
+  "save": "保存",
+  "failed": "上限を保存できませんでした"
+}

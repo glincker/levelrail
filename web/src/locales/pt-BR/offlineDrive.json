@@ -1,0 +1,11 @@
+{
+  "title": "Unidade de backup",
+  "unset": "Nenhuma pasta definida. Monte um pendrive ou disco USB e defina a pasta da unidade de backup nas configurações.",
+  "ready": "A unidade está presente com {{count}} backups.",
+  "unapproved": "Há uma unidade, mas ainda não aprovada.",
+  "absent": "Nenhuma unidade montada.",
+  "lastSeen": "Vista pela última vez em {{when}}",
+  "sync": "Copiar agora",
+  "requested": "Cópia solicitada",
+  "approve": "Usar esta unidade"
+}

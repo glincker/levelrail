@@ -1,0 +1,15 @@
+{
+  "drop": "Index löschen",
+  "create": "Index anlegen",
+  "confirm": "Zum Anwenden erneut klicken",
+  "started": "Gestartet",
+  "undo": "Rückgängig",
+  "history": "Indexänderungen",
+  "failed": "Die Indexänderung ist fehlgeschlagen.",
+  "state": {
+    "running": "läuft",
+    "succeeded": "fertig",
+    "failed": "fehlgeschlagen",
+    "undone": "rückgängig gemacht"
+  }
+}

@@ -121,7 +121,9 @@
     "expiresIn": "仅限一次使用，{{time}} 后过期。",
     "expired": "此命令已过期。请获取新的命令。",
     "failed": "无法创建配对码",
-    "rateLimited": "尝试次数过多。请稍候后重试。"
+    "rateLimited": "尝试次数过多。请稍候后重试。",
+    "openInApp": "在 {{name}} 应用中打开",
+    "plainHttp": "该地址是未加密的 http，命令会被拒绝。请使用 https 地址，或仅在受信任的私有网络中添加 --insecure-http。"
   },
   "cliModal": {
     "badge": "连接 CLI",

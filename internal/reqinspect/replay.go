@@ -113,6 +113,13 @@ func (s *Store) Replay(ctx context.Context, app, id string, ownerOf func(host st
 	if other := ownerOf(host); ownerOf(rec.routeKey) != app || (other != "" && other != app) {
 		return ReplayResult{}, ErrTarget
 	}
+	return s.send(ctx, app, rec, nil, clientIPHeaders)
+}
+
+// send dials the listener of rec with its headers filtered. owner is the app the
+// hop may reach; auth, when set, adds the server's own credentials afterwards.
+func (s *Store) send(ctx context.Context, owner string, rec *Record, auth func(http.Header), clientIPHeaders []string) (ReplayResult, error) {
+	host := hostOnly(rec.Host)
 	addr, err := listenerAddr(rec.local)
 	if err != nil {
 		return ReplayResult{}, err
@@ -157,7 +164,10 @@ func (s *Store) Replay(ctx context.Context, app, id string, ownerOf func(host st
 	if req.Header.Get("User-Agent") == "" {
 		req.Header.Set("User-Agent", "")
 	}
-	nonce, release, err := s.registerReplay(app)
+	if auth != nil {
+		auth(req.Header)
+	}
+	nonce, release, err := s.registerReplay(owner)
 	if err != nil {
 		return ReplayResult{}, err
 	}

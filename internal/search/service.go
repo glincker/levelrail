@@ -38,6 +38,7 @@ var kindWeight = map[Kind]float64{
 	KindProject: 0.95, KindEnv: 0.95, KindSetting: 0.9, KindTemplate: 0.85, KindDeployment: 0.8,
 	KindTag: 0.8, KindDoc: 0.75, KindSaved: 1.1, KindStaticSite: 1.2, KindScheduledTask: 0.85,
 	KindPipeline: 0.9, KindMonitor: 0.9, KindAlertRule: 0.8, KindIncident: 0.85,
+	KindToken: 0.8, KindApproval: 0.9,
 }
 
 // Service owns the index and answers queries.

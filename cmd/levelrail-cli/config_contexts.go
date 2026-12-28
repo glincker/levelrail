@@ -63,6 +63,81 @@ func currentContextLookup(prog string, next func(string) (string, bool)) func(st
 	}
 }
 
+// localProfileLookup picks the VM login profile when nothing else names one and no default exists.
+// It stays out of sign-in commands, and of any command aimed at an address other than that login's.
+func localProfileLookup(prog string, args []string, next func(string) (string, bool)) func(string) (string, bool) {
+	if v, ok := next(envProfile); (ok && v != "") || signsIn(args) {
+		return next
+	}
+	if _, ok := apiclient.FindRepoPointerFromCwd(); ok {
+		return next
+	}
+	if ok, err := profileExists(prog, defaultProfile); ok || err != nil {
+		return next
+	}
+	if ok, err := profileExists(prog, apiclient.LocalProfile); !ok || err != nil {
+		return next
+	}
+	creds, err := readCredentialsFile(prog, apiclient.LocalProfile)
+	if err != nil {
+		return next
+	}
+	urls := urlFlagValues(args)
+	if v, ok := next(envAPIURL); ok && v != "" {
+		urls = append(urls, v)
+	}
+	for _, u := range urls {
+		if strings.TrimRight(u, "/") != strings.TrimRight(creds.APIURL, "/") {
+			return next
+		}
+	}
+	return func(key string) (string, bool) {
+		if key == envProfile {
+			return apiclient.LocalProfile, true
+		}
+		return next(key)
+	}
+}
+
+// signsIn reports commands that save a login, which must keep writing the default profile.
+func signsIn(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	switch args[0] {
+	case "login", "setup", "init", "quickstart":
+		return true
+	case "auth", "agents":
+		return len(args) > 1 && args[1] == "login"
+	}
+	return false
+}
+
+// urlFlagValues lists the server addresses typed on the command line.
+func urlFlagValues(args []string) []string {
+	var out []string
+	for i, a := range args {
+		if a == "--" {
+			break
+		}
+		if !strings.HasPrefix(a, "-") {
+			continue
+		}
+		name, value, inline := strings.Cut(strings.TrimLeft(a, "-"), "=")
+		// Elsewhere --url names some other service, only mcp uses it for the control plane.
+		if name != "api-url" && name != "target-api-url" && (name != "url" || args[0] != "mcp") {
+			continue
+		}
+		if !inline && i+1 < len(args) {
+			value = args[i+1]
+		}
+		if value != "" {
+			out = append(out, value)
+		}
+	}
+	return out
+}
+
 func runConfig(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, configUsage(prog))

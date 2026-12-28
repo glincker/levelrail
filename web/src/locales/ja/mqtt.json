@@ -1,0 +1,16 @@
+{
+  "title": "MQTT と Home Assistant",
+  "description": "サーバー、アプリ、バックアップ、UPS の状態を発行します。Home Assistant がセンサーを自動検出します。",
+  "keywords": "mqtt home assistant broker sensor",
+  "on": "発行中",
+  "off": "オフ",
+  "entities": "センサー {{count}} 件",
+  "published": "最終発行 {{when}}",
+  "password": "ブローカーのパスワード",
+  "passwordSet": "設定済み。変更する場合は入力してください",
+  "save": "保存",
+  "saved": "保存しました",
+  "publish": "今すぐ発行",
+  "failed": "完了できませんでした",
+  "preview": "状態トピック"
+}

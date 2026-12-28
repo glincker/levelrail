@@ -1,0 +1,10 @@
+{
+  "title": "Récepteur syslog",
+  "description": "Journaux des routeurs, NAS et autres appareils du réseau local.",
+  "keywords": "syslog routeur nas journaux",
+  "on": "À l’écoute",
+  "off": "Arrêté",
+  "counts": "{{received}} lignes reçues, {{refused}} de sources non autorisées, {{limited}} au-delà de la limite",
+  "search": "Chercher dans les journaux des appareils",
+  "show": "Voir la dernière heure"
+}

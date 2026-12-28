@@ -30,6 +30,7 @@ func runAuthLoginCode(prog, apiURLFlag, profileFlag, code, clientName string, re
 	if err := writeCredentialsFile(prog, profile, withServerPin(credentials{APIURL: apiURL, Token: paired.Token, TokenExpiresAt: expiryString(&paired.ExpiresAt)}, serverInfo)); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save credentials: %w", err))
 	}
+	defer offerProfileDefault(prog, profile, serverInfo, stderr)
 	if err := renderResult(stdout, of.Format, of.Query, paired, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintf(stdout, "logged in as %q\n", paired.Username)

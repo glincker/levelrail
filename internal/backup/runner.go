@@ -115,13 +115,14 @@ func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine,
 
 	var size int64
 	var checksum, summary string
+	var contents []store.BackupDatabaseContent
 	// The row exists first, so a refusal shows as a failed backup rather than one that never appears.
 	runErr := sealErr
 	if runErr == nil {
 		runErr = checkDiskSpace(resolveWorkDir(r.WorkDir))
 	}
 	if runErr == nil {
-		size, checksum, summary, runErr = r.runDumpAndUpload(runCtx, databaseName, engine, containerName, targetID, objectKey, sealer)
+		size, checksum, summary, contents, runErr = r.runDumpAndUpload(runCtx, databaseName, engine, containerName, targetID, objectKey, sealer)
 	}
 	if runErr == nil && sealer != nil {
 		if err := r.recordSeal(ctx, historyID, sealedResult{codec: sealer.Codec()}); err != nil {
@@ -147,7 +148,22 @@ func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine,
 			slog.Warn("backup: content summary not saved, drill comparison unavailable", slog.String("history_id", historyID), slog.String("error", err.Error()))
 		}
 	}
+	if setter, ok := r.Store.(contentsStore); ok && runErr == nil && len(contents) > 0 {
+		if err := setter.SetBackupContents(ctx, historyID, contents); err != nil {
+			slog.Warn("backup: contents not saved, the backup reads as main database only", slog.String("history_id", historyID), slog.String("error", err.Error()))
+		}
+	}
 	return runErr
+}
+
+// contentsStore records which databases a backup holds.
+type contentsStore interface {
+	SetBackupContents(ctx context.Context, backupHistoryID string, contents []store.BackupDatabaseContent) error
+}
+
+// contentsReporter is a dump stream that knows which databases it held.
+type contentsReporter interface {
+	Contents() []store.BackupDatabaseContent
 }
 
 // contentSummaryStore records a backup's stable object counts.
@@ -168,15 +184,15 @@ type contentSummarizer interface {
 // second pass over the object: countingReader already sits between the
 // dump and the uploader to track size, so hashing there too costs nothing
 // extra in I/O, only a running hash.Hash.
-func (r *Runner) runDumpAndUpload(ctx context.Context, databaseName, engine, containerName, targetID, objectKey string, sealer *Sealer) (size int64, checksum, summary string, err error) {
+func (r *Runner) runDumpAndUpload(ctx context.Context, databaseName, engine, containerName, targetID, objectKey string, sealer *Sealer) (size int64, checksum, summary string, contents []store.BackupDatabaseContent, err error) {
 	dest, err := r.ResolveDestination(ctx, targetID)
 	if err != nil {
-		return 0, "", "", err
+		return 0, "", "", nil, err
 	}
 
 	dump, err := r.Dumper.Dump(ctx, engine, containerName)
 	if err != nil {
-		return 0, "", "", fmt.Errorf("dump database %q: %w", databaseName, err)
+		return 0, "", "", nil, fmt.Errorf("dump database %q: %w", databaseName, err)
 	}
 	defer func() {
 		_ = dump.Close()
@@ -190,12 +206,15 @@ func (r *Runner) runDumpAndUpload(ctx context.Context, databaseName, engine, con
 	}
 	counted := &countingReader{r: in, hash: sha256.New()}
 	if err := r.Uploader.Upload(ctx, dest, objectKey, counted, -1); err != nil {
-		return counted.n, "", "", fmt.Errorf("upload backup for %q to target %q: %w", databaseName, targetID, err)
+		return counted.n, "", "", nil, fmt.Errorf("upload backup for %q to target %q: %w", databaseName, targetID, err)
 	}
 	if cs, ok := dump.(contentSummarizer); ok {
 		summary = cs.ContentSummary()
 	}
-	return counted.n, hex.EncodeToString(counted.hash.Sum(nil)), summary, nil
+	if cr, ok := dump.(contentsReporter); ok {
+		contents = cr.Contents()
+	}
+	return counted.n, hex.EncodeToString(counted.hash.Sum(nil)), summary, contents, nil
 }
 
 // RunVolumeBackup archives dockerVolumeName (serviceName's Docker volume

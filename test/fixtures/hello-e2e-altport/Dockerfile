@@ -9,7 +9,7 @@
 #
 # busybox's built-in httpd applet, same reasoning as hello-e2e/Dockerfile:
 # a few MB image, no compile step, cheap to build and pull in CI.
-FROM busybox:1.36
+FROM busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
 
 WORKDIR /srv
 RUN echo "hello from levelrail e2e alt port" > index.html

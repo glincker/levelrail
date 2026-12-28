@@ -33,6 +33,7 @@ import {
 import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
 import { DashboardDomainCard } from '../../components/domains/DashboardDomainCard'
 import { DashboardTunnelCard } from '../../components/domains/DashboardTunnelCard'
+import { RouterPortsCard } from '../../components/domains/RouterPortsCard'
 import { AccessPanel } from '../../components/domains/AccessPanel'
 import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestionBanner'
 import { accessSetupQueryOptions } from '../../queries/accessSetup'
@@ -217,6 +218,7 @@ function DomainsPage() {
         onOpenChange={setDashboardOpen}
       />
       <DashboardTunnelCard />
+      <RouterPortsCard />
       <AccessPanel onAdd={openAdd} />
     </>
   )

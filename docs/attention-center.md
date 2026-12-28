@@ -155,6 +155,30 @@ levelrail-cli channels update <id> --name NAME --kind slack --notify-url URL --n
 
 You can also toggle both when editing a channel in the dashboard. A notice contains a link only, never the code. The link needs `APP_DASHBOARD_URL` (or `APP_PUBLIC_HOST`) to be set, and at most one notice of each kind is sent per minute.
 
+## Warnings that reach you
+
+The control plane checks the Status items on an interval and keeps a history. When a warning opens it sends one message, and one more when it clears. By default only critical warnings are sent, as a browser push to admins and an inbox entry.
+
+Set this under Settings, Notification channels, Server warnings, or from the terminal with a root token:
+
+```bash
+levelrail-cli attention notify show
+levelrail-cli attention notify set --min critical --channel ops
+levelrail-cli attention history --open
+```
+
+- The API is `GET` and `PUT /api/v1/attention/delivery` (root) and `GET /api/v1/attention/history`.
+- Only server wide channels can receive warnings. Project channels never do.
+- A message carries the title, the cause, since when and a link. The link only opens the item: you sign in as usual and confirm any fix in the dashboard. Nothing runs from the message.
+- A warning must stay gone for the clear hold before it counts as cleared. If a source cannot be read, nothing is marked cleared.
+- Over the hourly message cap, the rest is folded into one summary.
+- A silenced warning is recorded in history and not sent.
+- The inbox gets only items a read only viewer may see. Items above that go by push and channel.
+- History covers the warnings the server computes. Items the dashboard works out in the browser (such as a failing app or low disk) are covered by alert rules instead.
+- The weekly summary lists how many warnings opened and cleared and which are still open.
+
+The settings are the `attention.*` runtime settings.
+
 ## Tuning
 
 | Variable | Default | Meaning |

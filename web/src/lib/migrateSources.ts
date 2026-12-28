@@ -11,7 +11,18 @@ export const WIZARD_SOURCES = [
 ] as const
 export type WizardSource = (typeof WIZARD_SOURCES)[number]
 
-export const DIRECT_SOURCES = ['heroku', 'vercel', 'portainer'] as const
+export const DIRECT_SOURCES = [
+  'heroku',
+  'vercel',
+  'portainer',
+  'digitalocean',
+  'ecs',
+  'nomad',
+  'netlify',
+  'easypanel',
+  'fly',
+  'railway',
+] as const
 export type DirectSource = (typeof DIRECT_SOURCES)[number]
 
 export type MigrateSource = WizardSource | DirectSource | 'databases'
@@ -33,6 +44,13 @@ export const SOURCE_MARKS: Record<MigrateSource, BrandIconName> = {
   heroku: 'heroku',
   vercel: 'vercel',
   portainer: 'portainer',
+  digitalocean: 'digitalocean',
+  ecs: 'aws',
+  railway: 'railway',
+  fly: 'fly-io',
+  easypanel: 'easypanel',
+  netlify: 'netlify',
+  nomad: 'nomad',
   databases: 'postgres',
 }
 

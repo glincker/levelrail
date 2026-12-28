@@ -624,5 +624,11 @@
     "databases_other": "{{count}} bases de datos en buen estado",
     "servers_one": "{{count}} servidor en línea",
     "servers_other": "{{count}} servidores en línea"
+  },
+  "follow": {
+    "follow": "Seguir",
+    "following": "Siguiendo",
+    "title": "Apps seguidas",
+    "enablePush": "Active las notificaciones push del navegador en Ajustes, Canales de notificación, para recibir avisos de despliegue."
   }
 }

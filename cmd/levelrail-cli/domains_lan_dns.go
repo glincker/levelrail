@@ -15,7 +15,7 @@ func lanDNSUsage(prog string) string {
 	// ref: db9a94551e6f
 	return fmt.Sprintf(`Usage:
   %[1]s domains lan-dns status [--json]
-  %[1]s domains lan-dns connect <server-url> --kind pihole|adguard|technitium --zone home.arpa
+  %[1]s domains lan-dns connect <server-url> --kind pihole|adguard|technitium|opnsense|mikrotik|unifi --zone home.arpa
       [--username admin] [--address 192.168.1.10] [--credential-stdin | --credential-env VAR] [--plan-hash HASH] [--json]
   %[1]s domains lan-dns sync [--plan-hash HASH] [--json]
   %[1]s domains lan-dns disconnect [--force] [--plan-hash HASH] [--json]
@@ -88,7 +88,7 @@ func runLANDNSConnect(prog string, args []string, stdin io.Reader, stdout, stder
 	var fromStdin bool
 	var fromEnv string
 	c, code, ok := parseDBAccess(prog, "domains lan-dns connect", "domains lan-dns connect <server-url> --kind pihole --zone home.arpa [flags]", args, 1, "the DNS server URL", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
-		fs.StringVar(&req.Kind, "kind", "", "pihole, adguard or technitium")
+		fs.StringVar(&req.Kind, "kind", "", "pihole, adguard, technitium, opnsense, mikrotik or unifi")
 		fs.StringVar(&req.Zone, "zone", "home.arpa", "app names under this zone are written")
 		fs.StringVar(&req.Username, "username", "", "user name (AdGuard Home only)")
 		fs.StringVar(&req.Address, "address", "", "private IPv4 address of this server (detected when empty)")

@@ -1,0 +1,11 @@
+{
+  "title": "Ce build a manqué de mémoire",
+  "peak": "Le build a atteint un pic de {{peak}} MiB pour un plafond de {{limit}} MiB.",
+  "capOnly": "Le build a atteint son plafond de {{limit}} MiB.",
+  "setCap": "Définir la mémoire de build de cette application à {{value}} MiB",
+  "setCapHint": "S'applique uniquement au prochain build de cette application.",
+  "routeHint": "{{value}} MiB dépassent ce que cet hôte peut consacrer à un build. Exécutez plutôt les builds sur un node avec plus de mémoire.",
+  "routeToNode": "Choisir un node de build",
+  "saved": "Mémoire de build définie à {{value}} MiB. Redéployez pour l'utiliser.",
+  "rootOnly": "Seul un administrateur peut modifier les limites de build."
+}

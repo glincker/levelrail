@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	backupbusy "github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -71,6 +72,8 @@ type cloneRestoreRequest struct {
 	Version   string                  `json:"version,omitempty"`
 	ProjectID string                  `json:"project_id,omitempty"`
 	Resources *store.ServiceResources `json:"resources,omitempty"`
+	// AllDatabases also copies the other databases and the logins a backup of a shared server holds.
+	AllDatabases bool `json:"all_databases,omitempty"`
 }
 
 // handleCloneRestore handles POST /api/v1/databases/{name}/restore-as-new:
@@ -183,8 +186,12 @@ func (rt *Router) handleCloneRestore(w http.ResponseWriter, r *http.Request) {
 
 	containerName := databaseContainerName(req.NewName)
 	controllerName := databaseControllerName(req.NewName)
+	runCtx := context.Background()
+	if req.AllDatabases {
+		runCtx = backupbusy.WithAllDatabases(runCtx)
+	}
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, which would abort the wait-and-restore within microseconds of starting it, the same reasoning handleTriggerRestore's own goroutine gives
-		if err := rt.cloneRestoreRunner.RunCloneRestore(context.Background(), historyID, name, req.NewName, req.BackupID, sourceDB.Engine, containerName, controllerName); err != nil {
+		if err := rt.cloneRestoreRunner.RunCloneRestore(runCtx, historyID, name, req.NewName, req.BackupID, sourceDB.Engine, containerName, controllerName); err != nil {
 			rt.logger.Error("api: clone restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("source_database", name), slog.String("new_database", req.NewName))
 		}
 	}()

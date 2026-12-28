@@ -1,0 +1,12 @@
+{
+  "trigger": "Modifier",
+  "title": "Modifier la règle de log",
+  "description": "Modifiez le seuil, la fenêtre ou le délai de récupération. La règle conserve son identifiant et son état de déclenchement.",
+  "count": "Nombre de correspondances qui déclenche",
+  "perMinute": "Lignes par minute qui déclenchent",
+  "windowMinutes": "Fenêtre (minutes)",
+  "cooldownMinutes": "Délai de récupération (minutes)",
+  "save": "Enregistrer les modifications",
+  "saving": "Enregistrement...",
+  "updated": "Règle de log \"{{name}}\" mise à jour."
+}

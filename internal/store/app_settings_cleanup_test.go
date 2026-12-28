@@ -118,3 +118,133 @@ func TestAppSettingsReusedNameStartsWithoutGrants(t *testing.T) {
 		}
 	}
 }
+
+// A new app of a deleted app's name must not inherit its release automation.
+func TestAppSettingsReleaseAutomationGoesWithApp(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "web:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDeployGate(ctx, DeployGate{AppName: "web", URL: "https://gate.example.com", TimeoutSeconds: 5, OnTimeout: "block"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveShippedComment(ctx, ShippedComment{AppName: "web"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAppArchiveSource(ctx, AppArchiveSource{AppName: "web", Kind: ArchiveSourceURL}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteDesiredService(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	for _, table := range []string{"deploy_gates", "shipped_comments", "app_archive_sources"} {
+		var n int
+		if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM `+table).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if n != 0 {
+			t.Errorf("%s rows = %d, want 0", table, n)
+		}
+	}
+}
+
+func TestAppDeleteLeavesReleaseGroupsAndConditions(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	for _, a := range []string{"web", "api"} {
+		if err := db.SaveDesiredService(ctx, DesiredService{Name: a, Image: "web:1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, apps := range map[string][]string{"both": {"web", "api"}, "solo": {"web"}} {
+		if err := db.SaveReleaseGroup(ctx, ReleaseGroup{Name: name, Apps: apps}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SaveReleaseGroupRun(ctx, ReleaseGroupRun{ID: "r_" + name, Group: name, Status: "failed", Steps: "[]", CreatedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SaveConditionalPromotion(ctx, "sd_gone", time.Minute, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, `INSERT INTO scheduled_deploys (id, service_name, kind, status, run_at, created_at, updated_at) VALUES ('sd_gone', 'web', ?, ?, 'now', 'now', 'now')`, ScheduledDeployKindPromote, ScheduledDeployPending); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteDesiredService(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.PurgeDeletedAppData(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	groups, err := db.ListReleaseGroups(ctx)
+	if err != nil || len(groups) != 2 {
+		t.Fatalf("groups = %v, %v", groups, err)
+	}
+	if got := groups[0].Apps; len(got) != 1 || got[0] != "api" {
+		t.Errorf("both = %v, want [api]", got)
+	}
+	if got := groups[1].Apps; got == nil || len(got) != 0 {
+		t.Errorf("solo = %#v, want empty", got)
+	}
+	for q, want := range map[string]int{
+		`SELECT COUNT(*) FROM release_group_runs WHERE group_name = 'both'`: 1,
+		`SELECT COUNT(*) FROM release_group_runs WHERE group_name = 'solo'`: 0,
+		`SELECT COUNT(*) FROM conditional_promotions`:                       0,
+	} {
+		var n int
+		if err := db.QueryRowContext(ctx, q).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if n != want {
+			t.Errorf("%s = %d, want %d", q, n, want)
+		}
+	}
+}
+
+func TestArchiveResultNeverRestoresARemovedSource(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	src := AppArchiveSource{AppName: "web", Kind: ArchiveSourceURL, URL: "https://example.com/a.tgz"}
+	if err := db.SaveAppArchiveSource(ctx, src); err != nil {
+		t.Fatal(err)
+	}
+	done := src
+	done.LastVersion, done.CheckedAt = "v1", time.Now()
+	if err := db.SaveAppArchiveResult(ctx, done); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := db.GetAppArchiveSource(ctx, "web"); err != nil || got == nil || got.LastVersion != "v1" {
+		t.Fatalf("result = %+v, %v", got, err)
+	}
+	if err := db.DeleteAppArchiveSource(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAppArchiveResult(ctx, done); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := db.GetAppArchiveSource(ctx, "web"); err != nil || got != nil {
+		t.Fatalf("removed source came back: %+v, %v", got, err)
+	}
+}
+
+func TestAppDeleteRemovesSecretRequests(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "web:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateSecretRequest(ctx, SecretRequest{ID: "r", TokenHash: "h", App: "web", Fields: []string{"K"},
+		OwnerType: "session", OwnerID: "u", CreatedAt: time.Now(), ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteDesiredService(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.PurgeDeletedAppData(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.PeekSecretRequest(ctx, "h", time.Now()); err == nil {
+		t.Fatal("a link outlived its app")
+	}
+}

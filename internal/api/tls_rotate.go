@@ -170,8 +170,11 @@ var tlsRotateJobs = struct {
 }{byID: map[string]*tlsRotateJob{}}
 
 func (rt *Router) registerTLSRotateRoutes(mux *http.ServeMux) {
+	// Previews a certificate rotation.
 	mux.HandleFunc("POST /api/v1/tls/rotate/plan", rt.requireAbility(AbilityRoot, rt.handleTLSRotatePlan))
+	// Starts a certificate rotation from a reviewed plan.
 	mux.HandleFunc("POST /api/v1/tls/rotate/apply", rt.requireAbility(AbilityRoot, rt.handleTLSRotateApply))
+	// Progress of a certificate rotation job.
 	mux.HandleFunc("GET /api/v1/tls/rotate/{job}", rt.requireAbility(AbilityRoot, rt.handleTLSRotateStatus))
 }
 

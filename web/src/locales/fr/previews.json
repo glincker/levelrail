@@ -1,4 +1,28 @@
 {
+  "replayLive": {
+    "button": "Rejouer le trafic réel",
+    "title": "Rejouer sur la PR nº {{number}}",
+    "description": "Envoie les requêtes GET récemment capturées à l'application en production et à l'aperçu, sans la connexion du visiteur. Lancez d'abord une capture sur l'application.",
+    "run": "Comparer",
+    "summary": "{{differs}} requêtes sur {{total}} diffèrent",
+    "row": "Production {{live}} en {{liveMs}} ms, aperçu {{preview}} en {{previewMs}} ms"
+  },
+  "reset": {
+    "button": "Réinitialiser les données",
+    "title": "Réinitialiser les données de la PR nº {{number}} ?",
+    "description": "La base de données propre à cet aperçu est supprimée, puis recréée et alimentée. L'URL et les variables sont conservées. La production n'est pas touchée.",
+    "started": "Réinitialisation des données",
+    "error": "Impossible de réinitialiser les données"
+  },
+  "queue": {
+    "title": "En attente d'une place",
+    "entry": "{{position}}. PR nº {{number}} ({{branch}})"
+  },
+  "idleSavings": {
+    "asleep": "{{asleep}} aperçus sur {{total}} en veille.",
+    "freed": "{{size}} de mémoire libérée actuellement.",
+    "week": "{{hours}} Gio-heures économisés en 7 jours."
+  },
   "title": "Previews",
   "age": "Créée",
   "extend": {

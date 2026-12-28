@@ -408,6 +408,14 @@
     "hint": "Avisa a este navegador aunque no haya ninguna pestaña del panel abierta o activa. Solo funciona con HTTPS (o localhost)."
   },
   "pushPrefs": {
+    "events": "Avisarme de",
+    "event": {
+      "alert": "Alertas",
+      "deploy": "Despliegues",
+      "pipeline": "Pipelines",
+      "form": "Envíos de formularios",
+      "server": "Servidor y seguridad"
+    },
     "title": "Tus notificaciones del navegador",
     "description": "Solo te afecta a ti. Las aprobaciones de despliegue y los avisos dirigidos a ti siempre llegan.",
     "severity": "Alertas desde",

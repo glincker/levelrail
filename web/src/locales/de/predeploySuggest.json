@@ -1,0 +1,6 @@
+{
+  "title": "Dieses Repository enthält Datenbankmigrationen ({{evidence}})",
+  "hint": "Wird als Pre-Deploy-Befehl gespeichert. Bis zum nächsten Deployment läuft nichts. Proben Sie ihn vorher, wenn die Datenbank Daten enthält.",
+  "use": "Vor jedem Deployment ausführen",
+  "failed": "Die Suche nach Migrationen ist fehlgeschlagen."
+}

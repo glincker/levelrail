@@ -47,6 +47,11 @@ const LogSignaturesPanel = lazy(() =>
     default: m.LogSignaturesPanel,
   })),
 )
+const NewPatterns = lazy(() =>
+  import('../../logsearch/NewPatterns').then((m) => ({
+    default: m.NewPatterns,
+  })),
+)
 const CreateLogAlertDialog = lazy(() =>
   import('../../CreateLogAlertDialog').then((m) => ({
     default: m.CreateLogAlertDialog,
@@ -206,6 +211,7 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
       </TabsContent>
       <TabsContent value="errors" className="flex-1">
         <Suspense fallback={<PanelSkeleton />}>
+          <NewPatterns appName={name} />
           <LogSignaturesPanel
             appName={name}
             onViewLines={(sig, range) => {

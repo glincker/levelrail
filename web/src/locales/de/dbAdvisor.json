@@ -2,6 +2,24 @@
   "setUpPooling": "Verbindungspooling einrichten",
   "title": "Ergebnisse des Advisors",
   "openConsole": "In der Konsole öffnen",
+  "maintenance": {
+    "action": {
+      "vacuum_analyze": "Vacuum und Analyze",
+      "analyze": "Analyze",
+      "reindex": "Neu indizieren",
+      "vacuum_full": "Vacuum Full"
+    },
+    "state": {
+      "running": "Läuft",
+      "succeeded": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "cancelled": "Abgebrochen"
+    },
+    "cancel": "Abbrechen",
+    "failed": "Wartungsanfrage fehlgeschlagen",
+    "fullTitle": "Vacuum Full auf {{table}}?",
+    "fullWarning": "Die Tabelle ist bis zum Ende für Lesen und Schreiben gesperrt und braucht freien Speicherplatz für eine Kopie."
+  },
   "empty": "Keine Befunde. Der Advisor sieht nichts, was geändert werden sollte.",
   "noAccess": "Für die Ergebnisse des Advisors brauchst du Abfragezugriff auf diese Datenbank.",
   "error": "Der Advisor konnte nicht ausgeführt werden: {{message}}",

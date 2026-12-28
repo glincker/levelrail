@@ -16,6 +16,7 @@ import {
 } from '../lib/deployTimeline'
 import type { Deployment } from '../types/deployment'
 import { setVisibleInterval } from '../lib/pageVisibility'
+import { openSharedStream, type SharedStream } from '../lib/sharedStream'
 
 export const deployTimelineKeys = {
   all: ['deploy-timeline'] as const,
@@ -68,12 +69,12 @@ function useStreamedDeploys(resetKey: string): {
   }
 
   useEffect(() => {
-    let source: EventSource | null = null
+    let source: SharedStream | null = null
     let retry: ReturnType<typeof setTimeout> | undefined
     let stopped = false
     const connect = () => {
       if (stopped) return
-      const es = new EventSource(STREAM_URL)
+      const es = openSharedStream(STREAM_URL)
       source = es
       es.onopen = () => {
         setState('live')

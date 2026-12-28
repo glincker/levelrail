@@ -12,10 +12,17 @@
     "confirmBody": "Publica {{image}}, a imagem que o agendamento perdeu."
   },
   "open": {
+    "drive": "Abrir backups",
+    "address": "Abrir homelab",
+    "approval": "Abrir projetos",
+    "tokens": "Abrir tokens",
     "label": "{{action}}: {{name}}",
     "smoke": "Ver verificações",
     "stack": "Abrir revisão",
     "publishLock": "Revisar bloqueio de publicação",
-    "reboot": "Abrir servidor"
+    "reboot": "Abrir servidor",
+    "repo": "Abrir origem",
+    "target": "Abrir destinos de backup",
+    "disk": "Expandir disco"
   }
 }

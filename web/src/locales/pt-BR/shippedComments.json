@@ -1,0 +1,6 @@
+{
+  "title": "Avisar nos pull requests mesclados que está no ar",
+  "help": "Após um deploy de produção saudável, comenta no pull request mesclado e nas issues que ele fecha, e novamente em caso de rollback. Os comentários são públicos no seu repositório.",
+  "label": "Comentar quando as alterações entrarem no ar",
+  "error": "Não foi possível alterar a configuração."
+}

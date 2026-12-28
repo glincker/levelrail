@@ -1,0 +1,11 @@
+{
+  "title": "Démarrer après",
+  "description": "Après un redémarrage, cette application attend que ces éléments soient prêts, jusqu'à {{seconds}} secondes, puis démarre quand même.",
+  "empty": "Aucune autre application ni base de données pour l'instant.",
+  "state": {
+    "stopped": "arrêtée",
+    "missing": "absente"
+  },
+  "saved": "Ordre de démarrage enregistré",
+  "failed": "Échec du changement d'ordre de démarrage"
+}

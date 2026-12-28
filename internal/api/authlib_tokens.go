@@ -200,6 +200,10 @@ func (rt *Router) libraryListTokens(ctx context.Context, callerID string, admin 
 	if err != nil {
 		return nil, err
 	}
+	confirm, err := rt.listTokenConfirm(ctx)
+	if err != nil {
+		return nil, err
+	}
 	policyAccess := rt.tokenPolicyAccess(ctx)
 	scopeOf := rt.tokenScopeLookup(ctx)
 	out := make([]tokenResource, 0, len(merged))
@@ -214,6 +218,7 @@ func (rt *Router) libraryListTokens(ctx context.Context, callerID string, admin 
 		client := bindings[t.ID].Client
 		res.ClientOS, res.ClientArch, res.ClientVersion = client.OS, client.Arch, client.Version
 		res.AllowedNetworks = networks[t.ID]
+		res.ConfirmDestructive = confirm[t.ID]
 		out = append(out, res)
 	}
 	return out, nil

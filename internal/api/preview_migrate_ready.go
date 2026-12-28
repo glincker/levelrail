@@ -19,9 +19,9 @@ func previewDatabaseProbe(engine string) []string {
 	case spec.EnginePostgres:
 		return []string{"pg_isready", "-q", "-h", "127.0.0.1"}
 	case spec.EngineMySQL:
-		return []string{"sh", "-c", `exec mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent`}
+		return []string{"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysqladmin ping -h 127.0.0.1 -uroot --silent`}
 	case spec.EngineMariaDB:
-		return []string{"sh", "-c", `exec mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent`}
+		return []string{"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb-admin ping -h 127.0.0.1 -uroot --silent`}
 	}
 	return nil
 }

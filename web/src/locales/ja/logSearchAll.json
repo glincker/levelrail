@@ -26,7 +26,8 @@
   "source": {
     "app": "アプリ",
     "node": "ノード（root）",
-    "hub": "ハブのアクティビティ（root）"
+    "hub": "ハブのアクティビティ（root）",
+    "syslog": "Syslog"
   },
   "export": "エクスポート",
   "exportAs": "{{format}} でエクスポート",
@@ -44,5 +45,35 @@
     "ndjson": "NDJSON",
     "text": "テキスト"
   },
-  "searchWeek": "過去 7 日間を検索"
+  "searchWeek": "過去 7 日間を検索",
+  "scoped": {
+    "title": "すべてのソースのアラート",
+    "open": "この検索で通知する",
+    "hint": "アプリ、サーバー、ハブの操作、syslog を監視します。root のみ。",
+    "empty": "ルールはまだありません。",
+    "name": "ルール名",
+    "sources": "ソース",
+    "watch": "監視対象",
+    "all": "すべて",
+    "app": "1 つのアプリ",
+    "project": "プロジェクト",
+    "tag": "タグ",
+    "server": "サーバー",
+    "device": "syslog デバイス",
+    "value": "名前または ID",
+    "count": "一致する行数",
+    "window": "期間",
+    "channel": "通知チャネル",
+    "noChannel": "なし (受信箱のみ)",
+    "preview": "過去 24 時間で確認",
+    "result": "一致した行は {{matched}} 件です。このルールは {{fires}} 回発報していました。",
+    "silent": "行がないソース: {{names}}",
+    "partial": "一部の行は読み込まれていないため、数値は部分的です。",
+    "sourceLine": "{{source}}: {{lines}} 行中 {{matched}} 行",
+    "create": "ルールを作成",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "deleteRule": "ルール {{name}} を削除",
+    "created": "アラートルールを作成しました"
+  }
 }

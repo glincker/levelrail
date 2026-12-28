@@ -1284,5 +1284,15 @@
   "gitSource": {
     "title": "Git-Quelle",
     "open": "Quelle öffnen"
+  },
+  "sbomDiff": {
+    "action": "Was dieses Release mitbringt",
+    "loading": "Pakete werden verglichen",
+    "same": "Gleiche Pakete wie das laufende Release.",
+    "newLicenses": "Bisher nicht genutzte Lizenzen: {{licenses}}",
+    "added": "Hinzugefügt",
+    "changed": "Versionsänderungen",
+    "removed": "Entfernt",
+    "truncated": "Die Liste wurde am Serverlimit gekürzt."
   }
 }

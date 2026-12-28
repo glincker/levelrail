@@ -70,34 +70,38 @@ export function ServiceSummary({ database }: { database: DatabaseResource }) {
         <CardTitle>{t('home.overview.services')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <table
-          aria-label={t('a11y.tables.databaseServices', { ns: 'common' })}
-          className="w-full text-sm"
-        >
-          <tbody>
-            {rows.map((r) => (
-              <tr
-                key={r.key}
-                className="border-t border-border first:border-t-0"
-              >
-                <th scope="row" className="py-2 pr-3 text-left font-medium">
-                  {t(`home.overview.rows.${r.key}`)}
-                </th>
-                <td className="py-2 pr-3 text-muted-foreground">{r.status}</td>
-                <td className="py-2 text-right">
-                  <Link
-                    to={r.to}
-                    params={{ name: database.name }}
-                    search={r.section ? { section: r.section } : undefined}
-                    className="text-primary hover:underline"
-                  >
-                    {t('home.overview.manage')}
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table
+            aria-label={t('a11y.tables.databaseServices', { ns: 'common' })}
+            className="w-full text-sm"
+          >
+            <tbody>
+              {rows.map((r) => (
+                <tr
+                  key={r.key}
+                  className="border-t border-border first:border-t-0"
+                >
+                  <th scope="row" className="py-2 pr-3 text-left font-medium">
+                    {t(`home.overview.rows.${r.key}`)}
+                  </th>
+                  <td className="py-2 pr-3 text-muted-foreground">
+                    {r.status}
+                  </td>
+                  <td className="py-2 text-right">
+                    <Link
+                      to={r.to}
+                      params={{ name: database.name }}
+                      search={r.section ? { section: r.section } : undefined}
+                      className="text-primary hover:underline"
+                    >
+                      {t('home.overview.manage')}
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </CardContent>
     </Card>
   )

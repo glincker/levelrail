@@ -134,6 +134,8 @@ type TemplateInstallRequest struct {
 	// ManagedDatabase replaces the bundled database with a managed one, named DatabaseName or after the app.
 	ManagedDatabase bool   `json:"managed_database,omitempty"`
 	DatabaseName    string `json:"database_name,omitempty"`
+	// ExistingDatabase gives the app its own login and database on a managed database.
+	ExistingDatabase string `json:"existing_database,omitempty"`
 	// Mail sends the template's mail through a connected provider; it needs a root account.
 	Mail *TemplateMailRequest `json:"mail,omitempty"`
 	// HoldSetup keeps the app behind the built-in sign-in until its setup is done; nil lets the server decide.

@@ -154,7 +154,7 @@ func buildSlackApprovalPayload(info ApprovalRequestInfo) slackApprovalPayload {
 
 // Discord webhook shape plus an action row, which only renders when the webhook app has an Interactions Endpoint URL.
 type discordApprovalPayload struct {
-	Content    string               `json:"content"`
+	discordPayload
 	Components []discordApprovalRow `json:"components"`
 }
 
@@ -188,7 +188,7 @@ const (
 
 func buildDiscordApprovalPayload(info ApprovalRequestInfo) discordApprovalPayload {
 	return discordApprovalPayload{
-		Content: approvalIntroText(NotifyDiscord, info),
+		discordPayload: newDiscordPayload(approvalIntroText(NotifyDiscord, info)),
 		Components: []discordApprovalRow{{
 			Type: discordComponentTypeActionRow,
 			Components: []discordApprovalBtn{

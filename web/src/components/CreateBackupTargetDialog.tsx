@@ -222,6 +222,10 @@ const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
   webdav: 'https://cloud.example.com/remote.php/dav/files/me',
   sftp: 'backup.example.com:22',
   share: '',
+  // Cloud drives are connected by their own sign-in dialog.
+  gdrive: '',
+  dropbox: '',
+  onedrive: '',
 }
 
 // Connects a new S3-compatible bucket as a backup destination. POST
@@ -541,7 +545,10 @@ export function CreateBackupTargetDialog() {
                               return
                             }
                             setShowMore(false)
-                            setValue('provider', id as BackupProvider)
+                            setValue(
+                              'provider',
+                              id as CreateBackupTargetFormValues['provider'],
+                            )
                           }}
                           cards={[
                             ...COMMON_PROVIDERS.map((id) => ({

@@ -238,6 +238,7 @@
     "trigger": "Excluir",
     "title": "Excluir \"{{name}}\"?",
     "description": "Isto para o banco de dados e o remove do Levelrail. O volume de dados e os backups dele no seu destino de armazenamento são mantidos, então os dados ainda podem ser recuperados por um operador. Os apps que se conectam a ele perderão a conexão.",
+    "descriptionWithData": "Isto para o banco de dados, o remove do Levelrail e destrói o volume de dados dele. Os backups no seu destino de armazenamento são mantidos. Os apps que se conectam a ele perderão a conexão.",
     "inUseTitle": "Apps ainda usam este banco de dados",
     "inUseDescription": "Excluir mesmo assim desvincula esses apps do banco de dados. Depois, reinicie ou reimplante os apps.",
     "detached": "Desvinculado de: {{apps}}.",
@@ -900,7 +901,8 @@
       "qdrant": "Banco de dados de vetores para embeddings, busca semântica e recuperação para RAG.",
       "typesense": "Mecanismo de busca rápido e tolerante a erros de digitação, com facetas e busca geográfica.",
       "memcached": "Cache simples em memória para sessões e resultados de consultas. Nada é mantido em disco.",
-      "nats": "Broker de mensagens com streams duráveis. Protegido por senha."
+      "nats": "Broker de mensagens com streams duráveis. Protegido por senha.",
+      "rabbitmq": "Fila de mensagens (AMQP). Protegida por senha."
     },
     "chips": {
       "port": "Porta {{port}}",
@@ -1146,6 +1148,14 @@
     "title": "Backups",
     "body": "Os backups não estão disponíveis para {{engine}}: ele mantém tudo em memória e nada em disco, então não há dados para fazer backup.",
     "hint": "Um reinício, atualização ou mudança o inicia com um cache vazio. Mantenha o que você não pode perder em um banco de dados que tenha backups."
+  },
+  "appLogin": {
+    "title": "Logins dos apps",
+    "hint": "Dê a um app o próprio login no banco em vez do login do dono. Ele não altera o esquema, então mantenha as migrações com o dono.",
+    "owner": "Login do dono",
+    "use": "Usar login próprio",
+    "undo": "Voltar ao dono",
+    "failed": "Não foi possível alterar o login do banco"
   },
   "links": {
     "title": "Apps conectados",

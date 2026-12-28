@@ -177,6 +177,14 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsDeploys(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "auto-promote":
 		return runAppsAutoPromote(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "promote-if-healthy":
+		return runAppsPromoteIfHealthy(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "shipped-comments":
+		return runAppsShippedComments(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "archive-source":
+		return runAppsArchiveSource(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "gate":
+		return runAppsGate(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "promote":
 		return runAppsPromote(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
 	case "drift":
@@ -253,6 +261,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsNetwork(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "export":
 		return runAppsExport(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "allow-host":
+		return runAppsAllowHost(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "import-repos":
+		return runAppsImportRepos(prog, args[1:], stdout, stderr, lookupEnv)
 	case "import-bundle":
 		return runAppsImportBundle(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "logs":
@@ -285,6 +297,16 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsLogDrain(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "scheduled-tasks":
 		return runAppsScheduledTasks(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "rebuild-schedule":
+		return runAppsRebuildSchedule(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "predeploy-suggest":
+		return runAppsPredeploySuggest(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "rebuild-platform":
+		return runAppsRebuildPlatform(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "health-detect":
+		return runAppsHealthDetect(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "rename":
+		return runAppsRename(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "base-image":
 		return runAppsBaseImage(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "runtimes":
@@ -301,6 +323,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsBuildCache(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "build-settings":
 		return runAppsBuildSettings(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "sbom-diff":
+		return runAppsSBOMDiff(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "vuln-fix":
+		return runAppsVulnFix(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "test-gate":
+		return runAppsTestGate(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "build-stats":
 		return runAppsBuildStats(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "build-speed":
@@ -338,6 +366,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsSetNode(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "clear-node":
 		return runAppsClearNode(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "follow", "unfollow", "follows":
+		return runAppsFollow(prog, args[0], args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "previews":
 		return runAppsPreviews(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "preview-policy":
@@ -398,6 +428,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsPreviewEnv(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "branch-env":
 		return runAppsBranchEnv(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "commands":
+		return runAppsCommands(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "agent-context":
+		return runAppsAgentContext(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "contexts":
 		return runAppsContexts(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "branch-deploys":
@@ -507,6 +541,9 @@ func appsUsage(prog string) string {
   %[1]s apps group <name> [flags]   show name's sibling services under the same multi-service app
   %[1]s apps processes <name> [flags]   show, scale and retry web, worker and release processes
   %[1]s apps hook-runs <name> [flags]   show the most recent outcome of name's pre/post-deploy hooks
+  %[1]s apps sbom-diff <name> [--from ID --to ID | --against APP] [--json]   packages and licenses a release brings in
+  %[1]s apps vuln-fix <name> [--package P] [--deployment ID] [--json]   raise a vulnerable dependency by pull request
+  %[1]s apps test-gate <name> [--apply store|pull_request|gate] [--gate] [--json]   run the tests before deploys
   %[1]s apps rollback <name> [flags]   redeploy an older image (same endpoint as deploy)
   %[1]s apps freeze set|show|clear <name> [flags]   deploy freeze windows: hold automatic deploys on a cron schedule
   %[1]s apps lock|unlock <name> [flags]             pin the live release; new builds finish but wait, held
@@ -612,6 +649,9 @@ func appsUsage(prog string) string {
   %[1]s apps log-drain get|set|clear <name> [flags]   configure an external log drain
   %[1]s apps scheduled-tasks <verb> [flags]   manage cron-scheduled commands run inside the app's container
   %[1]s apps base-image <show|check|rebuild|auto-rebuild> <app>   rebuild when a base image changed, by hand or on its own
+  %[1]s apps predeploy-suggest <app> [--apply]                  migration command the repository calls for
+  %[1]s apps import-repos --repo <url#branch> ... [--apply]     one app per repository, planned first
+  %[1]s apps allow-host <app> [--apply]                         allow a domain the app refuses
   %[1]s apps sbom <app> [deploy-id] [--download]   show a deploy's software bill of materials
   %[1]s apps scan <verb> <app> [flags]    enable/disable/status/run/gate/override vulnerability scanning
   %[1]s apps cache <show|clear> <name>    show or clear one app's BuildKit build cache on the builder
@@ -658,6 +698,8 @@ func appsUsage(prog string) string {
   %[1]s apps vault-env <verb> [flags]   declare/remove an env var resolved live from an external Vault instance
   %[1]s apps preview-env <verb> [flags]   declare/remove a preview-specific env var override, applied only when a preview is created
   %[1]s apps branch-env <verb> [flags]    declare/remove a branch-scoped env var override, applied only when a preview's own branch matches
+  %[1]s apps commands <verb> <app>          saved commands: list, add, rm, run, runs
+  %[1]s apps agent-context <name> [flags]   print what a coding agent needs for this app, without secret values
   %[1]s apps contexts <verb> [flags]      set env and build overrides per deploy context, show the effective config
   %[1]s apps branch-deploys <verb> [flags]   choose which branches get a stable per-branch deploy, list and remove them
   %[1]s apps pr-env <verb> [flags]        declare/remove an env var override for one pull request's preview

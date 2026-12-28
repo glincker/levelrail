@@ -845,6 +845,12 @@
   },
   "buildLog": "Смотреть журнал сборки",
   "k8sImport": {
+    "clusterTitle": "Или выберите из подключённого кластера",
+    "cluster": "Кластер",
+    "namespace": "Пространство имён",
+    "deployments": "Deployments",
+    "clusterEmpty": "В этом пространстве имён нет deployments для импорта.",
+    "clusterMore": "Загрузить ещё",
     "label": "Манифесты Kubernetes (YAML)",
     "file": "Или выберите файл",
     "preview": "Предпросмотр",

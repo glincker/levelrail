@@ -12,10 +12,17 @@
     "confirmBody": "Livre {{image}}, l'image que la planification a manquée."
   },
   "open": {
+    "drive": "Ouvrir les sauvegardes",
+    "address": "Ouvrir le homelab",
+    "approval": "Ouvrir les projets",
+    "tokens": "Ouvrir les jetons",
     "label": "{{action}} : {{name}}",
     "smoke": "Lire les vérifications",
     "stack": "Ouvrir la révision",
     "publishLock": "Examiner le verrou de publication",
-    "reboot": "Ouvrir le serveur"
+    "reboot": "Ouvrir le serveur",
+    "repo": "Ouvrir la source",
+    "target": "Ouvrir les cibles de sauvegarde",
+    "disk": "Agrandir le disque"
   }
 }

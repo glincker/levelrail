@@ -26,10 +26,26 @@ import { NodeAgentCard } from '../../components/NodeAgentCard'
 import { NodePlatformCard } from '../../components/nodes/NodePlatformCard'
 import { NodeNeverConnectedAlert } from '../../components/NodeNeverConnected'
 import { NodeAlertStatusCard } from '../../components/NodeAlertStatusCard'
+import { HostIoCharts } from '../../components/nodes/HostIoCharts'
+import { KernelEvents } from '../../components/nodes/KernelEvents'
+import { DiskHealth } from '../../components/nodes/DiskHealth'
+import { PoolCard } from '../../components/nodes/PoolCard'
+import { RemoteNodeLimits } from '../../components/nodes/RemoteNodeLimits'
+import { AddDiskCard } from '../../components/platform/AddDiskCard'
+import { ServerProfile } from '../../components/nodes/ServerProfile'
+import { PatchSafetyToggle } from '../../components/platform/PatchSafetyToggle'
+import { RuntimeUpdateCard } from '../../components/platform/RuntimeUpdateCard'
+import { TransferCard } from '../../components/costs/TransferCard'
+import { ThreatCard } from '../../components/security/ThreatCard'
+import { ServerAccounts } from '../../components/security/ServerAccounts'
+import { NodeGpuMetrics } from '../../components/NodeGpuMetrics'
 import { NodeCapacityCard } from '../../components/nodes/NodeCapacityCard'
 import { NodeThresholdsCard } from '../../components/nodes/NodeThresholdsCard'
 import { NodeCapacityForecastCard } from '../../components/NodeCapacityForecastCard'
 import { NodeGpuCard } from '../../components/NodeGpuCard'
+import { GpuSetupCard } from '../../components/platform/GpuSetupCard'
+import { GrowDiskCard } from '../../components/platform/GrowDiskCard'
+import { PatchWindowCard } from '../../components/platform/PatchWindowCard'
 import { NodeDrainsCard } from '../../components/NodeDrainsCard'
 import { NodeSSHHostKeyBanner } from '../../components/NodeSSHHostKeyBanner'
 import { NodeLabelsCard } from '../../components/NodeLabelsCard'
@@ -45,6 +61,7 @@ import { IacImportPreview } from '../../components/IacImportPreview'
 import { NodeEventsCard } from '../../components/NodeEventsCard'
 import { NodeHealthTimelineCard } from '../../components/nodes/NodeHealthTimelineCard'
 import { NodeDoctorCard } from '../../components/nodes/NodeDoctorCard'
+import { BmcCard } from '../../components/nodes/BmcCard'
 import { NodeMaintenanceCard } from '../../components/nodes/NodeMaintenanceCard'
 import { NodeMaintenanceNotice } from '../../components/nodes/NodeMaintenanceNotice'
 import { ServerSectionLinks } from '../../components/nodes/ServerSectionLinks'
@@ -321,17 +338,34 @@ function RecordedNodePage() {
           nodeName={node.name}
           isLocal={node.is_local}
         />
+        <PatchWindowCard nodeId={id} />
+        {node.is_local ? <GrowDiskCard nodeId={id} /> : null}
+        {node.is_local ? <GpuSetupCard nodeId={id} /> : null}
+        <PatchSafetyToggle nodeId={id} />
+        {node.is_local ? <RuntimeUpdateCard nodeId={id} /> : null}
       </div>
       <div id={serverSectionId('history')}>
         <NodeHealthTimelineCard nodeId={id} />
       </div>
       <NodeEventsCard nodeId={id} />
       <NodeDoctorCard nodeId={id} />
+      <BmcCard nodeId={id} />
       <NodeCapacityCard nodeId={id} />
       <NodeThresholdsCard nodeId={id} />
       <NodeCapacityForecastCard nodeId={id} />
 
       <NodeCpuCard nodeId={id} />
+      {node.is_local ? null : <RemoteNodeLimits />}
+      <ThreatCard nodeId={id} />
+      <ServerAccounts nodeId={id} />
+      <HostIoCharts nodeId={id} />
+      <NodeGpuMetrics nodeId={id} />
+      <KernelEvents nodeId={id} />
+      <DiskHealth nodeId={id} />
+      <PoolCard nodeId={id} />
+      <AddDiskCard nodeId={id} />
+      <ServerProfile nodeId={id} />
+      <TransferCard nodeId={id} />
       <Suspense fallback={<Skeleton className="h-32 w-full" />}>
         <CpuAlertsCard />
       </Suspense>

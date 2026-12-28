@@ -567,5 +567,10 @@
     "mailFrom": "送信元アドレス（任意）",
     "mailFromHint": "空欄の場合はプロバイダーのアドレスを使います。"
   },
-  "lastTestFailed": "直近のテストは失敗"
+  "lastTestFailed": "直近のテストは失敗",
+  "nameDialog": {
+    "title": "{{name}} をデプロイ",
+    "invalidName": "小文字の英字、数字、ハイフンのみ使用できます",
+    "cancel": "キャンセル"
+  }
 }

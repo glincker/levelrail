@@ -41,6 +41,15 @@ export interface BackupHistoryRecord {
   codec?: string
   // true when the backup is kept forever: retention and delete skip it.
   pinned?: boolean
+  // Logical databases held; absent on a SQL engine means main database only.
+  contents?: BackupContent[]
+}
+
+export interface BackupContent {
+  database: string
+  main: boolean
+  bytes: number
+  logins: number
 }
 
 export interface TriggerBackupRequest {

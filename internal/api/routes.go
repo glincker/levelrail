@@ -112,12 +112,18 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerCostExplorerRoutes(mux)
 	rt.registerCostAnomalyRoutes(mux)
 	rt.registerSecretShareRoutes(mux)
+	rt.registerSecretRequestRoutes(mux)
 	rt.registerSecretReuseRoutes(mux)
 	rt.registerAutoscaleRoutes(mux)
 	rt.registerSizePresetRoutes(mux)
 	rt.registerPreviewRoutes(mux)
 	rt.registerSupplyChainRoutes(mux)
 	rt.registerBaseImageRoutes(mux)
+	rt.registerPredeploySuggestRoutes(mux)
+	rt.registerRepoBulkImportRoutes(mux)
+	rt.registerIndexFixRoutes(mux)
+	rt.registerAllowHostRoutes(mux)
+	rt.registerCommitterNotifyRoutes(mux)
 	rt.registerLanguageVersionRoutes(mux)
 	rt.registerUnsavedDataRoutes(mux)
 	rt.registerSecretScanRoutes(mux)
@@ -127,6 +133,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerPrivateNetworkRoutes(mux)
 	rt.registerIAMBuilderRoutes(mux)
 	rt.registerSecurityRoutes(mux)
+	rt.registerHostActionRoutes(mux)
 	rt.registerSummaryRoutes(mux)
 	rt.registerRecoveryRoutes(mux)
 	rt.registerInterruptedWorkRoutes(mux)
@@ -176,6 +183,9 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerMeOnboardingRoutes(mux)
 	rt.registerMeQuickstartRoutes(mux)
 	rt.registerMePreferencesRoutes(mux)
+	rt.registerAppFollowRoutes(mux)
+	mux.HandleFunc("POST /api/v1/csp-report", rt.handleCSPReport)
+	mux.HandleFunc("GET /api/v1/system/csp-reports", rt.requireAbility(AbilityRoot, rt.handleListCSPReports))
 
 	h := rt.stackLockMiddleware(capturePatternMiddleware(mux))
 	h = rt.bodyLimitMiddleware(h)
@@ -183,6 +193,7 @@ func (rt *Router) Handler() http.Handler {
 	h = rt.streamDrainMiddleware(h)
 	h = rt.accountEventMiddleware(h)
 	h = experimentalGateMiddleware(h)
+	h = clientVersionGate(h)
 	h = rt.accessPolicyMiddleware(h)
 	h = rt.tokenNetworkMiddleware(h)
 	h = conditionalGetMiddleware(rt.conditionalGetEnabled, rt.conditionalGetMaxBytes, h)
@@ -203,6 +214,7 @@ func (rt *Router) Handler() http.Handler {
 	if rt.demo != nil {
 		h = rt.demoGate(h)
 	}
+	h = hostSessionCookieMiddleware(h)
 	mcpHTTP.inner = h
 	shell.inner = h
 	shellLive.inner = h

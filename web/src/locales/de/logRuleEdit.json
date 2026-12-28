@@ -1,0 +1,12 @@
+{
+  "trigger": "Bearbeiten",
+  "title": "Log-Regel bearbeiten",
+  "description": "Ändern Sie Schwellwert, Fenster oder Cooldown. Die Regel behält ihre ID und ihren Auslösezustand.",
+  "count": "Trefferzahl, die auslöst",
+  "perMinute": "Zeilen pro Minute, die auslösen",
+  "windowMinutes": "Fenster (Minuten)",
+  "cooldownMinutes": "Cooldown (Minuten)",
+  "save": "Änderungen speichern",
+  "saving": "Wird gespeichert...",
+  "updated": "Log-Regel \"{{name}}\" aktualisiert."
+}

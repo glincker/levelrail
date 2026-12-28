@@ -2,6 +2,24 @@
   "setUpPooling": "接続プーリングを設定",
   "title": "アドバイザーの検出結果",
   "openConsole": "コンソールで開く",
+  "maintenance": {
+    "action": {
+      "vacuum_analyze": "Vacuum と Analyze",
+      "analyze": "Analyze",
+      "reindex": "再インデックス",
+      "vacuum_full": "Vacuum Full"
+    },
+    "state": {
+      "running": "実行中",
+      "succeeded": "完了",
+      "failed": "失敗",
+      "cancelled": "キャンセル済み"
+    },
+    "cancel": "キャンセル",
+    "failed": "メンテナンス要求に失敗しました",
+    "fullTitle": "{{table}} に Vacuum Full を実行しますか？",
+    "fullWarning": "完了するまでテーブルの読み書きがロックされ、コピー用の空き容量が必要です。"
+  },
   "empty": "検出結果はありません。変更すべき点は見つかりませんでした。",
   "noAccess": "検出結果を表示するには、このデータベースへのクエリ権限が必要です。",
   "error": "アドバイザーを実行できませんでした: {{message}}",

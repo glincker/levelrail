@@ -57,3 +57,6 @@ engines:
   - id: nats
     label: NATS JetStream
     default_version: "2.15-alpine"
+  - id: rabbitmq
+    label: RabbitMQ
+    default_version: "4.1-alpine"

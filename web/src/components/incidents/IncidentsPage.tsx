@@ -7,6 +7,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { downloadCsv } from '@/lib/csvExport'
 import { useIncidents } from '../../queries/incidents'
 import { IncidentDetail } from './IncidentDetail'
+import { ProviderOutageBanner } from '../ProviderOutageBanner'
 import {
   filterIncidents,
   INCIDENT_SOURCES,
@@ -35,6 +36,7 @@ export function IncidentsPage({
   if (search.id) {
     return (
       <div className="space-y-3">
+        <ProviderOutageBanner />
         <Button
           type="button"
           size="sm"
@@ -80,6 +82,7 @@ export function IncidentsPage({
   return (
     <div className="space-y-3">
       <h1 className="text-lg font-semibold">{t('incidents.title')}</h1>
+      <ProviderOutageBanner />
       <div className="flex flex-wrap gap-2">
         <NativeSelect
           aria-label={t('incidents.page.stateFilter')}

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
 )
@@ -39,13 +38,17 @@ func (r *ContainerVolumeRestorer) Restore(ctx context.Context, volumeName string
 		_ = r.Runtime.Remove(context.Background(), id, true)
 	}()
 
+	if err := refuseHeldVolume(ctx, r.Runtime, id); err != nil {
+		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
+	}
+
 	var safety *safetyCopy
 	if skip, _ := ctx.Value(skipSafetyKey{}).(bool); !skip {
-		held, err := helperOutput(ctx, r.Runtime, id, "ls -A "+volumeMountPath+" | head -n 1")
+		held, err := volumeHoldsFiles(ctx, r.Runtime, id)
 		if err != nil {
-			return fmt.Errorf("backup: restore volume %q: inspect: %w", volumeName, err)
+			return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
 		}
-		if strings.TrimSpace(held) != "" {
+		if held {
 			if safety, err = takeSafetyCopy(ctx, r.Runtime, volumeName, id); err != nil {
 				return fmt.Errorf("backup: restore volume %q: safety copy failed, nothing was changed (free disk space, or turn on volumes.restore_skip_safety_copy): %w", volumeName, err)
 			}

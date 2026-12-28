@@ -21,6 +21,7 @@ import { cliOrigin, type CliStatus } from '../../lib/cliConnection'
 import { useAppListOptional } from '../../queries/apps'
 import { defaultInstallOS, installCommand } from './cliPlatform'
 import { CliInstallPicker } from './CliInstallPicker'
+import { OpenInAppButton } from './OpenInAppButton'
 import { ModalFooter } from '@/components/ui/modal-shell'
 import { platformFromParts } from '../../lib/clientPlatform'
 import { PlatformLine, PlatformMark } from '../PlatformMark'
@@ -368,6 +369,7 @@ export default function CliCommandCenter({
               : 'cliModal.step.notConnected',
         )}
       >
+        <OpenInAppButton serverUrl={p.pairing?.server_url} />
         <div aria-live="polite">
           <ConnectBlock p={p} />
         </div>

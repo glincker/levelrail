@@ -1,0 +1,11 @@
+{
+  "title": "Aplicar estas configurações a outros servidores",
+  "subtitle": "Rótulos, limites, capacidade e backup antes de patches. Nada muda até aplicar.",
+  "choose": "Escolher servidores",
+  "preview": "Pré-visualizar",
+  "apply": "Aplicar",
+  "close": "Fechar",
+  "applied": "aplicado",
+  "same": "Já está igual.",
+  "skipped": "ignorado"
+}

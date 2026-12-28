@@ -42,7 +42,7 @@ func (rt *Router) domainOwners(ctx context.Context) (map[string][]string, error)
 	for _, d := range domains {
 		owners[key(d.Domain)] = append(owners[key(d.Domain)], d.ServiceName)
 	}
-	services, err := rt.apps.ListDesiredServices(ctx)
+	services, err := rt.routeHeads(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list services: %w", err)
 	}
@@ -71,6 +71,18 @@ func (rt *Router) domainOwners(ctx context.Context) (map[string][]string, error)
 		}
 	}
 	return owners, nil
+}
+
+type routeHeadStore interface {
+	ListServiceRouteHeads(ctx context.Context) ([]store.DesiredService, error)
+}
+
+// routeHeads lists services with only name, environment and domains when the store can.
+func (rt *Router) routeHeads(ctx context.Context) ([]store.DesiredService, error) {
+	if s, ok := rt.apps.(routeHeadStore); ok {
+		return s.ListServiceRouteHeads(ctx)
+	}
+	return rt.apps.ListDesiredServices(ctx)
 }
 
 type allEnvironmentDomainStore interface {

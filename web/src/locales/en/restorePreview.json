@@ -12,6 +12,12 @@
   "safetyNamed": "{{id}}, taken {{age}}",
   "safetyNone": "None. This is the only succeeded backup, so nothing can undo this restore.",
   "busy": "An import or restore is already running on this database. Wait for it to finish.",
+  "contents": {
+    "title": "Databases in this backup",
+    "mainOnly": "This backup holds the main database only. Other databases on this server are not in it.",
+    "logins": "Logins: {{value}}",
+    "hint": "All are restored unless you clear one. Databases are saved one after another, not at one instant."
+  },
   "safetyBackup": {
     "label": "Back up the current data first",
     "hint": "If that backup fails, nothing is restored."

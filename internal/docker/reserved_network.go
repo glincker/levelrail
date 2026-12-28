@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"net/netip"
 	"strings"
-
-	dockernetwork "github.com/docker/docker/api/types/network"
 )
 
 const reservedNetworkSuffix = "-cloudflared-edge"
@@ -48,12 +46,12 @@ func (c *Client) EnsureReservedNetwork(ctx context.Context, name string) (netip.
 	if _, _, err := c.EnsureIsolatedNetwork(ctx, name, opts); err != nil {
 		return netip.Prefix{}, err
 	}
-	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
+	inspect, err := c.networkInspect(ctx, name)
 	if err != nil {
 		return netip.Prefix{}, fmt.Errorf("docker: inspect network %q: %w", name, err)
 	}
 	for _, cfg := range inspect.IPAM.Config {
-		if p, err := netip.ParsePrefix(cfg.Subnet); err == nil && p.Addr().Is4() {
+		if p := cfg.Subnet; p.IsValid() && p.Addr().Is4() {
 			return p, nil
 		}
 	}

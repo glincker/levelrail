@@ -567,5 +567,10 @@
     "mailFrom": "发件人地址（可选）",
     "mailFromHint": "留空则使用服务商的地址。"
   },
-  "lastTestFailed": "上次测试失败"
+  "lastTestFailed": "上次测试失败",
+  "nameDialog": {
+    "title": "部署 {{name}}",
+    "invalidName": "只能使用小写字母、数字和连字符",
+    "cancel": "取消"
+  }
 }

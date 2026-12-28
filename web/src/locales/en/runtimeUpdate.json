@@ -1,0 +1,17 @@
+{
+  "title": "Docker Engine update",
+  "subtitle": "Only the container runtime is updated, after a database backup.",
+  "check": "Check",
+  "checking": "Checking...",
+  "current": "The container runtime is up to date.",
+  "confirm": "Type docker to confirm",
+  "start": "Back up and update",
+  "close": "Close",
+  "started": "Update started. Follow it in the patch runs.",
+  "backingUp": "Backing up databases...",
+  "status": {
+    "ok": "OK",
+    "warn": "Warning",
+    "block": "Blocked"
+  }
+}

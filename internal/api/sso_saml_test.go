@@ -135,7 +135,7 @@ func (h *samlHarness) respond(requestID, nameID, email string, groups ...string)
 
 func sessionFrom(rec *httptest.ResponseRecorder) *http.Cookie {
 	for _, c := range rec.Result().Cookies() {
-		if c.Name == sessionCookieName && c.Value != "" {
+		if (c.Name == sessionCookieName || c.Name == hostSessionCookieName) && c.Value != "" && c.Secure {
 			return c
 		}
 	}

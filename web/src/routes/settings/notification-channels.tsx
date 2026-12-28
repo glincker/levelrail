@@ -12,6 +12,7 @@ import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { SetupStepHint } from '@/components/getStarted/SetupStepHint'
 import { NotifyPrefsCard } from '../../components/NotifyPrefsCard'
 import { HeartbeatCard } from '../../components/settings/HeartbeatCard'
+import { DeliveryCard } from '../../components/attention/DeliveryCard'
 import { showHeartbeat } from '../../lib/settingsPageState'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
 import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
@@ -84,6 +85,7 @@ function NotificationChannelsPage() {
             <NotificationChannelTable channels={channels} />
           </SettingsSection>
           <NotifyPrefsCard />
+          <DeliveryCard />
           {showHeartbeat(channels.length) ? (
             <SettingsSection
               id="heartbeat"

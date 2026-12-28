@@ -28,13 +28,18 @@ type Service struct {
 	Now       func() time.Time
 	// EmptiedAt is when a control plane restore emptied the data, zero when none did.
 	EmptiedAt func() (time.Time, error)
+	// RestoredAt is when the control plane last went back to older data, a rollback included, zero when it never did.
+	RestoredAt func() (time.Time, error)
+	// Apps stops apps while their data is restored; nil leaves them running.
+	Apps AppGate
 
 	// persistMu keeps a slower save from overwriting a newer snapshot.
 	persistMu sync.Mutex
 
-	mu      sync.Mutex
-	running bool
-	current *Report
+	mu       sync.Mutex
+	canceled bool
+	running  bool
+	current  *Report
 }
 
 func (s *Service) now() time.Time {
@@ -50,7 +55,12 @@ func (s *Service) Plan(ctx context.Context, opts PlanOptions) (Report, error) {
 	if err != nil {
 		return Report{}, err
 	}
-	return BuildPlan(ctx, s.Inventory, s.Config, opts, s.now())
+	rep, err := BuildPlan(ctx, s.Inventory, s.Config, opts, s.now())
+	if err != nil {
+		return Report{}, err
+	}
+	s.applySafety(ctx, &rep, opts, Report{})
+	return rep, nil
 }
 
 func (s *Service) withCutoff(ctx context.Context, opts PlanOptions) (PlanOptions, error) {
@@ -86,12 +96,18 @@ func (s *Service) planRun(ctx context.Context, opts PlanOptions) (Report, error)
 	if err != nil {
 		return Report{}, err
 	}
-	if !opts.OnlyFailed {
-		return BuildPlan(ctx, s.Inventory, s.Config, opts, s.now())
-	}
 	prev, ok, err := s.Report(ctx)
 	if err != nil {
 		return Report{}, err
+	}
+	if !opts.OnlyFailed {
+		rep, err := BuildPlan(ctx, s.Inventory, s.Config, opts, s.now())
+		if err != nil {
+			return Report{}, err
+		}
+		s.applySafety(ctx, &rep, opts, Report{})
+		rep.Held = stillHeld(prev)
+		return rep, nil
 	}
 	if !ok || !hasRetryable(prev) {
 		return Report{}, ErrNothingToRetry
@@ -104,6 +120,11 @@ func (s *Service) planRun(ctx context.Context, opts PlanOptions) (Report, error)
 		return Report{}, err
 	}
 	keepOnlyFailed(&rep, prev)
+	s.applySafety(ctx, &rep, opts, prev)
+	if len(opts.Only) > 0 && !keepUnchosen(&rep, prev, opts.Only) {
+		return Report{}, ErrNothingToRetry
+	}
+	rep.Held = stillHeld(prev)
 	rep.Summary = summarize(rep.Items)
 	applyEstimates(&rep, opts.BytesPerSecond)
 	return rep, nil
@@ -120,7 +141,7 @@ func (s *Service) Start(ctx context.Context, opts PlanOptions) (Report, error) {
 		s.mu.Unlock()
 		return Report{}, ErrBusy
 	}
-	s.running = true
+	s.running, s.canceled = true, false
 	s.mu.Unlock()
 
 	rep, err := s.planRun(ctx, opts)
@@ -133,7 +154,7 @@ func (s *Service) Start(ctx context.Context, opts PlanOptions) (Report, error) {
 	s.current = &rep
 	snap := snapshot(&rep)
 	s.mu.Unlock()
-	s.persist(ctx, snap)
+	s.save(ctx, &rep)
 	go s.execute(&rep) //nolint:gosec // the run outlives the request that started it
 	return snap, nil
 }
@@ -147,6 +168,7 @@ func (s *Service) release() {
 func snapshot(r *Report) Report {
 	cp := *r
 	cp.Items = append([]Item(nil), r.Items...)
+	cp.Held = append([]HeldApp(nil), r.Held...)
 	return cp
 }
 
@@ -155,6 +177,22 @@ func snapshot(r *Report) Report {
 func (s *Service) execute(rep *Report) {
 	defer s.release()
 	ctx := context.Background()
+	s.holdApps(ctx, rep)
+	// Databases first, so an app never gets its files back ahead of the data they point to.
+	s.restoreKind(ctx, rep, KindDatabase)
+	s.restoreKind(ctx, rep, KindVolume)
+	s.releaseApps(ctx, rep)
+
+	s.mu.Lock()
+	fin := s.now().UTC()
+	rep.FinishedAt = &fin
+	rep.Summary = summarize(rep.Items)
+	rep.State = finalState(rep.Summary)
+	s.mu.Unlock()
+	s.save(ctx, rep)
+}
+
+func (s *Service) restoreKind(ctx context.Context, rep *Report, kind string) {
 	conc := s.Config.Concurrency
 	if conc < 1 {
 		conc = 1
@@ -162,7 +200,10 @@ func (s *Service) execute(rep *Report) {
 	sem := make(chan struct{}, conc)
 	var wg sync.WaitGroup
 	for i := range rep.Items {
-		if rep.Items[i].Status != StatusPlanned {
+		s.mu.Lock()
+		due := rep.Items[i].Kind == kind && rep.Items[i].Status == StatusPlanned
+		s.mu.Unlock()
+		if !due {
 			continue
 		}
 		wg.Add(1)
@@ -170,19 +211,13 @@ func (s *Service) execute(rep *Report) {
 		go func(i int) {
 			defer wg.Done()
 			defer func() { <-sem }()
+			if s.stopBefore(ctx, rep, i) {
+				return
+			}
 			s.restoreItem(ctx, rep, i)
 		}(i)
 	}
 	wg.Wait()
-
-	s.mu.Lock()
-	fin := s.now().UTC()
-	rep.FinishedAt = &fin
-	rep.Summary = summarize(rep.Items)
-	rep.State = finalState(rep.Summary)
-	final := snapshot(rep)
-	s.mu.Unlock()
-	s.persist(ctx, final)
 }
 
 func (s *Service) restoreItem(ctx context.Context, rep *Report, i int) {
@@ -192,11 +227,11 @@ func (s *Service) restoreItem(ctx context.Context, rep *Report, i int) {
 	it := rep.Items[i]
 	s.mu.Unlock()
 
-	var (
-		id  string
-		err error
-	)
-	if it.Kind == KindVolume {
+	// Saved before the first write, so a retry after a restart can tell partial files from live ones.
+	id, err := "", s.trySave(ctx, rep)
+	if err != nil {
+		err = fmt.Errorf("not started: %w", err)
+	} else if it.Kind == KindVolume {
 		id, err = s.Restorer.RestoreVolume(ctx, Volume{App: it.App, Name: it.Volume}, it.Backup.ID)
 	} else {
 		id, err = s.Restorer.RestoreDatabase(ctx, Database{Name: it.Database, Engine: it.Engine}, it.Backup.ID)
@@ -213,15 +248,26 @@ func (s *Service) restoreItem(ctx context.Context, rep *Report, i int) {
 	rep.Summary = summarize(rep.Items)
 	s.mu.Unlock()
 	// Saved per item so a retry after a restart knows what already came back.
-	s.persistMu.Lock()
-	s.mu.Lock()
-	snap := snapshot(rep)
-	s.mu.Unlock()
-	s.persist(ctx, snap)
-	s.persistMu.Unlock()
+	s.save(ctx, rep)
 	if err != nil && s.Logger != nil {
 		s.Logger.Error("rehydrate: restore failed", slog.String("item", it.ID), slog.String("error", err.Error()))
 	}
+}
+
+// save persists the live report as it is now; a failure is only logged.
+func (s *Service) save(ctx context.Context, rep *Report) {
+	if err := s.trySave(ctx, rep); err != nil && s.Logger != nil {
+		s.Logger.Warn("rehydrate: save report failed", slog.String("error", err.Error()))
+	}
+}
+
+func (s *Service) trySave(ctx context.Context, rep *Report) error {
+	s.persistMu.Lock()
+	defer s.persistMu.Unlock()
+	s.mu.Lock()
+	saved := savedRun{Report: snapshot(rep), Canceled: s.canceled}
+	s.mu.Unlock()
+	return s.persist(ctx, saved)
 }
 
 func finalState(sum Summary) string {
@@ -254,30 +300,47 @@ func (s *Service) Report(ctx context.Context) (Report, bool, error) {
 	if err != nil {
 		return Report{}, false, err
 	}
-	var rep Report
-	if err := json.Unmarshal([]byte(row.Report), &rep); err != nil {
-		return Report{}, false, fmt.Errorf("rehydrate: decode saved report: %w", err)
-	}
-	// Nothing is running here, so a saved running state is from a dead process.
-	if rep.State == StateRunning {
-		markInterrupted(&rep)
-	}
-	return rep, true, nil
+	rep, _, err := decodeRun(row)
+	return rep, err == nil, err
 }
 
-func (s *Service) persist(ctx context.Context, rep Report) {
+// savedRun is a stored report plus what only a resume needs to know.
+type savedRun struct {
+	Report
+	Canceled bool `json:"canceled,omitempty"`
+}
+
+// decodeRun reads a stored report while nothing is running, so a running state is from a dead process.
+func decodeRun(row store.RehydrateRun) (Report, bool, error) {
+	var saved savedRun
+	if err := json.Unmarshal([]byte(row.Report), &saved); err != nil {
+		return Report{}, false, fmt.Errorf("rehydrate: decode saved report: %w", err)
+	}
+	if saved.State == StateRunning {
+		for i := range saved.Items {
+			if it := &saved.Items[i]; saved.Canceled && it.Status == StatusPlanned {
+				it.Status, it.Reason = StatusBlocked, ReasonCanceled
+			}
+		}
+		markInterrupted(&saved.Report)
+	}
+	return saved.Report, saved.Canceled, nil
+}
+
+func (s *Service) persist(ctx context.Context, rep savedRun) error {
 	if s.Store == nil {
-		return
+		return nil
 	}
 	raw, err := json.Marshal(rep)
 	if err != nil {
-		return
+		return fmt.Errorf("rehydrate: encode report: %w", err)
 	}
 	row := store.RehydrateRun{ID: rep.ID, State: rep.State, StartedAt: rep.GeneratedAt.Format(time.RFC3339), Report: string(raw)}
 	if rep.FinishedAt != nil {
 		row.FinishedAt = rep.FinishedAt.Format(time.RFC3339)
 	}
-	if err := s.Store.SaveRehydrateRun(ctx, row); err != nil && s.Logger != nil {
-		s.Logger.Warn("rehydrate: save report failed", slog.String("error", err.Error()))
+	if err := s.Store.SaveRehydrateRun(ctx, row); err != nil {
+		return fmt.Errorf("rehydrate: save report: %w", err)
 	}
+	return nil
 }

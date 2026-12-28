@@ -49,6 +49,35 @@ func TestGatherAttention_PanicReachesCaller(t *testing.T) {
 		[]attentionSource{func(*http.Request) []attention.Item { panic("boom") }})
 }
 
+// TestAttentionFeed_QueryBudget fails when a feed source starts querying once per app.
+func TestAttentionFeed_QueryBudget(t *testing.T) {
+	queries := func(apps int) int64 {
+		rt, db := newTestRouter(t)
+		cookie := loginTestSession(t, rt, db)
+		benchSeedApps(t, db, apps)
+		handler := rt.Handler()
+		fetch := func() {
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/attention/feed", ""))
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+			}
+		}
+		fetch() // warm settings and session caches
+		before := db.Metrics().Queries
+		fetch()
+		return db.Metrics().Queries - before
+	}
+	few, many := queries(10), queries(200)
+	if few == 0 {
+		t.Fatal("query counter saw nothing, the budget check cannot fail")
+	}
+	// Half a query per added app is far above jitter and below any per-app query.
+	if extra := many - few; extra >= (200-10)/2 {
+		t.Fatalf("queries grew from %d at 10 apps to %d at 200 apps", few, many)
+	}
+}
+
 // BenchmarkAttentionFeed compares one source at a time (workers=1) with the default limit at 300 apps.
 func BenchmarkAttentionFeed(b *testing.B) {
 	for _, workers := range []int{1, 4} {
@@ -59,6 +88,7 @@ func BenchmarkAttentionFeed(b *testing.B) {
 				json.RawMessage(strconv.Itoa(workers)), "bench"); err != nil {
 				b.Fatal(err)
 			}
+			disableAttentionCache(b, rt)
 			cookie, err := loginTestSessionSlow(rt, db)
 			if err != nil {
 				b.Fatal(err)

@@ -490,6 +490,14 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	if err := rt.appLockError(ctx, existing.Name); err != nil {
 		return store.DesiredService{}, err
 	}
+	// A rollback is the way out of a bad release, so no gate may hold it.
+	var gate *gateAnswer
+	if !opts.rollback && !opts.claimedRollback {
+		var err error
+		if gate, err = rt.askExternalGate(ctx, existing.Name, "", image, ""); err != nil {
+			return store.DesiredService{}, err
+		}
+	}
 	// Read before Deploy, which records its own newest attempt.
 	recreate := rt.redeployNeedsRecreate(ctx, existing)
 	held, err := rt.matchingCopy(ctx, existing)
@@ -501,13 +509,21 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	if opts.claimedRollback {
 		trigger.KnownGood = func(ctx context.Context, digest string) bool { return rt.ranBefore(ctx, existing.Name, digest) }
 	}
-	if opts.attemptID != nil {
-		trigger.Store = attemptRecordingStore{deployTriggerImageStore{rt}, opts.attemptID}
+	// The gate was asked before the attempt existed, so its timeline step is written afterwards.
+	attemptID := opts.attemptID
+	if attemptID == nil && gate != nil {
+		attemptID = new(string)
+	}
+	if attemptID != nil {
+		trigger.Store = attemptRecordingStore{deployTriggerImageStore{rt}, attemptID}
 	}
 	if opts.source != "" {
 		trigger.Source = opts.source
 	}
 	updated, err := trigger.Deploy(ctx, existing, image)
+	if gate != nil && attemptID != nil {
+		rt.traceExternalGate(ctx, *attemptID, *gate)
+	}
 	if err != nil {
 		return store.DesiredService{}, err
 	}
@@ -766,6 +782,9 @@ func (rt *Router) setDesiredImage(ctx context.Context, existing store.DesiredSer
 
 // promoteImage makes image live on target after its snapshot policy ran, and records the attempt.
 func (rt *Router) promoteImage(ctx context.Context, target store.DesiredService, image string) (store.DesiredService, error) {
+	if err := rt.checkExternalGate(ctx, target.Name, "", image, ""); err != nil {
+		return store.DesiredService{}, err
+	}
 	finish, err := rt.BeforeRelease(ctx, target.Name, "")
 	if err != nil {
 		return store.DesiredService{}, err

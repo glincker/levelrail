@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useApp } from '../../../queries/apps'
 import { AppVolumesEditor } from '../../../components/AppVolumesEditor'
 import { AppVolumeBackupsSection } from '../../../components/AppVolumeBackupsSection'
+import { SqliteMoveCard } from '../../../components/databases/SqliteMoveDialog'
 import { AppVolumeFilesSection } from '../../../components/AppVolumeFilesSection'
 import { AppVolumeGrowSection } from '../../../components/AppVolumeGrowSection'
 import { AppShareMountsSection } from '../../../components/AppShareMountsSection'
@@ -57,6 +58,10 @@ function VolumesSection() {
           initialVolume={volume}
         />
       </div>
+      <SqliteMoveCard
+        app={name}
+        volumes={(app.volumes ?? []).map((v) => v.name)}
+      />
       <Suspense fallback={null}>
         <ComposeDbBackupsCard appName={name} />
       </Suspense>

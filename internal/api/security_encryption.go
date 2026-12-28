@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
@@ -295,7 +296,7 @@ func backupTransport(t store.BackupTarget) (secure bool, code string) {
 		return false, "backup_share"
 	case strings.HasPrefix(e, store.SFTPEndpointScheme), strings.HasPrefix(e, "https://"),
 		strings.HasPrefix(e, store.WebDAVEndpointScheme+"https://"),
-		strings.HasPrefix(e, store.AzureEndpointScheme+"https://"), e == "" && t.Provider == store.BackupProviderAWS:
+		strings.HasPrefix(e, store.AzureEndpointScheme+"https://"), backup.CloudProvider(e) != "", e == "" && t.Provider == store.BackupProviderAWS:
 		return true, ""
 	case strings.HasPrefix(e, "http://"), strings.HasPrefix(e, store.WebDAVEndpointScheme+"http://"),
 		strings.HasPrefix(e, store.AzureEndpointScheme+"http://"):

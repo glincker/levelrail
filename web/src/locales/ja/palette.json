@@ -69,7 +69,9 @@
     "pipeline": "パイプライン",
     "monitor": "稼働監視",
     "alert-rule": "アラートルール",
-    "incident": "インシデント"
+    "incident": "インシデント",
+    "token": "トークン",
+    "approval": "承認"
   },
   "showAll": "{{count}}件すべてを表示",
   "loading": "検索中...",

@@ -65,6 +65,12 @@
     "convert": "In Secret umwandeln",
     "rename": "Umbenennen"
   },
+  "drop": {
+    "hint": "Ziehen Sie eine Env-Datei auf diese Karte, um ihre Variablen vor dem Speichern zu prüfen.",
+    "release": "Loslassen, um die Variablen in dieser Datei zu prüfen.",
+    "tooLarge": "Diese Datei ist zu groß für den Import.",
+    "noVariables": "In dieser Datei wurden keine Variablen gefunden."
+  },
   "toolbar": {
     "add": "Variable hinzufügen",
     "bulk": "Als .env bearbeiten",
@@ -290,12 +296,6 @@
     "current": "Derzeit ausgeschlossen:",
     "none": "Jede Variable wird in neue Vorschauen kopiert."
   },
-  "drop": {
-    "hint": "Ziehen Sie eine Env-Datei auf diese Karte, um ihre Variablen vor dem Speichern zu prüfen.",
-    "release": "Loslassen, um die Variablen in dieser Datei zu prüfen.",
-    "tooLarge": "Diese Datei ist zu groß für den Import.",
-    "noVariables": "In dieser Datei wurden keine Variablen gefunden."
-  },
   "quickAdd": {
     "label": "Schnell hinzufügen",
     "chip": "Schlüssel {{key}} hinzufügen"
@@ -319,5 +319,24 @@
     "title": "Diese Umgebung verlangt Secret-Referenzen",
     "make": "Zu Secret machen",
     "makeFor": "{{key}} zu Secret machen"
+  },
+  "codeScan": {
+    "title": "Variablen, die Ihr Code liest",
+    "description": "Vergleichen Sie das Repository mit dem, was diese App hat.",
+    "scan": "Code scannen",
+    "scanning": "Wird gescannt...",
+    "clean": "Code und App stimmen überein.",
+    "truncated": "Das Repository ist zu groß für einen vollständigen Scan, ungenutzte Variablen werden nicht aufgelistet.",
+    "missing": "nicht gesetzt",
+    "unused": "nicht verwendet",
+    "value": "Wert für {{key}}",
+    "add": "Hinzufügen",
+    "remove": "Entfernen"
+  },
+  "appRefs": {
+    "title": "Auf eine andere App verweisen",
+    "name": "Variablenname",
+    "target": "App-Adresse wählen",
+    "add": "Hinzufügen"
   }
 }

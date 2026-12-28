@@ -122,7 +122,9 @@
     "expiresIn": "Einmalig verwendbar, läuft in {{time}} ab.",
     "expired": "Dieser Befehl ist abgelaufen. Fordern Sie einen neuen an.",
     "failed": "Ein Kopplungscode konnte nicht erstellt werden",
-    "rateLimited": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es erneut."
+    "rateLimited": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es erneut.",
+    "openInApp": "In der {{name}}-App öffnen",
+    "plainHttp": "Diese Adresse nutzt unverschlüsseltes http, daher wird der Befehl abgelehnt. Nutzen Sie eine https-Adresse oder fügen Sie --insecure-http nur in einem vertrauenswürdigen privaten Netz hinzu."
   },
   "cliModal": {
     "badge": "CLI verbinden",

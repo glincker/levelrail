@@ -165,7 +165,7 @@ func (rt *Router) principalTeamScope(ctx context.Context, principalType, princip
 		if base, err = rt.userTeamScope(ctx, db, rec.OwnerUserID); err != nil {
 			return nil, err
 		}
-	} else if limit == nil && rt.strictOrgIsolation(ctx) && !hasAbility(rec.Abilities, AbilityRoot) {
+	} else if limit == nil && rt.strictOrgIsolation(ctx) && !hasAbility(rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities), AbilityRoot) {
 		// An ownerless token with no org limit and no root ability is a default
 		// org member under strict isolation; a stored limit is trusted as before.
 		base = &teamScope{roles: map[string]string{store.DefaultTeamID: store.TeamRoleDeveloper}, instance: true}

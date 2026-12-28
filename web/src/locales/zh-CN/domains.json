@@ -490,6 +490,9 @@
   },
   "dnsCheck": {
     "staleIpv6": {
+      "remove": "删除 AAAA 记录",
+      "removeTitle": "删除遗留的 AAAA 记录？",
+      "removeDescription": "将从 {{domain}} 的 {{provider}} 区域中删除。IPv4 继续正常工作。",
       "text": "IPv4 正确，但这条 AAAA 记录把 IPv6 访问者引到了别处。请在 DNS 服务商处删除它。",
       "type": "类型",
       "value": "值",
@@ -567,6 +570,9 @@
     "openLive": "打开线上站点"
   },
   "baseDomain": {
+    "useDetected": "使用 {{domain}}（已指向本服务器）",
+    "stateOff": "已关闭：新应用不会自动获得域名。",
+    "stateOn": "已开启：新应用会获得 {{base}} 下的域名。",
     "title": "应用基础域名",
     "description": "没有域名的新应用会获得 app-name.base-domain,并自动为其创建 DNS 记录。",
     "label": "基础域名",

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
@@ -22,6 +23,9 @@ import type {
 } from '../../types/nodeOnboarding'
 import { CommandBlock } from './CommandBlock'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { CopyCommand } from '@/components/settings/CopyCommand'
+import { useBrand } from '@/hooks/useBrand'
+import { APP_SLOW_AFTER_MS } from '@/lib/firstApp'
 
 type StepState = 'done' | 'active' | 'pending' | 'attention'
 
@@ -92,6 +96,12 @@ export function NodeOnboardingPanel({ nodeName }: { nodeName: string }) {
       ob.stage === 'needs_attention'
     : false
   const reported = Boolean(ob?.reported)
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    if (connected) return
+    const timer = window.setTimeout(() => setSlow(true), APP_SLOW_AFTER_MS)
+    return () => window.clearTimeout(timer)
+  }, [connected])
   const needsAttention = ob?.stage === 'needs_attention'
   const fixes = (ob?.checks ?? [])
     .filter((c) => c.status === 'fail' && c.fix_command)
@@ -142,6 +152,8 @@ export function NodeOnboardingPanel({ nodeName }: { nodeName: string }) {
         ))}
       </ol>
 
+      {slow && !connected ? <SlowJoinHints /> : null}
+
       {ob?.reported ? (
         <div className="space-y-3">
           <div className="space-y-2 rounded-md border border-border p-2">
@@ -189,6 +201,32 @@ export function NodeOnboardingPanel({ nodeName }: { nodeName: string }) {
         </p>
       )}
     </section>
+  )
+}
+
+function SlowJoinHints() {
+  const { t } = useTranslation('nodes')
+  const brand = useBrand()
+  const agent = `${brand.ShortName.toLowerCase()}-agent`
+  return (
+    <div
+      role="alert"
+      className="space-y-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
+    >
+      <p className="flex items-center gap-2 font-medium text-tone-warning">
+        <TriangleAlertGlassIcon size="1.4em" aria-hidden="true" />
+        {t('onboarding.slow.title')}
+      </p>
+      <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+        <li>{t('onboarding.slow.ran')}</li>
+        <li>{t('onboarding.slow.reach')}</li>
+        <li>{t('onboarding.slow.expired')}</li>
+      </ul>
+      <CopyCommand
+        label={t('neverConnected.logs')}
+        command={`journalctl -u ${agent} -n 50 || docker logs --tail 50 ${agent}`}
+      />
+    </div>
   )
 }
 

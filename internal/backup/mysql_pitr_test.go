@@ -206,7 +206,7 @@ func TestPruneRemoteBinlogs_KeepsFileTheBaseBackupStartsIn(t *testing.T) {
 }
 
 func TestMySQLPITRRunner_RejectsBaseBackupWithoutCoordinate(t *testing.T) {
-	st := &mysqlRunnerStore{bh: store.BaseBackupHistory{ID: "b1", Status: store.BackupStatusSucceeded, LSN: "0/3000060", StartedAt: "2026-10-22T10:00:00Z", FinishedAt: "2026-10-22T10:00:05Z"}}
+	st := &mysqlRunnerStore{bh: store.BaseBackupHistory{ID: "b1", DatabaseName: "src", Status: store.BackupStatusSucceeded, LSN: "0/3000060", StartedAt: "2026-10-22T10:00:00Z", FinishedAt: "2026-10-22T10:00:05Z"}}
 	r := &MySQLPITRRunner{Store: st, Now: func() time.Time { return time.Unix(0, 0) }}
 	err := r.RunPITRCloneRestore(context.Background(), "h1", "src", "new", "b1", store.EngineMySQL, "db-src", "db-new", "database/new", time.Date(2026, 10, 22, 11, 0, 0, 0, time.UTC))
 	if err == nil || !strings.Contains(err.Error(), "no binlog position") {
@@ -217,8 +217,20 @@ func TestMySQLPITRRunner_RejectsBaseBackupWithoutCoordinate(t *testing.T) {
 	}
 }
 
+func TestMySQLPITRRunner_RejectsBaseBackupOfAnotherDatabase(t *testing.T) {
+	st := &mysqlRunnerStore{bh: store.BaseBackupHistory{ID: "b1", DatabaseName: "other", Status: store.BackupStatusSucceeded, LSN: "mysql-bin.000001:157", StartedAt: "2026-10-22T10:00:00Z", FinishedAt: "2026-10-22T10:00:05Z"}}
+	r := &MySQLPITRRunner{Store: st}
+	err := r.RunPITRCloneRestore(context.Background(), "h1", "src", "new", "b1", store.EngineMySQL, "db-src", "db-new", "database/new", time.Date(2026, 10, 22, 11, 0, 0, 0, time.UTC))
+	if err == nil || !strings.Contains(err.Error(), "is not a backup of") {
+		t.Fatalf("error = %v, want a refusal", err)
+	}
+	if st.finished != store.BackupStatusFailed {
+		t.Errorf("history finished as %q, want failed", st.finished)
+	}
+}
+
 func TestMySQLPITRRunner_RejectsTargetBeforeBaseBackupFinished(t *testing.T) {
-	st := &mysqlRunnerStore{bh: store.BaseBackupHistory{ID: "b1", Status: store.BackupStatusSucceeded, LSN: "mysql-bin.000001:157", StartedAt: "2026-10-22T10:00:00Z", FinishedAt: "2026-10-22T10:00:05Z"}}
+	st := &mysqlRunnerStore{bh: store.BaseBackupHistory{ID: "b1", DatabaseName: "src", Status: store.BackupStatusSucceeded, LSN: "mysql-bin.000001:157", StartedAt: "2026-10-22T10:00:00Z", FinishedAt: "2026-10-22T10:00:05Z"}}
 	r := &MySQLPITRRunner{Store: st}
 	err := r.RunPITRCloneRestore(context.Background(), "h1", "src", "new", "b1", store.EngineMySQL, "db-src", "db-new", "database/new", time.Date(2026, 10, 22, 10, 0, 1, 0, time.UTC))
 	if err == nil || !strings.Contains(err.Error(), "before base backup") {
@@ -227,7 +239,7 @@ func TestMySQLPITRRunner_RejectsTargetBeforeBaseBackupFinished(t *testing.T) {
 }
 
 func TestMySQLPITRRunner_WindowStartsWhenOldestBackupFinished(t *testing.T) {
-	st := &mysqlRunnerStore{bh: store.BaseBackupHistory{ID: "b1", Status: store.BackupStatusSucceeded, LSN: "mysql-bin.000001:157", StartedAt: "2026-10-22T10:00:00Z", FinishedAt: "2026-10-22T10:00:05Z"}, has: true}
+	st := &mysqlRunnerStore{bh: store.BaseBackupHistory{ID: "b1", DatabaseName: "src", Status: store.BackupStatusSucceeded, LSN: "mysql-bin.000001:157", StartedAt: "2026-10-22T10:00:00Z", FinishedAt: "2026-10-22T10:00:05Z"}, has: true}
 	r := &MySQLPITRRunner{Store: st, Runtime: execOnlyRuntime{exec: &fakeMySQLRuntime{}}}
 	win, err := r.Window(context.Background(), "src", "db-src")
 	if err != nil {

@@ -143,7 +143,7 @@ func (p pipelineChannels) send(ctx context.Context, owner, ref string, succeeded
 	if r := []rune(message); len(r) > pipelineNotifyMaxRunes {
 		message = string(r[:pipelineNotifyMaxRunes])
 	}
-	ctx = alerting.WithPushAudience(ctx, alerting.PushAudience{ProjectID: c.ProjectID})
+	ctx = alerting.WithPushCategory(alerting.WithPushAudience(ctx, alerting.PushAudience{ProjectID: c.ProjectID}), alerting.PushCategoryPipeline)
 	sendErr := p.sender.SendUntrustedNotice(ctx, c, fmt.Sprintf("Pipeline %s: %s", status, message))
 	p.record(ctx, c.ID, trigger, sendErr == nil)
 	if sendErr != nil {

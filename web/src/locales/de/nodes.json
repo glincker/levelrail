@@ -819,7 +819,13 @@
       "mesh_port": "Mesh-Port",
       "firewall": "Firewall und Sicherheitsgruppe"
     },
-    "showCliFix": "CLI-Befehl zum Beheben anzeigen"
+    "showCliFix": "CLI-Befehl zum Beheben anzeigen",
+    "slow": {
+      "title": "Das dauert länger als erwartet",
+      "ran": "Prüfen Sie, ob der Befehl auf dem Server ausgeführt wurde und keinen Fehler ausgegeben hat.",
+      "reach": "Prüfen Sie, ob der Server die Adresse der Control Plane aus dem Befehl erreicht.",
+      "expired": "Das Beitritts-Token gilt einmal und läuft ab. Wenn es nicht mehr gültig ist, erstellen Sie einen neuen Befehl."
+    }
   },
   "domains": {
     "title": "Kapazität nach Fehlerdomäne",
@@ -1562,5 +1568,9 @@
     "done": "Erledigt",
     "failed": "Fehlgeschlagen: {{message}}",
     "close": "Schließen"
+  },
+  "remoteLimits": {
+    "title": "Einige Funktionen laufen nur auf dem Control-Plane-Server",
+    "body": "Auf diesem Server noch nicht verfügbar: Bedrohungsscan und Aktionen, Prüfung der Logins, Protokoll der Kernelfehler, Speicherpools und Scrub, Festplatten-Selbsttests, Festplattenvergrößerung, Installation des NVIDIA-Toolkits und Updates der Docker Engine. Die App-Optionen Stoppsignal, TTY, Logging, Speicherreservierung und CPU-Anteile werden hier nicht angewendet."
   }
 }

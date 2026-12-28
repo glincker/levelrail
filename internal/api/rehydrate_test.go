@@ -4,7 +4,9 @@ import (
 	"context"
 	"net/http"
 	"testing"
+	"time"
 
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -43,6 +45,26 @@ func TestHandleRehydrate_RefusesBodiesItCannotFullyRead(t *testing.T) {
 	for _, body := range []string{"", `{"allow_stale":true,"only_failed":true}`} {
 		if rec := do(t, rt, cookie, http.MethodPost, base+"plan", body); rec.Code != http.StatusOK {
 			t.Errorf("plan %q = %d %s, want 200", body, rec.Code, rec.Body.String())
+		}
+	}
+}
+
+func TestRestoreMarkers_RollbackKeepsDataButOutdatesTheReport(t *testing.T) {
+	t.Parallel()
+	at := time.Now().Truncate(time.Second)
+	for kind, emptied := range map[string]bool{orphans.HoldKindRestore: true, orphans.HoldKindRollback: false, orphans.HoldKindUpgradeRollback: false} {
+		dir := t.TempDir()
+		if got, err := restoreMarkedAt(dir)(); err != nil || !got.IsZero() {
+			t.Fatalf("no marker = %v, %v", got, err)
+		}
+		if _, err := orphans.OpenHold(dir, kind, nil, at); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := restoreMarkedAt(dir)(); err != nil || !got.Equal(at) {
+			t.Errorf("%s: marked at %v, %v, want %v", kind, got, err, at)
+		}
+		if got, err := restoreEmptiedAt(dir)(); err != nil || got.IsZero() == emptied {
+			t.Errorf("%s: emptied at %v, %v", kind, got, err)
 		}
 	}
 }

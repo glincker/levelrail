@@ -393,6 +393,10 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 	// Held through the row update, so a new own key cannot interleave with a switch.
 	rt.backupTargetKeyMu.Lock()
 	defer rt.backupTargetKeyMu.Unlock()
+	// Reloaded under the lock: another update may have changed what this target is since the first read.
+	if existing, ok = rt.loadStorageTarget(w, r, existing.ID); !ok {
+		return
+	}
 	if req.AccessKeyID == "" {
 		moved := existing
 		moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = preset.Provider, res.Endpoint, res.Region, req.Bucket

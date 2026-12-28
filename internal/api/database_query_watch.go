@@ -112,6 +112,7 @@ func (rt *Router) handleListDatabaseQueryWatches(w http.ResponseWriter, r *http.
 	writeJSON(w, http.StatusOK, out)
 }
 
+// handlePutDatabaseQueryWatch watches a saved query and alerts on a condition.
 // handlePutDatabaseQueryWatch handles PUT /api/v1/databases/{name}/saved-queries/{id}/watch.
 // Watches one of your saved queries on an interval and alerts when its first cell meets a condition.
 func (rt *Router) handlePutDatabaseQueryWatch(w http.ResponseWriter, r *http.Request) {

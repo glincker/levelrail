@@ -17,6 +17,7 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&newName, "new-name", "", "name for the brand-new database this backup is restored into (required)")
 	fs.StringVar(&version, "version", "", "engine version for the new database (default: the source database's own current version)")
 	fs.StringVar(&projectID, "project", "", "project id to assign the new database to")
+	allDatabasesP := fs.Bool("all-databases", false, "also copy the other databases and the logins the backup holds (default: the main database only)")
 	waitP, timeoutP := opWaitFlags(fs, "restore")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupsRestoreAsNewUsage(prog)) }
 
@@ -47,10 +48,11 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	started, err := client.TriggerCloneRestore(context.Background(), name, triggerCloneRestoreRequest{
-		BackupID:  backupID,
-		NewName:   newName,
-		Version:   version,
-		ProjectID: projectID,
+		BackupID:     backupID,
+		NewName:      newName,
+		Version:      version,
+		ProjectID:    projectID,
+		AllDatabases: *allDatabasesP,
 	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore database %q as new database %q: %w", name, newName, err))
@@ -86,6 +88,7 @@ Flags:
   --new-name string        name for the brand-new database (required)
   --version string         engine version for the new database (default: the source database's own current version)
   --project string         project id to assign the new database to
+  --all-databases          also copy the other databases and the logins the backup holds (default: the main database only)
   --wait                   block until it finishes; exit 0 succeeded, 5 failed, 6 timed out
   --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)

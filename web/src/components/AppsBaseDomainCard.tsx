@@ -20,6 +20,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
+import { useDnsCheck } from '../queries/dns'
 import {
   ingressSettingsQueryOptions,
   useUpdateIngressSettings,
@@ -27,7 +28,11 @@ import {
 import { DomainMoveButton } from './domainMoveAll/DomainMoveButton'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { ApiError } from '../lib/apiError'
-import { listedZoneNames, ROUTE53_IAM_ACTIONS } from '../lib/zoneSuggestions'
+import {
+  appsDomainCandidate,
+  listedZoneNames,
+  ROUTE53_IAM_ACTIONS,
+} from '../lib/zoneSuggestions'
 import {
   dnsZoneQueryOptions,
   useBackfillBaseDomain,
@@ -39,6 +44,37 @@ import {
 const BASE_DOMAIN_PATTERN =
   /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 const ZONE_HINT_DELAY_MS = 400
+
+// One click when a wildcard record for the candidate already points here.
+function DetectedWildcard({
+  candidate,
+  publicHost,
+  disabled,
+  onUse,
+}: {
+  candidate: string
+  publicHost: string
+  disabled: boolean
+  onUse: (domain: string) => void
+}) {
+  const { t } = useTranslation('domains')
+  const probe = useDnsCheck(`wildcard-probe.${candidate}`, 'A', '')
+  const points = probe.data?.answers.some((a) => a.values?.includes(publicHost))
+  if (!points) return null
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={disabled}
+      onClick={() => {
+        onUse(candidate)
+      }}
+    >
+      {t('baseDomain.useDetected', { domain: candidate })}
+    </Button>
+  )
+}
 
 function useDebounced(value: string, delay: number): string {
   const [debounced, setDebounced] = useState(value)
@@ -201,9 +237,12 @@ export function AppsBaseDomainCard() {
   const current = settings.apps_base_domain ?? ''
   const dirty = value.trim().toLowerCase() !== current
 
-  function save() {
+  const candidate = appsDomainCandidate(settings.primary_domain ?? '')
+
+  function save(next: string = value) {
     if (!settings) return
-    const to = value.trim().toLowerCase()
+    const to = next.trim().toLowerCase()
+    setValue(to)
     update.mutate(
       { ...settings, apps_base_domain: to },
       {
@@ -222,7 +261,11 @@ export function AppsBaseDomainCard() {
           <GlobeGlassIcon className="size-5" />
           {t('baseDomain.title')}
         </CardTitle>
-        <CardDescription>{t('baseDomain.description')}</CardDescription>
+        <CardDescription>
+          {current === ''
+            ? t('baseDomain.stateOff')
+            : t('baseDomain.stateOn', { base: current })}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {!providerConnected && automation.isSuccess ? (
@@ -245,7 +288,9 @@ export function AppsBaseDomainCard() {
             <Button
               type="button"
               disabled={!dirty || update.isPending}
-              onClick={save}
+              onClick={() => {
+                save()
+              }}
             >
               {t('baseDomain.save')}
             </Button>
@@ -268,6 +313,14 @@ export function AppsBaseDomainCard() {
             </div>
           ) : null}
         </div>
+        {current === '' && candidate !== '' && settings.public_host ? (
+          <DetectedWildcard
+            candidate={candidate}
+            publicHost={settings.public_host}
+            disabled={update.isPending}
+            onUse={save}
+          />
+        ) : null}
         {replaced ? <DomainMoveButton {...replaced} /> : null}
         {current !== '' ? (
           <div className="space-y-2 border-t border-border pt-3">

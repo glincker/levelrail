@@ -36,6 +36,7 @@ import {
 } from '@/queries/systemVolumes'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { VolumeSnapshots } from '@/components/VolumeSnapshots'
 import { VolumeUsers } from './VolumeUsers'
 
 export function VolumeDeleteDialog({
@@ -286,6 +287,7 @@ export function VolumesPanel() {
         }}
       />
       <VolumeDeleteDialog volume={removing} onClose={() => setRemoving(null)} />
+      {isRoot ? <VolumeSnapshots /> : null}
     </>
   )
 }

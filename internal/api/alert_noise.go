@@ -548,6 +548,15 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 		rt.internalError(w, "api: list alert history: visibility", err)
 		return
 	}
+	principal := ""
+	if typ, id, _, ok := rt.currentActor(r); ok {
+		principal = typ + ":" + id
+	}
+	canSeeWarning, err := rt.inboxVisibility(r, principal)
+	if err != nil {
+		rt.internalError(w, "api: list alert history: warning visibility", err)
+		return
+	}
 	scoped := requestScoped(r)
 	limit := f.Limit
 	if limit <= 0 || limit > rt.listMaxLimit(r.Context(), alertHistoryMaxLimit) {
@@ -563,6 +572,12 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 			return
 		}
 		for _, e := range rows {
+			if e.ResourceID == alerting.LogScopeResource && !rt.callerIsAdmin(r) {
+				continue
+			}
+			if e.RuleKind == attentionInboxRuleKind && !canSeeWarning(e) {
+				continue
+			}
 			if len(list) < limit && ((e.App == "" && !scoped) || (e.App != "" && canSee(e.App))) {
 				if restricted {
 					hide, err := rt.agentHidesAlertEntry(r.Context(), e, hidden)

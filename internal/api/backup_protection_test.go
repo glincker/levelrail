@@ -309,6 +309,22 @@ func TestHandleVolumeRestoreTo(t *testing.T) {
 		case <-time.After(100 * time.Millisecond):
 		}
 	})
+	t.Run("name declared by another app is refused", func(t *testing.T) {
+		p := &fakeBackupProtection{known: true, restores: make(chan [3]string, 1)}
+		rt, db := newProtectionRouter(t, p, nil)
+		cookie := loginTestSession(t, rt, db)
+		seedServiceWithVolume(t, db)
+		seedVolumeBackup(t, db, "bkh_1", store.BackupStatusSucceeded)
+		if err := db.SaveDesiredService(context.Background(), store.DesiredService{
+			Name: "web-admin", Image: "levelrail/thesvg:abc1234",
+			Volumes: []store.ServiceVolume{{Name: "app-web-admin-data", ContainerPath: "/data"}},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if rec := do(t, rt, cookie, http.MethodPost, path, `{"backup_id":"bkh_1","new_volume_name":"app-web-admin-data"}`); rec.Code != http.StatusConflict {
+			t.Fatalf("status = %d %s", rec.Code, rec.Body.String())
+		}
+	})
 	t.Run("explicit name on a node that cannot confirm is refused", func(t *testing.T) {
 		p := &fakeBackupProtection{known: false, restores: make(chan [3]string, 1)}
 		rt, cookie := newEnv(t, p, nil)

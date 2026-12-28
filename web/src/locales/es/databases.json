@@ -238,6 +238,7 @@
     "trigger": "Eliminar",
     "title": "¿Eliminar \"{{name}}\"?",
     "description": "Esto detiene la base de datos y la quita de Levelrail. Su volumen de datos y las copias de seguridad en tu destino de almacenamiento se conservan, así que un operador aún puede recuperar los datos. Las aplicaciones que se conectan a ella perderán la conexión.",
+    "descriptionWithData": "Esto detiene la base de datos, la quita de Levelrail y destruye su volumen de datos. Las copias de seguridad en tu destino de almacenamiento se conservan. Las aplicaciones que se conectan a ella perderán la conexión.",
     "inUseTitle": "Hay aplicaciones que aún usan esta base de datos",
     "inUseDescription": "Eliminar de todos modos desvincula estas apps de la base de datos. Reinícialas o vuelve a desplegarlas después.",
     "detached": "Desvinculada de: {{apps}}.",
@@ -893,7 +894,8 @@
       "qdrant": "Base de datos vectorial para embeddings, búsqueda semántica y recuperación RAG.",
       "typesense": "Motor de búsqueda rápido y tolerante a errores tipográficos, con facetas y búsqueda geográfica.",
       "memcached": "Caché simple en memoria para sesiones y resultados de consultas. No se guarda nada en disco.",
-      "nats": "Broker de mensajes con flujos persistentes. Protegido con contraseña."
+      "nats": "Broker de mensajes con flujos persistentes. Protegido con contraseña.",
+      "rabbitmq": "Cola de mensajes (AMQP). Protegida con contraseña."
     },
     "chips": {
       "port": "Puerto {{port}}",
@@ -1138,6 +1140,14 @@
     "title": "Copias de seguridad",
     "body": "Las copias de seguridad no están disponibles para {{engine}}: guarda todo en memoria y nada en disco, así que no hay datos que respaldar.",
     "hint": "Un reinicio, una actualización o un traslado lo inicia con la caché vacía. Guarda lo que no puedas perder en una base de datos que tenga copias de seguridad."
+  },
+  "appLogin": {
+    "title": "Accesos de las apps",
+    "hint": "Da a una app su propio acceso a la base de datos en lugar del propietario. No puede cambiar el esquema, así que deja las migraciones al propietario.",
+    "owner": "Acceso del propietario",
+    "use": "Usar su propio acceso",
+    "undo": "Volver al propietario",
+    "failed": "No se pudo cambiar el acceso a la base de datos"
   },
   "links": {
     "title": "Aplicaciones conectadas",

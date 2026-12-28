@@ -142,7 +142,8 @@
       "compose_plan": "Composeプラン",
       "compose_service": "Composeサービス",
       "depends_on": "依存関係の順序",
-      "deploy_summary": "デプロイ結果"
+      "deploy_summary": "デプロイ結果",
+      "external_gate": "外部デプロイゲート"
     },
     "group": {
       "build": "ビルド",

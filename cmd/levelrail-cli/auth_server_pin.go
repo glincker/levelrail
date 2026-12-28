@@ -29,7 +29,7 @@ func checkLoginServer(prog, profile, apiURL string, reauth bool, stderr io.Write
 	pinned := rerr == nil && existing.InstanceID != "" && !reauth
 	info, err := apiclient.FetchInstanceInfo(context.Background(), nil, apiURL)
 	if err != nil {
-		if pinned {
+		if pinned || errors.Is(err, apiclient.ErrUnusableServer) {
 			return nil, err
 		}
 		// Unpinned: the login itself reports an unreachable server, and the first
@@ -42,7 +42,11 @@ func checkLoginServer(prog, profile, apiURL string, reauth bool, stderr io.Write
 			if info != nil {
 				got = describeServer(*info)
 			}
-			return nil, pinMismatchError(prog, profile, apiURL, existing, got)
+			wantID := ""
+			if info != nil {
+				wantID = info.InstanceID
+			}
+			return nil, pinMismatchError(prog, profile, apiURL, existing, got, wantID)
 		}
 	}
 	if info != nil {
@@ -261,9 +265,16 @@ Flags:
 }
 
 // pinMismatchError keeps every command on its own next line so a paste never carries prose.
-func pinMismatchError(prog, profile, apiURL string, existing credentials, got string) error {
+func pinMismatchError(prog, profile, apiURL string, existing credentials, got, gotID string) error {
 	msg := fmt.Sprintf("profile %q is pinned to %q (%s) but %s is %s",
 		profile, existing.ServerName, apiclient.ShortInstanceID(existing.InstanceID), apiURL, got)
+	if other := savedProfileFor(prog, gotID, profile); other != "" {
+		return &cliError{
+			Msg:  msg,
+			Why:  fmt.Sprintf("you already have a login for that server, saved as profile %q", other),
+			Next: []string{fmt.Sprintf("%s profile use %s", prog, other)},
+		}
+	}
 	return &cliError{
 		Msg: msg,
 		Why: "this profile only talks to the server it was first logged in to; to use this server too, log in under a separate profile",
@@ -294,4 +305,64 @@ func profileNameFromURL(raw string) string {
 		return name
 	}
 	return "server"
+}
+
+// savedProfileFor names a profile, other than except, that already holds a login for the instance.
+func savedProfileFor(prog, instanceID, except string) string {
+	if instanceID == "" {
+		return ""
+	}
+	profiles, err := listProfiles(prog)
+	if err != nil {
+		return ""
+	}
+	for _, p := range profiles {
+		if p.Name == except {
+			continue
+		}
+		if c, err := readCredentialsFile(prog, p.Name); err == nil && c.InstanceID == instanceID && c.Token != "" {
+			return p.Name
+		}
+	}
+	return ""
+}
+
+// pinGuidance points a refused request at the saved login that does belong to the answering server.
+func pinGuidance(prog string, err error) (why string, next []string, ok bool) {
+	if errors.Is(err, apiclient.ErrDesktopModeHost) {
+		return desktopModeWhy, otherServerCommands(prog), true
+	}
+	var mismatch *apiclient.ServerMismatchError
+	if !errors.As(err, &mismatch) || mismatch.Got == nil {
+		return "", nil, false
+	}
+	other := savedProfileFor(prog, mismatch.Got.InstanceID, mismatch.Profile)
+	if other == "" {
+		return "", nil, false
+	}
+	return fmt.Sprintf("you already have a login for that server, saved as profile %q", other), []string{prog + " profile use " + other}, true
+}
+
+const desktopModeWhy = "the Levelrail Mac app's local server is on this address, it is not the server you meant"
+
+// otherServerCommands offers the saved logins for servers elsewhere, at most three.
+func otherServerCommands(prog string) []string {
+	profiles, err := listProfiles(prog)
+	if err != nil {
+		return []string{prog + " profile list"}
+	}
+	var out []string
+	for _, p := range profiles {
+		u, err := url.Parse(p.APIURL)
+		if err != nil || u.Hostname() == "" || isLoopbackName(u.Hostname()) {
+			continue
+		}
+		if out = append(out, prog+" profile use "+p.Name); len(out) == 3 {
+			break
+		}
+	}
+	if len(out) == 0 {
+		return []string{prog + " login --api-url https://your-server"}
+	}
+	return out
 }

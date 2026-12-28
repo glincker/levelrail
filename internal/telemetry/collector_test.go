@@ -3,6 +3,7 @@ package telemetry
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 )
 
 type fakeStatsSource struct {
+	mu     sync.Mutex
 	stats  map[string]docker.ContainerStats
 	errFor map[string]error
 	calls  []string
@@ -20,6 +22,8 @@ type fakeStatsSource struct {
 }
 
 func (f *fakeStatsSource) Stats(_ context.Context, nodeID, containerID string) (docker.ContainerStats, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.calls = append(f.calls, containerID)
 	f.nodeCalls = append(f.nodeCalls, nodeID+"/"+containerID)
 	if err, ok := f.errFor[containerID]; ok {

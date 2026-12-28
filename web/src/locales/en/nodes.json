@@ -819,7 +819,13 @@
       "mesh_port": "Mesh port",
       "firewall": "Firewall and security group"
     },
-    "showCliFix": "Show CLI fix command"
+    "showCliFix": "Show CLI fix command",
+    "slow": {
+      "title": "This is taking longer than expected",
+      "ran": "Check that the command ran on the server and printed no error.",
+      "reach": "Check that the server can reach the control plane address in the command.",
+      "expired": "The join token works once and expires. If it is no longer valid, create a new command."
+    }
   },
   "domains": {
     "title": "Capacity by failure domain",
@@ -1562,5 +1568,9 @@
     "done": "Done",
     "failed": "Failed: {{message}}",
     "close": "Close"
+  },
+  "remoteLimits": {
+    "title": "Some features run on the control plane server only",
+    "body": "On this server these are not available yet: threat scanning and actions, login review, kernel fault log, storage pools and scrub, disk self-tests, disk growth, NVIDIA toolkit install and Docker Engine updates. App options stop signal, tty, logging, memory reservation and CPU shares are not applied here."
   }
 }

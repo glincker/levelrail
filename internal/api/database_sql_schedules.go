@@ -173,6 +173,7 @@ func sqlScheduleTooOften(sched *cronexpr.Schedule, loc *time.Location, now time.
 	return false
 }
 
+// handleListSQLSchedules lists scheduled SQL queries of a database.
 // handleListSQLSchedules handles GET /api/v1/databases/{name}/sql-schedules.
 func (rt *Router) handleListSQLSchedules(w http.ResponseWriter, r *http.Request) {
 	st, pt, pid, admin, ok := rt.sqlScheduleCaller(w, r)

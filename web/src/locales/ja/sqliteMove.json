@@ -1,0 +1,28 @@
+{
+  "intro": "このアプリはデータを SQLite ファイルに保存している可能性があります。マネージド Postgres に移行できます。",
+  "open": "Postgres に移行",
+  "title": "SQLite から Postgres への移行",
+  "description": "計画を確認し、空のデータベースへのコピーをリハーサルしてから切り替えます。ファイルは変更されません。",
+  "volume": "ボリューム",
+  "file": "データベースファイル",
+  "database": "空の Postgres データベース",
+  "noFiles": "このボリュームに SQLite ファイルはありません。",
+  "rows": "{{total}} 行",
+  "writesWarning": "切り替える前にアプリへの書き込みを止めてください。コピー中に書き込まれた内容はファイルにしか残りません。アプリが Postgres に対応している必要もあります。",
+  "envVar": "Postgres を参照させる変数",
+  "confirm": "確認のため {{name}} と入力してください",
+  "plan": "計画を表示",
+  "rehearse": "リハーサル",
+  "switch": "アプリを切り替え",
+  "undo": "切り替えを取り消す",
+  "phase": {
+    "rehearsing": "リハーサル中",
+    "rehearsed": "リハーサル成功",
+    "switching": "切り替え中",
+    "switched": "切り替え済み",
+    "failed": "失敗",
+    "undone": "取り消し済み"
+  },
+  "stopApp": "コピー中はアプリを停止し、終了後に再起動する",
+  "leftoverSql": "移行されないオブジェクトのSQLをダウンロード"
+}

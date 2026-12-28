@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"time"
@@ -59,7 +60,7 @@ func timelineRisk(method, path string) (risk, kind, name string) {
 // addTimelineUndo marks risky rows and attaches the undo that recorded state allows: the deploy before a
 // deploy or rollback, or the recently deleted restore for a delete. It never creates a snapshot.
 func (rt *Router) addTimelineUndo(ctx context.Context, rows []agentActivityEntryResource) {
-	attempts := map[string][]store.DeployAttempt{}
+	attempts := rt.timelineAttempts(ctx, rows)
 	for i := range rows {
 		e := &rows[i]
 		if e.StatusCode >= http.StatusBadRequest {
@@ -73,16 +74,44 @@ func (rt *Router) addTimelineUndo(ctx context.Context, rows []agentActivityEntry
 				e.Undo = &agentUndoResource{Kind: "restore", Method: http.MethodPost, Path: "/api/v1/recently-deleted/" + kind + "/" + name + "/restore"}
 			}
 		case timelineRiskDeploy, timelineRiskRollback:
-			list, seen := attempts[name]
-			if !seen {
-				list, _ = rt.deployAttempts.ListDeployAttempts(ctx, name)
-				attempts[name] = list
-			}
+			list := attempts[name]
 			if prev := previousGoodDeploy(list, e.CreatedAt); prev != "" {
 				e.Undo = &agentUndoResource{Kind: "rollback", Method: http.MethodPost, Path: "/api/v1/apps/" + name + "/deploys/" + prev + "/rollback", TargetID: prev}
 			}
 		}
 	}
+}
+
+type deployAttemptKeyLister interface {
+	ListDeployAttemptKeysByService(ctx context.Context, names []string) (map[string][]store.DeployAttempt, error)
+}
+
+// timelineAttempts reads the history of every app a deploy or rollback row names, in one call.
+func (rt *Router) timelineAttempts(ctx context.Context, rows []agentActivityEntryResource) map[string][]store.DeployAttempt {
+	seen := map[string]bool{}
+	var names []string
+	for i := range rows {
+		risk, _, name := timelineRisk(rows[i].Method, rows[i].Path)
+		if rows[i].StatusCode < http.StatusBadRequest && (risk == timelineRiskDeploy || risk == timelineRiskRollback) && !seen[name] {
+			seen[name] = true
+			names = append(names, name)
+		}
+	}
+	if len(names) == 0 {
+		return nil
+	}
+	if lister, ok := rt.deployAttempts.(deployAttemptKeyLister); ok {
+		out, err := lister.ListDeployAttemptKeysByService(ctx, names)
+		if err == nil {
+			return out
+		}
+		rt.logger.Warn("api: agent timeline: batch deploy attempts failed", slog.String("error", err.Error()))
+	}
+	out := make(map[string][]store.DeployAttempt, len(names))
+	for _, name := range names {
+		out[name], _ = rt.deployAttempts.ListDeployAttempts(ctx, name)
+	}
+	return out
 }
 
 // previousGoodDeploy returns the newest succeeded attempt that started before the attempt this audit row caused.

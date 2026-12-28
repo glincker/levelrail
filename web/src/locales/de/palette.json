@@ -69,7 +69,9 @@
     "pipeline": "Pipelines",
     "monitor": "Uptime-Monitore",
     "alert-rule": "Alarmregeln",
-    "incident": "Vorfälle"
+    "incident": "Vorfälle",
+    "token": "Tokens",
+    "approval": "Freigaben"
   },
   "showAll": "Alle {{count}} anzeigen",
   "loading": "Suche läuft...",

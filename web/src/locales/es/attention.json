@@ -42,7 +42,8 @@
     "dismissed": "Descartado. El registro de auditoría conserva el historial.",
     "viewAudit": "Ver entradas de auditoría",
     "emptyTitle": "No hay inicios de sesión de CLI pendientes",
-    "emptyBody": "Ejecuta {{cliName}} auth login --device en una terminal y el código aparecerá aquí."
+    "emptyBody": "Ejecuta {{cliName}} auth login --device en una terminal y el código aparecerá aquí.",
+    "linkGone": "El enlace de inicio de sesión del código {{code}} ya no está en espera. Caducó o ya se respondió. Ejecuta de nuevo el comando de inicio de sesión."
   },
   "panel": {
     "title": "Requiere atención",
@@ -53,6 +54,8 @@
     "allRead": "No hay elementos sin leer"
   },
   "items": {
+    "cloudReconnectTitle": "Hay que volver a conectar la unidad {{name}}",
+    "cloudReconnectDetail": "El inicio de sesión caducó o fue revocado. Vuelve a conectarla antes de la próxima copia.",
     "pluginDownTitle": "El plugin {{name}} está caído",
     "pluginDownDetail": "Está activado pero no se ejecuta porque falló su última comprobación.",
     "pluginKeyTitle": "El plugin {{name}} está firmado con una clave en la que ya no confías",
@@ -261,5 +264,28 @@
         "checks": "Comprobaciones"
       }
     }
+  },
+  "history": {
+    "title": "Historial de avisos",
+    "empty": "Aún no hay avisos registrados.",
+    "open": "Abierto",
+    "cleared": "Resuelto",
+    "lasted": "Duró {{time}}",
+    "silencedBy": "Silenciado por {{who}}",
+    "sendFailed": "Mensaje no entregado: {{error}}"
+  },
+  "delivery": {
+    "title": "Avisos del servidor",
+    "description": "Enviar un mensaje cuando se abre un aviso del servidor y cuando se resuelve.",
+    "enabled": "Enviar avisos del servidor",
+    "push": "Push a administradores",
+    "floor": "Enviar desde la gravedad",
+    "level": {
+      "critical": "Crítico",
+      "warning": "Aviso",
+      "info": "Información"
+    },
+    "channels": "Canales",
+    "noChannels": "Aún no hay ningún canal para todo el servidor."
   }
 }

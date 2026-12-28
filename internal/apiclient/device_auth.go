@@ -9,6 +9,8 @@ import (
 // DeviceStartRequest mirrors internal/api's deviceStartRequest.
 type DeviceStartRequest struct {
 	ClientName string `json:"client_name,omitempty"`
+	// Profile narrows the grant to "read" or "deploy"; empty asks for what the approver holds.
+	Profile string `json:"profile,omitempty"`
 }
 
 // DeviceStartResponse mirrors internal/api's deviceStartResponse.

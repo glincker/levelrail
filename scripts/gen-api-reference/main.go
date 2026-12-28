@@ -1,6 +1,6 @@
 // Command gen-api-reference regenerates the route tables in docs/api-reference.md
 // and the route metadata in internal/api/openapi_gen.go, both derived from
-// the mux registrations in internal/api/routes*.go.
+// the mux registrations in internal/api.
 //
 // Usage (from the repo root): go run ./scripts/gen-api-reference
 // Pass -check to exit non-zero instead of writing when any output is stale.
@@ -39,7 +39,7 @@ var (
 	regInternalID = regexp.MustCompile(`^ref: [0-9a-f]{12}$`)
 )
 
-// parseRoutes walks every routes*.go file (excluding tests) and returns
+// parseRoutes walks every non-test .go file in dir and returns
 // one route per registered mux.HandleFunc, including the plain-English
 // description taken from the unbroken block of // comment lines directly
 // above it, if any. A comment shared above several routes (e.g. one
@@ -47,12 +47,11 @@ var (
 // of them, the same honest gap the API explorer's description column
 // surfaces rather than hides.
 func parseRoutes(dir string) ([]route, error) {
-	files, err := filepath.Glob(filepath.Join(dir, "routes*.go"))
+	// Routes are often registered next to their handlers, so no file list.
+	files, err := filepath.Glob(filepath.Join(dir, "*.go"))
 	if err != nil {
 		return nil, err
 	}
-	// Routes registered next to their handlers, outside routes*.go.
-	files = append(files, filepath.Join(dir, "job_health.go"))
 	sort.Strings(files)
 	var out []route
 	for _, f := range files {
@@ -426,7 +425,7 @@ func genOpenAPIFile(routes []route, groups map[string]string) (string, error) {
 	b.WriteString("\tMethod      string\n\tPath        string\n\tAbility     string\n\tGroup       string\n\tHandler     string\n\tDescription string\n}\n\n")
 	fmt.Fprintf(&b, "// openAPIRoutes holds all %d routes known to scripts/gen-api-reference at\n", len(sorted))
 	b.WriteString("// generation time. Run `go run ./scripts/gen-api-reference` after changing\n")
-	b.WriteString("// any routes*.go registration and commit the result.\n")
+	b.WriteString("// any route registration in internal/api and commit the result.\n")
 	b.WriteString("var openAPIRoutes = []openAPIRoute{\n")
 	for _, r := range sorted {
 		fmt.Fprintf(&b,
@@ -446,7 +445,7 @@ func genOpenAPIFile(routes []route, groups map[string]string) (string, error) {
 func main() {
 	check := flag.Bool("check", false, "fail if either output is stale instead of writing it")
 	docPath := flag.String("doc", "docs/api-reference.md", "doc to update")
-	apiDir := flag.String("api", "internal/api", "directory holding routes*.go")
+	apiDir := flag.String("api", "internal/api", "directory holding the route registrations")
 	openAPIPath := flag.String("openapi", "internal/api/openapi_gen.go", "generated route metadata file to update")
 	specPath := flag.String("spec", "docs/public/openapi.json", "OpenAPI 3.1 document to update")
 	undescribedPath := flag.String("undescribed", "scripts/gen-api-reference/undescribed.txt", "ratchet list of routes allowed to lack a description")

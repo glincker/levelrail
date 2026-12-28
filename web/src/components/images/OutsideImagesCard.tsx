@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useAbilities } from '@/hooks/useAbilities'
 import { ApiError } from '../../lib/apiError'
@@ -29,11 +30,22 @@ export default function OutsideImagesCard() {
   const [keeping, setKeeping] = useState<string[] | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
   const [limit, setLimit] = useState(PAGE)
+  const [filter, setFilter] = useState('')
+  const [state, setState] = useState('')
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
 
   const report = upstream.data
   const images = report?.images ?? []
   const copies = kept.data ?? []
   const unkept = images.filter((i) => i.state === 'gone' && !i.kept_id)
+  const needle = filter.trim().toLowerCase()
+  const matched = images.filter(
+    (i) =>
+      (state === '' || i.state === state) &&
+      `${i.app} ${i.image} ${i.source}`.toLowerCase().includes(needle),
+  )
+  // Only rows the filter shows are acted on.
+  const selected = matched.filter((i) => !i.kept_id && picked.has(i.app))
 
   if (upstream.isError) {
     // 501 means this server keeps no image copies and 403 that the caller may not see them.
@@ -113,6 +125,48 @@ export default function OutsideImagesCard() {
         </p>
       ) : null}
 
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value)
+          }}
+          placeholder={t('filterLabel')}
+          aria-label={t('filterLabel')}
+          className="h-8 w-full sm:w-64"
+        />
+        <select
+          value={state}
+          onChange={(e) => {
+            setState(e.target.value)
+          }}
+          aria-label={t('columns.state')}
+          className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+        >
+          <option value="">{t('allStates')}</option>
+          {[...new Set(images.map((i) => i.state))].map((s) => (
+            <option key={s} value={s}>
+              {t(`state.${s}`)}
+            </option>
+          ))}
+        </select>
+        {canKeep && selected.length > 0 ? (
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setKeeping(selected.map((i) => i.app))
+            }}
+          >
+            {t('keepSelected', { count: selected.length })}
+          </Button>
+        ) : null}
+      </div>
+      {images.length > 0 && matched.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('noMatch')}</p>
+      ) : null}
+
       <div className="overflow-x-auto">
         <table className="w-full table-fixed text-left text-sm">
           <thead className="text-xs text-muted-foreground">
@@ -125,10 +179,26 @@ export default function OutsideImagesCard() {
             </tr>
           </thead>
           <tbody className="divide-y">
-            {images.slice(0, limit).map((i) => (
+            {matched.slice(0, limit).map((i) => (
               <tr key={i.app}>
                 <td className="py-1.5 pr-2">
-                  <TruncatedText text={i.app} />
+                  <span className="flex items-center gap-2">
+                    {canKeep && !i.kept_id ? (
+                      <input
+                        type="checkbox"
+                        className="size-4 shrink-0 accent-primary"
+                        aria-label={t('select', { app: i.app })}
+                        checked={picked.has(i.app)}
+                        onChange={(e) => {
+                          const next = new Set(picked)
+                          if (e.target.checked) next.add(i.app)
+                          else next.delete(i.app)
+                          setPicked(next)
+                        }}
+                      />
+                    ) : null}
+                    <TruncatedText text={i.app} />
+                  </span>
                 </td>
                 <td className="pr-2 font-mono text-xs">
                   <TruncatedText text={i.image} />
@@ -163,7 +233,7 @@ export default function OutsideImagesCard() {
           </tbody>
         </table>
       </div>
-      {images.length > limit ? (
+      {matched.length > limit ? (
         <Button
           type="button"
           variant="ghost"
@@ -172,7 +242,7 @@ export default function OutsideImagesCard() {
             setLimit(limit + PAGE)
           }}
         >
-          {t('more', { count: images.length - limit })}
+          {t('more', { count: matched.length - limit })}
         </Button>
       ) : null}
 

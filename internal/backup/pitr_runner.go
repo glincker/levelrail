@@ -152,6 +152,9 @@ func (r *PITRRunner) run(ctx context.Context, databaseName, containerName, dataV
 	if err != nil {
 		return fmt.Errorf("get base backup history %q: %w", baseBackupHistoryID, err)
 	}
+	if bh.DatabaseName != databaseName {
+		return fmt.Errorf("base backup %q is not a backup of %q", baseBackupHistoryID, databaseName)
+	}
 	if bh.Status != store.BackupStatusSucceeded {
 		return fmt.Errorf("base backup %q has status %q, not %q: refusing to restore from an attempt that did not succeed", baseBackupHistoryID, bh.Status, store.BackupStatusSucceeded)
 	}

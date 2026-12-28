@@ -1,0 +1,5 @@
+{
+  "title": "Requêtes lentes de plus de {{ms}} ms",
+  "none": "Aucune requête n'a dépassé le seuil de lenteur depuis le dernier démarrage.",
+  "hint": "Modifiez le seuil dans Paramètres, Paramètres d'exécution (api.slow_request_threshold). Il s'applique à la requête suivante."
+}

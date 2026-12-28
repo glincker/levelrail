@@ -16,6 +16,7 @@ func buildsUsage(prog string) string {
   %[1]s builds list [--app A] [--status S] [--limit N]
   %[1]s builds show <id>
   %[1]s builds logs <id> [-f] [--stage NAME]
+  %[1]s builds logdiff <id> [--against ID] [--json]
   %[1]s builds record <id>
   %[1]s builds cancel <id>
   %[1]s builds retry <id>
@@ -70,6 +71,8 @@ func runBuilds(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runBuildsShow(prog, args[1:], stdout, stderr, lookupEnv)
 	case "logs":
 		return runBuildsLogs(prog, args[1:], stdout, stderr, lookupEnv)
+	case "logdiff":
+		return runBuildsLogDiff(prog, args[1:], stdout, stderr, lookupEnv)
 	case "record":
 		return runBuildsRecord(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cancel":

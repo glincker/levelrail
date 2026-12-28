@@ -68,8 +68,12 @@ func runImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runImportGap(prog, args[1:], stdout, stderr)
 		case "apps":
 			return runImportApps(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+		case "processes":
+			return runImportProcesses(prog, args[1:], stdout, stderr, lookupEnv)
 		case "k8s":
 			return runImportK8s(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+		case "k8s-cluster":
+			return runImportK8sCluster(prog, args[1:], stdout, stderr, lookupEnv)
 		case "config":
 			return runImportConfig(prog, args[1:], stdout, stderr, lookupEnv)
 		case "repo":

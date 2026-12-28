@@ -1,0 +1,4 @@
+{
+  "label": "Recompilar cada semana (sin caché)",
+  "next": "Próxima recompilación {{when}}"
+}

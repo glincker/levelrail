@@ -38,7 +38,8 @@
     "rebootRequired": "再起動が、まだ必要です。",
     "after": "実行後に保留中: 合計{{total}}件、セキュリティ{{security}}件",
     "output": "出力(末尾)",
-    "packages": "パッケージ: {{names}}"
+    "packages": "パッケージ: {{names}}",
+    "backingUp": "インストール前にデータベースをバックアップしています。"
   },
   "dialog": {
     "title": "{{name}}をアップデート",

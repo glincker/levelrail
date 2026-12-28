@@ -38,6 +38,8 @@ type templateInstallRequest struct {
 	ManagedDatabase bool `json:"managed_database,omitempty"`
 	// DatabaseName names the managed database; derived from the app name when empty.
 	DatabaseName string `json:"database_name,omitempty"`
+	// ExistingDatabase replaces the bundled database with a new login and database on a managed one.
+	ExistingDatabase string `json:"existing_database,omitempty"`
 	// Mail sends the template's mail through a connected provider. It needs a root account.
 	Mail *templateMailRequest `json:"mail,omitempty"`
 	// HoldSetup keeps the app behind the built-in sign-in until its setup is done. When it is
@@ -91,7 +93,10 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 		return
 	}
 	switch {
-	case tpl.Manifest == nil && !req.ManagedDatabase:
+	case req.ExistingDatabase != "" && (req.ManagedDatabase || !bound):
+		writeError(w, http.StatusBadRequest, "existing_database needs a template with a database, and cannot be combined with managed_database")
+		return
+	case tpl.Manifest == nil && !req.ManagedDatabase && req.ExistingDatabase == "":
 		writeError(w, http.StatusConflict, noManifest)
 		return
 	case req.ManagedDatabase && !bound:
@@ -191,7 +196,24 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 		}
 		links = managedDatabaseLinks(binding, dbName)
 	}
+	var existing *store.DesiredDatabase
+	if req.ExistingDatabase != "" {
+		var nodeID string
+		if target != nil {
+			nodeID = target.id
+		}
+		if existing, ok = rt.existingBindTarget(w, r, binding, req.ExistingDatabase, nodeID); !ok {
+			return
+		}
+	}
 	if plan {
+		if existing != nil {
+			var err error
+			if body, err = binding.Strip(body, true); err != nil {
+				rt.internalError(w, "api: install template: apply database binding failed", err, slog.String("template", tpl.ID))
+				return
+			}
+		}
 		rt.planTemplateProtection(w, r, *req.Protect, name, tpl, body, interpEnv, catalog.CapGrantMap(grants), dbName)
 		return
 	}
@@ -205,6 +227,12 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 			return
 		}
 	}
+	var undoExisting func()
+	if existing != nil {
+		if body, undoExisting, ok = rt.bindExistingDatabase(w, r, name, binding, existing, body); !ok {
+			return
+		}
+	}
 	deployW, failed := w, &deployErrorBuffer{header: http.Header{}}
 	if dbName != "" {
 		deployW = failed
@@ -214,7 +242,13 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 		if dbName != "" {
 			rt.failManagedInstall(w, r, failed, dbName)
 		}
+		if undoExisting != nil {
+			undoExisting()
+		}
 		return
+	}
+	if existing != nil {
+		resp.Notices = append(resp.Notices, composeNoticeResult{Level: string(compose.NoticeLevelWarning), Message: "The app has its own database on " + existing.Name + ". Check that the backups of " + existing.Name + " include it."})
 	}
 	if n, ok := rt.lowMemoryNotice(tpl.RecommendedMemoryBytes); ok {
 		resp.Notices = append(resp.Notices, n)

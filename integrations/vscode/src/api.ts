@@ -3,6 +3,44 @@ export interface AppRow {
   name: string;
 }
 
+export interface EnvEntry {
+  key: string;
+  value: string;
+  type: string;
+  masked?: boolean;
+}
+
+export interface DeployRow {
+  id: string;
+  image: string;
+  status: string;
+  started_at: string;
+  error?: string;
+  commit_sha?: string;
+}
+
+export interface RollbackTarget {
+  deploy_id: string;
+  image: string;
+  live: boolean;
+  commit_sha?: string;
+}
+
+export interface Preview {
+  pr_number: number;
+  branch: string;
+  status: string;
+  state?: string;
+  domain?: string;
+}
+
+export interface Diagnosis {
+  explanation: string;
+  suggestion: string;
+  confidence: string;
+  matched_signals?: { source: string; excerpt: string }[];
+}
+
 interface ListShape {
   items?: AppRow[];
   apps?: AppRow[];
@@ -20,6 +58,57 @@ export class Api {
 
   private url(path: string): string {
     return `${this.baseUrl.replace(/\/+$/, "")}${path}`;
+  }
+
+  private async call<T>(what: string, path: string, method = "GET", body?: unknown): Promise<T> {
+    const res = await fetch(this.url(path), {
+      method,
+      headers: this.headers(),
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const detail = (await res.json().catch(() => undefined)) as { error?: string } | undefined;
+      throw new Error(`${what} failed: ${res.status}${detail?.error ? ` ${detail.error}` : ""}`);
+    }
+    return (await res.json()) as T;
+  }
+
+  private appPath(app: string, rest: string): string {
+    return `/api/v1/apps/${encodeURIComponent(app)}${rest}`;
+  }
+
+  /** Sensitive values come back masked; this view never reveals them. */
+  listEnv(app: string): Promise<EnvEntry[]> {
+    return this.call("list env", this.appPath(app, "/env/export?format=json&values=masked"));
+  }
+
+  async changeEnv(app: string, set: Record<string, string>, unset: string[]): Promise<void> {
+    await this.call("save env", this.appPath(app, "/env"), "PUT", { set, unset });
+  }
+
+  listDeploys(app: string): Promise<DeployRow[]> {
+    return this.call("list deploys", this.appPath(app, "/deploys"));
+  }
+
+  async rollbackTargets(app: string): Promise<RollbackTarget[]> {
+    const body = await this.call<{ targets: RollbackTarget[] }>("list rollback targets", this.appPath(app, "/rollback-targets"));
+    return body.targets;
+  }
+
+  async rollback(app: string, deployId: string): Promise<void> {
+    await this.call("rollback", this.appPath(app, `/deploys/${encodeURIComponent(deployId)}/rollback`), "POST", { confirm: true });
+  }
+
+  listPreviews(app: string): Promise<Preview[]> {
+    return this.call("list previews", this.appPath(app, "/previews"));
+  }
+
+  diagnose(app: string, deployId: string): Promise<Diagnosis> {
+    return this.call("diagnose", this.appPath(app, `/diagnose?deploy_id=${encodeURIComponent(deployId)}`));
+  }
+
+  dashboardUrl(app: string): string {
+    return this.url(`/apps/${encodeURIComponent(app)}`);
   }
 
   async listApps(): Promise<AppRow[]> {

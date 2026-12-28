@@ -499,6 +499,13 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 			return 0
 		}),
 		application.WithPreDeployCheck(migrationPreDeployCheck(deps.settingsService)),
+		application.WithAutoHost(func(ctx context.Context, app string) (string, bool) {
+			if deps.livePublicHosts == nil {
+				return "", false
+			}
+			live, _ := deps.livePublicHosts(ctx)
+			return ingressdriver.LoadFallbackResolver(ctx, deps.db, live).Domain(app)
+		}),
 		application.WithProbeAttemptRecorder(deps.db),
 		application.WithWakeProbe(deps.db, appsleep.ConfigFromEnv(os.Getenv).WakeProbeInterval),
 		application.WithStorageTargets(deps.db),
@@ -999,7 +1006,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		}
 		opts = append(opts, database.WithClickHouseExplorer(explorer, clickhouseExplorerSettings(deps)))
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
-	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense, store.EngineNATS:
+	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense, store.EngineNATS, store.EngineRabbitMQ:
 		creds, err := apiKeyCredentialsFor(ctx, deps.secretsManager, desired.Name, desired.Engine)
 		if err != nil {
 			deps.logger.Warn("skipping api key for this reconcile pass",

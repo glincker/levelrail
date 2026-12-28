@@ -17,6 +17,7 @@ import {
   useDatabaseEngineStats,
   type DatabaseEngineStats,
 } from '../../queries/databaseEngineStats'
+import { formatNumber } from '@/lib/formatDate'
 
 // Longer object lists are cut here so the table never needs virtualizing.
 const MAX_OBJECTS = 50
@@ -61,7 +62,7 @@ function ObjectsTable({ stats }: { stats: DatabaseEngineStats }) {
             <TableRow key={o.name}>
               <TableCell className="font-mono text-sm">{o.name}</TableCell>
               <TableCell className="text-right tabular-nums">
-                {o.count.toLocaleString()}
+                {formatNumber(o.count)}
               </TableCell>
             </TableRow>
           ))}
@@ -89,7 +90,7 @@ function CacheMetrics({ stats }: { stats: DatabaseEngineStats }) {
   const rows: { label: string; value: string }[] = [
     {
       label: t('viewer.engineStats.items'),
-      value: (m.curr_items ?? 0).toLocaleString(),
+      value: formatNumber(m.curr_items ?? 0),
     },
     {
       label: t('viewer.engineStats.memory'),
@@ -109,11 +110,11 @@ function CacheMetrics({ stats }: { stats: DatabaseEngineStats }) {
     },
     {
       label: t('viewer.engineStats.evictions'),
-      value: (m.evictions ?? 0).toLocaleString(),
+      value: formatNumber(m.evictions ?? 0),
     },
     {
       label: t('viewer.engineStats.connections'),
-      value: (m.curr_connections ?? 0).toLocaleString(),
+      value: formatNumber(m.curr_connections ?? 0),
     },
   ]
   return (

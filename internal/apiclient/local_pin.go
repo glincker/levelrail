@@ -104,6 +104,9 @@ func (r localPinRoute) RoundTrip(req *http.Request) (*http.Response, error) {
 	if isPinnedHost(req.URL.Hostname()) {
 		return pinnedTransport().RoundTrip(req)
 	}
+	if p, ok := tlsPinFor(req.URL); ok {
+		return p.roundTrip(req)
+	}
 	if r.base != nil {
 		return r.base.RoundTrip(req)
 	}

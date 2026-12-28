@@ -335,6 +335,8 @@
       "cliSummary": "Corregir con la CLI",
       "cliHint": "Ejecuta en una máquina con sesión iniciada en este servidor:",
       "skipCheck": "Actualizar sin comprobar la restauración",
+      "rollbackTitle": "¿Volver a {{version}}?",
+      "rollbackBody": "Se restauran el programa y la base de datos desde el punto de restauración creado antes de esta actualización. Los cambios hechos desde entonces se pierden.",
       "skipCheckTitle": "¿Actualizar sin comprobar la restauración?",
       "skipCheckBody": "La copia de seguridad se sigue creando, pero no se restaura antes a modo de prueba. Si hay que revertir la actualización y la copia está dañada, podría perder cambios en sus datos."
     }

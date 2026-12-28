@@ -1,0 +1,13 @@
+{
+  "title": "GPU",
+  "metric": {
+    "host_gpu_util_percent": "Auslastung (%)",
+    "host_gpu_vram_percent": "Speicher belegt (%)",
+    "host_gpu_temp_celsius": "Temperatur (°C)"
+  },
+  "warn": {
+    "host_gpu_vram_percent": "GPU-Speicher bei mindestens {{threshold}} %, Modelle laden eventuell nicht",
+    "host_gpu_temp_celsius": "Mindestens {{threshold}} °C, Kühlung prüfen"
+  },
+  "holds": "{{name}} belegt {{mib}} MiB"
+}

@@ -70,7 +70,8 @@
               "security_findings",
               "certs_expiring",
               "backup_runs",
-              "cloud_resources"
+              "cloud_resources",
+              "saved_query"
             ]
           },
           "title": { "type": "string", "maxLength": 80 },

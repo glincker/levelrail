@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // Ratchet: bare toLocale* calls ignore the active language and time zone. May only shrink.
-const RATCHET = 90
+const RATCHET = 45
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {

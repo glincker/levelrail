@@ -75,7 +75,7 @@ services:
 			wantStdout: "valid compose, 1 service(s)",
 		},
 		{
-			name: "compose file with a top-level secrets block fails clearly",
+			name: "compose file with an external secret validates",
 			content: `services:
   web:
     image: nginx:latest
@@ -83,8 +83,8 @@ secrets:
   api_key:
     external: true
 `,
-			wantExit:      exitValidation,
-			wantStderrHas: "secrets: is not supported yet",
+			wantExit:   exitOK,
+			wantStdout: "valid compose, 1 service(s)",
 		},
 		{
 			name:          "neither app.yaml nor compose",

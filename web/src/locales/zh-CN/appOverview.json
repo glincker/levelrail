@@ -352,5 +352,10 @@
   "detailsChecks": "通过的检查：{{passing}}/{{total}}。",
   "detailsNoChecks": "尚未进行任何检查。",
   "detailsShow": "查看详情",
-  "detailsHide": "收起详情"
+  "detailsHide": "收起详情",
+  "agentContext": {
+    "copy": "复制给你的智能体",
+    "copied": "已复制智能体上下文",
+    "failed": "无法加载智能体上下文"
+  }
 }

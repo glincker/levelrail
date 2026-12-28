@@ -29,6 +29,8 @@ func runAlerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runAPICmd(prog, historyCommand(), args[1:], stdout, stderr, lookupEnv)
 		case "explain":
 			return runAPICmd(prog, explainCommand(), args[1:], stdout, stderr, lookupEnv)
+		case "committer":
+			return runAlertsCommitter(prog, args[1:], stdout, stderr, lookupEnv)
 		case "inbox":
 			return runAlertsInbox(prog, args[1:], stdout, stderr, lookupEnv)
 		case "routes":
@@ -39,6 +41,8 @@ func runAlerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runAPICmd(prog, tuneCommand(stderr), args[1:], stdout, stderr, lookupEnv)
 		case "backtest":
 			return runAPICmd(prog, backtestCommand(), args[1:], stdout, stderr, lookupEnv)
+		case "log-rules":
+			return dispatchSub(prog, "alerts log-rules", logRulesUsage, logRuleCommands(), args[1:], stdout, stderr, lookupEnv)
 		case "digest":
 			return runAlertsDigest(prog, args[1:], stdout, stderr, lookupEnv)
 		}
@@ -51,6 +55,7 @@ func alertsUsage(prog string) string {
   %[1]s alerts silences list|create|delete [flags]     mute matching alerts for a while
   %[1]s alerts silence <app> <rule-id> [--for 1h]      silence one rule (quick action)
   %[1]s alerts test <app> <rule-id>                    send one test message through the rule's channel now
+  %[1]s alerts committer <app> [--on|--off]            mail the pusher when their deploy fails
   %[1]s alerts maintenance list|create|update|delete   recurring silences (cron + duration + timezone)
   %[1]s alerts history [flags]                         firings and what happened to each notification
   %[1]s alerts explain <deploy-id>                     why a deploy failed, from its timeline (rule-based)
@@ -59,6 +64,7 @@ func alertsUsage(prog string) string {
   %[1]s alerts routes list|create|delete|preview        send matching alerts to extra channels
   %[1]s alerts defaults show|list|enable|disable|reset   the alerts seeded on first boot, and their master switch
   %[1]s alerts digest preview|schedule                   the weekly summary mail
+  %[1]s alerts log-rules list|create|preview|delete      log rules over apps, servers, hub and syslog (root)
   %[1]s alerts tune [--days N] [--app NAME] [--apply]    rules that are noisy, muted, silent or without a channel, and a better limit
   %[1]s alerts backtest <app> <rule-id> --threshold X    how often a rule would have fired with another limit
 

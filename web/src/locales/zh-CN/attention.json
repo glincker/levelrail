@@ -40,7 +40,8 @@
     "dismissed": "已关闭。审计日志会保留记录。",
     "viewAudit": "查看审计条目",
     "emptyTitle": "没有待处理的 CLI 登录",
-    "emptyBody": "在终端中运行 {{cliName}} auth login --device,验证码就会显示在这里。"
+    "emptyBody": "在终端中运行 {{cliName}} auth login --device,验证码就会显示在这里。",
+    "linkGone": "代码 {{code}} 的登录链接已不再等待批准。它已过期或已被处理。请重新运行登录命令。"
   },
   "panel": {
     "title": "需要处理",
@@ -50,6 +51,8 @@
     "allRead": "没有未读项"
   },
   "items": {
+    "cloudReconnectTitle": "云盘 {{name}} 需要重新连接",
+    "cloudReconnectDetail": "登录已过期或被撤销。请在下次备份前重新连接。",
     "pluginDownTitle": "插件 {{name}} 未运行",
     "pluginDownDetail": "它已启用，但上次检查失败，因此未在运行。",
     "pluginKeyTitle": "插件 {{name}} 的签名密钥已不再受信任",
@@ -245,5 +248,28 @@
         "checks": "检查"
       }
     }
+  },
+  "history": {
+    "title": "警告历史",
+    "empty": "尚无警告记录。",
+    "open": "进行中",
+    "cleared": "已解除",
+    "lasted": "持续 {{time}}",
+    "silencedBy": "由 {{who}} 静音",
+    "sendFailed": "消息未送达：{{error}}"
+  },
+  "delivery": {
+    "title": "服务器警告",
+    "description": "服务器警告出现和解除时发送消息。",
+    "enabled": "发送服务器警告",
+    "push": "向管理员推送",
+    "floor": "发送的最低级别",
+    "level": {
+      "critical": "严重",
+      "warning": "警告",
+      "info": "信息"
+    },
+    "channels": "渠道",
+    "noChannels": "尚无全服务器渠道。"
   }
 }

@@ -1,0 +1,6 @@
+{
+  "badge": "L'image a grossi de {{percent}}%",
+  "detail": "L'image est {{percent}}% plus volumineuse qu'au build précédent ({{previous}} auparavant).",
+  "layer": "Plus forte croissance : {{layer}} (+{{size}})",
+  "tuneHint": "Modifiez le seuil avec build.image_bloat_percent dans Paramètres > Paramètres d'exécution."
+}

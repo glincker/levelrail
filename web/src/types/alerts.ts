@@ -93,6 +93,17 @@ export interface LogRuleConfig {
   per_minute?: number
   window_seconds?: number
   cooldown_seconds?: number
+  // Rules made through /api/v1/log-alerts only.
+  sources?: string[]
+  selector?: LogSelector
+}
+
+export interface LogSelector {
+  apps?: string[]
+  project?: string
+  tag?: string
+  servers?: string[]
+  devices?: string[]
 }
 
 export type SloObjective = 'availability' | 'latency'

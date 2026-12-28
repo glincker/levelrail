@@ -219,6 +219,8 @@ type backupHistoryResource struct {
 	Label string `json:"label,omitempty"`
 	// Pinned is true when the backup is kept forever: retention and delete skip it.
 	Pinned bool `json:"pinned,omitempty"`
+	// Contents lists the logical databases held; empty on a SQL engine means main database only.
+	Contents []backupContentResource `json:"contents,omitempty"`
 }
 
 func toBackupHistoryResource(h store.BackupHistory) backupHistoryResource {
@@ -439,6 +441,7 @@ func (rt *Router) handleListBackupHistory(w http.ResponseWriter, r *http.Request
 	rt.attachBackupLabels(r.Context(), out)
 	rt.attachBackupPins(r.Context(), out)
 	rt.attachBackupSizeDrops(r.Context(), out)
+	rt.attachBackupContents(r.Context(), out)
 	writeJSON(w, http.StatusOK, out)
 }
 

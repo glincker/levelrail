@@ -4,7 +4,8 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
-export type LanDnsKind = 'pihole' | 'adguard' | 'technitium'
+export type LanDnsKind =
+  'pihole' | 'adguard' | 'technitium' | 'opnsense' | 'mikrotik' | 'unifi'
 
 export interface LanDnsRecord {
   name: string

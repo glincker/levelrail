@@ -1,3 +1,4 @@
+import { formatSize as formatBytes } from '../lib/format'
 import { useState, type ReactNode } from 'react'
 import {
   PlugGlassIcon,
@@ -96,18 +97,6 @@ function TestButton({ dest }: { dest: StorageDestination }) {
       ) : null}
     </>
   )
-}
-
-function formatBytes(n: number): string {
-  if (n < 1000) return `${n} B`
-  const units = ['kB', 'MB', 'GB', 'TB', 'PB']
-  let v = n
-  let i = -1
-  while (v >= 1000 && i < units.length - 1) {
-    v /= 1000
-    i++
-  }
-  return `${v.toFixed(1)} ${units[i]}`
 }
 
 function DeleteButton({ dest }: { dest: StorageDestination }) {

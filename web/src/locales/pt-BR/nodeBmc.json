@@ -1,0 +1,20 @@
+{
+  "title": "Controlador de gerenciamento (BMC)",
+  "connect": "Conectar BMC",
+  "url": "Endereço do BMC (https)",
+  "username": "Usuário",
+  "password": "Senha",
+  "fingerprint": "Impressão digital do certificado (opcional)",
+  "fingerprintHint": "BMCs costumam ter certificado autoassinado: confira na máquina a impressão digital do erro e cole aqui.",
+  "disconnect": "Desconectar",
+  "disconnectConfirm": "Esquecer este controlador e o login?",
+  "power": "Energia: {{state}}, saúde: {{health}}",
+  "on": "Ligar",
+  "cycle": "Ciclo de energia",
+  "confirmTitle": "Alterar a energia?",
+  "confirm": "Isso corta ou restaura a energia da máquina física. Trabalho em andamento pode ser perdido.",
+  "events": "Log de eventos",
+  "sensors": "Sensores",
+  "noEvents": "Nenhum evento",
+  "nodeName": "Nome do nó"
+}

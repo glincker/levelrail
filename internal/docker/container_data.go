@@ -32,7 +32,7 @@ var _ ContainerDataInspector = (*Client)(nil)
 // ContainerDataInfo implements ContainerDataInspector.
 func (c *Client) ContainerDataInfo(ctx context.Context, id string) (DataInfo, error) {
 	// ref: e372da084cbf
-	info, err := c.cli.ContainerInspect(ctx, id)
+	info, err := c.containerInspect(ctx, id)
 	if err != nil {
 		return DataInfo{}, fmt.Errorf("docker: inspect container %s data: %w", id, err)
 	}
@@ -43,7 +43,7 @@ func (c *Client) ContainerDataInfo(ctx context.Context, id string) (DataInfo, er
 	if info.Config != nil {
 		out.WorkingDir = info.Config.WorkingDir
 	}
-	if info.ContainerJSONBase == nil {
+	if info.ID == "" {
 		return out, nil
 	}
 	if info.HostConfig != nil {

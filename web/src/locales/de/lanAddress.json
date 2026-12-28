@@ -1,0 +1,12 @@
+{
+  "title": "Dieser Server ist von {{from}} nach {{to}} gewechselt",
+  "steps": {
+    "pinned_address": "Die gespeicherte LAN-Adresse zeigt noch auf die alte.",
+    "lan_dns": "{{count}} lokale DNS-Einträge zeigen auf die alte Adresse.",
+    "lan_domain_record": "Der Wildcard-Eintrag der LAN-Domain braucht die neue Adresse (LAN-Domain erneut einrichten).",
+    "lan_open_sources": "Der Netzbereich hat sich geändert, im Netzwerk geöffnete Apps erlauben noch den alten (neu öffnen)."
+  },
+  "fixed": "Wird durch Anwenden behoben",
+  "manual": "Von Hand erledigen",
+  "apply": "Neue Adresse anwenden"
+}

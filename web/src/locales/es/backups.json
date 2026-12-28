@@ -470,7 +470,7 @@
     "verification": "Verificación",
     "actions": "Acciones",
     "loading": "Cargando...",
-    "loadOlder": "Cargar entradas anteriores",
+    "loadOlder": "Cargar copias anteriores",
     "showAll": "Ver toda la actividad",
     "showLatest": "Ver solo lo más reciente"
   },
@@ -889,6 +889,19 @@
     "useOtherTarget": "Cambiar destino o copias",
     "latestBackup": "Última copia:",
     "offBoxBackup": "Última copia fuera del servidor:"
+  },
+  "drillAssert": {
+    "label": "Comprobar los datos restaurados con una consulta",
+    "hint": "Un SELECT que devuelve un solo valor, en solo lectura sobre la copia restaurada. El simulacro falla si no se cumple. Los resultados no se guardan.",
+    "expected": "Valor esperado",
+    "save": "Guardar comprobación",
+    "saved": "Comprobación guardada",
+    "failed": "No se pudo guardar la comprobación",
+    "op": {
+      "true": "Devuelve verdadero",
+      "equals": "Es igual a",
+      "at_least": "Es como mínimo"
+    }
   },
   "drillSchedule": {
     "label": "Prueba de restauración",

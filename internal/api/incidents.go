@@ -166,6 +166,9 @@ func (rt *Router) handleGetIncident(w http.ResponseWriter, r *http.Request) {
 	for _, e := range entries {
 		res.Timeline = append(res.Timeline, incidentTimelineResource{Status: e.Status, Body: e.Body, Visibility: e.Visibility, Author: e.Author, CreatedAt: e.CreatedAt.UTC()})
 	}
+	if note, ok := rt.incidentProviderNote(r.Context(), inc); ok {
+		res.Timeline = append(res.Timeline, note)
+	}
 	writeJSON(w, http.StatusOK, res)
 }
 

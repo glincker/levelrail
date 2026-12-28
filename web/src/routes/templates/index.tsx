@@ -17,7 +17,8 @@ import {
   stateToSearch,
   type TemplateFilterSearch,
 } from '../../lib/templateFilterParams'
-import { useDeployTemplateNow } from '../../hooks/useDeployTemplateNow'
+import { TemplateNameDialog } from '../../components/templates/TemplateNameDialog'
+import { useNamedTemplateDeploy } from '../../hooks/useDeployTemplateNow'
 
 const TemplateUpgradeFleetCard = lazy(
   () => import('../../components/templates/TemplateUpgradeFleetCard'),
@@ -54,10 +55,7 @@ function TemplatesPage() {
   const { deploy, ...filterSearch } = Route.useSearch()
   const [initialFilters] = useState(() => stateFromSearch(filterSearch))
   const [projectId, setProjectId] = useState<string>()
-  const deployTemplateNow = useDeployTemplateNow(undefined, {
-    showResult: true,
-    projectId,
-  })
+  const namedDeploy = useNamedTemplateDeploy(projectId)
   const newFromTemplate = (
     <CreateResourceWizard
       initialSelected="browse-templates"
@@ -128,15 +126,16 @@ function TemplatesPage() {
             })
             return
           }
-          deployTemplateNow.deploy(template.id)
+          namedDeploy.ask(template)
         }}
-        deployingId={deployTemplateNow.pendingId}
+        deployingId={namedDeploy.pendingId}
         emptyAction={newFromTemplate}
       />
+      <TemplateNameDialog deploy={namedDeploy} />
       <TemplateDeployResult
-        result={deployTemplateNow.deployed?.response ?? null}
-        templateId={deployTemplateNow.deployed?.templateId}
-        onClose={deployTemplateNow.clearDeployed}
+        result={namedDeploy.deployed?.response ?? null}
+        templateId={namedDeploy.deployed?.templateId}
+        onClose={namedDeploy.clearDeployed}
       />
     </PageTemplate>
   )

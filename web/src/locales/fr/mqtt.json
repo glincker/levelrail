@@ -1,0 +1,16 @@
+{
+  "title": "MQTT et Home Assistant",
+  "description": "Publiez l'état des serveurs, apps, sauvegardes et onduleur. Home Assistant découvre les capteurs seul.",
+  "keywords": "mqtt home assistant broker capteur",
+  "on": "Publication active",
+  "off": "Désactivé",
+  "entities": "{{count}} capteurs",
+  "published": "Dernière publication {{when}}",
+  "password": "Mot de passe du broker",
+  "passwordSet": "Mot de passe défini, saisissez pour le remplacer",
+  "save": "Enregistrer",
+  "saved": "Enregistré",
+  "publish": "Publier maintenant",
+  "failed": "Impossible de terminer",
+  "preview": "Topics d'état"
+}

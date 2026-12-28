@@ -1,0 +1,22 @@
+{
+  "title": "Schema changes",
+  "failed": "Could not load schema changes",
+  "none": "No changes recorded. Last read {{when}}.",
+  "notRead": "The schema has not been read yet.",
+  "deploy": "after deploy of {{app}}",
+  "kind": {
+    "added": "Added",
+    "removed": "Removed",
+    "changed": "Changed"
+  },
+  "object": {
+    "schema": "schema",
+    "table": "table",
+    "column": "column",
+    "index": "index",
+    "constraint": "constraint",
+    "view": "view",
+    "sequence": "sequence",
+    "enum": "enum"
+  }
+}

@@ -109,12 +109,14 @@ var deployCallExempt = map[string]string{
 	"split_testing_http.go:Router.splitDeployImage":             "gated by handlePromoteSplit",
 	"image_auto_update.go:Router.checkImageUpdate":              "automatic digest follow, not an operator change",
 	"image_push_webhook.go:Router.resolvePushedDigest":          "only resolves a digest, deploys nothing",
+	"release_group_approval.go:Router.resolveReleaseImage":      "only resolves a digest to pin; releaseGroupTarget.Deploy gates the contract",
 	"deploy_approvers.go:Router.pinnedImage":                    "only resolves a digest, deploys nothing",
 	"security_advisories_refresh.go:Router.advisoryPinnedImage": "only resolves a digest, deploys nothing",
 	"docker_integration.go:Router.handleImageStatus":            "only resolves a digest, deploys nothing",
 	"alert_actions.go:Router.runAppRuleAction":                  "automatic alert rule recovery redeploys the current image; recovery paths stay ungated",
 	"deploys.go:Router.executeConfirmedDeploy":                  "the shared executor; every operator caller gates before it",
 	"base_image_auto.go:Router.baseAutoRollback":                "recovery path stays ungated",
+	"compose_updates.go:Router.composeServiceUpdate":            "reads registries only, imageTrigger is used for credentials",
 }
 
 // TestEnvContractDeploy_EveryDeployCallerIsGatedOrExempt fails when a function that deploys an

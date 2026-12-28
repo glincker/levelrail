@@ -113,6 +113,16 @@
     "info": "情報",
     "debug": "デバッグ"
   },
+  "repoIssue": {
+    "confirmTitle": "他の人が読める Issue を作成しますか?",
+    "confirmPublic": "このリポジトリは公開されています。エラーや対応項目の本文を含め、誰でも Issue を読めます。",
+    "confirmUnknown": "リポジトリの公開設定を読み取れませんでした。Issue は公開される可能性があります。",
+    "confirmAction": "Issue を作成",
+    "open": "Issue を作成",
+    "view": "Issue #{{number}}",
+    "failed": "Issue を作成できませんでした",
+    "pickApp": "Issue を作成するアプリを選択"
+  },
   "detail": {
     "loading": "イシューを読み込み中...",
     "stack": "スタックトレース",

@@ -73,7 +73,7 @@ func (n formNotifier) Notify(ctx context.Context, f store.Form, s store.FormSubm
 		if ok, err := n.rt.channelServesApp(ctx, c, f.AppName); err != nil || !ok {
 			continue
 		}
-		sendCtx := alerting.WithPushAudience(ctx, alerting.PushAudience{AppName: f.AppName, AdminOnly: true, ProjectID: c.ProjectID})
+		sendCtx := alerting.WithPushCategory(alerting.WithPushAudience(ctx, alerting.PushAudience{AppName: f.AppName, AdminOnly: true, ProjectID: c.ProjectID}), alerting.PushCategoryForm)
 		if err := n.rt.deviceNotifier.SendNotice(sendCtx, *c, text); err != nil {
 			if errors.Is(err, alerting.ErrNoticeSkipped) {
 				continue

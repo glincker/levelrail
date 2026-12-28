@@ -14,13 +14,22 @@
     "label": "Hosts extras",
     "hint": "Um por linha, hostname:ip. Até {{max}}."
   },
-  "dns": { "label": "Servidores DNS", "hint": "Um IP por linha. Até {{max}}." },
+  "dns": {
+    "label": "Servidores DNS",
+    "hint": "Um IP por linha. Até {{max}}."
+  },
   "sysctls": {
     "label": "Sysctls",
     "hint": "Um por linha, chave=valor. Permitidos: {{names}}."
   },
-  "stopTimeout": { "label": "Timeout de parada (s)", "hint": "Até {{max}}." },
-  "pids": { "label": "Limite de processos", "hint": "Até {{max}}." },
+  "stopTimeout": {
+    "label": "Timeout de parada (s)",
+    "hint": "Até {{max}}."
+  },
+  "pids": {
+    "label": "Limite de processos",
+    "hint": "Até {{max}}."
+  },
   "init": {
     "label": "Processo init",
     "hint": "Executa um init mínimo como PID 1."
@@ -42,5 +51,29 @@
     "keepShort": "manter rodando",
     "hint": "Vale a partir do próximo deploy. Só importa para uma única cópia com volume gravável.",
     "warning": "Somente para apps que podem compartilhar seus dados. Nunca para banco de dados ou broker de mensagens: duas cópias gravando em um volume podem corrompê-lo."
-  }
+  },
+  "cpuShares": {
+    "hint": "Peso relativo, de 2 a 1024.",
+    "label": "Cotas de CPU"
+  },
+  "localOnly": "Sinal de parada, TTY, logs, reserva de memória e cotas de CPU valem apenas no servidor do plano de controle.",
+  "logging": {
+    "defaultDriver": "Driver padrão",
+    "hint": "Rotação do driver de logs.",
+    "label": "Logs do contêiner",
+    "maxFiles": "Máx. de arquivos",
+    "maxSize": "Tamanho máx."
+  },
+  "memory": {
+    "hint": "Um mínimo flexível, como 128m.",
+    "label": "Reserva de memória"
+  },
+  "stopSignal": {
+    "hint": "Por exemplo SIGINT. Vazio usa o padrão da imagem.",
+    "label": "Sinal de parada"
+  },
+  "tty": {
+    "label": "Alocar um terminal (TTY)"
+  },
+  "notApplied": "Este app roda em outro servidor, que ainda não recebe estas opções: {{keys}}."
 }

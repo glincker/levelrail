@@ -150,7 +150,12 @@ function AcceptTeamInvitePage() {
                       // Without this the route guard sends the new session to /login.
                       if (!signedIn) setStoredUsername(accepted.email)
                       toast.add({ title: t('accept.joined'), type: 'success' })
-                      void navigate({ to: '/' })
+                      void navigate({
+                        to:
+                          accepted.role === 'developer'
+                            ? '/start-developer'
+                            : '/',
+                      })
                     },
                   },
                 )

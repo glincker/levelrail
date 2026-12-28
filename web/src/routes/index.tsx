@@ -16,6 +16,7 @@ import { setupGuideQueryOptions } from '../queries/setupGuide'
 import { userListQueryOptions } from '../queries/users'
 import { useEnvironmentScope } from '../lib/environmentScope'
 import { DashboardHome } from '../components/dashboard/DashboardHome'
+import { FollowedAppsCard } from '../components/dashboard/FollowedAppsCard'
 import { DashboardSiteDrop } from '../components/dashboard/DashboardSiteDrop'
 import { StaleDataNotice } from '../components/dashboard/StaleDataNotice'
 import { useShellMode } from '../hooks/useViewMode'
@@ -103,6 +104,7 @@ function DashboardPage() {
         board={board}
         onTabChange={(next, previous) => void onTabChange(next, previous)}
       />
+      <FollowedAppsCard />
       <DashboardSiteDrop />
       <PanelHost slot="dashboard" />
     </div>

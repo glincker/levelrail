@@ -1,0 +1,11 @@
+{
+  "title": "Backup-Laufwerk",
+  "unset": "Kein Ordner festgelegt. Hänge ein USB-Laufwerk ein und lege den Backup-Laufwerksordner in den Einstellungen fest.",
+  "ready": "Laufwerk ist da, {{count}} Backups.",
+  "unapproved": "Ein Laufwerk ist da, aber noch nicht freigegeben.",
+  "absent": "Kein Laufwerk eingehängt.",
+  "lastSeen": "Zuletzt gesehen {{when}}",
+  "sync": "Jetzt kopieren",
+  "requested": "Kopie angefordert",
+  "approve": "Dieses Laufwerk verwenden"
+}

@@ -20,6 +20,7 @@ export type SetupGuideStepId =
   | 'notifications'
   | 'teammate'
   | 'upgrades'
+  | 'onboarding'
 
 export type SetupGuideState =
   'todo' | 'in_progress' | 'done' | 'skipped' | 'not_applicable'
@@ -121,6 +122,7 @@ export const ESSENTIAL_STEPS: readonly SetupGuideStepId[] = [
 
 /** PRODUCTION_FIRST orders the "Make it production ready" group; unlisted steps keep the server order after these. */
 const PRODUCTION_FIRST: readonly SetupGuideStepId[] = [
+  'onboarding',
   'access',
   'public_address',
   'secure_admin',

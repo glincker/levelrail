@@ -53,7 +53,7 @@ func TestRequestIsHTTPS(t *testing.T) {
 func sessionCookieFrom(t *testing.T, rec *httptest.ResponseRecorder) *http.Cookie {
 	t.Helper()
 	for _, c := range rec.Result().Cookies() {
-		if c.Name == sessionCookieName {
+		if c.Name == sessionCookieName || (c.Name == hostSessionCookieName && c.Secure && c.Value != "") {
 			return c
 		}
 	}

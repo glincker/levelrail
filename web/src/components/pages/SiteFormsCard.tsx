@@ -10,6 +10,8 @@ import {
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { useState } from 'react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 const PREVIEW_CHARS = 80
 
@@ -28,6 +30,9 @@ export default function SiteFormsCard({ name }: Readonly<{ name: string }>) {
   const q = useSiteSubmissions(name)
   const del = useDeleteSubmission(name)
   const rows = q.data ?? []
+  const [asking, setAsking] = useState<{ form: string; id: number } | null>(
+    null,
+  )
   const formNames = [...new Set(rows.map((s) => s.form))]
 
   return (
@@ -107,9 +112,7 @@ export default function SiteFormsCard({ name }: Readonly<{ name: string }>) {
                 aria-label={t('forms.delete', { form: s.form, id: s.id })}
                 title={t('forms.deleteTip')}
                 onClick={() => {
-                  if (window.confirm(t('forms.confirmDelete'))) {
-                    del.mutate({ form: s.form, id: s.id })
-                  }
+                  setAsking({ form: s.form, id: s.id })
                 }}
               >
                 {t('forms.remove')}
@@ -118,6 +121,20 @@ export default function SiteFormsCard({ name }: Readonly<{ name: string }>) {
           ))}
         </ul>
       ) : null}
+      <ConfirmDialog
+        open={asking !== null}
+        onOpenChange={(open) => {
+          if (!open) setAsking(null)
+        }}
+        title={asking ? t('forms.delete', asking) : ''}
+        description={t('forms.confirmDelete')}
+        confirmLabel={t('forms.remove')}
+        tone="destructive"
+        onConfirm={() => {
+          if (asking) del.mutate(asking)
+          setAsking(null)
+        }}
+      />
     </section>
   )
 }

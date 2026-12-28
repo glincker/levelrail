@@ -7,7 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	dockernetwork "github.com/docker/docker/api/types/network"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 func pfx(s string) netip.Prefix { return netip.MustParsePrefix(s) }
@@ -74,24 +75,24 @@ type fakeNetAPI struct {
 	created   []string
 }
 
-func (f *fakeNetAPI) NetworkList(context.Context, dockernetwork.ListOptions) ([]dockernetwork.Summary, error) {
-	return f.existing, nil
+func (f *fakeNetAPI) NetworkList(context.Context, dockerclient.NetworkListOptions) (dockerclient.NetworkListResult, error) {
+	return dockerclient.NetworkListResult{Items: f.existing}, nil
 }
 
-func (f *fakeNetAPI) NetworkCreate(_ context.Context, _ string, o dockernetwork.CreateOptions) (dockernetwork.CreateResponse, error) {
+func (f *fakeNetAPI) NetworkCreate(_ context.Context, _ string, o dockerclient.NetworkCreateOptions) (dockerclient.NetworkCreateResult, error) {
 	if len(f.createErr) > 0 {
 		err := f.createErr[0]
 		f.createErr = f.createErr[1:]
 		if err != nil {
-			return dockernetwork.CreateResponse{}, err
+			return dockerclient.NetworkCreateResult{}, err
 		}
 	}
-	f.created = append(f.created, o.IPAM.Config[0].Subnet)
-	return dockernetwork.CreateResponse{ID: "id"}, nil
+	f.created = append(f.created, o.IPAM.Config[0].Subnet.String())
+	return dockerclient.NetworkCreateResult{ID: "id"}, nil
 }
 
 func summary(subnet string) dockernetwork.Summary {
-	return dockernetwork.Summary{IPAM: dockernetwork.IPAM{Config: []dockernetwork.IPAMConfig{{Subnet: subnet}}}}
+	return dockernetwork.Summary{Network: dockernetwork.Network{IPAM: dockernetwork.IPAM{Config: []dockernetwork.IPAMConfig{{Subnet: pfx(subnet)}}}}}
 }
 
 func withNoHostPrefixes(t *testing.T) {

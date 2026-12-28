@@ -969,6 +969,10 @@
       "currentRequired": "La contraseña actual es obligatoria",
       "descChange": "Cambiar tu contraseña cierra todas las demás sesiones activas de esta cuenta. Este navegador sigue con la sesión iniciada.",
       "descSet": "Esta cuenta actualmente inicia sesión solo mediante OAuth. Definir una contraseña agrega una segunda forma de iniciar sesión.",
+      "tokensBody": "Estos tokens de API y de dispositivo siguen funcionando tras cambiar la contraseña. Revoca los que no reconozcas o no necesites.",
+      "tokensRevoke": "Revocar todos",
+      "tokensKeep": "Conservarlos",
+      "tokensRevoked": "Tokens revocados",
       "mismatch": "Las contraseñas no coinciden",
       "new": "Contraseña nueva",
       "rules": {
@@ -2273,7 +2277,7 @@
     },
     "setup": {
       "hint": "¿Ya tienes la CLI? Inicia allí el inicio de sesión de dispositivo y aprueba el código de arriba. Estos pasos son solo para una máquina nueva.",
-      "toggle": "Configurar la CLI en una máquina nueva"
+      "toggle": "Conectar un equipo"
     },
     "steps": {
       "install": {
@@ -2282,13 +2286,9 @@
         "title": "Instala la CLI en tu equipo",
         "alias": "{{cliName}} es el nombre corto. {{cliLongName}} también funciona."
       },
-      "login": {
-        "body": "Abre aquí un código para aprobar, con el mismo flujo de gh auth login y aws sso login: sin clave SSH ni puerto del servidor que abrir. La aprobación requiere una sesión iniciada en el panel, así que hereda el 2FA o la passkey de esa sesión.",
-        "title": "Inicia sesión"
-      },
-      "point": {
-        "body": "Defínelo una vez por shell o en el perfil de tu shell. Cada comando habla con esa dirección y, si no, usa localhost.",
-        "title": "Apúntala a este servidor"
+      "connect": {
+        "title": "Conéctalo a este servidor",
+        "body": "Muestra un código que apruebas aquí. Inicia sesión con acceso de lectura; añade --access deploy o --access full para tener más."
       }
     },
     "title": "Acceso a la CLI",
@@ -2297,7 +2297,23 @@
       "title": "Tokens de la CLI"
     },
     "waitingCount_one": "{{count}} inicio de sesión en espera",
-    "waitingCount_other": "{{count}} inicios de sesión en espera"
+    "waitingCount_other": "{{count}} inicios de sesión en espera",
+    "connect": {
+      "title": "Comprobar la identidad del servidor",
+      "summary": "Compara estos datos con lo que muestra tu equipo",
+      "unset": "No hay dirección del panel configurada, así que es la que usas ahora. Configúrala en Ajustes, Ingress para que otros equipos tengan una permanente.",
+      "address": "Dirección",
+      "certificate": "Certificado",
+      "certFingerprint": "SHA-256 del certificado",
+      "state": {
+        "public": "De confianza pública",
+        "internal": "Interno, confirma la huella",
+        "plain_http": "HTTP sin cifrar",
+        "unverified": "No se pudo comprobar desde este servidor"
+      },
+      "qrLabel": "Código QR de la dirección del servidor",
+      "note": "Comprueba que tu equipo muestre los mismos valores. El código QR solo contiene la dirección."
+    }
   },
   "gitConnectionsHub": {
     "add": {

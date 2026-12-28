@@ -1,0 +1,6 @@
+{
+  "badge": "Image um {{percent}}% gewachsen",
+  "detail": "Das Image ist {{percent}}% größer als beim vorherigen Build (vorher {{previous}}).",
+  "layer": "Größtes Wachstum: {{layer}} (+{{size}})",
+  "tuneHint": "Ändern Sie den Schwellwert mit build.image_bloat_percent unter Einstellungen > Laufzeiteinstellungen."
+}

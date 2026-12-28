@@ -16,15 +16,6 @@ var (
 	chatEscapes   = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 )
 
-type discordQuietPayload struct {
-	Content         string                 `json:"content"`
-	AllowedMentions discordAllowedMentions `json:"allowed_mentions"`
-}
-
-type discordAllowedMentions struct {
-	Parse []string `json:"parse"`
-}
-
 // neutralizeNotice stops author-controlled text from pinging groups or disguising links.
 func neutralizeNotice(kind NotifyKind, text string) string {
 	// ref: 30e35b342a6c
@@ -56,8 +47,5 @@ func (d *DeployDispatcher) SendUntrustedNotice(ctx context.Context, c Notificati
 	if client == nil {
 		client = netguard.NewClient()
 	}
-	return postJSON(ctx, client, revealed.NotifyURL, discordQuietPayload{
-		Content:         capRunes(text, discordMaxContent),
-		AllowedMentions: discordAllowedMentions{Parse: []string{}},
-	})
+	return postJSON(ctx, client, revealed.NotifyURL, newDiscordPayload(text))
 }

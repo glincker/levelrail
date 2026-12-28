@@ -1,0 +1,11 @@
+{
+  "title": "Diese Einstellungen auf andere Server anwenden",
+  "subtitle": "Labels, Schwellenwerte, Kapazitätsgrenzen und Sicherung vor dem Patchen. Erst beim Anwenden ändert sich etwas.",
+  "choose": "Server wählen",
+  "preview": "Vorschau",
+  "apply": "Anwenden",
+  "close": "Schließen",
+  "applied": "angewendet",
+  "same": "Bereits gleich.",
+  "skipped": "übersprungen"
+}

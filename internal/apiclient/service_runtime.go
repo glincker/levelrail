@@ -35,6 +35,19 @@ type ServiceRuntimeOptions struct {
 	PidsLimit   int                      `json:"pids_limit,omitempty"`
 	// VolumeOverlap nil follows deploy.stop_first_default.
 	VolumeOverlap *bool `json:"volume_overlap,omitempty"`
+	// The fields below apply on the control plane server only.
+	StopSignal        string             `json:"stop_signal,omitempty"`
+	TTY               bool               `json:"tty,omitempty"`
+	Logging           *RuntimeLogOptions `json:"logging,omitempty"`
+	MemoryReservation string             `json:"mem_reservation,omitempty"`
+	CPUShares         int                `json:"cpu_shares,omitempty"`
+}
+
+// RuntimeLogOptions configures the container log driver.
+type RuntimeLogOptions struct {
+	Driver   string `json:"driver,omitempty"`
+	MaxSize  string `json:"max_size,omitempty"`
+	MaxFiles int    `json:"max_files,omitempty"`
 }
 
 // ServiceRuntimeBounds are the server's live limits.
@@ -59,6 +72,8 @@ type ServiceRuntime struct {
 	Runtime  ServiceRuntimeOptions `json:"runtime"`
 	Editable []string              `json:"editable"`
 	Bounds   ServiceRuntimeBounds  `json:"bounds"`
+	// NotApplied lists set keys the app's server does not receive.
+	NotApplied []string `json:"not_applied,omitempty"`
 }
 
 func serviceRuntimePath(app, service string) string {

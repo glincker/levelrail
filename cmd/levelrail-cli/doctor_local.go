@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/cliupdate"
 	"github.com/glincker/levelrail/internal/localmode"
@@ -103,13 +103,14 @@ func windowsEngineCheck(ctx context.Context, c doctorCheckResource, lookupEnv fu
 	}
 	ctx, cancel := context.WithTimeout(ctx, localDockerTimeout)
 	defer cancel()
-	cli, err := dockerclient.NewClientWithOpts(dockerclient.WithHost(host), dockerclient.WithAPIVersionNegotiation())
+	cli, err := dockerclient.New(dockerclient.WithHost(host))
 	if err != nil {
 		c.Status, c.Message = "fail", err.Error()
 		return c
 	}
 	defer func() { _ = cli.Close() }()
-	info, err := cli.Info(ctx)
+	res, err := cli.Info(ctx, dockerclient.InfoOptions{})
+	info := res.Info
 	switch {
 	case err != nil:
 		c.Status, c.Message, c.Evidence = "fail", "cannot reach the container engine at "+host, err.Error()

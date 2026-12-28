@@ -128,3 +128,10 @@ func TestMagicValue(t *testing.T) {
 		t.Fatalf("user = %q", v)
 	}
 }
+
+func TestPromptValueBcryptUsers(t *testing.T) {
+	v := promptValue(catalog.EnvPrompt{Key: "APP_USERS", Secret: true, Description: "username:bcrypt-hash pairs"})
+	if !strings.HasPrefix(v, "smoke:$2") {
+		t.Fatalf("users = %q", v)
+	}
+}

@@ -8,7 +8,8 @@ import (
 	"os"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // Archive copy errors callers can match.
@@ -38,20 +39,20 @@ type ArchiveRuntime interface {
 
 // CopyFromContainer implements ArchiveRuntime over GET /containers/{id}/archive.
 func (c *Client) CopyFromContainer(ctx context.Context, containerID, path string, maxBytes int64) (io.ReadCloser, PathStat, error) {
-	rc, st, err := c.cli.CopyFromContainer(ctx, containerID, path)
+	res, err := c.cli.CopyFromContainer(ctx, containerID, dockerclient.CopyFromContainerOptions{SourcePath: path})
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return nil, PathStat{}, fmt.Errorf("%w: %s", ErrArchivePathNotFound, path)
 		}
 		return nil, PathStat{}, fmt.Errorf("docker: copy %s from %s: %w", path, containerID, err)
 	}
-	return CapReadCloser(rc, maxBytes), pathStatFromAPI(st), nil
+	return CapReadCloser(res.Content, maxBytes), pathStatFromAPI(res.Stat), nil
 }
 
 // CopyToContainer implements ArchiveRuntime over PUT /containers/{id}/archive.
 func (c *Client) CopyToContainer(ctx context.Context, containerID, dir string, content io.Reader, maxBytes int64) error {
 	body := CapReader(content, maxBytes)
-	if err := c.cli.CopyToContainer(ctx, containerID, dir, body, container.CopyToContainerOptions{}); err != nil {
+	if _, err := c.cli.CopyToContainer(ctx, containerID, dockerclient.CopyToContainerOptions{DestinationPath: dir, Content: body}); err != nil {
 		if errors.Is(err, ErrArchiveTooLarge) {
 			return ErrArchiveTooLarge
 		}

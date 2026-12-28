@@ -1,0 +1,22 @@
+{
+  "title": "Modifications du schéma",
+  "failed": "Impossible de charger les modifications du schéma",
+  "none": "Aucune modification enregistrée. Dernière lecture {{when}}.",
+  "notRead": "Le schéma n'a pas encore été lu.",
+  "deploy": "après le déploiement de {{app}}",
+  "kind": {
+    "added": "Ajout",
+    "removed": "Suppression",
+    "changed": "Modification"
+  },
+  "object": {
+    "schema": "schéma",
+    "table": "table",
+    "column": "colonne",
+    "index": "index",
+    "constraint": "contrainte",
+    "view": "vue",
+    "sequence": "séquence",
+    "enum": "enum"
+  }
+}

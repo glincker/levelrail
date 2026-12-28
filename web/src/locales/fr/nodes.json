@@ -827,7 +827,13 @@
       "mesh_port": "Port du mesh",
       "firewall": "Pare-feu et groupe de sécurité"
     },
-    "showCliFix": "Afficher la commande CLI de correction"
+    "showCliFix": "Afficher la commande CLI de correction",
+    "slow": {
+      "title": "Cela prend plus de temps que prévu",
+      "ran": "Vérifiez que la commande a bien été exécutée sur le serveur sans erreur.",
+      "reach": "Vérifiez que le serveur peut joindre l'adresse du plan de contrôle indiquée dans la commande.",
+      "expired": "Le jeton d'adhésion ne sert qu'une fois et expire. S'il n'est plus valide, créez une nouvelle commande."
+    }
   },
   "domains": {
     "title": "Capacité par domaine de défaillance",
@@ -1577,5 +1583,9 @@
     "done": "Terminé",
     "failed": "Échec : {{message}}",
     "close": "Fermer"
+  },
+  "remoteLimits": {
+    "title": "Certaines fonctions ne s'exécutent que sur le serveur du plan de contrôle",
+    "body": "Pas encore disponible sur ce serveur : analyse et actions contre les menaces, revue des connexions, journal des erreurs du noyau, pools de stockage et scrub, autotests de disque, agrandissement de disque, installation du toolkit NVIDIA et mises à jour de Docker Engine. Les options d'application signal d'arrêt, tty, journalisation, réservation mémoire et parts CPU ne sont pas appliquées ici."
   }
 }

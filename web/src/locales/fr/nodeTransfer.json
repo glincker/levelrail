@@ -1,0 +1,10 @@
+{
+  "title": "Transfert mensuel",
+  "used": "{{used}} Go utilisés sur cette période",
+  "forecast": "Prévision de {{forecast}} Go au {{date}}",
+  "allowance": "Quota (Go)",
+  "billingDay": "Jour de facturation",
+  "countBoth": "Compter aussi l’entrant",
+  "save": "Enregistrer",
+  "failed": "Impossible d’enregistrer le quota"
+}

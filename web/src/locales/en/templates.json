@@ -577,5 +577,10 @@
     "mailFrom": "Sender address (optional)",
     "mailFromHint": "Leave empty to use the provider's own address."
   },
-  "lastTestFailed": "Last test failed"
+  "lastTestFailed": "Last test failed",
+  "nameDialog": {
+    "title": "Deploy {{name}}",
+    "invalidName": "Use lowercase letters, numbers, and hyphens only",
+    "cancel": "Cancel"
+  }
 }

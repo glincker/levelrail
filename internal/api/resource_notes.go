@@ -27,11 +27,13 @@ type resourceNotesStore interface {
 // resourceNotesBody is the GET response and the PUT body; an omitted PUT field keeps its value.
 type resourceNotesBody struct {
 	Description *string `json:"description,omitempty"`
+	Owner       *string `json:"owner,omitempty"`
 	Notes       *string `json:"notes,omitempty"`
 }
 
 type resourceNotesResource struct {
 	Description string `json:"description"`
+	Owner       string `json:"owner,omitempty"`
 	Notes       string `json:"notes"`
 	UpdatedBy   string `json:"updated_by,omitempty"`
 	UpdatedAt   string `json:"updated_at,omitempty"`
@@ -149,6 +151,14 @@ func (rt *Router) applyNotesPut(w http.ResponseWriter, r *http.Request) (store.R
 		}
 		u.Description = &d
 	}
+	if body.Owner != nil {
+		o, err := validateResourceDescription(*body.Owner, descCap)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "owner: "+strings.TrimPrefix(err.Error(), "description "))
+			return u, false
+		}
+		u.Owner = &o
+	}
 	if body.Notes != nil {
 		n, err := validateResourceNotes(*body.Notes, notesCap)
 		if errors.Is(err, errNotesTooLarge) {
@@ -169,6 +179,9 @@ func (rt *Router) auditNotesChange(r *http.Request, kind, name string, before, a
 	var parts []string
 	if before.Description != after.Description {
 		parts = append(parts, fmt.Sprintf("description changed (%d characters)", utf8.RuneCountInString(after.Description)))
+	}
+	if before.Owner != after.Owner {
+		parts = append(parts, "owner changed")
 	}
 	if before.Notes != after.Notes {
 		parts = append(parts, fmt.Sprintf("notes changed (%d bytes)", len(after.Notes)))
@@ -200,7 +213,7 @@ func (rt *Router) copyResourceNotes(r *http.Request, kind, from, to string) {
 		return
 	}
 	n, err := ns.GetResourceNotes(r.Context(), kind, from)
-	if err != nil || (n.Description == "" && n.Notes == "") {
+	if err != nil || (n.Description == "" && n.Owner == "" && n.Notes == "") {
 		return
 	}
 	n.UpdatedBy = rt.eventActor(r)

@@ -587,5 +587,10 @@
     "mailFrom": "Endereço do remetente (opcional)",
     "mailFromHint": "Deixe vazio para usar o endereço do provedor."
   },
-  "lastTestFailed": "Último teste falhou"
+  "lastTestFailed": "Último teste falhou",
+  "nameDialog": {
+    "title": "Fazer deploy de {{name}}",
+    "invalidName": "Use apenas letras minúsculas, números e hifens",
+    "cancel": "Cancelar"
+  }
 }

@@ -279,39 +279,41 @@ export function DrainNodeDialog({
                     })}
                   </p>
                   <div className="max-h-56 overflow-y-auto rounded-md border">
-                    <table className="w-full text-left text-sm">
-                      <thead className="text-xs text-muted-foreground">
-                        <tr>
-                          <th scope="col" className="px-3 py-1.5 font-medium">
-                            {t('drain.plan.colItem')}
-                          </th>
-                          <th scope="col" className="px-3 py-1.5 font-medium">
-                            {t('drain.plan.colTo')}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y">
-                        {plan.data.items.map((it) => (
-                          <tr key={`${it.kind}/${it.name}`}>
-                            <td className="px-3 py-1.5">
-                              <span className="text-xs text-muted-foreground">
-                                {it.kind}
-                              </span>{' '}
-                              {it.name}
-                            </td>
-                            <td
-                              className={
-                                it.target_node
-                                  ? 'px-3 py-1.5'
-                                  : 'px-3 py-1.5 text-tone-warning'
-                              }
-                            >
-                              {it.target_node?.name ?? it.reason}
-                            </td>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead className="text-xs text-muted-foreground">
+                          <tr>
+                            <th scope="col" className="px-3 py-1.5 font-medium">
+                              {t('drain.plan.colItem')}
+                            </th>
+                            <th scope="col" className="px-3 py-1.5 font-medium">
+                              {t('drain.plan.colTo')}
+                            </th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y">
+                          {plan.data.items.map((it) => (
+                            <tr key={`${it.kind}/${it.name}`}>
+                              <td className="px-3 py-1.5">
+                                <span className="text-xs text-muted-foreground">
+                                  {it.kind}
+                                </span>{' '}
+                                {it.name}
+                              </td>
+                              <td
+                                className={
+                                  it.target_node
+                                    ? 'px-3 py-1.5'
+                                    : 'px-3 py-1.5 text-tone-warning'
+                                }
+                              >
+                                {it.target_node?.name ?? it.reason}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                   {nothingCanMove ? (
                     <p role="alert" className="text-sm text-tone-warning">

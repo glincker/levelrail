@@ -21,7 +21,9 @@ const (
 )
 
 func (rt *Router) registerDockerIntegrationRoutes(mux *http.ServeMux) {
+	// Checks a Dockerfile for common problems.
 	mux.HandleFunc("POST /api/v1/docker/lint", rt.requireAbility(AbilityRead, rt.handleDockerLint))
+	// Health of the Docker engine on this server.
 	mux.HandleFunc("GET /api/v1/docker/health", rt.requireAbility(AbilityRead, rt.handleDockerHealth))
 	mux.HandleFunc("GET /api/v1/apps/{name}/image-status", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleImageStatus))
 }

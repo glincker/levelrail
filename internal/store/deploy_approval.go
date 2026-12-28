@@ -33,6 +33,9 @@ const (
 	// a restore from recently deleted in a project that opted in to second admin approval.
 	DeployApprovalActionDeleteApp  = "delete_app"
 	DeployApprovalActionRestoreApp = "restore_app"
+	// DeployApprovalActionReleaseGroup is one protected member of a release group run;
+	// BatchID is the run id and the run rolls out once every such row is approved.
+	DeployApprovalActionReleaseGroup = "release_group"
 )
 
 // Deploy approval statuses, DeployApproval.Status's valid values.

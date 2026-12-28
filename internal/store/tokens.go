@@ -69,7 +69,7 @@ func (db *DB) SaveAPIToken(ctx context.Context, t APIToken) error {
 // pure lookup, the same separation reconcile_status.go keeps between
 // storage and decision-making.
 func (db *DB) GetAPITokenByHash(ctx context.Context, hash string) (*APIToken, error) {
-	row := db.QueryRowContext(ctx, `
+	row := db.reader().QueryRowContext(ctx, `
 		SELECT id, name, token_hash, abilities, created_at, last_used_at, expires_at, revoked_at, agent_name, agent_description, owner_user_id
 		FROM api_tokens WHERE token_hash = ?
 	`, hash)

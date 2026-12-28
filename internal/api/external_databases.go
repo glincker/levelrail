@@ -302,7 +302,7 @@ func (rt *Router) createExternalDatabase(w http.ResponseWriter, r *http.Request,
 	if hostedProbe != nil {
 		rt.recordExternalHealth(ctx, req.Name, *hostedProbe)
 	} else {
-		rt.probeExternalDetached(req.Name, req.NodeID, c)
+		rt.probeExternalDetached(r, req.Name, req.NodeID, c)
 	}
 	saved, err := rt.externalDatabases.GetExternalDatabase(ctx, req.Name)
 	if err != nil {
@@ -334,9 +334,15 @@ func (rt *Router) clearOrphanExternalPassword(ctx context.Context, w http.Respon
 }
 
 // probeExternalDetached records a first health reading without holding the
-// request open: the helper image may need pulling.
-func (rt *Router) probeExternalDetached(name, nodeID string, c extdb.Conn) {
+// request open: the helper image may need pulling. A caller at the probe limit
+// gets no first reading, and the health stays unknown until the next test.
+func (rt *Router) probeExternalDetached(r *http.Request, name, nodeID string, c extdb.Conn) {
+	release, ok := rt.acquireExternalProbe(r)
+	if !ok {
+		return
+	}
 	go func() {
+		defer release()
 		ctx, cancel := context.WithTimeout(context.Background(), externalProbeDetached)
 		defer cancel()
 		res, err := rt.externalProbe(ctx, name, nodeID, c)
@@ -506,6 +512,12 @@ func (rt *Router) handleProbeExternalDatabase(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
+	release, ok := rt.acquireExternalProbe(r)
+	if !ok {
+		writeProbeBusy(w)
+		return
+	}
+	defer release()
 	res, err := rt.externalProbe(r.Context(), d.Name, d.NodeID, c)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, c.Scrub(err.Error()))

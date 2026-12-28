@@ -124,6 +124,22 @@ func meshInfo(m apiclient.MeshStatusResource) MeshInfo {
 	return info
 }
 
+func diagnosisView(d apiclient.DiagnosisResource) Diagnosis {
+	out := Diagnosis{Explanation: d.Explanation, Suggestion: d.Suggestion, Confidence: d.Confidence}
+	for _, c := range d.Causes {
+		for _, f := range c.Fixes {
+			row := FixRow{N: f.N, Label: f.Label, Kind: f.Kind, Hint: f.Hint, Redeploy: f.Redeploy}
+			for _, ch := range f.Changes {
+				if ch.NeedsInput {
+					row.Inputs = append(row.Inputs, ch.Field)
+				}
+			}
+			out.Fixes = append(out.Fixes, row)
+		}
+	}
+	return out
+}
+
 func deployTone(status string) Tone {
 	switch strings.ToLower(status) {
 	case "succeeded", "success", "live":

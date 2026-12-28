@@ -30,21 +30,13 @@ import {
 } from '../lib/platformImportExtras'
 import { isSelectable, itemKey } from '../lib/platformImport'
 import { HerokuUploadImport } from './HerokuUploadImport'
+import {
+  ImportCloudAccountField,
+  ImportPasteField,
+} from './PlatformImportSourceFields'
+import { IMPORT_SOURCES, importSource } from '../lib/platformImportSources'
 
 type Step = 'connect' | 'review' | 'done'
-
-const platforms: {
-  id: ImportPlatform
-  label: string
-  tokenKey: 'tokenApi' | 'tokenKey' | 'tokenPassword' | 'tokenAccess'
-}[] = [
-  { id: 'coolify', label: 'Coolify', tokenKey: 'tokenApi' },
-  { id: 'dokploy', label: 'Dokploy', tokenKey: 'tokenKey' },
-  { id: 'caprover', label: 'CapRover', tokenKey: 'tokenPassword' },
-  { id: 'heroku', label: 'Heroku', tokenKey: 'tokenKey' },
-  { id: 'vercel', label: 'Vercel', tokenKey: 'tokenAccess' },
-  { id: 'portainer', label: 'Portainer', tokenKey: 'tokenKey' },
-]
 
 // Three steps: connect (source URL and credential), review (the dry-run
 // report with a checkbox per app and database), done (what was created).
@@ -64,6 +56,8 @@ export function PlatformImportCard({
   const [url, setUrl] = useState('')
   const [token, setToken] = useState('')
   const [teamId, setTeamId] = useState('')
+  const [accountId, setAccountId] = useState('')
+  const [snapshot, setSnapshot] = useState('')
   // Without a token the config upload is the recommended way to move a Heroku app.
   const [herokuUpload, setHerokuUpload] = useState(true)
   const [insecure, setInsecure] = useState(false)
@@ -80,23 +74,33 @@ export function PlatformImportCard({
   const apply = useApplyPlatformImport()
   const undo = useUndoPlatformImport()
 
-  const tokenKey = platforms.find((p) => p.id === platform)?.tokenKey
-  const tokenLabel = tokenKey ? t(`platformImport.${tokenKey}`) : undefined
+  const source = importSource(platform)
+  const tokenLabel = source.tokenKey
+    ? t(`platformImport.${source.tokenKey}`)
+    : undefined
+  const account = platform === 'digitalocean' ? accountId : ''
+  const typedSource = !source.paste && account === ''
 
   function baseRequest(): PlatformImportRequest {
     return {
       platform,
-      url: url.trim(),
-      token,
+      url: typedSource ? url.trim() : '',
+      token: typedSource ? token : '',
+      cloud_account_id: account || undefined,
+      snapshot: source.paste ? snapshot : undefined,
       insecure_tls: insecure || undefined,
       allow_private: allowPrivate || undefined,
       collision: skipTaken ? 'skip' : 'suffix',
-      team_id: platform === 'vercel' ? teamId.trim() || undefined : undefined,
+      team_id:
+        platform === 'vercel' || platform === 'fly'
+          ? teamId.trim() || undefined
+          : undefined,
     }
   }
 
   function reset() {
     setToken('')
+    setSnapshot('')
     setReport(null)
     setSelected(new Set())
     setExtras(defaultExtrasToggles)
@@ -141,6 +145,7 @@ export function PlatformImportCard({
           setReport(r)
           setJournal(r.journal ?? [])
           setToken('')
+          setSnapshot('')
           setStep('done')
         },
       },
@@ -331,11 +336,11 @@ export function PlatformImportCard({
           <div className="space-y-1.5">
             <Label>{t('platformImport.platform')}</Label>
             <div
-              className="flex gap-2"
+              className="flex flex-wrap gap-2"
               role="group"
               aria-label={t('platformImport.platform')}
             >
-              {platforms.map((p) => (
+              {IMPORT_SOURCES.map((p) => (
                 <Button
                   key={p.id}
                   type="button"
@@ -351,43 +356,66 @@ export function PlatformImportCard({
               ))}
             </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="import-url">{t('platformImport.sourceUrl')}</Label>
-            <Input
-              id="import-url"
-              type="url"
-              required={platform !== 'heroku' && platform !== 'vercel'}
-              placeholder={
-                platform === 'heroku'
-                  ? t('platformImport.herokuUrlPlaceholder')
-                  : platform === 'vercel'
-                    ? t('platformImport.vercelUrlPlaceholder')
-                    : platform === 'portainer'
-                      ? t('platformImport.portainerUrlPlaceholder')
+          {platform === 'digitalocean' ? (
+            <ImportCloudAccountField
+              value={accountId}
+              onChange={setAccountId}
+            />
+          ) : null}
+          {source.paste ? (
+            <ImportPasteField
+              source={source}
+              value={snapshot}
+              onChange={setSnapshot}
+            />
+          ) : null}
+          {typedSource ? (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="import-url">
+                  {t('platformImport.sourceUrl')}
+                </Label>
+                <Input
+                  id="import-url"
+                  type="url"
+                  required={!source.urlOptional}
+                  placeholder={
+                    source.urlPlaceholderKey
+                      ? t(`platformImport.${source.urlPlaceholderKey}`)
                       : 'https://coolify.example.com'
-              }
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="import-token">{tokenLabel}</Label>
-            <Input
-              id="import-token"
-              type="password"
-              autoComplete="off"
-              required
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-            />
-          </div>
-          {platform === 'vercel' && (
+                  }
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="import-token">{tokenLabel}</Label>
+                <Input
+                  id="import-token"
+                  type="password"
+                  autoComplete="off"
+                  required
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                />
+              </div>
+            </>
+          ) : null}
+          {(platform === 'vercel' || platform === 'fly') && (
             <div className="space-y-1.5">
-              <Label htmlFor="import-team">{t('platformImport.teamId')}</Label>
+              <Label htmlFor="import-team">
+                {platform === 'fly'
+                  ? t('platformImport.orgSlug')
+                  : t('platformImport.teamId')}
+              </Label>
               <Input
                 id="import-team"
                 autoComplete="off"
-                placeholder={t('platformImport.teamIdPlaceholder')}
+                placeholder={
+                  platform === 'fly'
+                    ? 'personal'
+                    : t('platformImport.teamIdPlaceholder')
+                }
                 value={teamId}
                 onChange={(e) => setTeamId(e.target.value)}
               />

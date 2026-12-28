@@ -208,6 +208,8 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/backup-targets/local-status", rt.requireAbility(AbilityRead, rt.handleLocalBackupStatus))
 	mux.HandleFunc("GET /api/v1/field-descriptors/{resource}", rt.requireAbility(AbilityRead, rt.handleGetFieldDescriptors))
 	mux.HandleFunc("POST /api/v1/backup-targets/sftp-host-key", rt.requireAbility(AbilityWriteSensitive, rt.handleScanSFTPHostKey))
+	mux.HandleFunc("POST /api/v1/backup-targets/cloud/connect", rt.requireAbility(AbilityWriteSensitive, rt.handleStartCloudConnect))
+	mux.HandleFunc("POST /api/v1/backup-targets/cloud/connect/{session}", rt.requireAbility(AbilityWriteSensitive, rt.handleFinishCloudConnect))
 	mux.HandleFunc("GET /api/v1/backup-targets/{id}", rt.requireAbility(AbilityRead, rt.handleGetBackupTarget))
 	mux.HandleFunc("PUT /api/v1/backup-targets/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleUpdateBackupTarget))
 	mux.HandleFunc("DELETE /api/v1/backup-targets/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteBackupTarget))

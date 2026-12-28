@@ -2,6 +2,24 @@
   "setUpPooling": "Configurar pool de conexões",
   "title": "Achados do consultor",
   "openConsole": "Abrir no console",
+  "maintenance": {
+    "action": {
+      "vacuum_analyze": "Vacuum e analyze",
+      "analyze": "Analyze",
+      "reindex": "Reindexar",
+      "vacuum_full": "Vacuum full"
+    },
+    "state": {
+      "running": "Em execução",
+      "succeeded": "Concluído",
+      "failed": "Falhou",
+      "cancelled": "Cancelado"
+    },
+    "cancel": "Cancelar",
+    "failed": "A solicitação de manutenção falhou",
+    "fullTitle": "Vacuum full em {{table}}?",
+    "fullWarning": "A tabela fica bloqueada para leitura e escrita até terminar e precisa de espaço livre para uma cópia."
+  },
   "empty": "Nenhum achado. O consultor não vê nada a mudar.",
   "noAccess": "Você precisa de acesso de consulta a este banco de dados para ver os achados.",
   "error": "Não foi possível executar o consultor: {{message}}",

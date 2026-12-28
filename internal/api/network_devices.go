@@ -372,5 +372,8 @@ func (rt *Router) handleDeleteNetworkDevice(w http.ResponseWriter, r *http.Reque
 		rt.writeNetworkDeviceError(w, "api: delete network device failed", err)
 		return
 	}
+	if err := rt.removeDeviceSNMP(r.Context(), r.PathValue("id")); err != nil {
+		rt.logger.Warn("api: snmp: cleanup after device delete failed", "error", err.Error())
+	}
 	w.WriteHeader(http.StatusNoContent)
 }

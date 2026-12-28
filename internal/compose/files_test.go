@@ -28,12 +28,39 @@ configs:
 	}
 }
 
-func TestFileConfigsStayUnsupported(t *testing.T) {
+func TestFileConfigsArePrompted(t *testing.T) {
 	f, err := Parse([]byte("services:\n  app:\n    image: nginx\n    configs: [site]\nconfigs:\n  site:\n    file: ./site.conf\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := f.Validate(); err == nil {
-		t.Fatal("want error for file: config")
+	if err := f.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	missing := f.FillSourced(nil, nil)
+	if len(missing) != 1 || missing[0].Name != "CONFIG_SITE" || !missing[0].Multiline {
+		t.Fatalf("missing = %+v", missing)
+	}
+	if got := f.FillSourced(map[string]string{"CONFIG_SITE": "listen 80;"}, nil); len(got) != 0 {
+		t.Fatalf("missing = %+v", got)
+	}
+	if file := f.Services["app"].Files[0]; file.Content != "listen 80;" || !file.Secret {
+		t.Fatalf("file = %+v", file)
+	}
+}
+
+func TestEnvironmentSecretKeptOrAsked(t *testing.T) {
+	f, err := Parse([]byte("services:\n  app:\n    image: nginx\n    secrets: [token]\nsecrets:\n  token:\n    environment: API_TOKEN\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if missing := f.FillSourced(nil, nil); len(missing) != 1 || missing[0].Name != "API_TOKEN" {
+		t.Fatalf("missing = %+v", missing)
+	}
+	kept := func(_, _ string) bool { return true }
+	if missing := f.FillSourced(nil, kept); len(missing) != 0 {
+		t.Fatalf("missing = %+v", missing)
+	}
+	if got := f.Services["app"].Files[0].Content; got != RedactedSecretMarker {
+		t.Fatalf("content = %q", got)
 	}
 }

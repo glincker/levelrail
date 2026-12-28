@@ -19,14 +19,15 @@ import {
   type FwSeriesPoint,
 } from '../../queries/firewallEdge'
 import { OUTCOME_STROKE, OUTCOME_SWATCH, formatCount } from './firewallFormat'
+import { formatDate, formatTime } from '@/lib/formatDate'
 
 const CHART_HEIGHT = 'h-64'
 
 function tickLabel(iso: string, spanHours: number): string {
   const d = new Date(iso)
   return spanHours > 24
-    ? d.toLocaleDateString([], { month: 'short', day: 'numeric' })
-    : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    ? formatDate(d, { month: 'short', day: 'numeric' })
+    : formatTime(d, { hour: '2-digit', minute: '2-digit' })
 }
 
 /** ActionChart plots requests by firewall outcome over time with a legend that doubles as the totals. */

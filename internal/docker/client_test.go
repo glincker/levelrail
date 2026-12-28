@@ -2,16 +2,18 @@ package docker
 
 import (
 	"context"
+	"maps"
+	"net/netip"
 	"reflect"
+	"slices"
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/events"
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/mount"
-	dockernetwork "github.com/docker/docker/api/types/network"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/events"
+	"github.com/moby/moby/api/types/mount"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 func TestToDockerPorts(t *testing.T) {
@@ -101,13 +103,22 @@ func TestToDockerPorts_HostIPPassedThrough(t *testing.T) {
 	found := false
 	for _, bs := range bindings {
 		for _, b := range bs {
-			if b.HostIP == "127.0.0.1" {
+			if addrString(b.HostIP) == "127.0.0.1" {
 				found = true
 			}
 		}
 	}
 	if !found {
 		t.Error("expected a binding with HostIP 127.0.0.1")
+	}
+}
+
+func TestCreateRejectsUnparsableAddresses(t *testing.T) {
+	if _, _, err := toDockerPorts([]PortBinding{{ContainerPort: 3000, HostIP: "localhost"}}); err == nil {
+		t.Error("a host address that is not an IP must fail, not publish on every interface")
+	}
+	if _, err := parseAddrs([]string{"1.1.1.1", "dns.example"}); err == nil {
+		t.Error("a DNS server that is not an IP must fail")
 	}
 }
 
@@ -118,7 +129,7 @@ func TestToDockerPorts_HostIPEmptyMeansEveryInterface(t *testing.T) {
 	}
 	for _, bs := range bindings {
 		for _, b := range bs {
-			if b.HostIP != "" {
+			if addrString(b.HostIP) != "" {
 				t.Errorf("HostIP = %q, want empty (Docker defaults to every interface)", b.HostIP)
 			}
 		}
@@ -253,7 +264,7 @@ func TestBuildHostConfig_MergesVolumesAndBindMounts(t *testing.T) {
 		{Type: mount.TypeBind, Source: "/srv/uploads", Target: "/uploads", ReadOnly: true},
 	}
 
-	got := buildHostConfig(spec, nat.PortMap{})
+	got := buildHostConfig(spec, dockernetwork.PortMap{})
 	if !reflect.DeepEqual(got.Mounts, want) {
 		t.Errorf("buildHostConfig().Mounts = %+v, want %+v", got.Mounts, want)
 	}
@@ -289,8 +300,12 @@ func TestBuildHostConfig_DNS(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			hostConfig := buildHostConfig(tt.spec, nat.PortMap{})
-			if !reflect.DeepEqual(hostConfig.DNS, tt.wantDNS) {
+			hostConfig := buildHostConfig(tt.spec, dockernetwork.PortMap{})
+			wantDNS, err := parseAddrs(tt.wantDNS)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(hostConfig.DNS, wantDNS) {
 				t.Errorf("buildHostConfig(%+v).DNS = %+v, want %+v", tt.spec, hostConfig.DNS, tt.wantDNS)
 			}
 			// Every other field buildHostConfig sets must keep behaving
@@ -338,7 +353,7 @@ func TestBuildHostConfig_CapAddAndNetworkMode(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			hostConfig := buildHostConfig(tt.spec, nat.PortMap{})
+			hostConfig := buildHostConfig(tt.spec, dockernetwork.PortMap{})
 			if !reflect.DeepEqual([]string(hostConfig.CapAdd), tt.wantCapAdd) {
 				t.Errorf("buildHostConfig(%+v).CapAdd = %+v, want %+v", tt.spec, hostConfig.CapAdd, tt.wantCapAdd)
 			}
@@ -382,7 +397,7 @@ func TestBuildHostConfig_Resources(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			hostConfig := buildHostConfig(ContainerSpec{Name: "web", Resources: tt.resources}, nat.PortMap{})
+			hostConfig := buildHostConfig(ContainerSpec{Name: "web", Resources: tt.resources}, dockernetwork.PortMap{})
 			if hostConfig.Memory != tt.wantMemory {
 				t.Errorf("Resources.Memory = %d, want %d", hostConfig.Memory, tt.wantMemory)
 			}
@@ -413,20 +428,20 @@ func TestGatewayIPFromNetworkInspect(t *testing.T) {
 		},
 		{
 			name:    "one entry with a gateway",
-			cfg:     []dockernetwork.IPAMConfig{{Subnet: "172.17.0.0/16", Gateway: "172.17.0.1"}},
+			cfg:     []dockernetwork.IPAMConfig{{Subnet: netip.MustParsePrefix("172.17.0.0/16"), Gateway: netip.MustParseAddr("172.17.0.1")}},
 			want:    "172.17.0.1",
 			wantErr: false,
 		},
 		{
 			name:    "one entry without a gateway",
-			cfg:     []dockernetwork.IPAMConfig{{Subnet: "172.17.0.0/16"}},
+			cfg:     []dockernetwork.IPAMConfig{{Subnet: netip.MustParsePrefix("172.17.0.0/16")}},
 			wantErr: true,
 		},
 		{
 			name: "multiple entries: first with a gateway wins",
 			cfg: []dockernetwork.IPAMConfig{
-				{Subnet: "172.17.0.0/16", Gateway: "172.17.0.1"},
-				{Subnet: "fd00::/64", Gateway: "fd00::1"},
+				{Subnet: netip.MustParsePrefix("172.17.0.0/16"), Gateway: netip.MustParseAddr("172.17.0.1")},
+				{Subnet: netip.MustParsePrefix("fd00::/64"), Gateway: netip.MustParseAddr("fd00::1")},
 			},
 			want:    "172.17.0.1",
 			wantErr: false,
@@ -434,8 +449,8 @@ func TestGatewayIPFromNetworkInspect(t *testing.T) {
 		{
 			name: "first entry has no gateway, second does",
 			cfg: []dockernetwork.IPAMConfig{
-				{Subnet: "fd00::/64"},
-				{Subnet: "172.17.0.0/16", Gateway: "172.17.0.1"},
+				{Subnet: netip.MustParsePrefix("fd00::/64")},
+				{Subnet: netip.MustParsePrefix("172.17.0.0/16"), Gateway: netip.MustParseAddr("172.17.0.1")},
 			},
 			want:    "172.17.0.1",
 			wantErr: false,
@@ -532,17 +547,17 @@ func TestClient_WithInstanceLabel_MergesIntoLabels(t *testing.T) {
 
 func TestClient_InstanceLabelFilter(t *testing.T) {
 	unconfigured := &Client{}
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	unconfigured.instanceLabelFilter(f)
-	if f.Len() != 0 {
+	if len(f) != 0 {
 		t.Errorf("instanceLabelFilter() on an unconfigured Client added a filter, want none: %+v", f)
 	}
 
 	c := &Client{}
 	WithInstanceLabel("platform-reserved.instance", "inst_a")(c)
-	f2 := filters.NewArgs()
+	f2 := make(dockerclient.Filters)
 	c.instanceLabelFilter(f2)
-	got := f2.Get("label")
+	got := slices.Collect(maps.Keys(f2["label"]))
 	want := []string{"platform-reserved.instance=inst_a"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("instanceLabelFilter() label filter = %+v, want %+v", got, want)
@@ -606,20 +621,20 @@ func TestEventTime(t *testing.T) {
 func TestObservedPorts(t *testing.T) {
 	tests := []struct {
 		name  string
-		ports []container.Port
+		ports []container.PortSummary
 		want  []PortBinding
 	}{
 		{name: "no ports", ports: nil, want: nil},
 		{
 			name: "exposed but not published, skipped",
-			ports: []container.Port{
+			ports: []container.PortSummary{
 				{PrivatePort: 3000, PublicPort: 0, Type: "tcp"},
 			},
 			want: nil,
 		},
 		{
 			name: "published port kept",
-			ports: []container.Port{
+			ports: []container.PortSummary{
 				{PrivatePort: 3000, PublicPort: 32768, Type: "tcp"},
 			},
 			want: []PortBinding{
@@ -628,7 +643,7 @@ func TestObservedPorts(t *testing.T) {
 		},
 		{
 			name: "mix of published and unpublished",
-			ports: []container.Port{
+			ports: []container.PortSummary{
 				{PrivatePort: 3000, PublicPort: 32768, Type: "tcp"},
 				{PrivatePort: 9000, PublicPort: 0, Type: "tcp"},
 			},
@@ -638,8 +653,8 @@ func TestObservedPorts(t *testing.T) {
 		},
 		{
 			name: "bind IP carried through",
-			ports: []container.Port{
-				{PrivatePort: 3000, PublicPort: 32768, Type: "tcp", IP: "127.0.0.1"},
+			ports: []container.PortSummary{
+				{PrivatePort: 3000, PublicPort: 32768, Type: "tcp", IP: netip.MustParseAddr("127.0.0.1")},
 			},
 			want: []PortBinding{
 				{ContainerPort: 3000, HostPort: 32768, Protocol: "tcp", HostIP: "127.0.0.1"},
@@ -647,9 +662,9 @@ func TestObservedPorts(t *testing.T) {
 		},
 		{
 			name: "dual-stack wildcard kept as two distinct bindings, not deduped away",
-			ports: []container.Port{
-				{PrivatePort: 3000, PublicPort: 32768, Type: "tcp", IP: "0.0.0.0"},
-				{PrivatePort: 3000, PublicPort: 32768, Type: "tcp", IP: "::"},
+			ports: []container.PortSummary{
+				{PrivatePort: 3000, PublicPort: 32768, Type: "tcp", IP: netip.MustParseAddr("0.0.0.0")},
+				{PrivatePort: 3000, PublicPort: 32768, Type: "tcp", IP: netip.MustParseAddr("::")},
 			},
 			want: []PortBinding{
 				{ContainerPort: 3000, HostPort: 32768, Protocol: "tcp", HostIP: "0.0.0.0"},
@@ -694,31 +709,31 @@ func TestBuildHostConfig_CPUGuardrails(t *testing.T) {
 		Resources: &Resources{MemoryBytes: 4 << 30, SwapMemoryBytes: 4 << 30, NanoCPUs: 2_000_000_000},
 		CPUShares: 128, OomScoreAdj: 800, PidsLimit: 256,
 	}
-	got := buildHostConfig(spec, nat.PortMap{})
+	got := buildHostConfig(spec, dockernetwork.PortMap{})
 	if got.CPUShares != 128 || got.OomScoreAdj != 800 || got.PidsLimit == nil || *got.PidsLimit != 256 {
 		t.Errorf("shares/oom/pids = %d/%d/%v", got.CPUShares, got.OomScoreAdj, got.PidsLimit)
 	}
 	if got.Memory != 4<<30 || got.MemorySwap != got.Memory || got.NanoCPUs != 2_000_000_000 {
 		t.Errorf("resources = %+v", got.Resources)
 	}
-	plain := buildHostConfig(ContainerSpec{}, nat.PortMap{})
+	plain := buildHostConfig(ContainerSpec{}, dockernetwork.PortMap{})
 	if plain.CPUShares != 0 || plain.OomScoreAdj != 0 || plain.PidsLimit != nil {
 		t.Errorf("a spec without guardrails must not set them: %+v", plain)
 	}
 }
 
 func TestBuildHostConfig_ShmSizeFromLabel(t *testing.T) {
-	if got := buildHostConfig(ContainerSpec{ShmSizeBytes: 1 << 30}, nat.PortMap{}); got.ShmSize != 1<<30 {
+	if got := buildHostConfig(ContainerSpec{ShmSizeBytes: 1 << 30}, dockernetwork.PortMap{}); got.ShmSize != 1<<30 {
 		t.Errorf("spec shm = %d, want 1 GiB", got.ShmSize)
 	}
 	// A remote agent receives the size only through the label.
 	viaLabel := ContainerSpec{Labels: map[string]string{ShmSizeLabelKey: "268435456"}}
-	if got := buildHostConfig(viaLabel, nat.PortMap{}); got.ShmSize != 256<<20 {
+	if got := buildHostConfig(viaLabel, dockernetwork.PortMap{}); got.ShmSize != 256<<20 {
 		t.Errorf("label shm = %d, want 256 MiB", got.ShmSize)
 	}
 	for _, bad := range []string{"", "-5", "lots", "99999999999999999999"} {
 		spec := ContainerSpec{Labels: map[string]string{ShmSizeLabelKey: bad}}
-		if got := buildHostConfig(spec, nat.PortMap{}); got.ShmSize != 0 {
+		if got := buildHostConfig(spec, dockernetwork.PortMap{}); got.ShmSize != 0 {
 			t.Errorf("label %q shm = %d, want Docker's default", bad, got.ShmSize)
 		}
 	}

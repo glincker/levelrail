@@ -9,8 +9,8 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/filters"
-	dockernetwork "github.com/docker/docker/api/types/network"
+
+	dockerclient "github.com/moby/moby/client"
 )
 
 const (
@@ -117,11 +117,11 @@ func (c *Client) DescribeNetworks(ctx context.Context, prefix string) ([]Network
 // DescribeNetworksSelective implements SelectiveNetworkDescriber. A network
 // needAttached declines is reported with Attached zero, taken from the list.
 func (c *Client) DescribeNetworksSelective(ctx context.Context, prefix string, needAttached func(name string, labels map[string]string) bool) ([]NetworkDetail, error) {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	if prefix != "" {
 		f.Add("name", prefix)
 	}
-	list, err := c.cli.NetworkList(ctx, dockernetwork.ListOptions{Filters: f})
+	list, err := c.networkList(ctx, dockerclient.NetworkListOptions{Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list networks with prefix %q: %w", prefix, err)
 	}
@@ -130,18 +130,19 @@ func (c *Client) DescribeNetworksSelective(ctx context.Context, prefix string, n
 		if !strings.HasPrefix(n.Name, prefix) {
 			continue
 		}
-		insp := n
+		net, attached := n.Network, 0
 		if needAttached(n.Name, n.Labels) {
-			insp, err = c.cli.NetworkInspect(ctx, n.ID, dockernetwork.InspectOptions{})
+			insp, err := c.networkInspect(ctx, n.ID)
 			if err != nil {
 				if cerrdefs.IsNotFound(err) {
 					continue
 				}
 				return nil, fmt.Errorf("docker: inspect network %q: %w", n.Name, err)
 			}
+			net, attached = insp.Network, len(insp.Containers)
 		}
-		d := NetworkDetail{ID: insp.ID, Name: insp.Name, Driver: insp.Driver, Labels: insp.Labels, Created: insp.Created, Attached: len(insp.Containers)}
-		for _, s := range networkSubnets(insp) {
+		d := NetworkDetail{ID: net.ID, Name: net.Name, Driver: net.Driver, Labels: net.Labels, Created: net.Created, Attached: attached}
+		for _, s := range networkSubnets(net) {
 			d.Subnets = append(d.Subnets, s.String())
 		}
 		out = append(out, d)
@@ -152,7 +153,7 @@ func (c *Client) DescribeNetworksSelective(ctx context.Context, prefix string, n
 
 // RemoveNetworkIfEmpty implements NetworkAdmin: it never disconnects.
 func (c *Client) RemoveNetworkIfEmpty(ctx context.Context, name string) (bool, error) {
-	insp, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
+	insp, err := c.networkInspect(ctx, name)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return false, nil
@@ -162,7 +163,7 @@ func (c *Client) RemoveNetworkIfEmpty(ctx context.Context, name string) (bool, e
 	if len(insp.Containers) > 0 {
 		return false, nil
 	}
-	if err := c.cli.NetworkRemove(ctx, insp.ID); err != nil {
+	if _, err := c.cli.NetworkRemove(ctx, insp.ID, dockerclient.NetworkRemoveOptions{}); err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return false, nil
 		}
@@ -176,7 +177,7 @@ func (c *Client) NetworkPoolUsage(ctx context.Context) (PoolUsage, error) {
 	if c.pool == nil {
 		return PoolUsage{}, nil
 	}
-	nets, err := c.cli.NetworkList(ctx, dockernetwork.ListOptions{})
+	nets, err := c.networkList(ctx, dockerclient.NetworkListOptions{})
 	if err != nil {
 		return PoolUsage{}, fmt.Errorf("docker: list networks: %w", err)
 	}

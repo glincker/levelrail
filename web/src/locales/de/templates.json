@@ -577,5 +577,10 @@
     "mailFrom": "Absenderadresse (optional)",
     "mailFromHint": "Leer lassen, um die Adresse des Anbieters zu verwenden."
   },
-  "lastTestFailed": "Letzter Test fehlgeschlagen"
+  "lastTestFailed": "Letzter Test fehlgeschlagen",
+  "nameDialog": {
+    "title": "{{name}} deployen",
+    "invalidName": "Nur Kleinbuchstaben, Zahlen und Bindestriche verwenden",
+    "cancel": "Abbrechen"
+  }
 }

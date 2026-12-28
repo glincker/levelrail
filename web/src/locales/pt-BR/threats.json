@@ -1,0 +1,15 @@
+{
+  "title": "Processos suspeitos",
+  "process": "{{name}} (PID {{pid}}), {{cpu}}% de CPU",
+  "isolate": "Cortar a rede",
+  "stop": "Parar contêiner",
+  "confirm": "Aplicar a {{name}}? Um app gerenciado é iniciado de novo se você não parar também o app.",
+  "failed": "A ação falhou",
+  "reason": {
+    "miner_name": "nome de minerador conhecido",
+    "stratum_url": "endereço de pool de mineração",
+    "pool_port": "conectado a uma porta de pool",
+    "runs_from_tmp": "executado de um diretório temporário",
+    "sustained_cpu": "CPU alta contínua"
+  }
+}

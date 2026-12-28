@@ -22,6 +22,14 @@ func parsePlatform(p string) *ocispec.Platform {
 	return out
 }
 
+// PullPlatforms is the pull option for a pinned platform, nil for the node default.
+func PullPlatforms(p string) []ocispec.Platform {
+	if out := parsePlatform(strings.ToLower(p)); out != nil {
+		return []ocispec.Platform{*out}
+	}
+	return nil
+}
+
 // platformMatches compares a local image's platform with the pinned one; a missing variant matches any.
 func platformMatches(want, os, arch, variant string) bool {
 	w := parsePlatform(want)

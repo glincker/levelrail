@@ -1,0 +1,21 @@
+{
+  "title": "TrueNAS",
+  "connect": "Connecter TrueNAS",
+  "host": "Hôte",
+  "apiKey": "Clé API",
+  "fingerprint": "Empreinte du certificat (facultatif)",
+  "fingerprintHint": "Pour un certificat auto-signé, collez l'empreinte de l'erreur après vérification sur le NAS.",
+  "disconnect": "Déconnecter",
+  "disconnectConfirm": "Oublier cette connexion TrueNAS et sa clé ?",
+  "pool": "{{name}} : {{used}}% utilisé",
+  "disks": "{{count}} disques",
+  "dataset": "Nouveau dataset (pool/nom)",
+  "protocol": "Protocole",
+  "share": "Créer le partage",
+  "shareConfirm": "Créer le dataset {{dataset}} et le partager en {{protocol}} ?",
+  "shared": "Partagé sur {{path}}.",
+  "useShare": "L'utiliser comme partage réseau",
+  "noAlerts": "Aucune alerte active",
+  "healthy": "Sain",
+  "degraded": "À vérifier"
+}

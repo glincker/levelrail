@@ -16,6 +16,7 @@ import {
   useErrorTracking,
 } from '../../queries/errorTracking'
 import type { ErrorTracking } from '../../types/errorTracking'
+import { ErrorTrackingApply } from './ErrorTrackingApply'
 
 function CopyBlock({ value, secret }: { value: string; secret?: boolean }) {
   return <CommandBlock code={value} prompt={false} secret={secret} />
@@ -68,6 +69,7 @@ export function ErrorTrackingSetupCard({ app }: { app: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
+        <ErrorTrackingApply app={app} enabled={enabled} />
         {fresh?.dsn ? (
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">

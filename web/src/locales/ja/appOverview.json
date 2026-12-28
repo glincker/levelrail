@@ -352,5 +352,10 @@
   "detailsChecks": "成功したチェック: {{total}} 件中 {{passing}} 件。",
   "detailsNoChecks": "まだ何も確認されていません。",
   "detailsShow": "詳細を表示",
-  "detailsHide": "詳細を隠す"
+  "detailsHide": "詳細を隠す",
+  "agentContext": {
+    "copy": "エージェント用にコピー",
+    "copied": "エージェント用の情報をコピーしました",
+    "failed": "エージェント用の情報を読み込めませんでした"
+  }
 }

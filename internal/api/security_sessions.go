@@ -197,6 +197,7 @@ func (rt *Router) handleRevokeOtherSecuritySessions(w http.ResponseWriter, r *ht
 		reason, path = "sessions_revoked_by_admin", path+"#user:"+target
 	}
 	rt.resetSignInTrust(ctx, r, target, reason)
+	rt.dropOtherPushSubscriptions(w, r, target, self)
 	n := len(before)
 	if keep != "" && n > 0 {
 		n--

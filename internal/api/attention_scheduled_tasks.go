@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -11,6 +12,29 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
+
+type execEnabledLister interface {
+	ListExecEnabledServiceNames(ctx context.Context) ([]string, error)
+}
+
+// execEnabledApps answers for every failing app from one read when the store can.
+func (rt *Router) execEnabledApps(ctx context.Context) func(string) bool {
+	if lister, ok := rt.apps.(execEnabledLister); ok {
+		names, err := lister.ListExecEnabledServiceNames(ctx)
+		if err == nil {
+			set := make(map[string]bool, len(names))
+			for _, n := range names {
+				set[n] = true
+			}
+			return func(name string) bool { return set[name] }
+		}
+		rt.logger.Warn("api: attention feed: list exec enabled apps failed", slog.String("error", err.Error()))
+	}
+	return func(name string) bool {
+		svc, err := rt.apps.GetDesiredService(ctx, name)
+		return err == nil && svc.ExecEnabled
+	}
+}
 
 // scheduledTaskAttentionItems raises one item per enabled task of a visible app
 // that failed enough runs in a row. It never carries the command or its output.
@@ -42,6 +66,7 @@ func (rt *Router) scheduledTaskAttentionItems(r *http.Request, abilities []strin
 		return nil
 	}
 	threshold := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyScheduledTasksAttentionFailures)
+	var execEnabled func(string) bool
 	var items []attention.Item
 	for _, name := range names {
 		var exec string
@@ -51,7 +76,10 @@ func (rt *Router) scheduledTaskAttentionItems(r *http.Request, abilities []strin
 			}
 			if exec == "" {
 				exec = "off"
-				if svc, err := rt.apps.GetDesiredService(ctx, name); err == nil && svc.ExecEnabled {
+				if execEnabled == nil {
+					execEnabled = rt.execEnabledApps(ctx)
+				}
+				if execEnabled(name) {
 					exec = "on"
 				}
 			}

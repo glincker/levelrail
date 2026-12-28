@@ -162,3 +162,9 @@ levelrail-cli apps errors sourcemaps list web
 - A request body is capped at 1 MiB after decompression; gzip is accepted.
 - Each app may send 600 requests a minute (`APP_ERROR_INGEST_PER_MIN`). Past that the receiver answers 429 with `Retry-After`, which SDKs honor.
 - Sessions, transactions, attachments and other envelope item types are accepted and ignored.
+
+## Open a repository issue
+
+**Open issue** on an error, or on a post-mortem action item, creates an issue on the app's GitHub, Gitea or Forgejo repository. Secrets are masked and `@` mentions are disabled before anything is sent.
+
+If the repository is public, or its visibility cannot be read, nothing is created until you confirm. The CLI flag is `--confirm-public`. Over the API, `POST /api/v1/apps/{name}/errors/{fingerprint}/issue` and `POST /api/v1/incidents/{id}/postmortem/issues` answer `409` with code `confirm_public_repo` or `confirm_unknown_repo` until you repeat the request with `?confirm_public=true`.

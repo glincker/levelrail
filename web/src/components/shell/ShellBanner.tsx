@@ -12,6 +12,7 @@ import {
 import { useDockerDegraded } from './useDockerDegraded'
 import { LazyCleanUpDockerDialog } from '../LazyCleanUpDockerDialog'
 import { ShellNotice } from './banners/ShellNotice'
+import { StaleDataNotice } from './StaleDataNotice'
 import { pickBanner } from './platformIssues'
 import { snoozeNow, useSnoozed } from './snoozeStore'
 import { usePlatformIssues } from './usePlatformIssues'
@@ -111,6 +112,9 @@ export function ShellBanner() {
         action={<LazyCleanUpDockerDialog />}
       />
     )
+  }
+  if (conn.staleSince !== null && !conn.offline) {
+    return <StaleDataNotice since={conn.staleSince} />
   }
   return null
 }

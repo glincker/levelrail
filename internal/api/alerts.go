@@ -309,6 +309,9 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 		if r.LogRule == nil {
 			return alerting.Rule{}, fmt.Errorf("log_rule is required for a %s rule", r.Kind)
 		}
+		if r.LogRule.Scoped() && r.ResourceID != alerting.LogScopeResource {
+			return alerting.Rule{}, errors.New("log_rule sources and selector need POST /api/v1/log-alerts")
+		}
 		if err := r.LogRule.Validate(r.Kind, alerting.LogRulePolicyFromEnv()); err != nil {
 			return alerting.Rule{}, fmt.Errorf("log_rule: %w", err)
 		}
@@ -706,6 +709,32 @@ func (rt *Router) alertRuleOwnedByApp(ctx context.Context, name string, svc *sto
 	return ok && rule.Kind == alerting.KindDomainTrafficDrop && host != "" && rt.domainBelongsTo(ctx, svc, host, nil)
 }
 
+type resourceRulesLister interface {
+	ListRulesForResources(ctx context.Context, resourceIDs []string) (map[string][]alerting.Rule, error)
+}
+
+// hostRules reads the domain scoped rules of every host at once when the store can.
+func (rt *Router) hostRules(ctx context.Context, hosts []string) func(string) []alerting.Rule {
+	if lister, ok := rt.alertRules.(resourceRulesLister); ok && len(hosts) > 0 {
+		ids := make([]string, len(hosts))
+		for i, h := range hosts {
+			ids[i] = domainScopePrefix + h
+		}
+		byID, err := lister.ListRulesForResources(ctx, ids)
+		if err == nil {
+			return func(h string) []alerting.Rule { return byID[domainScopePrefix+h] }
+		}
+		rt.logger.Warn("api: list domain alert rules failed", slog.String("error", err.Error()))
+	}
+	return func(h string) []alerting.Rule {
+		rules, err := rt.alertRules.ListRulesForResource(ctx, domainScopePrefix+h)
+		if err != nil {
+			return nil
+		}
+		return rules
+	}
+}
+
 // domainScopedAlertRules returns domain_traffic_drop rules scoped to each host of the app.
 func (rt *Router) domainScopedAlertRules(ctx context.Context, svc *store.DesiredService) []alerting.Rule {
 	hosts := map[string]bool{}
@@ -727,12 +756,9 @@ func (rt *Router) domainScopedAlertRules(ctx context.Context, svc *store.Desired
 	}
 	sort.Strings(sorted)
 	var out []alerting.Rule
+	rulesFor := rt.hostRules(ctx, sorted)
 	for _, h := range sorted {
-		rules, err := rt.alertRules.ListRulesForResource(ctx, domainScopePrefix+h)
-		if err != nil {
-			continue
-		}
-		for _, rl := range rules {
+		for _, rl := range rulesFor(h) {
 			if rl.Kind == alerting.KindDomainTrafficDrop {
 				out = append(out, rl)
 			}

@@ -97,6 +97,9 @@ type Facts struct {
 	DockerfileCandidates []string
 	// Addresses are variables that call a wrong app address.
 	Addresses []AddressFact
+	// KernelFault and ProviderOutage describe trouble outside the app.
+	KernelFault    string
+	ProviderOutage string
 }
 
 type line struct {
@@ -153,6 +156,7 @@ func Analyze(in Input) []Cause {
 			causes = append(causes, *c)
 		}
 	}
+	causes = append(causes, hostCauses(in)...)
 	sort.SliceStable(causes, func(i, j int) bool {
 		return confidenceRank(causes[i].Confidence) > confidenceRank(causes[j].Confidence)
 	})

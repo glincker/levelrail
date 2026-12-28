@@ -69,6 +69,8 @@ type triggerRestoreRequest struct {
 	BackupID string `json:"backup_id"`
 	// SafetyBackup takes a backup of the current data first and leaves the database untouched if that fails.
 	SafetyBackup bool `json:"safety_backup,omitempty"`
+	// Databases limits the restore to these databases of the backup; empty restores all of them.
+	Databases []string `json:"databases,omitempty"`
 }
 
 // handleTriggerRestore handles POST /api/v1/databases/{name}/restore:
@@ -155,6 +157,14 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if refusal, err := rt.restoreSelection(r.Context(), req.BackupID, req.Databases); err != nil {
+		rt.internalError(w, "api: trigger restore: check chosen databases failed", err, slog.String("backup_id", req.BackupID))
+		return
+	} else if refusal != "" {
+		writeError(w, http.StatusBadRequest, refusal)
+		return
+	}
+
 	// The run would only fail later, with a server path in its history row.
 	if err := backupbusy.CheckWorkDirSpace(); err != nil {
 		rt.logger.Warn("api: trigger restore: disk space check failed", slog.String("error", err.Error()), slog.String("database", name))
@@ -191,6 +201,7 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "another restore of this database is already running")
 		return
 	}
+	runCtx = backupbusy.WithRestoreDatabases(runCtx, req.Databases)
 	if safetyStep != nil {
 		runCtx = backupbusy.WithPreRestore(runCtx, safetyStep)
 	}

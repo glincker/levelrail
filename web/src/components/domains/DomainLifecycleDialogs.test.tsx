@@ -282,7 +282,7 @@ describe('environment payloads', () => {
           return Promise.resolve(
             res({
               enabled: true,
-              target_url: url.includes('old.com')
+              target_url: url.split('/').some((s) => s === 'old.com')
                 ? 'https://a.com/path'
                 : 'https://else.com',
               status_code: 301,

@@ -18,7 +18,9 @@
     "open": "Abrir servidor",
     "deploy": "Implantar neste servidor",
     "deployWaiting": "Disponível quando estiver online.",
-    "deployingTo": "Implantando em {{name}}"
+    "deployingTo": "Implantando em {{name}}",
+    "untrackedTitle": "Conecte seu servidor",
+    "untrackedLine": "Execute o comando no servidor. Depois ele aparece na lista de servidores."
   },
   "picker": {
     "more": "Mais provedores",

@@ -1,0 +1,69 @@
+{
+  "checking": "Comprobando...",
+  "working": "En curso...",
+  "typeToConfirm": "Escribe {{word}} para confirmar",
+  "volume": {
+    "failed": "No se pudo comprobar el propietario del volumen",
+    "open": "Cambiar el propietario de {{volume}} y volver a desplegar",
+    "apply": "Detener, cambiar propietario, iniciar",
+    "plan": "{{files}} entradas pertenecen a {{uid}}:{{gid}}. La aplicación se ejecuta como {{targetUid}}:{{targetGid}}. Estará detenida durante el cambio.",
+    "fine": "El propietario ya coincide con el usuario de la aplicación.",
+    "done": "Propietario cambiado, la aplicación se está iniciando.",
+    "undo": "Deshacer",
+    "undoPlan": "Devolver los archivos a {{uid}}:{{gid}}.",
+    "mixed": "Los archivos tienen varios propietarios, por lo que deshacer no podría restaurarlos. Usa la línea de comandos con --allow-mixed para cambiarlos de todos modos."
+  },
+  "platform": {
+    "failed": "No se pudo comprobar el tipo de CPU",
+    "open": "Reconstruir para la CPU de este servidor",
+    "apply": "Reconstruir y desplegar",
+    "plan": "Construir para {{arch}} y desplegar de nuevo.",
+    "done": "Desplegando una compilación para {{arch}}."
+  },
+  "health": {
+    "failed": "No se pudo sondear la aplicación",
+    "open": "Buscar una ruta de comprobación de estado",
+    "apply": "Usar esta ruta y reiniciar",
+    "plan": "{{path}} responde con un estado correcto.",
+    "none": "Ninguna ruta habitual respondió con un estado correcto.",
+    "done": "Comprobación de estado en {{path}}. Se quitará si falla tras el reinicio."
+  },
+  "disk": {
+    "title": "Espacio de disco sin usar",
+    "failed": "No se pudo leer la distribución del disco",
+    "open": "Buscar espacio sin usar",
+    "apply": "Ampliar disco",
+    "plan": "Hay {{size}} sin usar detrás de {{device}}. La ampliación no se puede deshacer.",
+    "done": "Se amplió el sistema de archivos."
+  },
+  "window": {
+    "title": "Actualizaciones de seguridad semanales",
+    "failed": "No se pudo cargar la ventana de actualización",
+    "hint": "Las actualizaciones de seguridad se instalan solas en esta ventana. Se respetan las congelaciones.",
+    "hour": "Hora de inicio",
+    "reboot": "Reiniciar si hace falta y no hay nada en ejecución en este servidor",
+    "save": "Guardar ventana",
+    "off": "Desactivar",
+    "last": "Última ejecución: {{status}} {{detail}}"
+  },
+  "gpu": {
+    "title": "NVIDIA Container Toolkit",
+    "failed": "No se pudo comprobar el toolkit",
+    "install": "Instalar el toolkit de contenedores",
+    "running": "Instalando..."
+  },
+  "rename": {
+    "open": "Renombrar...",
+    "title": "Renombrar aplicación",
+    "hint": "Solo vista previa. No se cambia nada.",
+    "newName": "Nombre nuevo",
+    "preview": "Ver vista previa",
+    "failed": "No se pudo generar la vista previa",
+    "action": {
+      "copy": "Se copia:",
+      "move": "Se mueve:",
+      "stays_behind": "Se queda:",
+      "manual": "Manualmente:"
+    }
+  }
+}

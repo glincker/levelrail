@@ -69,6 +69,10 @@ type DeploymentFilter struct {
 	Live bool
 	// PR keeps only previews of this pull request number.
 	PR int
+	// Ref matches a commit SHA prefix, PR number, branch or message.
+	Ref string
+	// Images keeps only attempts running one of these image refs or digests.
+	Images []string
 	// VisibleApps, when non-nil, restricts results to these app names.
 	VisibleApps []string
 	Cursor      string
@@ -301,6 +305,19 @@ func deploymentWhere(f DeploymentFilter, withCursor bool) (string, []any, error)
 		esc := likeEscape(q)
 		conds = append(conds, `(d.commit_message LIKE ? ESCAPE '\' OR d.commit_sha LIKE ? ESCAPE '\' OR d.service_name LIKE ? ESCAPE '\')`)
 		args = append(args, "%"+esc+"%", esc+"%", "%"+esc+"%")
+	}
+	if f.Ref != "" {
+		cond, refArgs := deploymentRefSQL(f.Ref)
+		conds = append(conds, cond)
+		args = append(args, refArgs...)
+	}
+	if len(f.Images) > 0 {
+		cond, imgArgs, err := deploymentImagesSQL(f.Images)
+		if err != nil {
+			return "", nil, fmt.Errorf("marshal images: %w", err)
+		}
+		conds = append(conds, cond)
+		args = append(args, imgArgs...)
 	}
 	if withCursor && f.Cursor != "" {
 		ts, id, err := decodeDeploymentCursor(f.Cursor)

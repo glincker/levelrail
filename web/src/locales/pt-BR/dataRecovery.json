@@ -1,0 +1,14 @@
+{
+  "include": "Incluir",
+  "overwrite": "Substituir os arquivos existentes",
+  "retry": "Tentar novamente",
+  "skip": "Ignorar",
+  "cancel": "Não iniciar novos itens",
+  "canceled_toast": "Nenhum novo item será iniciado",
+  "held": "{{app}} continua parado: {{reason}}",
+  "stepUp": "Confirme sua identidade para sobrescrever os dados deste servidor com os backups.",
+  "hasData": "O volume já contém arquivos",
+  "lowDisk": "Espaço livre em disco insuficiente",
+  "skipped": "Deixado de fora por você",
+  "canceledReason": "Cancelado antes de começar"
+}

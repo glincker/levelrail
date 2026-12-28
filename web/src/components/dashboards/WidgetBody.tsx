@@ -52,6 +52,7 @@ import {
 } from './widgets/FleetSummaryWidgets'
 import { TopAppsWidget } from './widgets/TopAppsWidget'
 import type { DashboardWidget } from '@/types/dashboards'
+import { QueryWidget } from './QueryWidget'
 import type { MetricName } from '@/types/metrics'
 import type { NodeMetricName } from '@/types/nodeMetrics'
 import { formatDateTime, formatTime } from '@/lib/formatDate'
@@ -369,7 +370,11 @@ function LinkWidget({ w }: { w: DashboardWidget }) {
   if (!isHttpUrl(url)) return null
   return (
     <a
-      href={url}
+      // encodeURI is the escape CodeQL knows; existing %XX and IPv6 brackets stay.
+      href={encodeURI(url)
+        .replace(/%25([0-9a-f]{2})/gi, '%$1')
+        .replace(/%5B/g, '[')
+        .replace(/%5D/g, ']')}
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm transition-colors hover:bg-muted/50"
@@ -402,6 +407,14 @@ export function WidgetBody({
 }) {
   const target = w.target?.name ?? ''
   switch (w.type) {
+    case 'saved_query':
+      return (
+        <QueryWidget
+          database={target}
+          queryId={w.query ?? ''}
+          chart={w.metric ?? 'line'}
+        />
+      )
     case 'metric_chart':
       return <MetricWidget w={w} range={range} withChanges={withChanges} />
     case 'request_percentiles':

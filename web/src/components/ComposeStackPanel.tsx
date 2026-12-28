@@ -44,6 +44,42 @@ import {
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
+const ComposeServiceShell = lazy(() =>
+  import('./ComposeServiceShell').then((m) => ({
+    default: m.ComposeServiceShell,
+  })),
+)
+
+const ReconfigureDialog = lazy(() =>
+  import('./templates/ReconfigureDialog').then((m) => ({
+    default: m.ReconfigureDialog,
+  })),
+)
+
+const ComposeMoveDialog = lazy(() =>
+  import('./ComposeMoveDialog').then((m) => ({
+    default: m.ComposeMoveDialog,
+  })),
+)
+
+const ComposeCloneDialog = lazy(() =>
+  import('./ComposeCloneDialog').then((m) => ({
+    default: m.ComposeCloneDialog,
+  })),
+)
+
+const ComposeServiceSettings = lazy(() =>
+  import('./ComposeServiceSettings').then((m) => ({
+    default: m.ComposeServiceSettings,
+  })),
+)
+
+const ComposeUpdatesCard = lazy(() =>
+  import('./ComposeUpdatesCard').then((m) => ({
+    default: m.ComposeUpdatesCard,
+  })),
+)
+
 const ComposeSchedulesCard = lazy(() =>
   import('./ComposeSchedulesCard').then((m) => ({
     default: m.ComposeSchedulesCard,
@@ -74,6 +110,10 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
   const redeploy = useRedeployCompose(appId ?? '')
   const serviceAction = useComposeServiceAction(appId ?? '')
   const [stopping, setStopping] = useState<string | null>(null)
+  const [shell, setShell] = useState<{
+    member: string
+    service: string
+  } | null>(null)
   const columns = useMemo<ResponsiveColumn<ComposeStackService>[]>(
     () => [
       {
@@ -283,6 +323,13 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
             currentRevision={data.revision}
             services={data.services}
           />
+          <Suspense fallback={null}>
+            <ComposeCloneDialog appId={data.app_id} />
+            <ComposeMoveDialog appId={data.app_id} />
+            {data.template_id ? (
+              <ReconfigureDialog appId={data.app_id} />
+            ) : null}
+          </Suspense>
           <ComposeDownDialog appId={data.app_id} services={data.services} />
         </div>
         {anyLocked ? (
@@ -341,6 +388,14 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
                 <DropdownMenuContent>
                   <DropdownMenuItem
                     onClick={() => {
+                      setShell({ member: svc.name, service: svc.key })
+                    }}
+                  >
+                    <PlayGlassIcon size="1.4em" />
+                    {t('serviceActions.shell')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
                       runAction(svc.key, 'restart')
                     }}
                   >
@@ -372,6 +427,15 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
           )}
         />
       </DataTableCard>
+      {shell ? (
+        <Suspense fallback={null}>
+          <ComposeServiceShell
+            member={shell.member}
+            service={shell.service}
+            onClose={() => setShell(null)}
+          />
+        </Suspense>
+      ) : null}
       <ComposeStopServiceDialog
         service={stopping}
         dependents={data.services
@@ -386,6 +450,8 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         }}
       />
       <Suspense fallback={null}>
+        <ComposeServiceSettings appId={data.app_id} />
+        <ComposeUpdatesCard appId={data.app_id} />
         <ComposeSchedulesCard appId={data.app_id} />
       </Suspense>
     </>

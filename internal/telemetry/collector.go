@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"os"
+	"strconv"
 	"sync"
 	"time"
 
@@ -56,7 +58,9 @@ type Collector struct {
 	intervalFn func() time.Duration
 	// replicaCapFn bounds the per replica series per resource; nil or 0 stores none.
 	replicaCapFn func() int
-	now          func() time.Time
+	// statsLimitsFn returns how many stats calls run at once and how long each may take.
+	statsLimitsFn func() (int, time.Duration)
+	now           func() time.Time
 
 	// prevCPU replaces a one-shot stats response's own PreCPUStats (see
 	// docker.ContainerStats.CPUPercent): a container's first poll
@@ -104,6 +108,73 @@ func (c *Collector) SetIntervalFunc(fn func() time.Duration) { c.intervalFn = fn
 
 // SetReplicaSeriesCap makes each tick also store CPU and memory per replica slot below fn(). Call before Run.
 func (c *Collector) SetReplicaSeriesCap(fn func() int) { c.replicaCapFn = fn }
+
+// SetStatsLimits makes each tick read its parallelism and per call deadline from fn. Call before Run.
+func (c *Collector) SetStatsLimits(fn func() (int, time.Duration)) { c.statsLimitsFn = fn }
+
+const (
+	envStatsConcurrency     = "APP_METRICS_STATS_CONCURRENCY"
+	envStatsTimeout         = "APP_METRICS_STATS_TIMEOUT"
+	defaultStatsConcurrency = 4
+	defaultStatsTimeout     = 10 * time.Second
+)
+
+func (c *Collector) statsLimits() (limit int, timeout time.Duration) {
+	if c.statsLimitsFn != nil {
+		limit, timeout = c.statsLimitsFn()
+	}
+	if limit <= 0 {
+		if limit, _ = strconv.Atoi(os.Getenv(envStatsConcurrency)); limit <= 0 {
+			limit = defaultStatsConcurrency
+		}
+	}
+	if timeout <= 0 {
+		if timeout, _ = time.ParseDuration(os.Getenv(envStatsTimeout)); timeout <= 0 {
+			timeout = defaultStatsTimeout
+		}
+	}
+	return limit, timeout
+}
+
+type statsResult struct {
+	stats docker.ContainerStats
+	err   error
+}
+
+// statsWithin returns by the deadline even when the source ignores its context.
+func (c *Collector) statsWithin(ctx context.Context, t Target, timeout time.Duration) statsResult {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	done := make(chan statsResult, 1)
+	go func() {
+		s, err := c.source.Stats(ctx, t.NodeID, t.ContainerID)
+		done <- statsResult{s, err}
+	}()
+	select {
+	case r := <-done:
+		return r
+	case <-ctx.Done():
+		return statsResult{err: ctx.Err()}
+	}
+}
+
+// readStats polls targets a few at a time; results keep target order.
+func (c *Collector) readStats(ctx context.Context, targets []Target) []statsResult {
+	limit, timeout := c.statsLimits()
+	out := make([]statsResult, len(targets))
+	sem := make(chan struct{}, limit)
+	var wg sync.WaitGroup
+	for i, t := range targets {
+		sem <- struct{}{}
+		wg.Add(1)
+		go func(i int, t Target) {
+			defer func() { <-sem; wg.Done() }()
+			out[i] = c.statsWithin(ctx, t, timeout)
+		}(i, t)
+	}
+	wg.Wait()
+	return out
+}
 
 func (c *Collector) currentInterval() time.Duration {
 	if c.intervalFn != nil {
@@ -165,8 +236,9 @@ func (c *Collector) collect(ctx context.Context, targets []Target, prune bool) e
 		replicaCap = c.replicaCapFn()
 	}
 
-	for _, target := range targets {
-		stats, err := c.source.Stats(ctx, target.NodeID, target.ContainerID)
+	results := c.readStats(ctx, targets)
+	for i, target := range targets {
+		stats, err := results[i].stats, results[i].err
 		if err != nil {
 			errs = append(errs, fmt.Errorf("collect %s: %w", target.ResourceID, err))
 			failed[target.ResourceID] = true

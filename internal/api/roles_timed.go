@@ -104,7 +104,7 @@ func (rt *Router) RunRoleGrantSweeper(ctx context.Context, interval time.Duratio
 }
 
 // clampToOwnerAbilities limits a credential that snapshots abilities to what its owner holds
-// now, for owners who ever had a time-boxed grant, so expiry also ends tokens minted under it.
+// now, so lowering or expiring the owner's access also reaches tokens minted before it.
 // A failed lookup leaves nothing.
 func (rt *Router) clampToOwnerAbilities(ctx context.Context, ownerID string, abilities []string) []string {
 	kept, err := rt.readOwnerClamp(ctx, ownerID, abilities)
@@ -116,22 +116,20 @@ func (rt *Router) clampToOwnerAbilities(ctx context.Context, ownerID string, abi
 
 // readOwnerClamp is clampToOwnerAbilities for callers that must tell lost abilities from a failed lookup.
 func (rt *Router) readOwnerClamp(ctx context.Context, ownerID string, abilities []string) ([]string, error) {
-	if rt.roles == nil || rt.auth == nil || ownerID == "" {
+	if rt.auth == nil || ownerID == "" {
 		return abilities, nil
 	}
-	had, err := rt.roles.UserHasRoleGrants(ctx, ownerID)
-	if err != nil {
-		return nil, fmt.Errorf("read owner grants: %w", err)
-	}
-	if had {
-		// A token must not outrun a due grant that no request or sweep has ended yet.
-		_, rerr := rt.roles.RevertExpiredRoleGrants(ctx, ownerID, time.Now())
-		if rerr != nil {
-			return nil, fmt.Errorf("end expired grants: %w", rerr)
+	if rt.roles != nil {
+		had, err := rt.roles.UserHasRoleGrants(ctx, ownerID)
+		if err != nil {
+			return nil, fmt.Errorf("read owner grants: %w", err)
 		}
-	}
-	if !had {
-		return abilities, nil
+		if had {
+			// A token must not outrun a due grant that no request or sweep has ended yet.
+			if err := rt.expireRoleGrantsCtx(ctx, ownerID); err != nil {
+				return nil, fmt.Errorf("end expired grants: %w", err)
+			}
+		}
 	}
 	owner, err := rt.auth.GetUserByID(ctx, ownerID)
 	if err != nil {
@@ -142,11 +140,22 @@ func (rt *Router) readOwnerClamp(ctx context.Context, ownerID string, abilities 
 	}
 	kept := make([]string, 0, len(abilities))
 	for _, a := range abilities {
-		if slices.Contains(owner.Abilities, a) {
+		if ownerStillBacks(owner.Abilities, a) {
 			kept = append(kept, a)
 		}
 	}
 	return kept, nil
+}
+
+// ownerStillBacks applies the mint rules of the token-only abilities, which no user holds.
+func ownerStillBacks(owner []string, ability string) bool {
+	switch ability {
+	case AbilitySignInApprove:
+		return true
+	case AbilitySecretsReveal:
+		return slices.Contains(owner, AbilityReadSensitive)
+	}
+	return slices.Contains(owner, ability)
 }
 
 // activeGrantEnd returns when the owner's running temporary grant ends, if one runs.

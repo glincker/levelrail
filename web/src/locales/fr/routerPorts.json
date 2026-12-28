@@ -1,0 +1,8 @@
+{
+  "title": "Ports du routeur",
+  "on": "Le routeur redirige les ports {{ports}} vers {{ip}}.",
+  "off": "Demandez au routeur de rediriger les ports {{ports}} vers {{ip}}. Le serveur devient accessible depuis internet.",
+  "manual": "Ou redirigez les ports TCP {{ports}} vers {{ip}} dans les réglages du routeur ({{gateway}}).",
+  "open": "Ouvrir les ports",
+  "close": "Fermer les ports"
+}

@@ -73,6 +73,22 @@ type composeReuse struct {
 	masked map[string]bool
 }
 
+// fillComposeSourced fills file and external secrets. On a redeploy only values
+// sent with this request count, so a stored variable never moves into a file.
+func fillComposeSourced(app string, file *compose.File, previous []store.DesiredService, opts composeDeployOpts) []compose.MissingVar {
+	vars := file.InterpVars
+	if len(previous) > 0 {
+		vars = map[string]string{}
+		maps.Copy(vars, opts.interpEnv)
+		maps.Copy(vars, opts.variables)
+	}
+	return file.FillSourced(vars, func(service, path string) bool {
+		return slices.ContainsFunc(previous, func(svc store.DesiredService) bool {
+			return svc.Name == app+"-"+service && slices.ContainsFunc(svc.Files, func(f store.ServiceFile) bool { return f.Secret && f.Path == path })
+		})
+	})
+}
+
 // fillComposeVariables sets file.InterpVars, current values over saved ones, and leaves alone what an
 // unchanged line already became: a rotated value stays and a converted one stays a secret. The kept
 // names are returned per service key. False means a response was written.

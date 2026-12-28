@@ -724,6 +724,7 @@ func (rt *Router) offboardBlockSignIn(ctx context.Context, userID string, disabl
 	}
 	rt.sessions.revokeAll(userID)
 	rt.dropCloudGrantsFor(ctx, store.CloudPrincipalUser, userID)
+	rt.dropPushSubscriptions(ctx, userID)
 	if disabled {
 		return 0, nil
 	}

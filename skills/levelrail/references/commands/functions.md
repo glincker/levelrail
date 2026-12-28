@@ -32,6 +32,7 @@ Usage:
   levelrail-cli functions triggers enqueue <name> [--path /] [--method POST] [--data BODY]   async call with retries
   levelrail-cli functions triggers dead-letters [--function <name>]   calls that ran out of retries
   levelrail-cli functions triggers retry <id> | discard <id>
+  levelrail-cli functions previews <name>                 pull request previews of a function
   levelrail-cli functions queue status <name>             how many calls wait and why
   levelrail-cli functions queue release|retry|skip <name>   send waiting calls, retry given up ones (--yes), or skip the oldest
   levelrail-cli functions queue drop <name> [--yes]       give up all waiting calls
@@ -103,6 +104,7 @@ Usage:
   levelrail-cli functions triggers enqueue <name> [--path /] [--method POST] [--data BODY]   async call with retries
   levelrail-cli functions triggers dead-letters [--function <name>]   calls that ran out of retries
   levelrail-cli functions triggers retry <id> | discard <id>
+  levelrail-cli functions previews <name>                 pull request previews of a function
   levelrail-cli functions queue status <name>             how many calls wait and why
   levelrail-cli functions queue release|retry|skip <name>   send waiting calls, retry given up ones (--yes), or skip the oldest
   levelrail-cli functions queue drop <name> [--yes]       give up all waiting calls

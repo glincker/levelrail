@@ -64,6 +64,7 @@ func resourceURI(parts ...string) string {
 
 func registerResources(server *mcp.Server, client *apiclient.Client) {
 	h := resourceHandler(client)
+	registerAppContextResource(server, client)
 	server.AddResource(&mcp.Resource{
 		URI: resourceURI("apps"), Name: "apps", Title: "Apps",
 		Description: "Every app with image, port, domains and replicas. No env values.", MIMEType: mimeJSON,
@@ -147,6 +148,8 @@ func readAppsResource(ctx context.Context, client *apiclient.Client, u *url.URL,
 	switch {
 	case len(seg) == 1:
 		return readAppSummary(ctx, client, name)
+	case len(seg) == 2 && seg[1] == agentContextSegment:
+		return readAgentContext(ctx, client, name)
 	case len(seg) == 2 && seg[1] == "logs":
 		return readAppLogs(ctx, client, name, u.Query().Get("tail"))
 	case len(seg) == 3 && seg[1] == "deploys" && deployIDPattern.MatchString(seg[2]):

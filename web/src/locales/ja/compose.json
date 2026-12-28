@@ -97,7 +97,10 @@
     "submit": "インストール",
     "working": "インストール中...",
     "success": "{{app}}をインストールしました",
-    "requiredMissing": "{{field}}は必須です"
+    "requiredMissing": "{{field}}は必須です",
+    "existingDatabase": "データベース",
+    "bundledDatabase": "テンプレートに同梱",
+    "existingDatabaseHint": "稼働中のデータベースには、このアプリ用の新しいログインとデータベースが作成されます。"
   },
   "publishedPortError": {
     "published_port_invalid": "HOST:CONTAINERの形式で指定し、必要なら末尾に/udpを付けてください(例: 51820:51820/udp)。ホストポートとプロトコルの組み合わせは、1回だけ使えます。",
@@ -230,7 +233,8 @@
     "stopTitle": "{{service}} を停止しますか?",
     "stopDescription": "再び開始するまでサービスは停止したままです。",
     "stopDependents": "次のサービスがこれに依存しています: {{names}}",
-    "stopConfirm": "サービスを停止"
+    "stopConfirm": "サービスを停止",
+    "shell": "シェルとコマンド"
   },
   "rollbackDiff": {
     "tooLarge": "変更が大きすぎるため、ここでは比較できません",
@@ -289,5 +293,100 @@
     "review": "変更を確認",
     "deploy": "変更をデプロイ",
     "done": "Compose ファイルをデプロイしました"
+  },
+  "updates": {
+    "title": "イメージのアップデート",
+    "description": "サービスごとの新しいイメージです。適用すると、ロールバック可能な新しいリビジョンがデプロイされます。",
+    "check": "アップデートを確認",
+    "checking": "確認中",
+    "apply": "選択したものを更新 ({{n}})",
+    "applied": "アップデートをデプロイしました",
+    "gitManaged": "このスタックはGitからデプロイされるため、次のpushで適用済みのアップデートは置き換えられます。",
+    "notChecked": "未確認: {{reason}}",
+    "newTag": "{{tag}}が利用可能",
+    "newImage": "同じタグの新しいイメージ",
+    "current": "最新です",
+    "nextMajor": "メジャーバージョン{{tag}}があります",
+    "changelog": "変更履歴",
+    "auto": "自動的に更新",
+    "windowCron": "ウィンドウの開始 (cron、UTC)",
+    "windowMinutes": "ウィンドウの長さ (分)",
+    "save": "保存",
+    "saved": "アップデート設定を保存しました",
+    "lastRun": "前回の実行: {{result}}"
+  },
+  "clone": {
+    "open": "スタックをクローン",
+    "title": "{{app}}をクローン",
+    "description": "最新のComposeファイルのコピーを新しい名前でデプロイします。",
+    "name": "新しいスタック名",
+    "suffix": "ドメインサフィックス（空欄にするとドメインを削除します）",
+    "copySecrets": "変数、シークレット、生成されたパスワードをコピー",
+    "copyData": "ボリュームのデータをコピー",
+    "services": "サービス",
+    "volumes": "ボリューム",
+    "domains": "ドメイン",
+    "dropped": "コピーされません",
+    "variablesLeft": "コピーされなかった値: {{names}}",
+    "preview": "プレビュー",
+    "submit": "クローン",
+    "cloning": "クローン中",
+    "done": "{{app}}を開く"
+  },
+  "sizes": {
+    "title": "サービスのサイズ",
+    "description": "ここで設定したメモリ、CPU、レプリカ数は再デプロイ後も維持されます。空欄の場合はComposeファイルを使用します。",
+    "memory": "メモリ (MiB)",
+    "cpus": "CPUs",
+    "replicas": "レプリカ",
+    "unlimited": "無制限",
+    "differs": "ファイルと異なります",
+    "save": "保存",
+    "reset": "ファイルの値を使用",
+    "saved": "サイズを保存しました"
+  },
+  "shell": {
+    "title": "{{service}}: シェルとコマンド"
+  },
+  "move": {
+    "open": "スタックを移動",
+    "title": "{{app}}を移動",
+    "description": "スタックを停止してボリュームをコピーし、別のサーバーで起動します。チェックに失敗した場合は元に戻します。コピー元のボリュームは保持されます。",
+    "target": "移動先サーバー",
+    "pick": "サーバーを選択",
+    "volumes": "{{n}}個のボリューム",
+    "alreadyThere": "すべてのサービスはすでにそのサーバー上にあります。",
+    "submit": "移動",
+    "status": {
+      "running": "移動中",
+      "done": "前回の移動は完了しました",
+      "reverted": "前回の移動は元に戻されました",
+      "failed": "前回の移動は失敗し、元に戻せませんでした"
+    },
+    "cancel": "移動をキャンセル"
+  },
+  "reconfigure": {
+    "open": "設定を変更",
+    "title": "{{app}}の設定",
+    "description": "入力済みのインストールフォームです。変更した行だけが書き換えられます。",
+    "handEdited": "Composeファイルで手動編集されています",
+    "keep": "現在の値を保持する場合は空欄のままにします",
+    "domain": "{{service}}のドメイン",
+    "applied": "設定を適用しました",
+    "noChange": "変更はありません",
+    "kept": "{{path}}の編集内容は保持されました",
+    "preview": "変更を表示",
+    "apply": "適用"
+  },
+  "dbLinks": {
+    "title": "データベースの接続",
+    "relink": "コピーを同じデータベースに接続する",
+    "action": {
+      "relink": "同じデータベースに接続します",
+      "skip": "接続しません(専用ログインを使用)",
+      "keep": "そのまま動作します",
+      "reachable_over_mesh": "プライベートネットワーク経由で到達します",
+      "move_database": "このデータベースも移動先サーバーに移してください"
+    }
   }
 }

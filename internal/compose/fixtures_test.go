@@ -33,10 +33,6 @@ func TestFixtures_Validate(t *testing.T) {
 			file: "unsupported_keys.yaml",
 			wantErrs: []string{
 				"deploy.restart_policy is not supported",
-				`service "web": secrets: is not supported yet`,
-				`service "web": configs: is not supported yet`,
-				"top-level secrets: is not supported yet",
-				"top-level configs: is not supported yet",
 			},
 		},
 	}

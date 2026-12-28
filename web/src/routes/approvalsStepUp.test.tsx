@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithQueryI18n } from '../test/renderWithQuery'
@@ -88,8 +88,13 @@ async function confirmStepUp(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('approvals page step up', () => {
+  // The status filter lives in the URL, and there is no router here.
+  beforeEach(() => {
+    vi.spyOn(Route, 'useSearch').mockReturnValue({})
+  })
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   it('asks for a step up, then retries the approval once', async () => {

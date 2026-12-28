@@ -1,0 +1,8 @@
+{
+  "title": "Promouvoir plus tard, seulement si elle reste saine",
+  "when": "Quand",
+  "healthy": "Saine depuis au moins (minutes)",
+  "submit": "Planifier",
+  "done": "Planifié. L'opération est annulée et signalée si l'application devient instable ou est redéployée.",
+  "past": "Choisissez une heure dans le futur."
+}

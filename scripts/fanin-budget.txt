@@ -49,7 +49,7 @@ internal/envsensitive 128
 internal/experimental 42
 internal/extdb 43
 internal/footprint 267
-internal/frameworks 67
+internal/frameworks 68
 internal/fsacl 63
 internal/gitprovider/reporef 56
 internal/gitsshkey 31
@@ -61,8 +61,10 @@ internal/loadbalancer 263
 internal/lognorm 41
 internal/mailtemplates 29
 internal/meshpath 51
+internal/mongoauth 43
 internal/monitor 250
 internal/mysqlssl 57
+internal/netclient 65
 internal/network 62
 internal/nodefailure 41
 internal/nodescale 52
@@ -97,7 +99,7 @@ internal/trafficpolicy 69
 internal/updatewindow 100
 internal/usagecost 250
 internal/vault 25
-internal/version 46
+internal/version 48
 internal/whlog 250
 kit/cronexpr 265
 kit/diskspace 58

@@ -99,6 +99,15 @@ function sse(checks: DiagnoseCheck[], rep: DiagnoseReport): Response {
   return new Response(body, { status: 200 })
 }
 
+// The panel also reads the session; only the stream may consume this body.
+function stubStream(stream: Response) {
+  return vi.fn((url: string) =>
+    Promise.resolve(
+      url.endsWith('/diagnose/stream') ? stream : new Response('{}'),
+    ),
+  )
+}
+
 function renderPanel() {
   const client = createTestQueryClient()
   render(
@@ -130,9 +139,9 @@ describe('parseDiagnoseChunk', () => {
 
 describe('DomainDiagnosePanel', () => {
   it('lists failures first with the record, a primary button and a collapsed CLI fix', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(sse([resolveFail, guidedCaa, passed], report()))
+    const fetchMock = stubStream(
+      sse([resolveFail, guidedCaa, passed], report()),
+    )
     vi.stubGlobal('fetch', fetchMock)
     renderPanel()
 
@@ -207,11 +216,9 @@ describe('DomainDiagnosePanel', () => {
   it('shows a guided fix with its record and Re-check but no apply button', async () => {
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          sse([guidedCaa], report({ checks: [guidedCaa], status: 'warnings' })),
-        ),
+      stubStream(
+        sse([guidedCaa], report({ checks: [guidedCaa], status: 'warnings' })),
+      ),
     )
     renderPanel()
     expect(
@@ -244,9 +251,7 @@ describe('DomainDiagnosePanel', () => {
     }
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(sse([explained], report({ checks: [explained] }))),
+      stubStream(sse([explained], report({ checks: [explained] }))),
     )
     renderPanel()
     expect(
@@ -286,9 +291,7 @@ describe('DomainDiagnosePanel', () => {
     }
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(sse([withAction], report({ checks: [withAction] }))),
+      stubStream(sse([withAction], report({ checks: [withAction] }))),
     )
     renderPanel()
     expect(
@@ -303,11 +306,9 @@ describe('DomainDiagnosePanel', () => {
   it('renders an older backend response without the new fields as before', async () => {
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          sse([guidedCaa], report({ checks: [guidedCaa], status: 'warnings' })),
-        ),
+      stubStream(
+        sse([guidedCaa], report({ checks: [guidedCaa], status: 'warnings' })),
+      ),
     )
     renderPanel()
     expect(await screen.findByText('Add a CAA record.')).toBeInTheDocument()
@@ -319,7 +320,7 @@ describe('DomainDiagnosePanel', () => {
   it('says everything is fine when nothing needs a fix', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
+      stubStream(
         sse(
           [passed],
           report({
@@ -339,11 +340,7 @@ describe('DomainDiagnosePanel', () => {
   it('explains an unattached domain with a retry', async () => {
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response('{"error":"domain not found"}', { status: 404 }),
-        ),
+      stubStream(new Response('{"error":"domain not found"}', { status: 404 })),
     )
     renderPanel()
     expect(
@@ -357,9 +354,7 @@ describe('DomainDiagnosePanel', () => {
   it('shows the server error text when the diagnosis fails', async () => {
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(new Response('{"error":"boom"}', { status: 500 })),
+      stubStream(new Response('{"error":"boom"}', { status: 500 })),
     )
     renderPanel()
     expect(

@@ -588,5 +588,11 @@
     "apps_other": "稼働中のアプリ {{count}} 個",
     "databases_other": "正常なデータベース {{count}} 個",
     "servers_other": "オンラインのサーバー {{count}} 台"
+  },
+  "follow": {
+    "follow": "フォロー",
+    "following": "フォロー中",
+    "title": "フォロー中のアプリ",
+    "enablePush": "デプロイの通知を受け取るには、設定の通知チャンネルでブラウザのプッシュ通知を有効にしてください。"
   }
 }

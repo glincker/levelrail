@@ -19,5 +19,25 @@ func OpenAPIResponseTypes() map[string]any {
 		"GET /api/v1/nodes/{id}":               nodeResource{},
 		"GET /api/v1/domains":                  []domainResource{},
 		"GET /api/v1/system/status":            systemStatusResponse{},
+		"GET /api/v1/auth/whoami":              whoamiResponse{},
+		"GET /api/v1/instance":                 instanceResource{},
+		"GET /api/v1/client/connect-info":      clientConnectInfoResponse{},
+		"GET /api/v1/inbox":                    []inboxItemResource{},
+	}
+}
+
+// OpenAPIRequestTypes is OpenAPIResponseTypes for request bodies. Restart takes no body.
+func OpenAPIRequestTypes() map[string]any {
+	return map[string]any{
+		"POST /api/v1/apps/{name}/deploys":                     deployTriggerRequest{},
+		"POST /api/v1/apps/{name}/deploys/{deployId}/rollback": deployTriggerRequest{},
+		"POST /api/v1/auth/device/start":                       deviceStartRequest{},
+		"POST /api/v1/auth/device/token":                       deviceTokenRequest{},
+		"POST /api/v1/auth/tokens":                             createTokenRequest{},
+		"POST /api/v1/apps":                                    appResource{},
+		"PUT /api/v1/apps/{name}":                              appResource{},
+		"POST /api/v1/databases":                               databaseResource{},
+		"PUT /api/v1/inbox/preferences":                        inboxPrefsResource{},
+		"POST /api/v1/instance/confirm-same":                   confirmSameInstanceRequest{},
 	}
 }

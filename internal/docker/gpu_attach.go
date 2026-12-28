@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
 )
 
 // EnvGPUAttach selects how GPUs are attached to containers: "auto"
@@ -34,7 +34,7 @@ type cdiCache struct {
 // discovered (for example "nvidia.com/gpu=0" and "nvidia.com/gpu=all").
 // The daemon lists none when CDI is unsupported or no spec is installed.
 func (c *Client) CDIDevices(ctx context.Context) ([]string, error) {
-	info, err := c.cli.Info(ctx)
+	info, err := c.daemonInfo(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("docker: info: %w", err)
 	}

@@ -17,6 +17,7 @@ import (
 	"github.com/distribution/reference"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/netclient"
 	"github.com/glincker/levelrail/kit/netguard"
 )
 
@@ -238,7 +239,7 @@ func fetchToken(ctx context.Context, c *http.Client, challenge string, auth *doc
 		Token       string `json:"token"`
 		AccessToken string `json:"access_token"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := netclient.DecodeJSON(resp.Body, &out); err != nil {
 		return "", ErrRegistryRequest
 	}
 	if out.Token != "" {

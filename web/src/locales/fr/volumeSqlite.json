@@ -1,0 +1,11 @@
+{
+  "scan": "Chercher des bases SQLite",
+  "scanning": "Recherche...",
+  "none": "Aucune base SQLite dans ce volume.",
+  "safe": "{{path}} est copiée avec la sauvegarde propre à SQLite.",
+  "unsafe": "Ce volume contient {{path}}. Une simple copie du fichier peut être corrompue.",
+  "use": "La sauvegarder sans risque",
+  "needSchedule": "Enregistrez d'abord une planification de sauvegarde, puis choisissez cette base.",
+  "truncated": "L'analyse s'est arrêtée avant la fin, il peut y en avoir d'autres.",
+  "failed": "Impossible d'examiner ce volume."
+}

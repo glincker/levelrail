@@ -226,7 +226,8 @@ func hasSessionCookie(t *testing.T, client *http.Client, serverURL *url.URL) boo
 		t.Fatal("hasSessionCookie: client has no cookie jar")
 	}
 	for _, c := range jar.Cookies(serverURL) {
-		if c.Name == sessionCookieName && c.Value != "" {
+		// Over TLS the server writes the host prefixed name.
+		if (c.Name == sessionCookieName || c.Name == "__Host-"+sessionCookieName) && c.Value != "" {
 			return true
 		}
 	}

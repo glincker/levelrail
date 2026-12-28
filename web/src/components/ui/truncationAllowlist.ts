@@ -862,6 +862,7 @@ export const TRUNCATION_ALLOWLIST: Record<
     reason: 'pending-wrap',
   },
   'components/proxy/ProxyProviderPicker.tsx': { max: 1, reason: 'revealable' },
+  'components/recovery/DataRecoveryRows.tsx': { max: 1, reason: 'revealable' },
   'components/registry/PackageRegistriesCard.tsx': {
     max: 1,
     reason: 'revealable',
@@ -1111,5 +1112,4 @@ export const TRUNCATION_ALLOWLIST: Record<
   'dev/design/DesignGallery.tsx': { max: 3, reason: 'pending-wrap' },
   'lib/destructiveSql.ts': { max: 3, reason: 'pending-wrap' },
   'routes/settings/containers.tsx': { max: 3, reason: 'revealable' },
-  'routes/settings/dr-report.tsx': { max: 1, reason: 'revealable' },
 }

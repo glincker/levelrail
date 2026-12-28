@@ -7,14 +7,26 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 const instancePath = "/api/v1/instance"
 
 var errServerUnverified = errors.New("cannot verify the server before sending a token")
+
+// ErrUnusableServer means the address answered in a way no sign-in should continue from.
+var ErrUnusableServer = errors.New("no usable server identity at this address")
+
+// maxIdentityField caps each identity value, which is saved to the credentials file and printed.
+const maxIdentityField = 256
+
+// ErrDesktopModeHost means the address is held by a desktop-mode server, which answers only its own host name.
+var ErrDesktopModeHost = errors.New("this address is held by a local desktop-mode server")
 
 // InstanceInfo mirrors internal/api's instanceResource, the public server identity.
 type InstanceInfo struct {
@@ -108,11 +120,47 @@ func ResetServerPins() {
 	pinState.mu.Unlock()
 }
 
+// validate refuses values that would not stay on one line of a file or terminal.
+func (i InstanceInfo) validate() error {
+	for _, f := range [][2]string{{"instance_id", i.InstanceID}, {"name", i.Name}, {"short_name", i.ShortName}, {"version", i.Version}, {"fingerprint", i.Fingerprint}} {
+		if utf8.RuneCountInString(f[1]) > maxIdentityField {
+			return fmt.Errorf("%w: %s is longer than %d characters", ErrUnusableServer, f[0], maxIdentityField)
+		}
+		if strings.ContainsFunc(f[1], func(r rune) bool {
+			return unicode.IsControl(r) || unicode.In(r, unicode.Zl, unicode.Zp, unicode.Bidi_Control)
+		}) {
+			return fmt.Errorf("%w: %s has control characters", ErrUnusableServer, f[0])
+		}
+	}
+	return nil
+}
+
+// sameOriginRedirect is the CheckRedirect of every client that signs in or checks an identity:
+// the answer must come from the address that was asked.
+func sameOriginRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) >= maxRawRedirects {
+		return errors.New("stopped after too many redirects")
+	}
+	if from := via[0].URL; originOf(from) != originOf(req.URL) {
+		return fmt.Errorf("%w: %s redirects to %s, use the final address if it is the one meant", ErrUnusableServer, originOf(from), originOf(req.URL))
+	}
+	return nil
+}
+
+// RefuseOtherOrigins makes hc fail on a redirect to another host, port or scheme.
+func RefuseOtherOrigins(hc *http.Client) { hc.CheckRedirect = sameOriginRedirect }
+
 // FetchInstanceInfo reads GET /api/v1/instance. A nil info with a nil error means the server
 // answered 404: it predates server identity.
 func FetchInstanceInfo(ctx context.Context, hc *http.Client, baseURL string) (*InstanceInfo, error) {
 	if hc == nil {
-		hc = &http.Client{Timeout: 10 * time.Second}
+		registerTLSPin(baseURL, os.Getenv(EnvTLSFingerprint))
+		hc = &http.Client{Timeout: 10 * time.Second, Transport: LocalPinTransport()}
+	}
+	if hc.CheckRedirect == nil {
+		own := *hc
+		RefuseOtherOrigins(&own)
+		hc = &own
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(baseURL, "/")+instancePath, nil) //nolint:gosec // operator-supplied API target
 	if err != nil {
@@ -127,11 +175,17 @@ func FetchInstanceInfo(ctx context.Context, hc *http.Client, baseURL string) (*I
 		return nil, nil
 	}
 	if resp.StatusCode != http.StatusOK {
+		if desktopModeRefusal(resp) {
+			return nil, fmt.Errorf("read server identity from %s: status %d: %w", baseURL, resp.StatusCode, ErrDesktopModeHost)
+		}
 		return nil, fmt.Errorf("read server identity from %s: status %d", baseURL, resp.StatusCode)
 	}
 	var info InstanceInfo
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&info); err != nil || info.InstanceID == "" {
 		return nil, nil
+	}
+	if err := info.validate(); err != nil {
+		return nil, fmt.Errorf("read server identity from %s: %w", baseURL, err)
 	}
 	return &info, nil
 }
@@ -243,4 +297,13 @@ func (t pinTransport) trustOnFirstUse(origin string, e tokenPin, info *InstanceI
 func PinProfile(prog, profile string, creds Credentials, info InstanceInfo, protect func(path string) error) error {
 	creds.InstanceID, creds.Fingerprint, creds.ServerName = info.InstanceID, info.Fingerprint, info.Name
 	return WriteCredentialsFile(prog, profile, creds, protect)
+}
+
+// desktopModeRefusal recognises desktop mode's answer to a Host header it does not serve.
+func desktopModeRefusal(resp *http.Response) bool {
+	if resp.StatusCode != http.StatusForbidden {
+		return false
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 64))
+	return err == nil && strings.TrimSpace(string(body)) == "host not allowed"
 }

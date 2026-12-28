@@ -41,7 +41,8 @@
       "security_findings": "Findings by severity",
       "certs_expiring": "Expiring certificates",
       "backup_runs": "Recent backup runs",
-      "cloud_resources": "Cloud resources"
+      "cloud_resources": "Cloud resources",
+      "saved_query": "Saved query chart"
     },
     "noTraffic": "No requests in the last window.",
     "p95": "p95 latency",

@@ -142,7 +142,8 @@
       "compose_plan": "Compose 计划",
       "compose_service": "Compose 服务",
       "depends_on": "依赖顺序",
-      "deploy_summary": "部署结果"
+      "deploy_summary": "部署结果",
+      "external_gate": "外部部署门禁"
     },
     "group": {
       "build": "构建",

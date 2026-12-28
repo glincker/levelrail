@@ -198,7 +198,7 @@ if [ "$only_extra" = 0 ]; then
 	command -v gh >/dev/null || die "missing gh"
 	listing="$(gh release list -R "$repo_slug" --limit 100 --json tagName,isPrerelease --jq '.[] | "\(.tagName) \(.isPrerelease)"')" || die "gh release list failed"
 	stable="$(echo "$listing" | while read -r t p; do
-		case "$t" in kit/*) continue ;; esac
+		case "$t" in v*) ;; *) continue ;; esac
 		{ [ "$p" = true ] && [ "$pre" = 0 ]; } && continue
 		echo "$t"
 	done)"

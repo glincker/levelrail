@@ -2,9 +2,10 @@
 # goal; raising one needs a reason in the PR. Idle values are baseline +10%.
 # 2.0: size limits raised for the new preview, provider, budget, recovery and canvas screens.
 # 2.2: raised again for the sandboxes, mail server, backup and local VM screens.
+# 2.1.4: raised for the recovery, attention and release group screens.
 web_dist_mb 43
-embedded_js_kb 35200
-embedded_css_kb 155
+embedded_js_kb 35300
+embedded_css_kb 162
 embedded_svg_kb 106
 embedded_map_kb 0
 idle_rss_mb 238

@@ -29,6 +29,8 @@ export type SearchKind =
   | 'monitor'
   | 'alert-rule'
   | 'incident'
+  | 'token'
+  | 'approval'
 
 // Matches internal/search's ActionInfo.
 export interface SearchActionInfo {

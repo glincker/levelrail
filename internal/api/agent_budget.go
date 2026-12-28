@@ -73,6 +73,7 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/apps/{name}/deploys/{deployId}/rollback-with-data",
 	"POST /api/v1/apps/{name}/rollout/abort",
 	"POST /api/v1/apps/{name}/scheduled-deploys",
+	"PUT /api/v1/apps/{name}/rebuild-schedule",
 	"POST /api/v1/apps/{name}/builds",
 	"POST /api/v1/apps/{name}/branch-deploys/local",
 	"POST /api/v1/apps/{name}/builds/{id}/retry",
@@ -94,6 +95,8 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/functions/{name}/rollback",
 	"POST /api/v1/projects/{id}/environments/promote",
 	"POST /api/v1/projects/{id}/image-jobs",
+	"POST /api/v1/release-groups/{name}/runs",
+	"POST /api/v1/release-groups/{name}/runs/{id}/rollback",
 	"POST /api/v1/projects/{id}/restore-points/{pointId}/restore",
 	"POST /api/v1/clusters/{name}/deployments",
 	"POST /api/v1/clusters/{name}/deployments/{app}/rollout/undo",
@@ -176,20 +179,29 @@ func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, r
 // errHeldRequestTooLarge means the body is over the API body limit, so it cannot be fingerprinted for a hold.
 var errHeldRequestTooLarge = errors.New("api: request too large to hold for approval")
 
+// peekBody reads the whole request body and puts it back for the handler.
+func (rt *Router) peekBody(r *http.Request) ([]byte, error) {
+	if r.Body == nil || r.Body == http.NoBody {
+		return nil, nil
+	}
+	limit := rt.maxBodyBytes(r.Context())
+	data, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
+	// Also after a failure: what was read must reach the next reader.
+	r.Body = io.NopCloser(io.MultiReader(bytes.NewReader(data), r.Body))
+	if err != nil {
+		return nil, fmt.Errorf("api: read request to hold: %w", err)
+	}
+	if int64(len(data)) > limit {
+		return nil, errHeldRequestTooLarge
+	}
+	return data, nil
+}
+
 // heldRequestHash fingerprints method, path, raw query, body and any IaC compose env, then restores the body for the handler.
 func (rt *Router) heldRequestHash(r *http.Request) (string, error) {
-	var body []byte
-	if r.Body != nil && r.Body != http.NoBody {
-		limit := rt.maxBodyBytes(r.Context())
-		data, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
-		if err != nil {
-			return "", fmt.Errorf("api: read request to hold: %w", err)
-		}
-		if int64(len(data)) > limit {
-			return "", errHeldRequestTooLarge
-		}
-		body = data
-		r.Body = io.NopCloser(bytes.NewReader(data))
+	body, err := rt.peekBody(r)
+	if err != nil {
+		return "", err
 	}
 	parts := [][]byte{[]byte(r.Method), []byte(r.URL.Path), []byte(r.URL.RawQuery), body}
 	// The env an IaC apply sends beside the compose file is not in the body, so a changed env needs a new approval.

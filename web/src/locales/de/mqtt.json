@@ -1,0 +1,16 @@
+{
+  "title": "MQTT und Home Assistant",
+  "description": "Status von Servern, Apps, Backups und USV veröffentlichen. Home Assistant erkennt die Sensoren selbst.",
+  "keywords": "mqtt home assistant broker sensor",
+  "on": "Wird veröffentlicht",
+  "off": "Aus",
+  "entities": "{{count}} Sensoren",
+  "published": "Zuletzt veröffentlicht {{when}}",
+  "password": "Broker-Passwort",
+  "passwordSet": "Passwort ist gesetzt, zum Ersetzen tippen",
+  "save": "Speichern",
+  "saved": "Gespeichert",
+  "publish": "Jetzt veröffentlichen",
+  "failed": "Nicht abgeschlossen",
+  "preview": "Status-Topics"
+}

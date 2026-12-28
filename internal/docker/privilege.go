@@ -20,7 +20,7 @@ type DaemonSecurity struct {
 
 // DaemonSecurity reads the daemon's SecurityOptions from /info.
 func (c *Client) DaemonSecurity(ctx context.Context) (DaemonSecurity, error) {
-	info, err := c.cli.Info(ctx)
+	info, err := c.daemonInfo(ctx)
 	if err != nil {
 		return DaemonSecurity{}, fmt.Errorf("docker: info: %w", err)
 	}

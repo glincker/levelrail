@@ -18,7 +18,7 @@ import (
 	"syscall"
 	"time"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/build"
@@ -239,13 +239,13 @@ func loadKoRunner(ctx context.Context, logger *slog.Logger) agent.BuildRunner {
 }
 
 func loadBuildKitRunner(ctx context.Context, logger *slog.Logger, guardHost string) (agent.BuildRunner, func() error) {
-	rawOpts := []dockerclient.Opt{dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation()}
+	rawOpts := []dockerclient.Opt{dockerclient.FromEnv}
 	if guardHost != "" {
 		rawOpts = append(rawOpts, dockerclient.WithHost(guardHost))
 	} else if h := docker.ConnectHost(docker.DetectRuntimeSocket(os.LookupEnv), runtime.GOOS); h != "" {
 		rawOpts = append(rawOpts, dockerclient.WithHost(h))
 	}
-	rawDockerCli, err := dockerclient.NewClientWithOpts(rawOpts...)
+	rawDockerCli, err := dockerclient.New(rawOpts...)
 	if err != nil {
 		logger.Warn("no docker client for buildkit: this node cannot run dispatched builds", slog.String("error", err.Error()))
 		return nil, nil

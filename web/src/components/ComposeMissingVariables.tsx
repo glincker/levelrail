@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SecretInput } from '@/components/ui/secret-input'
+import { Textarea } from '@/components/ui/textarea'
 import type { ComposeMissingVariable } from '../queries/compose'
 
 const SECRET_NAME = /PASSWORD|PASSWD|SECRET|TOKEN|PRIVATE|API_?KEY|_KEY$/i
@@ -37,14 +38,27 @@ export function ComposeMissingVariables({
             <FieldLabel htmlFor={id} className="font-mono break-all">
               {v.name}
             </FieldLabel>
-            <ValueInput
-              id={id}
-              autoFocus={v.name === missing[0]?.name}
-              value={values[v.name] ?? ''}
-              onChange={(e) => {
-                onChange(v.name, e.target.value)
-              }}
-            />
+            {v.multiline ? (
+              <Textarea
+                id={id}
+                className="max-h-48 font-mono"
+                spellCheck={false}
+                autoFocus={v.name === missing[0]?.name}
+                value={values[v.name] ?? ''}
+                onChange={(e) => {
+                  onChange(v.name, e.target.value)
+                }}
+              />
+            ) : (
+              <ValueInput
+                id={id}
+                autoFocus={v.name === missing[0]?.name}
+                value={values[v.name] ?? ''}
+                onChange={(e) => {
+                  onChange(v.name, e.target.value)
+                }}
+              />
+            )}
             {v.message ? <FieldHint>{v.message}</FieldHint> : null}
           </Field>
         )

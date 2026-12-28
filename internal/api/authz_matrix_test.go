@@ -149,6 +149,10 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"GET /public/status/subscribe/confirm":           "shows a confirm button for a single-use emailed token, changes nothing",
 	"POST /public/status/subscribe/confirm":          "redeems a single-use emailed token stored hashed, rate limited per IP, uniform error on any mismatch",
 	"GET /api/v1/apps/{name}/badge.svg":              "opt-in per-app deploy status badge for READMEs, serves only status and timestamp, 404s like an unknown route when the app's own badge flag is off",
+	"GET /public/secret-requests/{token}":            "secret request page, the token is the credential (hashed, single use, rate limited, requester rechecked)",
+	"POST /api/v1/csp-report":                        "browsers send CSP violation reports unauthenticated, rate limited per IP, body capped, only known directives kept",
+	"POST /public/secret-requests/{token}":           "secret request fill, the token is the credential (hashed, single use, rate limited, requester rechecked)",
+	"GET /api/v1/hooks/wallboard":                    "wallboard snapshot, authenticated by the header token",
 }
 
 // readOnlyMayMutate lists mutating routes a read-only token may call:
@@ -204,6 +208,8 @@ var readOnlyMayMutate = map[string]string{ //nolint:gosec // route paths and rea
 	"POST /api/v1/apps/{name}/action-links/inspect":                   "verifies a signed action link and shows its target, spends nothing (only the redeem routes spend it), gated by AbilityRead on the app",
 	"POST /api/v1/docker/lint":                                        "lints a submitted Dockerfile text, never builds or stores it, gated by AbilityRead",
 	"POST /api/v1/apps/{name}/health/discover":                        "active HTTP probes of a running container, gated by AbilityRead, persists nothing",
+	"PUT /api/v1/apps/{name}/follow":                                  "self service: the caller's own follow setting, app read is rechecked",
+	"DELETE /api/v1/apps/{name}/follow":                               "self service: removes only the caller's own follow",
 }
 
 // denyExempt lists /apps/{name}/... routes that legitimately do not

@@ -73,6 +73,7 @@ func managerNamespaceMethods(t *testing.T) map[string]nsMethod {
 // namespaceAllowlist names the call sites whose namespace is not routed through the reserved name guard, each with why it is safe.
 // Key is "path under internal:function".
 var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, not credentials
+	"api/app_connection_check.go:managedCheckConn":                       "database namespace, loaded only after authorizeDatabaseRefs",
 	"api/database_password_copies.go:startPasswordCopyScan":              `namespace is a stored database's own name; the database API refuses reserved names at create`,
 	"api/database_password_copies.go:databasePasswordChangedAt":          `namespace is a stored database's own name; the database API refuses reserved names at create`,
 	"api/database_sql_schedule_run.go:sqlScheduleTarget":                 `namespace is a stored database's own name; the database API refuses reserved names at create`,
@@ -189,6 +190,18 @@ var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, n
 	"secrets/controlplane.go:MigrateKey":                                 "copies only control plane key shapes from fixed reserved names into _cp and never overwrites",
 	"secrets/namespace_copy.go:CopyNamespace":                            "fixed deleted-app/ prefix, name reserved during the undo window, restore rechecks name and team auth under the name lock",
 	"sharedenv/resolver.go:mergeSecrets":                                 "namespace is the app's own project or environment, every writer authorizes through authorizeRefs or validateProjectID",
+	"api/connection_secret.go:loadConnection":                            "callers pass only _cp/ constants or _cp/bmc/<node id>, the slash means no app name can take it",
+	"api/connection_secret.go:saveConnection":                            "callers pass only _cp/ constants or _cp/bmc/<node id>, the slash means no app name can take it",
+	"api/connection_secret.go:deleteConnectionSecret":                    "callers pass only _cp/ constants or _cp/bmc/<node id>, the slash means no app name can take it",
+	"api/deploy_gates.go:handlePutExternalGate":                          "namespace is deploy-gate:<app>, app names cannot contain a colon",
+	"api/deploy_gates.go:handleDeleteExternalGate":                       "namespace is deploy-gate:<app>, app names cannot contain a colon",
+	"api/deploy_gates.go:askExternalGate":                                "namespace is deploy-gate:<app>, app names cannot contain a colon",
+	"api/network_devices_snmp.go:handleSaveDeviceSNMP":                   "namespace is netdevice-snmp:<id>, app names cannot contain a colon",
+	"api/network_devices_snmp.go:removeDeviceSNMP":                       "namespace is netdevice-snmp:<id>, app names cannot contain a colon",
+	"api/network_devices_snmp_sample.go:snmpDeviceConfig":                "namespace is netdevice-snmp:<id>, app names cannot contain a colon",
+	"api/settings_mqtt.go:mqttConfig":                                    "namespace is the constant _cp/mqtt, the slash means no app name can take it",
+	"api/settings_mqtt.go:mqttStatus":                                    "namespace is the constant _cp/mqtt, the slash means no app name can take it",
+	"api/settings_mqtt.go:handleSetMQTTPassword":                         "namespace is the constant _cp/mqtt, the slash means no app name can take it",
 }
 
 // builderNameRe matches the namespace builders and namespace constants that always yield a slashed or prefixed control plane key.

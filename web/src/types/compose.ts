@@ -136,6 +136,7 @@ export interface TemplateInstallInput {
   node_id?: string
   managed_database?: boolean
   database_name?: string
+  existing_database?: string
   mail?: { provider_id: string; from?: string }
   hold_setup?: boolean
 }

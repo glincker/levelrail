@@ -1,0 +1,12 @@
+{
+  "title": "Serverzugänge",
+  "pending": "Die Änderung an {{name}} wird um {{time}} rückgängig gemacht, wenn du nicht bestätigst, dass du dich noch anmelden kannst.",
+  "revert": "Jetzt rückgängig machen",
+  "confirm": "Änderung behalten",
+  "admin": "Administrator",
+  "seen": "erstmals gesehen am {{date}}",
+  "lock": "Konto sperren",
+  "remove": "Schlüssel entfernen",
+  "warning": "Das ändert, wie sich {{name}} anmelden kann. Ohne Bestätigung wird es automatisch rückgängig gemacht.",
+  "failed": "Änderung fehlgeschlagen"
+}

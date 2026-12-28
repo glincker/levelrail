@@ -1,0 +1,25 @@
+{
+  "strip": "Releases, de la plus ancienne à la plus récente",
+  "firstBad": "Première défaillante",
+  "live": "en production",
+  "status": {
+    "found": "Une release a nettement dégradé la situation",
+    "recovered": "La situation s'est dégradée, puis une release ultérieure semble de nouveau bonne",
+    "none_worse": "Aucune release n'est nettement pire",
+    "not_enough_data": "Pas assez de données pour conclure"
+  },
+  "verdict": {
+    "good": "Bonne",
+    "worse": "Pire",
+    "not_enough_data": "Pas assez de données"
+  },
+  "rollback": {
+    "button": "Rollback vers {{target}}",
+    "title": "Faire un rollback de cette release ?",
+    "consequence": "La release {{target}} est redéployée en passant la même vérification de disponibilité.",
+    "confirm": "Rollback",
+    "pending": "Rollback en cours",
+    "started": "Rollback démarré.",
+    "awaiting": "Le rollback attend une approbation."
+  }
+}

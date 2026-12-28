@@ -692,7 +692,13 @@
         "pids_limit": { "description": "Maximum processes in the container.", "type": "integer", "minimum": 1 },
         "cap_add": { "description": "Extra capabilities from a short fixed list; needs the runtime.cap_add_enabled setting.", "type": "array", "items": { "type": "string" } },
         "no_new_privileges": { "description": "false turns no-new-privileges off; needs the runtime.no_new_privileges_off_enabled setting.", "type": "boolean" },
-        "volume_overlap": { "description": "true lets the old and new release overlap on a writable volume during a deploy, so there is no downtime. Never set it on a database or broker. Unset follows the deploy.stop_first_default setting.", "type": "boolean" }
+        "volume_overlap": { "description": "true lets the old and new release overlap on a writable volume during a deploy, so there is no downtime. Never set it on a database or broker. Unset follows the deploy.stop_first_default setting.", "type": "boolean" },
+        "stop_signal": { "description": "Signal that asks the container to stop, such as SIGINT. Local server only.", "type": "string" },
+        "tty": { "description": "Allocate a terminal. Local server only.", "type": "boolean" },
+        "stdin_open": { "description": "Keep stdin open. Local server only.", "type": "boolean" },
+        "logging": { "description": "Limits for the container's log files. Local server only.", "type": "object", "additionalProperties": false, "properties": { "driver": { "enum": ["json-file", "local"] }, "max_size": { "type": "string", "pattern": "^[0-9]+[kKmMgG]?$" }, "max_files": { "type": "integer", "minimum": 1 } } },
+        "mem_reservation": { "description": "Soft memory floor, such as 256m. Local server only.", "type": "string", "pattern": "^[0-9]+[kKmMgG]?$" },
+        "cpu_shares": { "description": "Relative CPU weight under contention, at most the default 1024. Local server only.", "type": "integer", "minimum": 2, "maximum": 1024 }
       }
     },
     "security": {

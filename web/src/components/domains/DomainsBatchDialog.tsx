@@ -104,30 +104,32 @@ function resultText(t: TFunction<'domains'>, r: BatchItemResult): string {
 export function BatchResultsTable({ results }: { results: BatchItemResult[] }) {
   const { t } = useTranslation('domains')
   return (
-    <table className="w-full text-sm">
-      <caption className="sr-only">{t('bulk.resultsLabel')}</caption>
-      <thead className="sr-only">
-        <tr>
-          <th scope="col">{t('bulk.col.domain')}</th>
-          <th scope="col">{t('bulk.col.result')}</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-border">
-        {results.map((r) => (
-          <tr key={r.domain}>
-            <td className="py-1.5 pr-2 align-top font-mono">{r.domain}</td>
-            <td className="py-1.5 align-top">
-              <span className="flex items-start gap-1.5">
-                <ResultIcon state={resultState(r)} />
-                <span className="text-muted-foreground">
-                  {resultText(t, r)}
-                </span>
-              </span>
-            </td>
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <caption className="sr-only">{t('bulk.resultsLabel')}</caption>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">{t('bulk.col.domain')}</th>
+            <th scope="col">{t('bulk.col.result')}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {results.map((r) => (
+            <tr key={r.domain}>
+              <td className="py-1.5 pr-2 align-top font-mono">{r.domain}</td>
+              <td className="py-1.5 align-top">
+                <span className="flex items-start gap-1.5">
+                  <ResultIcon state={resultState(r)} />
+                  <span className="text-muted-foreground">
+                    {resultText(t, r)}
+                  </span>
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

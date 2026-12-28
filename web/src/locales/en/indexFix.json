@@ -1,0 +1,15 @@
+{
+  "drop": "Drop index",
+  "create": "Add index",
+  "confirm": "Click again to apply",
+  "started": "Started",
+  "undo": "Undo",
+  "history": "Index changes",
+  "failed": "The index change failed.",
+  "state": {
+    "running": "running",
+    "succeeded": "done",
+    "failed": "failed",
+    "undone": "undone"
+  }
+}

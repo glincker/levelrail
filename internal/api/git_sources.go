@@ -120,6 +120,8 @@ type gitSourceResource struct {
 	PublishDir         string                          `json:"publish_dir,omitempty"`
 	StaticSPA          bool                            `json:"static_spa"`
 	ResolvedBuild      gitSourceResolvedBuild          `json:"resolved_build"`
+	BuildArgs          map[string]string               `json:"build_args,omitempty"`
+	BuildSecretNames   []string                        `json:"build_secret_names,omitempty"`
 	AdditionalServices map[string]store.GitSourceBuild `json:"additional_services,omitempty"`
 	// Services is an app.yaml-style services: map (store.GitSource.Services's
 	// own doc comment): when set, a push fans out through the same
@@ -222,6 +224,8 @@ func toGitSourceResource(g store.GitSource, hasToken bool, webhookURL string) gi
 		PublishDir:             g.PublishDir,
 		StaticSPA:              g.StaticSPA,
 		ResolvedBuild:          resolveGitSourceBuild(g.BuildType, g.BaseDirectory, g.BuildPath, g.BuildCommand, g.PublishDir),
+		BuildArgs:              g.BuildArgs,
+		BuildSecretNames:       g.BuildSecrets,
 		AdditionalServices:     g.AdditionalServices,
 		Services:               g.Services,
 		Databases:              g.Databases,
@@ -328,7 +332,7 @@ func validateGitSourceDatabases(databases map[string]spec.Database) error {
 		}
 		switch d.Engine {
 		case spec.EnginePostgres, spec.EngineRedis, spec.EngineMySQL, spec.EngineMongoDB, spec.EngineDocumentDB, spec.EngineDynamoDB, spec.EngineMariaDB, spec.EngineKeyDB, spec.EngineClickHouse, spec.EngineDragonfly, spec.EngineValkey,
-			spec.EngineMeilisearch, spec.EngineQdrant, spec.EngineTypesense, spec.EngineMemcached, spec.EngineNATS:
+			spec.EngineMeilisearch, spec.EngineQdrant, spec.EngineTypesense, spec.EngineMemcached, spec.EngineNATS, spec.EngineRabbitMQ:
 		default:
 			return fmt.Errorf("databases[%q]: engine %q is not supported", name, d.Engine)
 		}

@@ -161,6 +161,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("token_hygiene", doctorGroupSecurity, rt.doctorCheckTokenHygiene),
 		one("tokens_hygiene", doctorGroupSecurity, rt.doctorCheckTokensHygiene),
 		one("approval_without_session", doctorGroupSecurity, rt.doctorCheckApprovalWithoutSession),
+		one("data_dir_access", doctorGroupSecurity, rt.doctorCheckDataDirAccess),
 		one("signature_pin", doctorGroupSecurity, func(context.Context) doctorCheckResource { return rt.doctorCheckReleaseSignature() }),
 		many("addons", doctorGroupSecurity, rt.doctorCheckAddons),
 

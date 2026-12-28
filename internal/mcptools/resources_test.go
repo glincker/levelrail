@@ -79,8 +79,8 @@ func TestResourcesListAndTemplates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(tpl.ResourceTemplates) != 5 {
-		t.Errorf("templates = %d, want 5", len(tpl.ResourceTemplates))
+	if len(tpl.ResourceTemplates) != 6 {
+		t.Errorf("templates = %d, want 6", len(tpl.ResourceTemplates))
 	}
 }
 

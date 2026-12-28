@@ -28,17 +28,18 @@ const (
 
 // deployTierTools are the tools whose API route needs the deploy ability, not write.
 var deployTierTools = map[string]struct{}{
-	"deploy_app": {}, "deploy_compose": {}, "deploy_template": {}, "rollback_app": {}, "rollback_app_to_deploy": {},
+	"deploy_app": {}, "deploy_compose": {}, "deploy_directory": {}, "deploy_template": {}, "run_app_command": {}, "rollback_app": {}, "rollback_app_to_deploy": {},
 	"cancel_deploy": {}, "start_canary": {}, "promote_canary": {}, "abort_canary": {},
-	"restart_app": {}, "retry_app_release": {}, "promote_app": {}, "approve_deploy_approval": {}, "reject_deploy_approval": {},
-	"set_app_sleep": {},
+	"restart_app": {}, "retry_app_release": {}, "promote_app": {}, "deploy_release_group": {}, "rollback_release_group": {}, "set_archive_source": {}, "deploy_archive_source": {}, "set_shipped_comments": {}, "schedule_promote_if_healthy": {}, "approve_deploy_approval": {}, "reject_deploy_approval": {},
+	"set_app_sleep": {}, "apply_compose_updates": {}, "reconfigure_template": {}, "clone_compose_stack": {},
 }
 
 // writeSensitiveTools are write tools whose API route needs write:sensitive, so a plain write token cannot call them.
 var writeSensitiveTools = map[string]struct{}{"git_file_put": {}, "git_pr_open": {}, "git_export_app": {}}
 
-// rootTierTools are read tools whose API route needs the root ability, so a read token cannot call them.
+// rootTierTools are tools whose API route needs the root ability, so a lesser token cannot call them.
 var rootTierTools = map[string]struct{}{
+	"plan_compose_move": {}, "get_compose_move": {}, "install_template_on_database": {}, "move_compose_stack": {},
 	"get_security_reachability": {}, "list_export_destinations": {},
 	"list_sso_connections": {}, "get_scim_status": {}, "list_sso_group_mappings": {},
 }

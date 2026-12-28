@@ -1,4 +1,4 @@
-'use client'
+import { useTranslation } from 'react-i18next'
 
 import { useMemo, useRef, useState } from 'react'
 import { ChevronDownGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
@@ -45,6 +45,7 @@ export function Combobox({
   id?: string
   triggerClassName?: string
 }>) {
+  const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [highlighted, setHighlighted] = useState(0)
@@ -58,7 +59,7 @@ export function Combobox({
   const selected = options.find((option) => option.value === value)
   let triggerLabel = placeholder
   if (isLoading) {
-    triggerLabel = 'Loading...'
+    triggerLabel = `${t('loader.label')}...`
   } else if (selected) {
     triggerLabel = selected.label
   }

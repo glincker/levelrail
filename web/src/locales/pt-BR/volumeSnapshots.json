@@ -1,0 +1,24 @@
+{
+  "title": "Snapshots instantâneos",
+  "volume": "Volume",
+  "take": "Criar snapshot",
+  "rollback": "Reverter",
+  "dialog": {
+    "title": "Reverter o volume",
+    "warning": "O volume volta a este ponto. Alterações posteriores são perdidas.",
+    "inUse": "Pare antes: {{names}}",
+    "destroys": "Snapshots mais novos serão destruídos: {{names}}",
+    "confirm": "Digite {{volume}} para confirmar",
+    "done": "Revertido.",
+    "close": "Fechar"
+  },
+  "prune": {
+    "apply": "Excluir",
+    "done": "Limpeza concluída.",
+    "keep": "Snapshots a manter",
+    "nothing": "Nada para excluir.",
+    "open": "Limpar",
+    "title": "Limpar snapshots",
+    "warning": "Snapshots excluídos e dados substituídos não podem ser recuperados."
+  }
+}

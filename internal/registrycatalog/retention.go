@@ -2,11 +2,12 @@ package registrycatalog
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"sort"
 	"time"
+
+	"github.com/glincker/levelrail/internal/netclient"
 )
 
 // manifestAccept lists the manifest types the registry may hold for a tag.
@@ -57,7 +58,7 @@ func (c *Client) TagInfo(ctx context.Context, baseURL, username, password, repos
 	}
 	info := TagInfo{Tag: tag, Digest: resp.Header.Get("Docker-Content-Digest")}
 	var m manifestDoc
-	if json.NewDecoder(resp.Body).Decode(&m) != nil {
+	if netclient.DecodeJSON(resp.Body, &m) != nil {
 		return info, nil
 	}
 	for _, child := range m.Manifests {
@@ -88,7 +89,7 @@ func (c *Client) configOf(ctx context.Context, baseURL, username, password, repo
 	}
 	defer func() { _ = resp.Body.Close() }()
 	var m manifestDoc
-	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&m) != nil {
+	if resp.StatusCode != http.StatusOK || netclient.DecodeJSON(resp.Body, &m) != nil {
 		return ""
 	}
 	return m.Config.Digest

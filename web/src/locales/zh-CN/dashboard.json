@@ -588,5 +588,11 @@
     "apps_other": "{{count}} 个应用正在运行",
     "databases_other": "{{count}} 个数据库正常",
     "servers_other": "{{count}} 台服务器在线"
+  },
+  "follow": {
+    "follow": "关注",
+    "following": "已关注",
+    "title": "已关注的应用",
+    "enablePush": "在设置的通知渠道中开启浏览器推送，即可收到部署通知。"
   }
 }

@@ -13,6 +13,10 @@ import type {
   PushVAPIDPublicKeyResponse,
 } from '../types/pushSubscription'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import {
+  currentBrowserPushEndpoint,
+  unsubscribeBrowserPush,
+} from '../lib/clearUserStorage'
 
 export const pushSubscriptionKeys = {
   all: ['push-subscriptions'] as const,
@@ -127,6 +131,19 @@ export async function deletePushSubscription(id: string): Promise<void> {
       `revoke push subscription failed: ${res.status}`,
     ),
   )
+}
+
+// Runs while the session that owns the row is still valid: before a sign out
+// or an account switch. The local unsubscribe happens either way.
+export async function removeBrowserPushSubscription(): Promise<void> {
+  const endpoint = await currentBrowserPushEndpoint()
+  if (!endpoint) return
+  await fetch('/api/v1/settings/push-subscriptions', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint }),
+  }).catch(() => undefined)
+  await unsubscribeBrowserPush()
 }
 
 export function useDeletePushSubscription() {

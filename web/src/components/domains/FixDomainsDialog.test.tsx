@@ -62,7 +62,7 @@ function mockApi(writes: { url: string; body: unknown }[]) {
         })
       }
       writes.push({ url, body })
-      return url.includes('new.example.com')
+      return url.split(/[/?]/).some((s) => s === 'new.example.com')
         ? json({ dns: [{ dns: 'failed', message: 'zone locked' }] })
         : json({ dns: [{ dns: 'updated' }] })
     }),

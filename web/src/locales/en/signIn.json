@@ -122,7 +122,9 @@
     "expiresIn": "Single use, expires in {{time}}.",
     "expired": "This command has expired. Get a new one.",
     "failed": "Could not create a pairing code",
-    "rateLimited": "Too many tries. Wait a moment and try again."
+    "rateLimited": "Too many tries. Wait a moment and try again.",
+    "openInApp": "Open in {{name}} app",
+    "plainHttp": "This address is plain http, so the command is refused. Use an https address, or add --insecure-http only on a private network you trust."
   },
   "cliModal": {
     "badge": "Connect CLI",

@@ -1,0 +1,19 @@
+{
+  "cacheMiss": {
+    "title": "Warum der Cache verfehlt wurde",
+    "body": "Der erste Schritt ohne Cache-Treffer in der Phase {{stage}} war {{step}}. {{cause}}",
+    "cause": {
+      "base_changed": "Das Basis-Image hat sich geändert, daher wurden alle folgenden Schritte neu gebaut. Pinnen Sie den Digest des Basis-Images, um den Zeitpunkt zu steuern.",
+      "arg_changed": "Ein Build-Argument hat sich geändert. Schritte, die es lesen, können den Cache nicht wiederverwenden.",
+      "source_changed": "In das Image kopierte Dateien haben sich geändert. Kopieren Sie zuerst nur, was die Installation benötigt, und danach den Rest.",
+      "copy_before_install": "Ein früheres COPY hat sich vor der Installation geändert. Kopieren Sie Lockfile und Manifest allein vor dem Installationsschritt.",
+      "earlier_step_changed": "Ein früherer Schritt hat sich geändert, was alle folgenden Schritte ungültig macht.",
+      "step_changed": "Der Schritt selbst oder seine Eingaben haben sich geändert."
+    }
+  },
+  "logSearch": {
+    "allTime": "Gesamten Zeitraum durchsuchen",
+    "backToHour": "Zurück zur letzten Stunde",
+    "hint": "Für eine schnelle erste Suche wird die letzte Stunde angezeigt."
+  }
+}

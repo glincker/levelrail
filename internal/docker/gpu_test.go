@@ -4,14 +4,14 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/types/network"
 )
 
 func TestBuildHostConfig_ShmSize(t *testing.T) {
-	if got := buildHostConfig(ContainerSpec{}, nat.PortMap{}).ShmSize; got != 0 {
+	if got := buildHostConfig(ContainerSpec{}, network.PortMap{}).ShmSize; got != 0 {
 		t.Errorf("default ShmSize = %d, want 0", got)
 	}
-	if got := buildHostConfig(ContainerSpec{ShmSizeBytes: 1 << 30}, nat.PortMap{}).ShmSize; got != 1<<30 {
+	if got := buildHostConfig(ContainerSpec{ShmSizeBytes: 1 << 30}, network.PortMap{}).ShmSize; got != 1<<30 {
 		t.Errorf("ShmSize = %d, want %d", got, 1<<30)
 	}
 }
@@ -32,7 +32,7 @@ func TestBuildHostConfig_GPU(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			hc := buildHostConfig(ContainerSpec{GPU: tt.gpu}, nat.PortMap{})
+			hc := buildHostConfig(ContainerSpec{GPU: tt.gpu}, network.PortMap{})
 			if tt.wantNil {
 				if len(hc.DeviceRequests) != 0 {
 					t.Fatalf("DeviceRequests = %v, want none", hc.DeviceRequests)

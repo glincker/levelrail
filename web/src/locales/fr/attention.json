@@ -44,7 +44,8 @@
     "dismissed": "Fermée. Le journal d'audit conserve la trace.",
     "viewAudit": "Voir les entrées d'audit",
     "emptyTitle": "Aucune connexion CLI en attente",
-    "emptyBody": "Exécutez {{cliName}} auth login --device dans un terminal et le code apparaît ici."
+    "emptyBody": "Exécutez {{cliName}} auth login --device dans un terminal et le code apparaît ici.",
+    "linkGone": "Le lien de connexion du code {{code}} n'est plus en attente. Il a expiré ou a déjà reçu une réponse. Relancez la commande de connexion."
   },
   "panel": {
     "title": "Nécessite votre attention",
@@ -56,6 +57,8 @@
     "allRead": "Aucun élément non lu"
   },
   "items": {
+    "cloudReconnectTitle": "Le drive {{name}} doit être reconnecté",
+    "cloudReconnectDetail": "La connexion a expiré ou a été révoquée. Reconnectez-le avant la prochaine sauvegarde.",
     "pluginDownTitle": "Le plugin {{name}} est arrêté",
     "pluginDownDetail": "Il est activé mais ne fonctionne pas, car sa dernière vérification a échoué.",
     "pluginKeyTitle": "Le plugin {{name}} est signé par une clé que vous n'approuvez plus",
@@ -273,5 +276,28 @@
         "checks": "Contrôles"
       }
     }
+  },
+  "history": {
+    "title": "Historique des alertes",
+    "empty": "Aucune alerte enregistrée.",
+    "open": "En cours",
+    "cleared": "Résolue",
+    "lasted": "Durée {{time}}",
+    "silencedBy": "Mise en sourdine par {{who}}",
+    "sendFailed": "Message non remis : {{error}}"
+  },
+  "delivery": {
+    "title": "Alertes du serveur",
+    "description": "Envoyer un message quand une alerte du serveur s’ouvre et quand elle est résolue.",
+    "enabled": "Envoyer les alertes du serveur",
+    "push": "Notification push aux administrateurs",
+    "floor": "Envoyer à partir de la gravité",
+    "level": {
+      "critical": "Critique",
+      "warning": "Avertissement",
+      "info": "Info"
+    },
+    "channels": "Canaux",
+    "noChannels": "Aucun canal pour tout le serveur."
   }
 }

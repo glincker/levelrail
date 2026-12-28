@@ -2,6 +2,7 @@ package build
 
 import (
 	"archive/tar"
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
@@ -14,8 +15,8 @@ import (
 	"time"
 
 	"github.com/distribution/reference"
-	dockerclient "github.com/docker/docker/client"
 	bkclient "github.com/moby/buildkit/client"
+	dockerclient "github.com/moby/moby/client"
 	"github.com/opencontainers/go-digest"
 	"golang.org/x/sync/errgroup"
 
@@ -276,16 +277,17 @@ func loadImage(ctx context.Context, docker *dockerclient.Client, r io.Reader, ta
 	if err != nil {
 		return fmt.Errorf("build: load image %q into docker: %w", tag, err)
 	}
-	defer func() { _ = resp.Body.Close() }()
+	defer func() { _ = resp.Close() }()
 
-	if !resp.JSON {
-		if _, err := io.Copy(io.Discard, resp.Body); err != nil {
+	body := bufio.NewReader(resp)
+	if first, err := body.Peek(1); err != nil || first[0] != '{' {
+		if _, err := io.Copy(io.Discard, body); err != nil {
 			return fmt.Errorf("build: drain image load response for %q: %w", tag, err)
 		}
 		return nil
 	}
 
-	dec := json.NewDecoder(resp.Body)
+	dec := json.NewDecoder(body)
 	for {
 		var msg struct {
 			Stream string `json:"stream"`

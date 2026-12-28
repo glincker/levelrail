@@ -13,6 +13,8 @@ import {
   ActivityGlassIcon,
   BellGlassIcon,
   SirenGlassIcon,
+  GavelGlassIcon,
+  KeyGlassIcon,
   NetworkGlassIcon,
   CodeGlassIcon,
   DatabaseGlassIcon,
@@ -56,6 +58,8 @@ const KIND_ICONS: Record<string, React.ReactNode> = {
   monitor: <ActivityGlassIcon size="1.4em" />,
   'alert-rule': <BellGlassIcon size="1.4em" />,
   incident: <SirenGlassIcon size="1.4em" />,
+  token: <KeyGlassIcon size="1.4em" />,
+  approval: <GavelGlassIcon size="1.4em" />,
 }
 
 export function kindIcon(kind: string): React.ReactNode {

@@ -122,7 +122,7 @@ func (c *ComposeServiceRunner) dump(ctx context.Context, app, service, engine, t
 	// A copy so the shared Runner keeps its database Dumper; only the dump source differs here.
 	r := *c.Runner
 	r.Dumper = c.Dumper
-	size, checksum, _, err := r.runDumpAndUpload(ctx, app+"/"+service, engine, container, targetID, objectKey, sealer)
+	size, checksum, _, _, err := r.runDumpAndUpload(ctx, app+"/"+service, engine, container, targetID, objectKey, sealer)
 	return size, checksum, err
 }
 

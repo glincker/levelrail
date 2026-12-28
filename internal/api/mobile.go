@@ -46,7 +46,7 @@ const (
 // (restart, deploy, rollback). Never root, secrets:reveal or signin:approve.
 var mobileTokenAbilities = []string{AbilityRead, AbilityDeploy}
 
-var mobilePlatforms = []string{"ios", "android", "other"}
+var mobilePlatforms = []string{"ios", "android", "macos", "other"}
 
 var mobileCodeEncoding = base32.StdEncoding.WithPadding(base32.NoPadding)
 
@@ -216,15 +216,23 @@ func (rt *Router) handleCreateMobilePairing(w http.ResponseWriter, r *http.Reque
 	})
 }
 
+// mobileServerURL is the address other devices are told to use: the saved https address,
+// else the https host the caller is on, and a plain http one only when there is no other.
 func (rt *Router) mobileServerURL(r *http.Request) string {
+	saved := strings.TrimRight(rt.advertisedURL(r.Context()), "/")
+	if strings.HasPrefix(saved, "https://") {
+		return saved
+	}
+	if requestIsHTTPS(r) {
+		return "https://" + r.Host
+	}
+	if saved != "" {
+		return saved
+	}
 	if base := strings.TrimRight(rt.dashboardURL(), "/"); base != "" {
 		return base
 	}
-	scheme := "http"
-	if requestIsHTTPS(r) {
-		scheme = "https"
-	}
-	return scheme + "://" + r.Host
+	return "http://" + r.Host
 }
 
 type mobilePairRequest struct {
@@ -282,7 +290,7 @@ func (rt *Router) handleMobilePair(w http.ResponseWriter, r *http.Request) {
 	}
 	name, nameOK := cleanDeviceName(req.DeviceName)
 	if !nameOK || !slices.Contains(mobilePlatforms, req.Platform) {
-		writeError(w, http.StatusBadRequest, "device_name (1 to 64 printable characters) and platform (ios, android or other) are required")
+		writeError(w, http.StatusBadRequest, "device_name (1 to 64 printable characters) and platform (ios, android, macos or other) are required")
 		return
 	}
 	now := time.Now()

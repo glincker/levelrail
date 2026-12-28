@@ -19,6 +19,14 @@ func applyRuntimeOptions(s *docker.ContainerSpec, r *spec.RuntimeOptions) {
 	s.PidsLimit = int64(r.PidsLimit)
 	s.StopTimeoutSeconds = r.StopTimeout
 	s.Platform = r.Platform
+	s.StopSignal, s.Tty, s.OpenStdin = r.StopSignal, r.TTY, r.StdinOpen
+	s.MemoryReservationBytes = r.MemoryReservationBytes()
+	if r.CPUShares > 0 {
+		s.CPUShares = int64(r.CPUShares)
+	}
+	if l := r.Logging; l != nil {
+		s.LogDriver, s.LogMaxSizeBytes, s.LogMaxFiles = l.Driver, l.MaxSizeBytes(), l.MaxFiles
+	}
 	s.NoNewPrivilegesOff = r.NoNewPrivileges != nil && !*r.NoNewPrivileges
 	if len(r.Sysctls) > 0 {
 		s.Sysctls = r.Sysctls

@@ -76,6 +76,9 @@ func (rt *Router) commitDeploy(ctx context.Context, id string) error {
 		rt.cancelWithReplay(ctx, id)
 		return err
 	}
+	if err := rt.checkExternalGateForAttempt(ctx, id); err != nil {
+		return err
+	}
 	return rt.cancels.Commit(id)
 }
 

@@ -434,6 +434,8 @@ type PushEvent struct {
 	// author name, empty when the payload carries none.
 	HeadMessage string `json:"-"`
 	HeadAuthor  string `json:"-"`
+	// HeadAuthorEmail is the head commit's author address, empty when not sent.
+	HeadAuthorEmail string `json:"-"`
 	// HeadVerified is true only when the payload itself says the head commit
 	// carries a valid signature. Providers that omit the flag leave it false.
 	HeadVerified bool `json:"-"`
@@ -460,7 +462,8 @@ type pushCommit struct {
 	Timestamp string `json:"timestamp"`
 	Message   string `json:"message"`
 	Author    struct {
-		Name string `json:"name"`
+		Name  string `json:"name"`
+		Email string `json:"email"`
 	} `json:"author"`
 	Added    []string `json:"added"`
 	Modified []string `json:"modified"`
@@ -566,6 +569,7 @@ func ParsePushEvent(body []byte) (PushEvent, error) {
 			ev.HeadCommitAt = t
 		}
 		ev.HeadMessage, ev.HeadAuthor = head.Message, head.Author.Name
+		ev.HeadAuthorEmail = head.Author.Email
 		ev.HeadVerified = head.Verification != nil && head.Verification.Verified
 	}
 	return ev, nil

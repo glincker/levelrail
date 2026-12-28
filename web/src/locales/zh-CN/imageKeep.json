@@ -53,5 +53,10 @@
     "forgetOnly": "仅删除记录,镜像仍保留在仓库中。",
     "deletes": "副本将从内置仓库删除。",
     "confirm": "删除"
-  }
+  },
+  "filterLabel": "筛选镜像",
+  "allStates": "所有状态",
+  "keepSelected": "保留所选 ({{count}})",
+  "select": "选择 {{app}}",
+  "noMatch": "没有符合筛选条件的镜像。"
 }

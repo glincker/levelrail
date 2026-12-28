@@ -499,7 +499,7 @@ func (db *DB) GetDeployAttempt(ctx context.Context, id string) (*DeployAttempt, 
 // convention GetConditions/QueryLogs already establish. The API pages
 // the result by (started_at, id) keyset, which this order makes stable.
 func (db *DB) ListDeployAttempts(ctx context.Context, serviceName string) ([]DeployAttempt, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+deployAttemptColumns+`
 		FROM deploy_attempts
 		WHERE service_name = ?

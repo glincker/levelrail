@@ -6,8 +6,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
+	"os"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
@@ -60,15 +62,72 @@ type mobileOverviewResponse struct {
 	OpenIncidents int                     `json:"open_incidents"`
 }
 
+const (
+	envOverviewReuse     = "APP_OVERVIEW_REUSE_TTL"
+	defaultOverviewReuse = 15 * time.Second
+	overviewSeenMax      = 256
+)
+
+// overviewSeen remembers the last tag served to each credential. The reuse window is short
+// because some state (node heartbeats, the 24h count) changes without a publish.
+type overviewSeen struct {
+	mu   sync.Mutex
+	seen map[[sha256.Size]byte]overviewTag
+}
+
+type overviewTag struct {
+	etag string
+	gen  uint64
+	at   time.Time
+}
+
+func overviewReuseTTL() time.Duration {
+	if d, err := time.ParseDuration(os.Getenv(envOverviewReuse)); err == nil && d >= 0 {
+		return d
+	}
+	return defaultOverviewReuse
+}
+
+func overviewKey(r *http.Request) [sha256.Size]byte {
+	return sha256.Sum256([]byte(r.Host + "\x00" + r.Header.Get("Authorization") + "\x00" + r.Header.Get("Cookie") +
+		"\x00" + r.Header.Get(scopeTeamHeader) + "\x00" + r.Header.Get(scopeProjectHeader)))
+}
+
+func (s *overviewSeen) fresh(key [sha256.Size]byte, header string, gen uint64, now time.Time) (string, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, ok := s.seen[key]
+	if !ok || t.gen != gen || now.Sub(t.at) >= overviewReuseTTL() || !etagMatches(header, t.etag) {
+		return "", false
+	}
+	return t.etag, true
+}
+
+func (s *overviewSeen) put(key [sha256.Size]byte, t overviewTag) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.seen == nil || len(s.seen) >= overviewSeenMax {
+		s.seen = map[[sha256.Size]byte]overviewTag{}
+	}
+	s.seen[key] = t
+}
+
 // handleMobileOverview serves GET /api/v1/mobile/overview: one phone sized
 // round trip, with a content ETag so a refresh with no change costs a 304.
 func (rt *Router) handleMobileOverview(w http.ResponseWriter, r *http.Request) {
+	now := time.Now()
+	key, gen := overviewKey(r), rt.changes.Generation()
+	if etag, ok := rt.overviewSeen.fresh(key, r.Header.Get("If-None-Match"), gen, now); ok {
+		w.Header().Set("ETag", etag)
+		w.Header().Set("Cache-Control", "private, no-cache")
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
 	abilities, err := rt.callerAbilities(r)
 	if err != nil {
 		rt.internalError(w, "api: mobile overview: resolve caller failed", err)
 		return
 	}
-	now := time.Now()
 	out := mobileOverviewResponse{Server: mobileOverviewServer{Name: rt.brand.Name, URL: rt.mobileServerURL(r), Version: version.Version}}
 	out.Attention = topAttention(rt.attentionFeedItems(r, abilities, now))
 	if out.Apps, out.AppsTotal, err = rt.mobileOverviewApps(r); err != nil {
@@ -89,6 +148,7 @@ func (rt *Router) handleMobileOverview(w http.ResponseWriter, r *http.Request) {
 	}
 	sum := sha256.Sum256(body)
 	etag := `W/"` + hex.EncodeToString(sum[:12]) + `"`
+	rt.overviewSeen.put(key, overviewTag{etag: etag, gen: gen, at: now})
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", "private, no-cache")
 	if etagMatches(r.Header.Get("If-None-Match"), etag) {

@@ -79,6 +79,9 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 			}
 		}
 	}
+	if f.HasExit && rt.isLocalNode(svc.NodeID) {
+		f.KernelFault = rt.kernelFaultAt(ctx, svc.Name, finished)
+	}
 	if f.HasExit && f.ExitCode == 137 {
 		f.ForcedStop = rt.forcedStopOf(ctx, svc.Name, container, finished)
 	}

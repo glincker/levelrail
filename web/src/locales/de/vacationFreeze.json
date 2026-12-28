@@ -1,0 +1,15 @@
+{
+  "title": "Urlaubssperre",
+  "description": "Ein Schalter, der automatische Deploys, geplante Jobs und das Nachholen zurückgehaltener Deploys für einige Tage anhält und sich danach selbst aufhebt.",
+  "switchLabel": "Deploys und geplante Jobs pausieren",
+  "days": "Tage",
+  "reason": "Grund (optional)",
+  "reasonPlaceholder": "Abwesend bis Montag",
+  "daysInvalid": "Geben Sie eine ganze Anzahl Tage ein.",
+  "on": "Urlaubssperre ist aktiv.",
+  "off": "Urlaubssperre aufgehoben.",
+  "rootOnly": "Nur Instanz-Admins können die Urlaubssperre ändern.",
+  "active_one": "Urlaubssperre aktiv bis {{until}} (noch 1 Tag)",
+  "active_other": "Urlaubssperre aktiv bis {{until}} (noch {{count}} Tage)",
+  "details": "Details"
+}

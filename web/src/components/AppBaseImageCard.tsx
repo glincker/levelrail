@@ -16,6 +16,7 @@ import {
   type BaseImage,
 } from '../queries/baseImage'
 import { BaseImageAutoRebuild } from './BaseImageAutoRebuild'
+import { WeeklyRebuild } from './WeeklyRebuild'
 import { BrandIcon, isBrandIconName } from './BrandIcon'
 
 // Official image names that differ from the mark's name.
@@ -161,6 +162,7 @@ export function AppBaseImageCard({ appName }: { appName: string }) {
           </div>
         ) : null}
         <BaseImageAutoRebuild appName={appName} />
+        <WeeklyRebuild appName={appName} />
       </CardContent>
     </Card>
   )

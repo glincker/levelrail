@@ -51,6 +51,10 @@ var bodyRefAuthzAllowlist = map[string]string{ //nolint:gosec // reasons, not cr
 	"handleNodePatchPreview":    "route is AbilityRoot only and the node comes from {id}; the body names no node, node_id is only decoded from this server's own preview response",
 	"handleNodePatchApply":      "route is AbilityRoot only and the node comes from {id}; the body names no node, node_id is only decoded from this server's own run response",
 	"patchBatchAttentionItems":  "returns nothing unless the caller is an instance admin; decodes the batch this server saved, nothing from the request",
+	"handleRepoBulkImport":      "runs through the loopback doer, so every create keeps the caller's own rights",
+	"handleSetPatchWindow":      "the node comes from {id}, no body reference",
+	"handleTriggerRestore":      "databases names logical databases inside the backup of the authorized {name}; restoreSelection refuses any name that backup does not hold",
+	"handleUndoSqliteMove":      "only confirm is read from the body",
 }
 
 func TestBodyResourceRefsAreAuthorized(t *testing.T) {

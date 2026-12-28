@@ -1,4 +1,5 @@
 // Queries for one-time dashboard login links, /api/v1/auth/login-links.
+import { removeBrowserPushSubscription } from './pushSubscriptions'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AuthUser, MFARequiredResponse } from './auth'
@@ -71,6 +72,8 @@ export function useRedeemLoginLink() {
     meta: { errorToast: false },
     invalidate: [],
     fn: async ({ token, switchAccount }) => {
+      // The old account's push row goes while its session still works.
+      if (switchAccount) await removeBrowserPushSubscription()
       const res = await fetch(
         `${BASE}/redeem`,
         post({ token, switch_account: switchAccount }),

@@ -143,7 +143,7 @@ func newHTTPClient(o ClientOptions) *http.Client {
 }
 
 // requester performs the source platform's HTTP calls. Only GET is ever
-// issued, plus one explicit login POST for CapRover.
+// issued, plus a login POST for CapRover and query POSTs for Railway.
 type requester struct {
 	hc      *http.Client
 	base    string

@@ -151,6 +151,11 @@ func (rt *Router) collectAllLogs(w http.ResponseWriter, r *http.Request, op stri
 			hits = append(hits, allLogHit{"hub", logSourceHub, e})
 		}
 	}
+	if sources[logSourceLAN] {
+		for _, h := range rt.searchSyslog(r, from, to, query, minLevel) {
+			hits = append(hits, allLogHit{h.label, logSourceLAN, h.e})
+		}
+	}
 	out.total = len(hits)
 	for _, name := range names {
 		entries, err := rt.telemetry.QueryLogs(r.Context(), resourceIDForApp(name), from, to, query)

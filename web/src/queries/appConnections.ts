@@ -189,3 +189,34 @@ export function useDeleteAppConnection(appName: string) {
     },
   })
 }
+
+export interface AppConnectionCheck {
+  env_var: string
+  database_name: string
+  result: 'ok' | 'dns' | 'network' | 'password' | 'tls' | 'unknown'
+  detail?: string
+  latency_ms: number
+}
+
+export async function testAppConnection(
+  appName: string,
+  envVar: string,
+): Promise<AppConnectionCheck> {
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(appName)}/connections/${encodeURIComponent(envVar)}/test`,
+    { method: 'POST' },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `test app connection failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as AppConnectionCheck
+}
+
+export function useTestAppConnection(appName: string) {
+  return useMutation({
+    mutationFn: (envVar: string) => testAppConnection(appName, envVar),
+  })
+}

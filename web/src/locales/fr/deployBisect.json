@@ -1,0 +1,19 @@
+{
+  "open": "Trouver la release qui a tout cassé",
+  "close": "Fermer",
+  "intro": "Choisissez une release qui fonctionnait et une qui est cassée. Faites un rollback vers chaque suggestion, vérifiez votre application et indiquez ce que vous avez constaté.",
+  "good": "Dernière qui fonctionnait",
+  "bad": "Première constatée cassée",
+  "pick": "Choisir un déploiement",
+  "next_one": "Essayez ensuite cette release. {{count}} release restante à vérifier.",
+  "next_many": "Essayez ensuite cette release. {{count}} releases restantes à vérifier.",
+  "next_other": "Essayez ensuite cette release. {{count}} releases restantes à vérifier.",
+  "works": "Elle fonctionne",
+  "broken": "Elle est cassée",
+  "skip": "Impossible à tester",
+  "restart": "Recommencer",
+  "culprit": "Cette release a tout cassé",
+  "compare": "Voir ce qui a changé",
+  "suspects": "Il ne reste que des releases impossibles à tester. L'une d'elles a tout cassé :",
+  "failed": "Impossible de déterminer la prochaine release"
+}

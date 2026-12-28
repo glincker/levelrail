@@ -84,3 +84,12 @@ cmd/levelrail-cli/dev_container.go | owner-approved exception to the no-docker-C
 internal/localmode/listener_darwin.go | read-only lsof at a fixed path to name the process holding a port, numeric port only, argv form
 cmd/levelrail-cli/databases_pull.go | `databases pull` loads a backup into a local database through the developer's own docker, argv built from checked values, no shell; operator-run CLI, not reachable from the API or MCP
 cmd/levelrail-cli/vm_autostart_darwin.go | only exec.LookPath to find the Lima binary for the login item's PATH; starts no process
+internal/gpu/install.go | GPU setup tools run by the operator's install action, fixed allowlisted binaries and verbs, argv only, no shell, no user string
+internal/macosrt/probe.go | read-only macOS readiness probes, fixed binaries and args from Readiness, argv only, no shell
+internal/hwhealth/pool.go | read-only zpool and btrfs queries with fixed verbs, operand is a pool or mount the host listed, argv only, no shell
+internal/fssnapshot/fssnapshot.go | zfs and btrfs snapshot tool with fixed verbs, operands come from Detect and validated names, argv only, no shell
+internal/hostactions/host.go | fixed set of root binaries (shutdown, systemctl, systemd-run, sshd, dockerd, journalctl) checked before every run, argv only; the one sh -c is the SSH undo script built from constants, no user shell
+internal/hostactions/accounts.go | fixed account commands, username checked against passwd first, argv only, no user shell
+internal/hostdisk/format.go | disk format tools with fixed verbs, device operands validated, argv only, no shell
+internal/hostdisk/grow.go | allowlisted disk grow tools, args are sysfs-derived device names, argv only, no shell
+cmd/levelrail-cli/deploy_local_build.go | CLI only: fixed build tools and docker save or rmi of the tag it made, in the operator's own directory, argv only, no shell

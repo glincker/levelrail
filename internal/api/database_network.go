@@ -368,7 +368,7 @@ func (rt *Router) fillTLS(ctx context.Context, resp *databaseNetworkResponse, d 
 		resp.TLS.Mode = rt.databaseTLSMode(ctx, d.Name)
 	}
 	// These close their plaintext client port once TLS is on.
-	if store.IsRedisFamily(d.Engine) || store.IsSearchEngine(d.Engine) || d.Engine == store.EngineClickHouse || d.Engine == store.EngineNATS {
+	if store.IsRedisFamily(d.Engine) || store.IsSearchEngine(d.Engine) || d.Engine == store.EngineClickHouse || d.Engine == store.EngineNATS || d.Engine == store.EngineRabbitMQ {
 		resp.TLS.Required = resp.TLS.Enabled
 		resp.TLS.State = dbaccess.TLSRequired
 		return

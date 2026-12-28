@@ -1,0 +1,18 @@
+{
+  "action": {
+    "set-memory": "Définir la mémoire",
+    "set-cpu": "Définir le CPU",
+    "set-env": "Définir une variable d'environnement"
+  },
+  "value": {
+    "set-memory": "Mémoire (512Mi ou 2Gi)",
+    "set-cpu": "Cœurs CPU (0.5)",
+    "set-env": "KEY=VALUE"
+  },
+  "hint": {
+    "set-memory": "Définit la limite de mémoire sur chaque application sélectionnée. Une hausse est vérifiée par rapport au quota, et la revue affiche l'ancienne et la nouvelle valeur de chaque application.",
+    "set-cpu": "Définit la limite CPU en cœurs sur chaque application sélectionnée. Une hausse est vérifiée par rapport au quota, et la revue affiche l'ancienne et la nouvelle valeur de chaque application.",
+    "set-env": "Définit une variable d'environnement sur chaque application sélectionnée. Les applications où ce nom provient d'une référence à un secret, un coffre ou une base de données sont ignorées."
+  },
+  "change": "{{before}} vers {{after}}"
+}

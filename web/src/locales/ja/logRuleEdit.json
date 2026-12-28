@@ -1,0 +1,12 @@
+{
+  "trigger": "編集",
+  "title": "ログルールを編集",
+  "description": "しきい値、ウィンドウ、クールダウンを変更します。ルールのIDと発報状態は維持されます。",
+  "count": "発報する一致件数",
+  "perMinute": "発報する1分あたりの行数",
+  "windowMinutes": "ウィンドウ (分)",
+  "cooldownMinutes": "クールダウン (分)",
+  "save": "変更を保存",
+  "saving": "保存中...",
+  "updated": "ログルール「{{name}}」を更新しました。"
+}

@@ -29,7 +29,11 @@ const SERVERS: Record<LanDnsKind, { name: string; logo: string }> = {
   pihole: { name: 'Pi-hole', logo: 'pi-hole' },
   adguard: { name: 'AdGuard Home', logo: 'adguard-home' },
   technitium: { name: 'Technitium', logo: 'technitium-dns' },
+  opnsense: { name: 'OPNsense', logo: 'opnsense' },
+  mikrotik: { name: 'MikroTik', logo: 'mikrotik' },
+  unifi: { name: 'UniFi', logo: 'ubiquiti' },
 }
+const WITH_USERNAME: readonly LanDnsKind[] = ['adguard', 'opnsense', 'mikrotik']
 const KINDS = Object.keys(SERVERS) as LanDnsKind[]
 
 export default function LanDnsCard({ id }: { id?: string }) {
@@ -174,7 +178,7 @@ function ConnectForm({ detected, flow }: { detected: string; flow: Flow }) {
           action: 'connect',
           kind,
           ...form,
-          username: kind === 'adguard' ? form.username : '',
+          username: WITH_USERNAME.includes(kind) ? form.username : '',
         })
       }}
     >
@@ -205,7 +209,9 @@ function ConnectForm({ detected, flow }: { detected: string; flow: Flow }) {
       </div>
       <div className="flex flex-wrap items-end gap-3">
         {field('url', t('urlLabel'), { placeholder: 'http://192.168.1.2' })}
-        {kind === 'adguard' ? field('username', t('usernameLabel')) : null}
+        {WITH_USERNAME.includes(kind)
+          ? field('username', t('usernameLabel'))
+          : null}
         {field('credential', t(`credential.${kind}`), { type: 'password' })}
         {field('zone', t('zoneLabel'), { className: 'w-40 font-mono' })}
         {field('address', t('addressLabel'), {

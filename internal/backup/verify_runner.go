@@ -236,6 +236,10 @@ func validateFormat(engine string, header, tail []byte, totalBytes int64) (bool,
 		if len(header) < 2 || header[0] != 0x1f || header[1] != 0x8b {
 			return false, "gzip header not found at the start of the downloaded object: not a JetStream archive"
 		}
+	case store.EngineRabbitMQ:
+		if !bytes.HasPrefix(header, []byte("{")) || !bytes.HasSuffix(bytes.TrimSpace(tail), []byte("}")) {
+			return false, "the downloaded object is not a complete definitions document"
+		}
 	case store.EngineMeilisearch:
 		if len(header) < 2 || header[0] != 0x1f || header[1] != 0x8b {
 			return false, "gzip header not found at the start of the downloaded object: not a Meilisearch dump"

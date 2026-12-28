@@ -8,7 +8,6 @@ import (
 	"io"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -191,23 +190,5 @@ Flags:
 
 // revokeTokenWithBearer calls DELETE /api/v1/auth/tokens/{id} with a bearer token, no session login.
 func revokeTokenWithBearer(ctx context.Context, baseURL, token, id string) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, strings.TrimRight(baseURL, "/")+"/api/v1/auth/tokens/"+pathEscape(id), nil) //nolint:gosec // operator-supplied API URL, same as the client
-	if err != nil {
-		return fmt.Errorf("build request: %w", err)
-	}
-	req.Header.Set("Authorization", "Bearer "+token)
-	resp, err := (&http.Client{Timeout: 30 * time.Second, Transport: apiclient.UserAgentTransport(apiclient.LocalPinTransport(), cliUserAgent())}).Do(req) //nolint:gosec // same target as above
-	if err != nil {
-		return fmt.Errorf("request DELETE %s: %w", req.URL.Path, err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-		return nil
-	}
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
-	msg := extractErrorMessage(body)
-	if msg == "" {
-		msg = resp.Status
-	}
-	return &apiError{StatusCode: resp.StatusCode, Message: msg, Firewall: apiclient.FirewallBlockOf(resp, body)}
+	return NewClient(baseURL, token).RevokeToken(ctx, id)
 }

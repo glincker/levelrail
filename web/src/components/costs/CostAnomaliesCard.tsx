@@ -89,66 +89,68 @@ export function CostAnomaliesCard() {
             </BarChart>
           </ResponsiveContainer>
         </figure>
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted-foreground">
-            <tr>
-              <th scope="col" className="py-1 font-normal">
-                {t('app')}
-              </th>
-              <th scope="col" className="py-1 font-normal">
-                {t('day')}
-              </th>
-              <th scope="col" className="py-1 text-right font-normal">
-                {t('amount')}
-              </th>
-              <th scope="col" className="py-1 text-right font-normal">
-                {t('baseline')}
-              </th>
-              <th scope="col" className="py-1 font-normal">
-                {t('driver')}
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y tabular-nums">
-            {data.anomalies.map((a) => (
-              <tr key={`${a.key}|${a.day}`}>
-                <td className="py-1.5 font-medium">
-                  {a.key === 'total' ? (
-                    t('total')
-                  ) : (
-                    <Link
-                      to="/apps/$name"
-                      params={{ name: a.key }}
-                      className="hover:underline"
-                    >
-                      {a.key}
-                    </Link>
-                  )}
-                </td>
-                <td className="py-1.5">{a.day}</td>
-                <td className="py-1.5 text-right text-tone-danger">
-                  {formatMoney(a.today, data.currency)}
-                </td>
-                <td className="py-1.5 text-right text-muted-foreground">
-                  {formatMoney(a.baseline, data.currency)}
-                </td>
-                <td className="py-1.5">
-                  {a.driver === '' || a.driver === a.key ? (
-                    <span className="text-muted-foreground">{t('self')}</span>
-                  ) : (
-                    <Link
-                      to="/apps/$name"
-                      params={{ name: a.driver }}
-                      className="hover:underline"
-                    >
-                      {a.driver}
-                    </Link>
-                  )}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr>
+                <th scope="col" className="py-1 font-normal">
+                  {t('app')}
+                </th>
+                <th scope="col" className="py-1 font-normal">
+                  {t('day')}
+                </th>
+                <th scope="col" className="py-1 text-right font-normal">
+                  {t('amount')}
+                </th>
+                <th scope="col" className="py-1 text-right font-normal">
+                  {t('baseline')}
+                </th>
+                <th scope="col" className="py-1 font-normal">
+                  {t('driver')}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y tabular-nums">
+              {data.anomalies.map((a) => (
+                <tr key={`${a.key}|${a.day}`}>
+                  <td className="py-1.5 font-medium">
+                    {a.key === 'total' ? (
+                      t('total')
+                    ) : (
+                      <Link
+                        to="/apps/$name"
+                        params={{ name: a.key }}
+                        className="hover:underline"
+                      >
+                        {a.key}
+                      </Link>
+                    )}
+                  </td>
+                  <td className="py-1.5">{a.day}</td>
+                  <td className="py-1.5 text-right text-tone-danger">
+                    {formatMoney(a.today, data.currency)}
+                  </td>
+                  <td className="py-1.5 text-right text-muted-foreground">
+                    {formatMoney(a.baseline, data.currency)}
+                  </td>
+                  <td className="py-1.5">
+                    {a.driver === '' || a.driver === a.key ? (
+                      <span className="text-muted-foreground">{t('self')}</span>
+                    ) : (
+                      <Link
+                        to="/apps/$name"
+                        params={{ name: a.driver }}
+                        className="hover:underline"
+                      >
+                        {a.driver}
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </CardContent>
     </Card>
   )

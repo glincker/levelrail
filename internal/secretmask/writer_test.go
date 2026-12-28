@@ -128,3 +128,37 @@ func TestWriterEmptyRegistryStreamsImmediately(t *testing.T) {
 		t.Fatalf("late secret not masked cleanly: %q", got)
 	}
 }
+
+func TestWriterCutDropsUnfinishedSecret(t *testing.T) {
+	reg := secretmask.New()
+	reg.Add("hunter2-very-secret")
+	var out strings.Builder
+	w := secretmask.NewWriterFor(&out, reg)
+	if _, err := w.Write([]byte("step 1 done, token hunter2-ve")); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Cut(); err != nil {
+		t.Fatal(err)
+	}
+	if got := out.String(); got != "step 1 done, token " {
+		t.Errorf("output = %q, want the secret prefix dropped", got)
+	}
+}
+
+// The finished short secret must not hide that the longer one had started.
+func TestWriterCutFindsLongerSecretBehindShorterOne(t *testing.T) {
+	reg := secretmask.New()
+	reg.Add("abcdefgh1234")
+	reg.Add("abcdefgh1234-SUFFIX")
+	var out strings.Builder
+	w := secretmask.NewWriterFor(&out, reg)
+	if _, err := w.Write([]byte("value abcdefgh1234-SUF")); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Cut(); err != nil {
+		t.Fatal(err)
+	}
+	if got := out.String(); got != "value " {
+		t.Errorf("output = %q, want nothing of the unfinished secret", got)
+	}
+}

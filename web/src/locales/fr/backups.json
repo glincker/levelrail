@@ -493,7 +493,7 @@
     "verification": "Vérification",
     "actions": "Actions",
     "loading": "Chargement...",
-    "loadOlder": "Charger les entrées plus anciennes",
+    "loadOlder": "Charger les sauvegardes plus anciennes",
     "showAll": "Afficher toute l'activité",
     "showLatest": "Afficher seulement les plus récentes"
   },
@@ -912,6 +912,19 @@
     "useOtherTarget": "Changer de destination ou de copies",
     "latestBackup": "Dernière sauvegarde :",
     "offBoxBackup": "Dernière copie hors serveur :"
+  },
+  "drillAssert": {
+    "label": "Vérifier les données restaurées avec une requête",
+    "hint": "Un SELECT qui renvoie une seule valeur, en lecture seule sur la copie restaurée. L'exercice échoue si la condition n'est pas remplie. Les résultats ne sont pas conservés.",
+    "expected": "Valeur attendue",
+    "save": "Enregistrer la vérification",
+    "saved": "Vérification enregistrée",
+    "failed": "Impossible d'enregistrer la vérification",
+    "op": {
+      "true": "Renvoie vrai",
+      "equals": "Est égal à",
+      "at_least": "Vaut au moins"
+    }
   },
   "drillSchedule": {
     "label": "Test de restauration",

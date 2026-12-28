@@ -38,6 +38,10 @@ func (db *DB) stampDatabaseRefs(ctx context.Context, service string, refs map[st
 				ref.Instance = databaseInstanceOf(ctx, db, ref.Database)
 			}
 		}
+		// A redeploy from a spec carries no login, so the app keeps the one it was given.
+		if old, ok := prior[k]; ok && ref.Login == "" && old.Database == ref.Database {
+			ref.Login = old.Login
+		}
 		out[k] = ref
 	}
 	return out

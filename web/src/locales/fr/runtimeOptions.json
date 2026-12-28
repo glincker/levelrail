@@ -22,8 +22,14 @@
     "label": "Sysctls",
     "hint": "Un par ligne, clé=valeur. Autorisés : {{names}}."
   },
-  "stopTimeout": { "label": "Délai d'arrêt (s)", "hint": "Jusqu'à {{max}}." },
-  "pids": { "label": "Limite de processus", "hint": "Jusqu'à {{max}}." },
+  "stopTimeout": {
+    "label": "Délai d'arrêt (s)",
+    "hint": "Jusqu'à {{max}}."
+  },
+  "pids": {
+    "label": "Limite de processus",
+    "hint": "Jusqu'à {{max}}."
+  },
   "init": {
     "label": "Processus init",
     "hint": "Exécute un init minimal en tant que PID 1."
@@ -45,5 +51,29 @@
     "keepShort": "garder actif",
     "hint": "S'applique dès le prochain déploiement. Ne compte que pour une seule copie avec un volume inscriptible.",
     "warning": "Seulement pour les apps qui peuvent partager leurs données. Jamais pour une base de données ou un broker de messages : deux copies qui écrivent sur un volume peuvent le corrompre."
-  }
+  },
+  "cpuShares": {
+    "hint": "Poids relatif, de 2 à 1024.",
+    "label": "Parts CPU"
+  },
+  "localOnly": "Le signal d'arrêt, le TTY, les journaux, la réservation mémoire et les parts CPU s'appliquent uniquement au serveur du plan de contrôle.",
+  "logging": {
+    "defaultDriver": "Pilote par défaut",
+    "hint": "Rotation du pilote de journaux.",
+    "label": "Journaux du conteneur",
+    "maxFiles": "Fichiers max.",
+    "maxSize": "Taille max."
+  },
+  "memory": {
+    "hint": "Un minimum souple, par exemple 128m.",
+    "label": "Réservation mémoire"
+  },
+  "stopSignal": {
+    "hint": "Par exemple SIGINT. Vide : valeur par défaut de l'image.",
+    "label": "Signal d'arrêt"
+  },
+  "tty": {
+    "label": "Allouer un terminal (TTY)"
+  },
+  "notApplied": "Cette application s'exécute sur un autre serveur, qui ne reçoit pas encore ces options : {{keys}}."
 }

@@ -1,6 +1,6 @@
 ---
 title: "SDKs"
-description: Go and Python clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.
+description: Go, Python, TypeScript and Swift clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.
 "og:url": "https://docs.levelrail.com/sdks"
 ---
 
@@ -11,6 +11,9 @@ Levelrail ships small clients for the control plane API. Each one covers the sam
 | Go | `sdk/go/levelrail` in the main module | standard library |
 | Python | `sdk/python` | standard library, Python 3.9 or newer |
 | TypeScript | `sdk/typescript` | none, uses the built-in `fetch` |
+| Swift | `sdk/swift` | Apple platforms only (macOS 12, iOS 15), no packages |
+
+The Swift package covers sign-in, apps, deploys and following changes; see its `README.md` and [Connect another computer](how-to/connect-another-computer.md).
 
 The SDKs are not published to a package registry yet. Install them from a checkout of this repository. The TypeScript package is marked private and is not published.
 

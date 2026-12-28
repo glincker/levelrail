@@ -1,0 +1,41 @@
+{
+  "title": "Ações do servidor",
+  "description": "Alterações de root neste servidor. Primeiro visualize, depois confirme.",
+  "unavailable": "Indisponível aqui: {{reason}}",
+  "loadError": "Não foi possível carregar as ações do servidor.",
+  "failed": "A alteração falhou.",
+  "done": "Concluído.",
+  "preview": "Pré-visualizar",
+  "confirmBody": "Isto altera o próprio servidor. Apps em execução podem ser afetados.",
+  "stepUp": "Confirme que é você para alterar o servidor.",
+  "power": {
+    "title": "Reiniciar ou desligar",
+    "delay": "Atraso em minutos",
+    "reboot": "Reiniciar servidor",
+    "shutdown": "Desligar servidor",
+    "cancel": "Cancelar",
+    "scheduled": {
+      "reboot": "Há uma reinicialização agendada para {{at}}.",
+      "shutdown": "Há um desligamento agendado para {{at}}."
+    },
+    "skipBackup": "Reiniciar sem o backup de segurança de patches"
+  },
+  "ssh": {
+    "title": "Login SSH com senha",
+    "apply": "Desativar login com senha",
+    "pending": "Abra um novo terminal, entre com sua chave e mantenha a alteração. Caso contrário ela é desfeita sozinha.",
+    "keep": "Manter a alteração",
+    "undo": "Desfazer",
+    "applied": "O reforço do login com senha está ativo.",
+    "keys": "Contas com chave: {{accounts}}"
+  },
+  "docker": {
+    "configFile": "daemon.json",
+    "title": "Configurações do Docker",
+    "liveRestore": "Manter os contêineres enquanto o Docker reinicia",
+    "nofile": "Limite de arquivos abertos",
+    "apply": "Aplicar configurações",
+    "revert": "Restaurar configurações anteriores",
+    "restartNeeded": "O limite de arquivos vale após a próxima reinicialização do Docker."
+  }
+}

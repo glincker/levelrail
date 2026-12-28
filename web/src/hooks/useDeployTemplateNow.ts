@@ -4,10 +4,16 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
 import { isDemoFinalError } from '../lib/apiError'
-import { useDeployServiceTemplateNow } from '../queries/serviceTemplates'
+import {
+  useDeployServiceTemplateNow,
+  type ServiceTemplateListItem,
+} from '../queries/serviceTemplates'
 import { appKeys, setAppProject } from '../queries/apps'
 import { landingService } from '../lib/templateLanding'
-import type { ComposeDeployResponse } from '../queries/compose'
+import {
+  useDeployCompose,
+  type ComposeDeployResponse,
+} from '../queries/compose'
 import { recordRecentTemplate } from '../queries/templateFavorites'
 
 export interface DeployedTemplate {
@@ -32,6 +38,50 @@ export function useFileUnderProject() {
       })
     }
     void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+  }
+}
+
+// Deploy from a card: TemplateNameDialog asks for the name, then the
+// template's Compose body deploys under it, never over an existing stack.
+export function useNamedTemplateDeploy(projectId: string | undefined) {
+  const queryClient = useQueryClient()
+  const fileUnder = useFileUnderProject()
+  const deployCompose = useDeployCompose()
+  const [template, setTemplate] = useState<ServiceTemplateListItem | null>(null)
+  const [deployed, setDeployed] = useState<DeployedTemplate | null>(null)
+
+  return {
+    template,
+    ask: (next: ServiceTemplateListItem) => {
+      deployCompose.reset()
+      setTemplate(next)
+    },
+    close: () => {
+      // Closing mid-deploy would lose the result.
+      if (!deployCompose.isPending) setTemplate(null)
+    },
+    submit: (name: string, composeYaml: string) => {
+      if (!template || deployCompose.isPending) return
+      const templateId = template.id
+      deployCompose.mutate(
+        { name, composeYaml, templateId, createOnly: true },
+        {
+          onSuccess: (response) => {
+            void recordRecentTemplate(queryClient, templateId)
+            if (projectId) void fileUnder(response, projectId)
+            setTemplate(null)
+            setDeployed({ templateId, response })
+          },
+        },
+      )
+    },
+    isPending: deployCompose.isPending,
+    pendingId: deployCompose.isPending ? template?.id : undefined,
+    error: deployCompose.error,
+    deployed,
+    clearDeployed: () => {
+      setDeployed(null)
+    },
   }
 }
 

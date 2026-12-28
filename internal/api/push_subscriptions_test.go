@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webpush"
@@ -214,5 +215,34 @@ func TestHandleCreatePushSubscription_PerUserCap(t *testing.T) {
 	}
 	if rec := postPushSubscription(t, rt, cookie, mk("b")); rec.Code != http.StatusConflict {
 		t.Errorf("over cap = %d, want 409", rec.Code)
+	}
+}
+
+func TestHandleDeletePushSubscriptionByEndpoint(t *testing.T) {
+	rt, db := newTestRouterWithPushVAPIDPublicKey(t)
+	cookie := loginTestSession(t, rt, db)
+	const mine, theirs = "https://fcm.googleapis.com/fcm/send/mine", "https://fcm.googleapis.com/fcm/send/theirs"
+	rt.Handler().ServeHTTP(httptest.NewRecorder(), authedRequest(t, cookie, http.MethodPost, "/api/v1/settings/push-subscriptions",
+		`{"endpoint":"`+mine+`","keys":{"p256dh":"`+pushTestP256dh+`","auth":"`+pushTestAuth+`"}}`))
+	if err := db.CreateUser(t.Context(), store.User{ID: "someone-else", Email: "else@example.com", DisplayName: "Else", Abilities: []string{AbilityRead}, CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SavePushSubscription(t.Context(), store.PushSubscription{ID: "other", UserID: "someone-else", Endpoint: theirs, P256dh: pushTestP256dh, Auth: pushTestAuth}, 0); err != nil {
+		t.Fatal(err)
+	}
+
+	deny := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(deny, authedRequest(t, cookie, http.MethodDelete, "/api/v1/settings/push-subscriptions", `{"endpoint":"`+theirs+`"}`))
+	if deny.Code != http.StatusNotFound {
+		t.Fatalf("another user's endpoint: status = %d, want 404", deny.Code)
+	}
+	if left, err := db.ListPushSubscriptionsForUser(t.Context(), "someone-else"); err != nil || len(left) != 1 {
+		t.Fatalf("their subscription = %d (%v), want 1", len(left), err)
+	}
+
+	ok := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(ok, authedRequest(t, cookie, http.MethodDelete, "/api/v1/settings/push-subscriptions", `{"endpoint":"`+mine+`"}`))
+	if ok.Code != http.StatusNoContent {
+		t.Fatalf("own endpoint: status = %d, body = %s", ok.Code, ok.Body.String())
 	}
 }

@@ -73,6 +73,8 @@ export function databaseRead(
         retention_days: 90,
         series: [],
       } satisfies DatabaseGrowth
+    case 'schema-history':
+      return { changes: [], checked_at: '' }
     case 'params':
       return {
         database: name,
@@ -127,6 +129,8 @@ export function databaseRead(
         keep: 10,
         drills: [],
       } satisfies DatabaseDrillTrend
+    case 'drill-assertion':
+      return { query: '', op: 'true', expected: '' }
     default:
       return NO_FIXTURE
   }

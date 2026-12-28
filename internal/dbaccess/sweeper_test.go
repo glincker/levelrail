@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -166,5 +167,54 @@ func TestSweeperRetriesAfterFailureAndAfterRestart(t *testing.T) {
 	}
 	if st.rows["a"].state != "revoked" {
 		t.Fatalf("state = %s", st.rows["a"].state)
+	}
+}
+
+type orderRevoker struct {
+	fakeRevoker
+	order []string
+}
+
+func (r *orderRevoker) RevokeTemp(ctx context.Context, db, role string) error {
+	r.order = append(r.order, "temp")
+	return r.fakeRevoker.RevokeTemp(ctx, db, role)
+}
+
+func (r *orderRevoker) ExpireLogins(context.Context, time.Time) { r.order = append(r.order, "logins") }
+
+func TestSweeperExpiresLoginsAfterTempCredentials(t *testing.T) {
+	now := time.Date(2026, 10, 9, 12, 0, 0, 0, time.UTC)
+	st := newFakeSweepStore(TempCredential{ID: "a", Database: "main", Role: "tmp_a", ExpiresAt: now.Add(-time.Second)})
+	rv := &orderRevoker{}
+	sw, _ := newSweeper(st, rv, now)
+	sw.Sweep(context.Background())
+	if got := strings.Join(rv.order, ","); got != "temp,logins" {
+		t.Fatalf("order = %q, want temp,logins", got)
+	}
+}
+
+type hungRevoker struct{ fakeRevoker }
+
+func (r *hungRevoker) RevokeTemp(ctx context.Context, db, role string) error {
+	if db == "hung" {
+		<-ctx.Done()
+		return ctx.Err()
+	}
+	return r.fakeRevoker.RevokeTemp(ctx, db, role)
+}
+
+func TestSweeperGivesUpOnAHungDatabase(t *testing.T) {
+	now := time.Now()
+	due := now.Add(-time.Minute)
+	st := newFakeSweepStore(TempCredential{ID: "a", Database: "hung", Role: "lr_tmp_a", ExpiresAt: due}, TempCredential{ID: "b", Database: "main", Role: "lr_tmp_b", ExpiresAt: due})
+	s, _ := newSweeper(st, &hungRevoker{}, now)
+	s.Lease = 20 * time.Millisecond
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	if n := s.Sweep(ctx); n != 1 || ctx.Err() != nil {
+		t.Fatalf("revoked %d, ctx %v", n, ctx.Err())
+	}
+	if st.rows["a"].state != "active" || st.rows["b"].state != "revoked" {
+		t.Fatalf("states = %q %q", st.rows["a"].state, st.rows["b"].state)
 	}
 }

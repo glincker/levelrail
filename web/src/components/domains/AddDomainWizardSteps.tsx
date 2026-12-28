@@ -321,7 +321,13 @@ export function LiveStep({
             {t('addWizard.step3.addAnother')}
           </Button>
           <Button
-            render={<a href={toUrl(domain)} target="_blank" rel="noreferrer" />}
+            render={
+              <a
+                href={encodeURI(toUrl(domain))}
+                target="_blank"
+                rel="noreferrer"
+              />
+            }
             nativeButton={false}
           >
             {t('addWizard.step3.open', { domain })}

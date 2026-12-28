@@ -7,9 +7,13 @@
     "start": "next start"
   },
   "dependencies": {
-    "next": "15.5.4",
+    "next": "15.5.29",
     "react": "19.1.1",
     "react-dom": "19.1.1"
+  },
+  "overrides": {
+    "postcss": "8.5.23",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@types/node": "22.18.6",

@@ -1,0 +1,10 @@
+{
+  "title": "Receptor syslog",
+  "description": "Logs de roteadores, NAS e outros aparelhos da rede local.",
+  "keywords": "syslog roteador nas logs",
+  "on": "Ouvindo",
+  "off": "Desligado",
+  "counts": "{{received}} linhas recebidas, {{refused}} de origens não permitidas, {{limited}} acima do limite",
+  "search": "Buscar nos logs dos aparelhos",
+  "show": "Mostrar a última hora"
+}

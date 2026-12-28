@@ -1,0 +1,6 @@
+{
+  "title": "Ce dépôt contient des migrations de base de données ({{evidence}})",
+  "hint": "Enregistrée comme commande de pré-déploiement. Rien ne s'exécute avant le prochain déploiement. Répétez-la d'abord si la base contient des données.",
+  "use": "L'exécuter avant chaque déploiement",
+  "failed": "Impossible de rechercher des migrations."
+}

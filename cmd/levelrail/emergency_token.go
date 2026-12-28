@@ -67,6 +67,10 @@ func pickEmergencyOwner(ctx context.Context, db *store.DB, username string) (*st
 		if err != nil {
 			return nil, fmt.Errorf("load user %q: %w", username, err)
 		}
+		// A token never exceeds its owner, so a root token for anyone else would do nothing.
+		if !slices.Contains(u.Abilities, api.AbilityRoot) {
+			return nil, fmt.Errorf("user %q is not an admin; name an admin account or run recover-admin first", username)
+		}
 		return u, nil
 	}
 	users, err := db.ListUsers(ctx)

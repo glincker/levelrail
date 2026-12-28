@@ -1,0 +1,25 @@
+{
+  "strip": "リリース（古い順）",
+  "firstBad": "最初の不具合",
+  "live": "公開中",
+  "status": {
+    "found": "あるリリースで明らかに悪化しました",
+    "recovered": "悪化しましたが、後のリリースでは再び良好に見えます",
+    "none_worse": "明らかに悪化したリリースはありません",
+    "not_enough_data": "判断するためのデータが不足しています"
+  },
+  "verdict": {
+    "good": "良好",
+    "worse": "悪化",
+    "not_enough_data": "データ不足"
+  },
+  "rollback": {
+    "button": "{{target}}にロールバック",
+    "title": "このリリースをロールバックしますか?",
+    "consequence": "リリース{{target}}が同じ準備状態チェックを通して再デプロイされます。",
+    "confirm": "ロールバック",
+    "pending": "ロールバック中",
+    "started": "ロールバックを開始しました。",
+    "awaiting": "ロールバックは承認待ちです。"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "include": "Einbeziehen",
+  "overwrite": "Vorhandene Dateien ersetzen",
+  "retry": "Erneut versuchen",
+  "skip": "Überspringen",
+  "cancel": "Keine neuen Einträge starten",
+  "canceled_toast": "Es werden keine neuen Einträge gestartet",
+  "held": "{{app}} ist noch gestoppt: {{reason}}",
+  "stepUp": "Bestätigen Sie Ihre Identität, um die Daten dieses Servers mit Backups zu überschreiben.",
+  "hasData": "Das Volume enthält bereits Dateien",
+  "lowDisk": "Nicht genug freier Speicherplatz",
+  "skipped": "Von Ihnen ausgelassen",
+  "canceledReason": "Vor dem Start abgebrochen"
+}

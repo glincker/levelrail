@@ -74,6 +74,10 @@ provider "levelrail" {
 | `levelrail_notification_channel` | A notification destination (`notify_url` and `interactive_secret` are kept from the configuration and never read back) | channel ID |
 | `levelrail_backup_target` | A backup destination (credentials are kept from the configuration and never read back) | target ID |
 | `levelrail_stack` | A project stack and its settings; destroy forgets the stack and keeps its resources | stack name |
+| `levelrail_monitor` | An uptime monitor or heartbeat (`ping_path` is returned only on create) | monitor ID |
+| `levelrail_team` | A team; creating one needs a token that belongs to a user | team ID |
+| `levelrail_registry_credential` | A registry login (the password is never read back) | credential ID |
+| `levelrail_log_drain` | One app's log drain (target and secrets are kept from the configuration) | app name |
 
 Data sources: `levelrail_apps` lists every app with its image, port, project and domains. `levelrail_nodes` lists the fleet and needs a root token. `levelrail_app_secrets` lists the secret key names, lock and age of one app, never values. `levelrail_cron_jobs` lists every scheduled job of one app, with the path and method of http jobs. `levelrail_projects` lists every project with its id and name. `levelrail_templates` lists the service template catalog, optionally for one `category`. `levelrail_latest_deploy` returns the newest deploy of one app, or the newest with a given `status`, and sets `found` to false when there is none.
 
@@ -95,6 +99,10 @@ Gap analysis of what each resource exposes against what the REST API and the IaC
 | `levelrail_backup_target` | name, `provider_kind`, endpoint, region, bucket, host key, share, credentials, dump encryption, incremental volumes | schedules, saved connections, drills, moves |
 | `levelrail_stack` | name, project, `allow_prune`, `drift_policy`, `require_approval` | plan, apply, rollback, approvals, sync, trust, install stacks |
 | `levelrail_cron_job` | command and http jobs on an app | resource limits and heartbeat URLs |
+| `levelrail_monitor` | name, kind, interval, timeout, enabled, url, method, body text, host, port, grace | headers, expected status ranges, locations, status page links |
+| `levelrail_team` | name | members, invites, quota |
+| `levelrail_registry_credential` | name, host, user, password | cloud presets that refresh themselves |
+| `levelrail_log_drain` | type, target, enabled, header, token, index, user | resend of missed lines |
 | `levelrail_status_page` | enabled, title, description, custom domain | incidents |
 | `levelrail_status_component` | kind, target, name, order | none |
 | `levelrail_setting` | key and value of any setting that is not marked sensitive | sensitive settings (credentials), which are refused so they never reach state |

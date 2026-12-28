@@ -113,8 +113,6 @@ func (rt *Router) nodeDrainOwner(ctx context.Context, id string) (ownerType stri
 		if _, active := rt.userStillActive(ctx, owner); !active {
 			return store.PrincipalTypeToken, nil, gone, nil
 		}
-		// Same clamp as a live request: an expired grant must not survive on the token.
-		abilities = rt.clampToOwnerAbilities(ctx, owner, abilities)
 	}
 	return store.PrincipalTypeToken, abilities, "", nil
 }

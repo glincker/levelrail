@@ -99,6 +99,16 @@ func (rt *Router) attachGuardSources() {
 			MaxEntries:    rs.Limit(ctx, runtimesettings.KeyBackupAzureMaxEntries),
 		}
 	})
+	backup.SetCloudSource(func() backup.CloudSettings {
+		ctx, rs := context.Background(), rt.runtimeSettings
+		return backup.CloudSettings{
+			ChunkSize:  int64(rs.Limit(ctx, runtimesettings.KeyBackupCloudChunkSize)),
+			Request:    rs.Duration(ctx, runtimesettings.KeyBackupCloudRequestTimeout),
+			Idle:       rs.Duration(ctx, runtimesettings.KeyBackupCloudIdleTimeout),
+			MaxEntries: rs.Limit(ctx, runtimesettings.KeyBackupCloudMaxEntries),
+		}
+	})
+	backup.SetCloudTokenSaver(rt.saveCloudRefreshToken)
 	backup.SetSFTPSource(func() backup.SFTPSettings {
 		ctx, rs := context.Background(), rt.runtimeSettings
 		return backup.SFTPSettings{

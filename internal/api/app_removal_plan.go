@@ -15,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/monitor"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/startorder"
 	"github.com/glincker/levelrail/internal/statuspage"
 	"github.com/glincker/levelrail/internal/store"
@@ -599,7 +600,8 @@ func (rt *Router) removalReferences(ctx context.Context, svc store.DesiredServic
 			}
 		}
 		for _, key := range slices.Sorted(maps.Keys(other.Env)) {
-			if removalMentionsHost(other.Env[key], hosts) || sibling && removalAddresses(other.Env[key], alias) {
+			if removalMentionsHost(other.Env[key], hosts) || sibling && removalAddresses(other.Env[key], alias) ||
+				other.ProjectID == svc.ProjectID && holdsAppRef(other.Env[key], svc.Name) {
 				refs = append(refs, removalReference{App: other.Name, Kind: removalRefVariable, Detail: key})
 			}
 		}
@@ -623,6 +625,11 @@ func removalDependsOn(other store.DesiredService, name string) bool {
 		}
 	}
 	return false
+}
+
+// holdsAppRef reports whether value references app with ${apps.<app>.url} or internal_url.
+func holdsAppRef(value, app string) bool {
+	return slices.ContainsFunc(spec.AppRefPattern.FindAllStringSubmatch(value, -1), func(m []string) bool { return m[1] == app })
 }
 
 // removalMentionsHost reports whether value holds one of hosts as a whole host name.

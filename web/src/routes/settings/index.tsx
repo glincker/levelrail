@@ -40,13 +40,16 @@ const MAX_SHORTCUTS = 3
 
 interface SettingsHubSearch {
   area?: string
+  q?: string
 }
 
 export const Route = createFileRoute('/settings/')({
   component: SettingsHubPage,
-  // The open area lives in the URL, so Back returns to it.
-  validateSearch: (search: Record<string, unknown>): SettingsHubSearch =>
-    typeof search.area === 'string' ? { area: search.area } : {},
+  // The open area and the query live in the URL, so Back and links restore them.
+  validateSearch: (search: Record<string, unknown>): SettingsHubSearch => ({
+    ...(typeof search.area === 'string' ? { area: search.area } : {}),
+    ...(typeof search.q === 'string' && search.q ? { q: search.q } : {}),
+  }),
 })
 
 // Closed areas hide their pages on a phone; arrows must skip those.
@@ -62,7 +65,9 @@ function SettingsHubPage() {
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const sections = useSettingsNav()
-  const { area: openArea } = useRouteSearch({ from: '/settings/' })
+  const { area: openArea, q: urlQuery = '' } = useRouteSearch({
+    from: '/settings/',
+  })
   const recentRaw = useStoredRaw(SETTINGS_RECENT_KEY)
   const recent = useMemo(() => {
     const items = sections.flatMap((section) => section.items)
@@ -70,7 +75,25 @@ function SettingsHubPage() {
       (to) => items.find((item) => item.to === to) ?? [],
     )
   }, [recentRaw, sections])
-  const [query, setQuery] = useState('')
+  const [query, setText] = useState(urlQuery)
+  const [seenURL, setSeenURL] = useState(urlQuery)
+  // Follow the URL only when it changes from outside, not on each keystroke.
+  if (urlQuery !== seenURL) {
+    setSeenURL(urlQuery)
+    setText(urlQuery)
+  }
+  const setQuery = (value: string) => {
+    setText(value)
+    void navigate({
+      to: '/settings',
+      search: {
+        ...(openArea ? { area: openArea } : {}),
+        ...(value ? { q: value } : {}),
+      },
+      replace: true,
+      resetScroll: false,
+    })
+  }
   const q = query.trim()
   const settingHits = useSearch(
     { q: `kind:setting ${q}`, limit: 30 },
@@ -148,6 +171,7 @@ function SettingsHubPage() {
             />
             <Input
               ref={inputRef}
+              data-shortcut-search
               onKeyDown={onSearchKey}
               value={query}
               onChange={(event) => {

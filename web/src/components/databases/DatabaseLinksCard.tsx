@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DatabaseAppLogins } from './DatabaseAppLogins'
 import { DatabaseLinkChips } from './DatabaseLinkChips'
 
 export function DatabaseLinksCard({ database }: { database: string }) {
@@ -14,6 +15,7 @@ export function DatabaseLinksCard({ database }: { database: string }) {
           {t('links.description')}
         </p>
         <DatabaseLinkChips database={database} />
+        <DatabaseAppLogins database={database} />
       </CardContent>
     </Card>
   )

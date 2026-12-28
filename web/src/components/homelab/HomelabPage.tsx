@@ -17,9 +17,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { PageBanner } from '../PageBanner'
+import { OutageReport } from './OutageReport'
+import { SnmpPanel } from './SnmpPanel'
+import { ProxmoxCard } from './ProxmoxCard'
 import { StatusShape } from '../kit/StatusShape'
 import { LEVEL_STATE, type NasLevel } from '../nas/nasModel'
 import { BackupMap } from './BackupMap'
+import { DeviceConfigBackups } from './DeviceConfigBackups'
 import { buildLanes, laneSeverities } from './backupLanes'
 import { GearUnit, NasBox, ServerUnit } from './DeviceUnits'
 import {
@@ -32,6 +36,8 @@ import {
   nodeProblems,
 } from './homelabModel'
 import { NetworkDeviceDialog } from './NetworkDeviceDialog'
+import { ScanDevicesDialog } from './ScanDevicesDialog'
+import { LanAddressNotice } from '../platform/LanAddressNotice'
 import { SQUARE } from './ProblemLines'
 import { useHomelab } from './useHomelab'
 
@@ -143,27 +149,32 @@ export function HomelabPage() {
         descriptionKey="homelab:description"
         descriptionText={summary}
         action={
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button variant="outline" className={SQUARE} />}
-            >
-              <PlusGlassIcon className="size-4" aria-hidden="true" />
-              {t('add.open')}
-              <ChevronDownGlassIcon className="size-4" aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              {ADD.map((a) => (
-                <DropdownMenuLinkItem key={a.id} render={<Link to={a.to} />}>
-                  {t(`add.${a.id}`)}
-                </DropdownMenuLinkItem>
-              ))}
-              <DropdownMenuItem onClick={() => setEditing('')}>
-                {t('add.device')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex flex-wrap gap-2">
+            <ScanDevicesDialog />
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={<Button variant="outline" className={SQUARE} />}
+              >
+                <PlusGlassIcon className="size-4" aria-hidden="true" />
+                {t('add.open')}
+                <ChevronDownGlassIcon className="size-4" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {ADD.map((a) => (
+                  <DropdownMenuLinkItem key={a.id} render={<Link to={a.to} />}>
+                    {t(`add.${a.id}`)}
+                  </DropdownMenuLinkItem>
+                ))}
+                <DropdownMenuItem onClick={() => setEditing('')}>
+                  {t('add.device')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         }
       />
+
+      <LanAddressNotice />
 
       <div className="glinr-surface divide-y divide-border">
         <Shelf
@@ -247,6 +258,12 @@ export function HomelabPage() {
           ))}
         </Shelf>
       </div>
+
+      <SnmpPanel devices={devices} />
+      <OutageReport />
+      <ProxmoxCard />
+
+      <DeviceConfigBackups />
 
       <BackupMap
         totals

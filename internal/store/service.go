@@ -2,6 +2,7 @@ package store
 
 import (
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/spec"
@@ -178,7 +179,12 @@ type DatabaseEnvRef struct {
 	// Instance is the database instance id when the ref was written. Empty is a legacy ref;
 	// DanglingDatabaseInstance marks a ref whose database was force deleted.
 	Instance string `json:"instance,omitempty"`
+	// Login is the app's own database role; empty uses the database owner.
+	Login string `json:"login,omitempty"`
 }
+
+// LinkRolePasswordKey names the secret, under the database, that holds a link role's password.
+func LinkRolePasswordKey(role string) string { return "LINK_ROLE_PASSWORD_" + strings.ToUpper(role) }
 
 // DanglingDatabaseInstance never equals a real instance id, so a ref carrying it is refused.
 const DanglingDatabaseInstance = "dangling"

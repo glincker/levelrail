@@ -1,0 +1,16 @@
+{
+  "title": "Préparez votre poste de développeur",
+  "loadError": "Impossible de charger votre configuration.",
+  "done": "Fait",
+  "todo": "À faire",
+  "install": "Installer l’outil en ligne de commande",
+  "run": "Exécutez ceci",
+  "noApps": "Aucune application n’est encore partagée avec vous. Demandez à votre administrateur.",
+  "dashboard": "Aller au tableau de bord",
+  "steps": {
+    "cli": "Connectez-vous depuis votre terminal",
+    "apps": "Trouvez vos applications",
+    "preview": "Déployez votre première prévisualisation",
+    "agent": "Connectez votre agent de code"
+  }
+}

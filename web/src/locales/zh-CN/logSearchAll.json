@@ -26,7 +26,8 @@
   "source": {
     "app": "应用",
     "node": "节点（root）",
-    "hub": "中心活动（root）"
+    "hub": "中心活动（root）",
+    "syslog": "Syslog"
   },
   "export": "导出",
   "exportAs": "导出为 {{format}}",
@@ -44,5 +45,35 @@
     "ndjson": "NDJSON",
     "text": "文本"
   },
-  "searchWeek": "搜索最近 7 天"
+  "searchWeek": "搜索最近 7 天",
+  "scoped": {
+    "title": "覆盖所有来源的告警",
+    "open": "对此搜索告警",
+    "hint": "监视应用、服务器、中心活动和 syslog。仅限 root。",
+    "empty": "还没有规则。",
+    "name": "规则名称",
+    "sources": "来源",
+    "watch": "监视范围",
+    "all": "全部",
+    "app": "单个应用",
+    "project": "项目",
+    "tag": "标签",
+    "server": "服务器",
+    "device": "syslog 设备",
+    "value": "名称或 ID",
+    "count": "匹配行数",
+    "window": "时间范围",
+    "channel": "通知渠道",
+    "noChannel": "无（仅收件箱）",
+    "preview": "预览过去 24 小时",
+    "result": "匹配 {{matched}} 行。此规则本应触发 {{fires}} 次。",
+    "silent": "没有日志行的来源：{{names}}",
+    "partial": "并非所有行都已读取，数字不完整。",
+    "sourceLine": "{{source}}：{{lines}} 行中匹配 {{matched}} 行",
+    "create": "创建规则",
+    "cancel": "取消",
+    "delete": "删除",
+    "deleteRule": "删除规则 {{name}}",
+    "created": "告警规则已创建"
+  }
 }

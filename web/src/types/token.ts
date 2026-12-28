@@ -167,6 +167,7 @@ export interface TokenResource {
   client_version?: string
   // CIDRs or addresses the token may be used from; absent means any address.
   allowed_networks?: string[]
+  confirm_destructive?: boolean
   // Seeded from the dev fixtures file by a dev-mode server; never set in release builds.
   dev_fixture?: boolean
 }

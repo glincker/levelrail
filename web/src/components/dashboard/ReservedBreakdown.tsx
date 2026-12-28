@@ -43,47 +43,51 @@ export function ReservedBreakdown({
             }))}
           />
         </div>
-        <table className="w-full text-sm">
-          <caption className="sr-only">{t('fleet.reserved.breakdown')}</caption>
-          <thead className="text-left text-xs text-muted-foreground">
-            <tr>
-              <th className="py-1 font-medium">
-                {t(`fleet.reserved.by.${by}`)}
-              </th>
-              <th className="py-1 text-right font-medium">
-                {t('fleet.reserved.colReserved')}
-              </th>
-              <th className="py-1 text-right font-medium">
-                {t('fleet.reserved.colUsed')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key} className="border-t border-border/60">
-                <td className="max-w-40 truncate py-1.5">
-                  {r.key}
-                  {r.unsetCount > 0 ? (
-                    <span className="ml-1.5 text-xs text-muted-foreground">
-                      {t('fleet.reserved.unsetInGroup', {
-                        count: r.unsetCount,
-                      })}
-                    </span>
-                  ) : null}
-                </td>
-                <td className="py-1.5 text-right">
-                  <ReservedPair cores={r.cpuCores} bytes={r.memoryBytes} />
-                </td>
-                <td className="py-1.5 text-right text-muted-foreground">
-                  <ReservedPair
-                    cores={r.usedCpuCores}
-                    bytes={r.usedMemoryBytes}
-                  />
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <caption className="sr-only">
+              {t('fleet.reserved.breakdown')}
+            </caption>
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="py-1 font-medium">
+                  {t(`fleet.reserved.by.${by}`)}
+                </th>
+                <th className="py-1 text-right font-medium">
+                  {t('fleet.reserved.colReserved')}
+                </th>
+                <th className="py-1 text-right font-medium">
+                  {t('fleet.reserved.colUsed')}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.key} className="border-t border-border/60">
+                  <td className="max-w-40 truncate py-1.5">
+                    {r.key}
+                    {r.unsetCount > 0 ? (
+                      <span className="ml-1.5 text-xs text-muted-foreground">
+                        {t('fleet.reserved.unsetInGroup', {
+                          count: r.unsetCount,
+                        })}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="py-1.5 text-right">
+                    <ReservedPair cores={r.cpuCores} bytes={r.memoryBytes} />
+                  </td>
+                  <td className="py-1.5 text-right text-muted-foreground">
+                    <ReservedPair
+                      cores={r.usedCpuCores}
+                      bytes={r.usedMemoryBytes}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p className="text-xs text-muted-foreground">
           {t('fleet.reserved.pairHint')}
         </p>

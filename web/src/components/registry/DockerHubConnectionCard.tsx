@@ -23,7 +23,7 @@ import type {
 import { CopyCommand } from '../settings/CopyCommand'
 import { BrandIcon } from '../BrandIcon'
 import { clientName } from '../../lib/cliCommand'
-import { formatDateTime } from '@/lib/formatDate'
+import { formatDateTime, formatNumber } from '@/lib/formatDate'
 
 const SECONDS_PER_HOUR = 3600
 
@@ -99,8 +99,8 @@ function LimitsMeter({
           />
           <p className="text-xs text-muted-foreground">
             {t('limits.remaining', {
-              remaining: limits.remaining.toLocaleString(),
-              limit: limits.limit.toLocaleString(),
+              remaining: formatNumber(limits.remaining),
+              limit: formatNumber(limits.limit),
             })}
             {' · '}
             {t('limits.window', {

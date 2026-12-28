@@ -1,0 +1,18 @@
+{
+  "open": "Das Release finden, das es kaputt gemacht hat",
+  "close": "Schließen",
+  "intro": "Wählen Sie ein funktionierendes und ein defektes Release. Rollen Sie auf jeden Vorschlag zurück, prüfen Sie Ihre App und melden Sie, was Sie gesehen haben.",
+  "good": "Zuletzt funktionierend",
+  "bad": "Erstmals defekt gesehen",
+  "pick": "Deploy wählen",
+  "next_one": "Probieren Sie als Nächstes dieses Release. Noch {{count}} Release zu prüfen.",
+  "next_other": "Probieren Sie als Nächstes dieses Release. Noch {{count}} Releases zu prüfen.",
+  "works": "Funktioniert",
+  "broken": "Ist defekt",
+  "skip": "Nicht testbar",
+  "restart": "Neu beginnen",
+  "culprit": "Dieses Release hat es kaputt gemacht",
+  "compare": "Änderungen ansehen",
+  "suspects": "Es bleiben nur Releases, die Sie nicht testen konnten. Eines davon hat es kaputt gemacht:",
+  "failed": "Das nächste Release konnte nicht ermittelt werden"
+}

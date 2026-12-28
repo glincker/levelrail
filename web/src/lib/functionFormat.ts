@@ -1,9 +1,4 @@
-export function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`
-  return n < 1024 * 1024
-    ? `${(n / 1024).toFixed(1)} KB`
-    : `${(n / 1024 / 1024).toFixed(1)} MB`
-}
+export { formatSize as formatBytes } from './format'
 
 export function formatDuration(ms: number): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`

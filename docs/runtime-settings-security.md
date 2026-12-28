@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 312 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 313 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -460,6 +460,7 @@ description: The 312 runtime settings in the Security area, with defaults, range
 | `secrets.ref_max_path_bytes` | `512` | Longest path inside a secret reference, in bytes, from 16 to 4096. | int; value must be between 16 and 4096; seed `APP_SECRETREF_MAX_PATH` |
 | `secrets.ref_max_path_depth` | `16` | Most slash separated segments a secret reference path may have, from 1 to 64. | int; value must be between 1 and 64; seed `APP_SECRETREF_MAX_SEGMENTS` |
 | `secrets.ref_max_ref_bytes` | `1024` | Longest secret:// reference accepted, in bytes, from 64 to 8192. Longer references are rejected when written, not truncated. | int; value must be between 64 and 8192; seed `APP_SECRETREF_MAX_REF` |
+| `secrets.request_max_ttl_hours` | `168` | Most hours a link that asks someone for a secret may stay open, from 1 to 720. A request asks for 24 hours unless told otherwise. | int; value must be between 1 and 720; seed `APP_SECRET_REQUEST_MAX_TTL_HOURS` |
 | `secrets.require_ref_environments` | empty | Environment names (matched without regard to case) where secret values must come from a secret:// reference instead of a literal. What happens to a literal is set by secrets.require_ref_mode. Empty by default, so no environment is affected. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_SECRETS_REQUIRE_REF_ENVIRONMENTS` |
 | `secrets.require_ref_mode` | `off` | off ignores the rule, warn accepts literal secrets and lists them in app details and deploy results, enforce refuses new or changed literal secrets with a 422 that names the variable. Existing values are never deleted. Applies only to environments listed in secrets.require_ref_environments. Weakening it asks for confirmation. | string; must be one of [off warn enforce]; seed `APP_SECRETS_REQUIRE_REF_MODE` |
 | `secrets.reuse_min_length` | `12` | Secret values shorter than this many characters are never compared between apps. From 8 to 128. | int; value must be between 8 and 128; seed `APP_SECRETS_REUSE_MIN_LENGTH` |

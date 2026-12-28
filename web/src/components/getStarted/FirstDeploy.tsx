@@ -227,6 +227,11 @@ export function FirstDeploy({
             </h2>
           ) : null}
           {paths}
+          {createError ? (
+            <p role="alert" className="text-xs text-destructive">
+              {createError}
+            </p>
+          ) : null}
           <Suspense fallback={null}>
             <FirstRunTemplates />
           </Suspense>
@@ -248,11 +253,6 @@ export function FirstDeploy({
               <ArrowRightGlassIcon aria-hidden="true" className="size-4.5" />
             </Link>
           </p>
-          {createError ? (
-            <p role="alert" className="text-xs text-destructive">
-              {createError}
-            </p>
-          ) : null}
           {onLan ? (
             <p className="text-xs text-muted-foreground">
               {t('first.url.previewLan', { host: window.location.hostname })}

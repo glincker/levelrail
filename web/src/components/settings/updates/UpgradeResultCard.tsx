@@ -13,6 +13,18 @@ interface Props {
   onDismiss: () => void
 }
 
+// Steps that fail before anything on the host is replaced.
+const UNTOUCHED_STEPS = new Set([
+  'guard',
+  'download',
+  'verify_checksum',
+  'verify_signature',
+  'probe_binary',
+  'backup',
+  'migration_check',
+  'stop',
+])
+
 // UpgradeResultCard is the compact, persistent outcome of the last finished
 // upgrade; the stage timeline opens on demand.
 export function UpgradeResultCard({
@@ -32,6 +44,12 @@ export function UpgradeResultCard({
     reason: attempt.error || attempt.failed_step,
   }
   const warnings = attempt.steps.flatMap((s) => s.warnings ?? [])
+  // A failed rollback leaves the service in an unknown state, whichever step started it.
+  const untouched =
+    !ok &&
+    attempt.outcome !== 'rolled_back' &&
+    UNTOUCHED_STEPS.has(attempt.failed_step) &&
+    !attempt.steps.some((s) => s.name === 'rollback' && s.status === 'failed')
   let line: string
   if (ok)
     line = t(
@@ -92,10 +110,7 @@ export function UpgradeResultCard({
           })}
         </p>
       ) : null}
-      {!ok &&
-      attempt.outcome !== 'rolled_back' &&
-      !attempt.database_restored &&
-      !attempt.failure?.rollbackable ? (
+      {untouched ? (
         <p>{t('progress.untouched', { version: attempt.from_version })}</p>
       ) : null}
       {!ok && !attempt.failure ? (

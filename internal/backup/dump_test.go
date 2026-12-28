@@ -85,6 +85,10 @@ func (f *fakeExecRuntime) Exec(_ context.Context, containerID string, cmd []stri
 // reflecting the whole dump, not a partial read racing the fake's own
 // return.
 func (f *fakeExecRuntime) ExecWithInput(_ context.Context, containerID string, cmd []string, stdin io.Reader) (io.ReadCloser, error) {
+	// The database listing a SQL dump runs first: answer with a server that holds only its main database.
+	if f.err == nil && len(cmd) > 2 && strings.Contains(cmd[2], listStartMarker) {
+		return io.NopCloser(strings.NewReader("lrstart\nmain\tZGI=\t0\nlrend\n")), nil
+	}
 	f.execWithInputCalls++
 	f.callOrder = append(f.callOrder, "ExecWithInput")
 	f.gotInputContainer = containerID
@@ -166,14 +170,14 @@ func TestContainerDumper_Dump(t *testing.T) {
 			engine:      store.EngineMySQL,
 			containerID: "db-mydb",
 			content:     "mysql-dump-bytes",
-			wantCmd:     []string{"sh", "-c", `exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --routines --events "$MYSQL_DATABASE"`},
+			wantCmd:     []string{"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysqldump -uroot --routines --events "$MYSQL_DATABASE"`},
 		},
 		{
 			name:        "MongoDB",
 			engine:      store.EngineMongoDB,
 			containerID: "db-mydb",
 			content:     "mongo-dump-bytes",
-			wantCmd:     []string{"sh", "-c", `exec mongodump --archive --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin`},
+			wantCmd:     mongoDumpCmd,
 		},
 		{
 			name:        "Redis",
@@ -187,7 +191,7 @@ func TestContainerDumper_Dump(t *testing.T) {
 			engine:      store.EngineMariaDB,
 			containerID: "db-mydb",
 			content:     "mariadb-dump-bytes",
-			wantCmd:     []string{"sh", "-c", `exec mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --routines --events "$MARIADB_DATABASE"`},
+			wantCmd:     []string{"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb-dump -uroot --routines --events "$MARIADB_DATABASE"`},
 		},
 		{
 			name:        "KeyDB",

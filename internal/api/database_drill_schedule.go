@@ -146,7 +146,7 @@ func (rt *Router) handleSetDatabaseDrillSchedule(w http.ResponseWriter, r *http.
 	writeJSON(w, http.StatusOK, rt.drillScheduleResource(r.Context(), name, sc, found))
 }
 
-// handleListDatabaseDrills handles GET /api/v1/databases/{name}/drills: the kept restore drill results, newest first.
+// handleListDatabaseDrills lists the restore drills of a database.
 func (rt *Router) handleListDatabaseDrills(w http.ResponseWriter, r *http.Request) {
 	if rt.backupProtectionStore == nil {
 		writeError(w, http.StatusNotImplemented, "restore drills are not configured on this control plane")

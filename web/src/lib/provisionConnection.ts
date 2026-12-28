@@ -15,6 +15,7 @@ const ENGINE_PORTS: Record<string, { port: number; scheme: string }> = {
   keydb: { port: 6379, scheme: 'redis' },
   dragonfly: { port: 6379, scheme: 'redis' },
   nats: { port: 4222, scheme: 'nats' },
+  rabbitmq: { port: 5672, scheme: 'amqp' },
 }
 
 export function connectionFor(

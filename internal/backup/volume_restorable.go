@@ -113,6 +113,9 @@ func (r *ContainerVolumeRestorer) RestoreSQLite(ctx context.Context, volumeName,
 		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
 	}
 	defer func() { _ = r.Runtime.Remove(context.Background(), id, true) }()
+	if err := refuseHeldVolume(ctx, r.Runtime, id); err != nil {
+		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
+	}
 
 	target := path.Join(volumeMountPath, relPath)
 	staged := target + ".restore-" + suffix

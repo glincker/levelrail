@@ -577,5 +577,10 @@
     "mailFrom": "Dirección del remitente (opcional)",
     "mailFromHint": "Déjelo vacío para usar la dirección del proveedor."
   },
-  "lastTestFailed": "Falló la última prueba"
+  "lastTestFailed": "Falló la última prueba",
+  "nameDialog": {
+    "title": "Desplegar {{name}}",
+    "invalidName": "Usa solo letras minúsculas, números y guiones",
+    "cancel": "Cancelar"
+  }
 }

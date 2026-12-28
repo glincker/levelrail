@@ -27,6 +27,11 @@ const ExpiringSecretsCard = lazy(() =>
 )
 
 // Lazy: an admin-only tab must not grow the route chunk.
+const HostActionsCard = lazy(() =>
+  import('../../components/security/HostActionsCard').then((m) => ({
+    default: m.HostActionsCard,
+  })),
+)
 const HostHardeningPanel = lazy(() =>
   import('../../components/security/HostHardeningPanel').then((m) => ({
     default: m.HostHardeningPanel,
@@ -185,7 +190,10 @@ function SecurityCenterPage() {
         {isRoot ? (
           <TabsContent value="server" className="pt-4">
             <Suspense fallback={<SettingsCardSkeleton rows={3} />}>
-              <HostHardeningPanel />
+              <div className="space-y-4">
+                <HostHardeningPanel />
+                <HostActionsCard />
+              </div>
             </Suspense>
           </TabsContent>
         ) : null}

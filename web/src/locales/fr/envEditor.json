@@ -65,6 +65,12 @@
     "convert": "Convertir en secret",
     "rename": "Renommer"
   },
+  "drop": {
+    "hint": "Faites glisser un fichier d'environnement sur cette carte pour examiner ses variables avant l'enregistrement.",
+    "release": "Relâchez pour examiner les variables de ce fichier.",
+    "tooLarge": "Ce fichier est trop volumineux pour être importé.",
+    "noVariables": "Aucune variable n'a été trouvée dans ce fichier."
+  },
   "toolbar": {
     "add": "Ajouter une variable",
     "bulk": "Modifier en .env",
@@ -291,12 +297,6 @@
     "current": "Exclues actuellement :",
     "none": "Chaque variable est copiée dans les nouveaux aperçus."
   },
-  "drop": {
-    "hint": "Faites glisser un fichier d'environnement sur cette carte pour examiner ses variables avant l'enregistrement.",
-    "release": "Relâchez pour examiner les variables de ce fichier.",
-    "tooLarge": "Ce fichier est trop volumineux pour être importé.",
-    "noVariables": "Aucune variable n'a été trouvée dans ce fichier."
-  },
   "quickAdd": {
     "label": "Ajout rapide",
     "chip": "Ajouter la clé {{key}}"
@@ -320,5 +320,24 @@
     "title": "Cet environnement exige des références de secrets",
     "make": "Rendre secret",
     "makeFor": "Rendre {{key}} secret"
+  },
+  "codeScan": {
+    "title": "Variables lues par votre code",
+    "description": "Comparez le dépôt avec ce que contient cette application.",
+    "scan": "Analyser le code",
+    "scanning": "Analyse...",
+    "clean": "Le code et l'application concordent.",
+    "truncated": "Le dépôt est trop volumineux pour être analysé entièrement, les variables inutilisées ne sont pas listées.",
+    "missing": "non définie",
+    "unused": "inutilisée",
+    "value": "Valeur pour {{key}}",
+    "add": "Ajouter",
+    "remove": "Retirer"
+  },
+  "appRefs": {
+    "title": "Pointer vers une autre application",
+    "name": "Nom de la variable",
+    "target": "Choisissez une adresse d'application",
+    "add": "Ajouter"
   }
 }

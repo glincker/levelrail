@@ -11,6 +11,7 @@ const mePushPreferencesPath = "/api/v1/me/preferences/push"
 type PushPreferences struct {
 	MutedProjects []string `json:"muted_projects"`
 	MinSeverity   string   `json:"min_severity"`
+	MutedEvents   []string `json:"muted_events,omitempty"`
 }
 
 // GetPushPreferences calls GET /api/v1/me/preferences/push.

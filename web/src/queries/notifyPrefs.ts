@@ -5,6 +5,7 @@ import { useApiMutation } from './useApiMutation'
 export interface PushPreferences {
   muted_projects: string[]
   min_severity: '' | 'warning' | 'critical'
+  muted_events?: string[]
 }
 
 const URL_PATH = '/api/v1/me/preferences/push'

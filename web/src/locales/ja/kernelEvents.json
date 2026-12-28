@@ -1,0 +1,9 @@
+{
+  "title": "カーネルの障害",
+  "kind": {
+    "oom_kill": "メモリ不足による強制終了",
+    "disk_error": "ディスクエラー",
+    "read_only_remount": "ファイルシステムが読み取り専用"
+  },
+  "seen_other": "{{count}} 回検出"
+}

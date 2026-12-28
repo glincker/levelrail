@@ -203,7 +203,7 @@ type Login struct {
 // NeedsPassword reports whether the engine's connection URL carries a password that can be read back.
 func NeedsPassword(engine string) bool {
 	switch engine {
-	case "postgres", "mysql", "mariadb", "mongodb", "documentdb", "clickhouse", "nats":
+	case "postgres", "mysql", "mariadb", "mongodb", "documentdb", "clickhouse", "nats", "rabbitmq":
 		return true
 	}
 	return false
@@ -228,6 +228,9 @@ func URL(l Login) (string, bool) {
 		return pick(l.TLS, "https://", "http://") + addr, true
 	case "nats":
 		u.Scheme = pick(l.TLS, "tls", "nats")
+		return u.String(), true
+	case "rabbitmq":
+		u.Scheme = "amqp"
 		return u.String(), true
 	case "postgres":
 		u.RawQuery = pick(l.TLS, "sslmode=require", "")

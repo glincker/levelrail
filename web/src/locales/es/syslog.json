@@ -1,0 +1,10 @@
+{
+  "title": "Receptor syslog",
+  "description": "Registros de routers, NAS y otros equipos de la red local.",
+  "keywords": "syslog router nas registros",
+  "on": "Escuchando",
+  "off": "Apagado",
+  "counts": "{{received}} líneas recibidas, {{refused}} de orígenes no permitidos, {{limited}} por encima del límite",
+  "search": "Buscar en registros de equipos",
+  "show": "Ver la última hora"
+}

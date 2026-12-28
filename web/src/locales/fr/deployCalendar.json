@@ -1,0 +1,34 @@
+{
+  "title": "Calendrier des déploiements",
+  "link": "Calendrier",
+  "previous": "Précédent",
+  "today": "Aujourd'hui",
+  "next": "Suivant",
+  "month": "Mois",
+  "week": "Semaine",
+  "subscribe": "Nouveau lien iCal",
+  "feedOnce": "Ajoutez cette adresse à votre calendrier. Elle n'est affichée qu'une fois et remplace tout lien précédent :",
+  "truncated": "Trop de releases sur cette période, seules les plus récentes sont affichées.",
+  "scheduleOn": "Planifier un déploiement le {{date}}",
+  "freeze": "Gel : {{name}}",
+  "more_one": "{{count}} de plus",
+  "more_many": "{{count}} de plus",
+  "more_other": "{{count}} de plus",
+  "kind": {
+    "release": "Release",
+    "scheduled": "Planifié"
+  },
+  "schedule": {
+    "title": "Planifier un déploiement",
+    "app": "Application",
+    "pickApp": "Choisissez une application",
+    "when": "Quand",
+    "what": "Quoi déployer",
+    "image": "Image",
+    "ref": "Référence Git",
+    "past": "Choisissez une heure dans le futur.",
+    "cancel": "Annuler",
+    "submit": "Planifier",
+    "done": "Déploiement planifié"
+  }
+}

@@ -1805,18 +1805,30 @@
         "note": "Não precisa de root nem de administrador, a instalação vale só para o seu usuário.",
         "alias": "{{cliName}} é o nome curto. {{cliLongName}} também funciona."
       },
-      "point": {
-        "title": "Aponte para este servidor",
-        "body": "Defina isto uma vez por shell ou no perfil do seu shell. Todo comando fala com esse endereço e, caso contrário, usa localhost por padrão."
-      },
-      "login": {
-        "title": "Faça login",
-        "body": "Abre um código aqui para aprovar, o mesmo fluxo que gh auth login e aws sso login usam: sem chave SSH, sem porta do servidor para abrir. A aprovação exige uma sessão logada no painel, então herda o 2FA ou a passkey dessa sessão."
+      "connect": {
+        "title": "Conecte a este servidor",
+        "body": "Mostra um código para você aprovar aqui. O acesso é somente leitura; adicione --access deploy ou --access full para ter mais."
       }
     },
     "setup": {
-      "toggle": "Configurar a CLI em uma nova máquina",
+      "toggle": "Conectar um computador",
       "hint": "Já tem a CLI? Inicie o login de dispositivo por ela e aprove o código acima. Estes passos são só para uma máquina nova."
+    },
+    "connect": {
+      "title": "Conferir a identidade do servidor",
+      "summary": "Compare com o que o seu computador mostra",
+      "unset": "Nenhum endereço do painel definido, então este é o que você usa agora. Defina em Configurações, Ingress para que outros computadores tenham um fixo.",
+      "address": "Endereço",
+      "certificate": "Certificado",
+      "certFingerprint": "SHA-256 do certificado",
+      "state": {
+        "public": "Confiável publicamente",
+        "internal": "Interno, confirme a impressão digital",
+        "plain_http": "HTTP sem criptografia",
+        "unverified": "Não foi possível verificar a partir deste servidor"
+      },
+      "qrLabel": "Código QR do endereço do servidor",
+      "note": "Confira se o seu computador mostra os mesmos valores. O código QR contém apenas o endereço."
     }
   },
   "accountPage": {
@@ -1944,6 +1956,10 @@
       "new": "Nova senha",
       "confirm": "Confirmar nova senha",
       "tooShort": "A nova senha deve ter pelo menos {{min}} caracteres",
+      "tokensBody": "Estes tokens de API e de dispositivo continuam funcionando após a troca de senha. Revogue os que você não reconhece ou não precisa.",
+      "tokensRevoke": "Revogar todos",
+      "tokensKeep": "Manter",
+      "tokensRevoked": "Tokens revogados",
       "mismatch": "As senhas não coincidem",
       "changed": "Senha alterada",
       "changedBody": "Suas outras sessões foram deslogadas. Esta continua logada.",

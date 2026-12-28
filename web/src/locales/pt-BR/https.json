@@ -580,5 +580,17 @@
     "connect": "Conectar ao app por HTTPS",
     "saved": "O app agora é acessado por HTTPS.",
     "saveFailed": "Não foi possível mudar o app para HTTPS."
+  },
+  "cloudFirewall": {
+    "button": "Abrir portas no firewall da nuvem",
+    "title": "Abrir portas em {{firewall}}?",
+    "willAdd": "A entrada TCP {{ports}} de qualquer origem será adicionada em {{server}}. As regras atuais permanecem.",
+    "shared": "Este firewall vale para {{count}} recursos.",
+    "apply": "Adicionar regras",
+    "added": "Regras adicionadas. O domínio foi verificado de novo.",
+    "alreadyOpen": "O firewall da nuvem já libera as portas 80 e 443. Verifique o firewall do próprio servidor.",
+    "noServer": "Nenhuma conta de nuvem conectada tem um servidor com este endereço.",
+    "noFirewall": "Este servidor não tem firewall de nuvem. Verifique o firewall do próprio servidor.",
+    "unread": "Não foi possível ler: {{providers}}"
   }
 }

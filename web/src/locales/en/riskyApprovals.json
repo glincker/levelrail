@@ -28,7 +28,8 @@
       "deploy": "Deploy",
       "promote": "Promote",
       "delete_app": "Delete app",
-      "restore_app": "Restore app"
+      "restore_app": "Restore app",
+      "release_group": "Release group"
     },
     "emptyPendingTitle": "Nothing pending",
     "emptyPendingBody": "No deploy or promotion is waiting on approval right now.",
@@ -55,6 +56,19 @@
       "cancel": "Cancel",
       "confirm": "Reject request",
       "busy": "Rejecting..."
-    }
+    },
+    "exportCsv": "Export CSV"
+  },
+  "bulk": {
+    "select": "Select {{app}}",
+    "selected": "Selected: {{n}}",
+    "approve": "Approve selected",
+    "reject": "Reject selected",
+    "approveTitle": "Approve the selected requests?",
+    "rejectTitle": "Reject the selected requests?",
+    "body": "Each request is decided on its own, and the server checks each one.",
+    "clear": "Clear selection",
+    "done": "Done",
+    "recorded": "Recorded, waiting for more approvals"
   }
 }

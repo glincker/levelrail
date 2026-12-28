@@ -1,15 +1,15 @@
 {
   "name": "levelrail-vscode",
   "displayName": "Levelrail",
-  "description": "List apps, deploy and tail deploy logs from the editor.",
-  "version": "0.1.0",
+  "description": "Apps, env vars, deploys, rollback and previews from the editor.",
+  "version": "0.2.0",
   "private": true,
   "license": "Apache-2.0",
   "publisher": "levelrail",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Other"],
   "main": "./dist/extension.js",
-  "activationEvents": ["onView:levelrail.apps", "onCommand:levelrail.setToken"],
+  "activationEvents": ["onView:levelrail.apps"],
   "contributes": {
     "configuration": {
       "title": "Levelrail",
@@ -29,8 +29,23 @@
       { "command": "levelrail.setToken", "title": "Levelrail: Set API token" },
       { "command": "levelrail.refresh", "title": "Levelrail: Refresh apps" },
       { "command": "levelrail.deploy", "title": "Levelrail: Deploy app" },
-      { "command": "levelrail.tailLogs", "title": "Levelrail: Tail deploy logs" }
-    ]
+      { "command": "levelrail.tailLogs", "title": "Levelrail: Tail deploy logs" },
+      { "command": "levelrail.env", "title": "Levelrail: Environment variables" },
+      { "command": "levelrail.rollback", "title": "Levelrail: Roll back app" },
+      { "command": "levelrail.previews", "title": "Levelrail: List previews" },
+      { "command": "levelrail.openDashboard", "title": "Levelrail: Open in dashboard" },
+      { "command": "levelrail.failedDeploy", "title": "Levelrail: Why did the last deploy fail" }
+    ],
+    "menus": {
+      "view/item/context": [
+        { "command": "levelrail.env", "when": "view == levelrail.apps", "group": "1_app@1" },
+        { "command": "levelrail.deploy", "when": "view == levelrail.apps", "group": "1_app@2" },
+        { "command": "levelrail.rollback", "when": "view == levelrail.apps", "group": "1_app@3" },
+        { "command": "levelrail.previews", "when": "view == levelrail.apps", "group": "2_look@1" },
+        { "command": "levelrail.failedDeploy", "when": "view == levelrail.apps", "group": "2_look@2" },
+        { "command": "levelrail.openDashboard", "when": "view == levelrail.apps", "group": "2_look@3" }
+      ]
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"

@@ -1,0 +1,11 @@
+{
+  "scan": "SQLite-Datenbanken suchen",
+  "scanning": "Suche...",
+  "none": "Keine SQLite-Datenbank in diesem Volume gefunden.",
+  "safe": "{{path}} wird mit der SQLite-eigenen Sicherung kopiert.",
+  "unsafe": "Dieses Volume enthält {{path}}. Eine reine Dateikopie kann beschädigt sein.",
+  "use": "Sicher sichern",
+  "needSchedule": "Speichern Sie zuerst einen Sicherungsplan und wählen Sie dann diese Datenbank.",
+  "truncated": "Die Suche wurde vorzeitig beendet, es kann mehr geben.",
+  "failed": "Dieses Volume konnte nicht geprüft werden."
+}

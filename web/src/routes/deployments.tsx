@@ -12,6 +12,7 @@ import { DeploymentsSectionTabs } from '../components/shell/SectionTabGroups'
 import { DeploymentsPage } from '../components/deployments/DeploymentsPage'
 import { DeploymentsViewSwitch } from '../components/deployments/DeploymentsViewSwitch'
 import { PageTemplate } from '../components/shell/PageTemplate'
+import { CommitFinder } from '../components/deployments/CommitFinder'
 import { DeliveryMetricsCard } from '../components/deployments/DeliveryMetricsCard'
 import {
   DEFAULT_DELIVERY_WINDOW,
@@ -84,7 +85,12 @@ function DeploymentsRoute() {
   }
   return (
     <DeploymentsPage
-      tabs={<DeploymentsSectionTabs />}
+      tabs={
+        <>
+          <DeploymentsSectionTabs />
+          <CommitFinder />
+        </>
+      }
       viewSwitch={<DeploymentsViewSwitch previews={false} />}
       metrics={
         <DeliveryMetricsCard

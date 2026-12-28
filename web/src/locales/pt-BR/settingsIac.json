@@ -328,7 +328,8 @@
     "confirmOthers": "Isto também altera itens além de {{name}}. Aplicar também?",
     "confirmApply": "Aplicar todas as alterações",
     "previewAgain": "Pré-visualizar novamente",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "loadCurrent": "Editar o arquivo atual do app"
   },
   "iacHelp": {
     "hint": "Clique em uma chave para ver o que ela faz.",

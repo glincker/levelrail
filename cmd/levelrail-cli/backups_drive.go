@@ -40,6 +40,7 @@ func backupsDriveUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s backups drive init PATH [--replace] [flags]   mark the mounted drive at PATH and copy new backups to it
   %[1]s backups drive status [PATH] [flags]           is the drive there, and what is on it
+  %[1]s backups drive remote <status|approve|sync> [flags]   the same drive through the API
   --data-dir DIR   the server's data folder (default APP_DATA_DIR or /var/lib/levelrail-data)
 
 Run these on the server itself: they read and write PATH on this machine.
@@ -62,6 +63,8 @@ func runBackupsDriveOn(prog string, args []string, stdout, stderr io.Writer, loo
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, backupsDriveUsage(prog))
 		return exitOK
+	case "remote":
+		return runBackupsDriveRemote(prog, args[1:], stdout, stderr, lookupEnv)
 	case "init":
 		return runBackupsDriveInit(prog, args[1:], stdout, stderr, lookupEnv, device)
 	case "status":

@@ -1,0 +1,9 @@
+{
+  "title": "Novo desde o último deploy",
+  "count_one": "{{count}} linha",
+  "count_other": "{{count}} linhas",
+  "alert": "Criar alerta",
+  "mute": "Silenciar",
+  "failed": "Não foi possível silenciar",
+  "count_many": "{{count}} linhas"
+}

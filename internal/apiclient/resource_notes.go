@@ -8,6 +8,7 @@ import (
 // ResourceNotes is the description and markdown notes of an app or database.
 type ResourceNotes struct {
 	Description string `json:"description"`
+	Owner       string `json:"owner,omitempty"`
 	Notes       string `json:"notes"`
 	UpdatedBy   string `json:"updated_by,omitempty"`
 	UpdatedAt   string `json:"updated_at,omitempty"`
@@ -16,6 +17,7 @@ type ResourceNotes struct {
 // ResourceNotesUpdate is the PUT body; a nil field keeps its stored value.
 type ResourceNotesUpdate struct {
 	Description *string `json:"description,omitempty"`
+	Owner       *string `json:"owner,omitempty"`
 	Notes       *string `json:"notes,omitempty"`
 }
 

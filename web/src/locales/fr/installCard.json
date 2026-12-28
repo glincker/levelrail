@@ -1,0 +1,10 @@
+{
+  "title": "Ajouter à l'écran d'accueil",
+  "install": "Installez le tableau de bord comme application pour y accéder d'un seul geste depuis votre téléphone.",
+  "installButton": "Ajouter à l'écran d'accueil",
+  "iosSteps": "Dans Safari, touchez le bouton Partager, puis choisissez Sur l'écran d'accueil.",
+  "pushTitle": "Activer les notifications",
+  "pushHint": "Recevez les avis de déploiement et d'alerte sur ce téléphone, même lorsque le tableau de bord est fermé.",
+  "menuInstall": "Installer l'application",
+  "dismiss": "Pas maintenant"
+}

@@ -182,6 +182,7 @@ type Engine struct {
 	changes     ChangeSource
 	changesLink func(app string) string
 	actionLinks *ActionLinks
+	appContext  AppContextSource
 
 	slo         SLOPolicy
 	sloThrottle *domainHealthThrottle
@@ -1225,6 +1226,7 @@ func (e *Engine) enrichEvent(ctx context.Context, ev *Event) {
 		ev.LogLines = e.fetchRecentLogLines(ctx, ev.Rule.target())
 	}
 	e.attachChanges(ctx, ev)
+	e.attachAppContext(ctx, ev)
 }
 
 // buildEvent puts what the evaluation found into an event. It reads nothing, so it is cheap on every tick.

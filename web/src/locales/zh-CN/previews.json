@@ -1,4 +1,28 @@
 {
+  "replayLive": {
+    "button": "重放线上流量",
+    "title": "对 PR #{{number}} 重放",
+    "description": "将最近捕获的 GET 请求发送到线上应用和预览，不携带访问者的登录信息。请先为应用启动请求捕获。",
+    "run": "开始对比",
+    "summary": "{{total}} 个请求中有 {{differs}} 个不同",
+    "row": "线上 {{live}}（{{liveMs}} 毫秒），预览 {{preview}}（{{previewMs}} 毫秒）"
+  },
+  "reset": {
+    "button": "重置数据",
+    "title": "重置 PR #{{number}} 的数据？",
+    "description": "此预览自己的数据库将被删除，然后重新创建并填充。URL 和变量保持不变。生产环境不受影响。",
+    "started": "正在重置预览数据",
+    "error": "无法重置数据"
+  },
+  "queue": {
+    "title": "等待空位",
+    "entry": "{{position}}. PR #{{number}}（{{branch}}）"
+  },
+  "idleSavings": {
+    "asleep": "{{total}} 个预览中有 {{asleep}} 个在休眠。",
+    "freed": "当前已释放 {{size}} 内存。",
+    "week": "7 天内节省 {{hours}} GiB 小时。"
+  },
   "title": "预览",
   "age": "创建于",
   "extend": {

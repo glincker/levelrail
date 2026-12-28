@@ -68,6 +68,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if insecureHTTP {
 		apiclient.SetInsecureHTTP(true)
 	}
+	typedURL := *apiURLFlagP != ""
 	if !withToken {
 		*apiURLFlagP = preferLocalServer(*apiURLFlagP, prog, resolveProfile(*profileFlagP, lookupEnv), lookupEnv, stderr)
 	}
@@ -85,14 +86,16 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runAuthLoginWithToken(prog, *apiURLFlagP, *profileFlagP, stdin, stdout, stderr, lookupEnv, of, jsonOut, reauthFlag)
 	}
 
-	if !forceFlag && !reauthFlag {
+	// A token from the environment was not issued for an address typed here, so it is not tried there.
+	envToken, _ := lookupEnv(envAPIToken)
+	if !forceFlag && !reauthFlag && (!typedURL || envToken == "") {
 		if st, ok := reusableLogin(prog, *profileFlagP, *apiURLFlagP, lookupEnv); ok {
 			return reportReused(st, stdout, stderr, of)
 		}
 	}
 
 	if deviceFlag {
-		return runAuthLoginDevice(prog, *apiURLFlagP, *profileFlagP, clientNameFlag, reauthFlag, printToken, stdout, stderr, lookupEnv, of, jsonOut)
+		return runAuthLoginDevice(prog, *apiURLFlagP, *profileFlagP, clientNameFlag, "", reauthFlag, printToken, stdout, stderr, lookupEnv, of, jsonOut)
 	}
 
 	if codeFlag != "" {
@@ -148,6 +151,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err := writeCredentialsFile(prog, profile, withServerPin(credentials{APIURL: apiURL, Token: created.Token, TrustedDevice: sessionClient.trustedDevice(), TokenExpiresAt: expiryString(created.ExpiresAt)}, serverInfo)); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save credentials: %w", err))
 	}
+	defer offerProfileDefault(prog, profile, serverInfo, stderr)
 	if haveOld {
 		revokeReplaced(ctx, sessionClient, old, created.ID)
 	}

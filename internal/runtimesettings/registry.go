@@ -66,6 +66,7 @@ const (
 	KeyWebhookReplayProtection  = "security.webhook_replay_protection"
 	KeyWebhookReplayWindow      = "security.webhook_replay_window"
 	KeyWebhookSecretGrace       = "security.webhook_secret_grace"
+	KeyArchiveSourceInterval    = "deploy.archive_source_check_interval"
 	KeyAuditSensitiveReads      = "security.audit_sensitive_reads"
 	KeyBindBlockCredentialDirs  = "security.bind_block_credential_dirs"
 	KeyBindAllowedRoots         = "security.bind_allowed_roots"
@@ -142,6 +143,8 @@ type Definition struct {
 var (
 	regMu sync.RWMutex
 	reg   []Definition
+	// regKeys keeps the duplicate check constant time; it runs at every CLI start.
+	regKeys = map[string]struct{}{}
 )
 
 // Register adds a setting to the registry. It panics on a malformed or
@@ -161,11 +164,10 @@ func Register(d Definition) {
 	}
 	regMu.Lock()
 	defer regMu.Unlock()
-	for _, e := range reg {
-		if e.Key == d.Key {
-			panic("runtimesettings: duplicate key " + d.Key)
-		}
+	if _, dup := regKeys[d.Key]; dup {
+		panic("runtimesettings: duplicate key " + d.Key)
 	}
+	regKeys[d.Key] = struct{}{}
 	reg = append(reg, d)
 }
 
@@ -210,6 +212,12 @@ func init() {
 		Env: "APP_WEBHOOK_SECRET_GRACE", Apply: ApplyLive, CheckValue: durationRangeCheck(0, 168*time.Hour),
 		Title:       "Webhook secret grace period",
 		Description: "How long the previous git webhook secret stays valid after a rotation, so the provider can be updated without missed deploys. 0 turns the grace period off, the maximum is 168h.",
+	})
+	Register(Definition{
+		Key: KeyArchiveSourceInterval, Category: CategoryDeploys, Kind: KindDuration, Default: "15m",
+		Env: "APP_ARCHIVE_SOURCE_CHECK_INTERVAL", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 168*time.Hour),
+		Title:       "Release archive check interval",
+		Description: "How often apps that deploy from a release archive look for a new release. Between 1m and 168h. A change applies after the next check.",
 	})
 	Register(Definition{
 		Key: KeyAuditSensitiveReads, Category: CategorySecurity, Kind: KindBool, Default: "true",

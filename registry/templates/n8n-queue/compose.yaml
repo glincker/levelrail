@@ -6,6 +6,7 @@ services:
             N8N_ENCRYPTION_KEY: ${SERVICE_PASSWORD_64_ENCRYPTION_KEY}
             N8N_PROTOCOL: https
             WEBHOOK_URL: ${SERVICE_URL_N8N:-http://localhost:5678}
+            N8N_SECURE_COOKIE: ${SERVICE_SECURE_N8N:-false}
             EXECUTIONS_MODE: queue
             QUEUE_BULL_REDIS_HOST: redis
             QUEUE_BULL_REDIS_PASSWORD: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}

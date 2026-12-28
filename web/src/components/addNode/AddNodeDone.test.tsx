@@ -76,6 +76,12 @@ describe('AddNodeDone', () => {
     ).toBe('n1')
   })
 
+  it('does not wait on a server it cannot identify', () => {
+    render(<AddNodeDone onClose={() => undefined} />)
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.queryByText('Deploy to this server')).toBeNull()
+  })
+
   it('hides deploy without the deploy ability', () => {
     allowed = false
     nodes = [{ id: 'n1', name: 'edge-1', status: 'online' }]

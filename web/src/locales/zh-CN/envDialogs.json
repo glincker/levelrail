@@ -20,6 +20,8 @@
     "domainsNotCopied_other": "{{count}} 个域名未复制",
     "secretVars_other": "{{count}} 个密钥环境变量",
     "scheduledTasks_other": "{{count}} 个计划任务",
+    "armTasks": "在新环境中运行计划任务",
+    "armTasksHint": "未勾选时，任务以暂停状态复制。",
     "appNewName": "{{app}} 的新名称",
     "appDomains": "{{app}} 的域名",
     "domainsPlaceholder": "新域名，用逗号分隔",

@@ -25,6 +25,11 @@ export interface RuntimeOptionValues {
   pids_limit?: number
   // Absent follows the deploy.stop_first_default instance setting.
   volume_overlap?: boolean
+  stop_signal?: string
+  tty?: boolean
+  logging?: { driver?: string; max_size?: string; max_files?: number }
+  mem_reservation?: string
+  cpu_shares?: number
 }
 
 export interface RuntimeBounds {
@@ -47,6 +52,8 @@ export interface RuntimeOptionsResource {
   runtime: RuntimeOptionValues
   editable: string[]
   bounds: RuntimeBounds
+  // Set keys the app's server does not receive.
+  not_applied?: string[]
 }
 
 // RuntimeOptionsError carries the per-key messages of a 422.

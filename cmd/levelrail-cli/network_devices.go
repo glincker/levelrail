@@ -17,6 +17,9 @@ func networkDevicesUsage(prog string) string {
   %[1]s network-devices add --name N --address A --kind K [flags]       add a router, switch, access point or sensor
   %[1]s network-devices update <id> --name N --address A --kind K       replace a device's settings
   %[1]s network-devices delete <id> [flags]                             remove a device
+  %[1]s network-devices scan [--cidr R] [flags]                         find hosts with open web ports on this server's networks
+  %[1]s network-devices ports <status|open|close> [--yes] [flags]      forward web ports on the router
+  %[1]s network-devices lan-address [--apply --yes] [flags]            check whether this server's address moved
 
 Run "%[1]s network-devices <subcommand> -h" for a subcommand's own flags.
 `, prog)
@@ -28,10 +31,19 @@ func runNetworkDevices(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitUsage
 	}
 	sub := args[0]
+	if sub == "snmp" {
+		return runNetworkDeviceSNMP(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	switch sub {
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, networkDevicesUsage(prog))
 		return exitOK
+	case "ports":
+		return runNetworkPorts(prog, args[1:], stdout, stderr, lookupEnv)
+	case "lan-address":
+		return runLANAddress(prog, args[1:], stdout, stderr, lookupEnv)
+	case "scan":
+		return runNetworkDevicesScan(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list", "add", "update", "delete":
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown network-devices subcommand %q\n\n", prog, sub)

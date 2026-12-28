@@ -244,6 +244,8 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	updated, err := rt.applyPromotion(r.Context(), res, rel, image, req.IncludeEnv, rt.actorLabel(r))
 	if err != nil {
 		switch {
+		case errors.Is(err, deploy.ErrGateRefused):
+			writeError(w, http.StatusConflict, err.Error())
 		case errors.Is(err, errPromoteImageGone):
 			writeError(w, http.StatusGone, "image "+image+" is no longer in its registry; rebuild or promote another release")
 		case errors.Is(err, store.ErrDesiredImageRefused):

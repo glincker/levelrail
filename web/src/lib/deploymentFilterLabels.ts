@@ -1,5 +1,6 @@
 import type { DeploymentFilters, FilterKey } from './deploymentFilters'
 import { translateShared } from './activeLocale'
+import { formatCalendarDate } from './formatDate'
 import { statusView, triggerLabel } from './deploymentPresentation'
 
 export const FILTER_LABEL: Record<FilterKey, string> = {
@@ -51,7 +52,12 @@ export function pillsFor(f: DeploymentFilters): Pill[] {
 const DAY_AND_DST_MS = 25 * 60 * 60 * 1000
 
 function windowPill(since?: string, until?: string): Pill {
-  const day = (ms: number) => new Date(ms).toLocaleDateString()
+  const day = (ms: number) =>
+    formatCalendarDate(ms, {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    })
   const from = since ? Date.parse(since) : undefined
   const to = until ? Date.parse(until) : undefined
   let parts: [key: 'date' | 'since' | 'until', fallback: string, value: string]

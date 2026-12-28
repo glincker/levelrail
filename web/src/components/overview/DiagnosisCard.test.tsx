@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createTestQueryClient } from '../../test/testQueryClient'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
@@ -61,9 +63,11 @@ void i18n.use(initReactI18next).init({
 
 const view = (latest?: DeployAttempt) =>
   render(
-    <I18nextProvider i18n={i18n}>
-      <DiagnosisCard appName="web" latest={latest} />
-    </I18nextProvider>,
+    <QueryClientProvider client={createTestQueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <DiagnosisCard appName="web" latest={latest} />
+      </I18nextProvider>
+    </QueryClientProvider>,
   )
 
 const report = (over: Partial<StuckReport>): StuckReport => ({

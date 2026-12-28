@@ -113,6 +113,8 @@ func (rt *Router) handleVolumeCloneRestore(w http.ResponseWriter, r *http.Reques
 			rt.internalError(w, "api: volume clone restore: generate default volume name failed", err)
 			return
 		}
+	} else if !rt.checkCloneVolumeName(w, r, serviceName, volumeName, newVolumeName) {
+		return
 	}
 
 	historyID, err := randomVolumeCloneRestoreID()
@@ -135,6 +137,30 @@ func (rt *Router) handleVolumeCloneRestore(w http.ResponseWriter, r *http.Reques
 		BackupHistoryID:   req.BackupID,
 		Status:            store.BackupStatusRunning,
 	})
+}
+
+// checkCloneVolumeName writes the error and returns false unless the chosen name is legal, carries the
+// app's prefix and is unused on the app's node.
+func (rt *Router) checkCloneVolumeName(w http.ResponseWriter, r *http.Request, serviceName, volumeName, newVolumeName string) bool {
+	if _, _, ok := rt.chooseRestoreVolumeName(w, volumeRestoreToRequest{NewVolumeName: newVolumeName}, serviceName, volumeName, serviceName); !ok {
+		return false
+	}
+	if rt.backupProtection == nil || rt.execRuntime == nil {
+		writeError(w, http.StatusNotImplemented, "this control plane cannot check volume names: leave new_volume_name empty to get a generated name")
+		return false
+	}
+	svc, err := rt.apps.GetDesiredService(r.Context(), serviceName)
+	if err != nil {
+		rt.internalError(w, "api: volume clone restore: load app failed", err, slog.String("name", serviceName))
+		return false
+	}
+	nodeRuntime, err := rt.execRuntime(svc.NodeID)
+	if err != nil {
+		rt.logger.Error("api: volume clone restore: resolve node runtime failed", slog.String("error", err.Error()), slog.String("node_id", svc.NodeID))
+		writeError(w, http.StatusBadGateway, "the app's node is not currently reachable")
+		return false
+	}
+	return !rt.refuseTakenVolumeName(w, r, nodeRuntime, newVolumeName, serviceName, true)
 }
 
 func (rt *Router) handleListVolumeCloneRestores(w http.ResponseWriter, r *http.Request) {

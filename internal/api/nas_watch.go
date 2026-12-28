@@ -76,6 +76,7 @@ func (rt *Router) handleNASHistory(w http.ResponseWriter, r *http.Request) {
 // RunNASHealthWatcher polls every monitored NAS until ctx ends; the interval is read before each wait.
 func (rt *Router) RunNASHealthWatcher(ctx context.Context, notify func(context.Context, string) error) {
 	for {
+		rt.refreshApplianceItems(ctx, time.Now())
 		rt.pollNASHealth(ctx, notify)
 		wait := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyNASHealthPollInterval)
 		select {

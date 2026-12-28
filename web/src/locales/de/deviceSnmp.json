@@ -1,0 +1,18 @@
+{
+  "title": "SNMP-Werte",
+  "setup": "SNMP einrichten",
+  "edit": "SNMP-Einstellungen",
+  "setupTitle": "SNMP für {{name}}",
+  "version": "Version",
+  "community": "Community",
+  "username": "Benutzername",
+  "secret": "Authentifizierungspasswort",
+  "priv_secret": "Verschlüsselungspasswort",
+  "save": "Speichern",
+  "failed": "Speichern nicht möglich",
+  "noAnswer": "Das Gerät antwortet nicht. Adresse und Kennwörter prüfen.",
+  "summary": "Seit {{days}} Tagen aktiv, {{up}} von {{total}} Ports aktiv",
+  "unknown": "unbekannt",
+  "supplyHistory": "Niedrigster Verbrauchsmaterialstand im Zeitverlauf",
+  "tempHistory": "Höchste Temperatur im Zeitverlauf"
+}

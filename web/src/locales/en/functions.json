@@ -1,4 +1,8 @@
 {
+  "prPreviews": {
+    "title": "Pull request previews",
+    "ownKv": "Own KV store"
+  },
   "title": "Functions",
   "description": "Small handlers that cost nothing while idle. A function sleeps after a quiet period and the next request wakes it and waits for the answer.",
   "triggers": {

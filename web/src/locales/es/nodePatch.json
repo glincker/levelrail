@@ -40,7 +40,8 @@
     "rebootRequired": "Aun hace falta un reinicio.",
     "after": "Pendientes tras la ejecucion: {{total}} en total, {{security}} de seguridad",
     "output": "Salida (final)",
-    "packages": "Paquetes: {{names}}"
+    "packages": "Paquetes: {{names}}",
+    "backingUp": "Haciendo copia de las bases de datos antes de instalar."
   },
   "dialog": {
     "title": "Actualizar {{name}}",

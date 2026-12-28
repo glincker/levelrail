@@ -7,6 +7,8 @@ import "net/http"
 // AbilityWriteSensitive even though discover changes nothing.
 func (rt *Router) registerPlatformImportRoutes(mux *http.ServeMux) *importInproc {
 	ip := &importInproc{rt: rt}
+	// Lists PM2 and systemd apps on an old host over SSH; changes nothing there.
+	mux.HandleFunc("POST /api/v1/imports/processes", rt.requireAbility(AbilityWriteSensitive, rt.handleDiscoverProcesses))
 	mux.HandleFunc("POST /api/v1/imports/platform/discover", rt.requireAbility(AbilityWriteSensitive, rt.handleDiscoverPlatformImport))
 	mux.HandleFunc("POST /api/v1/imports/platform/apply", rt.requireAbility(AbilityWriteSensitive, ip.handleApplyPlatformImport))
 	// Undo deletes through the normal delete routes, which check their own abilities.

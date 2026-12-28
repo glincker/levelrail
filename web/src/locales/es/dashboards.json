@@ -41,7 +41,8 @@
       "security_findings": "Hallazgos por gravedad",
       "certs_expiring": "Certificados por caducar",
       "backup_runs": "Últimas copias de seguridad",
-      "cloud_resources": "Recursos en la nube"
+      "cloud_resources": "Recursos en la nube",
+      "saved_query": "Gráfico de consulta guardada"
     },
     "noTraffic": "No hubo peticiones en la última ventana.",
     "p95": "latencia p95",

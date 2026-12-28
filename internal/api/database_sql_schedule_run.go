@@ -427,6 +427,7 @@ func (rt *Router) executeSQLSchedule(ctx context.Context, s store.DatabaseSQLSch
 		}
 		run.Truncated = res.Truncated
 		run.Sample = sqlRunSampleJSON(res, limits.SampleRows, limits.SampleBytes)
+		rt.deliverSQLReport(ctx, s, res, limits)
 	}
 	rt.recordSQLScheduleRun(ctx, s, *run, by, stmt, res.RowCount, elapsed, slot)
 }

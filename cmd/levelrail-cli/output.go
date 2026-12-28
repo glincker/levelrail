@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -413,8 +414,12 @@ func printAppsTable(out io.Writer, apps []appResource) {
 		_, _ = fmt.Fprintln(out, emptyHint("apps", "apps create --help"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	style, unicode := outputStyler(out)
+	var table bytes.Buffer
+	tw := tabwriter.NewWriter(&table, 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSTATUS\tIMAGE\tPORT\tNODE\tENV")
+	var cells []string
+	var states []markState
 	for _, a := range apps {
 		port := fmt.Sprintf("%d", a.Port)
 		if len(a.PublishedPorts) > 0 {
@@ -428,13 +433,29 @@ func printAppsTable(out io.Writer, apps []appResource) {
 		if a.EnvDirty {
 			env = "pending restart"
 		}
-		status := "-"
+		status, state := "-", markIdle
 		if a.Status != nil && a.Status.Label != "" {
 			status = a.Status.Label
+			switch a.Status.Variant {
+			case "success":
+				state = markOK
+			case "destructive":
+				state = markFail
+			}
 		}
+		status = markText(style, unicode, state, status)
+		cells, states = append(cells, status), append(states, state)
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", a.Name, status, a.Image, port, node, env)
 	}
 	_ = tw.Flush()
+	// Painted after alignment: escape codes would count towards column width.
+	for i, line := range strings.SplitAfter(table.String(), "\n") {
+		if row := i - 1; row >= 0 && row < len(cells) && row < len(states) && row < len(apps) && len(line) > len(apps[row].Name) {
+			n := len(apps[row].Name)
+			line = line[:n] + strings.Replace(line[n:], cells[row], paintMark(style, states[row], cells[row]), 1)
+		}
+		_, _ = io.WriteString(out, line)
+	}
 }
 
 // printConditionsHuman prints an app's or database's current reconcile

@@ -39,6 +39,9 @@ type searchAuthorizer struct {
 	canSeeApp func(string) bool
 	sitesErr  error
 
+	approvalsOnce sync.Once
+	approvals     map[string]bool
+
 	sightOnce sync.Once
 	sight     incidentSight
 	sightErr  error
@@ -141,6 +144,10 @@ func (a *searchAuthorizer) Allowed(prefix, name, ability string) bool {
 	case searchPrefixMonitor:
 		// Monitors have no team owner, so a tenant sees none.
 		return !a.tenant() && authorizeResource(a.abilities, a.policies, ability, monitorsResource(a.r))
+	case searchPrefixToken:
+		return a.tokenAllowed(name)
+	case searchPrefixApproval:
+		return a.approvalAllowed(name)
 	case searchPrefixIncident:
 		return a.incidentAllowed(name, ability)
 	case searchPrefixHostAdmin:

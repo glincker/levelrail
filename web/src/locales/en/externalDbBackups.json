@@ -1,0 +1,26 @@
+{
+  "title": "Backups",
+  "description": "Dumps are taken from the server and stored on a backup target. A restore test loads one into a throwaway database. Nothing is written back to the source.",
+  "noTargets": "Add a backup target first.",
+  "target": "Backup target",
+  "schedule": "Schedule (cron)",
+  "keep": "Keep (0 keeps all)",
+  "save": "Save schedule",
+  "saved": "Backup schedule saved.",
+  "runNow": "Back up now",
+  "started": "Backup started.",
+  "remove": "Remove schedule",
+  "testRestore": "Test restore",
+  "noRuns": "No backups yet.",
+  "paused": "Paused",
+  "status": {
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
+  },
+  "test": {
+    "running": "Restore test running",
+    "passed": "Restore test passed",
+    "failed": "Restore test failed"
+  }
+}

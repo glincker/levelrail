@@ -22,6 +22,8 @@ func (rt *Router) registerImageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/images/layers", rt.requireAbility(AbilityRead, rt.handleImageLayerBreakdown))
 	mux.HandleFunc("POST /api/v1/images/verify", rt.requireAbility(AbilityWrite, rt.handleImageVerify))
 	mux.HandleFunc("POST /api/v1/images/signature-policy/validate", rt.requireAbility(AbilityWrite, rt.handleValidateImageSignaturePolicy))
+	// Loads an uploaded docker save archive. Root: it places arbitrary images on a node.
+	mux.HandleFunc("POST /api/v1/images/upload", rt.requireAbility(AbilityRoot, rt.handleUploadImage))
 	// Pre-pull an image onto a node ahead of a deploy.
 	mux.HandleFunc("POST /api/v1/images/prepull", rt.requireAbility(AbilityRoot, rt.handleImagePrepull))
 	mux.HandleFunc("POST /api/v1/images/gc", rt.requireAbility(AbilityRoot, rt.handleImageGC))

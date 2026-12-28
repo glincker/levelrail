@@ -30,6 +30,7 @@ func runAuthLoginWithToken(prog, apiURLFlag, profileFlag string, stdin io.Reader
 	if err := writeCredentialsFile(prog, profile, withServerPin(credentials{APIURL: apiURL, Token: token, TokenExpiresAt: info.ExpiresAt}, serverInfo)); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save credentials: %w", err))
 	}
+	defer offerProfileDefault(prog, profile, serverInfo, stderr)
 	result := map[string]any{"profile": profile, "api_url": apiURL, "identity": info.Name, "kind": info.Kind, "scope": info.Abilities, "saved": true}
 	if err := renderResult(stdout, of.Format, of.Query, result, func() {
 		dir, _ := configDir(prog)

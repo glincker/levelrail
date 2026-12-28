@@ -140,7 +140,7 @@ func (rt *Router) hostFirewallRequiredFor(ctx context.Context, rows []hostFirewa
 // publishedHostPortRows lists every host port an app binds directly: the
 // pinned routed port (tcp) and each published port with its own protocol.
 func (rt *Router) publishedHostPortRows(ctx context.Context) []hostFirewallPublishedPort {
-	services, err := rt.apps.ListDesiredServices(ctx)
+	services, err := rt.routeHeads(ctx)
 	if err != nil {
 		rt.logger.Warn("api: firewall: list services for published ports failed", slog.String("error", err.Error()))
 		return []hostFirewallPublishedPort{}
@@ -171,17 +171,14 @@ func (rt *Router) publishedHostPortRows(ctx context.Context) []hostFirewallPubli
 // streamFirewallPorts lists raw TCP stream ports, so enabling ufw never cuts
 // off a running app.
 func (rt *Router) streamFirewallPorts(ctx context.Context) []int {
-	services, err := rt.apps.ListDesiredServices(ctx)
+	services, err := rt.serviceMembership(ctx)
 	if err != nil {
 		return nil
 	}
 	var ports []int
+	streamsOf := rt.appStreamsLookup(ctx)
 	for _, svc := range services {
-		streams, err := rt.apps.ListAppStreamsForService(ctx, svc.Name)
-		if err != nil {
-			continue
-		}
-		for _, st := range streams {
+		for _, st := range streamsOf(svc.Name) {
 			ports = append(ports, st.HostPort)
 		}
 	}

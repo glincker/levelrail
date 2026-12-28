@@ -818,6 +818,12 @@
   },
   "buildLog": "查看构建日志",
   "k8sImport": {
+    "clusterTitle": "或从已连接的集群中选择",
+    "cluster": "集群",
+    "namespace": "命名空间",
+    "deployments": "Deployment",
+    "clusterEmpty": "此命名空间中没有可导入的 Deployment。",
+    "clusterMore": "加载更多",
     "label": "Kubernetes 清单 (YAML)",
     "file": "或选择文件",
     "preview": "预览",

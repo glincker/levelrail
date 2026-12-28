@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "Showing {{loaded}} of {{total}}",
-    "button": "Load more"
+    "button": "Load more",
+    "allLoaded": "{{count}} rows, all loaded",
+    "moreAvailable": "{{count}} loaded, more available"
   },
   "appsList": {
     "quick": {
@@ -782,7 +784,8 @@
       "more_other": "+{{count}} more",
       "region": "Notices",
       "details": "Details",
-      "detailsOf": "Details: {{title}}"
+      "detailsOf": "Details: {{title}}",
+      "stale": "Live updates are off. Last updated {{n}} s ago."
     },
     "notifications": {
       "markAllRead": "Mark all read",
@@ -1892,6 +1895,9 @@
     }
   },
   "resourceNotes": {
+    "ownerLabel": "Owner",
+    "ownerPlaceholder": "Person or team to ask",
+    "ownerValue": "Owner: {{owner}}",
     "title": "Description and notes",
     "hint": "Record the owner, purpose and runbook links. Markdown is supported.",
     "empty": "No description or notes yet.",
@@ -2188,5 +2194,17 @@
     "cancel": "Cancel",
     "confirm": "Move",
     "success": "Backup schedules moved."
+  },
+  "connectionTest": {
+    "button": "Test from app",
+    "testing": "Testing...",
+    "result": {
+      "ok": "The app can log in to the database.",
+      "dns": "The app cannot resolve the database name (DNS).",
+      "network": "The app resolves the database but cannot reach it (network).",
+      "password": "The database refused the password.",
+      "tls": "The TLS handshake failed.",
+      "unknown": "The test could not decide."
+    }
   }
 }

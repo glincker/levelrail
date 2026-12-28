@@ -69,7 +69,9 @@
     "pipeline": "流水线",
     "monitor": "可用性监控",
     "alert-rule": "告警规则",
-    "incident": "事件"
+    "incident": "事件",
+    "token": "令牌",
+    "approval": "审批"
   },
   "showAll": "显示全部 {{count}} 项",
   "loading": "搜索中...",

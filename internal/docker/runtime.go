@@ -10,7 +10,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/docker/docker/api/types/registry"
+	"github.com/moby/moby/api/types/registry"
 )
 
 // PortBinding maps one container port to a host port. In a ContainerSpec,
@@ -359,6 +359,14 @@ type ContainerSpec struct {
 	CapDrop []string
 	// AutoRemove deletes the container once it exits. Local nodes only.
 	AutoRemove bool
+	// StopSignal, Tty, OpenStdin, the memory floor and log limits are local nodes only.
+	StopSignal             string
+	Tty                    bool
+	OpenStdin              bool
+	MemoryReservationBytes int64
+	LogDriver              string
+	LogMaxSizeBytes        int64
+	LogMaxFiles            int
 	// NoNewPrivilegesOff leaves no-new-privileges off in enforce mode; set only from a gated app option.
 	NoNewPrivilegesOff bool
 }

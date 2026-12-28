@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TerminalGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { ExpiredCliCodeNotice } from './ExpiredCliCodeNotice'
 import { DeviceLoginConfirmDialog } from './attention/DeviceLoginConfirmDialog'
 import { PlatformLine } from './PlatformMark'
 import { platformFromUserAgent } from '../lib/clientPlatform'
@@ -55,14 +56,21 @@ export function DeviceAuthRequestTable({
   const deny = useDenyDeviceAuthRequest()
   const [confirming, setConfirming] = useState<DeviceAuthRequest | null>(null)
 
+  const notice = highlightUserCode ? (
+    <ExpiredCliCodeNotice code={highlightUserCode} />
+  ) : null
+
   if (requests.length === 0) {
     return (
-      <EmptyState
-        compact
-        icon={<TerminalGlassIcon className="size-5" />}
-        title={t('deviceLogin.emptyTitle')}
-        description={t('deviceLogin.emptyBody')}
-      />
+      <>
+        {notice}
+        <EmptyState
+          compact
+          icon={<TerminalGlassIcon className="size-5" />}
+          title={t('deviceLogin.emptyTitle')}
+          description={t('deviceLogin.emptyBody')}
+        />
+      </>
     )
   }
 
@@ -140,6 +148,7 @@ export function DeviceAuthRequestTable({
 
   return (
     <>
+      {notice}
       <ResponsiveTable
         rows={requests}
         columns={columns}

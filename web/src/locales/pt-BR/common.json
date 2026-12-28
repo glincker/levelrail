@@ -229,7 +229,9 @@
   },
   "loadMore": {
     "showing": "Mostrando {{loaded}} de {{total}}",
-    "button": "Carregar mais"
+    "button": "Carregar mais",
+    "allLoaded": "{{count}} linhas, todas carregadas",
+    "moreAvailable": "{{count}} carregadas, há mais"
   },
   "appsList": {
     "quick": {
@@ -790,7 +792,8 @@
       "more_other": "Mais {{count}}",
       "region": "Avisos",
       "details": "Detalhes",
-      "detailsOf": "Detalhes: {{title}}"
+      "detailsOf": "Detalhes: {{title}}",
+      "stale": "As atualizações ao vivo estão paradas. Última há {{n}} s."
     },
     "notifications": {
       "markAllRead": "Marcar todas como lidas",
@@ -1904,6 +1907,9 @@
     }
   },
   "resourceNotes": {
+    "ownerLabel": "Responsável",
+    "ownerPlaceholder": "Pessoa ou equipe de contato",
+    "ownerValue": "Responsável: {{owner}}",
     "title": "Descrição e notas",
     "hint": "Registre o proprietário, a finalidade e os links de runbook. Markdown é suportado.",
     "empty": "Nenhuma descrição ou nota ainda.",
@@ -2200,5 +2206,17 @@
     "cancel": "Cancelar",
     "confirm": "Mover",
     "success": "Agendamentos de backup movidos."
+  },
+  "connectionTest": {
+    "button": "Testar a partir do app",
+    "testing": "Testando...",
+    "result": {
+      "ok": "O app consegue entrar no banco de dados.",
+      "dns": "O app não consegue resolver o nome do banco (DNS).",
+      "network": "O app resolve o banco, mas não consegue alcançá-lo (rede).",
+      "password": "O banco de dados recusou a senha.",
+      "tls": "O handshake TLS falhou.",
+      "unknown": "O teste não chegou a uma conclusão."
+    }
   }
 }

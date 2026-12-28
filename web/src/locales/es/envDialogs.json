@@ -28,6 +28,8 @@
     "scheduledTasks_one": "{{count}} tarea programada",
     "scheduledTasks_many": "{{count}} tareas programadas",
     "scheduledTasks_other": "{{count}} tareas programadas",
+    "armTasks": "Ejecutar las tareas programadas en el nuevo entorno",
+    "armTasksHint": "Sin marcar, se copian en pausa.",
     "appNewName": "Nuevo nombre para {{app}}",
     "appDomains": "Dominios para {{app}}",
     "domainsPlaceholder": "dominios nuevos, separados por comas",

@@ -55,16 +55,16 @@ func TestInboxReadStateIsPerPrincipal(t *testing.T) {
 	if err := db.MarkInboxRead(ctx, "user:a", []string{a}); err != nil {
 		t.Fatal(err)
 	}
-	if n, _ := db.InboxUnreadCount(ctx, "user:a"); n != 1 {
+	if n, _ := db.InboxUnreadCount(ctx, "user:a", nil); n != 1 {
 		t.Fatalf("user:a unread = %d, want 1", n)
 	}
-	if n, _ := db.InboxUnreadCount(ctx, "user:b"); n != 2 {
+	if n, _ := db.InboxUnreadCount(ctx, "user:b", nil); n != 2 {
 		t.Fatalf("user:b unread = %d, want 2", n)
 	}
 	if err := db.MarkAllInboxRead(ctx, "user:a", now); err != nil {
 		t.Fatal(err)
 	}
-	if n, _ := db.InboxUnreadCount(ctx, "user:a"); n != 0 {
+	if n, _ := db.InboxUnreadCount(ctx, "user:a", nil); n != 0 {
 		t.Fatalf("after mark all, unread = %d, want 0", n)
 	}
 	later := seedHistory(t, db, now.Add(time.Minute), "web", SeverityCritical, EventFired, OutcomeSent)
@@ -134,7 +134,17 @@ func TestDigestRunnerSendsOncePerDay(t *testing.T) {
 		t.Fatal(err)
 	}
 	sender := &fakeDigestSender{}
+	seedHistory(t, db, now.Add(-time.Hour), "secret-app", SeverityCritical, EventFired, OutcomeSent)
 	r := &DigestRunner{DB: db, Sender: sender, Now: func() time.Time { return now }}
+	r.CanSee = func(context.Context, string) (func(HistoryEntry) bool, error) {
+		return nil, errors.New("lookup failed")
+	}
+	if n, err := r.RunOnce(ctx); n != 0 || err != nil || len(sender.texts) != 0 {
+		t.Fatalf("a digest went out without knowing what its reader may see: %d, %v", n, err)
+	}
+	r.CanSee = func(_ context.Context, principal string) (func(HistoryEntry) bool, error) {
+		return func(e HistoryEntry) bool { return principal == "user:a" && e.App == "web" }, nil
+	}
 	for i := 0; i < 2; i++ {
 		if _, err := r.RunOnce(ctx); err != nil {
 			t.Fatal(err)

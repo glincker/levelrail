@@ -209,3 +209,20 @@ func scanPushSubscription(scan func(dest ...any) error) (*PushSubscription, erro
 	s.LastUsedAt = last
 	return &s, nil
 }
+
+// DeletePushSubscriptionByEndpoint removes userID's own registration of endpoint.
+func (db *DB) DeletePushSubscriptionByEndpoint(ctx context.Context, endpoint, userID string) error {
+	res, err := db.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?`, endpoint, userID)
+	if err != nil {
+		return fmt.Errorf("store: delete push subscription by endpoint: %w", err)
+	}
+	return rowsAffectedOrNotFound(res, ErrPushSubscriptionNotFound, "delete push subscription for user %q", userID)
+}
+
+// DeletePushSubscriptionsForUserExcept keeps only keepEndpoint; "" removes all.
+func (db *DB) DeletePushSubscriptionsForUserExcept(ctx context.Context, userID, keepEndpoint string) error {
+	if _, err := db.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE user_id = ? AND endpoint <> ?`, userID, keepEndpoint); err != nil {
+		return fmt.Errorf("store: delete other push subscriptions for user %q: %w", userID, err)
+	}
+	return nil
+}

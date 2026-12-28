@@ -39,7 +39,8 @@ func appsRuntimeUsage(prog string) string {
   %[1]s apps runtime set <app> [--service NAME] [option flags]
 
 Container options a service may set: tmpfs, ulimits, init, stop timeout, extra
-hosts, dns, sysctls and a process limit. Changing them recreates the container.
+hosts, dns, sysctls, a process limit, stop signal, tty, log rotation, memory
+reservation and CPU shares. Changing them recreates the container.
 Options that widen access to the host are never accepted.
 
 Run "%[1]s apps runtime <subcommand> -h" for a subcommand's own flags.
@@ -73,8 +74,9 @@ func runAppsRuntimeShow(prog string, args []string, stdout, stderr io.Writer, lo
 func runAppsRuntimeSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var service, ulimits, sysctls, unset string
 	var tmpfs, hosts, dns stringList
-	var initOn, overlap bool
-	var stopTimeout, pids int
+	var stopSignal, logDriver, logMaxSize, memReservation string
+	var initOn, overlap, tty bool
+	var stopTimeout, pids, logMaxFiles, cpuShares int
 	label := "apps runtime set"
 	usage := fmt.Sprintf(`Usage:
   %s %s <app> [--service NAME] [option flags]
@@ -92,6 +94,13 @@ Flags:
   --sysctl string        key=value, comma separated, from the allowed list shown by "runtime show"
   --pids-limit int       process cap
   --volume-overlap       keep the old release running until the new one is ready (--volume-overlap=false stops it first)
+  --stop-signal string   signal that stops the container, such as SIGINT
+  --tty                  allocate a terminal (--tty=false turns it off)
+  --log-driver string    json-file or local
+  --log-max-size string  rotate logs at this size, such as 10m
+  --log-max-files int    rotated log files to keep
+  --mem-reservation string  soft memory reservation, such as 128m
+  --cpu-shares int       relative CPU weight
   --unset string         comma separated options to clear, such as tmpfs,dns
 %s`, prog, label, commonFlagsHelp)
 	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
@@ -105,6 +114,13 @@ Flags:
 		fs.StringVar(&sysctls, "sysctl", "", "sysctls")
 		fs.IntVar(&pids, "pids-limit", 0, "process cap")
 		fs.BoolVar(&overlap, "volume-overlap", false, "overlap old and new release on a volume")
+		fs.StringVar(&stopSignal, "stop-signal", "", "stop signal")
+		fs.BoolVar(&tty, "tty", false, "allocate a terminal")
+		fs.StringVar(&logDriver, "log-driver", "", "log driver")
+		fs.StringVar(&logMaxSize, "log-max-size", "", "log rotation size")
+		fs.IntVar(&logMaxFiles, "log-max-files", 0, "rotated log files")
+		fs.StringVar(&memReservation, "mem-reservation", "", "memory reservation")
+		fs.IntVar(&cpuShares, "cpu-shares", 0, "CPU shares")
 		fs.StringVar(&unset, "unset", "", "options to clear")
 	})
 	if !ok {
@@ -128,6 +144,12 @@ Flags:
 			return c.invalid("--unset: %q is not an option, use one of %s", k, strings.Join(cur.Editable, ", "))
 		}
 	}
+	logging := func() *apiclient.RuntimeLogOptions {
+		if next.Logging == nil {
+			next.Logging = &apiclient.RuntimeLogOptions{}
+		}
+		return next.Logging
+	}
 	var perr error
 	c.fs.Visit(func(f *flag.Flag) {
 		switch f.Name {
@@ -149,6 +171,20 @@ Flags:
 			next.PidsLimit = pids
 		case "volume-overlap":
 			next.VolumeOverlap = &overlap
+		case "stop-signal":
+			next.StopSignal = stopSignal
+		case "tty":
+			next.TTY = tty
+		case "log-driver":
+			logging().Driver = logDriver
+		case "log-max-size":
+			logging().MaxSize = logMaxSize
+		case "log-max-files":
+			logging().MaxFiles = logMaxFiles
+		case "mem-reservation":
+			next.MemoryReservation = memReservation
+		case "cpu-shares":
+			next.CPUShares = cpuShares
 		}
 	})
 	if perr != nil {
@@ -160,6 +196,7 @@ Flags:
 	}
 	return c.render(res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: runtime options saved, the container is recreated\n", app)
+		printRuntimeNotApplied(stdout, res.NotApplied)
 	})
 }
 
@@ -183,6 +220,16 @@ func clearRuntimeOption(o *apiclient.ServiceRuntimeOptions, key string) bool {
 		o.PidsLimit = 0
 	case "volume_overlap":
 		o.VolumeOverlap = nil
+	case "stop_signal":
+		o.StopSignal = ""
+	case "tty":
+		o.TTY = false
+	case "logging":
+		o.Logging = nil
+	case "mem_reservation":
+		o.MemoryReservation = ""
+	case "cpu_shares":
+		o.CPUShares = 0
 	default:
 		return false
 	}
@@ -223,6 +270,12 @@ func parseSysctls(s string, prev error) (map[string]string, error) {
 		out[k] = v
 	}
 	return out, nil
+}
+
+func printRuntimeNotApplied(w io.Writer, keys []string) {
+	if len(keys) > 0 {
+		_, _ = fmt.Fprintf(w, "not applied on this app's server (control plane server only): %s\n", strings.Join(keys, ", "))
+	}
 }
 
 func printRuntime(w io.Writer, res apiclient.ServiceRuntime) {
@@ -266,11 +319,21 @@ func printRuntime(w io.Writer, res apiclient.ServiceRuntime) {
 	default:
 		p("  volume overlap: off, the old release stops first")
 	}
+	p("  stop signal:   %s", noneIfEmpty(r.StopSignal))
+	p("  tty:           %t", r.TTY)
+	if l := r.Logging; l != nil {
+		p("  logging:       driver %s, max size %s, max files %d", noneIfEmpty(l.Driver), noneIfEmpty(l.MaxSize), l.MaxFiles)
+	} else {
+		p("  logging:       none")
+	}
+	p("  mem reserved:  %s", noneIfEmpty(r.MemoryReservation))
+	p("  cpu shares:    %d", r.CPUShares)
 	if r.PidsLimit > 0 {
 		p("  pids limit:    %d (at most %d)", r.PidsLimit, res.Bounds.PidsLimitMax)
 	} else {
 		p("  pids limit:    platform default (at most %d)", res.Bounds.PidsLimitMax)
 	}
+	printRuntimeNotApplied(w, res.NotApplied)
 }
 
 func noneIfEmpty(s string) string {

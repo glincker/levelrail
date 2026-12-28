@@ -303,11 +303,18 @@ func (rt *Router) handlePutBootstrapScriptLimits(w http.ResponseWriter, r *http.
 // registerBootstrapScriptRoutes registers the saved bootstrap script routes. The literal /limits
 // path wins over {id} in net/http's mux.
 func (rt *Router) registerBootstrapScriptRoutes(mux *http.ServeMux) {
+	// Lists node bootstrap scripts.
 	mux.HandleFunc("GET /api/v1/bootstrap-scripts", rt.requireAbility(AbilityRead, rt.handleListBootstrapScripts))
+	// Adds a script that runs on a new node's first boot.
 	mux.HandleFunc("POST /api/v1/bootstrap-scripts", rt.requireAbility(AbilityRoot, rt.handleCreateBootstrapScript))
+	// Size and count limits for bootstrap scripts.
 	mux.HandleFunc("GET /api/v1/bootstrap-scripts/limits", rt.requireAbility(AbilityRead, rt.handleGetBootstrapScriptLimits))
+	// Changes the bootstrap script limits, root only.
 	mux.HandleFunc("PUT /api/v1/bootstrap-scripts/limits", rt.requireAbility(AbilityRoot, rt.handlePutBootstrapScriptLimits))
+	// Reads one node bootstrap script.
 	mux.HandleFunc("GET /api/v1/bootstrap-scripts/{id}", rt.requireAbility(AbilityRoot, rt.handleGetBootstrapScript))
+	// Replaces the name and body of a bootstrap script.
 	mux.HandleFunc("PUT /api/v1/bootstrap-scripts/{id}", rt.requireAbility(AbilityRoot, rt.handleUpdateBootstrapScript))
+	// Deletes a node bootstrap script.
 	mux.HandleFunc("DELETE /api/v1/bootstrap-scripts/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteBootstrapScript))
 }

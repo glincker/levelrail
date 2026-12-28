@@ -1,0 +1,41 @@
+{
+  "title": "Serveraktionen",
+  "description": "Root-Änderungen an diesem Server. Erst Vorschau, dann bestätigen.",
+  "unavailable": "Hier nicht verfügbar: {{reason}}",
+  "loadError": "Serveraktionen konnten nicht geladen werden.",
+  "failed": "Die Änderung ist fehlgeschlagen.",
+  "done": "Fertig.",
+  "preview": "Vorschau",
+  "confirmBody": "Dies ändert den Server selbst. Laufende Apps können betroffen sein.",
+  "stepUp": "Bestätige deine Identität, um den Server zu ändern.",
+  "power": {
+    "title": "Neu starten oder herunterfahren",
+    "delay": "Verzögerung in Minuten",
+    "reboot": "Server neu starten",
+    "shutdown": "Server herunterfahren",
+    "cancel": "Abbrechen",
+    "scheduled": {
+      "reboot": "Ein Neustart ist für {{at}} geplant.",
+      "shutdown": "Ein Herunterfahren ist für {{at}} geplant."
+    },
+    "skipBackup": "Ohne die Sicherung vor Patches neu starten"
+  },
+  "ssh": {
+    "title": "SSH-Anmeldung mit Passwort",
+    "apply": "Passwortanmeldung abschalten",
+    "pending": "Öffne ein neues Terminal, melde dich mit deinem Schlüssel an und behalte dann die Änderung. Sonst wird sie automatisch zurückgenommen.",
+    "keep": "Änderung behalten",
+    "undo": "Rückgängig",
+    "applied": "Die Härtung der Passwortanmeldung ist aktiv.",
+    "keys": "Konten mit Schlüssel: {{accounts}}"
+  },
+  "docker": {
+    "configFile": "daemon.json",
+    "title": "Docker-Einstellungen",
+    "liveRestore": "Container beim Docker-Neustart weiterlaufen lassen",
+    "nofile": "Limit für offene Dateien",
+    "apply": "Einstellungen anwenden",
+    "revert": "Vorherige Einstellungen wiederherstellen",
+    "restartNeeded": "Das Dateilimit gilt nach dem nächsten Docker-Neustart."
+  }
+}

@@ -1,4 +1,7 @@
 {
+  "developerStart": {
+    "reopen": "Entwickler-Einstieg: CLI, Apps, Previews und Agent einrichten"
+  },
   "page": {
     "title": "Erste Schritte",
     "subtitle": "Der schnellste Weg von einer frischen Installation zu einer ersten App, die live, gesichert und überwacht ist.",
@@ -168,6 +171,12 @@
       "what": "Geben Sie Ihrem KI-Werkzeug ein eingeschränktes Token, damit es diesen Server lesen und helfen kann.",
       "why": "Ihr Agent erklärt Fehler und bereitet Änderungen vor, innerhalb Ihrer Grenzen.",
       "cta": "Agenten verbinden"
+    },
+    "onboarding": {
+      "title": "Onboarding abschließen",
+      "what": "Gehen Sie die kurze Einrichtung für Ihr Konto durch.",
+      "why": "Sie legt Ihre Einstellungen fest und zeigt, was dieser Server kann.",
+      "cta": "Onboarding öffnen"
     }
   },
   "chip": {

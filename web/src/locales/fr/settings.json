@@ -1783,18 +1783,30 @@
         "note": "Pas besoin de droits root ou administrateur, l'installation ne concerne que votre utilisateur.",
         "alias": "{{cliName}} est le nom court. {{cliLongName}} fonctionne aussi."
       },
-      "point": {
-        "title": "Pointez-la vers ce serveur",
-        "body": "Définissez-le une fois par session ou dans le profil de votre shell. Chaque commande s'adresse à cette adresse, sinon elle utilise localhost par défaut."
-      },
-      "login": {
-        "title": "Connectez-vous",
-        "body": "Affiche ici un code à approuver, le même flux que gh auth login et aws sso login : ni clé SSH, ni port serveur à ouvrir. L'approbation nécessite une session de tableau de bord ouverte, qui hérite donc de la double authentification ou de la clé d'accès de cette session."
+      "connect": {
+        "title": "Le connecter à ce serveur",
+        "body": "Affiche un code à approuver ici. La connexion donne un accès en lecture ; ajoutez --access deploy ou --access full pour en avoir plus."
       }
     },
     "setup": {
-      "toggle": "Configurer la CLI sur une nouvelle machine",
+      "toggle": "Connecter un ordinateur",
       "hint": "Vous avez déjà la CLI ? Lancez la connexion par appareil là-bas et approuvez le code ci-dessus. Ces étapes ne servent que pour une machine neuve."
+    },
+    "connect": {
+      "title": "Vérifier l'identité du serveur",
+      "summary": "Comparez ces valeurs avec ce qu'affiche votre ordinateur",
+      "unset": "Aucune adresse de tableau de bord n'est définie, voici donc celle que vous utilisez. Définissez-la dans Paramètres, Ingress pour en donner une durable.",
+      "address": "Adresse",
+      "certificate": "Certificat",
+      "certFingerprint": "SHA-256 du certificat",
+      "state": {
+        "public": "Reconnu publiquement",
+        "internal": "Interne, confirmez l'empreinte",
+        "plain_http": "HTTP non chiffré",
+        "unverified": "Impossible à vérifier depuis ce serveur"
+      },
+      "qrLabel": "Code QR de l'adresse du serveur",
+      "note": "Vérifiez que votre ordinateur affiche les mêmes valeurs. Le code QR ne contient que l'adresse."
     }
   },
   "accountPage": {
@@ -1922,6 +1934,10 @@
       "new": "Nouveau mot de passe",
       "confirm": "Confirmer le nouveau mot de passe",
       "tooShort": "Le nouveau mot de passe doit comporter au moins {{min}} caractères",
+      "tokensBody": "Ces jetons d'API et d'appareil restent valides après un changement de mot de passe. Révoquez ceux que vous ne reconnaissez pas ou dont vous n'avez pas besoin.",
+      "tokensRevoke": "Tout révoquer",
+      "tokensKeep": "Les conserver",
+      "tokensRevoked": "Jetons révoqués",
       "mismatch": "Les mots de passe ne correspondent pas",
       "changed": "Mot de passe modifié",
       "changedBody": "Vos autres sessions ont été déconnectées. Celle-ci reste connectée.",

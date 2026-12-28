@@ -40,6 +40,10 @@ func runTemplates(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runTemplatesShow(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy":
 		return runTemplatesDeploy(prog, args[1:], stdout, stderr, lookupEnv)
+	case "bind":
+		return runTemplatesBind(prog, args[1:], stdout, stderr, lookupEnv)
+	case "reconfigure":
+		return runTemplatesReconfigure(prog, args[1:], stdout, stderr, lookupEnv)
 	case "install":
 		return runTemplatesInstall(prog, args[1:], stdout, stderr, lookupEnv)
 	case "login":
@@ -72,6 +76,8 @@ func templatesUsage(prog string) string {
   %[1]s templates get <id> [flags]                     show one entry (built-in or custom), including its full compose.yaml
   %[1]s templates show <id> [flags]                      what a template needs (privileges, ports, secrets) and what Levelrail adds
   %[1]s templates deploy <id> [--name NAME] [flags]     deploy a template's compose.yaml as an app, built-in or custom
+  %[1]s templates bind <id> --database NAME [--name NAME]   install with its own login and database on a running database
+  %[1]s templates reconfigure <app> [--env K=V] [--domain SVC=HOST] [--dry-run]   change an installed template's settings
   %[1]s templates install <id|source/name> [--name NAME] [--env K=V] [--domain SVC=HOST]   install a manifest template with its settings (--protect schedules backups, --dry-run lists them)
   %[1]s templates login <app> [--reveal] [--key NAME] [--release]   address, health and sign-in of an installed template, and whether it is still closed for setup
   %[1]s templates import <file | -> [--id ID] [--name NAME] [--description TEXT] [flags]   save a compose file as a custom template

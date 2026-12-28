@@ -95,7 +95,7 @@ func skewSilent(args []string, stderrTTY bool, lookupEnv func(string) (string, b
 
 // skewServerURL resolves the URL the way dispatch does (env aliases, current context), so it matches the key a command recorded.
 func skewServerURL(prog string, lookupEnv func(string) (string, bool)) string {
-	lookupEnv = currentContextLookup(prog, envAliasLookup(lookupEnv))
+	lookupEnv = localProfileLookup(prog, nil, currentContextLookup(prog, envAliasLookup(lookupEnv)))
 	return strings.TrimRight(resolveAPIURL("", lookupEnv, prog, resolveProfile("", lookupEnv)), "/")
 }
 

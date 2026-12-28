@@ -92,6 +92,11 @@ type listZonesOutput struct {
 	Onboarding *apiclient.NodeOnboarding `json:"onboarding,omitempty"`
 }
 
+type testAppConnectionInput struct {
+	App    string `json:"app" jsonschema:"app name"`
+	EnvVar string `json:"env_var" jsonschema:"the connection's environment variable"`
+}
+
 func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_image_inventory",
@@ -256,6 +261,17 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 			return nil, nil, fmt.Errorf("list links of database %q: %w", in.Name, err)
 		}
 		return nil, links, nil
+	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "test_app_database_connection",
+		Description: "Log in to an app's connected database from the app's network; result is ok, dns, network, password, tls or unknown.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in testAppConnectionInput) (*mcp.CallToolResult, apiclient.AppConnectionCheck, error) {
+		out, err := client.CheckAppConnection(ctx, in.App, in.EnvVar)
+		if err != nil {
+			return nil, apiclient.AppConnectionCheck{}, fmt.Errorf("test connection %q of app %q: %w", in.EnvVar, in.App, err)
+		}
+		return nil, out, nil
 	})
 
 	addTool(server, &mcp.Tool{

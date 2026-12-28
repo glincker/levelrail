@@ -124,6 +124,8 @@ export interface GitSourceResource {
   build_command?: string
   publish_dir?: string
   static_spa?: boolean
+  build_args?: Record<string, string>
+  build_secret_names?: string[]
   resolved_build?: GitSourceResolvedBuild
   // additional_services fans one push out to sibling services under the
   // same app group (apps_group.go), keyed by the sibling's own service

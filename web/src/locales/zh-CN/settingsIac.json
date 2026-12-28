@@ -327,7 +327,8 @@
     "confirmOthers": "此操作还会更改 {{name}} 以外的内容。也要应用吗？",
     "confirmApply": "应用所有更改",
     "previewAgain": "重新预览",
-    "cancel": "取消"
+    "cancel": "取消",
+    "loadCurrent": "编辑当前应用文件"
   },
   "iacHelp": {
     "hint": "点击某个键即可查看其作用。",

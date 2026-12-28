@@ -55,6 +55,7 @@ type NodePatchRun struct {
 	IncludeAll       bool             `json:"include_all"`
 	RebootIfRequired bool             `json:"reboot_if_required"`
 	Status           string           `json:"status"`
+	Phase            string           `json:"phase,omitempty"`
 	StartedAt        time.Time        `json:"started_at"`
 	FinishedAt       *time.Time       `json:"finished_at,omitempty"`
 	Packages         []string         `json:"packages"`

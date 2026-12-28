@@ -39,7 +39,10 @@
   "credential": {
     "pihole": "Senha de aplicativo",
     "adguard": "Senha",
-    "technitium": "Token de API"
+    "technitium": "Token de API",
+    "opnsense": "Segredo da API (o usuário é a chave da API)",
+    "mikrotik": "Senha",
+    "unifi": "Chave de API"
   },
   "confirm": {
     "connect": "Conectar e adicionar os nomes",

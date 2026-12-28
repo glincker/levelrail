@@ -295,7 +295,7 @@ func (rt *Router) handleCheckAppAddresses(w http.ResponseWriter, r *http.Request
 			return
 		}
 		if allowed {
-			if allowed, err = rt.agentMayActOnApps(r, r.Pattern, svc.Name); err != nil {
+			if allowed, err = rt.agentMayActOnApps(r, AbilityRoot, r.Pattern, svc.Name); err != nil {
 				rt.internalError(w, "api: app addresses check: agent access", err, slog.String("name", svc.Name))
 				return
 			}

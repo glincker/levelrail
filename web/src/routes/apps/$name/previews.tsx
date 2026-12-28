@@ -11,6 +11,7 @@ import { PreviewEnvironmentsCard } from '../../../components/PreviewEnvironments
 import { PreviewTtlCard } from '../../../components/PreviewTtlCard'
 import { BranchDeploysCard } from '../../../components/BranchDeploysCard'
 import { DeployContextsCard } from '../../../components/DeployContextsCard'
+import { ShippedCommentToggle } from '../../../components/ShippedCommentToggle'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Policy and lifecycle forms sit below the fold, so they load on demand to keep the route chunk small.
@@ -56,6 +57,7 @@ function PreviewsSection() {
       ) : null}
       {extras ? <PreviewTtlCard /> : null}
       <BranchDeploysCard appName={target} grouped={target !== name} />
+      <ShippedCommentToggle appName={target} />
       {extras ? <DeployContextsCard appName={target} /> : null}
       {extras ? (
         <Suspense fallback={null}>

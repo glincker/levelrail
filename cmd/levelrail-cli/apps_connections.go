@@ -80,6 +80,8 @@ func runAppsConnections(prog string, args []string, stdout, stderr io.Writer, lo
 		return runAppsConnectionsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "suggest":
 		return runAppsConnectionsSuggest(prog, args[1:], stdout, stderr, lookupEnv)
+	case "test":
+		return runAppsConnectionsTest(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps connections subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, appsConnectionsUsage(prog))
@@ -91,6 +93,7 @@ func appsConnectionsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps connections list <app> [flags]      list an app's current database connections
   %[1]s apps connections suggest <app> [flags]   list managed databases this app could connect to
+  %[1]s apps connections test <app> <env-var>    log in to the database from the app's network
 
 See "%[1]s apps connect" and "%[1]s apps disconnect" to add or remove a
 connection.
@@ -178,4 +181,27 @@ func printConnectableDatabasesHuman(out io.Writer, prog string, candidates []con
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%v\t%v\t%s\n", d.Name, d.Engine, d.CrossNode, d.AlreadyConnected, strings.Join(d.ConnectedEnvVars, ","))
 	}
 	_ = tw.Flush()
+}
+
+func runAppsConnectionsTest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps connections test", "print the test result as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps connections test <app> <env-var> [flags]\n\nLogs in to the connected database from the app's own network and names\nwhat failed: dns, network, password or tls.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+	cmd := twoArgCmd{prog: prog, cmdLabel: "apps connections test", argsLabel: "an app name and an env var name"}
+	client, appName, envVar, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
+	if !ok {
+		return exitCode
+	}
+	result, err := client.CheckAppConnection(context.Background(), appName, envVar)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test %q of app %q: %w", envVar, appName, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+		_, _ = fmt.Fprintf(stdout, "database: %s\nresult:   %s (%d ms)\n", result.Database, result.Result, result.LatencyMs)
+		if result.Detail != "" {
+			_, _ = fmt.Fprintf(stdout, "detail:   %s\n", result.Detail)
+		}
+	})
 }

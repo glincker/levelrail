@@ -16,7 +16,7 @@ var ErrVolumeExistsUnsupported = errors.New("docker: this node's runtime cannot 
 // it carries. ListNamedVolumes hides volumes owned by another instance, so a
 // guard that must not mistake those for missing asks here instead.
 func (c *Client) VolumeExists(ctx context.Context, name string) (bool, error) {
-	if _, err := c.cli.VolumeInspect(ctx, name); err != nil {
+	if _, err := c.volumeInspect(ctx, name); err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return false, nil
 		}
@@ -28,7 +28,7 @@ func (c *Client) VolumeExists(ctx context.Context, name string) (bool, error) {
 // VolumeOwnedByPlatform reports whether a volume carries this platform's owner
 // or instance labels. A missing volume is not owned.
 func (c *Client) VolumeOwnedByPlatform(ctx context.Context, name string) (bool, error) {
-	v, err := c.cli.VolumeInspect(ctx, name)
+	v, err := c.volumeInspect(ctx, name)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return false, nil
@@ -46,7 +46,7 @@ type VolumeOwnerChecker interface {
 // VolumeOwnedBy reports whether this instance created the volume for owner. A
 // missing or unlabelled volume is not owned.
 func (c *Client) VolumeOwnedBy(ctx context.Context, name string, owner VolumeOwner) (bool, error) {
-	v, err := c.cli.VolumeInspect(ctx, name)
+	v, err := c.volumeInspect(ctx, name)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return false, nil

@@ -1,0 +1,8 @@
+{
+  "channelLabel": "Escalader vers le canal",
+  "channelNone": "Aucune escalade",
+  "afterLabel": "Si non lue après (minutes)",
+  "afterHint": "Envoie aussi l'alerte à ce canal si personne ne la lit à temps dans la boîte de réception.",
+  "invalidAfter": "Saisissez un nombre entier de minutes supérieur à zéro.",
+  "needBoth": "Choisissez un canal et un délai ensemble, ou videz les deux."
+}

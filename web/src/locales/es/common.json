@@ -194,7 +194,9 @@
   },
   "loadMore": {
     "showing": "Mostrando {{loaded}} de {{total}}",
-    "button": "Cargar más"
+    "button": "Cargar más",
+    "allLoaded": "{{count}} filas, todas cargadas",
+    "moreAvailable": "{{count}} cargadas, hay más"
   },
   "appsList": {
     "quick": {
@@ -597,7 +599,8 @@
       "more_other": "+{{count}} más",
       "region": "Avisos",
       "details": "Detalles",
-      "detailsOf": "Detalles: {{title}}"
+      "detailsOf": "Detalles: {{title}}",
+      "stale": "Las actualizaciones en directo están paradas. Última hace {{n}} s."
     },
     "notifications": {
       "markAllRead": "Marcar todo como leído",
@@ -1893,6 +1896,9 @@
     }
   },
   "resourceNotes": {
+    "ownerLabel": "Responsable",
+    "ownerPlaceholder": "Persona o equipo de contacto",
+    "ownerValue": "Responsable: {{owner}}",
     "title": "Descripción y notas",
     "hint": "Anota el responsable, el propósito y los enlaces a runbooks. Admite Markdown.",
     "empty": "Aún no hay descripción ni notas.",
@@ -2189,5 +2195,17 @@
     "cancel": "Cancelar",
     "confirm": "Mover",
     "success": "Programaciones de copia de seguridad movidas."
+  },
+  "connectionTest": {
+    "button": "Probar desde la app",
+    "testing": "Probando...",
+    "result": {
+      "ok": "La app puede iniciar sesión en la base de datos.",
+      "dns": "La app no puede resolver el nombre de la base de datos (DNS).",
+      "network": "La app resuelve la base de datos pero no puede alcanzarla (red).",
+      "password": "La base de datos rechazó la contraseña.",
+      "tls": "Falló el protocolo TLS.",
+      "unknown": "La prueba no pudo determinarlo."
+    }
   }
 }

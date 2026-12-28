@@ -1,0 +1,16 @@
+{
+  "title": "MQTT 与 Home Assistant",
+  "description": "发布服务器、应用、备份和 UPS 状态，Home Assistant 自动发现传感器。",
+  "keywords": "mqtt home assistant broker 传感器",
+  "on": "发布中",
+  "off": "已关闭",
+  "entities": "{{count}} 个传感器",
+  "published": "上次发布 {{when}}",
+  "password": "代理密码",
+  "passwordSet": "已设置密码，输入可替换",
+  "save": "保存",
+  "saved": "已保存",
+  "publish": "立即发布",
+  "failed": "未能完成",
+  "preview": "状态主题"
+}

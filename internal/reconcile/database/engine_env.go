@@ -11,6 +11,7 @@ var conventionalEnvPrefix = map[string]string{
 	store.EngineMemcached:   "MEMCACHED",
 	store.EngineDynamoDB:    "DYNAMODB",
 	store.EngineNATS:        "NATS",
+	store.EngineRabbitMQ:    "RABBITMQ",
 }
 
 // ConventionalEnvVar is the env var name an app conventionally reads field
@@ -42,7 +43,7 @@ func ConventionalEnvVar(engine, field string) string {
 		if store.IsRedisFamily(engine) {
 			return prefix + "_PASSWORD"
 		}
-		if engine == store.EngineNATS {
+		if engine == store.EngineNATS || engine == store.EngineRabbitMQ {
 			return prefix + "_PASSWORD"
 		}
 		return prefix + "_API_KEY"

@@ -591,6 +591,9 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 	if err != nil {
 		return fmt.Errorf("query restored database: %w", err)
 	}
+	if err := r.runAssertion(ctx, name, engine, bh.DatabaseName); err != nil {
+		return err
+	}
 	d.Files, d.Bytes, d.ContentOK = count, size(), true
 	return nil
 }

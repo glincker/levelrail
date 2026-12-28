@@ -27,6 +27,7 @@ import {
   type ActiveHandler,
 } from './TimelineMarkers'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { formatDate, formatTime } from '@/lib/formatDate'
 
 const ROW_HEIGHT = 40
 const OVERSCAN = 8
@@ -34,9 +35,9 @@ const EDGE_PCT = 6
 
 function tickLabel(tick: AxisTick, zoom: TimelineZoom, first: boolean): string {
   const d = new Date(tick.at)
-  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const time = formatTime(d, { hour: '2-digit', minute: '2-digit' })
   if (zoom === '1h') return time
-  const date = d.toLocaleDateString([], { month: 'short', day: 'numeric' })
+  const date = formatDate(d, { month: 'short', day: 'numeric' })
   if (tick.major) return date
   return first ? `${date} ${time}` : time
 }

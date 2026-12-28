@@ -14,6 +14,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/tlspin"
 )
 
 // Operation describes one OpenAPI operation.
@@ -35,6 +37,7 @@ type Client struct {
 	timeout time.Duration
 	frame   int
 	err     error
+	pin     string
 }
 
 // DefaultTimeout bounds one non-streaming call; DefaultMaxFrameBytes bounds
@@ -49,6 +52,10 @@ type Option func(*Client)
 
 // WithHTTPClient replaces the default http.Client, for timeouts or transports.
 func WithHTTPClient(h *http.Client) Option { return func(c *Client) { c.http = h } }
+
+// WithTLSFingerprint trusts only the server certificate with this SHA-256 fingerprint, for
+// an internal or self signed certificate. It replaces the client transport and needs https.
+func WithTLSFingerprint(fp string) Option { return func(c *Client) { c.pin = tlspin.Normalize(fp) } }
 
 // WithTimeout sets the per-call timeout of the default client (streams exempt).
 func WithTimeout(d time.Duration) Option { return func(c *Client) { c.timeout = d } }
@@ -70,9 +77,16 @@ func New(baseURL, token string, opts ...Option) *Client {
 	if hc.CheckRedirect == nil {
 		hc.CheckRedirect = c.checkRedirect
 	}
+	if c.pin != "" {
+		t := http.DefaultTransport.(*http.Transport).Clone()
+		t.TLSClientConfig = tlspin.Config(c.pin)
+		hc.Transport = t
+	}
 	c.http = &hc
 	if u, err := url.Parse(c.baseURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		c.err = fmt.Errorf("levelrail: base URL must be an absolute http or https URL")
+	} else if c.pin != "" && u.Scheme != "https" {
+		c.err = fmt.Errorf("levelrail: a certificate fingerprint needs an https base URL")
 	}
 	return c
 }

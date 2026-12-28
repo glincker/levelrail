@@ -97,6 +97,7 @@ func (rt *Router) StartUploadCleanup(ctx context.Context) {
 		rt.CleanupUploads(ctx)
 		rt.CleanupInlineSources(ctx)
 		rt.CleanupComposeUploads(ctx)
+		rt.renewPortMappings(ctx)
 	})
 }
 

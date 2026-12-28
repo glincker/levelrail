@@ -1,5 +1,5 @@
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { useTranslation } from 'react-i18next'
 import { GitBranchGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -30,6 +30,8 @@ import { GitSourceDeployNow } from './GitSourceDeployNow'
 import { setGitBuild } from '../queries/gitBuildSettings'
 import type { GitSourcePlanSuggestion } from '../queries/gitSourceConnect'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+
+const TestGateSuggest = lazy(() => import('./newapp/TestGateSuggest'))
 
 // Git source connect/manage card, PUT/GET/DELETE
 // /api/v1/apps/{name}/git-source (internal/api/git_sources.go): the
@@ -268,6 +270,9 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
               }}
             />
             <GitSourceDeployNow appName={app.name} branch={query.data.branch} />
+            <Suspense fallback={null}>
+              <TestGateSuggest appName={app.name} />
+            </Suspense>
           </>
         ) : null}
         {justConnected ? (

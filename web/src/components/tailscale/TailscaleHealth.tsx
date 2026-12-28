@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
 import type { TailscaleStatus } from '../../queries/tailscale'
 import { healthState, type HealthState } from './healthState'
+import { formatDate } from '@/lib/formatDate'
 
 const ADMIN = 'https://login.tailscale.com/admin'
 
@@ -136,7 +137,7 @@ export function TailscaleHealth({
       {node?.expires_soon && node.expires_at ? (
         <p className="text-sm text-tone-warning">
           {t('expires', {
-            date: new Date(node.expires_at).toLocaleDateString(),
+            date: formatDate(node.expires_at),
           })}
         </p>
       ) : null}

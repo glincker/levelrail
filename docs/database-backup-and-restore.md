@@ -54,6 +54,25 @@ levelrail-cli backups trigger main --target bkt_ax7f2j1kd --label before-schema-
 
 On the dashboard, use the target picker and **Back up now** button in the **Backups** card on a database's Overview tab. A manual backup is refused with `507` when the control plane's data directory has less than `APP_MIN_BACKUP_DISK_MB` free (default 256), because the backup history row is written there.
 
+### What a backup holds
+
+A Postgres, MySQL or MariaDB backup covers every logical database on the server, including the ones created for app logins, plus their logins and grants. There is nothing to turn on. Restore as new and recovery drills load all of them.
+
+- The databases are saved one after another, so they are not one instant in time. Use point-in-time restore when you need that.
+- If any database cannot be dumped, the whole backup fails and the error names it.
+- A login that already exists on the target keeps its current password.
+- On Postgres each extra database is loaded into a new one and swapped in, so a failed load leaves the original as it was. MySQL and MariaDB replace it directly, so tick the safety backup.
+- A backup taken before this behaviour holds the main database only. The restore dialog says so.
+- ClickHouse backups still hold the main database only.
+
+The restore dialog lists the databases with their size and login count, and you can clear the ones to leave alone. From the CLI, repeat `--database`:
+
+```sh
+levelrail-cli backups restore mydb --latest --database shop --database blog
+```
+
+The backup list API returns the same detail in `contents`, and the restore request takes `databases`.
+
 ### Export, import and clone
 
 ```bash
@@ -122,10 +141,12 @@ List past attempts with `levelrail-cli backups restores <database>`.
 ### Restore as new (non-destructive)
 
 ```bash
-levelrail-cli backups restore-as-new <database> --backup <id> --new-name <name> [--version V] [--project ID]
+levelrail-cli backups restore-as-new <database> --backup <id> --new-name <name> [--version V] [--project ID] [--all-databases]
 ```
 
 `POST /api/v1/databases/{name}/restore-as-new` creates a brand-new database and restores the backup into it, never touching the source's live data. Use it to test a migration or stand up a staging copy. The new database inherits the source's engine, and its version unless you pass `--version`. It needs `write:sensitive`, not `root`, because the worst case is an extra database you can delete like any other.
+
+When the backup holds several databases, only the main one is copied. The other databases and the logins are left out unless you pass `--all-databases` (`"all_databases": true` in the API). Branches, preview databases and app restores to another server always copy the main database only. An in-place restore of chosen databases leaves the server's logins as they are.
 
 ```text
 $ levelrail-cli backups restore-as-new main --backup bkh_p93kd7z1q --new-name main-staging

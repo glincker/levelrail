@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/mongoauth"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -22,7 +23,7 @@ type BranchDumper struct {
 }
 
 // mongoReplicaProbe prints the replica set name, empty on a standalone server.
-var mongoReplicaProbe = []string{"sh", "-c", `exec mongosh --quiet --host 127.0.0.1 --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'print(db.hello().setName || "")'`}
+var mongoReplicaProbe = []string{"sh", "-c", `exec mongosh --quiet --host 127.0.0.1 --eval '` + mongoAuthJS + `print(db.hello().setName || "")'`}
 
 // Dump returns the dump stream and its consistency label. schemaOnly is supported for the SQL engines only.
 func (d *BranchDumper) Dump(ctx context.Context, engine, containerName string, schemaOnly bool) (io.ReadCloser, string, error) {
@@ -49,9 +50,9 @@ func (d *BranchDumper) command(ctx context.Context, engine, containerName string
 		// pg_dump reads one repeatable read snapshot by itself.
 		return []string{"sh", "-c", `exec pg_dump --no-password --no-owner --no-privileges` + schema("--schema-only") + ` -U "$POSTGRES_USER" "$POSTGRES_USER"`}, ConsistencySnapshot, nil
 	case store.EngineMySQL:
-		return []string{"sh", "-c", `exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers --events` + schema("--no-data") + ` "$MYSQL_DATABASE"`}, ConsistencySnapshot, nil
+		return []string{"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysqldump -uroot --single-transaction --routines --triggers --events` + schema("--no-data") + ` "$MYSQL_DATABASE"`}, ConsistencySnapshot, nil
 	case store.EngineMariaDB:
-		return []string{"sh", "-c", `exec mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction --routines --triggers --events` + schema("--no-data") + ` "$MARIADB_DATABASE"`}, ConsistencySnapshot, nil
+		return []string{"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb-dump -uroot --single-transaction --routines --triggers --events` + schema("--no-data") + ` "$MARIADB_DATABASE"`}, ConsistencySnapshot, nil
 	}
 	if schemaOnly {
 		return nil, "", fmt.Errorf("backup: branch dump: schema only is not available for %s", engine)
@@ -60,7 +61,7 @@ func (d *BranchDumper) command(ctx context.Context, engine, containerName string
 	case store.EngineMongoDB:
 		if d.isReplicaSet(ctx, containerName) {
 			// The restore does not replay the oplog, so the copy is only as consistent as a plain dump.
-			return []string{"sh", "-c", `exec mongodump --archive --oplog --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin`}, ConsistencyBestEffort, nil
+			return []string{"sh", "-c", mongoauth.RootConfig() + `mongodump --archive --oplog ` + mongoauth.RootFlags}, ConsistencyBestEffort, nil
 		}
 		return mongoDumpCmd, ConsistencyBestEffort, nil
 	case store.EngineRedis, store.EngineValkey:
@@ -96,9 +97,9 @@ var sizeCmds = map[string]string{
 // countCmds print one number: tables for SQL engines, collections for MongoDB, keys for the Redis family.
 var countCmds = map[string]string{
 	store.EnginePostgres:  `exec psql -tA --no-password -U "$POSTGRES_USER" -c "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')"`,
-	store.EngineMySQL:     `exec mysql -N -uroot -p"$MYSQL_ROOT_PASSWORD" -e "select count(*) from information_schema.tables where table_schema='$MYSQL_DATABASE'"`,
-	store.EngineMariaDB:   `exec mariadb -N -uroot -p"$MARIADB_ROOT_PASSWORD" -e "select count(*) from information_schema.tables where table_schema='$MARIADB_DATABASE'"`,
-	store.EngineMongoDB:   `exec mongosh --quiet --host 127.0.0.1 --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'print(db.adminCommand({listDatabases:1}).databases.filter(d=>!["admin","local","config"].includes(d.name)).reduce((a,d)=>a+db.getSiblingDB(d.name).getCollectionNames().length,0))'`,
+	store.EngineMySQL:     `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql -N -uroot -e "select count(*) from information_schema.tables where table_schema='$MYSQL_DATABASE'"`,
+	store.EngineMariaDB:   `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb -N -uroot -e "select count(*) from information_schema.tables where table_schema='$MARIADB_DATABASE'"`,
+	store.EngineMongoDB:   `exec mongosh --quiet --host 127.0.0.1 --eval '` + mongoAuthJS + `print(db.adminCommand({listDatabases:1}).databases.filter(d=>!["admin","local","config"].includes(d.name)).reduce((a,d)=>a+db.getSiblingDB(d.name).getCollectionNames().length,0))'`,
 	store.EngineRedis:     redisTLSProbe + ` exec redis-cli $RTLS dbsize`,
 	store.EngineValkey:    redisTLSProbe + ` exec redis-cli $RTLS dbsize`,
 	store.EngineKeyDB:     redisTLSProbe + ` exec keydb-cli $RTLS dbsize`,

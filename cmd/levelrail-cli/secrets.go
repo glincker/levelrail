@@ -50,6 +50,8 @@ func runSecrets(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runSecretsExpiring(prog, args[1:], stdout, stderr, lookupEnv)
 	case "share":
 		return runSecretsShare(prog, args[1:], stdout, stderr, lookupEnv)
+	case "request":
+		return runSecretsRequest(prog, args[1:], stdout, stderr, lookupEnv)
 	case "reuse":
 		return runSecretsReuse(prog, args[1:], stdout, stderr, lookupEnv)
 	case "stale":
@@ -75,6 +77,7 @@ func secretsUsage(prog string) string {
   %[1]s secrets rebind [flags]
   %[1]s secrets ages <app> | stale | expiring [--days N] [flags]
   %[1]s secrets share create [--from-app APP --key KEY | --stdin] [--ttl 24h] | list | revoke ID [flags]
+  %[1]s secrets request create <app> --field KEY... [--note TEXT] [--ttl 24h] | list <app> | revoke <app> ID [flags]
   %[1]s secrets reuse [--project P] | share <group> --to project:ID | replace <group> --value-stdin [flags]
   %[1]s secrets scan [<app> | --path DIR] [flags]
   %[1]s secrets connection list|create|update|delete|test [flags]

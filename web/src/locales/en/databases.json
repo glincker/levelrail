@@ -238,6 +238,7 @@
     "trigger": "Delete",
     "title": "Delete \"{{name}}\"?",
     "description": "This stops the database and removes it from Levelrail. Its data volume and backups in your storage destination are kept, so the data can still be recovered by an operator. Apps that connect to it will lose the connection.",
+    "descriptionWithData": "This stops the database, removes it from Levelrail and destroys its data volume. Backups in your storage destination are kept. Apps that connect to it will lose the connection.",
     "inUseTitle": "Apps still use this database",
     "inUseDescription": "Delete anyway detaches these apps from the database. Restart or redeploy them afterwards.",
     "detached": "Detached from: {{apps}}.",
@@ -893,6 +894,7 @@
       "typesense": "Fast, typo-tolerant search engine with faceting and geo search.",
       "memcached": "Plain in-memory cache for sessions and query results. Nothing is kept on disk.",
       "nats": "Message broker with durable streams. Password protected.",
+      "rabbitmq": "Message queue (AMQP). Password protected.",
       "documentdb": "Open source document database on PostgreSQL, compatible with the MongoDB protocol."
     },
     "chips": {
@@ -1138,6 +1140,14 @@
     "title": "Backups",
     "body": "Backups are not available for {{engine}}: it keeps everything in memory and nothing on disk, so there is no data to back up.",
     "hint": "A restart, upgrade or move starts it with an empty cache. Keep anything you cannot lose in a database that has backups."
+  },
+  "appLogin": {
+    "title": "App logins",
+    "hint": "Give an app its own database login instead of the owner. It cannot change the schema, so keep migrations on the owner.",
+    "owner": "Owner login",
+    "use": "Use its own login",
+    "undo": "Use the owner again",
+    "failed": "Could not change the database login"
   },
   "links": {
     "title": "Connected apps",

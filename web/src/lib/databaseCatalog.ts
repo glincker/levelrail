@@ -94,6 +94,7 @@ const ENGINE_TRAITS: Record<string, EngineTraits> = {
   clickhouse: { family: 'analytics', port: 8123, compat: null },
   memcached: { family: 'keyvalue', port: 11211, compat: null, backup: 'none' },
   nats: { family: 'other', port: 4222, compat: null, backup: 'snapshot' },
+  rabbitmq: { family: 'other', port: 5672, compat: null, backup: 'snapshot' },
   meilisearch: {
     family: 'search',
     port: 7700,
@@ -130,6 +131,7 @@ const ENV_PREFIX: Readonly<Record<string, string>> = {
   memcached: 'MEMCACHED',
   dynamodb: 'DYNAMODB',
   nats: 'NATS',
+  rabbitmq: 'RABBITMQ',
 }
 
 export function expectedEnvVar(engine: string, field: string): string {
@@ -141,7 +143,7 @@ export function expectedEnvVar(engine: string, field: string): string {
     return `${prefix}_URL`
   }
   if (field === 'password') {
-    const password = ['REDIS', 'VALKEY', 'NATS'].includes(prefix)
+    const password = ['REDIS', 'VALKEY', 'NATS', 'RABBITMQ'].includes(prefix)
     return `${prefix}_${password ? 'PASSWORD' : 'API_KEY'}`
   }
   return `${prefix}_${field === 'username' ? 'USER' : field.toUpperCase()}`

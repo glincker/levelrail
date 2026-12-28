@@ -42,7 +42,8 @@
     "rebootRequired": "Ainda é necessária uma reinicialização.",
     "after": "Pendentes após a execução: {{total}} no total, {{security}} de segurança",
     "output": "Saída (final)",
-    "packages": "Pacotes: {{names}}"
+    "packages": "Pacotes: {{names}}",
+    "backingUp": "Fazendo backup dos bancos de dados antes da instalação."
   },
   "dialog": {
     "title": "Atualizar {{name}}",

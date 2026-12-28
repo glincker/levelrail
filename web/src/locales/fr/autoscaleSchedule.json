@@ -1,0 +1,23 @@
+{
+  "title": "Minimums planifiés",
+  "help": "Augmentez le nombre minimal de réplicas pendant une plage horaire, par exemple en semaine de 08:00 à 20:00. En dehors de toute plage, le minimum de base s'applique de nouveau.",
+  "add": "Ajouter une plage",
+  "remove": "Retirer la plage {{n}}",
+  "window": "Plage {{n}}",
+  "days": "Jours",
+  "start": "De",
+  "end": "À",
+  "timezone": "Fuseau horaire",
+  "timezoneHelp": "Un nom comme Europe/Berlin. Vide signifie UTC.",
+  "min": "Minimum pendant la plage",
+  "day": {
+    "mon": "Lun",
+    "tue": "Mar",
+    "wed": "Mer",
+    "thu": "Jeu",
+    "fri": "Ven",
+    "sat": "Sam",
+    "sun": "Dim"
+  },
+  "error": "Vérifiez les plages : utilisez des heures comme 08:00, un début et une fin différents, un fuseau horaire connu et un minimum inférieur ou égal au maximum."
+}

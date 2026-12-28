@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/hostactions"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
@@ -59,13 +60,15 @@ type nodePatchCounts struct {
 }
 
 type nodePatchRun struct {
-	ID               string           `json:"id"`
-	NodeID           string           `json:"node_id"`
-	Actor            string           `json:"actor"`
-	Manager          string           `json:"manager"`
-	IncludeAll       bool             `json:"include_all"`
-	RebootIfRequired bool             `json:"reboot_if_required"`
-	Status           string           `json:"status"`
+	ID               string `json:"id"`
+	NodeID           string `json:"node_id"`
+	Actor            string `json:"actor"`
+	Manager          string `json:"manager"`
+	IncludeAll       bool   `json:"include_all"`
+	RebootIfRequired bool   `json:"reboot_if_required"`
+	Status           string `json:"status"`
+	// Phase is "backup" while the safety backups run ahead of the install.
+	Phase            string           `json:"phase,omitempty"`
 	StartedAt        time.Time        `json:"started_at"`
 	FinishedAt       *time.Time       `json:"finished_at,omitempty"`
 	Packages         []string         `json:"packages"`
@@ -282,6 +285,10 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := rt.patcher()
+	// A remote apply answers only once it has started, so its backups still run first.
+	if node != nil && !rt.patchSafetyBackup(w, r, p, id, req.PreviewID) {
+		return
+	}
 	before := rt.patchAppsBefore(r.Context(), id)
 	if node != nil {
 		rec := &patchBatchRecorder{header: http.Header{}, status: http.StatusOK}
@@ -378,6 +385,13 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 		RebootIfRequired: req.RebootIfRequired, Status: patchRunRunning, StartedAt: time.Now(),
 		Packages: patchNames(plan.Packages), Held: patchNames(plan.Held),
 		AppsBefore: before, AppsChecking: len(before) > 0}
+	backup, ok := rt.patchSafetyWanted(w, r, id)
+	if !ok {
+		return
+	}
+	if backup {
+		run.Phase = patchPhaseBackup
+	}
 	p.record(run, rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyNodesPatchRunHistory))
 	rt.auditNodePatch(r, run, "start")
 	started = true
@@ -386,6 +400,16 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 	// By value: the goroutine reassigns run while the response below still reads it.
 	go func(run nodePatchRun) {
 		defer p.release(id)
+		if backup && !rt.backupBeforePatchRun(bg, p, &run) {
+			rt.saveNodePatchAudit(bg, actor, "", "", run, "finish")
+			if p.done != nil {
+				p.done <- run.ID
+			}
+			return
+		}
+		if len(before) > 0 {
+			go rt.watchPatchApps(bg, p, id, run.ID, before)
+		}
 		var late <-chan patchInstallResult
 		run, late = rt.executePatchRun(bg, p, run, plan)
 		rt.saveNodePatchAudit(bg, actor, "", "", run, "finish")
@@ -396,9 +420,6 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 			p.done <- run.ID
 		}
 	}(run)
-	if len(before) > 0 {
-		go rt.watchPatchApps(bg, p, id, run.ID, before)
-	}
 	writeJSON(w, http.StatusAccepted, run)
 }
 
@@ -619,6 +640,14 @@ func (rt *Router) executePatchRun(ctx context.Context, p *nodePatcher, run nodeP
 func (rt *Router) maybeRebootAfterPatch(ctx context.Context, p *nodePatcher, run *nodePatchRun) {
 	if !run.RebootIfRequired {
 		run.RebootNote = "a reboot is required to finish this update; drain the node, then apply again with reboot_if_required or reboot it yourself"
+		return
+	}
+	if hostactions.SSHPending(rt.sec.actions) {
+		run.RebootNote = "reboot skipped: an SSH change is waiting to be confirmed; confirm or undo it, then reboot"
+		return
+	}
+	if !rebootAllowed(ctx) {
+		run.RebootNote = "reboot skipped: the update window closed; reboot it yourself or in the next window"
 		return
 	}
 	n, err := rt.patchWorkloadCount(ctx, run.NodeID)

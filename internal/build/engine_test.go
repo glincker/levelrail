@@ -5,19 +5,22 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/docker/docker/api/types"
+	"github.com/moby/moby/api/types/system"
+	dockerclient "github.com/moby/moby/client"
 )
 
 type fakeEngine struct {
-	v   types.Version
+	v   dockerclient.ServerVersionResult
 	err error
 }
 
-func (f fakeEngine) ServerVersion(context.Context) (types.Version, error) { return f.v, f.err }
+func (f fakeEngine) ServerVersion(context.Context, dockerclient.ServerVersionOptions) (dockerclient.ServerVersionResult, error) {
+	return f.v, f.err
+}
 
 func TestCheckEngine(t *testing.T) {
-	podman := types.Version{Components: []types.ComponentVersion{{Name: "Podman Engine"}}}
-	docker := types.Version{Components: []types.ComponentVersion{{Name: "Engine"}}}
+	podman := dockerclient.ServerVersionResult{Components: []system.ComponentVersion{{Name: "Podman Engine"}}}
+	docker := dockerclient.ServerVersionResult{Components: []system.ComponentVersion{{Name: "Engine"}}}
 	tests := []struct {
 		name string
 		eng  fakeEngine

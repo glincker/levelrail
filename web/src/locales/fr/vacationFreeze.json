@@ -1,0 +1,16 @@
+{
+  "title": "Gel pendant les congés",
+  "description": "Un seul interrupteur qui suspend les déploiements automatiques, les tâches planifiées et la reprise des déploiements retenus pendant un nombre de jours, puis se lève seul.",
+  "switchLabel": "Suspendre les déploiements et les tâches planifiées",
+  "days": "Jours",
+  "reason": "Motif (facultatif)",
+  "reasonPlaceholder": "Absent jusqu'à lundi",
+  "daysInvalid": "Saisissez un nombre entier de jours.",
+  "on": "Le gel des congés est actif.",
+  "off": "Gel des congés levé.",
+  "rootOnly": "Seuls les administrateurs de l'instance peuvent modifier le gel des congés.",
+  "active_one": "Gel des congés jusqu'au {{until}} (1 jour restant)",
+  "active_many": "Gel des congés jusqu'au {{until}} ({{count}} jours restants)",
+  "active_other": "Gel des congés jusqu'au {{until}} ({{count}} jours restants)",
+  "details": "Détails"
+}

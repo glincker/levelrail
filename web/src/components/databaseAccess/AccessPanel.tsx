@@ -12,7 +12,14 @@ import { KV_ENGINES } from '../dbviewer/engines'
 import { UsersCard } from './UsersCard'
 import { WhoCanAccessCard } from './WhoCanAccessCard'
 
-const USER_ENGINES = new Set(['postgres'])
+const USER_ENGINES = new Set([
+  'postgres',
+  'mysql',
+  'mariadb',
+  'mongodb',
+  'redis',
+  'valkey',
+])
 
 // Which "no roles" copy applies, so each engine says what protects it instead.
 function noRolesVariant(engine: string): 'keyvalue' | 'memcached' | 'other' {
@@ -79,7 +86,11 @@ export function AccessPanel({ databaseName }: { databaseName: string }) {
             databaseName={databaseName}
             onCredential={setCredential}
           />
-          <UsersCard databaseName={databaseName} onCredential={setCredential} />
+          <UsersCard
+            databaseName={databaseName}
+            engine={database.engine}
+            onCredential={setCredential}
+          />
         </>
       )}
       <WhoCanAccessCard databaseName={databaseName} />

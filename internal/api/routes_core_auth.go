@@ -95,6 +95,7 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/settings/push-subscriptions/vapid-public-key", rt.requireAuth(rt.handleGetPushVAPIDPublicKey))
 	mux.HandleFunc("GET /api/v1/settings/push-subscriptions", rt.requireAuth(rt.handleListPushSubscriptions))
 	mux.HandleFunc("POST /api/v1/settings/push-subscriptions", rt.requireAuth(rt.instanceMembersOnly(rt.handleCreatePushSubscription)))
+	mux.HandleFunc("DELETE /api/v1/settings/push-subscriptions", rt.requireAuth(rt.handleDeletePushSubscriptionByEndpoint))
 	mux.HandleFunc("DELETE /api/v1/settings/push-subscriptions/{id}", rt.requireAuth(rt.handleDeletePushSubscription))
 
 	// Multi-user: creating another local-password user (see
@@ -162,6 +163,7 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	// abilities.
 	mux.HandleFunc("GET /api/v1/instance", rt.handleInstance)
 	mux.HandleFunc("GET /api/v1/instance/identity", rt.requireAbility(AbilityRead, rt.handleInstanceIdentity))
+	mux.HandleFunc("GET /api/v1/client/connect-info", rt.requireAbility(AbilityRead, rt.handleClientConnectInfo))
 	mux.HandleFunc("POST /api/v1/instance/confirm-same", rt.requireAbility(AbilityRoot, rt.handleConfirmSameInstance))
 	mux.HandleFunc("POST /api/v1/auth/device/start", rt.handleDeviceAuthStart)
 	mux.HandleFunc("POST /api/v1/auth/device/token", rt.handleDeviceAuthToken)
@@ -169,6 +171,11 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/auth/device/pending-summary", rt.requireAbility(AbilityRead, rt.handleDevicePendingSummary))
 	mux.HandleFunc("GET /api/v1/auth/device/activity", rt.requireAbility(AbilityRead, rt.handleDeviceActivity))
 	mux.HandleFunc("GET /api/v1/attention/feed", rt.requireAbility(AbilityRead, rt.handleAttentionFeed))
+	// Lists warnings that opened and cleared, limited to what the caller may read.
+	mux.HandleFunc("GET /api/v1/attention/history", rt.requireAbility(AbilityRead, rt.handleAttentionHistory))
+	// Who is told about server warnings, at which severity and on which channels.
+	mux.HandleFunc("GET /api/v1/attention/delivery", rt.requireAbility(AbilityRoot, rt.handleGetAttentionDelivery))
+	mux.HandleFunc("PUT /api/v1/attention/delivery", rt.requireAbility(AbilityRoot, rt.handlePutAttentionDelivery))
 	mux.HandleFunc("POST /api/v1/attention/dismiss", rt.requireAuth(rt.handleAttentionDismiss))
 	mux.HandleFunc("GET /api/v1/announcements", rt.requireAbility(AbilityRead, rt.handleListAnnouncements))
 	mux.HandleFunc("GET /api/v1/announcements/banner", rt.requireAbility(AbilityRead, rt.handleAnnouncementBanner))
@@ -208,6 +215,7 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/auth/tokens", rt.sessionOrRootToken(rt.handleListTokens))
 	mux.HandleFunc("DELETE /api/v1/auth/tokens/{id}", rt.sessionOrSelfTokenAt(AbilityRead, rt.handleRevokeToken))
 	mux.HandleFunc("PUT /api/v1/auth/tokens/{id}/networks", rt.requireAuth(rt.handleSetTokenNetworks))
+	mux.HandleFunc("PUT /api/v1/auth/tokens/{id}/confirm", rt.requireAuth(rt.handleSetTokenConfirm))
 	mux.HandleFunc("POST /api/v1/auth/tokens/{id}/rotate", rt.sessionOrSelfToken(rt.handleRotateToken))
 	// Read-only list of idle tokens, same audience as the token list.
 	mux.HandleFunc("GET /api/v1/tokens/unused", rt.sessionOrRootToken(rt.handleUnusedTokens))

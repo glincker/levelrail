@@ -1,5 +1,5 @@
 // Package landns writes app names into a DNS server on the user's own network:
-// Pi-hole, AdGuard Home or Technitium. A Client satisfies libdns's get, append
+// Pi-hole, AdGuard Home, Technitium, OPNsense, MikroTik or UniFi. A Client satisfies libdns's get, append
 // and delete interfaces. It has no SetRecords on purpose: nothing here may
 // replace an entry that somebody else made.
 package landns
@@ -28,6 +28,9 @@ const (
 	KindPiHole     Kind = "pihole"
 	KindAdGuard    Kind = "adguard"
 	KindTechnitium Kind = "technitium"
+	KindOPNsense   Kind = "opnsense"
+	KindMikroTik   Kind = "mikrotik"
+	KindUniFi      Kind = "unifi"
 )
 
 const requestTimeout = 15 * time.Second
@@ -114,8 +117,14 @@ func New(cfg Config, base *http.Client) (*Client, error) {
 		return &Client{b: &adGuard{t: t, user: cfg.Username, password: cfg.Secret}}, nil
 	case KindTechnitium:
 		return &Client{b: &technitium{t: t, token: cfg.Secret}}, nil
+	case KindOPNsense:
+		return &Client{b: &opnsense{t: t, key: cfg.Username, secret: cfg.Secret}}, nil
+	case KindMikroTik:
+		return &Client{b: &mikrotik{t: t, user: cfg.Username, password: cfg.Secret}}, nil
+	case KindUniFi:
+		return &Client{b: &unifi{t: t, key: cfg.Secret}}, nil
 	}
-	return nil, fmt.Errorf("%w: the server kind must be pihole, adguard or technitium", ErrInvalidConfig)
+	return nil, fmt.Errorf("%w: the server kind must be pihole, adguard, technitium, opnsense, mikrotik or unifi", ErrInvalidConfig)
 }
 
 // Test checks that the server answers and accepts the credential.

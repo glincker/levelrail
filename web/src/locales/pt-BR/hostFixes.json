@@ -1,0 +1,69 @@
+{
+  "checking": "Verificando...",
+  "working": "Em andamento...",
+  "typeToConfirm": "Digite {{word}} para confirmar",
+  "volume": {
+    "failed": "Não foi possível verificar o dono do volume",
+    "open": "Alterar o dono de {{volume}} e implantar novamente",
+    "apply": "Parar, alterar dono, iniciar",
+    "plan": "{{files}} entradas pertencem a {{uid}}:{{gid}}. O aplicativo roda como {{targetUid}}:{{targetGid}}. Ele fica parado durante a alteração.",
+    "fine": "O dono já corresponde ao usuário do aplicativo.",
+    "done": "Dono alterado, o aplicativo está iniciando.",
+    "undo": "Desfazer",
+    "undoPlan": "Devolver os arquivos para {{uid}}:{{gid}}.",
+    "mixed": "Os arquivos têm vários proprietários, então desfazer não conseguiria restaurá-los. Use a linha de comando com --allow-mixed para alterá-los mesmo assim."
+  },
+  "platform": {
+    "failed": "Não foi possível verificar o tipo de CPU",
+    "open": "Recompilar para a CPU deste servidor",
+    "apply": "Recompilar e implantar",
+    "plan": "Compilar para {{arch}} e implantar novamente.",
+    "done": "Implantando uma compilação para {{arch}}."
+  },
+  "health": {
+    "failed": "Não foi possível sondar o aplicativo",
+    "open": "Encontrar um caminho de verificação de saúde",
+    "apply": "Usar este caminho e reiniciar",
+    "plan": "{{path}} responde com status de sucesso.",
+    "none": "Nenhum caminho comum respondeu com status de sucesso.",
+    "done": "Verificação de saúde definida como {{path}}. Ela é removida se falhar após o reinício."
+  },
+  "disk": {
+    "title": "Espaço em disco não usado",
+    "failed": "Não foi possível ler o layout do disco",
+    "open": "Procurar espaço não usado",
+    "apply": "Expandir disco",
+    "plan": "Há {{size}} não usados depois de {{device}}. A expansão não pode ser desfeita.",
+    "done": "O sistema de arquivos foi expandido."
+  },
+  "window": {
+    "title": "Atualizações de segurança semanais",
+    "failed": "Não foi possível carregar a janela de atualização",
+    "hint": "As atualizações de segurança são instaladas sozinhas nesta janela. Os congelamentos são respeitados.",
+    "hour": "Hora de início",
+    "reboot": "Reiniciar se necessário e se nada estiver rodando neste servidor",
+    "save": "Salvar janela",
+    "off": "Desativar",
+    "last": "Última execução: {{status}} {{detail}}"
+  },
+  "gpu": {
+    "title": "NVIDIA Container Toolkit",
+    "failed": "Não foi possível verificar o toolkit",
+    "install": "Instalar o toolkit de contêineres",
+    "running": "Instalando..."
+  },
+  "rename": {
+    "open": "Renomear...",
+    "title": "Renomear aplicativo",
+    "hint": "Somente prévia. Nada é alterado.",
+    "newName": "Novo nome",
+    "preview": "Ver prévia",
+    "failed": "Não foi possível gerar a prévia",
+    "action": {
+      "copy": "Copiado:",
+      "move": "Movido:",
+      "stays_behind": "Fica para trás:",
+      "manual": "Manualmente:"
+    }
+  }
+}

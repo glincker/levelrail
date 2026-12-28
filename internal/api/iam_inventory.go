@@ -379,7 +379,7 @@ func (rt *Router) loadIAMPrincipals(ctx context.Context) ([]iamPrincipal, error)
 	}
 	for _, t := range tokens {
 		active := t.RevokedAt == nil && (t.ExpiresAt == nil || t.ExpiresAt.After(now))
-		out = append(out, iamPrincipal{Type: store.PrincipalTypeToken, ID: t.ID, Name: t.Name, Detail: t.AgentName, Abilities: nonNilStrings(t.Abilities), Active: active, LastUsedAt: t.LastUsedAt, Policies: []string{}})
+		out = append(out, iamPrincipal{Type: store.PrincipalTypeToken, ID: t.ID, Name: t.Name, Detail: t.AgentName, Abilities: nonNilStrings(rt.clampToOwnerAbilities(ctx, t.OwnerUserID, t.Abilities)), Active: active, LastUsedAt: t.LastUsedAt, Policies: []string{}})
 	}
 	return out, nil
 }

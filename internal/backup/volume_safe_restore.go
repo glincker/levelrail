@@ -34,6 +34,36 @@ func WithoutSafetyCopy(ctx context.Context) context.Context {
 	return context.WithValue(ctx, skipSafetyKey{}, true)
 }
 
+type mustBeEmptyKey struct{}
+
+// intoEmptyVolume makes restores under ctx refuse a volume that already holds files.
+func intoEmptyVolume(ctx context.Context) context.Context {
+	return context.WithValue(ctx, mustBeEmptyKey{}, true)
+}
+
+// refuseHeldVolume fails when ctx asks for an empty volume and the one mounted in helper id holds files.
+func refuseHeldVolume(ctx context.Context, rt docker.Runtime, id string) error {
+	if must, _ := ctx.Value(mustBeEmptyKey{}).(bool); !must {
+		return nil
+	}
+	held, err := volumeHoldsFiles(ctx, rt, id)
+	if err != nil {
+		return err
+	}
+	if held {
+		return errors.New("the volume is not empty, nothing was changed")
+	}
+	return nil
+}
+
+func volumeHoldsFiles(ctx context.Context, rt docker.Runtime, id string) (bool, error) {
+	first, err := helperOutput(ctx, rt, id, "ls -A "+volumeMountPath+" | head -n 1")
+	if err != nil {
+		return false, fmt.Errorf("inspect: %w", err)
+	}
+	return strings.TrimSpace(first) != "", nil
+}
+
 // safetyCopy is a volume's previous contents, held in a scratch volume while a restore runs.
 type safetyCopy struct {
 	rt     docker.Runtime

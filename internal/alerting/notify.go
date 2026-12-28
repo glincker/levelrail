@@ -91,6 +91,9 @@ type Event struct {
 	DeployLink string
 	// muteApp is the app a firing alert can be muted for; the link itself is minted per channel in deliverTo.
 	muteApp, muteRuleID string
+	// Owner and AppLinks come from the app's notes and links.
+	Owner    string
+	AppLinks []string
 	// MuteLine is the signed "Mute 1 hour" line, empty unless action links are on.
 	MuteLine string
 
@@ -220,6 +223,8 @@ type genericPayload struct {
 	LogsLink      string           `json:"logs_link,omitempty"`
 	DeployLink    string           `json:"deploy_link,omitempty"`
 	Runbook       string           `json:"runbook,omitempty"`
+	Owner         string           `json:"owner,omitempty"`
+	AppLinks      []string         `json:"app_links,omitempty"`
 	Replica       *int             `json:"replica,omitempty"`
 }
 
@@ -248,6 +253,8 @@ func notifyGeneric(ctx context.Context, client *http.Client, url string, ev Even
 		SLONotice:            ev.SLONotice,
 		LogNotice:            ev.LogNotice,
 		Runbook:              ev.Rule.Runbook,
+		Owner:                ev.Owner,
+		AppLinks:             ev.AppLinks,
 	}
 	if ev.Changes != nil {
 		payload.RecentChanges = ev.Changes.Changes[:min(len(ev.Changes.Changes), changes.NotifyMaxLines)]
@@ -274,13 +281,24 @@ const (
 const truncationMark = "..."
 
 // discordPayload is Discord's incoming-webhook shape: the equivalent
-// top-level "content" field.
+// top-level "content" field. Build it with newDiscordPayload.
 type discordPayload struct {
-	Content string `json:"content"`
+	Content         string                 `json:"content"`
+	AllowedMentions discordAllowedMentions `json:"allowed_mentions"`
+}
+
+// An empty list, not a missing one, is what stops Discord from pinging anyone.
+type discordAllowedMentions struct {
+	Parse []string `json:"parse"`
+}
+
+// newDiscordPayload mutes mentions: log lines and commit text are not written by the channel's owner.
+func newDiscordPayload(text string) discordPayload {
+	return discordPayload{Content: capRunes(text, discordMaxContent), AllowedMentions: discordAllowedMentions{Parse: []string{}}}
 }
 
 func notifyDiscord(ctx context.Context, client *http.Client, url string, ev Event) error {
-	return postJSON(ctx, client, url, discordPayload{Content: summaryTextCapped(ev, discordMaxContent)})
+	return postJSON(ctx, client, url, newDiscordPayload(summaryTextCapped(ev, discordMaxContent)))
 }
 
 // chat_id goes in the body, since Telegram does not reliably read it from a query string.
@@ -694,12 +712,12 @@ func capRunes(s string, limit int) string {
 
 func changesSuffix(ev Event) string {
 	if ev.Changes == nil || ev.Resolved {
-		return linksSuffix(ev) + runbookSuffix(ev)
+		return linksSuffix(ev) + runbookSuffix(ev) + appContextSuffix(ev)
 	}
 	if block := changes.NotifyBlock(*ev.Changes, ev.ChangesLink); block != "" {
-		return "\n" + block + linksSuffix(ev) + runbookSuffix(ev)
+		return "\n" + block + linksSuffix(ev) + runbookSuffix(ev) + appContextSuffix(ev)
 	}
-	return linksSuffix(ev) + runbookSuffix(ev)
+	return linksSuffix(ev) + runbookSuffix(ev) + appContextSuffix(ev)
 }
 
 // runbookSuffix tells the responder what to do; it stays off resolved messages.

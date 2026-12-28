@@ -26,7 +26,8 @@ func newTestSession(t *testing.T, apiHandler http.HandlerFunc) *mcp.ClientSessio
 
 	// The ability probe is answered 404 (fail open) so handlers only see the tool's own requests.
 	apiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/api/v1/auth/my-access" {
+		// The confirm probe likewise gets 404, a server without the setting.
+		if r.URL.Path == "/api/v1/auth/my-access" || r.URL.Path == "/api/v1/auth/whoami" {
 			http.NotFound(w, r)
 			return
 		}

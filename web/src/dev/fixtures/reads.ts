@@ -729,6 +729,8 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return EMPTY_CAPABILITIES
     case '/api/v1/local-mode':
       return LOCAL
+    case '/api/v1/me/follows':
+      return { apps: [] }
     case '/api/v1/me/onboarding':
       return ONBOARDING
     case '/api/v1/me/quickstart':
@@ -782,6 +784,13 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return DELIVERY
     case '/api/v1/doctor/reachability':
       return REACHABILITY
+    case '/api/v1/network/port-mapping':
+      return {
+        enabled: false,
+        internal_ip: '192.168.1.10',
+        gateway: '192.168.1.1',
+        wanted: [80, 443],
+      }
     case '/api/v1/maintenance/domains':
       return FLEET_MAINTENANCE
     case '/api/v1/resilience':

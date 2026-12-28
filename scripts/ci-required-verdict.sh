@@ -52,6 +52,7 @@ if [ "$(out changes draft)" != true ]; then
 		esac
 	}
 	if [ "$(out changes go)" = true ] && [ "$(out plan has_tests)" = true ]; then expect test-go; fi
+	if [ "$(out changes release_pr)" = true ]; then expect upgrade-check; fi
 	if [ "$(out changes kit)" = true ]; then expect kit; fi
 	if [ "$(out changes tfprovider)" = true ]; then expect tfprovider; fi
 	if [ "$(out changes web)" = full ]; then

@@ -92,7 +92,7 @@ func abortUpload(ctx context.Context, client *s3.Client, bucket, key, uploadID s
 // (empty Endpoint) is untouched by this and keeps its default
 // virtual-hosted resolution.
 func newS3Client(ctx context.Context, dest Destination) (*s3.Client, error) {
-	if dest.IsAzure() {
+	if dest.IsAzure() || dest.IsCloudDrive() {
 		return nil, ErrNotS3Destination
 	}
 	cfg, err := awsconfig.LoadDefaultConfig(ctx,

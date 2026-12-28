@@ -21,7 +21,7 @@ type DeployAttemptKey struct {
 
 func (db *DB) queryLightAttempts(ctx context.Context, what, query string, args ...any) ([]DeployAttempt, error) {
 	// ref: de8917f21f97
-	rows, err := db.QueryContext(ctx, query, args...)
+	rows, err := db.reader().QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: %s: %w", what, err)
 	}

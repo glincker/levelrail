@@ -18,6 +18,7 @@ export const MORE_WAYS = [
   'site',
   'computer',
   'k8s',
+  'file',
 ] as const
 // "none" keeps a closed form closed on reload instead of reopening the default.
 export type MoreWay = (typeof MORE_WAYS)[number] | 'none'

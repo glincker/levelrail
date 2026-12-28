@@ -41,8 +41,31 @@ func (rt *Router) handleAttentionFeed(w http.ResponseWriter, r *http.Request) {
 // attentionSource reads one kind of attention item; it must not depend on another source having run.
 type attentionSource func(r *http.Request) []attention.Item
 
-// attentionFeedItems gathers every store-backed attention source for the caller.
+// attentionFeedItems returns the caller's items, reused per caller scope for a few seconds.
+// Silences are applied on every call, so a new one takes effect at once.
 func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
+	compute := func() []attention.Item { return rt.computeAttentionItems(r, abilities, now) }
+	var items []attention.Item
+	ttl := rt.attentionCacheTTL(r.Context())
+	var scope [32]byte
+	cacheable := false
+	if ttl > 0 {
+		scope, cacheable = rt.attentionScopeKey(r, abilities)
+	}
+	if cacheable {
+		items = cachedAttention(r, attentionCacheKey{router: rt, scope: scope}, ttl, compute)
+	} else {
+		items = compute()
+	}
+	var silences []store.Silence
+	if rt.attentionPresence(r.Context()).any("silences") {
+		silences = rt.activeSilences(r.Context(), now)
+	}
+	return withoutSilenced(items, silences, now)
+}
+
+// computeAttentionItems gathers every store-backed attention source for the caller.
+func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
 	has := rt.attentionPresence(r.Context())
 	sources := []attentionSource{
 		func(r *http.Request) []attention.Item { return rt.tokenAttentionItems(r, abilities, now) },
@@ -53,6 +76,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		has.when(func(r *http.Request) []attention.Item { return rt.volumeBackupAttentionItems(r, abilities, now) }, "service_volume_backups"),
 		func(r *http.Request) []attention.Item { return rt.databaseRotationAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.retentionRemovedAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.cloudTokenAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.drillFailedAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.sshProvisionHostKeyAttentionItems(r, abilities) }, "ssh_node_provisions"),
 		func(r *http.Request) []attention.Item { return rt.upgradeAttentionItems(r, abilities) },
@@ -89,6 +113,10 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.firewallAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.nodeCapacityAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.nodeHardwareAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.kernelAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.diskRisingAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.storagePoolAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.applianceAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.networkDeviceAttentionItems(r, abilities, now) }, "network_devices"),
 		has.when(func(r *http.Request) []attention.Item { return rt.assetWarrantyAttentionItems(r, abilities, now) }, "asset_records"),
 		func(r *http.Request) []attention.Item { return rt.nodeOSEOLAttentionItems(r, abilities) },
@@ -134,15 +162,17 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.publishLockAttentionItems(r, abilities, now) },
 		has.when(func(r *http.Request) []attention.Item { return rt.externalAppAttentionItems(r, abilities) }, "external_apps"),
 		func(r *http.Request) []attention.Item { return rt.patchBatchAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.patchWindowAttentionItems(r, abilities, now) }, "patch_windows"),
+		func(r *http.Request) []attention.Item { return rt.deviceConfigAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.transferAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.threatAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.logPatternAttentionItems(r) },
+		func(r *http.Request) []attention.Item { return rt.providerOutageAttentionItems(r) },
 		has.when(func(r *http.Request) []attention.Item { return rt.nodeBaselineAttentionItems(r, abilities) }, "node_baselines"),
+		func(r *http.Request) []attention.Item { return rt.diskUnusedAttentionItems(r, abilities, now) },
 	}
 	limit := rt.bulkLimit(r.Context(), runtimesettings.KeyDashboardCloudConcurrency)
-	items := gatherAttention(r, limit, sources)
-	var silences []store.Silence
-	if has.any("silences") {
-		silences = rt.activeSilences(r.Context(), now)
-	}
-	return withoutSilenced(items, silences, now)
+	return gatherAttention(r, limit, sources)
 }
 
 // attentionPresence says which feature tables hold rows. An unknown table or a failed probe counts as present.

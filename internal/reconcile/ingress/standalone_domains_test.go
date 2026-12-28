@@ -266,3 +266,19 @@ func TestStandaloneRebindToAdminPortRefused(t *testing.T) {
 		})
 	}
 }
+
+type partialHostRuntime struct{ docker.Runtime }
+
+func (partialHostRuntime) InspectHostContainers(context.Context, func(string, string) bool) ([]docker.HostContainer, error) {
+	return []docker.HostContainer{{ID: "target"}}, &docker.UndecodableContainersError{IDs: []string{"self"}, Err: errors.New("bad port key")}
+}
+
+func TestControlPlaneCheckFailsClosedOnAPartialListing(t *testing.T) {
+	was := readSelf
+	readSelf = func() docker.Self { return docker.Self{ID: "self", InContainer: true} }
+	t.Cleanup(func() { readSelf = was })
+	c := New(&fakeStore{}, partialHostRuntime{}, &fakeApplier{}, WithLogger(slog.New(slog.DiscardHandler)))
+	if err := c.refuseControlPlane(context.Background(), "target"); err == nil {
+		t.Fatal("a listing that lacks a container must refuse the target")
+	}
+}

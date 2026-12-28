@@ -176,11 +176,19 @@ const SFTPEndpointScheme = "sftp+"
 // AzureEndpointScheme prefixes the stored endpoint of an Azure Blob target; the rest is the Blob service URL.
 const AzureEndpointScheme = "azure+"
 
+// Cloud drive schemes prefix the stored endpoint of a Google Drive, Dropbox or OneDrive target.
+const (
+	GDriveEndpointScheme   = "gdrive+"
+	DropboxEndpointScheme  = "dropbox+"
+	OneDriveEndpointScheme = "onedrive+"
+)
+
 // NonS3TargetKind names the storage behind a stored endpoint that does not speak S3, or "" for an S3 one.
 func NonS3TargetKind(endpoint string) string {
 	low := strings.ToLower(strings.TrimSpace(endpoint))
 	for _, k := range []struct{ scheme, kind string }{
 		{AzureEndpointScheme, "Azure Blob"}, {WebDAVEndpointScheme, "WebDAV"}, {SFTPEndpointScheme, "SFTP"},
+		{GDriveEndpointScheme, "Google Drive"}, {DropboxEndpointScheme, "Dropbox"}, {OneDriveEndpointScheme, "OneDrive"},
 		{ShareEndpointScheme, "a network share"}, {LocalEndpointScheme, "a local directory"}, {AgentEndpointScheme, "a node directory"},
 	} {
 		if strings.HasPrefix(low, k.scheme) {

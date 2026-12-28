@@ -18,7 +18,9 @@
     "open": "Ouvrir le serveur",
     "deploy": "Déployer sur ce serveur",
     "deployWaiting": "Disponible une fois en ligne.",
-    "deployingTo": "Déploiement sur {{name}}"
+    "deployingTo": "Déploiement sur {{name}}",
+    "untrackedTitle": "Connecter votre serveur",
+    "untrackedLine": "Exécutez la commande sur le serveur. Il apparaîtra ensuite dans la liste des serveurs."
   },
   "picker": {
     "more": "Plus de fournisseurs",

@@ -1,0 +1,13 @@
+{
+  "title": "External deploy gate",
+  "help": "Ask your own check before every deploy goes live. The request is signed with HMAC-SHA256. Rollbacks are never held.",
+  "url": "Gate URL",
+  "timeout": "Timeout (seconds)",
+  "onTimeout": "If the gate does not answer",
+  "fail": "Block the deploy",
+  "pass": "Let it through",
+  "save": "Save",
+  "remove": "Remove",
+  "secret": "Signing secret, shown only now:",
+  "runs": "Recent answers"
+}

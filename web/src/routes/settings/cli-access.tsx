@@ -8,6 +8,7 @@ import { ConnectedClientsCard } from '../../components/mcp/ConnectedClientsCard'
 import { useConnectedClientsEnabled } from '../../components/mcp/useConnectedClientsEnabled'
 import { EndpointsCatalogPanel } from '../../components/endpoints/EndpointsCatalogPanel'
 import { CliServerCard } from '../../components/settings/CliServerCard'
+import { ConnectClientCard } from '../../components/settings/ConnectClientCard'
 import { useTranslation } from 'react-i18next'
 import {
   BotGlassIcon,
@@ -37,6 +38,10 @@ import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { useInstanceIdentity } from '../../queries/instance'
 import { cliSnippets } from '../../lib/cliSnippets'
+import { activeClient } from '../../lib/cliCommand'
+import { needsInsecureHttp } from '../../lib/appDeepLink'
+import { OpenInAppButton } from '../../components/cli/OpenInAppButton'
+import { useConnectInfo } from '../../queries/connectInfo'
 import { useServerBase } from '../../lib/serverAddress'
 
 interface CliAccessSearch {
@@ -91,6 +96,12 @@ function CliAccessPage() {
   // The CLI runs on another machine, so it needs the lasting address.
   const { base: apiUrl } = useServerBase()
   const [installOS, setInstallOS] = useState(defaultInstallOS)
+  const connectInfo = useConnectInfo()
+  const connectUrl = connectInfo.data?.url ?? apiUrl
+  // `connect` refuses plain http, so that address needs the explicit login flag.
+  const connectCommand = needsInsecureHttp(connectUrl)
+    ? `${cliSnippets.deviceLogin()} --api-url ${connectUrl} --insecure-http`
+    : (connectInfo.data?.command ?? `${activeClient()} connect ${connectUrl}`)
 
   return (
     <PageTemplate
@@ -195,20 +206,24 @@ function CliAccessPage() {
             </FormSection>
             <FormSection
               step={2}
-              title={t('cliAccessPage.steps.point.title')}
-              description={t('cliAccessPage.steps.point.body')}
+              title={t('cliAccessPage.steps.connect.title')}
+              description={t('cliAccessPage.steps.connect.body')}
             >
-              <CommandBlock code={`export APP_API_URL=${apiUrl}`} />
+              <CommandBlock code={connectCommand} />
+              <OpenInAppButton serverUrl={connectUrl} />
               <ServerAddressNote />
             </FormSection>
-            <FormSection
-              step={3}
-              title={t('cliAccessPage.steps.login.title')}
-              description={t('cliAccessPage.steps.login.body')}
-            >
-              <CommandBlock code={cliSnippets.deviceLogin()} />
-            </FormSection>
           </div>
+        </SettingsSection>
+
+        <SettingsSection
+          id="connect"
+          className="@4xl:col-span-2"
+          icon={<LinkGlassIcon size="1.4em" />}
+          title={t('cliAccessPage.connect.title')}
+          description={t('cliAccessPage.connect.summary')}
+        >
+          <ConnectClientCard />
         </SettingsSection>
 
         <SettingsSection

@@ -819,7 +819,13 @@
       "mesh_port": "Puerto de la malla",
       "firewall": "Firewall y grupo de seguridad"
     },
-    "showCliFix": "Mostrar comando de CLI para corregir"
+    "showCliFix": "Mostrar comando de CLI para corregir",
+    "slow": {
+      "title": "Está tardando más de lo previsto",
+      "ran": "Comprueba que el comando se ejecutó en el servidor y no mostró ningún error.",
+      "reach": "Comprueba que el servidor puede acceder a la dirección del plano de control que figura en el comando.",
+      "expired": "El token de unión sirve una sola vez y caduca. Si ya no es válido, crea un comando nuevo."
+    }
   },
   "domains": {
     "title": "Capacidad por dominio de fallo",
@@ -1563,5 +1569,9 @@
     "done": "Hecho",
     "failed": "Error: {{message}}",
     "close": "Cerrar"
+  },
+  "remoteLimits": {
+    "title": "Algunas funciones solo se ejecutan en el servidor del plano de control",
+    "body": "En este servidor todavía no están disponibles: análisis y acciones de amenazas, revisión de inicios de sesión, registro de fallos del kernel, grupos de almacenamiento y scrub, autopruebas de disco, ampliación de disco, instalación del toolkit de NVIDIA y actualizaciones de Docker Engine. Las opciones de la app señal de parada, tty, registros, reserva de memoria y cuotas de CPU no se aplican aquí."
   }
 }

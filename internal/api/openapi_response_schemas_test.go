@@ -28,7 +28,17 @@ func TestOpenAPIResponseSchemasFile(t *testing.T) {
 	for _, k := range keys {
 		responses[k] = b.Schema(reflect.TypeOf(types[k]))
 	}
-	got, err := json.MarshalIndent(map[string]any{"responses": responses, "components": b.Components}, "", "  ")
+	requests := map[string]any{}
+	requestTypes := OpenAPIRequestTypes()
+	keys = keys[:0]
+	for k := range requestTypes {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		requests[k] = b.Schema(reflect.TypeOf(requestTypes[k]))
+	}
+	got, err := json.MarshalIndent(map[string]any{"requests": requests, "responses": responses, "components": b.Components}, "", "  ")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,41 @@
+{
+  "title": "Acciones del servidor",
+  "description": "Cambios de root en este servidor. Primero previsualiza y luego confirma.",
+  "unavailable": "No disponible aquí: {{reason}}",
+  "loadError": "No se pudieron cargar las acciones del servidor.",
+  "failed": "El cambio falló.",
+  "done": "Hecho.",
+  "preview": "Vista previa",
+  "confirmBody": "Esto cambia el propio servidor. Las apps en ejecución pueden verse afectadas.",
+  "stepUp": "Confirma que eres tú para cambiar el servidor.",
+  "power": {
+    "title": "Reiniciar o apagar",
+    "delay": "Retraso en minutos",
+    "reboot": "Reiniciar servidor",
+    "shutdown": "Apagar servidor",
+    "cancel": "Cancelar",
+    "scheduled": {
+      "reboot": "Hay un reinicio programado para {{at}}.",
+      "shutdown": "Hay un apagado programado para {{at}}."
+    },
+    "skipBackup": "Reiniciar sin la copia de seguridad previa a parches"
+  },
+  "ssh": {
+    "title": "Acceso SSH con contraseña",
+    "apply": "Desactivar acceso con contraseña",
+    "pending": "Abre una terminal nueva, entra con tu clave y conserva el cambio. Si no, se deshace solo.",
+    "keep": "Conservar el cambio",
+    "undo": "Deshacer",
+    "applied": "El endurecimiento del acceso con contraseña está activo.",
+    "keys": "Cuentas con clave: {{accounts}}"
+  },
+  "docker": {
+    "configFile": "daemon.json",
+    "title": "Ajustes de Docker",
+    "liveRestore": "Mantener los contenedores mientras Docker se reinicia",
+    "nofile": "Límite de archivos abiertos",
+    "apply": "Aplicar ajustes",
+    "revert": "Restaurar ajustes anteriores",
+    "restartNeeded": "El límite de archivos se aplica tras el próximo reinicio de Docker."
+  }
+}

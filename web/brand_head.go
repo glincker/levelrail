@@ -35,15 +35,21 @@ type manifestIcon struct {
 	Type  string `json:"type"`
 }
 
+type manifestShortcut struct {
+	Name string `json:"name"`
+	URL  string `json:"url"`
+}
+
 type webManifest struct {
-	Name            string         `json:"name"`
-	ShortName       string         `json:"short_name"`
-	Description     string         `json:"description"`
-	StartURL        string         `json:"start_url"`
-	Display         string         `json:"display"`
-	ThemeColor      string         `json:"theme_color,omitempty"`
-	BackgroundColor string         `json:"background_color"`
-	Icons           []manifestIcon `json:"icons"`
+	Name            string             `json:"name"`
+	ShortName       string             `json:"short_name"`
+	Description     string             `json:"description"`
+	StartURL        string             `json:"start_url"`
+	Display         string             `json:"display"`
+	ThemeColor      string             `json:"theme_color,omitempty"`
+	BackgroundColor string             `json:"background_color"`
+	Icons           []manifestIcon     `json:"icons"`
+	Shortcuts       []manifestShortcut `json:"shortcuts"`
 }
 
 func brandName(b *brand.Brand) string {
@@ -64,6 +70,11 @@ func serveManifest(w http.ResponseWriter, b *brand.Brand) {
 		Icons: []manifestIcon{
 			{Src: "/favicon.svg", Sizes: "any", Type: "image/svg+xml"},
 			{Src: iconPath, Sizes: "180x180", Type: "image/png"},
+		},
+		Shortcuts: []manifestShortcut{
+			{Name: "Apps", URL: "/apps"},
+			{Name: "Deployments", URL: "/deployments"},
+			{Name: "Inbox", URL: "/inbox"},
 		},
 	}
 	if b != nil {

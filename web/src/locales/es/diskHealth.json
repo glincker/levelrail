@@ -1,0 +1,13 @@
+{
+  "title": "Historial de salud de discos",
+  "counter": {
+    "reallocated": "Sectores reasignados",
+    "pending": "Sectores pendientes",
+    "media_errors": "Errores de medio",
+    "percent_used": "Desgaste (%)"
+  },
+  "test": {
+    "short": "Prueba corta",
+    "long": "Prueba larga"
+  }
+}

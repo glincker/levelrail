@@ -35,6 +35,13 @@ func TestManifest_UsesBrand(t *testing.T) {
 	if m.Name != "Acme" || m.ShortName != "AC" || m.ThemeColor != "#123456" || len(m.Icons) == 0 {
 		t.Errorf("manifest = %+v", m)
 	}
+	urls := make([]string, 0, len(m.Shortcuts))
+	for _, s := range m.Shortcuts {
+		urls = append(urls, s.URL)
+	}
+	if got := strings.Join(urls, " "); got != "/apps /deployments /inbox" {
+		t.Errorf("shortcuts = %q", got)
+	}
 }
 
 func TestManifest_NilBrandIsNeutral(t *testing.T) {

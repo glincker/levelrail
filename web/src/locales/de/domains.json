@@ -496,6 +496,9 @@
   },
   "dnsCheck": {
     "staleIpv6": {
+      "remove": "AAAA-Eintrag entfernen",
+      "removeTitle": "Übrig gebliebenen AAAA-Eintrag entfernen?",
+      "removeDescription": "Er wird aus der {{provider}}-Zone von {{domain}} gelöscht. IPv4 funktioniert weiter.",
       "text": "IPv4 stimmt, aber dieser AAAA-Eintrag schickt IPv6-Besucher woanders hin. Lösche ihn bei deinem DNS-Anbieter.",
       "type": "Typ",
       "value": "Wert",
@@ -573,6 +576,9 @@
     "openLive": "Live-Website öffnen"
   },
   "baseDomain": {
+    "useDetected": "{{domain}} verwenden, zeigt bereits hierher",
+    "stateOff": "Aus: neue Apps erhalten keinen automatischen Namen.",
+    "stateOn": "An: neue Apps erhalten einen Namen unter {{base}}.",
     "title": "Basis-Domain der Apps",
     "description": "Neue Apps ohne Domain erhalten app-name.base-domain, und ihr DNS-Eintrag wird für dich angelegt.",
     "label": "Basis-Domain",

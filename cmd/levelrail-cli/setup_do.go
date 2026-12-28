@@ -21,6 +21,7 @@ var setupRunnable = map[string]bool{setupStepPublicAddress: true, setupStepFirst
 
 // setupManualCommands is the command for every step that needs a choice, a credential or a person.
 var setupManualCommands = map[string]string{
+	"onboarding":       "onboarding status",
 	"secure_admin":     "auth 2fa setup",
 	"sign_in_recovery": "tokens create --name approver --abilities signin:approve --expires-in-days 30",
 	"security_review":  "settings runtime list",

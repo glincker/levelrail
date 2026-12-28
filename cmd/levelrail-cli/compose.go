@@ -42,6 +42,16 @@ func runCompose(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runComposeRollback(prog, args[1:], stdout, stderr, lookupEnv)
 	case "down":
 		return runComposeDown(prog, args[1:], stdout, stderr, lookupEnv)
+	case "clone":
+		return runComposeClone(prog, args[1:], stdout, stderr, lookupEnv)
+	case "exec":
+		return runComposeExec(prog, args[1:], stdout, stderr, lookupEnv)
+	case "move":
+		return runComposeMove(prog, args[1:], stdout, stderr, lookupEnv)
+	case "set":
+		return runComposeSet(prog, args[1:], stdout, stderr, lookupEnv)
+	case "updates":
+		return runComposeUpdates(prog, args[1:], stdout, stderr, lookupEnv)
 	case "schedules":
 		return runComposeSchedules(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -64,6 +74,11 @@ func composeUsage(prog string) string {
   %[1]s compose redeploy <app> [--service S]                       recreate every service, or one
   %[1]s compose rollback <app> [--revision N]                      re-apply an earlier compose file
   %[1]s compose down <app> [--volumes] [--yes]                     remove the stack (volumes kept by default)
+  %[1]s compose clone <app> <new-name> [--dry-run]           copy a stack under a new name
+  %[1]s compose exec <app> <service> -- <command>              shell access to one service
+  %[1]s compose move <app> [--node N [--dry-run]]             move the whole stack to another node
+  %[1]s compose set <app> [--service S --memory-mb N --cpus N --replicas N]   sizes that survive redeploys
+  %[1]s compose updates <app> [--apply S|all] [--auto on|off]    newer images per service, apply or schedule them
   %[1]s compose schedules <list|add|run|runs|pause|resume|rm> ...  cron commands inside one service
 
 Run "%[1]s compose <subcommand> -h" for a subcommand's own flags.

@@ -62,6 +62,8 @@ const (
 	WidgetCertsExpiring    = "certs_expiring"
 	WidgetBackupRuns       = "backup_runs"
 	WidgetCloudResources   = "cloud_resources"
+	// WidgetSavedQuery charts a saved database query: query is its id, metric the chart style.
+	WidgetSavedQuery = "saved_query"
 )
 
 // Target names the app, database or node a widget reads from.
@@ -110,6 +112,7 @@ var allowedTargets = map[string][]string{
 	WidgetDeployTimeline: {TargetApp},
 	WidgetAlertStatus:    {TargetApp},
 	WidgetNodeCapacity:   {TargetNode},
+	WidgetSavedQuery:     {TargetDatabase},
 }
 
 //go:embed schema.json
@@ -246,6 +249,9 @@ func (d Doc) checkWidgets() error {
 		}
 		if w.Type == WidgetMetricChart && w.Metric == "" {
 			return fmt.Errorf("%w: widgets.%d: metric_chart needs a metric", ErrInvalid, i)
+		}
+		if w.Type == WidgetSavedQuery && w.Query == "" {
+			return fmt.Errorf("%w: widgets.%d: saved_query needs a query", ErrInvalid, i)
 		}
 	}
 	return nil

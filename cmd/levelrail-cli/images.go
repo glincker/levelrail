@@ -21,6 +21,7 @@ func imagesUsage(prog string) string {
   %[1]s images verify (<image-id> | --ref repo@sha256:...) [--node N]
   %[1]s images policy [--ref repo@sha256:...]
   %[1]s images lint <Dockerfile> [--fix]
+  %[1]s images load <file.tar|-> [--app NAME] [--deploy] [--yes]
   %[1]s images health
   %[1]s images integrity [--repair]
   %[1]s images status <app>
@@ -70,6 +71,8 @@ func runImages(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, imagesUsage(prog))
 		return exitOK
+	case "load":
+		return runImagesLoad(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runImagesList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "layers":

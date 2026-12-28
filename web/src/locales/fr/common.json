@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "{{loaded}} sur {{total}} affichés",
-    "button": "Charger plus"
+    "button": "Charger plus",
+    "allLoaded": "{{count}} lignes, toutes chargées",
+    "moreAvailable": "{{count}} chargées, il y en a d’autres"
   },
   "appsList": {
     "quick": {
@@ -785,7 +787,8 @@
       "more_other": "+{{count}} de plus",
       "region": "Avis",
       "details": "Détails",
-      "detailsOf": "Détails : {{title}}"
+      "detailsOf": "Détails : {{title}}",
+      "stale": "Les mises à jour en direct sont arrêtées. Dernière il y a {{n}} s."
     },
     "notifications": {
       "markAllRead": "Tout marquer comme lu",
@@ -1896,6 +1899,9 @@
     }
   },
   "resourceNotes": {
+    "ownerLabel": "Responsable",
+    "ownerPlaceholder": "Personne ou équipe à contacter",
+    "ownerValue": "Responsable : {{owner}}",
     "title": "Description et notes",
     "hint": "Notez le propriétaire, l'objectif et les liens vers les procédures. Le Markdown est pris en charge.",
     "empty": "Aucune description ni note pour l'instant.",
@@ -2192,5 +2198,17 @@
     "cancel": "Annuler",
     "confirm": "Déplacer",
     "success": "Planifications de sauvegarde déplacées."
+  },
+  "connectionTest": {
+    "button": "Tester depuis l'application",
+    "testing": "Test en cours...",
+    "result": {
+      "ok": "L'application peut se connecter à la base de données.",
+      "dns": "L'application ne peut pas résoudre le nom de la base (DNS).",
+      "network": "L'application résout la base mais ne peut pas la joindre (réseau).",
+      "password": "La base de données a refusé le mot de passe.",
+      "tls": "La négociation TLS a échoué.",
+      "unknown": "Le test n'a pas pu conclure."
+    }
   }
 }

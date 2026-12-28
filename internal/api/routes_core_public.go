@@ -91,6 +91,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	// Whole-server recovery: plan is a dry run, run pulls data back over live databases and volumes. Operator only.
 	mux.HandleFunc("POST /api/v1/control-plane/rehydrate/plan", rt.requireAbility(AbilityRoot, rt.handleRehydratePlan))
 	mux.HandleFunc("POST /api/v1/control-plane/rehydrate/run", rt.requireAbility(AbilityRoot, rt.handleRehydrateRun))
+	mux.HandleFunc("POST /api/v1/control-plane/rehydrate/cancel", rt.requireAbility(AbilityRoot, rt.handleRehydrateCancel))
 	mux.HandleFunc("GET /api/v1/control-plane/rehydrate/report", rt.requireAbility(AbilityRoot, rt.handleRehydrateReport))
 	// Orphaned named volumes: detection is a read (AbilityRead), the
 	// cleanup that actually deletes one is the same AbilityRoot,
@@ -159,4 +160,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	// "What's new" dashboard panel: recent entries parsed from the
 	// repo's own CHANGELOG.md, AbilityRead like updates above.
 	mux.HandleFunc("GET /api/v1/changelog", rt.requireAbility(AbilityRead, rt.handleGetChangelog))
+
+	// What a native client needs to know before it talks to this server: version, minimum client, features.
+	mux.HandleFunc("GET /api/v1/client-capabilities", rt.requireAbility(AbilityRead, rt.handleClientCapabilities))
 }

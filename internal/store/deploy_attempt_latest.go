@@ -11,7 +11,7 @@ import (
 // deploy attempt (its start time while unfinished) in one statement, the
 // batch counterpart of ListDeployAttempts()[0] for list views.
 func (db *DB) LatestDeployActivity(ctx context.Context) (map[string]time.Time, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT a.service_name, a.started_at, a.finished_at
 		FROM desired_services s
 		JOIN deploy_attempts a ON a.id = (

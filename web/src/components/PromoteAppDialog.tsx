@@ -45,6 +45,7 @@ import {
   type ScheduleDeployValue,
 } from './deploy/ScheduleDeployField'
 import { ScheduledPromotions } from './deploy/ScheduledPromotions'
+import { ConditionalPromote } from './deploy/ConditionalPromote'
 import {
   defaultScheduleWhen,
   validateScheduleAt,
@@ -352,6 +353,13 @@ export function PromoteAppDialog({
                         target: preview.data.target_app,
                       })}
                       enabled={open}
+                    />
+                    <ConditionalPromote
+                      appName={appName}
+                      to={environmentId}
+                      target={preview.data.target_app}
+                      confirm={ackProtected}
+                      needsConfirm={selectedEnvironment?.protected ?? false}
                     />
                   </Suspense>
                 ) : null}

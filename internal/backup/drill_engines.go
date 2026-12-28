@@ -29,10 +29,10 @@ func redisKeyCount(cli string) []string {
 // tables, MongoDB collections, or Redis-protocol keys.
 var contentCountCmds = map[string][]string{
 	store.EnginePostgres:   {"sh", "-c", `psql --no-password -U "$POSTGRES_USER" -d "$POSTGRES_USER" -tA -c "select count(*) from information_schema.tables where table_schema = 'public'"`},
-	store.EngineMySQL:      {"sh", "-c", `mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e "select count(*) from information_schema.tables where table_schema = '$MYSQL_DATABASE'"`},
-	store.EngineMariaDB:    {"sh", "-c", `mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -e "select count(*) from information_schema.tables where table_schema = '$MARIADB_DATABASE'"`},
+	store.EngineMySQL:      {"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot -N -e "select count(*) from information_schema.tables where table_schema = '$MYSQL_DATABASE'"`},
+	store.EngineMariaDB:    {"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; mariadb -uroot -N -e "select count(*) from information_schema.tables where table_schema = '$MARIADB_DATABASE'"`},
 	store.EngineMongoDB:    {"sh", "-c", countCmds[store.EngineMongoDB]},
-	store.EngineClickHouse: {"sh", "-c", `exec clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "SELECT count() FROM system.tables WHERE database = '$CLICKHOUSE_DB'"`},
+	store.EngineClickHouse: {"sh", "-c", `exec clickhouse-client --user "$CLICKHOUSE_USER" --query "SELECT count() FROM system.tables WHERE database = '$CLICKHOUSE_DB'"`},
 	store.EngineRedis:      redisKeyCount("redis-cli"),
 	store.EngineValkey:     redisKeyCount("redis-cli"),
 	store.EngineKeyDB:      redisKeyCount("keydb-cli"),

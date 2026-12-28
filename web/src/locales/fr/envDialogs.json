@@ -28,6 +28,8 @@
     "scheduledTasks_one": "{{count}} tâche planifiée",
     "scheduledTasks_many": "{{count}} tâches planifiées",
     "scheduledTasks_other": "{{count}} tâches planifiées",
+    "armTasks": "Exécuter les tâches planifiées dans le nouvel environnement",
+    "armTasksHint": "Décoché, elles sont copiées en pause.",
     "appNewName": "Nouveau nom pour {{app}}",
     "appDomains": "Domaines pour {{app}}",
     "domainsPlaceholder": "nouveaux domaines, séparés par des virgules",

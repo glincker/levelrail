@@ -1,0 +1,17 @@
+{
+  "title": "Mise à jour de Docker Engine",
+  "subtitle": "Seul le moteur de conteneurs est mis à jour, après une sauvegarde des bases.",
+  "check": "Vérifier",
+  "checking": "Vérification...",
+  "current": "Le moteur de conteneurs est à jour.",
+  "confirm": "Saisissez docker pour confirmer",
+  "start": "Sauvegarder et mettre à jour",
+  "close": "Fermer",
+  "started": "Mise à jour lancée. Suivez-la dans les correctifs.",
+  "backingUp": "Sauvegarde des bases...",
+  "status": {
+    "ok": "OK",
+    "warn": "Attention",
+    "block": "Bloqué"
+  }
+}

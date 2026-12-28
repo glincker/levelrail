@@ -58,47 +58,49 @@ export function StatementActivityDrawer({
               {t('activity.empty')}
             </p>
           ) : (
-            <table className="w-full text-left text-xs">
-              <thead className="text-muted-foreground">
-                <tr>
-                  <th className="py-1 pr-3 font-medium">
-                    {t('activity.time')}
-                  </th>
-                  <th className="py-1 pr-3 font-medium">
-                    {t('activity.principal')}
-                  </th>
-                  <th className="py-1 pr-3 font-medium">
-                    {t('activity.action')}
-                  </th>
-                  <th className="py-1 pr-3 font-medium">
-                    {t('activity.outcome')}
-                  </th>
-                  <th className="py-1 font-medium">
-                    {t('activity.fingerprint')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((row) => (
-                  <tr key={row.id} className="border-t align-top">
-                    <td className="whitespace-nowrap py-1.5 pr-3">
-                      {formatDateTime(new Date(row.at))}
-                    </td>
-                    <td className="py-1.5 pr-3">
-                      {row.principal_name || row.principal_id}
-                    </td>
-                    <td className="py-1.5 pr-3">
-                      {row.action}
-                      {row.op_kind ? ` / ${row.op_kind}` : ''}
-                    </td>
-                    <td className="py-1.5 pr-3">{row.outcome}</td>
-                    <td className="py-1.5 font-mono break-all">
-                      {row.fingerprint}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="text-muted-foreground">
+                  <tr>
+                    <th className="py-1 pr-3 font-medium">
+                      {t('activity.time')}
+                    </th>
+                    <th className="py-1 pr-3 font-medium">
+                      {t('activity.principal')}
+                    </th>
+                    <th className="py-1 pr-3 font-medium">
+                      {t('activity.action')}
+                    </th>
+                    <th className="py-1 pr-3 font-medium">
+                      {t('activity.outcome')}
+                    </th>
+                    <th className="py-1 font-medium">
+                      {t('activity.fingerprint')}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {items.map((row) => (
+                    <tr key={row.id} className="border-t align-top">
+                      <td className="whitespace-nowrap py-1.5 pr-3">
+                        {formatDateTime(new Date(row.at))}
+                      </td>
+                      <td className="py-1.5 pr-3">
+                        {row.principal_name || row.principal_id}
+                      </td>
+                      <td className="py-1.5 pr-3">
+                        {row.action}
+                        {row.op_kind ? ` / ${row.op_kind}` : ''}
+                      </td>
+                      <td className="py-1.5 pr-3">{row.outcome}</td>
+                      <td className="py-1.5 font-mono break-all">
+                        {row.fingerprint}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </SheetContent>

@@ -1,0 +1,5 @@
+{
+  "title": "Prontidão do servidor Mac",
+  "description": "Se este Mac volta sozinho após uma queda de energia.",
+  "toCheck": "{{count}} para verificar"
+}

@@ -45,6 +45,7 @@ function status(over: Partial<UpgradeStatus>): UpgradeStatus {
     stalled: false,
     canCancel: true,
     cancelRequested: false,
+    starting: false,
     lastProgressAt: Date.now(),
     now: Date.now(),
     refetch: () => undefined,

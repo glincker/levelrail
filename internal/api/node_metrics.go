@@ -56,6 +56,11 @@ var nodeHostMetrics = map[string]bool{
 	telemetry.MetricHostCPUBusyPercent:         true,
 	telemetry.MetricHostCPUStealPercent:        true,
 	telemetry.MetricHostCPUCores:               true,
+	telemetry.MetricHostDiskBusyPercent:        true,
+	telemetry.MetricHostDiskLatencyMS:          true,
+	telemetry.MetricHostNetLinkMbps:            true,
+	telemetry.MetricHostNetErrorsPerSec:        true,
+	telemetry.MetricHostNetDropsPerSec:         true,
 }
 
 // nodePlatformMetrics are the control plane and dockerd CPU series, recorded only on the control plane's own node.

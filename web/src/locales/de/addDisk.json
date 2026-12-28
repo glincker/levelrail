@@ -1,0 +1,12 @@
+{
+  "title": "Neue Festplatten",
+  "add": "Hinzufügen",
+  "dialog": {
+    "title": "Festplatte {{disk}} hinzufügen",
+    "warning": "Alles auf dieser Festplatte wird gelöscht.",
+    "confirm": "Zur Bestätigung {{disk}} eingeben",
+    "apply": "Formatieren und einhängen",
+    "close": "Schließen",
+    "done": "Eingehängt unter {{path}}. Nutzbar für Volumes, Backups oder Cache."
+  }
+}

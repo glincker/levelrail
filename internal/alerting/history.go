@@ -55,6 +55,8 @@ type HistoryEntry struct {
 	SilenceID  string
 	ChannelID  string
 	Error      string
+	// Scope is the resource a server warning is about, such as "database:main". Empty on every other kind of row.
+	Scope string
 	// Cert is set on cert_expiry entries; older rows have none.
 	Cert *CertPayload
 }
@@ -111,12 +113,15 @@ func (db *DB) RecordHistory(ctx context.Context, e HistoryEntry) error {
 		return err
 	}
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO alert_history (id, at, rule_id, rule_name, rule_kind, resource_id, app, node, severity, event, outcome, detail, silence_id, channel_id, error, cert_json)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		INSERT INTO alert_history (id, at, rule_id, rule_name, rule_kind, resource_id, app, node, severity, event, outcome, detail, silence_id, channel_id, error, cert_json, scope)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		e.ID, fmtTime(e.At), e.RuleID, e.RuleName, e.RuleKind, e.ResourceID, e.App, e.Node, e.Severity,
-		e.Event, e.Outcome, e.Detail, e.SilenceID, e.ChannelID, e.Error, certJSON)
+		e.Event, e.Outcome, e.Detail, e.SilenceID, e.ChannelID, e.Error, certJSON, e.Scope)
 	if err != nil {
 		return fmt.Errorf("alerting: record history for rule %q: %w", e.RuleID, err)
+	}
+	if p := db.onHistoryItem.Load(); p != nil {
+		(*p)(e.ID)
 	}
 	if p := db.onHistory.Load(); p != nil {
 		(*p)()
@@ -186,7 +191,7 @@ func (db *DB) ListHistory(ctx context.Context, f HistoryFilter) ([]HistoryEntry,
 	if f.Before != nil {
 		add("at < ?", fmtTime(*f.Before))
 	}
-	q := `SELECT id, at, rule_id, rule_name, rule_kind, resource_id, app, node, severity, event, outcome, detail, silence_id, channel_id, error, cert_json FROM alert_history`
+	q := `SELECT id, at, rule_id, rule_name, rule_kind, resource_id, app, node, severity, event, outcome, detail, silence_id, channel_id, error, cert_json, scope FROM alert_history`
 	if len(where) > 0 {
 		q += " WHERE " + strings.Join(where, " AND ")
 	}
@@ -207,7 +212,7 @@ func (db *DB) ListHistory(ctx context.Context, f HistoryFilter) ([]HistoryEntry,
 			certJSON string
 		)
 		if err := rows.Scan(&e.ID, &at, &e.RuleID, &e.RuleName, &e.RuleKind, &e.ResourceID, &e.App, &e.Node, &e.Severity,
-			&e.Event, &e.Outcome, &e.Detail, &e.SilenceID, &e.ChannelID, &e.Error, &certJSON); err != nil {
+			&e.Event, &e.Outcome, &e.Detail, &e.SilenceID, &e.ChannelID, &e.Error, &certJSON, &e.Scope); err != nil {
 			return nil, fmt.Errorf("alerting: scan history row: %w", err)
 		}
 		e.Cert = decodeCertPayload(certJSON)

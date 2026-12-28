@@ -475,7 +475,7 @@
     "verification": "Verification",
     "actions": "Actions",
     "loading": "Loading...",
-    "loadOlder": "Load older entries",
+    "loadOlder": "Load older backups",
     "showAll": "Show all activity",
     "showLatest": "Show latest only"
   },
@@ -906,6 +906,19 @@
     "loadFailed": "Could not load the recovery posture.",
     "rowRpo": "Data is {{age}} old, target {{target}}",
     "rowRto": "Restore takes {{time}}, target {{target}}"
+  },
+  "drillAssert": {
+    "label": "Check the restored data with a query",
+    "hint": "One SELECT returning a single value, run read-only against the restored copy. The drill fails when it does not hold. Results are not stored.",
+    "expected": "Expected value",
+    "save": "Save check",
+    "saved": "Drill check saved",
+    "failed": "Could not save the drill check",
+    "op": {
+      "true": "Returns true",
+      "equals": "Equals",
+      "at_least": "Is at least"
+    }
   },
   "drillSchedule": {
     "label": "Restore drill",

@@ -1,0 +1,6 @@
+{
+  "badge": "イメージが{{percent}}%増加",
+  "detail": "イメージは前回のビルドより{{percent}}%大きくなっています（以前は{{previous}}）。",
+  "layer": "最も増加したレイヤー: {{layer}} (+{{size}})",
+  "tuneHint": "しきい値は、設定 > ランタイム設定のbuild.image_bloat_percentで変更できます。"
+}

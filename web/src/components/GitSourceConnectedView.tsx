@@ -8,6 +8,7 @@ import { TRIGGER_MODES } from '../lib/gitSourceForm'
 import { isSshRepoUrl } from '../lib/gitSshUrl'
 import { gitRepoWebUrl } from '../lib/gitRepoWebUrl'
 import { GitAccessValidate } from './GitAccessValidate'
+import { GitSourceBuildArgs } from './GitSourceBuildArgs'
 import { GitBuildSettings } from './GitBuildSettings'
 import { GitSourceCopyField } from './GitSourceCopyField'
 import { RotateWebhookSecretDialog } from './RotateWebhookSecretDialog'
@@ -101,6 +102,8 @@ export function GitSourceConnectedView({
       <Suspense fallback={null}>
         <GitFetchExtrasToggle appName={app.name} source={source} />
       </Suspense>
+
+      <GitSourceBuildArgs app={app.name} source={source} />
 
       <Suspense fallback={null}>
         <GitSourceReliability appName={app.name} source={source} />

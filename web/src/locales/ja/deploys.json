@@ -1283,5 +1283,15 @@
   "gitSource": {
     "title": "Git ソース",
     "open": "ソースを開く"
+  },
+  "sbomDiff": {
+    "action": "このリリースで追加されるもの",
+    "loading": "パッケージを比較中",
+    "same": "実行中のリリースと同じパッケージです。",
+    "newLicenses": "これまでにないライセンス: {{licenses}}",
+    "added": "追加",
+    "changed": "バージョン変更",
+    "removed": "削除",
+    "truncated": "サーバーの上限で一覧を省略しました。"
   }
 }

@@ -36,10 +36,29 @@ func restoreEmptiedAt(dataDir string) func() (time.Time, error) {
 	}
 }
 
+// restoreMarkedAt reads the restore marker of any kind: a rollback also brings back an old report.
+func restoreMarkedAt(dataDir string) func() (time.Time, error) {
+	return func() (time.Time, error) {
+		h, err := orphans.NewHoldStore(dataDir).Read()
+		if err != nil || h == nil {
+			return time.Time{}, err
+		}
+		return h.RestoredAt, nil
+	}
+}
+
 type rehydrateRequest struct {
 	AllowStale bool `json:"allow_stale"`
 	// OnlyFailed retries what the last run failed or blocked. Run only.
 	OnlyFailed bool `json:"only_failed,omitempty"`
+	// Items narrows a retry to these item IDs. Run only.
+	Items []string `json:"items,omitempty"`
+	// Skip leaves these item IDs out.
+	Skip []string `json:"skip,omitempty"`
+	// Overwrite names volume item IDs ("all" for every one) that may be replaced although they hold files.
+	Overwrite []string `json:"overwrite,omitempty"`
+	// StepUp proves the caller is the account owner. Run only.
+	StepUp *stepUpProof `json:"step_up,omitempty"`
 }
 
 // rehydrateInventory reads databases, volumes and backups through the router's own stores.
@@ -169,7 +188,8 @@ func (r rehydrateRestorer) RestoreVolume(ctx context.Context, v rehydrate.Volume
 	if err != nil {
 		return "", err
 	}
-	return id, r.rt.serviceVolumeRestoreRunner.RunVolumeRestore(ctx, id, v.App, v.Name, docker, backupID)
+	runCtx := backup.WithAppStopper(r.rt.volumeRestoreContext(ctx), r.rt.stopAppForRestore)
+	return id, r.rt.serviceVolumeRestoreRunner.RunVolumeRestore(runCtx, id, v.App, v.Name, docker, backupID)
 }
 
 // refuseExcludedOverData keeps an unattended run from wiping live files its backup left out.
@@ -200,14 +220,14 @@ func (r rehydrateRestorer) refuseExcludedOverData(ctx context.Context, nodeID, d
 	return nil
 }
 
-func (rt *Router) rehydrateService(w http.ResponseWriter) (*rehydrate.Service, bool) {
+func (rt *Router) rehydrateInit() (*rehydrate.Service, error) {
 	rt.rehydrateOnce.Do(func() {
 		cfg, err := rehydrate.ConfigFromEnv(os.LookupEnv)
 		if err != nil {
 			rt.rehydrateErr = err
 			return
 		}
-		svc := &rehydrate.Service{Inventory: rehydrateInventory{rt}, Config: cfg, Logger: rt.logger}
+		svc := &rehydrate.Service{Inventory: rehydrateInventory{rt}, Config: cfg, Logger: rt.logger, Apps: rehydrateApps{rt}}
 		if rt.restoreRunner != nil || rt.serviceVolumeRestoreRunner != nil {
 			svc.Restorer = rehydrateRestorer{rt}
 		}
@@ -215,15 +235,20 @@ func (rt *Router) rehydrateService(w http.ResponseWriter) (*rehydrate.Service, b
 			svc.Store = rt.rehydrateStore
 		}
 		if rt.dataDir != "" {
-			svc.EmptiedAt = restoreEmptiedAt(rt.dataDir)
+			svc.EmptiedAt, svc.RestoredAt = restoreEmptiedAt(rt.dataDir), restoreMarkedAt(rt.dataDir)
 		}
 		rt.rehydrateSvc = svc
 	})
-	if rt.rehydrateErr != nil {
-		rt.internalError(w, "api: rehydrate service unavailable", rt.rehydrateErr)
+	return rt.rehydrateSvc, rt.rehydrateErr
+}
+
+func (rt *Router) rehydrateService(w http.ResponseWriter) (*rehydrate.Service, bool) {
+	svc, err := rt.rehydrateInit()
+	if err != nil {
+		rt.internalError(w, "api: rehydrate service unavailable", err)
 		return nil, false
 	}
-	return rt.rehydrateSvc, true
+	return svc, true
 }
 
 // decodeRehydrateRequest accepts an empty body; anything it cannot fully read is a 400, never a full restore.
@@ -236,7 +261,7 @@ func decodeRehydrateRequest(w http.ResponseWriter, r *http.Request) (rehydrateRe
 		return req, true
 	}
 	if err != nil || !errors.Is(dec.Decode(&struct{}{}), io.EOF) {
-		writeError(w, http.StatusBadRequest, "body must be empty or one JSON object with allow_stale and only_failed")
+		writeError(w, http.StatusBadRequest, "body must be empty or one JSON object with allow_stale, only_failed, items, skip, overwrite and step_up")
 		return req, false
 	}
 	return req, true
@@ -252,7 +277,7 @@ func (rt *Router) handleRehydratePlan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	rep, err := svc.Plan(r.Context(), rehydrate.PlanOptions{AllowStale: req.AllowStale, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
+	rep, err := svc.Plan(r.Context(), rehydrate.PlanOptions{AllowStale: req.AllowStale, Skip: req.Skip, Overwrite: req.Overwrite, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
 	if err != nil {
 		rt.internalError(w, "api: rehydrate plan failed", err)
 		return
@@ -260,17 +285,30 @@ func (rt *Router) handleRehydratePlan(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, rep)
 }
 
+const (
+	msgRehydrateAdmin  = "only an instance admin can recover data"
+	rehydrateStepUpApp = "data-recovery"
+)
+
 // handleRehydrateRun handles POST /api/v1/control-plane/rehydrate/run: starts the restores and returns 202.
+// It overwrites live data, so it needs a human instance admin who proves who they are.
 func (rt *Router) handleRehydrateRun(w http.ResponseWriter, r *http.Request) {
 	svc, ok := rt.rehydrateService(w)
 	if !ok {
 		return
 	}
 	req, ok := decodeRehydrateRequest(w, r)
-	if !ok {
+	if !ok || !rt.hostAdminCaller(w, r, msgRehydrateAdmin) {
 		return
 	}
-	rep, err := svc.Start(r.Context(), rehydrate.PlanOptions{AllowStale: req.AllowStale, OnlyFailed: req.OnlyFailed, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
+	if len(req.Items) > 0 && !req.OnlyFailed {
+		writeError(w, http.StatusBadRequest, "items only works together with only_failed")
+		return
+	}
+	if !rt.stepUpOwnerOnce(w, r, req.StepUp, rehydrateStepUpApp, "recover data", "data recovery") {
+		return
+	}
+	rep, err := svc.Start(r.Context(), rehydrate.PlanOptions{AllowStale: req.AllowStale, OnlyFailed: req.OnlyFailed, Only: req.Items, Skip: req.Skip, Overwrite: req.Overwrite, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
 	switch {
 	case errors.Is(err, rehydrate.ErrNotConfigured):
 		writeError(w, http.StatusNotImplemented, "restores are not configured on this control plane (no master key set)")

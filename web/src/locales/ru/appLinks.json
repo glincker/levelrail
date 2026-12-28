@@ -1,0 +1,16 @@
+{
+  "title": "Ссылки",
+  "count": "{{count}} из {{max}}",
+  "empty": "Ссылок пока нет. Добавьте runbook, дашборд или страницу статуса для этого приложения.",
+  "loadError": "Не удалось загрузить ссылки.",
+  "labelLabel": "Название",
+  "labelPlaceholder": "Runbook",
+  "urlLabel": "URL HTTPS",
+  "urlPlaceholder": "https://example.com/runbook",
+  "add": "Добавить ссылку",
+  "remove": "Удалить ссылку {{label}}",
+  "limitReached": "Достигнут лимит ссылок. Удалите одну, чтобы добавить другую.",
+  "notHttps": "Используйте URL с https://.",
+  "added": "Ссылка добавлена",
+  "removed": "Ссылка удалена"
+}

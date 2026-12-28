@@ -44,7 +44,7 @@ The token expires after 30 days by default (`APP_MOBILE_TOKEN_TTL`, for example 
 | Route | Auth | Purpose |
 | --- | --- | --- |
 | `POST /api/v1/mobile/pairing-codes` | root plus step-up | Create a one-time pairing code |
-| `POST /api/v1/mobile/pair` | none, the code is the credential | Exchange `code`, `device_name`, `platform` (`ios`, `android`, `other`) for a device token |
+| `POST /api/v1/mobile/pair` | none, the code is the credential | Exchange `code`, `device_name`, `platform` (`ios`, `android`, `macos`, `other`) for a device token |
 | `GET /api/v1/mobile/devices` | read | List paired phones (root sees all, others their own) |
 | `DELETE /api/v1/mobile/devices/{id}` | read, owner or root | Revoke a phone and its token |
 | `GET /api/v1/mobile/overview` | read | Server, attention items, apps, nodes, 24h deploys, open incidents |

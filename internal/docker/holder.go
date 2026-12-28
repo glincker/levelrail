@@ -10,8 +10,8 @@ import (
 	"strings"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/filters"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // Labels that mark a never started container whose only job is to reference a kept image.
@@ -83,7 +83,7 @@ func isHolderSummary(s container.Summary) bool {
 }
 
 func isHolderInspect(r container.InspectResponse) bool {
-	return r.ContainerJSONBase != nil && r.HostConfig != nil && r.Config != nil &&
+	return r.HostConfig != nil && r.Config != nil &&
 		r.Config.Labels[HolderLabel] == holderValue && string(r.HostConfig.NetworkMode) == holderNetworkMode &&
 		len(r.Config.Entrypoint) == 1 && r.Config.Entrypoint[0] == holderEntrypoint
 }
@@ -143,14 +143,14 @@ func (c *Client) CreateImageHolder(ctx context.Context, spec HolderSpec) error {
 		SecurityOpt:   []string{"no-new-privileges"},
 		Tmpfs:         tmpfs,
 	}
-	_, err = c.cli.ContainerCreate(ctx, cfg, hc, nil, nil, spec.Name)
+	_, err = c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{Config: cfg, HostConfig: hc, Name: spec.Name})
 	if err == nil {
 		return nil
 	}
 	if !cerrdefs.IsConflict(err) {
 		return fmt.Errorf("docker: create image holder %q: %w", spec.Name, err)
 	}
-	old, ierr := c.cli.ContainerInspect(ctx, spec.Name)
+	old, ierr := c.containerInspect(ctx, spec.Name)
 	if ierr != nil {
 		return fmt.Errorf("docker: inspect image holder %q: %w", spec.Name, ierr)
 	}
@@ -160,7 +160,7 @@ func (c *Client) CreateImageHolder(ctx context.Context, spec HolderSpec) error {
 	if err := c.RemoveImageHolder(ctx, spec.Name); err != nil {
 		return err
 	}
-	if _, err := c.cli.ContainerCreate(ctx, cfg, hc, nil, nil, spec.Name); err != nil {
+	if _, err := c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{Config: cfg, HostConfig: hc, Name: spec.Name}); err != nil {
 		return fmt.Errorf("docker: recreate image holder %q: %w", spec.Name, err)
 	}
 	return nil
@@ -171,10 +171,10 @@ func (c *Client) ListImageHolders(ctx context.Context) ([]ImageHolder, error) {
 	if !c.hasInstanceLabel() {
 		return nil, nil
 	}
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("label", HolderLabel+"="+holderValue)
 	c.instanceLabelFilter(f)
-	list, err := c.cli.ContainerList(ctx, container.ListOptions{All: true, Filters: f})
+	list, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true, Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list image holders: %w", err)
 	}
@@ -198,7 +198,7 @@ func (c *Client) RemoveImageHolder(ctx context.Context, id string) error {
 	if !c.hasInstanceLabel() {
 		return ErrHoldersDisabled
 	}
-	resp, err := c.cli.ContainerInspect(ctx, id)
+	resp, err := c.containerInspect(ctx, id)
 	if cerrdefs.IsNotFound(err) {
 		return nil
 	}
@@ -208,7 +208,7 @@ func (c *Client) RemoveImageHolder(ctx context.Context, id string) error {
 	if !isHolderInspect(resp) || resp.Config.Labels[c.instanceLabelKey] != c.instanceLabelValue {
 		return fmt.Errorf("docker: container %q is not an image holder of this instance, not removed", id)
 	}
-	if err := c.cli.ContainerRemove(ctx, resp.ID, container.RemoveOptions{Force: true, RemoveVolumes: true}); err != nil && !cerrdefs.IsNotFound(err) {
+	if _, err := c.cli.ContainerRemove(ctx, resp.ID, dockerclient.ContainerRemoveOptions{Force: true, RemoveVolumes: true}); err != nil && !cerrdefs.IsNotFound(err) {
 		return fmt.Errorf("docker: remove image holder %q: %w", id, err)
 	}
 	return nil

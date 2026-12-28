@@ -61,6 +61,7 @@ func seedPITRDatabase(t *testing.T, db *store.DB, engine string, enabled bool) {
 		if err := db.SetDatabasePITR(context.Background(), "main", true, "2026-08-14T00:00:00Z"); err != nil {
 			t.Fatalf("SetDatabasePITR() error = %v", err)
 		}
+		seedBaseBackup(t, db, "bkt_x", "main", "bbh_1", "2026-08-14T00:00:00Z")
 	}
 }
 

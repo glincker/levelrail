@@ -149,6 +149,7 @@ export function envVarName(engine: string): string {
   if (f === 'mongodb') return 'MONGODB_URI'
   if (f === 'redis') return 'REDIS_URL'
   if (engine === 'nats') return 'NATS_URL'
+  if (engine === 'rabbitmq') return 'RABBITMQ_URL'
   return 'DATABASE_URL'
 }
 
@@ -172,6 +173,8 @@ export function connectUrl(i: ConnectInput): string {
     case 'redis':
       return `${i.tls ? 'rediss' : 'redis'}://${i.passwordRequired ? `:${pwUrl(i)}@` : ''}${addr}`
     default:
+      if (i.engine === 'rabbitmq')
+        return `amqp://${userUrl(i)}:${pwUrl(i)}@${addr}`
       return i.engine === 'nats'
         ? `${i.tls ? 'tls' : 'nats'}://${userUrl(i)}:${pwUrl(i)}@${addr}`
         : addr

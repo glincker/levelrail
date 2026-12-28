@@ -165,11 +165,13 @@ func WithTimeout(d time.Duration) Option {
 // synchronous and blocking (internal/api/builds.go's own doc comment),
 // and a real Dockerfile build can legitimately take minutes.
 func NewClient(baseURL, token string, opts ...Option) *Client {
+	registerTLSPin(baseURL, os.Getenv(EnvTLSFingerprint))
 	c := &Client{
 		baseURL: strings.TrimRight(baseURL, "/"),
 		token:   token,
 		hc:      &http.Client{Timeout: 15 * time.Minute, Transport: pinTransport{base: scopeTransport{base: LocalPinTransport()}}},
 	}
+	RefuseOtherOrigins(c.hc)
 	for _, opt := range opts {
 		opt(c)
 	}
@@ -328,6 +330,9 @@ func decodeResponse(resp *http.Response, out any) error {
 	}
 	if out != nil && len(data) > 0 {
 		if err := json.Unmarshal(data, out); err != nil {
+			if isHTML(data) {
+				return errors.New(notAPIMessage)
+			}
 			return fmt.Errorf("decode response body: %w", err)
 		}
 	}
@@ -352,7 +357,7 @@ func heldForApproval(status int, data []byte) error {
 
 // ExtractErrorMessage parses the control plane's {"error": "..."} body
 // shape (internal/api/respond.go). A body that doesn't match that shape
-// (a proxy's HTML error page, an empty body) falls back to the raw text
+// (plain text, an empty body) falls back to the raw text, never an HTML page
 // so the caller still sees something, not a blank message. Exported so
 // callers with their own hand-rolled request (outside this Client, e.g.
 // the CLI's session-cookie authSessionClient) can reuse the same parsing
@@ -369,7 +374,17 @@ func ExtractErrorMessage(data []byte) string {
 	if trimmed == "" {
 		return "(empty response body)"
 	}
+	if isHTML(data) {
+		return notAPIMessage
+	}
 	return trimmed
+}
+
+// notAPIMessage replaces an HTML page, which tells the reader nothing and floods the terminal.
+const notAPIMessage = "the answer is an HTML page, so this is not a Levelrail API (or a proxy in front of it failed); set " + EnvAPIURL + " or pass --api-url to your control plane URL"
+
+func isHTML(data []byte) bool {
+	return bytes.HasPrefix(bytes.TrimSpace(data), []byte("<"))
 }
 
 // retryAfterHeader parses Retry-After as a delay, in seconds or HTTP-date form:
@@ -714,6 +729,24 @@ func (c *Client) CreateAppConnection(ctx context.Context, name string, req Creat
 // DeleteAppConnection calls DELETE /api/v1/apps/{name}/connections/{env_var}.
 func (c *Client) DeleteAppConnection(ctx context.Context, name, envVar string) error {
 	return c.do(ctx, http.MethodDelete, "/api/v1/apps/"+PathEscape(name)+"/connections/"+PathEscape(envVar), nil, nil)
+}
+
+// AppConnectionCheck is the verdict of logging in to a database from an app's network.
+type AppConnectionCheck struct {
+	EnvVar    string `json:"env_var"`
+	Database  string `json:"database_name"`
+	Result    string `json:"result"`
+	Detail    string `json:"detail,omitempty"`
+	Host      string `json:"host,omitempty"`
+	Port      int    `json:"port,omitempty"`
+	LatencyMs int    `json:"latency_ms"`
+}
+
+// CheckAppConnection calls POST /api/v1/apps/{name}/connections/{env_var}/test.
+func (c *Client) CheckAppConnection(ctx context.Context, name, envVar string) (AppConnectionCheck, error) {
+	var out AppConnectionCheck
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/connections/"+PathEscape(envVar)+"/test", nil, &out)
+	return out, err
 }
 
 // ListAppConnections calls GET /api/v1/apps/{name}/connections: every

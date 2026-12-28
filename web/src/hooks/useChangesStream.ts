@@ -7,6 +7,8 @@ import {
   type ChangeTopic,
 } from '../queries/changeTopics'
 import { startIdlePause } from '../lib/idlePause'
+import { openSharedStream, type SharedStream } from '../lib/sharedStream'
+import { markStreamLive, markStreamStale } from '../lib/connectionStore'
 import { applyPingSlowMs } from '../lib/slowLoadHint'
 import { checkSessionGone } from '../lib/authBoot'
 import { setChangeStreamHealthy, setStreamPolicy } from '../lib/pollTier'
@@ -15,6 +17,8 @@ const STREAM_URL = '/api/v1/events/changes'
 const RETRY_BASE_MS = 1000
 const RETRY_MAX_MS = 30_000
 const WATCHDOG_FACTOR = 2.5
+// Lists are called out as old after this many silent heartbeats.
+const STALE_FACTOR = 2
 
 /** Reads the heartbeat the server announces in each ping, null when absent. */
 export function parseHeartbeatMs(raw: string): number | null {
@@ -91,7 +95,7 @@ export function useChangesStream(enabled: boolean): void {
 
   useEffect(() => {
     if (!enabled || typeof EventSource === 'undefined') return
-    let source: EventSource | null = null
+    let source: SharedStream | null = null
     let retry: ReturnType<typeof setTimeout> | undefined
     let attempt = 0
     let stopped = false
@@ -100,9 +104,24 @@ export function useChangesStream(enabled: boolean): void {
     let idleMs = 0
     let dropped = false
     let lastSig = ''
+    let staleTimer: ReturnType<typeof setTimeout> | undefined
+    let lastHeard = Date.now()
+    const armStale = () => {
+      clearTimeout(staleTimer)
+      if (heartbeatMs === null) return
+      staleTimer = setTimeout(
+        () => markStreamStale(lastHeard),
+        heartbeatMs * STALE_FACTOR,
+      )
+    }
+    const heard = () => {
+      lastHeard = Date.now()
+      markStreamLive()
+      armStale()
+    }
     const stopIdle = startIdlePause(() => idleMs)
 
-    const reconnect = (es: EventSource) => {
+    const reconnect = (es: SharedStream) => {
       clearTimeout(watchdog)
       setChangeStreamHealthy(false)
       refreshPollIntervals(qc)
@@ -114,7 +133,7 @@ export function useChangesStream(enabled: boolean): void {
       retry = setTimeout(connect, delay)
     }
     // A stream that goes silent past 2.5 heartbeats is treated as dead.
-    const arm = (es: EventSource) => {
+    const arm = (es: SharedStream) => {
       clearTimeout(watchdog)
       if (heartbeatMs === null) return
       watchdog = setTimeout(() => reconnect(es), heartbeatMs * WATCHDOG_FACTOR)
@@ -122,10 +141,11 @@ export function useChangesStream(enabled: boolean): void {
 
     const connect = () => {
       if (stopped || document.visibilityState === 'hidden') return
-      const es = new EventSource(STREAM_URL)
+      const es = openSharedStream(STREAM_URL, ['ping'])
       source = es
       es.onopen = () => {
         attempt = 0
+        heard()
         setChangeStreamHealthy(true)
         refreshPollIntervals(qc)
         // Writes made while the stream was down sent no nudge, so every list reads once.
@@ -151,9 +171,11 @@ export function useChangesStream(enabled: boolean): void {
           refreshPollIntervals(qc)
         }
         arm(es)
+        heard()
       })
       es.onmessage = (m: MessageEvent<string>) => {
         arm(es)
+        heard()
         for (const topic of parseChangeTopics(m.data)) {
           invalidateChangeTopic(qc, topic)
         }
@@ -161,6 +183,7 @@ export function useChangesStream(enabled: boolean): void {
       es.onerror = () => {
         setChangeStreamHealthy(false)
         refreshPollIntervals(qc)
+        dropped = true
         if (es.readyState === EventSource.CLOSED) {
           // The browser closes a stream for good on a 401, so a revoked session must be noticed here.
           void checkSessionGone()
@@ -173,12 +196,17 @@ export function useChangesStream(enabled: boolean): void {
       if (document.visibilityState === 'hidden') {
         clearTimeout(retry)
         clearTimeout(watchdog)
+        // A hidden tab drops the stream on purpose, so it is not reported as old.
+        clearTimeout(staleTimer)
+        markStreamLive()
         source?.close()
         source = null
         setChangeStreamHealthy(false)
       } else if (!source && !stopped) {
         attempt = 0
         dropped = true
+        lastHeard = Date.now()
+        armStale()
         connect()
       }
     }
@@ -189,6 +217,8 @@ export function useChangesStream(enabled: boolean): void {
       stopIdle()
       clearTimeout(retry)
       clearTimeout(watchdog)
+      clearTimeout(staleTimer)
+      markStreamLive()
       source?.close()
       setChangeStreamHealthy(false)
     }

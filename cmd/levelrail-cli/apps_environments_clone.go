@@ -85,11 +85,12 @@ Flags:
 func runAppsEnvironmentsClone(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps environments clone", "print the created environment and apps as JSON to stdout and nothing else", stderr)
 	var newName string
-	var copySecretValues bool
+	var copySecretValues, armTasks bool
 	renames := stringMapFlag{}
 	domains := stringMapFlag{}
 	fs.StringVar(&newName, "new-name", "", "name for the new environment (required)")
 	fs.BoolVar(&copySecretValues, "copy-secret-values", false, "also copy real secret values (per-app and shared) onto the clone; without this flag every secret is declared but left unset, the safe default")
+	fs.BoolVar(&armTasks, "arm-scheduled-tasks", false, "keep cloned scheduled tasks running; without this flag they are copied paused")
 	fs.Var(renames, "app-rename", "override a cloned app's own new name, as SOURCE=NEWNAME, repeatable")
 	fs.Var(domains, "domain", "assign domains to a cloned app, as SOURCE=domain1,domain2,..., repeatable")
 	var copyDomains bool
@@ -123,6 +124,7 @@ func runAppsEnvironmentsClone(prog string, args []string, stdout, stderr io.Writ
 		CopySecretValues:   copySecretValues,
 		Apps:               apps,
 		CopyDomains:        copyDomains,
+		ArmScheduledTasks:  armTasks,
 		DomainRewrite:      rewritePtr,
 	})
 	if err != nil {
@@ -191,6 +193,8 @@ Flags:
   --copy-secret-values          also copy real secret values (per-app and shared)
                                      onto the clone; without this every secret is
                                      declared but left unset (the safe default)
+  --arm-scheduled-tasks         keep cloned scheduled tasks running; without
+                                     this they are copied paused
   --token string             API token (default: %[2]s env var, then the credentials file)
   --api-url string          control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string          named credentials profile to read (overrides APP_PROFILE, default "default")

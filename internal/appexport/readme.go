@@ -23,8 +23,8 @@ func dbDump(image string) (dump, restore string, ok bool) {
 		return `docker compose exec -T %s pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > %s.sql`,
 			`docker compose exec -T %s psql -U "$POSTGRES_USER" "$POSTGRES_DB" < %s.sql`, true
 	case "mysql", "mariadb":
-		return `docker compose exec -T %s sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" --all-databases' > %s.sql`,
-			`docker compose exec -T %s sh -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD"' < %s.sql`, true
+		return `docker compose exec -T %s sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -u root --all-databases' > %s.sql`,
+			`docker compose exec -T %s sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root' < %s.sql`, true
 	case "mongo":
 		return `docker compose exec -T %s mongodump --archive > %s.archive`,
 			`docker compose exec -T %s mongorestore --archive < %s.archive`, true

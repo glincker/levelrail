@@ -1,0 +1,13 @@
+{
+  "failed": "Die Abfrage konnte nicht ausgeführt werden",
+  "loading": "Lädt",
+  "noNumbers": "Das Ergebnis enthält keine Zahlen für ein Diagramm.",
+  "savedQuery": "Gespeicherte Abfrage",
+  "noSaved": "Speichere zuerst eine Abfrage in der SQL-Konsole.",
+  "chart": "Diagramm",
+  "style": {
+    "line": "Linie",
+    "bar": "Balken",
+    "stat": "Einzelne Zahl"
+  }
+}

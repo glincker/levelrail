@@ -152,6 +152,9 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "value is required")
 		return
 	}
+	if refuseAppRefSecret(w, req.Value) {
+		return
+	}
 	if !rt.checkSharedSecretEnv(r.Context(), w, scope, id, key, req.Value) {
 		return
 	}

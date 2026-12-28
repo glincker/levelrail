@@ -1,0 +1,6 @@
+{
+  "title": "In gemergten Pull Requests melden, dass es live ist",
+  "help": "Kommentiert nach einem erfolgreichen Produktions-Deploy den gemergten Pull Request und die damit geschlossenen Issues, und erneut bei einem Rollback. Kommentare sind in Ihrem Repository öffentlich.",
+  "label": "Kommentieren, wenn Änderungen live gehen",
+  "error": "Die Einstellung konnte nicht geändert werden."
+}

@@ -16,6 +16,9 @@ export interface InboxItem extends AlertHistoryEntry {
   runbook?: string
   repeats?: number
   repeat_ids?: string[]
+  cursor?: string
+  // Set on the last item of a full page.
+  next_cursor?: string
 }
 
 export type InboxClearScope = 'read' | 'resolved' | 'archived'
@@ -82,8 +85,7 @@ export function useInbox(unreadOnly: boolean, archived = false) {
         'load inbox',
         { signal },
       ),
-    getNextPageParam: (last) =>
-      last.length >= PAGE_SIZE ? last.at(-1)?.at : undefined,
+    getNextPageParam: (last) => last.at(-1)?.next_cursor,
     retry: false,
     refetchInterval: () => topicPollMs('steady', 'inbox'),
   })

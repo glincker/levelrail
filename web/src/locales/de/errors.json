@@ -113,6 +113,16 @@
     "info": "Info",
     "debug": "Debug"
   },
+  "repoIssue": {
+    "confirmTitle": "Issue öffnen, das andere lesen können?",
+    "confirmPublic": "Dieses Repository ist öffentlich. Jeder kann das Issue samt Fehlertext oder Maßnahme lesen.",
+    "confirmUnknown": "Die Sichtbarkeit des Repositorys konnte nicht gelesen werden. Das Issue ist möglicherweise öffentlich.",
+    "confirmAction": "Issue öffnen",
+    "open": "Issue öffnen",
+    "view": "Issue #{{number}}",
+    "failed": "Issue konnte nicht geöffnet werden",
+    "pickApp": "App wählen, um Issues zu öffnen"
+  },
   "detail": {
     "loading": "Issue wird geladen...",
     "stack": "Stacktrace",

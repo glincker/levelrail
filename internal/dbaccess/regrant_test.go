@@ -28,3 +28,16 @@ func TestRegrantSQL(t *testing.T) {
 		t.Errorf("unknown preset = %v", err)
 	}
 }
+
+func TestReplacePresetSQLTakesWriteAwayFirst(t *testing.T) {
+	sql, err := ReplacePresetSQL("app_web", "shop", PresetReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	revoke := strings.Index(sql, `REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM "app_web";`)
+	later := strings.Index(sql, `IN SCHEMA public REVOKE ALL PRIVILEGES ON TABLES FROM "app_web";`)
+	grant := strings.Index(sql, `GRANT SELECT ON ALL TABLES IN SCHEMA public TO "app_web";`)
+	if revoke < 0 || later < revoke || grant < later || strings.Contains(sql, "INSERT") || !strings.HasSuffix(sql, "COMMIT;\n") {
+		t.Errorf("sql =\n%s", sql)
+	}
+}

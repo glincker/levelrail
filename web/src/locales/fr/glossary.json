@@ -1,0 +1,50 @@
+{
+  "learnMore": "En savoir plus",
+  "terms": {
+    "ingress": {
+      "label": "Ingress",
+      "body": "La porte d'entrée : le proxy qui reçoit le trafic web et l'envoie à la bonne application."
+    },
+    "replica": {
+      "label": "Réplicas",
+      "body": "Des copies identiques de votre application qui tournent côte à côte pour partager le trafic et survivre à un redémarrage."
+    },
+    "volume": {
+      "label": "Volume",
+      "body": "Un stockage qui survit au conteneur, pour que les fichiers et les données restent après un redéploiement."
+    },
+    "cert": {
+      "label": "Certificat",
+      "body": "Le fichier qui prouve que votre domaine vous appartient et permet aux navigateurs d'utiliser HTTPS. Il se renouvelle automatiquement."
+    },
+    "aRecord": {
+      "label": "DNS",
+      "body": "Les enregistrements DNS, comme un enregistrement A, font pointer votre nom de domaine vers l'adresse IP de ce serveur."
+    },
+    "reconciler": {
+      "label": "Réconciliateur",
+      "body": "La boucle d'arrière-plan qui compare ce que vous avez demandé à ce qui tourne et corrige tout écart."
+    },
+    "agent": {
+      "label": "Agent",
+      "body": "Le petit programme présent sur chaque node qui exécute les conteneurs pour le plan de contrôle et rend compte."
+    },
+    "node": {
+      "label": "Node",
+      "body": "Un serveur qui exécute vos applications. Le plan de contrôle peut en gérer un ou plusieurs."
+    },
+    "environment": {
+      "label": "Environnement",
+      "body": "Un ensemble nommé d'applications et de paramètres, comme production ou staging, séparé des autres."
+    },
+    "deployment": {
+      "label": "Déploiement",
+      "body": "Une mise en service d'une nouvelle version de votre application : build, démarrage, vérification de santé, puis bascule du trafic."
+    },
+    "rollback": {
+      "label": "Rollback",
+      "body": "Revenir à un déploiement précédent quand le nouveau se comporte mal."
+    }
+  },
+  "seeInGlossary": "Voir dans le glossaire"
+}

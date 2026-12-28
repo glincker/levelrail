@@ -35,3 +35,9 @@ func TestPushPreferencesMute(t *testing.T) {
 		}
 	}
 }
+
+func TestParsePushPreferencesRejectsUnknownEvent(t *testing.T) {
+	if _, err := parsePushPreferences([]byte(`{"muted_events":["approval"]}`)); err == nil {
+		t.Fatal("unknown event accepted")
+	}
+}

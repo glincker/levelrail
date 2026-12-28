@@ -510,49 +510,54 @@ func (r *Runner) attemptExec(execCtx, runCtx context.Context, task store.Schedul
 		}
 	}
 
+	capped := newTailCappedWriter(r.outputCap(), res.secrets...)
 	rc, err := rt.Exec(execCtx, state.ID, task.Command)
 	if err != nil {
-		if isReplaced(execCtx) {
-			res.status, res.output = store.ScheduledTaskStatusReplaced, replacedOutputMessage
-			return res
+		if execCtx.Err() != nil {
+			return execStopped(execCtx, res, "", timeout)
 		}
 		res.status, res.output = store.ScheduledTaskStatusFailed, "exec failed: "+err.Error()
 		return res
 	}
 
-	type outcome struct {
-		out *tailCappedWriter
-		err error
-	}
-	done := make(chan outcome, 1)
+	done := make(chan error, 1)
 	go func() {
-		capped := newTailCappedWriter(r.outputCap())
 		_, readErr := io.Copy(capped, rc)
-		done <- outcome{out: capped, err: readErr}
+		done <- readErr
 	}()
 
 	select {
-	case o := <-done:
+	case readErr := <-done:
 		_ = rc.Close()
-		return r.execOutcome(res, o.out, o.err)
+		// The runtime cuts the stream when the context ends, so that read error is a timeout or cancel.
+		var exitErr *docker.ExecExitError
+		if readErr == nil || execCtx.Err() == nil || errors.As(readErr, &exitErr) {
+			return r.execOutcome(res, capped, readErr)
+		}
 	case <-execCtx.Done():
 		_ = rc.Close()
-		if isReplaced(execCtx) {
-			res.status, res.output = store.ScheduledTaskStatusReplaced, replacedOutputMessage
-			return res
-		}
-		if errors.Is(execCtx.Err(), context.Canceled) {
-			if isCancelled(execCtx) {
-				res.status, res.message = store.ScheduledTaskStatusInterrupted, cancelledExecMessage
-				return res
-			}
-			res.status, res.output = store.ScheduledTaskStatusInterrupted, shutdownMessage
-			return res
-		}
-		res.status, res.message = store.ScheduledTaskStatusTimeout, fmt.Sprintf("command timed out after %s", timeout)
-		res.output = res.message
-		return res
 	}
+	return execStopped(execCtx, res, capped.cut(), timeout)
+}
+
+// execStopped records an exec run cut short, keeping the output read so far.
+func execStopped(execCtx context.Context, res result, partial string, timeout time.Duration) result {
+	switch {
+	case isReplaced(execCtx):
+		res.status, res.message = store.ScheduledTaskStatusReplaced, replacedOutputMessage
+	case isCancelled(execCtx):
+		res.status, res.message = store.ScheduledTaskStatusInterrupted, cancelledExecMessage
+	case errors.Is(execCtx.Err(), context.Canceled):
+		res.status, res.message = store.ScheduledTaskStatusInterrupted, shutdownMessage
+	default:
+		res.status = store.ScheduledTaskStatusTimeout
+		res.message = fmt.Sprintf("command timed out after %s; it may still be running in the container", timeout)
+	}
+	res.output = secretmask.CutPartial(partial, res.secrets)
+	if res.output == "" {
+		res.output = res.message
+	}
+	return res
 }
 
 const shutdownMessage = "control plane shut down while this run was in flight"
@@ -572,7 +577,8 @@ func (r *Runner) execOutcome(res result, out *tailCappedWriter, err error) resul
 	if errors.As(err, &execErr) {
 		output := out.String()
 		if execErr.Stderr != "" {
-			output += "\n--- stderr ---\n" + execErr.Stderr
+			// Exec caps stderr at its end, which can stop inside a secret.
+			output += "\n--- stderr ---\n" + secretmask.CutPartial(execErr.Stderr, res.secrets)
 		}
 		code := execErr.ExitCode
 		res.status, res.output, res.exitCode = store.ScheduledTaskStatusFailed, output, &code
@@ -610,6 +616,13 @@ func (r *Runner) attemptFresh(execCtx, runCtx context.Context, task store.Schedu
 	out, err := docker.RunToCompletionVia(execCtx, rt, built.Spec, r.outputCap())
 	res.containerID = out.ContainerID
 	res.output = out.Output
+	// The runtime caps logs from the start, which can leave the end of a secret.
+	if rest, ok := strings.CutPrefix(res.output, docker.OutputTruncatedMarker); ok {
+		res.output = docker.OutputTruncatedMarker + secretmask.CutHead(rest, res.secrets)
+	}
+	if err != nil || out.OutputCut {
+		res.output = secretmask.CutPartial(res.output, res.secrets)
+	}
 	if !out.OutputCaptured && err == nil {
 		res.message = "output is not captured for jobs on remote nodes; run in exec mode to capture it"
 	}
@@ -736,15 +749,18 @@ func capTail(s string, limit int) string {
 // Every Write reports full success so io.Copy drains the stream to the end
 // and reaches the command's real exit status.
 type tailCappedWriter struct {
+	// mu lets a timed out run read the tail while the copy is still writing.
+	mu    sync.Mutex
 	limit int
 	buf   []byte
 	total int64
 	mask  *secretmask.Writer
 }
 
-func newTailCappedWriter(limit int) *tailCappedWriter {
+// secrets are this job's own, masked before the cap so it cannot leave part of one.
+func newTailCappedWriter(limit int, secrets ...string) *tailCappedWriter {
 	w := &tailCappedWriter{limit: limit, buf: make([]byte, 0, limit)}
-	w.mask = secretmask.NewWriter(rawTail{w})
+	w.mask = secretmask.NewWriterWith(rawTail{w}, secrets)
 	return w
 }
 
@@ -753,7 +769,11 @@ type rawTail struct{ w *tailCappedWriter }
 
 func (r rawTail) Write(p []byte) (int, error) { return r.w.append(p) }
 
-func (w *tailCappedWriter) Write(p []byte) (int, error) { return w.mask.Write(p) }
+func (w *tailCappedWriter) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.mask.Write(p)
+}
 
 func (w *tailCappedWriter) append(p []byte) (int, error) {
 	w.total += int64(len(p))
@@ -767,12 +787,28 @@ func (w *tailCappedWriter) append(p []byte) (int, error) {
 }
 
 func (w *tailCappedWriter) truncated() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	_ = w.mask.Flush()
 	return w.total > int64(w.limit)
 }
 
 func (w *tailCappedWriter) String() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	_ = w.mask.Flush()
+	return w.tailLocked()
+}
+
+// cut is String for output that was stopped early, which may end inside a secret.
+func (w *tailCappedWriter) cut() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	_ = w.mask.Cut()
+	return w.tailLocked()
+}
+
+func (w *tailCappedWriter) tailLocked() string {
 	if w.total > int64(w.limit) {
 		return "[output truncated, showing the last " + strconv.Itoa(w.limit) + " bytes]\n" + string(w.buf)
 	}

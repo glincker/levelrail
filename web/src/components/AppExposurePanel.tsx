@@ -500,25 +500,27 @@ function PortsInUse({ rows }: { rows: PortHolder[] }) {
           description={t('inUse.empty')}
         />
       ) : (
-        <table
-          aria-label={t('a11y.tables.appExposure', { ns: 'common' })}
-          className="w-full text-sm"
-        >
-          <thead>
-            <tr className="text-left text-muted-foreground">
-              <th className="py-1 pr-4 font-normal">{t('inUse.port')}</th>
-              <th className="py-1 font-normal">{t('inUse.heldBy')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={`${r.port}-${r.holder}`}>
-                <td className="py-1 pr-4 font-mono">{r.port}</td>
-                <td className="py-1">{holderLabel(r, t)}</td>
+        <div className="overflow-x-auto">
+          <table
+            aria-label={t('a11y.tables.appExposure', { ns: 'common' })}
+            className="w-full text-sm"
+          >
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th className="py-1 pr-4 font-normal">{t('inUse.port')}</th>
+                <th className="py-1 font-normal">{t('inUse.heldBy')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={`${r.port}-${r.holder}`}>
+                  <td className="py-1 pr-4 font-mono">{r.port}</td>
+                  <td className="py-1">{holderLabel(r, t)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )

@@ -13,7 +13,7 @@ func (c *Client) VolumeMountpoint(ctx context.Context, name string) (string, err
 	if err := c.EnsureVolume(ctx, name); err != nil {
 		return "", err
 	}
-	v, err := c.cli.VolumeInspect(ctx, name)
+	v, err := c.volumeInspect(ctx, name)
 	if err != nil {
 		return "", fmt.Errorf("docker: inspect volume %q: %w", name, err)
 	}
@@ -25,7 +25,7 @@ func (c *Client) VolumeMountpoint(ctx context.Context, name string) (string, err
 
 // VolumeMountpointIfExists is VolumeMountpoint without creating the volume; a missing volume is a not-found error.
 func (c *Client) VolumeMountpointIfExists(ctx context.Context, name string) (string, error) {
-	v, err := c.cli.VolumeInspect(ctx, name)
+	v, err := c.volumeInspect(ctx, name)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return "", fmt.Errorf("volumefiles: no such file: volume %q does not exist", name)

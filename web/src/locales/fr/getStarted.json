@@ -1,4 +1,7 @@
 {
+  "developerStart": {
+    "reopen": "Démarrage développeur : CLI, applications, aperçus et agent"
+  },
   "page": {
     "title": "Prise en main",
     "subtitle": "Le chemin le plus rapide d'une installation neuve à une première app en ligne, sauvegardée et surveillée.",
@@ -168,6 +171,12 @@
       "what": "Donnez à votre outil IA un jeton limité pour qu’il lise ce serveur et vous aide.",
       "why": "Votre agent explique les échecs et prépare des changements, dans les limites que vous fixez.",
       "cta": "Connecter un agent"
+    },
+    "onboarding": {
+      "title": "Terminer la prise en main",
+      "what": "Parcourez la courte configuration de votre compte.",
+      "why": "Elle définit vos préférences et montre ce que ce serveur sait faire.",
+      "cta": "Ouvrir la prise en main"
     }
   },
   "chip": {

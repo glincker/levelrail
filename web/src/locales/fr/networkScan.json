@@ -1,0 +1,10 @@
+{
+  "open": "Analyser le réseau",
+  "title": "Appareils sur votre réseau",
+  "body": "Cherche des ports web sur les réseaux privés de ce serveur. Cochez ceux à ajouter.",
+  "scanning": "Analyse en cours, jusqu'à une minute.",
+  "none": "Rien n'a répondu sur un port web.",
+  "partial": "L'analyse s'est arrêtée à sa limite de temps, des appareils peuvent manquer.",
+  "added": "Déjà ajouté",
+  "add": "Ajouter les {{count}} sélectionnés"
+}

@@ -3604,6 +3604,12 @@
           },
           "type": "array"
         },
+        "cpu_shares": {
+          "description": "Relative CPU weight under contention, at most the default 1024. Local server only.",
+          "maximum": 1024,
+          "minimum": 2,
+          "type": "integer"
+        },
         "dns": {
           "description": "DNS servers (IP addresses).",
           "items": {
@@ -3622,6 +3628,32 @@
           "description": "Run a minimal init as PID 1 to reap zombies and forward signals.",
           "type": "boolean"
         },
+        "logging": {
+          "additionalProperties": false,
+          "description": "Limits for the container's log files. Local server only.",
+          "properties": {
+            "driver": {
+              "enum": [
+                "json-file",
+                "local"
+              ]
+            },
+            "max_files": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_size": {
+              "pattern": "^[0-9]+[kKmMgG]?$",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "mem_reservation": {
+          "description": "Soft memory floor, such as 256m. Local server only.",
+          "pattern": "^[0-9]+[kKmMgG]?$",
+          "type": "string"
+        },
         "no_new_privileges": {
           "description": "false turns no-new-privileges off; needs the runtime.no_new_privileges_off_enabled setting.",
           "type": "boolean"
@@ -3638,6 +3670,14 @@
         "shm_size": {
           "description": "Size of /dev/shm, such as 256m or 1g.",
           "pattern": "^[0-9]+[kKmMgG]?$",
+          "type": "string"
+        },
+        "stdin_open": {
+          "description": "Keep stdin open. Local server only.",
+          "type": "boolean"
+        },
+        "stop_signal": {
+          "description": "Signal that asks the container to stop, such as SIGINT. Local server only.",
           "type": "string"
         },
         "stop_timeout": {
@@ -3662,6 +3702,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "tty": {
+          "description": "Allocate a terminal. Local server only.",
+          "type": "boolean"
         },
         "ulimits": {
           "additionalProperties": {

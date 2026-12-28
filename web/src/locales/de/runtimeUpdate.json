@@ -1,0 +1,17 @@
+{
+  "title": "Docker-Engine-Update",
+  "subtitle": "Nur die Container-Laufzeit wird aktualisiert, nach einer Datenbanksicherung.",
+  "check": "Prüfen",
+  "checking": "Wird geprüft...",
+  "current": "Die Container-Laufzeit ist aktuell.",
+  "confirm": "Zur Bestätigung docker eingeben",
+  "start": "Sichern und aktualisieren",
+  "close": "Schließen",
+  "started": "Update gestartet. Verfolge es in den Patchläufen.",
+  "backingUp": "Datenbanken werden gesichert...",
+  "status": {
+    "ok": "OK",
+    "warn": "Warnung",
+    "block": "Blockiert"
+  }
+}

@@ -42,7 +42,17 @@ vi.mock('./backups/useDeleteBackupGate', () => ({
 vi.mock('./backups/DeleteBackupPanel', () => ({
   DeleteBackupPanel: () => null,
 }))
-vi.mock('./backups/DeleteDataOption', () => ({ DeleteDataOption: () => null }))
+vi.mock('./backups/DeleteDataOption', () => ({
+  DeleteDataOption: ({
+    onCheckedChange,
+  }: {
+    onCheckedChange: (next: boolean) => void
+  }) => (
+    <button type="button" onClick={() => onCheckedChange(true)}>
+      delete data
+    </button>
+  ),
+}))
 vi.mock('./databases/LinkedAppsConfirm', () => ({
   DeleteLinkedApps: () => null,
 }))
@@ -91,5 +101,23 @@ describe('DeleteDatabaseDialog restart offer', () => {
   it('offers nothing when no app was detached', async () => {
     m.detached = []
     expect(await deleteDatabase()).toBeUndefined()
+  })
+})
+
+describe('DeleteDatabaseDialog description', () => {
+  it('stops claiming the volume is kept once the data is deleted too', async () => {
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <DatabasesI18n>
+          <DeleteDatabaseDialog name="orders" open onOpenChange={vi.fn()} />
+        </DatabasesI18n>
+      </QueryClientProvider>,
+    )
+    expect(screen.getByText(/data volume and backups/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'delete data' }))
+    expect(screen.getByText(/destroys its data volume/)).toBeInTheDocument()
+    expect(
+      screen.queryByText(/data volume and backups/),
+    ).not.toBeInTheDocument()
   })
 })

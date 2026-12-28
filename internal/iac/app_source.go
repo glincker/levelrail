@@ -45,6 +45,9 @@ type buildFields struct {
 	Publish          string    `json:"publish,omitempty"`
 	WatchPaths       *[]string `json:"watchPaths,omitempty"`
 	WatchPathsIgnore *[]string `json:"watchPathsIgnore,omitempty"`
+	// Args and Secrets (names only) are unmanaged when absent.
+	Args    map[string]string `json:"args,omitempty"`
+	Secrets []string          `json:"secrets,omitempty"`
 }
 
 type wireGitSource struct {
@@ -72,7 +75,10 @@ type wireGitSource struct {
 	FetchSubmodules    bool           `json:"fetch_submodules"`
 	FetchLFS           bool           `json:"fetch_lfs"`
 	ConnectionID       string         `json:"connection_id"`
-	Connection         *struct {
+	// BuildArgs and BuildSecretNames are what builds of this source receive.
+	BuildArgs        map[string]string `json:"build_args"`
+	BuildSecretNames []string          `json:"build_secret_names"`
+	Connection       *struct {
 		Label string `json:"label"`
 	} `json:"connection"`
 }
@@ -231,12 +237,6 @@ func buildSource(node *yaml.Node, svc *spec.Service, s *issueSink, opts Options)
 		s.at(p+"type", "spec.source builds with build.type dockerfile, railpack or static, not %s", b.Type)
 		return nil, nil
 	}
-	if len(b.Args) > 0 {
-		s.at(p+"args", "build arguments are not stored for a connected repository; set defaults in the Dockerfile")
-	}
-	if len(b.Secrets) > 0 {
-		s.at(p+"secrets", "build secrets are not stored for a connected repository, so they cannot be declared here")
-	}
 	if len(svc.Routes) > 0 || len(svc.Headers) > 0 || svc.Static != nil {
 		s.at("spec.service", "routes, headers and static options are not supported for a site built from a repository; set them from the dashboard or CLI")
 	}
@@ -260,7 +260,7 @@ func buildFieldsFrom(b spec.Build) (*buildFields, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := &buildFields{Type: b.Type, Path: rel, BaseDirectory: base, Command: b.Command, Publish: b.Publish}
+	out := &buildFields{Type: b.Type, Path: rel, BaseDirectory: base, Command: b.Command, Publish: b.Publish, Args: b.Args, Secrets: b.Secrets}
 	if _, err := spec.ResolveGitBuild(out.Type, out.BaseDirectory, out.repoPath()); err != nil {
 		return nil, err
 	}
@@ -295,7 +295,8 @@ func sourceFromWire(g *wireGitSource) (sourceFields, buildFields) {
 		DependencyFilter: flag(g.DependencyFilter), Submodules: flag(g.FetchSubmodules), LFS: flag(g.FetchLFS), ReportStatus: flag(g.ReportStatus),
 	}
 	b := buildFields{Type: g.BuildType, Path: g.BuildPath, BaseDirectory: g.BaseDirectory, Command: g.BuildCommand, Publish: g.PublishDir,
-		WatchPaths: listPtr(g.DeployPaths), WatchPathsIgnore: listPtr(g.DeployPathsIgnore)}
+		WatchPaths: listPtr(g.DeployPaths), WatchPathsIgnore: listPtr(g.DeployPathsIgnore),
+		Args: g.BuildArgs, Secrets: g.BuildSecretNames}
 	if b.Type == "" {
 		b.Type = spec.BuildDockerfile
 	}

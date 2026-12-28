@@ -1,0 +1,13 @@
+{
+  "title": "Externes Deploy-Gate",
+  "help": "Fragen Sie Ihre eigene Prüfung, bevor ein Deploy live geht. Die Anfrage wird mit HMAC-SHA256 signiert. Rollbacks werden nie angehalten.",
+  "url": "Gate-URL",
+  "timeout": "Zeitlimit (Sekunden)",
+  "onTimeout": "Wenn das Gate nicht antwortet",
+  "fail": "Deploy blockieren",
+  "pass": "Durchlassen",
+  "save": "Speichern",
+  "remove": "Entfernen",
+  "secret": "Signatur-Secret, wird nur jetzt angezeigt:",
+  "runs": "Letzte Antworten"
+}

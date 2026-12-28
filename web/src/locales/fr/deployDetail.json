@@ -142,7 +142,8 @@
       "compose_plan": "Plan Compose",
       "compose_service": "Service Compose",
       "depends_on": "Ordre des dépendances",
-      "deploy_summary": "Résultat du deploy"
+      "deploy_summary": "Résultat du deploy",
+      "external_gate": "Contrôle de déploiement externe"
     },
     "group": {
       "build": "Build",

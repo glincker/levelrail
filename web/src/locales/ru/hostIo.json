@@ -1,0 +1,17 @@
+{
+  "title": "Диск и сеть",
+  "metric": {
+    "host_disk_busy_percent": "Занятость диска (%)",
+    "host_disk_latency_ms": "Задержка диска (мс)",
+    "host_net_link_mbps": "Скорость соединения (Мбит/с)",
+    "host_net_errors_per_sec": "Ошибки интерфейса в секунду",
+    "host_net_drops_per_sec": "Отброшенные пакеты в секунду"
+  },
+  "warn": {
+    "host_disk_busy_percent": "Не ниже {{threshold}}% в течение 15 минут",
+    "host_disk_latency_ms": "Не ниже {{threshold}} мс в течение 15 минут",
+    "host_net_link_mbps": "Ниже {{threshold}} Мбит/с, проверьте кабель и порт коммутатора",
+    "host_net_errors_per_sec": "Не менее {{threshold}} в секунду",
+    "host_net_drops_per_sec": "Не менее {{threshold}} в секунду"
+  }
+}

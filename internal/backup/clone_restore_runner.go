@@ -105,7 +105,9 @@ func (r *CloneRestoreRunner) pollInterval() time.Duration {
 // for history only; RunCloneRestore never reads from or writes to it.
 // Expected to run in a goroutine the caller has already detached, the same
 // convention RestoreRunner.RunRestore's own doc comment describes.
+// Only the main database is copied, unless ctx carries WithAllDatabases or WithRestoreDatabases.
 func (r *CloneRestoreRunner) RunCloneRestore(ctx context.Context, historyID, sourceDatabaseName, newDatabaseName, backupHistoryID, engine, containerName, controllerName string) error {
+	ctx = withCloneScope(ctx)
 	startedAt := r.now()
 
 	if err := r.Store.StartCloneRestore(ctx, store.CloneRestore{

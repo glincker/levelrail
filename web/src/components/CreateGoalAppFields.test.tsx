@@ -61,7 +61,7 @@ describe('CreateGoalAppFields', () => {
     await vi.waitFor(
       () => {
         expect(
-          window.localStorage.getItem('app-create-goal-website-draft'),
+          window.localStorage.getItem('app-create-goal-website-draft:anon'),
         ).toContain('nginx:1.27')
       },
       { timeout: 3000 },

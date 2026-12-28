@@ -52,12 +52,16 @@ func readNotesFile(path string) (string, error) {
 	return string(b), nil
 }
 
-// notesUpdate builds the PUT body from the flags, reporting false when neither flag was given.
-func notesUpdate(desc, notesFile optionalString) (apiclient.ResourceNotesUpdate, bool, error) {
+// notesUpdate builds the PUT body from the flags, reporting false when no flag was given.
+func notesUpdate(desc, owner, notesFile optionalString) (apiclient.ResourceNotesUpdate, bool, error) {
 	var u apiclient.ResourceNotesUpdate
 	if desc.set {
 		d := desc.value
 		u.Description = &d
+	}
+	if owner.set {
+		o := owner.value
+		u.Owner = &o
 	}
 	if notesFile.set {
 		n, err := readNotesFile(notesFile.value)
@@ -66,13 +70,14 @@ func notesUpdate(desc, notesFile optionalString) (apiclient.ResourceNotesUpdate,
 		}
 		u.Notes = &n
 	}
-	return u, desc.set || notesFile.set, nil
+	return u, desc.set || owner.set || notesFile.set, nil
 }
 
 // appGetResult is apps get output: the app plus its description and notes.
 type appGetResult struct {
 	appResource
 	Description string `json:"description,omitempty"`
+	Owner       string `json:"owner,omitempty"`
 	Notes       string `json:"notes,omitempty"`
 	// SelfHeal is nil when the server did not report it.
 	SelfHeal *apiclient.AppSelfHealResource `json:"self_heal,omitempty"`
@@ -86,7 +91,10 @@ func fetchAppNotes(ctx context.Context, client *apiclient.Client, name string) a
 	return n
 }
 
-func printAppNotes(out io.Writer, description, notes string) {
+func printAppNotes(out io.Writer, description, owner, notes string) {
+	if owner != "" {
+		_, _ = fmt.Fprintf(out, "owner: %s\n", safeTerminalText(owner))
+	}
 	if description != "" {
 		_, _ = fmt.Fprintf(out, "description: %s\n", safeTerminalText(description))
 	}
@@ -103,18 +111,19 @@ func printAppNotes(out io.Writer, description, notes string) {
 func runDatabasesNotes(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	const label = "databases notes"
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the notes as JSON to stdout and nothing else", stderr)
-	var desc, notesFile optionalString
+	var desc, owner, notesFile optionalString
+	fs.Var(&owner, "owner", "set who owns it (empty clears it)")
 	fs.Var(&desc, "description", "set the one line description (empty clears it)")
 	fs.Var(&notesFile, "notes-file", "set the markdown notes from this file, - for stdin")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [--description TEXT] [--notes-file F|-] [flags]\n\nFlags:\n", prog, label)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [--description TEXT] [--owner TEXT] [--notes-file F|-] [flags]\n\nFlags:\n", prog, label)
 		fs.PrintDefaults()
 	}
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "database name"}, lookupEnv)
 	if !ok {
 		return exitCode
 	}
-	update, change, err := notesUpdate(desc, notesFile)
+	update, change, err := notesUpdate(desc, owner, notesFile)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
@@ -128,10 +137,10 @@ func runDatabasesNotes(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("notes of database %q: %w", name, err))
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
-		if res.Description == "" && res.Notes == "" {
-			_, _ = fmt.Fprintln(stdout, "no description or notes")
+		if res.Description == "" && res.Owner == "" && res.Notes == "" {
+			_, _ = fmt.Fprintln(stdout, "no description, owner or notes")
 			return
 		}
-		printAppNotes(stdout, res.Description, res.Notes)
+		printAppNotes(stdout, res.Description, res.Owner, res.Notes)
 	})
 }

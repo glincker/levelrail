@@ -42,7 +42,8 @@
     "dismissed": "Dismissed. The audit log keeps the record.",
     "viewAudit": "View audit entries",
     "emptyTitle": "No pending CLI logins",
-    "emptyBody": "Run {{cliName}} auth login --device in a terminal and the code shows up here."
+    "emptyBody": "Run {{cliName}} auth login --device in a terminal and the code shows up here.",
+    "linkGone": "The login link for code {{code}} is no longer waiting. It expired or was already answered. Run the login command again."
   },
   "panel": {
     "title": "Needs attention",
@@ -53,6 +54,8 @@
     "allRead": "No unread items"
   },
   "items": {
+    "cloudReconnectTitle": "Cloud drive {{name}} needs to be reconnected",
+    "cloudReconnectDetail": "The sign-in expired or was revoked. Reconnect it before the next backup.",
     "pluginDownTitle": "Plugin {{name}} is down",
     "pluginDownDetail": "It is enabled but not running because its last check failed.",
     "pluginKeyTitle": "Plugin {{name}} is signed by a key you no longer trust",
@@ -261,5 +264,28 @@
         "checks": "Checks"
       }
     }
+  },
+  "history": {
+    "title": "Warning history",
+    "empty": "No warnings recorded yet.",
+    "open": "Open",
+    "cleared": "Cleared",
+    "lasted": "Lasted {{time}}",
+    "silencedBy": "Silenced by {{who}}",
+    "sendFailed": "Message not delivered: {{error}}"
+  },
+  "delivery": {
+    "title": "Server warnings",
+    "description": "Send a message when a server warning opens and when it clears.",
+    "enabled": "Send server warnings",
+    "push": "Push to admins",
+    "floor": "Send from severity",
+    "level": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Info"
+    },
+    "channels": "Channels",
+    "noChannels": "No server wide channel yet."
   }
 }

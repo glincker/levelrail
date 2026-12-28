@@ -34,7 +34,7 @@ func IsBinlogCoordinate(lsn string) bool { return binlogCoordRe.MatchString(lsn)
 // The two images name the client binaries and the root password variable differently.
 const mysqlShellPrelude = `P="${MYSQL_ROOT_PASSWORD:-$MARIADB_ROOT_PASSWORD}"; DB="${MYSQL_DATABASE:-$MARIADB_DATABASE}"; ` +
 	`C=$(command -v mariadb || command -v mysql); D=$(command -v mariadb-dump || command -v mysqldump); ` +
-	`B=$(command -v mariadb-binlog || command -v mysqlbinlog); `
+	`B=$(command -v mariadb-binlog || command -v mysqlbinlog); export MYSQL_PWD="$P"; `
 
 func mysqlShell(script string) []string {
 	return []string{"bash", "-c", "set -o pipefail; " + mysqlShellPrelude + script}
@@ -43,7 +43,7 @@ func mysqlShell(script string) []string {
 // MySQL 8.4 dropped --master-data, MariaDB still spells it that way.
 var mysqlBaseBackupCmd = mysqlShell(
 	`if "$D" --help 2>/dev/null | grep -q -- --source-data; then F=--source-data=2; else F=--master-data=2; fi; ` +
-		`exec "$D" -uroot -p"$P" --single-transaction "$F" --routines --events --triggers "$DB"`)
+		`exec "$D" -uroot --single-transaction "$F" --routines --events --triggers "$DB"`)
 
 // MySQLBaseBackuper is the BaseBackuper for MySQL and MariaDB: a consistent
 // logical dump that records the binlog position replay must start from.
@@ -89,8 +89,8 @@ func (p *positionReader) Position() string { return p.pos }
 // sits in a closed binlog file by the time this returns.
 func MySQLWindowEnd(ctx context.Context, rt Runtime, containerName string) (time.Time, error) {
 	out, err := execOutput(ctx, rt, containerName, mysqlShell(
-		`T=$("$C" -uroot -p"$P" -Nse "SELECT UNIX_TIMESTAMP(NOW())") && `+
-			`"$C" -uroot -p"$P" -e "FLUSH BINARY LOGS" && echo "$T"`))
+		`T=$("$C" -uroot -Nse "SELECT UNIX_TIMESTAMP(NOW())") && `+
+			`"$C" -uroot -e "FLUSH BINARY LOGS" && echo "$T"`))
 	if err != nil {
 		return time.Time{}, fmt.Errorf("backup: mysql window end for %q: %w", containerName, err)
 	}
@@ -202,7 +202,7 @@ func (s *BinlogShipper) rotateIfDirty(ctx context.Context, containerName string)
 	if known && idle == size {
 		return nil
 	}
-	if _, err := execOutput(ctx, s.Runtime, containerName, mysqlShell(`"$C" -uroot -p"$P" -e "FLUSH BINARY LOGS"`)); err != nil {
+	if _, err := execOutput(ctx, s.Runtime, containerName, mysqlShell(`"$C" -uroot -e "FLUSH BINARY LOGS"`)); err != nil {
 		return fmt.Errorf("flush binary logs on %q: %w", containerName, err)
 	}
 	after, err := activeBinlogSize(ctx, s.Runtime, containerName)
@@ -293,4 +293,4 @@ func binlogSQLCmd(files []string, startPos int64, stopAt time.Time, srcDB, dstDB
 }
 
 // mysqlLoadCmd feeds SQL on stdin into the managed schema.
-var mysqlLoadCmd = mysqlShell(`exec "$C" -uroot -p"$P" "$DB"`)
+var mysqlLoadCmd = mysqlShell(`exec "$C" -uroot "$DB"`)

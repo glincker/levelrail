@@ -7,7 +7,19 @@ import { useMutation } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export type ImportPlatform =
-  'coolify' | 'dokploy' | 'caprover' | 'heroku' | 'vercel' | 'portainer'
+  | 'coolify'
+  | 'dokploy'
+  | 'caprover'
+  | 'heroku'
+  | 'vercel'
+  | 'portainer'
+  | 'digitalocean'
+  | 'ecs'
+  | 'railway'
+  | 'fly'
+  | 'easypanel'
+  | 'netlify'
+  | 'nomad'
 
 export type ImportItemStatus =
   | 'mapped'
@@ -29,6 +41,8 @@ export interface PlatformImportRequest {
   collision?: 'suffix' | 'skip'
   db_versions?: Record<string, string>
   team_id?: string
+  cloud_account_id?: string
+  snapshot?: string
   include_credentials?: boolean
   enable_backup_schedules?: boolean
   enable_imported_channels?: boolean

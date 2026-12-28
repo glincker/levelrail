@@ -1,0 +1,11 @@
+{
+  "title": "Aplicar estos ajustes a otros servidores",
+  "subtitle": "Etiquetas, umbrales, límites de capacidad y copia antes de parchear. Nada cambia hasta que apliques.",
+  "choose": "Elegir servidores",
+  "preview": "Vista previa",
+  "apply": "Aplicar",
+  "close": "Cerrar",
+  "applied": "aplicado",
+  "same": "Ya son iguales.",
+  "skipped": "omitido"
+}

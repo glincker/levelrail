@@ -94,6 +94,7 @@ const (
 	screenList screen = iota
 	screenDetail
 	screenLogs
+	screenDeploy
 )
 
 type inputMode int
@@ -149,6 +150,9 @@ type (
 	actionMsg struct {
 		label string
 		err   error
+		// follow names the app whose logs open once the action is accepted.
+		follow string
+		gen    int
 	}
 )
 
@@ -197,6 +201,7 @@ type Model struct {
 	pending   *pendingAction
 
 	logs logsState
+	diag diagState
 }
 
 // New builds a Model; ctx bounds every background call it makes.
@@ -253,6 +258,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.applySlow(msg.data), nil
 	case actionMsg:
 		return m.handleAction(msg)
+	case diagMsg:
+		return m.handleDiagnosis(msg), nil
 	case logLineMsg:
 		return m.handleLogLine(msg)
 	case logEndMsg:
@@ -339,11 +346,25 @@ func (m Model) handleAction(msg actionMsg) (tea.Model, tea.Cmd) {
 	}
 	m.notice, m.noticeErr = msg.label+" requested", false
 	m.fastInFlight = true
-	return m, m.fetchFast()
+	// Do not yank the user away from a prompt or another server.
+	if msg.follow == "" || msg.gen != m.gen || m.mode != modeNormal {
+		return m, m.fetchFast()
+	}
+	notice := m.notice
+	m.detailKind, m.detailName = LogApp, msg.follow
+	next, wait := m.openLogs(msg.follow)
+	nm := next.(Model)
+	nm.notice = notice
+	return nm, tea.Batch(nm.fetchFast(), wait)
 }
 
 func (m Model) runAction(p pendingAction) tea.Cmd {
-	api, ctx := m.api, m.ctx
+	api, ctx, gen := m.api, m.ctx, m.gen
+	follow := ""
+	switch p.kind {
+	case actDeploy, actRestart, actRollback:
+		follow = p.app
+	}
 	return func() tea.Msg {
 		c, cancel := context.WithTimeout(ctx, actionTimeout)
 		defer cancel()
@@ -364,6 +385,6 @@ func (m Model) runAction(p pendingAction) tea.Cmd {
 		case actEnv:
 			err = api.SetEnv(c, p.app, p.envKey, p.envValue)
 		}
-		return actionMsg{label: fmt.Sprintf("%s %s", actionVerbs[p.kind], p.app), err: err}
+		return actionMsg{label: fmt.Sprintf("%s %s", actionVerbs[p.kind], p.app), err: err, follow: follow, gen: gen}
 	}
 }

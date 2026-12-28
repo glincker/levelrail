@@ -5,6 +5,10 @@ import "net/http"
 func (rt *Router) registerBaseImageRoutes(mux *http.ServeMux) {
 	// ref: 89331f62cfd8
 	// Base images of the running build and whether their tags moved.
+	// A recurring rebuild without cache. Deploy: each run ships a new image.
+	mux.HandleFunc("GET /api/v1/apps/{name}/rebuild-schedule", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetRebuildSchedule))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/rebuild-schedule", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetRebuildSchedule))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/rebuild-schedule", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeleteRebuildSchedule))
 	mux.HandleFunc("GET /api/v1/apps/{name}/base-image", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetBaseImage))
 	// Ask the registry for the current base image digests now.
 	mux.HandleFunc("POST /api/v1/apps/{name}/base-image/check", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCheckBaseImage))

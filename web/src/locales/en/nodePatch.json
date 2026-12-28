@@ -40,7 +40,8 @@
     "rebootRequired": "A reboot is still required.",
     "after": "Pending after the run: {{total}} total, {{security}} security",
     "output": "Output (tail)",
-    "packages": "Packages: {{names}}"
+    "packages": "Packages: {{names}}",
+    "backingUp": "Backing up databases before the install starts."
   },
   "dialog": {
     "title": "Update {{name}}",

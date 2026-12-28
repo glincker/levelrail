@@ -76,7 +76,11 @@ export function useListKeyboard<T extends HTMLElement>(): {
           ?.click()
       } else if (e.key === 'Enter' && row && document.activeElement === row) {
         e.preventDefault()
-        row.querySelector<HTMLElement>('a[href]')?.click()
+        row
+          .querySelector<HTMLElement>(
+            'a[href], button[data-row-primary], [data-row-primary] button',
+          )
+          ?.click()
       } else if (e.key === '/') {
         const input = document.querySelector<HTMLElement>(FILTER_SELECTOR)
         if (input) {

@@ -26,7 +26,8 @@
   "source": {
     "app": "Apps",
     "node": "Nodes (root)",
-    "hub": "Hub activity (root)"
+    "hub": "Hub activity (root)",
+    "syslog": "Syslog"
   },
   "export": "Export",
   "exportAs": "Export as {{format}}",
@@ -44,5 +45,35 @@
     "ndjson": "NDJSON",
     "text": "Text"
   },
-  "searchWeek": "Search last 7 days"
+  "searchWeek": "Search last 7 days",
+  "scoped": {
+    "title": "Alerts over every source",
+    "open": "Alert me on this search",
+    "hint": "Watches apps, servers, hub activity and syslog. Root only.",
+    "empty": "No rules yet.",
+    "name": "Rule name",
+    "sources": "Sources",
+    "watch": "Watch",
+    "all": "All",
+    "app": "One app",
+    "project": "Project",
+    "tag": "Tag",
+    "server": "Server",
+    "device": "Syslog device",
+    "value": "Name or id",
+    "count": "Matching lines",
+    "window": "Within",
+    "channel": "Notification channel",
+    "noChannel": "None (inbox only)",
+    "preview": "Preview last 24 hours",
+    "result": "{{matched}} matching lines. This rule would have fired {{fires}} times.",
+    "silent": "No lines from: {{names}}",
+    "partial": "Not every line was read, so the numbers are partial.",
+    "sourceLine": "{{source}}: {{matched}} of {{lines}}",
+    "create": "Create rule",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteRule": "Delete rule {{name}}",
+    "created": "Alert rule created"
+  }
 }

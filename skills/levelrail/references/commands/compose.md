@@ -19,6 +19,11 @@ Usage:
   levelrail-cli compose redeploy <app> [--service S]                       recreate every service, or one
   levelrail-cli compose rollback <app> [--revision N]                      re-apply an earlier compose file
   levelrail-cli compose down <app> [--volumes] [--yes]                     remove the stack (volumes kept by default)
+  levelrail-cli compose clone <app> <new-name> [--dry-run]           copy a stack under a new name
+  levelrail-cli compose exec <app> <service> -- <command>              shell access to one service
+  levelrail-cli compose move <app> [--node N [--dry-run]]             move the whole stack to another node
+  levelrail-cli compose set <app> [--service S --memory-mb N --cpus N --replicas N]   sizes that survive redeploys
+  levelrail-cli compose updates <app> [--apply S|all] [--auto on|off]    newer images per service, apply or schedule them
   levelrail-cli compose schedules <list|add|run|runs|pause|resume|rm> ...  cron commands inside one service
 
 Run "levelrail-cli compose <subcommand> -h" for a subcommand's own flags.

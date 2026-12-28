@@ -44,7 +44,8 @@
     "dismissed": "Dispensado. O log de auditoria mantém o registro.",
     "viewAudit": "Ver entradas de auditoria",
     "emptyTitle": "Nenhum login da CLI pendente",
-    "emptyBody": "Execute {{cliName}} auth login --device em um terminal e o código aparece aqui."
+    "emptyBody": "Execute {{cliName}} auth login --device em um terminal e o código aparece aqui.",
+    "linkGone": "O link de login do código {{code}} não está mais aguardando. Ele expirou ou já foi respondido. Execute o comando de login novamente."
   },
   "panel": {
     "title": "Requer atenção",
@@ -56,6 +57,8 @@
     "allRead": "Nenhum item não lido"
   },
   "items": {
+    "cloudReconnectTitle": "O drive {{name}} precisa ser reconectado",
+    "cloudReconnectDetail": "O login expirou ou foi revogado. Reconecte antes do próximo backup.",
     "pluginDownTitle": "O plugin {{name}} está fora do ar",
     "pluginDownDetail": "Está ativado, mas não está em execução porque a última verificação falhou.",
     "pluginKeyTitle": "O plugin {{name}} é assinado por uma chave em que você não confia mais",
@@ -273,5 +276,28 @@
         "checks": "Verificações"
       }
     }
+  },
+  "history": {
+    "title": "Histórico de avisos",
+    "empty": "Nenhum aviso registrado ainda.",
+    "open": "Aberto",
+    "cleared": "Resolvido",
+    "lasted": "Durou {{time}}",
+    "silencedBy": "Silenciado por {{who}}",
+    "sendFailed": "Mensagem não entregue: {{error}}"
+  },
+  "delivery": {
+    "title": "Avisos do servidor",
+    "description": "Enviar uma mensagem quando um aviso do servidor abre e quando é resolvido.",
+    "enabled": "Enviar avisos do servidor",
+    "push": "Push para administradores",
+    "floor": "Enviar a partir da gravidade",
+    "level": {
+      "critical": "Crítico",
+      "warning": "Aviso",
+      "info": "Informação"
+    },
+    "channels": "Canais",
+    "noChannels": "Ainda não há canal para todo o servidor."
   }
 }

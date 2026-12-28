@@ -241,6 +241,7 @@ func aiml2Templates() []Template {
     image: n8nio/n8n:1.62.1
     ports: ["5678:5678"]
     environment:
+      N8N_SECURE_COOKIE: ${SERVICE_SECURE_N8N:-false}
       N8N_ENCRYPTION_KEY: $SERVICE_HEX_64_ENCRYPTIONKEY
       DB_TYPE: postgresdb
       DB_POSTGRESDB_HOST: db

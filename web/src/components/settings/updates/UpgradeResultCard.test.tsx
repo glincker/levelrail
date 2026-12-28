@@ -145,6 +145,7 @@ describe('UpgradeResultCard', () => {
         <UpgradeResultCard
           attempt={attempt({
             outcome: 'failed',
+            failed_step: 'download',
             error: 'health check timed out',
           })}
           verified={false}
@@ -157,6 +158,20 @@ describe('UpgradeResultCard', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
     expect(screen.getByText(/v0.7.0 is still running/)).toBeTruthy()
     expect(screen.getByText(/Fix the cause above/)).toBeTruthy()
+  })
+
+  it('does not claim the old release is untouched after a late failed step', () => {
+    render(
+      <I18nextProvider i18n={i18n}>
+        <UpgradeResultCard
+          attempt={attempt({ outcome: 'failed', failed_step: 'health' })}
+          verified={false}
+          releaseUrl={null}
+          onDismiss={() => undefined}
+        />
+      </I18nextProvider>,
+    )
+    expect(screen.queryByText(/v0.7.0 is still running/)).toBeNull()
   })
 })
 

@@ -29,6 +29,7 @@ const (
 	engineParamTypesense   = "typesense"
 	engineParamMemcached   = "memcached"
 	engineParamNATS        = "nats"
+	engineParamRabbitMQ    = "rabbitmq"
 )
 
 // pinnedVersionExample is the tag shape engines that refuse a floating
@@ -39,6 +40,7 @@ var pinnedVersionExample = map[string]string{
 	engineParamTypesense:   "30.2",
 	engineParamMemcached:   "1.6",
 	engineParamNATS:        "2.15-alpine",
+	engineParamRabbitMQ:    "4.1-alpine",
 	engineParamDocumentDB:  "pg17-1.2.0",
 }
 
@@ -48,7 +50,7 @@ var supportedEngineParams = []string{
 	engineParamPostgres, engineParamRedis, engineParamMySQL, engineParamMongoDB,
 	engineParamDocumentDB, engineParamMariaDB, engineParamKeyDB, engineParamDragonfly, engineParamClickHouse,
 	engineParamValkey, engineParamMeilisearch, engineParamQdrant, engineParamTypesense,
-	engineParamMemcached, engineParamNATS,
+	engineParamMemcached, engineParamNATS, engineParamRabbitMQ,
 }
 
 // Pure validation over plain data, so it is testable without a flag.FlagSet.

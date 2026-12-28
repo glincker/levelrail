@@ -1,0 +1,24 @@
+{
+  "title": "即时快照",
+  "volume": "卷",
+  "take": "创建快照",
+  "rollback": "回滚",
+  "dialog": {
+    "title": "回滚卷",
+    "warning": "卷将恢复到此时间点，之后的更改会丢失。",
+    "inUse": "请先停止：{{names}}",
+    "destroys": "较新的快照将被销毁：{{names}}",
+    "confirm": "输入 {{volume}} 以确认",
+    "done": "已回滚。",
+    "close": "关闭"
+  },
+  "prune": {
+    "apply": "删除",
+    "done": "清理完成。",
+    "keep": "保留的快照数",
+    "nothing": "没有可删除的内容。",
+    "open": "清理",
+    "title": "清理快照",
+    "warning": "已删除的快照和被替换的数据无法恢复。"
+  }
+}

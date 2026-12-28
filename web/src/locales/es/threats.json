@@ -1,0 +1,15 @@
+{
+  "title": "Procesos sospechosos",
+  "process": "{{name}} (PID {{pid}}), {{cpu}} % de CPU",
+  "isolate": "Cortar la red",
+  "stop": "Detener contenedor",
+  "confirm": "¿Aplicar a {{name}}? Una app gestionada se vuelve a iniciar si no detienes también la app.",
+  "failed": "La acción falló",
+  "reason": {
+    "miner_name": "nombre de minero conocido",
+    "stratum_url": "dirección de un pool de minería",
+    "pool_port": "conectado a un puerto de pool",
+    "runs_from_tmp": "se ejecuta desde un directorio temporal",
+    "sustained_cpu": "CPU alta sostenida"
+  }
+}

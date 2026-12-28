@@ -28,6 +28,7 @@ func TestHandleTriggerPITRRestore_PostgresRestoreAs(t *testing.T) {
 	if err := db.SetDatabasePITR(context.Background(), "main", true, "2026-01-01T00:00:00Z"); err != nil {
 		t.Fatalf("SetDatabasePITR() error = %v", err)
 	}
+	seedBaseBackup(t, db, "bkt_x", "main", "b1", "2026-01-01T00:00:00Z")
 
 	post := func(restoreAs string) int {
 		rec := httptest.NewRecorder()

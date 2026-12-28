@@ -1,0 +1,5 @@
+{
+  "label": "Sauvegarder les bases avant les correctifs",
+  "hint": "Les correctifs ne démarrent que si chaque sauvegarde réussit.",
+  "missing": "Aucune destination : {{names}}. Les correctifs sont bloqués."
+}

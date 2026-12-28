@@ -20,6 +20,8 @@
     "domainsNotCopied_other": "{{count}} 個のドメインは未コピー",
     "secretVars_other": "シークレット環境変数 {{count}} 個",
     "scheduledTasks_other": "スケジュールタスク {{count}} 件",
+    "armTasks": "新しい環境でスケジュールタスクを実行する",
+    "armTasksHint": "オフの場合は一時停止の状態でコピーされます。",
     "appNewName": "{{app}} の新しい名前",
     "appDomains": "{{app}} のドメイン",
     "domainsPlaceholder": "新しいドメイン (カンマ区切り)",

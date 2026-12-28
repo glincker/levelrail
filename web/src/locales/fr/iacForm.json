@@ -1,0 +1,32 @@
+{
+  "kindLabel": "Type",
+  "beta": "Bêta",
+  "betaHint": "Type en bêta : le schéma peut encore changer.",
+  "formLabel": "Formulaire du document {{kind}}",
+  "advanced": "Avancé ({{count}})",
+  "required": "obligatoire",
+  "defaultHint": "Par défaut : {{value}}",
+  "listHint": "Une valeur par ligne",
+  "listPlaceholder": "une par ligne",
+  "keyPlaceholder": "Nom",
+  "valuePlaceholder": "Valeur",
+  "secretRefPlaceholder": "Nom du secret",
+  "secretRefHint": "Nom de référence uniquement. Les valeurs secrètes brutes ne sont jamais acceptées ici.",
+  "secretToggle": "Utiliser une référence de secret pour {{key}}",
+  "secretToggleNew": "Utiliser une référence de secret",
+  "addRow": "Ajouter une entrée {{label}}",
+  "removeRow": "Supprimer l'entrée {{key}}",
+  "removeRowNew": "Supprimer l'entrée",
+  "unsupported": "{{count}} champs ne sont modifiables qu'en YAML et restent inchangés.",
+  "parseError": "Ce YAML ne peut pas être affiché sous forme de formulaire (ligne {{line}}). Corrigez-le dans l'éditeur ou choisissez un type pour recommencer.",
+  "unknownKind": "Le type {{kind}} n'a pas de formulaire. Choisissez un type pour recommencer.",
+  "issues": {
+    "required": "Obligatoire.",
+    "pattern": "Ne correspond pas au format attendu.",
+    "min": "Doit être au moins {{param}}.",
+    "max": "Doit être au plus {{param}}.",
+    "minLength": "Nécessite au moins {{param}} caractères.",
+    "integer": "Saisissez un nombre entier.",
+    "secretLiteral": "{{param}} ressemble à un secret. Utilisez plutôt une référence de secret."
+  }
+}

@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   selfUpgradeAttemptsQueryOptions,
   selfUpgradePlanQueryOptions,
   selfUpgradeStatusQueryOptions,
+  STARTING_UPGRADE_KEY,
   UPGRADE_POLL_MS,
+  useStartingUpgrade,
   type SelfUpgradeAttempt,
 } from '../queries/selfUpgrade'
 import { buildPipeline, type PipelineView } from '../lib/upgradePhases'
@@ -42,6 +44,8 @@ export interface UpgradeStatus {
   stalled: boolean
   canCancel: boolean
   cancelRequested: boolean
+  /** A start or retry was accepted and no attempt has appeared yet. */
+  starting: boolean
   lastProgressAt: number
   now: number
   downloadedBytes?: number
@@ -56,6 +60,8 @@ const IDLE_POLL_MS = UPGRADE_POLL_MS * 10
 export function useUpgradeStatus(): UpgradeStatus {
   const isRoot = useIsRoot()
   const track = useUpgradeTrack()
+  const starting = useStartingUpgrade()
+  const client = useQueryClient()
   const plan = useQuery({
     ...selfUpgradePlanQueryOptions(''),
     enabled: isRoot && track !== null,
@@ -64,14 +70,16 @@ export function useUpgradeStatus(): UpgradeStatus {
     ...selfUpgradeAttemptsQueryOptions(false),
     enabled: isRoot,
     refetchInterval: (q) =>
-      (q.state.data ?? []).some((a) => a.outcome === 'running') || track
+      (q.state.data ?? []).some((a) => a.outcome === 'running') ||
+      track ||
+      starting
         ? UPGRADE_POLL_MS
         : IDLE_POLL_MS,
   })
   const serverStatus = useQuery({
     ...selfUpgradeStatusQueryOptions(),
     enabled: isRoot,
-    refetchInterval: track ? UPGRADE_POLL_MS : IDLE_POLL_MS,
+    refetchInterval: track || starting ? UPGRADE_POLL_MS : IDLE_POLL_MS,
   })
   const list = attempts.data ?? []
   const fromStatus = serverStatus.data?.running
@@ -160,6 +168,19 @@ export function useUpgradeStatus(): UpgradeStatus {
     expectedMs,
   ])
 
+  const appeared =
+    running !== undefined ||
+    (starting?.known != null &&
+      list.some((a) => !starting.known?.includes(a.id)))
+
+  useEffect(() => {
+    if (!starting) return
+    const clear = () => client.setQueryData(STARTING_UPGRADE_KEY, null)
+    const left = appeared ? 0 : starting.since + UPGRADE_STALL_MS - Date.now()
+    const id = window.setTimeout(clear, Math.max(left, 0))
+    return () => window.clearTimeout(id)
+  }, [starting, appeared, client])
+
   const outcome = finished?.outcome
   const phase =
     state === 'idle'
@@ -192,6 +213,7 @@ export function useUpgradeStatus(): UpgradeStatus {
         serverCanCancel: progress?.can_cancel,
       }),
     cancelRequested: live && progress?.cancel_requested === true,
+    starting: isRoot && starting !== null && !appeared,
     lastProgressAt: Math.max(
       Number.isNaN(lastProgressRaw) ? 0 : lastProgressRaw,
       changedAt,

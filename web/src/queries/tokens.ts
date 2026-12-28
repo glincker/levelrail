@@ -222,3 +222,27 @@ export function useSetTokenNetworks() {
     },
   })
 }
+
+export function useSetTokenConfirm() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (vars: { id: string; required: boolean }) => {
+      const res = await fetch(
+        `/api/v1/auth/tokens/${encodeURIComponent(vars.id)}/confirm`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ confirm_destructive: vars.required }),
+        },
+      )
+      if (!res.ok) {
+        throw new Error(
+          await readErrorMessage(res, `set confirmation failed: ${res.status}`),
+        )
+      }
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tokenKeys.all })
+    },
+  })
+}

@@ -60531,6 +60531,11 @@
     },
     {
      "service": "n8n",
+     "name": "N8N_SECURE_COOKIE",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
      "name": "WEBHOOK_URL",
      "kind": "preset"
     }
@@ -60776,6 +60781,11 @@
      "service": "n8n",
      "name": "N8N_ENCRYPTION_KEY",
      "kind": "generated"
+    },
+    {
+     "service": "n8n",
+     "name": "N8N_SECURE_COOKIE",
+     "kind": "preset"
     },
     {
      "service": "n8n",
@@ -61112,6 +61122,11 @@
     },
     {
      "service": "n8n",
+     "name": "N8N_SECURE_COOKIE",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
      "name": "WEBHOOK_URL",
      "kind": "preset"
     },
@@ -61383,6 +61398,11 @@
     {
      "service": "n8n",
      "name": "N8N_PROTOCOL",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "N8N_SECURE_COOKIE",
      "kind": "preset"
     },
     {

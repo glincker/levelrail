@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/mongoauth"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -37,18 +38,19 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 	if !store.EngineSupportsBackups(engine) {
 		return nil, fmt.Errorf("backup: dump: %s keeps no data on disk, so it has no backups", engine)
 	}
+	if s, ok := sqlDumpFor(engine); ok {
+		rc, err := d.dumpSQL(ctx, containerName, s)
+		if err != nil {
+			return nil, fmt.Errorf("backup: dump %s container %q: %w", engine, containerName, err)
+		}
+		return rc, nil
+	}
 	var cmd []string
 	switch engine {
-	case store.EnginePostgres:
-		cmd = postgresDumpCmd
-	case store.EngineMySQL:
-		cmd = mysqlDumpCmd
 	case store.EngineRedis, store.EngineValkey:
 		cmd = redisDumpCmd
 	case store.EngineMongoDB:
 		cmd = mongoDumpCmd
-	case store.EngineMariaDB:
-		cmd = mariadbDumpCmd
 	case store.EngineKeyDB:
 		cmd = keydbDumpCmd
 	case store.EngineDragonfly:
@@ -57,6 +59,8 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 		cmd = clickhouseDumpCmd
 	case store.EngineNATS:
 		cmd = natsDumpCmd
+	case store.EngineRabbitMQ:
+		cmd = rabbitMQDumpCmd
 	default:
 		// A genuinely unknown engine, not a known-but-unsupported one: this
 		// is the complete list internal/reconcile/database's controller
@@ -76,6 +80,10 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 // messages published during the archive may be missing from it.
 var natsDumpCmd = []string{"sh", "-c", `exec tar -czf - -C /data jetstream`}
 
+// rabbitMQDumpCmd exports definitions (users, vhosts, queues, exchanges, bindings,
+// policies). Messages are not part of them.
+var rabbitMQDumpCmd = []string{"sh", "-c", `exec rabbitmqctl -q export_definitions - --format=json`}
+
 // postgresDumpCmd authenticates off $POSTGRES_USER alone: the controller
 // never sets POSTGRES_DB, so the official image defaults the database
 // name to the role name, and a docker exec session is always a local
@@ -91,7 +99,7 @@ var postgresDumpCmd = []string{"sh", "-c", `exec pg_dump --no-password --no-owne
 // for the official image to start at all. Scoped to $MYSQL_DATABASE
 // rather than --all-databases so this doesn't pull in mysql's own
 // internal system schemas. Routines and events are off by default and would be lost on restore.
-var mysqlDumpCmd = []string{"sh", "-c", `exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --routines --events "$MYSQL_DATABASE"`}
+var mysqlDumpCmd = []string{"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysqldump -uroot --routines --events "$MYSQL_DATABASE"`}
 
 // redisDumpCmd streams a live RDB snapshot via redis-cli's own --rdb -
 // flag, which uses Redis's SYNC command internally for a consistent
@@ -119,12 +127,13 @@ const redisTLSProbe = `RTLS=""; [ -f /certs/tls.crt ] && RTLS="--tls --insecure 
 // entrypoint creates from $MONGO_INITDB_ROOT_USERNAME/PASSWORD.
 // --archive with no path streams the archive format to stdout instead of
 // a directory of BSON files.
-var mongoDumpCmd = []string{"sh", "-c", `exec mongodump --archive --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin`}
+// The password goes through a private file, never an argument.
+var mongoDumpCmd = []string{"sh", "-c", mongoauth.RootConfig() + `mongodump --archive ` + mongoauth.RootFlags}
 
 // mariadbDumpCmd is mysqlDumpCmd's MariaDB counterpart: mariadb-dump, not
 // mysqldump, because MariaDB 11's official image removes the mysqldump
 // binary entirely.
-var mariadbDumpCmd = []string{"sh", "-c", `exec mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --routines --events "$MARIADB_DATABASE"`}
+var mariadbDumpCmd = []string{"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb-dump -uroot --routines --events "$MARIADB_DATABASE"`}
 
 // keydbDumpCmd is redisDumpCmd's exact counterpart for KeyDB: same --rdb -
 // mechanism, keydb-cli because the eqalpha/keydb image ships its own CLI
@@ -152,10 +161,10 @@ const dragonflyTLSProbe = `RTLS=""; [ -f /certs/tls.crt ] && RTLS="--tls --cacer
 // different name (restore-as-new) lands in that database.
 var clickhouseDumpCmd = []string{"sh", "-c",
 	"set -e\n" +
-		"for t in $(clickhouse-client --user \"$CLICKHOUSE_USER\" --password \"$CLICKHOUSE_PASSWORD\" --query \"SHOW TABLES FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "\"); do\n" +
-		"  ddl=$(clickhouse-client --user \"$CLICKHOUSE_USER\" --password \"$CLICKHOUSE_PASSWORD\" --query \"SHOW CREATE TABLE " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + "\" --format TSVRaw)\n" +
+		"for t in $(clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SHOW TABLES FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "\"); do\n" +
+		"  ddl=$(clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SHOW CREATE TABLE " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + "\" --format TSVRaw)\n" +
 		"  printf '%s\\n' \"$ddl\" | sed -E \"s/(^|[^A-Za-z0-9_])" + shBacktick + "?$CLICKHOUSE_DB" + shBacktick + "?\\\\./\\\\1/g\"\n" +
 		"  printf ';\\n'\n" +
-		"  clickhouse-client --user \"$CLICKHOUSE_USER\" --password \"$CLICKHOUSE_PASSWORD\" --query \"SELECT * FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + " SETTINGS output_format_sql_insert_table_name = '$t' FORMAT SQLInsert\"\n" +
+		"  clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SELECT * FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + " SETTINGS output_format_sql_insert_table_name = '$t' FORMAT SQLInsert\"\n" +
 		"done",
 }

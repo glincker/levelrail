@@ -8,9 +8,7 @@ import (
 	"sync"
 	"time"
 
-	dockertypes "github.com/docker/docker/api/types"
-	"github.com/docker/docker/api/types/container"
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 )
 
 var _ TTYRuntime = (*Client)(nil)
@@ -38,27 +36,27 @@ func (c *Client) ExecTTY(ctx context.Context, containerID string, opts ExecTTYOp
 		return nil, fmt.Errorf("docker: exec tty in %s: no command given", containerID)
 	}
 
-	createOpts := container.ExecOptions{
+	createOpts := dockerclient.ExecCreateOptions{
 		Cmd:          opts.Cmd,
 		Env:          opts.Env,
 		User:         opts.User,
 		WorkingDir:   opts.WorkingDir,
-		Tty:          true,
+		TTY:          true,
 		AttachStdin:  true,
 		AttachStdout: true,
 		AttachStderr: true,
 	}
 	if opts.Size.Rows > 0 && opts.Size.Cols > 0 {
-		createOpts.ConsoleSize = &[2]uint{uint(opts.Size.Rows), uint(opts.Size.Cols)}
+		createOpts.ConsoleSize = dockerclient.ConsoleSize{Height: uint(opts.Size.Rows), Width: uint(opts.Size.Cols)}
 	}
 
-	created, err := c.cli.ContainerExecCreate(ctx, containerID, createOpts)
+	created, err := c.cli.ExecCreate(ctx, containerID, createOpts)
 	if err != nil {
 		return nil, fmt.Errorf("docker: exec tty create %v in %s: %w", opts.Cmd, containerID, err)
 	}
 
-	attached, err := c.cli.ContainerExecAttach(ctx, created.ID, container.ExecAttachOptions{
-		Tty:         true,
+	attached, err := c.cli.ExecAttach(ctx, created.ID, dockerclient.ExecAttachOptions{
+		TTY:         true,
 		ConsoleSize: createOpts.ConsoleSize,
 	})
 	if err != nil {
@@ -70,7 +68,7 @@ func (c *Client) ExecTTY(ctx context.Context, containerID string, opts ExecTTYOp
 		execID:    created.ID,
 		container: containerID,
 		cmd:       opts.Cmd,
-		attached:  attached,
+		attached:  attached.HijackedResponse,
 		closed:    make(chan struct{}),
 	}, nil
 }
@@ -82,7 +80,7 @@ type ttySession struct {
 	execID    string
 	container string
 	cmd       []string
-	attached  dockertypes.HijackedResponse
+	attached  dockerclient.HijackedResponse
 
 	closeOnce sync.Once
 	closed    chan struct{}
@@ -125,7 +123,7 @@ func (s *ttySession) Resize(ctx context.Context, size TTYSize) error {
 	if size.Rows == 0 || size.Cols == 0 {
 		return fmt.Errorf("docker: exec tty resize %s: rows and cols must both be positive", s.execID)
 	}
-	if err := s.cli.ContainerExecResize(ctx, s.execID, container.ResizeOptions{
+	if _, err := s.cli.ExecResize(ctx, s.execID, dockerclient.ExecResizeOptions{
 		Height: uint(size.Rows),
 		Width:  uint(size.Cols),
 	}); err != nil {
@@ -160,7 +158,7 @@ func (s *ttySession) resolve(err error) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), execInspectTimeout)
 	defer cancel()
-	inspect, inspectErr := s.cli.ContainerExecInspect(ctx, s.execID)
+	inspect, inspectErr := s.cli.ExecInspect(ctx, s.execID, dockerclient.ExecInspectOptions{})
 	if inspectErr != nil {
 		return fmt.Errorf("docker: exec tty %v in %s: inspect after completion: %w", s.cmd, s.container, inspectErr)
 	}

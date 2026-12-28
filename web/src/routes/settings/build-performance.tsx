@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../../hooks/useIsRoot'
+import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert'
 import { BuildGuardrailsPanel } from '../../components/builds/BuildGuardrailsPanel'
 import {
@@ -43,6 +44,13 @@ function LimitsForm({ limits }: { limits: BuildLimits }) {
   const [memory, setMemory] = useState(String(limits.effective.memory_mb))
   const [cores, setCores] = useState(String(limits.effective.cpu_millis / 1000))
 
+  const guard = useUnsavedGuard(
+    minutes !== toMinutes(limits.effective.timeout_seconds) ||
+      concurrent !== String(limits.effective.max_concurrent) ||
+      memory !== String(limits.effective.memory_mb) ||
+      cores !== String(limits.effective.cpu_millis / 1000),
+  )
+
   const minutesNum = Number(minutes)
   const concurrentNum = Number(concurrent)
   const valid =
@@ -62,6 +70,7 @@ function LimitsForm({ limits }: { limits: BuildLimits }) {
   return (
     <Card>
       <CardContent className="space-y-5">
+        {guard}
         <form
           className="space-y-5"
           onSubmit={(e) => {

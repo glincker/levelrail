@@ -58,6 +58,8 @@ type sourceWrite struct {
 	// connect is the PUT git-source body, nil when nothing there changed.
 	connect  map[string]any
 	settings map[string]any
+	// inputs is the build-args body, set only alongside connect.
+	inputs   map[string]any
 	previews *bool
 	// trigger is saved after everything else, so no push deploys ahead of the gates.
 	trigger string
@@ -143,7 +145,15 @@ func (p *planner) planSource(r *Resource, f map[string]any, live *liveApp) (w *s
 	for _, k := range buildInputs {
 		buildChanged = buildChanged || !reflect.DeepEqual(blockOf(have, "build")[k], wantBuild[k])
 	}
-	w.rebuild = cur == nil || repoChanged || branchChanged || buildChanged
+	inputsChanged := false
+	for _, k := range []string{"args", "secrets"} {
+		v, declared := wantBuild[k]
+		inputsChanged = inputsChanged || (declared && !reflect.DeepEqual(blockOf(have, "build")[k], v))
+	}
+	if inputsChanged {
+		w.inputs = buildInputsBody(want.Build, cur)
+	}
+	w.rebuild = cur == nil || repoChanged || branchChanged || buildChanged || inputsChanged
 	if w.rebuild || connID != "" {
 		w.connect = map[string]any{"build_type": want.Build.Type, "build_path": want.Build.repoPath(), "base_directory": want.Build.BaseDirectory,
 			"build_command": want.Build.Command, "publish_dir": want.Build.Publish}
@@ -181,6 +191,18 @@ func (p *planner) planSource(r *Resource, f map[string]any, live *liveApp) (w *s
 	w.holdTrigger(cur, repoChanged, branchChanged || connID != "")
 	p.markSource(r, w, want.Source.Repository, live, repoChanged)
 	return w, true
+}
+
+// buildInputsBody replaces both sets, so an undeclared one keeps its live value.
+func buildInputsBody(want buildFields, cur *wireGitSource) map[string]any {
+	args, secrets := want.Args, want.Secrets
+	if cur != nil && args == nil {
+		args = cur.BuildArgs
+	}
+	if cur != nil && secrets == nil {
+		secrets = cur.BuildSecretNames
+	}
+	return map[string]any{"args": args, "secret_names": secrets}
 }
 
 // declaredOnly drops live members the document leaves out, except those in owned.
@@ -423,6 +445,11 @@ func (x *executor) syncSource(ctx context.Context, app string, w *sourceWrite) e
 		}
 		w.connected = true
 		x.weakened = append(x.weakened, w.weak.connect...)
+	}
+	if w.inputs != nil {
+		if err := x.do(ctx, http.MethodPut, base+"/git-source/build-args", w.inputs, nil); err != nil {
+			return fmt.Errorf("save the build arguments: %w", err)
+		}
 	}
 	if err := x.syncSourceSettings(ctx, base, w); err != nil {
 		if w.parked && w.trigger != "" {

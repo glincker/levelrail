@@ -1,4 +1,8 @@
 {
+  "prPreviews": {
+    "title": "Vistas previas de pull requests",
+    "ownKv": "Almacén KV propio"
+  },
   "title": "Funciones",
   "description": "Pequeños handlers que no cuestan nada mientras están inactivos. Una función se suspende tras un periodo de calma y la siguiente petición la despierta y espera la respuesta.",
   "triggers": {

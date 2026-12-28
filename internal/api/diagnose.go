@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -153,14 +154,31 @@ func (rt *Router) diagnosisInput(ctx context.Context, svc *store.DesiredService,
 		}
 	}
 
-	return diagnose.Input{
+	in := diagnose.Input{
 		ServiceName:    name,
 		Attempt:        toAttemptSignal(attempt),
 		Conditions:     toConditionSignals(conditions),
 		Crashloop:      rt.diagnoseCrashloop(ctx, name),
 		RecentLogLines: recentLogs,
 		Facts:          rt.diagnoseFacts(ctx, svc, attemptFailedDuringBuild(attempt)),
-	}, conditions, nil
+	}
+	if attempt != nil && attempt.Status == store.DeployAttemptStatusFailed {
+		in.Facts.ProviderOutage = rt.providerOutageNote(ctx)
+	}
+	return diagnose.OnlyOwnRejectedHosts(in, rt.appOwnHosts(ctx, svc)), conditions, nil
+}
+
+// appOwnHosts lists the names the app is really served on: its domains, its automatic address and its
+// name under the apps base domain.
+func (rt *Router) appOwnHosts(ctx context.Context, svc *store.DesiredService) []string {
+	own := slices.Clone(svc.Domains)
+	if host, ok := rt.autoHost(ctx, svc.Name); ok {
+		own = append(own, host)
+	}
+	if host := appBaseHost(svc.Name, rt.appsBaseDomain(ctx)); host != "" {
+		own = append(own, host)
+	}
+	return own
 }
 
 // resolveDiagnosisAttempt returns deployID's attempt if given (scoped to

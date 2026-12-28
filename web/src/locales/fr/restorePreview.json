@@ -12,6 +12,12 @@
   "safetyNamed": "{{id}}, créée {{age}}",
   "safetyNone": "Aucune. C'est la seule sauvegarde réussie, rien ne pourra annuler cette restauration.",
   "busy": "Une importation ou une restauration est déjà en cours sur cette base de données. Attendez qu'elle se termine.",
+  "contents": {
+    "title": "Bases de données de cette sauvegarde",
+    "mainOnly": "Cette sauvegarde ne contient que la base de données principale. Les autres bases de ce serveur n'y sont pas.",
+    "logins": "Comptes : {{value}}",
+    "hint": "Toutes sont restaurées sauf celles que vous décochez. Les bases sont sauvegardées l'une après l'autre, pas au même instant."
+  },
   "safetyBackup": {
     "label": "Sauvegarder d'abord les données actuelles",
     "hint": "Si cette sauvegarde échoue, rien n'est restauré."

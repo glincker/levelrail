@@ -466,6 +466,9 @@ func deployRefusal(err error) (string, bool) {
 	if msg, ok := appLockRefusal(err); ok {
 		return msg, true
 	}
+	if msg, ok := gateRefusal(err); ok {
+		return msg, true
+	}
 	return signatureRefusal(err)
 }
 
@@ -639,7 +642,8 @@ func swapDatabaseLinks(svc store.DesiredService, swaps map[string]string) store.
 		env := make(map[string]store.DatabaseEnvRef, len(svc.DatabaseEnv))
 		for k, ref := range svc.DatabaseEnv {
 			if n, ok := swaps[ref.Database]; ok {
-				ref.Database = n
+				// The restored copy has no app role of its own.
+				ref.Database, ref.Login = n, ""
 			}
 			env[k] = ref
 		}
@@ -863,8 +867,12 @@ func predeployStoreOf(s Store) PredeploySnapshotStore {
 }
 
 func (rt *Router) registerPredeploySnapshotRoutes(mux *http.ServeMux) {
+	// Whether databases are snapshotted before each deploy.
 	mux.HandleFunc("GET /api/v1/apps/{name}/predeploy-snapshot", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPredeploySnapshotSettings))
+	// Turns database snapshots before deploys on or off.
 	mux.HandleFunc("PUT /api/v1/apps/{name}/predeploy-snapshot", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutPredeploySnapshotSettings))
+	// Snapshots taken before recent deploys.
 	mux.HandleFunc("GET /api/v1/apps/{name}/predeploy-snapshots", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPredeploySnapshots))
+	// Restores the pre-deploy snapshot into new databases and redeploys the earlier release.
 	mux.HandleFunc("POST /api/v1/apps/{name}/deploys/{deployId}/rollback-with-data", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleRollbackWithData)))
 }

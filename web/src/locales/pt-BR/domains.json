@@ -496,6 +496,9 @@
   },
   "dnsCheck": {
     "staleIpv6": {
+      "remove": "Remover o registro AAAA",
+      "removeTitle": "Remover o registro AAAA que sobrou?",
+      "removeDescription": "Ele é excluído da zona {{provider}} de {{domain}}. O IPv4 continua funcionando.",
       "text": "O IPv4 está certo, mas este registro AAAA envia visitantes IPv6 para outro lugar. Apague-o no seu provedor de DNS.",
       "type": "Tipo",
       "value": "Valor",
@@ -573,6 +576,9 @@
     "openLive": "Abrir o site no ar"
   },
   "baseDomain": {
+    "useDetected": "Usar {{domain}}, já aponta para cá",
+    "stateOff": "Desativado: apps novos não recebem nome automático.",
+    "stateOn": "Ativado: apps novos recebem um nome em {{base}}.",
     "title": "Domínio base dos apps",
     "description": "Novos apps sem domínio recebem nome-do-app.domínio-base, e o registro DNS deles é criado para você.",
     "label": "Domínio base",

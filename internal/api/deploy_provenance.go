@@ -193,17 +193,17 @@ func (rt *Router) provenanceVerdict(ctx context.Context, set policy.Set, svc sto
 	}
 	var deployed, digest string
 	if rt.deployAttempts != nil {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
+		err := rt.walkDeployAttempts(ctx, svc.Name, func(a store.DeployAttempt) bool {
+			sameBuild := a.Image == svc.Image || a.ImageDigest != "" && a.ImageDigest == docker.ImageDigestOf(svc.Image) && a.Image == docker.UnpinImageRef(svc.Image)
+			if !sameBuild || a.CommitSHA == "" {
+				return false
+			}
+			deployed, digest = a.CommitSHA, a.ImageDigest
+			return true
+		})
 		if err != nil {
 			rt.logger.Warn("api: deploy attempts not read for provenance", slog.String("error", err.Error()))
 			return &policy.ProvenanceVerdict{Applicable: true, LookupFailed: true}
-		}
-		for _, a := range attempts {
-			sameBuild := a.Image == svc.Image || a.ImageDigest != "" && a.ImageDigest == docker.ImageDigestOf(svc.Image) && a.Image == docker.UnpinImageRef(svc.Image)
-			if sameBuild && a.CommitSHA != "" {
-				deployed, digest = a.CommitSHA, a.ImageDigest
-				break
-			}
 		}
 	}
 	if deployed == "" {

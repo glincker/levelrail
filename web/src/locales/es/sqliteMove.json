@@ -1,0 +1,28 @@
+{
+  "intro": "Esta aplicación quizá guarda sus datos en un archivo SQLite. Puedes moverlos a una base de datos Postgres gestionada.",
+  "open": "Mover a Postgres",
+  "title": "Mover SQLite a Postgres",
+  "description": "Planifica, ensaya una copia en una base vacía y luego cambia. El archivo nunca se modifica.",
+  "volume": "Volumen",
+  "file": "Archivo de base de datos",
+  "database": "Base Postgres vacía",
+  "noFiles": "No se encontraron archivos SQLite en este volumen.",
+  "rows": "{{total}} filas",
+  "writesWarning": "Detén las escrituras antes de cambiar: lo que se escriba durante la copia solo queda en el archivo. Tu aplicación también debe admitir Postgres.",
+  "envVar": "Variable que apuntará a Postgres",
+  "confirm": "Escribe {{name}} para confirmar",
+  "plan": "Ver plan",
+  "rehearse": "Ensayar",
+  "switch": "Cambiar aplicación",
+  "undo": "Deshacer cambio",
+  "phase": {
+    "rehearsing": "Ensayando",
+    "rehearsed": "Ensayo superado",
+    "switching": "Cambiando",
+    "switched": "Cambiada",
+    "failed": "Fallida",
+    "undone": "Deshecho"
+  },
+  "stopApp": "Detener la app durante la copia e iniciarla de nuevo",
+  "leftoverSql": "Descargar el SQL de lo que no se traslada"
+}

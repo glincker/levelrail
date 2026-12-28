@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { AgentContextButton } from '../apps/AgentContextButton'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -102,7 +103,8 @@ function FailureCard({ d }: { d: Deployment }) {
             alwaysRetry
           />
         )}
-        <div>
+        <div className="flex flex-wrap gap-2">
+          <AgentContextButton appName={d.app} />
           <Button
             variant="outline"
             size="sm"

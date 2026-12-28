@@ -64,19 +64,28 @@ func errorStyler(w io.Writer, jsonOut bool) clistyle.Styler {
 	return st
 }
 
+// invokedName rewrites commands written with the full name, for example by the server, into
+// the name the person typed. Paths such as the config directory are left alone.
+func invokedName(s string) string {
+	if cliProg == "" || cliProg == canonicalProg {
+		return s
+	}
+	return strings.ReplaceAll(s, canonicalProg+" ", cliProg+" ")
+}
+
 // errorLines is the stable three-label block. Labels are padded so the values align.
 func errorHeadLine(st clistyle.Styler, msg string) string {
-	return st.Fail("error:") + " " + msg + "\n"
+	return st.Fail("error:") + " " + invokedName(msg) + "\n"
 }
 
 func errorTailLines(st clistyle.Styler, why string, next []string) string {
 	var b strings.Builder
 	if why != "" {
-		b.WriteString(st.Muted("why:") + "   " + why + "\n")
+		b.WriteString(st.Muted("why:") + "   " + invokedName(why) + "\n")
 	}
 	for _, n := range next {
 		if n != "" {
-			b.WriteString(st.Hint("next:") + "  " + n + "\n")
+			b.WriteString(st.Hint("next:") + "  " + invokedName(n) + "\n")
 		}
 	}
 	return b.String()
@@ -179,6 +188,16 @@ func innermost(err error) string {
 // statusGuidance covers 401 and 403 with a one line cause and the command to run.
 func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why string, next []string, ok bool) {
 	switch apiErr.StatusCode {
+	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+		if apiErr.StatusCode == http.StatusForbidden && apiErr.Message == "host not allowed" {
+			return desktopModeWhy, otherServerCommands(prog), true
+		}
+		// Its refusal says nothing about our login, so never blame the token.
+		if otherServerAt != "" {
+			return otherServerAt + " is not a Levelrail server, so no login was checked", []string{prog + " login --api-url https://your-server"}, true
+		}
+	}
+	switch apiErr.StatusCode {
 	case http.StatusUnauthorized:
 		if strings.HasPrefix(apiErr.Message, "not signed in") {
 			login := prog + " login"
@@ -205,6 +224,9 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		}
 		if why, next, ok := tokenRevealGuidance(apiErr, inlineNext); ok {
 			return why, next, true
+		}
+		if len(pendingSignInFix) > 0 {
+			return "no login is saved for this profile, so no token was sent", []string{strings.Join(pendingSignInFix, " ")}, true
 		}
 		return "the token is valid but lacks the ability this call needs", []string{prog + " whoami"}, true
 	case http.StatusNotFound:

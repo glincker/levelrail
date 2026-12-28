@@ -37,6 +37,8 @@ export function AddNodeDone({
   const id = node?.id ?? nodeId
   const name = node?.name ?? nodeName ?? ''
   const online = node?.status === 'online'
+  // With neither an id nor a name there is no server to watch.
+  const untracked = !nodeId && !nodeName
   const onboarding = useNodeOnboarding(id).data
   const preflight = onboarding?.reported ? onboarding.summary : undefined
   const tone = online
@@ -64,7 +66,7 @@ export function AddNodeDone({
       <div className="flex items-center gap-2">
         <ServerGlassIcon className="size-5 shrink-0" aria-hidden="true" />
         <h3 id="add-node-done-title" className="text-sm font-medium">
-          {t('done.title')}
+          {t(untracked ? 'done.untrackedTitle' : 'done.title')}
         </h3>
         {name ? (
           <TruncatedText
@@ -73,12 +75,18 @@ export function AddNodeDone({
             className="truncate text-sm text-muted-foreground"
           />
         ) : null}
-        <Badge variant={tone} className="ml-auto" role="status">
-          {online ? t('done.online') : t(`done.${status}`)}
-        </Badge>
+        {untracked ? null : (
+          <Badge variant={tone} className="ml-auto" role="status">
+            {online ? t('done.online') : t(`done.${status}`)}
+          </Badge>
+        )}
       </div>
       <p className="text-sm text-muted-foreground">
-        {online ? t('done.readyLine') : t('done.connectingLine')}
+        {untracked
+          ? t('done.untrackedLine')
+          : online
+            ? t('done.readyLine')
+            : t('done.connectingLine')}
       </p>
       {preflight ? (
         <p className="text-sm">
@@ -132,7 +140,7 @@ export function AddNodeDone({
             {t('done.back')}
           </Button>
         ) : null}
-        {canDeploy ? (
+        {canDeploy && !untracked ? (
           id && online ? (
             <Link
               to="/apps/new"
