@@ -133,6 +133,8 @@ type deployApprovalOptions struct {
 	heldPath string
 	// coRequesters are users barred from deciding besides the requester.
 	coRequesters []string
+	// silent leaves notifyApprovalRequested to a caller that holds a lock while filing.
+	silent bool
 }
 
 // requestDeployApproval creates and saves a pending deploy_approvals row
@@ -186,7 +188,9 @@ func (rt *Router) fileDeployApproval(ctx context.Context, actorType, actorID, ac
 	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
 		return store.DeployApproval{}, fmt.Errorf("save approval: %w", err)
 	}
-	rt.notifyApprovalRequested(ctx, a)
+	if !opts.silent {
+		rt.notifyApprovalRequested(ctx, a)
+	}
 	return a, nil
 }
 

@@ -141,10 +141,12 @@ List past attempts with `levelrail-cli backups restores <database>`.
 ### Restore as new (non-destructive)
 
 ```bash
-levelrail-cli backups restore-as-new <database> --backup <id> --new-name <name> [--version V] [--project ID]
+levelrail-cli backups restore-as-new <database> --backup <id> --new-name <name> [--version V] [--project ID] [--all-databases]
 ```
 
 `POST /api/v1/databases/{name}/restore-as-new` creates a brand-new database and restores the backup into it, never touching the source's live data. Use it to test a migration or stand up a staging copy. The new database inherits the source's engine, and its version unless you pass `--version`. It needs `write:sensitive`, not `root`, because the worst case is an extra database you can delete like any other.
+
+When the backup holds several databases, only the main one is copied. The other databases and the logins are left out unless you pass `--all-databases` (`"all_databases": true` in the API). Branches, preview databases and app restores to another server always copy the main database only. An in-place restore of chosen databases leaves the server's logins as they are.
 
 ```text
 $ levelrail-cli backups restore-as-new main --backup bkh_p93kd7z1q --new-name main-staging

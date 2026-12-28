@@ -4,7 +4,9 @@
 import {
   queryOptions,
   useMutation,
+  useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query'
 import { ApiError, isDemoFinalError, readErrorMessage } from '../lib/apiError'
 import { updatesKeys, type EdgeGuidance } from './updates'
@@ -133,6 +135,37 @@ export interface SelfUpgradeFailure {
 
 export type AttemptAction = 'fix' | 'retry' | 'rollback'
 
+// The server starts an upgrade asynchronously, so a successful POST is
+// remembered until the new attempt shows up.
+export interface StartingUpgrade {
+  since: number
+  /** Attempt ids seen before the start, null when none were loaded. */
+  known: string[] | null
+}
+
+export const STARTING_UPGRADE_KEY = ['upgrade-starting'] as const
+
+export function markUpgradeStarting(client: QueryClient) {
+  const list = client.getQueryData<SelfUpgradeAttempt[]>([
+    ...updatesKeys.all,
+    'self-upgrade',
+    'attempts',
+  ])
+  client.setQueryData<StartingUpgrade | null>(STARTING_UPGRADE_KEY, {
+    since: Date.now(),
+    known: list?.map((a) => a.id) ?? null,
+  })
+}
+
+export function useStartingUpgrade(): StartingUpgrade | null {
+  const { data } = useQuery({
+    queryKey: STARTING_UPGRADE_KEY,
+    queryFn: (): StartingUpgrade | null => null,
+    enabled: false,
+  })
+  return data ?? null
+}
+
 export function useAttemptAction() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -154,8 +187,11 @@ export function useAttemptAction() {
       if (!res.ok) throw await failure(res, `${input.action} upgrade attempt`)
       return (await res.json()) as { outcome?: string; detail?: string }
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: selfUpgradeKeys.all }),
+    onSuccess: (data, input) => {
+      if (input.action === 'retry' && !data.outcome)
+        markUpgradeStarting(queryClient)
+      return queryClient.invalidateQueries({ queryKey: selfUpgradeKeys.all })
+    },
     onError: () =>
       queryClient.invalidateQueries({ queryKey: selfUpgradeKeys.all }),
   })
@@ -333,8 +369,10 @@ export function useStartSelfUpgrade() {
       if (!res.ok) throw await failure(res, 'start upgrade')
       return (await res.json()) as { status: string; target_version: string }
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: selfUpgradeKeys.all }),
+    onSuccess: () => {
+      markUpgradeStarting(queryClient)
+      return queryClient.invalidateQueries({ queryKey: selfUpgradeKeys.all })
+    },
     // All of updates: a refusal can be new running work the preflight has not seen.
     onError: () => queryClient.invalidateQueries({ queryKey: updatesKeys.all }),
   })

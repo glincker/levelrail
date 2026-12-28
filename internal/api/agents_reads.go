@@ -447,9 +447,9 @@ func (rt *Router) agentMayReachDatabase(r *http.Request, ability, name string) b
 	return reason == ""
 }
 
-// agentMayActOnApps applies the agent limits a direct root call to pattern would meet, once per app.
+// agentMayActOnApps applies the agent limits a direct call to pattern with ability would meet, once per app.
 // Callers that are not agents pass; a failed lookup refuses.
-func (rt *Router) agentMayActOnApps(r *http.Request, pattern string, apps ...string) (bool, error) {
+func (rt *Router) agentMayActOnApps(r *http.Request, ability, pattern string, apps ...string) (bool, error) {
 	rec, err := rt.callerTokenRecord(r)
 	if err != nil {
 		return false, fmt.Errorf("resolve caller token: %w", err)
@@ -458,7 +458,7 @@ func (rt *Router) agentMayActOnApps(r *http.Request, pattern string, apps ...str
 		return true, nil
 	}
 	for _, app := range apps {
-		req := agentRequest{Ability: AbilityRoot, Method: r.Method, Path: routePath(pattern), Pattern: pattern, ResourceKind: "app", ResourceName: app}
+		req := agentRequest{Ability: ability, Method: r.Method, Path: routePath(pattern), Pattern: pattern, ResourceKind: "app", ResourceName: app}
 		reason, err := rt.agentAccessRefusal(r.Context(), rec, req)
 		if err != nil {
 			return false, fmt.Errorf("agent access: %w", err)

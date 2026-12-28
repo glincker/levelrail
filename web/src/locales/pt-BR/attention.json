@@ -44,7 +44,8 @@
     "dismissed": "Dispensado. O log de auditoria mantém o registro.",
     "viewAudit": "Ver entradas de auditoria",
     "emptyTitle": "Nenhum login da CLI pendente",
-    "emptyBody": "Execute {{cliName}} auth login --device em um terminal e o código aparece aqui."
+    "emptyBody": "Execute {{cliName}} auth login --device em um terminal e o código aparece aqui.",
+    "linkGone": "O link de login do código {{code}} não está mais aguardando. Ele expirou ou já foi respondido. Execute o comando de login novamente."
   },
   "panel": {
     "title": "Requer atenção",

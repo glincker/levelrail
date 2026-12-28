@@ -819,7 +819,13 @@
       "mesh_port": "Puerto de la malla",
       "firewall": "Firewall y grupo de seguridad"
     },
-    "showCliFix": "Mostrar comando de CLI para corregir"
+    "showCliFix": "Mostrar comando de CLI para corregir",
+    "slow": {
+      "title": "Está tardando más de lo previsto",
+      "ran": "Comprueba que el comando se ejecutó en el servidor y no mostró ningún error.",
+      "reach": "Comprueba que el servidor puede acceder a la dirección del plano de control que figura en el comando.",
+      "expired": "El token de unión sirve una sola vez y caduca. Si ya no es válido, crea un comando nuevo."
+    }
   },
   "domains": {
     "title": "Capacidad por dominio de fallo",

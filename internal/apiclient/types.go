@@ -1929,6 +1929,8 @@ type TriggerCloneRestoreRequest struct {
 	Version   string            `json:"version,omitempty"`
 	ProjectID string            `json:"project_id,omitempty"`
 	Resources *ServiceResources `json:"resources,omitempty"`
+	// AllDatabases also copies the other databases and the logins the backup holds.
+	AllDatabases bool `json:"all_databases,omitempty"`
 }
 
 // CreateDatabaseBranchRequest mirrors internal/api's databaseBranchRequest.

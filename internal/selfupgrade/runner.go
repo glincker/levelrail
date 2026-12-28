@@ -14,7 +14,7 @@ import (
 )
 
 type runner struct {
-	// dataUntouched is set when a container upgrade fails before the new release ran.
+	// dataUntouched is set when an upgrade fails before the new release ran.
 	dataUntouched bool
 	d             Deps
 	a             *Attempt
@@ -184,6 +184,20 @@ func (r *runner) refuseOrCancel(err error) (Attempt, error) {
 	return r.finishRefused(err)
 }
 
+// withNextStep tells the operator what to do after a refusal, which offers no button of its own.
+func withNextStep(err error, next string) error {
+	if err == nil || errors.Is(err, ErrCancelled) {
+		return err
+	}
+	return fmt.Errorf("%w. Nothing was changed; %s", err, next)
+}
+
+const (
+	nextStepSchema    = "check that the database file is readable and not locked, then start the upgrade again from Settings > Updates"
+	nextStepGuard     = "check the target release on Settings > Updates, then start the upgrade again"
+	nextStepSignature = "check that the release mirror or proxy serves the official files, then start the upgrade again from Settings > Updates"
+)
+
 // cleanFail closes an attempt that failed before the stop step: the service
 // kept running the old binary and nothing was replaced.
 func (r *runner) cleanFail(step string, err error) (Attempt, error) {
@@ -221,9 +235,9 @@ func (r *runner) rollbackAndFinish(ctx context.Context, failedStep string, cause
 			detail, source = "previous container restored", filepath.Base(a.SnapshotPath)
 		}
 		// The archive covers every store, and the failed release may have migrated any of them.
-		changed := r.schemaChanged(ctx)
-		if d.Container {
-			changed = !r.dataUntouched
+		changed := !r.dataUntouched
+		if changed && !d.Container {
+			changed = r.schemaChanged(ctx)
 		}
 		if changed && a.SnapshotPath != "" {
 			kept, err := d.RestoreDB(ctx, a.SnapshotPath)
@@ -282,13 +296,17 @@ func (r *runner) rollbackHealthTimeout() time.Duration {
 
 // schemaChanged reports whether the live database no longer matches the
 // schema the attempt started from, which the previous binary cannot open.
-// An unreadable database is treated as changed.
+// Unknown is not changed: restoring on a guess drops later writes, and the snapshot stays on disk.
 func (r *runner) schemaChanged(ctx context.Context) bool {
 	if r.a.FromSchema < 0 || r.d.DBSchema == nil {
-		return true
+		return false
 	}
 	cur, err := r.d.DBSchema(ctx)
-	return err != nil || cur != r.a.FromSchema
+	if err != nil {
+		r.d.log().Warn("database schema unreadable during rollback, database left as it is", slog.String("attempt", r.a.ID), slog.String("error", err.Error()))
+		return false
+	}
+	return cur != r.a.FromSchema
 }
 
 func minutesSince(from, now time.Time) int {

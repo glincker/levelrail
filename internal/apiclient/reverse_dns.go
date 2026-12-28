@@ -4,14 +4,24 @@ import (
 	"context"
 	"net/http"
 	"net/url"
-
-	"github.com/glincker/levelrail/internal/cloudconn"
 )
 
 // ReverseDNS is the reverse record state per public address.
 type ReverseDNS struct {
-	Name      string                 `json:"name"`
-	Addresses []cloudconn.ReverseDNS `json:"addresses"`
+	Name      string              `json:"name"`
+	Addresses []ReverseDNSAddress `json:"addresses"`
+}
+
+// ReverseDNSAddress mirrors internal/cloudconn's ReverseDNS.
+type ReverseDNSAddress struct {
+	IP      string `json:"ip"`
+	Current string `json:"current,omitempty"`
+	// Provider and ServerID are set when Levelrail can change the record itself.
+	Provider   string `json:"provider,omitempty"`
+	ServerID   string `json:"server_id,omitempty"`
+	ServerName string `json:"server_name,omitempty"`
+	ForwardOK  bool   `json:"forward_ok"`
+	Matches    bool   `json:"matches"`
 }
 
 // GetReverseDNS compares reverse records with name.

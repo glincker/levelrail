@@ -32,6 +32,8 @@ Free HTTPS, managed databases, preview environments, rollbacks and 660+ one-clic
 
 <p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="docs/assets/readme/hero.gif" alt="Levelrail: your own Vercel on your server, the lightweight self-hosted alternative to Vercel, Heroku and Coolify" width="100%"></a></p>
 
+<p><a href="https://levelrail.com/download/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=mac"><img src="https://img.shields.io/badge/Download_for_Mac-Apple_silicon-000000?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="Download Levelrail for Mac (Apple silicon)" height="36"></a></p>
+
 <p><b>Install the server on Linux</b>, or <a href="https://demo.levelrail.com">try the live demo</a>:</p>
 
 ```sh

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"slices"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -40,10 +41,13 @@ type HeldApp struct {
 // applySafety drops the skipped items and blocks volumes that hold files nobody named.
 func (s *Service) applySafety(ctx context.Context, rep *Report, opts PlanOptions, prev Report) {
 	// ref: 38f25ce475da
-	failed := map[string]bool{}
+	started := map[string]*time.Time{}
 	for _, it := range prev.Items {
-		// A failed restore leaves its own partial files behind; those must not block the retry.
-		failed[it.ID] = it.Status == StatusFailed
+		// A restore that started leaves its own partial files behind; those must not block the retry.
+		// One that never started did not write the files it finds.
+		if retryable(it.Status) {
+			started[it.ID] = it.StartedAt
+		}
 	}
 	checker, _ := s.Restorer.(DataChecker)
 	all := slices.Contains(opts.Overwrite, OverwriteAll)
@@ -53,7 +57,11 @@ func (s *Service) applySafety(ctx context.Context, rep *Report, opts PlanOptions
 			it.Status, it.Reason, it.EstimateSeconds = StatusSkipped, ReasonSkippedByUser, 0
 			continue
 		}
-		if checker == nil || it.Kind != KindVolume || it.Status != StatusPlanned || failed[it.ID] || all || slices.Contains(opts.Overwrite, it.ID) {
+		if it.Status != StatusSkipped {
+			// Kept until a restore succeeds, so a second interruption still knows the files are partial.
+			it.StartedAt = started[it.ID]
+		}
+		if checker == nil || it.Kind != KindVolume || it.Status != StatusPlanned || it.StartedAt != nil || all || slices.Contains(opts.Overwrite, it.ID) {
 			continue
 		}
 		// A volume that cannot be checked counts as holding data.
@@ -101,14 +109,20 @@ func stillHeld(prev Report) []HeldApp {
 	return out
 }
 
-// Cancel stops the run from starting further items; the ones in flight finish.
-func (s *Service) Cancel() bool {
+// Cancel stops the run from starting further items; the ones in flight finish. It is saved before
+// it returns, so a restart does not start them either.
+func (s *Service) Cancel(ctx context.Context) (bool, error) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.running {
+	running, rep := s.running, s.current
+	if running {
 		s.canceled = true
 	}
-	return s.running
+	s.mu.Unlock()
+	// A run still being planned saves the cancel with its own first report.
+	if !running || rep == nil {
+		return running, nil
+	}
+	return true, s.trySave(context.WithoutCancel(ctx), rep)
 }
 
 // stopBefore blocks an item that must not start: the run was canceled or the disk is full.
@@ -243,7 +257,8 @@ func (s *Service) releaseApps(ctx context.Context, rep *Report) {
 	}
 }
 
-// Resume finishes a run that a restart cut off. A report older than a control plane restore is left alone.
+// Resume finishes a run that a restart cut off. A report older than the last restore or rollback of
+// the control plane is left alone, and a canceled run starts no further item.
 func (s *Service) Resume(ctx context.Context) error {
 	if s.Store == nil || s.Restorer == nil {
 		return nil
@@ -252,21 +267,29 @@ func (s *Service) Resume(ctx context.Context) error {
 	if err != nil || row.State != StateRunning {
 		return ignoreNoRun(err)
 	}
-	rep, ok, err := s.Report(ctx)
-	if err != nil || !ok {
+	s.mu.Lock()
+	live := s.current != nil
+	s.mu.Unlock()
+	if live {
+		return nil
+	}
+	rep, canceled, err := decodeRun(row)
+	if err != nil {
 		return err
 	}
-	if s.EmptiedAt != nil {
-		at, err := s.EmptiedAt()
-		if err != nil || rep.GeneratedAt.Before(at) {
+	if s.RestoredAt != nil {
+		at, err := s.RestoredAt()
+		if err != nil || !rep.GeneratedAt.After(at) {
 			return err
 		}
 	}
-	if hasRetryable(rep) {
+	if !canceled && hasRetryable(rep) {
 		_, err = s.Start(ctx, PlanOptions{OnlyFailed: true, AllowStale: rep.AllowStale})
 		return err
 	}
-	// Everything came back and only the apps were left to start.
+	// Only the apps whose data is in are left to start.
+	fin := s.now().UTC()
+	rep.FinishedAt = &fin
 	s.releaseApps(ctx, &rep)
 	s.save(ctx, &rep)
 	return nil

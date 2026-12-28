@@ -3,7 +3,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { selfUpgradeKeys } from './selfUpgrade'
+import { markUpgradeStarting, selfUpgradeKeys } from './selfUpgrade'
 
 const attemptUrl = (id: string, action: string) =>
   `/api/v1/updates/self-upgrade/attempts/${encodeURIComponent(id)}/${action}`
@@ -11,7 +11,11 @@ const attemptUrl = (id: string, action: string) =>
 export const upgradeCancelUrl = (id: string) => attemptUrl(id, 'cancel')
 export const upgradeRetryUrl = (id: string) => attemptUrl(id, 'retry')
 
-function useUpgradeControl(url: (id: string) => string, what: string) {
+function useUpgradeControl(
+  url: (id: string) => string,
+  what: string,
+  starts = false,
+) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (attemptId: string): Promise<void> => {
@@ -24,6 +28,9 @@ function useUpgradeControl(url: (id: string) => string, what: string) {
         )
       }
     },
+    onSuccess: () => {
+      if (starts) markUpgradeStarting(queryClient)
+    },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: selfUpgradeKeys.all }),
   })
@@ -34,5 +41,5 @@ export function useCancelUpgrade() {
 }
 
 export function useRetryUpgrade() {
-  return useUpgradeControl(upgradeRetryUrl, 'retry upgrade')
+  return useUpgradeControl(upgradeRetryUrl, 'retry upgrade', true)
 }

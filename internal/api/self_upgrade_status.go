@@ -48,7 +48,7 @@ func (rt *Router) handleSelfUpgradeStatus(w http.ResponseWriter, r *http.Request
 		out.Running.Failure = nil
 	}
 	if out.LastFinished != nil {
-		out.LastFinished.Failure = rt.attemptFailure(*out.LastFinished)
+		out.LastFinished.Failure = rt.attemptFailure(r.Context(), *out.LastFinished)
 	}
 	out.Progress = rt.buildUpgradeProgress(out.Running, out.LastFinished)
 	writeJSON(w, http.StatusOK, out)
@@ -57,8 +57,9 @@ func (rt *Router) handleSelfUpgradeStatus(w http.ResponseWriter, r *http.Request
 // pickStatusAttempts takes rows newest first and returns the running attempt
 // and the newest finished one.
 func pickStatusAttempts(rows []store.SelfUpgradeAttempt) (running, last *selfUpgradeAttemptItem) {
-	for _, row := range rows {
+	for i, row := range rows {
 		item := toSelfUpgradeItem(row)
+		item.newest = i == 0
 		switch {
 		case row.Outcome == selfupgrade.OutcomeRunning && running == nil:
 			running = &item

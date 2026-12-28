@@ -34,23 +34,23 @@ you can revoke it.
 ## Internal certificates
 
 If this computer does not trust the certificate, `connect` prints its SHA-256 and asks you to
-compare it with the card. Only that certificate is accepted afterwards. Without a terminal,
-pass it yourself:
+compare it with the card. Without a terminal, pass the value from the card yourself:
 
 ```sh
 levelrail-cli connect https://panel.lan --tls-fingerprint <sha256> --yes
 ```
 
-An internal certificate is renewed often, and a renewed certificate has to be confirmed again.
-For a long lasting setup, install the internal CA on the computer (Settings, TLS) or use a
-domain with a public certificate.
+An internal certificate is renewed within hours. After sign-in `connect` therefore reads the
+server's internal CA over the confirmed connection and trusts certificates it signs, for this
+address only, so renewals keep working. A certificate from another private issuer stays pinned
+by itself, and `connect` says so: confirm it again after each renewal, or use a public certificate.
 
 ## When it stops
 
 | Message | What to do |
 | --- | --- |
 | certificate mismatch | The server presented another certificate than the one you gave. Check the URL, DNS and any proxy before trying again. |
-| certificate changed | Compare the new value on the card, then run the command the message prints. |
+| certificate changed | Run the command in the message with the value from the card. The command does not print the new value, so that it is always compared. |
 | profile is pinned to another server | The server was reinstalled or restored, or the URL now reaches a different one. Confirm which, then use `--reauth`, or another `--profile`. |
 
 ## Native apps

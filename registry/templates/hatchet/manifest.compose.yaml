@@ -6,7 +6,7 @@ services:
       DATABASE_URL: postgresql://hatchet:${DB_PASSWORD}@db:5432/hatchet?sslmode=disable
       SERVER_URL: ${SERVICE_URL_HATCHET:-http://localhost:8888}
       SERVER_AUTH_COOKIE_DOMAIN: ${SERVICE_FQDN_HATCHET:-localhost}
-      SERVER_AUTH_COOKIE_INSECURE: "f"
+      SERVER_AUTH_COOKIE_INSECURE: ${SERVICE_INSECURE_HATCHET:-true}
       SERVER_AUTH_SET_EMAIL_VERIFIED: "t"
       SERVER_ALLOW_SIGNUP: "f"
       SERVER_GRPC_BIND_ADDRESS: 0.0.0.0

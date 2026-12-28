@@ -339,6 +339,8 @@
       "cliSummary": "Corriger via la CLI",
       "cliHint": "À exécuter sur une machine connectée à ce serveur :",
       "skipCheck": "Mettre à jour sans vérifier la restauration",
+      "rollbackTitle": "Revenir à {{version}} ?",
+      "rollbackBody": "Le programme et la base de données sont restaurés depuis le point de restauration créé avant cette mise à niveau. Les modifications faites depuis sont perdues.",
       "skipCheckTitle": "Mettre à jour sans vérifier la restauration ?",
       "skipCheckBody": "La sauvegarde est toujours effectuée, mais elle n'est pas restaurée à titre d'essai. Si la mise à niveau doit être annulée et que la sauvegarde est défectueuse, des modifications de vos données peuvent être perdues."
     }

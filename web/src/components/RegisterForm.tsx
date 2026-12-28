@@ -153,7 +153,9 @@ export function RegisterForm({
     setVisible(false)
     registerAdmin.mutate(values, {
       onError: (error) => {
-        if (error.status === 403) editToken()
+        if (error.status !== 403) return
+        editToken()
+        setHelpOpen(true)
       },
     })
   }

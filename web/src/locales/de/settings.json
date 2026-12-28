@@ -1773,22 +1773,18 @@
         "note": "Keine Root- oder Administratorrechte nötig, die Installation gilt nur für Ihren Benutzer.",
         "alias": "{{cliName}} ist der Kurzname. {{cliLongName}} funktioniert ebenfalls."
       },
-      "point": {
-        "title": "Auf diesen Server ausrichten",
-        "body": "Setzen Sie dies einmal pro Shell oder in Ihrem Shell-Profil. Jeder Befehl spricht diese Adresse an, sonst wird localhost verwendet."
-      },
-      "login": {
-        "title": "Anmelden",
-        "body": "Öffnet hier einen Code zur Genehmigung, dasselbe Verfahren wie gh auth login und aws sso login: kein SSH-Schlüssel, kein Serverport zum Öffnen. Die Genehmigung braucht eine angemeldete Dashboard-Sitzung und übernimmt deren 2FA oder Passkey."
+      "connect": {
+        "title": "Mit diesem Server verbinden",
+        "body": "Zeigt einen Code, den du hier bestätigst. Die Anmeldung hat Lesezugriff; mit --access deploy oder --access full erhältst du mehr."
       }
     },
     "setup": {
-      "toggle": "CLI auf einem neuen Rechner einrichten",
+      "toggle": "Computer verbinden",
       "hint": "Haben Sie die CLI schon? Starten Sie dort die Geräteanmeldung und genehmigen Sie den Code oben. Diese Schritte gelten nur für einen frischen Rechner."
     },
     "connect": {
-      "title": "Weiteren Computer verbinden",
-      "summary": "Adresse, Fingerabdruck und Zertifikat zum Vergleichen am anderen Computer",
+      "title": "Serveridentität prüfen",
+      "summary": "Vergleiche diese Werte mit der Ausgabe auf deinem Computer",
       "unset": "Keine Dashboard-Adresse gesetzt, daher ist dies die aktuell verwendete Adresse. Unter Einstellungen, Ingress festlegen, damit andere Computer eine dauerhafte erhalten.",
       "address": "Adresse",
       "certificate": "Zertifikat",
@@ -1800,7 +1796,7 @@
         "unverified": "Konnte von diesem Server nicht geprüft werden"
       },
       "qrLabel": "QR-Code der Serveradresse",
-      "note": "Führen Sie den Befehl am anderen Computer aus und prüfen Sie, ob dieselben Werte erscheinen. Der QR-Code enthält nur die Adresse."
+      "note": "Prüfe, ob dein Computer dieselben Werte ausgibt. Der QR-Code enthält nur die Adresse."
     }
   },
   "accountPage": {

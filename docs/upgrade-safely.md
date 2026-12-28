@@ -76,6 +76,15 @@ Verified: the restore point and the pre migration snapshot were taken on a real 
 
 The upgrade prints the exact backup file name. `levelrail-cli upgrade` (no flags) also takes a backup, prints how to restore it and exits non-zero if the backup fails, unless you pass `--skip-backup`.
 
+## Upgrading from 2.1.0, 2.1.1 or 2.1.2
+
+These versions can refuse every upgrade with `the restored copy differs from the backup file`. The fault is in the restore check of the installed version, so a newer release cannot fix it from inside. Nothing is changed when it happens.
+
+1. Copy the data directory somewhere safe.
+2. Turn off **Verify the pre-upgrade backup** (setting `upgrade.verify_backup`).
+3. Upgrade once. The backup is still taken and kept as the restore point.
+4. When the new version is healthy, turn the check back on.
+
 ## Where it lives on the host
 
 From the host, `levelrail-cli upgrade` is the entry point: it runs the preflight and shows the upgrade command, `--dry-run` previews it and `--apply` runs it. `install.sh upgrade` remains the minimal path that only swaps the binary.

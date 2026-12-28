@@ -18,7 +18,9 @@
     "open": "Server öffnen",
     "deploy": "Auf diesem Server bereitstellen",
     "deployWaiting": "Verfügbar, sobald er online ist.",
-    "deployingTo": "Bereitstellung auf {{name}}"
+    "deployingTo": "Bereitstellung auf {{name}}",
+    "untrackedTitle": "Server verbinden",
+    "untrackedLine": "Führen Sie den Befehl auf dem Server aus. Danach erscheint er in der Serverliste."
   },
   "picker": {
     "more": "Weitere Anbieter",

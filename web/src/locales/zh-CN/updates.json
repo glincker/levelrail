@@ -331,6 +331,8 @@
       "cliSummary": "通过 CLI 修复",
       "cliHint": "请在已登录此服务器的机器上运行：",
       "skipCheck": "跳过恢复检查并更新",
+      "rollbackTitle": "回滚到 {{version}}?",
+      "rollbackBody": "将从本次升级前创建的还原点恢复程序和数据库。此后所做的更改将丢失。",
       "skipCheckTitle": "要跳过恢复检查并更新吗？",
       "skipCheckBody": "仍会创建备份，但不会事先试恢复。如果升级需要回滚而该备份已损坏，数据更改可能会丢失。"
     }

@@ -5,7 +5,7 @@ services:
         environment:
             TINYAUTH_APPURL: ${SERVICE_URL_TINYAUTH:-https://tinyauth.example.com}
             TINYAUTH_AUTH_USERS: ${SERVICE_PROMPT_TINYAUTH_USERS}
-            TINYAUTH_AUTH_SECURECOOKIE: "true"
+            TINYAUTH_AUTH_SECURECOOKIE: ${SERVICE_SECURE_TINYAUTH:-true}
             TINYAUTH_ANALYTICS_ENABLED: "false"
         volumes:
             - data:/data

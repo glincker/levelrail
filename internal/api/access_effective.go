@@ -71,7 +71,7 @@ func (rt *Router) loadEffectiveSubject(ctx context.Context, userID, tokenID stri
 			return effectiveSubjectInfo{}, err
 		}
 		info := effectiveSubjectInfo{principalType: store.PrincipalTypeToken, teams: map[string]string{},
-			subject: effectiveSubject{Kind: "token", ID: rec.ID, Name: rec.Name, Revoked: rec.RevokedAt != nil, Abilities: nonNil(rec.Abilities)}}
+			subject: effectiveSubject{Kind: "token", ID: rec.ID, Name: rec.Name, Revoked: rec.RevokedAt != nil, Abilities: nonNil(rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities))}}
 		if rec.RevokedAt != nil {
 			info.subject.Abilities = []string{}
 		}

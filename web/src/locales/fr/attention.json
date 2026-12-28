@@ -44,7 +44,8 @@
     "dismissed": "Fermée. Le journal d'audit conserve la trace.",
     "viewAudit": "Voir les entrées d'audit",
     "emptyTitle": "Aucune connexion CLI en attente",
-    "emptyBody": "Exécutez {{cliName}} auth login --device dans un terminal et le code apparaît ici."
+    "emptyBody": "Exécutez {{cliName}} auth login --device dans un terminal et le code apparaît ici.",
+    "linkGone": "Le lien de connexion du code {{code}} n'est plus en attente. Il a expiré ou a déjà reçu une réponse. Relancez la commande de connexion."
   },
   "panel": {
     "title": "Nécessite votre attention",

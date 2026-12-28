@@ -171,6 +171,7 @@ func NewClient(baseURL, token string, opts ...Option) *Client {
 		token:   token,
 		hc:      &http.Client{Timeout: 15 * time.Minute, Transport: pinTransport{base: scopeTransport{base: LocalPinTransport()}}},
 	}
+	RefuseOtherOrigins(c.hc)
 	for _, opt := range opts {
 		opt(c)
 	}
@@ -329,6 +330,9 @@ func decodeResponse(resp *http.Response, out any) error {
 	}
 	if out != nil && len(data) > 0 {
 		if err := json.Unmarshal(data, out); err != nil {
+			if isHTML(data) {
+				return errors.New(notAPIMessage)
+			}
 			return fmt.Errorf("decode response body: %w", err)
 		}
 	}
@@ -353,7 +357,7 @@ func heldForApproval(status int, data []byte) error {
 
 // ExtractErrorMessage parses the control plane's {"error": "..."} body
 // shape (internal/api/respond.go). A body that doesn't match that shape
-// (a proxy's HTML error page, an empty body) falls back to the raw text
+// (plain text, an empty body) falls back to the raw text, never an HTML page
 // so the caller still sees something, not a blank message. Exported so
 // callers with their own hand-rolled request (outside this Client, e.g.
 // the CLI's session-cookie authSessionClient) can reuse the same parsing
@@ -370,7 +374,17 @@ func ExtractErrorMessage(data []byte) string {
 	if trimmed == "" {
 		return "(empty response body)"
 	}
+	if isHTML(data) {
+		return notAPIMessage
+	}
 	return trimmed
+}
+
+// notAPIMessage replaces an HTML page, which tells the reader nothing and floods the terminal.
+const notAPIMessage = "the answer is an HTML page, so this is not a Levelrail API (or a proxy in front of it failed); set " + EnvAPIURL + " or pass --api-url to your control plane URL"
+
+func isHTML(data []byte) bool {
+	return bytes.HasPrefix(bytes.TrimSpace(data), []byte("<"))
 }
 
 // retryAfterHeader parses Retry-After as a delay, in seconds or HTTP-date form:

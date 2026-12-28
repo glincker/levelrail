@@ -7,6 +7,7 @@ import (
 	"io"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
@@ -91,13 +92,49 @@ func TestMultiRestoreSelection(t *testing.T) {
 		t.Fatalf("skipMain = %v, err = %v", skipMain, err)
 	}
 	all := strings.Join(rt.inputs, "|")
-	for _, want := range []string{"GLOBALS SQL", "EXTRA blog", "-- levelrail:forged main", "AFTER blog", `RENAME TO "blog"`} {
+	for _, want := range []string{"EXTRA blog", "-- levelrail:forged main", "AFTER blog", `RENAME TO "blog"`} {
 		if !strings.Contains(all, want) {
 			t.Errorf("restore input is missing %q: %q", want, all)
 		}
 	}
-	if strings.Contains(all, "EXTRA shop") {
-		t.Errorf("an unselected database was restored: %q", all)
+	if strings.Contains(all, "EXTRA shop") || strings.Contains(all, "GLOBALS SQL") {
+		t.Errorf("an unselected database or the logins were restored: %q", all)
+	}
+}
+
+func TestCloneRestoreCopiesOnlyTheMainDatabaseUnlessAsked(t *testing.T) {
+	dump, _ := dumpTwoExtras(t)
+	run := func(ctx context.Context) string {
+		rt := &multiRuntime{}
+		cr := &CloneRestoreRunner{Store: newReadyCloneRestoreStore(), Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: dump},
+			Restorer: &ContainerRestorer{Runtime: rt}, PollInterval: time.Millisecond, SettleTimeout: time.Nanosecond}
+		if err := cr.RunCloneRestore(ctx, "clr_1", "mydb", "copy", "bkh_1", store.EnginePostgres, "db-copy", "database/copy"); err != nil {
+			t.Fatalf("RunCloneRestore() error = %v", err)
+		}
+		return strings.Join(rt.inputs, "|")
+	}
+	got := run(context.Background())
+	if !strings.Contains(got, "MAIN DUMP") || strings.Contains(got, "GLOBALS") || strings.Contains(got, "EXTRA") || strings.Contains(got, "AFTER") {
+		t.Errorf("clone input = %q, want the main database only", got)
+	}
+	got = run(WithAllDatabases(context.Background()))
+	for _, want := range []string{"MAIN DUMP", "GLOBALS SQL", "EXTRA shop", "EXTRA blog"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("full clone is missing %q: %q", want, got)
+		}
+	}
+}
+
+func TestPlainRestoreStillBringsBackEverything(t *testing.T) {
+	dump, _ := dumpTwoExtras(t)
+	rt := &multiRuntime{}
+	r := &ContainerRestorer{Runtime: rt}
+	if _, skipMain, err := r.restoreExtraDatabases(context.Background(), store.EnginePostgres, "db-app", strings.NewReader(dump)); err != nil || skipMain {
+		t.Fatalf("skipMain = %v, err = %v", skipMain, err)
+	}
+	all := strings.Join(rt.inputs, "|")
+	if !strings.Contains(all, "GLOBALS SQL") || !strings.Contains(all, "EXTRA shop") || !strings.Contains(all, "EXTRA blog") {
+		t.Errorf("restore input = %q, want logins and every database", all)
 	}
 }
 

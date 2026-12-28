@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/sheet'
 import { dnsZonesQueryOptions } from '../../../queries/dns'
 import { sessionQueryOptions } from '../../../queries/security'
+import { stepValue } from './stepValue'
 import {
   isActiveRollout,
   protectKeys,
@@ -271,11 +272,11 @@ function Review({ plan }: Readonly<{ plan: ProtectPlan }>) {
               <p className="mt-1 font-mono text-xs break-words">
                 {s.before ? (
                   <span className="text-muted-foreground line-through">
-                    {s.before}
+                    {stepValue(s.before)}
                   </span>
                 ) : null}
                 {s.before && s.after ? ' ' : ''}
-                {s.after ? <span>{s.after}</span> : null}
+                {s.after ? <span>{stepValue(s.after)}</span> : null}
               </p>
             ) : null}
           </li>

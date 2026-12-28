@@ -630,6 +630,8 @@ type selfUpgradeAttemptItem struct {
 	RolledBackMinutes int  `json:"rolled_back_minutes"`
 	// Failure types the failed step and names the buttons that can fix it.
 	Failure *selfupgrade.StepFailure `json:"failure,omitempty"`
+	// newest marks the latest started attempt, the only one that may be rolled back.
+	newest bool
 }
 
 // handleSelfUpgradeAttempts handles GET /api/v1/updates/self-upgrade/attempts.
@@ -656,15 +658,16 @@ func (rt *Router) handleSelfUpgradeAttempts(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	out := make([]selfUpgradeAttemptItem, 0, len(rows))
-	for _, row := range rows {
+	for i, row := range rows {
 		item := toSelfUpgradeItem(row)
+		item.newest = i == 0
 		if a, ok := live[row.ID]; ok {
 			item.CurrentStep = a.Current
 			for _, l := range a.Log {
 				item.Log = append(item.Log, selfUpgradeLogItem{At: l.At.UTC().Format(time.RFC3339), Step: l.Step, Line: l.Line})
 			}
 		}
-		item.Failure = rt.attemptFailure(item)
+		item.Failure = rt.attemptFailure(r.Context(), item)
 		out = append(out, item)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"attempts": out})

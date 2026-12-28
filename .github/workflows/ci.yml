@@ -60,6 +60,8 @@ jobs:
       installer: ${{ steps.detect.outputs.installer }}
       workflows: ${{ steps.detect.outputs.workflows }}
       planner: ${{ steps.detect.outputs.planner }}
+      # Release PRs must prove that recent releases can upgrade to them.
+      release_pr: ${{ github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'release-please--')) }}
       # Draft PRs skip the heavy jobs; CI_ON_DRAFTS=true opts back in.
       draft: ${{ github.event.pull_request.draft == true && vars.CI_ON_DRAFTS != 'true' }}
     steps:
@@ -247,7 +249,9 @@ jobs:
     needs: [changes, plan]
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    # A release commit on a day-old Go cache recompiles most generators one at a
+    # time (REGEN_JOBS=1): runs have taken 4 to 13 minutes and once passed 30.
+    timeout-minutes: 60
     # regen builds its generators with -trimpath; the same flag on every go call
     # here (go test and go run too) lets one saved cache serve all of them.
     env:
@@ -1086,12 +1090,54 @@ jobs:
           RELEASE_COOLDOWN_HOURS: ${{ vars.RELEASE_COOLDOWN_HOURS || '6' }}
         run: bash scripts/release-pacing.sh
 
+  # Real releases upgrade themselves to this tree. Always a hosted runner: the
+  # script starts real servers and refuses to run on a long-lived host.
+  upgrade-check:
+    name: Upgrade from releases
+    needs: changes
+    if: needs.changes.outputs.release_pr == 'true' && needs.changes.outputs.draft != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPGRADE_CHECK_COUNT: ${{ vars.UPGRADE_CHECK_COUNT || '3' }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      # A title such as "feat: Levelrail vX.Y.Z" names the real candidate version.
+      - name: Upgrade recent releases to this tree
+        run: |
+          set -euo pipefail
+          args=()
+          version="$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' <<<"$PR_TITLE" | head -n1 || true)"
+          if [ -n "$version" ]; then args+=(--version "$version"); fi
+          scripts/check-upgrade-from-releases.sh "${args[@]}"
+
+      - name: Negative control, a broken candidate must fail the check
+        run: |
+          set -uo pipefail
+          if UPGRADE_CHECK_COUNT=1 UPGRADE_CHECK_HEALTH_TIMEOUT=30s \
+            scripts/check-upgrade-from-releases.sh --broken-candidate >broken.log 2>&1; then
+            cat broken.log
+            echo "::error::the upgrade check passed with a broken candidate"
+            exit 1
+          fi
+          cat broken.log
+          grep -q '^UPGRADE FAILED .*self-upgrade failed' broken.log
+
   # The single check to require in branch protection (docs/ci.md): always
   # runs, and fails if change detection did not succeed or any job it needs
   # failed or was cancelled. A skipped job had no work for this change.
   ci-required:
     name: CI required
-    needs: [changes, plan, build-vet, regen-drift, cross-compile, lint, kit, tfprovider, test-go, test-api, test-rest, web-check, web-test, install-sh, install-cli-macos, install-cli-windows, release-pacing]
+    needs: [changes, plan, build-vet, regen-drift, cross-compile, lint, kit, tfprovider, test-go, test-api, test-rest, web-check, web-test, install-sh, install-cli-macos, install-cli-windows, release-pacing, upgrade-check]
     if: always()
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 3

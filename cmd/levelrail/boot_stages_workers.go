@@ -644,7 +644,7 @@ func (s *bootState) startSchedulers() {
 		return nil
 	})
 
-	digestRunner := &alerting.DigestRunner{DB: alertingDB, Sender: deployDispatcher, Logger: logger}
+	digestRunner := &alerting.DigestRunner{DB: alertingDB, Sender: deployDispatcher, CanSee: apiRouter.InboxVisibilityFor, Logger: logger}
 	footprint.Schedule(ctx, "inbox digest", 10*time.Minute, logger, func(c context.Context) error {
 		_, err := digestRunner.RunOnce(c)
 		return err

@@ -55,7 +55,7 @@ func (rt *Router) buildUpgradeProgress(running, last *selfUpgradeAttemptItem) *s
 			return nil
 		}
 		p := &selfUpgradeProgress{AttemptID: last.ID, Step: last.FailedStep, StartedAt: last.StartedAt, LastProgressAt: last.FinishedAt, StallSeconds: int(l.Stall / time.Second)}
-		if f := rt.attemptFailure(*last); f != nil {
+		if f := last.Failure; f != nil {
 			p.CanRetry = f.Retryable
 			p.Message = last.Error
 		}

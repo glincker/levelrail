@@ -23,14 +23,16 @@ type fakeCloneRestoreRunner struct {
 
 type cloneRestoreRunCall struct {
 	historyID, sourceDatabaseName, newDatabaseName, backupHistoryID, engine, containerName, controllerName string
+	// scoped is set when the handler asked for more than the main database.
+	scoped bool
 }
 
 func newFakeCloneRestoreRunner() *fakeCloneRestoreRunner {
 	return &fakeCloneRestoreRunner{calls: make(chan cloneRestoreRunCall, 4)}
 }
 
-func (f *fakeCloneRestoreRunner) RunCloneRestore(_ context.Context, historyID, sourceDatabaseName, newDatabaseName, backupHistoryID, engine, containerName, controllerName string) error {
-	f.calls <- cloneRestoreRunCall{historyID, sourceDatabaseName, newDatabaseName, backupHistoryID, engine, containerName, controllerName}
+func (f *fakeCloneRestoreRunner) RunCloneRestore(ctx context.Context, historyID, sourceDatabaseName, newDatabaseName, backupHistoryID, engine, containerName, controllerName string) error {
+	f.calls <- cloneRestoreRunCall{historyID, sourceDatabaseName, newDatabaseName, backupHistoryID, engine, containerName, controllerName, ctx != context.Background()}
 	return f.err
 }
 
@@ -415,5 +417,29 @@ func TestHandleCloneRestore_CopiesNodeAndTLSIntent(t *testing.T) {
 	}
 	if mode, _ := db.GetDatabaseTLSMode(ctx, "main-copy"); mode != store.DatabaseTLSModeOff {
 		t.Errorf("clone tls mode = %q, want off", mode)
+	}
+}
+
+func TestHandleCloneRestore_OtherDatabasesOnlyWhenAsked(t *testing.T) {
+	t.Parallel()
+	runner := newFakeCloneRestoreRunner()
+	rt, db := newTestRouterWithCloneRestoreRunner(t, runner)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredDatabase(context.Background(), store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	seedSucceededBackupForCloneRestore(t, db, "main")
+	for body, want := range map[string]bool{
+		`{"backup_id":"bkh_1","new_name":"main-a"}`:                      false,
+		`{"backup_id":"bkh_1","new_name":"main-b","all_databases":true}`: true,
+	} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/restore-as-new", body))
+		if rec.Code != http.StatusAccepted {
+			t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+		}
+		if call := runner.awaitCall(t); call.scoped != want {
+			t.Errorf("%s: asked for all databases = %v, want %v", body, call.scoped, want)
+		}
 	}
 }

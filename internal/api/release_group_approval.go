@@ -2,12 +2,15 @@ package api
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -24,9 +27,15 @@ func (rt *Router) afterReleaseBuild(ctx, base context.Context, s releaseGroupSto
 		steps[i].Status, steps[i].Error = deploy.GroupFailed, reason
 		return deploy.GroupRunFailed
 	}
-	needsApproval := false
+	needsApproval := slices.ContainsFunc(steps, func(st deploy.GroupStep) bool { return st.NeedsApproval })
 	for i := range steps {
 		st := &steps[i]
+		// The run waits for a person, and a tag can move meanwhile.
+		if needsApproval && st.Ref == "" {
+			if err := rt.pinReleaseImage(base, st); err != nil {
+				return fail(i, err.Error())
+			}
+		}
 		previous, refusal, err := rt.releaseGroupPreflight(base, st.App, st.Image, st.NeedsApproval)
 		if err != nil {
 			return fail(i, "it could not be checked: "+err.Error())
@@ -37,27 +46,41 @@ func (rt *Router) afterReleaseBuild(ctx, base context.Context, s releaseGroupSto
 		if previous != st.Previous {
 			return fail(i, "it was deployed again while the run was building")
 		}
-		needsApproval = needsApproval || st.NeedsApproval
 	}
+	filed, status := rt.settleReleaseBuild(ctx, base, s, g, run, steps, actor, needsApproval, fail)
+	// Channels can be slow, and the lock settleReleaseBuild held covers every group.
+	for _, a := range filed {
+		rt.notifyApprovalRequested(base, a)
+	}
+	return status
+}
+
+// settleReleaseBuild moves a checked run on under the lock. It returns the approvals it filed,
+// which nobody was told about yet, and the status of a run that ends here.
+func (rt *Router) settleReleaseBuild(ctx, base context.Context, s releaseGroupStore, g store.ReleaseGroup, run *store.ReleaseGroupRun, steps []deploy.GroupStep,
+	actor ApprovalActor, needsApproval bool, fail func(int, string) string) ([]store.DeployApproval, string) {
 	// Cancel takes the same lock, so it lands before this point or sees the run's next state.
 	releaseGroupStart.Lock()
 	defer releaseGroupStart.Unlock()
 	if ctx.Err() != nil {
-		return deploy.GroupRunCancelled
+		return nil, deploy.GroupRunCancelled
 	}
 	if !needsApproval {
 		run.Status = deploy.GroupRunRunning
-		rt.saveReleaseRun(base, s, run, steps)
+		if err := rt.saveReleaseRun(base, s, run, steps); err != nil {
+			return nil, fail(0, err.Error())
+		}
 		rt.rolloutReleaseGroup(base, s, g, *run, steps, false)
-		return ""
+		return nil, ""
 	}
+	var filed []store.DeployApproval
 	// A decision waits on the lock, so it cannot find the run still building.
 	for i := range steps {
 		st := &steps[i]
 		svc, err := rt.apps.GetDesiredService(base, st.App)
 		if err != nil {
 			rt.withdrawReleaseApprovals(base, run.ID)
-			return fail(i, "load app: "+err.Error())
+			return nil, fail(i, "load app: "+err.Error())
 		}
 		st.Rev = svc.Rev
 		st.Warnings = rt.releaseMigrationNote(base, *svc, st.Image)
@@ -69,17 +92,58 @@ func (rt *Router) afterReleaseBuild(ctx, base context.Context, s releaseGroupSto
 		if err == nil {
 			var a store.DeployApproval
 			a, err = rt.fileDeployApproval(base, actor.Type, actor.ID, actor.Name, env, st.App, "", store.DeployApprovalActionReleaseGroup, st.Image,
-				deployApprovalOptions{batchID: run.ID})
+				deployApprovalOptions{batchID: run.ID, silent: true})
 			st.ApprovalID = a.ID
+			filed = append(filed, a)
 		}
 		if err != nil {
 			rt.withdrawReleaseApprovals(base, run.ID)
-			return fail(i, "approval could not be requested: "+err.Error())
+			return nil, fail(i, "approval could not be requested: "+err.Error())
 		}
 	}
 	run.Status = deploy.GroupRunWaiting
-	rt.saveReleaseRun(base, s, run, steps)
-	return ""
+	if err := rt.saveReleaseRun(base, s, run, steps); err != nil {
+		rt.withdrawReleaseApprovals(base, run.ID)
+		return nil, fail(0, err.Error())
+	}
+	return filed, ""
+}
+
+// pinReleaseImage replaces a tag with its digest, so what is approved is what ships. An image that
+// exists only on this server has no digest: its image ID is kept and checked again before the deploy.
+func (rt *Router) pinReleaseImage(ctx context.Context, st *deploy.GroupStep) error {
+	res, err := rt.resolveReleaseImage(ctx, st.App, st.Image)
+	if err != nil {
+		return err
+	}
+	if docker.ImageDigestOf(res.Image) == "" && res.LocalID == "" {
+		return errors.New("its image tag could not be resolved to a digest, give the image by digest")
+	}
+	st.Image, st.ImageID = res.Image, res.LocalID
+	return nil
+}
+
+func (rt *Router) resolveReleaseImage(ctx context.Context, app, image string) (deploy.ImageResolution, error) {
+	svc, err := rt.apps.GetDesiredService(ctx, app)
+	if err != nil {
+		return deploy.ImageResolution{}, fmt.Errorf("load app: %w", err)
+	}
+	return deploy.ResolveImage(ctx, rt.imageResolver, image, rt.imageTrigger(ctx, *svc, false, "release group").AuthFor(ctx, image), false)
+}
+
+// releaseImageUnchanged refuses an approved image member whose local tag now names other content.
+func (rt *Router) releaseImageUnchanged(ctx context.Context, st deploy.GroupStep) error {
+	if st.Rev == 0 || st.Ref != "" || docker.ImageDigestOf(st.Image) != "" {
+		return nil
+	}
+	res, err := rt.resolveReleaseImage(ctx, st.App, st.Image)
+	if err != nil {
+		return err
+	}
+	if st.ImageID == "" || res.LocalID != st.ImageID {
+		return errors.New("its image tag now names other content than was approved, start a new run")
+	}
+	return nil
 }
 
 func (rt *Router) releaseMigrationNote(ctx context.Context, svc store.DesiredService, image string) string {
@@ -148,7 +212,9 @@ func (rt *Router) applyReleaseGroupApproval(ctx context.Context, a store.DeployA
 	if ready {
 		run.Status = deploy.GroupRunRunning
 	}
-	rt.saveReleaseRun(ctx, s, run, steps)
+	if err := rt.saveReleaseRun(ctx, s, run, steps); err != nil {
+		return deployApprovalDecisionResponse{}, err
+	}
 	if ready {
 		rt.rolloutReleaseGroup(context.WithoutCancel(ctx), s, groups[gi], *run, steps, false)
 	}
@@ -173,12 +239,14 @@ func (rt *Router) closeWaitingReleaseRun(ctx context.Context, a store.DeployAppr
 		return
 	}
 	if run != nil && run.Status == deploy.GroupRunWaiting {
-		rt.finishWaitingRun(ctx, s, run, status, a.ServiceName+": "+reason)
+		// A failure is logged, and the run cannot go on without this approval.
+		_ = rt.finishWaitingRun(ctx, s, run, status, a.ServiceName+": "+reason)
 	}
 }
 
 // finishWaitingRun closes a waiting run and its open approvals; the caller holds releaseGroupStart.
-func (rt *Router) finishWaitingRun(ctx context.Context, s releaseGroupStore, run *store.ReleaseGroupRun, status, reason string) {
+// A run whose end cannot be saved stays as it was.
+func (rt *Router) finishWaitingRun(ctx context.Context, s releaseGroupStore, run *store.ReleaseGroupRun, status, reason string) error {
 	steps := toReleaseGroupRun(*run).Steps
 	for i := range steps {
 		steps[i].Status, steps[i].Error = deploy.GroupSkipped, ""
@@ -187,8 +255,11 @@ func (rt *Router) finishWaitingRun(ctx context.Context, s releaseGroupStore, run
 		steps[0].Error = reason
 	}
 	run.Status, run.FinishedAt = status, time.Now()
-	rt.saveReleaseRun(ctx, s, run, steps)
+	if err := rt.saveReleaseRun(ctx, s, run, steps); err != nil {
+		return err
+	}
 	rt.withdrawReleaseApprovals(ctx, run.ID)
+	return nil
 }
 
 func (rt *Router) withdrawReleaseApprovals(ctx context.Context, runID string) {
@@ -214,13 +285,8 @@ func (rt *Router) handleGetReleaseGroupRun(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	run, err := s.GetReleaseGroupRun(r.Context(), g.Name, r.PathValue("id"))
-	if err != nil {
-		rt.internalError(w, "api: get release group run", err)
-		return
-	}
-	if run == nil {
-		writeError(w, http.StatusNotFound, "run not found")
+	run, ok := rt.releaseGroupRun(w, r, s, g, AbilityRead)
+	if !ok {
 		return
 	}
 	writeJSON(w, http.StatusOK, toReleaseGroupRun(*run))
@@ -234,13 +300,8 @@ func (rt *Router) handleCancelReleaseGroupRun(w http.ResponseWriter, r *http.Req
 	}
 	releaseGroupStart.Lock()
 	defer releaseGroupStart.Unlock()
-	run, err := s.GetReleaseGroupRun(r.Context(), g.Name, r.PathValue("id"))
-	if err != nil {
-		rt.internalError(w, "api: cancel release group run", err)
-		return
-	}
-	if run == nil {
-		writeError(w, http.StatusNotFound, "run not found")
+	run, ok := rt.releaseGroupRun(w, r, s, g, AbilityDeploy)
+	if !ok {
 		return
 	}
 	switch run.Status {
@@ -253,7 +314,10 @@ func (rt *Router) handleCancelReleaseGroupRun(w http.ResponseWriter, r *http.Req
 		}
 		cancel()
 	case deploy.GroupRunWaiting:
-		rt.finishWaitingRun(context.WithoutCancel(r.Context()), s, run, deploy.GroupRunCancelled, "cancelled by "+rt.actorLabel(r))
+		if err := rt.finishWaitingRun(context.WithoutCancel(r.Context()), s, run, deploy.GroupRunCancelled, "cancelled by "+rt.actorLabel(r)); err != nil {
+			rt.internalError(w, "api: release group: cancel run", err)
+			return
+		}
 	default:
 		writeError(w, http.StatusConflict, "only a building or waiting run can be cancelled, roll back a finished one instead")
 		return

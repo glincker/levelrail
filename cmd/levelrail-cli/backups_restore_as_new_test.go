@@ -59,14 +59,14 @@ func TestRun_BackupsRestoreAsNew_WithVersionAndProject(t *testing.T) {
 	got := run("levelrail-cli-test", []string{
 		"backups", "restore-as-new", "main",
 		"--backup", "bkh_1", "--new-name", "main-staging",
-		"--version", "17", "--project", "prj_1",
+		"--version", "17", "--project", "prj_1", "--all-databases",
 		"--api-url", srv.URL,
 	}, &stdout, &stderr, envMap())
 	if got != exitOK {
 		t.Fatalf("exit = %d, want %d (stdout=%q stderr=%q)", got, exitOK, stdout.String(), stderr.String())
 	}
-	if gotBody.Version != "17" || gotBody.ProjectID != "prj_1" {
-		t.Errorf("request body = %+v, want version=17 project_id=prj_1", gotBody)
+	if gotBody.Version != "17" || gotBody.ProjectID != "prj_1" || !gotBody.AllDatabases {
+		t.Errorf("request body = %+v, want version=17 project_id=prj_1 all_databases=true", gotBody)
 	}
 }
 

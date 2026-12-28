@@ -102,7 +102,12 @@ func (rt *Router) handleRehydrateCancel(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	if !svc.Cancel() {
+	running, err := svc.Cancel(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: rehydrate cancel: save failed", err)
+		return
+	}
+	if !running {
 		writeError(w, http.StatusConflict, "no recovery run is in progress")
 		return
 	}

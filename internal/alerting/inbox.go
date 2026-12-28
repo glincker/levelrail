@@ -93,8 +93,8 @@ type InboxFilter struct {
 	// After returns items newer than the cursor, oldest first and not collapsed.
 	After *InboxCursor
 	Limit int
-	// CanSee drops rows for apps the caller cannot read, before the limit is applied.
-	CanSee func(app string) bool
+	// CanSee drops rows the caller cannot read, before the limit is applied.
+	CanSee func(e HistoryEntry) bool
 }
 
 func severityRank(s string) int {
@@ -263,7 +263,7 @@ func (db *DB) listInbox(ctx context.Context, principal string, f InboxFilter, li
 		}
 		// Rows are closed here, so CanSee may query without holding a connection.
 		for _, it := range batch {
-			if len(out) < limit && prefs.Visible(it.HistoryEntry) && (f.CanSee == nil || it.App == "" || f.CanSee(it.App)) {
+			if len(out) < limit && prefs.Visible(it.HistoryEntry) && (f.CanSee == nil || f.CanSee(it.HistoryEntry)) {
 				out = append(out, it)
 			}
 		}
@@ -277,7 +277,7 @@ func (db *DB) listInbox(ctx context.Context, principal string, f InboxFilter, li
 }
 
 func (db *DB) inboxBatch(ctx context.Context, principal string, f InboxFilter, pos *InboxCursor, n int) ([]InboxItem, error) {
-	q := `SELECT h.id, h.at, h.rule_id, h.rule_name, h.rule_kind, h.resource_id, h.app, h.node, h.severity, h.event, h.outcome, h.detail, h.silence_id, h.channel_id, h.error, h.cert_json, ` + inboxReadExpr + `, ` + inboxResolvedExpr + inboxBase
+	q := `SELECT h.id, h.at, h.rule_id, h.rule_name, h.rule_kind, h.resource_id, h.app, h.node, h.severity, h.event, h.outcome, h.detail, h.silence_id, h.channel_id, h.error, h.cert_json, h.scope, ` + inboxReadExpr + `, ` + inboxResolvedExpr + inboxBase
 	archivedArg := 0
 	if f.Archived {
 		archivedArg = 1
@@ -315,7 +315,7 @@ func (db *DB) inboxBatch(ctx context.Context, principal string, f InboxFilter, p
 			resolved int
 		)
 		if err := rows.Scan(&it.ID, &at, &it.RuleID, &it.RuleName, &it.RuleKind, &it.ResourceID, &it.App, &it.Node, &it.Severity,
-			&it.Event, &it.Outcome, &it.Detail, &it.SilenceID, &it.ChannelID, &it.Error, &certJSON, &read, &resolved); err != nil {
+			&it.Event, &it.Outcome, &it.Detail, &it.SilenceID, &it.ChannelID, &it.Error, &certJSON, &it.Scope, &read, &resolved); err != nil {
 			return nil, fmt.Errorf("alerting: scan inbox row: %w", err)
 		}
 		if it.At, err = time.Parse(time.RFC3339Nano, at); err != nil {
@@ -365,9 +365,9 @@ func (db *DB) fillRunbooks(ctx context.Context, items []InboxItem) {
 	}
 }
 
-// InboxUnreadCount counts visible unread items, capped at the newest 200.
-func (db *DB) InboxUnreadCount(ctx context.Context, principal string) (int, error) {
-	items, err := db.ListInbox(ctx, principal, InboxFilter{UnreadOnly: true, Limit: inboxMaxLimit})
+// InboxUnreadCount counts the unread items canSee allows (nil allows all), capped at the newest 200.
+func (db *DB) InboxUnreadCount(ctx context.Context, principal string, canSee func(HistoryEntry) bool) (int, error) {
+	items, err := db.ListInbox(ctx, principal, InboxFilter{UnreadOnly: true, Limit: inboxMaxLimit, CanSee: canSee})
 	if err != nil {
 		return 0, err
 	}

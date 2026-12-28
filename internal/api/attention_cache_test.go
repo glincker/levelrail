@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -62,6 +63,10 @@ func TestAttentionCache_SecondCallReadsNothing(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
 	setAttentionCache(t, rt, 60)
+	// A stale advisor cache starts a background refresh that lists databases at any later moment.
+	rt.advisor.mu.Lock()
+	rt.advisor.at = time.Now()
+	rt.advisor.mu.Unlock()
 	counted := &countingDatabaseList{DatabaseStore: rt.databases}
 	rt.databases = counted
 	fetchFeed(t, rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/attention/feed", ""))

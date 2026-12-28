@@ -108,18 +108,91 @@ func (rt *Router) releaseGroup(w http.ResponseWriter, r *http.Request, ability s
 		writeError(w, http.StatusNotFound, "release group not found")
 		return nil, store.ReleaseGroup{}, false
 	}
-	if !rt.authorizeGroupApps(w, r, ability, groups[i].Apps) {
+	if rt.hideGroupFromTenant(w, r, ability, groups[i].Apps) || !rt.authorizeGroupApps(w, r, ability, groups[i].Apps) {
 		return nil, store.ReleaseGroup{}, false
 	}
 	return s, groups[i], true
 }
 
-func (rt *Router) authorizeGroupApps(w http.ResponseWriter, r *http.Request, ability string, apps []string) bool {
-	refs := make([]resourceRef, 0, len(apps))
-	for _, a := range apps {
-		refs = append(refs, appRef(a))
+// hideGroupFromTenant answers a tenant's read of a group it cannot fully see as if the group
+// did not exist, so another team's group names do not leak. It reports whether it answered.
+func (rt *Router) hideGroupFromTenant(w http.ResponseWriter, r *http.Request, ability string, apps []string) bool {
+	scope, ok := callerTeamScope(r.Context())
+	if r.Method != http.MethodGet || (ok && (scope == nil || scope.instance)) {
+		return false
 	}
-	return rt.authorizeRefs(w, r, ability, notFoundAs(http.StatusForbidden, "your account lacks the "+ability+" ability on every app of this group"), refs...)
+	denied, err := rt.firstDeniedRef(r, ability, appRefs(apps))
+	if err != nil {
+		rt.internalError(w, "api: release group: tenant access", err)
+		return true
+	}
+	if denied != nil {
+		writeError(w, http.StatusNotFound, "release group not found")
+	}
+	return denied != nil
+}
+
+// authorizeGroupApps requires the ability on every app, and for an agent every app within its limits:
+// the route names only the group, so the agent gate has not seen the apps.
+func (rt *Router) authorizeGroupApps(w http.ResponseWriter, r *http.Request, ability string, apps []string) bool {
+	if !rt.authorizeRefs(w, r, ability, notFoundAs(http.StatusForbidden, "your account lacks the "+ability+" ability on every app of this group"), appRefs(apps)...) {
+		return false
+	}
+	allowed, err := rt.agentMayActOnApps(r, ability, groupAppPattern(r.Method), apps...)
+	if err != nil {
+		rt.internalError(w, "api: release group: agent access", err)
+		return false
+	}
+	if !allowed {
+		writeError(w, http.StatusForbidden, msgAgentEnvLimit)
+	}
+	return allowed
+}
+
+// groupAppPattern is the single app route a group request stands for.
+func groupAppPattern(method string) string {
+	if method == http.MethodGet || method == http.MethodHead {
+		return "GET /api/v1/apps/{name}"
+	}
+	return "POST /api/v1/apps/{name}/deploys"
+}
+
+// releaseRunApps names the apps in a run's steps. A group can change after a run, so they are
+// not always the group's apps.
+func releaseRunApps(run store.ReleaseGroupRun) []string {
+	var apps []string
+	for _, st := range toReleaseGroupRun(run).Steps {
+		apps = append(apps, st.App)
+	}
+	return apps
+}
+
+// releaseAppsVisible returns whether the caller, agents included, can read every one of some apps.
+func (rt *Router) releaseAppsVisible(r *http.Request) (func(apps []string) (bool, error), error) {
+	canSee, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		return nil, err
+	}
+	return func(apps []string) (bool, error) {
+		if slices.ContainsFunc(apps, func(a string) bool { return !canSee(a) }) {
+			return false, nil
+		}
+		return rt.agentMayActOnApps(r, AbilityRead, groupAppPattern(http.MethodGet), apps...)
+	}, nil
+}
+
+// releaseGroupRun loads the run in the path and requires the ability on every app it touched.
+func (rt *Router) releaseGroupRun(w http.ResponseWriter, r *http.Request, s releaseGroupStore, g store.ReleaseGroup, ability string) (*store.ReleaseGroupRun, bool) {
+	run, err := s.GetReleaseGroupRun(r.Context(), g.Name, r.PathValue("id"))
+	if err != nil {
+		rt.internalError(w, "api: release group: load run", err)
+		return nil, false
+	}
+	if run == nil {
+		writeError(w, http.StatusNotFound, "run not found")
+		return nil, false
+	}
+	return run, rt.authorizeGroupApps(w, r, ability, releaseRunApps(*run))
 }
 
 // handleListReleaseGroups lists the groups whose apps the caller can all read.
@@ -133,14 +206,17 @@ func (rt *Router) handleListReleaseGroups(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: list release groups", err)
 		return
 	}
-	visible, err := rt.visibleAppNames(r)
+	visible, err := rt.releaseAppsVisible(r)
 	if err != nil {
 		rt.internalError(w, "api: list release groups: visibility", err)
 		return
 	}
 	out := []releaseGroupResource{}
 	for _, g := range groups {
-		if visible != nil && slices.ContainsFunc(g.Apps, func(a string) bool { return !slices.Contains(visible, a) }) {
+		if ok, err := visible(g.Apps); err != nil {
+			rt.internalError(w, "api: list release groups: agent access", err)
+			return
+		} else if !ok {
 			continue
 		}
 		res := releaseGroupResource{Name: g.Name, Apps: g.Apps, HealthTimeoutSeconds: g.HealthTimeoutSeconds}
@@ -150,8 +226,13 @@ func (rt *Router) handleListReleaseGroups(w http.ResponseWriter, r *http.Request
 			return
 		}
 		if len(runs) > 0 {
-			last := toReleaseGroupRun(runs[0])
-			res.LastRun = &last
+			if ok, err := visible(releaseRunApps(runs[0])); err != nil {
+				rt.internalError(w, "api: list release groups: agent access", err)
+				return
+			} else if ok {
+				last := toReleaseGroupRun(runs[0])
+				res.LastRun = &last
+			}
 		}
 		out = append(out, res)
 	}
@@ -247,9 +328,19 @@ func (rt *Router) handleListReleaseGroupRuns(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: list release group runs", err)
 		return
 	}
+	visible, err := rt.releaseAppsVisible(r)
+	if err != nil {
+		rt.internalError(w, "api: list release group runs: visibility", err)
+		return
+	}
 	out := make([]releaseGroupRunResource, 0, len(runs))
 	for _, run := range runs {
-		out = append(out, toReleaseGroupRun(run))
+		if ok, err := visible(releaseRunApps(run)); err != nil {
+			rt.internalError(w, "api: list release group runs: agent access", err)
+			return
+		} else if ok {
+			out = append(out, toReleaseGroupRun(run))
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -423,13 +514,8 @@ func (rt *Router) handleRollbackReleaseGroupRun(w http.ResponseWriter, r *http.R
 	if !ok {
 		return
 	}
-	run, err := s.GetReleaseGroupRun(r.Context(), g.Name, r.PathValue("id"))
-	if err != nil {
-		rt.internalError(w, "api: release group rollback: load run", err)
-		return
-	}
-	if run == nil {
-		writeError(w, http.StatusNotFound, "run not found")
+	run, ok := rt.releaseGroupRun(w, r, s, g, AbilityDeploy)
+	if !ok {
 		return
 	}
 	var steps []deploy.GroupStep
@@ -479,19 +565,25 @@ func (rt *Router) newReleaseGroupRun(w http.ResponseWriter, r *http.Request, s r
 		writeError(w, http.StatusConflict, "a run of this group is already in progress")
 		return run, false
 	}
-	rt.saveReleaseRun(r.Context(), s, &run, steps)
+	if err := rt.saveReleaseRun(r.Context(), s, &run, steps); err != nil {
+		rt.internalError(w, "api: release group: start run", err)
+		return run, false
+	}
 	return run, true
 }
 
-func (rt *Router) saveReleaseRun(ctx context.Context, s releaseGroupStore, run *store.ReleaseGroupRun, steps []deploy.GroupStep) {
+// saveReleaseRun logs its own failure. Nothing may be deployed or released on a state that was not saved.
+func (rt *Router) saveReleaseRun(ctx context.Context, s releaseGroupStore, run *store.ReleaseGroupRun, steps []deploy.GroupStep) error {
 	b, err := json.Marshal(steps)
+	if err == nil {
+		run.Steps = string(b)
+		err = s.SaveReleaseGroupRun(context.WithoutCancel(ctx), *run)
+	}
 	if err != nil {
-		return
+		rt.logger.Error("api: release group: save run", slog.String("run", run.ID), slog.String("error", err.Error()))
+		return fmt.Errorf("the run could not be saved: %w", err)
 	}
-	run.Steps = string(b)
-	if err := s.SaveReleaseGroupRun(context.WithoutCancel(ctx), *run); err != nil {
-		rt.logger.Warn("api: release group: save run", slog.String("run", run.ID), slog.String("error", err.Error()))
-	}
+	return nil
 }
 
 func (rt *Router) launchReleaseGroupRun(w http.ResponseWriter, r *http.Request, s releaseGroupStore, g store.ReleaseGroup, steps []deploy.GroupStep, rollback bool) {
@@ -507,7 +599,7 @@ func (rt *Router) launchReleaseGroupRun(w http.ResponseWriter, r *http.Request, 
 
 // rolloutReleaseGroup deploys (or restores) the steps in the background and records each change.
 func (rt *Router) rolloutReleaseGroup(ctx context.Context, s releaseGroupStore, g store.ReleaseGroup, run store.ReleaseGroupRun, steps []deploy.GroupStep, rollback bool) {
-	save := func(all []deploy.GroupStep) { rt.saveReleaseRun(ctx, s, &run, all) }
+	save := func(all []deploy.GroupStep) error { return rt.saveReleaseRun(ctx, s, &run, all) }
 	target := releaseGroupTarget{rt: rt, timeout: time.Duration(g.HealthTimeoutSeconds) * time.Second, asked: rollback,
 		onAttempt: func(app, id string) {
 			for i := range steps {
@@ -523,7 +615,7 @@ func (rt *Router) rolloutReleaseGroup(ctx context.Context, s releaseGroupStore, 
 			run.Status = deploy.RunGroup(ctx, target, steps, save)
 		}
 		run.FinishedAt = time.Now()
-		save(steps)
+		_ = save(steps)
 		rt.nudgeReconciler()
 	}()
 }
@@ -549,6 +641,9 @@ func (t releaseGroupTarget) Deploy(ctx context.Context, s deploy.GroupStep) (str
 		if svc.Rev != s.Rev {
 			return "", errors.New("it was edited after approval was asked, start a new run")
 		}
+	}
+	if err := t.rt.releaseImageUnchanged(ctx, s); err != nil {
+		return "", err
 	}
 	current, refusal, err := t.rt.releaseGroupPreflight(ctx, s.App, s.Image, s.Approved)
 	if err != nil {

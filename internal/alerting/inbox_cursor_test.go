@@ -17,7 +17,7 @@ func TestInboxHiddenRowsDoNotShortenPages(t *testing.T) {
 		}
 		seedHistory(t, db, now.Add(-time.Duration(i)*time.Minute), app, SeverityCritical, []string{EventFired, EventFlapping}[i/3%2], OutcomeSent)
 	}
-	items, err := db.ListInbox(context.Background(), "user:a", InboxFilter{Limit: 3, CanSee: func(app string) bool { return app == "mine" }})
+	items, err := db.ListInbox(context.Background(), "user:a", InboxFilter{Limit: 3, CanSee: func(e HistoryEntry) bool { return e.App == "mine" }})
 	if err != nil {
 		t.Fatal(err)
 	}

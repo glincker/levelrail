@@ -27,7 +27,7 @@ func (f *fakeGroup) Restore(_ context.Context, s GroupStep) error {
 func TestRunGroupStopsAndRestores(t *testing.T) {
 	f := &fakeGroup{bad: "worker"}
 	steps := []GroupStep{{App: "api", Previous: "a1"}, {App: "worker", Previous: "w1"}, {App: "web", Previous: "b1"}}
-	got := RunGroup(context.Background(), f, steps, func([]GroupStep) {})
+	got := RunGroup(context.Background(), f, steps, func([]GroupStep) error { return nil })
 	if got != GroupRunRolledBack {
 		t.Fatalf("result = %s", got)
 	}
@@ -51,7 +51,7 @@ func TestBuildGroupStopsBeforeRolloutOnAFailedBuild(t *testing.T) {
 			return errors.New("compile error")
 		}
 		return nil
-	}, steps, func([]GroupStep) {})
+	}, steps, func([]GroupStep) error { return nil })
 	want := []string{GroupBuilt, GroupSkipped, GroupFailed, GroupSkipped}
 	for i, s := range steps {
 		if s.Status != want[i] {
@@ -60,5 +60,23 @@ func TestBuildGroupStopsBeforeRolloutOnAFailedBuild(t *testing.T) {
 	}
 	if got != GroupRunFailed || len(built) != 2 {
 		t.Fatalf("run = %s, built = %v", got, built)
+	}
+}
+
+func TestRunGroupDeploysNothingItCouldNotRecord(t *testing.T) {
+	f := &fakeGroup{}
+	steps := []GroupStep{{App: "api", Previous: "a1"}, {App: "web", Previous: "b1"}}
+	saves := 0
+	got := RunGroup(context.Background(), f, steps, func([]GroupStep) error {
+		if saves++; saves > 2 {
+			return errors.New("disk full")
+		}
+		return nil
+	})
+	if got != GroupRunRolledBack || steps[0].Deployed == "" || steps[1].Deployed != "" {
+		t.Fatalf("run = %s, steps = %+v, want web untouched and api restored", got, steps)
+	}
+	if want := []string{"web=b1", "api=a1"}; !slices.Equal(f.restored, want) {
+		t.Errorf("restored = %v, want %v", f.restored, want)
 	}
 }

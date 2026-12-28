@@ -61,7 +61,7 @@ func (rt *Router) launchReleaseGroupBuild(w http.ResponseWriter, r *http.Request
 	go func() { //nolint:gosec // the run outlives the request
 		defer cancel()
 		defer releaseBuilds.Delete(run.ID)
-		save := func(all []deploy.GroupStep) { rt.saveReleaseRun(base, s, &run, all) }
+		save := func(all []deploy.GroupStep) error { return rt.saveReleaseRun(base, s, &run, all) }
 		status := deploy.BuildGroup(ctx, func(ctx context.Context, st *deploy.GroupStep) error {
 			return rt.buildReleaseMember(ctx, sources[st.App], st)
 		}, steps, save)
@@ -72,7 +72,7 @@ func (rt *Router) launchReleaseGroupBuild(w http.ResponseWriter, r *http.Request
 			return
 		}
 		run.Status, run.FinishedAt = status, time.Now()
-		save(steps)
+		_ = save(steps)
 	}()
 	writeJSON(w, http.StatusAccepted, started)
 }

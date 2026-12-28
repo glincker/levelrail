@@ -18,7 +18,9 @@
     "open": "Open server",
     "deploy": "Deploy to this server",
     "deployWaiting": "Available once it is online.",
-    "deployingTo": "Deploying to {{name}}"
+    "deployingTo": "Deploying to {{name}}",
+    "untrackedTitle": "Join your server",
+    "untrackedLine": "Run the command on the server. It then shows up in the server list."
   },
   "picker": {
     "more": "More providers",

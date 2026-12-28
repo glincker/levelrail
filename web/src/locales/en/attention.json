@@ -42,7 +42,8 @@
     "dismissed": "Dismissed. The audit log keeps the record.",
     "viewAudit": "View audit entries",
     "emptyTitle": "No pending CLI logins",
-    "emptyBody": "Run {{cliName}} auth login --device in a terminal and the code shows up here."
+    "emptyBody": "Run {{cliName}} auth login --device in a terminal and the code shows up here.",
+    "linkGone": "The login link for code {{code}} is no longer waiting. It expired or was already answered. Run the login command again."
   },
   "panel": {
     "title": "Needs attention",

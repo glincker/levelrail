@@ -188,6 +188,16 @@ func innermost(err error) string {
 // statusGuidance covers 401 and 403 with a one line cause and the command to run.
 func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why string, next []string, ok bool) {
 	switch apiErr.StatusCode {
+	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+		if apiErr.StatusCode == http.StatusForbidden && apiErr.Message == "host not allowed" {
+			return desktopModeWhy, otherServerCommands(prog), true
+		}
+		// Its refusal says nothing about our login, so never blame the token.
+		if otherServerAt != "" {
+			return otherServerAt + " is not a Levelrail server, so no login was checked", []string{prog + " login --api-url https://your-server"}, true
+		}
+	}
+	switch apiErr.StatusCode {
 	case http.StatusUnauthorized:
 		if strings.HasPrefix(apiErr.Message, "not signed in") {
 			login := prog + " login"
@@ -214,6 +224,9 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		}
 		if why, next, ok := tokenRevealGuidance(apiErr, inlineNext); ok {
 			return why, next, true
+		}
+		if len(pendingSignInFix) > 0 {
+			return "no login is saved for this profile, so no token was sent", []string{strings.Join(pendingSignInFix, " ")}, true
 		}
 		return "the token is valid but lacks the ability this call needs", []string{prog + " whoami"}, true
 	case http.StatusNotFound:

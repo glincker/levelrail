@@ -79,20 +79,21 @@ func (r *runner) prepareContainer(ctx context.Context, d ContainerPrepareDeps, r
 				return "", err
 			}
 		}
-		return guard(req)
+		detail, err := guard(req)
+		if err != nil {
+			return detail, withNextStep(err, nextStepGuard)
+		}
+		return detail, r.readFromSchema(ctx)
 	}); err != nil {
 		return r.refuseOrCancel(err)
 	}
-	schema, err := d.DBSchema(ctx)
-	if err == nil {
-		a.FromSchema = schema
-	}
 	var digest string
 	if err := r.step(StepSignature, func() (detail string, err error) {
-		return r.retryTemporary(ctx, func() (string, error) {
+		detail, err = r.retryTemporary(ctx, func() (string, error) {
 			digest, detail, err = d.ResolveImage(ctx, req.TargetVersion)
 			return detail, err
 		})
+		return detail, withNextStep(err, nextStepSignature)
 	}); err != nil {
 		return r.refuseOrCancel(err)
 	}
@@ -186,7 +187,6 @@ func SwitchContainer(ctx context.Context, d ContainerSwitchDeps, a Attempt, o Sw
 		return resumeRollback(ctx, d.Deps, a, step, cause, o.HealthTimeout)
 	}
 	if pastPoint(a) {
-		a.Current = ""
 		got, err := Recover(ctx, d.Deps, a, o.HealthTimeout)
 		if got.Outcome == OutcomeSucceeded {
 			d.Settle(ctx)

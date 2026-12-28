@@ -819,7 +819,13 @@
       "mesh_port": "Mesh port",
       "firewall": "Firewall and security group"
     },
-    "showCliFix": "Show CLI fix command"
+    "showCliFix": "Show CLI fix command",
+    "slow": {
+      "title": "This is taking longer than expected",
+      "ran": "Check that the command ran on the server and printed no error.",
+      "reach": "Check that the server can reach the control plane address in the command.",
+      "expired": "The join token works once and expires. If it is no longer valid, create a new command."
+    }
   },
   "domains": {
     "title": "Capacity by failure domain",

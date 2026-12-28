@@ -1128,6 +1128,10 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 	var guided []string
 	formatted := false
 	if !jsonOut {
+		if pwhy, pnext, ok := pinGuidance(cliProg, err); ok {
+			_, _ = io.WriteString(stderr, errorHeadLine(st, msg)+errorTailLines(st, pwhy, pnext))
+			return exitCodeForError(err)
+		}
 		if tmsg, twhy, tnext, ok := transportGuidance(cliProg, err); ok {
 			_, _ = io.WriteString(stderr, errorHeadLine(st, tmsg)+errorTailLines(st, twhy, tnext))
 			return exitCodeForError(err)

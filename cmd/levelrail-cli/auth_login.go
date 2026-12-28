@@ -68,6 +68,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if insecureHTTP {
 		apiclient.SetInsecureHTTP(true)
 	}
+	typedURL := *apiURLFlagP != ""
 	if !withToken {
 		*apiURLFlagP = preferLocalServer(*apiURLFlagP, prog, resolveProfile(*profileFlagP, lookupEnv), lookupEnv, stderr)
 	}
@@ -85,7 +86,9 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runAuthLoginWithToken(prog, *apiURLFlagP, *profileFlagP, stdin, stdout, stderr, lookupEnv, of, jsonOut, reauthFlag)
 	}
 
-	if !forceFlag && !reauthFlag {
+	// A token from the environment was not issued for an address typed here, so it is not tried there.
+	envToken, _ := lookupEnv(envAPIToken)
+	if !forceFlag && !reauthFlag && (!typedURL || envToken == "") {
 		if st, ok := reusableLogin(prog, *profileFlagP, *apiURLFlagP, lookupEnv); ok {
 			return reportReused(st, stdout, stderr, of)
 		}

@@ -827,7 +827,13 @@
       "mesh_port": "Port du mesh",
       "firewall": "Pare-feu et groupe de sécurité"
     },
-    "showCliFix": "Afficher la commande CLI de correction"
+    "showCliFix": "Afficher la commande CLI de correction",
+    "slow": {
+      "title": "Cela prend plus de temps que prévu",
+      "ran": "Vérifiez que la commande a bien été exécutée sur le serveur sans erreur.",
+      "reach": "Vérifiez que le serveur peut joindre l'adresse du plan de contrôle indiquée dans la commande.",
+      "expired": "Le jeton d'adhésion ne sert qu'une fois et expire. S'il n'est plus valide, créez une nouvelle commande."
+    }
   },
   "domains": {
     "title": "Capacité par domaine de défaillance",

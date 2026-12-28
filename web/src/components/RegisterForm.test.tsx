@@ -127,5 +127,6 @@ describe('RegisterForm', () => {
       expect(token).toHaveFocus()
     })
     expect(token).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('button', { expanded: true })).toBeInTheDocument()
   })
 })

@@ -195,8 +195,9 @@ func attentionSample(items, readable []attention.Item, silences []store.Silence,
 		}
 		s := alerting.AttentionItemNow{
 			Key: it.ID, Kind: it.Kind, Resource: it.Subject, Severity: it.Severity, Title: it.Title,
-			Detail: alerting.AttentionDetail(it.Kind, it.Detail), Link: it.Link, App: attentionItemApp(it.Link), ReadVisible: visible[it.ID],
+			Detail: alerting.AttentionDetail(it.Kind, it.Detail), Link: it.Link, ReadVisible: visible[it.ID],
 		}
+		s.App, _ = strings.CutPrefix(attentionScope(it.Kind, it.Subject, it.Link), resourcePrefixApp)
 		if s.Title == "" {
 			s.Title = it.Subject
 		}
@@ -208,14 +209,32 @@ func attentionSample(items, readable []attention.Item, silences []store.Silence,
 	return out
 }
 
-// attentionItemApp is the app or database a dashboard link points at, empty for server wide items.
-func attentionItemApp(link string) string {
-	for _, prefix := range []string{"/apps/", "/databases/"} {
-		if rest, ok := strings.CutPrefix(link, prefix); ok {
-			name, _, _ := strings.Cut(rest, "/")
-			name, _, _ = strings.Cut(name, "?")
-			return name
+// attentionScope is the one resource a warning is about, such as "app:web", read from its dashboard
+// link. Empty means the server or several resources, which only an instance admin may read about.
+func attentionScope(kind, subject, link string) string {
+	// Its text names the app being called too, and the row cannot say which one.
+	if kind == attention.KindAppAddressBroken {
+		return ""
+	}
+	u, err := url.Parse(link)
+	if err != nil {
+		return ""
+	}
+	for prefix, scope := range map[string]string{"/apps/": resourcePrefixApp, "/databases/": resourcePrefixDatabase, "/domains/": scopePrefixDomain} {
+		if rest, ok := strings.CutPrefix(u.Path, prefix); ok {
+			if name, _, _ := strings.Cut(rest, "/"); name != "" {
+				return scope + name
+			}
+			return ""
 		}
+	}
+	switch {
+	case u.Path == "/domains" && subject != "":
+		return scopePrefixDomain + subject
+	case u.Path == "/settings/stacks" && u.Query().Get("stack") != "":
+		return scopePrefixStack + u.Query().Get("stack")
+	case kind == attention.KindStackDrift && subject != "":
+		return scopePrefixStack + subject
 	}
 	return ""
 }
@@ -349,7 +368,7 @@ func (rt *Router) recordAttentionInbox(ctx context.Context, e store.AttentionEpi
 	}
 	entry := alerting.HistoryEntry{
 		At: at, RuleID: attentionInboxRulePrefix + e.Key, RuleName: e.Title, RuleKind: attentionInboxRuleKind,
-		ResourceID: e.Key, App: e.App, Severity: e.Severity, Event: alerting.EventFired, Detail: e.Detail,
+		ResourceID: e.Key, App: e.App, Scope: attentionScope(e.Kind, e.Resource, e.Link), Severity: e.Severity, Event: alerting.EventFired, Detail: e.Detail,
 		Outcome: alerting.OutcomeSent, Error: failure,
 	}
 	if !e.ClearedAt.IsZero() {

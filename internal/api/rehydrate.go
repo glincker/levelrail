@@ -36,6 +36,17 @@ func restoreEmptiedAt(dataDir string) func() (time.Time, error) {
 	}
 }
 
+// restoreMarkedAt reads the restore marker of any kind: a rollback also brings back an old report.
+func restoreMarkedAt(dataDir string) func() (time.Time, error) {
+	return func() (time.Time, error) {
+		h, err := orphans.NewHoldStore(dataDir).Read()
+		if err != nil || h == nil {
+			return time.Time{}, err
+		}
+		return h.RestoredAt, nil
+	}
+}
+
 type rehydrateRequest struct {
 	AllowStale bool `json:"allow_stale"`
 	// OnlyFailed retries what the last run failed or blocked. Run only.
@@ -224,7 +235,7 @@ func (rt *Router) rehydrateInit() (*rehydrate.Service, error) {
 			svc.Store = rt.rehydrateStore
 		}
 		if rt.dataDir != "" {
-			svc.EmptiedAt = restoreEmptiedAt(rt.dataDir)
+			svc.EmptiedAt, svc.RestoredAt = restoreEmptiedAt(rt.dataDir), restoreMarkedAt(rt.dataDir)
 		}
 		rt.rehydrateSvc = svc
 	})

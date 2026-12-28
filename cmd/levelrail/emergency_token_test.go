@@ -160,3 +160,19 @@ func TestRunEmergencyToken_FailsClosedWhenTheAuditWriteFails(t *testing.T) {
 		}
 	}
 }
+
+func TestPickEmergencyOwner_RefusesANamedNonAdmin(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "levelrail.db"))
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	u := store.User{ID: "user_reader", Email: "reader@example.com", Abilities: []string{api.AbilityRead}, CreatedAt: time.Now().UTC()}
+	if err := db.CreateUser(ctx, u); err != nil {
+		t.Fatalf("create user: %v", err)
+	}
+	if _, err := pickEmergencyOwner(ctx, db, u.Email); err == nil || !strings.Contains(err.Error(), "not an admin") {
+		t.Fatalf("error = %v, want a refusal", err)
+	}
+}

@@ -22,6 +22,8 @@ type DigestSender interface {
 type DigestRunner struct {
 	DB     *DB
 	Sender DigestSender
+	// CanSee returns what a principal may read now; nil shows everything. An error skips that digest.
+	CanSee func(ctx context.Context, principal string) (func(HistoryEntry) bool, error)
 	Logger *slog.Logger
 	Now    func() time.Time
 }
@@ -76,7 +78,14 @@ func (r *DigestRunner) RunOnce(ctx context.Context) (int, error) {
 	}
 	sent := 0
 	for _, p := range due {
-		items, err := r.DB.ListInbox(ctx, p.Principal, InboxFilter{Limit: inboxMaxLimit})
+		f := InboxFilter{Limit: inboxMaxLimit}
+		if r.CanSee != nil {
+			if f.CanSee, err = r.CanSee(ctx, p.Principal); err != nil {
+				r.log().Error("alerting: digest visibility failed", slog.String("principal", p.Principal), slog.String("error", err.Error()))
+				continue
+			}
+		}
+		items, err := r.DB.ListInbox(ctx, p.Principal, f)
 		if err != nil {
 			r.log().Error("alerting: digest list failed", slog.String("principal", p.Principal), slog.String("error", err.Error()))
 			continue

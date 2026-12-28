@@ -15,10 +15,17 @@ export function appDeepLink(
     return null
   }
   if (url.protocol !== 'https:') return null
+  if (!appAccepts(url.hostname)) return null
   // iPhone and iPad agents also say "like Mac OS X".
   if (/iPhone|iPad|iPod|Android/i.test(userAgent)) return null
   if (/Windows/i.test(userAgent)) return `lrail://connect/${url.host}`
   return looksLikeMac(userAgent) ? `levelrail://connect/${url.host}` : null
+}
+
+// The app refuses IPv6, punycode, underscores and a trailing dot, so offer no dead button.
+function appAccepts(hostname: string): boolean {
+  if (!/^[a-z0-9.-]+$/.test(hostname) || hostname.endsWith('.')) return false
+  return !hostname.split('.').some((label) => label.startsWith('xn--'))
 }
 
 /** True when the CLI refuses to sign in to this address without --insecure-http. */

@@ -5,6 +5,7 @@ services:
     environment:
       N8N_ENCRYPTION_KEY: $SERVICE_HEX_64_ENCRYPTIONKEY
       WEBHOOK_URL: ${SERVICE_URL_N8N:-http://localhost:5678}
+      N8N_SECURE_COOKIE: ${SERVICE_SECURE_N8N:-false}
       N8N_PORT: "5678"
     volumes:
       - n8n_data:/home/node/.n8n

@@ -21,7 +21,8 @@ func TestExtractErrorMessage(t *testing.T) {
 	}{
 		{name: "structured error", data: []byte(`{"error":"name is required"}`), want: "name is required"},
 		{name: "empty body", data: []byte(``), want: "(empty response body)"},
-		{name: "non-json body falls back to raw text", data: []byte(`<html>502 Bad Gateway</html>`), want: "<html>502 Bad Gateway</html>"},
+		{name: "non-json body falls back to raw text", data: []byte(`502 Bad Gateway`), want: "502 Bad Gateway"},
+		{name: "html page is never echoed", data: []byte(`<html>502 Bad Gateway</html>`), want: notAPIMessage},
 		{name: "json without error field falls back to raw text", data: []byte(`{"other":"x"}`), want: `{"other":"x"}`},
 	}
 	for _, tt := range tests {

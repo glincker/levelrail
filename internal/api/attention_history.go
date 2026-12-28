@@ -36,7 +36,7 @@ type attentionHistoryResponse struct {
 }
 
 // handleAttentionHistory handles GET /api/v1/attention/history. An instance admin sees
-// every episode; others only those a read only viewer sees, for apps they can read.
+// every episode; others only those a read only viewer sees, about a resource they can read.
 func (rt *Router) handleAttentionHistory(w http.ResponseWriter, r *http.Request) {
 	// ref: 2e6f4aa885f7
 	db, ok := rt.apps.(attentionEpisodeStore)
@@ -58,7 +58,7 @@ func (rt *Router) handleAttentionHistory(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: attention history: resolve caller abilities", err)
 		return
 	}
-	canSee, err := rt.appVisibilityFilter(r)
+	canSee, err := rt.scopeVisibility(r)
 	if err != nil {
 		rt.internalError(w, "api: attention history: visibility", err)
 		return
@@ -76,7 +76,7 @@ func (rt *Router) handleAttentionHistory(w http.ResponseWriter, r *http.Request)
 		if len(out.Items) == limit {
 			break
 		}
-		if !admin && (!e.ReadVisible || (e.App != "" && !canSee(e.App))) {
+		if !admin && (!e.ReadVisible || !canSee(attentionScope(e.Kind, e.Resource, e.Link))) {
 			continue
 		}
 		out.Items = append(out.Items, attentionHistoryFrom(e, admin, now))

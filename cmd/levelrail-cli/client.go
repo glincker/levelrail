@@ -398,8 +398,12 @@ func printEnvContractWarning(keys string) {
 
 // NewClient identifies requests as this CLI so the audit log can tell CLI actions apart.
 func NewClient(baseURL, token string, extra ...apiclient.Option) *Client {
+	otherServerAt = ""
 	if strings.TrimRight(baseURL, "/") == defaultAPIURL {
-		defaultURLProbe.Do(func() { hintIfNotLevelrail(baseURL, http.DefaultTransport, os.Stderr) })
+		defaultURLProbe.Do(func() { defaultURLIsOther = hintIfNotLevelrail(baseURL, http.DefaultTransport, os.Stderr) })
+		if defaultURLIsOther {
+			otherServerAt = baseURL
+		}
 	}
 	base := []apiclient.Option{apiclient.WithUserAgent(cliUserAgent()), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning), apiclient.WithServerVersion(learnServerVersion)}
 	if dryRunRequested {
@@ -420,28 +424,39 @@ func extractErrorMessage(data []byte) string {
 // cliUserAgent names this CLI to the control plane and to any ingress firewall in front of it.
 func cliUserAgent() string { return apiclient.CLIUserAgent(version.Version) }
 
-var defaultURLProbe sync.Once
+var (
+	defaultURLProbe   sync.Once
+	defaultURLIsOther bool // what defaultURLProbe found
+)
+
+// otherServerAt is the latest client's address when that is the default URL and another service answers there.
+var otherServerAt string
 
 // hintIfNotLevelrail warns once when the zero-config default URL answers but is
-// some other service, so a held port 8080 is not mistaken for a broken login.
-func hintIfNotLevelrail(baseURL string, rt http.RoundTripper, stderr io.Writer) {
+// some other service, so a held port 8080 is not mistaken for a broken login. It reports whether it warned.
+func hintIfNotLevelrail(baseURL string, rt http.RoundTripper, stderr io.Writer) bool {
 	hc := &http.Client{Transport: apiclient.UserAgentTransport(rt, cliUserAgent()), Timeout: 700 * time.Millisecond}
 	ctx, cancel := context.WithTimeout(context.Background(), 700*time.Millisecond)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(baseURL, "/")+"/healthz", nil) //nolint:gosec // G704: baseURL is the operator-configured API URL the CLI exists to call
 	if err != nil {
-		return
+		return false
 	}
 	resp, err := hc.Do(req) //nolint:gosec // G704: request targets the operator-configured API URL
 	if err != nil {
-		return
+		return false
 	}
 	defer func() { _ = resp.Body.Close() }()
 	var body struct {
 		Status string `json:"status"`
 	}
 	if resp.StatusCode == http.StatusOK && json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&body) == nil && body.Status == "ok" {
-		return
+		return false
+	}
+	if resp.StatusCode == http.StatusForbidden {
+		// Desktop mode refuses this way, and the error itself says what to do.
+		return false
 	}
 	_, _ = fmt.Fprintf(stderr, "hint: %s answers but is not a Levelrail API; set %s to your control plane URL\n", baseURL, envLevelrailAPIURL)
+	return true
 }

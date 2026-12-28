@@ -6,6 +6,7 @@ import { CliCommandBox } from '@/components/newapp/CliCommandBox'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import {
   useAttemptAction,
+  useStartingUpgrade,
   type AttemptAction,
   type SelfUpgradeAttempt,
 } from '@/queries/selfUpgrade'
@@ -15,7 +16,9 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
   const { t } = useTranslation('updates')
   const act = useAttemptAction()
   const isRoot = useIsRoot()
+  const starting = useStartingUpgrade() !== null
   const [confirmSkip, setConfirmSkip] = useState(false)
+  const [confirmRollback, setConfirmRollback] = useState(false)
   const f = attempt.failure
   // The attempt actions are root-only on the server, so other users see no buttons.
   if (!f || !isRoot) return null
@@ -60,8 +63,12 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
               type="button"
               size="sm"
               variant={b.primary ? 'default' : 'outline'}
-              disabled={act.isPending}
-              onClick={() => act.mutate({ id: attempt.id, action: b.action })}
+              disabled={act.isPending || starting}
+              onClick={() => {
+                // A restore drops newer data, so it always asks first.
+                if (b.action === 'rollback') setConfirmRollback(true)
+                else act.mutate({ id: attempt.id, action: b.action })
+              }}
             >
               {b.label}
             </Button>
@@ -71,7 +78,7 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
               type="button"
               size="sm"
               variant="outline"
-              disabled={act.isPending}
+              disabled={act.isPending || starting}
               onClick={() => setConfirmSkip(true)}
             >
               {t('selfUpgrade.failure.skipCheck')}
@@ -80,13 +87,29 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
         </div>
       ) : null}
       <ConfirmDialog
+        open={confirmRollback}
+        onOpenChange={setConfirmRollback}
+        tone="destructive"
+        title={t('selfUpgrade.failure.rollbackTitle', {
+          version: attempt.from_version,
+        })}
+        description={t('selfUpgrade.failure.rollbackBody')}
+        confirmLabel={t('selfUpgrade.failure.rollback')}
+        focusCancel
+        pending={act.isPending || starting}
+        onConfirm={() => {
+          setConfirmRollback(false)
+          act.mutate({ id: attempt.id, action: 'rollback' })
+        }}
+      />
+      <ConfirmDialog
         open={confirmSkip}
         onOpenChange={setConfirmSkip}
         title={t('selfUpgrade.failure.skipCheckTitle')}
         description={t('selfUpgrade.failure.skipCheckBody')}
         confirmLabel={t('selfUpgrade.failure.skipCheck')}
         focusCancel
-        pending={act.isPending}
+        pending={act.isPending || starting}
         onConfirm={() => {
           setConfirmSkip(false)
           act.mutate({

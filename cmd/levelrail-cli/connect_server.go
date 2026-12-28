@@ -19,7 +19,8 @@ const connectUsage = `Usage:
 
 Connects this computer to a server: shows its fingerprints, asks you to compare them with
 "Connect another computer" in the dashboard, then opens device sign-in. An internal
-certificate is trusted only by the fingerprint you confirm.
+certificate is trusted only by the fingerprint you confirm. After sign-in the server's own CA
+is pinned for this address, so a renewed certificate keeps working.
 
 Flags:
   --access string            what to ask for: read (default), deploy or full
@@ -89,7 +90,26 @@ func runConnectServer(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, o.jsonOut, err)
 	}
-	return runAuthLoginDevice(prog, apiURL, o.profile, o.clientName, access, o.reauth, false, stdout, stderr, lookupEnv, outputFlags{Format: format}, o.jsonOut)
+	code := runAuthLoginDevice(prog, apiURL, o.profile, o.clientName, access, o.reauth, false, stdout, stderr, lookupEnv, outputFlags{Format: format}, o.jsonOut)
+	if code == exitOK {
+		pinInternalRoot(prog, o.profile, stderr)
+	}
+	return code
+}
+
+// pinInternalRoot swaps the profile's confirmed certificate for the CA that signed it. Without one the
+// certificate stays pinned, and the person is told that a renewal ends the connection.
+func pinInternalRoot(prog, profile string, stderr io.Writer) {
+	creds, err := readCredentialsFile(prog, profile)
+	if err != nil || creds.TLSFingerprint == "" {
+		return
+	}
+	if creds, err = apiclient.PinInternalRoot(context.Background(), creds); err == nil {
+		err = writeCredentialsFile(prog, profile, creds)
+	}
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Only the current certificate is trusted (%s). When it is renewed, connect again with the fingerprint from the dashboard, or use a public certificate.\n", err)
+	}
 }
 
 // connectURL accepts a bare host as https and drops any trailing slash.
@@ -110,7 +130,7 @@ func connectURL(raw string) (string, error) {
 func confirmConnection(prog string, o connectOptions, in *bufio.Reader, stderr io.Writer) error {
 	saved, _ := readCredentialsFile(prog, o.profile)
 	if strings.HasPrefix(o.url, "https://") {
-		cert, err := apiclient.ProbeCertificate(context.Background(), o.url)
+		cert, err := apiclient.ProbeCertificate(context.Background(), o.url, savedFor(o.url, saved).TLSRoot)
 		if err != nil {
 			return err
 		}
@@ -139,6 +159,14 @@ func confirmConnection(prog string, o connectOptions, in *bufio.Reader, stderr i
 	return askMatch(in, stderr, "Does this match the server fingerprint in the dashboard?")
 }
 
+// savedFor is the saved profile when it belongs to url, else an empty one.
+func savedFor(url string, saved credentials) credentials {
+	if strings.TrimRight(saved.APIURL, "/") != url {
+		return credentials{}
+	}
+	return saved
+}
+
 // choosePin returns the certificate fingerprint to pin, or "" when normal verification
 // applies. A changed or unexpected certificate is never re-pinned without being named.
 func choosePin(prog string, o connectOptions, saved credentials, cert *apiclient.ServerCertificate, in *bufio.Reader, stderr io.Writer) (string, error) {
@@ -148,25 +176,26 @@ func choosePin(prog string, o connectOptions, saved credentials, cert *apiclient
 	}
 	if want != "" {
 		if want != cert.Fingerprint {
-			return "", fmt.Errorf("certificate mismatch: %s presented %s, not the fingerprint you gave. Do not sign in until the dashboard shows this value; check the URL, DNS and any proxy", o.url, cert.Fingerprint)
+			return "", fmt.Errorf("certificate mismatch: %s presented another certificate than the one you gave. Read the fingerprint in the dashboard again, it changes when the certificate is renewed; if it is the same, check the URL, DNS and any proxy", o.url)
 		}
 		return want, nil
 	}
-	pinned := ""
-	if apiURL := strings.TrimRight(saved.APIURL, "/"); apiURL == o.url {
-		pinned = tlspin.Normalize(saved.TLSFingerprint)
-	}
-	if pinned != "" {
-		if pinned == cert.Fingerprint {
-			return pinned, nil
-		}
-		return "", fmt.Errorf("certificate changed: profile %q pinned %s but %s now presents %s. If the dashboard shows the new value, run \"%s connect %s --profile %s --tls-fingerprint %s\"",
-			o.profile, pinned, o.url, cert.Fingerprint, prog, o.url, o.profile, cert.Fingerprint)
+	saved = savedFor(o.url, saved)
+	pinned := tlspin.Normalize(saved.TLSFingerprint)
+	switch {
+	case saved.TLSRoot != "" && cert.RootTrusted:
+		return "", nil // reading the profile registered the root
+	case pinned != "" && pinned == cert.Fingerprint:
+		return pinned, nil
+	case saved.TLSRoot != "" || pinned != "":
+		// The new value is left out on purpose: it has to come from the dashboard, not from this connection.
+		return "", fmt.Errorf("certificate changed: %s does not present what profile %q trusts. Open \"Connect another computer\" in the dashboard and run \"%s connect %s --profile %s --tls-fingerprint <value shown there>\"",
+			o.url, o.profile, prog, o.url, o.profile)
 	}
 	if cert.PublicTrusted {
 		return "", nil
 	}
-	_, _ = fmt.Fprintf(stderr, "This computer does not trust the certificate at %s.\nSHA-256: %s\nExpires: %s (a renewed certificate has to be confirmed again)\n",
+	_, _ = fmt.Fprintf(stderr, "This computer does not trust the certificate at %s.\nSHA-256: %s\nExpires: %s\n",
 		o.url, cert.Fingerprint, cert.NotAfter.Format("2006-01-02 15:04 MST"))
 	if !o.interactive {
 		return "", errors.New("not a terminal: compare it with the dashboard and pass --tls-fingerprint")

@@ -274,12 +274,12 @@ func isWholeFQDNToken(tmpl string) bool {
 	return len(vars) == 1 && vars[0].Token == tmpl && vars[0].Kind == "FQDN"
 }
 
-// onlyDomainVars is true when tmpl has at least one FQDN or URL token and
+// onlyDomainVars is true when tmpl has at least one domain token and
 // no other magic var, so a re-render cannot touch a generated secret.
 func onlyDomainVars(tmpl string) bool {
 	vars := compose.FindMagicVars(tmpl)
 	for _, v := range vars {
-		if v.Kind != "FQDN" && v.Kind != "URL" {
+		if !v.IsDomain() {
 			return false
 		}
 	}

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { CommandBlock } from '@/components/ui/code-block'
 import { useBrand } from '../../hooks/useBrand'
 import { useConnectInfo } from '../../queries/connectInfo'
 
@@ -69,7 +68,6 @@ export function ConnectClientCard() {
           </div>
         </Suspense>
       </div>
-      <CommandBlock code={data.command} />
       <p className="text-xs text-muted-foreground">
         {t('cliAccessPage.connect.note')}
       </p>

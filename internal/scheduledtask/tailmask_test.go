@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/secretmask"
@@ -42,7 +43,7 @@ func TestTailCappedWriterCutInsideSecretHead(t *testing.T) {
 func TestRunner_OutputCapLeavesNoEndOfJobSecret(t *testing.T) {
 	const secret = "jobonly-secret-value-7788"
 	specs := fakeSpecs{secrets: []string{secret}}
-	body := "k=" + secret + strings.Repeat(".", 25)
+	body := "k=" + secret + "\n" + strings.Repeat(".", 25)
 
 	t.Run("exec", func(t *testing.T) {
 		apps := &fakeAppStore{svc: store.DesiredService{Name: "web", Image: "levelrail/web:1", ExecEnabled: true}}
@@ -55,19 +56,32 @@ func TestRunner_OutputCapLeavesNoEndOfJobSecret(t *testing.T) {
 		if got := runs.calls[0].output; strings.Contains(got, "7788") || !strings.Contains(got, ".....") {
 			t.Errorf("output = %q, want no part of the secret", got)
 		}
+		// Before the run is closed, which masks once more.
+		rt := &fakeRuntime{inspectState: &docker.ContainerState{ID: "c1", Running: true}, execReader: io.NopCloser(strings.NewReader(body))}
+		res := r.attemptExec(context.Background(), context.Background(), testTask(), &apps.svc, rt, time.Minute, result{})
+		if strings.Contains(res.output, "7788") || !strings.Contains(res.output, ".....") {
+			t.Errorf("attempt output = %q, want no part of the secret", res.output)
+		}
 	})
 
 	t.Run("fresh", func(t *testing.T) {
-		rt := &nativeRuntime{
-			fakeRuntime: &fakeRuntime{},
-			outcomes:    []docker.RunOutcome{{Output: docker.OutputTruncatedMarker + secret[14:] + " done", OutputCaptured: true}},
+		native := func() *nativeRuntime {
+			return &nativeRuntime{
+				fakeRuntime: &fakeRuntime{},
+				outcomes:    []docker.RunOutcome{{Output: docker.OutputTruncatedMarker + secret[14:] + "\ndone", OutputCaptured: true}},
+			}
 		}
-		env := newJobEnv(t, rt, specs, nil)
+		env := newJobEnv(t, native(), specs, nil)
 		if err := env.runner.RunTrigger(context.Background(), env.task, Trigger{Kind: store.ScheduledTaskTriggerAPI}); err != nil {
 			t.Fatalf("RunTrigger: %v", err)
 		}
 		if got := env.lastRun(t).Output; strings.Contains(got, "7788") || !strings.Contains(got, "done") {
 			t.Errorf("output = %q, want no part of the secret", got)
+		}
+		svc := store.DesiredService{Name: "web", Image: "levelrail/web:1"}
+		res := env.runner.attemptFresh(context.Background(), context.Background(), env.task, &svc, native(), "jr_direct", time.Minute, result{})
+		if strings.Contains(res.output, "7788") || !strings.Contains(res.output, "done") {
+			t.Errorf("attempt output = %q, want no part of the secret", res.output)
 		}
 	})
 }

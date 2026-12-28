@@ -7,6 +7,7 @@ services:
       N8N_PROTOCOL: https
       N8N_PORT: "5678"
       WEBHOOK_URL: ${SERVICE_URL_N8N:-http://localhost:5678}
+      N8N_SECURE_COOKIE: ${SERVICE_SECURE_N8N:-false}
       DB_TYPE: postgresdb
       DB_POSTGRESDB_HOST: postgres
       DB_POSTGRESDB_PORT: "5432"

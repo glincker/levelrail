@@ -29,10 +29,9 @@ func newAuthSessionClient(baseURL string) (*authSessionClient, error) {
 		return nil, fmt.Errorf("create cookie jar: %w", err)
 	}
 	apiclient.RegisterEnvTLSPin(baseURL)
-	return &authSessionClient{
-		baseURL: strings.TrimRight(baseURL, "/"),
-		hc:      &http.Client{Timeout: 30 * time.Second, Jar: jar, Transport: apiclient.UserAgentTransport(apiclient.LocalPinTransport(), cliUserAgent())},
-	}, nil
+	hc := &http.Client{Timeout: 30 * time.Second, Jar: jar, Transport: apiclient.UserAgentTransport(apiclient.LocalPinTransport(), cliUserAgent())}
+	apiclient.RefuseOtherOrigins(hc)
+	return &authSessionClient{baseURL: strings.TrimRight(baseURL, "/"), hc: hc}, nil
 }
 
 const (

@@ -24,18 +24,44 @@ const (
 
 type restoreDatabasesKey struct{}
 
+// restoreScope is what a combined dump may bring back. No scope in the context means everything.
+type restoreScope struct {
+	all   bool
+	names []string // empty without all means the main database only
+}
+
+// WithAllDatabases asks a clone for every database and login in the backup, not just the main one.
+func WithAllDatabases(ctx context.Context) context.Context {
+	return context.WithValue(ctx, restoreDatabasesKey{}, restoreScope{all: true})
+}
+
+// withCloneScope keeps other databases and logins out of a copy unless the caller asked for them.
+func withCloneScope(ctx context.Context) context.Context {
+	if _, asked := ctx.Value(restoreDatabasesKey{}).(restoreScope); asked {
+		return ctx
+	}
+	return context.WithValue(ctx, restoreDatabasesKey{}, restoreScope{})
+}
+
 // WithRestoreDatabases limits a restore to the named databases of a backup; none means all.
+// A limited restore leaves the server's logins as they are.
 func WithRestoreDatabases(ctx context.Context, names []string) context.Context {
 	// ref: 02f9e00bf8d1
 	if len(names) == 0 {
 		return ctx
 	}
-	return context.WithValue(ctx, restoreDatabasesKey{}, slices.Clone(names))
+	return context.WithValue(ctx, restoreDatabasesKey{}, restoreScope{names: slices.Clone(names)})
 }
 
-func restoreSelected(ctx context.Context, name string) bool {
-	names, _ := ctx.Value(restoreDatabasesKey{}).([]string)
-	return len(names) == 0 || slices.Contains(names, name)
+func restoreScopeOf(ctx context.Context) restoreScope {
+	if s, ok := ctx.Value(restoreDatabasesKey{}).(restoreScope); ok {
+		return s
+	}
+	return restoreScope{all: true}
+}
+
+func (s restoreScope) has(name string, isMain bool) bool {
+	return s.all || slices.Contains(s.names, name) || isMain && len(s.names) == 0
 }
 
 // stickyReader repeats its first error, so buffering can never turn a failed read into a clean end.
@@ -135,6 +161,7 @@ func (r *ContainerRestorer) restoreExtraDatabases(ctx context.Context, engine, c
 	if marker == nil {
 		return br, false, nil
 	}
+	scope := restoreScopeOf(ctx)
 	sec := &sectionReader{br: br, marker: marker}
 	// Anything before the first marker is the blank line the writer adds.
 	if _, err := io.Copy(io.Discard, sec); err != nil {
@@ -144,7 +171,7 @@ func (r *ContainerRestorer) restoreExtraDatabases(ctx context.Context, engine, c
 		mark := *sec.next
 		if mark.kind == sectionMain {
 			rest = io.MultiReader(bytes.NewReader(preamble), br)
-			if restoreSelected(ctx, mark.name) {
+			if scope.has(mark.name, true) {
 				return rest, false, nil
 			}
 			if _, err := io.Copy(io.Discard, rest); err != nil {
@@ -154,11 +181,11 @@ func (r *ContainerRestorer) restoreExtraDatabases(ctx context.Context, engine, c
 		}
 		sec = &sectionReader{br: br, marker: marker}
 		switch {
-		case mark.kind == sectionGlobals:
+		case mark.kind == sectionGlobals && scope.all:
 			err = r.applyGlobals(ctx, engine, containerName, sec)
-		case mark.kind == sectionDatabase && restoreSelected(ctx, mark.name):
+		case mark.kind == sectionDatabase && scope.has(mark.name, false):
 			err = r.applyDatabase(ctx, engine, containerName, mark.name, sec)
-		case mark.kind == sectionAfter && restoreSelected(ctx, mark.name):
+		case mark.kind == sectionAfter && scope.has(mark.name, false):
 			err = r.applyGlobals(ctx, engine, containerName, sec)
 		}
 		if err != nil {

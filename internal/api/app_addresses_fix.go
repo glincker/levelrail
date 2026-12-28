@@ -96,7 +96,7 @@ func (rt *Router) planAddressFix(r *http.Request, findings []appaddr.Finding) ([
 			mayAdd := root
 			if root {
 				// The route needs only write, so the rule gets the agent limits of the rules route.
-				if mayAdd, err = rt.agentMayActOnApps(r, privateNetworkRulePattern, f.App, f.Target); err != nil {
+				if mayAdd, err = rt.agentMayActOnApps(r, AbilityRoot, privateNetworkRulePattern, f.App, f.Target); err != nil {
 					return nil, err
 				}
 			}

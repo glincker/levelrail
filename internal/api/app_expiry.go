@@ -535,7 +535,7 @@ func (rt *Router) appExpirySetterReason(ctx context.Context, e store.AppExpiry) 
 		if err != nil {
 			return "", err
 		}
-		if rec.RevokedAt != nil || (rec.ExpiresAt != nil && time.Now().After(*rec.ExpiresAt)) || !hasAbility(rec.Abilities, AbilityWriteSensitive) {
+		if rec.RevokedAt != nil || (rec.ExpiresAt != nil && time.Now().After(*rec.ExpiresAt)) || !hasAbility(rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities), AbilityWriteSensitive) {
 			return appExpirySetterGone, nil
 		}
 		gone, err := rt.tokenOwnerGone(ctx, rec)

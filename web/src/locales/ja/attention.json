@@ -40,7 +40,8 @@
     "dismissed": "閉じました。記録は監査ログに残ります。",
     "viewAudit": "監査エントリを表示",
     "emptyTitle": "承認待ちのCLIログインはありません",
-    "emptyBody": "ターミナルで {{cliName}} auth login --device を実行すると、コードがここに表示されます。"
+    "emptyBody": "ターミナルで {{cliName}} auth login --device を実行すると、コードがここに表示されます。",
+    "linkGone": "コード {{code}} のログインリンクは待機中ではありません。有効期限が切れたか、すでに処理されています。ログインコマンドをもう一度実行してください。"
   },
   "panel": {
     "title": "要対応",

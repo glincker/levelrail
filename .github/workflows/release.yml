@@ -341,7 +341,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     runs-on: ubuntu-latest
     needs: build-binaries
-    timeout-minutes: 20
+    # 20 for the gate itself plus the real-release upgrades.
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -397,6 +398,13 @@ jobs:
             fi
           fi
           scripts/release-gate.sh "${args[@]}"
+
+      # Nothing publishes unless recent releases can upgrade themselves to this build.
+      - name: Upgrade recent releases to the candidate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPGRADE_CHECK_COUNT: ${{ vars.UPGRADE_CHECK_COUNT || '3' }}
+        run: scripts/check-upgrade-from-releases.sh --candidate "$PWD/candidate/levelrail-linux-amd64" --version "$RELEASE_TAG"
 
   release:
     name: Publish release

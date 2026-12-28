@@ -109,6 +109,9 @@ func newJSONError(err error) jsonError {
 			out.Why, out.Next = why, next
 		}
 	}
+	if why, next, ok := pinGuidance(cliProg, err); ok {
+		out.Why, out.Next = why, next
+	}
 	if _, inline := splitInlineNext(err.Error()); inline != "" && len(out.Next) == 0 {
 		out.Next = []string{inline}
 	}

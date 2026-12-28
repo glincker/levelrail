@@ -1,0 +1,6 @@
+# Releases whose own self-upgrade fails with the backup check on. For each, the upgrade
+# check asserts that failure, then that turning the check off for one run succeeds.
+# Format: <tag> <reason>. Nothing newer than the last tag here may be added.
+v2.1.0 the restore check rejects a backup holding an expired, stopped app
+v2.1.1 the restore check rejects a backup holding an expired, stopped app
+v2.1.2 the restore check rejects a backup holding an expired, stopped app

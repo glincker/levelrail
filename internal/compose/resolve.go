@@ -215,7 +215,7 @@ func (f *File) urlFor(host string) string {
 // suffix is ignored: both mean "my own public address", a per-service
 // fact. With no domain assigned it reports false so a ":-default" applies.
 func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
-	if v.Kind != "FQDN" && v.Kind != "URL" {
+	if !v.IsDomain() {
 		return "", false
 	}
 	domain := f.Domains[svcKey]
@@ -225,8 +225,11 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 	if domain == "" || strings.Contains(domain, "*") {
 		return "", false
 	}
-	if v.Kind == "URL" {
+	switch v.Kind {
+	case "URL":
 		return f.urlFor(domain), true
+	case "SECURE", "INSECURE":
+		return schemeFlag(v.Kind, f.urlFor(domain)), true
 	}
 	return domain, true
 }

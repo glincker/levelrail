@@ -30,6 +30,8 @@ export interface UpgradeLiveProgressProps {
   reconnecting: boolean
   actions: ActionState
   busy: boolean
+  /** The server's own explanation of a stall. */
+  message?: string
   onCancel: () => void
   onRetry: () => void
   onRestart: () => void
@@ -52,6 +54,7 @@ export function UpgradeLiveProgress({
   reconnecting,
   actions,
   busy,
+  message,
   onCancel,
   onRetry,
   onRestart,
@@ -176,6 +179,7 @@ export function UpgradeLiveProgress({
               time: formatElapsed(now - lastProgressMs),
             })}
           </p>
+          {message ? <p className="break-words">{message}</p> : null}
           <ul className="space-y-1 text-xs text-muted-foreground">
             {actions.showCancel ? <li>{t('control.cancelHint')}</li> : null}
             {actions.showRetry ? <li>{t('control.retryHint')}</li> : null}

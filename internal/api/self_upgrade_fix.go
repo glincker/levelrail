@@ -6,15 +6,48 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/selfupgrade"
+	"github.com/glincker/levelrail/internal/upgradehistory"
 )
 
 const attemptFailureListLimit = 200
 
+const (
+	msgNewerAttempt = "a newer upgrade attempt exists, so rolling this one back would drop everything written since. Roll back the newest failed attempt, or pick a restore point on Settings > Updates"
+	msgNewerVersion = "the control plane changed version after this attempt, so rolling it back would drop everything written since. If you mean to, pick a restore point on Settings > Updates"
+	msgNoHistory    = "the upgrade history cannot be read, so it is unknown whether a later upgrade happened. Try again, or pick a restore point on Settings > Updates"
+)
+
+// rollbackRefusal says why rolling the attempt back could drop later writes, or "".
+func (rt *Router) rollbackRefusal(ctx context.Context, item selfUpgradeAttemptItem) string {
+	if !item.newest {
+		return msgNewerAttempt
+	}
+	finished, err := time.Parse(time.RFC3339Nano, item.FinishedAt)
+	if rt.upgradeHistory == nil || err != nil {
+		return msgNoHistory
+	}
+	// An installer upgrade records no attempt, only a history row.
+	entries, err := rt.upgradeHistory.ListUpgradeHistory(ctx, upgradeHistoryLimit)
+	if err != nil {
+		rt.logger.Warn("api: read upgrade history for rollback failed", slog.String("attempt", item.ID), slog.String("error", err.Error()))
+		return msgNoHistory
+	}
+	for _, e := range entries {
+		// The attempt's own releases can boot late: the old one coming back, or the new one still marked as ours.
+		own := e.ToVersion == item.FromVersion || (e.ToVersion == item.ToVersion && e.Method == upgradehistory.MethodSelfUpgrade)
+		if e.OccurredAt.After(finished) && !own {
+			return msgNewerVersion
+		}
+	}
+	return ""
+}
+
 // attemptFailure types a failed attempt and trims the buttons to what this
 // host can actually do right now.
-func (rt *Router) attemptFailure(item selfUpgradeAttemptItem) *selfupgrade.StepFailure {
+func (rt *Router) attemptFailure(ctx context.Context, item selfUpgradeAttemptItem) *selfupgrade.StepFailure {
 	if item.FailedStep == "" || item.Outcome == selfupgrade.OutcomeSucceeded || item.Outcome == selfupgrade.OutcomeRunning {
 		return nil
 	}
@@ -25,7 +58,7 @@ func (rt *Router) attemptFailure(item selfUpgradeAttemptItem) *selfupgrade.StepF
 			f.Check, temporary = s.Check, s.Temporary
 		}
 	}
-	if f.Rollbackable && (item.Outcome == selfupgrade.OutcomeRolledBack || rt.restorePointForVersion(item.FromVersion) == "") {
+	if f.Rollbackable && (item.Outcome == selfupgrade.OutcomeRolledBack || rt.restorePointForAttempt(item) == "" || rt.rollbackRefusal(ctx, item) != "") {
 		f.Rollbackable = false
 	}
 	if f.Primary == selfupgrade.FixActionRollback && !f.Rollbackable {
@@ -44,24 +77,22 @@ func (rt *Router) attemptFailure(item selfUpgradeAttemptItem) *selfupgrade.StepF
 	return &f
 }
 
-// restorePointForVersion returns the newest restore point holding a binary
-// for version, or "".
-func (rt *Router) restorePointForVersion(version string) string {
-	if rt.dataDir == "" || version == "" {
+// restorePointForAttempt returns the restore point this attempt took, or "".
+// A point of another attempt for the same version holds different data.
+func (rt *Router) restorePointForAttempt(item selfUpgradeAttemptItem) string {
+	if rt.dataDir == "" {
 		return ""
 	}
 	pts, err := selfupgrade.NewRestorePoints(rt.dataDir).List()
 	if err != nil {
 		return ""
 	}
-	best := ""
-	var bestAt int64
 	for _, p := range pts {
-		if p.Version == version && p.HasBinary && p.CreatedAt.UnixNano() >= bestAt {
-			best, bestAt = p.ID, p.CreatedAt.UnixNano()
+		if p.AttemptID == item.ID && p.Version == item.FromVersion && p.HasBinary {
+			return p.ID
 		}
 	}
-	return best
+	return ""
 }
 
 func (rt *Router) findSelfUpgradeAttempt(ctx context.Context, id string) (selfUpgradeAttemptItem, bool) {
@@ -69,10 +100,11 @@ func (rt *Router) findSelfUpgradeAttempt(ctx context.Context, id string) (selfUp
 	if err != nil {
 		return selfUpgradeAttemptItem{}, false
 	}
-	for _, row := range rows {
+	for i, row := range rows {
 		if row.ID == id {
 			item := toSelfUpgradeItem(row)
-			item.Failure = rt.attemptFailure(item)
+			item.newest = i == 0
+			item.Failure = rt.attemptFailure(ctx, item)
 			return item, true
 		}
 	}
@@ -190,13 +222,19 @@ func (rt *Router) handleSelfUpgradeAttemptRetry(w http.ResponseWriter, r *http.R
 }
 
 // handleSelfUpgradeAttemptRollback handles POST .../attempts/{id}/rollback: it
-// restores the pre-upgrade restore point taken for the attempt's from-version.
+// restores the pre-upgrade restore point that attempt took.
 func (rt *Router) handleSelfUpgradeAttemptRollback(w http.ResponseWriter, r *http.Request) {
 	item, ok := rt.failedAttempt(w, r)
 	if !ok {
 		return
 	}
 	if !item.Failure.Rollbackable {
+		if selfupgrade.ClassifyFailure(item.FailedStep, item.Error).Rollbackable {
+			if why := rt.rollbackRefusal(r.Context(), item); why != "" {
+				writeError(w, http.StatusConflict, why)
+				return
+			}
+		}
 		writeError(w, http.StatusConflict, "no restore point is available to roll this attempt back to")
 		return
 	}
@@ -204,7 +242,7 @@ func (rt *Router) handleSelfUpgradeAttemptRollback(w http.ResponseWriter, r *htt
 		writeError(w, http.StatusConflict, "this host cannot restore from the dashboard: "+why)
 		return
 	}
-	pointID := rt.restorePointForVersion(item.FromVersion)
+	pointID := rt.restorePointForAttempt(item)
 	initiator, ok := rt.attemptInitiator(w, r)
 	if !ok {
 		return

@@ -193,6 +193,9 @@ func TestApplyOutcomes(t *testing.T) {
 			if a.FailedStep != tt.wantStep {
 				t.Fatalf("failed step = %q, want %q", a.FailedStep, tt.wantStep)
 			}
+			if (a.FailedStep == StepGuard || a.FailedStep == StepSignature) && !strings.Contains(a.Error, "Nothing was changed") {
+				t.Fatalf("refusal %q gives no next step", a.Error)
+			}
 			if got := h.read(h.bin); got != tt.wantBinary {
 				t.Fatalf("binary = %s, want %s", got, tt.wantBinary)
 			}

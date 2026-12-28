@@ -353,6 +353,8 @@
       "cliSummary": "Fix via CLI",
       "cliHint": "Run on a machine logged in to this server:",
       "skipCheck": "Update without the restore check",
+      "rollbackTitle": "Roll back to {{version}}?",
+      "rollbackBody": "This restores the program and database from the restore point taken before this upgrade. Changes made since then are lost.",
       "skipCheckTitle": "Update without the restore check?",
       "skipCheckBody": "The backup is still taken, but it is not test-restored first. If the upgrade has to be rolled back and that backup turns out to be bad, changes to your data could be lost."
     }

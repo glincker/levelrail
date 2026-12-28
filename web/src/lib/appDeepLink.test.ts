@@ -23,6 +23,17 @@ describe('appDeepLink', () => {
     expect(appDeepLink('http://203.0.113.5:18080', MAC)).toBeNull()
   })
 
+  it('is hidden for hosts the app refuses', () => {
+    for (const host of [
+      '[2001:db8::1]',
+      'b\u00fccher.example.com',
+      'my_server.example.com',
+      'panel.example.com.',
+    ]) {
+      expect(appDeepLink(`https://${host}`, MAC)).toBeNull()
+    }
+  })
+
   it('flags plain http that is not loopback', () => {
     expect(needsInsecureHttp('http://203.0.113.5:18080')).toBe(true)
     expect(needsInsecureHttp('http://localhost:8080')).toBe(false)

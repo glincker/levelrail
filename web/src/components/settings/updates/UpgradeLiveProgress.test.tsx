@@ -53,6 +53,11 @@ function view(over: Partial<UpgradeLiveProgressProps>) {
 }
 
 describe('UpgradeLiveProgress', () => {
+  it('shows the server explanation of a stall', () => {
+    view({ stalled: true, message: 'no data has arrived' })
+    expect(screen.getByText('no data has arrived')).toBeTruthy()
+  })
+
   it('shows bytes and percent when the total is known', () => {
     view({ downloadedBytes: 512 * 1024, totalBytes: 1024 * 1024 })
     expect(screen.getByText(/512 KiB of 1.0 MiB \(50%\)/)).toBeTruthy()

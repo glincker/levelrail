@@ -827,7 +827,13 @@
       "mesh_port": "Porta da mesh",
       "firewall": "Firewall e grupo de segurança"
     },
-    "showCliFix": "Mostrar comando de CLI para corrigir"
+    "showCliFix": "Mostrar comando de CLI para corrigir",
+    "slow": {
+      "title": "Isso está demorando mais que o esperado",
+      "ran": "Confira se o comando foi executado no servidor e não mostrou nenhum erro.",
+      "reach": "Confira se o servidor consegue acessar o endereço do plano de controle que está no comando.",
+      "expired": "O token de entrada funciona uma vez e expira. Se não for mais válido, crie um novo comando."
+    }
   },
   "domains": {
     "title": "Capacidade por domínio de falha",

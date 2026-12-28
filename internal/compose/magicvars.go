@@ -40,6 +40,21 @@ type MagicVar struct {
 	Generatable bool
 }
 
+// IsDomain reports whether v is answered from the service's public address.
+func (v MagicVar) IsDomain() bool {
+	switch v.Kind {
+	case "FQDN", "URL", "SECURE", "INSECURE":
+		return true
+	}
+	return false
+}
+
+// schemeFlag answers SERVICE_SECURE_* (url is https) and SERVICE_INSECURE_*
+// (its negation), for apps whose cookie settings must follow the scheme.
+func schemeFlag(kind, url string) string {
+	return strconv.FormatBool(strings.HasPrefix(url, "https://") == (kind == "SECURE"))
+}
+
 // FindMagicVars returns every SERVICE_ token in s, in encounter order,
 // including duplicates.
 func FindMagicVars(s string) []MagicVar {
@@ -197,6 +212,8 @@ func TranslateMagicVars(src string, host func(key string) string) (Translation, 
 
 	resolve := func(m MagicVar, raw string) (string, bool) {
 		switch m.Kind {
+		case "SECURE", "INSECURE":
+			return schemeFlag(m.Kind, "https://"), true
 		case "FQDN", "URL":
 			h := host(stripPortSuffix(m.Key))
 			if !seenHost[h] {
@@ -345,7 +362,7 @@ func (c *expandConfig) resolveEnv(f *File, svcKey string, env Environment) (map[
 
 func (c *expandConfig) resolveOne(f *File, svcKey, envKey string, v MagicVar) (val string, secret bool, warning string, err error) {
 	switch {
-	case v.Kind == "FQDN" || v.Kind == "URL":
+	case v.IsDomain():
 		target := svcKey
 		if k := matchServiceKey(f, stripPortSuffix(v.Key)); k != "" {
 			target = k
@@ -355,6 +372,9 @@ func (c *expandConfig) resolveOne(f *File, svcKey, envKey string, v MagicVar) (v
 			domain = f.RuntimeDomains[target]
 		}
 		if domain != "" && !strings.Contains(domain, "*") {
+			if v.Kind == "SECURE" || v.Kind == "INSECURE" {
+				return schemeFlag(v.Kind, f.urlFor(domain)), false, "", nil
+			}
 			if v.Kind == "URL" {
 				return f.urlFor(domain), false, "", nil
 			}
@@ -364,6 +384,10 @@ func (c *expandConfig) resolveOne(f *File, svcKey, envKey string, v MagicVar) (v
 			return v.Default, false, "", nil
 		}
 		warning = fmt.Sprintf("service %q: env %q: %s has no domain assigned, using the internal name %q", svcKey, envKey, v.Token, target)
+		if v.Kind == "SECURE" || v.Kind == "INSECURE" {
+			// The internal fallback address is plain http.
+			return schemeFlag(v.Kind, "http://"), false, "", nil
+		}
 		if v.Kind == "URL" {
 			// Keep the port the token named so the fallback still reaches the service.
 			if i := strings.LastIndex(v.Key, "_"); i >= 0 && stripPortSuffix(v.Key) != v.Key {

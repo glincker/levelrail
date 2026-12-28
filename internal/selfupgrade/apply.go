@@ -129,11 +129,14 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 	}
 	ctx, endRun := r.begin(ctx, limits)
 	defer endRun()
-	if err := r.step(StepGuard, func() (string, error) { return guard(req) }); err != nil {
+	if err := r.step(StepGuard, func() (string, error) {
+		detail, err := guard(req)
+		if err != nil {
+			return detail, withNextStep(err, nextStepGuard)
+		}
+		return detail, r.readFromSchema(ctx)
+	}); err != nil {
 		return r.refuseOrCancel(err)
-	}
-	if schema, err := d.DBSchema(ctx); err == nil {
-		a.FromSchema = schema
 	}
 	var fetched Fetched
 	if err := r.step(StepDownload, func() (string, error) {
@@ -150,7 +153,8 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		return r.refuseOrCancel(err)
 	}
 	if err := r.step(StepSignature, func() (string, error) {
-		return r.retryTemporary(ctx, func() (string, error) { return d.VerifySig(ctx, fetched.ChecksumsPath, fetched.BundlePath) })
+		detail, err := r.retryTemporary(ctx, func() (string, error) { return d.VerifySig(ctx, fetched.ChecksumsPath, fetched.BundlePath) })
+		return detail, withNextStep(err, nextStepSignature)
 	}); err != nil {
 		return r.refuseOrCancel(err)
 	}
@@ -231,6 +235,8 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		d.installEngine()
 		return "binary replaced", nil
 	}); err != nil {
+		// The new release never ran, so it cannot have changed the data.
+		r.dataUntouched = true
 		return r.rollbackAndFinish(ctx, StepSwap, err)
 	}
 	if err := r.step(StepStart, func() (string, error) { return "", d.Start(ctx) }); err != nil {
@@ -280,6 +286,12 @@ func Recover(ctx context.Context, d Deps, a Attempt, healthTimeout time.Duration
 		}
 	}
 	interrupted := errors.New("host command was interrupted")
+	// Steps holds finished steps only, so the one in flight when the host died is Current.
+	step := a.Current
+	if step == "" {
+		step = a.lastStep()
+	}
+	a.Current = ""
 	switch {
 	case healthy:
 		d.commitEngine()
@@ -289,11 +301,11 @@ func Recover(ctx context.Context, d Deps, a Attempt, healthTimeout time.Duration
 	case !stopped:
 		_ = d.Start(ctx)
 		a.Steps = append(a.Steps, StepRecord{Name: StepRollback, Status: StatusSkipped, Detail: "interrupted before the service was stopped, nothing to undo", At: d.now()})
-		a.Outcome, a.FailedStep, a.Error, a.FinishedAt = OutcomeFailed, a.lastStep(), interrupted.Error(), d.now()
+		a.Outcome, a.FailedStep, a.Error, a.FinishedAt = OutcomeFailed, step, interrupted.Error(), d.now()
 		r.save()
 		return a, interrupted
 	}
-	return r.rollbackAndFinish(ctx, a.lastStep(), interrupted)
+	return r.rollbackAndFinish(ctx, step, interrupted)
 }
 
 // CheckTarget is the tag and version-order part of the guard, shared with dry runs.
@@ -309,6 +321,16 @@ func CheckTarget(current, target string) error {
 			return fmt.Errorf("%w: %s is older than the running %s. Use rollback to return to an older release", ErrDowngrade, target, current)
 		}
 	}
+	return nil
+}
+
+// readFromSchema records the schema a rollback compares against, so an upgrade never starts without it.
+func (r *runner) readFromSchema(ctx context.Context) error {
+	schema, err := r.d.DBSchema(ctx)
+	if err != nil {
+		return withNextStep(fmt.Errorf("cannot read the database schema: %w", err), nextStepSchema)
+	}
+	r.a.FromSchema = schema
 	return nil
 }
 

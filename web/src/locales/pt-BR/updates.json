@@ -339,6 +339,8 @@
       "cliSummary": "Corrigir via CLI",
       "cliHint": "Execute em uma máquina conectada a este servidor:",
       "skipCheck": "Atualizar sem verificar a restauração",
+      "rollbackTitle": "Reverter para {{version}}?",
+      "rollbackBody": "O programa e o banco de dados são restaurados do ponto de restauração criado antes desta atualização. As alterações feitas desde então serão perdidas.",
       "skipCheckTitle": "Atualizar sem verificar a restauração?",
       "skipCheckBody": "O backup continua sendo feito, mas não é restaurado como teste antes. Se a atualização precisar ser revertida e o backup estiver com defeito, alterações nos seus dados podem ser perdidas."
     }

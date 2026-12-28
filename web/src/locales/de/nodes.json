@@ -819,7 +819,13 @@
       "mesh_port": "Mesh-Port",
       "firewall": "Firewall und Sicherheitsgruppe"
     },
-    "showCliFix": "CLI-Befehl zum Beheben anzeigen"
+    "showCliFix": "CLI-Befehl zum Beheben anzeigen",
+    "slow": {
+      "title": "Das dauert länger als erwartet",
+      "ran": "Prüfen Sie, ob der Befehl auf dem Server ausgeführt wurde und keinen Fehler ausgegeben hat.",
+      "reach": "Prüfen Sie, ob der Server die Adresse der Control Plane aus dem Befehl erreicht.",
+      "expired": "Das Beitritts-Token gilt einmal und läuft ab. Wenn es nicht mehr gültig ist, erstellen Sie einen neuen Befehl."
+    }
   },
   "domains": {
     "title": "Kapazität nach Fehlerdomäne",

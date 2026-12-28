@@ -64,8 +64,9 @@ type GroupTarget interface {
 }
 
 // BuildGroup builds every step with a ref, in order. It stops at the first failure so nothing
-// is rolled out, and reports the run state: empty means every build succeeded.
-func BuildGroup(ctx context.Context, build func(context.Context, *GroupStep) error, steps []GroupStep, save func([]GroupStep)) string {
+// is rolled out, and reports the run state: empty means every build succeeded. A state that cannot
+// be saved fails the step, like in RunGroup.
+func BuildGroup(ctx context.Context, build func(context.Context, *GroupStep) error, steps []GroupStep, save func([]GroupStep) error) string {
 	// ref: abad80dae37c
 	for i := range steps {
 		s := &steps[i]
@@ -73,8 +74,10 @@ func BuildGroup(ctx context.Context, build func(context.Context, *GroupStep) err
 			continue
 		}
 		s.Status = GroupBuilding
-		save(steps)
-		err := ctx.Err()
+		err := save(steps)
+		if err == nil {
+			err = ctx.Err()
+		}
 		if err == nil {
 			err = build(ctx, s)
 		}
@@ -89,40 +92,44 @@ func BuildGroup(ctx context.Context, build func(context.Context, *GroupStep) err
 					steps[j].Status = GroupSkipped
 				}
 			}
-			save(steps)
+			_ = save(steps)
 			return result
 		}
 		s.Status = GroupBuilt
-		save(steps)
+		_ = save(steps)
 	}
 	return ""
 }
 
 // RunGroup deploys steps in order, stops at the first failure and restores every app
-// already touched, newest first. save is called after each change of state.
-func RunGroup(ctx context.Context, t GroupTarget, steps []GroupStep, save func([]GroupStep)) string {
+// already touched, newest first. save is called after each change of state; no app is deployed
+// when the step before it could not be saved.
+func RunGroup(ctx context.Context, t GroupTarget, steps []GroupStep, save func([]GroupStep) error) string {
 	for i := range steps {
 		s := &steps[i]
 		s.Status = GroupDeploying
-		save(steps)
-		deployed, err := t.Deploy(ctx, *s)
-		s.Deployed = deployed
+		err := save(steps)
+		if err == nil {
+			s.Deployed, err = t.Deploy(ctx, *s)
+		}
 		if err != nil {
 			s.Status, s.Error = GroupFailed, err.Error()
 			for j := i + 1; j < len(steps); j++ {
 				steps[j].Status = GroupSkipped
 			}
-			save(steps)
+			_ = save(steps)
 			return RestoreGroup(ctx, t, steps[:i+1], save, steps)
 		}
 		s.Status = GroupHealthy
-		save(steps)
+		// The next step saves again and stops the run when it cannot.
+		_ = save(steps)
 	}
 	return GroupRunSucceeded
 }
 
 // RestoreGroup puts touched back on their previous images in reverse order; all is what gets saved.
-func RestoreGroup(ctx context.Context, t GroupTarget, touched []GroupStep, save func([]GroupStep), all []GroupStep) string {
+// A failed save never stops a restore.
+func RestoreGroup(ctx context.Context, t GroupTarget, touched []GroupStep, save func([]GroupStep) error, all []GroupStep) string {
 	result := GroupRunRolledBack
 	for i := len(touched) - 1; i >= 0; i-- {
 		s := &touched[i]
@@ -135,7 +142,7 @@ func RestoreGroup(ctx context.Context, t GroupTarget, touched []GroupStep, save 
 		} else {
 			s.Status = GroupRolledBack
 		}
-		save(all)
+		_ = save(all)
 	}
 	return result
 }
