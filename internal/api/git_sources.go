@@ -710,7 +710,7 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !rt.authorizeSpecDatabaseRefs(w, r, req.Services) {
+	if !rt.authorizeSpecDatabaseRefs(w, r, name, req.Services) {
 		return
 	}
 	if !rt.authorizeServiceNames(w, r, name, specServiceNames(name, "", req.Services)) {

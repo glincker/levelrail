@@ -160,6 +160,10 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !rt.authorizeAgentDestination(w, r, req.ProjectID) {
+		return
+	}
+
 	quotaRelease, quotaOK := rt.admitAppMoveQuota(w, r, name, req.ProjectID)
 	if !quotaOK {
 		return

@@ -264,6 +264,9 @@ func (rt *Router) handleSetExternalAppProject(w http.ResponseWriter, r *http.Req
 			return
 		}
 	}
+	if !rt.authorizeAgentDestination(w, r, req.ProjectID) {
+		return
+	}
 	if err := rt.externalApps.SetExternalAppProject(r.Context(), r.PathValue("name"), req.ProjectID); err != nil {
 		rt.writeExternalAppError(w, "api: set external app project failed", err)
 		return

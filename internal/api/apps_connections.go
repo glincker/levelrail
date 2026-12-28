@@ -71,7 +71,7 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 		field = defaultConnectionFieldRequest
 	}
 
-	if !rt.authorizeDatabaseRefs(w, r, req.Database) {
+	if !rt.authorizeDatabaseRefs(w, r, name, req.Database) {
 		return
 	}
 	desiredDB, external, err := rt.lookupAppDatabase(r.Context(), req.Database)

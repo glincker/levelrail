@@ -457,6 +457,9 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 			return false
 		}
 	}
+	if !rt.authorizeAgentServiceNames(w, r, appName, names) {
+		return false
+	}
 	// An existing group is a redeploy: a write deny must not block it when deploy is allowed.
 	if len(previous) > 0 {
 		return true
@@ -472,6 +475,154 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 		return false
 	}
 	return rt.refuseDeniedNewName(w, r, appName)
+}
+
+// authorizeAgentServiceNames applies the agent deploy limits of each existing
+// service named, group members included, unless the route path already covered it.
+func (rt *Router) authorizeAgentServiceNames(w http.ResponseWriter, r *http.Request, appName string, names []string) bool {
+	others := make([]string, 0, len(names))
+	for _, n := range names {
+		if n == appName && r.PathValue("name") == appName {
+			continue
+		}
+		if _, err := rt.apps.GetDesiredService(r.Context(), n); errors.Is(err, store.ErrServiceNotFound) {
+			continue
+		} else if err != nil {
+			rt.internalError(w, "api: service names: check existing service", err)
+			return false
+		}
+		others = append(others, n)
+	}
+	return rt.authorizeAgentTargets(w, r, refKindApp, AbilityDeploy, others...)
+}
+
+// authorizeAgentTargets refuses an agent that may not reach an app or database
+// the request names outside its path. It writes the response itself.
+func (rt *Router) authorizeAgentTargets(w http.ResponseWriter, r *http.Request, kind refKind, ability string, names ...string) bool {
+	for _, n := range names {
+		reason, err := rt.agentTargetRefusal(r, kind, ability, n)
+		if err != nil {
+			rt.internalError(w, "api: check agent access", err)
+			return false
+		}
+		if reason != "" {
+			writeError(w, http.StatusForbidden, reason)
+			return false
+		}
+	}
+	return true
+}
+
+// agentTargetRefusal applies the agent limits a direct call on the named app or
+// database would meet. A GET is judged as a read of it, anything else as a change.
+func (rt *Router) agentTargetRefusal(r *http.Request, kind refKind, ability, name string) (string, error) {
+	rec, err := rt.callerAgentToken(r)
+	if err != nil || rec == nil || name == "" {
+		return "", err
+	}
+	if kind == refKindDatabase {
+		if _, external, err := rt.lookupAppDatabase(r.Context(), name); external {
+			return rt.agentExternalDatabaseRefusal(r, rec, ability, name)
+		} else if err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+			return "", err
+		}
+	}
+	base := "/api/v1/" + string(kind) + "s/{name}"
+	method, suffix := http.MethodPost, "/deploys"
+	if kind == refKindDatabase {
+		suffix = "/links"
+	}
+	if r.Method == http.MethodGet || r.Method == http.MethodHead {
+		method, suffix, ability = http.MethodGet, "", AbilityRead
+	}
+	return rt.agentAccessRefusal(r.Context(), rec, agentRequest{
+		Ability: ability, Method: method, Pattern: method + " " + base + suffix,
+		Path:         "/api/v1/" + string(kind) + "s/" + name + suffix,
+		ResourceKind: string(kind), ResourceName: name,
+	})
+}
+
+// agentExternalDatabaseRefusal applies the mode and project limits to an external
+// database, which has no environment to check. An agent without production reach gets no new one.
+func (rt *Router) agentExternalDatabaseRefusal(r *http.Request, rec *store.APIToken, ability, name string) (string, error) {
+	ext, err := rt.externalDatabases.GetExternalDatabase(r.Context(), name)
+	if err != nil {
+		return "", err
+	}
+	method := http.MethodPost
+	if r.Method == http.MethodGet || r.Method == http.MethodHead {
+		method, ability = http.MethodGet, AbilityRead
+	}
+	return rt.agentAccessRefusal(r.Context(), rec, agentRequest{
+		Ability: ability, Method: method, Pattern: method + " /api/v1/projects/{id}/resources",
+		Path: "/api/v1/projects/" + ext.ProjectID + "/resources", ProjectPathID: ext.ProjectID,
+	})
+}
+
+// newExternalDatabaseRefs drops the external databases appName already uses,
+// which no agent limit refuses again.
+func (rt *Router) newExternalDatabaseRefs(ctx context.Context, appName string, names []string) ([]string, error) {
+	if appName == "" || len(names) == 0 {
+		return names, nil
+	}
+	services, err := rt.appGroups.ListServicesByApp(ctx, appName)
+	if err != nil {
+		return nil, err
+	}
+	own, err := rt.apps.GetDesiredService(ctx, appName)
+	if err == nil {
+		services = append(services, *own)
+	} else if !errors.Is(err, store.ErrServiceNotFound) {
+		return nil, err
+	}
+	held := map[string]bool{}
+	for _, svc := range services {
+		for _, ref := range svc.DatabaseEnv {
+			held[ref.Database] = true
+		}
+		if svc.DatabaseAttachment != nil {
+			held[svc.DatabaseAttachment.DatabaseName] = true
+		}
+	}
+	out := make([]string, 0, len(names))
+	for _, n := range names {
+		if held[n] {
+			_, external, err := rt.lookupAppDatabase(ctx, n)
+			if err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+				return nil, err
+			}
+			if external {
+				continue
+			}
+		}
+		out = append(out, n)
+	}
+	return out, nil
+}
+
+// authorizeAgentDestination keeps an agent limited to certain projects from
+// moving a resource into any other one.
+func (rt *Router) authorizeAgentDestination(w http.ResponseWriter, r *http.Request, projectID string) bool {
+	rec, err := rt.callerAgentToken(r)
+	if err != nil {
+		rt.internalError(w, "api: check agent access", err)
+		return false
+	}
+	if rec == nil {
+		return true
+	}
+	reason, err := rt.agentScopeRefusal(r.Context(), agentRequest{
+		Ability: AbilityWrite, Method: http.MethodPost, Pattern: "POST /api/v1/projects/{id}/resources", ProjectPathID: projectID,
+	})
+	if err != nil {
+		rt.internalError(w, "api: check agent access", err)
+		return false
+	}
+	if reason != "" {
+		writeError(w, http.StatusForbidden, reason)
+		return false
+	}
+	return true
 }
 
 // specServiceNames mirrors deploy.DeploySpec's service naming.
