@@ -51,7 +51,8 @@ func runJanitor(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 
 func runJanitorStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "janitor status", "print the status as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() { _, _ = fmt.Fprint(stderr, janitorUsage(prog)) }
+	// Only its own flags: the group usage lists policy flags this verb does not accept.
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s janitor status [flags]\n\nDisk state, policy, last pass and quarantined volumes.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

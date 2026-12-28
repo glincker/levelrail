@@ -217,7 +217,7 @@ func (p *restorePause) before(historyID string, next func(context.Context) error
 					return ctx.Err()
 				}
 				p.rt.logger.Error("api: restore: stop app", slog.String("name", name), slog.String("id", historyID), slog.String("error", err.Error()))
-				return errors.New(msgRestoreStopFailed)
+				return backup.PreRestoreRefusal(msgRestoreStopFailed)
 			}
 		}
 		if next != nil {

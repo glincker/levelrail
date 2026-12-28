@@ -154,7 +154,7 @@ func TestMigrationRehearsalBootStopsOnLowDisk(t *testing.T) {
 func TestMigrationRehearsalBootRefusesChangedMaskingRules(t *testing.T) {
 	rt, db, fake, restorer, cookie := newBootRouter(t)
 	restorer.during = func() {
-		rule := store.MaskingRule{ID: "r1", Target: "public.users.email", Kind: "nullify"}
+		rule := store.MaskingRule{ID: "r1", Target: "public.users.email", Kind: "null"}
 		if _, err := db.SaveMaskingRuleset(context.Background(), store.MaskingRuleset{ID: "rs1", DatabaseName: "main", CreatedAt: "t"}, []store.MaskingRule{rule}); err != nil {
 			t.Error(err)
 		}

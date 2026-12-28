@@ -21,6 +21,8 @@ func (rt *Router) doctorCheckCertBudget(ctx context.Context) doctorCheckResource
 	}
 	return doctorCheckResource{
 		Code: code, Name: name, Status: doctorStatusWarn,
-		Message: fmt.Sprintf("%d certificates issued in the last 7 days, above the warning of %d. Opt apps out of automatic hostnames to save the shared budget", issued, warn),
+		Message:  fmt.Sprintf("%d certificates issued in the last 7 days, above the warning of %d", issued, warn),
+		Fix:      "opt apps out of automatic hostnames to save the shared budget",
+		DocsPath: "/domains-and-ingress",
 	}
 }

@@ -92,7 +92,7 @@ var messageGuides = map[string]errorGuide{
 	"only a pending scheduled deploy that is not yet due can be edited":                           {"", "schedules.recreate", "Schedule a new deploy, this one can no longer change."},
 	"the database is in another project than the app, so its backup is not restored for this app": {"", "databases.list", "Pick a database in the same project as the app."},
 	"the newest backup belongs to an earlier database of this name, so it is not restored":        {"", "backups.list", "Take a new backup of this database, then retry."},
-	"point-in-time restore cannot be enabled: this database runs on another node and restore only works on the control plane's own node. Use scheduled backups, or move the database to the control plane node first. Nothing was changed": {"", "nodes.list", "Use scheduled backups, or move the database to the control plane node."},
+	"point-in-time restore works only on the control plane's own node. Use scheduled backups or move the database there. Nothing was changed": {"", "nodes.list", "Use scheduled backups, or move the database to the control plane node."},
 	"invalid request body": {"", "request.body", "Send a JSON body that matches the request shape in the API reference."},
 	"invalid JSON body":    {"", "request.body", "Send a JSON body that matches the request shape in the API reference."},
 }

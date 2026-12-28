@@ -238,6 +238,7 @@ func TestSSOEnforcementRefusesDroppingTheOnlyWayIn(t *testing.T) {
 
 func TestSSOEnforcementRefusesDisablingTheOnlyProvider(t *testing.T) {
 	h := newSAMLHarness(t, nil)
+	activateOAuthForTest(h.rt)
 	ctx := context.Background()
 	on := map[string]any{"enabled": true, "client_id": "id", "client_secret": "s"}
 	if rec := h.admin2(http.MethodPut, "/api/v1/settings/oauth/google", on); rec.Code != http.StatusOK {
@@ -276,6 +277,7 @@ func TestSAMLBindSeesLibraryOAuthAccounts(t *testing.T) {
 
 func TestSSOEnforcementRefusesNarrowingDomains(t *testing.T) {
 	h := newSAMLHarness(t, nil)
+	activateOAuthForTest(h.rt)
 	ctx := context.Background()
 	on := map[string]any{"enabled": true, "client_id": "id", "client_secret": "s"}
 	if rec := h.admin2(http.MethodPut, "/api/v1/settings/oauth/google", on); rec.Code != http.StatusOK {
@@ -292,7 +294,8 @@ func TestSSOEnforcementRefusesNarrowingDomains(t *testing.T) {
 	if rec := h.admin2(http.MethodPut, "/api/v1/sso/settings", map[string]any{"enforce_sso": true}); rec.Code != http.StatusOK {
 		t.Fatalf("enforce: %d %s", rec.Code, rec.Body)
 	}
-	narrowed := map[string]any{"name": "Okta", "enabled": true, "allowed_domains": []string{"other.test"}}
+	narrowed := map[string]any{"name": "Okta", "enabled": true, "allowed_domains": []string{"other.test"},
+		"idp_entity_id": samlTestIDP, "idp_sso_url": samlTestIDPSSO, "idp_certificates": h.idp.CertPEM()}
 	rec := h.admin2(http.MethodPut, "/api/v1/sso/saml/connections/"+h.connID, narrowed)
 	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "dev@example.com") {
 		t.Fatalf("narrow saml domains: %d %s", rec.Code, rec.Body)

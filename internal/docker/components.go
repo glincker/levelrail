@@ -3,14 +3,14 @@ package docker
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/lazyre"
 	dockerclient "github.com/moby/moby/client"
 )
 
 // Podman reports the full `runc --version` output as the component version.
-var runcVersionRE = lazyre.New(`runc version (\S+)`)
+var runcVersionRE = regexp.MustCompile(`runc version (\S+)`)
 
 // RuncComponent finds runc, or names the other OCI runtime the engine reports.
 func RuncComponent(comps []EngineComponent) (ver string, found bool, other string) {

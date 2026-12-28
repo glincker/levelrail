@@ -143,7 +143,9 @@ func FailWindow(notBefore, notAfter time.Time) time.Duration {
 	if r, err := strconv.ParseFloat(os.Getenv(EnvFailLifetimeRatio), 64); err == nil && r > 0 && r < 1 {
 		ratio = r
 	}
-	if scaled := time.Duration(float64(notAfter.Sub(notBefore)) * ratio); scaled > 0 && scaled < window {
+	// Only a short lived certificate is capped, so a raised FailDays holds for the rest.
+	short := defaultFailDays * 24 * time.Hour
+	if scaled := time.Duration(float64(notAfter.Sub(notBefore)) * ratio); scaled > 0 && scaled < window && scaled < short {
 		return scaled
 	}
 	return window

@@ -32,6 +32,7 @@ var agentHostRoutes = []string{
 	"POST /api/v1/databases/{name}/index-fixes/{id}/undo",
 	"POST /api/v1/nodes/{id}/disk/grow",
 	"POST /api/v1/nodes/{id}/gpu-setup",
+	"POST /api/v1/nodes/{id}/baseline/accept",
 	"PUT /api/v1/nodes/{id}/patch/window",
 	"POST /api/v1/cleanup/{id}/run",
 	"PUT /api/v1/cleanup/{id}/mode",

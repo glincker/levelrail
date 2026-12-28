@@ -6,6 +6,7 @@ package nodepreflight
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -13,7 +14,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/hostprovider"
-	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/network"
 )
 
@@ -93,8 +93,8 @@ type EngineRuntime struct {
 const maxRuntimeVersion = 64
 
 var (
-	runtimeVersionRE = lazyre.New(`^v?\d+\.\d+\.\d+[0-9A-Za-z.+~:_-]*$`)
-	ociRuntimeRE     = lazyre.New(`^[a-z0-9._-]{1,32}$`)
+	runtimeVersionRE = regexp.MustCompile(`^v?\d+\.\d+\.\d+[0-9A-Za-z.+~:_-]*$`)
+	ociRuntimeRE     = regexp.MustCompile(`^[a-z0-9._-]{1,32}$`)
 )
 
 // Sanitized drops any field an agent sent out of format or over length.

@@ -2,8 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -48,15 +46,9 @@ func (rt *Router) handlePutDeployNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	maxChars := rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyResourceDescriptionMaxChars)
-	var body deployNoteBody
 	// JSON escaping can grow a character to twelve bytes (a surrogate pair).
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, int64(maxChars)*12+4096)).Decode(&body); err != nil {
-		var tooBig *http.MaxBytesError
-		if errors.As(err, &tooBig) {
-			writeError(w, http.StatusRequestEntityTooLarge, "request body too large")
-			return
-		}
-		writeError(w, http.StatusBadRequest, "body must be {\"note\": \"...\"}")
+	body, ok := decodeJSON[deployNoteBody](w, r, int64(maxChars)*12+4096, decodeTooLarge(), decodeMessage("body must be {\"note\": \"...\"}"))
+	if !ok {
 		return
 	}
 	note, err := validateResourceDescription(body.Note, maxChars)

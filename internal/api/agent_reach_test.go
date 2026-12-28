@@ -24,6 +24,12 @@ func TestAgentLimitsOnBodyNamedTargets(t *testing.T) {
 	if err := db.SetDatabaseEnvironment(ctx, "proddb", "env_production"); err != nil {
 		t.Fatal(err)
 	}
+	if err := db.SaveApp(ctx, store.App{ID: "shop", Name: "shop", CreatedAt: "2026-01-01T00:00:00Z", UpdatedAt: "2026-01-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveApp(ctx, store.App{ID: "elsewhere", Name: "elsewhere", CreatedAt: "2026-01-01T00:00:00Z", UpdatedAt: "2026-01-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range []string{"shop", "shop-web"} {
 		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: name, AppID: "shop", Image: "img:v1", Port: 80}); err != nil {
 			t.Fatal(err)
@@ -32,7 +38,7 @@ func TestAgentLimitsOnBodyNamedTargets(t *testing.T) {
 	if err := db.SetServiceEnvironment(ctx, "shop-web", "env_production"); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "other", Image: "img:v1", Port: 80}); err != nil {
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "other", AppID: "elsewhere", Image: "img:v1", Port: 80}); err != nil {
 		t.Fatal(err)
 	}
 	agent := &store.APIToken{ID: "tok_1", AgentID: "agt_1", AgentName: "bot"}
@@ -44,10 +50,10 @@ func TestAgentLimitsOnBodyNamedTargets(t *testing.T) {
 		return r.WithContext(withAgentCall(c, agent))
 	}
 
-	if !rt.authorizeDatabaseRefs(httptest.NewRecorder(), request(), "devdb") {
+	if !rt.authorizeDatabaseRefs(httptest.NewRecorder(), request(), "", "devdb") {
 		t.Error("a non production database was refused")
 	}
-	if rt.authorizeDatabaseRefs(httptest.NewRecorder(), request(), "proddb") {
+	if rt.authorizeDatabaseRefs(httptest.NewRecorder(), request(), "", "proddb") {
 		t.Error("a production database was linked")
 	}
 	member := map[string]bool{"shop": true, "shop-web": true}

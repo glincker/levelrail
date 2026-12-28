@@ -39,7 +39,7 @@ func agentsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s agents skills list
   %[1]s agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
-  %[1]s agents doctor [client] [--json]
+  %[1]s agents doctor [client] [--api-url URL] [--token TOKEN] [--profile NAME] [--json]
   %[1]s agents session <id> [--limit N] [--json]
 %[3]s
 Installs the agent skills built into this CLI; no npm or network needed.

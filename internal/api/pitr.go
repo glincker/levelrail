@@ -310,7 +310,7 @@ func (rt *Router) handleEnablePITR(w http.ResponseWriter, r *http.Request) {
 	}
 	// Restore runs on the control plane's Docker only, so WAL from another node could never be restored.
 	if db.Engine == store.EnginePostgres && !db.PITREnabled && !rt.isLocalNode(db.NodeID) {
-		writeError(w, http.StatusConflict, "point-in-time restore cannot be enabled: this database runs on another node and restore only works on the control plane's own node. Use scheduled backups, or move the database to the control plane node first. Nothing was changed")
+		writeError(w, http.StatusConflict, "point-in-time restore works only on the control plane's own node. Use scheduled backups or move the database there. Nothing was changed")
 		return
 	}
 	// WAL ships to the base backup target, which defaults to the database's own.

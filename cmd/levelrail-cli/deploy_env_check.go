@@ -451,10 +451,7 @@ func (d *deployEnv) fromDotEnv(missing []neededEnv) (path string, values map[str
 
 // confirmDotEnv asks before anything from the file leaves the machine; the default is no.
 func confirmDotEnv(path, app string, names []string, in *bufio.Reader, stderr io.Writer) bool {
-	_, _ = fmt.Fprintf(stderr, "%s has a value for %s. Send these to %q? Nothing else in the file is sent. [y/N] ", path, strings.Join(names, ", "), app)
-	line, _ := in.ReadString('\n')
-	a := strings.ToLower(strings.TrimSpace(line))
-	return a == "y" || a == "yes"
+	return askYes(in, stderr, fmt.Sprintf("%s has a value for %s. Send these to %q? Nothing else in the file is sent.", path, strings.Join(names, ", "), app))
 }
 
 func askEnvValue(n neededEnv, in *bufio.Reader, stderr io.Writer) (string, error) {

@@ -518,7 +518,10 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 	if len(s.issues) > 0 {
 		return nil
 	}
-	if err := (&spec.Spec{Version: 1, Services: map[string]spec.Service{d.Name: svc}}).Validate(); err != nil {
+	// An App document holds one service, so dependsOn cannot resolve here; apply skips it with a warning.
+	checked := svc
+	checked.DependsOn = nil
+	if err := (&spec.Spec{Version: 1, Services: map[string]spec.Service{d.Name: checked}}).Validate(); err != nil {
 		s.at("spec.service", "%s", strings.TrimPrefix(err.Error(), "spec: "))
 		return nil
 	}

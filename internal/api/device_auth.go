@@ -1,9 +1,6 @@
 package api
 
 import (
-	"encoding/json"
-	"errors"
-	"io"
 	"net/http"
 	"os"
 	"slices"
@@ -223,10 +220,7 @@ func (rt *Router) decideDeviceAuthRequest(w http.ResponseWriter, r *http.Request
 	var req deviceApproveRequest
 	if approve {
 		// Strict, so a misspelled key is refused instead of granting what was asked.
-		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes))
-		dec.DisallowUnknownFields()
-		if err := dec.Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-			writeError(w, http.StatusBadRequest, msgInvalidRequestBody)
+		if req, ok = decodeJSON[deviceApproveRequest](w, r, maxDecodeBodyBytes, decodeStrict(), decodeAllowEmpty(), decodeMessage(msgInvalidRequestBody)); !ok {
 			return
 		}
 	}

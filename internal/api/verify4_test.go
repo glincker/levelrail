@@ -13,7 +13,8 @@ func TestSSOEnforcementAppliesStoredDomains(t *testing.T) {
 	if err := h.rt.linkSAML(context.Background(), saml, h.libID(), "nid-dev"); err != nil {
 		t.Fatal(err)
 	}
-	narrowed := map[string]any{"name": "Okta", "enabled": true, "allowed_domains": []string{"other.test"}}
+	narrowed := map[string]any{"name": "Okta", "enabled": true, "allowed_domains": []string{"other.test"},
+		"idp_entity_id": samlTestIDP, "idp_sso_url": samlTestIDPSSO, "idp_certificates": h.idp.CertPEM()}
 	if rec := h.admin2(http.MethodPut, "/api/v1/sso/saml/connections/"+h.connID, narrowed); rec.Code != http.StatusOK {
 		t.Fatalf("narrow before enforcing: %d %s", rec.Code, rec.Body)
 	}

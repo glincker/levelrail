@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 	"time"
@@ -98,10 +97,8 @@ func (rt *Router) handleSetDomainWellKnown(w http.ResponseWriter, r *http.Reques
 	kind := r.PathValue("kind")
 	maxBytes := rt.wellKnownMaxBytes(r.Context())
 	// JSON escaping can grow a byte to six.
-	r.Body = http.MaxBytesReader(w, r.Body, int64(maxBytes)*6+1024)
-	var req setDomainWellKnownRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body or file too large")
+	req, ok := decodeJSON[setDomainWellKnownRequest](w, r, int64(maxBytes)*6+1024, decodeMessage("invalid request body or file too large"))
+	if !ok {
 		return
 	}
 	now := time.Now()
