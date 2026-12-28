@@ -23,7 +23,7 @@ func refuseForeignBackup(w http.ResponseWriter, db *store.DesiredDatabase, backu
 }
 
 // refuseForeignBaseBackup is refuseForeignBackup for a base backup named by id.
-// A backup of another database is answered like a missing one; an unknown id is left for the runner to reject.
+// A backup of another database is answered like a missing one.
 func (rt *Router) refuseForeignBaseBackup(w http.ResponseWriter, r *http.Request, db *store.DesiredDatabase, baseID string) bool {
 	if rt.baseBackupHistory == nil {
 		return false
@@ -46,14 +46,11 @@ func (rt *Router) refuseForeignBaseBackup(w http.ResponseWriter, r *http.Request
 		return false
 	}
 	b, err := getter.GetBaseBackupHistory(r.Context(), baseID)
-	if errors.Is(err, store.ErrBaseBackupHistoryNotFound) {
-		return false
-	}
-	if err != nil {
+	if err != nil && !errors.Is(err, store.ErrBaseBackupHistoryNotFound) {
 		rt.internalError(w, "api: check base backup owner failed", err, slog.String("name", db.Name))
 		return true
 	}
-	if b.DatabaseName != db.Name {
+	if err != nil || b.DatabaseName != db.Name {
 		writeError(w, http.StatusNotFound, "backup not found")
 		return true
 	}

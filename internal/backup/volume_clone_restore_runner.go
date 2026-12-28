@@ -111,6 +111,12 @@ func (r *VolumeCloneRestoreRunner) createAndRestore(ctx context.Context, sourceS
 	if rt != nil {
 		volumes, restorer = rt, &ContainerVolumeRestorer{Runtime: rt}
 	}
+	// Keyed by name alone, so the same name on two nodes also takes turns.
+	ctx, release, err := LockRestore(ctx, "volume:"+newVolumeName)
+	if err != nil {
+		return fmt.Errorf("another restore into volume %q is already running, retry when it finishes", newVolumeName)
+	}
+	defer release()
 	// Restoring wipes the volume first, so one that is already there is never a valid target.
 	exists, _, err := volumeExists(ctx, volumes, newVolumeName)
 	if err != nil {
@@ -126,5 +132,5 @@ func (r *VolumeCloneRestoreRunner) createAndRestore(ctx context.Context, sourceS
 	if err := docker.EnsureVolumeFor(ctx, volumes, newVolumeName, docker.VolumeOwner{App: owner, Name: newVolumeName}); err != nil {
 		return fmt.Errorf("create volume %q: %w", newVolumeName, err)
 	}
-	return downloadAndRestoreVolume(ctx, r.Store, r.Secrets, r.Downloader, restorer, r.Identities, newVolumeName, backupHistoryID)
+	return downloadAndRestoreVolume(intoEmptyVolume(ctx), r.Store, r.Secrets, r.Downloader, restorer, r.Identities, newVolumeName, backupHistoryID)
 }

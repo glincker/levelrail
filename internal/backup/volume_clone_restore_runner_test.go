@@ -1,8 +1,11 @@
 package backup
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"io"
+	"strings"
 	"testing"
 	"time"
 
@@ -253,5 +256,67 @@ func TestVolumeCloneRestoreRunner_RunVolumeCloneRestore_OnlyCreatesNewVolumes(t 
 				t.Errorf("finish calls = %+v, want one failed", hs.finished)
 			}
 		})
+	}
+}
+
+func TestVolumeRestoreIntoEmptyVolumeRefusesFiles(t *testing.T) {
+	// The setting that skips the safety copy must not skip this check.
+	ctx := intoEmptyVolume(WithoutSafetyCopy(context.Background()))
+	for name, restore := range map[string]func(*ContainerVolumeRestorer) error{
+		"archive": func(r *ContainerVolumeRestorer) error {
+			return r.Restore(ctx, "app-web-copy", bytes.NewReader(testTar(t)))
+		},
+		"sqlite": func(r *ContainerVolumeRestorer) error {
+			return r.RestoreSQLite(ctx, "app-web-copy", "app.db", strings.NewReader(testSQLiteDB))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt := &fakeSafetyRuntime{}
+			if err := restore(&ContainerVolumeRestorer{Runtime: rt}); err == nil || !strings.Contains(err.Error(), "not empty") {
+				t.Errorf("error = %v, want a refusal", err)
+			}
+			if rt.extracted || len(rt.scripts) != 1 {
+				t.Errorf("scripts = %q, want only the emptiness check", rt.scripts)
+			}
+		})
+	}
+}
+
+func TestVolumeCloneRestoreRunner_RunVolumeCloneRestore_RefusesVolumeFilledMeanwhile(t *testing.T) {
+	rt := &fakeSafetyRuntime{}
+	r := &VolumeCloneRestoreRunner{
+		Store: newReadyVolumeCloneRestoreStore(), Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: string(testTar(t))},
+		VolumeRestorer: &ContainerVolumeRestorer{Runtime: rt}, Volumes: &fakeVolumeCreator{},
+	}
+	err := r.RunVolumeCloneRestore(context.Background(), "vcr_1", "web", "data", "app-web-filled", "bkh_1")
+	if err == nil || !strings.Contains(err.Error(), "not empty") || rt.extracted {
+		t.Errorf("error = %v, extracted = %v, want a refusal before anything is written", err, rt.extracted)
+	}
+}
+
+// hookVolumeRestorer runs hook while a restore is in progress.
+type hookVolumeRestorer struct{ hook func() }
+
+func (h hookVolumeRestorer) Restore(context.Context, string, io.Reader) error {
+	h.hook()
+	return nil
+}
+
+func TestVolumeCloneRestoreRunner_RunVolumeCloneRestore_OneRestorePerVolume(t *testing.T) {
+	run := func(restorer VolumeRestorer, volumes *fakeVolumeCreator) error {
+		r := &VolumeCloneRestoreRunner{
+			Store: newReadyVolumeCloneRestoreStore(), Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: "tar-bytes"},
+			VolumeRestorer: restorer, Volumes: volumes,
+		}
+		return r.RunVolumeCloneRestore(context.Background(), "vcr_1", "web", "data", "app-web-locked", "bkh_1")
+	}
+	var second error
+	late := &fakeVolumeCreator{}
+	first := run(hookVolumeRestorer{func() { second = run(&fakeVolumeRestorer{}, late) }}, &fakeVolumeCreator{})
+	if first != nil || second == nil || !strings.Contains(second.Error(), "already running") || len(late.created) != 0 {
+		t.Errorf("first = %v, second = %v, created = %v, want only the first to run", first, second, late.created)
+	}
+	if err := run(&fakeVolumeRestorer{}, &fakeVolumeCreator{}); err != nil {
+		t.Errorf("restore after the first finished = %v, want the lock released", err)
 	}
 }

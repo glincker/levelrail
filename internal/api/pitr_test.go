@@ -300,6 +300,7 @@ func TestHandleTriggerPITRRestore_InvalidTimestamp(t *testing.T) {
 	if err := db.SetDatabasePITR(context.Background(), "main", true, "2026-08-14T00:00:00Z"); err != nil {
 		t.Fatalf("SetDatabasePITR() error = %v", err)
 	}
+	seedBaseBackup(t, db, "bkt_x", "main", "bbh_1", "2026-08-14T00:00:00Z")
 
 	body := `{"base_backup_id":"bbh_1","target_time":"not-a-timestamp"}`
 	rec := httptest.NewRecorder()
@@ -318,6 +319,7 @@ func TestHandleTriggerPITRRestore_OutsideWindow_Rejected(t *testing.T) {
 	if err := db.SetDatabasePITR(context.Background(), "main", true, "2026-08-14T00:00:00Z"); err != nil {
 		t.Fatalf("SetDatabasePITR() error = %v", err)
 	}
+	seedBaseBackup(t, db, "bkt_x", "main", "bbh_1", "2026-08-14T00:00:00Z")
 
 	body := `{"base_backup_id":"bbh_1","target_time":"2026-08-14T03:00:00Z"}`
 	rec := httptest.NewRecorder()
@@ -340,6 +342,7 @@ func TestHandleTriggerPITRRestore_Success(t *testing.T) {
 	if err := db.SetDatabasePITR(context.Background(), "main", true, "2026-08-14T00:00:00Z"); err != nil {
 		t.Fatalf("SetDatabasePITR() error = %v", err)
 	}
+	seedBaseBackup(t, db, "bkt_x", "main", "bbh_1", "2026-08-14T00:00:00Z")
 
 	target := time.Date(2026, 8, 14, 3, 0, 0, 0, time.UTC)
 	body := `{"base_backup_id":"bbh_1","target_time":"` + target.Format(time.RFC3339) + `"}`
@@ -426,6 +429,7 @@ func TestHandleTriggerPITRRestore_RemoteNode_Refused(t *testing.T) {
 	if err := db.SetDatabasePITR(context.Background(), "main", true, "2026-08-14T00:00:00Z"); err != nil {
 		t.Fatalf("SetDatabasePITR() error = %v", err)
 	}
+	seedBaseBackup(t, db, "bkt_x", "main", "bbh_1", "2026-08-14T00:00:00Z")
 
 	body := `{"base_backup_id":"bbh_1","target_time":"2026-08-14T03:00:00Z"}`
 	rec := httptest.NewRecorder()
@@ -535,11 +539,13 @@ func TestHandleEnablePITR_ClearChecksDumpTargetWhenEnabled(t *testing.T) {
 	}
 }
 
-func TestHandleTriggerPITRRestore_BaseBackupOfAnotherDatabase_NotFound(t *testing.T) {
-	for _, tc := range []struct{ name, engine, restoreAs string }{
-		{"postgres in place", store.EnginePostgres, ""},
-		{"postgres new database", store.EnginePostgres, "copy"},
-		{"mysql new database", store.EngineMySQL, "copy"},
+func TestHandleTriggerPITRRestore_BaseBackupNotOfThisDatabase_NotFound(t *testing.T) {
+	for _, tc := range []struct{ name, engine, restoreAs, backup string }{
+		{"postgres in place", store.EnginePostgres, "", "base_other"},
+		{"postgres new database", store.EnginePostgres, "copy", "base_other"},
+		{"mysql new database", store.EngineMySQL, "copy", "base_other"},
+		{"postgres unknown id", store.EnginePostgres, "", "base_missing"},
+		{"mysql unknown id", store.EngineMySQL, "copy", "base_missing"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := context.Background()
@@ -553,14 +559,14 @@ func TestHandleTriggerPITRRestore_BaseBackupOfAnotherDatabase_NotFound(t *testin
 			}
 			seedBaseBackup(t, db, "bkt_x", "other", "base_other", "2026-08-14T00:00:00Z")
 
-			body := fmt.Sprintf(`{"base_backup_id":"base_other","target_time":"2026-08-14T03:00:00Z","restore_as":%q}`, tc.restoreAs)
+			body := fmt.Sprintf(`{"base_backup_id":%q,"target_time":"2026-08-14T03:00:00Z","restore_as":%q}`, tc.backup, tc.restoreAs)
 			rec := httptest.NewRecorder()
 			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/pitr-restore", body))
 			if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "backup not found") {
 				t.Fatalf("status = %d, body = %s, want 404 backup not found", rec.Code, rec.Body.String())
 			}
 			if len(pg.calls)+len(my.calls) != 0 {
-				t.Error("a restore was started for another database's backup")
+				t.Error("a restore was started for a backup this database does not have")
 			}
 			if _, err := db.GetDesiredDatabase(ctx, "copy"); err == nil {
 				t.Error("a new database was created despite the refusal")
