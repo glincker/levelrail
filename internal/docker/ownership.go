@@ -6,8 +6,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/mount"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
 )
 
 // AnonymousVolumeLabel marks an unnamed volume created for one of our containers.

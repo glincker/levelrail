@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	bkclient "github.com/moby/buildkit/client"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // CacheBudget is the builder cache size a post build prune keeps the cache
@@ -44,9 +45,9 @@ func (c *Client) CacheBudgetEngine(ctx context.Context) (CacheBudgetEngine, erro
 		out.UsedBytes += r.Size
 	}
 	if c.docker != nil {
-		if info, ierr := c.docker.Info(ctx); ierr == nil {
-			out.Desktop = IsDesktopEngine(info.OperatingSystem)
-			out.RootDir = info.DockerRootDir
+		if info, ierr := c.docker.Info(ctx, dockerclient.InfoOptions{}); ierr == nil {
+			out.Desktop = IsDesktopEngine(info.Info.OperatingSystem)
+			out.RootDir = info.Info.DockerRootDir
 		}
 	}
 	return out, nil

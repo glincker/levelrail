@@ -5,7 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/docker/docker/api/types/volume"
+	"github.com/moby/moby/api/types/volume"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // NamedVolume is one of this project's own named (non-anonymous) Docker
@@ -75,7 +76,7 @@ func isProjectNamedVolume(name string) bool {
 // no-op on this check: every project-named volume is a candidate,
 // mirroring PruneAnonymousVolumes' own "empty means no scoping" fallback.
 func (c *Client) ListNamedVolumes(ctx context.Context) ([]NamedVolume, error) {
-	vols, err := c.cli.VolumeList(ctx, volume.ListOptions{})
+	vols, err := c.cli.VolumeList(ctx, dockerclient.VolumeListOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list volumes: %w", err)
 	}
@@ -87,9 +88,9 @@ func (c *Client) ListNamedVolumes(ctx context.Context) ([]NamedVolume, error) {
 	// VolumeList carries no sizes; the disk usage call does. A failure leaves sizes unknown (-1), never zero.
 	sizes := c.volumeSizes(ctx)
 
-	out := make([]NamedVolume, 0, len(vols.Volumes))
-	for _, v := range vols.Volumes {
-		if v == nil || !isProjectNamedVolume(v.Name) {
+	out := make([]NamedVolume, 0, len(vols.Items))
+	for _, v := range vols.Items {
+		if !isProjectNamedVolume(v.Name) {
 			continue
 		}
 		if c.hasInstanceLabel() && v.Labels[c.instanceLabelKey] != c.instanceLabelValue {
@@ -115,15 +116,15 @@ type VolumeRemover interface {
 // RemoveVolume deletes one operator-confirmed volume by exact name, never a
 // discovered candidate; the caller already cross-referenced desired state.
 func (c *Client) RemoveVolume(ctx context.Context, name string) error {
-	if err := c.cli.VolumeRemove(ctx, name, false); err != nil {
+	if _, err := c.cli.VolumeRemove(ctx, name, dockerclient.VolumeRemoveOptions{}); err != nil {
 		return fmt.Errorf("docker: remove volume %q: %w", name, err)
 	}
 	return nil
 }
 
-func sizeOr(sizes map[string]int64, v *volume.Volume) int64 {
+func sizeOr(sizes map[string]int64, v volume.Volume) int64 {
 	if s, ok := sizes[v.Name]; ok {
 		return s
 	}
-	return volumeSize(v)
+	return volumeSize(&v)
 }

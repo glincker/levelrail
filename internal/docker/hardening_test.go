@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
 )
 
 func TestHardeningApply_Matrix(t *testing.T) {
@@ -49,7 +49,7 @@ func TestHardeningApply_Matrix(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			hc := buildHostConfig(tt.spec, nat.PortMap{})
+			hc := buildHostConfig(tt.spec, network.PortMap{})
 			before := hc.CapAdd
 			tt.cfg.apply(hc, tt.spec)
 			if !tt.wantHarden {

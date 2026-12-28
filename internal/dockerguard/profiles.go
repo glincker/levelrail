@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/mount"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
 
 	"github.com/glincker/levelrail/internal/docker"
 )
@@ -297,8 +297,8 @@ func (g *ProfileGuard) rewriteBody(w http.ResponseWriter, r *http.Request, ep pr
 	var out []byte
 	switch ep.Body {
 	case bodyContainerCreate:
-		var req container.CreateRequest
-		if json.Unmarshal(raw, &req) != nil || req.Config == nil {
+		req, err := decodeCreate(raw)
+		if err != nil || req.Config == nil {
 			g.deny(w, RuleBodyInvalid, "request body is not a container create")
 			return false
 		}
@@ -311,7 +311,7 @@ func (g *ProfileGuard) rewriteBody(w http.ResponseWriter, r *http.Request, ep pr
 		vs = append(vs, g.policy.validateCreate(req, docker.CreateDeclaration{})...)
 		out, vs = reencode(req, vs)
 	case bodyExecCreate:
-		var req container.ExecOptions
+		var req container.ExecCreateRequest
 		if json.Unmarshal(raw, &req) != nil {
 			g.deny(w, RuleBodyInvalid, "request body is not an exec create")
 			return false

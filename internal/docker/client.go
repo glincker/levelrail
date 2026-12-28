@@ -3,11 +3,14 @@ package docker
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
+	"net/netip"
+	"net/url"
 	"os"
 	goruntime "runtime"
 	"sort"
@@ -18,17 +21,17 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	dockertypes "github.com/docker/docker/api/types"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/events"
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/api/types/mount"
-	dockernetwork "github.com/docker/docker/api/types/network"
-	"github.com/docker/docker/api/types/registry"
-	dockerclient "github.com/docker/docker/client"
-	"github.com/docker/docker/pkg/stdcopy"
-	"github.com/docker/go-connections/nat"
+	"github.com/docker/go-connections/sockets"
+	"github.com/moby/moby/api/pkg/authconfig"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/events"
+	"github.com/moby/moby/api/types/mount"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/api/types/system"
+	"github.com/moby/moby/api/types/volume"
+	dockerclient "github.com/moby/moby/client"
+	"github.com/moby/moby/client/pkg/versions"
 )
 
 // Client is the real Runtime implementation, talking to the Docker Engine
@@ -120,27 +123,154 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	case ConnectHost(runtime, goruntime.GOOS) != "":
 		dockerOpts = append(dockerOpts, dockerclient.WithHost(runtime.Host))
 	}
-	probe, err := dockerclient.NewClientWithOpts(dockerOpts...)
+	probe, err := dockerclient.New(dockerOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("docker: new client: %w", err)
 	}
-	hc := probe.HTTPClient()
-	if t, ok := hc.Transport.(*http.Transport); ok {
-		// An idle socket costs goroutines here and in the guard, and redialing a local socket is cheap.
-		t.IdleConnTimeout = envDuration(envIdleConnTimeout, defaultIdleConnTimeout)
-	}
-	guard := &guardTransport{base: hc.Transport, timeout: envDuration(envCallTimeout, defaultCallTimeout)}
-	hc.Transport = guard
-	cli, err := dockerclient.NewClientWithOpts(append(dockerOpts, dockerclient.WithHTTPClient(hc))...)
-	if err != nil {
-		return nil, fmt.Errorf("docker: new client: %w", err)
-	}
+	base, err := engineTransport(probe.DaemonHost())
 	_ = probe.Close()
+	if err != nil {
+		return nil, fmt.Errorf("docker: new client: %w", err)
+	}
+	guard := &guardTransport{base: base, timeout: envDuration(envCallTimeout, defaultCallTimeout)}
+	hc := &http.Client{Transport: guard, CheckRedirect: dockerclient.CheckRedirect}
+	cli, err := dockerclient.New(append(dockerOpts, dockerclient.WithHTTPClient(hc))...)
+	if err != nil {
+		return nil, fmt.Errorf("docker: new client: %w", err)
+	}
 	c.cli = cli
 	c.guard = guard
 	c.stop = make(chan struct{})
 	negotiateUpFront(cli, envDuration(envBootTimeout, defaultBootTimeout), c.stop)
 	return c, nil
+}
+
+// engineTransport dials host the way the SDK's own default transport does.
+func engineTransport(host string) (*http.Transport, error) {
+	u, err := dockerclient.ParseHostURL(host)
+	if err != nil {
+		return nil, err
+	}
+	// An idle socket costs goroutines here and in the guard, and redialing a local socket is cheap.
+	t := &http.Transport{MaxIdleConns: 6, IdleConnTimeout: envDuration(envIdleConnTimeout, defaultIdleConnTimeout)}
+	if err := sockets.ConfigureTransport(t, u.Scheme, u.Host); err != nil {
+		return nil, err
+	}
+	return t, nil
+}
+
+func (c *Client) containerInspect(ctx context.Context, id string) (container.InspectResponse, error) {
+	res, err := c.cli.ContainerInspect(ctx, id, dockerclient.ContainerInspectOptions{})
+	return res.Container, err
+}
+
+func (c *Client) containerList(ctx context.Context, opts dockerclient.ContainerListOptions) ([]container.Summary, error) {
+	res, err := c.cli.ContainerList(ctx, opts)
+	return res.Items, err
+}
+
+func (c *Client) networkInspect(ctx context.Context, name string) (dockernetwork.Inspect, error) {
+	res, err := c.cli.NetworkInspect(ctx, name, dockerclient.NetworkInspectOptions{})
+	return res.Network, err
+}
+
+func (c *Client) networkList(ctx context.Context, opts dockerclient.NetworkListOptions) ([]dockernetwork.Summary, error) {
+	res, err := c.cli.NetworkList(ctx, opts)
+	return res.Items, err
+}
+
+func (c *Client) volumeInspect(ctx context.Context, name string) (volume.Volume, error) {
+	res, err := c.cli.VolumeInspect(ctx, name, dockerclient.VolumeInspectOptions{})
+	return res.Volume, err
+}
+
+func (c *Client) daemonInfo(ctx context.Context) (system.Info, error) {
+	res, err := c.cli.Info(ctx, dockerclient.InfoOptions{})
+	return res.Info, err
+}
+
+// legacyAPI is the last API version that lists build cache records under BuildCache and
+// still reports a container-wide MAC address.
+const legacyAPI = "1.51"
+
+// legacyGet reads path as raw JSON, at legacyAPI when the engine speaks a newer version.
+func (c *Client) legacyGet(ctx context.Context, path string) ([]byte, error) {
+	if c.guard == nil {
+		return nil, errors.New("docker: no transport for a raw read")
+	}
+	base := "http://docker"
+	if host, ok := strings.CutPrefix(c.cli.DaemonHost(), "tcp://"); ok {
+		base = "http://" + host
+	}
+	version := c.cli.ClientVersion()
+	if versions.GreaterThan(version, legacyAPI) {
+		version = legacyAPI
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/v"+version+path, nil)
+	if err != nil {
+		return nil, err
+	}
+	hc := &http.Client{Transport: c.guard, CheckRedirect: dockerclient.CheckRedirect}
+	resp, err := hc.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("docker: raw read answered %s", resp.Status)
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+}
+
+// containerBasics are the fields read from an inspect the SDK types cannot decode,
+// such as one with a port range as a key.
+type containerBasics struct {
+	ID     string `json:"Id"`
+	Name   string
+	State  struct{ Status string }
+	Config struct {
+		Labels     map[string]string
+		MacAddress string
+	}
+}
+
+func (c *Client) containerBasics(ctx context.Context, id string) (containerBasics, error) {
+	var b containerBasics
+	raw, err := c.legacyGet(ctx, "/containers/"+url.PathEscape(id)+"/json")
+	if err != nil {
+		return b, err
+	}
+	if err := json.Unmarshal(raw, &b); err != nil {
+		return b, err
+	}
+	if b.ID == "" {
+		return b, errors.New("docker: the engine returned a container without an id")
+	}
+	return b, nil
+}
+
+// addrString is "" for an unset address, where netip prints "invalid IP".
+func addrString(a netip.Addr) string {
+	if !a.IsValid() {
+		return ""
+	}
+	return a.String()
+}
+
+// parseAddrs parses every address, so a bad one fails before the container is created.
+func parseAddrs(in []string) ([]netip.Addr, error) {
+	if len(in) == 0 {
+		return nil, nil
+	}
+	out := make([]netip.Addr, 0, len(in))
+	for _, s := range in {
+		a, err := netip.ParseAddr(s)
+		if err != nil {
+			return nil, fmt.Errorf("invalid IP address %q: %w", s, err)
+		}
+		out = append(out, a)
+	}
+	return out, nil
 }
 
 // UnresponsiveSince reports when the daemon stopped answering, zero while it answers.
@@ -170,7 +300,7 @@ func (c *Client) hasInstanceLabel() bool {
 // Engine API list filter, when configured, scoping f to only resources
 // this instance created. A no-op otherwise, so callers can always call
 // this unconditionally.
-func (c *Client) instanceLabelFilter(f filters.Args) {
+func (c *Client) instanceLabelFilter(f dockerclient.Filters) {
 	if c.hasInstanceLabel() {
 		f.Add("label", c.instanceLabelKey+"="+c.instanceLabelValue)
 	}
@@ -212,7 +342,7 @@ func (c *Client) Close() error {
 // narrow interface that actually consumes this, satisfied structurally
 // by *Client alone.
 func (c *Client) Ping(ctx context.Context) error {
-	if _, err := c.cli.Ping(ctx); err != nil {
+	if _, err := c.cli.Ping(withExplicitPing(ctx), dockerclient.PingOptions{}); err != nil {
 		return fmt.Errorf("docker: ping: %w", err)
 	}
 	return nil
@@ -220,7 +350,7 @@ func (c *Client) Ping(ctx context.Context) error {
 
 // ServerVersion returns the Docker Engine version string the daemon reports.
 func (c *Client) ServerVersion(ctx context.Context) (string, error) {
-	v, err := c.cli.ServerVersion(ctx)
+	v, err := c.cli.ServerVersion(ctx, dockerclient.ServerVersionOptions{})
 	if err != nil {
 		return "", fmt.Errorf("docker: server version: %w", err)
 	}
@@ -231,7 +361,7 @@ func (c *Client) ServerVersion(ctx context.Context) (string, error) {
 // across its own restart, and whether it is in swarm mode (where the
 // option does not apply).
 func (c *Client) LiveRestorePosture(ctx context.Context) (liveRestore, swarm bool, err error) {
-	info, err := c.cli.Info(ctx)
+	info, err := c.daemonInfo(ctx)
 	if err != nil {
 		return false, false, fmt.Errorf("docker: info: %w", err)
 	}
@@ -241,7 +371,7 @@ func (c *Client) LiveRestorePosture(ctx context.Context) (liveRestore, swarm boo
 // EngineIdentity asks the daemon who it is (/version, then /info for the
 // OS string), so the doctor can tell Podman and desktop runtimes apart.
 func (c *Client) EngineIdentity(ctx context.Context) (EngineIdentity, error) {
-	v, err := c.cli.ServerVersion(ctx)
+	v, err := c.cli.ServerVersion(ctx, dockerclient.ServerVersionOptions{})
 	if err != nil {
 		return EngineIdentity{}, fmt.Errorf("docker: engine identity: %w", err)
 	}
@@ -249,7 +379,7 @@ func (c *Client) EngineIdentity(ctx context.Context) (EngineIdentity, error) {
 	for _, comp := range v.Components {
 		id.Components = append(id.Components, comp.Name)
 	}
-	if info, err := c.cli.Info(ctx); err == nil {
+	if info, err := c.daemonInfo(ctx); err == nil {
 		id.OperatingSystem = info.OperatingSystem
 	}
 	return id, nil
@@ -261,7 +391,7 @@ func (c *Client) EngineIdentity(ctx context.Context) (EngineIdentity, error) {
 // reasoning as Ping above: internal/api.RegistryAuthTester is the
 // consumer boundary, satisfied structurally by *Client alone.
 func (c *Client) TestRegistryAuth(ctx context.Context, host, username, password string) error {
-	_, err := c.cli.RegistryLogin(ctx, registry.AuthConfig{
+	_, err := c.cli.RegistryLogin(ctx, dockerclient.RegistryLoginOptions{
 		ServerAddress: host,
 		Username:      username,
 		Password:      password,
@@ -283,10 +413,10 @@ func (c *Client) TestRegistryAuth(ctx context.Context, host, username, password 
 // restart-in-place), see internal/spec.InstanceLabelKey's own doc
 // comment.
 func (c *Client) InspectByName(ctx context.Context, name string) (*ContainerState, error) {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("name", "^/"+name+"$") // anchored: Docker's name filter is a substring match otherwise
 	c.instanceLabelFilter(f)
-	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true, Filters: f})
+	summaries, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true, Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list containers named %q: %w", name, err)
 	}
@@ -303,7 +433,7 @@ func (c *Client) InspectByName(ctx context.Context, name string) (*ContainerStat
 // configuredPorts reads PortBindings from a full inspect. Best-effort: nil
 // means unknown, which callers treat as not drifted.
 func (c *Client) configuredPorts(ctx context.Context, id string) []PortBinding {
-	resp, err := c.cli.ContainerInspect(ctx, id)
+	resp, err := c.containerInspect(ctx, id)
 	if err != nil || resp.HostConfig == nil {
 		return nil
 	}
@@ -311,7 +441,7 @@ func (c *Client) configuredPorts(ctx context.Context, id string) []PortBinding {
 	for port, bindings := range resp.HostConfig.PortBindings {
 		for _, b := range bindings {
 			hp, _ := strconv.Atoi(b.HostPort)
-			out = append(out, PortBinding{ContainerPort: port.Int(), HostPort: hp, HostIP: b.HostIP, Protocol: port.Proto()})
+			out = append(out, PortBinding{ContainerPort: int(port.Num()), HostPort: hp, HostIP: addrString(b.HostIP), Protocol: string(port.Proto())})
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -330,7 +460,7 @@ func (c *Client) configuredPorts(ctx context.Context, id string) []PortBinding {
 // needs to tell "still starting" apart from "already exited or
 // OOM-killed."
 func (c *Client) InspectExitState(ctx context.Context, name string) (*ExitState, error) {
-	resp, err := c.cli.ContainerInspect(ctx, name)
+	resp, err := c.containerInspect(ctx, name)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return nil, nil
@@ -357,7 +487,7 @@ func (c *Client) InspectExitState(ctx context.Context, name string) (*ExitState,
 
 // ContainerStopSignal is the signal name is stopped with, "" for the default.
 func (c *Client) ContainerStopSignal(ctx context.Context, name string) (string, error) {
-	resp, err := c.cli.ContainerInspect(ctx, name)
+	resp, err := c.containerInspect(ctx, name)
 	if err != nil {
 		return "", fmt.Errorf("docker: inspect %q: %w", name, err)
 	}
@@ -379,9 +509,9 @@ func (c *Client) ContainerStopSignal(ctx context.Context, name string) (string, 
 // match, the same "list broadly, filter narrowly at the call site"
 // split NetworkInfo.Labels/NetworkCleanupController use for networks.
 func (c *Client) ListByPrefix(ctx context.Context, prefix string) ([]ContainerState, error) {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("name", "^/"+prefix) // no trailing $: prefix match, not exact
-	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true, Filters: f})
+	summaries, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true, Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list containers with prefix %q: %w", prefix, err)
 	}
@@ -434,7 +564,7 @@ func summaryNetworks(s container.Summary) []ContainerNetwork {
 	for name, ep := range s.NetworkSettings.Networks {
 		n := ContainerNetwork{Name: name}
 		if ep != nil {
-			n.IPAddress = ep.IPAddress
+			n.IPAddress = addrString(ep.IPAddress)
 		}
 		out = append(out, n)
 	}
@@ -442,7 +572,7 @@ func summaryNetworks(s container.Summary) []ContainerNetwork {
 	return out
 }
 
-func observedPorts(ports []container.Port) []PortBinding {
+func observedPorts(ports []container.PortSummary) []PortBinding {
 	// Docker reports one entry per (IP, port) combination: a container
 	// created with no explicit HostIP (every container before
 	// migrations/0103_service_bind_address.sql and 0099's own database
@@ -462,7 +592,7 @@ func observedPorts(ports []container.Port) []PortBinding {
 		binding := PortBinding{
 			ContainerPort: int(p.PrivatePort),
 			HostPort:      int(p.PublicPort),
-			HostIP:        p.IP,
+			HostIP:        addrString(p.IP),
 			Protocol:      p.Type,
 		}
 		if seen[binding] {
@@ -487,6 +617,9 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 	if err != nil {
 		return "", fmt.Errorf("docker: create container %q: %w", spec.Name, err)
 	}
+	if _, err := parseAddrs(spec.DNS); err != nil {
+		return "", fmt.Errorf("docker: create container %q: dns: %w", spec.Name, err)
+	}
 
 	if spec.IODevice == "" && spec.Resources != nil && (spec.Resources.IOReadBps > 0 || spec.Resources.IOWriteBps > 0) {
 		// An unresolvable device only skips the IO caps, it never blocks the deploy.
@@ -509,8 +642,8 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 	labels := mirrorLabels(c.workloadLabels(spec.Labels), spec.Image, runImage)
 	release := c.declare(spec)
 	defer release()
-	resp, err := c.cli.ContainerCreate(ctx,
-		&container.Config{
+	resp, err := c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{
+		Config: &container.Config{
 			Image:        runImage,
 			ExposedPorts: exposedPorts,
 			Env:          toDockerEnv(spec.Env),
@@ -521,10 +654,11 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 			WorkingDir:   spec.WorkingDir,
 			StopTimeout:  spec.StopTimeoutSeconds,
 		},
-		hostConfig,
-		toNetworkingConfig(spec.Network), parsePlatform(spec.Platform),
-		spec.Name,
-	)
+		HostConfig:       hostConfig,
+		NetworkingConfig: toNetworkingConfig(spec.Network),
+		Platform:         parsePlatform(spec.Platform),
+		Name:             spec.Name,
+	})
 	if err != nil {
 		return "", fmt.Errorf("docker: create container %q: %w", spec.Name, err)
 	}
@@ -571,7 +705,7 @@ func (c *Client) EnsureNetwork(ctx context.Context, name string) (string, error)
 
 // EnsureLabeledNetwork implements LabeledNetworkEnsurer; an existing network keeps its labels.
 func (c *Client) EnsureLabeledNetwork(ctx context.Context, name string, extra map[string]string) (string, error) {
-	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
+	inspect, err := c.networkInspect(ctx, name)
 	if err == nil {
 		return inspect.ID, nil
 	}
@@ -587,7 +721,7 @@ func (c *Client) EnsureLabeledNetwork(ctx context.Context, name string, extra ma
 		}
 		return id, nil
 	}
-	resp, err := c.cli.NetworkCreate(ctx, name, dockernetwork.CreateOptions{Driver: "bridge", Labels: labels})
+	resp, err := c.cli.NetworkCreate(ctx, name, dockerclient.NetworkCreateOptions{Driver: "bridge", Labels: labels})
 	if err != nil {
 		if IsPoolExhausted(err) {
 			return "", &PoolExhaustedError{Daemon: true, InUse: c.countNetworks(ctx)}
@@ -613,7 +747,7 @@ func mergeNetworkLabels(own, extra map[string]string) map[string]string {
 }
 
 func (c *Client) countNetworks(ctx context.Context) int {
-	nets, err := c.cli.NetworkList(ctx, dockernetwork.ListOptions{})
+	nets, err := c.networkList(ctx, dockerclient.NetworkListOptions{})
 	if err != nil {
 		return 0
 	}
@@ -644,7 +778,7 @@ func (c *Client) RemoveNetwork(ctx context.Context, name string) error {
 // managedEndpoint reports whether a container attached to a network belongs to
 // this platform (and to this instance, when instance labels are configured).
 func (c *Client) managedEndpoint(ctx context.Context, containerID string) (managed, gone bool, err error) {
-	resp, err := c.cli.ContainerInspect(ctx, containerID)
+	resp, err := c.containerInspect(ctx, containerID)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return false, true, nil
@@ -662,7 +796,7 @@ func (c *Client) managedEndpoint(ctx context.Context, containerID string) (manag
 }
 
 func (c *Client) removeNetwork(ctx context.Context, name string, onlyManaged bool) error {
-	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
+	inspect, err := c.networkInspect(ctx, name)
 	if err == nil && onlyManaged {
 		for containerID := range inspect.Containers {
 			managed, gone, mErr := c.managedEndpoint(ctx, containerID)
@@ -676,7 +810,7 @@ func (c *Client) removeNetwork(ctx context.Context, name string, onlyManaged boo
 	}
 	if err == nil {
 		for containerID := range inspect.Containers {
-			if dErr := c.cli.NetworkDisconnect(ctx, name, containerID, true); dErr != nil && !cerrdefs.IsNotFound(dErr) {
+			if _, dErr := c.cli.NetworkDisconnect(ctx, name, dockerclient.NetworkDisconnectOptions{Container: containerID, Force: true}); dErr != nil && !cerrdefs.IsNotFound(dErr) {
 				return fmt.Errorf("docker: disconnect %q before removing network %q: %w", containerID, name, dErr)
 			}
 		}
@@ -684,7 +818,7 @@ func (c *Client) removeNetwork(ctx context.Context, name string, onlyManaged boo
 		return fmt.Errorf("docker: inspect network %q before remove: %w", name, err)
 	}
 
-	if err := c.cli.NetworkRemove(ctx, name); err != nil {
+	if _, err := c.cli.NetworkRemove(ctx, name, dockerclient.NetworkRemoveOptions{}); err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return nil
 		}
@@ -712,7 +846,7 @@ func (c *Client) NetworkConnectAliased(ctx context.Context, name, containerID st
 
 // NetworkAliases implements NetworkAliasRuntime.
 func (c *Client) NetworkAliases(ctx context.Context, name, containerID string) ([]string, error) {
-	resp, err := c.cli.ContainerInspect(ctx, containerID)
+	resp, err := c.containerInspect(ctx, containerID)
 	if err != nil {
 		return nil, fmt.Errorf("docker: inspect container %q for aliases on %q: %w", containerID, name, err)
 	}
@@ -724,7 +858,7 @@ func (c *Client) NetworkAliases(ctx context.Context, name, containerID string) (
 
 // ContainerNetworks returns every network containerID is on, with its aliases there.
 func (c *Client) ContainerNetworks(ctx context.Context, containerID string) ([]ContainerNetworkDetail, error) {
-	resp, err := c.cli.ContainerInspect(ctx, containerID)
+	resp, err := c.containerInspect(ctx, containerID)
 	if err != nil {
 		return nil, fmt.Errorf("docker: inspect container %q for its networks: %w", containerID, err)
 	}
@@ -735,7 +869,7 @@ func (c *Client) ContainerNetworks(ctx context.Context, containerID string) ([]C
 }
 
 func (c *Client) connectNetwork(ctx context.Context, name, containerID string, settings *dockernetwork.EndpointSettings) error {
-	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
+	inspect, err := c.networkInspect(ctx, name)
 	if err != nil {
 		return fmt.Errorf("docker: inspect network %q before connect: %w", name, err)
 	}
@@ -746,7 +880,7 @@ func (c *Client) connectNetwork(ctx context.Context, name, containerID string, s
 	if alreadyConnected(inspect.Containers, containerID) {
 		return nil
 	}
-	if err := c.cli.NetworkConnect(ctx, name, containerID, settings); err != nil {
+	if _, err := c.cli.NetworkConnect(ctx, name, dockerclient.NetworkConnectOptions{Container: containerID, EndpointConfig: settings}); err != nil {
 		if cerrdefs.IsConflict(err) || cerrdefs.IsAlreadyExists(err) || strings.Contains(err.Error(), "already exists in network") {
 			return nil
 		}
@@ -778,7 +912,7 @@ func alreadyConnected(containers map[string]dockernetwork.EndpointResource, id s
 // uses), so this also falls back to a substring match on its exact
 // wording, the same defensive shape NetworkConnect's own fallback uses.
 func (c *Client) NetworkDisconnect(ctx context.Context, name, containerID string, force bool) error {
-	if err := c.cli.NetworkDisconnect(ctx, name, containerID, force); err != nil {
+	if _, err := c.cli.NetworkDisconnect(ctx, name, dockerclient.NetworkDisconnectOptions{Container: containerID, Force: force}); err != nil {
 		if cerrdefs.IsNotFound(err) || strings.Contains(err.Error(), "is not connected to network") {
 			return nil
 		}
@@ -794,9 +928,9 @@ func (c *Client) NetworkDisconnect(ctx context.Context, name, containerID string
 // caller today) applies its own instance check against the returned
 // NetworkInfo.Labels before treating anything as orphaned.
 func (c *Client) ListNetworksByPrefix(ctx context.Context, prefix string) ([]NetworkInfo, error) {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("name", prefix) // Docker's network name filter is a substring match; narrowed by the prefix check below
-	networks, err := c.cli.NetworkList(ctx, dockernetwork.ListOptions{Filters: f})
+	networks, err := c.networkList(ctx, dockerclient.NetworkListOptions{Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list networks with prefix %q: %w", prefix, err)
 	}
@@ -816,7 +950,7 @@ func (c *Client) ListNetworksByPrefix(ctx context.Context, prefix string) ([]Net
 // of Create so its own now-linear body isn't cluttered by this
 // construction, and so a future caller (none today) could reuse the same
 // spec-to-HostConfig mapping without duplicating it.
-func buildHostConfig(spec ContainerSpec, portBindings nat.PortMap) *container.HostConfig {
+func buildHostConfig(spec ContainerSpec, portBindings dockernetwork.PortMap) *container.HostConfig {
 	hostConfig := &container.HostConfig{
 		PortBindings: portBindings,
 		// Explicitly "no": the reconciler, not Docker, decides whether a
@@ -850,8 +984,9 @@ func buildHostConfig(spec ContainerSpec, portBindings nat.PortMap) *container.Ho
 	if spec.GPU != nil {
 		hostConfig.DeviceRequests = []container.DeviceRequest{toDeviceRequest(*spec.GPU)}
 	}
-	if len(spec.DNS) > 0 {
-		hostConfig.DNS = spec.DNS
+	// Create rejected unparsable servers already.
+	if dns, err := parseAddrs(spec.DNS); err == nil {
+		hostConfig.DNS = dns
 	}
 	if len(spec.ExtraHosts) > 0 {
 		hostConfig.ExtraHosts = spec.ExtraHosts
@@ -893,7 +1028,7 @@ func (c *Client) InspectDevices(ctx context.Context, id string) ([]string, error
 	if v, ok := c.devices.Load(id); ok {
 		return v.([]string), nil
 	}
-	resp, err := c.cli.ContainerInspect(ctx, id)
+	resp, err := c.containerInspect(ctx, id)
 	if cerrdefs.IsNotFound(err) {
 		return nil, nil
 	}
@@ -939,7 +1074,7 @@ func toDeviceRequest(g GPURequest) container.DeviceRequest {
 // RuntimeNames returns the OCI runtimes the Docker daemon has registered,
 // used to detect whether the nvidia container runtime is installed.
 func (c *Client) RuntimeNames(ctx context.Context) ([]string, error) {
-	info, err := c.cli.Info(ctx)
+	info, err := c.daemonInfo(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("docker: info: %w", err)
 	}
@@ -953,7 +1088,7 @@ func (c *Client) RuntimeNames(ctx context.Context) ([]string, error) {
 
 // DockerRootDir returns the daemon's storage root, where named volumes live.
 func (c *Client) DockerRootDir(ctx context.Context) (string, error) {
-	info, err := c.cli.Info(ctx)
+	info, err := c.daemonInfo(ctx)
 	if err != nil {
 		return "", fmt.Errorf("docker: info: %w", err)
 	}
@@ -968,7 +1103,7 @@ func (c *Client) DockerRootDir(ctx context.Context) (string, error) {
 // container-reachable address for the mesh DNS server, since no
 // WireGuard mesh IP is bound to anything yet.
 func (c *Client) BridgeGatewayIP(ctx context.Context) (string, error) {
-	inspect, err := c.cli.NetworkInspect(ctx, "bridge", dockernetwork.InspectOptions{})
+	inspect, err := c.networkInspect(ctx, "bridge")
 	if err != nil {
 		return "", fmt.Errorf("docker: inspect bridge network: %w", err)
 	}
@@ -984,38 +1119,44 @@ func gatewayIPFromNetworkInspect(cfg []dockernetwork.IPAMConfig) (string, error)
 		return "", fmt.Errorf("docker: bridge network has no IPAM config")
 	}
 	for _, c := range cfg {
-		if c.Gateway != "" {
-			return c.Gateway, nil
+		if c.Gateway.IsValid() {
+			return c.Gateway.String(), nil
 		}
 	}
 	return "", fmt.Errorf("docker: bridge network IPAM config has no gateway")
 }
 
-func toDockerPorts(ports []PortBinding) (nat.PortSet, nat.PortMap, error) {
+func toDockerPorts(ports []PortBinding) (dockernetwork.PortSet, dockernetwork.PortMap, error) {
 	if len(ports) == 0 {
 		return nil, nil, nil
 	}
 
-	exposed := make(nat.PortSet, len(ports))
-	bindings := make(nat.PortMap, len(ports))
+	exposed := make(dockernetwork.PortSet, len(ports))
+	bindings := make(dockernetwork.PortMap, len(ports))
 
 	for _, p := range ports {
 		proto := p.Protocol
 		if proto == "" {
 			proto = "tcp"
 		}
-		natPort, err := nat.NewPort(proto, strconv.Itoa(p.ContainerPort))
+		port, err := dockernetwork.ParsePort(strconv.Itoa(p.ContainerPort) + "/" + proto)
 		if err != nil {
 			return nil, nil, fmt.Errorf("port %d/%s: %w", p.ContainerPort, proto, err)
 		}
 
-		exposed[natPort] = struct{}{}
+		exposed[port] = struct{}{}
 
 		hostPort := ""
 		if p.HostPort != 0 {
 			hostPort = strconv.Itoa(p.HostPort)
 		}
-		bindings[natPort] = append(bindings[natPort], nat.PortBinding{HostIP: p.HostIP, HostPort: hostPort})
+		var hostIP netip.Addr
+		if p.HostIP != "" {
+			if hostIP, err = netip.ParseAddr(p.HostIP); err != nil {
+				return nil, nil, fmt.Errorf("port %d/%s: host address %q: %w", p.ContainerPort, proto, p.HostIP, err)
+			}
+		}
+		bindings[port] = append(bindings[port], dockernetwork.PortBinding{HostIP: hostIP, HostPort: hostPort})
 	}
 
 	return exposed, bindings, nil
@@ -1074,7 +1215,7 @@ func (c *Client) Start(ctx context.Context, id string) error {
 	if err := c.guardExternalRun(ctx, id); err != nil {
 		return err
 	}
-	if err := c.cli.ContainerStart(ctx, id, container.StartOptions{}); err != nil {
+	if _, err := c.cli.ContainerStart(ctx, id, dockerclient.ContainerStartOptions{}); err != nil {
 		return fmt.Errorf("docker: start container %s: %w", id, err)
 	}
 	return nil
@@ -1086,7 +1227,7 @@ func (c *Client) Stop(ctx context.Context, id string, timeout time.Duration) err
 		return err
 	}
 	timeout = c.configuredStopTimeout(ctx, id, timeout)
-	opts := container.StopOptions{}
+	opts := dockerclient.ContainerStopOptions{}
 	if timeout >= 0 {
 		seconds := int(timeout.Seconds())
 		opts.Timeout = &seconds
@@ -1094,7 +1235,7 @@ func (c *Client) Stop(ctx context.Context, id string, timeout time.Duration) err
 		negativeOne := -1
 		opts.Timeout = &negativeOne // Engine API convention: -1 means wait indefinitely
 	}
-	if err := c.cli.ContainerStop(ctx, id, opts); err != nil {
+	if _, err := c.cli.ContainerStop(ctx, id, opts); err != nil {
 		return fmt.Errorf("docker: stop container %s: %w", id, err)
 	}
 	return nil
@@ -1118,7 +1259,7 @@ func (c *Client) remove(ctx context.Context, id string, force, volumes bool) err
 	if force && c.isPodman(ctx) {
 		return c.removePodman(ctx, id)
 	}
-	if err := c.cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: force, RemoveVolumes: volumes}); err != nil {
+	if _, err := c.cli.ContainerRemove(ctx, id, dockerclient.ContainerRemoveOptions{Force: force, RemoveVolumes: volumes}); err != nil {
 		if strings.Contains(err.Error(), "already in progress") && c.waitContainerGone(ctx, id) {
 			return nil
 		}
@@ -1132,7 +1273,7 @@ func (c *Client) remove(ctx context.Context, id string, force, volumes bool) err
 func (c *Client) waitContainerGone(ctx context.Context, id string) bool {
 	deadline := time.Now().Add(removeInProgressWait)
 	for time.Now().Before(deadline) {
-		if _, err := c.cli.ContainerInspect(ctx, id); cerrdefs.IsNotFound(err) {
+		if _, err := c.containerInspect(ctx, id); cerrdefs.IsNotFound(err) {
 			return true
 		} else if err != nil && ctx.Err() != nil {
 			return false
@@ -1156,20 +1297,18 @@ func (c *Client) UpdateResources(ctx context.Context, id string, resources Resou
 	if err := c.guardExternal(ctx, id); err != nil {
 		return err
 	}
-	update := container.UpdateConfig{
-		Resources: container.Resources{
-			Memory:     resources.MemoryBytes,
-			NanoCPUs:   resources.NanoCPUs,
-			MemorySwap: updateMemorySwap(resources.MemoryBytes, resources.SwapMemoryBytes),
-			CpusetCpus: resources.CPUSetCPUs,
-		},
+	update := container.Resources{
+		Memory:     resources.MemoryBytes,
+		NanoCPUs:   resources.NanoCPUs,
+		MemorySwap: updateMemorySwap(resources.MemoryBytes, resources.SwapMemoryBytes),
+		CpusetCpus: resources.CPUSetCPUs,
 	}
 	if update.NanoCPUs == 0 && c.CPULimitSupport(ctx) == CPULimitWeight {
 		// Shares of 0 mean unchanged, so a removed limit must restore the default weight.
 		update.CPUShares = sharesPerCPU
 	}
-	c.weightCPULimit(ctx, id, &update.Resources)
-	if _, err := c.cli.ContainerUpdate(ctx, id, update); err != nil {
+	c.weightCPULimit(ctx, id, &update)
+	if _, err := c.cli.ContainerUpdate(ctx, id, dockerclient.ContainerUpdateOptions{Resources: &update}); err != nil {
 		return fmt.Errorf("docker: update resources for container %s: %w", id, err)
 	}
 	return nil
@@ -1178,7 +1317,7 @@ func (c *Client) UpdateResources(ctx context.Context, id string, resources Resou
 // SyncRestartPolicy implements RestartPolicySyncer. ContainerUpdate changes
 // the policy in place, so a container created before the default stays up.
 func (c *Client) SyncRestartPolicy(ctx context.Context, id, want string) (bool, error) {
-	resp, err := c.cli.ContainerInspect(ctx, id)
+	resp, err := c.containerInspect(ctx, id)
 	if err != nil {
 		return false, fmt.Errorf("docker: inspect container %s for restart policy: %w", id, err)
 	}
@@ -1188,7 +1327,7 @@ func (c *Client) SyncRestartPolicy(ctx context.Context, id, want string) (bool, 
 	if err := c.guardExternal(ctx, id); err != nil {
 		return false, err
 	}
-	update := container.UpdateConfig{RestartPolicy: container.RestartPolicy{Name: container.RestartPolicyMode(want)}}
+	update := dockerclient.ContainerUpdateOptions{RestartPolicy: &container.RestartPolicy{Name: container.RestartPolicyMode(want)}}
 	if _, err := c.cli.ContainerUpdate(ctx, id, update); err != nil {
 		return false, fmt.Errorf("docker: update restart policy for container %s: %w", id, err)
 	}
@@ -1259,8 +1398,8 @@ func (c *cappedBuffer) Write(p []byte) (int, error) {
 // call only asks for one logical output: stdout is copied straight
 // through to the pipe this method returns, stderr is captured
 // separately into a capped buffer purely so a non-zero exit has
-// something useful to explain itself with. ContainerExecAttach itself
-// has no notion of exit status, only ContainerExecInspect does, so exit
+// something useful to explain itself with. ExecAttach itself has no
+// notion of exit status, only ExecInspect does, so exit
 // code is checked only after the stream ends, in the background
 // goroutine that drives the copy.
 func (c *Client) Exec(ctx context.Context, containerID string, cmd []string) (io.ReadCloser, error) {
@@ -1325,24 +1464,24 @@ func (c *Client) ExecWithInput(ctx context.Context, containerID string, cmd []st
 // exec configuration on containerID for cmd, then attach to it. Factored
 // out so the two methods' only real difference, whether AttachStdin is
 // set, is a single boolean parameter rather than two near-identical
-// copies of ContainerExecCreate/ContainerExecAttach drifting apart over
+// copies of ExecCreate/ExecAttach drifting apart over
 // time.
-func (c *Client) execCreateAttach(ctx context.Context, containerID string, cmd []string, attachStdin bool) (execID string, attached dockertypes.HijackedResponse, err error) {
-	created, err := c.cli.ContainerExecCreate(ctx, containerID, container.ExecOptions{
+func (c *Client) execCreateAttach(ctx context.Context, containerID string, cmd []string, attachStdin bool) (execID string, attached dockerclient.HijackedResponse, err error) {
+	created, err := c.cli.ExecCreate(ctx, containerID, dockerclient.ExecCreateOptions{
 		Cmd:          cmd,
 		AttachStdin:  attachStdin,
 		AttachStdout: true,
 		AttachStderr: true,
 	})
 	if err != nil {
-		return "", dockertypes.HijackedResponse{}, fmt.Errorf("docker: exec create %v in %s: %w", cmd, containerID, err)
+		return "", dockerclient.HijackedResponse{}, fmt.Errorf("docker: exec create %v in %s: %w", cmd, containerID, err)
 	}
 
-	attached, err = c.cli.ContainerExecAttach(ctx, created.ID, container.ExecAttachOptions{})
+	res, err := c.cli.ExecAttach(ctx, created.ID, dockerclient.ExecAttachOptions{})
 	if err != nil {
-		return "", dockertypes.HijackedResponse{}, fmt.Errorf("docker: exec attach %v in %s: %w", cmd, containerID, err)
+		return "", dockerclient.HijackedResponse{}, fmt.Errorf("docker: exec attach %v in %s: %w", cmd, containerID, err)
 	}
-	return created.ID, attached, nil
+	return created.ID, res.HijackedResponse, nil
 }
 
 // ExecExitError is the trailing error Exec's and ExecWithInput's
@@ -1380,7 +1519,7 @@ func (e *ExecExitError) Error() string {
 // would otherwise look identical to one that succeeded with an empty
 // dump, and that distinction is exactly what a backup caller needs to
 // tell "empty database" apart from "the dump silently failed."
-func (c *Client) streamExecOutput(ctx context.Context, containerID, execID string, cmd []string, attached dockertypes.HijackedResponse, pw *io.PipeWriter) {
+func (c *Client) streamExecOutput(ctx context.Context, containerID, execID string, cmd []string, attached dockerclient.HijackedResponse, pw *io.PipeWriter) {
 	defer attached.Close()
 
 	stderr := &cappedBuffer{limit: execStderrCap}
@@ -1392,7 +1531,7 @@ func (c *Client) streamExecOutput(ctx context.Context, containerID, execID strin
 		return
 	}
 
-	inspect, err := c.cli.ContainerExecInspect(ctx, execID)
+	inspect, err := c.cli.ExecInspect(ctx, execID, dockerclient.ExecInspectOptions{})
 	if err != nil {
 		_ = pw.CloseWithError(fmt.Errorf("docker: exec %v in %s: inspect after completion: %w", cmd, containerID, err))
 		return
@@ -1451,13 +1590,13 @@ func (c *Client) ensureImagePlatform(ctx context.Context, ref string, auth *Regi
 var pulls = newPullGroup()
 
 func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, onPull func(PullEvent), platform string) error {
-	pullOpts := image.PullOptions{Platform: platform}
+	pullOpts := dockerclient.ImagePullOptions{Platforms: PullPlatforms(platform)}
 	from, mirrored := mirrorFrom(ctx, ref, auth)
 	if mirrored {
 		auth = mirrorAuth(ctx, from)
 	}
 	if auth != nil {
-		encoded, err := registry.EncodeAuthConfig(auth.authConfig())
+		encoded, err := authconfig.Encode(auth.authConfig())
 		if err != nil {
 			return fmt.Errorf("docker: encode registry auth for image %q: %w", ref, err)
 		}
@@ -1496,7 +1635,7 @@ func (c *Client) tagMirrored(ctx context.Context, from, ref string) error {
 	if from == ref || strings.Contains(ref, "@") {
 		return nil
 	}
-	if err := c.cli.ImageTag(ctx, from, ref); err != nil {
+	if _, err := c.cli.ImageTag(ctx, dockerclient.ImageTagOptions{Source: from, Target: ref}); err != nil {
 		return fmt.Errorf("docker: tag mirrored image %q as %q: %w", from, ref, err)
 	}
 	return nil
@@ -1521,16 +1660,16 @@ func pullAuthHint(ref string, auth *RegistryAuth, err error) string {
 
 // ListImages implements Runtime.
 func (c *Client) ListImages(ctx context.Context, repo string) ([]ImageInfo, error) {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("reference", repo)
 
-	summaries, err := c.cli.ImageList(ctx, image.ListOptions{Filters: f})
+	summaries, err := c.cli.ImageList(ctx, dockerclient.ImageListOptions{Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list images for %q: %w", repo, err)
 	}
 
 	var out []ImageInfo
-	for _, s := range summaries {
+	for _, s := range summaries.Items {
 		createdAt := time.Unix(s.Created, 0).UTC()
 		for _, tag := range s.RepoTags {
 			out = append(out, ImageInfo{Tag: tag, CreatedAt: createdAt})
@@ -1544,14 +1683,15 @@ func (c *Client) ListImages(ctx context.Context, repo string) ([]ImageInfo, erro
 
 // Events implements Runtime.
 func (c *Client) Events(ctx context.Context) (<-chan Event, <-chan error) {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("type", string(events.ContainerEventType))
 	// Filtered by the daemon so exec and healthcheck events are never encoded or sent.
 	for _, a := range lifecycleActions {
 		f.Add("event", a)
 	}
 
-	rawEvents, rawErrs := c.cli.Events(ctx, events.ListOptions{Filters: f})
+	stream := c.cli.Events(ctx, dockerclient.EventsListOptions{Filters: f})
+	rawEvents, rawErrs := stream.Messages, stream.Err
 
 	out := make(chan Event)
 	outErr := make(chan error, 1)

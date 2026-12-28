@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // TestNewClient_CacheValidation exercises NewClient's cache-option
@@ -17,7 +17,7 @@ import (
 // WithCacheRegistryInsecure as pure option-setting logic, distinct from
 // the live build tests in build_test.go that also happen to pass them.
 func TestNewClient_CacheValidation(t *testing.T) {
-	docker, err := dockerclient.NewClientWithOpts(dockerclient.WithHost("tcp://127.0.0.1:1"))
+	docker, err := dockerclient.New(dockerclient.WithHost("tcp://127.0.0.1:1"))
 	if err != nil {
 		t.Fatalf("new docker client: %v", err)
 	}

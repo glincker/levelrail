@@ -4,8 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/mount"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ReadVolumeFile reads one small file from a named volume through a created,
@@ -14,15 +15,15 @@ func (c *Client) ReadVolumeFile(ctx context.Context, volumeName, relPath string)
 	if err := c.ensureImage(ctx, chownHelperImage, nil, false, nil); err != nil {
 		return nil, err
 	}
-	resp, err := c.cli.ContainerCreate(ctx,
-		&container.Config{Image: c.runRef(ctx, chownHelperImage), Labels: c.withInstanceLabel(nil)},
-		&container.HostConfig{Mounts: []mount.Mount{{Type: mount.TypeVolume, Source: volumeName, Target: "/v", ReadOnly: true}}},
-		nil, nil, "")
+	resp, err := c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{
+		Config:     &container.Config{Image: c.runRef(ctx, chownHelperImage), Labels: c.withInstanceLabel(nil)},
+		HostConfig: &container.HostConfig{Mounts: []mount.Mount{{Type: mount.TypeVolume, Source: volumeName, Target: "/v", ReadOnly: true}}},
+	})
 	if err != nil {
 		return nil, fmt.Errorf("create reader for volume %q: %w", volumeName, err)
 	}
 	defer func() {
-		_ = c.cli.ContainerRemove(context.Background(), resp.ID, container.RemoveOptions{Force: true})
+		_, _ = c.cli.ContainerRemove(context.Background(), resp.ID, dockerclient.ContainerRemoveOptions{Force: true})
 	}()
 	return c.readContainerFile(ctx, resp.ID, "/v/"+relPath)
 }

@@ -9,7 +9,8 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/image"
+
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ImageRecord is one local image as the Engine API reports it.
@@ -85,7 +86,7 @@ type ImageInventory interface {
 // ListAllImages returns every local image with its size, digests and the
 // number of containers using it, newest first.
 func (c *Client) ListAllImages(ctx context.Context) ([]ImageRecord, error) {
-	summaries, err := c.cli.ImageList(ctx, image.ListOptions{SharedSize: true})
+	summaries, err := c.cli.ImageList(ctx, dockerclient.ImageListOptions{SharedSize: true})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list all images: %w", err)
 	}
@@ -93,8 +94,8 @@ func (c *Client) ListAllImages(ctx context.Context) ([]ImageRecord, error) {
 	if instance == "" {
 		instance = c.instanceLabelValue
 	}
-	out := make([]ImageRecord, 0, len(summaries))
-	for _, s := range summaries {
+	out := make([]ImageRecord, 0, len(summaries.Items))
+	for _, s := range summaries.Items {
 		out = append(out, ImageRecord{
 			ID: s.ID, Tags: s.RepoTags, RepoDigests: s.RepoDigests,
 			SizeBytes: s.Size, SharedBytes: s.SharedSize, Containers: s.Containers,
@@ -115,8 +116,8 @@ func (c *Client) ImageLayerHistory(ctx context.Context, ref string) ([]ImageLaye
 		}
 		return nil, fmt.Errorf("docker: image history %q: %w", ref, err)
 	}
-	out := make([]ImageLayer, 0, len(items))
-	for _, it := range items {
+	out := make([]ImageLayer, 0, len(items.Items))
+	for _, it := range items.Items {
 		out = append(out, ImageLayer{ID: it.ID, CreatedBy: it.CreatedBy, SizeBytes: it.Size, CreatedAt: time.Unix(it.Created, 0).UTC()})
 	}
 	return out, nil
@@ -125,7 +126,7 @@ func (c *Client) ImageLayerHistory(ctx context.Context, ref string) ([]ImageLaye
 // RemoveImage deletes an image by ID without force, so Docker refuses when a
 // container still uses it. A missing image is not an error.
 func (c *Client) RemoveImage(ctx context.Context, id string) error {
-	_, err := c.cli.ImageRemove(ctx, id, image.RemoveOptions{Force: false, PruneChildren: false})
+	_, err := c.cli.ImageRemove(ctx, id, dockerclient.ImageRemoveOptions{Force: false, PruneChildren: false})
 	if err != nil && !cerrdefs.IsNotFound(err) {
 		return fmt.Errorf("docker: remove image %q: %w", id, err)
 	}

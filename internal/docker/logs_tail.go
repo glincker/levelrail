@@ -8,8 +8,8 @@ import (
 	"io"
 	"strconv"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/pkg/stdcopy"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // maxTailBytes bounds what one TailLogs call reads, so a runaway log line cannot bloat a failure record.
@@ -23,7 +23,7 @@ func (c *Client) TailLogs(ctx context.Context, name string, lines int) (string, 
 	if err != nil {
 		return "", fmt.Errorf("docker: tail logs %q: %w", name, err)
 	}
-	rc, err := c.openLogs(ctx, name, container.LogsOptions{
+	rc, err := c.openLogs(ctx, name, dockerclient.ContainerLogsOptions{
 		ShowStdout: true, ShowStderr: true, Tail: strconv.Itoa(lines),
 	})
 	if err != nil {
@@ -47,7 +47,7 @@ func (c *Client) TailLogs(ctx context.Context, name string, lines int) (string, 
 func (c *Client) hasTTY(ctx context.Context, name string) (bool, error) {
 	ctx, cancel := context.WithTimeoutCause(ctx, logReadLimits().Idle, ErrLogReadTimeout)
 	defer cancel()
-	resp, err := c.cli.ContainerInspect(ctx, name)
+	resp, err := c.containerInspect(ctx, name)
 	if err != nil {
 		if errors.Is(context.Cause(ctx), ErrLogReadTimeout) {
 			err = ErrLogReadTimeout

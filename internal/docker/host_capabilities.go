@@ -18,7 +18,7 @@ type HostCapabilities struct {
 
 // HostCapabilities reads the capability facts from /info.
 func (c *Client) HostCapabilities(ctx context.Context) (HostCapabilities, error) {
-	info, err := c.cli.Info(ctx)
+	info, err := c.daemonInfo(ctx)
 	if err != nil {
 		return HostCapabilities{}, fmt.Errorf("docker: info: %w", err)
 	}

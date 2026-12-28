@@ -3,10 +3,11 @@ package localmode
 import (
 	"context"
 	"fmt"
+	"net/netip"
 	"regexp"
 	"strconv"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 )
 
 var fullContainerID = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -27,21 +28,23 @@ func publishesLoopbackPort(ctx context.Context, st State, port int) (bool, error
 }
 
 func containerPublishes(ctx context.Context, engine, id string, port int) (bool, error) {
-	cli, err := dockerclient.NewClientWithOpts(dockerclient.WithHost(engine), dockerclient.WithAPIVersionNegotiation())
+	cli, err := dockerclient.New(dockerclient.WithHost(engine))
 	if err != nil {
 		return false, fmt.Errorf("localmode: connect to the engine: %w", err)
 	}
 	defer func() { _ = cli.Close() }()
-	got, err := cli.ContainerInspect(ctx, id)
+	res, err := cli.ContainerInspect(ctx, id, dockerclient.ContainerInspectOptions{})
 	if err != nil {
 		return false, fmt.Errorf("localmode: inspect container: %w", err)
 	}
-	if got.ContainerJSONBase == nil || got.State == nil || !got.State.Running || got.NetworkSettings == nil {
+	got := res.Container
+	if got.State == nil || !got.State.Running || got.NetworkSettings == nil {
 		return false, nil
 	}
+	loopback := netip.AddrFrom4([4]byte{127, 0, 0, 1})
 	for _, bindings := range got.NetworkSettings.Ports {
 		for _, b := range bindings {
-			if b.HostIP == "127.0.0.1" && b.HostPort == strconv.Itoa(port) {
+			if b.HostIP == loopback && b.HostPort == strconv.Itoa(port) {
 				return true, nil
 			}
 		}

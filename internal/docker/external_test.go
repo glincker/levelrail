@@ -123,3 +123,49 @@ func TestExternalAppMatches(t *testing.T) {
 		}
 	}
 }
+
+// rangeKeyEngine has one readable container and one whose port key is a range, which the SDK cannot decode.
+func rangeKeyEngine(t *testing.T, removed *[]string) *Client {
+	t.Helper()
+	return fakeDockerClient(t, func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodDelete:
+			*removed = append(*removed, r.URL.Path)
+			w.WriteHeader(http.StatusNoContent)
+		case strings.HasSuffix(r.URL.Path, "/containers/json"):
+			_, _ = io.WriteString(w, `[{"Id":"ok1","Names":["/fine"]},{"Id":"rng","Names":["/ranged"]}]`)
+		case strings.HasSuffix(r.URL.Path, "/containers/ok1/json"):
+			_, _ = io.WriteString(w, `{"Id":"ok1","Name":"/fine","HostConfig":{},"Config":{}}`)
+		case strings.HasSuffix(r.URL.Path, "/containers/rng/json"):
+			_, _ = io.WriteString(w, `{"Id":"rng","Name":"/ranged","HostConfig":{},"Config":{"ExposedPorts":{"8000-8010/tcp":{}},"Labels":{"com.docker.compose.project":"media"}}}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	})
+}
+
+func TestExternalGuardReadsContainersTheSDKCannotDecode(t *testing.T) {
+	var removed []string
+	c := rangeKeyEngine(t, &removed)
+	apps := []ExternalApp{{Project: "media"}}
+	c.SetExternalApps(func(context.Context) ([]ExternalApp, error) { return apps, nil })
+	if err := c.guardExternal(context.Background(), "rng"); !errors.Is(err, ErrExternalContainer) {
+		t.Errorf("external: err = %v, want ErrExternalContainer", err)
+	}
+	apps = []ExternalApp{{Project: "other"}}
+	if err := c.guardExternal(context.Background(), "rng"); err != nil {
+		t.Errorf("not external: err = %v", err)
+	}
+}
+
+func TestHostListingNamesTheContainersItCannotDecode(t *testing.T) {
+	c := rangeKeyEngine(t, new([]string))
+	hosts, err := c.InspectHostContainers(context.Background(), func(string, string) bool { return true })
+	var skipped *UndecodableContainersError
+	if !errors.As(err, &skipped) || len(skipped.IDs) != 1 || skipped.IDs[0] != "rng" {
+		t.Fatalf("err = %v, want rng reported", err)
+	}
+	if len(hosts) != 1 || hosts[0].Name != "fine" {
+		t.Fatalf("hosts = %+v", hosts)
+	}
+}

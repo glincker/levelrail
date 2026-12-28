@@ -3,14 +3,15 @@ package build
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"io"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/docker/docker/pkg/stdcopy"
 	bkclient "github.com/moby/buildkit/client"
+	"github.com/moby/moby/api/pkg/stdcopy"
 	grpccodes "google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -21,11 +22,19 @@ type nopWC struct{ bytes.Buffer }
 
 func (*nopWC) Close() error { return nil }
 
+// writeFrame encodes one multiplexed frame the way the engine does: stream, padding, big endian size.
+func writeFrame(w *bytes.Buffer, stream stdcopy.StdType, msg string) {
+	header := [8]byte{byte(stream)}
+	binary.BigEndian.PutUint32(header[4:], uint32(len(msg))) //nolint:gosec // short test strings
+	w.Write(header[:])
+	w.WriteString(msg)
+}
+
 func TestStdioConnDemuxesAndWrites(t *testing.T) {
 	var frames bytes.Buffer
-	_, _ = stdcopy.NewStdWriter(&frames, stdcopy.Stdout).Write([]byte("hello"))
-	_, _ = stdcopy.NewStdWriter(&frames, stdcopy.Stderr).Write([]byte("noise"))
-	_, _ = stdcopy.NewStdWriter(&frames, stdcopy.Stdout).Write([]byte(" world"))
+	writeFrame(&frames, stdcopy.Stdout, "hello")
+	writeFrame(&frames, stdcopy.Stderr, "noise")
+	writeFrame(&frames, stdcopy.Stdout, " world")
 
 	w := &nopWC{}
 	c := newStdioConn(w, &frames)
@@ -100,7 +109,7 @@ func TestMaybeFallbackDecisions(t *testing.T) {
 
 func TestStdioConnSurfacesStderrWhenNoPayload(t *testing.T) {
 	var frames bytes.Buffer
-	_, _ = stdcopy.NewStdWriter(&frames, stdcopy.Stderr).Write([]byte("exec: buildctl: not found"))
+	writeFrame(&frames, stdcopy.Stderr, "exec: buildctl: not found")
 	c := newStdioConn(&nopWC{}, &frames)
 	_, err := io.ReadAll(c)
 	if err == nil || !strings.Contains(err.Error(), "buildctl: not found") {

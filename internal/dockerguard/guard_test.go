@@ -3,16 +3,18 @@ package dockerguard
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/events"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/docker"
 )
@@ -36,14 +38,14 @@ func TestGuardStreamsEvents(t *testing.T) {
 	h := startGuard(t, ModeEnforce)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	msgs, errs := h.sdk(t).Events(ctx, events.ListOptions{})
+	stream := h.sdk(t).Events(ctx, dockerclient.EventsListOptions{})
 	for i := 0; i < 3; i++ {
 		select {
-		case m := <-msgs:
+		case m := <-stream.Messages:
 			if m.Action != "start" {
 				t.Fatalf("event %d action = %q", i, m.Action)
 			}
-		case err := <-errs:
+		case err := <-stream.Err:
 			t.Fatalf("events stream failed: %v", err)
 		case <-ctx.Done():
 			t.Fatalf("only %d of 3 events arrived through the guard", i)
@@ -55,7 +57,7 @@ func TestGuardLogsFollowFlushesBeforeStreamEnds(t *testing.T) {
 	h := startGuard(t, ModeEnforce)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	rc, err := h.sdk(t).ContainerLogs(ctx, "c1", container.LogsOptions{ShowStdout: true, Follow: true})
+	rc, err := h.sdk(t).ContainerLogs(ctx, "c1", dockerclient.ContainerLogsOptions{ShowStdout: true, Follow: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,11 +79,11 @@ func TestGuardExecHijack(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	cli := h.sdk(t)
-	created, err := cli.ContainerExecCreate(ctx, "c1", container.ExecOptions{Cmd: []string{"cat"}, AttachStdin: true, AttachStdout: true})
+	created, err := cli.ExecCreate(ctx, "c1", dockerclient.ExecCreateOptions{Cmd: []string{"cat"}, AttachStdin: true, AttachStdout: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp, err := cli.ContainerExecAttach(ctx, created.ID, container.ExecAttachOptions{})
+	resp, err := cli.ExecAttach(ctx, created.ID, dockerclient.ExecAttachOptions{})
 	if err != nil {
 		t.Fatalf("exec attach through guard: %v", err)
 	}
@@ -97,8 +99,10 @@ func TestGuardExecHijack(t *testing.T) {
 
 func TestGuardEnforceDeniesPrivilegedCreate(t *testing.T) {
 	h := startGuard(t, ModeEnforce)
-	_, err := h.sdk(t).ContainerCreate(context.Background(), &container.Config{Image: "alpine", Env: []string{"SECRET=hunter2"}},
-		&container.HostConfig{Privileged: true}, nil, nil, "evil")
+	_, err := h.sdk(t).ContainerCreate(context.Background(), dockerclient.ContainerCreateOptions{
+		Config:     &container.Config{Image: "alpine", Env: []string{"SECRET=hunter2"}},
+		HostConfig: &container.HostConfig{Privileged: true}, Name: "evil",
+	})
 	if err == nil || !strings.Contains(err.Error(), RulePrivileged) {
 		t.Fatalf("want denial naming %s, got %v", RulePrivileged, err)
 	}
@@ -122,7 +126,7 @@ func TestGuardAuditForwardsAndDedups(t *testing.T) {
 	h := startGuard(t, ModeAudit)
 	cli := h.sdk(t)
 	for i := 0; i < 2; i++ {
-		if _, err := cli.ContainerCreate(context.Background(), &container.Config{Image: "alpine"}, &container.HostConfig{Privileged: true}, nil, nil, ""); err != nil {
+		if _, err := cli.ContainerCreate(context.Background(), dockerclient.ContainerCreateOptions{Config: &container.Config{Image: "alpine"}, HostConfig: &container.HostConfig{Privileged: true}}); err != nil {
 			t.Fatalf("audit mode must forward, got %v", err)
 		}
 	}
@@ -324,5 +328,34 @@ func TestGuardConcurrentMixedTraffic(t *testing.T) {
 	h.server.Guard.SetMode(ModeAudit)
 	if snap := h.server.Guard.Stats().Snapshot(); len(snap) != 1 || snap[0].Denied != 20 {
 		t.Fatalf("stats = %+v, want 20 privileged denials", snap)
+	}
+}
+
+func TestStringFormFieldsAreNormalizedAndStillChecked(t *testing.T) {
+	g := startGuard(t, ModeEnforce).server.Guard
+	out, vs := g.validateBody(bodyContainerCreate, []byte(`{"Image":"alpine","cmd":"date","Entrypoint":"/init","HostConfig":{"CapAdd":"CHOWN","CapDrop":"ALL","Memory":7}}`), "ok")
+	if len(vs) != 0 {
+		t.Fatalf("violations = %v", vs)
+	}
+	var got container.CreateRequest
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatalf("forwarded body is not in list form: %v", err)
+	}
+	hc := got.HostConfig
+	if !slices.Equal(got.Cmd, []string{"date"}) || !slices.Equal(got.Entrypoint, []string{"/init"}) || !slices.Equal(hc.CapAdd, []string{"CHOWN"}) || !slices.Equal(hc.CapDrop, []string{"ALL"}) || hc.Memory != 7 {
+		t.Fatalf("forwarded = %s", out)
+	}
+	for _, body := range []string{
+		`{"Image":"x","HostConfig":{"CapAdd":"SYS_ADMIN"}}`,
+		`{"Image":"x","hostconfig":{"capadd":"ALL"}}`,
+		`{"Image":"x","HostConfig":{"CapAdd":[]},"HostConfig":{"capAdd":"SYS_ADMIN"}}`,
+		`{"Image":"x","HostConfig":{"CapAdd":["SYS_ADMIN"]}}`,
+	} {
+		if _, vs := g.validateBody(bodyContainerCreate, []byte(body), "evil"); len(vs) == 0 || vs[0].Rule != RuleCapAdd {
+			t.Errorf("%s: violations = %v, want %s", body, vs, RuleCapAdd)
+		}
+	}
+	if _, vs := g.validateBody(bodyContainerCreate, []byte(`{"Image":"x","HostConfig":{"CapAdd":7}}`), "bad"); len(vs) == 0 || vs[0].Rule != RuleBodyInvalid {
+		t.Errorf("a number was accepted: %v", vs)
 	}
 }

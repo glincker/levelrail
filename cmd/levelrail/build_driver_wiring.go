@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/build"
@@ -32,7 +32,7 @@ func newLocalBuildEngine(ctx context.Context, logger *slog.Logger, db *store.DB,
 	selected := settings.String(ctx, api.KeyBuildDriver)
 	if selected == api.BuildDriverKo {
 		pingCtx, cancel := context.WithTimeout(ctx, dockerPingTimeout)
-		_, pingErr := docker.Ping(pingCtx)
+		_, pingErr := docker.Ping(pingCtx, dockerclient.PingOptions{})
 		cancel()
 		d, err := kodriver.New(ctx, kodriver.Config{DockerDaemon: pingErr == nil})
 		if err != nil {
@@ -43,7 +43,7 @@ func newLocalBuildEngine(ctx context.Context, logger *slog.Logger, db *store.DB,
 	}
 	if selected == api.BuildDriverBuildah {
 		pingCtx, cancel := context.WithTimeout(ctx, dockerPingTimeout)
-		_, pingErr := docker.Ping(pingCtx)
+		_, pingErr := docker.Ping(pingCtx, dockerclient.PingOptions{})
 		cancel()
 		d, err := buildahdriver.New(ctx, buildahdriver.Config{DockerDaemon: pingErr == nil})
 		if err != nil {

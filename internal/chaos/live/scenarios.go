@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	dockerclient "github.com/docker/docker/client"
-	"github.com/docker/docker/pkg/stdcopy"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/bench"
@@ -67,13 +67,13 @@ func Run(ctx context.Context, name, hardwareNote string) (res chaos.Result) {
 // Hardware describes this machine and Docker, plus any caller note.
 func Hardware(ctx context.Context, note string) string {
 	parts := []string{fmt.Sprintf("%s/%s, %d CPUs", runtime.GOOS, runtime.GOARCH, runtime.NumCPU())}
-	if cli, err := dockerclient.NewClientWithOpts(dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation()); err == nil {
+	if cli, err := dockerclient.New(dockerclient.FromEnv); err == nil {
 		defer func() { _ = cli.Close() }()
-		if v, err := cli.ServerVersion(ctx); err == nil {
+		if v, err := cli.ServerVersion(ctx, dockerclient.ServerVersionOptions{}); err == nil {
 			parts = append(parts, "Docker "+v.Version)
 		}
-		if info, err := cli.Info(ctx); err == nil {
-			parts = append(parts, fmt.Sprintf("%d GiB RAM visible to Docker", info.MemTotal>>30))
+		if info, err := cli.Info(ctx, dockerclient.InfoOptions{}); err == nil {
+			parts = append(parts, fmt.Sprintf("%d GiB RAM visible to Docker", info.Info.MemTotal>>30))
 		}
 	}
 	if note != "" {
@@ -115,7 +115,8 @@ func killContainer(ctx context.Context, res *chaos.Result) error {
 	oldID := before[0].ID
 
 	ev := &bench.Event{Name: "kill-container", At: 5 * time.Second, Fire: func(c context.Context) error {
-		return s.cli.ContainerKill(c, oldID, "KILL")
+		_, err := s.cli.ContainerKill(c, oldID, dockerclient.ContainerKillOptions{Signal: "KILL"})
+		return err
 	}}
 	r, err := bench.Run(ctx, s.Client(), bench.Config{URL: s.URL(), Rate: loadRate, Duration: 30 * time.Second, Timeout: 3 * time.Second}, ev)
 	if err != nil {
@@ -313,7 +314,7 @@ func (d diskSamples) QueryMetrics(_ context.Context, _, metric string, from, _ t
 }
 
 func diskPressure(ctx context.Context, res *chaos.Result) error {
-	cli, err := dockerclient.NewClientWithOpts(dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation())
+	cli, err := dockerclient.New(dockerclient.FromEnv)
 	if err != nil {
 		return err
 	}
@@ -349,30 +350,34 @@ func diskPressure(ctx context.Context, res *chaos.Result) error {
 func scratchUsage(ctx context.Context, cli *dockerclient.Client, name, fill string) ([2]float64, error) {
 	var zero [2]float64
 	cmd := fill + `; df -Pk /scratch | awk 'NR==2{print $3, $2}'`
-	created, err := cli.ContainerCreate(ctx, &container.Config{
-		Image: BaseImage, Cmd: []string{"sh", "-c", cmd}, Labels: map[string]string{"levelrail.chaos": name},
-	}, &container.HostConfig{
-		Tmpfs: map[string]string{"/scratch": "size=10m"}, NetworkMode: "none",
-		Resources: container.Resources{Memory: 64 << 20},
-	}, nil, nil, name)
+	created, err := cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{
+		Config: &container.Config{
+			Image: BaseImage, Cmd: []string{"sh", "-c", cmd}, Labels: map[string]string{"levelrail.chaos": name},
+		},
+		HostConfig: &container.HostConfig{
+			Tmpfs: map[string]string{"/scratch": "size=10m"}, NetworkMode: "none",
+			Resources: container.Resources{Memory: 64 << 20},
+		},
+		Name: name,
+	})
 	if err != nil {
 		return zero, fmt.Errorf("create scratch container: %w", err)
 	}
 	defer func() {
-		_ = cli.ContainerRemove(context.Background(), created.ID, container.RemoveOptions{Force: true})
+		_, _ = cli.ContainerRemove(context.Background(), created.ID, dockerclient.ContainerRemoveOptions{Force: true})
 	}()
-	if err := cli.ContainerStart(ctx, created.ID, container.StartOptions{}); err != nil {
+	if _, err := cli.ContainerStart(ctx, created.ID, dockerclient.ContainerStartOptions{}); err != nil {
 		return zero, fmt.Errorf("start scratch container: %w", err)
 	}
-	waitC, errC := cli.ContainerWait(ctx, created.ID, container.WaitConditionNotRunning)
+	wait := cli.ContainerWait(ctx, created.ID, dockerclient.ContainerWaitOptions{Condition: container.WaitConditionNotRunning})
 	select {
-	case <-waitC:
-	case err := <-errC:
+	case <-wait.Result:
+	case err := <-wait.Error:
 		return zero, err
 	case <-time.After(60 * time.Second):
 		return zero, fmt.Errorf("scratch container did not finish")
 	}
-	logs, err := cli.ContainerLogs(ctx, created.ID, container.LogsOptions{ShowStdout: true})
+	logs, err := cli.ContainerLogs(ctx, created.ID, dockerclient.ContainerLogsOptions{ShowStdout: true})
 	if err != nil {
 		return zero, err
 	}

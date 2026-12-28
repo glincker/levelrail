@@ -1,16 +1,18 @@
 package docker
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
 )
 
 const selfID = "0123456789ab0123456789ab0123456789ab0123456789ab0123456789ab0123"
@@ -62,7 +64,7 @@ func TestReplacementKeepsLiveSettingsAndDropsOldImageDefaults(t *testing.T) {
 	}
 	primary, extra := s.networks()
 	ep := primary["srv_default"]
-	if ep == nil || !slices.Equal(ep.Aliases, []string{"levelrail"}) || ep.IPAMConfig.IPv4Address != "10.1.0.9" || ep.IPAddress != "" {
+	if ep == nil || !slices.Equal(ep.Aliases, []string{"levelrail"}) || addrString(ep.IPAMConfig.IPv4Address) != "10.1.0.9" || ep.IPAddress.IsValid() {
 		t.Errorf("primary = %+v", ep)
 	}
 	if len(primary) != 1 || len(extra) != 1 || extra["proxy"] == nil {
@@ -152,5 +154,38 @@ func TestSelfManagerHostAndBlockerCode(t *testing.T) {
 	}
 	if code, why := s.Blocker("/elsewhere"); code != "data_not_on_volume" || why == "" {
 		t.Fatalf("code = %q why = %q", code, why)
+	}
+}
+
+func TestReplacementKeepsAFixedMACAddress(t *testing.T) {
+	const mac = "02:42:ac:11:00:09"
+	for name, tt := range map[string]struct{ api, legacy, want string }{
+		"current engine":        {"1.52", `{"Id":"` + selfID + `","Config":{"MacAddress":"` + mac + `"}}`, mac},
+		"no fixed address":      {"1.52", `{"Id":"` + selfID + `","Config":{}}`, ""},
+		"no per network option": {"1.43", `{"Id":"` + selfID + `","Config":{"MacAddress":"` + mac + `"}}`, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var logs bytes.Buffer
+			was := slog.Default()
+			slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+			t.Cleanup(func() { slog.SetDefault(was) })
+			t.Setenv("DOCKER_API_VERSION", tt.api)
+			c := fakeDockerClient(t, func(w http.ResponseWriter, r *http.Request) {
+				if !strings.HasPrefix(r.URL.Path, "/v"+min(tt.api, legacyAPI)+"/") {
+					t.Errorf("read at %s", r.URL.Path)
+				}
+				_, _ = w.Write([]byte(tt.legacy))
+			})
+			s := selfFixture(t, "")
+			s.mac = c.fixedMAC(context.Background(), selfID)
+			primary, _ := s.networks()
+			s.placeMAC(primary, c.cli.ClientVersion())
+			if got := primary["srv_default"].MacAddress.String(); got != tt.want {
+				t.Errorf("mac = %q, want %q", got, tt.want)
+			}
+			if lost := tt.want == "" && strings.Contains(tt.legacy, mac); lost != strings.Contains(logs.String(), "loses its fixed MAC") {
+				t.Errorf("logs = %s", logs.String())
+			}
+		})
 	}
 }

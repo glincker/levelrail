@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/hubs"
@@ -136,6 +136,7 @@ func classifyCause(err error) *typedError {
 			&errorFix{ID: "disk.reclaim", Label: "Free up disk space"})
 	case errors.Is(err, docker.ErrDaemonUnresponsive) || dockerclient.IsErrConnectionFailed(err) ||
 		strings.Contains(text, "docker-guard.sock") || strings.Contains(text, "upstream docker daemon unreachable") || strings.Contains(text, "cannot connect to the docker daemon") ||
+		strings.Contains(text, "failed to connect to the docker api") ||
 		isDockerSocketDialError(text):
 		msg := dockerUnavailableMessage + " Fix: start Docker and check the socket path (" + dockerSocketHint() + ")."
 		return mk(http.StatusServiceUnavailable, errCodeDockerUnavailable, msg,

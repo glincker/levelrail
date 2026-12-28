@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	dockertypes "github.com/docker/docker/api/types"
-	"github.com/docker/docker/api/types/build"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/api/types/volume"
+	"github.com/moby/moby/api/types/build"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/image"
+	"github.com/moby/moby/api/types/volume"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // anonID64 is a well-formed Docker anonymous-volume ID shape: exactly
@@ -147,25 +147,25 @@ func TestAggregateDiskUsage(t *testing.T) {
 	unusedTagged := int64(500)
 	dangling := int64(300)
 
-	du := dockertypes.DiskUsage{
-		Images: []*image.Summary{
+	du := dockerclient.DiskUsageResult{
+		Images: dockerclient.ImagesDiskUsage{Items: []image.Summary{
 			{ID: "used", Size: 1000, Containers: 1},
 			{ID: "unused-tagged", Size: unusedTagged, Containers: 0, RepoTags: []string{"app:old"}},
 			{ID: "dangling", Size: dangling, Containers: 0, RepoTags: nil},
-		},
-		Containers: []*container.Summary{
+		}},
+		Containers: dockerclient.ContainersDiskUsage{Items: []container.Summary{
 			{ID: "running", SizeRw: 10, State: "running"},
 			{ID: "stopped", SizeRw: 20, State: "exited"},
-		},
-		Volumes: []*volume.Volume{
+		}},
+		Volumes: dockerclient.VolumesDiskUsage{Items: []volume.Volume{
 			{Name: "db-main-data", UsageData: &volume.UsageData{RefCount: 1, Size: 100}},
 			{Name: "anon-unused", UsageData: &volume.UsageData{RefCount: 0, Size: 50}},
 			{Name: "no-usage-data-reported"}, // UsageData nil: driver doesn't report size
-		},
-		BuildCache: []*build.CacheRecord{
+		}},
+		BuildCache: dockerclient.BuildCacheDiskUsage{Items: []build.CacheRecord{
 			{ID: "active", Size: 7, InUse: true},
 			{ID: "idle", Size: 3, InUse: false},
-		},
+		}},
 	}
 	_ = used
 
@@ -201,7 +201,7 @@ func TestAggregateDiskUsage(t *testing.T) {
 }
 
 func TestAggregateDiskUsage_Empty(t *testing.T) {
-	got := aggregateDiskUsage(dockertypes.DiskUsage{})
+	got := aggregateDiskUsage(dockerclient.DiskUsageResult{})
 	want := DiskUsage{}
 	if got != want {
 		t.Errorf("aggregateDiskUsage(empty) = %+v, want zero value", got)

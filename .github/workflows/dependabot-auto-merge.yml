@@ -12,6 +12,8 @@ concurrency:
   group: dependabot-auto-merge-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
   auto-merge:
     runs-on: ubuntu-latest

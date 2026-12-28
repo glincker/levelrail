@@ -165,6 +165,8 @@ func TestProfileGuardGrantHardening(t *testing.T) {
 	}{
 		{"own name and network", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog"},"NetworkingConfig":{"EndpointsConfig":{"lr-app-blog":{}}}}`, 200},
 		{"tmpfs mount", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog","Mounts":[{"Type":"tmpfs","Target":"/t"}]}}`, 200},
+		{"string command", named, `{"Image":"x","Cmd":"date","HostConfig":{"NetworkMode":"lr-app-blog"}}`, 200},
+		{"string forbidden capability", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog","CapAdd":"SYS_ADMIN"}}`, 403},
 		{"squatted name", "/containers/create?name=levelrail-web", `{"Image":"x"}`, 403},
 		{"no name", "/containers/create", `{"Image":"x"}`, 403},
 		{"two names", "/containers/create?name=blog-dapi-a&name=web", `{"Image":"x"}`, 403},

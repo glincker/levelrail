@@ -1,13 +1,14 @@
 package docker
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ImageLoader loads a `docker save` tar stream into the node's image store.
@@ -22,8 +23,15 @@ func (c *Client) LoadImage(ctx context.Context, r io.Reader) error {
 	if err != nil {
 		return fmt.Errorf("docker: load image: %w", err)
 	}
-	defer func() { _ = resp.Body.Close() }()
-	return readLoadResponse(resp.Body, resp.JSON)
+	defer func() { _ = resp.Close() }()
+	body := bufio.NewReader(resp)
+	return readLoadResponse(body, startsWithJSON(body))
+}
+
+// startsWithJSON tells the engine's JSON progress from a plain text reply without consuming it.
+func startsWithJSON(r *bufio.Reader) bool {
+	b, err := r.Peek(1)
+	return err == nil && b[0] == '{'
 }
 
 func readLoadResponse(body io.Reader, isJSON bool) error {

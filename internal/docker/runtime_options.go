@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
 )
 
 // applyRuntimeOptions maps the allowlisted spec fields onto hostConfig after
@@ -56,7 +56,7 @@ func (c *Client) configuredStopTimeout(ctx context.Context, id string, grace tim
 	if grace <= 0 {
 		return grace
 	}
-	info, err := c.cli.ContainerInspect(ctx, id)
+	info, err := c.containerInspect(ctx, id)
 	if err != nil || info.Config == nil {
 		return grace
 	}

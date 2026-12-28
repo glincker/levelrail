@@ -4,16 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log/slog"
-	"net/http"
 	"sort"
-	"strings"
 	"time"
 
-	dockertypes "github.com/docker/docker/api/types"
-	"github.com/docker/docker/api/types/build"
-	"github.com/docker/docker/api/types/filters"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // BuildCacheRecord is one BuildKit cache record with the fields the build center shows.
@@ -42,16 +37,13 @@ type BuildCacheAdmin interface {
 // BuildCacheRecords lists every cache record in the daemon's BuildKit instance, largest first.
 func (c *Client) BuildCacheRecords(ctx context.Context) ([]BuildCacheRecord, error) {
 	// Ask for the build cache only: a full report also sizes every volume and container.
-	du, err := c.cli.DiskUsage(ctx, dockertypes.DiskUsageOptions{Types: []dockertypes.DiskUsageObject{dockertypes.BuildCacheObject}})
+	du, err := c.cli.DiskUsage(ctx, dockerclient.DiskUsageOptions{BuildCache: true, Verbose: true})
 	if err != nil {
 		return nil, fmt.Errorf("docker: build cache records: %w", err)
 	}
 	parents := c.rawBuildCacheParents(ctx)
-	out := make([]BuildCacheRecord, 0, len(du.BuildCache))
-	for _, r := range du.BuildCache {
-		if r == nil {
-			continue
-		}
+	out := make([]BuildCacheRecord, 0, len(du.BuildCache.Items))
+	for _, r := range du.BuildCache.Items {
 		rec := BuildCacheRecord{
 			ID: r.ID, Type: r.Type, Description: r.Description, SizeBytes: r.Size,
 			InUse: r.InUse, Shared: r.Shared, UsageCount: r.UsageCount, CreatedAt: r.CreatedAt,
@@ -101,29 +93,8 @@ func parseBuildCacheParents(body []byte) (map[string][]string, error) {
 // rawBuildCacheParents fetches the build cache report again as raw JSON; on any
 // failure it returns nil and parents stay unknown, so nothing is excluded from the plan.
 func (c *Client) rawBuildCacheParents(ctx context.Context) map[string][]string {
-	hc := c.cli.HTTPClient()
-	base := c.cli.DaemonHost()
-	switch {
-	case strings.HasPrefix(base, "tcp://"):
-		scheme := "http://"
-		if t, ok := hc.Transport.(*http.Transport); ok && t.TLSClientConfig != nil {
-			scheme = "https://"
-		}
-		base = scheme + strings.TrimPrefix(base, "tcp://")
-	default:
-		base = "http://docker"
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/v"+c.cli.ClientVersion()+"/system/df?type=build-cache", nil)
+	body, err := c.legacyGet(ctx, "/system/df?type=build-cache")
 	if err != nil {
-		return nil
-	}
-	resp, err := hc.Do(req)
-	if err != nil {
-		return nil
-	}
-	defer func() { _ = resp.Body.Close() }()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
-	if err != nil || resp.StatusCode != http.StatusOK {
 		return nil
 	}
 	m, err := parseBuildCacheParents(body)
@@ -136,17 +107,14 @@ func (c *Client) rawBuildCacheParents(ctx context.Context) map[string][]string {
 // PruneBuildCacheOlderThan removes cache records unused for olderThan; records an
 // in-flight build holds are never touched.
 func (c *Client) PruneBuildCacheOlderThan(ctx context.Context, olderThan time.Duration) (PruneBuildCacheResult, error) {
-	report, err := c.cli.BuildCachePrune(ctx, build.CachePruneOptions{
+	pruned, err := c.cli.BuildCachePrune(ctx, dockerclient.BuildCachePruneOptions{
 		All:     true,
-		Filters: filters.NewArgs(filters.Arg("until", olderThan.String())),
+		Filters: make(dockerclient.Filters).Add("until", olderThan.String()),
 	})
 	if err != nil {
 		return PruneBuildCacheResult{}, fmt.Errorf("docker: prune build cache: %w", err)
 	}
-	res := PruneBuildCacheResult{}
-	if report != nil {
-		res = PruneBuildCacheResult{Removed: report.CachesDeleted, ReclaimedBytes: report.SpaceReclaimed}
-	}
+	res := PruneBuildCacheResult{Removed: pruned.Report.CachesDeleted, ReclaimedBytes: pruned.Report.SpaceReclaimed}
 	if extra, err := c.extraPrune(ctx, olderThan); err == nil {
 		res.Removed = append(res.Removed, extra.Removed...)
 		res.ReclaimedBytes += extra.ReclaimedBytes

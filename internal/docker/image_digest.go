@@ -8,9 +8,11 @@ import (
 
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/distribution/reference"
-	"github.com/docker/docker/api/types/registry"
 
 	"github.com/glincker/levelrail/internal/registrypin"
+
+	"github.com/moby/moby/api/pkg/authconfig"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ImageSource says where ResolveImage got an image's content identity.
@@ -101,7 +103,7 @@ func (c *Client) ResolveImage(ctx context.Context, ref string, auth *RegistryAut
 
 	encoded := ""
 	if auth != nil {
-		encoded, err = registry.EncodeAuthConfig(auth.authConfig())
+		encoded, err = authconfig.Encode(auth.authConfig())
 		if err != nil {
 			return ResolvedImage{}, fmt.Errorf("docker: resolve image %q: encode auth: %w", ref, err)
 		}
@@ -110,12 +112,12 @@ func (c *Client) ResolveImage(ctx context.Context, ref string, auth *RegistryAut
 	if mirrored {
 		encoded = ""
 		if a := mirrorAuth(ctx, from); a != nil {
-			if encoded, err = registry.EncodeAuthConfig(a.authConfig()); err != nil {
+			if encoded, err = authconfig.Encode(a.authConfig()); err != nil {
 				return ResolvedImage{}, fmt.Errorf("docker: resolve image %q: encode auth: %w", ref, err)
 			}
 		}
 	}
-	info, regErr := c.cli.DistributionInspect(ctx, from, encoded)
+	info, regErr := c.cli.DistributionInspect(ctx, from, dockerclient.DistributionInspectOptions{EncodedRegistryAuth: encoded})
 	if regErr == nil && info.Descriptor.Digest != "" {
 		d := info.Descriptor.Digest.String()
 		return ResolvedImage{Ref: PinImageRef(ref, d), Digest: d, Source: ImageSourceRegistry}, nil
@@ -270,7 +272,7 @@ func (c *Client) InspectImageConfig(ctx context.Context, ref string) (env, histo
 	if err != nil {
 		return nil, nil, false, fmt.Errorf("docker: image history %q: %w", ref, err)
 	}
-	for _, it := range items {
+	for _, it := range items.Items {
 		history = append(history, it.CreatedBy)
 	}
 	return env, history, true, nil

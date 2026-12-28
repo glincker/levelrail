@@ -18,8 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/docker/docker/api/types/image"
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploysafety"
@@ -76,12 +75,12 @@ type Stack struct {
 
 // Available reports why the scenarios cannot run here, or nil when Docker and the base image are present.
 func Available(ctx context.Context) error {
-	cli, err := dockerclient.NewClientWithOpts(dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation())
+	cli, err := dockerclient.New(dockerclient.FromEnv)
 	if err != nil {
 		return fmt.Errorf("docker client: %w", err)
 	}
 	defer func() { _ = cli.Close() }()
-	if _, err := cli.Ping(ctx); err != nil {
+	if _, err := cli.Ping(ctx, dockerclient.PingOptions{}); err != nil {
 		return fmt.Errorf("docker daemon not reachable: %w", err)
 	}
 	if _, err := cli.ImageInspect(ctx, BaseImage); err != nil {
@@ -95,7 +94,7 @@ func NewStack(ctx context.Context, withProxy bool) (*Stack, error) {
 	var b [3]byte
 	_, _ = rand.Read(b[:])
 	prefix := "lrchaos-" + hex.EncodeToString(b[:])
-	cli, err := dockerclient.NewClientWithOpts(dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation())
+	cli, err := dockerclient.New(dockerclient.FromEnv)
 	if err != nil {
 		return nil, fmt.Errorf("docker client: %w", err)
 	}
@@ -125,7 +124,7 @@ func NewStack(ctx context.Context, withProxy bool) (*Stack, error) {
 		return nil, fmt.Errorf("open store: %w", err)
 	}
 	for _, v := range []string{"v1", "v2"} {
-		if err := cli.ImageTag(ctx, BaseImage, s.repo()+":"+v); err != nil {
+		if _, err := cli.ImageTag(ctx, dockerclient.ImageTagOptions{Source: BaseImage, Target: s.repo() + ":" + v}); err != nil {
 			s.Close()
 			return nil, fmt.Errorf("tag %s: %w", v, err)
 		}
@@ -321,11 +320,11 @@ func (s *Stack) Close() {
 		s.removeContainers(cctx)
 	}
 	if s.cli != nil {
-		images, _ := s.cli.ImageList(cctx, image.ListOptions{})
-		for _, img := range images {
+		images, _ := s.cli.ImageList(cctx, dockerclient.ImageListOptions{})
+		for _, img := range images.Items {
 			for _, tag := range img.RepoTags {
 				if strings.HasPrefix(tag, s.Prefix) {
-					_, _ = s.cli.ImageRemove(cctx, tag, image.RemoveOptions{})
+					_, _ = s.cli.ImageRemove(cctx, tag, dockerclient.ImageRemoveOptions{})
 				}
 			}
 		}

@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strconv"
 
-	"github.com/docker/docker/api/types/mount"
+	"github.com/moby/moby/api/types/mount"
 )
 
 // anonymousVolumeName is the random name Docker gives a volume nobody named.
@@ -28,7 +28,7 @@ type LogRotationInspector interface {
 
 // InspectLogRotation implements LogRotationInspector with one container inspect.
 func (c *Client) InspectLogRotation(ctx context.Context, id string) (LogRotationInfo, error) {
-	resp, err := c.cli.ContainerInspect(ctx, id)
+	resp, err := c.containerInspect(ctx, id)
 	if err != nil {
 		return LogRotationInfo{}, fmt.Errorf("docker: inspect container %q: %w", id, err)
 	}

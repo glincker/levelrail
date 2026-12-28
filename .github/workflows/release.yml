@@ -34,6 +34,9 @@ env:
   # version, so the image build-arg gets a distinct value for that case.
   IMAGE_VERSION: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || format('main-{0}', github.sha) }}
 
+permissions:
+  contents: read
+
 jobs:
   # Decides which optional channels have anything new to ship. It fails open:
   # a missing script, a lookup error or a failed job all mean publish.
@@ -1619,7 +1622,7 @@ jobs:
           rm -rf sdk-build dist
           cp -r sdk/python sdk-build
           sed -i "s/^version = .*/version = \"${RELEASE_TAG#v}\"/" sdk-build/pyproject.toml
-          python -m pip install build==1.2.2.post1
+          python -m pip install --require-hashes -r .github/requirements/pypi-build.txt
           python -m build --outdir dist sdk-build
 
       - name: Publish with trusted publishing
@@ -1807,7 +1810,7 @@ jobs:
           CLOUDSMITH_API_KEY: ${{ secrets.CLOUDSMITH_API_KEY }}
         run: |
           set -euo pipefail
-          python -m pip install cloudsmith-cli==1.32.0
+          python -m pip install --require-hashes -r .github/requirements/cloudsmith.txt
           for f in packages/*.deb; do
             cloudsmith push deb "${CLOUDSMITH_REPO}/any-distro/any-version" "$f" --republish
           done

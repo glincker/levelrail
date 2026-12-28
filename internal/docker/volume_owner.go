@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/mount"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/registrypin"
 )
@@ -111,7 +111,7 @@ func dirWritableBy(uid, gid, ownerUID, ownerGID int, mode int64) bool {
 // volumeManaged reports whether Levelrail created the volume for this app; an
 // unreadable, unlabelled or other-app volume is left alone.
 func (c *Client) volumeManaged(ctx context.Context, name, app string) bool {
-	v, err := c.cli.VolumeInspect(ctx, name)
+	v, err := c.volumeInspect(ctx, name)
 	if err != nil || app == "" {
 		return false
 	}
@@ -123,7 +123,7 @@ func (c *Client) volumeManaged(ctx context.Context, name, app string) bool {
 type containerWho struct{ app, user string }
 
 func (c *Client) containerIdentity(ctx context.Context, id string) (containerWho, error) {
-	ins, err := c.cli.ContainerInspect(ctx, id)
+	ins, err := c.containerInspect(ctx, id)
 	if err != nil {
 		return containerWho{}, fmt.Errorf("inspect container %s: %w", id, err)
 	}
@@ -137,9 +137,9 @@ func (c *Client) containerIdentity(ctx context.Context, id string) (containerWho
 // the volume as a different app or user. A stopped container cannot lose access,
 // so the old container a redeploy replaces never blocks. A lookup error counts as shared.
 func (c *Client) volumeSharedByOthers(ctx context.Context, name, selfID string, self containerWho) bool {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("volume", name)
-	list, err := c.cli.ContainerList(ctx, container.ListOptions{All: true, Filters: f})
+	list, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true, Filters: f})
 	if err != nil {
 		return true
 	}
@@ -248,12 +248,12 @@ func lookupGroup(groups []byte, name string) (gid int, found bool) {
 }
 
 func (c *Client) readContainerFile(ctx context.Context, containerID, path string) ([]byte, error) {
-	rc, _, err := c.cli.CopyFromContainer(ctx, containerID, path)
+	res, err := c.cli.CopyFromContainer(ctx, containerID, dockerclient.CopyFromContainerOptions{SourcePath: path})
 	if err != nil {
 		return nil, fmt.Errorf("copy %s from container: %w", path, err)
 	}
-	defer func() { _ = rc.Close() }()
-	tr := tar.NewReader(rc)
+	defer func() { _ = res.Content.Close() }()
+	tr := tar.NewReader(res.Content)
 	if _, err := tr.Next(); err != nil {
 		return nil, fmt.Errorf("read %s archive: %w", path, err)
 	}
@@ -267,12 +267,12 @@ func (c *Client) readContainerFile(ctx context.Context, containerID, path string
 // volumeRoot reads the mount point's own tar header and whether it holds
 // nothing else; the stream is closed after at most two headers.
 func (c *Client) volumeRoot(ctx context.Context, containerID, dir string) (*tar.Header, bool, error) {
-	rc, _, err := c.cli.CopyFromContainer(ctx, containerID, dir)
+	res, err := c.cli.CopyFromContainer(ctx, containerID, dockerclient.CopyFromContainerOptions{SourcePath: dir})
 	if err != nil {
 		return nil, false, fmt.Errorf("inspect volume dir %s: %w", dir, err)
 	}
-	defer func() { _ = rc.Close() }()
-	tr := tar.NewReader(rc)
+	defer func() { _ = res.Content.Close() }()
+	tr := tar.NewReader(res.Content)
 	root, err := tr.Next()
 	if err != nil {
 		return nil, false, fmt.Errorf("read volume dir %s: %w", dir, err)
@@ -289,26 +289,26 @@ func (c *Client) chownVolume(ctx context.Context, volumeName string, uid, gid in
 	if err := c.ensureImage(ctx, chownHelperImage, nil, false, nil); err != nil {
 		return err
 	}
-	resp, err := c.cli.ContainerCreate(ctx,
-		&container.Config{Image: c.runRef(ctx, chownHelperImage), Cmd: []string{"chown", fmt.Sprintf("%d:%d", uid, gid), "/v"}, Labels: c.withInstanceLabel(nil)},
-		&container.HostConfig{Mounts: []mount.Mount{{Type: mount.TypeVolume, Source: volumeName, Target: "/v"}}},
-		nil, nil, "")
+	resp, err := c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{
+		Config:     &container.Config{Image: c.runRef(ctx, chownHelperImage), Cmd: []string{"chown", fmt.Sprintf("%d:%d", uid, gid), "/v"}, Labels: c.withInstanceLabel(nil)},
+		HostConfig: &container.HostConfig{Mounts: []mount.Mount{{Type: mount.TypeVolume, Source: volumeName, Target: "/v"}}},
+	})
 	if err != nil {
 		return fmt.Errorf("create chown helper for volume %q: %w", volumeName, err)
 	}
 	defer func() {
-		_ = c.cli.ContainerRemove(context.Background(), resp.ID, container.RemoveOptions{Force: true})
+		_, _ = c.cli.ContainerRemove(context.Background(), resp.ID, dockerclient.ContainerRemoveOptions{Force: true})
 	}()
-	if err := c.cli.ContainerStart(ctx, resp.ID, container.StartOptions{}); err != nil {
+	if _, err := c.cli.ContainerStart(ctx, resp.ID, dockerclient.ContainerStartOptions{}); err != nil {
 		return fmt.Errorf("start chown helper for volume %q: %w", volumeName, err)
 	}
-	waitCh, errCh := c.cli.ContainerWait(ctx, resp.ID, container.WaitConditionNotRunning)
+	wait := c.cli.ContainerWait(ctx, resp.ID, dockerclient.ContainerWaitOptions{Condition: container.WaitConditionNotRunning})
 	select {
-	case res := <-waitCh:
+	case res := <-wait.Result:
 		if res.StatusCode != 0 {
 			return fmt.Errorf("chown helper for volume %q exited %d", volumeName, res.StatusCode)
 		}
-	case err := <-errCh:
+	case err := <-wait.Error:
 		return fmt.Errorf("wait for chown helper on volume %q: %w", volumeName, err)
 	}
 	return nil

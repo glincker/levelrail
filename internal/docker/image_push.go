@@ -8,8 +8,9 @@ import (
 	"io"
 	"regexp"
 
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/api/types/registry"
+	"github.com/moby/moby/api/pkg/authconfig"
+	"github.com/moby/moby/api/types/registry"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ImagePusher uploads a local image and returns the manifest digest the registry accepted.
@@ -36,11 +37,11 @@ func (c *Client) PushImage(ctx context.Context, ref string, auth *RegistryAuth) 
 	if auth != nil {
 		cfg = auth.authConfig()
 	}
-	encoded, err := registry.EncodeAuthConfig(cfg)
+	encoded, err := authconfig.Encode(cfg)
 	if err != nil {
 		return "", fmt.Errorf("docker: push image %q: encode auth: %w", ref, err)
 	}
-	rc, err := c.cli.ImagePush(ctx, ref, image.PushOptions{RegistryAuth: encoded})
+	rc, err := c.cli.ImagePush(ctx, ref, dockerclient.ImagePushOptions{RegistryAuth: encoded})
 	if err != nil {
 		return "", fmt.Errorf("docker: push image %q: %w", ref, err)
 	}

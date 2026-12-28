@@ -19,7 +19,7 @@ type EngineResourcesReader interface {
 
 // EngineResources implements EngineResourcesReader from /info.
 func (c *Client) EngineResources(ctx context.Context) (EngineResources, error) {
-	info, err := c.cli.Info(ctx)
+	info, err := c.daemonInfo(ctx)
 	if err != nil {
 		return EngineResources{}, fmt.Errorf("docker: info: %w", err)
 	}

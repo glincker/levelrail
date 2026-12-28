@@ -5,12 +5,11 @@ import (
 	"io"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/api/types/mount"
-	"github.com/docker/docker/api/types/registry"
-	"github.com/docker/docker/api/types/volume"
-	dockerclient "github.com/docker/docker/client"
+	"github.com/moby/moby/api/pkg/authconfig"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
+	"github.com/moby/moby/api/types/registry"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/registrypin"
 )
@@ -21,13 +20,14 @@ type dockerEngine struct{ cli *dockerclient.Client }
 func NewDockerEngine(cli *dockerclient.Client) Engine { return dockerEngine{cli: cli} }
 
 func (d dockerEngine) InspectContainer(ctx context.Context, name string) (*Observed, error) {
-	r, err := d.cli.ContainerInspect(ctx, name)
+	res, err := d.cli.ContainerInspect(ctx, name, dockerclient.ContainerInspectOptions{})
 	if cerrdefs.IsNotFound(err) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	r := res.Container
 	o := &Observed{ID: r.ID}
 	if r.Config != nil {
 		o.Image, o.Labels = r.Config.Image, r.Config.Labels
@@ -56,7 +56,7 @@ func (d dockerEngine) CreateContainer(ctx context.Context, s CreateSpec) (string
 	if s.CPUShares > 0 {
 		hc.CPUShares = s.CPUShares
 	}
-	r, err := d.cli.ContainerCreate(ctx, cfg, hc, nil, nil, s.Name)
+	r, err := d.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{Config: cfg, HostConfig: hc, Name: s.Name})
 	if cerrdefs.IsConflict(err) {
 		return "", ErrConflict
 	}
@@ -64,7 +64,7 @@ func (d dockerEngine) CreateContainer(ctx context.Context, s CreateSpec) (string
 }
 
 func (d dockerEngine) StartContainer(ctx context.Context, id string) error {
-	err := d.cli.ContainerStart(ctx, id, container.StartOptions{})
+	_, err := d.cli.ContainerStart(ctx, id, dockerclient.ContainerStartOptions{})
 	if cerrdefs.IsNotModified(err) {
 		return nil
 	}
@@ -72,7 +72,8 @@ func (d dockerEngine) StartContainer(ctx context.Context, id string) error {
 }
 
 func (d dockerEngine) PutFiles(ctx context.Context, id, dir string, body io.Reader) error {
-	return d.cli.CopyToContainer(ctx, id, dir, body, container.CopyToContainerOptions{})
+	_, err := d.cli.CopyToContainer(ctx, id, dockerclient.CopyToContainerOptions{DestinationPath: dir, Content: body})
+	return err
 }
 
 func (d dockerEngine) HasImage(ctx context.Context, ref string) (bool, error) {
@@ -84,9 +85,9 @@ func (d dockerEngine) HasImage(ctx context.Context, ref string) (bool, error) {
 }
 
 func (d dockerEngine) PullImage(ctx context.Context, ref string) error {
-	opts := image.PullOptions{}
+	opts := dockerclient.ImagePullOptions{}
 	if user, password, ok := registrypin.PlatformCredential(ctx, ref); ok {
-		auth, err := registry.EncodeAuthConfig(registry.AuthConfig{Username: user, Password: password})
+		auth, err := authconfig.Encode(registry.AuthConfig{Username: user, Password: password})
 		if err != nil {
 			return err
 		}
@@ -101,17 +102,17 @@ func (d dockerEngine) PullImage(ctx context.Context, ref string) error {
 }
 
 func (d dockerEngine) InspectVolume(ctx context.Context, name string) (map[string]string, bool, error) {
-	v, err := d.cli.VolumeInspect(ctx, name)
+	v, err := d.cli.VolumeInspect(ctx, name, dockerclient.VolumeInspectOptions{})
 	if cerrdefs.IsNotFound(err) {
 		return nil, false, nil
 	}
 	if err != nil {
 		return nil, false, err
 	}
-	return v.Labels, true, nil
+	return v.Volume.Labels, true, nil
 }
 
 func (d dockerEngine) CreateVolume(ctx context.Context, name string, labels map[string]string) error {
-	_, err := d.cli.VolumeCreate(ctx, volume.CreateOptions{Name: name, Labels: labels})
+	_, err := d.cli.VolumeCreate(ctx, dockerclient.VolumeCreateOptions{Name: name, Labels: labels})
 	return err
 }

@@ -150,7 +150,7 @@ var signatures = []signature{
 		reason:      "docker_daemon_unreachable",
 		matches:     DockerUnreachable,
 		anchor:      "docker",
-		patterns:    []string{"cannot connect to the docker daemon", "the docker daemon is not running"},
+		patterns:    []string{"cannot connect to the docker daemon", "failed to connect to the docker api", "the docker daemon is not running"},
 		confidence:  ConfidenceHigh,
 		explanation: "Docker is not reachable: the control plane cannot reach the Docker daemon, so no container can be listed or started.",
 		suggestion:  "Confirm the Docker daemon is running and reachable on the target node, then retry the deploy.",

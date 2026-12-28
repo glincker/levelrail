@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	dockertypes "github.com/docker/docker/api/types"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // volumeSizeRetryFloor is the first wait after a failed size report; it doubles up to the TTL.
@@ -42,7 +42,7 @@ func (c *Client) volumeSizes(ctx context.Context) map[string]int64 {
 	if ttl > 0 && now.Before(vc.next) {
 		return vc.sizes
 	}
-	du, err := c.cli.DiskUsage(ctx, dockertypes.DiskUsageOptions{Types: []dockertypes.DiskUsageObject{dockertypes.VolumeObject}})
+	du, err := c.cli.DiskUsage(ctx, dockerclient.DiskUsageOptions{Volumes: true, Verbose: true})
 	if err != nil {
 		if ttl <= 0 {
 			return nil
@@ -51,11 +51,9 @@ func (c *Client) volumeSizes(ctx context.Context) map[string]int64 {
 		vc.next = now.Add(vc.retry)
 		return vc.sizes
 	}
-	sizes := make(map[string]int64, len(du.Volumes))
-	for _, v := range du.Volumes {
-		if v != nil {
-			sizes[v.Name] = volumeSize(v)
-		}
+	sizes := make(map[string]int64, len(du.Volumes.Items))
+	for _, v := range du.Volumes.Items {
+		sizes[v.Name] = volumeSize(&v)
 	}
 	vc.sizes, vc.retry, vc.next = sizes, 0, now.Add(ttl)
 	return sizes

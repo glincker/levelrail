@@ -185,7 +185,7 @@ var table = []row{
 		code: CauseDockerUnreachable, title: "Docker is not reachable on this server",
 		textMatch:   func(in Input, lower string) bool { return in.DockerDown != nil && in.DockerDown(lower) },
 		explanation: "Levelrail cannot talk to Docker, so nothing can be listed, started or replaced. Start Docker, then re-check.",
-		patterns:    []string{"cannot connect to the docker daemon", "docker daemon is not running", "connecting to the docker daemon"},
+		patterns:    []string{"cannot connect to the docker daemon", "failed to connect to the docker api", "docker daemon is not running", "connecting to the docker daemon"},
 		actions:     func(Input) []Action { return []Action{recheck()} },
 	},
 	{

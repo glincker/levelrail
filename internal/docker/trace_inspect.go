@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/api/types/events"
-	"github.com/docker/docker/api/types/filters"
+	"github.com/moby/moby/api/types/events"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ImageDetails is what a deploy trace reports about a local image.
@@ -69,7 +69,7 @@ func (c *Client) InspectImageDetails(ctx context.Context, ref string) (*ImageDet
 
 // NodePlatform implements ImageDetailInspector.
 func (c *Client) NodePlatform(ctx context.Context) (NodePlatform, error) {
-	info, err := c.cli.Info(ctx)
+	info, err := c.daemonInfo(ctx)
 	if err != nil {
 		return NodePlatform{}, fmt.Errorf("docker: node info: %w", err)
 	}
@@ -110,10 +110,11 @@ type LifecycleWatcher interface {
 
 // WatchContainer implements LifecycleWatcher.
 func (c *Client) WatchContainer(ctx context.Context, name string) (<-chan LifecycleEvent, <-chan error) {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("type", string(events.ContainerEventType))
 	f.Add("container", name)
-	raw, rawErrs := c.cli.Events(ctx, events.ListOptions{Filters: f, Since: strconv.FormatInt(time.Now().Unix(), 10)})
+	stream := c.cli.Events(ctx, dockerclient.EventsListOptions{Filters: f, Since: strconv.FormatInt(time.Now().Unix(), 10)})
+	raw, rawErrs := stream.Messages, stream.Err
 
 	out := make(chan LifecycleEvent, 32)
 	outErr := make(chan error, 1)

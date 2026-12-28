@@ -6,13 +6,12 @@ import (
 	"regexp"
 	"strings"
 
-	dockertypes "github.com/docker/docker/api/types"
-	"github.com/docker/docker/api/types/build"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/api/types/mount"
-	"github.com/docker/docker/api/types/volume"
+	"github.com/moby/moby/api/types/build"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/image"
+	"github.com/moby/moby/api/types/mount"
+	"github.com/moby/moby/api/types/volume"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // This file adds manual maintenance operations (disk usage reporting
@@ -76,7 +75,7 @@ type DiskUsage struct {
 // See the DiskUsage type's own doc comment for why this is a different
 // number from the control plane's own DataDir usage.
 func (c *Client) DiskUsage(ctx context.Context) (DiskUsage, error) {
-	du, err := c.cli.DiskUsage(ctx, dockertypes.DiskUsageOptions{})
+	du, err := c.cli.DiskUsage(ctx, dockerclient.DiskUsageOptions{Verbose: true})
 	if err != nil {
 		return DiskUsage{}, fmt.Errorf("docker: disk usage: %w", err)
 	}
@@ -84,16 +83,16 @@ func (c *Client) DiskUsage(ctx context.Context) (DiskUsage, error) {
 }
 
 // aggregateDiskUsage is DiskUsage's pure aggregation step, split out so
-// it can be unit tested against a hand-built dockertypes.DiskUsage
+// it can be unit tested against a hand-built DiskUsageResult
 // without a real daemon. The four categories are independent (each
 // sums a different du field into different DiskUsage fields), so each
 // gets its own small helper below rather than one function summing all
 // four in turn.
-func aggregateDiskUsage(du dockertypes.DiskUsage) DiskUsage {
-	imagesTotal, imagesReclaimable := aggregateImagesUsage(du.Images)
-	containersTotal, containersReclaimable := aggregateContainersUsage(du.Containers)
-	volumesTotal, volumesReclaimable := aggregateVolumesUsage(du.Volumes)
-	buildCacheTotal, buildCacheReclaimable := aggregateBuildCacheUsage(du.BuildCache)
+func aggregateDiskUsage(du dockerclient.DiskUsageResult) DiskUsage {
+	imagesTotal, imagesReclaimable := aggregateImagesUsage(du.Images.Items)
+	containersTotal, containersReclaimable := aggregateContainersUsage(du.Containers.Items)
+	volumesTotal, volumesReclaimable := aggregateVolumesUsage(du.Volumes.Items)
+	buildCacheTotal, buildCacheReclaimable := aggregateBuildCacheUsage(du.BuildCache.Items)
 	return DiskUsage{
 		ImagesTotalBytes:           imagesTotal,
 		ImagesReclaimableBytes:     imagesReclaimable,
@@ -106,11 +105,8 @@ func aggregateDiskUsage(du dockertypes.DiskUsage) DiskUsage {
 	}
 }
 
-func aggregateImagesUsage(images []*image.Summary) (total, reclaimable int64) {
+func aggregateImagesUsage(images []image.Summary) (total, reclaimable int64) {
 	for _, img := range images {
-		if img == nil {
-			continue
-		}
 		total += img.Size
 		if img.Containers == 0 {
 			reclaimable += img.Size
@@ -119,9 +115,9 @@ func aggregateImagesUsage(images []*image.Summary) (total, reclaimable int64) {
 	return total, reclaimable
 }
 
-func aggregateContainersUsage(containers []*container.Summary) (total, reclaimable int64) {
+func aggregateContainersUsage(containers []container.Summary) (total, reclaimable int64) {
 	for _, ctr := range containers {
-		if ctr == nil || isHolderSummary(*ctr) {
+		if isHolderSummary(ctr) {
 			continue
 		}
 		total += ctr.SizeRw
@@ -132,9 +128,9 @@ func aggregateContainersUsage(containers []*container.Summary) (total, reclaimab
 	return total, reclaimable
 }
 
-func aggregateVolumesUsage(volumes []*volume.Volume) (total, reclaimable int64) {
+func aggregateVolumesUsage(volumes []volume.Volume) (total, reclaimable int64) {
 	for _, vol := range volumes {
-		size := volumeSize(vol)
+		size := volumeSize(&vol)
 		if size < 0 {
 			continue // "not available" for this volume driver, not zero
 		}
@@ -146,11 +142,8 @@ func aggregateVolumesUsage(volumes []*volume.Volume) (total, reclaimable int64) 
 	return total, reclaimable
 }
 
-func aggregateBuildCacheUsage(records []*build.CacheRecord) (total, reclaimable int64) {
+func aggregateBuildCacheUsage(records []build.CacheRecord) (total, reclaimable int64) {
 	for _, bc := range records {
-		if bc == nil {
-			continue
-		}
 		total += bc.Size
 		if !bc.InUse {
 			reclaimable += bc.Size
@@ -234,7 +227,7 @@ func (c *Client) PruneContainers(ctx context.Context, keep []string) (PruneConta
 	var result PruneContainersResult
 	var firstErr error
 	for _, cs := range summaries {
-		if err := c.cli.ContainerRemove(ctx, cs.ID, container.RemoveOptions{}); err != nil {
+		if _, err := c.cli.ContainerRemove(ctx, cs.ID, dockerclient.ContainerRemoveOptions{}); err != nil {
 			if firstErr == nil {
 				firstErr = fmt.Errorf("remove stopped container %s: %w", containerSummaryName(cs), err)
 			}
@@ -251,11 +244,11 @@ func (c *Client) PruneContainers(ctx context.Context, keep []string) (PruneConta
 // prunableContainers is the one selection both the dry run and the real run
 // use, so the preview can never list a container the run would not remove.
 func (c *Client) prunableContainers(ctx context.Context, keep []string) ([]container.Summary, error) {
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("status", "exited")
 	f.Add("status", "created")
 	c.instanceLabelFilter(f)
-	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true, Size: true, Filters: f})
+	summaries, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true, Size: true, Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list stopped containers: %w", err)
 	}
@@ -327,7 +320,7 @@ func (c *Client) PruneAnonymousVolumes(ctx context.Context) (PruneVolumesResult,
 	var result PruneVolumesResult
 	var firstErr error
 	for _, v := range dangling {
-		if err := c.cli.VolumeRemove(ctx, v.Name, false); err != nil {
+		if _, err := c.cli.VolumeRemove(ctx, v.Name, dockerclient.VolumeRemoveOptions{}); err != nil {
 			if firstErr == nil {
 				firstErr = fmt.Errorf("remove volume %s: %w", v.Name, err)
 			}
@@ -366,15 +359,15 @@ func (c *Client) danglingAnonymousVolumes(ctx context.Context) (ours, unowned []
 	if err != nil {
 		return nil, nil, err
 	}
-	vols, err := c.cli.VolumeList(ctx, volume.ListOptions{})
+	vols, err := c.cli.VolumeList(ctx, dockerclient.VolumeListOptions{})
 	if err != nil {
 		return nil, nil, fmt.Errorf("docker: list volumes: %w", err)
 	}
-	for _, v := range vols.Volumes {
-		if v == nil || !isAnonymousVolumeName(v.Name) || inUse[v.Name] {
+	for _, v := range vols.Items {
+		if !isAnonymousVolumeName(v.Name) || inUse[v.Name] {
 			continue
 		}
-		av := AnonymousVolume{Name: v.Name, SizeBytes: volumeSize(v)}
+		av := AnonymousVolume{Name: v.Name, SizeBytes: volumeSize(&v)}
 		if c.ownsVolume(v.Labels) {
 			ours = append(ours, av)
 		} else {
@@ -391,7 +384,7 @@ func (c *Client) danglingAnonymousVolumes(ctx context.Context) (ours, unowned []
 // whichever unused/dangling accounting the Engine API's own volume
 // endpoints happen to apply server-side.
 func (c *Client) mountedVolumeNames(ctx context.Context) (map[string]bool, error) {
-	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true})
+	summaries, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list containers for volume usage: %w", err)
 	}
@@ -432,14 +425,11 @@ type PruneBuildCacheResult struct {
 // control-plane instance has in flight keeps its cache records InUse
 // regardless of which instance started it.
 func (c *Client) PruneBuildCache(ctx context.Context) (PruneBuildCacheResult, error) {
-	report, err := c.cli.BuildCachePrune(ctx, build.CachePruneOptions{All: false})
+	res, err := c.cli.BuildCachePrune(ctx, dockerclient.BuildCachePruneOptions{All: false})
 	if err != nil {
 		return PruneBuildCacheResult{}, fmt.Errorf("docker: prune build cache: %w", err)
 	}
-	if report == nil {
-		return PruneBuildCacheResult{}, nil
-	}
-	return PruneBuildCacheResult{Removed: report.CachesDeleted, ReclaimedBytes: report.SpaceReclaimed}, nil
+	return PruneBuildCacheResult{Removed: res.Report.CachesDeleted, ReclaimedBytes: res.Report.SpaceReclaimed}, nil
 }
 
 // PruneResult is what one Prune call actually did, returned as a single

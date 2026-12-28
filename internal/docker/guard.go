@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	dockertypes "github.com/docker/docker/api/types"
+	dockerclient "github.com/moby/moby/client"
 )
 
 const (
@@ -66,6 +66,9 @@ type guardTransport struct {
 func (g *guardTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	p := req.URL.Path
 	if strings.HasSuffix(p, "/_ping") {
+		if req.Context().Value(explicitPingKey{}) == nil && g.down() {
+			return nil, ErrDaemonUnresponsive
+		}
 		return g.timed(req, min(g.timeout, defaultBootTimeout))
 	}
 	if strings.HasSuffix(p, "/logs") && isTrue(req.URL.Query().Get("follow")) {
@@ -76,10 +79,21 @@ func (g *guardTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 			return g.base.RoundTrip(req)
 		}
 	}
-	if time.Now().UnixNano() < g.downUntil.Load() {
+	if g.down() {
 		return nil, ErrDaemonUnresponsive
 	}
 	return g.timed(req, g.timeout)
+}
+
+func (g *guardTransport) down() bool { return time.Now().UnixNano() < g.downUntil.Load() }
+
+// explicitPingKey marks a ping that must reach the daemon even while calls fail fast.
+type explicitPingKey struct{}
+
+// withExplicitPing sets a health or boot ping apart from the one the SDK sends by itself
+// under a client-wide lock before every call until the API version is negotiated.
+func withExplicitPing(ctx context.Context) context.Context {
+	return context.WithValue(ctx, explicitPingKey{}, true)
 }
 
 func (g *guardTransport) timed(req *http.Request, d time.Duration) (*http.Response, error) {
@@ -128,8 +142,7 @@ func (c *closeCancel) Close() error {
 
 // negotiator is the slice of the SDK client that API version negotiation needs.
 type negotiator interface {
-	Ping(ctx context.Context) (dockertypes.Ping, error)
-	NegotiateAPIVersionPing(dockertypes.Ping)
+	Ping(ctx context.Context, options dockerclient.PingOptions) (dockerclient.PingResult, error)
 }
 
 // negotiateUpFront negotiates the API version once with a bounded wait. If
@@ -137,21 +150,22 @@ type negotiator interface {
 // does or stop is closed, instead of the SDK's lazy negotiation that holds a
 // client-wide lock during the ping.
 func negotiateUpFront(n negotiator, boot time.Duration, stop <-chan struct{}) {
-	try := func() bool {
-		ctx, cancel := context.WithTimeout(context.Background(), boot)
+	try := func() error {
+		ctx, cancel := context.WithTimeout(withExplicitPing(context.Background()), boot)
 		defer cancel()
-		ping, err := n.Ping(ctx)
-		if err != nil {
-			return false
+		// A plain ping first: the negotiating one holds the client-wide lock until it is answered.
+		if _, err := n.Ping(ctx, dockerclient.PingOptions{}); err != nil {
+			return err
 		}
-		n.NegotiateAPIVersionPing(ping)
-		return true
+		_, err := n.Ping(ctx, dockerclient.PingOptions{NegotiateAPIVersion: true})
+		return err
 	}
-	if try() {
+	err := try()
+	if err == nil {
 		return
 	}
 	slog.Warn("docker: daemon did not answer API version negotiation, retrying in background",
-		slog.Duration("timeout", boot))
+		slog.Duration("timeout", boot), slog.String("error", err.Error()))
 	go func() {
 		wait := negotiateRetryFloor
 		for {
@@ -160,7 +174,7 @@ func negotiateUpFront(n negotiator, boot time.Duration, stop <-chan struct{}) {
 				return
 			case <-time.After(wait):
 			}
-			if try() {
+			if try() == nil {
 				slog.Info("docker: daemon is answering, API version negotiated")
 				return
 			}

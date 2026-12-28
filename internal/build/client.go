@@ -2,12 +2,14 @@ package build
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net"
 	"os"
+	"regexp"
 
-	dockerclient "github.com/docker/docker/client"
-	dockerbuildkit "github.com/docker/docker/client/buildkit"
 	bkclient "github.com/moby/buildkit/client"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/build/buildkitd"
 )
@@ -20,7 +22,7 @@ import (
 // bare buildkitd gRPC endpoint of its own. BuildKit runs inside dockerd
 // and is only reachable by hijacking the daemon's HTTP connection at the
 // /grpc endpoint, exactly the way `docker buildx build` reaches it when
-// using the default driver. That is what dockerbuildkit.ClientOpts wires
+// using the default driver. That is what engineBuildKitOpts wires
 // up below, using the same *dockerclient.Client already used to talk to
 // the Engine API elsewhere in this codebase (see internal/docker).
 //
@@ -81,15 +83,14 @@ func WithCacheRegistryInsecure() Option {
 // load the finished image back into the local image store.
 //
 // docker must already be a working *dockerclient.Client (e.g. from
-// dockerclient.NewClientWithOpts(dockerclient.FromEnv,
-// dockerclient.WithAPIVersionNegotiation())). NewClient does not create
+// dockerclient.New(dockerclient.FromEnv)). NewClient does not create
 // one itself so callers control the daemon connection lifecycle.
 func NewClient(ctx context.Context, docker *dockerclient.Client, opts ...Option) (*Client, error) {
 	if docker == nil {
 		return nil, fmt.Errorf("build: new client: docker client is required")
 	}
 
-	bk, err := bkclient.New(ctx, "", dockerbuildkit.ClientOpts(docker)...)
+	bk, err := bkclient.New(ctx, "", engineBuildKitOpts(docker)...)
 	if err != nil {
 		return nil, fmt.Errorf("build: connect to buildkit via docker daemon: %w", err)
 	}
@@ -133,3 +134,30 @@ func (c *Client) Close() error {
 	}
 	return nil
 }
+
+// engineBuildKitOpts dials the BuildKit embedded in the engine over its own API connection.
+func engineBuildKitOpts(docker *dockerclient.Client) []bkclient.ClientOpt {
+	return []bkclient.ClientOpt{
+		bkclient.WithSessionDialer(func(ctx context.Context, proto string, meta map[string][]string) (net.Conn, error) {
+			return dialUpgrade(ctx, docker, "/session", proto, meta)
+		}),
+		bkclient.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) {
+			return dialUpgrade(ctx, docker, "/grpc", "h2c", nil)
+		}),
+	}
+}
+
+// dialUpgrade drops the response body the SDK appends to a refused upgrade: failure
+// classification matches on error text, and a proxy's body would change the class.
+func dialUpgrade(ctx context.Context, docker *dockerclient.Client, path, proto string, meta map[string][]string) (net.Conn, error) {
+	conn, err := docker.DialHijack(ctx, path, proto, meta)
+	if err == nil {
+		return conn, nil
+	}
+	if refused := upgradeRefused.FindString(err.Error()); refused != "" {
+		return nil, errors.New(refused)
+	}
+	return nil, err
+}
+
+var upgradeRefused = regexp.MustCompile(`^unable to upgrade to \S+, received \d+`)

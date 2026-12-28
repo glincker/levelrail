@@ -3,28 +3,27 @@ package docker
 import (
 	"context"
 	"fmt"
+	"net/netip"
 	"strings"
 	"testing"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/mount"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
+	"github.com/moby/moby/api/types/network"
 
 	"github.com/glincker/levelrail/internal/spec"
 )
 
 func TestHostFromInspectKeepsNoValues(t *testing.T) {
 	resp := container.InspectResponse{
-		ContainerJSONBase: &container.ContainerJSONBase{
-			ID: "abc", Name: "/web",
-			HostConfig: &container.HostConfig{
-				RestartPolicy: container.RestartPolicy{Name: "on-failure", MaximumRetryCount: 3},
-				PortBindings:  nat.PortMap{"80/tcp": {{HostIP: "127.0.0.1", HostPort: "18000"}}},
-			},
+		ID: "abc", Name: "/web",
+		HostConfig: &container.HostConfig{
+			RestartPolicy: container.RestartPolicy{Name: "on-failure", MaximumRetryCount: 3},
+			PortBindings:  network.PortMap{network.MustParsePort("80/tcp"): {{HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: "18000"}}},
 		},
 		Config: &container.Config{
 			Image: "nginx:1", Env: []string{"API_TOKEN=value-one", "MODE=value-two"}, Cmd: []string{"value-three"},
-			ExposedPorts: nat.PortSet{"80/tcp": {}, "443/tcp": {}},
+			ExposedPorts: network.PortSet{network.MustParsePort("80/tcp"): {}, network.MustParsePort("443/tcp"): {}},
 			Labels:       map[string]string{composeProjectLabel: "shop", "custom": "value-four"},
 		},
 		Mounts: []container.MountPoint{{Type: mount.TypeVolume, Name: "data", Destination: "/data", RW: true}},

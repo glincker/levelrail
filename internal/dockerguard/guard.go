@@ -17,8 +17,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/volume"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/api/types/volume"
 )
 
 // Guard is the policy-enforcing reverse proxy. It is an http.Handler; Serve
@@ -182,8 +183,8 @@ func (g *Guard) validateBody(kind bodyKind, raw []byte, name string) ([]byte, []
 	}
 	switch kind {
 	case bodyContainerCreate:
-		var req container.CreateRequest
-		if err := json.Unmarshal(raw, &req); err != nil {
+		req, err := decodeCreate(raw)
+		if err != nil {
 			return invalid(err)
 		}
 		return reencode(req, g.policy.validateCreate(req, g.grants.lookup(name)))
@@ -194,19 +195,67 @@ func (g *Guard) validateBody(kind bodyKind, raw []byte, name string) ([]byte, []
 		}
 		return reencode(req, validateUpdate(req))
 	case bodyExecCreate:
-		var req container.ExecOptions
+		var req container.ExecCreateRequest
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return invalid(err)
 		}
 		return reencode(req, validateExec(req))
 	case bodyVolumeCreate:
-		var req volume.CreateOptions
+		var req volume.CreateRequest
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return invalid(err)
 		}
 		return reencode(req, validateVolume(req))
 	}
 	return nil, nil
+}
+
+// stringOrSlice accepts "x" for ["x"], as the engine does for these create fields.
+type stringOrSlice []string
+
+func (s *stringOrSlice) UnmarshalJSON(b []byte) error {
+	var list []string
+	if err := json.Unmarshal(b, &list); err != nil {
+		var one string
+		if err := json.Unmarshal(b, &one); err != nil {
+			return err
+		}
+		list = []string{one}
+	}
+	*s = list
+	return nil
+}
+
+// createBody shadows the fields the engine also takes as a plain string. Decoding them in
+// place keeps the case folding and duplicate key rules of every other field.
+type createBody struct {
+	*container.Config
+	Cmd, Entrypoint, Shell stringOrSlice
+	HostConfig             *struct {
+		container.HostConfig
+		CapAdd, CapDrop stringOrSlice
+	}
+	NetworkingConfig *network.NetworkingConfig
+}
+
+// decodeCreate returns the list form, so the policy checks see every value.
+func decodeCreate(raw []byte) (container.CreateRequest, error) {
+	var b createBody
+	if err := json.Unmarshal(raw, &b); err != nil {
+		return container.CreateRequest{}, err
+	}
+	req := container.CreateRequest{Config: b.Config, NetworkingConfig: b.NetworkingConfig}
+	if b.Cmd != nil || b.Entrypoint != nil || b.Shell != nil {
+		if req.Config == nil {
+			req.Config = &container.Config{}
+		}
+		req.Cmd, req.Entrypoint, req.Shell = b.Cmd, b.Entrypoint, b.Shell
+	}
+	if b.HostConfig != nil {
+		req.HostConfig = &b.HostConfig.HostConfig
+		req.HostConfig.CapAdd, req.HostConfig.CapDrop = b.HostConfig.CapAdd, b.HostConfig.CapDrop
+	}
+	return req, nil
 }
 
 // jsonErrorKind describes a decode error without echoing body content.

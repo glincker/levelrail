@@ -7,8 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // LocalNetwork is one network a container is attached to and the address it
@@ -57,7 +58,7 @@ type LocalContainer struct {
 
 // ListLocalContainers returns every container on the daemon, running or not.
 func (c *Client) ListLocalContainers(ctx context.Context) ([]LocalContainer, error) {
-	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true})
+	summaries, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list containers: %w", err)
 	}
@@ -75,8 +76,8 @@ func localFromSummary(s container.Summary) LocalContainer {
 	}
 	if s.NetworkSettings != nil {
 		for name, ep := range s.NetworkSettings.Networks {
-			if ep != nil && ep.IPAddress != "" {
-				lc.Networks = append(lc.Networks, LocalNetwork{Name: name, IP: ep.IPAddress, Gateway: ep.Gateway})
+			if ep != nil && ep.IPAddress.IsValid() {
+				lc.Networks = append(lc.Networks, LocalNetwork{Name: name, IP: ep.IPAddress.String(), Gateway: addrString(ep.Gateway)})
 			}
 		}
 	}
@@ -99,7 +100,7 @@ func localFromSummary(s container.Summary) LocalContainer {
 // entrypoint plus command, mounts, extra hosts and published ports. Used to
 // read a foreign reverse proxy's configuration, never to manage it.
 func (c *Client) InspectLocalContainer(ctx context.Context, name string) (LocalContainer, error) {
-	resp, err := c.cli.ContainerInspect(ctx, name)
+	resp, err := c.containerInspect(ctx, name)
 	if err != nil {
 		return LocalContainer{}, fmt.Errorf("docker: inspect %q: %w", name, err)
 	}
@@ -114,25 +115,23 @@ func localFromInspect(ctx context.Context, resp container.InspectResponse) Local
 		lc.Args = append(lc.Args, resp.Config.Entrypoint...)
 		lc.Args = append(lc.Args, resp.Config.Cmd...)
 	}
-	if resp.ContainerJSONBase != nil {
-		lc.Name = strings.TrimPrefix(resp.Name, "/")
-		lc.Running = resp.State != nil && resp.State.Running
-		if len(lc.Args) == 0 {
-			lc.Args = append([]string{resp.Path}, resp.Args...)
-		}
-		if resp.HostConfig != nil {
-			lc.ExtraHosts = append(lc.ExtraHosts, resp.HostConfig.ExtraHosts...)
-			lc.NetworkMode = string(resp.HostConfig.NetworkMode)
-			lc.RestartPolicy = string(resp.HostConfig.RestartPolicy.Name)
-		}
+	lc.Name = strings.TrimPrefix(resp.Name, "/")
+	lc.Running = resp.State != nil && resp.State.Running
+	if len(lc.Args) == 0 && (resp.Path != "" || len(resp.Args) > 0) {
+		lc.Args = append([]string{resp.Path}, resp.Args...)
+	}
+	if resp.HostConfig != nil {
+		lc.ExtraHosts = append(lc.ExtraHosts, resp.HostConfig.ExtraHosts...)
+		lc.NetworkMode = string(resp.HostConfig.NetworkMode)
+		lc.RestartPolicy = string(resp.HostConfig.RestartPolicy.Name)
 	}
 	for _, m := range resp.Mounts {
 		lc.Mounts = append(lc.Mounts, ContainerMount{Source: m.Source, Destination: m.Destination})
 	}
 	if resp.NetworkSettings != nil {
 		for name, ep := range resp.NetworkSettings.Networks {
-			if ep != nil && ep.IPAddress != "" {
-				lc.Networks = append(lc.Networks, LocalNetwork{Name: name, IP: ep.IPAddress, Gateway: ep.Gateway})
+			if ep != nil && ep.IPAddress.IsValid() {
+				lc.Networks = append(lc.Networks, LocalNetwork{Name: name, IP: ep.IPAddress.String(), Gateway: addrString(ep.Gateway)})
 			}
 		}
 		lc.setMappings(mappingsFromPortMap(resp.NetworkSettings.Ports))
@@ -141,7 +140,7 @@ func localFromInspect(ctx context.Context, resp container.InspectResponse) Local
 	return lc
 }
 
-func mappingsFromPortMap(pm nat.PortMap) []PortMapping {
+func mappingsFromPortMap(pm network.PortMap) []PortMapping {
 	var out []PortMapping
 	for port, bindings := range pm {
 		for _, b := range bindings {
@@ -149,7 +148,7 @@ func mappingsFromPortMap(pm nat.PortMap) []PortMapping {
 			if err != nil || public == 0 {
 				continue
 			}
-			out = append(out, PortMapping{Private: port.Int(), Public: public})
+			out = append(out, PortMapping{Private: int(port.Num()), Public: public})
 		}
 	}
 	return out

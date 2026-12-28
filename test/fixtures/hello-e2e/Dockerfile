@@ -9,7 +9,7 @@
 # busybox's built-in httpd applet, not nginx or a compiled binary: the
 # image is a few MB, the build has no compile step, and CI pays for
 # neither a slow build nor a slow pull.
-FROM busybox:1.36
+FROM busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
 
 WORKDIR /srv
 RUN echo "hello from levelrail e2e" > index.html

@@ -29,7 +29,7 @@ func (c *Client) ProbeVolumeAccess(ctx context.Context, containerID string, volu
 	if len(volumes) == 0 {
 		return nil, nil
 	}
-	insp, err := c.cli.ContainerInspect(ctx, containerID)
+	insp, err := c.containerInspect(ctx, containerID)
 	if err != nil {
 		return nil, fmt.Errorf("docker: inspect container %q: %w", containerID, err)
 	}

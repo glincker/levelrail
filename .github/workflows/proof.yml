@@ -10,18 +10,18 @@ on:
   pull_request:
     types: [labeled]
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+permissions: {}
 
 jobs:
   proof:
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'proof'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,10 +44,11 @@ jobs:
           go build -buildvcs=false -o levelrail-cli ./cmd/levelrail-cli
       - name: Screenshot tools
         run: |
-          pip install shot-scraper playwright
+          pip install --require-hashes -r .github/requirements/proof.txt
           shot-scraper install
           sudo apt-get install -y --no-install-recommends webp
       - name: Post proof
         env:
+          GH_TOKEN: ${{ github.token }}
           LEVELRAIL_PROOF_BASE: origin/${{ github.event.pull_request.base.ref || 'main' }}
         run: scripts/proof/run.sh --pr "$PR_NUMBER"

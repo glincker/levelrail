@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	dockertypes "github.com/docker/docker/api/types"
+	"github.com/moby/moby/api/types/system"
 )
 
 func TestRuntimeKindLabel(t *testing.T) {
@@ -60,7 +60,7 @@ func TestClient_RemovePodmanStopsThenRemoves(t *testing.T) {
 			}
 			w.WriteHeader(http.StatusNoContent)
 		default:
-			jsonOK(w, dockertypes.Version{Platform: struct{ Name string }{Name: "Podman Engine"}})
+			jsonOK(w, system.VersionResponse{Platform: system.PlatformInfo{Name: "Podman Engine"}})
 		}
 	})
 	if err := c.Remove(context.Background(), "abc", true); err != nil {
@@ -90,7 +90,7 @@ func TestClient_RemovePodmanToleratesStoppedAndGone(t *testing.T) {
 		case r.Method == http.MethodDelete:
 			jsonError(w, http.StatusNotFound, "no such container")
 		default:
-			jsonOK(w, dockertypes.Version{Platform: struct{ Name string }{Name: "Podman Engine"}})
+			jsonOK(w, system.VersionResponse{Platform: system.PlatformInfo{Name: "Podman Engine"}})
 		}
 	})
 	c.runtime.Kind = RuntimeKindPodman
@@ -109,7 +109,7 @@ func TestClient_RemoveDockerSkipsStop(t *testing.T) {
 		case r.Method == http.MethodDelete:
 			w.WriteHeader(http.StatusNoContent)
 		default:
-			jsonOK(w, dockertypes.Version{Platform: struct{ Name string }{Name: "Docker Engine - Community"}})
+			jsonOK(w, system.VersionResponse{Platform: system.PlatformInfo{Name: "Docker Engine - Community"}})
 		}
 	})
 	if err := c.Remove(context.Background(), "abc", true); err != nil {
