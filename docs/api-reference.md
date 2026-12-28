@@ -3989,6 +3989,7 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/attention/delivery` | AbilityRoot | handleGetAttentionDelivery |
 | PUT | `/api/v1/attention/delivery` | AbilityRoot | handlePutAttentionDelivery |
 | POST | `/api/v1/control-plane/rehydrate/cancel` | AbilityRoot | handleRehydrateCancel |
+| POST | `/api/v1/cloudflare/r2/buckets/{name}/storage-destination` | Public | handleCreateCloudflareR2StorageDestination |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import {
   CirclePlusGlassIcon,
   DownloadGlassIcon,
@@ -12,7 +13,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { toast } from '@/components/ui/toast'
-import { cn } from '@/lib/utils'
+import { asList, cn } from '@/lib/utils'
+import { domainsQueryOptions } from '../../../queries/domains'
 import {
   fetchDnsExport,
   isDnsUnavailable,
@@ -71,6 +73,16 @@ function Records({
   const { t } = useTranslation('cloudflareHub')
   const recs = useDnsRecords(zone)
   const save = useSaveDnsRecord()
+  const domains = useQuery(domainsQueryOptions())
+  const owners = useMemo(
+    () =>
+      new Map(
+        asList(domains.data)
+          .filter((d) => d.service_name !== '')
+          .map((d) => [d.domain, d.service_name]),
+      ),
+    [domains.data],
+  )
   const [modal, setModal] = useState<Modal>({ kind: 'none' })
   const [query, setQuery] = useState(focusQuery ?? '')
   const [chip, setChip] = useState<Chip>('all')
@@ -235,6 +247,7 @@ function Records({
           onDelete={(record) => setModal({ kind: 'delete', record })}
           onToggleProxy={toggleProxy}
           selectedId={focusRecord}
+          owners={owners}
         />
       )}
       {modal.kind === 'record' ? (

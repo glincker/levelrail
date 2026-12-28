@@ -38,6 +38,7 @@ import { backupTargetFieldsQueryOptions } from '../queries/fieldDescriptors'
 import { DescriptorFields } from './DescriptorFields'
 import { PROVIDER_LABEL } from './backupTargetProvider'
 import { BackupProviderTile } from './BackupProviderTile'
+import { R2BackupTargetDialog } from './R2BackupTargetDialog'
 import { SavedKeyPicker } from './backups/SavedKeyPicker'
 import {
   presetBrand,
@@ -569,6 +570,13 @@ export function CreateBackupTargetDialog() {
                             },
                           ]}
                         />
+                        {watchedProvider === 'r2' ? (
+                          <R2BackupTargetDialog
+                            onCreated={() => {
+                              handleOpenChange(false)
+                            }}
+                          />
+                        ) : null}
                         {selectedCard === MORE_PRESET_ID ? (
                           <Controller
                             control={control}

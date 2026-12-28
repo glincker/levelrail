@@ -304,14 +304,34 @@ func (rt *Router) cloudflareZoneFor(r *http.Request, host string) (cloudflarehub
 	}
 	// Without a usable token the caller's own client lookup names the missing permission.
 	if acct.Primary || acct.Token == "" {
-		zones, _, err := rt.visibleCloudflareZones(r, "dns")
+		zones, meta, err := rt.visibleCloudflareZones(r, "dns")
 		if err != nil {
 			return cloudflarehub.Zone{}, false, err
 		}
-		z, ok := matchCloudflareZone(host, zones)
-		return z, ok, nil
+		// The cached list never waits, so while it loads an empty answer is not a "no".
+		if z, ok := matchCloudflareZone(host, zones); ok || !meta.Pending || acct.Token == "" {
+			return z, ok, nil
+		}
+		z, ok, err := liveCloudflareZone(ctx, acct.Token, host)
+		if err != nil {
+			// Cloudflare being unreachable leaves the manual path open, as before.
+			rt.logger.Warn("api: live cloudflare zone lookup failed", "error", err.Error())
+		}
+		if err != nil || !ok {
+			return cloudflarehub.Zone{}, false, nil
+		}
+		view, err := rt.cloudflareViewFilter(r, "dns")
+		if err != nil || !view(z.ID) {
+			return cloudflarehub.Zone{}, false, err
+		}
+		return z, true, nil
 	}
-	c := cloudflareConsoleWith(acct.Token)
+	return liveCloudflareZone(ctx, acct.Token, host)
+}
+
+// liveCloudflareZone asks Cloudflare for the longest zone holding host.
+func liveCloudflareZone(ctx context.Context, token, host string) (cloudflarehub.Zone, bool, error) {
+	c := cloudflareConsoleWith(token)
 	for name := strings.TrimPrefix(host, "*."); strings.Contains(name, "."); _, name, _ = strings.Cut(name, ".") {
 		ref, err := c.ResolveZoneRef(ctx, name)
 		if errors.Is(err, cloudflarehub.ErrNotFound) {
@@ -319,6 +339,9 @@ func (rt *Router) cloudflareZoneFor(r *http.Request, host string) (cloudflarehub
 		}
 		if err != nil {
 			return cloudflarehub.Zone{}, false, err
+		}
+		if !strings.EqualFold(ref.Name, name) {
+			continue
 		}
 		return cloudflarehub.Zone{ID: ref.ID, Name: ref.Name}, true, nil
 	}

@@ -24,6 +24,7 @@ func cloudflareR2Usage(prog string) string {
   %[1]s cloudflare r2 delete NAME [--force] [--dry-run] [--otp CODE]
   %[1]s cloudflare r2 public NAME [--r2-dev on|off] [--domain HOST --zone ZONE_ID [--off]] [--dry-run] [--otp CODE]
   %[1]s cloudflare r2 use-for-backups NAME --name TARGET [--create-bucket] [--key-id-file FILE --secret-file FILE|-] [--no-encrypt] [--dry-run]
+  %[1]s cloudflare r2 use-for-storage NAME --name DESTINATION [--create-bucket] [--dry-run]
 
 Delete is critical and needs --otp (a dry run needs none). It answers bucket_not_empty while objects remain (Levelrail never deletes objects)
 and bucket_in_use while a backup target points at the bucket; --force overrides only the second.
@@ -95,6 +96,20 @@ func cloudflareR2Commands() map[string]apiCmd {
 				}
 				out, err := c.SetCloudflareR2Public(apiclient.WithStepUpOTP(ctx, f.otp), pos[0], req)
 				return out, func(w io.Writer) { printR2Done(w, f.dry, "update public access of", pos[0]) }, stepUpHint(err)
+			}},
+		"use-for-storage": {label: "cloudflare r2 use-for-storage", usage: cloudflareR2Usage, args: 1,
+			setup: func(fs *flag.FlagSet) {
+				fs.StringVar(&f.targetName, "name", "", "name of the new storage destination")
+				fs.BoolVar(&f.createBucket, "create-bucket", false, "create the bucket when it does not exist")
+				fs.BoolVar(&f.dry, "dry-run", false, "print the plan and change nothing")
+			},
+			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+				if f.targetName == "" {
+					return nil, nil, errors.New("--name is required")
+				}
+				req := apiclient.CloudflareR2BackupTargetRequest{Name: f.targetName, CreateBucket: f.createBucket, DryRun: f.dry}
+				out, err := c.CreateCloudflareR2StorageDestination(ctx, pos[0], req)
+				return out, func(w io.Writer) { printR2Done(w, f.dry, "create a storage destination on", pos[0]) }, err
 			}},
 		"use-for-backups": {label: "cloudflare r2 use-for-backups", usage: cloudflareR2Usage, args: 1,
 			setup: func(fs *flag.FlagSet) {

@@ -25,7 +25,7 @@ const EXAMPLE_BUCKET = 'my-backups'
 // Same rule the server applies to a bucket name.
 const BUCKET_RE = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/
 
-function R2Form({ onDone }: { onDone: () => void }) {
+function R2Form({ onDone }: { onDone: (targetId?: string) => void }) {
   const formId = useId()
   const t = useUntypedNamespaceT('cloudStorageForms')
   const buckets = useR2Buckets()
@@ -41,6 +41,8 @@ function R2Form({ onDone }: { onDone: () => void }) {
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    // The dialog is portalled but React still bubbles submit to an outer form.
+    e.stopPropagation()
     const bucketName = bucket.trim()
     const targetName = (name.trim() || `r2-${bucketName}`).trim()
     if (!BUCKET_RE.test(bucketName)) {
@@ -63,13 +65,13 @@ function R2Form({ onDone }: { onDone: () => void }) {
           : {}),
       },
       {
-        onSuccess: () => {
+        onSuccess: (res) => {
           setSecret('')
           toast.add({
             title: t('r2.created', { name: targetName }),
             type: 'success',
           })
-          onDone()
+          onDone('target' in res ? res.target.id : undefined)
         },
       },
     )
@@ -198,7 +200,11 @@ function R2Form({ onDone }: { onDone: () => void }) {
 }
 
 // Shown only with a connected Cloudflare hub and the write:sensitive ability the endpoint needs.
-export function R2BackupTargetDialog() {
+export function R2BackupTargetDialog({
+  onCreated,
+}: {
+  onCreated?: (targetId: string) => void
+} = {}) {
   const t = useUntypedNamespaceT('cloudStorageForms')
   const hub = useCloudflareHub()
   const canWrite = useCanWriteSensitive()
@@ -208,6 +214,7 @@ export function R2BackupTargetDialog() {
   return (
     <>
       <Button
+        type="button"
         variant="outline"
         onClick={() => {
           setOpen(true)
@@ -226,8 +233,9 @@ export function R2BackupTargetDialog() {
       >
         <div className="grid gap-4">
           <R2Form
-            onDone={() => {
+            onDone={(id) => {
               setOpen(false)
+              if (id) onCreated?.(id)
             }}
           />
         </div>

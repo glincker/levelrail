@@ -21,6 +21,7 @@ import {
   type AttachTarget,
 } from '../../queries/domainAttach'
 import { RecordList, StepsStrip } from './PlanParts'
+import { SmartHostname } from './SmartHostname'
 import { proxyCertTrusted } from '../../lib/dnsPill'
 import { findProxyDomain } from '../../lib/proxyIntegration'
 import { useStoredCertTrusted } from '../../queries/certificates'
@@ -174,6 +175,11 @@ export function AttachDialog({
               placeholder={t('hostPlaceholder')}
               autoComplete="off"
               onChange={(e) => edit(setHostname)(e.target.value)}
+            />
+            <SmartHostname
+              label={app}
+              value={hostname}
+              onPick={edit(setHostname)}
             />
           </div>
           <div className="grid gap-1">

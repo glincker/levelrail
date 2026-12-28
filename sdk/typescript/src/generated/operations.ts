@@ -1392,6 +1392,7 @@ export const operations = {
   handleDeleteCloudflareR2Bucket: ["DELETE","/api/v1/cloudflare/r2/buckets/{name}",0,0],
   handleCreateCloudflareR2BackupTarget: ["POST","/api/v1/cloudflare/r2/buckets/{name}/backup-target",1,0],
   handlePutCloudflareR2Public: ["PUT","/api/v1/cloudflare/r2/buckets/{name}/public",1,0],
+  handleCreateCloudflareR2StorageDestination: ["POST","/api/v1/cloudflare/r2/buckets/{name}/storage-destination",1,0],
   handleRecheckCloudflareHub: ["POST","/api/v1/cloudflare/recheck",1,0],
   handleListCloudflareRegistrar: ["GET","/api/v1/cloudflare/registrar/domains",0,0],
   handleUpdateCloudflareRegistrar: ["PUT","/api/v1/cloudflare/registrar/domains/{name}",1,0],

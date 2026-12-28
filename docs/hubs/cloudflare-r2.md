@@ -9,6 +9,7 @@ With a connected Cloudflare hub, one command turns an R2 bucket into a backup ta
 
 ```bash
 levelrail-cli cloudflare r2 use-for-backups my-backups --name primary-r2 --create-bucket
+levelrail-cli cloudflare r2 use-for-storage my-files --name files-r2
 ```
 
 - Levelrail creates an R2 token limited to that one bucket (Workers R2 Storage Bucket Item Write) and derives the S3 key pair from it.

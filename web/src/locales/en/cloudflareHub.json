@@ -168,7 +168,10 @@
       "aggressive": "Aggressive",
       "basic": "Basic",
       "simplified": "Simplified"
-    }
+    },
+    "weakSsl": "SSL {{mode}}: redirect loop risk",
+    "devOn": "Development mode on",
+    "pending": "Set these nameservers at your registrar to activate the zone: {{servers}}"
   },
   "sync": {
     "last": "Last synced {{when}}",
@@ -1368,5 +1371,83 @@
     "saving": "Saving...",
     "removeTitle": "Remove {{name}}?",
     "removeConsequence": "Levelrail forgets this token and stops managing the domains of this account."
+  },
+  "next": {
+    "title": "What to do next",
+    "clear": "Nothing needs attention on this account.",
+    "tone": {
+      "danger": "Broken",
+      "warning": "Fix",
+      "neutral": "Note",
+      "success": "Done"
+    },
+    "item": {
+      "permissions_one": "The token is missing {{name}}.",
+      "permissions_other": "The token is missing {{count}} permissions, starting with {{name}}.",
+      "unmapped_one": "{{name}} has no working DNS record.",
+      "unmapped_other": "{{count}} app domains have no working DNS record, starting with {{name}}.",
+      "tunnelDown_one": "Tunnel {{name}} is not healthy.",
+      "tunnelDown_other": "{{count}} tunnels are not healthy, starting with {{name}}.",
+      "tunnelNoRoute_one": "Tunnel {{name}} is connected but serves no hostname.",
+      "tunnelNoRoute_other": "{{count}} connected tunnels serve no hostname, starting with {{name}}.",
+      "cnameMissing_one": "{{name}} is routed but its DNS record is missing.",
+      "cnameMissing_other": "{{count}} tunnel hostnames are missing DNS records, starting with {{name}}.",
+      "zonePending_one": "{{name}} is not active yet. Check its nameservers.",
+      "zonePending_other": "{{count}} zones are not active yet, starting with {{name}}.",
+      "sslWeak_one": "{{name}} uses Flexible or Off encryption, which can cause redirect loops.",
+      "sslWeak_other": "{{count}} zones use Flexible or Off encryption, starting with {{name}}.",
+      "devMode_one": "Development mode is on for {{name}}, so nothing is cached.",
+      "devMode_other": "Development mode is on for {{count}} zones, starting with {{name}}.",
+      "certs_one": "The certificate for {{name}} expires soon.",
+      "certs_other": "{{count}} certificates expire soon, starting with {{name}}.",
+      "drift_one": "{{count}} change was made outside Levelrail.",
+      "drift_other": "{{count}} changes were made outside Levelrail."
+    },
+    "action": {
+      "permissions": "Review token",
+      "unmapped": "Map now",
+      "tunnelDown": "Open tunnel",
+      "tunnelNoRoute": "Add hostname",
+      "cnameMissing": "Fix routes",
+      "zonePending": "Open zones",
+      "sslWeak": "Change SSL",
+      "devMode": "Open zones",
+      "certs": "Open certificates",
+      "drift": "Review drift"
+    }
+  },
+  "map": {
+    "title": "Your domains on Cloudflare",
+    "empty": "No app domain uses {{zones}} yet. Add one to an app and map it here.",
+    "standalone": "Proxied domain",
+    "map": "Map",
+    "mapOne": "Map {{domain}}",
+    "mapAll_one": "Map {{count}} domain",
+    "mapAll_other": "Map all {{count}}",
+    "records": "Records",
+    "more_one": "Show {{count}} more",
+    "more_other": "Show {{count}} more",
+    "less": "Show fewer",
+    "addDomain": "Manage domains",
+    "state": {
+      "tunnel": "Through tunnel",
+      "proxied": "Proxied",
+      "dnsOnly": "DNS only",
+      "wildcard": "Wildcard record",
+      "missing": "No record",
+      "conflict": "Points elsewhere",
+      "unknown": "Not readable"
+    }
+  },
+  "check": {
+    "run": "Check",
+    "running": "Checking...",
+    "label": "Check HTTPS for {{hostname}}",
+    "fix": "Open the domain to fix",
+    "status": {
+      "ok": "Reachable over HTTPS",
+      "warn": "Works with warnings",
+      "error": "Not working"
+    }
   }
 }

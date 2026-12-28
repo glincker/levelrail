@@ -8,7 +8,9 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -377,43 +379,56 @@ type cloudflareR2TestResult struct {
 }
 
 func (rt *Router) handleCreateCloudflareR2BackupTarget(w http.ResponseWriter, r *http.Request) {
+	req, ok := decodeJSON[cloudflareR2BackupTargetRequest](w, r, cloudflareR2BodyLimit)
+	if !ok {
+		return
+	}
+	target, test, ok := rt.createCloudflareR2Target(w, r, req, nil)
+	if !ok {
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"target": toBackupTargetResource(target), "test": test})
+}
+
+// createCloudflareR2Target answers every refusal and dry run itself; ok means a target was created.
+// saved runs between saving the target and testing its key.
+func (rt *Router) createCloudflareR2Target(w http.ResponseWriter, r *http.Request, req cloudflareR2BackupTargetRequest,
+	saved func(context.Context, store.BackupTarget) error) (store.BackupTarget, cloudflareR2TestResult, bool) {
+	var none store.BackupTarget
+	var noTest cloudflareR2TestResult
 	name := r.PathValue("name")
 	if !cloudflarehub.ValidR2BucketName(name) {
 		writeCloudflareError(w, http.StatusBadRequest, "invalid_bucket_name", "a bucket name is 3 to 63 characters of lowercase letters, digits and hyphens")
-		return
+		return none, noTest, false
 	}
 	// Grants alone decide for session users, so check the account ability the backup path needs.
 	if _, _, abilities, err := rt.callerPrincipal(r); err != nil || !hasAbility(abilities, AbilityWriteSensitive) {
 		writeCloudflareError(w, http.StatusForbidden, "forbidden", "creating a backup target needs the write:sensitive ability")
-		return
+		return none, noTest, false
 	}
 	if hidden, err := rt.backupTargetsHidden(r); err != nil || hidden {
 		writeCloudflareError(w, http.StatusNotFound, "not_found", "backup targets are not available")
-		return
+		return none, noTest, false
 	}
 	if rt.backupSecrets == nil || rt.backupTargets == nil {
 		writeCloudflareError(w, http.StatusNotImplemented, "not_available", "backup targets are not configured on this control plane (no master key set)")
-		return
-	}
-	req, ok := decodeJSON[cloudflareR2BackupTargetRequest](w, r, cloudflareR2BodyLimit)
-	if !ok {
-		return
+		return none, noTest, false
 	}
 	req.Name = strings.TrimSpace(req.Name)
 	// Both keys supplied means use them; neither means mint a bucket scoped token from the hub.
 	mint := req.AccessKeyID == "" && req.SecretAccessKey == ""
 	if req.Name == "" || (!mint && (req.AccessKeyID == "" || req.SecretAccessKey == "")) {
 		writeCloudflareError(w, http.StatusBadRequest, "invalid_request", "name is required, and access_key_id and secret_access_key come together or not at all")
-		return
+		return none, noTest, false
 	}
 	rc, ok := rt.r2Client(w, r)
 	if !ok {
-		return
+		return none, noTest, false
 	}
 	buckets, err := rc.List(r.Context())
 	if err != nil {
 		rt.r2Error(w, "api: cloudflare r2: list buckets", err)
-		return
+		return none, noTest, false
 	}
 	found := false
 	for _, b := range buckets {
@@ -421,17 +436,17 @@ func (rt *Router) handleCreateCloudflareR2BackupTarget(w http.ResponseWriter, r 
 	}
 	if !found && !req.CreateBucket {
 		writeCloudflareError(w, http.StatusNotFound, "not_found", "no such bucket")
-		return
+		return none, noTest, false
 	}
 	existing, err := rt.backupTargets.ListBackupTargets(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: cloudflare r2: list backup targets", err)
-		return
+		return none, noTest, false
 	}
 	for _, t := range existing {
 		if strings.EqualFold(t.Name, req.Name) {
 			writeCloudflareError(w, http.StatusConflict, "target_exists", "a backup target with that name already exists")
-			return
+			return none, noTest, false
 		}
 	}
 	endpoint := "https://" + strings.ToLower(rc.AccountID) + r2EndpointSuffix
@@ -445,12 +460,12 @@ func (rt *Router) handleCreateCloudflareR2BackupTarget(w http.ResponseWriter, r 
 		writeJSON(w, http.StatusOK, cloudflareRevokeDryRun{Critical: false, StepUp: &cloudflareDNSStepUp{Required: false},
 			Plan: map[string]any{"target": map[string]any{"name": req.Name, "provider": store.BackupProviderR2, "endpoint": endpoint, "region": "auto", "bucket": name, "encrypt_dumps": encrypt},
 				"create_bucket": !found, "credentials": credentials, "connection_test": "not_tested"}})
-		return
+		return none, noTest, false
 	}
 	if !found {
 		if _, err := rc.Create(r.Context(), name, "auto", "Standard"); err != nil {
 			rt.r2Error(w, "api: cloudflare r2: create bucket", err)
-			return
+			return none, noTest, false
 		}
 		rt.auditCloud(r, "cloudflare.r2.bucket.create", map[string]any{"bucket": name, "location": "auto", "storage_class": "Standard", "for": "backup_target"})
 	}
@@ -459,7 +474,7 @@ func (rt *Router) handleCreateCloudflareR2BackupTarget(w http.ResponseWriter, r 
 		creds, err := rc.MintBucketCredentials(r.Context(), name, "levelrail-backup-"+name)
 		if err != nil {
 			rt.r2Error(w, "api: cloudflare r2: mint bucket token", err)
-			return
+			return none, noTest, false
 		}
 		req.AccessKeyID, req.SecretAccessKey, mintedID = creds.AccessKeyID, creds.SecretAccessKey, creds.TokenID
 	}
@@ -468,26 +483,96 @@ func (rt *Router) handleCreateCloudflareR2BackupTarget(w http.ResponseWriter, r 
 	if !ok {
 		// The key pair never reached a target, so the minted token must not outlive the failure.
 		if mintedID != "" {
-			_ = rc.RevokeToken(r.Context(), mintedID)
+			rt.revokeR2Token(r.Context(), rc, mintedID)
 		}
+		return none, noTest, false
+	}
+	detail := map[string]any{"bucket": name, "target": target.ID, "name": target.Name, "credentials": credentials}
+	if mintedID != "" {
+		detail["token_id"] = mintedID
+		rt.rememberR2Token(r.Context(), target.ID, mintedID)
+	}
+	rt.auditCloud(r, "cloudflare.r2.bucket.backup_target.create", detail)
+	if saved != nil {
+		// The target and its key exist now, so a caller that went away must not leave them half described.
+		if err := saved(context.WithoutCancel(r.Context()), target); err != nil {
+			rt.internalError(w, "api: cloudflare r2: save storage options", err)
+			return none, noTest, false
+		}
+	}
+	return target, rt.testNewBackupTarget(r.Context(), target.ID, mint), true
+}
+
+// r2MintIDKey remembers which account token a target's keys came from, so deleting it can revoke the token.
+const r2MintIDKey = "r2_mint_id"
+
+func (rt *Router) rememberR2Token(ctx context.Context, targetID, tokenID string) {
+	if err := rt.backupSecrets.SetValue(context.WithoutCancel(ctx), store.BackupTargetSecretsKey(targetID), r2MintIDKey, tokenID); err != nil {
+		rt.logger.Warn("api: cloudflare r2: token id not saved, revoke it by hand when the target is removed", "token_id", tokenID, "error", err.Error())
+	}
+}
+
+// revokeR2Token outlives the request, so a disconnecting client cannot leave the token alive.
+func (rt *Router) revokeR2Token(ctx context.Context, rc *cloudflarehub.R2Client, tokenID string) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), backupTargetTestTimeout)
+	defer cancel()
+	if err := rc.RevokeToken(ctx, tokenID); err != nil {
+		rt.logger.Warn("api: cloudflare r2: token not revoked, revoke it in Cloudflare", "token_id", tokenID, "error", err.Error())
+	}
+}
+
+// mintedR2Token is the account token behind a target's keys, empty when the keys were supplied.
+func (rt *Router) mintedR2Token(ctx context.Context, targetID string) string {
+	reader, ok := rt.backupSecrets.(backup.SecretsResolver)
+	if !ok {
+		return ""
+	}
+	id, err := reader.Resolve(ctx, store.BackupTargetSecretsKey(targetID), r2MintIDKey)
+	if err != nil {
+		return ""
+	}
+	return id
+}
+
+// revokeRetiredR2Token revokes the token of a removed target, or says which one to remove by hand.
+func (rt *Router) revokeRetiredR2Token(r *http.Request, tokenID string) {
+	if tokenID == "" {
 		return
 	}
-	rt.auditCloud(r, "cloudflare.r2.bucket.backup_target.create", map[string]any{"bucket": name, "target": target.ID, "name": target.Name, "credentials": credentials})
-	writeJSON(w, http.StatusCreated, map[string]any{"target": toBackupTargetResource(target), "test": rt.testNewBackupTarget(r.Context(), target.ID)})
+	rec := &overviewBufferedResponse{header: http.Header{}, status: http.StatusOK}
+	rc, ok := rt.r2Client(rec, r.WithContext(context.WithoutCancel(r.Context())))
+	if !ok {
+		rt.logger.Warn("api: cloudflare r2: token not revoked, cloudflare is not reachable", "token_id", tokenID)
+		return
+	}
+	rt.revokeR2Token(r.Context(), rc, tokenID)
 }
 
 // testNewBackupTarget runs the same HeadBucket check as the target test route. A failed check keeps the target.
-func (rt *Router) testNewBackupTarget(ctx context.Context, id string) cloudflareR2TestResult {
+// A freshly minted token takes a few seconds to work at R2, so it is retried until the timeout.
+func (rt *Router) testNewBackupTarget(ctx context.Context, id string, minted bool) cloudflareR2TestResult {
 	if rt.backupTargetTester == nil {
 		return cloudflareR2TestResult{Message: "connection testing is not configured on this control plane"}
 	}
 	ctx, cancel := context.WithTimeout(ctx, backupTargetTestTimeout)
 	defer cancel()
-	if err := rt.backupTargetTester.TestTarget(ctx, id); err != nil {
-		return cloudflareR2TestResult{Message: backupTargetTestErrorMessage(err)}
+	for {
+		err := rt.backupTargetTester.TestTarget(ctx, id)
+		if err == nil {
+			return cloudflareR2TestResult{OK: true}
+		}
+		if !minted {
+			return cloudflareR2TestResult{Message: backupTargetTestErrorMessage(err)}
+		}
+		select {
+		case <-ctx.Done():
+			return cloudflareR2TestResult{Message: backupTargetTestErrorMessage(err)}
+		case <-time.After(r2NewKeyRetry):
+		}
 	}
-	return cloudflareR2TestResult{OK: true}
 }
+
+var r2NewKeyRetry = 2 * time.Second
 
 // r2PublicPlan describes what a public change will do, with the CNAME a custom domain needs.
 func r2PublicPlan(bucket string, req cloudflareR2PublicRequest, cur cloudflarehub.R2Public) map[string]any {

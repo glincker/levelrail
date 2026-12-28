@@ -1,6 +1,7 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import {
   CheckGlassIcon,
   CloudGlassIcon,
@@ -50,8 +51,11 @@ export function RecordsTable({
   onDelete,
   onToggleProxy,
   selectedId,
+  owners,
 }: Readonly<{
   selectedId?: string
+  // Hostname to the app that serves it, so a record says what it is for.
+  owners?: ReadonlyMap<string, string>
   records: DnsRecord[]
   canWrite: boolean
   onEdit: (r: DnsRecord) => void
@@ -99,6 +103,15 @@ export function RecordsTable({
           <span role="cell" className="min-w-0 truncate font-mono text-sm">
             <ClipReveal text={r.name} />
             {r.name}
+            {owners?.has(r.name) ? (
+              <Link
+                to="/apps/$name"
+                params={{ name: owners.get(r.name) ?? '' }}
+                className="block truncate font-sans text-xs text-muted-foreground underline underline-offset-2"
+              >
+                {owners.get(r.name)}
+              </Link>
+            ) : null}
           </span>
           <span
             role="cell"

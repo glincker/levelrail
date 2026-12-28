@@ -127486,6 +127486,78 @@
         ]
       }
     },
+    "/api/v1/cloudflare/r2/buckets/{name}/storage-destination": {
+      "post": {
+        "description": "Creates a storage destination on a bucket with server minted keys; nothing secret is sent or returned.\n\nNo authentication required.",
+        "operationId": "handleCreateCloudflareR2StorageDestination",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Creates a storage destination on a bucket with server minted keys; nothing secret is sent or returned.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/cloudflare/recheck": {
       "post": {
         "description": "Re-runs the read-only inspection of the stored Cloudflare token.\n\nRequires the `root` ability.",

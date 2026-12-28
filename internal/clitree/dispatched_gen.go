@@ -1404,6 +1404,7 @@ var DispatchedVerbs = []string{
 	"use-context",
 	"use-existing",
 	"use-for-backups",
+	"use-for-storage",
 	"users",
 	"uses",
 	"vacation",

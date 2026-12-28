@@ -239,6 +239,7 @@ function ZoneRow({
 }>) {
   const { t } = useTranslation('cloudflareHub')
   const hasSettings = Object.keys(zone.settings).length > 0
+  const { ssl, development_mode: devMode } = zone.settings
   return (
     <li className="rounded-lg hover:bg-accent/40">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
@@ -253,12 +254,23 @@ function ZoneRow({
         <Badge variant={zone.status === 'active' ? 'success' : 'warning'}>
           {zone.status}
         </Badge>
+        {ssl === 'flexible' || ssl === 'off' ? (
+          <Badge variant="warning">{t('zones.weakSsl', { mode: ssl })}</Badge>
+        ) : null}
+        {devMode === 'on' ? (
+          <Badge variant="muted">{t('zones.devOn')}</Badge>
+        ) : null}
         {managedBy ? <ManagedByChip value={managedBy} /> : null}
         <span className="text-xs text-muted-foreground">{zone.plan}</span>
         {zone.nameservers[0] ? (
           <CopyChip scope={zone.nameservers.join(' ')} />
         ) : null}
       </div>
+      {zone.status === 'pending' && zone.nameservers.length > 0 ? (
+        <p className="px-3 pb-2 text-xs break-all text-muted-foreground">
+          {t('zones.pending', { servers: zone.nameservers.join(', ') })}
+        </p>
+      ) : null}
       {open ? (
         hasSettings ? (
           <Settings zone={zone} disabled={!canWrite} onChange={onChange} />

@@ -19,4 +19,6 @@ func (rt *Router) registerCloudflareR2Routes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/cloudflare/r2/buckets/{name}/public", rt.requireCloudflareAccess(store.CloudflareActionR2Write, cloudflareR2Scope, rt.hubWrite(hubInvR2, rt.handlePutCloudflareR2Public)))
 	// Creates a backup target on a bucket through the normal backup target path; the keys are write only.
 	mux.HandleFunc("POST /api/v1/cloudflare/r2/buckets/{name}/backup-target", rt.requireCloudflareAccess(store.CloudflareActionR2Write, cloudflareR2Scope, rt.hubWrite(hubInvR2, rt.handleCreateCloudflareR2BackupTarget)))
+	// Creates a storage destination on a bucket with server minted keys; nothing secret is sent or returned.
+	mux.HandleFunc("POST /api/v1/cloudflare/r2/buckets/{name}/storage-destination", rt.requireCloudflareAccess(store.CloudflareActionR2Write, cloudflareR2Scope, rt.hubWrite(hubInvR2, rt.handleCreateCloudflareR2StorageDestination)))
 }

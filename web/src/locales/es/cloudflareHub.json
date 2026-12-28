@@ -1,5 +1,4 @@
 {
-  "narrowerConfirm": "Reemplazar igualmente",
   "title": "Cloudflare",
   "freshness": {
     "updated": "Actualizado {{when}}",
@@ -25,6 +24,7 @@
   "connect": "Conectar",
   "connecting": "Comprobando...",
   "replace": "Reemplazar",
+  "narrowerConfirm": "Reemplazar igualmente",
   "cancel": "Cancelar",
   "createHint": "¿Necesitas un token?",
   "createLink": "Crea uno en Cloudflare",
@@ -168,7 +168,10 @@
       "aggressive": "Agresivo",
       "basic": "Básico",
       "simplified": "Simplificado"
-    }
+    },
+    "weakSsl": "SSL {{mode}}: riesgo de bucle de redirección",
+    "devOn": "Modo de desarrollo activado",
+    "pending": "Configure estos servidores de nombres en su registrador para activar la zona: {{servers}}"
   },
   "sync": {
     "last": "Última sincronización {{when}}",
@@ -1341,8 +1344,8 @@
     "label": "Zonas",
     "search": "Buscar zonas",
     "count_one": "{{count}} zona",
-    "count_many": "{{count}} zonas",
     "count_other": "{{count}} zonas",
+    "count_many": "{{count}} zonas",
     "all": "Todas las zonas",
     "noMatch": "Ninguna zona coincide",
     "status": {
@@ -1369,5 +1372,83 @@
     "saving": "Guardando...",
     "removeTitle": "¿Quitar {{name}}?",
     "removeConsequence": "Levelrail olvida este token y deja de gestionar los dominios de esta cuenta."
+  },
+  "next": {
+    "title": "Qué hacer a continuación",
+    "clear": "Nada requiere atención en esta cuenta.",
+    "tone": {
+      "danger": "Roto",
+      "warning": "Corregir",
+      "neutral": "Nota",
+      "success": "Hecho"
+    },
+    "item": {
+      "permissions_one": "Al token le falta {{name}}.",
+      "permissions_other": "Al token le faltan {{count}} permisos, empezando por {{name}}.",
+      "unmapped_one": "{{name}} no tiene un registro DNS que funcione.",
+      "unmapped_other": "{{count}} dominios de app no tienen un registro DNS que funcione, empezando por {{name}}.",
+      "tunnelDown_one": "El túnel {{name}} no está en buen estado.",
+      "tunnelDown_other": "{{count}} túneles no están en buen estado, empezando por {{name}}.",
+      "tunnelNoRoute_one": "El túnel {{name}} está conectado, pero no sirve ningún nombre de host.",
+      "tunnelNoRoute_other": "{{count}} túneles conectados no sirven ningún nombre de host, empezando por {{name}}.",
+      "cnameMissing_one": "{{name}} está enrutado, pero falta su registro DNS.",
+      "cnameMissing_other": "Faltan registros DNS en {{count}} nombres de host de túneles, empezando por {{name}}.",
+      "zonePending_one": "{{name}} todavía no está activo. Revise sus servidores de nombres.",
+      "zonePending_other": "{{count}} zonas todavía no están activas, empezando por {{name}}.",
+      "sslWeak_one": "{{name}} usa cifrado Flexible u Off, lo que puede causar bucles de redirección.",
+      "sslWeak_other": "{{count}} zonas usan cifrado Flexible u Off, empezando por {{name}}.",
+      "devMode_one": "El modo de desarrollo está activado para {{name}}, así que nada se almacena en caché.",
+      "devMode_other": "El modo de desarrollo está activado en {{count}} zonas, empezando por {{name}}.",
+      "certs_one": "El certificado de {{name}} caduca pronto.",
+      "certs_other": "{{count}} certificados caducan pronto, empezando por {{name}}.",
+      "drift_one": "Se hizo {{count}} cambio fuera de Levelrail.",
+      "drift_other": "Se hicieron {{count}} cambios fuera de Levelrail."
+    },
+    "action": {
+      "permissions": "Revisar token",
+      "unmapped": "Asignar ahora",
+      "tunnelDown": "Abrir túnel",
+      "tunnelNoRoute": "Añadir nombre de host",
+      "cnameMissing": "Corregir rutas",
+      "zonePending": "Abrir zonas",
+      "sslWeak": "Cambiar SSL",
+      "devMode": "Abrir zonas",
+      "certs": "Abrir certificados",
+      "drift": "Revisar cambios"
+    }
+  },
+  "map": {
+    "title": "Sus dominios en Cloudflare",
+    "empty": "Ningún dominio de app usa {{zones}} todavía. Añada uno a una app y asígnelo aquí.",
+    "standalone": "Dominio con proxy",
+    "map": "Asignar",
+    "mapOne": "Asignar {{domain}}",
+    "mapAll_one": "Asignar {{count}} dominio",
+    "mapAll_other": "Asignar los {{count}}",
+    "records": "Registros",
+    "more_one": "Mostrar {{count}} más",
+    "more_other": "Mostrar {{count}} más",
+    "less": "Mostrar menos",
+    "addDomain": "Gestionar dominios",
+    "state": {
+      "tunnel": "A través de túnel",
+      "proxied": "Con proxy",
+      "dnsOnly": "Solo DNS",
+      "wildcard": "Registro comodín",
+      "missing": "Sin registro",
+      "conflict": "Apunta a otro sitio",
+      "unknown": "No legible"
+    }
+  },
+  "check": {
+    "run": "Comprobar",
+    "running": "Comprobando...",
+    "label": "Comprobar HTTPS para {{hostname}}",
+    "fix": "Abra el dominio para corregirlo",
+    "status": {
+      "ok": "Accesible por HTTPS",
+      "warn": "Funciona con advertencias",
+      "error": "No funciona"
+    }
   }
 }

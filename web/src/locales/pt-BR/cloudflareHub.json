@@ -1,5 +1,4 @@
 {
-  "narrowerConfirm": "Substituir mesmo assim",
   "title": "Cloudflare",
   "freshness": {
     "updated": "Atualizado {{when}}",
@@ -25,6 +24,7 @@
   "connect": "Conectar",
   "connecting": "Verificando...",
   "replace": "Substituir",
+  "narrowerConfirm": "Substituir mesmo assim",
   "cancel": "Cancelar",
   "createHint": "Precisa de um token?",
   "createLink": "Crie um no Cloudflare",
@@ -168,7 +168,10 @@
       "aggressive": "Agressivo",
       "basic": "Básico",
       "simplified": "Simplificado"
-    }
+    },
+    "weakSsl": "SSL {{mode}}: risco de loop de redirecionamento",
+    "devOn": "Modo de desenvolvimento ativado",
+    "pending": "Defina estes nameservers no seu registrador para ativar a zona: {{servers}}"
   },
   "sync": {
     "last": "Última sincronização {{when}}",
@@ -1340,8 +1343,8 @@
   "zonePicker": {
     "label": "Zonas",
     "search": "Buscar zonas",
-    "count_one": "{{count}} zona",
     "count_many": "{{count}} zonas",
+    "count_one": "{{count}} zona",
     "count_other": "{{count}} zonas",
     "all": "Todas as zonas",
     "noMatch": "Nenhuma zona encontrada",
@@ -1369,5 +1372,95 @@
     "saving": "Salvando...",
     "removeTitle": "Remover {{name}}?",
     "removeConsequence": "O Levelrail esquece este token e deixa de gerenciar os domínios desta conta."
+  },
+  "next": {
+    "title": "O que fazer em seguida",
+    "clear": "Nada precisa de atenção nesta conta.",
+    "tone": {
+      "danger": "Com problema",
+      "warning": "Corrigir",
+      "neutral": "Aviso",
+      "success": "Feito"
+    },
+    "item": {
+      "permissions_many": "O token não tem {{count}} permissões, começando por {{name}}.",
+      "permissions_one": "O token não tem {{name}}.",
+      "permissions_other": "O token não tem {{count}} permissões, começando por {{name}}.",
+      "unmapped_many": "{{count}} domínios de app não têm um registro DNS funcionando, começando por {{name}}.",
+      "unmapped_one": "{{name}} não tem um registro DNS funcionando.",
+      "unmapped_other": "{{count}} domínios de app não têm um registro DNS funcionando, começando por {{name}}.",
+      "tunnelDown_many": "{{count}} túneis não estão saudáveis, começando por {{name}}.",
+      "tunnelDown_one": "O túnel {{name}} não está saudável.",
+      "tunnelDown_other": "{{count}} túneis não estão saudáveis, começando por {{name}}.",
+      "tunnelNoRoute_many": "{{count}} túneis conectados não atendem nenhum hostname, começando por {{name}}.",
+      "tunnelNoRoute_one": "O túnel {{name}} está conectado, mas não atende nenhum hostname.",
+      "tunnelNoRoute_other": "{{count}} túneis conectados não atendem nenhum hostname, começando por {{name}}.",
+      "cnameMissing_many": "{{count}} hostnames de túnel estão sem registros DNS, começando por {{name}}.",
+      "cnameMissing_one": "{{name}} está roteado, mas o registro DNS está faltando.",
+      "cnameMissing_other": "{{count}} hostnames de túnel estão sem registros DNS, começando por {{name}}.",
+      "zonePending_many": "{{count}} zonas ainda não estão ativas, começando por {{name}}.",
+      "zonePending_one": "{{name}} ainda não está ativo. Verifique os nameservers.",
+      "zonePending_other": "{{count}} zonas ainda não estão ativas, começando por {{name}}.",
+      "sslWeak_many": "{{count}} zonas usam criptografia Flexible ou Off, começando por {{name}}.",
+      "sslWeak_one": "{{name}} usa criptografia Flexible ou Off, o que pode causar loops de redirecionamento.",
+      "sslWeak_other": "{{count}} zonas usam criptografia Flexible ou Off, começando por {{name}}.",
+      "devMode_many": "O modo de desenvolvimento está ativado para {{count}} zonas, começando por {{name}}.",
+      "devMode_one": "O modo de desenvolvimento está ativado para {{name}}, então nada fica em cache.",
+      "devMode_other": "O modo de desenvolvimento está ativado para {{count}} zonas, começando por {{name}}.",
+      "certs_many": "{{count}} certificados expiram em breve, começando por {{name}}.",
+      "certs_one": "O certificado de {{name}} expira em breve.",
+      "certs_other": "{{count}} certificados expiram em breve, começando por {{name}}.",
+      "drift_many": "{{count}} alterações foram feitas fora do Levelrail.",
+      "drift_one": "{{count}} alteração foi feita fora do Levelrail.",
+      "drift_other": "{{count}} alterações foram feitas fora do Levelrail."
+    },
+    "action": {
+      "permissions": "Revisar token",
+      "unmapped": "Mapear agora",
+      "tunnelDown": "Abrir túnel",
+      "tunnelNoRoute": "Adicionar hostname",
+      "cnameMissing": "Corrigir rotas",
+      "zonePending": "Abrir zonas",
+      "sslWeak": "Alterar SSL",
+      "devMode": "Abrir zonas",
+      "certs": "Abrir certificados",
+      "drift": "Revisar alterações"
+    }
+  },
+  "map": {
+    "title": "Seus domínios na Cloudflare",
+    "empty": "Nenhum domínio de app usa {{zones}} ainda. Adicione um a um app e mapeie aqui.",
+    "standalone": "Domínio com proxy",
+    "map": "Mapear",
+    "mapOne": "Mapear {{domain}}",
+    "mapAll_many": "Mapear todos os {{count}}",
+    "mapAll_one": "Mapear {{count}} domínio",
+    "mapAll_other": "Mapear todos os {{count}}",
+    "records": "Registros",
+    "more_many": "Mostrar mais {{count}}",
+    "more_one": "Mostrar mais {{count}}",
+    "more_other": "Mostrar mais {{count}}",
+    "less": "Mostrar menos",
+    "addDomain": "Gerenciar domínios",
+    "state": {
+      "tunnel": "Pelo túnel",
+      "proxied": "Com proxy",
+      "dnsOnly": "Somente DNS",
+      "wildcard": "Registro curinga",
+      "missing": "Sem registro",
+      "conflict": "Aponta para outro lugar",
+      "unknown": "Não legível"
+    }
+  },
+  "check": {
+    "run": "Verificar",
+    "running": "Verificando...",
+    "label": "Verificar HTTPS de {{hostname}}",
+    "fix": "Abra o domínio para corrigir",
+    "status": {
+      "ok": "Acessível por HTTPS",
+      "warn": "Funciona com avisos",
+      "error": "Não está funcionando"
+    }
   }
 }

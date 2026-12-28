@@ -139,9 +139,6 @@ func (rt *Router) protectFacts(r *http.Request, target, app, hostname string, po
 		return f
 	}
 	sc := cloudflareScope()
-	if _, total, err := inv.ListHubInventory(ctx, sc, store.HubInventoryFilter{Kind: cloudflarehub.KindTunnels, Limit: 1}); err == nil {
-		f.Tunnels = total
-	}
 	if hostname != "" {
 		recs, _, err := inv.ListHubInventory(ctx, sc, store.HubInventoryFilter{Kind: cloudflarehub.KindDNSRecords, Q: hostname, Limit: protectFactLimit})
 		if err == nil {

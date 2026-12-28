@@ -49,3 +49,13 @@ func PublicHosts(ctx context.Context, s Store) (map[string]bool, error) {
 	}
 	return out, nil
 }
+
+// Covers reports whether a PublicHosts set holds the host by name or by a wildcard one label up.
+func Covers(set map[string]bool, host string) bool {
+	host = strings.ToLower(host)
+	if set[host] {
+		return true
+	}
+	_, parent, ok := strings.Cut(host, ".")
+	return ok && set["*."+parent]
+}

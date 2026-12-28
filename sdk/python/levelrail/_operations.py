@@ -608,6 +608,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCreateCloudflareGrant": Operation("POST", "/api/v1/cloudflare/grants", True, False),
     "handleCreateCloudflareR2BackupTarget": Operation("POST", "/api/v1/cloudflare/r2/buckets/{name}/backup-target", True, False),
     "handleCreateCloudflareR2Bucket": Operation("POST", "/api/v1/cloudflare/r2/buckets", True, False),
+    "handleCreateCloudflareR2StorageDestination": Operation("POST", "/api/v1/cloudflare/r2/buckets/{name}/storage-destination", True, False),
     "handleCreateCloudflareTunnel": Operation("POST", "/api/v1/cloudflare/tunnels", True, False),
     "handleCreateConnectionProfile": Operation("POST", "/api/v1/connection-profiles", True, False),
     "handleCreateControlPlaneBackup": Operation("POST", "/api/v1/system/backups", True, False),

@@ -9,6 +9,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { BrandTile } from '../BrandLogoBadge'
+import { R2BackupTargetDialog } from '../R2BackupTargetDialog'
 import { LogoTiles } from '../onboarding/LogoTiles'
 import { backupTargetFieldsQueryOptions } from '../../queries/fieldDescriptors'
 import { DescriptorFields } from '../DescriptorFields'
@@ -138,6 +139,16 @@ export function TargetSetupForm({
     guided?.onPart('place')
   }
 
+  async function adoptR2Target(id: string) {
+    const list = await queryClient.fetchQuery({
+      ...backupTargetListQueryOptions(),
+      staleTime: 0,
+    })
+    void queryClient.invalidateQueries({ queryKey: backupCoverageKeys.all })
+    const target = list.find((x) => x.id === id)
+    if (target) onCreated(target)
+  }
+
   function submit(event: React.FormEvent) {
     event.preventDefault()
     const built = buildTargetRequest(preset, values, useConnection)
@@ -250,6 +261,14 @@ export function TargetSetupForm({
             </button>
           ))}
         </div>
+      ) : null}
+
+      {presetId === 'r2' && showPlace ? (
+        <R2BackupTargetDialog
+          onCreated={(id) => {
+            void adoptR2Target(id)
+          }}
+        />
       ) : null}
 
       {preset.sameMachine && showPlace ? (

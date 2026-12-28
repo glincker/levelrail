@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3760 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3761 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2014,6 +2014,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/cloudflare/r2/buckets/{name}", Ability: "Public", Group: "Other", Handler: "handleDeleteCloudflareR2Bucket", Description: "Deletes an empty bucket; answers 409 bucket_not_empty or bucket_in_use unless forced, and needs step-up."},
 	{Method: "POST", Path: "/api/v1/cloudflare/r2/buckets/{name}/backup-target", Ability: "Public", Group: "Other", Handler: "handleCreateCloudflareR2BackupTarget", Description: "Creates a backup target on a bucket through the normal backup target path; the keys are write only."},
 	{Method: "PUT", Path: "/api/v1/cloudflare/r2/buckets/{name}/public", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareR2Public", Description: "Turns the r2.dev URL or a custom domain on or off; making a bucket public needs step-up and, for a domain, dns.write on its zone."},
+	{Method: "POST", Path: "/api/v1/cloudflare/r2/buckets/{name}/storage-destination", Ability: "Public", Group: "Other", Handler: "handleCreateCloudflareR2StorageDestination", Description: "Creates a storage destination on a bucket with server minted keys; nothing secret is sent or returned."},
 	{Method: "POST", Path: "/api/v1/cloudflare/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckCloudflareHub", Description: "Re-runs the read-only inspection of the stored Cloudflare token."},
 	{Method: "GET", Path: "/api/v1/cloudflare/registrar/domains", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareRegistrar", Description: "Lists the domains registered through Cloudflare Registrar with expiry, auto renew, lock and privacy (beta)."},
 	{Method: "PUT", Path: "/api/v1/cloudflare/registrar/domains/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateCloudflareRegistrar", Description: "Changes auto renew or the transfer lock of a registered domain; turning auto renew off or unlocking is critical and needs step-up (beta)."},

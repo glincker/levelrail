@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -22,12 +23,15 @@ var r2MintTokenValue = "mint-" + "fixture-token-value-77"
 
 func TestCloudflareR2MintedBucketTokenBecomesBackupTarget(t *testing.T) {
 	var minted map[string]any
-	var created []string
+	var created, revoked []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ok := func(result string) {
 			_, _ = fmt.Fprintf(w, `{"success":true,"result":%s,"result_info":{"page":1,"total_pages":1}}`, result)
 		}
 		switch {
+		case r.Method == http.MethodDelete:
+			revoked = append(revoked, r.URL.Path)
+			ok(`{}`)
 		case r.URL.Path == "/accounts/acc1/tokens/permission_groups":
 			ok(`[{"id":"pg_read","name":"Workers R2 Storage Bucket Item Read"},{"id":"pg_write","name":"Workers R2 Storage Bucket Item Write"}]`)
 		case r.URL.Path == "/accounts/acc1/tokens" && r.Method == http.MethodPost:
@@ -88,6 +92,16 @@ func TestCloudflareR2MintedBucketTokenBecomesBackupTarget(t *testing.T) {
 		t.Fatalf("derived keys not stored through the secret path: %d calls", len(secrets.calls))
 	}
 
+	rt.SetStorage(StorageDeps{Options: db, Archive: db})
+	rec = doPolicy(t, rt, cookie, http.MethodPost, "/api/v1/cloudflare/r2/buckets/gamma/storage-destination", `{"name":"r2-dest"}`)
+	if rec.Code != http.StatusCreated || !strings.Contains(rec.Body.String(), `"preset":"r2"`) || strings.Contains(rec.Body.String(), secretHex) || strings.Contains(rec.Body.String(), r2MintTokenValue) {
+		t.Fatalf("storage destination = %d %s", rec.Code, rec.Body)
+	}
+	rec = doPolicy(t, rt, cookie, http.MethodPost, "/api/v1/cloudflare/r2/buckets/gamma/storage-destination", `{"name":"r2-dry","dry_run":true}`)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"credentials":"minted"`) {
+		t.Fatalf("dry run = %d %s", rec.Code, rec.Body)
+	}
+
 	// A write through the target's keys lands in the bucket; the S3 stand-in replaces the fixed R2 host.
 	s3 := objectstoretest.New("gamma")
 	t.Cleanup(s3.Close)
@@ -97,6 +111,15 @@ func TestCloudflareR2MintedBucketTokenBecomesBackupTarget(t *testing.T) {
 	}
 	if data, found := s3.Data("db/dump.sql"); !found || string(data) != "select 1;" {
 		t.Fatalf("object not in bucket: %v %q", found, data)
+	}
+
+	// Removing the target revokes the token its keys came from.
+	rt.backupSecrets = resolvingBackupSecrets{secrets}
+	if rec := doPolicy(t, rt, cookie, http.MethodDelete, "/api/v1/backup-targets/"+tg.ID, ""); rec.Code != http.StatusNoContent {
+		t.Fatalf("delete target = %d %s", rec.Code, rec.Body)
+	}
+	if len(revoked) != 1 || revoked[0] != "/accounts/acc1/tokens/tok_abc" {
+		t.Fatalf("revoked = %v", revoked)
 	}
 
 	// A missing bucket is created only when asked.
@@ -109,4 +132,15 @@ func TestCloudflareR2MintedBucketTokenBecomesBackupTarget(t *testing.T) {
 	if len(created) != 1 || created[0] != "fresh-one" {
 		t.Fatalf("bucket creates = %v", created)
 	}
+}
+
+type resolvingBackupSecrets struct{ *fakeBackupSecretsSetter }
+
+func (f resolvingBackupSecrets) Resolve(_ context.Context, service, envKey string) (string, error) {
+	for i := len(f.calls) - 1; i >= 0; i-- {
+		if c := f.calls[i]; c.serviceName == service && c.envKey == envKey {
+			return c.plaintext, nil
+		}
+	}
+	return "", errors.New("not found")
 }

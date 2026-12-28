@@ -1237,6 +1237,7 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 		writeError(w, http.StatusConflict, noun+" is still in use: its key is used by backup targets "+strings.Join(borrowers, ", ")+"; give those their own keys or remove them first")
 		return
 	}
+	r2Token := rt.mintedR2Token(r.Context(), id)
 	res, err := rt.backupTargets.RetireBackupTarget(r.Context(), id)
 	var inUse *store.BackupTargetInUseError
 	switch {
@@ -1254,6 +1255,7 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 		return
 	}
 	rt.auditBackupTargetDeleted(r, id, res)
+	rt.revokeRetiredR2Token(r, r2Token)
 	w.WriteHeader(http.StatusNoContent)
 }
 
