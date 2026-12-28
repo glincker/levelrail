@@ -1,37 +1,37 @@
 # Download stats
 
-Generated 2026-12-27T05:26:04Z. GitHub counts are lifetime per asset and include CI and verification downloads.
+Generated 2026-12-28T05:26:04Z. GitHub counts are lifetime per asset and include CI and verification downloads.
 
 ## GitHub releases (binaries and packages by platform)
 
 | Release | linux-amd64 | linux-arm64 | darwin-amd64 | darwin-arm64 | windows-amd64 | windows-arm64 | scripts | installable | all assets |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| v2.1.0 | 71 | 39 | 9 | 20 | 11 | 5 | 65 | 220 | 692 |
-| v2.0.0 | 81 | 50 | 12 | 14 | 19 | 8 | 83 | 267 | 1646 |
-| v1.8.2 | 403 | 49 | 12 | 18 | 12 | 6 | 128 | 628 | 1878 |
-| v1.8.1 | 113 | 35 | 7 | 10 | 10 | 4 | 47 | 226 | 931 |
+| v2.1.3 | 16 | 13 | 2 | 2 | 3 | 2 | 6 | 44 | 255 |
+| v2.1.2 | 25 | 14 | 4 | 5 | 4 | 3 | 11 | 66 | 258 |
+| v2.1.1 | 38 | 21 | 6 | 7 | 6 | 4 | 32 | 114 | 375 |
+| desktop-windows/v0.1.0-preview.1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
+| v2.1.0 | 82 | 47 | 11 | 22 | 21 | 6 | 67 | 256 | 770 |
+| v2.0.0 | 82 | 52 | 12 | 14 | 19 | 8 | 83 | 270 | 1720 |
+| v1.8.2 | 451 | 49 | 12 | 18 | 12 | 6 | 128 | 676 | 2028 |
+| v1.8.1 | 113 | 35 | 7 | 10 | 10 | 4 | 47 | 226 | 935 |
 | v1.8.0 | 85 | 77 | 21 | 21 | 11 | 11 | 41 | 267 | 789 |
 | v1.7.7 | 29 | 28 | 9 | 22 | 4 | 4 | 24 | 120 | 478 |
-| v1.7.6 | 24 | 17 | 7 | 10 | 4 | 4 | 19 | 85 | 348 |
-| v1.7.5 | 171 | 31 | 6 | 14 | 9 | 4 | 35 | 270 | 999 |
-| v1.7.4 | 111 | 31 | 8 | 10 | 8 | 5 | 48 | 221 | 895 |
-| v1.7.3 | 146 | 32 | 6 | 9 | 8 | 3 | 33 | 237 | 820 |
 
-Downloads (installable files plus Docker server pulls): 17866.
+Downloads (installable files plus Docker server pulls): 18501.
 
-All releases: 7661 installable, 24718 all assets.
+All releases: 7985 installable, 25935 all assets.
 
 ## Other channels
 
 | Channel | Count |
 |---|--:|
-| Docker Hub server pulls (lifetime) | 10205 |
-| Docker Hub agent pulls (lifetime) | 8908 |
-| npm levelrail-cli (last month) | 7545 |
-| npm levelrail (last month) | 6173 |
-| npm @levelrail/cli (last month) | 6108 |
-| npm levelrail-mcp (last month) | 7176 |
-| Homebrew core installs (30 days) | 160 |
+| Docker Hub server pulls (lifetime) | 10516 |
+| Docker Hub agent pulls (lifetime) | 9352 |
+| npm levelrail-cli (last month) | 7226 |
+| npm levelrail (last month) | 5921 |
+| npm @levelrail/cli (last month) | 5861 |
+| npm levelrail-mcp (last month) | 7076 |
+| Homebrew core installs (30 days) | 180 |
 
 ## Not countable
 
