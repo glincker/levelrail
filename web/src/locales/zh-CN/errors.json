@@ -114,6 +114,10 @@
     "debug": "调试"
   },
   "repoIssue": {
+    "confirmTitle": "创建一个他人可读的 issue?",
+    "confirmPublic": "此仓库是公开的。任何人都能看到该 issue，包括错误或行动项的内容。",
+    "confirmUnknown": "无法读取仓库的可见性。该 issue 可能是公开的。",
+    "confirmAction": "创建 issue",
     "open": "创建 issue",
     "view": "Issue #{{number}}",
     "failed": "无法创建 issue",

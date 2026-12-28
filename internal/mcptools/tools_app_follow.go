@@ -12,8 +12,6 @@ type appFollowInput struct {
 	Name string `json:"name" jsonschema:"the app's name"`
 }
 
-type noFollowInput struct{}
-
 func registerAppFollowTools(server *mcp.Server, client *apiclient.Client) {
 	for _, t := range []struct {
 		name, description string
@@ -31,15 +29,4 @@ func registerAppFollowTools(server *mcp.Server, client *apiclient.Client) {
 				return nil, out, nil
 			})
 	}
-
-	addTool(server, &mcp.Tool{
-		Name:        "list_followed_apps",
-		Description: "Apps this account follows.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noFollowInput) (*mcp.CallToolResult, apiclient.FollowedApps, error) {
-		out, err := client.ListFollowedApps(ctx)
-		if err != nil {
-			return nil, apiclient.FollowedApps{}, fmt.Errorf("list followed apps: %w", err)
-		}
-		return nil, out, nil
-	})
 }

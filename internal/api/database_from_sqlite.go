@@ -192,13 +192,8 @@ func (rt *Router) sqliteMoveTarget(w http.ResponseWriter, r *http.Request, name 
 		writeError(w, http.StatusBadRequest, "database is required")
 		return nil, false
 	}
-	denied, err := rt.firstDeniedRef(r, AbilityWrite, databaseRefs([]string{name}))
-	if err != nil {
-		rt.internalError(w, "api: sqlite move authz failed", err)
-		return nil, false
-	}
-	if denied != nil {
-		writeError(w, http.StatusForbidden, "writing into that database needs write access to it")
+	deny := refDenial{http.StatusForbidden, "writing into that database needs write access to it"}
+	if !rt.authorizeRefs(w, r, AbilityWrite, deny, databaseRef(name)) {
 		return nil, false
 	}
 	d, err := rt.databases.GetDesiredDatabase(r.Context(), name)
@@ -327,6 +322,28 @@ func sqliteTargetInUse(svc *store.DesiredService, database string) bool {
 // sqliteSwitchRefusal says why the app may not change databases now, or "". It holds the switch to what a deploy
 // must pass, and to a stopped app: rows written during the copy would be lost. Unknown refuses.
 func (rt *Router) sqliteSwitchRefusal(ctx context.Context, app, envVar string, link store.DatabaseEnvRef, willStop bool) string {
+	if msg := rt.sqliteEnvRefusal(ctx, app, envVar, &link); msg != "" || willStop {
+		return msg
+	}
+	svc, err := rt.apps.GetDesiredService(ctx, app)
+	if err != nil {
+		return "the app could not be read, try again"
+	}
+	if !svc.Suspended {
+		return "stop the app first: rows it writes during the copy would be lost"
+	}
+	containers, err := rt.listProcessContainers(ctx, svc)
+	if err != nil {
+		return "it could not be checked that the app is stopped, try again"
+	}
+	if slices.ContainsFunc(containers, func(c processContainer) bool { return c.Running }) {
+		return "the app is still stopping, try again in a moment"
+	}
+	return ""
+}
+
+// sqliteEnvRefusal holds a change of the app's database variable to what a deploy must pass. A nil link removes it.
+func (rt *Router) sqliteEnvRefusal(ctx context.Context, app, envVar string, link *store.DatabaseEnvRef) string {
 	svc, err := rt.apps.GetDesiredService(ctx, app)
 	if err != nil {
 		return "the app could not be read, try again"
@@ -351,22 +368,13 @@ func (rt *Router) sqliteSwitchRefusal(ctx context.Context, app, envVar string, l
 	if after.DatabaseEnv == nil {
 		after.DatabaseEnv = map[string]store.DatabaseEnvRef{}
 	}
-	after.DatabaseEnv[envVar] = link
+	if link == nil {
+		delete(after.DatabaseEnv, envVar)
+	} else {
+		after.DatabaseEnv[envVar] = *link
+	}
 	if err := rt.envContractBuildRefusal(ctx, &after, "sqlite move"); err != nil {
 		return err.Error()
-	}
-	if willStop {
-		return ""
-	}
-	if !svc.Suspended {
-		return "stop the app first: rows it writes during the copy would be lost"
-	}
-	containers, err := rt.listProcessContainers(ctx, svc)
-	if err != nil {
-		return "it could not be checked that the app is stopped, try again"
-	}
-	if slices.ContainsFunc(containers, func(c processContainer) bool { return c.Running }) {
-		return "the app is still stopping, try again in a moment"
 	}
 	return ""
 }
@@ -556,6 +564,10 @@ func (rt *Router) handleUndoSqliteMove(w http.ResponseWriter, r *http.Request) {
 	var prev *store.DatabaseEnvRef
 	if m.PrevDatabase != "" {
 		prev = &store.DatabaseEnvRef{Database: m.PrevDatabase, Field: m.PrevField}
+	}
+	if msg := rt.sqliteEnvRefusal(r.Context(), app, m.EnvVar, prev); msg != "" {
+		writeError(w, http.StatusConflict, msg)
+		return
 	}
 	if err := rt.apps.SetServiceDatabaseEnvVar(r.Context(), app, m.EnvVar, prev); err != nil {
 		rt.internalError(w, "api: sqlite undo failed", err, slog.String("name", app))

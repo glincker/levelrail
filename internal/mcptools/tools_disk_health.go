@@ -24,16 +24,6 @@ type diskSelfTestOutput struct {
 
 func registerDiskHealthTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
-		Name:        "get_node_disk_health",
-		Description: "Stored SMART history of a server's disks: reallocated, pending and media errors, wear and which counters grew. Read only.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diskHealthInput) (*mcp.CallToolResult, apiclient.DiskHealth, error) {
-		r, err := client.GetNodeDiskHealth(ctx, in.NodeID)
-		if err != nil {
-			return nil, apiclient.DiskHealth{}, fmt.Errorf("get node disk health: %w", err)
-		}
-		return nil, r, nil
-	})
-	addTool(server, &mcp.Tool{
 		Name:        "start_disk_self_test",
 		Description: "Starts a short or long SMART self-test on a disk of the control plane server. Data is left alone.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diskSelfTestInput) (*mcp.CallToolResult, diskSelfTestOutput, error) {

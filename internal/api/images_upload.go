@@ -233,6 +233,10 @@ func refRepo(ref string) string {
 func (rt *Router) handleUploadImage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	app := r.URL.Query().Get("app")
+	// The root gate is instance wide, so a Deny on the named app is checked here.
+	if app != "" && !rt.authorizeRefs(w, r, AbilityRoot, refDenial{http.StatusForbidden, "uploading an image for this app needs root access to it"}, appRef(app)) {
+		return
+	}
 	overwrite := r.URL.Query().Get("overwrite") == "true"
 	limit := int64(rt.runtimeSettings.Int(ctx, runtimesettings.KeyImageUploadMaxBytes))
 	if r.ContentLength > limit {

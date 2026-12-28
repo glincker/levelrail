@@ -82,6 +82,9 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"canary.go:Router.runCanary":                                  "writes a new clone only, removes no key",
 	"database_links.go:Router.replaceDatabaseLink":                "repoints a key, removes none",
 	"database_password_copies.go:Router.linkPasswordCopies":       "repoints a key, removes none",
+	"connection_secret.go:Router.deleteConnectionSecret":          "clears a control plane connection secret, not an app env key",
+	"database_from_sqlite.go:Router.handleSwitchSqliteMove":       "sqliteSwitchRefusal checks the contract before the copy and again under the lock before the write",
+	"database_from_sqlite.go:Router.handleUndoSqliteMove":         "sqliteUndoRefusal runs the freeze, protected environment and env contract checks before the write",
 }
 
 func TestEveryEnvWritingFunctionIsGuardedOrExempt(t *testing.T) {

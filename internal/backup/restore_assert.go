@@ -25,8 +25,8 @@ var ErrAssertionRefused = errors.New("backup: assertion refused")
 // assertCmds take the query as $0, so no shell quoting touches it, in a read-only session.
 var assertCmds = map[string]string{
 	store.EnginePostgres: `PGOPTIONS="-c default_transaction_read_only=on" exec psql -X --no-password -U "$POSTGRES_USER" -d "$POSTGRES_USER" -v ON_ERROR_STOP=1 -tA -c "$0"`,
-	store.EngineMySQL:    `exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -B --init-command="SET SESSION TRANSACTION READ ONLY" "$MYSQL_DATABASE" -e "$0"`,
-	store.EngineMariaDB:  `exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -B --init-command="SET SESSION TRANSACTION READ ONLY" "$MARIADB_DATABASE" -e "$0"`,
+	store.EngineMySQL:    `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql -uroot -N -B --init-command="SET SESSION TRANSACTION READ ONLY" "$MYSQL_DATABASE" -e "$0"`,
+	store.EngineMariaDB:  `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb -uroot -N -B --init-command="SET SESSION TRANSACTION READ ONLY" "$MARIADB_DATABASE" -e "$0"`,
 }
 
 // AssertionEngineSupported reports whether drills of engine can run an assertion.

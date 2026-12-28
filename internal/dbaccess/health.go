@@ -44,9 +44,9 @@ const dragonflyConnectionsScript = `out=$(bash -c 'exec 3<>/dev/tcp/127.0.0.1/63
 	`printf '%s\n' "$out" | tr -d '\r' | awk -F: '/^connected_clients:/{u=$2} $0=="maxclients"{f=2;next} f>0{f--; if(f==0)m=$0} END{print u, m}'`
 
 func mysqlConnectionsScript(bin, passEnv string) string {
-	return `P="$` + passEnv + `"; ` +
-		`u=$(` + bin + ` -N -B -uroot -p"$P" -e "SHOW GLOBAL STATUS LIKE 'Threads_connected'" 2>/dev/null | awk '{print $2}'); ` +
-		`m=$(` + bin + ` -N -B -uroot -p"$P" -e "SELECT @@max_connections" 2>/dev/null); echo "$u $m"`
+	return `export MYSQL_PWD="$` + passEnv + `"; ` +
+		`u=$(` + bin + ` -N -B -uroot -e "SHOW GLOBAL STATUS LIKE 'Threads_connected'" 2>/dev/null | awk '{print $2}'); ` +
+		`m=$(` + bin + ` -N -B -uroot -e "SELECT @@max_connections" 2>/dev/null); echo "$u $m"`
 }
 
 func dataPath(engine string) (string, bool) {

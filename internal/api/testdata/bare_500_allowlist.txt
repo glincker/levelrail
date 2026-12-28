@@ -1,7 +1,6 @@
 # Legacy bare 500 sites: <file> <count>. Only lower these numbers; new code uses rt.internalError.
 ai_control_gate.go 1
 alerts.go 1
-apps_health_discover.go 1
 apps_multi.go 1
 authlib_oauth.go 2
 control_plane_dr.go 1

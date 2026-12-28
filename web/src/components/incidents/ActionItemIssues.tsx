@@ -46,7 +46,9 @@ export function ActionItemIssues({
               <RepoIssueButton
                 issue={links.data?.issues?.find((i) => i.index === index)}
                 pending={open.isPending}
-                onOpen={() => open.mutateAsync(index)}
+                onOpen={(confirmPublic) =>
+                  open.mutateAsync({ index, confirmPublic })
+                }
               />
             ) : null}
           </li>

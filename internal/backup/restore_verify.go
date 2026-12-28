@@ -181,8 +181,8 @@ const mysqlProbeSQL = "SELECT COUNT(*), COALESCE(SUM(table_rows), 0) FROM inform
 
 var probeCmds = map[string][]string{
 	store.EnginePostgres: {"sh", "-c", `exec psql --no-password -At -F ',' -U "$POSTGRES_USER" "$POSTGRES_USER" -c "` + postgresProbeSQL + `"`},
-	store.EngineMySQL:    {"sh", "-c", `exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -B "$MYSQL_DATABASE" -e "` + mysqlProbeSQL + `"`},
-	store.EngineMariaDB:  {"sh", "-c", `exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -B "$MARIADB_DATABASE" -e "` + mysqlProbeSQL + `"`},
+	store.EngineMySQL:    {"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql -uroot -N -B "$MYSQL_DATABASE" -e "` + mysqlProbeSQL + `"`},
+	store.EngineMariaDB:  {"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb -uroot -N -B "$MARIADB_DATABASE" -e "` + mysqlProbeSQL + `"`},
 }
 
 // Probe implements RestoreProber.

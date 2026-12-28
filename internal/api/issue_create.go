@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -28,10 +29,12 @@ type issueLinkStore interface {
 }
 
 type githubIssueCreator interface {
+	RepoIsPrivate(ctx context.Context, instanceURL, token, owner, repo string) (bool, error)
 	CreateIssue(ctx context.Context, instanceURL, token, owner, repo, title, body string) (gitprovider.CreatedIssue, error)
 }
 
 type giteaIssueCreator interface {
+	RepoIsPrivate(ctx context.Context, instanceURL, accessToken, fullName string) (bool, error)
 	CreateIssue(ctx context.Context, instanceURL, accessToken, fullName, title, body string) (gitprovider.CreatedIssue, error)
 }
 
@@ -60,14 +63,20 @@ type actionItemIssue struct {
 
 var errIssueForge = errors.New("issues can be opened on GitHub, Gitea and Forgejo repositories connected to this app")
 
-// issueText masks secrets line by line and bounds the title.
+// Every spelling a forge renders as "@", so none of them notifies anyone.
+var mentionSign = regexp.MustCompile(`(?i)@|&#0*64;|&#x0*40;|&commat;`)
+
+// A zero-width space after the sign keeps the text readable and breaks the mention.
+func defuseMentions(s string) string { return mentionSign.ReplaceAllString(s, "${0}\u200b") }
+
+// issueText masks secrets line by line, defuses mentions and bounds the title.
 func issueText(title string, body []string) (string, string) {
-	title = strings.TrimSpace(failsummary.Redact(strings.ReplaceAll(title, "\n", " ")))
+	title = defuseMentions(strings.TrimSpace(failsummary.Redact(strings.ReplaceAll(title, "\n", " "))))
 	if r := []rune(title); len(r) > issueTitleMax {
 		title = string(r[:issueTitleMax])
 	}
 	for i := range body {
-		body[i] = failsummary.Redact(body[i])
+		body[i] = defuseMentions(failsummary.Redact(body[i]))
 	}
 	return title, strings.Join(body, "\n")
 }
@@ -92,16 +101,27 @@ func actionItemRef(incidentID, item string) string {
 	return incidentID + "/" + hex.EncodeToString(sum[:8])
 }
 
-// openRepoIssue creates the issue on the forge hosting the app's repository.
-func (rt *Router) openRepoIssue(ctx context.Context, app, title, body string) (gitprovider.CreatedIssue, error) {
-	var none gitprovider.CreatedIssue
+// issueTarget is the repository an app's issues go to.
+type issueTarget struct {
+	private func(ctx context.Context) (bool, error)
+	create  func(ctx context.Context, title, body string) (gitprovider.CreatedIssue, error)
+}
+
+// repoIssueTarget finds the forge hosting the app's repository.
+func (rt *Router) repoIssueTarget(ctx context.Context, app string) (issueTarget, error) {
+	var none issueTarget
 	gs, err := rt.gitSources.GetGitSource(ctx, app)
 	if err != nil {
 		return none, errIssueForge
 	}
 	if c, ok := rt.githubAppClient.(githubIssueCreator); ok {
 		if inst, token, owner, repo, found := rt.githubTargetFor(ctx, app, *gs); found {
-			return c.CreateIssue(ctx, inst, token, owner, repo, title, body)
+			return issueTarget{
+				private: func(ctx context.Context) (bool, error) { return c.RepoIsPrivate(ctx, inst, token, owner, repo) },
+				create: func(ctx context.Context, title, body string) (gitprovider.CreatedIssue, error) {
+					return c.CreateIssue(ctx, inst, token, owner, repo, title, body)
+				},
+			}, nil
 		}
 	}
 	c, ok := rt.giteaAppClient.(giteaIssueCreator)
@@ -114,10 +134,36 @@ func (rt *Router) openRepoIssue(ctx context.Context, app, title, body string) (g
 			continue
 		}
 		if full, ok := giteaFullNameFromURL(gs.RepoURL, conn.InstanceURL); ok {
-			return c.CreateIssue(ctx, conn.InstanceURL, token, full, title, body)
+			return issueTarget{
+				private: func(ctx context.Context) (bool, error) {
+					return c.RepoIsPrivate(ctx, conn.InstanceURL, token, full)
+				},
+				create: func(ctx context.Context, title, body string) (gitprovider.CreatedIssue, error) {
+					return c.CreateIssue(ctx, conn.InstanceURL, token, full, title, body)
+				},
+			}, nil
 		}
 	}
 	return none, errIssueForge
+}
+
+// confirmAudience answers 409 unless the repository is private or the caller accepted that it may not be.
+func (rt *Router) confirmAudience(w http.ResponseWriter, r *http.Request, app string, target issueTarget) bool {
+	if r.URL.Query().Get("confirm_public") == "true" {
+		return true
+	}
+	private, err := target.private(r.Context())
+	if err == nil && private {
+		return true
+	}
+	body := apiError{Code: "confirm_public_repo", Error: "the repository is public, so anyone can read the issue: repeat with confirm_public=true", RequestID: w.Header().Get(requestIDHeader)}
+	if err != nil {
+		rt.logger.Warn("api: read repository visibility failed", slog.String("app_name", app), slog.String("error", err.Error()))
+		body.Code = "confirm_unknown_repo"
+		body.Error = "the repository visibility could not be read, so the issue may be public: repeat with confirm_public=true"
+	}
+	writeJSON(w, http.StatusConflict, body)
+	return false
 }
 
 func (rt *Router) writeIssueError(w http.ResponseWriter, app string, err error) {
@@ -152,8 +198,16 @@ func (rt *Router) createLinkedIssue(w http.ResponseWriter, r *http.Request, link
 		rt.internalError(w, "api: read issue link failed", err, slog.String("app_name", link.AppName))
 		return
 	}
+	target, err := rt.repoIssueTarget(r.Context(), link.AppName)
+	if err != nil {
+		rt.writeIssueError(w, link.AppName, err)
+		return
+	}
+	if !rt.confirmAudience(w, r, link.AppName, target) {
+		return
+	}
 	cleanTitle, cleanBody := issueText(title, body)
-	created, err := rt.openRepoIssue(r.Context(), link.AppName, cleanTitle, cleanBody)
+	created, err := target.create(r.Context(), cleanTitle, cleanBody)
 	if err != nil {
 		rt.writeIssueError(w, link.AppName, err)
 		return

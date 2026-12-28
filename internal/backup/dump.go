@@ -98,7 +98,7 @@ var postgresDumpCmd = []string{"sh", "-c", `exec pg_dump --no-password --no-owne
 // for the official image to start at all. Scoped to $MYSQL_DATABASE
 // rather than --all-databases so this doesn't pull in mysql's own
 // internal system schemas. Routines and events are off by default and would be lost on restore.
-var mysqlDumpCmd = []string{"sh", "-c", `exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --routines --events "$MYSQL_DATABASE"`}
+var mysqlDumpCmd = []string{"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysqldump -uroot --routines --events "$MYSQL_DATABASE"`}
 
 // redisDumpCmd streams a live RDB snapshot via redis-cli's own --rdb -
 // flag, which uses Redis's SYNC command internally for a consistent
@@ -132,7 +132,7 @@ var mongoDumpCmd = []string{"sh", "-c", mongoauth.RootConfig() + `mongodump --ar
 // mariadbDumpCmd is mysqlDumpCmd's MariaDB counterpart: mariadb-dump, not
 // mysqldump, because MariaDB 11's official image removes the mysqldump
 // binary entirely.
-var mariadbDumpCmd = []string{"sh", "-c", `exec mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --routines --events "$MARIADB_DATABASE"`}
+var mariadbDumpCmd = []string{"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb-dump -uroot --routines --events "$MARIADB_DATABASE"`}
 
 // keydbDumpCmd is redisDumpCmd's exact counterpart for KeyDB: same --rdb -
 // mechanism, keydb-cli because the eqalpha/keydb image ships its own CLI
@@ -160,10 +160,10 @@ const dragonflyTLSProbe = `RTLS=""; [ -f /certs/tls.crt ] && RTLS="--tls --cacer
 // different name (restore-as-new) lands in that database.
 var clickhouseDumpCmd = []string{"sh", "-c",
 	"set -e\n" +
-		"for t in $(clickhouse-client --user \"$CLICKHOUSE_USER\" --password \"$CLICKHOUSE_PASSWORD\" --query \"SHOW TABLES FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "\"); do\n" +
-		"  ddl=$(clickhouse-client --user \"$CLICKHOUSE_USER\" --password \"$CLICKHOUSE_PASSWORD\" --query \"SHOW CREATE TABLE " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + "\" --format TSVRaw)\n" +
+		"for t in $(clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SHOW TABLES FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "\"); do\n" +
+		"  ddl=$(clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SHOW CREATE TABLE " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + "\" --format TSVRaw)\n" +
 		"  printf '%s\\n' \"$ddl\" | sed -E \"s/(^|[^A-Za-z0-9_])" + shBacktick + "?$CLICKHOUSE_DB" + shBacktick + "?\\\\./\\\\1/g\"\n" +
 		"  printf ';\\n'\n" +
-		"  clickhouse-client --user \"$CLICKHOUSE_USER\" --password \"$CLICKHOUSE_PASSWORD\" --query \"SELECT * FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + " SETTINGS output_format_sql_insert_table_name = '$t' FORMAT SQLInsert\"\n" +
+		"  clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SELECT * FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + " SETTINGS output_format_sql_insert_table_name = '$t' FORMAT SQLInsert\"\n" +
 		"done",
 }

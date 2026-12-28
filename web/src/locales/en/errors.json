@@ -114,6 +114,10 @@
     "debug": "Debug"
   },
   "repoIssue": {
+    "confirmTitle": "Open an issue others may read?",
+    "confirmPublic": "This repository is public. Anyone can read the issue, including the error or action item text.",
+    "confirmUnknown": "The repository visibility could not be read. The issue may be public.",
+    "confirmAction": "Open issue",
     "open": "Open issue",
     "view": "Issue #{{number}}",
     "failed": "Could not open the issue",

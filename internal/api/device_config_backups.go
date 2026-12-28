@@ -133,8 +133,14 @@ func (rt *Router) handleListDeviceConfigs(w http.ResponseWriter, r *http.Request
 		return
 	}
 	out := make([]deviceConfigSourceResource, 0, len(sources))
+	// The login name and device errors are for root only.
+	root := rt.callerHasAbility(r, AbilityRoot)
 	for _, s := range sources {
-		out = append(out, toDeviceConfigSource(s))
+		res := toDeviceConfigSource(s)
+		if !root {
+			res.Username, res.LastError = "", ""
+		}
+		out = append(out, res)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

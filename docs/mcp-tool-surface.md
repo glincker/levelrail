@@ -12,20 +12,20 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | Toolset | Tools | Est. tokens |
 | --- | ---: | ---: |
 | account | 5 | 315 |
-| alerts | 12 | 1141 |
-| apps | 24 | 2810 |
+| alerts | 13 | 1173 |
+| apps | 36 | 3665 |
 | audit | 3 | 486 |
-| backups | 18 | 1150 |
-| builds | 5 | 454 |
+| backups | 25 | 1700 |
+| builds | 8 | 691 |
 | canary | 4 | 440 |
 | dashboards | 2 | 133 |
-| databases | 12 | 735 |
-| deploys | 26 | 2945 |
+| databases | 19 | 1355 |
+| deploys | 51 | 5240 |
 | diagnostics | 5 | 438 |
-| domains | 14 | 946 |
+| domains | 15 | 1009 |
 | environments | 3 | 350 |
 | flags | 2 | 139 |
-| functions | 1 | 92 |
+| functions | 2 | 153 |
 | git | 1 | 88 |
 | global-environments | 2 | 170 |
 | iac | 2 | 652 |
@@ -37,14 +37,14 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | loadbalancer | 9 | 1047 |
 | logs | 14 | 1687 |
 | metrics | 11 | 818 |
-| migrate | 8 | 489 |
+| migrate | 10 | 781 |
 | models | 16 | 1828 |
-| nodes | 9 | 649 |
+| nodes | 27 | 2284 |
 | notifications | 3 | 213 |
 | orgs | 2 | 81 |
 | pipelines | 4 | 432 |
 | plugins | 3 | 158 |
-| previews | 2 | 114 |
+| previews | 4 | 225 |
 | registry | 3 | 206 |
 | scheduled | 4 | 281 |
 | search | 2 | 222 |
@@ -52,11 +52,11 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | settings | 3 | 129 |
 | stacks | 4 | 438 |
 | storage | 5 | 549 |
-| system | 15 | 727 |
+| system | 20 | 1063 |
 | teams | 2 | 88 |
 | templates | 2 | 129 |
 | webhooks | 1 | 124 |
-| **total** | **282** | **25215** |
+| **total** | **366** | **32302** |
 
 ## Default session (progressive disclosure)
 

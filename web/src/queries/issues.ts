@@ -11,6 +11,10 @@ export type RepoIssue = {
 
 export type ActionItemIssue = RepoIssue & { index: number; item: string }
 
+// Sent only after the user accepts that the repository may be public.
+const confirmQuery = (confirmPublic?: boolean) =>
+  confirmPublic ? '?confirm_public=true' : ''
+
 const appPath = (app: string) => `/api/v1/apps/${encodeURIComponent(app)}`
 const incidentPath = (id: string) =>
   `/api/v1/incidents/${encodeURIComponent(id)}/postmortem/issues`
@@ -28,9 +32,9 @@ export function useErrorIssueLinks(app: string) {
 
 export function useOpenErrorIssue(app: string) {
   return useApiMutation({
-    fn: (fingerprint: string) =>
+    fn: (v: { fingerprint: string; confirmPublic?: boolean }) =>
       apiRequest<RepoIssue>(
-        `${appPath(app)}/errors/${encodeURIComponent(fingerprint)}/issue`,
+        `${appPath(app)}/errors/${encodeURIComponent(v.fingerprint)}/issue${confirmQuery(v.confirmPublic)}`,
         { method: 'POST', fallbackMessage: 'open issue failed' },
       ),
     invalidate: [['repo-issues', 'error', app]],
@@ -51,12 +55,15 @@ export function useActionItemIssues(incidentId: string, app: string) {
 
 export function useOpenActionItemIssue(incidentId: string, app: string) {
   return useApiMutation({
-    fn: (index: number) =>
-      apiRequest<RepoIssue>(incidentPath(incidentId), {
-        method: 'POST',
-        body: { app, index },
-        fallbackMessage: 'open issue failed',
-      }),
+    fn: (v: { index: number; confirmPublic?: boolean }) =>
+      apiRequest<RepoIssue>(
+        `${incidentPath(incidentId)}${confirmQuery(v.confirmPublic)}`,
+        {
+          method: 'POST',
+          body: { app, index: v.index },
+          fallbackMessage: 'open issue failed',
+        },
+      ),
     invalidate: [['repo-issues', 'action', incidentId, app]],
   })
 }

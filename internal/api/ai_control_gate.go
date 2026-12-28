@@ -107,6 +107,52 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/mcp/oauth/consent/{id}/deny",
 		"POST /api/v1/ai/sessions/{id}/confirmations/{confirmation_id}",
 	},
+	// An account an agent creates or raises would let it sign in as a person.
+	msgAgentNoAccounts: {
+		"POST /api/v1/auth/users",
+		"PUT /api/v1/users/{id}/abilities",
+		"PUT /api/v1/users/{id}/role",
+		"POST /api/v1/users/{id}/enable",
+		"POST /api/v1/users/{id}/2fa/reset",
+		"PUT /api/v1/teams/{id}/members/{user}",
+		"POST /api/v1/teams/{id}/invites",
+		"POST /api/v1/teams/{id}/invites/{invite}/resend",
+		"POST /api/v1/sso/scim/tokens",
+		"POST /api/v1/sso/scim/tokens/{id}/rotate",
+		"POST /api/v1/sso/saml/connections",
+		"PUT /api/v1/sso/saml/connections/{id}",
+		"DELETE /api/v1/sso/saml/connections/{id}",
+		"POST /api/v1/sso/saml/connections/{id}/metadata",
+		"PUT /api/v1/sso/oidc/{provider}",
+		"PUT /api/v1/sso/group-mappings",
+		"PUT /api/v1/sso/settings",
+		"PUT /api/v1/settings/oauth/{provider}",
+		// Mail and public address settings decide where a reset link goes; roles and IAM raise accounts.
+		"PUT /api/v1/settings/email",
+		"POST /api/v1/settings/email/providers",
+		"PUT /api/v1/settings/email/providers/{id}",
+		"POST /api/v1/settings/email/providers/{id}/promote",
+		"PUT /api/v1/settings/dashboard-url",
+		"PUT /api/v1/settings/ingress",
+		"POST /api/v1/settings/ingress/https",
+		"POST /api/v1/setup/access/apply",
+		"POST /api/v1/settings/dashboard-tunnel",
+		"PUT /api/v1/mail/templates/{key}",
+		"PUT /api/v1/mail/layout",
+		"POST /api/v1/roles",
+		"PUT /api/v1/roles/{id}",
+		"PUT /api/v1/users/{id}/environment-grants",
+		"PUT /api/v1/users/{id}/password-change-required",
+		"PUT /api/v1/settings/auth/code-login",
+		"POST /api/v1/teams/{id}/transfer",
+		"POST /api/v1/iam/policies",
+		"PUT /api/v1/iam/policies/{id}",
+		"DELETE /api/v1/iam/policies/{id}",
+		"POST /api/v1/iam/policies/{id}/attachments",
+		"DELETE /api/v1/iam/policies/{id}/attachments/{principal_type}/{principal_id}",
+		"POST /api/v1/iam/policy-templates/{id}/apply",
+		"POST /api/v1/auth/sign-in-requests/codes/{id}/reveal",
+	},
 	msgAgentNoLift: {
 		"PUT /api/v1/apps/{name}/supply-chain",
 		"PUT /api/v1/settings/supply-chain",
@@ -378,7 +424,10 @@ func (rt *Router) agentAccessRefusal(ctx context.Context, rec *store.APIToken, r
 
 // aiControlRejects applies the AI control mode to an agent class request, writes the rejection and audits it, and reports whether the request was stopped.
 func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *store.APIToken, required string) bool {
-	if rec.AgentName == "" || rt.aiControl == nil {
+	if rec.AgentName == "" {
+		return rt.confirmTokenHolds(w, r, rec, required)
+	}
+	if rt.aiControl == nil {
 		return false
 	}
 	ctx := r.Context()
@@ -411,6 +460,41 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 	rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, status)
 	writeError(w, status, reason)
 	return true
+}
+
+// confirmTokenHolds runs only the destructive hold for a token with confirm on and no agent name.
+func (rt *Router) confirmTokenHolds(w http.ResponseWriter, r *http.Request, rec *store.APIToken, required string) bool {
+	s := rt.tokenConfirmDB()
+	if s == nil {
+		return false
+	}
+	ctx := r.Context()
+	confirm, err := s.GetAPITokenConfirm(ctx, rec.ID)
+	if err != nil {
+		rt.internalError(w, "api: token confirm lookup failed", err, slog.String("token_id", rec.ID))
+		return true
+	}
+	if !confirm {
+		return false
+	}
+	held, verdict, err := rt.agentDestructiveHold(ctx, rec, newAgentRequest(r, required), r)
+	if err != nil {
+		rt.internalError(w, "api: token confirm hold failed", err, slog.String("token_id", rec.ID))
+		return true
+	}
+	switch {
+	case !held:
+		return false
+	case verdict.Held != nil:
+		rt.recordAudit(ctx, r, required, "token", rec.ID, rec.Name, http.StatusAccepted)
+		writeJSON(w, http.StatusAccepted, newHeldActionResponse(*verdict.Held))
+		return true
+	case verdict.Reason != "":
+		rt.recordAudit(ctx, r, required, "token", rec.ID, rec.Name, http.StatusForbidden)
+		writeError(w, http.StatusForbidden, verdict.Reason)
+		return true
+	}
+	return false
 }
 
 // aiControlRejectsPinned applies the gate to a session link minted from an agent token.

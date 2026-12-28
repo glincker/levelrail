@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 type uploadEntry struct{ name, body string }
@@ -134,4 +135,16 @@ func (*loadRuntime) InspectImageLayers(context.Context, string) ([]string, error
 func (*loadRuntime) LoadImage(_ context.Context, r io.Reader) error {
 	_, err := io.Copy(io.Discard, r)
 	return err
+}
+
+func TestImageUploadHonorsAppDeny(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	bootstrapTestAdmin(t, db)
+	seedScheduledTaskApp(t, db, "web")
+	denied := storeUserWithAbilitiesForTest(t, db, "denied@example.com", []string{AbilityRead, AbilityRoot})
+	attachTestPolicy(t, db, "deny-web", "Deny", AbilityRoot, "app:web", store.PrincipalTypeUser, denied.ID)
+	req := authedRequest(t, sessionCookieForTest(t, rt, denied.ID), http.MethodPost, "/api/v1/images/upload?app=web", "")
+	if rec := serveMobile(rt, req); rec.Code != http.StatusForbidden {
+		t.Fatalf("denied upload = %d %s", rec.Code, rec.Body.String())
+	}
 }

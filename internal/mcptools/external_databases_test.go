@@ -12,6 +12,10 @@ func TestExternalDatabaseToolsAreReadOnly(t *testing.T) {
 			continue
 		}
 		found = true
+		// Reads the external database and writes only to our backup target.
+		if name == "create_external_database_backup" {
+			continue
+		}
 		if meta.Class != clsR {
 			t.Errorf("tool %q is class %s, external database tools must be read only", name, meta.Class)
 		}

@@ -125,6 +125,10 @@
     "debug": "Depuración"
   },
   "repoIssue": {
+    "confirmTitle": "¿Abrir una incidencia que otros pueden leer?",
+    "confirmPublic": "Este repositorio es público. Cualquiera puede leer la incidencia, incluido el texto del error o de la acción.",
+    "confirmUnknown": "No se pudo leer la visibilidad del repositorio. La incidencia puede ser pública.",
+    "confirmAction": "Abrir incidencia",
     "open": "Abrir incidencia",
     "view": "Incidencia #{{number}}",
     "failed": "No se pudo abrir la incidencia",

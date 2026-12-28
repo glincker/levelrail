@@ -12,6 +12,18 @@ import (
 
 // agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
 var agentRefusedReads = routeSet(
+	// Siblings of these are refused too: history, config and run lists across apps.
+	"GET /api/v1/deployments/calendar",
+	"GET /api/v1/deployments/find",
+	"GET /api/v1/incidents/{id}/postmortem/issues",
+	"GET /api/v1/external-databases/{name}/backups",
+	"GET /api/v1/functions/{name}/previews",
+	"GET /api/v1/device-configs",
+	"GET /api/v1/device-configs/{id}/versions",
+	"GET /api/v1/release-groups",
+	"GET /api/v1/release-groups/{name}/runs",
+	"GET /api/v1/network-devices/{id}/snmp",
+	"GET /api/v1/network-devices/{id}/snmp/history",
 	// These answer for apps, projects or people the agent was not given.
 	"GET /api/v1/dns/zones/{zone}/leftovers",
 	"GET /api/v1/images/keep",

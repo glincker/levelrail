@@ -108,7 +108,9 @@ export function ErrorIssueDetail({
         <RepoIssueButton
           issue={links.data?.issues?.find((i) => i.ref === fingerprint)}
           pending={openIssue.isPending}
-          onOpen={() => openIssue.mutateAsync(fingerprint)}
+          onOpen={(confirmPublic) =>
+            openIssue.mutateAsync({ fingerprint, confirmPublic })
+          }
         />
         <span className="text-xs text-muted-foreground">
           {t('detail.samples', { count: data.events.length })}

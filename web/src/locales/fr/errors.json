@@ -125,6 +125,10 @@
     "debug": "Debug"
   },
   "repoIssue": {
+    "confirmTitle": "Ouvrir un ticket que d'autres pourront lire ?",
+    "confirmPublic": "Ce dépôt est public. Tout le monde peut lire le ticket, y compris le texte de l'erreur ou de l'action.",
+    "confirmUnknown": "La visibilité du dépôt n'a pas pu être lue. Le ticket est peut-être public.",
+    "confirmAction": "Ouvrir un ticket",
     "open": "Ouvrir un ticket",
     "view": "Ticket #{{number}}",
     "failed": "Impossible d'ouvrir le ticket",

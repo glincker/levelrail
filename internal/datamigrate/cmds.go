@@ -152,9 +152,11 @@ func TargetCountCommand(engine string) ([]string, error) {
 ` + pgCountQuery + `
 SQL`
 	case EngineMySQL:
-		script = mysqlCountScript(`q() { mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -B "$@" "$MYSQL_DATABASE"; }`)
+		script = mysqlCountScript(`export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
+q() { mysql -uroot -N -B "$@" "$MYSQL_DATABASE"; }`)
 	case EngineMariaDB:
-		script = mysqlCountScript(`q() { mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -B "$@" "$MARIADB_DATABASE"; }`)
+		script = mysqlCountScript(`export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"
+q() { mariadb -uroot -N -B "$@" "$MARIADB_DATABASE"; }`)
 	case EngineMongoDB:
 		script = `exec mongosh --quiet --host 127.0.0.1 --eval '` + mongoauth.RootJS + mongoCountJS + `'`
 	case EngineRedis, EngineValkey:

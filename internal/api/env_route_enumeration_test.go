@@ -59,6 +59,7 @@ var envRouteCoverage = map[string]string{ //nolint:gosec // handler names, not c
 	"handleReplaceReusedSecret":         "validated: checkReuseReplacement",
 	"handleShareReusedSecret":           "validated: checkSharedSecretEnv",
 	"handlePutEnvNote":                  "exempt: note only, no key or value",
+	"handleScanEnvCode":                 "exempt: read only scan",
 }
 
 var envRoutePath = regexp.MustCompile(`/env(/|$|-)|/secrets(/|$)|vault-env|preview-env|branch-env|/previews/\{number\}/env`)

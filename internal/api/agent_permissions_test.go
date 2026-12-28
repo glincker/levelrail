@@ -120,6 +120,8 @@ var agentHostUnheld = []string{
 	"PUT /api/v1/nodes/{id}/thresholds",
 	"PUT /api/v1/nodes/{id}/wake",
 	"PUT /api/v1/nodes/{id}/workloads",
+	"POST /api/v1/nodes/{id}/profile/preview",
+	"PUT /api/v1/nodes/{id}/transfer",
 }
 
 func TestAgentHostRoutesAreHeld(t *testing.T) {
@@ -210,5 +212,59 @@ func TestTokenConfirmHoldsDestructiveRequestsOnTheServer(t *testing.T) {
 		if err != nil || held != required {
 			t.Errorf("confirm %v: held %v, %v", required, held, err)
 		}
+	}
+}
+
+func TestAccountAndDataRoutesNeedAPerson(t *testing.T) {
+	t.Parallel()
+	for _, pattern := range []string{"POST /api/v1/auth/users", "PUT /api/v1/users/{id}/role", "PUT /api/v1/settings/oauth/{provider}"} {
+		if agentRefusedRoutes[pattern] != msgAgentNoAccounts {
+			t.Errorf("an agent may call %s", pattern)
+		}
+	}
+	for _, pattern := range []string{"POST /api/v1/apps/{name}/exec", "POST /api/v1/apps/{name}/scheduled-tasks", "POST /api/v1/system/orphans/reap"} {
+		if !isDestructiveAgentRequest(agentRequest{Method: http.MethodPost, Pattern: pattern, Ability: AbilityRoot}) {
+			t.Errorf("%s runs without a person", pattern)
+		}
+	}
+}
+
+func TestConfirmTokenWithoutAgentNameIsHeld(t *testing.T) {
+	rt, db, _, token := heldDeploySetup(t)
+	ctx := context.Background()
+	rec, err := rt.lookupBearerToken(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec.AgentName, rec.AgentID = "", ""
+	del := func() *http.Request {
+		r := httptest.NewRequest(http.MethodDelete, "/api/v1/apps/devapp", nil)
+		r.Pattern = "DELETE /api/v1/apps/{name}"
+		return r
+	}
+	for _, required := range []bool{false, true} {
+		if err := db.SetAPITokenConfirm(ctx, rec.ID, required); err != nil {
+			t.Fatal(err)
+		}
+		w := httptest.NewRecorder()
+		if stopped := rt.aiControlRejects(w, del(), rec, AbilityWrite); stopped != required || (required && w.Code != http.StatusAccepted) {
+			t.Errorf("confirm %v: stopped %v, code %d %s", required, stopped, w.Code, w.Body.String())
+		}
+	}
+}
+
+func TestAgentReapWithBodyDryRunIsHeld(t *testing.T) {
+	rt, _, _, token := heldDeploySetup(t)
+	setAgentSetting(t, rt, runtimesettings.KeyAgentDestructiveApproval, `true`)
+	rec, err := rt.lookupBearerToken(context.Background(), token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const reap = "/api/v1/system/orphans/reap"
+	req := agentRequest{Method: http.MethodPost, Pattern: "POST " + reap, Ability: AbilityRoot}
+	r := httptest.NewRequest(http.MethodPost, reap, strings.NewReader(`{"dry_run":true}`))
+	held, verdict, err := rt.agentDestructiveHold(context.Background(), rec, req, r)
+	if err != nil || !held || verdict.Held == nil {
+		t.Fatalf("held %v, verdict %+v, err %v", held, verdict, err)
 	}
 }

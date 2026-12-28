@@ -95,6 +95,7 @@ func TestSupportedEngines_MatchReconcilerCases(t *testing.T) {
 		EngineTypesense:   true,
 		EngineMemcached:   true,
 		EngineNATS:        true,
+		EngineRabbitMQ:    true,
 	}
 
 	engines, err := SupportedDatabaseEngines()

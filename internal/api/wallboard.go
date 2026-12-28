@@ -151,6 +151,7 @@ func (rt *Router) handleCreateWallboard(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	res := toWallboardLink(t)
+	noStore(w)
 	res.Token = token
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusCreated, res)

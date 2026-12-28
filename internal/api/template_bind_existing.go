@@ -111,6 +111,7 @@ func (rt *Router) handleCreateAppLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.auditDatabaseAccess(r, dbaccess.ActionUserCreate, desired.Name, req.Name, http.StatusCreated)
+	noStore(w)
 	writeJSON(w, http.StatusCreated, appLoginResponse{Name: req.Name, Password: password})
 }
 

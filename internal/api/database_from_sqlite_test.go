@@ -58,6 +58,22 @@ func TestSqliteSwitchNeedsAStoppedUngatedApp(t *testing.T) {
 	}
 }
 
+func TestSqliteUndoHonorsDeployFreeze(t *testing.T) {
+	rt, db, cookie := newSafetyRouter(t, nil)
+	rt.execRuntime = func(string) (docker.Runtime, error) { return nil, errors.New("must not run") }
+	if err := db.SaveAppSqliteMove(context.Background(), store.AppSqliteMove{App: "web", Volume: "data", Path: "app.db",
+		Database: "pg", EnvVar: "DATABASE_URL", Phase: sqliteMoveSwitched}); err != nil {
+		t.Fatal(err)
+	}
+	if rec := apiDo(t, rt, cookie, http.MethodPut, "/api/v1/apps/web/deploy-freeze", alwaysFrozen()); rec.Code != http.StatusOK {
+		t.Fatalf("freeze = %d %s", rec.Code, rec.Body.String())
+	}
+	rec := apiDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/sqlite-move/undo", `{"confirm":"web"}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "deploy freeze") {
+		t.Fatalf("undo during freeze = %d %s", rec.Code, rec.Body.String())
+	}
+}
+
 func TestSqliteSwitchAfterUndoNeedsARehearsal(t *testing.T) {
 	rt, db, cookie := newSafetyRouter(t, nil)
 	rt.execRuntime = func(string) (docker.Runtime, error) { return nil, errors.New("must not run") }

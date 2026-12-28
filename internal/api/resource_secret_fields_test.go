@@ -90,6 +90,9 @@ var sensitiveFieldAllowlist = map[string]string{ //nolint:gosec // field names a
 	"loginApprovalPollResponse.MFAToken":                "short-lived pending-MFA handle, not a session credential",
 	"twoFactorSetupResponse.Secret":                     "TOTP seed shown once to the enrolling user",
 	"demoInfoResponse.Password":                         "public demo instance credentials, shown on purpose",
+	"appLoginResponse.Password":                         "returned once when the login is set, with no-store",
+	"externalGateResource.SigningSecret":                "returned once when created, with no-store",
+	"wallboardLinkResource.Token":                       "returned once when the link is created, with no-store",
 }
 
 // TestAPIStructsDoNotSerializeSecretLookingFields fails when a JSON-tagged struct in this package gains a

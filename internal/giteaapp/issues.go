@@ -23,3 +23,9 @@ func (c *Client) CreateIssue(ctx context.Context, instanceURL, accessToken, full
 	}
 	return out, nil
 }
+
+// RepoIsPrivate reports whether fullName is private, so a caller can warn before publishing to it.
+func (c *Client) RepoIsPrivate(ctx context.Context, instanceURL, accessToken, fullName string) (bool, error) {
+	r, err := c.GetRepo(ctx, instanceURL, accessToken, fullName)
+	return r.Private, err
+}

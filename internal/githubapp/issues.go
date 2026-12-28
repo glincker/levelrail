@@ -26,3 +26,9 @@ func (c *Client) CreateIssue(ctx context.Context, instanceURL, token, owner, rep
 	}
 	return out, err
 }
+
+// RepoIsPrivate reports whether owner/repo is private, so a caller can warn before publishing to it.
+func (c *Client) RepoIsPrivate(ctx context.Context, instanceURL, token, owner, repo string) (bool, error) {
+	r, err := c.GetRepo(ctx, instanceURL, token, owner, repo)
+	return r.Private, err
+}

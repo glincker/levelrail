@@ -166,7 +166,7 @@ func TestContainerDumper_Dump(t *testing.T) {
 			engine:      store.EngineMySQL,
 			containerID: "db-mydb",
 			content:     "mysql-dump-bytes",
-			wantCmd:     []string{"sh", "-c", `exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --routines --events "$MYSQL_DATABASE"`},
+			wantCmd:     []string{"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysqldump -uroot --routines --events "$MYSQL_DATABASE"`},
 		},
 		{
 			name:        "MongoDB",
@@ -187,7 +187,7 @@ func TestContainerDumper_Dump(t *testing.T) {
 			engine:      store.EngineMariaDB,
 			containerID: "db-mydb",
 			content:     "mariadb-dump-bytes",
-			wantCmd:     []string{"sh", "-c", `exec mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --routines --events "$MARIADB_DATABASE"`},
+			wantCmd:     []string{"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb-dump -uroot --routines --events "$MARIADB_DATABASE"`},
 		},
 		{
 			name:        "KeyDB",

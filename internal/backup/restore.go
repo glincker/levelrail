@@ -71,10 +71,10 @@ const initDone = `case "$(cat /proc/1/comm)" in bash|docker-entrypoi*|entrypoint
 // socket only, so a socket probe would pass just before the real server replaces them.
 var readyCmds = map[string][]string{
 	store.EnginePostgres:   {"sh", "-c", `exec pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER"`},
-	store.EngineMySQL:      {"sh", "-c", `exec mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent`},
-	store.EngineMariaDB:    {"sh", "-c", `exec mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent`},
+	store.EngineMySQL:      {"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysqladmin ping -h 127.0.0.1 -uroot --silent`},
+	store.EngineMariaDB:    {"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb-admin ping -h 127.0.0.1 -uroot --silent`},
 	store.EngineMongoDB:    {"sh", "-c", initDone + `exec mongosh --quiet --host 127.0.0.1 --eval '` + mongoAuthJS + `db.adminCommand("ping")'`},
-	store.EngineClickHouse: {"sh", "-c", initDone + `exec clickhouse-client --host 127.0.0.1 --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "SELECT 1"`},
+	store.EngineClickHouse: {"sh", "-c", initDone + `exec clickhouse-client --host 127.0.0.1 --user "$CLICKHOUSE_USER" --query "SELECT 1"`},
 	store.EngineRedis:      redisReadyCmd(redisTLSProbe, redisCLIBin),
 	store.EngineValkey:     redisReadyCmd(redisTLSProbe, redisCLIBin),
 	store.EngineKeyDB:      redisReadyCmd(redisTLSProbe, keydbCLIBin),
@@ -408,12 +408,12 @@ const shBacktick = "\\`"
 // than relying on mysqldump's own per-table DROP TABLE IF EXISTS
 // statements, which don't cover a table created after the backup was
 // taken (a real gap TestContainerRestorer_Restore_MySQL_Live caught).
-var mysqlRestoreCmd = []string{"sh", "-c", `mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS ` + shBacktick + `$MYSQL_DATABASE` + shBacktick + `; CREATE DATABASE ` + shBacktick + `$MYSQL_DATABASE` + shBacktick + `;" && exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"`}
+var mysqlRestoreCmd = []string{"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot -e "DROP DATABASE IF EXISTS ` + shBacktick + `$MYSQL_DATABASE` + shBacktick + `; CREATE DATABASE ` + shBacktick + `$MYSQL_DATABASE` + shBacktick + `;" && exec mysql -uroot "$MYSQL_DATABASE"`}
 
 // mariadbRestoreCmd is mysqlRestoreCmd's MariaDB counterpart: the mariadb
 // client and MARIADB_* env vars, since MariaDB 11's image removes the
 // mysql client binary entirely.
-var mariadbRestoreCmd = []string{"sh", "-c", `mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS ` + shBacktick + `$MARIADB_DATABASE` + shBacktick + `; CREATE DATABASE ` + shBacktick + `$MARIADB_DATABASE` + shBacktick + `;" && exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"`}
+var mariadbRestoreCmd = []string{"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; mariadb -uroot -e "DROP DATABASE IF EXISTS ` + shBacktick + `$MARIADB_DATABASE` + shBacktick + `; CREATE DATABASE ` + shBacktick + `$MARIADB_DATABASE` + shBacktick + `;" && exec mariadb -uroot "$MARIADB_DATABASE"`}
 
 // mongoRestoreCmd first drops every non-system database so a collection or
 // database created after the backup was taken does not survive restore,
@@ -436,7 +436,7 @@ var mongoRestoreCmd = []string{"sh", "-c", mongoauth.RootConfig() + `mongosh --q
 // clickhouseRestoreCmd drops and recreates $CLICKHOUSE_DB (same
 // full-replace reasoning as mysqlRestoreCmd), then reconnects with it as
 // default so the dump's unqualified INSERT INTO statements resolve.
-var clickhouseRestoreCmd = []string{"sh", "-c", `clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "DROP DATABASE IF EXISTS ` + shBacktick + `$CLICKHOUSE_DB` + shBacktick + `; CREATE DATABASE ` + shBacktick + `$CLICKHOUSE_DB` + shBacktick + `" && exec clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --database "$CLICKHOUSE_DB"`}
+var clickhouseRestoreCmd = []string{"sh", "-c", `clickhouse-client --user "$CLICKHOUSE_USER" --query "DROP DATABASE IF EXISTS ` + shBacktick + `$CLICKHOUSE_DB` + shBacktick + `; CREATE DATABASE ` + shBacktick + `$CLICKHOUSE_DB` + shBacktick + `" && exec clickhouse-client --user "$CLICKHOUSE_USER" --database "$CLICKHOUSE_DB"`}
 
 // checkStartAllowed fails early when the restart this restore needs would be refused.
 func (r *ContainerRestorer) checkStartAllowed(ctx context.Context, containerName string) error {

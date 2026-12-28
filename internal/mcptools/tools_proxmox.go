@@ -11,16 +11,6 @@ import (
 
 func registerProxmoxTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
-		Name:        "proxmox_inventory",
-		Description: "Proxmox nodes, VMs, containers and storage, matched to servers. Read only.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, proxmox.Inventory, error) {
-		r, err := client.ProxmoxInventory(ctx)
-		if err != nil {
-			return nil, proxmox.Inventory{}, fmt.Errorf("proxmox inventory: %w", err)
-		}
-		return nil, r, nil
-	})
-	addTool(server, &mcp.Tool{
 		Name:        "proxmox_backups",
 		Description: "Newest backup of every Proxmox guest (ok, stale, failed, missing) and recent failed tasks. Read only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, proxmox.Backups, error) {

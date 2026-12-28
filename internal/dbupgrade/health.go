@@ -53,9 +53,9 @@ func HealthCommand(engine string) ([]string, error) {
 [ "$(printf '%s\n' "$out" | sed -n 3p)" = "f" ] || { echo "server is in recovery"; exit 1; }
 printf '%s\n' "$out" | sed -n 1p`
 	case store.EngineMySQL:
-		script = `exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -B -e 'SELECT VERSION(); SELECT 1'`
+		script = `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql -uroot -N -B -e 'SELECT VERSION(); SELECT 1'`
 	case store.EngineMariaDB:
-		script = `exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -B -e 'SELECT VERSION(); SELECT 1'`
+		script = `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; exec mariadb -uroot -N -B -e 'SELECT VERSION(); SELECT 1'`
 	case store.EngineMongoDB:
 		script = `exec mongosh --quiet --host 127.0.0.1 --eval '` + mongoauth.RootJS + `if (db.adminCommand({ping: 1}).ok !== 1) { quit(1) }; print(db.version())'`
 	case store.EngineDocumentDB:
@@ -72,7 +72,7 @@ v=$(printf '%s\n' "$info" | sed -n 's/^valkey_version://p')
 [ -n "$v" ] || v=$(printf '%s\n' "$info" | sed -n 's/^redis_version://p')
 echo "$v"`
 	case store.EngineClickHouse:
-		script = `exec clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query 'SELECT version()'`
+		script = `exec clickhouse-client --user "$CLICKHOUSE_USER" --query 'SELECT version()'`
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		return searchHealthCommand(engine), nil
 	case store.EngineDynamoDB:

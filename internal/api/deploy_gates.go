@@ -170,6 +170,7 @@ func (rt *Router) handlePutExternalGate(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: put deploy gate", err)
 		return
 	}
+	noStore(w)
 	out.SigningSecret = secret
 	writeJSON(w, http.StatusOK, out)
 }

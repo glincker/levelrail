@@ -19,7 +19,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-var routeDeclRe = regexp.MustCompile(`mux\.HandleFunc\("([A-Z]+) (/[^"]*)",\s*rt\.requireAbility(?:ForResource|Decided)?\((\w+)`)
+var routeDeclRe = regexp.MustCompile(`mux\.HandleFunc\("([A-Z]+) (/[^"]*)",\s*rt\.requireAbility(?:ForResource|ForDatabase|Decided)?\((\w+)`)
 
 type apiRoute struct {
 	method, pattern, ability string
@@ -129,6 +129,33 @@ func objectArgs(schema map[string]any) map[string]any {
 
 type recordedCall struct{ method, path string }
 
+// realArgs drives tools that reject the generic placeholders before any call.
+var realArgs = map[string]map[string]any{
+	"connect_cloud_backup_target": {"provider": "onedrive"},
+	"reconfigure_template":        {"name": "x", "env": map[string]any{"A": "b"}},
+}
+
+// uploadArgs plans a real folder, since deploy_directory needs the plan digest.
+func uploadArgs(ctx context.Context, t *testing.T, session *mcp.ClientSession) map[string]any {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "Dockerfile"), []byte("FROM scratch\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	args := map[string]any{"dir": dir, "name": "x", "port": 80}
+	res, err := session.CallTool(ctx, &mcp.CallToolParams{Name: "deploy_directory", Arguments: args})
+	if err != nil {
+		t.Fatalf("plan upload: %v", err)
+	}
+	out, _ := res.StructuredContent.(map[string]any)
+	digest, _ := out["digest"].(string)
+	if digest == "" {
+		t.Fatalf("plan upload returned no digest: %v", out)
+	}
+	args["digest"] = digest
+	return args
+}
+
 // auditGaps lists tools whose mutating or sensitive API call is not
 // audited today. Each entry needs a reason; do not add one silently.
 var auditGaps = map[string]string{}
@@ -141,6 +168,7 @@ var unexercised = map[string]string{
 }
 
 func TestMCPToolRoutesAreAudited(t *testing.T) {
+	t.Setenv("APP_MCP_PAGES_WAIT_SECONDS", "1")
 	routes := loadAPIRoutes(t)
 
 	var mu sync.Mutex
@@ -154,7 +182,7 @@ func TestMCPToolRoutesAreAudited(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	server, _ := mcptools.NewServerWithOptions(apiclient.NewClient(srv.URL, "t"), mcptools.Options{Mode: mcptools.ModeFull, AllowWrite: true})
+	server, _ := mcptools.NewServerWithOptions(apiclient.NewClient(srv.URL, "t"), mcptools.Options{Mode: mcptools.ModeFull, AllowWrite: true, LocalFiles: true})
 	st, ct := mcp.NewInMemoryTransports()
 	ctx := context.Background()
 	go func() { _ = server.Run(ctx, st) }()
@@ -182,6 +210,12 @@ func TestMCPToolRoutesAreAudited(t *testing.T) {
 			var schema map[string]any
 			_ = json.Unmarshal(raw, &schema)
 			args = objectArgs(schema)
+		}
+		if a, ok := realArgs[tool.Name]; ok {
+			args = a
+		}
+		if tool.Name == "deploy_directory" {
+			args = uploadArgs(ctx, t, session)
 		}
 		mu.Lock()
 		calls = nil

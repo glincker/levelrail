@@ -40,6 +40,12 @@
   "removed_count",
   "would_free_bytes"
  ],
+ "apply_compose_updates": [
+  "app_id",
+  "applied",
+  "message",
+  "status"
+ ],
  "apply_image_gc": [
   "candidates",
   "dry_run",
@@ -58,6 +64,10 @@
   "results",
   "skipped"
  ],
+ "apply_server_settings_copy": [
+  "fingerprint",
+  "targets"
+ ],
  "apply_stack": [
   "applied",
   "changes",
@@ -72,6 +82,21 @@
   "status",
   "summary",
   "warnings"
+ ],
+ "apply_test_gate": [
+  "check_name",
+  "deploys_gated",
+  "detected",
+  "digest",
+  "gate_available",
+  "gate_reason",
+  "path",
+  "pipeline_exists",
+  "pipeline_name",
+  "plan",
+  "pull_request",
+  "reason",
+  "yaml"
  ],
  "approve_deploy_approval": [
   "app",
@@ -198,6 +223,7 @@
  ],
  "clone_app": [
   "app_kind",
+  "auto_domain",
   "auto_placed",
   "bind_address",
   "bind_mounts",
@@ -205,6 +231,7 @@
   "database_attachment",
   "deploy_attempt_id",
   "deploy_pause",
+  "dns",
   "domains",
   "env",
   "env_dirty",
@@ -260,6 +287,12 @@
   "volumes",
   "workload"
  ],
+ "clone_compose_stack": [
+  "app_id",
+  "cloned_from",
+  "message",
+  "status"
+ ],
  "clone_environment": [
   "apps",
   "copied_secret_values",
@@ -279,6 +312,10 @@
   "service_name",
   "to",
   "unsnapshotted_fields"
+ ],
+ "connect_cloud_backup_target": [
+  "started",
+  "status"
  ],
  "copy_alert_rules": [
   "dry_run",
@@ -319,6 +356,19 @@
   "started_at",
   "status"
  ],
+ "create_external_database_backup": [
+  "error",
+  "finished_at",
+  "id",
+  "object_key",
+  "size_bytes",
+  "started_at",
+  "status",
+  "target_id",
+  "test_detail",
+  "test_status",
+  "tested_at"
+ ],
  "create_project_restore_point": [
   "created_at",
   "error",
@@ -346,11 +396,16 @@
   "state_reason",
   "target_id"
  ],
+ "create_volume_snapshot": [
+  "at",
+  "name"
+ ],
  "delete_model": [
   "ok"
  ],
  "deploy_app": [
   "app_kind",
+  "auto_domain",
   "auto_placed",
   "bind_address",
   "bind_mounts",
@@ -359,6 +414,7 @@
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
+  "dns",
   "domains",
   "env",
   "env_dirty",
@@ -420,11 +476,28 @@
   "waiting_for_node",
   "workload"
  ],
+ "deploy_archive_source": [
+  "deploy_id",
+  "version"
+ ],
  "deploy_compose": [
   "app_id",
   "notices",
   "services",
   "setup"
+ ],
+ "deploy_directory": [
+  "app",
+  "build_type",
+  "bytes",
+  "deploy_id",
+  "digest",
+  "files",
+  "new_app",
+  "note",
+  "planned",
+  "skipped_secret_files",
+  "status"
  ],
  "deploy_model": [
   "api_key",
@@ -453,6 +526,14 @@
   "swap_group",
   "updated_at"
  ],
+ "deploy_release_group": [
+  "actor",
+  "created_at",
+  "finished_at",
+  "id",
+  "status",
+  "steps"
+ ],
  "deploy_template": [
   "app",
   "notices",
@@ -472,6 +553,10 @@
   "per_day",
   "window"
  ],
+ "device_config_backups": [
+  "changed",
+  "sources"
+ ],
  "diagnose_app_failure": [
   "causes",
   "confidence",
@@ -483,6 +568,30 @@
   "recent_changes",
   "suggestion"
  ],
+ "diff_build_log": [
+  "against_commit",
+  "against_id",
+  "build_id",
+  "changed_packages",
+  "first_divergence",
+  "first_divergent_stage",
+  "identical",
+  "missing_lines",
+  "new_errors",
+  "new_lines",
+  "new_warnings"
+ ],
+ "diff_release_packages": [
+  "added",
+  "changed",
+  "from_deployment",
+  "new_licenses",
+  "note",
+  "removed",
+  "state",
+  "to_deployment",
+  "truncated"
+ ],
  "domain_doctor": [
   "app",
   "checked_at",
@@ -493,6 +602,19 @@
   "propagation",
   "records",
   "status"
+ ],
+ "domain_firewall_plan": [
+  "applied",
+  "domain",
+  "firewall_id",
+  "firewall_name",
+  "missing_ports",
+  "provider",
+  "server_id",
+  "server_name",
+  "shared_with",
+  "status",
+  "unread"
  ],
  "domain_https_check": [
   "app",
@@ -568,8 +690,36 @@
   "total_lines",
   "window_seconds"
  ],
+ "find_deploy": [
+  "entries",
+  "ref",
+  "summary"
+ ],
+ "follow_app": [
+  "app",
+  "following",
+  "push_ready"
+ ],
+ "forecast_backup_storage": [
+  "bytes",
+  "bytes_per_day",
+  "cents_per_tb_month",
+  "days_until_full",
+  "monthly_cents",
+  "objects",
+  "projections",
+  "sample_days",
+  "what_if"
+ ],
+ "format_new_disk": [
+  "commands",
+  "disk",
+  "fingerprint",
+  "mount_path"
+ ],
  "get_app": [
   "app_kind",
+  "auto_domain",
   "auto_placed",
   "bind_address",
   "bind_mounts",
@@ -577,6 +727,7 @@
   "database_attachment",
   "deploy_attempt_id",
   "deploy_pause",
+  "dns",
   "domains",
   "env",
   "env_dirty",
@@ -649,8 +800,10 @@
  "get_app_git_source": [
   "base_directory",
   "branch",
+  "build_args",
   "build_command",
   "build_path",
+  "build_secret_names",
   "build_type",
   "ci_required_checks",
   "compose_path",
@@ -828,6 +981,18 @@
   "upstream_errors",
   "window"
  ],
+ "get_archive_source": [
+  "asset",
+  "build_type",
+  "checked_at",
+  "configured",
+  "kind",
+  "last_error",
+  "last_version",
+  "repo",
+  "sha256",
+  "url"
+ ],
  "get_attention": [
   "items"
  ],
@@ -899,6 +1064,14 @@
   "status",
   "subnet"
  ],
+ "get_compose_move": [
+  "app_id",
+  "detail",
+  "phase",
+  "status",
+  "to_node_id",
+  "updated_at"
+ ],
  "get_control_plane_dr_status": [
   "backup_running",
   "certs",
@@ -956,6 +1129,7 @@
   "backup_skip_reason",
   "backup_skipped_at",
   "backup_target_id",
+  "backup_timezone",
   "engine",
   "existing_volume",
   "instance_id",
@@ -1098,10 +1272,24 @@
   "status",
   "vulnerabilities"
  ],
+ "get_deploy_calendar": [
+  "events",
+  "from",
+  "to",
+  "truncated"
+ ],
  "get_deploy_freeze": [
   "inherited",
   "status",
   "windows"
+ ],
+ "get_deploy_gate": [
+  "configured",
+  "on_timeout",
+  "runs",
+  "signing_secret",
+  "timeout_seconds",
+  "url"
  ],
  "get_deploy_sbom": [
   "available",
@@ -1246,6 +1434,10 @@
   "exposed",
   "items"
  ],
+ "get_homelab_status": [
+  "data",
+  "source"
+ ],
  "get_hub": [
   "limit",
   "next_cursor",
@@ -1301,6 +1493,13 @@
  ],
  "get_load_balancer_history": [
   "upstreams"
+ ],
+ "get_local_build_plan": [
+  "app",
+  "max_bytes",
+  "platform",
+  "reason",
+  "supported"
  ],
  "get_map": [
   "data",
@@ -1415,6 +1614,15 @@
   "teams",
   "tier"
  ],
+ "get_network_device_snmp": [
+  "configured",
+  "error",
+  "interfaces",
+  "name",
+  "supplies",
+  "temperatures",
+  "uptime_seconds"
+ ],
  "get_node": [
   "accepts_app_workloads",
   "accepts_build_workloads",
@@ -1445,6 +1653,10 @@
   "taints",
   "zone"
  ],
+ "get_node_hardware": [
+  "data",
+  "section"
+ ],
  "get_node_health": [
   "LastTransitionTime",
   "Message",
@@ -1472,6 +1684,20 @@
   "current_step",
   "next",
   "steps"
+ ],
+ "get_outage_report": [
+  "apps_not_back",
+  "duration_seconds",
+  "ended_at",
+  "id",
+  "kind",
+  "missed_backups",
+  "missed_tasks",
+  "started_at"
+ ],
+ "get_patch_safety": [
+  "databases",
+  "enabled"
  ],
  "get_plugin": [
   "approved_abilities",
@@ -1502,6 +1728,27 @@
   "verification",
   "version"
  ],
+ "get_preview_idle_report": [
+  "asleep",
+  "freed_bytes",
+  "idle_sleep_minutes",
+  "memory_gib_hours_7d",
+  "previews"
+ ],
+ "get_preview_queue": [
+  "queue"
+ ],
+ "get_provider_status": [
+  "enabled",
+  "providers"
+ ],
+ "get_query_chart": [
+  "columns",
+  "name",
+  "ran_at",
+  "rows",
+  "truncated"
+ ],
  "get_resilience_report": [
   "results"
  ],
@@ -1526,6 +1773,15 @@
   "rpo_seconds",
   "state",
   "total"
+ ],
+ "get_runtime_update": [
+  "blocked",
+  "checks",
+  "fingerprint",
+  "manager",
+  "packages",
+  "reason",
+  "supported"
  ],
  "get_scheduled_task": [
   "after_job",
@@ -1568,6 +1824,10 @@
   "updated_at",
   "warn_after_seconds"
  ],
+ "get_schema_history": [
+  "changes",
+  "checked_at"
+ ],
  "get_scim_status": [
   "base_url",
   "default_role_id",
@@ -1608,6 +1868,9 @@
   "updated_at",
   "verification"
  ],
+ "get_shipped_comments": [
+  "enabled"
+ ],
  "get_slo_status": [
   "budget_remaining",
   "budget_window_requests",
@@ -1618,6 +1881,17 @@
   "page",
   "tiers",
   "windows"
+ ],
+ "get_sql_report": [
+  "channel_id",
+  "format",
+  "last_at",
+  "last_status",
+  "match_column",
+  "match_op",
+  "match_value",
+  "stale",
+  "when"
  ],
  "get_stack": [
   "last_apply",
@@ -1648,6 +1922,13 @@
   "id",
   "level",
   "protections"
+ ],
+ "get_template_settings": [
+  "app_id",
+  "domains",
+  "fields",
+  "revision",
+  "template_id"
  ],
  "get_template_upgrade_plan": [
   "added_capabilities",
@@ -1726,6 +2007,10 @@
   "head",
   "number",
   "url"
+ ],
+ "install_template_on_database": [
+  "app_id",
+  "database"
  ],
  "investigate_app": [
   "app",
@@ -1846,6 +2131,9 @@
   "next_cursor",
   "runs"
  ],
+ "list_app_commands": [
+  "commands"
+ ],
  "list_app_images": [
   "created_at",
   "tag"
@@ -1855,6 +2143,10 @@
  ],
  "list_app_import_sessions": [
   "sessions"
+ ],
+ "list_app_refs": [
+  "refs",
+  "targets"
  ],
  "list_app_volume_backups": [
   "checksum_sha256",
@@ -1969,6 +2261,17 @@
   "status",
   "tls_owner"
  ],
+ "list_compose_service_sizes": [
+  "app_id",
+  "services"
+ ],
+ "list_compose_updates": [
+  "app_id",
+  "git_managed",
+  "policy",
+  "revision",
+  "services"
+ ],
  "list_control_plane_backups": [
   "backups"
  ],
@@ -2012,6 +2315,7 @@
   "backup_skip_reason",
   "backup_skipped_at",
   "backup_target_id",
+  "backup_timezone",
   "engine",
   "existing_volume",
   "instance_id",
@@ -2157,6 +2461,10 @@
  "list_export_destinations": [
   "destinations"
  ],
+ "list_external_database_backups": [
+  "runs",
+  "schedule"
+ ],
  "list_external_databases": [
   "database",
   "engine",
@@ -2188,6 +2496,9 @@
   "rules",
   "service_name",
   "updated_at"
+ ],
+ "list_function_previews": [
+  "previews"
  ],
  "list_functions": [
   "functions",
@@ -2393,10 +2704,19 @@
   "last_used_at",
   "name"
  ],
+ "list_new_log_patterns": [
+  "deployed_at",
+  "muted",
+  "patterns"
+ ],
  "list_node_moves": [
   "moves",
   "total",
   "truncated"
+ ],
+ "list_node_threats": [
+  "supported",
+  "threats"
  ],
  "list_nodes": [
   "accepts_app_workloads",
@@ -2555,6 +2875,9 @@
   "registry_host",
   "username"
  ],
+ "list_release_groups": [
+  "groups"
+ ],
  "list_roles": [
   "abilities",
   "builtin",
@@ -2603,6 +2926,20 @@
   "timezone",
   "updated_at",
   "warn_after_seconds"
+ ],
+ "list_secret_requests": [
+  "items",
+  "max_ttl_hours"
+ ],
+ "list_server_accounts": [
+  "accounts",
+  "pending",
+  "supported"
+ ],
+ "list_server_disks": [
+  "disks",
+  "reason",
+  "supported"
  ],
  "list_service_templates": [
   "next_offset",
@@ -2674,6 +3011,10 @@
   "region",
   "used_bytes"
  ],
+ "list_storage_pools": [
+  "pools",
+  "supported"
+ ],
  "list_team_members": [
   "created_at",
   "display_name",
@@ -2688,6 +3029,19 @@
   "member_count",
   "name",
   "role"
+ ],
+ "list_volume_snapshots": [
+  "kind",
+  "reason",
+  "snapshots",
+  "supported"
+ ],
+ "list_vulnerability_fixes": [
+  "base",
+  "deployment_id",
+  "fixes",
+  "reason",
+  "repo"
  ],
  "list_webhook_deliveries": [
   "error",
@@ -2719,6 +3073,19 @@
   "environment_id",
   "name",
   "pending_approval"
+ ],
+ "move_compose_stack": [
+  "app_id",
+  "detail",
+  "phase",
+  "status",
+  "to_node_id",
+  "updated_at"
+ ],
+ "open_vulnerability_fix_pr": [
+  "branch",
+  "note",
+  "pull_request"
  ],
  "pages": [
   "action",
@@ -2758,6 +3125,27 @@
   "summary",
   "tool"
  ],
+ "plan_compose_clone": [
+  "app_id",
+  "blockers",
+  "database_links",
+  "domains",
+  "generated_secrets",
+  "new_name",
+  "revision",
+  "services",
+  "variables",
+  "volumes",
+  "warnings"
+ ],
+ "plan_compose_move": [
+  "allowed",
+  "app_id",
+  "database_links",
+  "order",
+  "services",
+  "to_node_id"
+ ],
  "plan_import": [
   "compose_yaml",
   "conflicts",
@@ -2774,6 +3162,23 @@
   "suggested_name",
   "unsupported",
   "warnings"
+ ],
+ "plan_k8s_cluster_import": [
+  "apps",
+  "blockers",
+  "findings"
+ ],
+ "plan_new_disk": [
+  "commands",
+  "disk",
+  "fingerprint",
+  "mount_path"
+ ],
+ "plan_platform_import": [
+  "counts",
+  "items",
+  "notes",
+  "platform"
  ],
  "plan_stack": [
   "changes",
@@ -2868,8 +3273,18 @@
   "unsnapshotted_fields",
   "vulnerabilities"
  ],
+ "preview_server_settings_copy": [
+  "fingerprint",
+  "targets"
+ ],
+ "preview_sqlite_move": [
+  "files",
+  "plan",
+  "state"
+ ],
  "promote_app": [
   "app_kind",
+  "auto_domain",
   "auto_placed",
   "bind_address",
   "bind_mounts",
@@ -2878,6 +3293,7 @@
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
+  "dns",
   "domains",
   "env",
   "env_dirty",
@@ -2958,6 +3374,12 @@
   "status_reason",
   "weight"
  ],
+ "proxmox_backups": [
+  "failed_tasks",
+  "guests",
+  "storages",
+  "unread"
+ ],
  "prune_system": [
   "build_cache_reclaimed_bytes",
   "containers_reclaimed_bytes",
@@ -2976,6 +3398,14 @@
   "notice",
   "shown",
   "to"
+ ],
+ "reconfigure_template": [
+  "app_id",
+  "applied",
+  "changes",
+  "kept",
+  "message",
+  "status"
  ],
  "reject_deploy_approval": [
   "action",
@@ -3004,12 +3434,46 @@
   "status",
   "vulnerabilities"
  ],
+ "replay_requests_against_preview": [
+  "differs",
+  "items"
+ ],
+ "request_secret": [
+  "expires_at",
+  "id",
+  "url"
+ ],
+ "reset_preview_data": [
+  "app_name",
+  "branch",
+  "created_at",
+  "database_isolations",
+  "databases_unknown",
+  "domain",
+  "ephemeral_databases",
+  "expires_at",
+  "extended",
+  "gated",
+  "head_repo",
+  "head_sha",
+  "is_fork",
+  "mail_url",
+  "pr_number",
+  "preview_app_id",
+  "stale",
+  "state",
+  "status",
+  "status_reason",
+  "stopped",
+  "updated_at"
+ ],
  "resource_advice": [
   "findings",
   "generated_at"
  ],
  "restart_app": [
   "app_kind",
+  "auto_domain",
   "auto_placed",
   "bind_address",
   "bind_mounts",
@@ -3017,6 +3481,7 @@
   "database_attachment",
   "deploy_attempt_id",
   "deploy_pause",
+  "dns",
   "domains",
   "env",
   "env_dirty",
@@ -3078,11 +3543,16 @@
  "retry_app_release": [
   "started"
  ],
+ "reverse_dns_check": [
+  "addresses",
+  "name"
+ ],
  "revoke_model_key": [
   "ok"
  ],
  "rollback_app": [
   "app_kind",
+  "auto_domain",
   "auto_placed",
   "bind_address",
   "bind_mounts",
@@ -3091,6 +3561,7 @@
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
+  "dns",
   "domains",
   "env",
   "env_dirty",
@@ -3152,6 +3623,7 @@
  ],
  "rollback_app_to_deploy": [
   "app_kind",
+  "auto_domain",
   "auto_placed",
   "bind_address",
   "bind_mounts",
@@ -3160,6 +3632,7 @@
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
+  "dns",
   "domains",
   "env",
   "env_dirty",
@@ -3219,13 +3692,125 @@
   "waiting_for_node",
   "workload"
  ],
+ "rollback_release_group": [
+  "actor",
+  "created_at",
+  "finished_at",
+  "id",
+  "status",
+  "steps"
+ ],
+ "rollback_volume_snapshot": [
+  "destroys",
+  "used_by"
+ ],
  "rotate_model_api_key": [
   "api_key"
+ ],
+ "run_app_command": [
+  "actor",
+  "error",
+  "exit_code",
+  "finished_at",
+  "id",
+  "output",
+  "started_at"
  ],
  "run_restore_drill": [
   "backup_id",
   "drill_id",
   "status"
+ ],
+ "run_sqlite_move": [
+  "database",
+  "detail",
+  "env_var",
+  "path",
+  "phase",
+  "updated_at",
+  "volume"
+ ],
+ "scan_env_code": [
+  "commit",
+  "files",
+  "inherited",
+  "missing",
+  "truncated",
+  "unused"
+ ],
+ "schedule_promote_if_healthy": [
+  "app_kind",
+  "auto_domain",
+  "auto_placed",
+  "bind_address",
+  "bind_mounts",
+  "command",
+  "database_attachment",
+  "deploy_attempt_id",
+  "deploy_id",
+  "deploy_pause",
+  "dns",
+  "domains",
+  "env",
+  "env_dirty",
+  "env_version",
+  "environment_id",
+  "fallback_url",
+  "health",
+  "helpers",
+  "helpers_note",
+  "hooks",
+  "host_port",
+  "icon",
+  "image",
+  "image_digest",
+  "kind_source",
+  "managed_by_stack",
+  "memory_from_template",
+  "name",
+  "next_cache",
+  "next_image_cache",
+  "node_id",
+  "pending_approval",
+  "pending_image",
+  "port",
+  "preview",
+  "preview_env_overrides",
+  "previous_release_held_until",
+  "project_id",
+  "published_ports",
+  "pull_policy",
+  "rebuild_keys",
+  "rebuild_required",
+  "registry_credential",
+  "released_saved_changes",
+  "replica_nodes",
+  "replica_spread",
+  "replicas",
+  "require_ref_warnings",
+  "resources",
+  "saved_changes_waiting",
+  "scheduled",
+  "secret_env",
+  "secrets",
+  "serving",
+  "started_on_release",
+  "status",
+  "storage_target_id",
+  "strategy",
+  "strategy_reason",
+  "summary",
+  "suspended",
+  "tags",
+  "target",
+  "template_id",
+  "vault_env",
+  "volumes",
+  "waiting_for_node",
+  "workload"
+ ],
+ "scrub_storage_pool": [
+  "started"
  ],
  "search": [
   "hits",
@@ -3243,6 +3828,9 @@
   "entries",
   "total",
   "truncated"
+ ],
+ "server_config_snapshots": [
+  "snapshots"
  ],
  "set_app_domains": [
   "app",
@@ -3295,6 +3883,18 @@
   "waking_screen",
   "warnings"
  ],
+ "set_archive_source": [
+  "asset",
+  "build_type",
+  "checked_at",
+  "configured",
+  "kind",
+  "last_error",
+  "last_version",
+  "repo",
+  "sha256",
+  "url"
+ ],
  "set_build_cache": [
   "app_name",
   "enabled",
@@ -3306,6 +3906,12 @@
   "mode",
   "target_id",
   "updated_at"
+ ],
+ "set_compose_service_size": [
+  "differs",
+  "file",
+  "override",
+  "service"
  ],
  "set_load_balancer_upstream_state": [
   "active_connections",
@@ -3336,6 +3942,24 @@
   "last_success_at",
   "retention_days",
   "target_id"
+ ],
+ "set_patch_safety": [
+  "databases",
+  "enabled"
+ ],
+ "set_shipped_comments": [
+  "enabled"
+ ],
+ "set_sql_report": [
+  "channel_id",
+  "format",
+  "last_at",
+  "last_status",
+  "match_column",
+  "match_op",
+  "match_value",
+  "stale",
+  "when"
  ],
  "silence_alert_rule": [
   "broad",
@@ -3390,6 +4014,9 @@
   "status_reason",
   "weight"
  ],
+ "start_disk_self_test": [
+  "started"
+ ],
  "start_log_archive_dump": [
   "app_name",
   "bytes",
@@ -3405,13 +4032,40 @@
   "target_id",
   "to"
  ],
+ "start_runtime_update": [
+  "started"
+ ],
  "suggest_least_privilege": [
   "note",
   "tokens",
   "window_days"
  ],
+ "suggest_test_gate": [
+  "check_name",
+  "deploys_gated",
+  "detected",
+  "digest",
+  "gate_available",
+  "gate_reason",
+  "path",
+  "pipeline_exists",
+  "pipeline_name",
+  "plan",
+  "pull_request",
+  "reason",
+  "yaml"
+ ],
  "sweep_stale_preview_environments": [
   "swept"
+ ],
+ "test_app_database_connection": [
+  "database_name",
+  "detail",
+  "env_var",
+  "host",
+  "latency_ms",
+  "port",
+  "result"
  ],
  "test_backup_target_connection": [
   "ok"
@@ -3435,6 +4089,11 @@
  ],
  "unbind_storage_bucket": [
   "unbound"
+ ],
+ "unfollow_app": [
+  "app",
+  "following",
+  "push_ready"
  ],
  "unset_app_env": [
   "hint",
@@ -3474,6 +4133,7 @@
  ],
  "whoami": [
   "abilities",
+  "confirm_destructive",
   "expires_at",
   "kind",
   "name",
