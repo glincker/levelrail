@@ -36,6 +36,7 @@ type appConnectionCheck struct {
 var dnsFailureRe = regexp.MustCompile(`(?i)could not translate host name|no such host|name or service not known|temporary failure in name resolution|getaddrinfo|enotfound|unknown (mysql server )?host|could not resolve`)
 
 func connCheckVerdict(res extdb.Result) string {
+	// ref: 4f4c962bd759
 	switch res.Status {
 	case extdb.StatusReachable, extdb.StatusSlow:
 		return connCheckOK

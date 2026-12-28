@@ -22,6 +22,7 @@ type drillAssertionResource struct {
 }
 
 func (rt *Router) drillAssertionTarget(w http.ResponseWriter, r *http.Request) (drillAssertionStore, *store.DesiredDatabase, bool) {
+	// ref: e1c8d5ce50cc
 	st, ok := rt.databases.(drillAssertionStore)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "drill assertions are not available on this control plane")

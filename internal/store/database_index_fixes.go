@@ -33,6 +33,7 @@ type IndexFix struct {
 
 // SaveIndexFix inserts a change or updates its state. A second running change on a database is ErrIndexFixBusy.
 func (db *DB) SaveIndexFix(ctx context.Context, f IndexFix) error {
+	// ref: a2677b10678c
 	_, err := db.ExecContext(ctx, `INSERT INTO database_index_fixes
 		(id, database_name, schema_name, table_name, index_name, action, definition, state, error, requested_by, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

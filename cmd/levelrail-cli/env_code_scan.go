@@ -7,6 +7,7 @@ import (
 )
 
 func runAppsEnvScanCode(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 73d95b37385b
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env scan-code", "print the result as JSON", stderr)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env scan-code <name> [flags]\n\nReads the app's repository and lists variables the code reads that are not set, and set ones no file names. Exits non-zero when something is missing.\n\nFlags:\n", prog)

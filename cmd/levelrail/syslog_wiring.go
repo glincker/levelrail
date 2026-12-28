@@ -14,6 +14,7 @@ import (
 
 // syslogOption starts the LAN syslog receiver; it listens only once syslog.enabled is on.
 func syslogOption(ctx context.Context, db *store.DB, logs *telemetry.DB, logger *slog.Logger) api.Option {
+	// ref: e218902c83b0
 	if logs == nil {
 		return func(*api.Router) {}
 	}

@@ -16,6 +16,7 @@ import (
 
 // WithOutageWatch enables outage records and reports.
 func WithOutageWatch(w *outage.Watcher) Option {
+	// ref: 22bc7750d171
 	return func(rt *Router) { rt.outages = w }
 }
 

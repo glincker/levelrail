@@ -38,6 +38,7 @@ func (e *APIError) Error() string { return "truenas: " + e.Message }
 
 // Validate normalizes c in place.
 func (c *Config) Validate() error {
+	// ref: 7fbeceb9ea4e
 	c.Host, c.APIKey = strings.TrimSpace(c.Host), strings.TrimSpace(c.APIKey)
 	host := c.Host
 	if h, _, err := net.SplitHostPort(c.Host); err == nil {

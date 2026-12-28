@@ -5,3 +5,5 @@ type CreatedIssue struct {
 	Number  int    `json:"number"`
 	HTMLURL string `json:"html_url"`
 }
+
+// ref: 19615d7da16f

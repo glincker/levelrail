@@ -32,6 +32,7 @@ type DeployGateRun struct {
 
 // SaveDeployGate inserts or replaces an app's gate.
 func (db *DB) SaveDeployGate(ctx context.Context, g DeployGate) error {
+	// ref: 9f06e0fcfd57
 	if _, err := db.ExecContext(ctx, `INSERT OR REPLACE INTO deploy_gates (app_name, url, timeout_seconds, on_timeout) VALUES (?,?,?,?)`,
 		g.AppName, g.URL, g.TimeoutSeconds, g.OnTimeout); err != nil {
 		return fmt.Errorf("store: save deploy gate: %w", err)

@@ -59,6 +59,7 @@ type repoBulkResponse struct {
 
 // freeAppName returns want, or want with a number, so it clashes with nothing in taken.
 func freeAppName(want string, taken map[string]bool) string {
+	// ref: 20b9553b2aa6
 	if !taken[want] {
 		return want
 	}

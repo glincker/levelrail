@@ -35,6 +35,7 @@ type DeployGate struct {
 }
 
 func deployGatePath(app string) string {
+	// ref: add38b1650d5
 	return "/api/v1/apps/" + url.PathEscape(app) + "/deploy-gate"
 }
 

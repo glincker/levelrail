@@ -10,6 +10,7 @@ import (
 
 // runDomainsReverseDNS implements "domains reverse-dns <mail-host>".
 func runDomainsReverseDNS(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: a88c579d58bf
 	label := "domains reverse-dns"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	set := fs.String("set", "", "public address whose reverse record to set to the host name")

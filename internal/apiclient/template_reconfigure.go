@@ -60,6 +60,7 @@ type ReconfigureResult struct {
 }
 
 func reconfigurePath(name string) string {
+	// ref: 231ea6329f44
 	return "/api/v1/apps/" + PathEscape(name) + "/template-reconfigure"
 }
 

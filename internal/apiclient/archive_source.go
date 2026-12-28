@@ -33,6 +33,7 @@ type ArchiveSourceDeploy struct {
 }
 
 func archiveSourcePath(app string) string {
+	// ref: 079b577657aa
 	return "/api/v1/apps/" + url.PathEscape(app) + "/archive-source"
 }
 

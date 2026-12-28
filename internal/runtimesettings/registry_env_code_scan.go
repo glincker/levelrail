@@ -8,6 +8,7 @@ const (
 )
 
 func init() {
+	// ref: 8c66f191685a
 	registerLimit(Definition{
 		Key: KeyEnvCodeScanMaxFiles, Category: CategoryDeploys, Default: "5000", Env: "APP_ENV_CODE_SCAN_MAX_FILES", Apply: ApplyLive,
 		Title:       "Env code scan: most files",

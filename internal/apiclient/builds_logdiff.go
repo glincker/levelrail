@@ -45,6 +45,7 @@ type BuildLogDiff struct {
 // GetBuildLogDiff compares a build's log with another build of the same app, by
 // default the last good one before it.
 func (c *Client) GetBuildLogDiff(ctx context.Context, app, id, against string) (BuildLogDiff, error) {
+	// ref: c5886908af45
 	path := "/api/v1/apps/" + url.PathEscape(app) + "/builds/" + url.PathEscape(id) + "/log-diff"
 	if against != "" {
 		path += "?" + url.Values{"against": {against}}.Encode()

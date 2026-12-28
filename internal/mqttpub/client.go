@@ -48,6 +48,7 @@ var connackErrors = map[byte]string{
 
 // Publish connects, sends every message retained at QoS 0 and disconnects (MQTT 3.1.1).
 func Publish(ctx context.Context, cfg Config, msgs []Message) error {
+	// ref: 02f4bf531cb6
 	ctx, cancel := context.WithTimeout(ctx, cfg.Timeout)
 	defer cancel()
 	var conn net.Conn

@@ -20,6 +20,7 @@ var (
 
 // CreateAppDatabase makes login and database both called name; an existing one is never touched.
 func (p Postgres) CreateAppDatabase(ctx context.Context, name string) (string, error) {
+	// ref: fecfa3706357
 	if err := ValidateRoleName(name, p.Admin); err != nil {
 		return "", err
 	}

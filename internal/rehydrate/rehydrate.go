@@ -45,7 +45,15 @@ const (
 	// A retry run leaves these alone so it never overwrites data that already came back.
 	ReasonAlreadyRestored = "already_restored"
 	ReasonNotRetried      = "not_retried"
+	ReasonSkippedByUser   = "skipped_by_user"
+	// ReasonHasData blocks a volume with files in it until the run names it in Overwrite.
+	ReasonHasData  = "volume_has_data"
+	ReasonLowDisk  = "low_disk"
+	ReasonCanceled = "canceled"
 )
+
+// OverwriteAll in PlanOptions.Overwrite names every volume.
+const OverwriteAll = "all"
 
 // Report states.
 const (
@@ -191,6 +199,8 @@ type Report struct {
 	AllowStale          bool       `json:"allow_stale"`
 	Items               []Item     `json:"items"`
 	Summary             Summary    `json:"summary"`
+	// Held lists the apps a run keeps stopped until their data is in.
+	Held []HeldApp `json:"held_apps,omitempty"`
 }
 
 // PlanOptions tunes planning.
@@ -199,6 +209,12 @@ type PlanOptions struct {
 	AllowStale bool
 	// OnlyFailed restores only what the last run failed or blocked.
 	OnlyFailed bool
+	// Only narrows a retry to these item IDs; the other failures stay as they were.
+	Only []string
+	// Skip leaves these item IDs out.
+	Skip []string
+	// Overwrite names volume item IDs that may be replaced although they hold files.
+	Overwrite []string
 	// BytesPerSecond is the restore speed measured by drills. Zero leaves the estimate out.
 	BytesPerSecond float64
 	// pinned maps an item ID to the backup the last run used, which beats any newer one while it exists.

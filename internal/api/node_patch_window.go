@@ -43,6 +43,7 @@ type patchWindowResource struct {
 }
 
 func patchWindowView(id string, w store.PatchWindow, found bool) patchWindowResource {
+	// ref: 00b4338cafd4
 	out := patchWindowResource{NodeID: id, Enabled: found, Weekdays: []int{}}
 	if !found {
 		return out

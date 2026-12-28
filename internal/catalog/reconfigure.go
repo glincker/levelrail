@@ -29,6 +29,7 @@ type Answer struct {
 
 // fileNode is the content of the config or secret entry addFiles made for p, nil when it was removed.
 func fileNode(root *yaml.Node, p EnvPrompt) *yaml.Node {
+	// ref: 122a4247c9ee
 	kind := "configs"
 	if p.Secret {
 		kind = "secrets"

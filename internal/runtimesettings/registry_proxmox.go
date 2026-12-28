@@ -11,6 +11,7 @@ const (
 )
 
 func init() {
+	// ref: 5f698976f169
 	Register(Definition{Key: KeyProxmoxTimeout, Category: CategoryNetworking, Kind: KindDuration, Default: "10s", Apply: ApplyLive,
 		Env: "APP_PROXMOX_TIMEOUT", CheckValue: durationRangeCheck(time.Second, time.Minute),
 		Title: "Proxmox request timeout", Description: "How long one Proxmox API request may take, from 1s to 1m."})

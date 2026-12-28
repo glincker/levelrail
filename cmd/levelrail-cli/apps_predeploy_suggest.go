@@ -8,6 +8,7 @@ import (
 )
 
 func runAppsPredeploySuggest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 23a107d63ea4
 	var apply bool
 	usage := func(p string) string {
 		return fmt.Sprintf("Usage:\n  %s apps predeploy-suggest <app> [--apply] [flags]\n\nProposes the migration command the repository calls for. --apply saves it as\nthe pre-deploy hook without deploying.\n%s", p, commonFlagsHelp)

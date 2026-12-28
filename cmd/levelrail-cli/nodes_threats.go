@@ -9,6 +9,7 @@ import (
 
 // runNodesThreats implements "nodes threats".
 func runNodesThreats(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: d92ae9bc24a1
 	const label = "nodes threats"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	stop := fs.String("stop", "", "stop a flagged container by id")

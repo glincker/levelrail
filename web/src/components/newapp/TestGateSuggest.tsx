@@ -11,7 +11,11 @@ export default function TestGateSuggest({ appName }: { appName: string }) {
   const apply = useApplyTestGate(appName)
   const d = gate.data
   const run = (mode: 'store' | 'pull_request' | 'gate') => {
-    apply.mutate({ mode, gate: mode !== 'pull_request' && !!d?.gate_available, digest: d?.digest ?? '' })
+    apply.mutate({
+      mode,
+      gate: mode !== 'pull_request' && !!d?.gate_available,
+      digest: d?.digest ?? '',
+    })
   }
 
   if (!open) {
@@ -60,7 +64,9 @@ export default function TestGateSuggest({ appName }: { appName: string }) {
               run('store')
             }}
           >
-            {d.gate_available ? t('testGate.storeAndGate') : t('testGate.store')}
+            {d.gate_available
+              ? t('testGate.storeAndGate')
+              : t('testGate.store')}
           </Button>
           <Button
             size="sm"
@@ -104,3 +110,5 @@ export default function TestGateSuggest({ appName }: { appName: string }) {
     </div>
   )
 }
+
+// ref: bf839f3d3117

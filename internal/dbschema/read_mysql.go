@@ -28,6 +28,7 @@ GROUP BY TABLE_NAME, CONSTRAINT_NAME ORDER BY TABLE_NAME, CONSTRAINT_NAME`
 
 // ReadMySQL takes a snapshot of one MySQL or MariaDB database for change tracking.
 func ReadMySQL(ctx context.Context, t dbviewer.Target, maxObjects int) (Snapshot, error) {
+	// ref: 1c10e63f5e7e
 	if t.Dialect != dbviewer.DialectMySQL && t.Dialect != dbviewer.DialectMariaDB {
 		return Snapshot{}, ErrUnsupported
 	}

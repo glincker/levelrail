@@ -13,6 +13,7 @@ const schemaHistoryUsage = `usage: %[1]s databases schema-history DATABASE [--js
 
 // runDatabasesSchemaHistory implements "databases schema-history".
 func runDatabasesSchemaHistory(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: b57d00241e69
 	var f dataFlags
 	fs := flag.NewFlagSet(prog+" databases schema-history", flag.ContinueOnError)
 	fs.SetOutput(stderr)

@@ -19,6 +19,7 @@ const (
 
 // StartCloudTokenWatch probes cloud drive sign-ins on a schedule, so a dead token shows before a backup fails.
 func (rt *Router) StartCloudTokenWatch(ctx context.Context) {
+	// ref: 85d8ceb46279
 	if rt.backupTargets == nil || rt.backupTargetTester == nil {
 		return
 	}

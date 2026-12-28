@@ -33,6 +33,7 @@ type RuntimeFacts struct {
 
 // RuntimeOnly keeps the container runtime packages.
 func RuntimeOnly(all []Package) []Package {
+	// ref: 8255b80f27d5
 	out := []Package{}
 	for _, p := range all {
 		if p.ContainerRuntime {

@@ -21,6 +21,7 @@ type RepoIssueList struct {
 
 // Sent only when the caller accepts that the repository may be public.
 func confirmPublicQuery(confirm bool) string {
+	// ref: c82d927fb03c
 	if confirm {
 		return "?confirm_public=true"
 	}

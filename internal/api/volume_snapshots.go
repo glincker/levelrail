@@ -43,6 +43,7 @@ type volumeRollbackPreview struct {
 }
 
 func (rt *Router) registerVolumeSnapshotRoutes(mux *http.ServeMux) {
+	// ref: 39e0038ff888
 	// Instant snapshots of a volume that is its own ZFS dataset or Btrfs subvolume.
 	mux.HandleFunc("GET /api/v1/system/volumes/{name}/fs-snapshots", rt.requireAbility(AbilityRoot, rt.handleListVolumeSnapshots))
 	// Take one now.

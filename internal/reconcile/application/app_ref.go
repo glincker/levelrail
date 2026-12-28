@@ -13,6 +13,7 @@ import (
 )
 
 func hasAppRefs(env map[string]string) bool {
+	// ref: c76809387d2f
 	for _, v := range env {
 		if spec.AppRefPattern.MatchString(v) {
 			return true

@@ -15,6 +15,7 @@ type scrubInput struct {
 }
 
 func registerStoragePoolTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 46cf02b1e451
 	addTool(server, &mcp.Tool{
 		Name:        "list_storage_pools",
 		Description: "ZFS pools and Btrfs filesystems of a server: state, error count, capacity and last scrub. Read only.",

@@ -13,6 +13,7 @@ import (
 
 // addedDeviceHosts returns the host part of every added network device.
 func (rt *Router) addedDeviceHosts(ctx context.Context) map[string]bool {
+	// ref: 08772c29a98d
 	out := map[string]bool{}
 	if rt.networkDevices == nil {
 		return out

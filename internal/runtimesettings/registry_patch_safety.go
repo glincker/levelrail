@@ -4,6 +4,7 @@ package runtimesettings
 const KeyNodesPatchSafetyTimeout = "nodes.patch_safety_timeout"
 
 func init() {
+	// ref: 2ce5f2fdb39c
 	Register(Definition{
 		Key: KeyNodesPatchSafetyTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "30m",
 		Env: "APP_NODE_PATCH_SAFETY_TIMEOUT", Apply: ApplyLive,

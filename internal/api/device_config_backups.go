@@ -21,6 +21,7 @@ const (
 
 // WithDeviceConfigBackups enables router and switch configuration backups.
 func WithDeviceConfigBackups(svc *deviceconfig.Service) Option {
+	// ref: 1e33d5f2e039
 	return func(rt *Router) { rt.deviceConfigs = svc }
 }
 

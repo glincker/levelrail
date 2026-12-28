@@ -678,6 +678,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 	if a.Action == store.DeployApprovalActionReplay {
 		return rt.applyReplayApproval(ctx, a)
 	}
+	if a.Action == store.DeployApprovalActionReleaseGroup {
+		return rt.applyReleaseGroupApproval(ctx, a)
+	}
 	if a.Action == store.DeployApprovalActionDeleteApp || a.Action == store.DeployApprovalActionRestoreApp {
 		return rt.applyRiskyApproval(ctx, a)
 	}
@@ -1129,6 +1132,10 @@ func (rt *Router) applyReplayApproval(ctx context.Context, a store.DeployApprova
 // failAwaitingAttempt closes a replay approval's attempt when the approval
 // is rejected, expires or cannot be saved; other actions are ignored.
 func (rt *Router) failAwaitingAttempt(ctx context.Context, a store.DeployApproval, reason string) {
+	if a.Action == store.DeployApprovalActionReleaseGroup {
+		rt.closeWaitingReleaseRun(context.WithoutCancel(ctx), a, reason)
+		return
+	}
 	if a.Action != store.DeployApprovalActionReplay || a.HeldAttemptID == "" || rt.deploySafety == nil {
 		return
 	}

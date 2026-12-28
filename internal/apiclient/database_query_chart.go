@@ -16,5 +16,6 @@ type QueryChart struct {
 
 // GetQueryChart calls GET /api/v1/databases/{name}/saved-queries/{id}/chart.
 func (c *Client) GetQueryChart(ctx context.Context, database, id string) (QueryChart, error) {
+	// ref: d67c59e05718
 	return getJSON[QueryChart](ctx, c, "/api/v1/databases/"+PathEscape(database)+"/saved-queries/"+PathEscape(id)+"/chart")
 }

@@ -49,6 +49,7 @@ type HostIOSampler struct {
 }
 
 func (s *HostIOSampler) roots() (string, string) {
+	// ref: a08547810658
 	proc, sys := s.ProcRoot, s.SysRoot
 	if proc == "" {
 		proc = defaultProcRoot

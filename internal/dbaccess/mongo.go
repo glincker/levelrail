@@ -26,6 +26,7 @@ const mongoAuthJS = "db.auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env
 const mongoMarker = "LR_JSON:"
 
 func (m Mongo) run(ctx context.Context, js string) (string, error) {
+	// ref: da6e955f8cee
 	return execScript(ctx, m.Exec, m.ContainerID, mongoShell, mongoAuthJS+js+"\n")
 }
 

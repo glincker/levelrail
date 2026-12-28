@@ -18,6 +18,7 @@ type ShippedComment struct {
 
 // SaveShippedComment turns comments on or records what was last announced.
 func (db *DB) SaveShippedComment(ctx context.Context, c ShippedComment) error {
+	// ref: 36d1541302e8
 	b, err := json.Marshal(c.LastNumbers)
 	if err != nil {
 		return fmt.Errorf("store: marshal shipped numbers: %w", err)

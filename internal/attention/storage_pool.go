@@ -5,6 +5,7 @@ const KindStoragePool = "storage_pool"
 
 // StoragePoolItem is critical when the pool is not fully usable.
 func StoragePoolItem(nodeID, name, detail string, degraded bool) Item {
+	// ref: dc05850a41e3
 	sev := Warning
 	if degraded {
 		sev = Critical

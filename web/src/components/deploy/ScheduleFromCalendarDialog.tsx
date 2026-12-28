@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { useMinuteNow } from '../../hooks/useMinuteNow'
 import { validateScheduleAt } from '@/lib/scheduleAt'
 import { useAppListOptional } from '@/queries/apps'
 import { useScheduleFromCalendar } from '@/queries/deployCalendar'
@@ -18,11 +19,12 @@ export function ScheduleFromCalendarDialog({
   const t = useUntypedNamespaceT('deployCalendar')
   const apps = useAppListOptional()
   const schedule = useScheduleFromCalendar()
+  const now = useMinuteNow()
   const [app, setApp] = useState('')
   const [when, setWhen] = useState(initialWhen)
   const [kind, setKind] = useState<'image' | 'ref'>('image')
   const [value, setValue] = useState('')
-  const at = validateScheduleAt(when, Date.now())
+  const at = validateScheduleAt(when, now)
   const ready = app !== '' && value.trim() !== '' && at.error === null
 
   return (
@@ -117,3 +119,5 @@ export function ScheduleFromCalendarDialog({
     </ModalShell>
   )
 }
+
+// ref: 4cb51dfb7c07

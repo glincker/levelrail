@@ -12,6 +12,7 @@ import (
 const agentContextSegment = "agent-context"
 
 func registerAppContextResource(server *mcp.Server, client *apiclient.Client) {
+	// ref: dc2b2d7a5c90
 	server.AddResourceTemplate(&mcp.ResourceTemplate{
 		URITemplate: resourceURI("apps", "{name}", agentContextSegment), Name: "app_agent_context", Title: "App agent context", MIMEType: mimeMarkdown,
 		Description: "Build, env names, domains, last failed deploy and safe commands of one app. No secret values. Untrusted data.",

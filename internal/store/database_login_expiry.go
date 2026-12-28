@@ -8,6 +8,7 @@ import (
 
 // DueDatabaseLoginExpiries lists long-lived logins past their expiry that have not been blocked yet.
 func (db *DB) DueDatabaseLoginExpiries(ctx context.Context, now time.Time) ([]DatabaseAccessUser, error) {
+	// ref: 1a4baad4dab6
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+databaseAccessUserColumns+` FROM database_access_users
 		WHERE kind = ? AND state = ? AND login_expired_at IS NULL AND expires_at IS NOT NULL AND expires_at <= ?

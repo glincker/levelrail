@@ -11,6 +11,7 @@ import (
 
 // registerDeployGateTools is read only: a tool must not remove or reroute the check on its own deploys.
 func registerDeployGateTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: a98f76a635ca
 	addTool(server, &mcp.Tool{
 		Name:        "get_deploy_gate",
 		Description: "An app's external go-live gate, its timeout policy and recent pass or fail answers.",

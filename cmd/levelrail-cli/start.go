@@ -12,6 +12,7 @@ var developerStartTitles = map[string]string{
 
 // runStart implements "start": what a new teammate has left to set up.
 func runStart(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 315bd7e063a0
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, "start", "print the progress as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s start [flags]\n\nShows your apps and what is left to set up: sign in, first preview, coding agent.\n", prog)

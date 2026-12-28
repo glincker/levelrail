@@ -24,6 +24,7 @@ type DOAppsSource struct {
 // NewDOApps builds a DigitalOcean App Platform source. The token is kept in memory only.
 // An empty baseURL means the public API.
 func NewDOApps(baseURL, token string, o ClientOptions) (*DOAppsSource, error) {
+	// ref: 9ea33c887918
 	if strings.TrimSpace(baseURL) == "" {
 		baseURL = DefaultDOAppsURL
 	}

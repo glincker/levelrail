@@ -9,6 +9,7 @@ import (
 
 // runNodesIO implements "nodes io".
 func runNodesIO(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 5f63371e7c73
 	const label = "nodes io"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {

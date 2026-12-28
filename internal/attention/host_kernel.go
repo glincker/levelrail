@@ -17,6 +17,7 @@ type HostKernelFault struct {
 
 // HostKernelItem names the affected app when the fault can be tied to one.
 func HostKernelItem(f HostKernelFault) Item {
+	// ref: 2c8e618e2b73
 	subject, title, action, sev := f.Device, "Disk errors on "+f.NodeName, "Back up now and check the disk", Critical
 	switch f.Cause {
 	case "oom_kill":

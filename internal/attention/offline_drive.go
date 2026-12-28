@@ -7,6 +7,7 @@ const KindOfflineDriveStale = "offline_drive_stale"
 
 // OfflineDriveItem returns the one item for a drive unseen longer than after; unknown times raise nothing.
 func OfflineDriveItem(path string, lastSeen, now time.Time, after time.Duration) []Item {
+	// ref: b5664670ace2
 	if path == "" || lastSeen.IsZero() || after <= 0 || now.Sub(lastSeen) <= after {
 		return nil
 	}

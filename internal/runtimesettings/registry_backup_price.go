@@ -9,6 +9,7 @@ const (
 )
 
 func init() {
+	// ref: 17656d47f427
 	const desc = "Used only to estimate backup storage cost on the forecast. Set your provider's list price in cents per TB per month, from 0 to 1000000."
 	registerLimitInt(KeyBackupPriceAWS, "APP_BACKUP_PRICE_AWS_CENTS_PER_TB_MONTH", "2300", "Backup price: AWS S3", desc, 0, 1000000)
 	registerLimitInt(KeyBackupPriceR2, "APP_BACKUP_PRICE_R2_CENTS_PER_TB_MONTH", "1500", "Backup price: Cloudflare R2", desc, 0, 1000000)

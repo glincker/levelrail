@@ -1562,5 +1562,9 @@
     "done": "Erledigt",
     "failed": "Fehlgeschlagen: {{message}}",
     "close": "Schließen"
+  },
+  "remoteLimits": {
+    "title": "Einige Funktionen laufen nur auf dem Control-Plane-Server",
+    "body": "Auf diesem Server noch nicht verfügbar: Bedrohungsscan und Aktionen, Prüfung der Logins, Protokoll der Kernelfehler, Speicherpools und Scrub, Festplatten-Selbsttests, Festplattenvergrößerung, Installation des NVIDIA-Toolkits und Updates der Docker Engine. Die App-Optionen Stoppsignal, TTY, Logging, Speicherreservierung und CPU-Anteile werden hier nicht angewendet."
   }
 }

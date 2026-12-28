@@ -18,6 +18,7 @@ type pushCategoryKey struct{}
 
 // WithPushCategory marks what kind of notice ctx carries.
 func WithPushCategory(ctx context.Context, category string) context.Context {
+	// ref: 9af489dbb4ee
 	return context.WithValue(ctx, pushCategoryKey{}, category)
 }
 

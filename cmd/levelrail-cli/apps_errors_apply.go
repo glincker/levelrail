@@ -10,6 +10,7 @@ import (
 )
 
 func runAppsErrorTrackingApply(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 2dbd4447f12a
 	req := apiclient.ErrorTrackingApplyRequest{Remove: verb == "remove"}
 	label := "apps error-tracking " + verb
 	usage := func(p string) string {

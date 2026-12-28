@@ -18,6 +18,7 @@ type NetworkDeviceSNMP struct {
 
 // SaveNetworkDeviceSNMP inserts or replaces a device's settings.
 func (db *DB) SaveNetworkDeviceSNMP(ctx context.Context, c NetworkDeviceSNMP) error {
+	// ref: f980d4987e67
 	if _, err := db.ExecContext(ctx, `INSERT INTO network_device_snmp (device_id, version, port, username, auth_protocol, priv_protocol) VALUES (?,?,?,?,?,?)
 		ON CONFLICT(device_id) DO UPDATE SET version=excluded.version, port=excluded.port, username=excluded.username, auth_protocol=excluded.auth_protocol, priv_protocol=excluded.priv_protocol`,
 		c.DeviceID, c.Version, c.Port, c.Username, c.AuthProtocol, c.PrivProtocol); err != nil {

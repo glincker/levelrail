@@ -1785,6 +1785,22 @@
     "setup": {
       "toggle": "CLI auf einem neuen Rechner einrichten",
       "hint": "Haben Sie die CLI schon? Starten Sie dort die Geräteanmeldung und genehmigen Sie den Code oben. Diese Schritte gelten nur für einen frischen Rechner."
+    },
+    "connect": {
+      "title": "Weiteren Computer verbinden",
+      "summary": "Adresse, Fingerabdruck und Zertifikat zum Vergleichen am anderen Computer",
+      "unset": "Keine Dashboard-Adresse gesetzt, daher ist dies die aktuell verwendete Adresse. Unter Einstellungen, Ingress festlegen, damit andere Computer eine dauerhafte erhalten.",
+      "address": "Adresse",
+      "certificate": "Zertifikat",
+      "certFingerprint": "Zertifikat SHA-256",
+      "state": {
+        "public": "Öffentlich vertrauenswürdig",
+        "internal": "Intern, Fingerabdruck bestätigen",
+        "plain_http": "Unverschlüsseltes HTTP",
+        "unverified": "Konnte von diesem Server nicht geprüft werden"
+      },
+      "qrLabel": "QR-Code der Serveradresse",
+      "note": "Führen Sie den Befehl am anderen Computer aus und prüfen Sie, ob dieselben Werte erscheinen. Der QR-Code enthält nur die Adresse."
     }
   },
   "accountPage": {

@@ -64,19 +64,28 @@ func errorStyler(w io.Writer, jsonOut bool) clistyle.Styler {
 	return st
 }
 
+// invokedName rewrites commands written with the full name, for example by the server, into
+// the name the person typed. Paths such as the config directory are left alone.
+func invokedName(s string) string {
+	if cliProg == "" || cliProg == canonicalProg {
+		return s
+	}
+	return strings.ReplaceAll(s, canonicalProg+" ", cliProg+" ")
+}
+
 // errorLines is the stable three-label block. Labels are padded so the values align.
 func errorHeadLine(st clistyle.Styler, msg string) string {
-	return st.Fail("error:") + " " + msg + "\n"
+	return st.Fail("error:") + " " + invokedName(msg) + "\n"
 }
 
 func errorTailLines(st clistyle.Styler, why string, next []string) string {
 	var b strings.Builder
 	if why != "" {
-		b.WriteString(st.Muted("why:") + "   " + why + "\n")
+		b.WriteString(st.Muted("why:") + "   " + invokedName(why) + "\n")
 	}
 	for _, n := range next {
 		if n != "" {
-			b.WriteString(st.Hint("next:") + "  " + n + "\n")
+			b.WriteString(st.Hint("next:") + "  " + invokedName(n) + "\n")
 		}
 	}
 	return b.String()

@@ -27,6 +27,7 @@ type followedAppsResource struct {
 
 // followCaller resolves the account and store a follow request acts on.
 func (rt *Router) followCaller(w http.ResponseWriter, r *http.Request) (appFollowStore, string, bool, bool) {
+	// ref: d188689aad47
 	userID, viaSession, ok := rt.accountCaller(w, r, AbilityRead)
 	if !ok {
 		return nil, "", false, false

@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 // Matches internal/api's runtimeUpdateResource.
 export interface RuntimeUpdate {
@@ -29,14 +30,16 @@ export function useRuntimeUpdate(nodeId: string, enabled: boolean) {
 }
 
 export function useStartRuntimeUpdate(nodeId: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (fingerprint: string) =>
+  return useApiMutation({
+    fn: (fingerprint: string) =>
       apiRequest(path(nodeId), {
         method: 'POST',
         body: { confirm: 'docker', fingerprint },
         fallbackMessage: 'start runtime update failed',
       }),
-    onSuccess: () => queryClient.invalidateQueries(),
+    // An empty key matches every query: a runtime update changes all of them.
+    invalidate: [[]],
   })
 }
+
+// ref: e8acb166ccdd

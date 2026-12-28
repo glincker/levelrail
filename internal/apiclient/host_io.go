@@ -23,5 +23,6 @@ type HostIO struct {
 
 // GetNodeHostIO reads a server's disk and network interface health.
 func (c *Client) GetNodeHostIO(ctx context.Context, nodeID string) (HostIO, error) {
+	// ref: be459b1e1ec0
 	return getJSON[HostIO](ctx, c, "/api/v1/nodes/"+url.PathEscape(nodeID)+"/host-io")
 }

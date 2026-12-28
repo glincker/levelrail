@@ -158,7 +158,7 @@ func (m Model) hintLine() string {
 		h = "j/k scroll  g/G top/bottom  f follow  c clear  esc back  ? help"
 	case m.screen == screenDetail && m.detailKind == LogDatabase:
 		h = "l logs  esc back  ? help"
-	case m.screen == screenDetail:
+	case m.screen == screenDetail, m.screen == screenDeploy:
 		h = "l logs  " + m.mutationHints() + "esc back  ? help"
 	default:
 		h = "j/k move  enter open  / filter  : cmd  c ctx  R refresh  l logs  " + m.mutationHints() + "? help  q quit"
@@ -181,7 +181,7 @@ func (m Model) bodyLines() []string {
 		return m.switchLines()
 	case m.screen == screenLogs:
 		return m.logLines()
-	case m.screen == screenDetail:
+	case m.screen == screenDetail, m.screen == screenDeploy:
 		return m.detailLines()
 	}
 	return m.listLines()

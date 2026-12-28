@@ -9,9 +9,9 @@ type Node struct {
 
 // Tree nests every CLI verb by hand; dispatched_gen.go lists the verbs and the CLI drift test compares both.
 var Tree = map[string]*Node{
-	"summary":          {Subs: map[string]*Node{"backup-status": nil, "backups": nil, "backups-fleet": nil, "build-farm": nil, "changes": nil, "cloud": nil, "cloud-resources": nil, "cloudflare": nil, "expiring-certs": nil, "findings": nil, "go-live": nil, "home": nil, "host-readiness": nil, "mobile": nil, "observability": nil, "pipelines": nil, "security": nil, "sleep": nil, "slo": nil, "storage": nil, "usage": nil}},
+	"summary":          {Subs: map[string]*Node{"app-login-create": nil, "app-login-delete": nil, "client-capabilities": nil, "connect-info": nil, "csp-reports": nil, "digitalocean-oauth": nil, "existing-databases": nil, "node-inventory": nil, "node-profile": nil, "session-policy-impact": nil, "snmp-history": nil, "backup-status": nil, "backups": nil, "backups-fleet": nil, "build-farm": nil, "changes": nil, "cloud": nil, "cloud-resources": nil, "cloudflare": nil, "expiring-certs": nil, "findings": nil, "go-live": nil, "home": nil, "host-readiness": nil, "mobile": nil, "observability": nil, "pipelines": nil, "security": nil, "sleep": nil, "slo": nil, "storage": nil, "usage": nil}},
 	"catalog":          {Subs: map[string]*Node{"apply-schema": nil, "backup-target-fields": nil, "database-providers": nil, "dns-templates": nil, "engine-latest": nil, "fields": nil, "function-starters": nil, "health-presets": nil, "iam-catalog": nil, "iam-principals": nil, "iam-resources": nil, "log-drain-fields": nil, "mail-audiences": nil, "org-presets": nil, "pipeline-schema": nil, "pipeline-template": nil, "pipeline-templates": nil, "plugin-panels": nil, "project-render": nil, "project-templates": nil, "registry-vendors": nil, "stack-render": nil, "stack-template": nil, "stack-templates": nil, "storage-env-keys": nil, "webhook-events": nil}},
-	"limits":           {Subs: map[string]*Node{"environment-clear": nil, "environment-set": nil, "environment-show": nil, "project-clear": nil, "project-set": nil, "project-show": nil, "team-clear": nil, "team-set": nil, "team-show": nil}},
+	"limits":           {Subs: map[string]*Node{"bootstrap-set": nil, "bootstrap-show": nil, "environment-clear": nil, "environment-set": nil, "environment-show": nil, "project-clear": nil, "project-set": nil, "project-show": nil, "team-clear": nil, "team-set": nil, "team-show": nil}},
 	"policy-tools":     {Subs: map[string]*Node{"match": nil, "preview": nil, "render": nil, "validate": nil, "versions": nil}},
 	"mailtools":        {Subs: map[string]*Node{"alert-email-set": nil, "alert-email-show": nil, "audience-preview": nil, "broadcast-test": nil, "system-disable": nil, "system-rotate": nil, "template-restore": nil, "template-test": nil, "template-versions": nil}},
 	"deploy":           nil,
@@ -35,6 +35,7 @@ var Tree = map[string]*Node{
 	"builder":          {Subs: map[string]*Node{"join": nil, "start": nil, "stop": nil, "status": nil, "doctor": nil, "logout": nil}},
 	"bundle":           {Subs: map[string]*Node{"create": nil, "verify": nil, "apply": nil, "push": nil}},
 	"login":            nil,
+	"connect":          nil,
 	"whoami":           nil,
 	"lint-migration":   nil,
 	"repo-preview":     nil,
@@ -406,6 +407,7 @@ var Tree = map[string]*Node{
 		"defaults":    {Subs: map[string]*Node{"show": nil, "list": nil, "enable": nil, "disable": nil, "reset": nil}},
 		"digest":      {Subs: map[string]*Node{"preview": nil, "schedule": nil}},
 		"tune":        nil,
+		"log-rules":   {Subs: map[string]*Node{"list": nil, "create": nil, "preview": nil, "delete": nil}},
 		"backtest":    nil,
 	}},
 	"status-page": {Subs: map[string]*Node{
@@ -522,7 +524,7 @@ var Tree = map[string]*Node{
 	"network-devices":          {Subs: map[string]*Node{"scan": nil, "lan-address": nil, "ports": nil, "list": nil, "add": nil, "update": nil, "delete": nil}},
 	"server-links":             {Subs: map[string]*Node{"list": nil, "show": nil, "status": nil, "invite": nil, "accept": nil, "phrase": nil, "confirm": nil, "grants": nil, "suspend": nil, "resume": nil, "revoke": nil}},
 	"pairings":                 {Subs: map[string]*Node{"list": nil, "revoke": nil}},
-	"attention":                nil,
+	"attention":                {Subs: map[string]*Node{"fix": nil, "history": nil, "notify": {Subs: map[string]*Node{"show": nil, "set": nil}}}},
 	"inbox":                    {Subs: map[string]*Node{"do": nil, "list": nil, "read": nil, "archive": nil, "delete": nil, "clear": nil}},
 	"diagnose":                 nil,
 	"tui":                      nil,

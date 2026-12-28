@@ -53,6 +53,7 @@ type Disk struct {
 
 // Fingerprint ties an apply to the disk that was previewed.
 func (d Disk) Fingerprint() string {
+	// ref: 0e00cfd39f5f
 	sum := sha256.Sum256([]byte(d.Name + "|" + d.Serial + "|" + strconv.FormatInt(d.SizeBytes, 10)))
 	return hex.EncodeToString(sum[:8])
 }

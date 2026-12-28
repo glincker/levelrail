@@ -31,6 +31,7 @@ type ExternalDBBackupRunner interface {
 
 // WithExternalDBBackups enables backups of external databases.
 func WithExternalDBBackups(st ExternalDBBackupStore, runner ExternalDBBackupRunner) Option {
+	// ref: 4cccaf4b7bb5
 	return func(rt *Router) { rt.externalDBBackups, rt.externalDBBackupRunner = st, runner }
 }
 

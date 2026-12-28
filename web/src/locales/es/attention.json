@@ -263,5 +263,28 @@
         "checks": "Comprobaciones"
       }
     }
+  },
+  "history": {
+    "title": "Historial de avisos",
+    "empty": "Aún no hay avisos registrados.",
+    "open": "Abierto",
+    "cleared": "Resuelto",
+    "lasted": "Duró {{time}}",
+    "silencedBy": "Silenciado por {{who}}",
+    "sendFailed": "Mensaje no entregado: {{error}}"
+  },
+  "delivery": {
+    "title": "Avisos del servidor",
+    "description": "Enviar un mensaje cuando se abre un aviso del servidor y cuando se resuelve.",
+    "enabled": "Enviar avisos del servidor",
+    "push": "Push a administradores",
+    "floor": "Enviar desde la gravedad",
+    "level": {
+      "critical": "Crítico",
+      "warning": "Aviso",
+      "info": "Información"
+    },
+    "channels": "Canales",
+    "noChannels": "Aún no hay ningún canal para todo el servidor."
   }
 }

@@ -9,6 +9,7 @@ import (
 
 // SetServerPTR sets the reverse DNS name of one server address.
 func (c *Client) SetServerPTR(ctx context.Context, id, ip, name string) error {
+	// ref: 0acfb1784ab9
 	if !ValidID(id) {
 		return ErrInvalidRequest
 	}

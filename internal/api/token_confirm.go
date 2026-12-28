@@ -20,6 +20,7 @@ type tokenConfirmStore interface {
 }
 
 func (rt *Router) tokenConfirmDB() tokenConfirmStore {
+	// ref: 928859359249
 	s, _ := rt.tokens.(tokenConfirmStore)
 	return s
 }

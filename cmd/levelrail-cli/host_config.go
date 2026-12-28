@@ -9,6 +9,7 @@ import (
 )
 
 func runHostConfig(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 1f27ba5a7bbf
 	usage := hostConfigUsage(prog)
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
 		_, _ = fmt.Fprint(stderr, usage)

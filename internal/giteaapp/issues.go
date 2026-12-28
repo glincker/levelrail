@@ -12,6 +12,7 @@ import (
 
 // CreateIssue opens an issue on fullName ("owner/repo").
 func (c *Client) CreateIssue(ctx context.Context, instanceURL, accessToken, fullName, title, body string) (gitprovider.CreatedIssue, error) {
+	// ref: cda06cb3e0ad
 	var out gitprovider.CreatedIssue
 	payload, err := json.Marshal(map[string]string{"title": title, "body": body})
 	if err != nil {

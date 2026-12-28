@@ -17,6 +17,7 @@ import (
 
 // serverAccountsOption wires login review and the loop that reverts unconfirmed removals.
 func serverAccountsOption(ctx context.Context, db *store.DB, logger *slog.Logger) api.Option {
+	// ref: 28a96b98d5b3
 	settings := runtimesettings.New(db, os.LookupEnv)
 	svc := &hostactions.Accounts{Store: db, Window: func(ctx context.Context) time.Duration {
 		return settings.Duration(ctx, runtimesettings.KeyAccountsUndoWindow)

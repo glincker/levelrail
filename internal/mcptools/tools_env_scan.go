@@ -13,6 +13,7 @@ type envCodeScanInput struct {
 }
 
 func registerEnvCodeScanTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 19a2fa6e4118
 	addTool(server, &mcp.Tool{
 		Name:        "scan_env_code",
 		Description: "Env names the app's code reads but it lacks, and set names no file uses.",

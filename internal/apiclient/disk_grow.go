@@ -23,6 +23,7 @@ type NodeDiskGrow struct {
 }
 
 func diskGrowPath(node string) string {
+	// ref: ba761254c7d4
 	return "/api/v1/nodes/" + PathEscape(node) + "/disk/grow"
 }
 

@@ -22,6 +22,7 @@ type ProcessPlan struct {
 
 // DiscoverProcesses lists PM2 and systemd apps. A missing manager is a note, not a failure.
 func DiscoverProcesses(ctx context.Context, p HostProbe) (ProcessPlan, error) {
+	// ref: 6f856a1b9e6d
 	plan := ProcessPlan{Processes: []HostProcess{}, Notes: []string{}}
 	raw, pmErr := p.RunProbe(ctx, "pm2", "")
 	if pmErr != nil {

@@ -238,6 +238,7 @@
     "trigger": "Supprimer",
     "title": "Supprimer \"{{name}}\" ?",
     "description": "Cela arrête la base de données et la retire de Levelrail. Son volume de données et ses sauvegardes dans votre destination de stockage sont conservés, donc les données peuvent encore être récupérées par un opérateur. Les apps qui s'y connectent perdront la connexion.",
+    "descriptionWithData": "Cela arrête la base de données, la retire de Levelrail et détruit son volume de données. Les sauvegardes dans votre destination de stockage sont conservées. Les apps qui s'y connectent perdront la connexion.",
     "inUseTitle": "Des apps utilisent encore cette base de données",
     "inUseDescription": "Supprimer quand même détache ces applications de la base de données. Redémarrez-les ou redéployez-les ensuite.",
     "detached": "Détachée de : {{apps}}.",

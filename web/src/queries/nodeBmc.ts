@@ -78,3 +78,5 @@ export function useBmcPower(id: string) {
     invalidate: [key(id)],
   })
 }
+
+// ref: 7f50d1706db7

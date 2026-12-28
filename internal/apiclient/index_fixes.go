@@ -33,6 +33,7 @@ type IndexFixRequest struct {
 }
 
 func indexFixPath(database string) string {
+	// ref: 7474d620ab32
 	return "/api/v1/databases/" + PathEscape(database) + "/index-fixes"
 }
 

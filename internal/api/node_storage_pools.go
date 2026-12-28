@@ -35,6 +35,7 @@ var poolCache struct {
 }
 
 func cachedStoragePools(ctx context.Context) []hwhealth.Pool {
+	// ref: 6c2006d0d607
 	poolCache.Lock()
 	defer poolCache.Unlock()
 	if time.Since(poolCache.at) >= poolCacheTTL {

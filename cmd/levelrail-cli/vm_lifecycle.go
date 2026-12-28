@@ -30,6 +30,7 @@ const (
 	vmBackupStamp    = "20060102T150405Z"
 	vmRestoreSuffix  = ".restore"
 	vmOldSuffix      = ".old"
+	vmBackupKeep     = "keep"
 	vmExportDataName = "vm-data.tar"
 	vmExportSettings = "settings.json"
 	vmRollbackGrace  = 2 * time.Minute
@@ -509,7 +510,7 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 			return err
 		}
 		_ = e.noteServerVersion(bin, fetchedNow)
-		_ = e.guestSh(ctx, "sudo", "find", vmGuestRoot, "-maxdepth", "1", "-name", vmBackupPrefix+"*", "!", "-name", vmBackupPrefix+stamp, "-exec", "rm", "-rf", "{}", "+")
+		_ = e.guestSh(ctx, "sudo", "find", vmGuestRoot, "-maxdepth", "1", "-name", vmBackupPrefix+"*", "!", "-name", vmBackupPrefix+stamp, "!", "-exec", "test", "-e", "{}/"+vmBackupKeep, ";", "-exec", "rm", "-rf", "{}", "+")
 		_, _ = fmt.Fprintf(stdout, "Upgraded. Backup kept at %s in the guest.\n", backup)
 		return nil
 	}
@@ -517,6 +518,8 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	rec.Result = vmUpgradeRolledBack
 	if rbErr != nil {
 		rec.Result = vmUpgradeRollbackFailed
+		// Best effort here, recover marks it again before touching the record.
+		_ = e.markBackupKept(context.WithoutCancel(ctx), backup)
 	}
 	_ = e.recordUpgrade(rec)
 	if rbErr == nil {
@@ -544,6 +547,14 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 		return fmt.Errorf("upgrade failed and was rolled back, and the VM was stopped: %w", gateErr)
 	}
 	return fmt.Errorf("upgrade failed and was rolled back: %w", gateErr)
+}
+
+// markBackupKept stops later upgrades from pruning a backup that may be the only good copy.
+func (e *vmEnv) markBackupKept(ctx context.Context, path string) error {
+	if !strings.HasPrefix(path, vmGuestRoot+"/"+vmBackupPrefix) {
+		return nil
+	}
+	return e.guestSh(ctx, "sudo", "sh", "-c", `if test -d "$1"; then touch "$1/$2"; fi`, "sh", path, vmBackupKeep)
 }
 
 func (e *vmEnv) recordUpgrade(rec *vmruntime.UpgradeBackup) error {

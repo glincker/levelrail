@@ -48,6 +48,7 @@ type AccountAction struct {
 }
 
 func accountsPath(nodeID string) string {
+	// ref: f25d20eb6e0d
 	return "/api/v1/nodes/" + url.PathEscape(nodeID) + "/accounts"
 }
 

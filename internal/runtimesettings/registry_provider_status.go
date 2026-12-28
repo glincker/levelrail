@@ -4,6 +4,7 @@ package runtimesettings
 const KeyProviderStatusEnabled = "provider_status.enabled"
 
 func init() {
+	// ref: 10d744aab013
 	Register(Definition{
 		Key: KeyProviderStatusEnabled, Category: CategoryObservability, Kind: KindBool, Default: "true",
 		Env: "APP_PROVIDER_STATUS_ENABLED", Apply: ApplyLive,

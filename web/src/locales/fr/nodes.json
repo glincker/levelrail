@@ -1577,5 +1577,9 @@
     "done": "Terminé",
     "failed": "Échec : {{message}}",
     "close": "Fermer"
+  },
+  "remoteLimits": {
+    "title": "Certaines fonctions ne s'exécutent que sur le serveur du plan de contrôle",
+    "body": "Pas encore disponible sur ce serveur : analyse et actions contre les menaces, revue des connexions, journal des erreurs du noyau, pools de stockage et scrub, autotests de disque, agrandissement de disque, installation du toolkit NVIDIA et mises à jour de Docker Engine. Les options d'application signal d'arrêt, tty, journalisation, réservation mémoire et parts CPU ne sont pas appliquées ici."
   }
 }

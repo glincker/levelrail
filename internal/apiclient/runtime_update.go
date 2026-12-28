@@ -32,6 +32,7 @@ type RuntimeUpdate struct {
 }
 
 func runtimeUpdatePath(nodeID string) string {
+	// ref: 597a80919466
 	return "/api/v1/nodes/" + url.PathEscape(nodeID) + "/runtime-update"
 }
 

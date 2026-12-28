@@ -91,6 +91,9 @@ type LogRuleConfig struct {
 	WindowSeconds int `json:"window_seconds,omitempty"`
 	// CooldownSeconds suppresses a new firing for this long after the last one.
 	CooldownSeconds int `json:"cooldown_seconds,omitempty"`
+	// Sources and Selector widen the rule past one app; root only.
+	Sources  []string     `json:"sources,omitempty"`
+	Selector *LogSelector `json:"selector,omitempty"`
 }
 
 // Window returns the look-back with its default applied.
@@ -105,6 +108,9 @@ func (c LogRuleConfig) Window() time.Duration {
 func (c LogRuleConfig) Validate(kind Kind, p LogRulePolicy) error {
 	if c.Window() > p.MaxWindow {
 		return fmt.Errorf("window_seconds must be at most %d", int(p.MaxWindow/time.Second))
+	}
+	if err := c.validateScope(); err != nil {
+		return err
 	}
 	if c.WindowSeconds < 0 || c.CooldownSeconds < 0 {
 		return errors.New("window_seconds and cooldown_seconds must not be negative")
@@ -241,6 +247,9 @@ func MatchLogRule(kind Kind, cfg LogRuleConfig, entries []telemetry.LogEntry, tr
 	}
 	for i := len(matched) - 1; i >= 0 && len(res.Samples) < policy.Samples; i-- {
 		line := telemetry.RedactLine(strings.TrimSpace(matched[i].Message))
+		if cfg.Scoped() && matched[i].ResourceID != "" {
+			line = "[" + matched[i].ResourceID + "] " + line
+		}
 		line = cutAtRuneBoundary(line, maxLogSampleLen)
 		res.Samples = append(res.Samples, line)
 	}

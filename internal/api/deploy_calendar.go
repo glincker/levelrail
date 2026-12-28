@@ -47,6 +47,7 @@ type deployCalendarResponse struct {
 // handleDeployCalendar handles GET /api/v1/deployments/calendar?from=&to=: past releases,
 // scheduled deploys and freezes in one list, limited to apps the caller can read.
 func (rt *Router) handleDeployCalendar(w http.ResponseWriter, r *http.Request) {
+	// ref: f5e218a21e34
 	now := time.Now().UTC()
 	from, to := now.Add(-deployCalendarDefaultRange/2), now.Add(deployCalendarDefaultRange/2)
 	for key, dst := range map[string]*time.Time{"from": &from, "to": &to} {

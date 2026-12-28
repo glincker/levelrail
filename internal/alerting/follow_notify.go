@@ -14,6 +14,7 @@ type FollowerSource interface {
 
 // WithFollowers pushes deploy outcomes to the accounts that follow the app.
 func (d *DeployDispatcher) WithFollowers(f FollowerSource) *DeployDispatcher {
+	// ref: 1389bcba2eeb
 	d.followers = f
 	return d
 }

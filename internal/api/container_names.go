@@ -6,3 +6,5 @@ import "context"
 type ContainerNamer interface {
 	ContainerNames(ctx context.Context) (map[string]string, error)
 }
+
+// ref: 8f76cbe3187c

@@ -30,6 +30,7 @@ type LANAddressReport struct {
 
 // GetLANAddress calls GET /api/v1/network/lan-address.
 func (c *Client) GetLANAddress(ctx context.Context) (LANAddressReport, error) {
+	// ref: 412001fffaea
 	return getJSON[LANAddressReport](ctx, c, "/api/v1/network/lan-address")
 }
 

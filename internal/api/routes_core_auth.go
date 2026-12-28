@@ -163,6 +163,7 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	// abilities.
 	mux.HandleFunc("GET /api/v1/instance", rt.handleInstance)
 	mux.HandleFunc("GET /api/v1/instance/identity", rt.requireAbility(AbilityRead, rt.handleInstanceIdentity))
+	mux.HandleFunc("GET /api/v1/client/connect-info", rt.requireAbility(AbilityRead, rt.handleClientConnectInfo))
 	mux.HandleFunc("POST /api/v1/instance/confirm-same", rt.requireAbility(AbilityRoot, rt.handleConfirmSameInstance))
 	mux.HandleFunc("POST /api/v1/auth/device/start", rt.handleDeviceAuthStart)
 	mux.HandleFunc("POST /api/v1/auth/device/token", rt.handleDeviceAuthToken)
@@ -170,6 +171,11 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/auth/device/pending-summary", rt.requireAbility(AbilityRead, rt.handleDevicePendingSummary))
 	mux.HandleFunc("GET /api/v1/auth/device/activity", rt.requireAbility(AbilityRead, rt.handleDeviceActivity))
 	mux.HandleFunc("GET /api/v1/attention/feed", rt.requireAbility(AbilityRead, rt.handleAttentionFeed))
+	// Lists warnings that opened and cleared, limited to what the caller may read.
+	mux.HandleFunc("GET /api/v1/attention/history", rt.requireAbility(AbilityRead, rt.handleAttentionHistory))
+	// Who is told about server warnings, at which severity and on which channels.
+	mux.HandleFunc("GET /api/v1/attention/delivery", rt.requireAbility(AbilityRoot, rt.handleGetAttentionDelivery))
+	mux.HandleFunc("PUT /api/v1/attention/delivery", rt.requireAbility(AbilityRoot, rt.handlePutAttentionDelivery))
 	mux.HandleFunc("POST /api/v1/attention/dismiss", rt.requireAuth(rt.handleAttentionDismiss))
 	mux.HandleFunc("GET /api/v1/announcements", rt.requireAbility(AbilityRead, rt.handleListAnnouncements))
 	mux.HandleFunc("GET /api/v1/announcements/banner", rt.requireAbility(AbilityRead, rt.handleAnnouncementBanner))

@@ -18,6 +18,7 @@ import (
 
 // hostConfigOption wires server config snapshots. It is a no-op without a master key.
 func hostConfigOption(ctx context.Context, db *store.DB, manager *secrets.Manager, logger *slog.Logger) api.Option {
+	// ref: c5745ae8aaf7
 	if manager == nil {
 		return func(*api.Router) {}
 	}

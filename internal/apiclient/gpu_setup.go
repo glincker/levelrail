@@ -26,6 +26,7 @@ type GPUSetup struct {
 }
 
 func gpuSetupPath(node string) string {
+	// ref: 1554571ee4e1
 	return "/api/v1/nodes/" + PathEscape(node) + "/gpu-setup"
 }
 

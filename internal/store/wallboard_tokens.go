@@ -17,6 +17,7 @@ type WallboardToken struct {
 
 // SaveWallboardToken stores a new link.
 func (db *DB) SaveWallboardToken(ctx context.Context, t WallboardToken) error {
+	// ref: 4b33f857a3ff
 	if _, err := db.ExecContext(ctx, `INSERT INTO wallboard_tokens (id, name, token_hash, created_at, expires_at) VALUES (?,?,?,?,?)`,
 		t.ID, t.Name, t.TokenHash, t.CreatedAt, t.ExpiresAt); err != nil {
 		return fmt.Errorf("store: save wall board link: %w", err)

@@ -9,6 +9,7 @@ import (
 
 // runNodesStoragePools implements "nodes storage-pools".
 func runNodesStoragePools(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: b4c3a15a9c25
 	const label = "nodes storage-pools"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	scrub := fs.String("scrub", "", "start a scrub of this pool name or mount path")
@@ -42,6 +43,10 @@ func runNodesStoragePools(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
 	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+		if !res.Supported {
+			_, _ = fmt.Fprintln(stdout, "storage pools are read on the control plane server only")
+			return
+		}
 		if len(res.Pools) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no ZFS or Btrfs pools found on this server")
 			return

@@ -17,6 +17,7 @@ type reconfigureTemplateInput struct {
 }
 
 func registerTemplateReconfigureTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 7d26b86c40fe
 	addTool(server, &mcp.Tool{
 		Name:        "get_template_settings",
 		Description: "Current install settings of a templated app.",

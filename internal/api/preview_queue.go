@@ -22,6 +22,7 @@ type previewQueueEntry struct {
 
 // previewQueue is appName's waiting pull requests in start order.
 func previewQueue(all []store.PreviewEnvironment, appName string, s store.PreviewAppSettings) []store.PreviewEnvironment {
+	// ref: 9d1be8e69d78
 	return prpreview.Queue(all, func(p store.PreviewEnvironment) bool {
 		return p.AppName == appName && (!p.IsFork || s.AllowForkPreviews)
 	})

@@ -34,6 +34,7 @@ type developerStartResponse struct {
 // handleGetDeveloperStart handles GET /api/v1/me/developer-start. Progress is derived from what
 // the caller has actually done, so it is remembered without storing anything.
 func (rt *Router) handleGetDeveloperStart(w http.ResponseWriter, r *http.Request) {
+	// ref: 7a1ec5e96a16
 	userID, _, ok := rt.accountCaller(w, r, AbilityRead)
 	if !ok {
 		return

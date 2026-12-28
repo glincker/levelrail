@@ -43,6 +43,7 @@ func (e *APIError) Error() string { return fmt.Sprintf("redfish: the BMC answere
 
 // Validate normalizes c in place. Only https, so the password never crosses the network in clear text.
 func (c *Config) Validate() error {
+	// ref: c41d0bed7279
 	u, err := url.Parse(strings.TrimRight(strings.TrimSpace(c.URL), "/"))
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.Path != "" || u.RawQuery != "" {
 		return fmt.Errorf("%w: url must look like https://10.0.0.5", ErrInvalid)

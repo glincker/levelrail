@@ -8,6 +8,7 @@ import { ConnectedClientsCard } from '../../components/mcp/ConnectedClientsCard'
 import { useConnectedClientsEnabled } from '../../components/mcp/useConnectedClientsEnabled'
 import { EndpointsCatalogPanel } from '../../components/endpoints/EndpointsCatalogPanel'
 import { CliServerCard } from '../../components/settings/CliServerCard'
+import { ConnectClientCard } from '../../components/settings/ConnectClientCard'
 import { useTranslation } from 'react-i18next'
 import {
   BotGlassIcon,
@@ -168,6 +169,16 @@ function CliAccessPage() {
             <CliServerCard embedded />
           </SettingsSection>
         ) : null}
+
+        <SettingsSection
+          id="connect"
+          className="@4xl:col-span-2"
+          icon={<LinkGlassIcon size="1.4em" />}
+          title={t('cliAccessPage.connect.title')}
+          description={t('cliAccessPage.connect.summary')}
+        >
+          <ConnectClientCard />
+        </SettingsSection>
 
         <SettingsSection
           id="setup"

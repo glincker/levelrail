@@ -26,6 +26,7 @@ type secretRequestsInput struct {
 }
 
 func registerSecretRequestTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: f9e881896703
 	addTool(server, &mcp.Tool{
 		Name:        "request_secret",
 		Description: "One-time link for a person to type secret values into an app. Give them the url; values are never readable here.",

@@ -13,6 +13,7 @@ import (
 const weeklyRebuildCron = "0 4 * * 0"
 
 func appsRebuildScheduleUsage(prog string) string {
+	// ref: 426b3db4412b
 	return fmt.Sprintf(`Usage:
   %[1]s apps rebuild-schedule <app> [--weekly | --cron EXPR | --off] [--timezone TZ] [flags]
 

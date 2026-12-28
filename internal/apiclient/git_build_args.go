@@ -13,6 +13,7 @@ type GitBuildInputs struct {
 }
 
 func gitBuildArgsPath(app string) string {
+	// ref: 0c0b25cd36ff
 	return "/api/v1/apps/" + url.PathEscape(app) + "/git-source/build-args"
 }
 

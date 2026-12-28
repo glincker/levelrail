@@ -29,6 +29,7 @@ func (rt *Router) SetDiskHost(h hostdisk.Host) { rt.diskUnused.host = h }
 
 // diskUnusedAttentionItems is root only, like the other rows that show host details.
 func (rt *Router) diskUnusedAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
+	// ref: b56de6aea582
 	s := &rt.diskUnused
 	if s.host == nil || rt.runtimeSettings == nil || !hasAbility(abilities, AbilityRoot) {
 		return nil

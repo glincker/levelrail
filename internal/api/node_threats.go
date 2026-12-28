@@ -21,6 +21,7 @@ const (
 
 // WithThreatScan enables hijacked process detection on this host.
 func WithThreatScan(svc *threat.Service) Option {
+	// ref: 8d9700382d23
 	return func(rt *Router) { rt.threats = svc }
 }
 

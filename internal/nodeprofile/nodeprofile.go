@@ -64,6 +64,7 @@ type Change struct {
 }
 
 func num[T int | float64](v *T) string {
+	// ref: f2d5c397ee7c
 	if v == nil {
 		return "default"
 	}

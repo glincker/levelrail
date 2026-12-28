@@ -11,6 +11,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { RestorePreviewPanel } from './RestorePreviewPanel'
+import { BackupContents } from './databases/BackupContents'
 import { useTriggerRestore } from '../queries/restoreHistory'
 import { useRestorePreview } from '../queries/restorePreview'
 import type { ApiError } from '../lib/apiError'
@@ -47,28 +48,65 @@ export function RestoreBackupDialog({
     retry: false,
   })
   const canBackUp = Boolean(detail.data?.backup_target_id)
-  const triggerRestore = useTriggerRestore(databaseName, canBackUp && safety)
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set())
+  const contents = backup.contents ?? []
+  const chosen = contents
+    .map((c) => c.database)
+    .filter((name) => !excluded.has(name))
+  const triggerRestore = useTriggerRestore(
+    databaseName,
+    canBackUp && safety,
+    chosen.length < contents.length ? chosen : undefined,
+  )
+  // Only SQL engines record what they hold.
+  const listsDatabases = ['postgres', 'mysql', 'mariadb'].includes(
+    detail.data?.engine ?? '',
+  )
+  function toggle(database: string, include: boolean) {
+    setExcluded((current) => {
+      const next = new Set(current)
+      if (include) {
+        next.delete(database)
+      } else {
+        next.add(database)
+      }
+      return next
+    })
+  }
   return (
     <ConfirmRestoreDialog
+      blocked={contents.length > 0 && chosen.length === 0}
+      onClose={() => {
+        setExcluded(new Set())
+      }}
       options={
-        canBackUp ? (
-          <div className="flex items-start gap-2 rounded-md border border-border p-3">
-            <Checkbox
-              id={optionId}
-              checked={safety}
-              onCheckedChange={(next) => {
-                setSafety(next === true)
-              }}
-              className="mt-0.5"
+        <>
+          {listsDatabases ? (
+            <BackupContents
+              contents={contents}
+              excluded={excluded}
+              onToggle={toggle}
             />
-            <div className="space-y-1">
-              <Label htmlFor={optionId}>{t('safetyBackup.label')}</Label>
-              <p className="text-xs text-muted-foreground">
-                {t('safetyBackup.hint')}
-              </p>
+          ) : null}
+          {canBackUp ? (
+            <div className="flex items-start gap-2 rounded-md border border-border p-3">
+              <Checkbox
+                id={optionId}
+                checked={safety}
+                onCheckedChange={(next) => {
+                  setSafety(next === true)
+                }}
+                className="mt-0.5"
+              />
+              <div className="space-y-1">
+                <Label htmlFor={optionId}>{t('safetyBackup.label')}</Label>
+                <p className="text-xs text-muted-foreground">
+                  {t('safetyBackup.hint')}
+                </p>
+              </div>
             </div>
-          </div>
-        ) : null
+          ) : null}
+        </>
       }
       target={databaseName}
       confirmInputId="restore-confirm-name"
@@ -95,7 +133,10 @@ export function ConfirmRestoreDialog({
   onClose,
   note,
   options,
+  blocked,
 }: {
+  // Keeps confirm disabled when the choices leave nothing to do.
+  blocked?: boolean
   // Choices shown above the confirmation field.
   options?: ReactNode
   target: string
@@ -205,7 +246,9 @@ export function ConfirmRestoreDialog({
             <Button
               type="button"
               variant="destructive"
-              disabled={!confirmed || busy || triggerRestore.isPending}
+              disabled={
+                !confirmed || busy || blocked || triggerRestore.isPending
+              }
               onClick={() => {
                 triggerRestore.mutate(backupId, {
                   onSuccess: () => {

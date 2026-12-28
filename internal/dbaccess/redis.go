@@ -36,6 +36,7 @@ type RedisLedger interface {
 var redisLocks sync.Map
 
 func (r Redis) lock(ctx context.Context) (func(), error) {
+	// ref: 74946d3dd939
 	v, _ := redisLocks.LoadOrStore(r.Database, make(chan struct{}, 1))
 	ch := v.(chan struct{})
 	select {

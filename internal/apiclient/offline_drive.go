@@ -26,6 +26,7 @@ type OfflineDriveStatus struct {
 
 // GetOfflineDrive calls GET /api/v1/backups/offline-drive.
 func (c *Client) GetOfflineDrive(ctx context.Context) (OfflineDriveStatus, error) {
+	// ref: c9b31917e4c5
 	return getJSON[OfflineDriveStatus](ctx, c, offlineDrivePathAPI)
 }
 

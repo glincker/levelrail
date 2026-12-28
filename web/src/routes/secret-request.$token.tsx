@@ -10,3 +10,5 @@ function SecretRequestPage() {
   const { token } = Route.useParams()
   return <SecretRequestView token={token} />
 }
+
+// ref: b8b32af4dad9

@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { useApiMutation } from './useApiMutation'
 
 export interface CalendarEvent {
   id: string
@@ -41,13 +42,12 @@ export function useDeployCalendar(from: string, to: string) {
 }
 
 export function useScheduleFromCalendar() {
-  const queryClient = useQueryClient()
-  return useMutation<
+  return useApiMutation<
     unknown,
-    ApiError,
-    { app: string; run_at: string; image?: string; ref?: string }
+    { app: string; run_at: string; image?: string; ref?: string },
+    ApiError
   >({
-    mutationFn: ({ app, ...body }) =>
+    fn: ({ app, ...body }) =>
       send(
         `/api/v1/apps/${encodeURIComponent(app)}/scheduled-deploys`,
         'schedule deploy',
@@ -60,15 +60,18 @@ export function useScheduleFromCalendar() {
           body: JSON.stringify(body),
         },
       ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: calendarKey }),
+    invalidate: [calendarKey],
   })
 }
 
 export function useCreateCalendarFeed() {
-  return useMutation<{ url: string }, ApiError, void>({
-    mutationFn: () =>
+  return useApiMutation<{ url: string }, void, ApiError>({
+    fn: () =>
       send<{ url: string }>('/api/v1/calendar-feed', 'create calendar link', {
         method: 'POST',
       }),
+    invalidate: [],
   })
 }
+
+// ref: 7bd3b6598e8c

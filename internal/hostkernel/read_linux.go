@@ -20,6 +20,7 @@ const (
 
 // Read reports the faults in the kernel ring buffer since since.
 func Read(since time.Time) Report {
+	// ref: 445741604778
 	out := Report{Since: since, Events: []Event{}}
 	records, err := readKmsg()
 	if err != nil {

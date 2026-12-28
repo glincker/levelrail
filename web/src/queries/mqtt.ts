@@ -51,3 +51,5 @@ export function usePublishMqtt() {
     invalidateOnError: [key],
   })
 }
+
+// ref: e41b9330b838

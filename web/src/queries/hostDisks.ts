@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 // Matches internal/api's nodeDisksResource.
 export interface HostDisk {
@@ -53,9 +54,8 @@ export function useDiskPlan(nodeId: string, disk: string | null) {
 }
 
 export function useFormatDisk(nodeId: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (plan: DiskPlan) =>
+  return useApiMutation({
+    fn: (plan: DiskPlan) =>
       apiRequest<DiskPlan>(
         `${path(nodeId)}/${encodeURIComponent(plan.disk.name)}/format`,
         {
@@ -64,7 +64,8 @@ export function useFormatDisk(nodeId: string) {
           fallbackMessage: 'format failed',
         },
       ),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ['host-disks', nodeId] }),
+    invalidate: [['host-disks', nodeId]],
   })
 }
+
+// ref: 11367030aec5

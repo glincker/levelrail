@@ -182,3 +182,5 @@ export function SnmpPanel({ devices }: Readonly<{ devices: NetworkDevice[] }>) {
     </section>
   )
 }
+
+// ref: 89fb2d5a46ee

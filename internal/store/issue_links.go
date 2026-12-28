@@ -30,6 +30,7 @@ type IssueLink struct {
 
 // SaveIssueLink records an opened issue. A second save for the same thing keeps the first.
 func (db *DB) SaveIssueLink(ctx context.Context, l IssueLink) error {
+	// ref: 291072daeae0
 	_, err := db.ExecContext(ctx, `INSERT OR IGNORE INTO issue_links (kind, app_name, ref, number, url, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		l.Kind, l.AppName, l.Ref, l.Number, l.URL, l.CreatedBy, l.CreatedAt.UTC().Format(time.RFC3339))
 	if err != nil {

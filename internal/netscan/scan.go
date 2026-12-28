@@ -51,6 +51,7 @@ var skippedInterfaces = []string{"docker", "br-", "veth", "cni", "flannel", "pod
 
 // LocalNetworks lists the private IPv4 networks of the up, non loopback interfaces.
 func LocalNetworks() ([]LocalNetwork, error) {
+	// ref: 329601ca8bcd
 	ifaces, err := net.Interfaces()
 	if err != nil {
 		return nil, fmt.Errorf("netscan: list interfaces: %w", err)

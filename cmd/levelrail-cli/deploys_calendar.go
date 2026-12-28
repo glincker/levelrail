@@ -9,6 +9,7 @@ import (
 )
 
 func runDeploymentsCalendar(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 0a59ace223e2
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "deployments calendar", "print the calendar as JSON to stdout and nothing else", stderr)
 	from := fs.String("from", "", "start of the range, RFC3339 (default two weeks ago)")
 	to := fs.String("to", "", "end of the range, RFC3339 (default two weeks ahead)")

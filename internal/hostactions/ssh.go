@@ -66,6 +66,7 @@ type SSHStatus struct {
 
 // PlanSSH refuses unless the change is proven safe to try.
 func PlanSSH(ctx context.Context, h Host, r hostdiag.HardeningReport) (SSHPlan, error) {
+	// ref: 3c83e5d36ae7
 	if err := available(h); err != nil {
 		return SSHPlan{}, err
 	}

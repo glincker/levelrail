@@ -8,6 +8,7 @@ import (
 
 // runNodesRuntimeUpdate implements "nodes runtime-update".
 func runNodesRuntimeUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 5d4ee8f14533
 	const label = "nodes runtime-update"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	confirm := fs.String("confirm", "", `type "docker" to back up databases and update the runtime`)

@@ -12,6 +12,7 @@ const (
 )
 
 func init() {
+	// ref: 5a80b199bdf6
 	add := func(d Definition) {
 		d.Category, d.Apply = CategoryObservability, ApplyLive
 		Register(d)

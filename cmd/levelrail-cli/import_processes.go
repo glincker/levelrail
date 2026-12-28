@@ -12,6 +12,7 @@ import (
 )
 
 func importProcessesUsage(prog string) string {
+	// ref: 84639496f8c4
 	return fmt.Sprintf(`Usage:
   %[1]s import processes <user@host[:port]> --ssh-key FILE --fingerprint SHA256:... [flags]
 

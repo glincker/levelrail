@@ -14,6 +14,7 @@ const kernelStopWindow = 2 * time.Minute
 // kernelFaultAt describes a fault of this server near finished that is the app's own or a disk
 // fault. Other apps' names and devices are left out: the reader may not see them.
 func (rt *Router) kernelFaultAt(ctx context.Context, app string, finished time.Time) string {
+	// ref: a6b08901daf1
 	if finished.IsZero() {
 		return ""
 	}

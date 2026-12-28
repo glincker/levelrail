@@ -27,6 +27,7 @@ type opnsenseHost struct {
 }
 
 func basicHeader(user, password string) http.Header {
+	// ref: d687896ce953
 	return http.Header{"Authorization": {"Basic " + base64.StdEncoding.EncodeToString([]byte(user+":"+password))}}
 }
 

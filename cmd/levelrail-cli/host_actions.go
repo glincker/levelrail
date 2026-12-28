@@ -12,6 +12,7 @@ import (
 )
 
 func hostActionsUsage(prog string) string {
+	// ref: f1c3c23f6fca
 	return fmt.Sprintf(`Usage:
   %[1]s host-actions status [flags]                                 what can be changed and what is pending
   %[1]s host-actions reboot [--delay N] [--confirm REBOOT]          restart this server

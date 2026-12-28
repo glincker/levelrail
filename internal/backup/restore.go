@@ -176,6 +176,18 @@ func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName s
 		return fmt.Errorf("backup: restore %s container %q: %w", engine, containerName, err)
 	}
 
+	switch engine {
+	case store.EnginePostgres, store.EngineMySQL, store.EngineMariaDB:
+		rest, skipMain, err := r.restoreExtraDatabases(ctx, engine, containerName, dump.src)
+		if err != nil {
+			return fmt.Errorf("backup: restore %s container %q: %w", engine, containerName, err)
+		}
+		if skipMain {
+			return nil
+		}
+		dump.src = rest
+	}
+
 	if engine == store.EnginePostgres {
 		// COMMIT is only sent after a clean end of the dump, so a cut off stream rolls back.
 		dump.prelude, dump.suffix = postgresRestoreBegin, "\nCOMMIT;\n"

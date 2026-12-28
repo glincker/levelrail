@@ -6,6 +6,7 @@ import "time"
 const KeyAccountsUndoWindow = "accounts.undo_window"
 
 func init() {
+	// ref: adb7f5c86bf0
 	Register(Definition{
 		Key: KeyAccountsUndoWindow, Category: CategoryObservability, Kind: KindDuration, Default: "5m",
 		Env: "APP_ACCOUNTS_UNDO_WINDOW", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, time.Hour),

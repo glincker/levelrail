@@ -17,6 +17,7 @@ type ReadinessDeps struct {
 
 // Readiness reports FileVault, restart, sleep, login and launchd settings. It changes nothing.
 func Readiness(d ReadinessDeps) []Result {
+	// ref: 49315315e104
 	if d.GOOS != "darwin" {
 		return []Result{{Code: "macos_host", Name: "macOS host", Status: StatusWarn,
 			Message: "this host is not macOS, the checks do not apply"}}

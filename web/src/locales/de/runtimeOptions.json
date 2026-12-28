@@ -74,5 +74,6 @@
   },
   "tty": {
     "label": "Terminal zuweisen (TTY)"
-  }
+  },
+  "notApplied": "Diese App läuft auf einem anderen Server, der diese Optionen noch nicht erhält: {{keys}}."
 }

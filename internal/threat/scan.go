@@ -45,6 +45,7 @@ type Finding struct {
 
 // Scan reads every process under root ("/proc" when empty) and returns the suspicious ones.
 func Scan(root string, rules Rules) ([]Finding, error) {
+	// ref: 0083793aff1d
 	if root == "" {
 		root = "/proc"
 	}

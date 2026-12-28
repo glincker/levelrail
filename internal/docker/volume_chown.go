@@ -34,6 +34,7 @@ const volumeCountCap = 200000
 
 // VolumeOwnership reads the volume root owner and counts entries and owners, without following links.
 func (c *Client) VolumeOwnership(ctx context.Context, volume string) (VolumeOwnership, error) {
+	// ref: fbf00e0f09c6
 	script := "stat -c '%u %g' /v && find /v -xdev | head -n " + strconv.Itoa(volumeCountCap+1) + " | wc -l &&" +
 		// Not capped: a chown changes every entry. The app may delete files meanwhile, which find skips.
 		" find /v -xdev -exec stat -c '%u %g' {} + 2>/dev/null | awk '!seen[$0]++' | wc -l"

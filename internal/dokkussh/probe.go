@@ -20,6 +20,7 @@ const unitProbe = "systemctl show --property=Id,ExecStart,WorkingDirectory,MainP
 
 // RunProbe runs one fixed read-only command; "unit" needs a unit name.
 func (r *Runner) RunProbe(ctx context.Context, probe, unit string) ([]byte, error) {
+	// ref: 62c168ee26ff
 	line, ok := probes[probe]
 	if probe == "unit" && unitRe.MatchString(unit) {
 		line, ok = unitProbe+"'"+unit+"'", true

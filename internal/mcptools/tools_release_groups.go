@@ -15,7 +15,8 @@ type releaseGroupsOutput struct {
 
 type deployReleaseGroupInput struct {
 	Name   string            `json:"name" jsonschema:"release group"`
-	Images map[string]string `json:"images" jsonschema:"app name to image"`
+	Images map[string]string `json:"images,omitempty" jsonschema:"app name to image"`
+	Refs   map[string]string `json:"refs,omitempty" jsonschema:"app name to git ref to build"`
 }
 
 type rollbackReleaseGroupInput struct {
@@ -24,6 +25,7 @@ type rollbackReleaseGroupInput struct {
 }
 
 func registerReleaseGroupTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: a592a09fbefd
 	addTool(server, &mcp.Tool{
 		Name:        "list_release_groups",
 		Description: "Release groups (apps that ship together) with their order and last run.",
@@ -39,9 +41,9 @@ func registerReleaseGroupTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_release_group",
-		Description: "Deploy a group in order with health gates; a failure restores the apps already changed.",
+		Description: "Deploy a group in order with health gates; git refs are all built first, protected apps wait for approval, and a failure restores the apps already changed.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployReleaseGroupInput) (*mcp.CallToolResult, apiclient.ReleaseGroupRun, error) {
-		run, err := client.StartReleaseGroupRun(ctx, in.Name, in.Images)
+		run, err := client.StartReleaseGroupRun(ctx, in.Name, in.Images, in.Refs)
 		if err != nil {
 			return nil, apiclient.ReleaseGroupRun{}, fmt.Errorf("deploy release group %q: %w", in.Name, err)
 		}

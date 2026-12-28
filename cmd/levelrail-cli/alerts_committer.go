@@ -8,6 +8,7 @@ import (
 )
 
 func runAlertsCommitter(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: b80fa20b7600
 	var on, off bool
 	usage := func(p string) string {
 		return fmt.Sprintf("Usage:\n  %s alerts committer <app> [--on|--off] [flags]\n\nMails the pusher of a failed deploy when their commit address belongs to a user.\n%s", p, commonFlagsHelp)

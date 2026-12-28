@@ -15,6 +15,7 @@ type setShippedCommentsInput struct {
 }
 
 func registerShippedCommentTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: b6944b742eb2
 	addTool(server, &mcp.Tool{
 		Name:        "get_shipped_comments",
 		Description: "Whether merged pull requests are commented when an app's production deploy is live.",

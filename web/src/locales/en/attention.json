@@ -263,5 +263,28 @@
         "checks": "Checks"
       }
     }
+  },
+  "history": {
+    "title": "Warning history",
+    "empty": "No warnings recorded yet.",
+    "open": "Open",
+    "cleared": "Cleared",
+    "lasted": "Lasted {{time}}",
+    "silencedBy": "Silenced by {{who}}",
+    "sendFailed": "Message not delivered: {{error}}"
+  },
+  "delivery": {
+    "title": "Server warnings",
+    "description": "Send a message when a server warning opens and when it clears.",
+    "enabled": "Send server warnings",
+    "push": "Push to admins",
+    "floor": "Send from severity",
+    "level": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Info"
+    },
+    "channels": "Channels",
+    "noChannels": "No server wide channel yet."
   }
 }

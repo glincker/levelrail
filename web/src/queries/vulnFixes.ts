@@ -1,5 +1,6 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 export interface VulnFix {
   package: string
@@ -45,16 +46,18 @@ export function useVulnFixes(
 }
 
 export function useOpenVulnFix(appName: string) {
-  return useMutation<
+  return useApiMutation<
     VulnFixPullRequest,
-    Error,
     { deployment_id: string; package: string; digest: string }
   >({
-    mutationFn: (body) =>
+    fn: (body) =>
       apiRequest<VulnFixPullRequest>(`${url(appName)}/pull-request`, {
         method: 'POST',
         body,
         fallbackMessage: 'open pull request failed',
       }),
+    invalidate: [],
   })
 }
+
+// ref: 90e9d4f693f6

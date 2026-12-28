@@ -26,6 +26,7 @@ type providerStatusState struct {
 
 // WithProviderStatus enables provider outage notices.
 func WithProviderStatus(s ProviderUsageStore, c *providerstatus.Checker) Option {
+	// ref: b3e7420c54f6
 	return func(rt *Router) { rt.providerStatus = &providerStatusState{store: s, checker: c} }
 }
 

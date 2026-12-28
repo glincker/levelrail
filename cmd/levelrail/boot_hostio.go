@@ -11,6 +11,7 @@ import (
 
 // startHostIOTelemetry samples this host's disks and network interfaces.
 func (s *bootState) startHostIOTelemetry(resourceID string, db *telemetry.DB, interval time.Duration) {
+	// ref: cfcf573961b5
 	ctx, logger := s.ctx, s.logger
 	collector := telemetry.NewHostIOCollector(resourceID, db, interval, logger)
 	go func() {

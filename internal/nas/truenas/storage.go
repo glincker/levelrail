@@ -63,6 +63,7 @@ type Share struct {
 
 // Overview reads pools, datasets, disks and alerts that are not dismissed.
 func (s *Session) Overview(ctx context.Context) (Overview, error) {
+	// ref: 893d1f99f86f
 	out := Overview{}
 	var alerts []Alert
 	for _, q := range []struct {

@@ -16,6 +16,7 @@ type ReverseDNS struct {
 
 // GetReverseDNS compares reverse records with name.
 func (c *Client) GetReverseDNS(ctx context.Context, name string) (ReverseDNS, error) {
+	// ref: 2db30b7e5722
 	return getJSON[ReverseDNS](ctx, c, "/api/v1/reverse-dns?name="+url.QueryEscape(name))
 }
 

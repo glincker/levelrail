@@ -238,6 +238,7 @@
     "trigger": "Eliminar",
     "title": "¿Eliminar \"{{name}}\"?",
     "description": "Esto detiene la base de datos y la quita de Levelrail. Su volumen de datos y las copias de seguridad en tu destino de almacenamiento se conservan, así que un operador aún puede recuperar los datos. Las aplicaciones que se conectan a ella perderán la conexión.",
+    "descriptionWithData": "Esto detiene la base de datos, la quita de Levelrail y destruye su volumen de datos. Las copias de seguridad en tu destino de almacenamiento se conservan. Las aplicaciones que se conectan a ella perderán la conexión.",
     "inUseTitle": "Hay aplicaciones que aún usan esta base de datos",
     "inUseDescription": "Eliminar de todos modos desvincula estas apps de la base de datos. Reinícialas o vuelve a desplegarlas después.",
     "detached": "Desvinculada de: {{apps}}.",

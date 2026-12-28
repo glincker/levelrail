@@ -77,6 +77,10 @@ func (e *vmEnv) recover(ctx context.Context, f vmFlags, stdout io.Writer, lookup
 	if err := e.requireRunning(ctx); err != nil {
 		return err
 	}
+	// Marked first: after recovery the record no longer says this backup mattered.
+	if err := e.markBackupKept(ctx, b.Path); err != nil {
+		return fmt.Errorf("could not protect the backup %s, nothing was changed: %w", b.Path, err)
+	}
 	if f.keep {
 		return e.recoverKeep(ctx, s, stdout)
 	}
@@ -153,6 +157,6 @@ func (e *vmEnv) recoverKeep(ctx context.Context, s vmruntime.Settings, stdout io
 	if err := e.recordUpgrade(&rec); err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(stdout, "Kept the running version. The backup stays at %s until a later upgrade succeeds.\n", rec.Path)
+	_, _ = fmt.Fprintf(stdout, "Kept the running version. The backup stays at %s; later upgrades do not remove it.\n", rec.Path)
 	return nil
 }

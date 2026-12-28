@@ -11,6 +11,7 @@ import (
 )
 
 func runNetworkDevicesScan(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 1f061f7190f5
 	var cidr string
 	return runAPICmd(prog, apiCmd{label: "network-devices scan", usage: networkDevicesUsage,
 		setup: func(fs *flag.FlagSet) {

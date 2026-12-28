@@ -27,6 +27,7 @@ const appArchiveSourceColumns = `app_name, kind, url, repo, asset, sha256, build
 
 // SaveAppArchiveSource inserts or replaces an app's source.
 func (db *DB) SaveAppArchiveSource(ctx context.Context, s AppArchiveSource) error {
+	// ref: 58ada0972073
 	checked := ""
 	if !s.CheckedAt.IsZero() {
 		checked = tsString(s.CheckedAt)

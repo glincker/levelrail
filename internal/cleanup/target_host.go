@@ -41,6 +41,7 @@ type hostTarget struct {
 func (t *hostTarget) Meta() Meta { return t.meta }
 
 func (t *hostTarget) Measure(ctx context.Context) (Usage, error) {
+	// ref: a44cc277c0eb
 	imp, err := t.run(ctx, 0, true)
 	if err != nil {
 		return Usage{}, err

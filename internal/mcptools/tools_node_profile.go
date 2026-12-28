@@ -16,6 +16,7 @@ type nodeProfileInput struct {
 }
 
 func registerNodeProfileTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: b24b9ceafebb
 	run := func(ctx context.Context, in nodeProfileInput, fingerprint string) (*mcp.CallToolResult, apiclient.NodeProfileResult, error) {
 		r, err := client.CopyNodeProfile(ctx, in.SourceID, in.Targets, in.Sections, fingerprint)
 		if err != nil {

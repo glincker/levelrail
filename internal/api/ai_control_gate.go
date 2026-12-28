@@ -24,15 +24,18 @@ const (
 	aiControlCacheTTL   = 5 * time.Second
 	aiControlKindCustom = "custom"
 
-	msgAgentDisabled    = "agent access is disabled by an administrator"
-	msgAgentModeLimit   = "agent access is limited by the current AI control mode"
-	msgAgentEnvLimit    = "agent access is not allowed in this environment"
-	msgAgentNoPosture   = "agents cannot read the instance encryption view"
-	msgAgentNoApprove   = "agents cannot decide approvals, a human must"
-	msgAgentNoSelfAdmin = "agents cannot change AI control settings"
-	msgAgentNoSafety    = "agents cannot change safety runtime settings"
-	msgAgentNoLift      = "agents cannot lift or change a human safeguard"
-	msgAgentNoAccounts  = "agents cannot create or raise accounts"
+	msgAgentDisabled       = "agent access is disabled by an administrator"
+	msgAgentModeLimit      = "agent access is limited by the current AI control mode"
+	msgAgentEnvLimit       = "agent access is not allowed in this environment"
+	msgAgentNoPosture      = "agents cannot read the instance encryption view"
+	msgAgentNoDataRecovery = "agents cannot run data recovery"
+	msgAgentNoLogAlerts    = "agents cannot manage server wide log alerts"
+	msgAgentNoDelivery     = "agents cannot change who is told about server warnings"
+	msgAgentNoApprove      = "agents cannot decide approvals, a human must"
+	msgAgentNoSelfAdmin    = "agents cannot change AI control settings"
+	msgAgentNoSafety       = "agents cannot change safety runtime settings"
+	msgAgentNoLift         = "agents cannot lift or change a human safeguard"
+	msgAgentNoAccounts     = "agents cannot create or raise accounts"
 )
 
 // agentRefusedRoutes are human sign-offs and safeguard changes, keyed by mux pattern so no path spelling can slip past.
@@ -82,7 +85,16 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"DELETE /api/v1/iam/policies/{id}/attachments/{principal_type}/{principal_id}",
 		"POST /api/v1/iam/policy-templates/{id}/apply",
 		"POST /api/v1/auth/sign-in-requests/codes/{id}/reveal",
+		"POST /api/v1/teams/{id}/invites/{invite}/resend",
+		"DELETE /api/v1/sso/saml/connections/{id}",
+		"POST /api/v1/system/proxy-integration/setup",
+		"PUT /api/v1/settings/proxy-integration",
 	},
+	// Recovery overwrites every database and volume, so only a person starts or stops it.
+	msgAgentNoDataRecovery: {"POST /api/v1/control-plane/rehydrate/run", "POST /api/v1/control-plane/rehydrate/cancel"},
+	// Server wide log alerts send samples of every log out through notification channels.
+	msgAgentNoLogAlerts: {"POST /api/v1/log-alerts", "POST /api/v1/log-alerts/preview", "DELETE /api/v1/log-alerts/{id}"},
+	msgAgentNoDelivery:  {"PUT /api/v1/attention/delivery"},
 	msgAgentNoApprove: {
 		"POST /api/v1/deploy-approvals/{id}/approve",
 		"POST /api/v1/deploy-approvals/batches/{batch}/approve",
@@ -106,54 +118,6 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/mcp/oauth/consent/{id}/approve",
 		"POST /api/v1/mcp/oauth/consent/{id}/deny",
 		"POST /api/v1/ai/sessions/{id}/confirmations/{confirmation_id}",
-	},
-	// An account an agent creates or raises would let it sign in as a person.
-	msgAgentNoAccounts: {
-		"POST /api/v1/auth/users",
-		"PUT /api/v1/users/{id}/abilities",
-		"PUT /api/v1/users/{id}/role",
-		"POST /api/v1/users/{id}/enable",
-		"POST /api/v1/users/{id}/2fa/reset",
-		"PUT /api/v1/teams/{id}/members/{user}",
-		"POST /api/v1/teams/{id}/invites",
-		"POST /api/v1/teams/{id}/invites/{invite}/resend",
-		"POST /api/v1/sso/scim/tokens",
-		"POST /api/v1/sso/scim/tokens/{id}/rotate",
-		"POST /api/v1/sso/saml/connections",
-		"PUT /api/v1/sso/saml/connections/{id}",
-		"DELETE /api/v1/sso/saml/connections/{id}",
-		"POST /api/v1/sso/saml/connections/{id}/metadata",
-		"PUT /api/v1/sso/oidc/{provider}",
-		"PUT /api/v1/sso/group-mappings",
-		"PUT /api/v1/sso/settings",
-		"PUT /api/v1/settings/oauth/{provider}",
-		// Mail and public address settings decide where a reset link goes; roles and IAM raise accounts.
-		"PUT /api/v1/settings/email",
-		"POST /api/v1/settings/email/providers",
-		"PUT /api/v1/settings/email/providers/{id}",
-		"POST /api/v1/settings/email/providers/{id}/promote",
-		"PUT /api/v1/settings/dashboard-url",
-		"PUT /api/v1/settings/ingress",
-		"POST /api/v1/settings/ingress/https",
-		"POST /api/v1/system/proxy-integration/setup",
-		"PUT /api/v1/settings/proxy-integration",
-		"POST /api/v1/setup/access/apply",
-		"POST /api/v1/settings/dashboard-tunnel",
-		"PUT /api/v1/mail/templates/{key}",
-		"PUT /api/v1/mail/layout",
-		"POST /api/v1/roles",
-		"PUT /api/v1/roles/{id}",
-		"PUT /api/v1/users/{id}/environment-grants",
-		"PUT /api/v1/users/{id}/password-change-required",
-		"PUT /api/v1/settings/auth/code-login",
-		"POST /api/v1/teams/{id}/transfer",
-		"POST /api/v1/iam/policies",
-		"PUT /api/v1/iam/policies/{id}",
-		"DELETE /api/v1/iam/policies/{id}",
-		"POST /api/v1/iam/policies/{id}/attachments",
-		"DELETE /api/v1/iam/policies/{id}/attachments/{principal_type}/{principal_id}",
-		"POST /api/v1/iam/policy-templates/{id}/apply",
-		"POST /api/v1/auth/sign-in-requests/codes/{id}/reveal",
 	},
 	msgAgentNoLift: {
 		"PUT /api/v1/apps/{name}/supply-chain",

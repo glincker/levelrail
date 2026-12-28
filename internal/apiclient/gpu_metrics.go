@@ -20,5 +20,6 @@ type NodeGPUMetrics struct {
 
 // GetNodeGPUMetrics reads a server's GPU readings.
 func (c *Client) GetNodeGPUMetrics(ctx context.Context, nodeID string) (NodeGPUMetrics, error) {
+	// ref: db78993de78f
 	return getJSON[NodeGPUMetrics](ctx, c, "/api/v1/nodes/"+url.PathEscape(nodeID)+"/gpu-metrics")
 }

@@ -587,5 +587,10 @@
     "mailFrom": "Adresse d'expédition (facultatif)",
     "mailFromHint": "Laissez vide pour utiliser l'adresse du fournisseur."
   },
-  "lastTestFailed": "Dernier test en échec"
+  "lastTestFailed": "Dernier test en échec",
+  "nameDialog": {
+    "title": "Déployer {{name}}",
+    "invalidName": "Utilisez uniquement des minuscules, des chiffres et des tirets",
+    "cancel": "Annuler"
+  }
 }

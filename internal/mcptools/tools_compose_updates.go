@@ -21,6 +21,7 @@ type applyComposeUpdatesInput struct {
 }
 
 func registerComposeUpdateTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 24c9d8025593
 	addTool(server, &mcp.Tool{
 		Name:        "list_compose_updates",
 		Description: "Newer images per service of a compose app.",

@@ -141,7 +141,7 @@ func (m Model) keyNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "ctrl+u", "pgup":
 		return m.move(-m.listHeight() / 2), nil
 	case "enter":
-		return m.drill(), nil
+		return m.drill()
 	case "l":
 		return m.openLogs("")
 	case "R":
@@ -192,8 +192,8 @@ func (m Model) escape() Model {
 
 func (m Model) back() Model {
 	m.stopLogs()
-	if m.screen == screenLogs && m.logs.from == screenDetail {
-		m.screen = screenDetail
+	if m.screen == screenLogs && (m.logs.from == screenDetail || m.logs.from == screenDeploy) {
+		m.screen = m.logs.from
 		return m
 	}
 	m.screen = screenList
@@ -294,29 +294,31 @@ func (m Model) reselect(key string) Model {
 }
 
 // drill opens the detail screen for the selected row.
-func (m Model) drill() Model {
+func (m Model) drill() (tea.Model, tea.Cmd) {
 	if m.screen != screenList {
-		return m
+		return m, nil
 	}
 	r, ok := m.selectedRow()
 	if !ok {
-		return m
+		return m, nil
 	}
 	switch m.view {
 	case viewApps:
 		m.detailKind, m.detailName = LogApp, r.Key
 	case viewDatabases:
 		m.detailKind, m.detailName = LogDatabase, r.Key
-	case viewDeploys, viewAlerts:
+	case viewDeploys:
+		return m.openDeploy(r.Key)
+	case viewAlerts:
 		if r.Ref == "" {
-			return m
+			return m, nil
 		}
 		m.detailKind, m.detailName = LogApp, r.Ref
 	default:
-		return m
+		return m, nil
 	}
 	m.screen = screenDetail
-	return m
+	return m, nil
 }
 
 // contextApp is the app a bare action key or command applies to.

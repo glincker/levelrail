@@ -530,6 +530,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 	}
 	rt.RecoverMailHolds(context.Background())
 	rt.RecoverKeepFilesHolds(context.Background())
+	go rt.ResumeDataRecovery(context.Background()) //nolint:gosec // a resumed run outlives boot, like one started by a request
 	// The writer flushes when the process context ends, and on its own interval until then.
 	auditCtx := d.ctx
 	if auditCtx == nil {

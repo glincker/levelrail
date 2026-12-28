@@ -12,6 +12,7 @@ import (
 
 // btrfsMounts returns one mount point per Btrfs device, so subvolumes are not repeated.
 func btrfsMounts(mountinfo string) []string {
+	// ref: f77308cf6926
 	seen := map[string]bool{}
 	var out []string
 	for _, line := range strings.Split(mountinfo, "\n") {

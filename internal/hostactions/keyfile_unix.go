@@ -11,6 +11,7 @@ import (
 // KeyFileTrusted implements Host with the StrictModes rule: the file and its folders up to the
 // home directory belong to root or the account, and no one else can write to them.
 func (System) KeyFileTrusted(path string, uid int) bool {
+	// ref: 319ec5f2d7b1
 	resolved, err := filepath.EvalSymlinks(path)
 	if err != nil {
 		return false

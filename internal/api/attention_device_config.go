@@ -9,6 +9,7 @@ import (
 
 // deviceConfigAttentionItems raises changed or failing router and switch exports for instance admins.
 func (rt *Router) deviceConfigAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	// ref: 27cbf7e02dbc
 	if rt.deviceConfigs == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}

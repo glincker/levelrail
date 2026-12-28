@@ -29,6 +29,7 @@ type rebuildScheduleResource struct {
 
 // TriggerScheduledRebuild deploys the connected branch's latest commit without cache and with fresh base images.
 func (rt *Router) TriggerScheduledRebuild(ctx context.Context, app string) (string, error) {
+	// ref: 827518a33126
 	gs, err := rt.gitSources.GetGitSource(ctx, app)
 	if errors.Is(err, store.ErrGitSourceNotFound) {
 		return "", fmt.Errorf("no git source connected for %q", app)

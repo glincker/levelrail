@@ -12,6 +12,7 @@ import (
 // runAppsSBOMDiff implements "apps sbom-diff <name>": packages and licenses a
 // release brings in.
 func runAppsSBOMDiff(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 628cf521ef01
 	var q apiclient.SBOMDiffQuery
 	name := ""
 	if len(args) > 0 && args[0] != "" && args[0][0] != '-' {

@@ -19,6 +19,7 @@ type DatabaseLinkLogin struct {
 }
 
 func linkLoginQuery(database, app, preset string) string {
+	// ref: a4bed96ad57c
 	q := url.Values{"app": {app}}
 	if preset != "" {
 		q.Set("preset", preset)

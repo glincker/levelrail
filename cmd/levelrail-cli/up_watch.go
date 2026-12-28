@@ -41,6 +41,7 @@ type upWatchRun struct {
 }
 
 func upWatchDuration(flagName, value, env, def string, lookupEnv func(string) (string, bool)) (time.Duration, error) {
+	// ref: bcaab79b833c
 	if value == "" {
 		if v, ok := lookupEnv(env); ok && v != "" {
 			value = v

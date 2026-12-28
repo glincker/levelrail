@@ -11,6 +11,7 @@ var requests = make(chan struct{}, 1)
 
 // RequestPass asks the running loop for a pass now; extra asks collapse into one.
 func RequestPass() {
+	// ref: 95b8c59f8603
 	select {
 	case requests <- struct{}{}:
 	default:

@@ -53,6 +53,7 @@ export interface RehydrateReport {
   allow_stale: boolean
   items: RehydrateItem[]
   summary: RehydrateSummary
+  held_apps?: { app: string; released: boolean; reason?: string }[]
 }
 
 const BASE = '/api/v1/control-plane/rehydrate'
@@ -68,9 +69,14 @@ async function request<T>(
 ): Promise<T> {
   const res = await fetch(BASE + path, init)
   if (!res.ok) {
+    const body = (await res
+      .clone()
+      .json()
+      .catch(() => null)) as { code?: string } | null
     throw new ApiError(
       res.status,
       await readErrorMessage(res, `${what} failed: ${res.status}`),
+      body?.code ? { code: body.code } : undefined,
     )
   }
   return (await res.json()) as T
@@ -79,18 +85,29 @@ async function request<T>(
 export interface RehydrateRunInput {
   allowStale: boolean
   onlyFailed?: boolean
+  items?: string[]
+  skip?: string[]
+  overwrite?: string[]
 }
 
-function post(allowStale: boolean, onlyFailed = false): RequestInit {
+function post(input: RehydrateRunInput): RequestInit {
   return {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      allow_stale: allowStale,
-      only_failed: onlyFailed || undefined,
+      allow_stale: input.allowStale,
+      only_failed: input.onlyFailed || undefined,
+      items: input.items,
+      skip: input.skip,
+      overwrite: input.overwrite,
     }),
   }
 }
+
+export const rehydrateStepUp = {
+  action: 'manage',
+  app: 'data-recovery',
+} as const
 
 // A 404 means no run has happened yet, which is a normal empty state.
 export function useRehydrateReport(enabled = true) {
@@ -118,18 +135,27 @@ export function useRehydrateReport(enabled = true) {
 export function useRehydratePlan() {
   return useMutation<RehydrateReport, Error, boolean>({
     mutationFn: (allowStale) =>
-      request<RehydrateReport>('/plan', post(allowStale), 'plan'),
+      request<RehydrateReport>('/plan', post({ allowStale }), 'plan'),
   })
 }
 
 export function useRehydrateRun() {
   const qc = useQueryClient()
   return useMutation<RehydrateReport, Error, RehydrateRunInput>({
-    mutationFn: ({ allowStale, onlyFailed }) =>
+    mutationFn: (input) =>
+      request<RehydrateReport>('/run', post(input), 'start recovery'),
+    onSuccess: () => qc.invalidateQueries({ queryKey: rehydrateKeys.report() }),
+  })
+}
+
+export function useRehydrateCancel() {
+  const qc = useQueryClient()
+  return useMutation<RehydrateReport, Error, void>({
+    mutationFn: () =>
       request<RehydrateReport>(
-        '/run',
-        post(allowStale, onlyFailed),
-        'start recovery',
+        '/cancel',
+        { method: 'POST' },
+        'cancel recovery',
       ),
     onSuccess: () => qc.invalidateQueries({ queryKey: rehydrateKeys.report() }),
   })

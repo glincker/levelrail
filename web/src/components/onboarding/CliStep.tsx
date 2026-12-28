@@ -16,6 +16,7 @@ import { useCliTokenRows } from '../../queries/myCredentials'
 import { BrandIcon } from '../BrandIcon'
 import { HelpLink } from '../HelpLink'
 import { CliInstallPicker } from '../cli/CliInstallPicker'
+import { OpenInAppButton } from '../cli/OpenInAppButton'
 import { defaultInstallOS } from '../cli/cliPlatform'
 import { useOnboardingFlow } from './onboardingContext'
 
@@ -129,6 +130,7 @@ export default function CliStep() {
           </span>
         }
       >
+        <OpenInAppButton serverUrl={pairing.pairing?.server_url} />
         <TerminalBlock
           wrap
           label={t('signIn:connectCli.commandLabel')}

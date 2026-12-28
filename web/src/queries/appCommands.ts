@@ -1,9 +1,6 @@
-import {
-  queryOptions,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { useApiMutation } from './useApiMutation'
 
 export interface AppCommand {
   name: string
@@ -61,12 +58,10 @@ export function appCommandRunsQueryOptions(app: string, name: string) {
 }
 
 export function useAppCommandActions(app: string) {
-  const client = useQueryClient()
-  const refresh = () =>
-    client.invalidateQueries({ queryKey: ['apps', app, 'commands'] })
+  const invalidate = [['apps', app, 'commands']]
   return {
-    save: useMutation({
-      mutationFn: (c: {
+    save: useApiMutation({
+      fn: (c: {
         name: string
         command: string
         confirm: boolean
@@ -77,18 +72,21 @@ export function useAppCommandActions(app: string) {
           confirm: c.confirm,
           run_ability: c.run_ability,
         }),
-      onSuccess: refresh,
+      invalidate,
     }),
-    remove: useMutation({
-      mutationFn: (name: string) => call<void>(path(app, name), 'DELETE'),
-      onSuccess: refresh,
+    remove: useApiMutation({
+      fn: (name: string) => call<void>(path(app, name), 'DELETE'),
+      invalidate,
     }),
-    run: useMutation({
-      mutationFn: (c: AppCommand) =>
+    run: useApiMutation({
+      fn: (c: AppCommand) =>
         call<AppCommandRun>(`${path(app, c.name)}/run`, 'POST', {
           confirm: c.confirm ? c.name : '',
         }),
-      onSettled: refresh,
+      invalidate,
+      invalidateOnError: invalidate,
     }),
   }
 }
+
+// ref: ff7bde4feb1c

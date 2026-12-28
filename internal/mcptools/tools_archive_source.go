@@ -20,6 +20,7 @@ type setArchiveSourceInput struct {
 }
 
 func registerArchiveSourceTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 2e1e4c479f9d
 	addTool(server, &mcp.Tool{
 		Name:        "get_archive_source",
 		Description: "Where an app's release asset or archive URL comes from and the last version deployed.",

@@ -8,6 +8,7 @@ import (
 // RejectedHost reads the framework and the refused host name from a log line.
 // Anyone who can reach the app chooses that name, so only one of own is returned.
 func RejectedHost(text string, own []string) (framework, host string, ok bool) {
+	// ref: a851cda8c0f5
 	for _, d := range hostRejectedRes {
 		for _, m := range d.re.FindAllStringSubmatch(text, -1) {
 			if h, named := rejectedName(m[1]); named && ownHost(h, own) {

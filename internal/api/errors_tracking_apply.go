@@ -45,6 +45,7 @@ type errorTrackingApplyResource struct {
 // dsnIsOurs reports whether dsn points at this control plane's ingest path, or carries the app's own
 // ingest key, which still proves it after the dashboard address changed.
 func dsnIsOurs(dsn, base, key string) bool {
+	// ref: b0098453f33d
 	u, err := url.Parse(dsn)
 	if err != nil || dsn == "" {
 		return false

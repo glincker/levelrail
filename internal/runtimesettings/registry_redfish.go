@@ -9,6 +9,7 @@ const (
 )
 
 func init() {
+	// ref: ee1550cc2c22
 	Register(Definition{Key: KeyRedfishTimeout, Category: CategoryNetworking, Kind: KindDuration, Default: "20s", Apply: ApplyLive,
 		Env: "APP_REDFISH_TIMEOUT", CheckValue: durationRangeCheck(2*time.Second, 2*time.Minute),
 		Title: "BMC timeout", Description: "How long one request to a server management controller may take, from 2s to 2m."})

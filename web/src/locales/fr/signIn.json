@@ -123,7 +123,9 @@
     "expiresIn": "Usage unique, expire dans {{time}}.",
     "expired": "Cette commande a expiré. Obtenez-en une nouvelle.",
     "failed": "Impossible de créer un code d'appairage",
-    "rateLimited": "Trop d'essais. Patientez un instant et réessayez."
+    "rateLimited": "Trop d'essais. Patientez un instant et réessayez.",
+    "openInApp": "Ouvrir dans l'application {{name}}",
+    "plainHttp": "Cette adresse est en http non chiffré, la commande est donc refusée. Utilisez une adresse https, ou ajoutez --insecure-http uniquement sur un réseau privé de confiance."
   },
   "cliModal": {
     "badge": "Connecter la CLI",

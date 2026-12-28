@@ -11,6 +11,7 @@ import (
 
 // parseAppRefSet reads KEY=app.url or KEY=app.internal_url.
 func parseAppRefSet(raw string) (key, token string, ok bool) {
+	// ref: f1f1c933ac7b
 	key, ref, ok := strings.Cut(raw, "=")
 	i := strings.LastIndex(ref, ".")
 	if !ok || key == "" || i < 1 {

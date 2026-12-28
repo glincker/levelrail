@@ -37,6 +37,7 @@ type ExternalBackups struct {
 }
 
 func externalDatabasePath(name string) string {
+	// ref: ee337e4b7710
 	return "/api/v1/external-databases/" + PathEscape(name)
 }
 

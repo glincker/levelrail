@@ -52,6 +52,8 @@ export interface RuntimeOptionsResource {
   runtime: RuntimeOptionValues
   editable: string[]
   bounds: RuntimeBounds
+  // Set keys the app's server does not receive.
+  not_applied?: string[]
 }
 
 // RuntimeOptionsError carries the per-key messages of a 422.

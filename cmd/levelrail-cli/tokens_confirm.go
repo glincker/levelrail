@@ -17,6 +17,7 @@ type tokenConfirmResult struct {
 
 // SetTokenConfirm calls PUT /api/v1/auth/tokens/{id}/confirm.
 func (c *authSessionClient) SetTokenConfirm(ctx context.Context, id string, required bool) (bool, error) {
+	// ref: 75438fa97d5f
 	body := struct {
 		ConfirmDestructive bool `json:"confirm_destructive"`
 	}{required}

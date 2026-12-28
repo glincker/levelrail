@@ -124,3 +124,5 @@ export const useDeleteDeviceConfig = () =>
   useInvalidating(({ id, confirm }: { id: string; confirm: string }) =>
     call(deviceConfigPath(id), 'DELETE', { confirm }),
   )
+
+// ref: e3d9518d2b44

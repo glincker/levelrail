@@ -52,6 +52,7 @@ type CloudSettings struct {
 }
 
 func defaultCloudSettings() CloudSettings {
+	// ref: 89f0e6db8f29
 	return CloudSettings{ChunkSize: 10 << 20, Request: 2 * time.Minute, Idle: time.Minute, MaxEntries: 100000}
 }
 

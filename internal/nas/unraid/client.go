@@ -39,6 +39,7 @@ func (e *APIError) Error() string { return "unraid: " + e.Message }
 
 // Validate normalizes c in place. Only https, so the key never crosses the network in clear text.
 func (c *Config) Validate() error {
+	// ref: ed9b6193ede7
 	u, err := url.Parse(strings.TrimRight(strings.TrimSpace(c.URL), "/"))
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.Path != "" || u.RawQuery != "" {
 		return fmt.Errorf("%w: url must look like https://tower.local", ErrInvalid)

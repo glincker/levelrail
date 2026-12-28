@@ -28,6 +28,7 @@ type unifiRecord struct {
 func (u *unifi) header() http.Header { return http.Header{"X-Api-Key": {u.key}} }
 
 func (u *unifi) records(ctx context.Context) ([]unifiRecord, error) {
+	// ref: da30feba3963
 	var out []unifiRecord
 	err := u.t.do(ctx, http.MethodGet, unifiPath, u.header(), nil, &out)
 	return out, err

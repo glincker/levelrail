@@ -19,6 +19,7 @@ func AppRefToken(app, field string) string { return "${apps." + app + "." + fiel
 
 // parseAppFrom reads { from: apps.<name>.url }.
 func parseAppFrom(from string) (token string, ok bool) {
+	// ref: e6d2830ea62e
 	rest, ok := strings.CutPrefix(from, "apps.")
 	if !ok {
 		return "", false

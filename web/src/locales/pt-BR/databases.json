@@ -238,6 +238,7 @@
     "trigger": "Excluir",
     "title": "Excluir \"{{name}}\"?",
     "description": "Isto para o banco de dados e o remove do Levelrail. O volume de dados e os backups dele no seu destino de armazenamento são mantidos, então os dados ainda podem ser recuperados por um operador. Os apps que se conectam a ele perderão a conexão.",
+    "descriptionWithData": "Isto para o banco de dados, o remove do Levelrail e destrói o volume de dados dele. Os backups no seu destino de armazenamento são mantidos. Os apps que se conectam a ele perderão a conexão.",
     "inUseTitle": "Apps ainda usam este banco de dados",
     "inUseDescription": "Excluir mesmo assim desvincula esses apps do banco de dados. Depois, reinicie ou reimplante os apps.",
     "detached": "Desvinculado de: {{apps}}.",

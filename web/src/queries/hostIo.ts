@@ -20,11 +20,16 @@ export function useHostIo(nodeId: string) {
   return useQuery({
     queryKey: ['host-io', nodeId],
     queryFn: ({ signal }) =>
-      apiRequest<HostIo>(`/api/v1/nodes/${encodeURIComponent(nodeId)}/host-io`, {
-        signal,
-        fallbackMessage: 'fetch disk and network health failed',
-      }),
+      apiRequest<HostIo>(
+        `/api/v1/nodes/${encodeURIComponent(nodeId)}/host-io`,
+        {
+          signal,
+          fallbackMessage: 'fetch disk and network health failed',
+        },
+      ),
     refetchInterval: 30_000,
     retry: false,
   })
 }
+
+// ref: e5952e9e9b18

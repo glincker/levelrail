@@ -16,6 +16,7 @@ type processImportRequest struct {
 
 // handleDiscoverProcesses lists PM2 and systemd apps on an old host. Read only, credentials are wiped after.
 func (rt *Router) handleDiscoverProcesses(w http.ResponseWriter, r *http.Request) {
+	// ref: 94eb5885866b
 	const need = "ssh connection details are required"
 	req, ok := decodeJSON[processImportRequest](w, r, 1<<17, decodeMessage(need))
 	if !ok {

@@ -10,9 +10,17 @@ The desktop app runs Levelrail on your Mac and keeps an eye on your other Levelr
 
 ## Download
 
-Get version 0.1.0 from the [release page](https://github.com/glincker/levelrail/releases/tag/desktop/v0.1.0). It needs a Mac with Apple silicon and macOS 13 or later. There is no published Windows or Intel Mac build.
+Get version 0.1.0 from the [release page](https://github.com/glincker/levelrail/releases/tag/desktop/v0.1.0). It needs a Mac with Apple silicon and macOS 13 or later. There is no published Windows or Intel Mac build yet. See [Windows](#windows).
 
 The app is signed with an Apple Developer ID and notarized by Apple. Open the disk image and drag Levelrail into Applications. To check the download, compare it with the SHA-256 file on the same release page.
+
+## Windows
+
+A Windows app is coming with a later desktop release. There is nothing to download yet. When it is published, the installer and its SHA-256 file will be on that desktop release page, and this page will link to it.
+
+The first Windows release is planned as a way to manage your Levelrail servers. Running Levelrail on the PC itself is planned as a preview and needs a container engine on the PC.
+
+Until then, on Windows you can use the dashboard in a browser or [install the command line tool](/install-the-cli).
 
 ## This Mac
 
@@ -31,6 +39,8 @@ The app can set up and run Levelrail in a private Linux VM on your Mac, called T
 - A server's dashboard opens in your default browser.
 - To see a server's apps and databases in the app, pair with it. Approve the sign-in in your browser, or enter a pairing code from the dashboard's "Connect your CLI" card. The bundled command line tool keeps the token. The app renews it before it gets old, if the token is allowed to.
 - Disconnecting deletes the saved token from your Mac. The server accepts it until it expires or you revoke it there.
+
+To connect from a terminal or another client instead, see [Connect another computer](how-to/connect-another-computer.md).
 
 ## Settings in the app
 

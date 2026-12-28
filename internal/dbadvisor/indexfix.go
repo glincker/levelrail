@@ -25,6 +25,7 @@ type IndexInfo struct {
 
 // IndexDefScript reads one index's definition and flags.
 func IndexDefScript(schema, index string) string {
+	// ref: 1562e5dd5bd1
 	return "SELECT pg_get_indexdef(c.oid), (i.indisunique OR i.indisprimary OR EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid = c.oid))::int, i.indisvalid::int, (COALESCE(pg_stat_get_numscans(c.oid), 0) > 0)::int" +
 		" FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_index i ON i.indexrelid = c.oid" +
 		" WHERE n.nspname = " + quoteText(schema) + " AND c.relname = " + quoteText(index) + ";\n"

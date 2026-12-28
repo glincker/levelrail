@@ -18,6 +18,7 @@ type hostConfigOutput struct {
 
 // File contents and restore are deliberately not exposed to agents.
 func registerHostConfigTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 07420c1b1d97
 	addTool(server, &mcp.Tool{
 		Name:        "server_config_snapshots",
 		Description: "Snapshots of this server's configuration files; optionally capture one now.",

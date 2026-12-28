@@ -56,6 +56,7 @@ const (
 // archive and refuses one whose naming files repeat or name other images, because the engine may
 // use another of them. More than maxUnpacked bytes are refused.
 func readImageTags(ctx context.Context, r io.Reader, maxUnpacked int64) ([]string, error) {
+	// ref: 44a3e240e9f1
 	br := bufio.NewReader(r)
 	var src io.Reader = br
 	if magic, err := br.Peek(2); err == nil && magic[0] == 0x1f && magic[1] == 0x8b {

@@ -454,6 +454,7 @@ export const NAMESPACES = [
   'bucketUnfinished',
   'agentAddresses',
   'afterRestore',
+  'dataRecovery',
   'webhookCatchup',
   'appPendingFleet',
   'adoptExport',

@@ -41,6 +41,7 @@ type ComposeMove struct {
 
 // SaveComposeMove replaces the stack's move record.
 func (db *DB) SaveComposeMove(ctx context.Context, m ComposeMove) error {
+	// ref: 28b73dfc6185
 	members, err := json.Marshal(m.Members)
 	if err != nil {
 		return fmt.Errorf("save compose move: %w", err)

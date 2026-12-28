@@ -51,6 +51,7 @@ type composeMoveResource struct {
 }
 
 func toComposeMoveResource(m store.ComposeMove) composeMoveResource {
+	// ref: 1c5c93de7bc6
 	return composeMoveResource{AppID: m.AppID, ToNodeID: m.ToNodeID, Status: m.Status, Phase: m.Phase, Detail: m.Detail, UpdatedAt: m.UpdatedAt}
 }
 

@@ -10,6 +10,7 @@ import (
 
 // runNetworkDeviceSNMP implements "network-devices snmp <id>". Secrets come from the environment, never flags.
 func runNetworkDeviceSNMP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 89c29540ed35
 	const label = "network-devices snmp"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	var req apiclient.DeviceSNMPSettings

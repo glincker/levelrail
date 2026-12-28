@@ -7,6 +7,7 @@ import (
 )
 
 func appsRenameUsage(prog string) string {
+	// ref: b8c4c3e56935
 	return fmt.Sprintf(`Usage:
   %[1]s apps rename <app> <new-name> [flags]
 

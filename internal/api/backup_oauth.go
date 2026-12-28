@@ -58,6 +58,7 @@ type cloudConnectStatus struct {
 }
 
 func validCloudFolder(f string) bool {
+	// ref: 00f29e1d61ca
 	return f != "" && len(f) <= 100 && !strings.ContainsAny(f, "/\\:*?\"<>|\r\n") && f != "." && f != ".."
 }
 

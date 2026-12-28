@@ -45,5 +45,35 @@
     "ndjson": "NDJSON",
     "text": "Texto"
   },
-  "searchWeek": "Buscar en los últimos 7 días"
+  "searchWeek": "Buscar en los últimos 7 días",
+  "scoped": {
+    "title": "Alertas sobre todas las fuentes",
+    "open": "Avisarme de esta búsqueda",
+    "hint": "Vigila apps, servidores, actividad del hub y syslog. Solo root.",
+    "empty": "Aún no hay reglas.",
+    "name": "Nombre de la regla",
+    "sources": "Fuentes",
+    "watch": "Vigilar",
+    "all": "Todo",
+    "app": "Una app",
+    "project": "Proyecto",
+    "tag": "Etiqueta",
+    "server": "Servidor",
+    "device": "Dispositivo syslog",
+    "value": "Nombre o id",
+    "count": "Líneas coincidentes",
+    "window": "En",
+    "channel": "Canal de notificación",
+    "noChannel": "Ninguno (solo bandeja)",
+    "preview": "Probar con las últimas 24 horas",
+    "result": "{{matched}} líneas coincidentes. Esta regla se habría activado {{fires}} veces.",
+    "silent": "Sin líneas de: {{names}}",
+    "partial": "No se leyeron todas las líneas, las cifras son parciales.",
+    "sourceLine": "{{source}}: {{matched}} de {{lines}}",
+    "create": "Crear regla",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "deleteRule": "Eliminar la regla {{name}}",
+    "created": "Regla de alerta creada"
+  }
 }

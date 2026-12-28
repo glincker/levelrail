@@ -10,6 +10,7 @@ import (
 
 // runDatabasesDrillAssert shows, sets (--query) or removes (--clear) the drill assertion.
 func runDatabasesDrillAssert(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 5b42c405ca82
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases drill-assert", "print the result as JSON", stderr)
 	sql := fs.String("sql", "", "one SELECT returning a single value, run against the restored copy")
 	op := fs.String("op", "true", "true, equals or at_least")

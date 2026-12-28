@@ -21,6 +21,7 @@ type AppRebuildSchedule struct {
 const rebuildScheduleColumns = `app_name, cron, timezone, next_fire_at, last_fired_at, last_result`
 
 func scanRebuildSchedule(row interface{ Scan(...any) error }) (AppRebuildSchedule, error) {
+	// ref: b2254287cd93
 	var s AppRebuildSchedule
 	var next, last string
 	if err := row.Scan(&s.AppName, &s.Cron, &s.Timezone, &next, &last, &s.LastResult); err != nil {

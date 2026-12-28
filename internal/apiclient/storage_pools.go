@@ -25,6 +25,7 @@ type StoragePools struct {
 
 // ListStoragePools reads a server's ZFS and Btrfs pools.
 func (c *Client) ListStoragePools(ctx context.Context, nodeID string) (StoragePools, error) {
+	// ref: 48d7dba8cd3b
 	return getJSON[StoragePools](ctx, c, "/api/v1/nodes/"+url.PathEscape(nodeID)+"/storage-pools")
 }
 

@@ -30,6 +30,7 @@ type stackDatabaseLink struct {
 
 // memberDatabaseRefs is every env var a member resolves from a database.
 func memberDatabaseRefs(m store.DesiredService) map[string]store.DatabaseEnvRef {
+	// ref: 6179b87a8cf8
 	refs := maps.Clone(m.DatabaseEnv)
 	if refs == nil {
 		refs = map[string]store.DatabaseEnvRef{}

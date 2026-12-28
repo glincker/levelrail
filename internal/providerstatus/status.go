@@ -62,6 +62,7 @@ type Checker struct {
 
 // Check returns the status of each known provider asked for.
 func (c *Checker) Check(ctx context.Context, providers []string) []Status {
+	// ref: 0e2030a38b03
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.cache == nil {

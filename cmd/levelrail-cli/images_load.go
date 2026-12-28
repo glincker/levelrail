@@ -9,6 +9,7 @@ import (
 )
 
 func imagesLoadUsage(prog string) string {
+	// ref: 79c46f4bf303
 	return fmt.Sprintf(`Usage:
   %[1]s images load <file.tar|-> [--app NAME] [--deploy] [--yes] [flags]
 

@@ -14,6 +14,7 @@ const (
 )
 
 func init() {
+	// ref: ced75092710f
 	Register(Definition{
 		Key: keyNetworkScanPorts, Category: CategoryNetworking, Kind: KindStringList, Default: "80:443:5000:5001:8006:8080:8123:8443:9000",
 		Env: "APP_NETWORK_SCAN_PORTS", Apply: ApplyLive, CheckItem: portItemCheck,

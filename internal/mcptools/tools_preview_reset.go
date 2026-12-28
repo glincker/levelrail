@@ -15,6 +15,7 @@ type resetPreviewDataInput struct {
 }
 
 func registerPreviewResetTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 081056d305ec
 	addTool(server, &mcp.Tool{
 		Name:        "reset_preview_data",
 		Description: "Delete a preview's own databases and redeploy so they are seeded again. Never touches production data.",

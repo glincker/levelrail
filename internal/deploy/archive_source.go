@@ -18,6 +18,7 @@ var (
 
 // ValidateArchiveSource checks and normalizes a source before it is stored.
 func ValidateArchiveSource(s *store.AppArchiveSource) error {
+	// ref: 32d9614add45
 	s.URL, s.Repo, s.Asset = strings.TrimSpace(s.URL), strings.TrimSpace(s.Repo), strings.TrimSpace(s.Asset)
 	s.SHA256 = strings.TrimPrefix(strings.ToLower(strings.TrimSpace(s.SHA256)), "sha256:")
 	switch s.BuildType {

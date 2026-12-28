@@ -21,6 +21,7 @@ type FlySource struct {
 
 // NewFly builds a Fly source. The token is kept in memory only, o.Team is the org slug.
 func NewFly(baseURL, token string, o ClientOptions) (*FlySource, error) {
+	// ref: 2ee84d6ecbd5
 	if strings.TrimSpace(baseURL) == "" {
 		baseURL = DefaultFlyURL
 	}

@@ -15,6 +15,7 @@ type NetworkDeviceSNMPSample struct {
 
 // AddNetworkDeviceSNMPSample stores a reading and keeps the newest keep of the device.
 func (db *DB) AddNetworkDeviceSNMPSample(ctx context.Context, deviceID string, s NetworkDeviceSNMPSample, keep int) error {
+	// ref: 4c618b2ae5e5
 	if _, err := db.ExecContext(ctx, `INSERT OR REPLACE INTO network_device_snmp_samples (device_id, at, supply_percent, temp_celsius) VALUES (?,?,?,?)`,
 		deviceID, s.At, s.SupplyPercent, s.TempCelsius); err != nil {
 		return fmt.Errorf("store: add snmp sample: %w", err)

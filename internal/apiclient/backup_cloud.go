@@ -33,6 +33,7 @@ type CloudConnectStatus struct {
 
 // StartCloudConnect begins the sign-in.
 func (c *Client) StartCloudConnect(ctx context.Context, req CloudConnectRequest) (CloudConnectStarted, error) {
+	// ref: 6e5d81de3354
 	var out CloudConnectStarted
 	err := c.do(ctx, http.MethodPost, "/api/v1/backup-targets/cloud/connect", req, &out)
 	return out, err

@@ -1817,6 +1817,22 @@
     "setup": {
       "toggle": "Configurar a CLI em uma nova máquina",
       "hint": "Já tem a CLI? Inicie o login de dispositivo por ela e aprove o código acima. Estes passos são só para uma máquina nova."
+    },
+    "connect": {
+      "title": "Conectar outro computador",
+      "summary": "Endereço, impressão digital e certificado para comparar no outro computador",
+      "unset": "Nenhum endereço do painel definido, então este é o que você usa agora. Defina em Configurações, Ingress para que outros computadores tenham um fixo.",
+      "address": "Endereço",
+      "certificate": "Certificado",
+      "certFingerprint": "SHA-256 do certificado",
+      "state": {
+        "public": "Confiável publicamente",
+        "internal": "Interno, confirme a impressão digital",
+        "plain_http": "HTTP sem criptografia",
+        "unverified": "Não foi possível verificar a partir deste servidor"
+      },
+      "qrLabel": "Código QR do endereço do servidor",
+      "note": "Execute o comando no outro computador e confira se ele mostra os mesmos valores. O código QR contém apenas o endereço."
     }
   },
   "accountPage": {

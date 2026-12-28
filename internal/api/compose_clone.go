@@ -40,6 +40,7 @@ type composeClonePlanResponse struct {
 }
 
 func (rt *Router) registerComposeCloneRoutes(mux *http.ServeMux) {
+	// ref: 991d50b00de0
 	// Previews cloning a stack without writing anything.
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/clone/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePreviewComposeClone))
 	// Clones a stack under a new name through the normal deploy gates.

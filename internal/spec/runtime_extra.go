@@ -25,6 +25,7 @@ var stopSignalPattern = regexp.MustCompile(`^((SIG)?[A-Z][A-Z0-9+]{1,9}|[1-9][0-
 
 // MaxSizeBytes returns the validated log file size, or 0 when unset.
 func (l *LogOptions) MaxSizeBytes() int64 {
+	// ref: 944c8e66c7f6
 	if l == nil || l.MaxSize == "" {
 		return 0
 	}

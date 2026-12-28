@@ -52,6 +52,7 @@ var easypanelEngines = map[string]string{"postgres": "postgres", "mysql": "mysql
 
 // Discover maps app services to apps and database services to databases.
 func (s EasypanelSource) Discover(ctx context.Context) (*Discovery, error) {
+	// ref: 4578524e5a67
 	if t := bytes.TrimSpace(s.Data); len(t) > 0 && t[0] == '[' {
 		return easypanelFromDocker(ctx, t)
 	}

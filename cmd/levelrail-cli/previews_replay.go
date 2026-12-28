@@ -9,6 +9,7 @@ import (
 )
 
 func appsPreviewsReplayUsage(prog string) string {
+	// ref: 3a99cdc0e97c
 	return fmt.Sprintf(`Usage:
   %[1]s apps previews replay <app-name> <pr-number> [flags]
 

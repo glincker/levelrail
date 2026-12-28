@@ -29,6 +29,7 @@ type offlineDriveStatus struct {
 
 // offlineDriveStatusNow only reads: it never writes to the drive.
 func (rt *Router) offlineDriveStatusNow(ctx context.Context) offlineDriveStatus {
+	// ref: 538ad8259489
 	cfg := rt.runtimeSettings.OfflineDrive(ctx)
 	st := offlineDriveStatus{Path: cfg.Path}
 	if cfg.Path == "" || rt.dataDir == "" {

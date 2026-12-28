@@ -5,6 +5,7 @@ const KindDiskRising = "disk_rising"
 
 // DiskRisingItem warns before SMART itself reports a failure.
 func DiskRisingItem(nodeID, nodeName, disk, detail string) Item {
+	// ref: bc62268c9d12
 	it := newItem(Warning, KindDiskRising, disk, detail)
 	it.ID = KindDiskRising + ":" + nodeID + ":" + disk
 	it.Title = "Disk " + disk + " on " + nodeName + " is getting worse"

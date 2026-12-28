@@ -30,6 +30,7 @@ import { HostIoCharts } from '../../components/nodes/HostIoCharts'
 import { KernelEvents } from '../../components/nodes/KernelEvents'
 import { DiskHealth } from '../../components/nodes/DiskHealth'
 import { PoolCard } from '../../components/nodes/PoolCard'
+import { RemoteNodeLimits } from '../../components/nodes/RemoteNodeLimits'
 import { AddDiskCard } from '../../components/platform/AddDiskCard'
 import { ServerProfile } from '../../components/nodes/ServerProfile'
 import { PatchSafetyToggle } from '../../components/platform/PatchSafetyToggle'
@@ -354,6 +355,7 @@ function RecordedNodePage() {
       <NodeCapacityForecastCard nodeId={id} />
 
       <NodeCpuCard nodeId={id} />
+      {node.is_local ? null : <RemoteNodeLimits />}
       <ThreatCard nodeId={id} />
       <ServerAccounts nodeId={id} />
       <HostIoCharts nodeId={id} />

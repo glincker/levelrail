@@ -28,6 +28,7 @@ type shippedCommentResource struct {
 }
 
 func (rt *Router) shippedComments(w http.ResponseWriter) (shippedCommentStore, bool) {
+	// ref: 9c55b822823b
 	s, ok := rt.gitSources.(shippedCommentStore)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "shipped comments are not configured on this control plane")

@@ -63,6 +63,7 @@ type sqliteMoveResource struct {
 }
 
 func toSqliteMoveResource(m store.AppSqliteMove) sqliteMoveResource {
+	// ref: c85b5d903f56
 	return sqliteMoveResource{Volume: m.Volume, Path: m.Path, Database: m.Database, EnvVar: m.EnvVar, Phase: m.Phase, Detail: m.Detail, UpdatedAt: m.UpdatedAt}
 }
 

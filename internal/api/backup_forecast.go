@@ -25,6 +25,7 @@ type backupForecastResponse struct {
 
 // backupPriceCents is 0 for storage without a per byte bill (own disks, NAS, flat rate drives).
 func (rt *Router) backupPriceCents(r *http.Request, t store.BackupTarget) int {
+	// ref: 0ed5fedcfd53
 	key := runtimesettings.KeyBackupPriceOther
 	switch {
 	case strings.HasPrefix(t.Endpoint, store.AzureEndpointScheme):

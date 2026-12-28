@@ -24,5 +24,6 @@ type SyslogStatus struct {
 
 // GetSyslogStatus reads the syslog receiver's state.
 func (c *Client) GetSyslogStatus(ctx context.Context) (SyslogStatus, error) {
+	// ref: 5815cb68ebd0
 	return getJSON[SyslogStatus](ctx, c, "/api/v1/syslog")
 }

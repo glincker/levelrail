@@ -10,6 +10,7 @@ import (
 )
 
 func registerProxmoxTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 40fb82798372
 	addTool(server, &mcp.Tool{
 		Name:        "proxmox_backups",
 		Description: "Newest backup of every Proxmox guest (ok, stale, failed, missing) and recent failed tasks. Read only.",

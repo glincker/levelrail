@@ -10,6 +10,7 @@ import (
 )
 
 func nodesPatchWindowUsage(prog string) string {
+	// ref: fde6d5465751
 	return fmt.Sprintf(`Usage:
   %[1]s nodes patch-window <node> [--days 0,3 --hour 3 --hours 2 --timezone TZ --reboot | --off] [flags]
 

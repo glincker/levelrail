@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -58,6 +60,8 @@ func controlPlaneUsage(prog string) string {
   %[1]s control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   %[1]s control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
   %[1]s control-plane rehydrate run --only-failed --yes  retry only what the last run failed or blocked
+  %[1]s control-plane rehydrate run --only-failed --item <id> --yes  retry only the named rows
+  %[1]s control-plane rehydrate run --cancel     start no further restore; the running ones finish
   %[1]s control-plane rehydrate status [flags]   the live or last DR report
   %[1]s control-plane gameday [--last | --history N] [flags]  timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets
   %[1]s control-plane runbook [flags]            a markdown recovery runbook built from this install's data
@@ -65,6 +69,9 @@ func controlPlaneUsage(prog string) string {
 Run these after the control plane itself is restored. A run overwrites live
 databases and volumes, so it needs --yes. Backups older than
 APP_REHYDRATE_MAX_BACKUP_AGE block their resource unless --allow-stale is set.
+--skip <ids> leaves rows out. A volume that already holds files is blocked until
+--overwrite <ids|all> names it. Row ids are database/<name> and volume/<app>/<volume>.
+A run asks for your password (and authenticator code); agents cannot run one.
 gameday flags: --last shows the stored report and --history N the last N runs, both
 without running anything; the common flags
 (--token, --api-url, --profile, --json, --output, --query) apply to every subcommand.
@@ -80,11 +87,13 @@ func rehydrateFlags(prog, label string, stderr io.Writer) (*flag.FlagSet, apiFla
 func runRehydratePlan(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, ptrs := rehydrateFlags(prog, "plan", stderr)
 	allowStale := fs.Bool("allow-stale", false, "plan restores from backups older than the age limit instead of blocking them")
+	skip := fs.String("skip", "", "comma separated row ids to leave out")
+	overwrite := fs.String("overwrite", "", "comma separated volume row ids, or all, that may be replaced although they hold files")
 	client, jsonOut, of, code, ok := drClient(prog, fs, args, ptrs, stderr, lookupEnv)
 	if !ok {
 		return code
 	}
-	rep, err := client.PlanRehydrate(context.Background(), *allowStale)
+	rep, err := client.PlanRehydrate(context.Background(), apiclient.RehydrateRequest{AllowStale: *allowStale, Skip: rehydrateIDs(*skip), Overwrite: rehydrateIDs(*overwrite)})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan rehydrate: %w", err))
 	}
@@ -104,15 +113,38 @@ func runRehydrateRun(prog string, args []string, stdout, stderr io.Writer, looku
 	allowStale := fs.Bool("allow-stale", false, "restore from backups older than the age limit instead of blocking them")
 	noWait := fs.Bool("no-wait", false, "return as soon as the run has started")
 	onlyFailed := fs.Bool("only-failed", false, "retry only what the last run failed or blocked")
+	skip := fs.String("skip", "", "comma separated row ids to leave out")
+	overwrite := fs.String("overwrite", "", "comma separated volume row ids, or all, that may be replaced although they hold files")
+	items := fs.String("item", "", "with --only-failed, comma separated row ids to retry")
+	cancel := fs.Bool("cancel", false, "stop the running recovery from starting further restores")
 	client, jsonOut, of, code, ok := drClient(prog, fs, args, ptrs, stderr, lookupEnv)
 	if !ok {
 		return code
+	}
+	if *cancel {
+		rep, err := client.CancelRehydrate(context.Background())
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel rehydrate: %w", err))
+		}
+		if err := renderResult(stdout, of.Format, of.Query, rep, func() { printRehydrateReport(stdout, rep) }); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return exitOK
 	}
 	if !*yes {
 		return reportError(stdout, stderr, jsonOut, newValidationError("run overwrites live databases and volumes: review %s control-plane rehydrate plan, then pass --yes", prog))
 	}
 	ctx := context.Background()
-	rep, err := client.RunRehydrate(ctx, *allowStale, *onlyFailed)
+	req := apiclient.RehydrateRequest{AllowStale: *allowStale, OnlyFailed: *onlyFailed, Items: rehydrateIDs(*items), Skip: rehydrateIDs(*skip), Overwrite: rehydrateIDs(*overwrite)}
+	rep, err := client.RunRehydrate(ctx, req)
+	var apiErr *apiclient.APIError
+	if errors.As(err, &apiErr) && apiErr.Code == "step_up_required" {
+		rep, err = withStepUp(stderr, func(p *apiclient.StepUpProof) (apiclient.RehydrateReport, error) {
+			req.StepUp = p
+			return client.RunRehydrate(ctx, req)
+		})
+	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start rehydrate: %w", err))
 	}
@@ -152,6 +184,10 @@ func runRehydrateStatus(prog string, args []string, stdout, stderr io.Writer, lo
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+func rehydrateIDs(list string) []string {
+	return strings.FieldsFunc(list, func(r rune) bool { return r == ',' || r == ' ' })
 }
 
 func waitRehydrate(ctx context.Context, client *Client, lookupEnv func(string) (string, bool)) (apiclient.RehydrateReport, error) {
@@ -196,6 +232,11 @@ func printRehydrateReport(out io.Writer, rep apiclient.RehydrateReport) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", it.ID, it.Status, age, detail)
 	}
 	_ = tw.Flush()
+	for _, h := range rep.Held {
+		if !h.Released {
+			_, _ = fmt.Fprintf(out, "app %s is still stopped: %s\n", h.App, h.Reason)
+		}
+	}
 	s := rep.Summary
 	_, _ = fmt.Fprintf(out, "restorable %d, succeeded %d, failed %d, blocked %d, skipped %d, oldest backup used %s\n",
 		s.Restorable, s.Succeeded, s.Failed, s.Blocked, s.Skipped, (time.Duration(s.WorstBackupAgeSeconds) * time.Second).String())

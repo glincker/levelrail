@@ -43,6 +43,7 @@ type databaseLinkLoginResource struct {
 // linkRoleName derives the app's role name. The hash keeps apps apart whose readable parts are
 // equal, such as "my-app" and "my.app", so no app can take over the role of another.
 func linkRoleName(app string) string {
+	// ref: 50c45b459863
 	hash := sha256.Sum256([]byte(app))
 	suffix := "_" + hex.EncodeToString(hash[:8])
 	b := strings.Builder{}

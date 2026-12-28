@@ -51,6 +51,7 @@ type indexFixResource struct {
 }
 
 func toIndexFixResource(f store.IndexFix) indexFixResource {
+	// ref: 599fc2decf40
 	return indexFixResource{ID: f.ID, Action: f.Action, Schema: f.Schema, Table: f.Table, Index: f.Index, Definition: f.Definition, State: f.State, Error: f.Error, CreatedAt: f.CreatedAt.UTC().Format(time.RFC3339)}
 }
 

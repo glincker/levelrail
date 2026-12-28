@@ -10,6 +10,7 @@ import (
 )
 
 func appsHealthDetectUsage(prog string) string {
+	// ref: 789318a8faec
 	return fmt.Sprintf(`Usage:
   %[1]s apps health-detect <app> [--apply] [--path PATH] [flags]
 

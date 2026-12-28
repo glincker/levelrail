@@ -13,6 +13,7 @@ const (
 )
 
 func init() {
+	// ref: 65af91b8d08f
 	Register(Definition{
 		Key: keyPortMappingPorts, Category: CategoryNetworking, Kind: KindStringList, Default: "80:443",
 		Env: "APP_PORT_MAPPING_PORTS", Apply: ApplyLive, CheckItem: portItemCheck,

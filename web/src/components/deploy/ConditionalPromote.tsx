@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { useMinuteNow } from '../../hooks/useMinuteNow'
 import { ApiError, readErrorMessage } from '@/lib/apiError'
 import { defaultScheduleWhen, validateScheduleAt } from '@/lib/scheduleAt'
 import { scheduledDeployKeys } from '@/queries/scheduledDeploys'
@@ -24,9 +25,10 @@ export function ConditionalPromote({
 }) {
   const t = useUntypedNamespaceT('conditionalPromote')
   const queryClient = useQueryClient()
+  const now = useMinuteNow()
   const [when, setWhen] = useState(() => defaultScheduleWhen(Date.now()))
   const [minutes, setMinutes] = useState(DEFAULT_HEALTHY_MINUTES)
-  const at = validateScheduleAt(when, Date.now())
+  const at = validateScheduleAt(when, now)
   const schedule = useMutation<unknown, ApiError, void>({
     mutationFn: async () => {
       const res = await fetch(
@@ -52,7 +54,7 @@ export function ConditionalPromote({
           await readErrorMessage(res, `schedule failed: ${res.status}`),
         )
       }
-      return res.json()
+      return (await res.json()) as unknown
     },
     onSuccess: () =>
       queryClient.invalidateQueries({
@@ -114,3 +116,5 @@ export function ConditionalPromote({
     </details>
   )
 }
+
+// ref: 59b1e9cde0d8

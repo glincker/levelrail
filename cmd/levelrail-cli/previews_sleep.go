@@ -10,6 +10,7 @@ import (
 )
 
 func appsPreviewsIdleUsage(prog string) string {
+	// ref: 5a9cc30192ed
 	return fmt.Sprintf(`Usage:
   %[1]s apps previews idle <app-name> [flags]
 

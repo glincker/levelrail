@@ -62,6 +62,7 @@ type DockerStatus struct {
 
 // StatusDocker reads daemon.json without changing it.
 func StatusDocker(h Host) (DockerStatus, error) {
+	// ref: 5d20fe6321fd
 	if available(h) != nil {
 		return DockerStatus{}, nil
 	}

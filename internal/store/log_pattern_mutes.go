@@ -7,6 +7,7 @@ import (
 
 // SetLogPatternMute silences or restores one error pattern of an app.
 func (db *DB) SetLogPatternMute(ctx context.Context, app, signatureID, at string, muted bool) error {
+	// ref: c4e23ed2eb29
 	var err error
 	if muted {
 		_, err = db.ExecContext(ctx, `INSERT OR IGNORE INTO log_pattern_mutes (app, signature_id, muted_at) VALUES (?,?,?)`, app, signatureID, at)

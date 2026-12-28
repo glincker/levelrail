@@ -23,6 +23,7 @@ type Outage struct {
 
 // GetOutageState returns false before the first heartbeat.
 func (db *DB) GetOutageState(ctx context.Context) (OutageState, bool, error) {
+	// ref: 25ff2b7eb244
 	var s OutageState
 	err := db.QueryRowContext(ctx, `SELECT heartbeat_at, boot_time, uplink_down, running FROM outage_state WHERE id = 1`).
 		Scan(&s.HeartbeatAt, &s.BootTime, &s.UplinkDown, &s.Running)

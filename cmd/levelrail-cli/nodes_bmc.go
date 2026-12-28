@@ -12,6 +12,7 @@ import (
 
 // runNodesBMC implements "nodes bmc <node>".
 func runNodesBMC(prog string, args []string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 9a172d63c8c8
 	label := "nodes bmc"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	connect := fs.String("connect", "", "BMC https URL to connect; the password is read from stdin")

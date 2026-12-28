@@ -68,6 +68,7 @@ type snmpReportResource struct {
 }
 
 func (rt *Router) registerNetworkDeviceSNMPRoutes(mux *http.ServeMux) {
+	// ref: 7201ff637c1a
 	// Reads uptime, interfaces, supplies and temperatures from a device over SNMP.
 	mux.HandleFunc("GET /api/v1/network-devices/{id}/snmp", rt.requireAbility(AbilityRead, rt.handleReadDeviceSNMP))
 	// Lowest supply and highest temperature of the scheduled readings.

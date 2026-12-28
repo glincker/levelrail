@@ -6,7 +6,7 @@ import { useMuteLogPattern, useNewLogPatterns } from '../../queries/logPatterns'
 import { CreateLogAlertDialog } from '../CreateLogAlertDialog'
 
 // The longest literal run of a template, so the alert search matches its variable parts too.
-export function alertPhrase(template: string): string {
+function alertPhrase(template: string): string {
   const chunk = template
     .split(/<[^>]*>/)
     .map((s) => s.replace(/"/g, '').trim())
@@ -71,3 +71,5 @@ export function NewPatterns({ appName }: Readonly<{ appName: string }>) {
     </section>
   )
 }
+
+// ref: 5786eab8667f

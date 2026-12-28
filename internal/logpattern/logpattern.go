@@ -30,6 +30,7 @@ type Result struct {
 
 // NewSince compares error signatures in [deployedAt, now] with the equally long span before it.
 func NewSince(ctx context.Context, src telemetry.BoundedLogQuerier, resourceID string, muted map[string]bool, deployedAt, now time.Time) (Result, error) {
+	// ref: a621e836545b
 	span := max(now.Sub(deployedAt), minSpan)
 	opts := telemetry.SignatureOptions{MinLevel: telemetry.LevelError}
 	after, _, err := telemetry.QueryLogsBounded(ctx, src, resourceID, deployedAt, deployedAt.Add(span), "", maxRows)

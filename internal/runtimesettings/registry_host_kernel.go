@@ -4,6 +4,7 @@ package runtimesettings
 const KeyHostKernelWindow = "host.kernel_event_window"
 
 func init() {
+	// ref: b83795267115
 	Register(Definition{
 		Key: KeyHostKernelWindow, Category: CategoryObservability, Kind: KindDuration, Default: "24h",
 		Env: "APP_HOST_KERNEL_EVENT_WINDOW", Apply: ApplyLive,

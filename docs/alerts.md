@@ -135,6 +135,12 @@ A rule stays firing until the value is clearly back inside its limit, so a readi
 
 One plain text mail a week with apps, deploys, restarts, certificates, backups and disk use. It is off by default. Turn it on with the `alerts.digest_schedule` runtime setting (for example `mon@08`, UTC) or `levelrail-cli alerts digest schedule mon@08`. It is sent to the admin only when email is configured. See it first with `levelrail-cli alerts digest preview`.
 
+The summary also counts server warnings opened and cleared, and names the ones still open.
+
+## How do server warnings reach me?
+
+Status page warnings (disk health, threats, expiring tokens and more) are sent without an alert rule. See [Warnings that reach you](/attention-center#warnings-that-reach-you).
+
 ## Where do I see what fired?
 
 The Alerts page has seven tabs: Inbox, History, Routing, Silences, Maintenance, Defaults and Tuning.

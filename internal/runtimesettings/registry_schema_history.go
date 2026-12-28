@@ -8,6 +8,7 @@ const (
 )
 
 func init() {
+	// ref: 4abfd0dccd07
 	Register(Definition{
 		Key: KeyDatabasesSchemaHistoryCheckSeconds, Category: CategoryDeploys, Kind: KindInt, Default: "300",
 		Env: "APP_DATABASES_SCHEMA_HISTORY_CHECK_SECONDS", Apply: ApplyLive, CheckValue: intRangeCheck(30, 86400),

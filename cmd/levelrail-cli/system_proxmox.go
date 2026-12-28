@@ -11,6 +11,7 @@ import (
 
 // runSystemProxmox implements "system proxmox".
 func runSystemProxmox(prog string, args []string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: c95fbaba31a7
 	label := "system proxmox"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	connect := fs.String("connect", "", "Proxmox URL to connect, such as https://pve:8006; the token secret is read from stdin")

@@ -247,5 +247,28 @@
         "checks": "检查"
       }
     }
+  },
+  "history": {
+    "title": "警告历史",
+    "empty": "尚无警告记录。",
+    "open": "进行中",
+    "cleared": "已解除",
+    "lasted": "持续 {{time}}",
+    "silencedBy": "由 {{who}} 静音",
+    "sendFailed": "消息未送达：{{error}}"
+  },
+  "delivery": {
+    "title": "服务器警告",
+    "description": "服务器警告出现和解除时发送消息。",
+    "enabled": "发送服务器警告",
+    "push": "向管理员推送",
+    "floor": "发送的最低级别",
+    "level": {
+      "critical": "严重",
+      "warning": "警告",
+      "info": "信息"
+    },
+    "channels": "渠道",
+    "noChannels": "尚无全服务器渠道。"
   }
 }

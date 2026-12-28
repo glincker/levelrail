@@ -263,5 +263,28 @@
         "checks": "Prüfungen"
       }
     }
+  },
+  "history": {
+    "title": "Warnverlauf",
+    "empty": "Noch keine Warnungen aufgezeichnet.",
+    "open": "Offen",
+    "cleared": "Behoben",
+    "lasted": "Dauer {{time}}",
+    "silencedBy": "Stummgeschaltet von {{who}}",
+    "sendFailed": "Nachricht nicht zugestellt: {{error}}"
+  },
+  "delivery": {
+    "title": "Serverwarnungen",
+    "description": "Eine Nachricht senden, wenn eine Serverwarnung auftritt und wenn sie behoben ist.",
+    "enabled": "Serverwarnungen senden",
+    "push": "Push an Administratoren",
+    "floor": "Senden ab Schweregrad",
+    "level": {
+      "critical": "Kritisch",
+      "warning": "Warnung",
+      "info": "Info"
+    },
+    "channels": "Kanäle",
+    "noChannels": "Noch kein serverweiter Kanal."
   }
 }

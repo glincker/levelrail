@@ -25,6 +25,7 @@ type previewIdleReport struct {
 
 // handlePreviewIdleReport reports which previews sleep and the memory that saves.
 func (rt *Router) handlePreviewIdleReport(w http.ResponseWriter, r *http.Request) {
+	// ref: b733a8b37c18
 	ctx, name := r.Context(), r.PathValue("name")
 	previews, err := rt.previewEnvironments.ListPreviewEnvironmentsByApp(ctx, name)
 	if err != nil {

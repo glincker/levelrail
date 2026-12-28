@@ -31,6 +31,7 @@ type gitBuildInputsResource struct {
 
 // checkBuildInputs refuses names a build cannot take and build types that ignore them.
 func checkBuildInputs(gs store.GitSource, req gitBuildInputsRequest) error {
+	// ref: a34e60653fc2
 	if len(req.Args) == 0 && len(req.Secrets) == 0 {
 		return nil
 	}

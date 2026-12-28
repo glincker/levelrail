@@ -48,7 +48,19 @@ type WeeklyFacts struct {
 	DrillsPassed int
 	// DrillsFailed names each resource whose restore drill failed.
 	DrillsFailed []string
+	// WarningsKnown is set when warning history was read.
+	WarningsKnown                    bool
+	WarningsOpened, WarningsResolved int
+	WarningsOpen                     []string
 }
+
+// WarningSource reads server warning history.
+type WarningSource interface {
+	AttentionWeek(ctx context.Context, since time.Time, top int) (opened, resolved int, open []store.AttentionEpisode, err error)
+}
+
+// digestTopWarnings is how many open warnings the digest names.
+const digestTopWarnings = 5
 
 // MoveSource reads app and database moves between servers, newest first.
 type MoveSource interface {
@@ -89,6 +101,8 @@ type WeeklySources struct {
 	Drift   DriftSource
 	Moves   MoveSource
 	Drills  DrillSource
+	// Warnings adds opened, resolved and still open server warnings.
+	Warnings WarningSource
 	// Price returns the monthly USD of declared limits under CostLabel; nil leaves the cost section out.
 	Price     func(app string, nanoCPUs, memoryBytes int64) float64
 	CostLabel string
@@ -104,6 +118,17 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		logger = slog.Default()
 	}
 	f := WeeklyFacts{Since: now.Add(-7 * 24 * time.Hour), Until: now}
+	if src.Warnings != nil {
+		opened, resolved, open, err := src.Warnings.AttentionWeek(ctx, f.Since, digestTopWarnings)
+		if err != nil {
+			logger.Warn("weekly digest: read warnings failed", slog.String("error", err.Error()))
+		} else {
+			f.WarningsKnown, f.WarningsOpened, f.WarningsResolved = true, opened, resolved
+			for _, e := range open {
+				f.WarningsOpen = append(f.WarningsOpen, RedactDeliveryError(e.Title))
+			}
+		}
+	}
 	if src.Services != nil {
 		svcs, err := src.Services.ListDesiredServices(ctx)
 		if err != nil {
@@ -382,6 +407,12 @@ func RenderWeeklyDigest(f WeeklyFacts) (subject, text, htmlBody string) {
 			parts = append(parts, fmt.Sprintf("%s in %d days", c.Name, c.Count))
 		}
 		lines = append(lines, "Certificates expiring: "+strings.Join(parts, ", "))
+	}
+	if f.WarningsKnown {
+		lines = append(lines, fmt.Sprintf("Server warnings: %d opened, %d resolved", f.WarningsOpened, f.WarningsResolved))
+		if len(f.WarningsOpen) > 0 {
+			lines = append(lines, "Still open: "+strings.Join(f.WarningsOpen, ", "))
+		}
 	}
 	if f.AdvisorFindings > 0 {
 		lines = append(lines, fmt.Sprintf("Right-sizing (dry run, nothing applied): %d suggestions, %d MB reclaimable", f.AdvisorFindings, f.AdvisorReclaimMB))

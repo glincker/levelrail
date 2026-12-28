@@ -11,6 +11,7 @@ import (
 // runAppsTestGate implements "apps test-gate <name>": preview by default,
 // --apply stores the pipeline, opens a pull request or turns on the gate.
 func runAppsTestGate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 0ecceaa1ef1d
 	var apply, digest string
 	var gate bool
 	name := ""

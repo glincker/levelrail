@@ -8,6 +8,7 @@ import (
 )
 
 func runAppsAllowHost(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: ebf9f35a58d3
 	var apply bool
 	usage := func(p string) string {
 		return fmt.Sprintf("Usage:\n  %s apps allow-host <app> [--apply] [flags]\n\nShows the domain the app refuses. --apply adds it to the app's allowed hosts\nvariable; without one, use apps repo-fix to open a pull request.\n%s", p, commonFlagsHelp)

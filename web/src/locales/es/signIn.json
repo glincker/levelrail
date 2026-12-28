@@ -122,7 +122,9 @@
     "expiresIn": "Un solo uso, vence en {{time}}.",
     "expired": "Este comando venció. Obtén uno nuevo.",
     "failed": "No se pudo crear un código de emparejamiento",
-    "rateLimited": "Demasiados intentos, espera un momento e inténtalo de nuevo"
+    "rateLimited": "Demasiados intentos, espera un momento e inténtalo de nuevo",
+    "openInApp": "Abrir en la app {{name}}",
+    "plainHttp": "Esta dirección es http sin cifrar, así que el comando se rechaza. Usa una dirección https o añade --insecure-http solo en una red privada de confianza."
   },
   "cliModal": {
     "badge": "Conectar CLI",

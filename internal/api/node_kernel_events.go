@@ -34,6 +34,7 @@ type kernelEventsResource struct {
 }
 
 func (rt *Router) registerKernelEventRoutes(mux *http.ServeMux) {
+	// ref: f47452222dc8
 	// Kernel faults of this server: OOM kills, disk errors and read-only remounts.
 	mux.HandleFunc("GET /api/v1/system/kernel-events", rt.requireAbility(AbilityRoot, rt.handleGetSystemKernelEvents))
 	// The same for one server.

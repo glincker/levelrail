@@ -10,6 +10,7 @@ import (
 )
 
 func lanAddressUsage(prog string) string {
+	// ref: d98d36125415
 	return fmt.Sprintf(`Usage:
   %[1]s network-devices lan-address [--apply --yes] [flags]   show whether this server's address moved, and fix what broke
 `, prog)

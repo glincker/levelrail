@@ -10,6 +10,7 @@ import (
 
 // WithHostConfigBackups enables snapshots of this server's configuration files.
 func WithHostConfigBackups(svc *hostconfig.Service) Option {
+	// ref: 3441c5181e1a
 	return func(rt *Router) { rt.hostConfig = svc }
 }
 

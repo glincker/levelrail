@@ -10,6 +10,7 @@ import (
 
 // HostReadiness probes this Mac with read only commands.
 func HostReadiness(ctx context.Context) ([]Result, error) {
+	// ref: b2ee024af306
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return nil, fmt.Errorf("macosrt: home directory: %w", err)

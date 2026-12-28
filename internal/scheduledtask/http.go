@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -68,6 +69,7 @@ func (r *Runner) attemptHTTP(runCtx context.Context, task store.ScheduledTask, r
 		return res
 	}
 
+	res.secrets = r.appSecretValues(runCtx, svc)
 	timeout := r.httpTimeout(task, cfg)
 	execCtx, cancel := context.WithTimeout(runCtx, timeout)
 	defer cancel()
@@ -91,7 +93,9 @@ func (r *Runner) attemptHTTP(runCtx context.Context, task store.ScheduledTask, r
 		res.status, res.output = store.ScheduledTaskStatusFailed, "build request: "+err.Error()
 		return res
 	}
-	if err := r.applyJobHeaders(runCtx, req, cfg.Headers, svc); err != nil {
+	headerSecrets, err := r.applyJobHeaders(runCtx, req, cfg.Headers, svc)
+	res.secrets = append(res.secrets, headerSecrets...)
+	if err != nil {
 		res.status, res.output = store.ScheduledTaskStatusFailed, err.Error()
 		return res
 	}
@@ -110,21 +114,41 @@ func (r *Runner) attemptHTTP(runCtx context.Context, task store.ScheduledTask, r
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	capped := newTailCappedWriter(r.outputCap())
+	capped := newTailCappedWriter(r.outputCap(), res.secrets...)
 	_, copyErr := io.Copy(capped, resp.Body)
 	code := resp.StatusCode
 	res.exitCode = &code
-	res.output = capped.String()
 	switch {
-	case copyErr != nil && execCtx.Err() != nil:
-		return r.httpFailure(runCtx, execCtx, res, timeout, "reading response: "+copyErr.Error(), store.ScheduledTaskStatusFailed)
+	case copyErr != nil:
+		// A body cut short may end inside a secret and is not a finished job, whatever the status code.
+		res.output = capped.cut()
+		if execCtx.Err() != nil {
+			return r.httpFailure(runCtx, execCtx, res, timeout, "reading response: "+copyErr.Error(), store.ScheduledTaskStatusFailed)
+		}
+		res.status, res.message = store.ScheduledTaskStatusFailed, "reading response: "+copyErr.Error()
 	case code >= 200 && code < 300:
-		res.status = store.ScheduledTaskStatusSuccess
+		res.output, res.status = capped.String(), store.ScheduledTaskStatusSuccess
 	default:
-		res.status = store.ScheduledTaskStatusFailed
+		res.output, res.status = capped.String(), store.ScheduledTaskStatusFailed
 		res.message = fmt.Sprintf("app answered HTTP %d", code)
 	}
 	return res
+}
+
+// appSecretValues lists the app's secrets to mask in a response body; best effort, as in exec mode.
+func (r *Runner) appSecretValues(ctx context.Context, svc *store.DesiredService) []string {
+	if r.Specs == nil || r.Resolver == nil {
+		return nil
+	}
+	rt, err := r.Resolver(svc.NodeID)
+	if err != nil {
+		return nil
+	}
+	secrets, err := r.Specs.JobSecretValues(ctx, svc, rt)
+	if err != nil {
+		return nil
+	}
+	return slices.Clone(secrets)
 }
 
 // httpFailure classifies a transport-level failure as a shutdown, a timeout
@@ -139,7 +163,9 @@ func (r *Runner) httpFailure(runCtx, execCtx context.Context, res result, timeou
 		res.status, res.output = store.ScheduledTaskStatusInterrupted, shutdownMessage
 	case errors.Is(execCtx.Err(), context.DeadlineExceeded):
 		res.status, res.message = store.ScheduledTaskStatusTimeout, fmt.Sprintf("request timed out after %s", timeout)
-		res.output = res.message
+		if res.output == "" {
+			res.output = res.message
+		}
 	default:
 		res.status, res.output = fallback, msg
 	}
@@ -186,8 +212,9 @@ func joinTarget(base, path string) (string, error) {
 
 // applyJobHeaders sets the configured headers. A secretRef is read now (app
 // secrets first, as containers do, then plain env), so the value is never
-// stored, and a failure names only the variable, never a value.
-func (r *Runner) applyJobHeaders(ctx context.Context, req *http.Request, headers []store.ScheduledTaskHeader, svc *store.DesiredService) error {
+// stored, and a failure names only the variable, never a value. It returns the values read.
+func (r *Runner) applyJobHeaders(ctx context.Context, req *http.Request, headers []store.ScheduledTaskHeader, svc *store.DesiredService) ([]string, error) {
+	var secrets []string
 	for _, h := range headers {
 		if h.SecretRef == "" {
 			req.Header.Set(h.Name, h.Value)
@@ -195,14 +222,15 @@ func (r *Runner) applyJobHeaders(ctx context.Context, req *http.Request, headers
 		}
 		v, err := r.resolveHeaderSecret(ctx, svc, h.SecretRef)
 		if err != nil {
-			return fmt.Errorf("header %s: %w", h.Name, err)
+			return secrets, fmt.Errorf("header %s: %w", h.Name, err)
 		}
 		if v == "" {
-			return fmt.Errorf("header %s: secret %s is not set on the app", h.Name, h.SecretRef)
+			return secrets, fmt.Errorf("header %s: secret %s is not set on the app", h.Name, h.SecretRef)
 		}
+		secrets = append(secrets, v)
 		req.Header.Set(h.Name, h.Prefix+v)
 	}
-	return nil
+	return secrets, nil
 }
 
 func (r *Runner) resolveHeaderSecret(ctx context.Context, svc *store.DesiredService, name string) (string, error) {

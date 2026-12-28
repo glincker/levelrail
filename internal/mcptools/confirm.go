@@ -25,6 +25,7 @@ var confirmSchema = map[string]any{
 // confirmMiddleware asks the person behind the client before a destructive tool runs. A client that
 // cannot ask is refused only when the token requires confirmation.
 func confirmMiddleware(client *apiclient.Client) mcp.Middleware {
+	// ref: 7b9460e66f41
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			call, ok := req.(*mcp.CallToolRequest)

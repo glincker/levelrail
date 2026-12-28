@@ -34,6 +34,7 @@ type applianceState struct {
 
 // refreshApplianceItems re-reads every source. A failed read keeps the previous items, so nothing resolves unseen.
 func (rt *Router) refreshApplianceItems(ctx context.Context, now time.Time) {
+	// ref: 3ede798f94bc
 	rt.appliances.RLock()
 	old := rt.appliances.items
 	rt.appliances.RUnlock()

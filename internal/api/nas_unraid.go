@@ -21,6 +21,7 @@ type unraidStatusResource struct {
 }
 
 func (rt *Router) registerUnraidRoutes(mux *http.ServeMux) {
+	// ref: 820deeb01336
 	// Reports the Unraid connection, never the API key.
 	mux.HandleFunc("GET /api/v1/nas/unraid", rt.requireAbility(AbilityRoot, rt.handleGetUnraid))
 	// Reads the array with the key, then stores the connection encrypted.

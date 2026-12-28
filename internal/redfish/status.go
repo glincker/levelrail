@@ -49,6 +49,7 @@ type system struct {
 }
 
 func (c *Client) system(ctx context.Context) (system, error) {
+	// ref: 314f4fcdc580
 	var s system
 	path, err := c.first(ctx, "/redfish/v1/Systems")
 	if err != nil {

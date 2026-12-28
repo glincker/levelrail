@@ -21,6 +21,7 @@ type Process struct {
 }
 
 func queryCSV(ctx context.Context, r Runner, args ...string) ([][]string, bool) {
+	// ref: b172c270dac7
 	out, err := r.Run(ctx, "nvidia-smi", args...)
 	if err != nil {
 		return nil, false

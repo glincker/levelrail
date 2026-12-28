@@ -13,6 +13,7 @@ import (
 
 // WithSyslogReceiver exposes the syslog listener's status.
 func WithSyslogReceiver(s *syslogin.Server) Option {
+	// ref: 006a14809e3b
 	return func(rt *Router) { rt.syslog = s }
 }
 

@@ -10,6 +10,7 @@ import (
 )
 
 func runDatabasesLinkLogin(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: eb062dd53846
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases link-login", "print the result as JSON", stderr)
 	app := fs.String("app", "", "the linked app (required)")
 	preset := fs.String("preset", "", "read_write (default) or read_only")

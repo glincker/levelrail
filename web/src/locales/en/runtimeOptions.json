@@ -22,8 +22,14 @@
   "stopTimeout": { "label": "Stop timeout (s)", "hint": "Up to {{max}}." },
   "pids": { "label": "Process limit", "hint": "Up to {{max}}." },
   "init": { "label": "Init process", "hint": "Run a minimal init as PID 1." },
-  "stopSignal": { "label": "Stop signal", "hint": "Such as SIGINT. Empty uses the image default." },
-  "memory": { "label": "Memory reservation", "hint": "A soft minimum such as 128m." },
+  "stopSignal": {
+    "label": "Stop signal",
+    "hint": "Such as SIGINT. Empty uses the image default."
+  },
+  "memory": {
+    "label": "Memory reservation",
+    "hint": "A soft minimum such as 128m."
+  },
   "cpuShares": { "label": "CPU shares", "hint": "Relative weight, 2 to 1024." },
   "logging": {
     "label": "Container logs",
@@ -51,5 +57,6 @@
     "keepShort": "keep running",
     "hint": "Applies from the next deploy. It only matters for a single copy with a writable volume.",
     "warning": "Only for apps that can share their data. Never use this for a database or message broker: two copies writing to one volume can corrupt it."
-  }
+  },
+  "notApplied": "This app runs on another server, which does not receive these options yet: {{keys}}."
 }

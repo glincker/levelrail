@@ -91,7 +91,6 @@ POST /api/v1/connection-profiles/import
 POST /api/v1/connection-profiles/trusted-instances
 POST /api/v1/connection-profiles/{id}/claim
 POST /api/v1/control-plane/rehydrate/plan
-POST /api/v1/control-plane/rehydrate/run
 POST /api/v1/costs/budgets
 POST /api/v1/databases/{name}/access/grants
 POST /api/v1/databases/{name}/access/temp

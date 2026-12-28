@@ -13,6 +13,7 @@ type reverseDNSInput struct {
 }
 
 func registerReverseDNSTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: e54522768e0c
 	addTool(server, &mcp.Tool{
 		Name:        "reverse_dns_check",
 		Description: "Reverse DNS of each server address compared with a mail host name. Read only.",

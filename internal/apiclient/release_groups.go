@@ -16,6 +16,16 @@ type ReleaseGroupStep struct {
 	Deployed string `json:"deployed_image,omitempty"`
 	Status   string `json:"status"`
 	Error    string `json:"error,omitempty"`
+	// Ref members carry the commit they were built from and what an approver reads.
+	Ref            string `json:"ref,omitempty"`
+	Commit         string `json:"commit_sha,omitempty"`
+	PreviousCommit string `json:"previous_commit_sha,omitempty"`
+	BuildID        string `json:"build_id,omitempty"`
+	AttemptID      string `json:"attempt_id,omitempty"`
+	Warnings       string `json:"warnings,omitempty"`
+	NeedsApproval  bool   `json:"needs_approval,omitempty"`
+	Approved       bool   `json:"approved,omitempty"`
+	ApprovalID     string `json:"approval_id,omitempty"`
 }
 
 // ReleaseGroupRun is one history row of a group.
@@ -37,6 +47,7 @@ type ReleaseGroup struct {
 }
 
 func releaseGroupPath(name string) string {
+	// ref: dd823762ffcb
 	return "/api/v1/release-groups/" + url.PathEscape(name)
 }
 
@@ -62,10 +73,22 @@ func (c *Client) ListReleaseGroupRuns(ctx context.Context, name string) ([]Relea
 	return getJSON[[]ReleaseGroupRun](ctx, c, releaseGroupPath(name)+"/runs")
 }
 
-// StartReleaseGroupRun deploys the given images, app by app.
-func (c *Client) StartReleaseGroupRun(ctx context.Context, name string, images map[string]string) (ReleaseGroupRun, error) {
+// StartReleaseGroupRun ships images and builds refs, app by app.
+func (c *Client) StartReleaseGroupRun(ctx context.Context, name string, images, refs map[string]string) (ReleaseGroupRun, error) {
 	var out ReleaseGroupRun
-	err := c.do(ctx, http.MethodPost, releaseGroupPath(name)+"/runs", map[string]any{"images": images}, &out)
+	err := c.do(ctx, http.MethodPost, releaseGroupPath(name)+"/runs", map[string]any{"images": images, "refs": refs}, &out)
+	return out, err
+}
+
+// GetReleaseGroupRun returns one run.
+func (c *Client) GetReleaseGroupRun(ctx context.Context, name, runID string) (ReleaseGroupRun, error) {
+	return getJSON[ReleaseGroupRun](ctx, c, releaseGroupPath(name)+"/runs/"+url.PathEscape(runID))
+}
+
+// CancelReleaseGroupRun stops a run that is building or waiting for approval.
+func (c *Client) CancelReleaseGroupRun(ctx context.Context, name, runID string) (ReleaseGroupRun, error) {
+	var out ReleaseGroupRun
+	err := c.do(ctx, http.MethodPost, releaseGroupPath(name)+"/runs/"+url.PathEscape(runID)+"/cancel", nil, &out)
 	return out, err
 }
 

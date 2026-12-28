@@ -54,6 +54,7 @@ type testGateRequest struct {
 }
 
 func renderTestPipeline(p appwizard.TestPlan, branch, dir string) string {
+	// ref: aaae1414a6b7
 	var b strings.Builder
 	b.WriteString("version: 1\nname: " + testGatePipeline + "\non:\n  push:\n    branches: [" + strconv.Quote(branch) + "]\n  pull_request: {}\n  manual: {}\n")
 	b.WriteString("jobs:\n  test:\n    image: " + p.Image + "\n    steps:\n      - run: |\n")

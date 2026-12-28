@@ -7,6 +7,7 @@ import (
 )
 
 func collectZFS(ctx context.Context, run poolRunner) []Pool {
+	// ref: 2b85c4528833
 	raw, err := run(ctx, "zpool", "list", "-H", "-p", "-o", "name,size,alloc,health")
 	if err != nil {
 		return []Pool{}

@@ -18,6 +18,7 @@ type loginExpiryStore interface {
 
 // engineExpiresLogins lists engines with no expiry of their own, where the sweeper blocks the login.
 func engineExpiresLogins(engine string) bool {
+	// ref: 63be228a1699
 	switch engine {
 	case store.EngineRedis, store.EngineValkey, store.EngineMongoDB:
 		return true

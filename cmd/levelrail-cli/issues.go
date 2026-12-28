@@ -9,6 +9,7 @@ import (
 )
 
 func printRepoIssue(w io.Writer, is apiclient.RepoIssue) {
+	// ref: 7a9c1019fc31
 	verb := "opened"
 	if is.Existing {
 		verb = "already open"

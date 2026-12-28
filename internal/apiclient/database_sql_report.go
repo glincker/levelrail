@@ -19,6 +19,7 @@ type SQLReport struct {
 }
 
 func sqlReportPath(database, schedule string) string {
+	// ref: 1d38a94240f4
 	return "/api/v1/databases/" + PathEscape(database) + "/sql-schedules/" + PathEscape(schedule) + "/report"
 }
 

@@ -10,6 +10,7 @@ import (
 )
 
 func nodesGPUSetupUsage(prog string) string {
+	// ref: 4f9b420d8bc1
 	return fmt.Sprintf(`Usage:
   %[1]s nodes gpu-setup <node> [--yes] [flags]
 

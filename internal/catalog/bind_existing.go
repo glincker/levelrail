@@ -16,6 +16,7 @@ const (
 
 // BindExisting drops the bundled database and writes values(field) into the variables it used to feed.
 func (b DatabaseBinding) BindExisting(body []byte, values func(field string) (string, bool)) ([]byte, error) {
+	// ref: ee278319c065
 	stripped, err := b.Strip(body, true)
 	if err != nil {
 		return nil, err

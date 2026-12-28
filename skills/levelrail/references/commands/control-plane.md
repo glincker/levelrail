@@ -11,6 +11,8 @@ Usage:
   levelrail-cli control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   levelrail-cli control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
   levelrail-cli control-plane rehydrate run --only-failed --yes  retry only what the last run failed or blocked
+  levelrail-cli control-plane rehydrate run --only-failed --item <id> --yes  retry only the named rows
+  levelrail-cli control-plane rehydrate run --cancel     start no further restore; the running ones finish
   levelrail-cli control-plane rehydrate status [flags]   the live or last DR report
   levelrail-cli control-plane gameday [--last | --history N] [flags]  timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets
   levelrail-cli control-plane runbook [flags]            a markdown recovery runbook built from this install's data
@@ -18,6 +20,9 @@ Usage:
 Run these after the control plane itself is restored. A run overwrites live
 databases and volumes, so it needs --yes. Backups older than
 APP_REHYDRATE_MAX_BACKUP_AGE block their resource unless --allow-stale is set.
+--skip <ids> leaves rows out. A volume that already holds files is blocked until
+--overwrite <ids|all> names it. Row ids are database/<name> and volume/<app>/<volume>.
+A run asks for your password (and authenticator code); agents cannot run one.
 gameday flags: --last shows the stored report and --history N the last N runs, both
 without running anything; the common flags
 (--token, --api-url, --profile, --json, --output, --query) apply to every subcommand.
@@ -33,6 +38,8 @@ Usage:
   levelrail-cli control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   levelrail-cli control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
   levelrail-cli control-plane rehydrate run --only-failed --yes  retry only what the last run failed or blocked
+  levelrail-cli control-plane rehydrate run --only-failed --item <id> --yes  retry only the named rows
+  levelrail-cli control-plane rehydrate run --cancel     start no further restore; the running ones finish
   levelrail-cli control-plane rehydrate status [flags]   the live or last DR report
   levelrail-cli control-plane gameday [--last | --history N] [flags]  timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets
   levelrail-cli control-plane runbook [flags]            a markdown recovery runbook built from this install's data
@@ -40,6 +47,9 @@ Usage:
 Run these after the control plane itself is restored. A run overwrites live
 databases and volumes, so it needs --yes. Backups older than
 APP_REHYDRATE_MAX_BACKUP_AGE block their resource unless --allow-stale is set.
+--skip <ids> leaves rows out. A volume that already holds files is blocked until
+--overwrite <ids|all> names it. Row ids are database/<name> and volume/<app>/<volume>.
+A run asks for your password (and authenticator code); agents cannot run one.
 gameday flags: --last shows the stored report and --history N the last N runs, both
 without running anything; the common flags
 (--token, --api-url, --profile, --json, --output, --query) apply to every subcommand.

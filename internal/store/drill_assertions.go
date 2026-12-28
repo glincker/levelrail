@@ -19,6 +19,7 @@ type DrillAssertion struct {
 
 // GetDrillAssertion returns the assertion, false when none is set.
 func (db *DB) GetDrillAssertion(ctx context.Context, database string) (DrillAssertion, bool, error) {
+	// ref: f30a7afcf8ad
 	a := DrillAssertion{Database: database}
 	err := db.QueryRowContext(ctx, `SELECT query, op, expected FROM drill_assertions WHERE database_name = ?`, database).Scan(&a.Query, &a.Op, &a.Expected)
 	if errors.Is(err, sql.ErrNoRows) {

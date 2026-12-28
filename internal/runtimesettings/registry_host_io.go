@@ -9,6 +9,7 @@ const (
 )
 
 func init() {
+	// ref: 9e6af2fd8ffd
 	registerHostPressureInt(KeyHostIODiskBusyWarn, "APP_HOST_IO_DISK_BUSY_WARN_PERCENT", "90", "Disk busy warning",
 		"Warn when the busiest disk averaged over the last 15 minutes was busy at least this percent of the time. 0 ignores the signal.", 0, 100)
 	registerHostPressureInt(KeyHostIODiskLatencyWarn, "APP_HOST_IO_DISK_LATENCY_WARN_MS", "100", "Disk latency warning",

@@ -9,6 +9,7 @@ import (
 
 // PatchSafetyEnabled reports whether a server backs its databases up before a patch run.
 func (db *DB) PatchSafetyEnabled(ctx context.Context, nodeID string) (bool, error) {
+	// ref: e6c69daebdce
 	var one int
 	err := db.QueryRowContext(ctx, `SELECT 1 FROM node_patch_safety WHERE node_id = ?`, nodeID).Scan(&one)
 	if errors.Is(err, sql.ErrNoRows) {

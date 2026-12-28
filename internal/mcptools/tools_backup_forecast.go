@@ -14,6 +14,7 @@ type backupForecastInput struct {
 }
 
 func registerBackupForecastTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: c87369c569b9
 	addTool(server, &mcp.Tool{
 		Name:        "forecast_backup_storage",
 		Description: "Backup target size, growth and estimated monthly price.",

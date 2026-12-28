@@ -33,6 +33,7 @@ type logPatternState struct {
 
 // WithLogPatterns enables new error pattern detection after deploys.
 func WithLogPatterns(s LogPatternStore) Option {
+	// ref: c96a58176c4c
 	return func(rt *Router) { rt.logPatterns = &logPatternState{store: s} }
 }
 

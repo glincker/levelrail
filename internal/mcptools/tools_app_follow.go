@@ -13,6 +13,7 @@ type appFollowInput struct {
 }
 
 func registerAppFollowTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 14d68074d1f3
 	for _, t := range []struct {
 		name, description string
 		follow            bool

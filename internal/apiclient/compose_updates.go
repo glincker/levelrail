@@ -47,6 +47,7 @@ type ComposeUpdatesApplied struct {
 }
 
 func composeUpdatesPath(name string) string {
+	// ref: 6935b0ed7cf6
 	return "/api/v1/apps/" + PathEscape(name) + "/compose/updates"
 }
 

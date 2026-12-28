@@ -15,6 +15,7 @@ import (
 
 // SplitImage separates "repo:tag@digest" keeping the repository as written.
 func SplitImage(image string) (repo, tag, digest string) {
+	// ref: c370a460037d
 	repo, digest, _ = strings.Cut(image, "@")
 	if i := strings.LastIndex(repo, ":"); i > strings.LastIndex(repo, "/") {
 		repo, tag = repo[:i], repo[i+1:]

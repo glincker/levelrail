@@ -67,6 +67,7 @@ type Service struct {
 
 // NewID returns a random identifier for a source or version.
 func NewID(prefix string) (string, error) {
+	// ref: 20ec2d38de30
 	raw := make([]byte, 12)
 	if _, err := rand.Read(raw); err != nil {
 		return "", fmt.Errorf("deviceconfig: id: %w", err)

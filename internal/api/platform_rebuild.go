@@ -30,6 +30,7 @@ const (
 
 // decidePlatformFix is the pure rule: only source builds can be rebuilt for a CPU type.
 func decidePlatformFix(source bool, arch, blocked string) (bool, string) {
+	// ref: 477dc5d5ad21
 	switch {
 	case !source:
 		return false, platformFixPrebuilt

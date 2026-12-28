@@ -27,6 +27,7 @@ const (
 
 // WithHostActions lets the router change the server it runs on. Without it every change is refused.
 func WithHostActions(h hostactions.Host) Option {
+	// ref: b1002818abdb
 	return func(rt *Router) { rt.sec.actions = h }
 }
 

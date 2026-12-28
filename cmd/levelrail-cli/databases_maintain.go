@@ -13,6 +13,7 @@ import (
 const maintainPollInterval = 2 * time.Second
 
 func splitTableName(s string) (schema, table string) {
+	// ref: e029a61cff2d
 	if schema, table, ok := strings.Cut(s, "."); ok {
 		return schema, table
 	}

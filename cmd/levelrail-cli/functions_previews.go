@@ -8,6 +8,7 @@ import (
 )
 
 func functionsPreviewsUsage(prog string) string {
+	// ref: 05716f6c3609
 	return fmt.Sprintf(`Usage:
   %[1]s functions previews <name> [flags]
 

@@ -12,6 +12,7 @@ import (
 
 // runComposeSet lists stack service sizes, or overrides one so it survives redeploys.
 func runComposeSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: ae27836ffd08
 	var service string
 	var memoryMB, replicas int
 	var cpus float64

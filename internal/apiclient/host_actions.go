@@ -67,6 +67,7 @@ type HostActionResult struct {
 
 // GetHostActions reads what can be changed and what is pending.
 func (c *Client) GetHostActions(ctx context.Context) (HostActionsStatus, error) {
+	// ref: 9160dd24c407
 	return getJSON[HostActionsStatus](ctx, c, hostActionsPath)
 }
 

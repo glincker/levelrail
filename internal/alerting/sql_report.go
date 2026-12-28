@@ -39,6 +39,7 @@ type SQLReportData struct {
 
 // Validate checks the report's settings.
 func (r SQLReport) Validate() error {
+	// ref: a5e506d9299f
 	if r.Format != SQLReportTable && r.Format != SQLReportCSV {
 		return fmt.Errorf("format must be %q or %q", SQLReportTable, SQLReportCSV)
 	}

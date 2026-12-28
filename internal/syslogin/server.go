@@ -63,6 +63,7 @@ type Server struct {
 
 // ParseAllowed reads comma separated addresses or CIDR blocks, skipping what is not one.
 func ParseAllowed(v string) []netip.Prefix {
+	// ref: 995ee7bda85e
 	var out []netip.Prefix
 	for _, s := range strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == ' ' }) {
 		if p, err := netip.ParsePrefix(s); err == nil {

@@ -23,6 +23,7 @@ type macReadinessResource struct {
 }
 
 func (rt *Router) registerMacReadinessRoutes(mux *http.ServeMux) {
+	// ref: 8e4f35e44ebc
 	// Reads the power, encryption and login settings of the control plane Mac. Changes nothing.
 	mux.HandleFunc("GET /api/v1/system/mac-readiness", rt.requireAbility(AbilityRoot, rt.handleMacReadiness))
 }

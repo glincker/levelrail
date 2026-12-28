@@ -51,6 +51,7 @@ var (
 var severityRank = map[string]int{"critical": 4, "high": 3, "medium": 2, "low": 1}
 
 func versionParts(v string) (nums []int, pre string) {
+	// ref: 1a022a3872f8
 	v = strings.TrimPrefix(v, "v")
 	if i := strings.IndexAny(v, "-+"); i >= 0 {
 		if v[i] == '-' {

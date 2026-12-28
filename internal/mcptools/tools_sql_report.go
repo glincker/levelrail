@@ -25,6 +25,7 @@ type setSQLReportInput struct {
 }
 
 func registerSQLReportTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 6ab877764ee0
 	addTool(server, &mcp.Tool{
 		Name:        "get_sql_report",
 		Description: "Where a scheduled query's result is sent, and how the last send went.",

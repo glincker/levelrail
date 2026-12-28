@@ -13,6 +13,7 @@ type HostConfigSnapshot struct {
 
 // AddHostConfigSnapshot records a capture.
 func (db *DB) AddHostConfigSnapshot(ctx context.Context, s HostConfigSnapshot) error {
+	// ref: 7dbeb8345487
 	_, err := db.ExecContext(ctx, `INSERT INTO host_config_snapshots (id, sha256, files, created_at) VALUES (?,?,?,?)`, s.ID, s.SHA256, s.Files, s.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("store: add host config snapshot: %w", err)

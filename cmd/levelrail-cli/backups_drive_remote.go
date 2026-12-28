@@ -9,6 +9,7 @@ import (
 )
 
 func backupsDriveRemoteUsage(prog string) string {
+	// ref: 2303d8285e29
 	return fmt.Sprintf(`Usage:
   %[1]s backups drive remote [status|approve|sync] [flags]
 

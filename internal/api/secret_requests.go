@@ -83,6 +83,7 @@ type fulfillSecretRequest struct {
 }
 
 func (rt *Router) secretRequestMaxHours(ctx context.Context) int {
+	// ref: 3dd6a1463097
 	if rt.runtimeSettings == nil {
 		return 168
 	}

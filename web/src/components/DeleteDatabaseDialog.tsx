@@ -76,7 +76,9 @@ export function DeleteDatabaseDialog({
       open={open}
       onOpenChange={handleOpenChange}
       title={t('delete.title', { name })}
-      description={t('delete.description')}
+      description={t(
+        deleteData ? 'delete.descriptionWithData' : 'delete.description',
+      )}
       consequences={[t('delete.typedHint')]}
       requireTyped={name}
       tone="destructive"

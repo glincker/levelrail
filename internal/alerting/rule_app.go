@@ -8,7 +8,7 @@ func (r Rule) App() string {
 	if r.Subject != "" {
 		return r.Subject
 	}
-	if IsPlatformKind(r.Kind) || r.ResourceID == DefaultRuleResource {
+	if IsPlatformKind(r.Kind) || r.ResourceID == DefaultRuleResource || r.ResourceID == LogScopeResource {
 		return ""
 	}
 	return strings.TrimPrefix(r.ResourceID, "service:")

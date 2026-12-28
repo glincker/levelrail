@@ -8,6 +8,7 @@ import (
 
 // runNodesGPUMetrics implements "nodes gpu-metrics".
 func runNodesGPUMetrics(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 1e9b5493e238
 	const label = "nodes gpu-metrics"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {

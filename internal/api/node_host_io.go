@@ -31,6 +31,7 @@ type hostIOResource struct {
 }
 
 func (rt *Router) registerHostIORoutes(mux *http.ServeMux) {
+	// ref: a73ea7c276bb
 	// Disk and network interface health of one server, with warnings against the host.io_* settings.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/host-io", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeHostIO))
 }

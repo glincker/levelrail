@@ -83,6 +83,7 @@ type SqliteSource struct {
 
 // ValidateSqliteFile rejects a path that is empty or leaves the volume.
 func ValidateSqliteFile(rel string) error {
+	// ref: 7ea3dc21d9ed
 	clean := path.Clean(rel)
 	if strings.TrimSpace(rel) == "" || path.IsAbs(rel) || clean == ".." || strings.HasPrefix(clean, "../") || strings.ContainsAny(rel, "\n\x00") {
 		return errors.New("path must be a file inside the volume")

@@ -28,6 +28,13 @@ type fakeAPI struct {
 	calls    []string
 	actErr   error
 	logLines []LogLine
+	diag     Diagnosis
+	diagErr  error
+}
+
+func (f *fakeAPI) Diagnose(_ context.Context, app, id string) (Diagnosis, error) {
+	_ = f.record("diagnose " + app + " " + id)
+	return f.diag, f.diagErr
 }
 
 func (f *fakeAPI) Fast(context.Context) Fast { return f.fast }

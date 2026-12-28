@@ -36,6 +36,7 @@ var (
 
 // maskCommand hides values that look like credentials in a start command.
 func maskCommand(s string) string {
+	// ref: 71cce02b1fce
 	s = urlCredRe.ReplaceAllString(s, "${1}***@")
 	return secretFlagRe.ReplaceAllString(s, "${1}***")
 }

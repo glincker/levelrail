@@ -15,6 +15,7 @@ type deployCalendarInput struct {
 }
 
 func registerDeployCalendarTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 152dfe372919
 	addTool(server, &mcp.Tool{
 		Name:        "get_deploy_calendar",
 		Description: "Releases, scheduled deploys and freeze windows in a date range.",

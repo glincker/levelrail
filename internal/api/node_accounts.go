@@ -18,6 +18,7 @@ const (
 
 // WithServerAccounts enables login review and removal on this host.
 func WithServerAccounts(a *hostactions.Accounts) Option {
+	// ref: 645f0eb5530e
 	return func(rt *Router) { rt.serverAccounts = a }
 }
 

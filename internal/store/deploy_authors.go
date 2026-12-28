@@ -9,6 +9,7 @@ import (
 
 // CommitterNotifyEnabled reports whether app mails the pusher of a failed deploy.
 func (db *DB) CommitterNotifyEnabled(ctx context.Context, app string) (bool, error) {
+	// ref: b334ba4cd4a0
 	var on int
 	err := db.QueryRowContext(ctx, `SELECT enabled FROM committer_notify WHERE app_name = ?`, app).Scan(&on)
 	if errors.Is(err, sql.ErrNoRows) {

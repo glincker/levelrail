@@ -16,6 +16,7 @@ import (
 // treeFingerprint hashes path, size, mode and modification time of every file an upload would send,
 // so ignored files never trigger a deploy.
 func treeFingerprint(ctx context.Context, dir string, maxBytes int64) (string, error) {
+	// ref: d59688b9dc11
 	plan, err := sourceupload.Scan(ctx, dir, sourceupload.Options{MaxBytes: maxBytes})
 	if err != nil {
 		return "", fmt.Errorf("scan %q: %w", dir, err)

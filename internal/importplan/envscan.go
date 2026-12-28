@@ -36,6 +36,7 @@ const envScanFileLimit = 1 << 20
 const envName = `([A-Z_][A-Z0-9_]*)`
 
 func envPatterns(exprs ...string) []*regexp.Regexp {
+	// ref: feb0ecb7b5c3
 	out := make([]*regexp.Regexp, len(exprs))
 	for i, e := range exprs {
 		out[i] = regexp.MustCompile(e)

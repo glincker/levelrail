@@ -19,7 +19,11 @@ func main() {
 	// Piped stdin or stdout implies CI mode; run() only sees env so tests stay deterministic.
 	forceCI = !isTerminal(os.Stdin) || !isTerminal(os.Stdout)
 	restoreConsole := enableConsoleANSI(os.Stdout, os.Stderr)
-	finishHint := startUpdateHint(prog, os.Args[1:], os.Stderr, os.LookupEnv)
+	// The hint is for a person, so a redirected stderr never gets it.
+	finishHint := func() {}
+	if isTerminal(os.Stderr) {
+		finishHint = startUpdateHint(prog, os.Args[1:], os.Stderr, os.LookupEnv)
+	}
 	args, noPager := extractNoPagerFlag(os.Args[1:])
 	out, stopPager := startPager(prog, args, noPager, os.Stdout, os.LookupEnv)
 	code := run(prog, args, out, os.Stderr, os.LookupEnv)
@@ -111,6 +115,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	args = expandUserAlias(prog, args)
+	lookupEnv = localProfileLookup(prog, args, lookupEnv)
 	syncServerBetaFeatures(prog, args, lookupEnv)
 	if rejectDisabledExperimental(prog, args, stderr) {
 		return exitUsage
@@ -174,6 +179,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runOpen(prog, args[1:], stdout, stderr, lookupEnv)
 	case "login":
 		return runLogin(prog, args[1:], stdout, stderr, lookupEnv)
+	case "connect":
+		return runConnectServer(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "backup":
 		return runBackupAlias(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore":

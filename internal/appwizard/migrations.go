@@ -16,6 +16,7 @@ type Migration struct {
 // SuggestMigration proposes the schema migration command of the app in dir.
 // It returns nil when nothing is certain or the app already migrates on start.
 func SuggestMigration(paths []string, read func(p string) (string, bool), dir string) *Migration {
+	// ref: c3812be7dee3
 	prefix := strings.Trim(dir, "/")
 	if prefix != "" {
 		prefix += "/"

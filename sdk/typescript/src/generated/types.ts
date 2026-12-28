@@ -12,6 +12,7 @@ export interface Schemas {
   "AppListSleep": { "idle_minutes": number; "since"?: string; "sleeping": boolean };
   "AppListSummary": { "db_size_bytes"?: number; "jobs"?: number; "last_deploy_at"?: string; "last_run_at"?: string; "last_run_status"?: string; "next_run_at"?: string; "ready"?: string; "replicas"?: number; "restarts"?: number; "restarts_increasing"?: boolean; "rollout"?: string };
   "AppRemovalPlan": { "app": string; "encrypted_checked": boolean; "groups": Array<Schemas["RemovalGroup"]>; "note": string; "used_by": Array<Schemas["RemovalReference"]>; "used_by_hidden": number; "used_by_incomplete"?: boolean };
+  "AppResource": { "affinity"?: Schemas["Affinity"]; "app_id"?: string; "app_kind"?: string; "auto_domain"?: string; "auto_placed"?: boolean; "bind_address": string; "bind_mounts"?: Array<Schemas["AppBindMountResource"]>; "command"?: Array<string>; "database_attachment"?: Schemas["AppDatabaseResource"]; "database_env"?: { [key: string]: Schemas["AppDatabaseEnvRef"] }; "depends_on"?: Array<string>; "deploy_attempt_id"?: string; "dns"?: Schemas["DomainDNSResult"]; "dns_names"?: Array<string>; "domains"?: Array<string>; "egress"?: Schemas["ServiceEgressPolicy"]; "env"?: { [key: string]: string }; "env_dirty": boolean; "env_meta"?: { [key: string]: Schemas["Meta"] }; "env_version"?: number; "environment_id"?: string; "health"?: Schemas["ServiceHealth"]; "hooks"?: Schemas["ServiceHooks"]; "host_port"?: number; "icon"?: string; "image": string; "image_digest"?: string; "is_trial"?: boolean; "kind_source"?: string; "labels"?: { [key: string]: string }; "log_drain"?: Schemas["LogDrain"]; "name": string; "next_cache"?: string; "next_image_cache"?: string; "node_id"?: string; "node_is_local"?: boolean; "node_name"?: string; "node_offline"?: boolean; "port": number; "preview_env_overrides"?: { [key: string]: string }; "project_id"?: string; "published_ports"?: Array<Schemas["PublishedPort"]>; "pull_policy"?: string; "registry_credential"?: string; "replica_nodes"?: Array<string>; "replicas": number; "require_ref_warnings"?: Array<string>; "resources"?: Schemas["ServiceResources"]; "resources_applied_live"?: boolean; "secret_env"?: Array<string>; "secrets"?: { [key: string]: string }; "secrets_write_only"?: boolean; "storage_target_id"?: string; "strategy": string; "suspended": boolean; "tags"?: Array<string>; "target"?: Schemas["AppTarget"]; "template_id"?: string; "tolerations"?: Array<Schemas["Toleration"]>; "vault_env"?: { [key: string]: Schemas["AppVaultEnvRef"] }; "volumes"?: Array<Schemas["AppVolumeResource"]>; "workload"?: string };
   "AppStatusSummary": { "cause"?: string; "fix"?: string; "fix_target"?: string; "hint"?: string; "label": string; "message"?: string; "reason"?: string; "variant": string };
   "AppTarget": { "cluster": string; "kind": string; "namespace"?: string };
   "AppVaultEnvRef": { "conn"?: string; "key": string; "path": string; "version"?: number };
@@ -20,10 +21,14 @@ export interface Schemas {
   "CardMeta": { "description"?: string; "theme_color"?: string; "title"?: string };
   "CertPayloadResource": { "days_left": number; "domain": string; "failure_kind": string; "issuer"?: string; "not_after": string };
   "Change": { "actor": string; "at": string; "detail"?: string; "keys"?: Array<string>; "kind": string; "likely_cause"?: boolean; "new_error_types"?: number; "ref"?: string; "title": string };
+  "ClientConnectCertificate": { "fingerprint_sha256"?: string; "not_after"?: string; "state": string };
+  "ClientConnectInfoResponse": { "certificate": Schemas["ClientConnectCertificate"]; "command": string; "fingerprint": string; "instance_id": string; "name": string; "short_name": string; "url": string; "url_configured": boolean; "version": string };
   "Condition": { "LastTransitionTime": string; "Message": string; "Reason": string; "Status": string; "Type": string };
+  "ConfirmSameInstanceRequest": { "confirm": string };
   "Counts": { "critical": number; "high": number; "low": number; "medium": number; "unknown": number };
   "CreateTokenRequest": { "abilities": Array<string>; "agent"?: Schemas["AgentIdentity"]; "allow_changes"?: boolean; "allowed_networks"?: Array<string>; "expires_in_days"?: number; "name": string; "no_expiry"?: boolean; "project_id"?: string; "stack"?: string; "stack_verbs"?: Array<string>; "team_id"?: string; "team_role"?: string; "ttl"?: string };
   "DatabaseListResource": { "auth"?: string; "auto_placed"?: boolean; "backup_paused"?: boolean; "backup_retain"?: number; "backup_retain_days"?: number; "backup_schedule"?: string; "backup_skip_reason"?: string; "backup_skipped_at"?: string; "backup_target_id"?: string; "backup_timezone"?: string; "confirm_volume"?: string; "engine": string; "existing_volume"?: string; "external"?: Schemas["ExternalDatabaseResource"]; "instance_id"?: string; "managed_by_stack"?: string; "name": string; "node_id"?: string; "node_is_local"?: boolean; "node_name"?: string; "pooler_enabled"?: boolean; "pooler_max_client_conn"?: number; "pooler_pool_size"?: number; "project_id"?: string; "provision_reason"?: string; "provision_state"?: string; "public_bind_address"?: string; "public_port"?: number; "publicly_accessible"?: boolean; "resources"?: Schemas["ServiceResources"]; "resources_applied_live"?: boolean; "sleeping"?: boolean; "status": Schemas["AppStatusSummary"]; "suspended"?: boolean; "tags"?: Array<string>; "tls"?: string; "tls_enabled"?: boolean; "version": string; "version_resolution"?: Schemas["VersionResolution"] };
+  "DatabaseResource": { "auth"?: string; "auto_placed"?: boolean; "backup_paused"?: boolean; "backup_retain"?: number; "backup_retain_days"?: number; "backup_schedule"?: string; "backup_skip_reason"?: string; "backup_skipped_at"?: string; "backup_target_id"?: string; "backup_timezone"?: string; "confirm_volume"?: string; "engine": string; "existing_volume"?: string; "instance_id"?: string; "managed_by_stack"?: string; "name": string; "node_id"?: string; "node_is_local"?: boolean; "node_name"?: string; "pooler_enabled"?: boolean; "pooler_max_client_conn"?: number; "pooler_pool_size"?: number; "project_id"?: string; "provision_reason"?: string; "provision_state"?: string; "public_bind_address"?: string; "public_port"?: number; "publicly_accessible"?: boolean; "resources"?: Schemas["ServiceResources"]; "resources_applied_live"?: boolean; "sleeping"?: boolean; "suspended"?: boolean; "tls"?: string; "tls_enabled"?: boolean; "version": string; "version_resolution"?: Schemas["VersionResolution"] };
   "DeployExitResource": { "captured_at": string; "container": string; "deploy_id"?: string; "exit_code": number; "finished_at"?: string; "lines": Array<Schemas["FailureContextLine"]>; "message": string; "oom_killed"?: boolean; "reason": string; "started_at"?: string };
   "DeployPause": { "cause": string; "hold_seconds"?: number; "last_start_seconds"?: number };
   "DeployProvenanceResource": { "builder"?: string; "commit"?: string; "match"?: boolean; "source_uri"?: string };
@@ -44,6 +49,7 @@ export interface Schemas {
   "FailureContextLine": { "level"?: string; "message": string; "stream": string; "timestamp": string };
   "Fix": { "code": string; "hint": string; "kind": string; "match": string; "target"?: string };
   "InboxItemResource": { "app"?: string; "at": string; "cert"?: Schemas["CertPayloadResource"]; "changes"?: Schemas["Result"]; "changes_omitted"?: boolean; "channel_id"?: string; "cursor": string; "detail"?: string; "error"?: string; "event": string; "id": string; "next_cursor"?: string; "node"?: string; "outcome": string; "read": boolean; "repeat_ids"?: Array<string>; "repeats"?: number; "resolved": boolean; "resource_id"?: string; "rule_id": string; "rule_kind": string; "rule_name": string; "runbook"?: string; "severity"?: string; "silence_id"?: string };
+  "InboxPrefsResource": { "digest_channel_id": string; "digest_enabled": boolean; "digest_hour": number; "last_digest_at"?: string; "min_severity": string; "muted_apps": Array<string> };
   "InstanceResource": { "fingerprint": string; "instance_id": string; "name": string; "short_name": string; "version": string };
   "LabelTerm": { "key": string; "op": string; "values"?: Array<string> };
   "LogDrain": { "enabled": boolean; "header_name"?: string; "index"?: string; "target": string; "type": string; "username"?: string };
@@ -86,7 +92,9 @@ export interface Schemas {
 
 export interface OperationTypes {
   handleListApps: { response: Array<Schemas["AppListResource"]> };
+  handleCreateApp: { body: Schemas["AppResource"] };
   handleGetApp: { response: Schemas["AppWithRequests"] };
+  handleUpdateApp: { body: Schemas["AppResource"] };
   handleDeployHistory: { response: Array<Schemas["Condition"]> };
   handleTriggerDeploy: { body: Schemas["DeployTriggerRequest"] };
   handleRollbackToDeploy: { body: Schemas["DeployTriggerRequest"] };
@@ -95,12 +103,16 @@ export interface OperationTypes {
   handleDeviceAuthToken: { body: Schemas["DeviceTokenRequest"] };
   handleCreateToken: { body: Schemas["CreateTokenRequest"] };
   handleWhoami: { response: Schemas["WhoamiResponse"] };
+  handleClientConnectInfo: { response: Schemas["ClientConnectInfoResponse"] };
   handleListDatabases: { response: Array<Schemas["DatabaseListResource"]> };
+  handleCreateDatabase: { body: Schemas["DatabaseResource"] };
   handleGetDatabase: { response: Schemas["DatabaseListResource"] };
   handleListFailedDeploys: { response: Array<Schemas["FailedDeployResource"]> };
   handleListDomains: { response: Array<Schemas["DomainResource"]> };
   handleListInbox: { response: Array<Schemas["InboxItemResource"]> };
+  handlePutInboxPrefs: { body: Schemas["InboxPrefsResource"] };
   handleInstance: { response: Schemas["InstanceResource"] };
+  handleConfirmSameInstance: { body: Schemas["ConfirmSameInstanceRequest"] };
   handleListNodes: { response: Array<Schemas["NodeResource"]> };
   handleGetNode: { response: Schemas["NodeResource"] };
   handleSystemStatus: { response: Schemas["SystemStatusResponse"] };

@@ -314,6 +314,14 @@ function RuntimeOptionsForm({
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {resource.not_applied?.length ? (
+          <Alert>
+            <TriangleAlertGlassIcon className="size-4" />
+            <AlertDescription>
+              {t('notApplied', { keys: resource.not_applied.join(', ') })}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <div className="grid gap-4 md:grid-cols-2">
           {field(
             'tmpfs',

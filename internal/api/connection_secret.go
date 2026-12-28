@@ -15,6 +15,7 @@ const connectionSecretKey = "config"
 var errNotConnected = errors.New("not connected, connect it first")
 
 func loadConnection[T any](ctx context.Context, rt *Router, service string) (T, error) {
+	// ref: 7272b7cd59ee
 	var cfg T
 	if rt.secrets == nil {
 		return cfg, errNotConnected

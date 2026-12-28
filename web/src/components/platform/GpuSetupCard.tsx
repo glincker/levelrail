@@ -78,3 +78,5 @@ export function GpuSetupCard({ nodeId }: { nodeId: string }) {
     </Card>
   )
 }
+
+// ref: f7a8d18f18d1

@@ -354,6 +354,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/release-groups/{name}", rt.requireAbility(AbilityDeploy, rt.handleDeleteReleaseGroup))
 	mux.HandleFunc("GET /api/v1/release-groups/{name}/runs", rt.requireAbility(AbilityRead, rt.handleListReleaseGroupRuns))
 	mux.HandleFunc("POST /api/v1/release-groups/{name}/runs", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleStartReleaseGroupRun)))
+	mux.HandleFunc("GET /api/v1/release-groups/{name}/runs/{id}", rt.requireAbility(AbilityRead, rt.handleGetReleaseGroupRun))
+	mux.HandleFunc("POST /api/v1/release-groups/{name}/runs/{id}/cancel", rt.requireAbility(AbilityDeploy, rt.handleCancelReleaseGroupRun))
 	mux.HandleFunc("POST /api/v1/release-groups/{name}/runs/{id}/rollback", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleRollbackReleaseGroupRun)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/auto-promote", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAutoPromote))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/auto-promote", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutAutoPromote))

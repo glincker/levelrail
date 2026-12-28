@@ -8,6 +8,7 @@ const (
 
 // hostCauses add to whatever the app's own signals say, so they never replace the crash fallback.
 func hostCauses(in Input) []Cause {
+	// ref: 9d453480472c
 	var out []Cause
 	if f := in.Facts.KernelFault; f != "" && in.Facts.HasExit {
 		out = append(out, Cause{

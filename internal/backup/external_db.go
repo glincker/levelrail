@@ -82,6 +82,7 @@ type externalArm struct {
 }
 
 func (e *ExternalDBRunner) now() time.Time {
+	// ref: 1bc884ed4c4b
 	if e.Now != nil {
 		return e.Now()
 	}

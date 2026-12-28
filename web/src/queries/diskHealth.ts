@@ -51,3 +51,5 @@ export function useStartSelfTest(nodeId: string) {
     invalidate: [['disk-health', nodeId]],
   })
 }
+
+// ref: 6fcb53a0f4e2

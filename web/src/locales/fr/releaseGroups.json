@@ -10,10 +10,41 @@
   "cancel": "Annuler",
   "delete": "Supprimer",
   "deploy": "Déployer",
-  "image": "Image pour {{app}} (laisser vide pour ignorer)",
+  "image": "Image pour {{app}}",
   "start": "Démarrer",
   "history": "Historique",
   "rollback": "Rollback",
   "never": "Jamais exécuté",
-  "noApps": "Plus aucune application"
+  "noApps": "Plus aucune application",
+  "source": "Source de {{app}}",
+  "sourceImage": "Image",
+  "sourceRef": "Réf Git",
+  "ref": "Réf Git pour {{app}}",
+  "skip": "Laisser vide pour ignorer",
+  "logs": "Journaux",
+  "waiting": "En attente d’approbation. Rien n’est encore déployé.",
+  "approved": "Approuvé",
+  "needsApproval": "Approbation requise",
+  "openApprovals": "Ouvrir les approbations",
+  "cancelRun": "Annuler l’exécution",
+  "run": {
+    "building": "Compilation",
+    "waiting_approval": "En attente d’approbation",
+    "running": "Déploiement",
+    "succeeded": "Terminé",
+    "rolled_back": "Restauré",
+    "failed": "Échec",
+    "cancelled": "Annulé",
+    "expired": "Expiré"
+  },
+  "step": {
+    "pending": "En attente",
+    "building": "Compilation",
+    "built": "Compilé",
+    "deploying": "Déploiement",
+    "healthy": "Sain",
+    "failed": "Échec",
+    "skipped": "Ignoré",
+    "rolled_back": "Restauré"
+  }
 }

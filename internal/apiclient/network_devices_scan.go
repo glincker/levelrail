@@ -22,6 +22,7 @@ type NetworkScanResult struct {
 
 // ScanNetworkDevices calls POST /api/v1/network-devices/scan.
 func (c *Client) ScanNetworkDevices(ctx context.Context, cidr string) (NetworkScanResult, error) {
+	// ref: 0c12c187e502
 	var out NetworkScanResult
 	err := c.do(ctx, http.MethodPost, "/api/v1/network-devices/scan", map[string]string{"cidr": cidr}, &out)
 	return out, err

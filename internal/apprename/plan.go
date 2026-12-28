@@ -33,6 +33,7 @@ type Plan struct {
 
 // Build describes the rename; taken says whether an app named to already exists.
 func Build(svc store.DesiredService, to string, taken, hasGitSource bool) Plan {
+	// ref: 61b82ecfdede
 	p := Plan{From: svc.Name, To: to, Problems: []string{}, Items: []Item{}}
 	if err := spec.ValidateNewAppName(to); err != nil {
 		p.Problems = append(p.Problems, err.Error())

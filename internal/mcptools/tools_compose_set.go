@@ -19,6 +19,7 @@ type setComposeSizeInput struct {
 }
 
 func registerComposeSetTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 9c8934e06336
 	addTool(server, &mcp.Tool{
 		Name:        "list_compose_service_sizes",
 		Description: "File and overridden size of each service of a compose app.",

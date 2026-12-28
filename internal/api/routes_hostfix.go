@@ -3,6 +3,7 @@ package api
 import "net/http"
 
 func (rt *Router) registerHostFixRoutes(mux *http.ServeMux) {
+	// ref: 41d34bc3cdb9
 	// Previews who owns a volume's files and who the app runs as.
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/owner", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleVolumeOwnerPreview))
 	// Stops the app, changes the volume owner and starts it again.

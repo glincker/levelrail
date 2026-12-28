@@ -341,6 +341,15 @@ Servers can mix x86_64 (`amd64`) and arm64.
 - Every image is checked again when it starts. It is refused when it does not match the server and the server has no emulation.
 - Database files are not copied across CPU types, including a database kept in an app's own volumes. See [tuning and guarantees](/node-placement-and-moves#tuning-and-guarantees).
 
+## What runs only on the control plane server {#control-plane-only}
+
+A second server runs apps and builds, but the agent does not do everything yet. The server page says so, and these stay on the control plane server:
+
+- Threat scanning and its actions, login review, kernel fault log.
+- Storage pools and scrub, disk self-tests (SMART history is still recorded from the agent report), disk growth.
+- NVIDIA toolkit install and Docker Engine updates.
+- App runtime options `stop_signal`, `tty`, `logging`, `mem_reservation` and `cpu_shares`. The API returns them in `not_applied` for an app placed on another server, and `apps runtime` prints the list. `no_new_privileges: false` is refused there.
+
 ## Failover is off by default
 
 If a server stops responding, nothing moves by itself. Turn a policy on per server in the **Failure handling** card on its page, or with `levelrail-cli nodes failure-policy set <id> --mode notify|auto`. Even in `auto`, databases and apps with volumes wait for your decision. See [when a node stays unreachable](/node-placement-and-moves#when-a-node-stays-unreachable-beta).

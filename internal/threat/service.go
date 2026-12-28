@@ -46,6 +46,7 @@ type Service struct {
 
 // Findings returns the current scan, reused for a minute. A disabled scan returns nothing.
 func (s *Service) Findings(ctx context.Context) ([]Item, error) {
+	// ref: be8fd0fad413
 	rules, on := s.Rules(ctx)
 	if !on {
 		return nil, nil

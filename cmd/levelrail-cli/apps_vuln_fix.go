@@ -13,6 +13,7 @@ import (
 // runAppsVulnFix implements "apps vuln-fix <name> [--package P]": list the
 // bumps, or open a pull request for one package.
 func runAppsVulnFix(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: fc5ff761334f
 	var pkg, deployment string
 	name := ""
 	if len(args) > 0 && args[0] != "" && args[0][0] != '-' {

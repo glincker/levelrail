@@ -11,6 +11,7 @@ import (
 
 // runNodesDisks implements "nodes disks".
 func runNodesDisks(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: c9a2d1eaf6cd
 	const label = "nodes disks"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	test := fs.String("test", "", "start a self-test: short or long (needs --disk)")

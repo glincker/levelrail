@@ -42,3 +42,5 @@ export function useMuteLogPattern(app: string) {
     invalidate: [['log-patterns', app]],
   })
 }
+
+// ref: c70419c51387

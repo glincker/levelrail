@@ -47,6 +47,7 @@ type externalPayload struct {
 // ParseExternal reads a JSON body (generic or Alertmanager shaped), with query parameters filling gaps
 // so a cron job can post with no body at all.
 func ParseExternal(body []byte, query url.Values, fallbackSeverity string) ([]ExternalSignal, error) {
+	// ref: b99f5f12f6d0
 	var p externalPayload
 	if len(strings.TrimSpace(string(body))) > 0 {
 		if err := json.Unmarshal(body, &p); err != nil {

@@ -12,6 +12,7 @@ type AccountUndo struct {
 
 // SeeAccountSubjects records new accounts and keys and returns when each was first seen.
 func (db *DB) SeeAccountSubjects(ctx context.Context, nodeID string, subjects []string, now string) (map[string]string, error) {
+	// ref: 7d6ea85edd61
 	for _, s := range subjects {
 		if _, err := db.ExecContext(ctx, `INSERT OR IGNORE INTO node_account_seen (node_id, subject, first_seen) VALUES (?,?,?)`, nodeID, s, now); err != nil {
 			return nil, fmt.Errorf("store: record account subject: %w", err)

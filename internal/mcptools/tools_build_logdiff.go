@@ -14,6 +14,7 @@ type diffBuildLogInput struct {
 }
 
 func registerBuildLogDiffTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 0e4de625add7
 	addTool(server, &mcp.Tool{
 		Name:        "diff_build_log",
 		Description: "Compare a build log with the last good build: first divergent stage and line, new errors and warnings, changed package versions.",

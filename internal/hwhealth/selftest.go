@@ -21,6 +21,7 @@ type selfTestLog struct {
 
 // parseSelfTestLog returns "type: result" for the newest test.
 func parseSelfTestLog(raw []byte) string {
+	// ref: 6aeb5c9c0cc1
 	var l selfTestLog
 	if err := json.Unmarshal(raw, &l); err != nil {
 		return ""

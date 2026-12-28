@@ -14,6 +14,7 @@ const (
 
 // ApplianceItem builds one item of the kinds above; id keeps items of one subject apart.
 func ApplianceItem(severity, kind, id, subject, detail, link string, params map[string]string) Item {
+	// ref: 173fccb71f29
 	it := newItem(severity, kind, subject, detail)
 	it.ID = kind + ":" + id
 	if link != "" {

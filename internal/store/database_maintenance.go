@@ -40,6 +40,7 @@ type MaintenanceRun struct {
 
 // StartMaintenanceRun records a running action, refusing a second one on the same table.
 func (db *DB) StartMaintenanceRun(ctx context.Context, m MaintenanceRun) error {
+	// ref: 25189e404899
 	_, err := db.ExecContext(ctx, `INSERT INTO database_maintenance (id, database_name, schema_name, table_name, action, state, requested_by, started_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, m.ID, m.Database, m.Schema, m.Table, m.Action, MaintenanceRunning, m.RequestedBy, m.StartedAt.UTC().Format(time.RFC3339))
 	if err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed") {

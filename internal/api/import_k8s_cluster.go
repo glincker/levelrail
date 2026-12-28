@@ -25,6 +25,7 @@ var k8sObjectNameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$
 // Ingresses and referenced ConfigMaps, and feeds them to the YAML import. It only
 // ever sends GET to the cluster and never reads Secrets.
 func (rt *Router) handleImportK8sCluster(w http.ResponseWriter, r *http.Request) {
+	// ref: 2844e5be68af
 	cl, ok := rt.k8sReadClient(w, r)
 	if !ok {
 		return

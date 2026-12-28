@@ -12,6 +12,7 @@ import (
 
 // runDeploymentsFind answers "where is this commit live"; exit 1 when it is live nowhere.
 func runDeploymentsFind(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 8d1b6929e1dd
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "deployments find", "print the search result as JSON to stdout and nothing else", stderr)
 	app := fs.String("app", "", "only this app")
 	fs.Usage = func() {

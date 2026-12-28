@@ -13,6 +13,7 @@ type schemaHistoryInput struct {
 }
 
 func registerSchemaHistoryTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 4baf06399033
 	addTool(server, &mcp.Tool{
 		Name:        "get_schema_history",
 		Description: "Schema changes of a managed PostgreSQL database and the deploys before each.",

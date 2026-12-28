@@ -7,6 +7,7 @@ import (
 // StartOrder lists services so each comes after what it depends on. deps maps a service key
 // to its dependency keys; unknown names are ignored and a cycle's members come last, sorted.
 func StartOrder(deps map[string][]string) []string {
+	// ref: 40453304b9ae
 	pending := make(map[string]bool, len(deps))
 	for k := range deps {
 		pending[k] = true

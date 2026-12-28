@@ -13,6 +13,7 @@ type functionPreviewsOutput struct {
 }
 
 func registerFunctionPreviewTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 8b26c96c277f
 	addTool(server, &mcp.Tool{
 		Name:        "list_function_previews",
 		Description: "Pull request previews of a function: URL, status and whether it has its own KV store.",

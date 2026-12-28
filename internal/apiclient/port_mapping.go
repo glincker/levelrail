@@ -26,6 +26,7 @@ type PortMapping struct {
 
 // GetPortMapping calls GET /api/v1/network/port-mapping.
 func (c *Client) GetPortMapping(ctx context.Context) (PortMapping, error) {
+	// ref: 2b777488e86a
 	return getJSON[PortMapping](ctx, c, portMappingPath)
 }
 

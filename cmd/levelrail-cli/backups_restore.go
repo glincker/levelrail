@@ -41,6 +41,8 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backups restore", "print the started restore attempt as JSON to stdout and nothing else", stderr)
 	var backupID, confirm string
 	var latest, safety bool
+	var databases stringList
+	fs.Var(&databases, "database", "restore only this database of the backup (repeatable; default all)")
 	fs.BoolVar(&safety, "safety-backup", false, "back up the current data first, and restore nothing if that fails")
 	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required unless --latest or picked on a terminal)")
 	fs.BoolVar(&latest, "latest", false, "restore from the newest succeeded backup instead of naming one")
@@ -110,6 +112,11 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 	trigger := client.TriggerRestore
 	if safety {
 		trigger = client.TriggerRestoreWithSafetyBackup
+	}
+	if len(databases) > 0 {
+		trigger = func(ctx context.Context, name, backupID string) (apiclient.RestoreHistoryResource, error) {
+			return client.TriggerRestoreDatabases(ctx, name, backupID, safety, databases)
+		}
 	}
 	started, err := trigger(context.Background(), name, backupID)
 	if err != nil {
@@ -218,6 +225,7 @@ Flags:
   --backup string          id of a previously succeeded backup to restore from (required unless --latest or picked on a terminal)
   --latest                   restore from the newest succeeded backup instead of naming one
   --confirm string        must exactly equal <database> to skip the interactive prompt
+  --database string        restore only this database of the backup (repeatable; default all)
   --safety-backup          back up the current data first, and restore nothing if that fails
   --wait                   block until the restore finishes; exit 0 succeeded, 5 failed, 6 timed out
   --timeout string         with --wait, give up and exit 6 after this long (default 5m)

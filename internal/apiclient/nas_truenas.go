@@ -18,6 +18,7 @@ const truenasPath = "/api/v1/nas/truenas"
 
 // ConnectTrueNAS tests and stores a connection.
 func (c *Client) ConnectTrueNAS(ctx context.Context, cfg truenas.Config) (TrueNASStatus, error) {
+	// ref: a6ddd559b5f5
 	var out TrueNASStatus
 	err := c.do(ctx, http.MethodPut, truenasPath, cfg, &out)
 	return out, err

@@ -17,6 +17,7 @@ const sqlReportUsage = `usage: %[1]s databases sql-report DATABASE SCHEDULE_ID [
 
 // runDatabasesSQLReport implements "databases sql-report".
 func runDatabasesSQLReport(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: d4ebd6a4895e
 	var f dataFlags
 	fs := flag.NewFlagSet(prog+" databases sql-report", flag.ContinueOnError)
 	fs.SetOutput(stderr)

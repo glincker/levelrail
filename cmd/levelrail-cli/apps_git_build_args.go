@@ -12,6 +12,7 @@ import (
 )
 
 func parseBuildArgs(pairs []string) (map[string]string, error) {
+	// ref: 8ab7caf71c0a
 	out := make(map[string]string, len(pairs))
 	for _, p := range pairs {
 		k, v, ok := strings.Cut(p, "=")

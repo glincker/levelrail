@@ -46,7 +46,7 @@ jobs:
           if [ -z "$tag" ]; then
             case "$RUN_BRANCH" in
             v*) tag="$RUN_BRANCH" ;;
-            *) tag="$(gh release list --repo "$REPO" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')" ;;
+            *) tag="$(gh release list --repo "$REPO" --exclude-drafts --limit 30 --json tagName --jq '[.[].tagName | select(startswith("v"))][0] // empty')" ;;
             esac
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"

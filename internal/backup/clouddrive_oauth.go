@@ -28,6 +28,7 @@ const (
 )
 
 func cloudTokenURL(provider string) string {
+	// ref: 25bc7b136958
 	switch provider {
 	case CloudGDrive:
 		return googleTokenURL

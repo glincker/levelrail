@@ -19,6 +19,7 @@ type resetPreviewDataRequest struct {
 
 // previewSeedRefusal says why a fresh seed would be refused, so reset never deletes data it cannot put back.
 func (rt *Router) previewSeedRefusal(ctx context.Context, appName string, s store.PreviewAppSettings) string {
+	// ref: b993979ed4ac
 	if s.DatabaseStrategy != store.PreviewDatabaseStrategySeed {
 		return ""
 	}

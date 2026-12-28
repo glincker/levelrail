@@ -30,6 +30,7 @@ type ClonePlan struct {
 // PlanClone reads body as deployed under from and reports what deploying it under to creates.
 // domain maps one source domain to the copy's, "" to drop it.
 func PlanClone(body []byte, from, to string, profiles []string, domain func(string) string) (ClonePlan, error) {
+	// ref: 54030e094f16
 	plan := ClonePlan{Services: []CloneName{}, Volumes: []CloneName{}, Domains: []CloneName{}}
 	f, err := Parse(body)
 	if err != nil {

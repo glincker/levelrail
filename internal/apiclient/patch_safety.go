@@ -20,6 +20,7 @@ type PatchSafety struct {
 }
 
 func patchSafetyPath(nodeID string) string {
+	// ref: 3f48d67c09d1
 	return "/api/v1/nodes/" + url.PathEscape(nodeID) + "/patch-safety"
 }
 

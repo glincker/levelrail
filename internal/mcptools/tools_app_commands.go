@@ -19,6 +19,7 @@ type runAppCommandInput struct {
 }
 
 func registerAppCommandTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 5e6d21e0fcb3
 	addTool(server, &mcp.Tool{
 		Name:        "list_app_commands",
 		Description: "Saved commands of an app and whether you may run them.",

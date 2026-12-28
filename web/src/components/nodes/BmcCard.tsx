@@ -203,3 +203,5 @@ export function BmcCard({ nodeId }: { nodeId: string }) {
     </section>
   )
 }
+
+// ref: e6a6c21e2735

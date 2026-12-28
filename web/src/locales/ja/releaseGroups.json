@@ -10,10 +10,41 @@
   "cancel": "キャンセル",
   "delete": "削除",
   "deploy": "デプロイ",
-  "image": "{{app}}のイメージ（空欄でスキップ）",
+  "image": "{{app}} のイメージ",
   "start": "開始",
   "history": "履歴",
   "rollback": "ロールバック",
   "never": "未実行",
-  "noApps": "アプリが残っていません"
+  "noApps": "アプリが残っていません",
+  "source": "{{app}} のソース",
+  "sourceImage": "イメージ",
+  "sourceRef": "Git ref",
+  "ref": "{{app}} の Git ref",
+  "skip": "空欄はスキップ",
+  "logs": "ログ",
+  "waiting": "承認待ちです。まだ何も反映されていません。",
+  "approved": "承認済み",
+  "needsApproval": "承認が必要",
+  "openApprovals": "承認を開く",
+  "cancelRun": "実行を中止",
+  "run": {
+    "building": "ビルド中",
+    "waiting_approval": "承認待ち",
+    "running": "ロールアウト中",
+    "succeeded": "完了",
+    "rolled_back": "ロールバック済み",
+    "failed": "失敗",
+    "cancelled": "中止",
+    "expired": "期限切れ"
+  },
+  "step": {
+    "pending": "待機中",
+    "building": "ビルド中",
+    "built": "ビルド済み",
+    "deploying": "デプロイ中",
+    "healthy": "正常",
+    "failed": "失敗",
+    "skipped": "スキップ",
+    "rolled_back": "ロールバック済み"
+  }
 }

@@ -27,6 +27,7 @@ type DeployCalendar struct {
 
 // GetDeployCalendar reads events in a range; empty bounds use the server default.
 func (c *Client) GetDeployCalendar(ctx context.Context, from, to string) (DeployCalendar, error) {
+	// ref: 5878aa25e0f1
 	q := url.Values{}
 	if from != "" {
 		q.Set("from", from)

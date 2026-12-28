@@ -22,6 +22,7 @@ type platformImportPlanInput struct {
 
 // registerPlatformImportPlanTool exposes the dry-run plan. It creates nothing.
 func registerPlatformImportPlanTool(server *mcp.Server, client *apiclient.Client) {
+	// ref: 6c089773be12
 	addTool(server, &mcp.Tool{
 		Name: "plan_platform_import",
 		Description: "Dry run of importing apps from another platform, creating nothing. " +

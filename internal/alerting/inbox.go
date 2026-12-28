@@ -283,7 +283,7 @@ func (db *DB) inboxBatch(ctx context.Context, principal string, f InboxFilter, p
 		archivedArg = 1
 	}
 	args := []any{principal, principal, principal, archivedArg, principal}
-	order := ` ORDER BY h.at DESC, h.id DESC LIMIT ?`
+	order := ` ORDER BY ` + inboxTimeKey + ` DESC, h.id DESC LIMIT ?`
 	switch {
 	case f.After != nil:
 		key := inboxKeyOf(pos.At)
@@ -292,9 +292,10 @@ func (db *DB) inboxBatch(ctx context.Context, principal string, f InboxFilter, p
 		args = append(args, pos.At.UTC().Format("2006-01-02T15:04:05"), key, key, pos.ID)
 		order = ` ORDER BY ` + inboxTimeKey + `, h.id LIMIT ?`
 	case pos != nil:
-		at := fmtTime(pos.At)
-		q += ` AND (h.at < ? OR (h.at = ? AND h.id < ?))`
-		args = append(args, at, at, pos.ID)
+		key := inboxKeyOf(pos.At)
+		// "~" sorts after both "." and "Z", so the bound keeps the cursor's whole second.
+		q += ` AND h.at < ? AND (` + inboxTimeKey + ` < ? OR (` + inboxTimeKey + ` = ? AND h.id < ?))`
+		args = append(args, pos.At.UTC().Format("2006-01-02T15:04:05")+"~", key, key, pos.ID)
 	}
 	if f.UnreadOnly {
 		q += ` AND NOT ` + inboxReadExpr

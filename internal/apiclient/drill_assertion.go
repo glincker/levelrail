@@ -14,6 +14,7 @@ type DrillAssertion struct {
 
 // GetDrillAssertion reads the assertion; an empty query means none.
 func (c *Client) GetDrillAssertion(ctx context.Context, database string) (DrillAssertion, error) {
+	// ref: f2cbc5ede14c
 	return getJSON[DrillAssertion](ctx, c, dbPath(database, "/drill-assertion"))
 }
 

@@ -42,6 +42,7 @@ type OutageRecap struct {
 
 // ListOutages reads the recorded outages, newest first.
 func (c *Client) ListOutages(ctx context.Context) (OutageList, error) {
+	// ref: e47999d95ce5
 	return getJSON[OutageList](ctx, c, "/api/v1/outages")
 }
 

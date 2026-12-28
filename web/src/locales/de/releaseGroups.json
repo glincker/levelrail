@@ -10,10 +10,41 @@
   "cancel": "Abbrechen",
   "delete": "Löschen",
   "deploy": "Deployen",
-  "image": "Image für {{app}} (leer lassen zum Überspringen)",
+  "image": "Image für {{app}}",
   "start": "Starten",
   "history": "Verlauf",
   "rollback": "Zurückrollen",
   "never": "Nie ausgeführt",
-  "noApps": "Keine Apps mehr"
+  "noApps": "Keine Apps mehr",
+  "source": "Quelle für {{app}}",
+  "sourceImage": "Image",
+  "sourceRef": "Git-Ref",
+  "ref": "Git-Ref für {{app}}",
+  "skip": "Leer lassen zum Überspringen",
+  "logs": "Logs",
+  "waiting": "Wartet auf Freigabe. Noch wird nichts ausgerollt.",
+  "approved": "Freigegeben",
+  "needsApproval": "Freigabe nötig",
+  "openApprovals": "Freigaben öffnen",
+  "cancelRun": "Lauf abbrechen",
+  "run": {
+    "building": "Wird gebaut",
+    "waiting_approval": "Wartet auf Freigabe",
+    "running": "Wird ausgerollt",
+    "succeeded": "Fertig",
+    "rolled_back": "Zurückgerollt",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Abgebrochen",
+    "expired": "Abgelaufen"
+  },
+  "step": {
+    "pending": "Ausstehend",
+    "building": "Wird gebaut",
+    "built": "Gebaut",
+    "deploying": "Wird bereitgestellt",
+    "healthy": "Gesund",
+    "failed": "Fehlgeschlagen",
+    "skipped": "Übersprungen",
+    "rolled_back": "Zurückgerollt"
+  }
 }

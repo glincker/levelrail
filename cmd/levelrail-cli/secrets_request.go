@@ -11,6 +11,7 @@ import (
 )
 
 func runSecretsRequest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 63db8e736942
 	if len(args) > 0 {
 		switch args[0] {
 		case "create":

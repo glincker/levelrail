@@ -19,6 +19,7 @@ type createExternalBackupInput struct {
 }
 
 func registerExternalDatabaseBackupTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 223b16c01a14
 	addTool(server, &mcp.Tool{
 		Name:        "list_external_database_backups",
 		Description: "Schedule and backups of an external database, newest first.",

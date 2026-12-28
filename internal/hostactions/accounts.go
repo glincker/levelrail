@@ -82,6 +82,7 @@ type Accounts struct {
 }
 
 func (a *Accounts) root() string {
+	// ref: ec00c7af2464
 	if a.Root == "" {
 		return "/"
 	}

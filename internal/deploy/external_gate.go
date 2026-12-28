@@ -51,6 +51,7 @@ type GateResult struct {
 
 // SignGate returns the signature header value for body at timestamp.
 func SignGate(secret, timestamp string, body []byte) string {
+	// ref: d6f0c1cd5c70
 	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write([]byte(timestamp + "."))
 	mac.Write(body)

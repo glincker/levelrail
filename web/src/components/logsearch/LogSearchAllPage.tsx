@@ -18,6 +18,7 @@ import {
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { formatDateTime } from '@/lib/formatDate'
 import { SearchResultActions } from './SearchResultActions'
+import { ScopedAlerts } from './ScopedAlerts'
 import { LogsAroundLink } from '../LogsAroundLink'
 import { SavedRemoveConfirm, type SavedItem } from '../SavedRemoveConfirm'
 
@@ -68,12 +69,17 @@ export function LogSearchAllPage() {
     SOURCE_KEYS.find((k) => k === initial.get('source')) ?? 'app',
   )
   const [name, setName] = useState('')
-  // A link that names a query or level opens with its results.
-  const [submitted, setSubmitted] = useState<AllLogSearchParams | null>(() =>
-    initial.get('q') || initial.get('level')
+  // A link that names a query, level or window opens with its results.
+  const [submitted, setSubmitted] = useState<AllLogSearchParams | null>(() => {
+    const fromIso = initial.get('from')
+    const toIso = initial.get('to')
+    if (fromIso && toIso) {
+      return { q, level, sources: [source], fromIso, toIso }
+    }
+    return initial.get('q') || initial.get('level')
       ? searchParams(q, level, range, source)
-      : null,
-  )
+      : null
+  })
   const result = useAllLogSearch(submitted)
   const saved = useSavedLogQueries('')
   const save = useSaveLogQuery('')
@@ -328,6 +334,9 @@ export function LogSearchAllPage() {
           ) : null}
         </Card>
       )}
+      {mode === 'search' ? (
+        <ScopedAlerts query={q} level={level} source={source} />
+      ) : null}
       <SavedRemoveConfirm
         item={doomed}
         pending={del.isPending}

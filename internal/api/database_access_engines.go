@@ -15,6 +15,7 @@ import (
 const errUsersEngine = "database users are managed for PostgreSQL, MySQL, MariaDB, MongoDB, Redis and Valkey databases"
 
 func engineHasUsers(engine string) bool {
+	// ref: 5546bdff9cbd
 	switch engine {
 	case store.EnginePostgres, store.EngineMySQL, store.EngineMariaDB, store.EngineMongoDB, store.EngineRedis, store.EngineValkey:
 		return true

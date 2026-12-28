@@ -18,6 +18,7 @@ const graphAppRoot = "https://graph.microsoft.com/v1.0/me/drive/special/approot"
 type oneDrive struct{ *cloudClient }
 
 func (o *oneDrive) item(key, action string) string {
+	// ref: 223e5ecf76ab
 	u := graphAppRoot + ":/" + url.PathEscape(o.folder()) + "/" + url.PathEscape(flatName(key))
 	if action != "" {
 		u += ":/" + action

@@ -12,6 +12,7 @@ import (
 const envDeviceCredential = "APP_DEVICE_CREDENTIAL" //nolint:gosec // variable name, not a credential
 
 func runDeviceConfigs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 9b2b0760a559
 	usage := deviceConfigsUsage(prog)
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
 		_, _ = fmt.Fprint(stderr, usage)

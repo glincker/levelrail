@@ -13,6 +13,7 @@ type Line struct {
 
 // Diff returns only the changed lines from old to new, in order.
 func Diff(old, new string) []Line {
+	// ref: 253d1ff91d7b
 	a, b := strings.Split(old, "\n"), strings.Split(new, "\n")
 	for len(a) > 0 && len(b) > 0 && a[0] == b[0] {
 		a, b = a[1:], b[1:]

@@ -60,6 +60,7 @@ type externalGateResource struct {
 func deployGateScope(app string) string { return store.DeployGateSecretsPrefix + app }
 
 func (rt *Router) deployGates(w http.ResponseWriter) (deployGateStore, bool) {
+	// ref: 17b249efb6c4
 	s, ok := rt.gitSources.(deployGateStore)
 	if !ok || rt.gitConnSecrets == nil {
 		writeError(w, http.StatusNotImplemented, "deploy gates need secrets to be configured on this control plane")

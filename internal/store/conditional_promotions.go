@@ -16,6 +16,7 @@ type ConditionalPromotion struct {
 
 // SaveConditionalPromotion attaches conditions to a scheduled promotion.
 func (db *DB) SaveConditionalPromotion(ctx context.Context, id string, healthy time.Duration, at time.Time) error {
+	// ref: 140f3238367e
 	if _, err := db.ExecContext(ctx, `INSERT INTO conditional_promotions (scheduled_deploy_id, healthy_seconds, created_at) VALUES (?,?,?)`,
 		id, int64(healthy/time.Second), tsString(at)); err != nil {
 		return fmt.Errorf("store: save conditional promotion: %w", err)

@@ -16,5 +16,6 @@ type MacReadiness struct {
 
 // GetMacReadiness reads the checks.
 func (c *Client) GetMacReadiness(ctx context.Context) (MacReadiness, error) {
+	// ref: d93d54c796a7
 	return getJSON[MacReadiness](ctx, c, "/api/v1/system/mac-readiness")
 }

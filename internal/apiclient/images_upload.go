@@ -16,6 +16,7 @@ type ImageUpload struct {
 
 // UploadImage calls POST /api/v1/images/upload, streaming the archive.
 func (c *Client) UploadImage(ctx context.Context, archive io.Reader, app string, overwrite bool) (ImageUpload, error) {
+	// ref: 60a55ab68e21
 	q := url.Values{}
 	if app != "" {
 		q.Set("app", app)

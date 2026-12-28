@@ -11,6 +11,7 @@ import (
 
 // runAppsArchiveSource handles "apps archive-source show|set|remove|deploy <app>".
 func runAppsArchiveSource(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: cbfbcc91a544
 	usage := func() { _, _ = fmt.Fprint(stderr, appsArchiveSourceUsage(prog)) }
 	if len(args) > 0 && strings.HasPrefix(args[0], "-") && args[0] != "-h" && args[0] != "--help" {
 		fs, _, _, _, _, _, _ := apiFlagSet(prog, "apps archive-source", "print the result as JSON to stdout and nothing else", stderr)

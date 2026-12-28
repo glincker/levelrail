@@ -54,6 +54,7 @@ func deviceConfigPath(id string) string { return deviceConfigsPath + "/" + url.P
 
 // ListDeviceConfigs lists the sources.
 func (c *Client) ListDeviceConfigs(ctx context.Context) ([]DeviceConfigSource, error) {
+	// ref: 4d6f77c19d7a
 	return getJSON[[]DeviceConfigSource](ctx, c, deviceConfigsPath)
 }
 

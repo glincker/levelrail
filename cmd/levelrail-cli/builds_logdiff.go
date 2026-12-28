@@ -8,6 +8,7 @@ import (
 
 // runBuildsLogDiff implements "builds logdiff <id> [--against ID]".
 func runBuildsLogDiff(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: f28c9aa8c19a
 	var against string
 	c, code, ok := parseBuildsCall(prog, "builds logdiff", args, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&against, "against", "", "compare with this build ID (default: the last good build before it)")

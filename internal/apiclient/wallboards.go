@@ -22,6 +22,7 @@ type WallboardLinks struct {
 
 // ListWallboards reads the board links.
 func (c *Client) ListWallboards(ctx context.Context) (WallboardLinks, error) {
+	// ref: 4b3d7785211d
 	return getJSON[WallboardLinks](ctx, c, "/api/v1/wallboards")
 }
 

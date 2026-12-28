@@ -42,6 +42,7 @@ type releaseGroupStore interface {
 	SaveReleaseGroupRun(ctx context.Context, r store.ReleaseGroupRun) error
 	ListReleaseGroupRuns(ctx context.Context, group string, limit int) ([]store.ReleaseGroupRun, error)
 	GetReleaseGroupRun(ctx context.Context, group, id string) (*store.ReleaseGroupRun, error)
+	GetReleaseGroupRunByID(ctx context.Context, id string) (*store.ReleaseGroupRun, error)
 	InterruptReleaseGroupRuns(ctx context.Context, at time.Time) error
 }
 
@@ -69,9 +70,12 @@ type putReleaseGroupRequest struct {
 type startReleaseGroupRequest struct {
 	// Images maps an app to the image it ships; apps left out are not touched.
 	Images map[string]string `json:"images"`
+	// Refs maps an app to the git ref it is built from. An app is in one of the two maps.
+	Refs map[string]string `json:"refs"`
 }
 
 func (rt *Router) releaseGroups(w http.ResponseWriter) (releaseGroupStore, bool) {
+	// ref: b332e2c2333a
 	s, ok := rt.gitSources.(releaseGroupStore)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "release groups are not configured on this control plane")
@@ -216,6 +220,15 @@ func (rt *Router) handleDeleteReleaseGroup(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
+	last, err := s.ListReleaseGroupRuns(r.Context(), g.Name, 1)
+	if err != nil {
+		rt.internalError(w, "api: delete release group: last run", err)
+		return
+	}
+	if len(last) > 0 && releaseRunActive(last[0].Status) {
+		writeError(w, http.StatusConflict, "a run of this group is in progress, cancel it or wait for it")
+		return
+	}
 	if err := s.DeleteReleaseGroup(r.Context(), g.Name); err != nil {
 		rt.internalError(w, "api: delete release group", err)
 		return
@@ -241,8 +254,9 @@ func (rt *Router) handleListReleaseGroupRuns(w http.ResponseWriter, r *http.Requ
 	writeJSON(w, http.StatusOK, out)
 }
 
-// releaseGroupPreflight refuses the whole run before anything changes.
-func (rt *Router) releaseGroupPreflight(ctx context.Context, app, image string) (previous, refusal string, err error) {
+// releaseGroupPreflight refuses the whole run before anything changes. approved says an approval
+// covers this member, which lifts only the protected environment refusal.
+func (rt *Router) releaseGroupPreflight(ctx context.Context, app, image string, approved bool) (previous, refusal string, err error) {
 	svc, err := rt.apps.GetDesiredService(ctx, app)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		return "", "unknown app", nil
@@ -250,7 +264,7 @@ func (rt *Router) releaseGroupPreflight(ctx context.Context, app, image string) 
 	if err != nil {
 		return "", "", err
 	}
-	if msg, err := rt.releaseGroupGates(ctx, *svc); err != nil || msg != "" {
+	if msg, err := rt.releaseGroupGates(ctx, *svc, approved); err != nil || msg != "" {
 		return "", msg, err
 	}
 	candidate := *svc
@@ -282,17 +296,17 @@ func (rt *Router) releaseGroupRollbackRefusal(ctx context.Context, step deploy.G
 	if err != nil {
 		return "", err
 	}
-	if msg, err := rt.releaseGroupGates(ctx, *svc); err != nil || msg != "" {
+	if msg, err := rt.releaseGroupGates(ctx, *svc, false); err != nil || msg != "" {
 		return msg, err
 	}
 	return groupImageRefusal(svc.Image, step), nil
 }
 
 // releaseGroupGates are the refusals a deploy and a rollback of a group share.
-func (rt *Router) releaseGroupGates(ctx context.Context, svc store.DesiredService) (string, error) {
+func (rt *Router) releaseGroupGates(ctx context.Context, svc store.DesiredService, approved bool) (string, error) {
 	if _, protected, err := rt.scheduledDeployEnvironment(ctx, svc); err != nil {
 		return "", err
-	} else if protected {
+	} else if protected && !approved {
 		return "it is in a protected environment, which needs its own approval", nil
 	}
 	if frozen, reason, err := rt.freezeCheck(ctx, svc.Name); err != nil {
@@ -318,9 +332,9 @@ func groupImageRefusal(current string, step deploy.GroupStep) string {
 	return "it was deployed again since this run, roll it back on its own"
 }
 
-// handleStartReleaseGroupRun deploys a release group in order.
-// handleStartReleaseGroupRun handles POST /api/v1/release-groups/{name}/runs: deploy the
-// group in order, and restore it if any app does not become healthy.
+// handleStartReleaseGroupRun releases a group: build the members that name a git ref,
+// wait for approval where an environment is protected, then deploy the group
+// in order and restore it if any app does not become healthy.
 func (rt *Router) handleStartReleaseGroupRun(w http.ResponseWriter, r *http.Request) {
 	s, g, ok := rt.releaseGroup(w, r, AbilityDeploy)
 	if !ok {
@@ -330,19 +344,54 @@ func (rt *Router) handleStartReleaseGroupRun(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	for app := range req.Images {
-		if !slices.Contains(g.Apps, app) {
-			writeError(w, http.StatusBadRequest, app+" is not in this group")
-			return
+	for _, m := range []map[string]string{req.Images, req.Refs} {
+		for app := range m {
+			if !slices.Contains(g.Apps, app) {
+				writeError(w, http.StatusBadRequest, app+" is not in this group")
+				return
+			}
 		}
 	}
 	var steps []deploy.GroupStep
+	sources := map[string]releaseBuildSource{}
+	needsApproval := false
 	for _, app := range g.Apps {
-		image := strings.TrimSpace(req.Images[app])
-		if image == "" {
+		image, ref := strings.TrimSpace(req.Images[app]), strings.TrimSpace(req.Refs[app])
+		if image == "" && ref == "" {
 			continue
 		}
-		previous, refusal, err := rt.releaseGroupPreflight(r.Context(), app, image)
+		if image != "" && ref != "" {
+			writeError(w, http.StatusBadRequest, app+": give an image or a git ref, not both")
+			return
+		}
+		step := deploy.GroupStep{App: app, Image: image, Ref: ref, Status: deploy.GroupPending}
+		svc, err := rt.apps.GetDesiredService(r.Context(), app)
+		if errors.Is(err, store.ErrServiceNotFound) {
+			writeError(w, http.StatusConflict, app+": unknown app")
+			return
+		}
+		if err != nil {
+			rt.internalError(w, "api: release group: load app", err, slog.String("name", app))
+			return
+		}
+		_, protected, err := rt.scheduledDeployEnvironment(r.Context(), *svc)
+		if err != nil {
+			rt.internalError(w, "api: release group: environment", err, slog.String("name", app))
+			return
+		}
+		step.NeedsApproval, needsApproval = protected, needsApproval || protected
+		step.Previous = svc.Image
+		var refusal string
+		if ref != "" {
+			src, ok := rt.releaseBuildSourceFor(w, r, *svc)
+			if !ok {
+				return
+			}
+			sources[app] = src
+			refusal, err = rt.releaseGroupGates(r.Context(), *svc, true)
+		} else {
+			_, refusal, err = rt.releaseGroupPreflight(r.Context(), app, image, protected)
+		}
 		if err != nil {
 			rt.internalError(w, "api: release group: check app", err, slog.String("name", app))
 			return
@@ -351,10 +400,18 @@ func (rt *Router) handleStartReleaseGroupRun(w http.ResponseWriter, r *http.Requ
 			writeError(w, http.StatusConflict, app+": "+refusal)
 			return
 		}
-		steps = append(steps, deploy.GroupStep{App: app, Image: image, Previous: previous, Status: deploy.GroupPending})
+		steps = append(steps, step)
 	}
 	if len(steps) == 0 {
-		writeError(w, http.StatusBadRequest, "images must name at least one app of the group")
+		writeError(w, http.StatusBadRequest, "images or refs must name at least one app of the group")
+		return
+	}
+	if needsApproval && rt.deployApprovals == nil {
+		writeError(w, http.StatusConflict, "this group has an app in a protected environment and approvals are not configured")
+		return
+	}
+	if len(sources) > 0 || needsApproval {
+		rt.launchReleaseGroupBuild(w, r, s, g, steps, sources)
 		return
 	}
 	rt.launchReleaseGroupRun(w, r, s, g, steps, false)
@@ -399,39 +456,66 @@ func (rt *Router) handleRollbackReleaseGroupRun(w http.ResponseWriter, r *http.R
 	rt.launchReleaseGroupRun(w, r, s, g, steps, true)
 }
 
-func (rt *Router) launchReleaseGroupRun(w http.ResponseWriter, r *http.Request, s releaseGroupStore, g store.ReleaseGroup, steps []deploy.GroupStep, rollback bool) {
+func releaseRunActive(status string) bool {
+	return status == deploy.GroupRunRunning || status == deploy.GroupRunBuilding || status == deploy.GroupRunWaiting
+}
+
+// newReleaseGroupRun saves a run in status unless the group already has one in progress.
+func (rt *Router) newReleaseGroupRun(w http.ResponseWriter, r *http.Request, s releaseGroupStore, g store.ReleaseGroup, status string, steps []deploy.GroupStep) (store.ReleaseGroupRun, bool) {
 	raw := make([]byte, 8)
 	if _, err := rand.Read(raw); err != nil {
 		rt.internalError(w, "api: release group: run id", err)
-		return
+		return store.ReleaseGroupRun{}, false
 	}
-	run := store.ReleaseGroupRun{ID: "rgr_" + hex.EncodeToString(raw), Group: g.Name, Status: deploy.GroupRunRunning, Actor: rt.actorLabel(r), CreatedAt: time.Now()}
+	run := store.ReleaseGroupRun{ID: "rgr_" + hex.EncodeToString(raw), Group: g.Name, Status: status, Actor: rt.actorLabel(r), CreatedAt: time.Now()}
 	releaseGroupStart.Lock()
 	defer releaseGroupStart.Unlock()
 	last, err := s.ListReleaseGroupRuns(r.Context(), g.Name, 1)
 	if err != nil {
 		rt.internalError(w, "api: release group: last run", err)
-		return
+		return run, false
 	}
-	if len(last) > 0 && last[0].Status == deploy.GroupRunRunning {
+	if len(last) > 0 && releaseRunActive(last[0].Status) {
 		writeError(w, http.StatusConflict, "a run of this group is already in progress")
+		return run, false
+	}
+	rt.saveReleaseRun(r.Context(), s, &run, steps)
+	return run, true
+}
+
+func (rt *Router) saveReleaseRun(ctx context.Context, s releaseGroupStore, run *store.ReleaseGroupRun, steps []deploy.GroupStep) {
+	b, err := json.Marshal(steps)
+	if err != nil {
 		return
 	}
-	// The run outlives the request but keeps who asked for it.
-	ctx := context.WithoutCancel(r.Context())
-	save := func(all []deploy.GroupStep) {
-		b, err := json.Marshal(all)
-		if err != nil {
-			return
-		}
-		run.Steps = string(b)
-		if err := s.SaveReleaseGroupRun(ctx, run); err != nil {
-			rt.logger.Warn("api: release group: save run", slog.String("run", run.ID), slog.String("error", err.Error()))
-		}
+	run.Steps = string(b)
+	if err := s.SaveReleaseGroupRun(context.WithoutCancel(ctx), *run); err != nil {
+		rt.logger.Warn("api: release group: save run", slog.String("run", run.ID), slog.String("error", err.Error()))
 	}
-	save(steps)
+}
+
+func (rt *Router) launchReleaseGroupRun(w http.ResponseWriter, r *http.Request, s releaseGroupStore, g store.ReleaseGroup, steps []deploy.GroupStep, rollback bool) {
+	run, ok := rt.newReleaseGroupRun(w, r, s, g, deploy.GroupRunRunning, steps)
+	if !ok {
+		return
+	}
 	started := toReleaseGroupRun(run)
-	target := releaseGroupTarget{rt: rt, timeout: time.Duration(g.HealthTimeoutSeconds) * time.Second, asked: rollback}
+	// The run outlives the request but keeps who asked for it.
+	rt.rolloutReleaseGroup(context.WithoutCancel(r.Context()), s, g, run, steps, rollback)
+	writeJSON(w, http.StatusAccepted, started)
+}
+
+// rolloutReleaseGroup deploys (or restores) the steps in the background and records each change.
+func (rt *Router) rolloutReleaseGroup(ctx context.Context, s releaseGroupStore, g store.ReleaseGroup, run store.ReleaseGroupRun, steps []deploy.GroupStep, rollback bool) {
+	save := func(all []deploy.GroupStep) { rt.saveReleaseRun(ctx, s, &run, all) }
+	target := releaseGroupTarget{rt: rt, timeout: time.Duration(g.HealthTimeoutSeconds) * time.Second, asked: rollback,
+		onAttempt: func(app, id string) {
+			for i := range steps {
+				if steps[i].App == app {
+					steps[i].AttemptID = id
+				}
+			}
+		}}
 	go func() { //nolint:gosec // the run outlives the request
 		if rollback {
 			run.Status = deploy.RestoreGroup(ctx, target, steps, save, steps)
@@ -442,7 +526,6 @@ func (rt *Router) launchReleaseGroupRun(w http.ResponseWriter, r *http.Request, 
 		save(steps)
 		rt.nudgeReconciler()
 	}()
-	writeJSON(w, http.StatusAccepted, started)
 }
 
 // releaseGroupTarget deploys through the same path a manual image deploy uses.
@@ -452,11 +535,22 @@ type releaseGroupTarget struct {
 	// asked is a rollback a person requested. A run undoing its own failure skips the freeze and
 	// approval gates, or a freeze that starts midway would keep the broken release up.
 	asked bool
+	// onAttempt records which deploy attempt a step created.
+	onAttempt func(app, id string)
 }
 
 // Deploy checks again right before the step: earlier steps can take many minutes.
 func (t releaseGroupTarget) Deploy(ctx context.Context, s deploy.GroupStep) (string, error) {
-	current, refusal, err := t.rt.releaseGroupPreflight(ctx, s.App, s.Image)
+	if s.Rev != 0 {
+		svc, err := t.rt.apps.GetDesiredService(ctx, s.App)
+		if err != nil {
+			return "", fmt.Errorf("load app: %w", err)
+		}
+		if svc.Rev != s.Rev {
+			return "", errors.New("it was edited after approval was asked, start a new run")
+		}
+	}
+	current, refusal, err := t.rt.releaseGroupPreflight(ctx, s.App, s.Image, s.Approved)
 	if err != nil {
 		return "", err
 	}
@@ -509,6 +603,9 @@ func (t releaseGroupTarget) apply(ctx context.Context, app, image string, rollba
 		return "", err
 	}
 	contractDone()
+	if t.onAttempt != nil && !rollback {
+		t.onAttempt(app, attemptID)
+	}
 	rt.nudgeReconciler()
 	return updated.Image, t.waitHealthy(ctx, app, attemptID)
 }

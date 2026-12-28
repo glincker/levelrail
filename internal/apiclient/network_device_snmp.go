@@ -50,6 +50,7 @@ type DeviceSNMPReport struct {
 }
 
 func deviceSNMPPath(id string) string {
+	// ref: 37e02b2c9ac5
 	return "/api/v1/network-devices/" + url.PathEscape(id) + "/snmp"
 }
 

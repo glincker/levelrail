@@ -309,6 +309,9 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 		if r.LogRule == nil {
 			return alerting.Rule{}, fmt.Errorf("log_rule is required for a %s rule", r.Kind)
 		}
+		if r.LogRule.Scoped() && r.ResourceID != alerting.LogScopeResource {
+			return alerting.Rule{}, errors.New("log_rule sources and selector need POST /api/v1/log-alerts")
+		}
 		if err := r.LogRule.Validate(r.Kind, alerting.LogRulePolicyFromEnv()); err != nil {
 			return alerting.Rule{}, fmt.Errorf("log_rule: %w", err)
 		}

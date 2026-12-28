@@ -11,6 +11,7 @@ import (
 
 // runTemplatesReconfigure shows an installed template's settings, or changes them.
 func runTemplatesReconfigure(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 902578793ef1
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates reconfigure", "print the result as JSON to stdout and nothing else", stderr)
 	var envs, domains repeatedFlag
 	var dryRun bool

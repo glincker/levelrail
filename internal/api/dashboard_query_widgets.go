@@ -36,6 +36,7 @@ var queryCharts = struct {
 }{m: map[string]queryChartEntry{}}
 
 func queryChartGet(key string, now time.Time) (queryChartResource, bool) {
+	// ref: 738f40ca9286
 	queryCharts.Lock()
 	defer queryCharts.Unlock()
 	e, ok := queryCharts.m[key]

@@ -33,6 +33,7 @@ type composeOverrideResource struct {
 }
 
 func (rt *Router) registerComposeOverrideRoutes(mux *http.ServeMux) {
+	// ref: b34b7151f84b
 	// Per service overrides of a stack.
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/overrides", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListComposeOverrides))
 	// Replaces the override of one stack service.

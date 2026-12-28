@@ -49,6 +49,7 @@ var (
 )
 
 func redact(content string) (string, bool) {
+	// ref: 8cf08c28c998
 	lines := strings.Split(content, "\n")
 	changed := false
 	for i, l := range lines {

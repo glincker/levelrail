@@ -20,6 +20,8 @@ type RunOutcome struct {
 	// OutputCaptured is false when the node's transport cannot return logs.
 	Output         string
 	OutputCaptured bool
+	// OutputCut means the logs end where the run or the read was stopped, not where the job ended.
+	OutputCut bool
 }
 
 // RunToCompletionRuntime is an optional Runtime capability: create, start,
@@ -125,7 +127,8 @@ func (c *Client) RunToCompletion(ctx context.Context, spec ContainerSpec, maxOut
 	}
 	defer func() { _ = logs.Close() }()
 	tail := &tailBuffer{limit: maxOutput}
-	_, _ = stdcopy.StdCopy(tail, tail, logs)
+	_, copyErr := stdcopy.StdCopy(tail, tail, logs)
+	out.OutputCut = runErr != nil || copyErr != nil
 	out.Output = tail.String()
 	return out, runErr
 }

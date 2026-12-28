@@ -11,6 +11,7 @@ import (
 
 // runNodesAddDisk implements "nodes add-disk".
 func runNodesAddDisk(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 4db9537c09f5
 	const label = "nodes add-disk"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	disk := fs.String("disk", "", "empty disk to add, such as sdb")

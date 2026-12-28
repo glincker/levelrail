@@ -17,6 +17,7 @@ type RebuildSchedule struct {
 }
 
 func rebuildSchedulePath(app string) string {
+	// ref: d1aa6b95d80c
 	return "/api/v1/apps/" + PathEscape(app) + "/rebuild-schedule"
 }
 

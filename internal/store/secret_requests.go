@@ -30,6 +30,7 @@ const secretRequestColumns = `id, app_name, fields, note, owner_type, owner_id, 
 
 // CreateSecretRequest stores a new request.
 func (db *DB) CreateSecretRequest(ctx context.Context, s SecretRequest) error {
+	// ref: 367367826238
 	fields, err := json.Marshal(s.Fields)
 	if err != nil {
 		return fmt.Errorf("store: encode secret request fields: %w", err)

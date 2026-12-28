@@ -42,6 +42,7 @@ type mqttStatusResource struct {
 }
 
 func (rt *Router) registerMQTTRoutes(mux *http.ServeMux) {
+	// ref: efb5fdd26047
 	// Reports the publisher and previews the state topics it would send.
 	mux.HandleFunc("GET /api/v1/mqtt", rt.requireAbility(AbilityRoot, rt.handleGetMQTT))
 	// Stores the broker password encrypted; it is never returned.

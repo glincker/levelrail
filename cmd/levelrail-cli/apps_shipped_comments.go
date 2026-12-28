@@ -10,6 +10,7 @@ import (
 
 // runAppsShippedComments shows or changes the "it is live" comments of one app.
 func runAppsShippedComments(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 16bf81baa21b
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "apps shipped-comments", "print the setting as JSON to stdout and nothing else", stderr)
 	enable := fs.Bool("enable", false, "comment on merged pull requests when they go live")
 	disable := fs.Bool("disable", false, "stop commenting")

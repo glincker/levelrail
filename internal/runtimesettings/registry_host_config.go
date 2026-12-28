@@ -10,6 +10,7 @@ const (
 )
 
 func init() {
+	// ref: 4ff70de64a42
 	Register(Definition{
 		Key: KeyHostConfigInterval, Category: CategoryDeploys, Kind: KindDuration, Default: "24h", Env: "APP_HOST_CONFIG_INTERVAL", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(0, 30*24*time.Hour), Title: "Server config snapshot interval",

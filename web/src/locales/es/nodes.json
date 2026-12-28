@@ -1563,5 +1563,9 @@
     "done": "Hecho",
     "failed": "Error: {{message}}",
     "close": "Cerrar"
+  },
+  "remoteLimits": {
+    "title": "Algunas funciones solo se ejecutan en el servidor del plano de control",
+    "body": "En este servidor todavía no están disponibles: análisis y acciones de amenazas, revisión de inicios de sesión, registro de fallos del kernel, grupos de almacenamiento y scrub, autopruebas de disco, ampliación de disco, instalación del toolkit de NVIDIA y actualizaciones de Docker Engine. Las opciones de la app señal de parada, tty, registros, reserva de memoria y cuotas de CPU no se aplican aquí."
   }
 }

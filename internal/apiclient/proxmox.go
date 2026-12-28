@@ -20,6 +20,7 @@ const proxmoxPath = "/api/v1/proxmox"
 
 // GetProxmox reads the connection.
 func (c *Client) GetProxmox(ctx context.Context) (ProxmoxStatus, error) {
+	// ref: 5b9ecc16184a
 	return getJSON[ProxmoxStatus](ctx, c, proxmoxPath)
 }
 

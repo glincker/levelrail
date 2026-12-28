@@ -19,6 +19,7 @@ func bmcPath(node string) string { return "/api/v1/nodes/" + url.PathEscape(node
 
 // GetNodeBMC reads power state, sensors and events.
 func (c *Client) GetNodeBMC(ctx context.Context, node string) (NodeBMC, error) {
+	// ref: 3b4bced6acaf
 	return getJSON[NodeBMC](ctx, c, bmcPath(node))
 }
 

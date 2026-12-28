@@ -20,6 +20,7 @@ const (
 
 // WithTransfer enables transfer allowance tracking.
 func WithTransfer(svc *transfer.Service) Option {
+	// ref: d654058c6d57
 	return func(rt *Router) { rt.transfer = svc }
 }
 

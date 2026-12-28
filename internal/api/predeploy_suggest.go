@@ -27,6 +27,7 @@ type predeploySuggestResource struct {
 
 // predeploySuggestion reads the app's connected repository and proposes its migration command.
 func (rt *Router) predeploySuggestion(w http.ResponseWriter, r *http.Request) (predeploySuggestResource, *store.ServiceHooks, bool) {
+	// ref: 34bc0961e2c5
 	name := r.PathValue("name")
 	var out predeploySuggestResource
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)

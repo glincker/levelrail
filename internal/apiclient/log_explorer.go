@@ -18,6 +18,9 @@ type AlertLogRule struct {
 	PerMinute       float64  `json:"per_minute,omitempty"`
 	WindowSeconds   int      `json:"window_seconds,omitempty"`
 	CooldownSeconds int      `json:"cooldown_seconds,omitempty"`
+	// Sources and Selector apply to rules made through /api/v1/log-alerts only.
+	Sources  []string          `json:"sources,omitempty"`
+	Selector *AlertLogSelector `json:"selector,omitempty"`
 }
 
 // LogQuerySpec is the search a saved log query reproduces.

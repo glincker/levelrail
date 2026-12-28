@@ -20,6 +20,7 @@ type sbomDiffResource struct {
 
 // sbomOfAttempts returns the package list of the first attempt that stored one.
 func (rt *Router) sbomOfAttempts(ctx context.Context, app string, ids []string) (string, []supplychain.Package, bool) {
+	// ref: 4bf13258351e
 	recs := rt.supplyChainRecords(ctx, ids)
 	for _, id := range ids {
 		if rec, ok := recs[id]; ok && rec.SBOMBytes > 0 {

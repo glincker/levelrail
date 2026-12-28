@@ -188,6 +188,7 @@ func summaryGroup() pathGroup {
 		"cloud-resources":       {mGet, "/api/v1/cloud/resources", "", 0, "resources found in connected clouds", false},
 		"overview":              {mGet, "/api/v1/overview", "", 0, "the client home: apps, alerts and attention in one call", false},
 		"client-capabilities":   {mGet, "/api/v1/client-capabilities", "", 0, "what this server offers a native client", false},
+		"connect-info":          {mGet, "/api/v1/client/connect-info", "", 0, "what a person needs to connect another computer", false},
 		"csp-reports":           {mGet, "/api/v1/system/csp-reports", "", 0, "recent content security policy violations", false},
 		"node-inventory":        {mGet, "/api/v1/nodes/inventory", "", 0, "hardware and software of every node", false},
 		"node-profile":          {mGet, "/api/v1/nodes/%s/profile", "<id>", 1, "what one node is set up for", false},

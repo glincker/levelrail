@@ -19,5 +19,6 @@ type ProviderStatuses struct {
 
 // GetProviderStatus reads the connected providers' public status.
 func (c *Client) GetProviderStatus(ctx context.Context) (ProviderStatuses, error) {
+	// ref: 7eab43e083c4
 	return getJSON[ProviderStatuses](ctx, c, "/api/v1/provider-status")
 }

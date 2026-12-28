@@ -9,6 +9,7 @@ import (
 
 // runComposeMove previews, starts or reports a whole stack move.
 func runComposeMove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 4ad0a3085392
 	var node string
 	var dryRun, cancel bool
 	cmd, code, ok := parseComposeCmd(prog, "compose move", "compose move <app> [--node N [--dry-run] | --cancel]   without flags: show the latest move", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {

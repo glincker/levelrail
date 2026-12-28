@@ -28,7 +28,8 @@
       "deploy": "Deploy",
       "promote": "Promoção",
       "delete_app": "Excluir app",
-      "restore_app": "Restaurar app"
+      "restore_app": "Restaurar app",
+      "release_group": "Grupo de release"
     },
     "emptyPendingTitle": "Nada pendente",
     "emptyPendingBody": "Nenhum deploy ou promoção aguarda aprovação agora.",

@@ -10,6 +10,7 @@ import (
 // setupGuideOnboarding is the caller's own flow state, or empty when the step does not apply:
 // onboarding is switched off, or the caller has no account of their own (session link, agent token).
 func (rt *Router) setupGuideOnboarding(r *http.Request) string {
+	// ref: a0eaa9b957c7
 	if _, pinned := rt.currentPinnedSession(r); pinned || !rt.onboardingEnabled(r) {
 		return ""
 	}

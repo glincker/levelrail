@@ -2301,7 +2301,23 @@
       "title": "Tokens de la CLI"
     },
     "waitingCount_one": "{{count}} inicio de sesión en espera",
-    "waitingCount_other": "{{count}} inicios de sesión en espera"
+    "waitingCount_other": "{{count}} inicios de sesión en espera",
+    "connect": {
+      "title": "Conectar otro equipo",
+      "summary": "Dirección, huella y certificado para comparar en el otro equipo",
+      "unset": "No hay dirección del panel configurada, así que es la que usas ahora. Configúrala en Ajustes, Ingress para que otros equipos tengan una permanente.",
+      "address": "Dirección",
+      "certificate": "Certificado",
+      "certFingerprint": "SHA-256 del certificado",
+      "state": {
+        "public": "De confianza pública",
+        "internal": "Interno, confirma la huella",
+        "plain_http": "HTTP sin cifrar",
+        "unverified": "No se pudo comprobar desde este servidor"
+      },
+      "qrLabel": "Código QR de la dirección del servidor",
+      "note": "Ejecuta el comando en el otro equipo y comprueba que muestra los mismos valores. El código QR solo contiene la dirección."
+    }
   },
   "gitConnectionsHub": {
     "add": {

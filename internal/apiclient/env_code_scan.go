@@ -39,6 +39,7 @@ type EnvCodeScan struct {
 
 // ScanEnvCode compares the variables an app's code reads with the ones it has.
 func (c *Client) ScanEnvCode(ctx context.Context, app string) (EnvCodeScan, error) {
+	// ref: 8eb5894c683d
 	var out EnvCodeScan
 	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(app)+"/env/code-scan", nil, &out)
 	return out, err

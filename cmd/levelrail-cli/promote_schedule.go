@@ -11,6 +11,7 @@ import (
 
 // runAppsPromoteIfHealthy schedules a promotion that is canceled if the source turns unhealthy.
 func runAppsPromoteIfHealthy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 1f1dd2297931
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "apps promote-if-healthy", "print the scheduled promotion as JSON to stdout and nothing else", stderr)
 	var req apiclient.ConditionalPromoteRequest
 	var at string

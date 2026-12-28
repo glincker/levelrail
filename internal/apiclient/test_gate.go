@@ -47,6 +47,7 @@ func testGatePath(name string) string { return "/api/v1/apps/" + PathEscape(name
 
 // GetTestGate calls GET /api/v1/apps/{name}/test-gate.
 func (c *Client) GetTestGate(ctx context.Context, name string) (TestGate, error) {
+	// ref: d9ceb74ce340
 	return getJSON[TestGate](ctx, c, testGatePath(name))
 }
 

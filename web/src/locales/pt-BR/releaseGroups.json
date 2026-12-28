@@ -10,10 +10,41 @@
   "cancel": "Cancelar",
   "delete": "Excluir",
   "deploy": "Fazer deploy",
-  "image": "Imagem de {{app}} (deixe vazio para pular)",
+  "image": "Imagem para {{app}}",
   "start": "Iniciar",
   "history": "Histórico",
   "rollback": "Fazer rollback",
   "never": "Nunca executado",
-  "noApps": "Não restam apps"
+  "noApps": "Não restam apps",
+  "source": "Origem de {{app}}",
+  "sourceImage": "Imagem",
+  "sourceRef": "Ref do Git",
+  "ref": "Ref do Git para {{app}}",
+  "skip": "Deixe vazio para pular",
+  "logs": "Logs",
+  "waiting": "Aguardando aprovação. Nada foi implantado ainda.",
+  "approved": "Aprovado",
+  "needsApproval": "Precisa de aprovação",
+  "openApprovals": "Abrir aprovações",
+  "cancelRun": "Cancelar execução",
+  "run": {
+    "building": "Compilando",
+    "waiting_approval": "Aguardando aprovação",
+    "running": "Implantando",
+    "succeeded": "Concluído",
+    "rolled_back": "Revertido",
+    "failed": "Falhou",
+    "cancelled": "Cancelado",
+    "expired": "Expirado"
+  },
+  "step": {
+    "pending": "Pendente",
+    "building": "Compilando",
+    "built": "Compilado",
+    "deploying": "Implantando",
+    "healthy": "Saudável",
+    "failed": "Falhou",
+    "skipped": "Ignorado",
+    "rolled_back": "Revertido"
+  }
 }

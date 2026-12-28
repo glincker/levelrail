@@ -19,6 +19,7 @@ const (
 )
 
 func runBackupTargetsConnectDrive(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 9a8941142c27
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backup-targets connect-drive", "print the connected target as JSON to stdout", stderr)
 	var req apiclient.CloudConnectRequest
 	fs.StringVar(&req.Provider, "provider", "", "gdrive, dropbox or onedrive")

@@ -44,6 +44,7 @@ type deployDirectoryOutput struct {
 }
 
 func registerDeployDirectoryTool(server *mcp.Server, client *apiclient.Client, localFiles bool) {
+	// ref: 08e20c763a5c
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_directory",
 		Description: "Upload a local folder and deploy it. Without digest it only returns the plan.",

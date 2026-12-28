@@ -216,6 +216,7 @@ schedules search secret-rotation security server-links service-templates setting
 service-map static-sites status-page status-reasons stops storage storage-env-keys supply-chain system tags teams templates tls tokens topology unused-report updates usage users
 proxmox release-groups wallboards device-configs
 overview client-capabilities provider-status mqtt syslog host-config outages reverse-dns
+log-alerts attention client
 `)
 
 func orgRouteClass(key, pattern string) string {

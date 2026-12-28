@@ -41,3 +41,24 @@ func TestRunGroupStopsAndRestores(t *testing.T) {
 		t.Errorf("web status = %s", steps[2].Status)
 	}
 }
+
+func TestBuildGroupStopsBeforeRolloutOnAFailedBuild(t *testing.T) {
+	steps := []GroupStep{{App: "api", Ref: "v1"}, {App: "web", Image: "w:2", Status: GroupPending}, {App: "job", Ref: "v1"}, {App: "cron", Ref: "v1"}}
+	var built []string
+	got := BuildGroup(context.Background(), func(_ context.Context, s *GroupStep) error {
+		built = append(built, s.App)
+		if s.App == "job" {
+			return errors.New("compile error")
+		}
+		return nil
+	}, steps, func([]GroupStep) {})
+	want := []string{GroupBuilt, GroupSkipped, GroupFailed, GroupSkipped}
+	for i, s := range steps {
+		if s.Status != want[i] {
+			t.Fatalf("step %s = %s, want %s", s.App, s.Status, want[i])
+		}
+	}
+	if got != GroupRunFailed || len(built) != 2 {
+		t.Fatalf("run = %s, built = %v", got, built)
+	}
+}

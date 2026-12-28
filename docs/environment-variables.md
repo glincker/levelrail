@@ -1223,6 +1223,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_APPS_SUMMARY_CACHE_SECONDS` | [`apps.summary_cache_seconds`](/runtime-settings-observability#apps) | `30` |
 | `APP_APPS_SUMMARY_TIMEOUT` | [`apps.summary_timeout`](/runtime-settings-observability#apps) | `800ms` |
 | `APP_ATTENTION_WARRANTY_LEAD` | [`assets.warranty_warning_lead`](/runtime-settings-observability#assets) | `720h` |
+| `APP_ATTENTION_CLEAR_HOLD_MINUTES` | [`attention.clear_hold_minutes`](/runtime-settings-observability#attention) | `10` |
+| `APP_ATTENTION_HISTORY_DAYS` | [`attention.history_days`](/runtime-settings-observability#attention) | `90` |
+| `APP_ATTENTION_NOTIFY_CHANNELS` | [`attention.notify_channels`](/runtime-settings-observability#attention) | empty |
+| `APP_ATTENTION_NOTIFY_ENABLED` | [`attention.notify_enabled`](/runtime-settings-observability#attention) | `true` |
+| `APP_ATTENTION_NOTIFY_HOURLY_CAP` | [`attention.notify_hourly_cap`](/runtime-settings-observability#attention) | `10` |
+| `APP_ATTENTION_NOTIFY_MIN_SEVERITY` | [`attention.notify_min_severity`](/runtime-settings-observability#attention) | `critical` |
+| `APP_ATTENTION_NOTIFY_PUSH` | [`attention.notify_push`](/runtime-settings-observability#attention) | `true` |
+| `APP_ATTENTION_NOTIFY_RETRY_MAX_MINUTES` | [`attention.notify_retry_max_minutes`](/runtime-settings-observability#attention) | `60` |
+| `APP_ATTENTION_SAMPLE_SECONDS` | [`attention.sample_seconds`](/runtime-settings-observability#attention) | `60` |
 | `APP_AUDIT_VERIFY_INTERVAL_MINUTES` | [`audit.verify_interval_minutes`](/runtime-settings-observability#audit) | `1440` |
 | `APP_AUTOSCALE_GAUGE_MAX_BYTES` | [`autoscale.gauge_max_bytes`](/runtime-settings-observability#autoscale) | `1048576` |
 | `APP_AUTOSCALE_GAUGE_TIMEOUT` | [`autoscale.gauge_timeout`](/runtime-settings-observability#autoscale) | `3s` |

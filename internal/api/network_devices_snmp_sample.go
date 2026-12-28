@@ -33,6 +33,7 @@ type snmpSampleResource struct {
 
 // snmpDeviceConfig is the connection of one device with its secrets resolved.
 func (rt *Router) snmpDeviceConfig(ctx context.Context, sec nasSNMPSecrets, d store.NetworkDevice, c store.NetworkDeviceSNMP) (snmp.Config, error) {
+	// ref: 3e73aacc7db4
 	cfg := snmp.Config{Host: snmpHost(d.Address), Version: c.Version, Port: c.Port, Username: c.Username,
 		AuthProtocol: c.AuthProtocol, PrivProtocol: c.PrivProtocol, Timeout: snmpTimeout}
 	var err error

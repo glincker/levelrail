@@ -36,8 +36,15 @@ func buildAttentionItems(in attentionInput) []attentionItem { return attention.B
 // runAttention implements "attention": the CLI side of the dashboard's
 // Status page. Exit code is 1 when any item is critical.
 func runAttention(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	if len(args) > 0 && args[0] == "fix" {
-		return runAttentionFix(prog, args[1:], stdout, stderr, lookupEnv)
+	if len(args) > 0 {
+		switch args[0] {
+		case "fix":
+			return runAttentionFix(prog, args[1:], stdout, stderr, lookupEnv)
+		case "history":
+			return runAttentionHistory(prog, args[1:], stdout, stderr, lookupEnv)
+		case "notify":
+			return runAttentionNotify(prog, args[1:], stdout, stderr, lookupEnv)
+		}
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "attention", "print attention items as a JSON array to stdout and nothing else", stderr)
 	allProfilesP := registerAllProfiles(fs)
@@ -183,6 +190,8 @@ func attentionUsage(prog string) string {
   %[1]s attention [flags]
   %[1]s attention fix <id> [--dry-run] [--yes] [--target ID]
   %[1]s attention fix --all [--yes --plan HASH] [--target ID]
+  %[1]s attention history [--open] [--limit N]
+  %[1]s attention notify show|set
 
 Lists everything that needs attention right now: failing apps, failed
 deploys from the last 24 hours, low disk space (warn under 10 percent free,

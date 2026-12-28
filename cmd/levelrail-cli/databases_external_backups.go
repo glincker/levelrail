@@ -18,6 +18,7 @@ const externalBackupsUsage = `usage: %[1]s databases external-backups NAME [--js
 
 // runDatabasesExternalBackups implements "databases external-backups".
 func runDatabasesExternalBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 766919687e41
 	var f dataFlags
 	fs := flag.NewFlagSet(prog+" databases external-backups", flag.ContinueOnError)
 	fs.SetOutput(stderr)

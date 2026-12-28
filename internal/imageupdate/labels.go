@@ -39,6 +39,7 @@ type ociManifest struct {
 // SourceInfo reads the source and revision labels of want, a tag or digest of ref. A login is
 // sent under the same rules as Lookup.
 func (l HTTPTagLister) SourceInfo(ctx context.Context, ref, want string, auth *docker.RegistryAuth) (ImageSource, error) {
+	// ref: 33dc9c839774
 	named, err := reference.ParseNormalizedNamed(ref)
 	if err != nil {
 		return ImageSource{}, fmt.Errorf("imageupdate: parse %q: %w", ref, err)

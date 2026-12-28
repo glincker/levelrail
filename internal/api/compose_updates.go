@@ -60,6 +60,7 @@ type composeUpdatesApplyRequest struct {
 }
 
 func (rt *Router) registerComposeUpdateRoutes(mux *http.ServeMux) {
+	// ref: 88c2c28d3455
 	// Image updates available for a stack and its update policy.
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/updates", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetComposeUpdates))
 	// Deploys the selected image updates as a new stack revision.

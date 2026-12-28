@@ -187,6 +187,15 @@ appsleep.usage_window_minutes
 appsleep.wake_wait_seconds
 assets.upload_max_bytes
 assets.warranty_warning_lead
+attention.clear_hold_minutes
+attention.history_days
+attention.notify_channels
+attention.notify_enabled
+attention.notify_hourly_cap
+attention.notify_min_severity
+attention.notify_push
+attention.notify_retry_max_minutes
+attention.sample_seconds
 audit.anchor_webhook_secret
 audit.anchor_webhook_url
 audit.verify_interval_minutes

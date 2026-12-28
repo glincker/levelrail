@@ -13,6 +13,7 @@ type previewQueueOutput struct {
 }
 
 func registerPreviewQueueTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 4b66fd672ed5
 	addTool(server, &mcp.Tool{
 		Name:        "get_preview_queue",
 		Description: "Pull requests waiting for a preview slot of an app, in start order.",

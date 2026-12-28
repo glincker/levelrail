@@ -71,6 +71,7 @@ func defuseMentions(s string) string { return mentionSign.ReplaceAllString(s, "$
 
 // issueText masks secrets line by line, defuses mentions and bounds the title.
 func issueText(title string, body []string) (string, string) {
+	// ref: 100a5b0d3dc3
 	title = defuseMentions(strings.TrimSpace(failsummary.Redact(strings.ReplaceAll(title, "\n", " "))))
 	if r := []rune(title); len(r) > issueTitleMax {
 		title = string(r[:issueTitleMax])

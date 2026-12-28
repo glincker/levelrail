@@ -43,6 +43,7 @@ type Forecast struct {
 }
 
 func targetTotal(rows []store.BackupObjectRow, targetID string) (bytes, objects int64) {
+	// ref: eb8981fd975a
 	for _, r := range rows {
 		if r.TargetID == targetID && r.Status == store.BackupStatusSucceeded {
 			bytes += r.SizeBytes

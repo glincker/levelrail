@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 598 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 607 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -136,6 +136,20 @@ description: The 598 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `assets.warranty_warning_lead` | `720h` | How long before a warranty ends it is listed on Status, from 24h to 8760h. | duration; value must be a duration between 24h0m0s and 8760h0m0s; seed `APP_ATTENTION_WARRANTY_LEAD` |
+
+## attention
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `attention.clear_hold_minutes` | `10` | Minutes a warning must stay gone before it counts as cleared, so a flapping one sends once. | int; value must be between 0 and 1440; seed `APP_ATTENTION_CLEAR_HOLD_MINUTES` |
+| `attention.history_days` | `90` | Days a cleared warning stays in history. | int; value must be between 1 and 3650; seed `APP_ATTENTION_HISTORY_DAYS` |
+| `attention.notify_channels` | empty | Comma separated ids of server wide notification channels. Project channels never receive server warnings. | string; any valid string; seed `APP_ATTENTION_NOTIFY_CHANNELS` |
+| `attention.notify_enabled` | `true` | Send a message when a server warning opens and when it clears. History is recorded either way. | bool; any valid bool; seed `APP_ATTENTION_NOTIFY_ENABLED` |
+| `attention.notify_hourly_cap` | `10` | Messages sent in one hour at most. Further warnings are folded into one summary. | int; value must be between 1 and 500; seed `APP_ATTENTION_NOTIFY_HOURLY_CAP` |
+| `attention.notify_min_severity` | `critical` | Lowest severity that is sent: critical, warning or info. | string; value must be critical, warning or info; seed `APP_ATTENTION_NOTIFY_MIN_SEVERITY` |
+| `attention.notify_push` | `true` | Send a browser push to admins who turned notifications on. | bool; any valid bool; seed `APP_ATTENTION_NOTIFY_PUSH` |
+| `attention.notify_retry_max_minutes` | `60` | Longest wait between retries of a message that no channel accepted. | int; value must be between 1 and 1440; seed `APP_ATTENTION_NOTIFY_RETRY_MAX_MINUTES` |
+| `attention.sample_seconds` | `60` | How often warnings are read to open and clear history entries. | int; value must be between 15 and 3600; seed `APP_ATTENTION_SAMPLE_SECONDS` |
 
 ## audit
 

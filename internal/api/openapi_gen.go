@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3749 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3760 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1795,8 +1795,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/assets/buckets/{id}/uploads/confirm", Ability: "AbilityWrite", Group: "Other", Handler: "handleConfirmAssetUpload", Description: ""},
 	{Method: "GET", Path: "/api/v1/assets/buckets/{id}/urls", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleAssetURLs", Description: ""},
 	{Method: "GET", Path: "/api/v1/assets/buckets/{id}/usage", Ability: "AbilityRead", Group: "Other", Handler: "handleAssetUsage", Description: ""},
+	{Method: "GET", Path: "/api/v1/attention/delivery", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetAttentionDelivery", Description: "Who is told about server warnings, at which severity and on which channels."},
+	{Method: "PUT", Path: "/api/v1/attention/delivery", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutAttentionDelivery", Description: "Changes how attention items are sent."},
 	{Method: "POST", Path: "/api/v1/attention/dismiss", Ability: "Session", Group: "Other", Handler: "handleAttentionDismiss", Description: ""},
 	{Method: "GET", Path: "/api/v1/attention/feed", Ability: "AbilityRead", Group: "Other", Handler: "handleAttentionFeed", Description: ""},
+	{Method: "GET", Path: "/api/v1/attention/history", Ability: "AbilityRead", Group: "Other", Handler: "handleAttentionHistory", Description: "Lists warnings that opened and cleared, limited to what the caller may read."},
 	{Method: "GET", Path: "/api/v1/auth-engine/status", Ability: "AbilityRoot", Group: "Other", Handler: "handleAuthEngineStatus", Description: "Reports the auth library version and which optional features this control plane has available."},
 	{Method: "DELETE", Path: "/api/v1/aws", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteAWSHub", Description: "Disconnects AWS and deletes the stored credential."},
 	{Method: "GET", Path: "/api/v1/aws", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetAWSHub", Description: "Returns the AWS connection and the last credential check, never a key."},
@@ -1858,6 +1861,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/cleanup/{id}/preview", Ability: "AbilityRoot", Group: "Other", Handler: "handlePreviewCleanup", Description: "A preview reads row counts only, but it is the same decision surface as a run, so it shares the Root gate."},
 	{Method: "POST", Path: "/api/v1/cleanup/{id}/run", Ability: "AbilityRoot", Group: "Other", Handler: "handleRunCleanup", Description: "A run deletes data permanently."},
 	{Method: "GET", Path: "/api/v1/client-capabilities", Ability: "AbilityRead", Group: "Other", Handler: "handleClientCapabilities", Description: "What a native client needs to know before it talks to this server: version, minimum client, features."},
+	{Method: "GET", Path: "/api/v1/client/connect-info", Ability: "AbilityRead", Group: "Other", Handler: "handleClientConnectInfo", Description: "Returns what a person needs to connect another computer."},
 	{Method: "GET", Path: "/api/v1/cloud-accounts", Ability: "AbilityRead", Group: "Other", Handler: "handleListCloudAccounts", Description: ""},
 	{Method: "POST", Path: "/api/v1/cloud-accounts", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateCloudAccount", Description: ""},
 	{Method: "GET", Path: "/api/v1/cloud-accounts/aws/control-identity", Ability: "AbilityRoot", Group: "Other", Handler: "handleAWSControlIdentity", Description: "Lets the UI prefill the trusted principal; errors never carry provider text."},
@@ -2093,6 +2097,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/connections/compatible", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCompatibleConnections", Description: "Lists saved connections whose keys can be reused to set up a backup target."},
 	{Method: "GET", Path: "/api/v1/connections/{ref}", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleGetConnection", Description: ""},
 	{Method: "PUT", Path: "/api/v1/connections/{ref}/meta", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleSetConnectionMeta", Description: ""},
+	{Method: "POST", Path: "/api/v1/control-plane/rehydrate/cancel", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydrateCancel", Description: "Stops data recovery: no new item starts, running ones finish."},
 	{Method: "POST", Path: "/api/v1/control-plane/rehydrate/plan", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydratePlan", Description: "Whole-server recovery: plan is a dry run, run pulls data back over live databases and volumes. Operator only."},
 	{Method: "GET", Path: "/api/v1/control-plane/rehydrate/report", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydrateReport", Description: ""},
 	{Method: "POST", Path: "/api/v1/control-plane/rehydrate/run", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydrateRun", Description: ""},
@@ -2497,6 +2502,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/loadbalancers", Ability: "AbilityRead", Group: "Other", Handler: "handleListLoadBalancers", Description: ""},
 	{Method: "GET", Path: "/api/v1/local-mode", Ability: "AbilityRead", Group: "Other", Handler: "handleGetLocalMode", Description: ""},
 	{Method: "POST", Path: "/api/v1/local-mode/reset", Ability: "AbilityRoot", Group: "Other", Handler: "handleLocalModeReset", Description: "A reset deletes every app, secret and database record of the instance, so AbilityRoot."},
+	{Method: "GET", Path: "/api/v1/log-alerts", Ability: "AbilityRoot", Group: "Other", Handler: "handleListLogAlerts", Description: "Lists the server wide log alert rules."},
+	{Method: "POST", Path: "/api/v1/log-alerts", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateLogAlert", Description: "Adds a log alert rule over apps, servers, the hub or syslog."},
+	{Method: "POST", Path: "/api/v1/log-alerts/preview", Ability: "AbilityRoot", Group: "Other", Handler: "handlePreviewLogAlert", Description: "Replays a rule over the last day with the same read and match the evaluator uses, without saving it."},
+	{Method: "DELETE", Path: "/api/v1/log-alerts/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteLogAlert", Description: "Removes a server wide log alert rule."},
 	{Method: "POST", Path: "/api/v1/log-archive/dump", Ability: "AbilityWrite", Group: "Other", Handler: "handleLogArchiveDump", Description: ""},
 	{Method: "GET", Path: "/api/v1/log-archive/objects", Ability: "AbilityRead", Group: "Other", Handler: "handleListLogArchiveObjects", Description: ""},
 	{Method: "GET", Path: "/api/v1/log-archive/objects/download", Ability: "AbilityRead", Group: "Other", Handler: "handleDownloadLogArchiveObject", Description: ""},
@@ -2905,7 +2914,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/release-groups/{name}", Ability: "AbilityDeploy", Group: "Other", Handler: "handleDeleteReleaseGroup", Description: "Removes a group and its history; apps are untouched."},
 	{Method: "PUT", Path: "/api/v1/release-groups/{name}", Ability: "AbilityDeploy", Group: "Other", Handler: "handlePutReleaseGroup", Description: "Creates or replaces a group; apps deploy in the order given."},
 	{Method: "GET", Path: "/api/v1/release-groups/{name}/runs", Ability: "AbilityRead", Group: "Other", Handler: "handleListReleaseGroupRuns", Description: "Returns a group's history, newest first."},
-	{Method: "POST", Path: "/api/v1/release-groups/{name}/runs", Ability: "AbilityDeploy", Group: "Other", Handler: "handleStartReleaseGroupRun", Description: "Deploys a release group in order."},
+	{Method: "POST", Path: "/api/v1/release-groups/{name}/runs", Ability: "AbilityDeploy", Group: "Other", Handler: "handleStartReleaseGroupRun", Description: "Releases a group: build the members that name a git ref, wait for approval where an environment is protected, then deploy the group in order and restore it if any app does not become healthy."},
+	{Method: "GET", Path: "/api/v1/release-groups/{name}/runs/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetReleaseGroupRun", Description: "Returns one release group run and the state of each app in it."},
+	{Method: "POST", Path: "/api/v1/release-groups/{name}/runs/{id}/cancel", Ability: "AbilityDeploy", Group: "Other", Handler: "handleCancelReleaseGroupRun", Description: "Stops a run that has not started rolling out."},
 	{Method: "POST", Path: "/api/v1/release-groups/{name}/runs/{id}/rollback", Ability: "AbilityDeploy", Group: "Other", Handler: "handleRollbackReleaseGroupRun", Description: "Restores every app a run changed to what it ran before it."},
 	{Method: "GET", Path: "/api/v1/resilience", Ability: "AbilityRead", Group: "Other", Handler: "handleChaosReport", Description: ""},
 	{Method: "GET", Path: "/api/v1/resilience/disk", Ability: "AbilityRead", Group: "Other", Handler: "handleGetDiskResilience", Description: ""},

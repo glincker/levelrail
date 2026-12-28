@@ -21,6 +21,7 @@ type domainFirewallFixResponse struct {
 }
 
 func (rt *Router) registerDomainFirewallFixRoutes(mux *http.ServeMux) {
+	// ref: 54f876dd0f22
 	// Previews which inbound 80 and 443 rules the cloud firewall of this server lacks.
 	mux.HandleFunc("GET /api/v1/domains/{domain}/firewall-fix", rt.requireAbility(AbilityRoot, rt.handleDomainFirewallPlan))
 	// Adds the missing 80 and 443 rules; confirm must equal the domain and the preview must still hold.

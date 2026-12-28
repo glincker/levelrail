@@ -38,6 +38,7 @@ type AppCommandRun struct {
 
 // SaveAppCommand creates a command or replaces the one with the same app and name.
 func (db *DB) SaveAppCommand(ctx context.Context, c AppCommand) error {
+	// ref: 0a3349411be1
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO app_commands (id, app, name, command, confirm, run_ability, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (app, name) DO UPDATE SET command = excluded.command, confirm = excluded.confirm,

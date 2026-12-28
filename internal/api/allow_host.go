@@ -34,6 +34,7 @@ type allowHostResource struct {
 
 // appendHost adds host to a list, keeping the separator the list already uses.
 func appendHost(list, host string) (string, bool) {
+	// ref: 48867b1c2943
 	list = strings.TrimSpace(list)
 	items := strings.FieldsFunc(list, func(r rune) bool { return r == ',' || r == ' ' })
 	if slices.Contains(items, host) || slices.Contains(items, "*") {

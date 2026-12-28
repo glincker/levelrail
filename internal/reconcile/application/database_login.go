@@ -11,6 +11,7 @@ import (
 
 // asLinkLogin swaps the owner credential for the app's own role. It never falls back to the owner.
 func (c *Controller) asLinkLogin(ctx context.Context, ref store.DatabaseEnvRef, value string) (string, error) {
+	// ref: 8000ae621c79
 	switch ref.Field {
 	case "username":
 		return ref.Login, nil

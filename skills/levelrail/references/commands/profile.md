@@ -16,7 +16,8 @@ Usage:
 A profile is a named section of the credentials file at
 ~/.config/levelrail-cli/credentials, each with its own LEVELRAIL_API_URL or APP_API_URL/LEVELRAIL_TOKEN or APP_API_TOKEN, written by
 "levelrail-cli auth login --profile NAME". Select one for any command with
---profile NAME or the APP_PROFILE env var; omitting both reads "default".
+--profile NAME or the APP_PROFILE env var; omitting both reads "default",
+or "this-mac" when there is no "default" profile.
 
 Run "levelrail-cli profile <subcommand> -h" for a subcommand's own flags.
 ```

@@ -36,6 +36,7 @@ type Rebuilder struct {
 
 // Run ticks until ctx ends.
 func (r *Rebuilder) Run(ctx context.Context, interval time.Duration) error {
+	// ref: ada4af59a190
 	return ticker.Run(ctx, interval, r.Logger, "scheduledeploy: rebuild", r.Tick)
 }
 

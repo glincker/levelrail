@@ -13,6 +13,7 @@ type outageInput struct {
 }
 
 func registerOutageTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: bcbb3796df5b
 	addTool(server, &mcp.Tool{
 		Name:        "get_outage_report",
 		Description: "After a reboot, restart or uplink loss: apps not back and jobs and backups missed. Read only.",

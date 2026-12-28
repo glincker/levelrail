@@ -21,6 +21,7 @@ type NetlifySource struct {
 
 // NewNetlify builds a Netlify source. The token is kept in memory only.
 func NewNetlify(baseURL, token string, o ClientOptions) (*NetlifySource, error) {
+	// ref: c4d448b0126a
 	if strings.TrimSpace(baseURL) == "" {
 		baseURL = DefaultNetlifyURL
 	}

@@ -52,6 +52,7 @@ type envCodeScanResponse struct {
 
 // envCodeDefined maps every name the app defines to its kind; values are never read.
 func (rt *Router) envCodeDefined(ctx context.Context, svc *store.DesiredService) (map[string]string, error) {
+	// ref: 4e51b57dd476
 	out := map[string]string{}
 	for k := range svc.Env {
 		out[k] = "plain"

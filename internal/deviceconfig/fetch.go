@@ -39,6 +39,7 @@ var errTooLarge = errors.New("deviceconfig: the exported configuration is larger
 
 // dialControl allows LAN addresses but never metadata or link-local ones.
 func dialControl(_, address string, _ syscall.RawConn) error {
+	// ref: 66a5435d76a7
 	host, _, err := net.SplitHostPort(address)
 	if err != nil {
 		return fmt.Errorf("deviceconfig: dial address: %w", err)

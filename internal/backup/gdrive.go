@@ -33,6 +33,7 @@ type gDriveFile struct {
 }
 
 func gQuote(s string) string {
+	// ref: 5e02d36bd58b
 	return "'" + strings.ReplaceAll(strings.ReplaceAll(s, `\`, `\\`), "'", `\'`) + "'"
 }
 

@@ -216,15 +216,23 @@ func (rt *Router) handleCreateMobilePairing(w http.ResponseWriter, r *http.Reque
 	})
 }
 
+// mobileServerURL is the address other devices are told to use: the saved https address,
+// else the https host the caller is on, and a plain http one only when there is no other.
 func (rt *Router) mobileServerURL(r *http.Request) string {
+	saved := strings.TrimRight(rt.advertisedURL(r.Context()), "/")
+	if strings.HasPrefix(saved, "https://") {
+		return saved
+	}
+	if requestIsHTTPS(r) {
+		return "https://" + r.Host
+	}
+	if saved != "" {
+		return saved
+	}
 	if base := strings.TrimRight(rt.dashboardURL(), "/"); base != "" {
 		return base
 	}
-	scheme := "http"
-	if requestIsHTTPS(r) {
-		scheme = "https"
-	}
-	return scheme + "://" + r.Host
+	return "http://" + r.Host
 }
 
 type mobilePairRequest struct {

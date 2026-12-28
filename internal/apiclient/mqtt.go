@@ -27,6 +27,7 @@ const mqttPath = "/api/v1/mqtt"
 
 // GetMQTT reads the publisher status and the state topics.
 func (c *Client) GetMQTT(ctx context.Context) (MQTTStatus, error) {
+	// ref: 631d7a81bb78
 	return getJSON[MQTTStatus](ctx, c, mqttPath)
 }
 

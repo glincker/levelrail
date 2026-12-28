@@ -9,6 +9,7 @@ import (
 )
 
 func registerPreviewIdleTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: de653bdc4309
 	addTool(server, &mcp.Tool{
 		Name:        "get_preview_idle_report",
 		Description: "Which of an app's previews are asleep and the memory that saves.",

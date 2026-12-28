@@ -1182,12 +1182,12 @@ Endpoints for:
 | PUT | `/api/v1/apps/{name}/predeploy-snapshot` | AbilityDeploy | handlePutPredeploySnapshotSettings |
 | GET | `/api/v1/apps/{name}/predeploy-snapshots` | AbilityRead | handleListPredeploySnapshots |
 | POST | `/api/v1/apps/{name}/deploys/{deployId}/rollback-with-data` | AbilityDeploy | handleRollbackWithData |
-| GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
-| GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
-| PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
 | GET | `/api/v1/service-templates/{id}/existing-databases` | AbilityRoot | handleListExistingDatabases |
 | GET | `/api/v1/apps/{name}/template-reconfigure` | AbilityRead | handleGetTemplateReconfigure |
 | POST | `/api/v1/apps/{name}/template-reconfigure` | AbilityDeploy | handleApplyTemplateReconfigure |
+| GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
+| GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
+| PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
 
 </Accordion>
 
@@ -1519,10 +1519,10 @@ Endpoints for:
 | PUT | `/api/v1/databases/{name}/sql-schedules/{id}/report` | AbilityRoot | handlePutSQLReport |
 | DELETE | `/api/v1/databases/{name}/sql-schedules/{id}/report` | AbilityRoot | handleDeleteSQLReport |
 | GET | `/api/v1/databases/{name}/schema-history` | AbilityReadSensitive | handleGetSchemaHistory |
-| GET | `/api/v1/databases/{name}/notes` | AbilityRead |  |
-| PUT | `/api/v1/databases/{name}/notes` | AbilityWrite |  |
 | POST | `/api/v1/databases/{name}/app-logins` | AbilityRoot | handleCreateAppLogin |
 | DELETE | `/api/v1/databases/{name}/app-logins/{login}` | AbilityRoot | handleDeleteAppLogin |
+| GET | `/api/v1/databases/{name}/notes` | AbilityRead |  |
+| PUT | `/api/v1/databases/{name}/notes` | AbilityWrite |  |
 
 ## Projects / Organizations / Environments
 
@@ -3935,9 +3935,6 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/proxmox/inventory` | AbilityRoot | handleProxmoxInventory |
 | GET | `/api/v1/reverse-dns` | AbilityRoot | handleReverseDNS |
 | POST | `/api/v1/reverse-dns` | AbilityRoot | handleSetReverseDNS |
-| POST | `/mcp` | Public |  |
-| GET | `/api/v1/home/bundle` | AbilityRead |  |
-| GET | `/api/v1/shell/live` | AbilityRead |  |
 | GET | `/api/v1/mqtt` | AbilityRoot | handleGetMQTT |
 | PUT | `/api/v1/mqtt/password` | AbilityRoot | handleSetMQTTPassword |
 | POST | `/api/v1/mqtt/publish` | AbilityRoot | handlePublishMQTT |
@@ -3981,6 +3978,20 @@ Routes that do not fit an existing group.
 | POST | `/api/v1/wallboards` | AbilityRoot | handleCreateWallboard |
 | DELETE | `/api/v1/wallboards/{id}` | AbilityRoot | handleDeleteWallboard |
 | GET | `/api/v1/hooks/wallboard` | Public | handlePublicWallboard |
+| GET | `/api/v1/log-alerts` | AbilityRoot | handleListLogAlerts |
+| POST | `/api/v1/log-alerts` | AbilityRoot | handleCreateLogAlert |
+| DELETE | `/api/v1/log-alerts/{id}` | AbilityRoot | handleDeleteLogAlert |
+| POST | `/api/v1/log-alerts/preview` | AbilityRoot | handlePreviewLogAlert |
+| GET | `/api/v1/release-groups/{name}/runs/{id}` | AbilityRead | handleGetReleaseGroupRun |
+| POST | `/api/v1/release-groups/{name}/runs/{id}/cancel` | AbilityDeploy | handleCancelReleaseGroupRun |
+| GET | `/api/v1/client/connect-info` | AbilityRead | handleClientConnectInfo |
+| GET | `/api/v1/attention/history` | AbilityRead | handleAttentionHistory |
+| GET | `/api/v1/attention/delivery` | AbilityRoot | handleGetAttentionDelivery |
+| PUT | `/api/v1/attention/delivery` | AbilityRoot | handlePutAttentionDelivery |
+| POST | `/api/v1/control-plane/rehydrate/cancel` | AbilityRoot | handleRehydrateCancel |
+| POST | `/mcp` | Public |  |
+| GET | `/api/v1/home/bundle` | AbilityRead |  |
+| GET | `/api/v1/shell/live` | AbilityRead |  |
 
 ## See also
 

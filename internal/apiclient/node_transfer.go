@@ -32,6 +32,7 @@ type NodeTransferPlan struct {
 }
 
 func nodeTransferPath(nodeID string) string {
+	// ref: e5eab8925f00
 	return "/api/v1/nodes/" + url.PathEscape(nodeID) + "/transfer"
 }
 

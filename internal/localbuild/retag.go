@@ -16,6 +16,7 @@ const maxImageIndexBytes = 1 << 20
 var ErrUnsafeImage = errors.New("unsafe or unsupported image archive")
 
 func unsafeImage(format string, a ...any) error {
+	// ref: ce04c8715515
 	return fmt.Errorf("%w: "+format, append([]any{ErrUnsafeImage}, a...)...)
 }
 

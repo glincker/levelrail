@@ -13,6 +13,7 @@ type ShippedComments struct {
 
 // GetShippedComments reads an app's setting.
 func (c *Client) GetShippedComments(ctx context.Context, app string) (ShippedComments, error) {
+	// ref: bc46ac745045
 	return getJSON[ShippedComments](ctx, c, "/api/v1/apps/"+url.PathEscape(app)+"/shipped-comments")
 }
 

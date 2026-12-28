@@ -16,6 +16,7 @@ const (
 )
 
 func init() {
+	// ref: 290b61e88f5c
 	add := func(d Definition) {
 		d.Category, d.Apply = CategoryNetworking, ApplyLive
 		Register(d)

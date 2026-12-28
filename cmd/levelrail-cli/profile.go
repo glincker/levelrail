@@ -5,6 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func runProfile(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -42,10 +44,11 @@ func profileUsage(prog string) string {
 A profile is a named section of the credentials file at
 ~/.config/%[1]s/credentials, each with its own %[2]s/%[3]s, written by
 "%[1]s auth login --profile NAME". Select one for any command with
---profile NAME or the %[4]s env var; omitting both reads "%[5]s".
+--profile NAME or the %[4]s env var; omitting both reads "%[5]s",
+or "%[6]s" when there is no "%[5]s" profile.
 
 Run "%[1]s profile <subcommand> -h" for a subcommand's own flags.
-`, prog, apiURLEnvHelp, apiTokenEnvHelp, envProfile, defaultProfile)
+`, prog, apiURLEnvHelp, apiTokenEnvHelp, envProfile, defaultProfile, apiclient.LocalProfile)
 }
 
 // Prints profile names and API URLs only, never tokens.

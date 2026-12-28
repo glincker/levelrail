@@ -11,6 +11,7 @@ import (
 // resolveImportCloudAccount fills req.Token from a connected cloud account. The stored
 // credential only ever goes to the provider's own API, never to a caller-given URL.
 func (rt *Router) resolveImportCloudAccount(w http.ResponseWriter, r *http.Request, req *platformImportRequest) bool {
+	// ref: 01908cc43007
 	if req.CloudAccountID == "" {
 		return true
 	}

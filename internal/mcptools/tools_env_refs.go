@@ -13,6 +13,7 @@ type appRefsInput struct {
 }
 
 func registerAppRefTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: be56b29a9693
 	addTool(server, &mcp.Tool{
 		Name:        "list_app_refs",
 		Description: "Addresses of other apps usable as env values ${apps.NAME.url} or ${apps.NAME.internal_url}, and the references set.",

@@ -21,6 +21,7 @@ type composeMoveStartInput struct {
 }
 
 func registerComposeMoveTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: dd6c5c9b117a
 	addTool(server, &mcp.Tool{
 		Name:        "plan_compose_move",
 		Description: "Dry run of moving a whole compose app to another node.",

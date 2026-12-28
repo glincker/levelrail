@@ -1783,6 +1783,22 @@
     "setup": {
       "toggle": "在新机器上设置 CLI",
       "hint": "已经有 CLI 了？请在那里发起设备登录，并批准上方的代码。这些步骤仅适用于全新的机器。"
+    },
+    "connect": {
+      "title": "连接另一台电脑",
+      "summary": "用于在另一台电脑上核对的地址、指纹和证书",
+      "unset": "尚未设置控制台地址，因此显示的是当前使用的地址。请在设置的 Ingress 中指定固定地址。",
+      "address": "地址",
+      "certificate": "证书",
+      "certFingerprint": "证书 SHA-256",
+      "state": {
+        "public": "公共机构信任",
+        "internal": "内部证书，请确认指纹",
+        "plain_http": "未加密的 HTTP",
+        "unverified": "本服务器无法检查"
+      },
+      "qrLabel": "服务器地址二维码",
+      "note": "在另一台电脑上运行该命令，并确认显示的值一致。二维码只包含地址。"
     }
   },
   "accountPage": {

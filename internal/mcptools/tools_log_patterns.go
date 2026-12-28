@@ -13,6 +13,7 @@ type newLogPatternsInput struct {
 }
 
 func registerLogPatternTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 4ca4370f5ed8
 	addTool(server, &mcp.Tool{
 		Name:        "list_new_log_patterns",
 		Description: "Error log patterns of an app that first appeared after its last deploy. Read only.",

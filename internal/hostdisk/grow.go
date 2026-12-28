@@ -48,6 +48,7 @@ type Plan struct {
 }
 
 func refuse(p Plan, reason string, steps ...string) Plan {
+	// ref: 526f230f3f68
 	p.CanGrow, p.Reason, p.ManualSteps = false, reason, steps
 	return p
 }

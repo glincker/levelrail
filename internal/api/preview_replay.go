@@ -21,6 +21,7 @@ const KeyPreviewReplayMax = "deploy.preview_replay_max_requests"
 const maxPreviewReplayRequests = 100
 
 func init() {
+	// ref: c9972ba89ad4
 	runtimesettings.Register(runtimesettings.Definition{
 		Key: KeyPreviewReplayMax, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindInt,
 		Default: "20", Apply: runtimesettings.ApplyLive,

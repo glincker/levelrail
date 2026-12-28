@@ -18,6 +18,7 @@ type DatabaseSchemaChange struct {
 
 // GetDatabaseSchemaState returns the last snapshot JSON and when it was read; empty when never read.
 func (db *DB) GetDatabaseSchemaState(ctx context.Context, database string) (string, time.Time, error) {
+	// ref: 3f73c7ce2f11
 	var snapshot, checked string
 	err := db.QueryRowContext(ctx, `SELECT snapshot, checked_at FROM database_schema_state WHERE database_name = ?`, database).Scan(&snapshot, &checked)
 	if errors.Is(err, sql.ErrNoRows) {

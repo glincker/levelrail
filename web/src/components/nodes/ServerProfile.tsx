@@ -11,7 +11,9 @@ function ApplyDialog({
   onClose,
 }: Readonly<{ nodeId: string; onClose: () => void }>) {
   const { t } = useTranslation('serverProfile')
-  const others = (useNodeListOptional().data ?? []).filter((n) => n.id !== nodeId)
+  const others = (useNodeListOptional().data ?? []).filter(
+    (n) => n.id !== nodeId,
+  )
   const [targets, setTargets] = useState<string[]>([])
   const copy = useNodeProfileCopy(nodeId)
   const result = copy.data
@@ -117,3 +119,5 @@ export function ServerProfile({ nodeId }: Readonly<{ nodeId: string }>) {
     </div>
   )
 }
+
+// ref: e0bcf6c89c41

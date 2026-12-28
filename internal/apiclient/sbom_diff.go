@@ -43,6 +43,7 @@ type SBOMDiffQuery struct {
 
 // GetSBOMDiff calls GET /api/v1/apps/{name}/sbom-diff.
 func (c *Client) GetSBOMDiff(ctx context.Context, name string, q SBOMDiffQuery) (SBOMDiff, error) {
+	// ref: eac13d5a4d96
 	v := url.Values{}
 	for k, s := range map[string]string{"from": q.From, "to": q.To, "against": q.Against, "image": q.Image} {
 		if s != "" {

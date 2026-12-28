@@ -34,6 +34,7 @@ type SqliteFile struct {
 
 // IsSqlite reports whether the file starts with the SQLite header.
 func IsSqlite(ctx context.Context, v SqliteVolume, volume, p string) (bool, error) {
+	// ref: fb215146d924
 	rc, err := v.VolumeRead(ctx, volume, p)
 	if err != nil {
 		return false, fmt.Errorf("backup: read %q: %w", p, err)

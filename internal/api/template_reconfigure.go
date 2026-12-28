@@ -61,6 +61,7 @@ type reconfigureResult struct {
 }
 
 func (rt *Router) registerTemplateReconfigureRoutes(mux *http.ServeMux) {
+	// ref: 4957475f425e
 	// The template install form, filled in with current values.
 	mux.HandleFunc("GET /api/v1/apps/{name}/template-reconfigure", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetTemplateReconfigure))
 	// Applies changed template values, or previews the diff with dry_run.

@@ -37,6 +37,7 @@ type patchSafetyResource struct {
 }
 
 func (rt *Router) registerPatchSafetyRoutes(mux *http.ServeMux) {
+	// ref: 899f99d01404
 	// Whether a server backs its databases up before a patch run, and which ones.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/patch-safety", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodePatchSafety))
 	// Turn the backup before patching on or off.

@@ -54,6 +54,25 @@ levelrail-cli backups trigger main --target bkt_ax7f2j1kd --label before-schema-
 
 On the dashboard, use the target picker and **Back up now** button in the **Backups** card on a database's Overview tab. A manual backup is refused with `507` when the control plane's data directory has less than `APP_MIN_BACKUP_DISK_MB` free (default 256), because the backup history row is written there.
 
+### What a backup holds
+
+A Postgres, MySQL or MariaDB backup covers every logical database on the server, including the ones created for app logins, plus their logins and grants. There is nothing to turn on. Restore as new and recovery drills load all of them.
+
+- The databases are saved one after another, so they are not one instant in time. Use point-in-time restore when you need that.
+- If any database cannot be dumped, the whole backup fails and the error names it.
+- A login that already exists on the target keeps its current password.
+- On Postgres each extra database is loaded into a new one and swapped in, so a failed load leaves the original as it was. MySQL and MariaDB replace it directly, so tick the safety backup.
+- A backup taken before this behaviour holds the main database only. The restore dialog says so.
+- ClickHouse backups still hold the main database only.
+
+The restore dialog lists the databases with their size and login count, and you can clear the ones to leave alone. From the CLI, repeat `--database`:
+
+```sh
+levelrail-cli backups restore mydb --latest --database shop --database blog
+```
+
+The backup list API returns the same detail in `contents`, and the restore request takes `databases`.
+
 ### Export, import and clone
 
 ```bash

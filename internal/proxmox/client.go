@@ -34,6 +34,7 @@ var ErrUnauthorized = errors.New("proxmox: the API token was refused")
 
 // Validate normalizes c in place.
 func (c *Config) Validate() error {
+	// ref: 4de00dfe94d4
 	u, err := url.Parse(strings.TrimRight(strings.TrimSpace(c.URL), "/"))
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.Path != "" || u.RawQuery != "" {
 		return fmt.Errorf("%w: url must look like https://host:8006", ErrInvalidConfig)

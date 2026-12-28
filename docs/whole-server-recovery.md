@@ -12,7 +12,16 @@ description: After restoring the control plane, pull every app volume and databa
 2. **Run** restores the planned resources through the same restore runners as the per-resource restore routes, at most `APP_REHYDRATE_CONCURRENCY` at a time. Each resource gets its own status, so one failure does not stop the others.
 3. **Report** shows the outcome per resource and the data loss window, which is the age of the oldest backup used. The last report is saved and survives a control plane restart.
 
-A run overwrites live databases and volumes. It needs a root-scoped token and is audited like any other root action.
+A run overwrites live databases and volumes. It needs a root-scoped credential of an instance admin, asks for that person's password (and authenticator code), and is audited like any other root action. Agents can read the plan and cannot run or cancel.
+
+## Order and safety
+
+- Databases are restored first, then volumes.
+- An app with a volume in the run, or one that reads a database in the run, is stopped first. It starts again when everything it needs is in. If an item failed, was canceled or was blocked, the app stays stopped and the report says what it waits for. An app you had already stopped stays stopped.
+- A volume that already holds files is blocked until you name it with `--overwrite`. A volume that cannot be checked counts as holding files.
+- When the work directory is short on disk, no further item starts. Finished items are kept.
+- A control plane restart resumes an unfinished run without restoring finished items again.
+- Compose service databases and mail stores are not part of this run. Restore them from their own backup pages.
 
 ## Settings
 
@@ -27,6 +36,9 @@ A run overwrites live databases and volumes. It needs a root-scoped token and is
 levelrail-cli control-plane rehydrate plan            # dry run
 levelrail-cli control-plane rehydrate run --yes       # restore and wait for the report
 levelrail-cli control-plane rehydrate status --json   # live or last report
+levelrail-cli control-plane rehydrate run --cancel    # start no further restore
+levelrail-cli control-plane rehydrate run --skip volume/web/cache --overwrite volume/web/data --yes
+levelrail-cli control-plane rehydrate run --only-failed --item database/main --yes
 ```
 
 `plan` exits 1 when any resource is blocked. `run` exits 1 when the result is partial or failed. Add `--allow-stale` to use backups older than the age limit, and `--no-wait` on `run` to return at once.
@@ -50,7 +62,8 @@ Settings, Recovery report: run a plan, confirm, and watch each resource's status
 | Route | Purpose |
 | --- | --- |
 | `POST /api/v1/control-plane/rehydrate/plan` | Dry run, changes nothing. |
-| `POST /api/v1/control-plane/rehydrate/run` | Starts the restores, returns 202. 409 if a run is active. |
+| `POST /api/v1/control-plane/rehydrate/run` | Starts the restores, returns 202. 409 if a run is active. Takes `skip`, `overwrite`, `items` and `step_up`. |
+| `POST /api/v1/control-plane/rehydrate/cancel` | Starts no further item. 409 if nothing is running. |
 | `GET /api/v1/control-plane/rehydrate/report` | Live or last report, 404 before the first plan or run. |
 
 ## Limits

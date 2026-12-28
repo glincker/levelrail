@@ -23,3 +23,5 @@ export function staleAaaaRecords(
     return fqdn.toLowerCase() === domain.toLowerCase()
   })
 }
+
+// ref: bf1ed800e568

@@ -64,6 +64,7 @@ type volume struct {
 
 // Backups reads backup files and vzdump tasks. A guest is stale once its newest file is older than staleAfter.
 func (c *Client) Backups(ctx context.Context, staleAfter time.Duration, taskLimit int, now time.Time) (Backups, error) {
+	// ref: e8ca86db432f
 	rows, err := c.Resources(ctx)
 	if err != nil {
 		return Backups{}, err

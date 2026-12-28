@@ -72,9 +72,7 @@ function UpdateDialog({
         {start.isSuccess ? null : (
           <Button
             disabled={!ready || typed !== 'docker' || start.isPending}
-            onClick={() =>
-              data?.fingerprint && start.mutate(data.fingerprint)
-            }
+            onClick={() => data?.fingerprint && start.mutate(data.fingerprint)}
           >
             {t('start')}
           </Button>
@@ -101,3 +99,5 @@ export function RuntimeUpdateCard({ nodeId }: Readonly<{ nodeId: string }>) {
     </div>
   )
 }
+
+// ref: 1aecae2b6594

@@ -19,6 +19,7 @@ var (
 )
 
 func planAllowedHosts(src Source, ev Evidence, read Reader) (*Fix, error) {
+	// ref: 2fa109ad50e7
 	if !safeHostRe.MatchString(ev.RejectedHost) {
 		return nil, nil
 	}

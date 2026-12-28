@@ -36,6 +36,7 @@ type volumeSqliteApplyResource struct {
 
 // handleDetectVolumeSqlite handles GET /api/v1/apps/{name}/volumes/{volume}/sqlite.
 func (rt *Router) handleDetectVolumeSqlite(w http.ResponseWriter, r *http.Request) {
+	// ref: 2c2bb823862f
 	node, dockerVolume, ok := rt.volumeFileTarget(w, r)
 	if !ok {
 		return

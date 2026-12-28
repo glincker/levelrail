@@ -238,6 +238,7 @@
     "trigger": "Löschen",
     "title": "\"{{name}}\" löschen?",
     "description": "Dies stoppt die Datenbank und entfernt sie aus Levelrail. Ihr Daten-Volume und die Backups in Ihrem Speicherziel bleiben erhalten, sodass die Daten von einem Operator weiterhin wiederhergestellt werden können. Apps, die sich mit ihr verbinden, verlieren die Verbindung.",
+    "descriptionWithData": "Dies stoppt die Datenbank, entfernt sie aus Levelrail und vernichtet ihr Daten-Volume. Die Backups in Ihrem Speicherziel bleiben erhalten. Apps, die sich mit ihr verbinden, verlieren die Verbindung.",
     "inUseTitle": "Apps verwenden diese Datenbank noch",
     "inUseDescription": "Trotzdem löschen trennt diese Apps von der Datenbank. Starte oder deploye sie danach neu.",
     "detached": "Getrennt von: {{apps}}.",

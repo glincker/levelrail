@@ -28,7 +28,8 @@
       "deploy": "Déploiement",
       "promote": "Promotion",
       "delete_app": "Supprimer l'application",
-      "restore_app": "Restaurer l'application"
+      "restore_app": "Restaurer l'application",
+      "release_group": "Groupe de versions"
     },
     "emptyPendingTitle": "Rien en attente",
     "emptyPendingBody": "Aucun déploiement ni promotion n'attend d'approbation.",

@@ -8,6 +8,7 @@ import (
 
 // runAppsFollow handles apps follow, unfollow and follows.
 func runAppsFollow(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: a8f029f047d8
 	want, usage := 1, "apps "+verb+" <app>"
 	if verb == "follows" {
 		want, usage = 0, "apps follows"

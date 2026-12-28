@@ -13,6 +13,7 @@ import (
 // notifySecretRequester emails and pushes the person who sent the link. A token requester has no mailbox
 // or browser, so the alert inbox entry is all it gets. Values are never part of the message.
 func (rt *Router) notifySecretRequester(ctx context.Context, s store.SecretRequest, title string) {
+	// ref: ea30d748931d
 	if s.OwnerType != "session" {
 		return
 	}

@@ -23,6 +23,7 @@ type RailwaySource struct {
 
 // NewRailway builds a Railway source. The token is kept in memory only.
 func NewRailway(baseURL, token string, o ClientOptions) (*RailwaySource, error) {
+	// ref: daa4e800a798
 	if strings.TrimSpace(baseURL) == "" {
 		baseURL = DefaultRailwayURL
 	}

@@ -52,6 +52,7 @@ type Config struct {
 
 // Validate reports the first missing or unsupported setting.
 func (c Config) Validate() error {
+	// ref: 8d3db6958ce7
 	switch {
 	case c.Host == "":
 		return errors.New("host is required")

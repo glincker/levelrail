@@ -16,6 +16,7 @@ type volumeSnapshotPruner interface {
 
 // prunerFor writes its own error on false.
 func (rt *Router) prunerFor(w http.ResponseWriter, r *http.Request, keep int) (volumeSnapshotPruner, fssnapshot.Target, bool) {
+	// ref: edb46785248b
 	if keep < 1 {
 		writeError(w, http.StatusBadRequest, "keep must be 1 or more")
 		return nil, fssnapshot.Target{}, false

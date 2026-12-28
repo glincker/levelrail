@@ -30,6 +30,7 @@ type Pool struct {
 
 // Healthy reports a pool with a normal state and no counted errors.
 func (p Pool) Healthy() bool {
+	// ref: 2a582d5b8463
 	return (p.State == "ONLINE" || p.State == "ok") && p.Errors == 0
 }
 

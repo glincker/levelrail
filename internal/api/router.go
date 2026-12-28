@@ -296,7 +296,9 @@ type Router struct {
 	alertDefaults           AlertDefaults         // nil is valid: default alert routes return 501
 	alertDigestPreview      AlertDigestPreview    // nil is valid: preview returns 501
 	inbox                   InboxStore            // nil is valid: notification inbox routes return 501
-	statusPage              StatusPageStore       // nil is valid: status page routes return 501 and the public page stays off
+	attentionSend           attentionDelivery
+	attentionReadFailures   atomic.Uint64
+	statusPage              StatusPageStore // nil is valid: status page routes return 501 and the public page stays off
 	statusView              StatusPageViewer
 	incidents               IncidentStore // nil is valid: /api/v1/incidents answers 501 (APP_INCIDENTS_ENABLED off)
 	incidentBodyMax         int
@@ -1487,6 +1489,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	for _, opt := range opts {
 		opt(rt)
 	}
+	// Counts failed warning source reads, see attention_sampler.go.
+	rt.logger = slog.New(attentionFailureHandler{rt.logger.Handler(), &rt.attentionReadFailures})
 	if rt.sourceCache == nil {
 		rt.sourceCache = sourcecache.New(sourcecache.ConfigFromEnv(""), logger)
 	}

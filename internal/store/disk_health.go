@@ -25,6 +25,7 @@ const diskTimeLayout = "2006-01-02T15:04:05Z"
 
 // AddDiskReading stores one snapshot.
 func (db *DB) AddDiskReading(ctx context.Context, r DiskReading) error {
+	// ref: e28095ee22d8
 	_, err := db.ExecContext(ctx, `INSERT OR REPLACE INTO disk_health_readings
 (node_id, disk, at, passed, reallocated, pending, media_errors, percent_used, celsius) VALUES (?,?,?,?,?,?,?,?,?)`,
 		r.NodeID, r.Disk, r.At.UTC().Format(diskTimeLayout), r.Passed, r.Reallocated, r.Pending, r.MediaErrors, r.PercentUsed, r.Celsius)

@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 export interface ExternalBackupSchedule {
   target_id: string
@@ -55,13 +56,7 @@ export function useExternalBackups(name: string) {
 }
 
 function useBackupMutation<V>(name: string, fn: (v: V) => Promise<unknown>) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: fn,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: key(name) })
-    },
-  })
+  return useApiMutation({ fn, invalidate: [key(name)] })
 }
 
 export function useRunExternalBackup(name: string) {
@@ -90,3 +85,5 @@ export function useTestExternalBackup(name: string) {
     ),
   )
 }
+
+// ref: 72407f7de679

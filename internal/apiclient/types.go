@@ -1506,6 +1506,8 @@ type BackupHistoryResource struct {
 	ChecksumSHA256 string `json:"checksum_sha256,omitempty"`
 	Label          string `json:"label,omitempty"`
 	Pinned         bool   `json:"pinned,omitempty"`
+	// Contents lists the logical databases held; empty on a SQL engine means main database only.
+	Contents []BackupContent `json:"contents,omitempty"`
 }
 
 // BackupVerificationResource mirrors internal/api's

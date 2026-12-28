@@ -28,7 +28,8 @@
       "deploy": "Deploy",
       "promote": "Promote",
       "delete_app": "Delete app",
-      "restore_app": "Restore app"
+      "restore_app": "Restore app",
+      "release_group": "Release group"
     },
     "emptyPendingTitle": "Nothing pending",
     "emptyPendingBody": "No deploy or promotion is waiting on approval right now.",

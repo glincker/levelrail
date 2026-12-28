@@ -8,6 +8,7 @@ import (
 
 // runSystemWallboards implements "system wallboards".
 func runSystemWallboards(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 7cc2ff2dd7b2
 	const label = "system wallboards"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	create := fs.String("create", "", "create a board link with this name")

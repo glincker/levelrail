@@ -4,6 +4,7 @@ package runtimesettings
 const KeySecretRequestMaxTTLHours = "secrets.request_max_ttl_hours" //nolint:gosec // setting key, not a credential
 
 func init() {
+	// ref: 6540a4a69978
 	registerLimit(Definition{
 		Key: KeySecretRequestMaxTTLHours, Category: CategorySecurity, Default: "168", Env: "APP_SECRET_REQUEST_MAX_TTL_HOURS", Apply: ApplyLive,
 		Title:       "Secret request: longest lifetime",

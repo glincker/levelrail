@@ -13,6 +13,7 @@ import (
 
 // cloudTokenAttentionItems lists cloud drive targets the daily probe found signed out.
 func (rt *Router) cloudTokenAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	// ref: 2accdddbc61f
 	lister, ok := any(rt.apps).(interface {
 		ListConnectionMeta(ctx context.Context) (map[string]store.ConnectionMeta, error)
 	})

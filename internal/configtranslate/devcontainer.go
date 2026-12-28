@@ -31,6 +31,7 @@ type devcontainerJSON struct {
 var devcontainerDatabases = map[string]string{"postgres": "postgres", "postgresql": "postgres", "mysql": "mysql", "redis": "redis", "redis-server": "redis", "mongodb": "mongodb"}
 
 func devcontainerFile(files map[string][]byte) (string, []byte, bool) {
+	// ref: f113fbe3eed9
 	for _, name := range DevcontainerFiles {
 		if b, ok := lookup(files, name); ok {
 			return name, b, true

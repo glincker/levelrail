@@ -10,6 +10,7 @@ import (
 
 // runNodesKernelEvents implements "nodes kernel-events".
 func runNodesKernelEvents(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: b20410d31de0
 	const label = "nodes kernel-events"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {

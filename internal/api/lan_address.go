@@ -40,6 +40,7 @@ type lanAddressReport struct {
 }
 
 func (rt *Router) currentLANAddress() lanname.SeenAddress {
+	// ref: e35fedefaf09
 	ip, subnet := privateLANNetwork()
 	return lanname.SeenAddress{IP: ip, Subnet: subnet}
 }

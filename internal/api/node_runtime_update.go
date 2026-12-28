@@ -35,6 +35,7 @@ type runtimeUpdateResource struct {
 }
 
 func (rt *Router) registerRuntimeUpdateRoutes(mux *http.ServeMux) {
+	// ref: 54a8234338af
 	// Preview of a Docker Engine update: the runtime packages and preflight checks.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/runtime-update", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetRuntimeUpdate))
 	// Back up databases, then update only the container runtime packages.

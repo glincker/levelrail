@@ -1785,6 +1785,22 @@
     "setup": {
       "toggle": "Set up the CLI on a new machine",
       "hint": "Already have the CLI? Start the device login there and approve the code above. These steps are only for a fresh machine."
+    },
+    "connect": {
+      "title": "Connect another computer",
+      "summary": "Address, fingerprint and certificate to compare on the other computer",
+      "unset": "No dashboard address is set, so this is the address you are using now. Set it under Settings, Ingress so other computers get a lasting one.",
+      "address": "Address",
+      "certificate": "Certificate",
+      "certFingerprint": "Certificate SHA-256",
+      "state": {
+        "public": "Publicly trusted",
+        "internal": "Internal, confirm the fingerprint",
+        "plain_http": "Plain HTTP, not encrypted",
+        "unverified": "Could not be checked from this server"
+      },
+      "qrLabel": "QR code of the server address",
+      "note": "Run the command on the other computer and check that it prints the same values. The QR code holds only the address."
     }
   },
   "accountPage": {

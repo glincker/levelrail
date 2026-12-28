@@ -11,15 +11,20 @@ import (
 )
 
 func releaseGroupsUsage(prog string) string {
+	// ref: 624c7efa7b69
 	return fmt.Sprintf(`Usage:
   %[1]s release-groups list
   %[1]s release-groups set <name> --apps api,worker,web [--health-timeout 300]
+  %[1]s release-groups run <name> [--ref api=v1.4] [--image worker=repo/worker:14] [--wait]
   %[1]s release-groups deploy <name> --images api=repo/api:v2,web=repo/web:v2 [--wait]
+  %[1]s release-groups cancel <name> --run ID
   %[1]s release-groups history <name>
   %[1]s release-groups rollback <name> --run ID
   %[1]s release-groups delete <name>
 
-deploy --wait exits 5 when the run did not succeed.
+--ref builds that git ref; every build finishes before anything is rolled out. --ref and --image
+repeat, and both take comma-separated pairs. --wait returns when the run ends or needs approval,
+and exits 5 when it did not succeed.
 `, prog)
 }
 
@@ -39,7 +44,7 @@ func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, look
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, releaseGroupsUsage(prog))
 		return exitOK
-	case "list", "set", "deploy", "history", "rollback", "delete":
+	case "list", "set", "run", "deploy", "cancel", "history", "rollback", "delete":
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown release-groups subcommand %q\n\n%s", prog, verb, releaseGroupsUsage(prog))
 		return exitUsage
@@ -48,15 +53,18 @@ func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	var apps, images, runID string
 	var healthTimeout int
+	var refPairs, imagePairs repeatedPairs
 	var wait bool
 	switch verb {
 	case "set":
 		fs.StringVar(&apps, "apps", "", "comma-separated apps in deploy order")
 		fs.IntVar(&healthTimeout, "health-timeout", 0, "seconds each app may take to become healthy (default 300)")
-	case "deploy":
+	case "run", "deploy":
 		fs.StringVar(&images, "images", "", "comma-separated app=image pairs")
+		fs.Var(&imagePairs, "image", "app=image, repeatable")
+		fs.Var(&refPairs, "ref", "app=git ref to build, repeatable")
 		fs.BoolVar(&wait, "wait", false, "wait for the run to finish")
-	case "rollback":
+	case "rollback", "cancel":
 		fs.StringVar(&runID, "run", "", "run id from history")
 	}
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, releaseGroupsUsage(prog)) }
@@ -89,17 +97,19 @@ func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, look
 		out = map[string]bool{"deleted": true}
 	case "rollback":
 		out, err = client.RollbackReleaseGroupRun(ctx, name, runID)
-	case "deploy":
-		pairs := map[string]string{}
-		for _, p := range splitCSV(images) {
-			app, image, found := strings.Cut(p, "=")
-			if !found {
-				return reportError(stdout, stderr, jsonOut, newValidationError("--images takes app=image pairs"))
-			}
-			pairs[app] = image
+	case "cancel":
+		out, err = client.CancelReleaseGroupRun(ctx, name, runID)
+	case "run", "deploy":
+		imageMap, perr := pairMap("--image", append(splitCSV(images), imagePairs...))
+		if perr != nil {
+			return reportError(stdout, stderr, jsonOut, perr)
+		}
+		refMap, perr := pairMap("--ref", refPairs)
+		if perr != nil {
+			return reportError(stdout, stderr, jsonOut, perr)
 		}
 		var run apiclient.ReleaseGroupRun
-		run, err = client.StartReleaseGroupRun(ctx, name, pairs)
+		run, err = client.StartReleaseGroupRun(ctx, name, imageMap, refMap)
 		if err == nil && wait {
 			run, err = waitReleaseGroupRun(ctx, client, name, run.ID)
 		}
@@ -109,22 +119,39 @@ func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
 	code := writeScheduledTaskResult(stdout, stderr, of, out, func() { printReleaseGroups(stdout, out) })
-	if run, isRun := out.(apiclient.ReleaseGroupRun); code == exitOK && isRun && wait && run.Status != "succeeded" {
+	if run, isRun := out.(apiclient.ReleaseGroupRun); code == exitOK && isRun && wait && run.Status != "succeeded" && run.Status != "waiting_approval" {
 		return exitDeployFailed
 	}
 	return code
 }
 
+// repeatedPairs collects a flag given several times, each holding comma-separated pairs.
+type repeatedPairs []string
+
+func (p *repeatedPairs) String() string { return strings.Join(*p, ",") }
+
+func (p *repeatedPairs) Set(v string) error {
+	*p = append(*p, splitCSV(v)...)
+	return nil
+}
+
+func pairMap(flagName string, pairs []string) (map[string]string, error) {
+	out := map[string]string{}
+	for _, p := range pairs {
+		app, value, found := strings.Cut(p, "=")
+		if !found {
+			return nil, newValidationError("%s takes app=value pairs", flagName)
+		}
+		out[app] = value
+	}
+	return out, nil
+}
+
 func waitReleaseGroupRun(ctx context.Context, client *apiclient.Client, name, id string) (apiclient.ReleaseGroupRun, error) {
 	for {
-		runs, err := client.ListReleaseGroupRuns(ctx, name)
-		if err != nil {
-			return apiclient.ReleaseGroupRun{}, err
-		}
-		for _, r := range runs {
-			if r.ID == id && r.Status != "running" {
-				return r, nil
-			}
+		r, err := client.GetReleaseGroupRun(ctx, name, id)
+		if err != nil || (r.Status != "running" && r.Status != "building") {
+			return r, err
 		}
 		time.Sleep(2 * time.Second)
 	}
@@ -134,7 +161,14 @@ func printReleaseGroups(out io.Writer, v any) {
 	printRun := func(r apiclient.ReleaseGroupRun) {
 		_, _ = fmt.Fprintf(out, "%s  %s  %s  by %s\n", r.ID, r.CreatedAt.Local().Format("2006-01-02 15:04"), r.Status, r.Actor)
 		for _, s := range r.Steps {
-			_, _ = fmt.Fprintf(out, "  %s  %s  %s %s\n", s.App, s.Status, s.Image, s.Error)
+			what := s.Image
+			if s.Ref != "" {
+				what = s.Ref + " " + s.Commit + " " + s.Image
+			}
+			_, _ = fmt.Fprintf(out, "  %s  %s  %s %s\n", s.App, s.Status, what, s.Error)
+			if s.Warnings != "" {
+				_, _ = fmt.Fprintf(out, "    warning: %s\n", s.Warnings)
+			}
 		}
 	}
 	switch v := v.(type) {
@@ -157,6 +191,9 @@ func printReleaseGroups(out io.Writer, v any) {
 		}
 	case apiclient.ReleaseGroupRun:
 		printRun(v)
+		if v.Status == "waiting_approval" {
+			_, _ = fmt.Fprintf(out, "waiting for approval: approve batch %s on the Approvals page\n", v.ID)
+		}
 	default:
 		_, _ = fmt.Fprintln(out, "deleted")
 	}

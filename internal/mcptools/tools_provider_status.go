@@ -9,6 +9,7 @@ import (
 )
 
 func registerProviderStatusTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: c008101eff28
 	addTool(server, &mcp.Tool{
 		Name:        "get_provider_status",
 		Description: "Public status of connected providers (GitHub, Cloudflare, DigitalOcean), to rule out an outage on their side. Read only.",

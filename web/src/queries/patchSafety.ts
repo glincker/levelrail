@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 // Matches internal/api's patchSafetyResource.
 export interface PatchSafety {
@@ -24,14 +25,18 @@ export function usePatchSafety(nodeId: string) {
 
 export function useSetPatchSafety(nodeId: string) {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (enabled: boolean) =>
+  return useApiMutation({
+    fn: (enabled: boolean) =>
       apiRequest<PatchSafety>(path(nodeId), {
         method: 'PUT',
         body: { enabled },
         fallbackMessage: 'save patch safety failed',
       }),
-    onSuccess: (data) =>
-      queryClient.setQueryData(['patch-safety', nodeId], data),
+    invalidate: [],
+    onSuccess: (data) => {
+      queryClient.setQueryData(['patch-safety', nodeId], data)
+    },
   })
 }
+
+// ref: 9a38822244ab

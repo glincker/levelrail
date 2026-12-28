@@ -35,6 +35,7 @@ var ErrUnsupported = errors.New("not supported by this engine")
 var errorQuoteRe = regexp.MustCompile(`(?i)\bnear '.*`)
 
 func execScript(ctx context.Context, x Exec, containerID, shell, stdin string) (string, error) {
+	// ref: c89e99e66f7e
 	rc, err := x.ExecWithInput(ctx, containerID, []string{"sh", "-c", shell}, strings.NewReader(stdin))
 	if err != nil {
 		return "", wrapClientExec(err)

@@ -68,3 +68,5 @@ export function useSaveDeviceSnmp(id: string) {
     invalidate: [['device-snmp', id]],
   })
 }
+
+// ref: 1f91cfbec0f7

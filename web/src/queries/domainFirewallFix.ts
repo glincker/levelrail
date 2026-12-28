@@ -44,3 +44,5 @@ export function useApplyFirewallFix() {
     invalidate: ({ domain }) => [['https-check', domain]],
   })
 }
+
+// ref: e764c8061ec9

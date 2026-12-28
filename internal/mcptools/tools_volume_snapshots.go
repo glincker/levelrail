@@ -20,6 +20,7 @@ type volumeRollbackInput struct {
 }
 
 func registerVolumeSnapshotTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 836f0151aab6
 	addTool(server, &mcp.Tool{
 		Name:        "list_volume_snapshots",
 		Description: "Instant snapshots of a volume on ZFS or Btrfs. Read only.",

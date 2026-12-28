@@ -21,6 +21,7 @@ type PrunePlan struct {
 
 // PlanPrune keeps the newest keep snapshots. It only ever names Levelrail's own.
 func (t *Tool) PlanPrune(ctx context.Context, target Target, keep int) (PrunePlan, error) {
+	// ref: f5039c0665d7
 	plan := PrunePlan{Snapshots: []string{}, Replaced: []string{}}
 	have, err := t.List(ctx, target)
 	if err != nil {

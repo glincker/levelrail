@@ -11,6 +11,7 @@ type CommitterNotify struct {
 }
 
 func committerNotifyPath(app string) string {
+	// ref: 43bd6f5ab15a
 	return "/api/v1/apps/" + PathEscape(app) + "/committer-notify"
 }
 

@@ -11,6 +11,7 @@ import (
 )
 
 func importK8sClusterUsage(prog string) string {
+	// ref: c4cb56298ce2
 	return fmt.Sprintf(`Usage: %[1]s import k8s-cluster CLUSTER --namespace NS --deployments a,b [flags]
 
 Read Deployments from a connected cluster (read only, never Secrets) and create

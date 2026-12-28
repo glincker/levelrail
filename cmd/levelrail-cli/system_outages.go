@@ -10,6 +10,7 @@ import (
 
 // runSystemOutages implements "system outages".
 func runSystemOutages(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 723fddc85f4b
 	const label = "system outages"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	id := fs.String("id", "", "show the report of one outage")

@@ -39,6 +39,8 @@ type serviceRuntimeResource struct {
 	Runtime  spec.RuntimeOptions `json:"runtime"`
 	Editable []string            `json:"editable"`
 	Bounds   spec.RuntimeBounds  `json:"bounds"`
+	// NotApplied lists set keys the app's server does not receive.
+	NotApplied []string `json:"not_applied,omitempty"`
 }
 
 type serviceRuntimeErrors struct {
@@ -99,13 +101,41 @@ func serviceRuntimeView(svc *store.DesiredService, app, service string) serviceR
 	return res
 }
 
+// remoteNotApplied names the set options the agent wire format does not carry.
+func remoteNotApplied(o spec.RuntimeOptions) []string {
+	var out []string
+	for _, k := range []struct {
+		key string
+		set bool
+	}{
+		{"cpu_shares", o.CPUShares != 0},
+		{"logging", o.Logging != nil},
+		{"mem_reservation", o.MemoryReservation != ""},
+		{"stop_signal", o.StopSignal != ""},
+		{"tty", o.TTY},
+	} {
+		if k.set {
+			out = append(out, k.key)
+		}
+	}
+	return out
+}
+
+func (rt *Router) serviceRuntimeResponse(svc *store.DesiredService, app, service string) serviceRuntimeResource {
+	res := serviceRuntimeView(svc, app, service)
+	if !rt.isLocalNode(svc.NodeID) {
+		res.NotApplied = remoteNotApplied(res.Runtime)
+	}
+	return res
+}
+
 // handleGetServiceRuntime handles GET /api/v1/apps/{name}/services/{service}/runtime.
 func (rt *Router) handleGetServiceRuntime(w http.ResponseWriter, r *http.Request) {
 	svc, service, ok := rt.serviceRuntimeTarget(w, r)
 	if !ok {
 		return
 	}
-	res := serviceRuntimeView(svc, r.PathValue("name"), service)
+	res := rt.serviceRuntimeResponse(svc, r.PathValue("name"), service)
 	w.Header().Set("ETag", `"`+res.Revision+`"`)
 	writeJSON(w, http.StatusOK, res)
 }
@@ -166,7 +196,7 @@ func (rt *Router) handlePutServiceRuntime(w http.ResponseWriter, r *http.Request
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: store.AppEventConfigChange, Title: "Runtime options changed, the container is recreated", Keys: slices.Sorted(maps.Keys(raw))})
 	rt.nudgeReconciler()
-	res := serviceRuntimeView(svc, r.PathValue("name"), service)
+	res := rt.serviceRuntimeResponse(svc, r.PathValue("name"), service)
 	w.Header().Set("ETag", `"`+res.Revision+`"`)
 	writeJSON(w, http.StatusOK, res)
 }

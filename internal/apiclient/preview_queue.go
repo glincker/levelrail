@@ -15,5 +15,6 @@ type PreviewQueueEntry struct {
 
 // ListPreviewQueue reads appName's waiting pull requests in start order.
 func (c *Client) ListPreviewQueue(ctx context.Context, appName string) ([]PreviewQueueEntry, error) {
+	// ref: 60435f7b8270
 	return getJSON[[]PreviewQueueEntry](ctx, c, "/api/v1/apps/"+PathEscape(appName)+"/previews/queue")
 }

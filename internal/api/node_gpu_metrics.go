@@ -21,6 +21,7 @@ var cgroupContainerID = regexp.MustCompile(`[0-9a-f]{64}`)
 
 // WithGPUMetrics adds the live per container GPU memory view of this host.
 func WithGPUMetrics(runner gpu.Runner, containerNames ContainerNamer) Option {
+	// ref: a0961bb1d23f
 	return func(rt *Router) { rt.gpuRunner, rt.gpuContainers = runner, containerNames }
 }
 

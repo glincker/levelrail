@@ -67,6 +67,7 @@ type appCommandRunRequest struct {
 }
 
 func (rt *Router) appCommandDB(w http.ResponseWriter) (appCommandStore, bool) {
+	// ref: aae674ee8b6b
 	for _, c := range []any{rt.apps, rt.policies, rt.tokens} {
 		if s, ok := c.(appCommandStore); ok {
 			return s, true

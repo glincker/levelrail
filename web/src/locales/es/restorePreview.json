@@ -12,6 +12,12 @@
   "safetyNamed": "{{id}}, realizada {{age}}",
   "safetyNone": "Ninguno. Es la única copia correcta, así que nada puede deshacer esta restauración.",
   "busy": "Ya se está ejecutando una importación o restauración en esta base de datos. Espere a que termine.",
+  "contents": {
+    "title": "Bases de datos en esta copia",
+    "mainOnly": "Esta copia solo contiene la base de datos principal. Las demás bases de datos de este servidor no están incluidas.",
+    "logins": "Usuarios: {{value}}",
+    "hint": "Se restauran todas salvo las que desmarque. Las bases de datos se guardan una tras otra, no en un mismo instante."
+  },
   "safetyBackup": {
     "label": "Hacer antes una copia de los datos actuales",
     "hint": "Si esa copia falla, no se restaura nada."

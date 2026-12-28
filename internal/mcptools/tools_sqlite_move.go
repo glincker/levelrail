@@ -32,6 +32,7 @@ type sqliteMoveRunInput struct {
 }
 
 func registerSqliteMoveTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: fae5b1ab6dd5
 	addTool(server, &mcp.Tool{
 		Name:        "preview_sqlite_move",
 		Description: "State of an app's SQLite to Postgres move, the volume's database files, or the plan for one file.",

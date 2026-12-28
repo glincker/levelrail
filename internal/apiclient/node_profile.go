@@ -32,6 +32,7 @@ type NodeProfileResult struct {
 
 // CopyNodeProfile previews copying a server's settings, or applies it when fingerprint is set.
 func (c *Client) CopyNodeProfile(ctx context.Context, sourceID string, targets, sections []string, fingerprint string) (NodeProfileResult, error) {
+	// ref: 9098791ab2a3
 	action := "/profile/preview"
 	if fingerprint != "" {
 		action = "/profile/apply"

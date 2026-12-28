@@ -15,6 +15,7 @@ type HealthDetect struct {
 }
 
 func healthDetectPath(app string) string {
+	// ref: d4282b26e4f0
 	return "/api/v1/apps/" + PathEscape(app) + "/health/detect"
 }
 

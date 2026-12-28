@@ -15,6 +15,7 @@ type BackupSizeSample struct {
 
 // SaveBackupSizeSample records the day's total, replacing an earlier sample of the same day.
 func (db *DB) SaveBackupSizeSample(ctx context.Context, s BackupSizeSample) error {
+	// ref: 73f664c1f54d
 	_, err := db.ExecContext(ctx, `INSERT INTO backup_target_size_samples (target_id, day, bytes, objects) VALUES (?,?,?,?)
 		ON CONFLICT(target_id, day) DO UPDATE SET bytes = excluded.bytes, objects = excluded.objects`, s.TargetID, s.Day, s.Bytes, s.Objects)
 	if err != nil {

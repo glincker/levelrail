@@ -9,6 +9,7 @@ import (
 
 // homeServerAttentionItems is the LAN address and backup drive rows. Root: both show host details.
 func (rt *Router) homeServerAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
+	// ref: af068f253fc3
 	if !hasAbility(abilities, AbilityRoot) || rt.runtimeSettings == nil {
 		return nil
 	}

@@ -184,13 +184,16 @@ func (rt *Router) handleListInbox(w http.ResponseWriter, r *http.Request) {
 	rows := 0
 	for _, e := range items {
 		rows += 1 + e.Repeats
+		if e.ResourceID == alerting.LogScopeResource && !rt.callerIsAdmin(r) {
+			continue
+		}
 		out = append(out, inboxItemResource{Read: e.Read, Resolved: e.Resolved, Runbook: e.Runbook, Repeats: e.Repeats, RepeatIDs: e.RepeatIDs, Cursor: alerting.InboxCursor{At: e.At, ID: e.ID}.String(), alertHistoryResource: alertHistoryResource{
 			ID: e.ID, At: e.At.UTC(), RuleID: e.RuleID, RuleName: e.RuleName, RuleKind: e.RuleKind, ResourceID: e.ResourceID,
 			App: e.App, Node: e.Node, Severity: e.Severity, Event: e.Event, Outcome: e.Outcome, Detail: e.Detail,
 			SilenceID: e.SilenceID, ChannelID: e.ChannelID, Error: alerting.RedactDeliveryError(e.Error), Cert: certPayloadFrom(e.Cert)}})
 	}
 	if n := len(out); n > 0 && rows >= alerting.InboxPageSize(f.Limit) {
-		out[n-1].NextCursor = items[n-1].Oldest.String()
+		out[n-1].NextCursor = items[len(items)-1].Oldest.String()
 	}
 	writeJSON(w, http.StatusOK, out)
 }

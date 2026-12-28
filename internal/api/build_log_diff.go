@@ -32,6 +32,7 @@ var errBuildLogUnavailable = errors.New("build log storage is not configured on 
 // buildLogLines is the masked log of one attempt: live lines while it runs,
 // the stored log once it finished.
 func (rt *Router) buildLogLines(ctx context.Context, a *store.DeployAttempt) ([]string, error) {
+	// ref: 82d08d1caa9b
 	var out []string
 	if a.FinishedAt == nil {
 		if rt.deployRecorder == nil {

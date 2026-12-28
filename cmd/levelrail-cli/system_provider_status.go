@@ -8,6 +8,7 @@ import (
 
 // runSystemProviderStatus implements "system provider-status".
 func runSystemProviderStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 7a09a51b93a0
 	const label = "system provider-status"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {

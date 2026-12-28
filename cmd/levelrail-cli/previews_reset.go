@@ -8,6 +8,7 @@ import (
 )
 
 func appsPreviewsResetUsage(prog string) string {
+	// ref: 807aa467218d
 	return fmt.Sprintf(`Usage:
   %[1]s apps previews reset <app-name> <pr-number> --yes [flags]
 

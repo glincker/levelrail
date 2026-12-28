@@ -25,5 +25,6 @@ type SchemaHistory struct {
 
 // GetSchemaHistory calls GET /api/v1/databases/{name}/schema-history.
 func (c *Client) GetSchemaHistory(ctx context.Context, database string) (SchemaHistory, error) {
+	// ref: 5cdd7702a1dd
 	return getJSON[SchemaHistory](ctx, c, "/api/v1/databases/"+PathEscape(database)+"/schema-history")
 }

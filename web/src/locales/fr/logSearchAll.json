@@ -45,5 +45,35 @@
     "ndjson": "NDJSON",
     "text": "Texte"
   },
-  "searchWeek": "Rechercher sur les 7 derniers jours"
+  "searchWeek": "Rechercher sur les 7 derniers jours",
+  "scoped": {
+    "title": "Alertes sur toutes les sources",
+    "open": "M'alerter sur cette recherche",
+    "hint": "Surveille les apps, serveurs, l'activité du hub et syslog. Root uniquement.",
+    "empty": "Aucune règle pour l'instant.",
+    "name": "Nom de la règle",
+    "sources": "Sources",
+    "watch": "Surveiller",
+    "all": "Tout",
+    "app": "Une app",
+    "project": "Projet",
+    "tag": "Étiquette",
+    "server": "Serveur",
+    "device": "Appareil syslog",
+    "value": "Nom ou identifiant",
+    "count": "Lignes correspondantes",
+    "window": "Sur",
+    "channel": "Canal de notification",
+    "noChannel": "Aucun (boîte de réception)",
+    "preview": "Tester sur les dernières 24 heures",
+    "result": "{{matched}} lignes correspondantes. Cette règle se serait déclenchée {{fires}} fois.",
+    "silent": "Aucune ligne de : {{names}}",
+    "partial": "Toutes les lignes n'ont pas été lues, les chiffres sont partiels.",
+    "sourceLine": "{{source}} : {{matched}} sur {{lines}}",
+    "create": "Créer la règle",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deleteRule": "Supprimer la règle {{name}}",
+    "created": "Règle d'alerte créée"
+  }
 }

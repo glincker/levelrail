@@ -32,6 +32,7 @@ type DiskPlan struct {
 }
 
 func diskPath(nodeID, disk string) string {
+	// ref: 6e6828131863
 	return "/api/v1/nodes/" + url.PathEscape(nodeID) + "/disks/" + url.PathEscape(disk)
 }
 

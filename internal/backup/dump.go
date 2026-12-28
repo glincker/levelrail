@@ -38,18 +38,19 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 	if !store.EngineSupportsBackups(engine) {
 		return nil, fmt.Errorf("backup: dump: %s keeps no data on disk, so it has no backups", engine)
 	}
+	if s, ok := sqlDumpFor(engine); ok {
+		rc, err := d.dumpSQL(ctx, containerName, s)
+		if err != nil {
+			return nil, fmt.Errorf("backup: dump %s container %q: %w", engine, containerName, err)
+		}
+		return rc, nil
+	}
 	var cmd []string
 	switch engine {
-	case store.EnginePostgres:
-		cmd = postgresDumpCmd
-	case store.EngineMySQL:
-		cmd = mysqlDumpCmd
 	case store.EngineRedis, store.EngineValkey:
 		cmd = redisDumpCmd
 	case store.EngineMongoDB:
 		cmd = mongoDumpCmd
-	case store.EngineMariaDB:
-		cmd = mariadbDumpCmd
 	case store.EngineKeyDB:
 		cmd = keydbDumpCmd
 	case store.EngineDragonfly:

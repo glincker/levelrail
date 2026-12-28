@@ -21,6 +21,7 @@ type bindTemplateOutput struct {
 }
 
 func registerTemplateBindTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 57dcdab78cf3
 	addTool(server, &mcp.Tool{
 		Name:        "install_template_on_database",
 		Description: "Install a template with its own new login and database on a running managed database.",

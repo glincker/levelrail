@@ -23,6 +23,7 @@ type LogPatterns struct {
 }
 
 func logPatternsPath(app string) string {
+	// ref: 97835446c09a
 	return "/api/v1/apps/" + url.PathEscape(app) + "/log-patterns"
 }
 

@@ -7,6 +7,7 @@ import (
 
 // RenewTeamInvite replaces the token and lifetime of an invite that was neither accepted nor revoked.
 func (db *DB) RenewTeamInvite(ctx context.Context, inv TeamInvite) error {
+	// ref: c0c057000b2d
 	res, err := db.ExecContext(ctx, `
 		UPDATE team_invites SET token_hash = ?, created_at = ?, expires_at = ?
 		WHERE id = ? AND team_id = ? AND accepted_at IS NULL AND revoked_at IS NULL`,

@@ -63,6 +63,7 @@ type ecsContainer struct {
 }
 
 func parseECS(data []byte) ([]ecsTaskDefinition, error) {
+	// ref: 92f99af4d9aa
 	type wrapped struct {
 		TaskDefinition *ecsTaskDefinition `json:"taskDefinition"`
 		ecsTaskDefinition

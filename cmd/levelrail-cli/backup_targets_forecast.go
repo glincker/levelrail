@@ -7,6 +7,7 @@ import (
 )
 
 func runBackupTargetsForecast(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 8ca2cbb31bd6
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backup-targets forecast", "print the forecast as JSON to stdout", stderr)
 	var keep, capacity int
 	fs.IntVar(&keep, "keep", 0, "preview keeping only the newest N backups of each resource")

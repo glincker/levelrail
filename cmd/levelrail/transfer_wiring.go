@@ -18,6 +18,7 @@ import (
 
 // transferOption wires monthly transfer accounting and starts its collection loop.
 func transferOption(ctx context.Context, db *store.DB, metrics *telemetry.DB, logger *slog.Logger) api.Option {
+	// ref: b5cc28c2c4b8
 	if metrics == nil {
 		return func(*api.Router) {}
 	}

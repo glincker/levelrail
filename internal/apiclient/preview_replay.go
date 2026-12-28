@@ -32,6 +32,7 @@ type PreviewReplay struct {
 
 // ReplayAgainstPreview replays recently captured reads of appName against its preview.
 func (c *Client) ReplayAgainstPreview(ctx context.Context, appName string, prNumber int) (PreviewReplay, error) {
+	// ref: 5aeebc1517c9
 	var out PreviewReplay
 	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/replay", PathEscape(appName), prNumber)
 	err := c.do(ctx, http.MethodPost, path, nil, &out)

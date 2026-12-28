@@ -8,6 +8,9 @@ import (
 const detailRecentRows = 8
 
 func (m Model) detailLines() []string {
+	if m.screen == screenDeploy {
+		return m.deployDetail()
+	}
 	if m.detailKind == LogDatabase {
 		return m.databaseDetail()
 	}

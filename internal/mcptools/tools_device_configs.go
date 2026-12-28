@@ -19,6 +19,7 @@ type deviceConfigsOutput struct {
 
 // Exported content is never returned: it holds device passwords.
 func registerDeviceConfigTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 4b4c3b779116
 	addTool(server, &mcp.Tool{
 		Name:        "device_config_backups",
 		Description: "Router and switch config backups with last run and change state; optionally export one now.",

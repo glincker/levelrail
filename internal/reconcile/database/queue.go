@@ -19,6 +19,7 @@ const (
 )
 
 func rabbitMQSpec(spec *docker.ContainerSpec) {
+	// ref: ae73938eafdd
 	spec.Labels[engineConfigLabelKey] = engineConfigRevision(spec)
 }
 

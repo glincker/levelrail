@@ -11,6 +11,7 @@ import (
 )
 
 func runAppsImportRepos(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 697b43aad082
 	var req apiclient.RepoBulkRequest
 	failed := 0
 	usage := func(p string) string {

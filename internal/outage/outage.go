@@ -59,6 +59,7 @@ type Watcher struct {
 }
 
 func dialTCP(ctx context.Context, addr string) bool {
+	// ref: 9dc199c7b6ae
 	c, err := (&net.Dialer{Timeout: dialTimeout}).DialContext(ctx, "tcp", addr)
 	if err != nil {
 		return false

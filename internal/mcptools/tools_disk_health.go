@@ -23,6 +23,7 @@ type diskSelfTestOutput struct {
 }
 
 func registerDiskHealthTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: e6653220f1db
 	addTool(server, &mcp.Tool{
 		Name:        "start_disk_self_test",
 		Description: "Starts a short or long SMART self-test on a disk of the control plane server. Data is left alone.",

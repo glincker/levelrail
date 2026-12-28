@@ -24,6 +24,7 @@ type proxmoxStatusResource struct {
 }
 
 func (rt *Router) registerProxmoxRoutes(mux *http.ServeMux) {
+	// ref: a68706b26b1d
 	// Reports the Proxmox connection, never the token secret.
 	mux.HandleFunc("GET /api/v1/proxmox", rt.requireAbility(AbilityRoot, rt.handleGetProxmox))
 	// Tests the token against the server, then stores the connection encrypted.

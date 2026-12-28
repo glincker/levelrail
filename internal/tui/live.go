@@ -176,6 +176,17 @@ func (l LiveAPI) SetEnv(ctx context.Context, app, key, value string) error {
 	return wrapAction("env", app, err)
 }
 
+// Diagnose explains one past deploy attempt of app.
+func (l LiveAPI) Diagnose(parent context.Context, app, deployID string) (Diagnosis, error) {
+	ctx, cancel := l.ctx(parent)
+	defer cancel()
+	d, err := l.Client.DiagnoseApp(ctx, app, deployID)
+	if err != nil {
+		return Diagnosis{}, wrapAction("diagnose", app, err)
+	}
+	return diagnosisView(d), nil
+}
+
 // Logs tails an app or database log stream until ctx ends.
 func (l LiveAPI) Logs(ctx context.Context, kind LogKind, name string, onLine func(LogLine) error) error {
 	fn := func(e apiclient.LogStreamEntry) error {

@@ -31,6 +31,7 @@ type nodeDisksResource struct {
 }
 
 func (rt *Router) registerDiskAddRoutes(mux *http.ServeMux) {
+	// ref: 4e096387c91e
 	// Disks of this server and which of them are empty enough to add.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/disks", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleListNodeDisks))
 	// Preview of the commands that would format and mount one empty disk.

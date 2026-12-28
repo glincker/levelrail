@@ -41,6 +41,7 @@ type schemaHistoryResource struct {
 // handleGetSchemaHistory returns the schema change timeline of a database.
 // handleGetSchemaHistory handles GET /api/v1/databases/{name}/schema-history.
 func (rt *Router) handleGetSchemaHistory(w http.ResponseWriter, r *http.Request) {
+	// ref: d4e6ecd35642
 	st, ok := rt.databases.(SchemaHistoryStore)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "schema history is not configured")

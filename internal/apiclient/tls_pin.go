@@ -41,6 +41,9 @@ func tlsPinHost(u *url.URL) string {
 // RegisterEnvTLSPin applies APP_TLS_FINGERPRINT to apiURL, for clients built outside NewClient.
 func RegisterEnvTLSPin(apiURL string) { registerTLSPin(apiURL, os.Getenv(EnvTLSFingerprint)) }
 
+// RegisterTLSPin makes requests to apiURL's host accept only the certificate with this fingerprint.
+func RegisterTLSPin(apiURL, fingerprint string) { registerTLSPin(apiURL, fingerprint) }
+
 // registerTLSPin makes every request to apiURL's host accept only the pinned certificate.
 // A malformed fingerprint still registers, so it fails closed.
 func registerTLSPin(apiURL, fingerprint string) {

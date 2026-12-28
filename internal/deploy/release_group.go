@@ -2,6 +2,7 @@ package deploy
 
 import (
 	"context"
+	"errors"
 	"fmt"
 )
 
@@ -13,7 +14,14 @@ const (
 	GroupFailed     = "failed"
 	GroupSkipped    = "skipped"
 	GroupRolledBack = "rolled_back"
+	GroupBuilding   = "building"
+	GroupBuilt      = "built"
 
+	GroupRunBuilding = "building"
+	// GroupRunWaiting means every build is done and an approval is open.
+	GroupRunWaiting    = "waiting_approval"
+	GroupRunCancelled  = "cancelled"
+	GroupRunExpired    = "expired"
 	GroupRunRunning    = "running"
 	GroupRunSucceeded  = "succeeded"
 	GroupRunRolledBack = "rolled_back"
@@ -30,6 +38,20 @@ type GroupStep struct {
 	Deployed string `json:"deployed_image,omitempty"`
 	Status   string `json:"status"`
 	Error    string `json:"error,omitempty"`
+	// Ref is the git ref this member is built from; empty for an image member.
+	Ref            string `json:"ref,omitempty"`
+	Commit         string `json:"commit_sha,omitempty"`
+	PreviousCommit string `json:"previous_commit_sha,omitempty"`
+	ImageID        string `json:"image_id,omitempty"`
+	BuildID        string `json:"build_id,omitempty"`
+	AttemptID      string `json:"attempt_id,omitempty"`
+	// Warnings is the migration safety note an approver reads before deciding.
+	Warnings      string `json:"warnings,omitempty"`
+	NeedsApproval bool   `json:"needs_approval,omitempty"`
+	Approved      bool   `json:"approved,omitempty"`
+	ApprovalID    string `json:"approval_id,omitempty"`
+	// Rev is the app's settings revision when approval was asked; an edit voids the approval.
+	Rev int64 `json:"rev,omitempty"`
 }
 
 // GroupTarget performs one step.
@@ -39,6 +61,41 @@ type GroupTarget interface {
 	Deploy(ctx context.Context, s GroupStep) (deployed string, err error)
 	// Restore puts the app back on the step's previous image.
 	Restore(ctx context.Context, s GroupStep) error
+}
+
+// BuildGroup builds every step with a ref, in order. It stops at the first failure so nothing
+// is rolled out, and reports the run state: empty means every build succeeded.
+func BuildGroup(ctx context.Context, build func(context.Context, *GroupStep) error, steps []GroupStep, save func([]GroupStep)) string {
+	// ref: abad80dae37c
+	for i := range steps {
+		s := &steps[i]
+		if s.Ref == "" {
+			continue
+		}
+		s.Status = GroupBuilding
+		save(steps)
+		err := ctx.Err()
+		if err == nil {
+			err = build(ctx, s)
+		}
+		if err != nil {
+			result := GroupRunFailed
+			s.Status, s.Error = GroupFailed, err.Error()
+			if errors.Is(ctx.Err(), context.Canceled) {
+				result, s.Status, s.Error = GroupRunCancelled, GroupSkipped, ""
+			}
+			for j := range steps {
+				if j != i && steps[j].Status != GroupBuilt {
+					steps[j].Status = GroupSkipped
+				}
+			}
+			save(steps)
+			return result
+		}
+		s.Status = GroupBuilt
+		save(steps)
+	}
+	return ""
 }
 
 // RunGroup deploys steps in order, stops at the first failure and restores every app

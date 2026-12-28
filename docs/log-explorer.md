@@ -127,6 +127,27 @@ Evaluation never scans an unbounded range. Each run reads the newest lines of at
 | `APP_LOG_EXPORT_MAX_LINES` | `5000` | lines in one download |
 | `APP_LOG_SAVED_QUERY_MAX` | `100` | saved queries per user |
 
+## Alerts over every source
+
+A log alert rule can watch more than one app: every app, a project, a tag, a server, hub activity or the syslog devices on your network. These rules read all of those logs and send sample lines to the notification channel, so they need the root ability.
+
+On the search page, run a search and choose **Alert me on this search**. Pick the sources and what to watch, then **Preview last 24 hours** to see the matching lines per source and how often the rule would have fired. Watching more than the form offers, such as two projects, needs one rule each.
+
+```bash
+levelrail-cli alerts log-rules create --name "disk errors" --source node,syslog --phrase "I/O error" --count 1 --channel ch_123
+levelrail-cli alerts log-rules preview --source app --tag prod --level error --per-minute 30
+levelrail-cli alerts log-rules list
+levelrail-cli alerts log-rules delete <id>
+```
+
+The same actions are `GET` and `POST /api/v1/log-alerts`, `POST /api/v1/log-alerts/preview` and `DELETE /api/v1/log-alerts/{id}`. The rule body takes `log_rule.sources` (`app`, `node`, `hub`, `syslog`) and `log_rule.selector` (`apps`, `project`, `tag`, `servers`, `devices`). The per-app alert routes refuse both.
+
+- The row limit of a log rule covers all sources together. When it, the app limit of the cross-app search, or the evaluation interval cuts a read short, the alert says the read was partial.
+- A source that sent no lines is named in the alert. It is not treated as proof that nothing happened there.
+- A deleted app or server leaves the scope. A selection that now matches nothing reads nothing.
+- A fired alert names the sources it read and links to the log search for the same window.
+- To change a rule, delete it and create it again.
+
 ## Relevance or newest
 
 With a search phrase, the Search tab can order matches by **Relevance** (BM25: lines where the terms are frequent and the line is short rank first, words under `NOT` never score) instead of **Newest**. The same choice is `GET /api/v1/apps/{name}/logs?order=relevance` and `levelrail-cli logs query <app> --text PHRASE --order relevance`. The limit then keeps the best matches rather than the newest ones, and `total` still counts every match. Scores compare lines within one result, not across searches.

@@ -21,6 +21,7 @@ var ErrNoBuilder = errors.New("no Dockerfile found: add one, pass --file, or ins
 
 // NewPlan picks the builder. lookPath is exec.LookPath.
 func NewPlan(dir, dockerfile, platform, tag string, lookPath func(string) (string, error)) (Plan, error) {
+	// ref: 28493b13a228
 	if dockerfile == "" {
 		if _, err := os.Stat(filepath.Join(dir, "Dockerfile")); err == nil {
 			dockerfile = filepath.Join(dir, "Dockerfile")

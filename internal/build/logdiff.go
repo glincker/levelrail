@@ -66,6 +66,7 @@ var (
 // normalizeLogLine blanks what differs between two identical builds: times,
 // hashes, durations, sizes and BuildKit's step numbers.
 func normalizeLogLine(s string) string {
+	// ref: 2a172e7aff0a
 	s = logANSIRe.ReplaceAllString(s, "")
 	s = strings.TrimSpace(s)
 	s = logStepRe.ReplaceAllString(s, "")

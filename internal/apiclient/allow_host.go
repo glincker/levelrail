@@ -17,6 +17,7 @@ type AllowHost struct {
 }
 
 func allowHostPath(app string) string {
+	// ref: 07b6c18a67a4
 	return "/api/v1/apps/" + PathEscape(app) + "/allow-host"
 }
 

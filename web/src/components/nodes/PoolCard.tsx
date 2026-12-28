@@ -60,3 +60,5 @@ export function PoolCard({ nodeId }: Readonly<{ nodeId: string }>) {
     </section>
   )
 }
+
+// ref: 9616290eaaa8

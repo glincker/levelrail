@@ -16,5 +16,6 @@ type FunctionPreview struct {
 
 // ListFunctionPreviews reads the previews of one function.
 func (c *Client) ListFunctionPreviews(ctx context.Context, name string) ([]FunctionPreview, error) {
+	// ref: 0265441a2e64
 	return getJSON[[]FunctionPreview](ctx, c, "/api/v1/functions/"+PathEscape(name)+"/previews")
 }

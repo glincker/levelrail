@@ -28,6 +28,7 @@ type ComposeOverrides struct {
 
 // ComposeOverridesFor lists every service's file and override sizes.
 func (c *Client) ComposeOverridesFor(ctx context.Context, name string) (ComposeOverrides, error) {
+	// ref: 9950ae672e1d
 	return getJSON[ComposeOverrides](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/compose/overrides")
 }
 

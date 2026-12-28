@@ -18,6 +18,7 @@ var secretQueryHints = []string{"token", "key", "secret", "sig", "password", "pa
 
 // SafeQuery drops query parameters whose name looks like a credential.
 func SafeQuery(raw string) string {
+	// ref: 2ccf13bb0f7f
 	q, err := url.ParseQuery(raw)
 	if err != nil {
 		return ""

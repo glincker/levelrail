@@ -28,6 +28,7 @@ type nodeDiskGrowRequest struct {
 }
 
 func (rt *Router) diskGrowPlan(w http.ResponseWriter, r *http.Request, h hostdisk.Host) (nodeDiskGrowResource, bool) {
+	// ref: 1df0ee6f4c00
 	id := r.PathValue("id")
 	if !rt.isLocalGuardNode(id) {
 		writeError(w, http.StatusNotImplemented, diskGrowRemote)

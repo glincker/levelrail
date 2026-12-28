@@ -21,6 +21,7 @@ type AppContextSource interface {
 func (e *Engine) SetAppContext(src AppContextSource) { e.appContext = src }
 
 func (e *Engine) attachAppContext(ctx context.Context, ev *Event) {
+	// ref: 1b29870dcdd1
 	if e.appContext == nil || ev.Resolved {
 		return
 	}

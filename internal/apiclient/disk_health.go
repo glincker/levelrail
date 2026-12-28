@@ -34,6 +34,7 @@ type DiskHealth struct {
 
 // GetNodeDiskHealth reads a server's stored disk history.
 func (c *Client) GetNodeDiskHealth(ctx context.Context, nodeID string) (DiskHealth, error) {
+	// ref: 5fd088f37c45
 	return getJSON[DiskHealth](ctx, c, "/api/v1/nodes/"+url.PathEscape(nodeID)+"/disk-health")
 }
 

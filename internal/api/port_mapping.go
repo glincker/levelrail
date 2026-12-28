@@ -47,6 +47,7 @@ type portMappingResponse struct {
 }
 
 func (rt *Router) portMappingState(ctx context.Context) (portMappingState, error) {
+	// ref: 91333bc081b2
 	var st portMappingState
 	if rt.fixit.store == nil {
 		return st, errors.New("router port mapping is not configured on this control plane")

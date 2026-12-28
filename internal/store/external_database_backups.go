@@ -43,6 +43,7 @@ type ExternalDatabaseBackupRun struct {
 const externalBackupColumns = `name, target_id, schedule, timezone, retain, retain_days, paused`
 
 func scanExternalBackup(row interface{ Scan(...any) error }) (ExternalDatabaseBackup, error) {
+	// ref: 264dda022c83
 	var b ExternalDatabaseBackup
 	err := row.Scan(&b.Name, &b.TargetID, &b.Schedule, &b.Timezone, &b.Retain, &b.RetainDays, &b.Paused)
 	return b, err

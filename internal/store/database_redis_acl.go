@@ -16,6 +16,7 @@ type DatabaseRedisACL struct {
 
 // PutDatabaseRedisACL creates or replaces a login.
 func (db *DB) PutDatabaseRedisACL(ctx context.Context, a DatabaseRedisACL) error {
+	// ref: 2c6d93f7f6a2
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO database_redis_acl (database_name, role, password_hash, preset, enabled) VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT(database_name, role) DO UPDATE SET password_hash = excluded.password_hash,

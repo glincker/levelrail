@@ -24,6 +24,7 @@ type ReleaseGroupRun struct {
 
 // SaveReleaseGroup inserts or replaces a group.
 func (db *DB) SaveReleaseGroup(ctx context.Context, g ReleaseGroup) error {
+	// ref: e7be18b1ed43
 	apps, err := json.Marshal(g.Apps)
 	if err != nil {
 		return fmt.Errorf("store: marshal release group apps: %w", err)
@@ -123,9 +124,22 @@ func (db *DB) GetReleaseGroupRun(ctx context.Context, group, id string) (*Releas
 	return &r, nil
 }
 
-// InterruptReleaseGroupRuns closes runs a restart left unfinished.
+// GetReleaseGroupRunByID returns nil when no run has this id.
+func (db *DB) GetReleaseGroupRunByID(ctx context.Context, id string) (*ReleaseGroupRun, error) {
+	r, err := scanReleaseGroupRun(db.QueryRowContext(ctx, `SELECT `+releaseGroupRunColumns+` FROM release_group_runs WHERE id = ?`, id).Scan)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("store: get release group run by id: %w", err)
+	}
+	return &r, nil
+}
+
+// InterruptReleaseGroupRuns closes runs a restart left unfinished. A run waiting for approval
+// has nothing in flight, so it stays and its approval can still release it.
 func (db *DB) InterruptReleaseGroupRuns(ctx context.Context, at time.Time) error {
-	if _, err := db.ExecContext(ctx, `UPDATE release_group_runs SET status = 'failed', finished_at = ? WHERE status = 'running'`, tsString(at)); err != nil {
+	if _, err := db.ExecContext(ctx, `UPDATE release_group_runs SET status = 'failed', finished_at = ? WHERE status IN ('running', 'building')`, tsString(at)); err != nil {
 		return fmt.Errorf("store: interrupt release group runs: %w", err)
 	}
 	return nil

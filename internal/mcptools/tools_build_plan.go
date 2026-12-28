@@ -13,6 +13,7 @@ type buildPlanInput struct {
 }
 
 func registerBuildPlanTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 86849a43a8f6
 	addTool(server, &mcp.Tool{
 		Name:        "get_local_build_plan",
 		Description: "Platform and size limit for building an app's image on another computer (CLI: deploy --build-local), and whether this app supports it.",

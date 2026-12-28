@@ -18,6 +18,7 @@ const (
 
 // HostGPUSamples builds the node series for one reading; a host without GPUs records nothing.
 func HostGPUSamples(resourceID string, at time.Time, readings []gpu.Reading) []Sample {
+	// ref: 3d2c2ba18ccb
 	if len(readings) == 0 {
 		return nil
 	}

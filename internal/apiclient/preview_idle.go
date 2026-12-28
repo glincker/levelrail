@@ -25,5 +25,6 @@ type PreviewIdleReport struct {
 
 // GetPreviewIdleReport reads which previews of appName are asleep.
 func (c *Client) GetPreviewIdleReport(ctx context.Context, appName string) (PreviewIdleReport, error) {
+	// ref: d406f670397d
 	return getJSON[PreviewIdleReport](ctx, c, "/api/v1/apps/"+PathEscape(appName)+"/previews/idle")
 }

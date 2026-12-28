@@ -21,6 +21,7 @@ type PatchWindow struct {
 }
 
 func patchWindowPath(node string) string {
+	// ref: aa28581c5262
 	return "/api/v1/nodes/" + PathEscape(node) + "/patch/window"
 }
 

@@ -58,11 +58,14 @@ export async function deployCompose(
   env?: Record<string, string>,
   templateId?: string,
   variables?: Record<string, string>,
+  createOnly?: boolean,
 ): Promise<ComposeDeployResponse> {
   const params = new URLSearchParams()
   if (nodeId) params.set('node_id', nodeId)
   // The server closes a fresh template app for setup only when it knows the template.
   if (templateId) params.set('template', templateId)
+  // A new install must never replace a stack that already has the name.
+  if (createOnly) params.set('create_only', 'true')
   const query = params.size > 0 ? `?${params.toString()}` : ''
   // Prompted secrets and variables travel beside the YAML in a JSON envelope.
   const hasEnvelope =
@@ -118,6 +121,7 @@ export function useDeployCompose() {
       env,
       templateId,
       variables,
+      createOnly,
     }: {
       name: string
       composeYaml: string
@@ -125,7 +129,17 @@ export function useDeployCompose() {
       env?: Record<string, string>
       templateId?: string
       variables?: Record<string, string>
-    }) => deployCompose(name, composeYaml, nodeId, env, templateId, variables),
+      createOnly?: boolean
+    }) =>
+      deployCompose(
+        name,
+        composeYaml,
+        nodeId,
+        env,
+        templateId,
+        variables,
+        createOnly,
+      ),
     onSuccess: (result) => {
       for (const service of result.services) {
         queryClient.setQueryData(appKeys.detail(service.name), service)

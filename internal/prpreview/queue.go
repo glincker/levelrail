@@ -10,6 +10,7 @@ import (
 // Queue returns the pull requests waiting for a slot, oldest first. eligible
 // drops rows that must not start on their own, such as a fork no longer allowed.
 func Queue(rows []store.PreviewEnvironment, eligible func(store.PreviewEnvironment) bool) []store.PreviewEnvironment {
+	// ref: a29d580e019a
 	var out []store.PreviewEnvironment
 	for _, p := range rows {
 		if p.Status == store.PreviewStatusLimitReached && eligible(p) {

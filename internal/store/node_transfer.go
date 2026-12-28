@@ -29,6 +29,7 @@ type TransferDay struct {
 
 // GetTransferPlan returns false when the server has no allowance set.
 func (db *DB) GetTransferPlan(ctx context.Context, nodeID string) (TransferPlan, bool, error) {
+	// ref: 21901c54b970
 	p := TransferPlan{NodeID: nodeID}
 	err := db.QueryRowContext(ctx, `SELECT allowance_gb, billing_day, direction FROM node_transfer_plans WHERE node_id = ?`, nodeID).
 		Scan(&p.AllowanceGB, &p.BillingDay, &p.Direction)

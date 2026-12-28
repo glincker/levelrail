@@ -24,5 +24,6 @@ type AppRenamePlan struct {
 
 // GetAppRenamePlan previews renaming app to newName.
 func (c *Client) GetAppRenamePlan(ctx context.Context, app, newName string) (AppRenamePlan, error) {
+	// ref: 1426e9a3f90d
 	return getJSON[AppRenamePlan](ctx, c, "/api/v1/apps/"+PathEscape(app)+"/rename-plan?to="+url.QueryEscape(newName))
 }

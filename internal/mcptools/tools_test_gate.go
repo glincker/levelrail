@@ -22,6 +22,7 @@ type applyTestGateInput struct {
 }
 
 func registerTestGateTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 20de8979c0c8
 	addTool(server, &mcp.Tool{
 		Name:        "suggest_test_gate",
 		Description: "Detect an app's test command and show the pipeline file that would run it, and whether deploys wait for it.",

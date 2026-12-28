@@ -12,6 +12,7 @@ const (
 )
 
 func init() {
+	// ref: 3b24194f2c97
 	Register(Definition{
 		Key: KeyNodesPatchWindowCheck, Category: CategoryNetworking, Kind: KindDuration, Default: "5m",
 		Env: "APP_NODES_PATCH_WINDOW_CHECK_INTERVAL", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, time.Hour),

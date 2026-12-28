@@ -544,6 +544,264 @@
       ],
       "type": "object"
     },
+    "AppResource": {
+      "properties": {
+        "affinity": {
+          "$ref": "#/components/schemas/Affinity"
+        },
+        "app_id": {
+          "type": "string"
+        },
+        "app_kind": {
+          "type": "string"
+        },
+        "auto_domain": {
+          "type": "string"
+        },
+        "auto_placed": {
+          "type": "boolean"
+        },
+        "bind_address": {
+          "type": "string"
+        },
+        "bind_mounts": {
+          "items": {
+            "$ref": "#/components/schemas/AppBindMountResource"
+          },
+          "type": "array"
+        },
+        "command": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "database_attachment": {
+          "$ref": "#/components/schemas/AppDatabaseResource"
+        },
+        "database_env": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AppDatabaseEnvRef"
+          },
+          "type": "object"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "deploy_attempt_id": {
+          "type": "string"
+        },
+        "dns": {
+          "$ref": "#/components/schemas/DomainDNSResult"
+        },
+        "dns_names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "egress": {
+          "$ref": "#/components/schemas/ServiceEgressPolicy"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "env_dirty": {
+          "type": "boolean"
+        },
+        "env_meta": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "type": "object"
+        },
+        "env_version": {
+          "type": "integer"
+        },
+        "environment_id": {
+          "type": "string"
+        },
+        "health": {
+          "$ref": "#/components/schemas/ServiceHealth"
+        },
+        "hooks": {
+          "$ref": "#/components/schemas/ServiceHooks"
+        },
+        "host_port": {
+          "type": "integer"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "image_digest": {
+          "type": "string"
+        },
+        "is_trial": {
+          "type": "boolean"
+        },
+        "kind_source": {
+          "type": "string"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "log_drain": {
+          "$ref": "#/components/schemas/LogDrain"
+        },
+        "name": {
+          "type": "string"
+        },
+        "next_cache": {
+          "type": "string"
+        },
+        "next_image_cache": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "node_is_local": {
+          "type": "boolean"
+        },
+        "node_name": {
+          "type": "string"
+        },
+        "node_offline": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer"
+        },
+        "preview_env_overrides": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "published_ports": {
+          "items": {
+            "$ref": "#/components/schemas/PublishedPort"
+          },
+          "type": "array"
+        },
+        "pull_policy": {
+          "type": "string"
+        },
+        "registry_credential": {
+          "type": "string"
+        },
+        "replica_nodes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "replicas": {
+          "type": "integer"
+        },
+        "require_ref_warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "$ref": "#/components/schemas/ServiceResources"
+        },
+        "resources_applied_live": {
+          "type": "boolean"
+        },
+        "secret_env": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "secrets": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "secrets_write_only": {
+          "type": "boolean"
+        },
+        "storage_target_id": {
+          "type": "string"
+        },
+        "strategy": {
+          "type": "string"
+        },
+        "suspended": {
+          "type": "boolean"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "$ref": "#/components/schemas/AppTarget"
+        },
+        "template_id": {
+          "type": "string"
+        },
+        "tolerations": {
+          "items": {
+            "$ref": "#/components/schemas/Toleration"
+          },
+          "type": "array"
+        },
+        "vault_env": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AppVaultEnvRef"
+          },
+          "type": "object"
+        },
+        "volumes": {
+          "items": {
+            "$ref": "#/components/schemas/AppVolumeResource"
+          },
+          "type": "array"
+        },
+        "workload": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "image",
+        "port",
+        "bind_address",
+        "strategy",
+        "replicas",
+        "suspended",
+        "env_dirty"
+      ],
+      "type": "object"
+    },
     "AppStatusSummary": {
       "properties": {
         "cause": {
@@ -1012,6 +1270,67 @@
       ],
       "type": "object"
     },
+    "ClientConnectCertificate": {
+      "properties": {
+        "fingerprint_sha256": {
+          "type": "string"
+        },
+        "not_after": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "type": "object"
+    },
+    "ClientConnectInfoResponse": {
+      "properties": {
+        "certificate": {
+          "$ref": "#/components/schemas/ClientConnectCertificate"
+        },
+        "command": {
+          "type": "string"
+        },
+        "fingerprint": {
+          "type": "string"
+        },
+        "instance_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "url_configured": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "instance_id",
+        "name",
+        "short_name",
+        "version",
+        "fingerprint",
+        "url",
+        "url_configured",
+        "command",
+        "certificate"
+      ],
+      "type": "object"
+    },
     "Condition": {
       "properties": {
         "LastTransitionTime": {
@@ -1037,6 +1356,17 @@
         "Reason",
         "Message",
         "LastTransitionTime"
+      ],
+      "type": "object"
+    },
+    "ConfirmSameInstanceRequest": {
+      "properties": {
+        "confirm": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "confirm"
       ],
       "type": "object"
     },
@@ -1252,6 +1582,124 @@
         "engine",
         "version",
         "status"
+      ],
+      "type": "object"
+    },
+    "DatabaseResource": {
+      "properties": {
+        "auth": {
+          "type": "string"
+        },
+        "auto_placed": {
+          "type": "boolean"
+        },
+        "backup_paused": {
+          "type": "boolean"
+        },
+        "backup_retain": {
+          "type": "integer"
+        },
+        "backup_retain_days": {
+          "type": "integer"
+        },
+        "backup_schedule": {
+          "type": "string"
+        },
+        "backup_skip_reason": {
+          "type": "string"
+        },
+        "backup_skipped_at": {
+          "type": "string"
+        },
+        "backup_target_id": {
+          "type": "string"
+        },
+        "backup_timezone": {
+          "type": "string"
+        },
+        "confirm_volume": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "existing_volume": {
+          "type": "string"
+        },
+        "instance_id": {
+          "type": "string"
+        },
+        "managed_by_stack": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "node_is_local": {
+          "type": "boolean"
+        },
+        "node_name": {
+          "type": "string"
+        },
+        "pooler_enabled": {
+          "type": "boolean"
+        },
+        "pooler_max_client_conn": {
+          "type": "integer"
+        },
+        "pooler_pool_size": {
+          "type": "integer"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "provision_reason": {
+          "type": "string"
+        },
+        "provision_state": {
+          "type": "string"
+        },
+        "public_bind_address": {
+          "type": "string"
+        },
+        "public_port": {
+          "type": "integer"
+        },
+        "publicly_accessible": {
+          "type": "boolean"
+        },
+        "resources": {
+          "$ref": "#/components/schemas/ServiceResources"
+        },
+        "resources_applied_live": {
+          "type": "boolean"
+        },
+        "sleeping": {
+          "type": "boolean"
+        },
+        "suspended": {
+          "type": "boolean"
+        },
+        "tls": {
+          "type": "string"
+        },
+        "tls_enabled": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "string"
+        },
+        "version_resolution": {
+          "$ref": "#/components/schemas/VersionResolution"
+        }
+      },
+      "required": [
+        "name",
+        "engine",
+        "version"
       ],
       "type": "object"
     },
@@ -2126,6 +2574,40 @@
         "read",
         "resolved",
         "cursor"
+      ],
+      "type": "object"
+    },
+    "InboxPrefsResource": {
+      "properties": {
+        "digest_channel_id": {
+          "type": "string"
+        },
+        "digest_enabled": {
+          "type": "boolean"
+        },
+        "digest_hour": {
+          "type": "integer"
+        },
+        "last_digest_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "min_severity": {
+          "type": "string"
+        },
+        "muted_apps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "min_severity",
+        "muted_apps",
+        "digest_enabled",
+        "digest_hour",
+        "digest_channel_id"
       ],
       "type": "object"
     },
@@ -3247,6 +3729,9 @@
     }
   },
   "requests": {
+    "POST /api/v1/apps": {
+      "$ref": "#/components/schemas/AppResource"
+    },
     "POST /api/v1/apps/{name}/deploys": {
       "$ref": "#/components/schemas/DeployTriggerRequest"
     },
@@ -3261,6 +3746,18 @@
     },
     "POST /api/v1/auth/tokens": {
       "$ref": "#/components/schemas/CreateTokenRequest"
+    },
+    "POST /api/v1/databases": {
+      "$ref": "#/components/schemas/DatabaseResource"
+    },
+    "POST /api/v1/instance/confirm-same": {
+      "$ref": "#/components/schemas/ConfirmSameInstanceRequest"
+    },
+    "PUT /api/v1/apps/{name}": {
+      "$ref": "#/components/schemas/AppResource"
+    },
+    "PUT /api/v1/inbox/preferences": {
+      "$ref": "#/components/schemas/InboxPrefsResource"
     }
   },
   "responses": {
@@ -3284,6 +3781,9 @@
     },
     "GET /api/v1/auth/whoami": {
       "$ref": "#/components/schemas/WhoamiResponse"
+    },
+    "GET /api/v1/client/connect-info": {
+      "$ref": "#/components/schemas/ClientConnectInfoResponse"
     },
     "GET /api/v1/databases": {
       "items": {

@@ -32,6 +32,7 @@ const (
 var ErrRefused = errors.New("refused")
 
 func refuse(format string, args ...any) error {
+	// ref: bebfafd2a252
 	return fmt.Errorf("%w: %s", ErrRefused, fmt.Sprintf(format, args...))
 }
 

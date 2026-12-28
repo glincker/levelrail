@@ -15,6 +15,7 @@ import (
 // setupFunctionPreview makes the preview of a function behave as one: it holds
 // the waking request, takes the same limits and gets its own empty KV store.
 func (rt *Router) setupFunctionPreview(ctx context.Context, appName, previewName string) []string {
+	// ref: 54a5253384e9
 	if rt.appSleep == nil {
 		return nil
 	}

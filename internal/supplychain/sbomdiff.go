@@ -25,6 +25,7 @@ type ReleaseDiff struct {
 // DiffReleases is DiffPackages with licenses: each added package carries its
 // own, and licenses not seen before are listed once.
 func DiffReleases(from, to []Package, limit int) ReleaseDiff {
+	// ref: f3730701373b
 	type key struct{ name, typ string }
 	licenses := func(pkgs []Package) map[key]string {
 		m := map[key]string{}

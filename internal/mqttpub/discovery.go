@@ -33,6 +33,7 @@ type Options struct {
 
 // Slug keeps a name safe inside a topic and a unique id.
 func Slug(s string) string {
+	// ref: 17ef87738ed5
 	return strings.Map(func(r rune) rune {
 		switch {
 		case r >= 'a' && r <= 'z', r >= '0' && r <= '9', r == '-', r == '_':

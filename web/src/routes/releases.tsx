@@ -3,6 +3,14 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { MemberEditor } from '@/components/releases/MemberEditor'
+import { RunDetail } from '@/components/releases/RunDetail'
+import {
+  isActiveRun,
+  memberBody,
+  type MemberChoice,
+  type Run,
+} from '@/components/releases/types'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { ApiError, readErrorMessage } from '@/lib/apiError'
@@ -14,14 +22,6 @@ import { DeploymentsSectionTabs } from '../components/shell/SectionTabGroups'
 export const Route = createFileRoute('/releases')({
   component: ReleasesPage,
 })
-
-interface Run {
-  id: string
-  status: string
-  actor: string
-  created_at: string
-  steps: { app: string; image: string; status: string; error?: string }[]
-}
 
 interface Group {
   name: string
@@ -76,9 +76,7 @@ function ReleasesPage() {
     queryKey: ['release-groups'],
     queryFn: () => request<Group[]>(BASE),
     refetchInterval: (q) =>
-      q.state.data?.some((g) => g.last_run?.status === 'running')
-        ? POLL_MS
-        : false,
+      q.state.data?.some((g) => isActiveRun(g.last_run)) ? POLL_MS : false,
   })
 
   return (
@@ -130,7 +128,10 @@ function GroupCard({ group }: { group: Group }) {
     queryFn: () => request<Run[]>(`${url}/runs`),
     enabled: showHistory,
   })
-  const running = group.last_run?.status === 'running'
+  const running = isActiveRun(group.last_run)
+  const cancellable =
+    group.last_run?.status === 'building' ||
+    group.last_run?.status === 'waiting_approval'
 
   return (
     <li className="space-y-2 rounded-lg border p-4 text-sm">
@@ -139,7 +140,24 @@ function GroupCard({ group }: { group: Group }) {
         <span className="text-muted-foreground">
           {group.apps.length > 0 ? group.apps.join(' > ') : t('noApps')}
         </span>
-        <span className="ml-auto">{group.last_run?.status ?? t('never')}</span>
+        <span className="ml-auto">
+          {group.last_run ? t(`run.${group.last_run.status}`) : t('never')}
+        </span>
+        {cancellable && group.last_run ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={act.isPending}
+            onClick={() => {
+              act.mutate({
+                url: `${url}/runs/${encodeURIComponent(group.last_run?.id ?? '')}/cancel`,
+                method: 'POST',
+              })
+            }}
+          >
+            {t('cancelRun')}
+          </Button>
+        ) : null}
         <Button
           size="sm"
           disabled={running || group.apps.length === 0}
@@ -170,7 +188,7 @@ function GroupCard({ group }: { group: Group }) {
           {t('delete')}
         </Button>
       </div>
-      {group.last_run ? <Steps run={group.last_run} /> : null}
+      {group.last_run ? <RunDetail run={group.last_run} /> : null}
       {act.isError ? (
         <p role="alert" className="text-destructive">
           {act.error.message}
@@ -182,7 +200,7 @@ function GroupCard({ group }: { group: Group }) {
             <li key={run.id} className="space-y-1 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span>{formatDateTime(new Date(run.created_at))}</span>
-                <span>{run.status}</span>
+                <span>{t(`run.${run.status}`)}</span>
                 <span className="text-muted-foreground">{run.actor}</span>
                 {run.status === 'succeeded' ? (
                   <Button
@@ -201,7 +219,7 @@ function GroupCard({ group }: { group: Group }) {
                   </Button>
                 ) : null}
               </div>
-              <Steps run={run} />
+              <RunDetail run={run} />
             </li>
           ))}
         </ul>
@@ -218,20 +236,6 @@ function GroupCard({ group }: { group: Group }) {
   )
 }
 
-function Steps({ run }: { run: Run }) {
-  return (
-    <ul className="space-y-0.5 text-xs">
-      {run.steps.map((s) => (
-        <li key={s.app} className={s.error ? 'text-destructive' : ''}>
-          <span className="font-medium">{s.app}</span> {s.status}{' '}
-          <span className="font-mono text-muted-foreground">{s.image}</span>{' '}
-          {s.error}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 function DeployDialog({
   group,
   onClose,
@@ -240,9 +244,9 @@ function DeployDialog({
   onClose: () => void
 }) {
   const t = useUntypedNamespaceT('releaseGroups')
-  const [images, setImages] = useState<Record<string, string>>({})
+  const [choices, setChoices] = useState<Record<string, MemberChoice>>({})
   const act = useGroupAction(onClose)
-  const ready = Object.values(images).some((v) => v.trim() !== '')
+  const ready = Object.values(choices).some((c) => c.value.trim() !== '')
 
   return (
     <ModalShell
@@ -259,20 +263,19 @@ function DeployDialog({
           act.mutate({
             url: `${BASE}/${encodeURIComponent(group.name)}/runs`,
             method: 'POST',
-            body: { images },
+            body: memberBody(choices),
           })
         }}
       >
         {group.apps.map((app) => (
-          <label key={app} className="block space-y-1">
-            <span>{t('image', { app })}</span>
-            <Input
-              value={images[app] ?? ''}
-              onChange={(e) => {
-                setImages({ ...images, [app]: e.target.value })
-              }}
-            />
-          </label>
+          <MemberEditor
+            key={app}
+            app={app}
+            choice={choices[app] ?? { source: 'image', value: '' }}
+            onChange={(next) => {
+              setChoices({ ...choices, [app]: next })
+            }}
+          />
         ))}
         {act.isError ? (
           <p role="alert" className="text-destructive">
@@ -361,3 +364,5 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
     </ModalShell>
   )
 }
+
+// ref: 7303ef011651

@@ -10,6 +10,7 @@ import (
 )
 
 func networkPortsUsage(prog string) string {
+	// ref: 8cec8cffb3f9
 	return fmt.Sprintf(`Usage:
   %[1]s network-devices ports [status|open|close] [--yes] [flags]
 

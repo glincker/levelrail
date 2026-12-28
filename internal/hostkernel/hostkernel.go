@@ -63,6 +63,7 @@ var (
 // Parse turns kernel lines, oldest first, into events newest first, keeping
 // those at or after since.
 func Parse(records []Record, since time.Time) []Event {
+	// ref: 3091e777c746
 	scopes := map[string]string{} // pid -> container id from the oom-kill summary line
 	folded := map[string]int{}
 	out := []Event{}

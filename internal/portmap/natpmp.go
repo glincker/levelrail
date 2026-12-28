@@ -44,6 +44,7 @@ type Router interface {
 
 // exchange sends one datagram and waits for the reply, retrying because UDP loses packets.
 func exchange(ctx context.Context, addr string, req []byte, timeout time.Duration) ([]byte, error) {
+	// ref: c40e3b0957d6
 	var d net.Dialer
 	conn, err := d.DialContext(ctx, "udp4", addr)
 	if err != nil {

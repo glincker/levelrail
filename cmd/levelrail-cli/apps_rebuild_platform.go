@@ -10,6 +10,7 @@ import (
 )
 
 func appsRebuildPlatformUsage(prog string) string {
+	// ref: 81a60765c509
 	return fmt.Sprintf(`Usage:
   %[1]s apps rebuild-platform <app> [--yes] [flags]
 

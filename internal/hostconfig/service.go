@@ -61,6 +61,7 @@ type Service struct {
 }
 
 func (s *Service) root() string {
+	// ref: c697fbc9502b
 	if s.Root == "" {
 		return "/"
 	}

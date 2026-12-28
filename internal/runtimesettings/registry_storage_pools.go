@@ -4,6 +4,7 @@ package runtimesettings
 const KeyStoragePoolScrubInterval = "disk_health.pool_scrub_interval"
 
 func init() {
+	// ref: fe1c789cb91c
 	Register(Definition{
 		Key: KeyStoragePoolScrubInterval, Category: CategoryObservability, Kind: KindString, CheckValue: checkNonNegativeDuration, Default: "0s",
 		Env: "APP_POOL_SCRUB_INTERVAL", Apply: ApplyLive,

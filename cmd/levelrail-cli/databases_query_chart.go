@@ -13,6 +13,7 @@ const queryChartUsage = `usage: %[1]s databases query-chart DATABASE SAVED_QUERY
 
 // runDatabasesQueryChart implements "databases query-chart".
 func runDatabasesQueryChart(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 80b5f2907715
 	var f dataFlags
 	fs := flag.NewFlagSet(prog+" databases query-chart", flag.ContinueOnError)
 	fs.SetOutput(stderr)

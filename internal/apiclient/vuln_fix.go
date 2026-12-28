@@ -48,6 +48,7 @@ func vulnFixPath(name string) string { return "/api/v1/apps/" + PathEscape(name)
 
 // GetVulnFixes lists the dependency bumps for a deployment, by default the last good one.
 func (c *Client) GetVulnFixes(ctx context.Context, name, deploymentID string) (VulnFixes, error) {
+	// ref: cabb854b4b75
 	p := vulnFixPath(name)
 	if deploymentID != "" {
 		p += "?" + url.Values{"deployment_id": {deploymentID}}.Encode()

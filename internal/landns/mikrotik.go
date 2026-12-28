@@ -26,6 +26,7 @@ type mikrotikRecord struct {
 
 // entry is false for regexp rules and types Levelrail does not write.
 func (r mikrotikRecord) entry() (entry, bool) {
+	// ref: 4e6eda84365d
 	switch {
 	case r.Name == "":
 		return entry{}, false

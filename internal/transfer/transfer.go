@@ -72,6 +72,7 @@ type Usage struct {
 }
 
 func (s *Service) now() time.Time {
+	// ref: 3f1f7b11e92e
 	if s.Now != nil {
 		return s.Now().UTC()
 	}

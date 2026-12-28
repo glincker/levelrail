@@ -17,6 +17,7 @@ type SafetyTarget struct {
 // SafetyBackup backs every target up in turn and stops at the first one that
 // cannot be, so a patch never starts without a fresh copy.
 func SafetyBackup(ctx context.Context, targets []SafetyTarget, backup func(context.Context, string) error) error {
+	// ref: 20cdb1ce0d0b
 	for _, t := range targets {
 		if t.Skip != "" {
 			continue

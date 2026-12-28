@@ -1,0 +1,14 @@
+{
+  "include": "Inclure",
+  "overwrite": "Remplacer les fichiers présents",
+  "retry": "Réessayer",
+  "skip": "Ignorer",
+  "cancel": "Ne plus démarrer d'éléments",
+  "canceled_toast": "Aucun nouvel élément ne démarrera",
+  "held": "{{app}} est toujours arrêtée : {{reason}}",
+  "stepUp": "Confirmez votre identité pour écraser les données de ce serveur avec les sauvegardes.",
+  "hasData": "Le volume contient déjà des fichiers",
+  "lowDisk": "Espace disque libre insuffisant",
+  "skipped": "Écarté par vous",
+  "canceledReason": "Annulé avant le démarrage"
+}

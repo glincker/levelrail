@@ -563,6 +563,9 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 			return
 		}
 		for _, e := range rows {
+			if e.ResourceID == alerting.LogScopeResource && !rt.callerIsAdmin(r) {
+				continue
+			}
 			if len(list) < limit && ((e.App == "" && !scoped) || (e.App != "" && canSee(e.App))) {
 				if restricted {
 					hide, err := rt.agentHidesAlertEntry(r.Context(), e, hidden)

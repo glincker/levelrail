@@ -8,6 +8,7 @@ import (
 
 // runNodesPatchSafety implements "nodes patch-safety".
 func runNodesPatchSafety(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: a3e68d4ebdad
 	const label = "nodes patch-safety"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	enable := fs.Bool("enable", false, "back up this server's databases before every patch run")

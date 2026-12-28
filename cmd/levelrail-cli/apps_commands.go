@@ -19,6 +19,7 @@ const appsCommandsUsage = `Usage:
 
 // runAppsCommands implements "apps commands": named commands run in an app's container.
 func runAppsCommands(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 3378f7153426
 	verbs := map[string]int{"list": 1, "add": 2, "rm": 2, "run": 2, "runs": 2}
 	if len(args) == 0 || verbs[args[0]] == 0 {
 		_, _ = fmt.Fprintf(stderr, appsCommandsUsage, prog)

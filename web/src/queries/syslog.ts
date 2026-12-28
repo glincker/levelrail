@@ -51,3 +51,5 @@ export function useSyslogLines(q: string, enabled: boolean) {
     retry: false,
   })
 }
+
+// ref: 6fa8b495190b

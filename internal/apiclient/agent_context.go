@@ -13,5 +13,6 @@ type AgentContextResource struct {
 
 // GetAgentContext calls GET /api/v1/apps/{name}/agent-context.
 func (c *Client) GetAgentContext(ctx context.Context, name string) (AgentContextResource, error) {
+	// ref: add00bc597fa
 	return getJSON[AgentContextResource](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/agent-context")
 }

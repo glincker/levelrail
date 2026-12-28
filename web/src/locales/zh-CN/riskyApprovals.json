@@ -28,7 +28,8 @@
       "deploy": "部署",
       "promote": "提升",
       "delete_app": "删除应用",
-      "restore_app": "恢复应用"
+      "restore_app": "恢复应用",
+      "release_group": "发布组"
     },
     "emptyPendingTitle": "没有待处理项",
     "emptyPendingBody": "当前没有等待审批的部署或提升。",

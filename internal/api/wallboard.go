@@ -45,6 +45,7 @@ type wallboardState struct {
 
 // WithWallboard enables read-only wall board links.
 func WithWallboard(s WallboardStore) Option {
+	// ref: 70b2aac195ba
 	return func(rt *Router) { rt.wallboard = &wallboardState{store: s} }
 }
 

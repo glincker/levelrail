@@ -38,6 +38,7 @@ const hostConfigPath = "/api/v1/host-config/snapshots"
 
 // ListHostConfigSnapshots lists captures, newest first.
 func (c *Client) ListHostConfigSnapshots(ctx context.Context) ([]HostConfigSnapshot, error) {
+	// ref: b3e7133bd02c
 	return getJSON[[]HostConfigSnapshot](ctx, c, hostConfigPath)
 }
 

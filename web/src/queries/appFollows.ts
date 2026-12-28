@@ -1,9 +1,6 @@
-import {
-  queryOptions,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { useApiMutation } from './useApiMutation'
 
 export type AppFollow = {
   app: string
@@ -38,14 +35,14 @@ export const followedAppsQueryOptions = () =>
 
 export function useSetAppFollow(app: string) {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (follow: boolean) =>
+  return useApiMutation({
+    fn: (follow: boolean) =>
       send<AppFollow>(followUrl(app), follow ? 'PUT' : 'DELETE'),
+    invalidate: [followedAppsQueryOptions().queryKey],
     onSuccess: (res) => {
       queryClient.setQueryData(appFollowQueryOptions(app).queryKey, res)
-      void queryClient.invalidateQueries({
-        queryKey: followedAppsQueryOptions().queryKey,
-      })
     },
   })
 }
+
+// ref: 57d35b20cae3

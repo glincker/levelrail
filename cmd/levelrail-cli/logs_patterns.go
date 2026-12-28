@@ -8,6 +8,7 @@ import (
 
 // runLogsPatterns implements "logs patterns".
 func runLogsPatterns(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 1b3585fcd80b
 	const label = "logs patterns"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	mute := fs.String("mute", "", "silence a pattern id")

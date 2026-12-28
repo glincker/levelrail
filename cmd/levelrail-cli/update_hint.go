@@ -71,13 +71,13 @@ func startUpdateHint(prog string, args []string, stderr io.Writer, lookupEnv fun
 		defer cancel()
 		// A cached notice needs no network, so it prints without waiting on the check.
 		if line := hinter.Notice(noticeEvery); line != "" {
-			_, _ = fmt.Fprintf(stderr, "%s Run: %s\n", dim(line), cliupdate.UpgradeCommand(method, prog))
+			_, _ = fmt.Fprintf(stderr, "%s: run `%s`\n", dim(line), cliupdate.UpgradeCommand(method, prog))
 			return
 		}
 		select {
 		case line := <-result:
 			if line != "" {
-				_, _ = fmt.Fprintf(stderr, "%s Run: %s\n", line, cliupdate.UpgradeCommand(method, prog))
+				_, _ = fmt.Fprintf(stderr, "%s: run `%s`\n", line, cliupdate.UpgradeCommand(method, prog))
 			}
 		case <-ctx.Done():
 		}

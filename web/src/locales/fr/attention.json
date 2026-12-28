@@ -275,5 +275,28 @@
         "checks": "Contrôles"
       }
     }
+  },
+  "history": {
+    "title": "Historique des alertes",
+    "empty": "Aucune alerte enregistrée.",
+    "open": "En cours",
+    "cleared": "Résolue",
+    "lasted": "Durée {{time}}",
+    "silencedBy": "Mise en sourdine par {{who}}",
+    "sendFailed": "Message non remis : {{error}}"
+  },
+  "delivery": {
+    "title": "Alertes du serveur",
+    "description": "Envoyer un message quand une alerte du serveur s’ouvre et quand elle est résolue.",
+    "enabled": "Envoyer les alertes du serveur",
+    "push": "Notification push aux administrateurs",
+    "floor": "Envoyer à partir de la gravité",
+    "level": {
+      "critical": "Critique",
+      "warning": "Avertissement",
+      "info": "Info"
+    },
+    "channels": "Canaux",
+    "noChannels": "Aucun canal pour tout le serveur."
   }
 }

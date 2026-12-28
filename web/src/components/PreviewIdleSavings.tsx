@@ -23,3 +23,5 @@ export function PreviewIdleSavings({ appName }: { appName: string }) {
     </p>
   )
 }
+
+// ref: 410ddfce7e68

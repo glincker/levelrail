@@ -156,6 +156,25 @@ type LogLine struct {
 	Stream string
 }
 
+// Diagnosis is the display subset of a deploy failure explanation. Field
+// values from a fix (which may be secrets) are never carried into the UI.
+type Diagnosis struct {
+	Explanation string
+	Suggestion  string
+	Confidence  string
+	Fixes       []FixRow
+}
+
+// FixRow is one suggested remedy; Inputs names the values the user must give.
+type FixRow struct {
+	N        int
+	Label    string
+	Kind     string
+	Hint     string
+	Redeploy bool
+	Inputs   []string
+}
+
 // API is everything the UI needs from the control plane, so tests can fake it.
 type API interface {
 	Fast(ctx context.Context) Fast
@@ -167,6 +186,7 @@ type API interface {
 	Rollback(ctx context.Context, app, deployID string) error
 	Scale(ctx context.Context, app string, replicas int) error
 	SetEnv(ctx context.Context, app, key, value string) error
+	Diagnose(ctx context.Context, app, deployID string) (Diagnosis, error)
 	Logs(ctx context.Context, kind LogKind, name string, onLine func(LogLine) error) error
 }
 

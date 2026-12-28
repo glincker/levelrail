@@ -74,5 +74,6 @@
   },
   "tty": {
     "label": "Alocar um terminal (TTY)"
-  }
+  },
+  "notApplied": "Este app roda em outro servidor, que ainda não recebe estas opções: {{keys}}."
 }

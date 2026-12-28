@@ -33,6 +33,7 @@ type Scheduled struct {
 
 // PlanPower validates a restart or shutdown without running it.
 func PlanPower(h Host, action string, delay int) (PowerPlan, error) {
+	// ref: d0e6be8c137b
 	if err := available(h); err != nil {
 		return PowerPlan{}, err
 	}

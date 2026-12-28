@@ -27,6 +27,7 @@ type nodeBMCResource struct {
 }
 
 func (rt *Router) registerNodeBMCRoutes(mux *http.ServeMux) {
+	// ref: 08c2f05991d9
 	// Reports the management controller of a node with power state, sensors and events. Never the password.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/bmc", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeBMC))
 	// Reads the controller with the login, then stores it encrypted.

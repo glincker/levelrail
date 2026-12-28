@@ -20,6 +20,7 @@ type ComposeUpdatePolicy struct {
 
 // GetComposeUpdatePolicy returns the zero policy when the stack never saved one.
 func (db *DB) GetComposeUpdatePolicy(ctx context.Context, appID string) (ComposeUpdatePolicy, error) {
+	// ref: b2942d24a499
 	p := ComposeUpdatePolicy{AppID: appID}
 	err := db.QueryRowContext(ctx, `SELECT auto_apply, window_cron, window_minutes, last_result, last_run_at FROM compose_update_policies WHERE app_id = ?`, appID).
 		Scan(&p.Auto, &p.WindowCron, &p.WindowMinutes, &p.LastResult, &p.LastRunAt)

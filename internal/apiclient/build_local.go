@@ -18,6 +18,7 @@ type BuildPlan struct {
 
 // GetBuildPlan says what an image built elsewhere for this app must target.
 func (c *Client) GetBuildPlan(ctx context.Context, name string) (BuildPlan, error) {
+	// ref: 158e84b07753
 	return getJSON[BuildPlan](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/build-plan")
 }
 

@@ -9,6 +9,7 @@ const (
 )
 
 func init() {
+	// ref: e781afa3a648
 	Register(Definition{
 		Key: KeyImageUploadMaxBytes, Category: CategoryDeploys, Kind: KindInt, Default: "4294967296",
 		Env: "APP_IMAGE_UPLOAD_MAX_BYTES", Apply: ApplyLive, CheckValue: intRangeCheck(1<<20, 1<<40),

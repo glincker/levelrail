@@ -8,6 +8,7 @@ import (
 
 // FollowApp records that userID follows app; following twice is a no-op.
 func (db *DB) FollowApp(ctx context.Context, userID, app string) error {
+	// ref: c62f0f57bc51
 	_, err := db.ExecContext(ctx, `INSERT INTO app_follows (user_id, app_name, created_at) VALUES (?, ?, ?)
 		ON CONFLICT (user_id, app_name) DO NOTHING`, userID, app, time.Now().UTC().Format(time.RFC3339Nano))
 	if err != nil {

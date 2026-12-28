@@ -28,6 +28,7 @@ type KernelEvents struct {
 
 // GetKernelEvents reads the kernel faults of a server, this server when nodeID is empty.
 func (c *Client) GetKernelEvents(ctx context.Context, nodeID string) (KernelEvents, error) {
+	// ref: 2bd04ef5e34e
 	path := "/api/v1/system/kernel-events"
 	if nodeID != "" {
 		path = "/api/v1/nodes/" + url.PathEscape(nodeID) + "/kernel-events"

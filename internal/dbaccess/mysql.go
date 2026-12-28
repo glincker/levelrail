@@ -20,6 +20,7 @@ type MySQL struct {
 }
 
 func (m MySQL) shell() string {
+	// ref: e99cf2d9348f
 	if m.MariaDB {
 		return `MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot --batch --skip-column-names`
 	}

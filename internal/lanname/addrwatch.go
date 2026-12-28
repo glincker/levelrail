@@ -14,6 +14,7 @@ type AddressMove struct {
 
 // CompareAddress reports a move only when both addresses are known: a down interface is not a move.
 func CompareAddress(seen, now SeenAddress) AddressMove {
+	// ref: 31d26c5e2692
 	if seen.IP == "" || now.IP == "" {
 		return AddressMove{}
 	}

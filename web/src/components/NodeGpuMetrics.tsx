@@ -52,3 +52,5 @@ export function NodeGpuMetrics({ nodeId }: Readonly<{ nodeId: string }>) {
     </section>
   )
 }
+
+// ref: 1af735003cff

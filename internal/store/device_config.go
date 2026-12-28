@@ -36,6 +36,7 @@ const deviceConfigColumns = `id, name, kind, address, username, fingerprint, int
 
 // CreateDeviceConfigSource inserts a source.
 func (db *DB) CreateDeviceConfigSource(ctx context.Context, s DeviceConfigSource) error {
+	// ref: 27a782a2541b
 	_, err := db.ExecContext(ctx, `INSERT INTO device_config_sources (`+deviceConfigColumns+`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		s.ID, s.Name, s.Kind, s.Address, s.Username, s.Fingerprint, s.IntervalHours, s.Retain, s.LastRunAt, s.LastError, s.LastChangeAt, s.ChangeUnread, s.CreatedAt)
 	if err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed") {

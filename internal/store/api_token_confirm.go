@@ -10,6 +10,7 @@ import (
 
 // SetAPITokenConfirm sets whether a token requires a person to confirm destructive agent actions.
 func (db *DB) SetAPITokenConfirm(ctx context.Context, tokenID string, required bool) error {
+	// ref: 884a92132272
 	if !required {
 		if _, err := db.ExecContext(ctx, `DELETE FROM api_token_confirm WHERE token_id = ?`, tokenID); err != nil {
 			return fmt.Errorf("store: clear token confirm: %w", err)

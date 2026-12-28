@@ -15,6 +15,7 @@ type findDeploysInput struct {
 }
 
 func registerDeploySearchTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: b97ed05867ad
 	addTool(server, &mcp.Tool{
 		Name:        "find_deploy",
 		Description: "Where a commit, pull request or branch is live: per app and environment state, and environments still missing it.",

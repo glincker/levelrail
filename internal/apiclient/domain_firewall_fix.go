@@ -21,6 +21,7 @@ type DomainFirewallFix struct {
 }
 
 func domainFirewallFixPath(domain string) string {
+	// ref: 25027a000e10
 	return "/api/v1/domains/" + PathEscape(domain) + "/firewall-fix"
 }
 

@@ -9,6 +9,7 @@ import (
 )
 
 func registerDomainFirewallTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: e86f286aa407
 	addTool(server, &mcp.Tool{
 		Name:        "domain_firewall_plan",
 		Description: "Preview which inbound 80 and 443 rules the cloud firewall of this server lacks. Read only.",

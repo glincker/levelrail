@@ -11,6 +11,7 @@ import (
 
 // runSystemTrueNAS implements "system truenas".
 func runSystemTrueNAS(prog string, args []string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 8942e7b52279
 	label := "system truenas"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	connect := fs.String("connect", "", "TrueNAS host to connect; the API key is read from stdin")

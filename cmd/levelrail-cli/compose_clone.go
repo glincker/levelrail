@@ -11,6 +11,7 @@ import (
 
 // runComposeClone copies a stack under a new name; --dry-run prints the plan only.
 func runComposeClone(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: da34161a07bc
 	var req apiclient.ComposeCloneRequest
 	var envFile string
 	var dryRun bool

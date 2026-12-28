@@ -9,6 +9,7 @@ import (
 
 // runNodesProfileCopy implements "nodes apply-settings".
 func runNodesProfileCopy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: c8e991b1459f
 	const label = "nodes apply-settings"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	to := fs.String("to", "", "comma separated target server ids")

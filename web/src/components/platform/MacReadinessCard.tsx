@@ -62,3 +62,5 @@ export function MacReadinessCard() {
     </SettingsSection>
   )
 }
+
+// ref: df380c45aa36

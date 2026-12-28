@@ -45,3 +45,5 @@ export function KernelEvents({ nodeId }: Readonly<{ nodeId: string }>) {
     </section>
   )
 }
+
+// ref: d409e539454f

@@ -28,6 +28,8 @@ export interface TriggerRestoreRequest {
   backup_id: string
   /** Backs up the current data first; a failed backup leaves the database untouched. */
   safety_backup?: boolean
+  /** Databases of the backup to restore; absent restores all of them. */
+  databases?: string[]
 }
 
 export interface TriggerVolumeRestoreRequest extends TriggerRestoreRequest {

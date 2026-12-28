@@ -31,6 +31,7 @@ func MaintenanceNeedsConfirm(action string) bool { return action == MaintainVacu
 
 // MaintenanceScript builds the statement for one table, tagged so it can be found and cancelled.
 func MaintenanceScript(action, schema, table, tag string) (string, error) {
+	// ref: 33849da0ed5c
 	verb, ok := maintenanceVerbs[action]
 	if !ok {
 		return "", fmt.Errorf("%w: %q", ErrMaintenance, action)

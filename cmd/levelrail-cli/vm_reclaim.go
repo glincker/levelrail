@@ -12,6 +12,7 @@ import (
 
 // reclaim trims the guest filesystem so freed blocks leave the sparse disk image on the Mac.
 func (e *vmEnv) reclaim(ctx context.Context, jsonOut bool, stdout io.Writer) error {
+	// ref: 8f7c40916feb
 	inst, err := e.instance(ctx)
 	if err != nil {
 		return err

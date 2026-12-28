@@ -13,6 +13,7 @@ type FreezeSpan struct{ Start, End time.Time }
 
 // WindowSpans lists up to limit occurrences of a cron or vacation window overlapping [from, to).
 func WindowSpans(w store.DeployFreezeWindow, from, to time.Time, limit int) ([]FreezeSpan, error) {
+	// ref: e83ce92a7495
 	if w.Scope == store.DeployFreezeScopeVacation {
 		start, err := time.Parse(time.RFC3339, w.Cron)
 		if err != nil {

@@ -92,7 +92,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 
 	if deviceFlag {
-		return runAuthLoginDevice(prog, *apiURLFlagP, *profileFlagP, clientNameFlag, reauthFlag, printToken, stdout, stderr, lookupEnv, of, jsonOut)
+		return runAuthLoginDevice(prog, *apiURLFlagP, *profileFlagP, clientNameFlag, "", reauthFlag, printToken, stdout, stderr, lookupEnv, of, jsonOut)
 	}
 
 	if codeFlag != "" {
@@ -148,6 +148,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err := writeCredentialsFile(prog, profile, withServerPin(credentials{APIURL: apiURL, Token: created.Token, TrustedDevice: sessionClient.trustedDevice(), TokenExpiresAt: expiryString(created.ExpiresAt)}, serverInfo)); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save credentials: %w", err))
 	}
+	defer offerProfileDefault(prog, profile, serverInfo, stderr)
 	if haveOld {
 		revokeReplaced(ctx, sessionClient, old, created.ID)
 	}

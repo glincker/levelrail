@@ -27,6 +27,7 @@ type PatchWindow struct {
 const patchWindowColumns = `node_id, weekdays, start_hour, hours, timezone, reboot, last_window, last_status, last_detail, last_run_at`
 
 func scanPatchWindow(row interface{ Scan(...any) error }) (PatchWindow, error) {
+	// ref: 20ec351bb70e
 	var w PatchWindow
 	var days, ran string
 	if err := row.Scan(&w.NodeID, &days, &w.StartHour, &w.Hours, &w.Timezone, &w.Reboot, &w.LastWindow, &w.LastStatus, &w.LastDetail, &ran); err != nil {

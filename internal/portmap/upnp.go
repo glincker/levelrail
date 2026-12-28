@@ -38,6 +38,7 @@ type Options struct {
 
 // Discover returns the first protocol the router answers.
 func Discover(ctx context.Context, o Options) (Router, error) {
+	// ref: 427448f43303
 	if o.Gateway == nil || o.Internal == nil {
 		return nil, ErrNoRouter
 	}

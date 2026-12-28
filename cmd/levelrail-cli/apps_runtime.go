@@ -196,6 +196,7 @@ Flags:
 	}
 	return c.render(res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: runtime options saved, the container is recreated\n", app)
+		printRuntimeNotApplied(stdout, res.NotApplied)
 	})
 }
 
@@ -271,6 +272,12 @@ func parseSysctls(s string, prev error) (map[string]string, error) {
 	return out, nil
 }
 
+func printRuntimeNotApplied(w io.Writer, keys []string) {
+	if len(keys) > 0 {
+		_, _ = fmt.Fprintf(w, "not applied on this app's server (control plane server only): %s\n", strings.Join(keys, ", "))
+	}
+}
+
 func printRuntime(w io.Writer, res apiclient.ServiceRuntime) {
 	r := res.Runtime
 	p := func(format string, a ...any) { _, _ = fmt.Fprintf(w, format+"\n", a...) }
@@ -326,6 +333,7 @@ func printRuntime(w io.Writer, res apiclient.ServiceRuntime) {
 	} else {
 		p("  pids limit:    platform default (at most %d)", res.Bounds.PidsLimitMax)
 	}
+	printRuntimeNotApplied(w, res.NotApplied)
 }
 
 func noneIfEmpty(s string) string {

@@ -1,0 +1,14 @@
+{
+  "include": "包含",
+  "overwrite": "替换已有文件",
+  "retry": "重试",
+  "skip": "跳过",
+  "cancel": "不再启动新项目",
+  "canceled_toast": "不会再启动新项目",
+  "held": "{{app}} 仍处于停止状态:{{reason}}",
+  "stepUp": "请确认身份,以便用备份覆盖此服务器上的数据。",
+  "hasData": "该卷中已有文件",
+  "lowDisk": "磁盘可用空间不足",
+  "skipped": "已由您排除",
+  "canceledReason": "开始前已取消"
+}

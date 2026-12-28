@@ -28,6 +28,7 @@ type AppSqliteMove struct {
 
 // SaveAppSqliteMove creates or replaces the app's move.
 func (db *DB) SaveAppSqliteMove(ctx context.Context, m AppSqliteMove) error {
+	// ref: 964f10590881
 	tables, err := json.Marshal(m.Tables)
 	if err != nil {
 		return fmt.Errorf("store: encode sqlite move tables: %w", err)

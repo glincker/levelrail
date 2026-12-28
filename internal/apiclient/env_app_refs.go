@@ -30,6 +30,7 @@ type AppRefs struct {
 
 // ListAppRefs lists an app's references and what it could reference.
 func (c *Client) ListAppRefs(ctx context.Context, app string) (AppRefs, error) {
+	// ref: b815efe88dcc
 	return getJSON[AppRefs](ctx, c, "/api/v1/apps/"+url.PathEscape(app)+"/env/app-refs")
 }
 

@@ -29,6 +29,7 @@ type VolumeRollbackPreview struct {
 }
 
 func snapshotsPath(volume string) string {
+	// ref: ab74e3fbe1b2
 	return "/api/v1/system/volumes/" + url.PathEscape(volume) + "/fs-snapshots"
 }
 

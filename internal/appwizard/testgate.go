@@ -28,6 +28,7 @@ var (
 // DetectTestGate finds the test command a repository already declares. It never
 // invents one: without evidence of tests it reports false.
 func DetectTestGate(read ReadFileFunc) (TestPlan, bool) {
+	// ref: a401cb54dd52
 	for _, detect := range []func(ReadFileFunc) (TestPlan, bool){
 		detectNodeTests, detectGoTests, detectRustTests, detectPythonTests,
 		detectRubyTests, detectPHPTests, detectMakeTests,

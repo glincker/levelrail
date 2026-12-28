@@ -36,6 +36,7 @@ type vulnFixPRResource struct {
 // vulnFixPlan computes the manifest changes for one scanned deployment, by
 // default the last good one. On an error it has already written the response.
 func (rt *Router) vulnFixPlan(w http.ResponseWriter, r *http.Request, deployID string, write bool) (vulnFixesResource, repoFixPlan, bool) {
+	// ref: 549020f0968d
 	ctx := r.Context()
 	out := vulnFixesResource{Fixes: []repofix.DepBump{}}
 	if !rt.supplyChainReady(w, r) {

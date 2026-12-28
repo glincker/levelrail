@@ -295,6 +295,7 @@ func (s *bootState) startAlerting() {
 		l := apiRouter.RuntimeSettings().LogRuleLimits(context.Background())
 		return alerting.LogRulePolicy{EvalEvery: l.EvalEvery, MaxWindow: l.MaxWindow, MaxRows: l.MaxRows, Samples: l.Samples}
 	})
+	alertingEngine.SetLogScope(apiRouter)
 	alertingEngine.SetNodeThresholds(func() alerting.NodeThresholdPolicy {
 		c, rs := context.Background(), apiRouter.RuntimeSettings()
 		return alerting.NodeThresholdPolicy{
@@ -347,6 +348,7 @@ func (s *bootState) startAlerting() {
 		})
 	}
 	wireWeeklyDigest(ctx, logger, apiRouter, alertingDB, db, alertingFederator, restartTracker, emailSender, apiRouter.RuntimeSettings())
+	s.startAttentionWarnings()
 	go func() {
 		if err := apiRouter.RunRegistryRefresher(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("registry credential refresh stopped", slog.String("error", err.Error()))

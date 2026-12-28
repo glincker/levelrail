@@ -16,6 +16,7 @@ type dockerNames struct{ client *docker.Client }
 
 // ContainerNames implements api.ContainerNamer.
 func (d dockerNames) ContainerNames(ctx context.Context) (map[string]string, error) {
+	// ref: 1fd503d63d5a
 	list, err := d.client.ListByPrefix(ctx, "")
 	if err != nil {
 		return nil, err

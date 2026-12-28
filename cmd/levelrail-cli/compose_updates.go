@@ -13,6 +13,7 @@ import (
 
 // runComposeUpdates lists, applies (--apply) or schedules (--auto) image updates for a stack.
 func runComposeUpdates(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: ff35f00a1598
 	var apply, auto, window string
 	var minutes int
 	cmd, code, ok := parseComposeCmd(prog, "compose updates", "compose updates <app> [--apply web,db|all] [--auto on|off [--window-cron C --window-minutes N]]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {

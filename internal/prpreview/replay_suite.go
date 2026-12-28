@@ -8,6 +8,7 @@ import (
 // Shape lists the key paths of a JSON body with their types, so two answers can
 // be compared without comparing their values. Non JSON gives nil.
 func Shape(body string) []string {
+	// ref: 489570804d0a
 	var v any
 	if json.Unmarshal([]byte(body), &v) != nil {
 		return nil

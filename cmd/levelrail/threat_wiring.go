@@ -12,6 +12,7 @@ import (
 
 // threatOption wires hijacked process detection on this host.
 func threatOption(db *store.DB, client *docker.Client) api.Option {
+	// ref: 9963c7fbbcd2
 	if client == nil {
 		return func(*api.Router) {}
 	}

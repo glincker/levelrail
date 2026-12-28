@@ -43,6 +43,7 @@ type existingDatabaseOptions struct {
 }
 
 func (rt *Router) registerTemplateBindRoutes(mux *http.ServeMux) {
+	// ref: 63c030456422
 	// Existing databases a template install can reuse.
 	mux.HandleFunc("GET /api/v1/service-templates/{id}/existing-databases", rt.requireAbility(AbilityRoot, rt.handleListExistingDatabases))
 	// Creates a new database and the login that owns it.

@@ -23,6 +23,7 @@ type truenasStatusResource struct {
 }
 
 func (rt *Router) registerTrueNASRoutes(mux *http.ServeMux) {
+	// ref: 12245a1adfff
 	// Reports the TrueNAS connection, never the API key.
 	mux.HandleFunc("GET /api/v1/nas/truenas", rt.requireAbility(AbilityRoot, rt.handleGetTrueNAS))
 	// Signs in with the key, then stores the connection encrypted.

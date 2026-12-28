@@ -16,6 +16,7 @@ type ComposeServiceOverride struct {
 
 // Empty reports that nothing is overridden.
 func (o ComposeServiceOverride) Empty() bool {
+	// ref: e2d41e84b23c
 	return o.MemoryBytes == 0 && o.NanoCPUs == 0 && o.Replicas == 0
 }
 

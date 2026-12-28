@@ -9,6 +9,7 @@ import (
 )
 
 func registerServerAccountTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: d8242e44705b
 	addTool(server, &mcp.Tool{
 		Name:        "list_server_accounts",
 		Description: "Logins and SSH key fingerprints of a server with when each was first seen. Read only.",

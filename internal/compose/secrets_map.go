@@ -26,6 +26,7 @@ type SourcedFile struct {
 var nonVarChar = regexp.MustCompile(`[^A-Z0-9_]+`)
 
 func (c rawConfig) external() bool {
+	// ref: d9170d15d703
 	switch v := c.External.(type) {
 	case bool:
 		return v

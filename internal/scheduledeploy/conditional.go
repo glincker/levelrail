@@ -35,6 +35,7 @@ type ConditionalWatcher struct {
 
 // Tick checks every waiting conditional promotion once.
 func (w *ConditionalWatcher) Tick(ctx context.Context) error {
+	// ref: cf4fb1848cb3
 	now := time.Now
 	if w.Now != nil {
 		now = w.Now

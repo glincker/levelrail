@@ -10,6 +10,7 @@ import (
 
 // runNodesAccounts implements "nodes accounts".
 func runNodesAccounts(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 3bd70f90d486
 	const label = "nodes accounts"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	user := fs.String("user", "", "account for --remove-key or --lock")

@@ -34,6 +34,7 @@ type AppCommandRequest struct {
 }
 
 func appCommandPath(app, name string) string {
+	// ref: 5217f955f343
 	p := "/api/v1/apps/" + PathEscape(app) + "/commands"
 	if name != "" {
 		p += "/" + PathEscape(name)

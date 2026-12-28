@@ -36,6 +36,7 @@ import { SilenceMenu } from '@/components/attention/SilenceMenu'
 import { IncidentsSection } from '@/components/incidents/IncidentsSection'
 import { MonitorsSection } from '@/components/monitors/MonitorsSection'
 import { SilencedSection } from '@/components/attention/SilencedSection'
+import { AttentionHistory } from '@/components/attention/AttentionHistory'
 
 function FailedDeployActions({
   app,
@@ -263,10 +264,27 @@ function SeverityIcon({
   )
 }
 
+// A warning message links here with ?item=, which only marks and scrolls to the row.
+function linkedItem() {
+  return new URLSearchParams(window.location.search).get('item')
+}
+
+function scrollToRow(row: HTMLLIElement | null) {
+  row?.scrollIntoView?.({ block: 'center' })
+}
+
 function StatusRow({ item }: { item: AttentionItem }) {
   const { t } = useTranslation('attention')
+  const linked = linkedItem() === item.id
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
+    <li
+      ref={linked ? scrollToRow : undefined}
+      aria-current={linked ? 'true' : undefined}
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3',
+        linked && 'ring-2 ring-ring',
+      )}
+    >
       <div className="flex min-w-0 flex-1 items-start gap-2.5">
         <SeverityIcon
           severity={item.severity}
@@ -403,6 +421,7 @@ export function StatusPage() {
         items={advisory}
         renderItem={(item) => <StatusRow key={item.id} item={item} />}
       />
+      <AttentionHistory />
       <MonitorsSection />
       <IncidentsSection />
       <SilencedSection

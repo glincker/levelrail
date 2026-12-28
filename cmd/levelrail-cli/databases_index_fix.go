@@ -10,6 +10,7 @@ import (
 )
 
 func runDatabasesIndexFix(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 8d8b864fb208
 	var req apiclient.IndexFixRequest
 	var undo string
 	usage := func(p string) string {

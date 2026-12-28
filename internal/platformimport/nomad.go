@@ -59,6 +59,7 @@ type nomadTask struct {
 }
 
 func parseNomad(data []byte) ([]nomadJob, error) {
+	// ref: ccc38382aa88
 	type wrapped struct {
 		Job *nomadJob `json:"Job"`
 		nomadJob

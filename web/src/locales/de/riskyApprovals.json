@@ -28,7 +28,8 @@
       "deploy": "Deploy",
       "promote": "Promotion",
       "delete_app": "App löschen",
-      "restore_app": "App wiederherstellen"
+      "restore_app": "App wiederherstellen",
+      "release_group": "Release-Gruppe"
     },
     "emptyPendingTitle": "Nichts ausstehend",
     "emptyPendingBody": "Derzeit wartet kein Deploy und keine Promotion auf eine Freigabe.",

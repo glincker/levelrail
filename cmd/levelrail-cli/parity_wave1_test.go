@@ -18,6 +18,7 @@ func TestRun_ParityWave1Verbs(t *testing.T) {
 		wantBody   string
 	}{
 		{"summary node-profile", []string{"summary", "node-profile", "n1"}, http.MethodGet, "/api/v1/nodes/n1/profile", ""},
+		{"summary connect-info", []string{"summary", "connect-info"}, http.MethodGet, "/api/v1/client/connect-info", ""},
 		{"summary app-login-delete", []string{"summary", "app-login-delete", "db", "shop"}, http.MethodDelete, "/api/v1/databases/db/app-logins/shop", ""},
 		{"limits bootstrap-show", []string{"limits", "bootstrap-show"}, http.MethodGet, "/api/v1/bootstrap-scripts/limits", ""},
 		{"summary slo", []string{"summary", "slo"}, http.MethodGet, "/api/v1/slo/summary", ""},

@@ -47,7 +47,11 @@ export function ExternalGateCard({ appName }: { appName: string }) {
   const queryClient = useQueryClient()
   const path = `/api/v1/apps/${encodeURIComponent(appName)}/deploy-gate`
   const queryKey = ['deploy-gate', appName]
-  const gate = useQuery({ queryKey, queryFn: () => request(path), retry: false })
+  const gate = useQuery({
+    queryKey,
+    queryFn: () => request(path),
+    retry: false,
+  })
   const [draft, setDraft] = useState<Draft | null>(null)
   const form: Draft = draft ?? {
     url: gate.data?.url ?? '',
@@ -56,9 +60,7 @@ export function ExternalGateCard({ appName }: { appName: string }) {
   }
   const act = useMutation<Gate | null, ApiError, 'save' | 'remove'>({
     mutationFn: (action) =>
-      action === 'save'
-        ? request(path, 'PUT', form)
-        : request(path, 'DELETE'),
+      action === 'save' ? request(path, 'PUT', form) : request(path, 'DELETE'),
     onSuccess: async () => {
       setDraft(null)
       await queryClient.invalidateQueries({ queryKey })
@@ -166,3 +168,5 @@ export function ExternalGateCard({ appName }: { appName: string }) {
     </details>
   )
 }
+
+// ref: 1bdbd113fbbe

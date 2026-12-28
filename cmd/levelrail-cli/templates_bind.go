@@ -11,6 +11,7 @@ import (
 
 // runTemplatesBind installs a template onto a database that already runs.
 func runTemplatesBind(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 02303c87d44d
 	var name, db string
 	env := stringMapFlag{}
 	domains := stringMapFlag{}

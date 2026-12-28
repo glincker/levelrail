@@ -8,6 +8,7 @@ import (
 
 // runSystemSyslog implements "system syslog".
 func runSystemSyslog(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 27e35f930a82
 	const label = "system syslog"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {

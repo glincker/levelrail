@@ -16,6 +16,7 @@ const (
 )
 
 func init() {
+	// ref: a7f2099d954d
 	durDef := func(key, env, def, title, desc string, lo, hi time.Duration) {
 		Register(Definition{
 			Key: key, Category: CategoryDeploys, Kind: KindDuration, Default: def, Env: env, Apply: ApplyLive,

@@ -7,6 +7,7 @@ type sqliteLeftover struct{ kind, name, sql string }
 // sqliteLeftoverSQL renders what a move leaves behind as a file to review and
 // run by hand. Triggers and virtual tables stay commented: Postgres cannot run them.
 func sqliteLeftoverSQL(items []sqliteLeftover) string {
+	// ref: 319ac99c9950
 	var b strings.Builder
 	for _, o := range items {
 		stmt := strings.TrimRight(strings.TrimSpace(o.sql), ";")

@@ -35,6 +35,7 @@ func AssertionEngineSupported(engine string) bool { return assertCmds[engine] !=
 // CheckAssertion accepts one SELECT or WITH statement. Semicolons and backslashes are
 // refused so no second statement or client meta command can follow it.
 func CheckAssertion(a store.DrillAssertion) error {
+	// ref: 9ebfcc23cb25
 	q := strings.TrimSpace(a.Query)
 	first := ""
 	if f := strings.Fields(q); len(f) > 0 {

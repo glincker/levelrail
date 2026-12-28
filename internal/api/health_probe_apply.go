@@ -28,6 +28,7 @@ type healthDetectRequest struct {
 
 // proposeHealthPath picks the first specific path that answered 2xx; "/" only when nothing else did.
 func proposeHealthPath(attempts []healthDiscoveryAttempt) string {
+	// ref: 8a114f1c6013
 	root := ""
 	for _, a := range attempts {
 		switch {

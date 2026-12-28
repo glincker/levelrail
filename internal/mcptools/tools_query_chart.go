@@ -14,6 +14,7 @@ type queryChartInput struct {
 }
 
 func registerQueryChartTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 967f7241cb6f
 	addTool(server, &mcp.Tool{
 		Name:        "get_query_chart",
 		Description: "Cached result of one of your saved read-only queries.",

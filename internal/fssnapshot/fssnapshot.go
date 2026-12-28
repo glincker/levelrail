@@ -64,6 +64,7 @@ type Tool struct {
 
 // New is the live tool.
 func New() *Tool {
+	// ref: ec6d7a578747
 	return &Tool{now: time.Now, run: func(ctx context.Context, argv ...string) ([]byte, error) {
 		cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) // #nosec G204 -- zfs or btrfs with fixed verbs, operands come from Detect and validated names
 		cmd.WaitDelay = time.Second

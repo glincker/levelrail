@@ -14,6 +14,7 @@ import (
 
 // handleAppRenamePlan handles GET /api/v1/apps/{name}/rename-plan?to=NEW and changes nothing.
 func (rt *Router) handleAppRenamePlan(w http.ResponseWriter, r *http.Request) {
+	// ref: 663a33fbbd6c
 	name, to := r.PathValue("name"), strings.TrimSpace(r.URL.Query().Get("to"))
 	if to == "" {
 		writeError(w, http.StatusBadRequest, "to is required")

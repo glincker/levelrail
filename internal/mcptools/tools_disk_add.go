@@ -21,6 +21,7 @@ type diskFormatInput struct {
 }
 
 func registerDiskAddTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: e0adfaab120d
 	addTool(server, &mcp.Tool{
 		Name:        "list_server_disks",
 		Description: "Disks of a server and which are empty and can be added. Read only.",

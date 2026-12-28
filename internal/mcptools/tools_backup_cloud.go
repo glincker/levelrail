@@ -23,6 +23,7 @@ type connectCloudBackupOutput struct {
 }
 
 func registerCloudBackupTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 27bc59fa1239
 	addTool(server, &mcp.Tool{
 		Name:        "connect_cloud_backup_target",
 		Description: "Start a cloud drive backup sign-in, or finish one by session. Show the user the URL and code.",

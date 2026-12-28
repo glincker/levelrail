@@ -14,6 +14,7 @@ import (
 // composeEnvEdits is the plain env a member holds that its compose file does not say. A value that
 // comes from a ${VAR} is left to the variables, and one naming the source stack's hosts is not copied.
 func composeEnvEdits(appID string, m store.DesiredService, base map[string]string) (carry map[string]string, pointsBack []string) {
+	// ref: 952b02161393
 	carry = map[string]string{}
 	for _, k := range slices.Sorted(maps.Keys(m.Env)) {
 		v := m.Env[k]

@@ -4,6 +4,7 @@ import "net/http"
 
 // registerHostActionRoutes wires the root only changes to the control plane server.
 func (rt *Router) registerHostActionRoutes(mux *http.ServeMux) {
+	// ref: 6333394dccbf
 	// Previews CasaOS or Umbrel folders on this server; creates apps only when confirmed.
 	mux.HandleFunc("GET /api/v1/system/host-actions", rt.requireAbility(AbilityRoot, rt.handleGetHostActions))
 	mux.HandleFunc("POST /api/v1/system/host-actions/power", rt.requireAbility(AbilityRoot, rt.handleHostPower))

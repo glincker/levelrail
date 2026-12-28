@@ -34,6 +34,7 @@ type appRefsResponse struct {
 }
 
 func appEnvRefs(svc *store.DesiredService, all []store.DesiredService, canSee func(string) bool, autoHost func(string) (string, bool)) appRefsResponse {
+	// ref: 299f554800eb
 	out := appRefsResponse{Targets: []appRefTarget{}, Refs: []appRefUse{}}
 	byName := map[string]*store.DesiredService{}
 	for i := range all {

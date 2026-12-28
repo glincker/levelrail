@@ -105,6 +105,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Self-host Postgres with verified backups](/guides/self-host-postgres-with-backups): Run managed Postgres on your own server and back it up to S3-compatible storage on a schedule, with a restore you have actually tested.
 - [Zero-downtime deploys without Kubernetes](/guides/zero-downtime-deploys-without-kubernetes): Ship containers to your own servers with no downtime and a fast rollback, using readiness probes, pinned images and freeze windows.
 - [Run database migrations before a deploy](/guides/release-commands): Use a pre-deploy hook to run migrations in the new container before traffic moves, and keep the old version serving if they fail.
+- [Release groups](/release-groups): Ship several apps together, from images or git refs, with one approval, health gates and restore on failure.
 - [Control Levelrail from OpenClaw](/guides/control-levelrail-from-openclaw): Give an OpenClaw agent a least-privilege Levelrail token over MCP or the CLI, so it can read logs, deploy and roll back without changing guardrails.
 - [Use your Mac mini or MacBook as a private LLM server](/guides/use-a-mac-as-a-private-llm-server): Run Ollama, LM Studio or an MLX server on a Mac, register it as an inference endpoint and serve it through Levelrail with scoped keys and limits.
 - [Self-host Ollama with Open WebUI](/guides/self-host-ollama-open-webui): Run Ollama and Open WebUI on your own server with Levelrail: HTTPS, generated settings, volume backups and rollback. Docker on a Mac cannot use the GPU.
@@ -134,9 +135,11 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [How to set environment variables and secrets in Levelrail](/how-to/set-environment-variables-and-secrets): Set plain environment variables and encrypted secrets for a Levelrail app, apply the change and restart. Dashboard steps and CLI commands included.
 - [How to view and search app logs in Levelrail](/how-to/view-logs): Open an app's logs in Levelrail, search them by text or time window, and follow a live tail from the dashboard or with the CLI.
 - [How to back up a database in Levelrail](/how-to/back-up-a-database): Take a backup of a Levelrail database to your S3-compatible backup target, verify it, and check the history. Dashboard and CLI steps.
+- [Recover a lost server](/how-to/recover-a-lost-server): Bring a new machine back to a working server, with its databases and app volumes.
 - [How to roll back a deploy in Levelrail](/how-to/roll-back-a-deploy): Put an earlier working release of a Levelrail app live again. Roll back from the deploy history in the dashboard or with one CLI command.
 - [How to set up alerts in Levelrail](/how-to/set-up-alerts): Connect a notification channel, send a test message and create an alert rule for an app in Levelrail. Dashboard and CLI steps with examples.
 - [How to publish a status page with Levelrail](/how-to/publish-a-status-page): Turn on a public Levelrail status page, choose the components it shows and post incidents to visitors. Dashboard and CLI steps with examples.
+- [Connect another computer](/how-to/connect-another-computer): Sign a laptop or a native app in to your Levelrail server, comparing its fingerprint first.
 - [How to add another server (node) to Levelrail](/how-to/add-another-server): Enroll a second server as a Levelrail node so it can run apps. Mint a join token, run the installer on the server and confirm it shows online.
 - [How to install a one-click template in Levelrail](/how-to/install-a-one-click-template): Install a service such as Postgres or an app starter from the Levelrail template catalog in one step, then find its generated credentials.
 - [How to let an app sleep when idle in Levelrail](/how-to/let-an-app-sleep-when-idle): Turn on sleep when idle for a Levelrail app so it stops after a quiet period and uses no memory or CPU, then wakes on the next request.
@@ -574,7 +577,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Security runtime settings](/runtime-settings-security): The 313 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 - [Networking runtime settings](/runtime-settings-networking): The 298 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 - [Deploys runtime settings](/runtime-settings-deploys): The 679 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 598 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 607 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 - [Data retention runtime settings](/runtime-settings-data-retention): The 158 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 - [Experimental runtime settings](/runtime-settings-experimental): The 97 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
@@ -589,7 +592,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Status page webhook fields](/status-webhook-fields): Every field of a status page webhook subscriber with its type, requirement and CLI flag.
 - [API v2: uniform resource view](/api-v2): The v2 API gives apps, nodes and databases one object shape, a resource version and list and watch, mapped from the v1 data on each request.
 - [API explorer](/api-explorer): The in-dashboard API explorer under Settings, where signed-in operators browse every control plane route and try requests against their own instance.
-- [SDKs](/sdks): Go and Python clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.
+- [SDKs](/sdks): Go, Python, TypeScript and Swift clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.
 - [Mobile API](/mobile-api): Pair a phone with the control plane: one-time pairing codes, scoped device tokens, revocation, and the single round trip overview endpoint.
 - [Plugins](/plugins): Run signed, operator-approved plugins in locked-down containers. The first release supports notification channels.
 - [Publishing plugins](/plugin-publishing): Make a plugin, sign it and publish your own signed index with the CLI, all offline.

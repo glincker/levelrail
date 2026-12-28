@@ -13,6 +13,7 @@ type logRuleRuntime struct {
 	policy LogRulePolicy
 	// source, when set, supplies the live policy for each evaluation.
 	source   func() LogRulePolicy
+	scope    ScopedLogSource
 	throttle *domainHealthThrottle
 
 	mu        sync.Mutex
@@ -40,6 +41,9 @@ func (l *logRuleRuntime) current() LogRulePolicy {
 
 // SetLogRulePolicySource makes log rule limits follow live settings instead of the boot env.
 func (e *Engine) SetLogRulePolicySource(fn func() LogRulePolicy) { e.logRule.source = fn }
+
+// SetLogScope enables log rules that watch more than one app.
+func (e *Engine) SetLogScope(src ScopedLogSource) { e.logRule.scope = src }
 
 func (l *logRuleRuntime) store(id, notice string, samples []string) {
 	l.mu.Lock()
@@ -72,7 +76,15 @@ func (e *Engine) evaluateLogRule(ctx context.Context, r Rule, now time.Time) (ne
 	if !e.logRule.throttle.ready(r.ID, policy.EvalEvery, now) {
 		return r, true, nil
 	}
-	next, res, err := EvaluateLogRule(ctx, e.logs, r, policy, now)
+	var res LogRuleResult
+	switch {
+	case r.ResourceID != LogScopeResource:
+		next, res, err = EvaluateLogRule(ctx, e.logs, r, policy, now)
+	case e.logRule.scope == nil:
+		return r, true, nil
+	default:
+		next, res, err = EvaluateScopedLogRule(ctx, e.logRule.scope, r, policy, e.certPolicy.BaseURL, now)
+	}
 	if err != nil {
 		return r, false, err
 	}

@@ -10,6 +10,7 @@ const (
 )
 
 func init() {
+	// ref: 7683c3d20b16
 	reg := func(key, env, def, title, desc string) {
 		kind, check := KindDuration, (func(string) error)(nil)
 		// "0s" turns these off, which a duration kind refuses.

@@ -11,6 +11,7 @@ import (
 
 // runSystemUnraid implements "system unraid".
 func runSystemUnraid(prog string, args []string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: ea7ff1a93036
 	label := "system unraid"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	connect := fs.String("connect", "", "Unraid https URL to connect; the API key is read from stdin")

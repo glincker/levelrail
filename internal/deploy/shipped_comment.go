@@ -18,6 +18,7 @@ var (
 
 // ShippedRefs lists the merged request and closed issue numbers a commit message names.
 func ShippedRefs(gitlab bool, message string) []int {
+	// ref: daa9510c572e
 	pattern := shippedPRPattern
 	if gitlab {
 		pattern = shippedMRPattern

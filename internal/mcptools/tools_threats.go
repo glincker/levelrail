@@ -9,6 +9,7 @@ import (
 )
 
 func registerThreatTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: fa5338d74da8
 	addTool(server, &mcp.Tool{
 		Name:        "list_node_threats",
 		Description: "Processes on a server that look like a crypto miner or an intruder, with their container. Read only.",

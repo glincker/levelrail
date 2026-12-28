@@ -12,6 +12,12 @@
   "safetyNamed": "{{id}}, criado há {{age}}",
   "safetyNone": "Nenhuma. Este é o único backup concluído, então nada pode desfazer esta restauração.",
   "busy": "Uma importação ou restauração já está em execução neste banco de dados. Aguarde ela terminar.",
+  "contents": {
+    "title": "Bancos de dados neste backup",
+    "mainOnly": "Este backup contém apenas o banco de dados principal. Os outros bancos deste servidor não estão nele.",
+    "logins": "Logins: {{value}}",
+    "hint": "Todos são restaurados, a menos que você desmarque algum. Os bancos são salvos um após o outro, não no mesmo instante."
+  },
   "safetyBackup": {
     "label": "Fazer antes um backup dos dados atuais",
     "hint": "Se esse backup falhar, nada é restaurado."

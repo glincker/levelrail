@@ -19,6 +19,7 @@ type conditionalPromoteInput struct {
 }
 
 func registerConditionalPromoteTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: ca88059fc12a
 	addTool(server, &mcp.Tool{
 		Name:        "schedule_promote_if_healthy",
 		Description: "Promote an app at a later time, canceled and reported if it turns unhealthy or is redeployed first.",

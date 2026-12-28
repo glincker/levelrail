@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 export interface SqlReport {
   channel_id: string
@@ -32,18 +33,15 @@ export function useSqlReport(database: string, schedule: string) {
 
 /** Saves the delivery, or removes it when report is null. */
 export function useSaveSqlReport(database: string, schedule: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (report: SqlReport | null) =>
+  return useApiMutation({
+    fn: (report: SqlReport | null) =>
       apiRequest<unknown>(path(database, schedule), {
         method: report ? 'PUT' : 'DELETE',
         body: report ?? undefined,
         fallbackMessage: 'could not save the delivery',
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: key(database, schedule),
-      })
-    },
+    invalidate: [key(database, schedule)],
   })
 }
+
+// ref: e40963512632

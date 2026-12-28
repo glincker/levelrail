@@ -12,6 +12,12 @@
   "safetyNamed": "{{id}}, erstellt {{age}}",
   "safetyNone": "Keiner. Dies ist die einzige erfolgreiche Sicherung, daher kann nichts diese Wiederherstellung rückgängig machen.",
   "busy": "Für diese Datenbank läuft bereits ein Import oder eine Wiederherstellung. Warten Sie, bis er fertig ist.",
+  "contents": {
+    "title": "Datenbanken in diesem Backup",
+    "mainOnly": "Dieses Backup enthält nur die Hauptdatenbank. Weitere Datenbanken dieses Servers sind nicht enthalten.",
+    "logins": "Logins: {{value}}",
+    "hint": "Alle werden wiederhergestellt, sofern Sie keine abwählen. Die Datenbanken werden nacheinander gesichert, nicht zum selben Zeitpunkt."
+  },
   "safetyBackup": {
     "label": "Zuerst die aktuellen Daten sichern",
     "hint": "Schlägt diese Sicherung fehl, wird nichts wiederhergestellt."

@@ -37,6 +37,7 @@ var gpuSetup struct {
 }
 
 func gpuSetupCurrent() gpuSetupState {
+	// ref: eca868c5e0c0
 	gpuSetup.Lock()
 	defer gpuSetup.Unlock()
 	return gpuSetup.state

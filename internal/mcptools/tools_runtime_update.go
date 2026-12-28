@@ -19,6 +19,7 @@ type runtimeUpdateStarted struct {
 }
 
 func registerRuntimeUpdateTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: 7ccb2285c733
 	addTool(server, &mcp.Tool{
 		Name:        "get_runtime_update",
 		Description: "Preview of a Docker Engine update on a server: packages and preflight checks. Read only.",

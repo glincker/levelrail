@@ -11,6 +11,7 @@ const unraidPath = "/api/v1/nas/unraid"
 
 // ConnectUnraid tests and stores a connection.
 func (c *Client) ConnectUnraid(ctx context.Context, cfg unraid.Config) error {
+	// ref: 0ba407ccb1d0
 	return c.do(ctx, http.MethodPut, unraidPath, cfg, nil)
 }
 

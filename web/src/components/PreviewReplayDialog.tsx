@@ -69,7 +69,9 @@ export function PreviewReplayDialog({
                   </p>
                   <p
                     className={
-                      item.differs ? 'text-destructive' : 'text-muted-foreground'
+                      item.differs
+                        ? 'text-destructive'
+                        : 'text-muted-foreground'
                     }
                   >
                     {t('replayLive.row', {
@@ -96,3 +98,5 @@ export function PreviewReplayDialog({
     </>
   )
 }
+
+// ref: 11485902a2ab

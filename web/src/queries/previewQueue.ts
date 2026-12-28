@@ -26,3 +26,5 @@ export function usePreviewQueue(appName: string) {
     refetchInterval: (query) => (query.state.data?.length ? 10_000 : false),
   })
 }
+
+// ref: cdcd0f22ae88

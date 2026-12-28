@@ -55,7 +55,10 @@ export function ArchiveSource({ appName }: { appName: string }) {
     retry: false,
   })
   const [draft, setDraft] = useState<Config | null>(null)
-  const saved: Config = { ...EMPTY, ...(stored.data?.configured ? stored.data : {}) }
+  const saved: Config = {
+    ...EMPTY,
+    ...(stored.data?.configured ? stored.data : {}),
+  }
   const form = draft ?? saved
   const act = useMutation<unknown, ApiError, 'save' | 'deploy' | 'remove'>({
     mutationFn: (action) => {
@@ -183,3 +186,5 @@ export function ArchiveSource({ appName }: { appName: string }) {
     </details>
   )
 }
+
+// ref: 4b02e045e525

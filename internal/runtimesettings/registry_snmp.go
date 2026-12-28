@@ -11,6 +11,7 @@ const (
 )
 
 func init() {
+	// ref: 40bb530baeb7
 	registerHostPressureInt(KeySNMPSupplyWarnPercent, "APP_SNMP_SUPPLY_WARN_PERCENT", "10", "Printer supply warning",
 		"Mark a printer supply when it is at or below this percent. 0 ignores the signal.", 0, 100)
 	registerHostPressureInt(KeySNMPTempWarnCelsius, "APP_SNMP_TEMP_WARN_CELSIUS", "60", "Network gear temperature warning",

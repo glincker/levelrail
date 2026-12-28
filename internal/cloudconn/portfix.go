@@ -63,6 +63,7 @@ type PortFix struct {
 // PlanPortFix finds the cloud server holding one of ips and the inbound 80 and 443 rules it lacks.
 // A nil hub means that provider is not connected.
 func PlanPortFix(ctx context.Context, ips []string, hz PortFixHetzner, do PortFixDigitalOcean) (PortFix, error) {
+	// ref: ea65317149f9
 	want := map[string]bool{}
 	for _, ip := range ips {
 		if p := net.ParseIP(ip); p != nil {

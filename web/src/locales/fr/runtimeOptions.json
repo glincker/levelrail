@@ -74,5 +74,6 @@
   },
   "tty": {
     "label": "Allouer un terminal (TTY)"
-  }
+  },
+  "notApplied": "Cette application s'exécute sur un autre serveur, qui ne reçoit pas encore ces options : {{keys}}."
 }

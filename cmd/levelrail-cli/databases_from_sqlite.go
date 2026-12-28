@@ -21,6 +21,7 @@ const fromSqliteUsage = `usage: %[1]s databases from-sqlite APP [--json]        
 
 // runDatabasesFromSqlite implements "databases from-sqlite".
 func runDatabasesFromSqlite(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 9aeddea97295
 	var f dataFlags
 	fs := flag.NewFlagSet(prog+" databases from-sqlite", flag.ContinueOnError)
 	fs.SetOutput(stderr)

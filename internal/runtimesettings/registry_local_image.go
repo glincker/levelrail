@@ -11,6 +11,7 @@ const (
 )
 
 func init() {
+	// ref: cdc3abf9bb53
 	registerLimit(Definition{
 		Key: KeyLocalImageMaxBytes, Category: CategoryDeploys, Default: strconv.Itoa(8 << 30), Env: "APP_LOCAL_IMAGE_MAX_BYTES", Apply: ApplyLive, Risk: RiskWeakensSecurity, HigherIsWeaker: true,
 		Title:       "Locally built image size limit",

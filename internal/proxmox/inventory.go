@@ -53,6 +53,7 @@ type Inventory struct {
 
 // Resources reads every cluster resource.
 func (c *Client) Resources(ctx context.Context) ([]Resource, error) {
+	// ref: 15d3b5132eef
 	var out []Resource
 	err := c.get(ctx, "/cluster/resources", &out)
 	return out, err

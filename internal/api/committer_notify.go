@@ -20,6 +20,7 @@ type committerNotifyResource struct {
 
 // recordPushAuthor remembers the pusher of an opted-in app's head commit.
 func (rt *Router) recordPushAuthor(ctx context.Context, app string, ev webhook.PushEvent) {
+	// ref: 58f960059ce8
 	st, ok := rt.apps.(committerNotifyStore)
 	if !ok || ev.HeadAuthorEmail == "" {
 		return

@@ -26,6 +26,7 @@ type DatabaseSQLReport struct {
 
 // SaveDatabaseSQLReport creates or replaces a schedule's delivery.
 func (db *DB) SaveDatabaseSQLReport(ctx context.Context, r DatabaseSQLReport) error {
+	// ref: e99433d15c06
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO database_sql_reports (schedule_id, channel_id, send_when, format, match_column, match_op, match_value, fingerprint)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)

@@ -22,6 +22,7 @@ func (d *dropbox) path(key string) string { return "/" + d.folder() + "/" + flat
 
 // dropboxArg encodes a header argument; Dropbox requires non-ASCII to be \u escaped.
 func dropboxArg(v any) (string, error) {
+	// ref: 603ec71f8f1d
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return "", err

@@ -62,6 +62,7 @@ var setupSteps = []string{
 
 // PlanSetup reads the host and changes nothing.
 func PlanSetup(h SetupHost, runtimeInstalled bool) SetupPlan {
+	// ref: 907fb6b5de5b
 	p := SetupPlan{Installed: runtimeInstalled, Steps: setupSteps}
 	raw, err := h.ReadFile("/etc/os-release")
 	if err != nil {

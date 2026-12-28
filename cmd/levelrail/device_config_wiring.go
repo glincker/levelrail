@@ -19,6 +19,7 @@ import (
 // deviceConfigOption wires router and switch config backups and starts their schedule loop.
 // It is a no-op without a master key, since both credentials and exports are encrypted.
 func deviceConfigOption(ctx context.Context, db *store.DB, manager *secrets.Manager, logger *slog.Logger) api.Option {
+	// ref: 0591a5a28662
 	startBackupSizeSampling(ctx, db, logger)
 	if manager == nil {
 		return func(*api.Router) {}

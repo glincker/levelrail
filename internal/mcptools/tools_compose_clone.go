@@ -25,6 +25,7 @@ type composeCloneApplyInput struct {
 }
 
 func composeCloneRequestFrom(in composeCloneInput) apiclient.ComposeCloneRequest {
+	// ref: 971b271ac8d1
 	req := apiclient.ComposeCloneRequest{NewName: in.NewName, CopySecrets: in.CopySecrets, CopyData: in.CopyData, DomainSuffix: in.DomainSuffix, RelinkDatabases: in.RelinkDatabases}
 	if in.DomainSuffix != "" {
 		req.Domains = "suffix"

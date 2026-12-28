@@ -29,9 +29,10 @@ import {
 import { TemplateRequirementsCard } from './templates/TemplateRequirementsCard'
 import { needsAcknowledgement } from '../lib/templateRequirements'
 import {
-  useDeployTemplateNow,
   useFileUnderProject,
+  useNamedTemplateDeploy,
 } from '../hooks/useDeployTemplateNow'
+import { TemplateNameDialog } from './templates/TemplateNameDialog'
 import { CreateProjectSelect } from './projects/CreateProjectSelect'
 import { useDeployCompose } from '../queries/compose'
 import { findGeneratedNames, findSecretPrompts } from '../lib/composeVariables'
@@ -81,11 +82,9 @@ const DEFAULT_VALUES: FormInput = { name: '', compose: '' }
 // owns: same useDeployCompose() mutation, same POST
 // /api/v1/apps/{name}/compose request, same per-service results panel on
 // success. Each card also has its own "Deploy now" action
-// (handleDeployNow): for a template with no required, default-less
-// secret this skips straight to POST /api/v1/service-templates/{id}/deploy
-// and lands on the new app's own page; for one that does need
-// configuration it falls back to this same preview/confirm step. Deploy
-// semantics are not duplicated anywhere in this file.
+// (handleDeployNow): a template with no required, default-less secret
+// only asks for a name (TemplateNameDialog); one that needs configuration
+// falls back to this same preview/confirm step.
 export function BrowseTemplatesFields({
   open,
   onCreated,
@@ -130,10 +129,7 @@ export function BrowseTemplatesFields({
   const deployCompose = useDeployCompose()
   const [projectId, setProjectId] = useState<string>()
   const fileUnder = useFileUnderProject()
-  const deployTemplateNow = useDeployTemplateNow(undefined, {
-    showResult: true,
-    projectId,
-  })
+  const namedDeploy = useNamedTemplateDeploy(projectId)
 
   const { register, handleSubmit, formState, reset, setValue, watch } = useForm<
     FormInput,
@@ -209,21 +205,13 @@ export function BrowseTemplatesFields({
     deployCompose.reset()
   }
 
-  // The genuine one-click path: a template with no required, default-
-  // less secret (requires_configuration, computed server-side from its
-  // Compose body, internal/api/service_templates.go's
-  // templateRequiresConfiguration) deploys immediately under a
-  // generated name via the shared useDeployTemplateNow hook (opens the access
-  // details dialog). A template that does need
-  // configuration falls back to the existing pre-filled step
-  // (setTemplateId), the same screen a plain card click already opens,
-  // rather than deploying with an empty or fake secret.
+  // A required secret needs the full form, never an empty or fake value.
   function handleDeployNow(template: ServiceTemplateListItem) {
     if (template.requires_configuration) {
       setTemplateId(template.id)
       return
     }
-    deployTemplateNow.deploy(template.id)
+    namedDeploy.ask(template)
   }
 
   if (deployCompose.isSuccess) {
@@ -456,13 +444,14 @@ export function BrowseTemplatesFields({
         onSelect={setTemplateId}
         categories={categories}
         onDeployNow={handleDeployNow}
-        deployingId={deployTemplateNow.pendingId}
+        deployingId={namedDeploy.pendingId}
       />
+      <TemplateNameDialog deploy={namedDeploy} />
       <TemplateDeployResult
-        result={deployTemplateNow.deployed?.response ?? null}
-        templateId={deployTemplateNow.deployed?.templateId}
+        result={namedDeploy.deployed?.response ?? null}
+        templateId={namedDeploy.deployed?.templateId}
         onClose={() => {
-          deployTemplateNow.clearDeployed()
+          namedDeploy.clearDeployed()
           onCreated()
         }}
       />

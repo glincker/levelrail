@@ -61,6 +61,7 @@ type diskHealthResource struct {
 }
 
 func (rt *Router) registerDiskHealthRoutes(mux *http.ServeMux) {
+	// ref: a09f58620ee2
 	// Stored SMART history of one server's disks, with the counters that grew.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/disk-health", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeDiskHealth))
 	// Start a short or long self-test on a disk of this server.

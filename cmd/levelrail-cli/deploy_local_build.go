@@ -29,6 +29,7 @@ type localDeployResult struct {
 }
 
 func wantsLocalBuildDeploy(args []string) bool {
+	// ref: bbe347205c48
 	for _, a := range args {
 		name := strings.TrimLeft(strings.SplitN(a, "=", 2)[0], "-")
 		if name == "build-local" && strings.HasPrefix(a, "-") {

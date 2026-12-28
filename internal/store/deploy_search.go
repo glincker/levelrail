@@ -9,6 +9,7 @@ import (
 // deploymentRefSQL matches a "which release has this" reference: SHA prefix, "#123" or a
 // bare PR number, branch name, or commit message text.
 func deploymentRefSQL(ref string) (string, []any) {
+	// ref: 59285619f28d
 	ref = strings.TrimSpace(ref)
 	num, explicitPR := strings.CutPrefix(ref, "#")
 	var conds []string

@@ -14,6 +14,7 @@ import (
 type UntrustedError struct{ Fingerprint string }
 
 func (e *UntrustedError) Error() string {
+	// ref: 3c5cdcb01db3
 	return "the certificate is not trusted, its SHA-256 fingerprint is " + e.Fingerprint
 }
 
@@ -30,6 +31,9 @@ func Valid(fp string) bool {
 	raw, err := hex.DecodeString(fp)
 	return err == nil && len(raw) == sha256.Size
 }
+
+// CertFingerprint is the SHA-256 sum of a certificate, in the form Config accepts.
+func CertFingerprint(c *x509.Certificate) string { return fingerprint(c) }
 
 func fingerprint(c *x509.Certificate) string {
 	sum := sha256.Sum256(c.Raw)

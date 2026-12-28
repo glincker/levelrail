@@ -28,6 +28,7 @@ type CommitterNotifier struct {
 
 // WithCommitterNotifier mails the pusher of a failed deploy for apps that opted in.
 func (d *DeployDispatcher) WithCommitterNotifier(n *CommitterNotifier) *DeployDispatcher {
+	// ref: 387395d8b3bb
 	d.committer = n
 	return d
 }

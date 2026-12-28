@@ -33,6 +33,7 @@ type conditionalPromoteRequest struct {
 // handleConditionalPromote handles POST /api/v1/apps/{name}/promote/conditional: promote at
 // run_at only if this app stays healthy until then.
 func (rt *Router) handleConditionalPromote(w http.ResponseWriter, r *http.Request) {
+	// ref: e3a0ce76f9f0
 	name := r.PathValue("name")
 	cs, ok := rt.scheduledDeploys.(conditionalPromotionStore)
 	if !ok {

@@ -48,6 +48,7 @@ type nodeProfileRequest struct {
 }
 
 func (rt *Router) registerNodeProfileRoutes(mux *http.ServeMux) {
+	// ref: d23a5e14046d
 	// The settings of a server that can be copied to others.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/profile", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeProfile))
 	// What copying them onto the chosen servers would change.

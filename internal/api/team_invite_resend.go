@@ -12,6 +12,7 @@ import (
 // handleResendTeamInvite gives a pending or expired invite a new link with the
 // same terms. The old link stops working.
 func (rt *Router) handleResendTeamInvite(w http.ResponseWriter, r *http.Request) {
+	// ref: 0f3ad82cf385
 	teamID, inviteID := r.PathValue("id"), r.PathValue("invite")
 	caller, err := rt.resolveTeamCaller(r, teamID)
 	if err != nil {

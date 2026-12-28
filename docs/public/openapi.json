@@ -578,6 +578,264 @@
         ],
         "type": "object"
       },
+      "AppResource": {
+        "properties": {
+          "affinity": {
+            "$ref": "#/components/schemas/Affinity"
+          },
+          "app_id": {
+            "type": "string"
+          },
+          "app_kind": {
+            "type": "string"
+          },
+          "auto_domain": {
+            "type": "string"
+          },
+          "auto_placed": {
+            "type": "boolean"
+          },
+          "bind_address": {
+            "type": "string"
+          },
+          "bind_mounts": {
+            "items": {
+              "$ref": "#/components/schemas/AppBindMountResource"
+            },
+            "type": "array"
+          },
+          "command": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "database_attachment": {
+            "$ref": "#/components/schemas/AppDatabaseResource"
+          },
+          "database_env": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AppDatabaseEnvRef"
+            },
+            "type": "object"
+          },
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "deploy_attempt_id": {
+            "type": "string"
+          },
+          "dns": {
+            "$ref": "#/components/schemas/DomainDNSResult"
+          },
+          "dns_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "egress": {
+            "$ref": "#/components/schemas/ServiceEgressPolicy"
+          },
+          "env": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "env_dirty": {
+            "type": "boolean"
+          },
+          "env_meta": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Meta"
+            },
+            "type": "object"
+          },
+          "env_version": {
+            "type": "integer"
+          },
+          "environment_id": {
+            "type": "string"
+          },
+          "health": {
+            "$ref": "#/components/schemas/ServiceHealth"
+          },
+          "hooks": {
+            "$ref": "#/components/schemas/ServiceHooks"
+          },
+          "host_port": {
+            "type": "integer"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "image_digest": {
+            "type": "string"
+          },
+          "is_trial": {
+            "type": "boolean"
+          },
+          "kind_source": {
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "log_drain": {
+            "$ref": "#/components/schemas/LogDrain"
+          },
+          "name": {
+            "type": "string"
+          },
+          "next_cache": {
+            "type": "string"
+          },
+          "next_image_cache": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "node_is_local": {
+            "type": "boolean"
+          },
+          "node_name": {
+            "type": "string"
+          },
+          "node_offline": {
+            "type": "boolean"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "preview_env_overrides": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "published_ports": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedPort"
+            },
+            "type": "array"
+          },
+          "pull_policy": {
+            "type": "string"
+          },
+          "registry_credential": {
+            "type": "string"
+          },
+          "replica_nodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "replicas": {
+            "type": "integer"
+          },
+          "require_ref_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/ServiceResources"
+          },
+          "resources_applied_live": {
+            "type": "boolean"
+          },
+          "secret_env": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "secrets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "secrets_write_only": {
+            "type": "boolean"
+          },
+          "storage_target_id": {
+            "type": "string"
+          },
+          "strategy": {
+            "type": "string"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "target": {
+            "$ref": "#/components/schemas/AppTarget"
+          },
+          "template_id": {
+            "type": "string"
+          },
+          "tolerations": {
+            "items": {
+              "$ref": "#/components/schemas/Toleration"
+            },
+            "type": "array"
+          },
+          "vault_env": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AppVaultEnvRef"
+            },
+            "type": "object"
+          },
+          "volumes": {
+            "items": {
+              "$ref": "#/components/schemas/AppVolumeResource"
+            },
+            "type": "array"
+          },
+          "workload": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "image",
+          "port",
+          "bind_address",
+          "strategy",
+          "replicas",
+          "suspended",
+          "env_dirty"
+        ],
+        "type": "object"
+      },
       "AppStatusSummary": {
         "properties": {
           "cause": {
@@ -1046,6 +1304,67 @@
         ],
         "type": "object"
       },
+      "ClientConnectCertificate": {
+        "properties": {
+          "fingerprint_sha256": {
+            "type": "string"
+          },
+          "not_after": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "type": "object"
+      },
+      "ClientConnectInfoResponse": {
+        "properties": {
+          "certificate": {
+            "$ref": "#/components/schemas/ClientConnectCertificate"
+          },
+          "command": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "instance_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "short_name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "url_configured": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "instance_id",
+          "name",
+          "short_name",
+          "version",
+          "fingerprint",
+          "url",
+          "url_configured",
+          "command",
+          "certificate"
+        ],
+        "type": "object"
+      },
       "Condition": {
         "properties": {
           "LastTransitionTime": {
@@ -1071,6 +1390,17 @@
           "Reason",
           "Message",
           "LastTransitionTime"
+        ],
+        "type": "object"
+      },
+      "ConfirmSameInstanceRequest": {
+        "properties": {
+          "confirm": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
         ],
         "type": "object"
       },
@@ -1286,6 +1616,124 @@
           "engine",
           "version",
           "status"
+        ],
+        "type": "object"
+      },
+      "DatabaseResource": {
+        "properties": {
+          "auth": {
+            "type": "string"
+          },
+          "auto_placed": {
+            "type": "boolean"
+          },
+          "backup_paused": {
+            "type": "boolean"
+          },
+          "backup_retain": {
+            "type": "integer"
+          },
+          "backup_retain_days": {
+            "type": "integer"
+          },
+          "backup_schedule": {
+            "type": "string"
+          },
+          "backup_skip_reason": {
+            "type": "string"
+          },
+          "backup_skipped_at": {
+            "type": "string"
+          },
+          "backup_target_id": {
+            "type": "string"
+          },
+          "backup_timezone": {
+            "type": "string"
+          },
+          "confirm_volume": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "existing_volume": {
+            "type": "string"
+          },
+          "instance_id": {
+            "type": "string"
+          },
+          "managed_by_stack": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "node_is_local": {
+            "type": "boolean"
+          },
+          "node_name": {
+            "type": "string"
+          },
+          "pooler_enabled": {
+            "type": "boolean"
+          },
+          "pooler_max_client_conn": {
+            "type": "integer"
+          },
+          "pooler_pool_size": {
+            "type": "integer"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "provision_reason": {
+            "type": "string"
+          },
+          "provision_state": {
+            "type": "string"
+          },
+          "public_bind_address": {
+            "type": "string"
+          },
+          "public_port": {
+            "type": "integer"
+          },
+          "publicly_accessible": {
+            "type": "boolean"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/ServiceResources"
+          },
+          "resources_applied_live": {
+            "type": "boolean"
+          },
+          "sleeping": {
+            "type": "boolean"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "tls": {
+            "type": "string"
+          },
+          "tls_enabled": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          },
+          "version_resolution": {
+            "$ref": "#/components/schemas/VersionResolution"
+          }
+        },
+        "required": [
+          "name",
+          "engine",
+          "version"
         ],
         "type": "object"
       },
@@ -2349,6 +2797,40 @@
           "read",
           "resolved",
           "cursor"
+        ],
+        "type": "object"
+      },
+      "InboxPrefsResource": {
+        "properties": {
+          "digest_channel_id": {
+            "type": "string"
+          },
+          "digest_enabled": {
+            "type": "boolean"
+          },
+          "digest_hour": {
+            "type": "integer"
+          },
+          "last_digest_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "min_severity": {
+            "type": "string"
+          },
+          "muted_apps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "min_severity",
+          "muted_apps",
+          "digest_enabled",
+          "digest_hour",
+          "digest_channel_id"
         ],
         "type": "object"
       },
@@ -10494,8 +10976,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/AppResource"
               }
             }
           },
@@ -11510,8 +11991,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/AppResource"
               }
             }
           },
@@ -98470,6 +98950,171 @@
         "x-required-ability": "read"
       }
     },
+    "/api/v1/attention/delivery": {
+      "get": {
+        "description": "Who is told about server warnings, at which severity and on which channels.\n\nRequires the `root` ability.",
+        "operationId": "handleGetAttentionDelivery",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Who is told about server warnings, at which severity and on which channels.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      },
+      "put": {
+        "description": "Changes how attention items are sent.\n\nRequires the `root` ability.",
+        "operationId": "handlePutAttentionDelivery",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Changes how attention items are sent.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      }
+    },
     "/api/v1/attention/dismiss": {
       "post": {
         "description": "Requires a signed-in dashboard session.",
@@ -98619,6 +99264,84 @@
           }
         ],
         "summary": "Attention Feed",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "read"
+      }
+    },
+    "/api/v1/attention/history": {
+      "get": {
+        "description": "Lists warnings that opened and cleared, limited to what the caller may read.\n\nRequires the `read` ability.",
+        "operationId": "handleAttentionHistory",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "read"
+            ]
+          }
+        ],
+        "summary": "Lists warnings that opened and cleared, limited to what the caller may read.",
         "tags": [
           "Other"
         ],
@@ -115743,6 +116466,86 @@
           }
         ],
         "summary": "What a native client needs to know before it talks to this server: version, minimum client, features.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "read"
+      }
+    },
+    "/api/v1/client/connect-info": {
+      "get": {
+        "description": "Returns what a person needs to connect another computer.\n\nRequires the `read` ability.",
+        "operationId": "handleClientConnectInfo",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientConnectInfoResponse"
+                }
+              }
+            },
+            "description": "Successful response."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "read"
+            ]
+          }
+        ],
+        "summary": "Returns what a person needs to connect another computer.",
         "tags": [
           "Other"
         ],
@@ -133488,6 +134291,95 @@
         "x-required-ability": "write:sensitive"
       }
     },
+    "/api/v1/control-plane/rehydrate/cancel": {
+      "post": {
+        "description": "Stops data recovery: no new item starts, running ones finish.\n\nRequires the `root` ability.",
+        "operationId": "handleRehydrateCancel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Stops data recovery: no new item starts, running ones finish.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      }
+    },
     "/api/v1/control-plane/rehydrate/plan": {
       "post": {
         "description": "Whole-server recovery: plan is a dry run, run pulls data back over live databases and volumes. Operator only.\n\nRequires the `root` ability.",
@@ -136259,8 +137151,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/DatabaseResource"
               }
             }
           },
@@ -197085,8 +197976,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/InboxPrefsResource"
               }
             }
           },
@@ -199121,8 +200011,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/ConfirmSameInstanceRequest"
               }
             }
           },
@@ -202096,6 +202985,348 @@
           }
         ],
         "summary": "A reset deletes every app, secret and database record of the instance, so AbilityRoot.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      }
+    },
+    "/api/v1/log-alerts": {
+      "get": {
+        "description": "Lists the server wide log alert rules.\n\nRequires the `root` ability.",
+        "operationId": "handleListLogAlerts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Lists the server wide log alert rules.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      },
+      "post": {
+        "description": "Adds a log alert rule over apps, servers, the hub or syslog.\n\nRequires the `root` ability.",
+        "operationId": "handleCreateLogAlert",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Adds a log alert rule over apps, servers, the hub or syslog.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      }
+    },
+    "/api/v1/log-alerts/preview": {
+      "post": {
+        "description": "Replays a rule over the last day with the same read and match the evaluator uses, without saving it.\n\nRequires the `root` ability.",
+        "operationId": "handlePreviewLogAlert",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Replays a rule over the last day with the same read and match the evaluator uses, without saving it.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      }
+    },
+    "/api/v1/log-alerts/{id}": {
+      "delete": {
+        "description": "Removes a server wide log alert rule.\n\nRequires the `root` ability.",
+        "operationId": "handleDeleteLogAlert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Removes a server wide log alert rule.",
         "tags": [
           "Other"
         ],
@@ -265239,7 +266470,7 @@
         "x-required-ability": "read"
       },
       "post": {
-        "description": "Deploys a release group in order.\n\nRequires the `deploy` ability.",
+        "description": "Releases a group: build the members that name a git ref, wait for approval where an environment is protected, then deploy the group in order and restore it if any app does not become healthy.\n\nRequires the `deploy` ability.",
         "operationId": "handleStartReleaseGroupRun",
         "parameters": [
           {
@@ -265332,7 +266563,210 @@
             ]
           }
         ],
-        "summary": "Deploys a release group in order.",
+        "summary": "Releases a group: build the members that name a git ref, wait for approval where an environment is protected, then deploy the group in order and restore it if any app does not become healthy.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "deploy"
+      }
+    },
+    "/api/v1/release-groups/{name}/runs/{id}": {
+      "get": {
+        "description": "Returns one release group run and the state of each app in it.\n\nRequires the `read` ability.",
+        "operationId": "handleGetReleaseGroupRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "read"
+            ]
+          }
+        ],
+        "summary": "Returns one release group run and the state of each app in it.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "read"
+      }
+    },
+    "/api/v1/release-groups/{name}/runs/{id}/cancel": {
+      "post": {
+        "description": "Stops a run that has not started rolling out.\n\nRequires the `deploy` ability.",
+        "operationId": "handleCancelReleaseGroupRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "deploy"
+            ]
+          }
+        ],
+        "summary": "Stops a run that has not started rolling out.",
         "tags": [
           "Other"
         ],

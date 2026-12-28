@@ -59,6 +59,7 @@ type ComposeCloned struct {
 }
 
 func composeClonePath(name string) string {
+	// ref: dc803354de5f
 	return "/api/v1/apps/" + PathEscape(name) + "/compose/clone"
 }
 

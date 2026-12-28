@@ -41,6 +41,7 @@ type maxReader struct {
 }
 
 func (m *maxReader) Read(p []byte) (int, error) {
+	// ref: a57499f74ab0
 	n, err := m.r.Read(p)
 	if m.n -= int64(n); m.n < 0 {
 		return 0, errImageTooLarge

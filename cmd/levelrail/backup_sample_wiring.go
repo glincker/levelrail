@@ -14,6 +14,7 @@ import (
 
 // startBackupSizeSampling records each target's size a few times a day for the forecast.
 func startBackupSizeSampling(ctx context.Context, db *store.DB, logger *slog.Logger) {
+	// ref: d6e4e7ad3d3b
 	tick := func(ctx context.Context) error {
 		targets, err := db.ListBackupTargets(ctx)
 		if err != nil {

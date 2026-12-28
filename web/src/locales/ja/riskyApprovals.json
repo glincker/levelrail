@@ -28,7 +28,8 @@
       "deploy": "デプロイ",
       "promote": "プロモーション",
       "delete_app": "アプリを削除",
-      "restore_app": "アプリを復元"
+      "restore_app": "アプリを復元",
+      "release_group": "リリースグループ"
     },
     "emptyPendingTitle": "保留中はありません",
     "emptyPendingBody": "承認待ちのデプロイやプロモーションはありません。",

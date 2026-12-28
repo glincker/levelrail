@@ -19,6 +19,7 @@ type FollowedApps struct {
 
 // SetAppFollow follows or unfollows an app for the token's account.
 func (c *Client) SetAppFollow(ctx context.Context, name string, follow bool) (AppFollow, error) {
+	// ref: 3d00495f11f4
 	method := http.MethodDelete
 	if follow {
 		method = http.MethodPut

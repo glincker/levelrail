@@ -47,6 +47,7 @@ type maintenanceResource struct {
 }
 
 func toMaintenanceResource(m store.MaintenanceRun) maintenanceResource {
+	// ref: 16c15c1a2899
 	out := maintenanceResource{ID: m.ID, Schema: m.Schema, Table: m.Table, Action: m.Action, State: m.State, Error: m.Error, StartedAt: m.StartedAt.UTC().Format(time.RFC3339)}
 	if !m.FinishedAt.IsZero() {
 		out.FinishedAt = m.FinishedAt.UTC().Format(time.RFC3339)

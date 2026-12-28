@@ -65,6 +65,7 @@ type archiveSourceDeployResource struct {
 }
 
 func toArchiveSourceResource(s *store.AppArchiveSource) archiveSourceResource {
+	// ref: db47a31de309
 	if s == nil {
 		return archiveSourceResource{}
 	}

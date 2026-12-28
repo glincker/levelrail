@@ -29,6 +29,7 @@ type BackupForecast struct {
 
 // ForecastBackupTarget fetches the forecast; keep and capacityGB are optional (0).
 func (c *Client) ForecastBackupTarget(ctx context.Context, id string, keep, capacityGB int) (BackupForecast, error) {
+	// ref: 93f977ba57dc
 	q := url.Values{}
 	if keep > 0 {
 		q.Set("keep", strconv.Itoa(keep))

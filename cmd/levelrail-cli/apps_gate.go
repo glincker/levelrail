@@ -10,6 +10,7 @@ import (
 
 // runAppsGate handles "apps gate show|set|remove <app>".
 func runAppsGate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: b95c1d6f9de1
 	usage := func() { _, _ = fmt.Fprint(stderr, appsGateUsage(prog)) }
 	if len(args) == 0 || (args[0] != "show" && args[0] != "set" && args[0] != "remove") {
 		usage()

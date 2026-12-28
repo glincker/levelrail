@@ -7,6 +7,7 @@ import (
 
 // DroppedData names the tables and columns a set of changes removed.
 func DroppedData(changes []Change) []string {
+	// ref: 9c2b42034122
 	var out []string
 	for _, c := range changes {
 		if c.Kind != ChangeRemoved {

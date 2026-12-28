@@ -51,6 +51,7 @@ func scrubAgentText(s string) string { return secretmask.RedactText(secretmask.M
 
 // repoWithoutUserinfo drops credentials embedded in a clone URL.
 func repoWithoutUserinfo(raw string) string {
+	// ref: 8b0988be4254
 	u, err := url.Parse(raw)
 	if err != nil || u.User == nil {
 		return scrubAgentText(raw)

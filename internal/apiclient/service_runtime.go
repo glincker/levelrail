@@ -35,7 +35,7 @@ type ServiceRuntimeOptions struct {
 	PidsLimit   int                      `json:"pids_limit,omitempty"`
 	// VolumeOverlap nil follows deploy.stop_first_default.
 	VolumeOverlap *bool `json:"volume_overlap,omitempty"`
-	// The fields below apply on the local server only.
+	// The fields below apply on the control plane server only.
 	StopSignal        string             `json:"stop_signal,omitempty"`
 	TTY               bool               `json:"tty,omitempty"`
 	Logging           *RuntimeLogOptions `json:"logging,omitempty"`
@@ -72,6 +72,8 @@ type ServiceRuntime struct {
 	Runtime  ServiceRuntimeOptions `json:"runtime"`
 	Editable []string              `json:"editable"`
 	Bounds   ServiceRuntimeBounds  `json:"bounds"`
+	// NotApplied lists set keys the app's server does not receive.
+	NotApplied []string `json:"not_applied,omitempty"`
 }
 
 func serviceRuntimePath(app, service string) string {

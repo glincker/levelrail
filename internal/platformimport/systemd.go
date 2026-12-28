@@ -17,6 +17,7 @@ var (
 
 // ParseUnitList returns the unit names of `systemctl list-units --plain --no-legend`.
 func ParseUnitList(raw []byte) []string {
+	// ref: 530ce85adea2
 	var out []string
 	for _, line := range strings.Split(string(raw), "\n") {
 		if f := strings.Fields(line); len(f) > 0 && strings.HasSuffix(f[0], ".service") {

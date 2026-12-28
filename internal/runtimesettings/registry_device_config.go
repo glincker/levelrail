@@ -12,6 +12,7 @@ const (
 )
 
 func init() {
+	// ref: 732331b7933f
 	Register(Definition{
 		Key: KeyDeviceConfigTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "1m", Env: "APP_DEVICE_CONFIG_FETCH_TIMEOUT", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(time.Second, 10*time.Minute), Title: "Device config export timeout",

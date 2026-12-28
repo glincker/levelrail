@@ -22,6 +22,7 @@ type Idle struct {
 
 // SummarizeIdle folds a preview's services. Asleep means every service sleeps.
 func SummarizeIdle(services []IdleService) Idle {
+	// ref: 1f0f27436eac
 	out := Idle{Asleep: len(services) > 0}
 	for _, s := range services {
 		out.IdleMinutes = max(out.IdleMinutes, s.IdleMinutes)

@@ -14,6 +14,7 @@ type replayPreviewInput struct {
 }
 
 func registerPreviewReplayTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: c35e918ea76f
 	addTool(server, &mcp.Tool{
 		Name:        "replay_requests_against_preview",
 		Description: "Send captured GET requests to the live app and a preview, without visitor credentials; lists status, latency and JSON shape differences.",

@@ -11,6 +11,7 @@ import (
 
 // runDomainsOpenPorts implements "domains open-ports <domain>".
 func runDomainsOpenPorts(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 4fdc5c00f239
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains open-ports", "print the plan as JSON to stdout and nothing else", stderr)
 	apply := fs.Bool("apply", false, "add the missing rules, after showing them")
 	yes := fs.Bool("yes", false, "with --apply, do not ask for confirmation")

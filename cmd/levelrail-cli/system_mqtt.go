@@ -9,6 +9,7 @@ import (
 
 // runSystemMQTT implements "system mqtt".
 func runSystemMQTT(prog string, args []string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: e71e102ab9d9
 	label := "system mqtt"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	publish := fs.Bool("publish", false, "publish state once now")

@@ -34,6 +34,7 @@ type sqlReportResource struct {
 }
 
 func (rt *Router) sqlReportSchedule(w http.ResponseWriter, r *http.Request) (SQLReportStore, store.DatabaseSQLSchedule, bool) {
+	// ref: 498010841099
 	var none store.DatabaseSQLSchedule
 	reports, ok := rt.databases.(SQLReportStore)
 	schedules, ok2 := rt.databases.(SQLScheduleStore)

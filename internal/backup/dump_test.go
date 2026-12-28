@@ -85,6 +85,10 @@ func (f *fakeExecRuntime) Exec(_ context.Context, containerID string, cmd []stri
 // reflecting the whole dump, not a partial read racing the fake's own
 // return.
 func (f *fakeExecRuntime) ExecWithInput(_ context.Context, containerID string, cmd []string, stdin io.Reader) (io.ReadCloser, error) {
+	// The database listing a SQL dump runs first: answer with a server that holds only its main database.
+	if f.err == nil && len(cmd) > 2 && strings.Contains(cmd[2], listStartMarker) {
+		return io.NopCloser(strings.NewReader("lrstart\nmain\tZGI=\t0\nlrend\n")), nil
+	}
 	f.execWithInputCalls++
 	f.callOrder = append(f.callOrder, "ExecWithInput")
 	f.gotInputContainer = containerID

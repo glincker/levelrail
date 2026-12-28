@@ -37,6 +37,7 @@ type SecretRequestList struct {
 }
 
 func secretRequestsPath(app string) string {
+	// ref: 6eb8dd3cd25e
 	return "/api/v1/apps/" + url.PathEscape(app) + "/secret-requests"
 }
 

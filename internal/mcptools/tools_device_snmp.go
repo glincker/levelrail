@@ -13,6 +13,7 @@ type deviceSNMPInput struct {
 }
 
 func registerDeviceSNMPTools(server *mcp.Server, client *apiclient.Client) {
+	// ref: b0bff8b6495a
 	addTool(server, &mcp.Tool{
 		Name:        "get_network_device_snmp",
 		Description: "Uptime, interfaces, printer supplies and temperatures of a switch, router or printer over SNMP. Read only.",
