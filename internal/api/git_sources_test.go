@@ -926,3 +926,15 @@ func TestConnectGitSource_RepoChangeDropsSavedToken(t *testing.T) {
 		t.Fatalf("token after repo change = %q, want none", got)
 	}
 }
+
+func TestSetGitSourceRefusesTokenOverHTTP(t *testing.T) {
+	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+	cookie := loginTestSession(t, rt, db)
+	seedApp(t, db, "web")
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/git-source",
+		`{"repo_url":"http://git.example.com/org/web.git","branch":"main","token":"not-a-real-token"}`))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+}

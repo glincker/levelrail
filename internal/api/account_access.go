@@ -142,7 +142,7 @@ func (rt *Router) handleMyAccess(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, msgAuthRequired)
 		return
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
+	policies, err := rt.principalPolicies(ctx, principalType, principalID)
 	if err != nil {
 		rt.internalError(w, "api: my access: policies failed", err)
 		return

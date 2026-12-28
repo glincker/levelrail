@@ -55,7 +55,7 @@ func newStackProject(req stackRequest) (name string, declared bool, err error) {
 }
 
 func missingProjectMessage(project string) string {
-	return fmt.Sprintf("project %q does not exist and this caller cannot create it; create it first, then apply again", project)
+	return fmt.Sprintf("project %q does not exist and this caller cannot create it: create it first with 'projects create --name NAME' in the CLI or in the dashboard, then apply again", project)
 }
 
 // liveProjects returns the project of the live resource a document names, keyed by the name

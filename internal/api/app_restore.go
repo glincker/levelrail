@@ -179,7 +179,7 @@ func (rt *Router) authorizeAppPurge(w http.ResponseWriter, r *http.Request, e st
 		writeError(w, http.StatusNotFound, gone)
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		rt.internalError(w, "api: purge app: load policies", err)
 		return false
@@ -265,7 +265,7 @@ func (rt *Router) authorizeDeletedWrite(w http.ResponseWriter, r *http.Request, 
 		}
 	}
 	// The route gate is not resource scoped and the app is gone, so apply its snapshot's environment here.
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		rt.internalError(w, "api: deleted app access: load policies", err)
 		return false

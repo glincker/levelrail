@@ -4,6 +4,7 @@
 package envredact
 
 import (
+	"net/url"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/envsensitive"
@@ -30,6 +31,28 @@ const (
 // their values are public by construction (publishable keys and URLs).
 var publicPrefixes = []string{"NEXT_PUBLIC_", "VITE_", "REACT_APP_", "PUBLIC_", "NUXT_PUBLIC_", "EXPO_PUBLIC_", "GATSBY_"}
 
+// secretOnlyPrefixes start keys no browser bundle should hold. Google and publishable keys
+// are left out on purpose: those are meant to be public.
+var secretOnlyPrefixes = []string{"sk_live_", "sk_test_", "rk_live_", "rk_test_", "whsec_", "ghp_", "gho_", "ghs_", "ghu_", "github_pat_", "glpat-", "xoxb-", "xoxp-"}
+
+// secretDespitePublicName is the strict value check that a public prefix does not override.
+func secretDespitePublicName(value string) bool {
+	v := strings.TrimSpace(value)
+	for _, p := range secretOnlyPrefixes {
+		if strings.HasPrefix(v, p) {
+			return true
+		}
+	}
+	if strings.Contains(v, "-----BEGIN ") && strings.Contains(v, "PRIVATE KEY-----") {
+		return true
+	}
+	if u, err := url.Parse(v); err == nil && u.User != nil {
+		pw, ok := u.User.Password()
+		return ok && pw != ""
+	}
+	return false
+}
+
 // IsPublicName reports whether key carries a browser-public framework prefix.
 func IsPublicName(key string) bool {
 	up := strings.ToUpper(key)
@@ -54,6 +77,9 @@ func Classify(key, value string, override *bool) (sensitive bool, reason string)
 		return *override, ReasonOverride
 	}
 	if IsPublicName(key) {
+		if secretDespitePublicName(value) {
+			return true, ReasonValue
+		}
 		return false, ReasonPublic
 	}
 	if SensitiveName(key) {

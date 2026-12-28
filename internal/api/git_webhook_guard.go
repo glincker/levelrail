@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -8,6 +9,7 @@ import (
 	"net/http"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/gitprovider/reporef"
@@ -219,6 +221,67 @@ func (rt *Router) duplicateWebhookDelivery(ctx context.Context, name, deliveryID
 		return nil
 	}
 	return d
+}
+
+// webhookBodyReplayed claims bodyKey and reports whether this signed body was already acted on.
+func (rt *Router) webhookBodyReplayed(ctx context.Context, name, bodyKey string, body []byte) bool {
+	if !rt.webhookReplayEnabled(ctx) {
+		return false
+	}
+	window := rt.webhookReplayWindow(ctx)
+	if !rt.webhookBodies.claim(bodyKey, time.Now(), window) {
+		return true
+	}
+	if !rt.webhookBodyDeployed(ctx, name, body, time.Now().Add(-window)) {
+		return false
+	}
+	rt.webhookBodies.release(bodyKey)
+	return true
+}
+
+// webhookBodyDeployed reads the delivery log, so the replay claim outlives a restart.
+func (rt *Router) webhookBodyDeployed(ctx context.Context, name string, body []byte, since time.Time) bool {
+	var before *time.Time
+	for {
+		page, err := rt.webhookDeliveries.ListWebhookDeliveries(ctx, name, defaultWebhookDeliveryLimit, before)
+		if err != nil {
+			rt.logger.Warn("api: git push webhook: list deliveries for replay check failed", slog.String("name", name), slog.String("error", err.Error()))
+			return false
+		}
+		for _, d := range page {
+			if d.ReceivedAt.Before(since) {
+				return false
+			}
+			if d.SignatureValid && d.AttemptID != "" && d.StatusCode < http.StatusBadRequest && d.Error == "" && bytes.Equal(d.Payload, body) {
+				return true
+			}
+		}
+		if len(page) < defaultWebhookDeliveryLimit {
+			return false
+		}
+		before = &page[len(page)-1].ReceivedAt
+	}
+}
+
+// sharedTokenAccepted is false for hosts that sign the body, where a bare secret
+// header would skip the signature. Judged from the stored source, never the request.
+func (rt *Router) sharedTokenAccepted(ctx context.Context, gs store.GitSource) bool {
+	if gs.ConnectionID != "" && rt.gitConns != nil {
+		if conn, err := rt.gitConns.GetGitConnection(ctx, gs.ConnectionID); err == nil {
+			return conn.Provider == gitProviderGitLab
+		}
+	}
+	ref, err := reporef.Parse(gs.RepoURL)
+	if err != nil {
+		return true
+	}
+	switch {
+	case ref.Provider == reporef.ProviderGitHub, ref.Provider == reporef.ProviderBitbucket:
+		return false
+	case ref.Host == "codeberg.org", ref.Host == "gitea.com":
+		return false
+	}
+	return true
 }
 
 // unsignedPushRefusal returns an ignore note when signed commits are required and

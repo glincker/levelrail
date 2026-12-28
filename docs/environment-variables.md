@@ -2517,7 +2517,8 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_FAILURE_CONTEXT_QUIET` | ``2m`` | How long an app must run without restarting after recovery before a past crash loop stops showing as current. Control plane. |
 | `APP_RERUN_CHAIN_MAX_DEPTH` | ``50`` | Longest chain of deploy reruns followed when counting attempts. Control plane. |
 | `APP_LB_TRAFFIC_WINDOW` | ``5m`` | Time window over which load balancer traffic is counted. Control plane. |
-| `APP_SECRETMASK_MAX_VALUES` | ``20000`` | Most secret values the output redactor tracks at once. Control plane. |
+| `APP_SECRETMASK_MAX_VALUES` | ``20000`` | Most secret values without an owner that the output redactor tracks at once. Control plane. |
+| `APP_SECRETMASK_MAX_VALUES_PER_OWNER` | ``2000`` | Most values the output redactor tracks for one app or other secret owner, oldest dropped first. Control plane. |
 | `APP_TOKEN_CLEANUP_MAX_BATCHES` | ``25`` | Most batches the token cleanup deletes in one run. Control plane. |
 
 ## Infrastructure stacks
@@ -2684,7 +2685,9 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_FORWARDER_ALLOW_LOOPBACK` | computed | Lets the traffic forwarder reach loopback addresses on this host. Widens which destinations the server may call; leave off unless a forwarded service runs on this host. Ingress. |
 | `APP_FORWARDER_ALLOW_PRIVATE_NETWORKS` | computed | Lets the traffic forwarder reach private network addresses. Widens which destinations the server may call; leave off unless forwarded services run on an internal network. Ingress. |
 | `APP_GATE_ALLOW_HTTP` | computed | Allows the auth gate check endpoint to use plain HTTP. Widens which destinations the server may call and sends gate checks unencrypted; leave off unless the gate runs on a trusted private network. Ingress. |
+| `APP_GIT_ALLOW_HTTP_CREDENTIALS` | ``false`` | Lets a git token be sent over plain http, for a git server on a trusted network. Control plane. |
 | `APP_GIT_ALLOW_PRIVATE_NETWORKS` | computed | Lets git fetches reach private network hosts, so repository URLs on internal hosts work. Widens which destinations the server may call; leave off unless your repositories live on an internal host. Control plane. |
+| `APP_OUTBOUND_ALLOW_SERVER_ADDRESS` | ``false`` | Lets outbound requests reach this server's own public addresses (its interfaces and an IP in `APP_PUBLIC_HOST`), which are refused by default. Control plane. |
 | `APP_GIT_WEBHOOK_ALLOW_PRIVATE` | computed | Lets git webhook targets resolve to private addresses. Widens which destinations the server may call; leave off unless the webhook receiver is internal. Control plane. |
 | `APP_IMPORT_ALLOW_LOOPBACK` | computed | Lets platform imports reach loopback addresses on the source. Widens which destinations the server may call; leave off unless the source platform runs on this host. Control plane. |
 | `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` | computed | Lets platform imports reach private network addresses. Widens which destinations the server may call; leave off unless the source platform sits on an internal network. Control plane. |

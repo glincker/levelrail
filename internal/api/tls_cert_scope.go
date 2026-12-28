@@ -71,7 +71,7 @@ func (rt *Router) tlsAppsAllowed(r *http.Request, apps []string, resolveErr erro
 	if err != nil {
 		return false, err
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, ptype, pid)
+	policies, err := rt.principalPolicies(ctx, ptype, pid)
 	if err != nil {
 		return false, err
 	}

@@ -134,7 +134,7 @@ func (rt *Router) ciTrustCallerMay(r *http.Request, app string, req ciTrustReque
 	if err != nil {
 		return false, "could not resolve the caller"
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), ptype, pid)
+	policies, err := rt.principalPolicies(r.Context(), ptype, pid)
 	if err != nil {
 		return false, "could not load the caller's policies"
 	}

@@ -185,6 +185,8 @@ func TestSAMLRefusedJoinForgetsTheLink(t *testing.T) {
 	if got, err := h.rt.authEngine.SAMLIdentityUser(ctx, h.libID(), "nid-join"); err != nil || got != "" {
 		t.Fatalf("link kept without membership = %q %v", got, err)
 	}
+	// The account still exists, and an identity is never attached to an existing account by email.
 	id, flow = h.start()
-	wantSAMLSession(t, h, h.post(flow, h.respond(id, "nid-join", "join@example.com")))
+	wantSAMLError(t, h.post(flow, h.respond(id, "nid-join", "join@example.com")), samlErrEmailInUse)
+	h.wantNoIdentity("nid-join")
 }

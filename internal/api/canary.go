@@ -236,6 +236,10 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: start canary: load app", err, slog.String("name", name))
 		return
 	}
+	// Promote writes the canary's image onto the app, mounts included.
+	if rt.refuseBindMountRun(w, r, source.BindMounts, req.Ref != "" || req.Image != source.Image) {
+		return
+	}
 	if reason := rt.canaryBlockReason(r.Context(), *source, req.Ref != ""); reason != "" {
 		writeError(w, http.StatusConflict, reason)
 		return

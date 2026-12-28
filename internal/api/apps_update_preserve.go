@@ -77,6 +77,22 @@ func mergeOmittedAppFields(req *appResource, existing store.DesiredService, sent
 	keep("affinity", func() { _, req.Affinity = placement.DecodeRules(nil, existing.Affinity) })
 }
 
+// Host directories are root's to hand out, so only root may choose what runs beside them.
+func (rt *Router) refuseBindMountRun(w http.ResponseWriter, r *http.Request, mounts []store.ServiceBindMount, chosen bool) bool {
+	if !chosen || len(mounts) == 0 || rt.callerHasAbility(r, AbilityRoot) {
+		return false
+	}
+	writeError(w, http.StatusForbidden, "this app mounts host directories: changing what it runs needs the root ability")
+	return true
+}
+
+// A copy runs under a name its creator picked, so it only keeps host directories for root.
+func (rt *Router) dropBindMountsUnlessRoot(r *http.Request, svc *store.DesiredService) {
+	if !rt.callerHasAbility(r, AbilityRoot) {
+		svc.BindMounts = nil
+	}
+}
+
 // Carries stored fields the PUT body cannot express, since SaveDesiredService rewrites every column.
 // secret_env and vault_env clear only on [] or {}: absent or null keeps them, so no client drops a secret binding by accident.
 func preserveUnsentAppFields(desired *store.DesiredService, existing store.DesiredService, req appResource, imageChanged bool) {

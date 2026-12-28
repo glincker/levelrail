@@ -117,7 +117,7 @@ func (rt *Router) principalMayPromote(ctx context.Context, s store.AppAutoPromot
 	if err != nil || !ok {
 		return false, err
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, s.EnabledByType, s.EnabledByID)
+	policies, err := rt.principalPolicies(ctx, s.EnabledByType, s.EnabledByID)
 	if err != nil {
 		return false, fmt.Errorf("list policies: %w", err)
 	}

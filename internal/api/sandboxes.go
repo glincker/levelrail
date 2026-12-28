@@ -198,6 +198,9 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	for i := range sources {
+		rt.dropBindMountsUnlessRoot(r, &sources[i])
+	}
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusForbidden, "creating a sandbox needs write on the project"), projectRef(projectID)) {
 		return
 	}

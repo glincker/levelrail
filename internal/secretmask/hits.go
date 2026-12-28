@@ -21,7 +21,7 @@ type labelSet struct {
 // AddNamed registers v like Add and remembers the slot it belongs to.
 func (r *Registry) AddNamed(namespace, key, v string) {
 	// ref: a7f6cca42e9e
-	r.Add(v)
+	r.addFor(namespace, v)
 	r.Label(namespace, key, v)
 }
 

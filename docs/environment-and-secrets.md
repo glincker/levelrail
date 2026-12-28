@@ -195,7 +195,9 @@ Rules that follow from that:
 
 - Values shorter than 8 characters are never masked, so ordinary text such as `true` or `1234` is not shredded.
 - The same value is also masked in base64 (standard, unpadded and URL-safe), URL-escaped and JSON-escaped forms, and with LF line endings where the source had CRLF.
-- `APP_SECRETMASK_MAX_VALUES` (default `20000`) caps how many distinct values are tracked. Past the cap, new secrets are not masked and the control plane logs one warning, `secretmask: registry full, new secrets are not masked`.
+- Each line of a multi-line value (a PEM key or a JSON credential) of at least 8 characters is masked on its own too. PEM `BEGIN` and `END` lines are not.
+- `APP_SECRETMASK_MAX_VALUES_PER_OWNER` (default `2000`) caps the values tracked for one app or other secret owner. Past it, that owner's oldest value stops being masked, the control plane logs `secretmask: owner quota reached, its oldest value is no longer masked`, and other owners are not affected.
+- `APP_SECRETMASK_MAX_VALUES` (default `20000`) caps the values that have no owner, such as short lived provider tokens. Past it, new ones are not masked and the control plane logs one warning, `secretmask: registry full, new unowned secrets are not masked`.
 - The registry is in memory in the control plane process and is rebuilt at each boot from the stored secrets.
 
 ## Secrets seen in logs
@@ -276,7 +278,7 @@ What to know:
 
 - Plain variables that are sensitive by name or value are masked in API and CLI reads, but they are not registered with the output masker. A log line that prints one is not redacted. Store the value as a secret to get log masking.
 - A value the app transforms in another way (a hash, a truncated copy, a different encoding) is not recognized.
-- There is no per-app setting for output masking. `APP_SECRETMASK_MAX_VALUES` is the only tunable.
+- There is no per-app setting for output masking. `APP_SECRETMASK_MAX_VALUES` and `APP_SECRETMASK_MAX_VALUES_PER_OWNER` are the only tunables.
 
 ## Threat model
 

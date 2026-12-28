@@ -336,7 +336,7 @@ func (rt *Router) bulkPrincipal(r *http.Request) (bulkPrincipal, error) {
 	if err != nil {
 		return bulkPrincipal{}, err
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), pt, pid)
+	policies, err := rt.principalPolicies(r.Context(), pt, pid)
 	if err != nil {
 		return bulkPrincipal{}, fmt.Errorf("list caller policies: %w", err)
 	}

@@ -70,7 +70,7 @@ func policyTouches(doc *Document, resource string, extra []string) bool {
 }
 
 func (rt *Router) principalView(ctx context.Context, typ, id, name string, base []string, resource string, extra []string, revoked bool) (databasePrincipalResource, bool, error) {
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, typ, id)
+	policies, err := rt.principalPolicies(ctx, typ, id)
 	if err != nil {
 		return databasePrincipalResource{}, false, fmt.Errorf("list policies for %s %q: %w", typ, id, err)
 	}

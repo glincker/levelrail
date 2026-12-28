@@ -184,7 +184,7 @@ func (rt *Router) handleIAMSimulate(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "principal not found")
 		return
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, ptype, pid)
+	policies, err := rt.principalPolicies(ctx, ptype, pid)
 	if err != nil {
 		rt.internalError(w, "api: iam simulate: list policies failed", err, slog.String("principal_id", pid))
 		return
@@ -276,7 +276,7 @@ func (rt *Router) handleIAMEffective(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "principal not found")
 		return
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, ptype, pid)
+	policies, err := rt.principalPolicies(ctx, ptype, pid)
 	if err != nil {
 		rt.internalError(w, "api: iam effective: list policies failed", err, slog.String("principal_id", pid))
 		return

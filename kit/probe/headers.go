@@ -33,14 +33,14 @@ var refusedHeaders = map[string]string{
 	"Trailer":             "the probe sets it",
 }
 
-const tokenPunct = "!#$%&'*+-.^_`|~"
+const headerNamePunct = "!#$%&'*+-.^_`|~"
 
 func isHeaderName(name string) bool {
 	if name == "" {
 		return false
 	}
 	for _, r := range name {
-		if (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') && !strings.ContainsRune(tokenPunct, r) {
+		if (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') && !strings.ContainsRune(headerNamePunct, r) {
 			return false
 		}
 	}

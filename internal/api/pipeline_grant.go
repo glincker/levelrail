@@ -126,7 +126,7 @@ func (rt *Router) AuthorizeSaved(ctx context.Context, p store.Pipeline, steps pi
 	if err != nil {
 		return err
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, p.GrantType, p.GrantID)
+	policies, err := rt.principalPolicies(ctx, p.GrantType, p.GrantID)
 	if err != nil {
 		return fmt.Errorf("list policies: %w", err)
 	}
@@ -219,7 +219,7 @@ func (rt *Router) AuthorizeSecretRefs(ctx context.Context, p store.Pipeline) err
 			return errors.New("an agent token without production reach cannot vouch for project secrets, re-save this pipeline")
 		}
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, p.GrantType, p.GrantID)
+	policies, err := rt.principalPolicies(ctx, p.GrantType, p.GrantID)
 	if err != nil {
 		return fmt.Errorf("list policies: %w", err)
 	}

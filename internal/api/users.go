@@ -326,6 +326,17 @@ type updateUserAbilitiesRequest struct {
 	Role string `json:"role,omitempty"`
 }
 
+// callerIsAccount reports whether the request acts as account id, directly or through a
+// token or session link that account owns.
+func (rt *Router) callerIsAccount(r *http.Request, id string) bool {
+	if _, pinned := rt.currentPinnedSession(r); pinned {
+		rec, ok := rt.pinnedTokenFor(r)
+		return ok && rec.OwnerUserID == id
+	}
+	owner := rt.callerOwnerID(r)
+	return owner != "" && owner == id
+}
+
 // handleUpdateUserAbilities handles PUT /api/v1/users/{id}/abilities:
 // AbilityRoot-gated (see router.go's registration). Refuses editing the
 // caller's own abilities outright: this is the one rule that prevents a
@@ -334,7 +345,7 @@ type updateUserAbilitiesRequest struct {
 // refused as well.
 func (rt *Router) handleUpdateUserAbilities(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	if callerID, ok := rt.currentSessionUserID(r); ok && callerID == id {
+	if rt.callerIsAccount(r, id) {
 		writeError(w, http.StatusBadRequest, "you cannot change your own abilities: ask another root user")
 		return
 	}
@@ -377,7 +388,7 @@ func (rt *Router) handleUpdateUserAbilities(w http.ResponseWriter, r *http.Reque
 // happens only after the store delete succeeds.
 func (rt *Router) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	if callerID, ok := rt.currentSessionUserID(r); ok && callerID == id {
+	if rt.callerIsAccount(r, id) {
 		writeError(w, http.StatusBadRequest, "cannot remove your own account")
 		return
 	}

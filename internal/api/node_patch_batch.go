@@ -229,7 +229,7 @@ func (rt *Router) patchNodeAllowed(r *http.Request, id string) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("resolve caller: %w", err)
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		return false, fmt.Errorf("list policies: %w", err)
 	}

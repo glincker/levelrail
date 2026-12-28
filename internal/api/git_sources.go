@@ -21,6 +21,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/lazyre"
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
@@ -664,6 +665,17 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "repo_url must use http, https or ssh")
 		return
 	}
+	if pipeline.CleartextCredential(req.RepoURL) {
+		held, err := rt.sendsGitCredential(r.Context(), name, req)
+		if err != nil {
+			rt.internalError(w, "api: set git source: check credential failed", err, slog.String("name", name))
+			return
+		}
+		if held {
+			writeError(w, http.StatusBadRequest, "repo_url must use https when a token or connection is attached (or set "+pipeline.AllowHTTPAuthEnv+"=true on the control plane)")
+			return
+		}
+	}
 	if msg := invalidBranchMessage(req.Branch); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
@@ -786,6 +798,24 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.logger.Info("api: git source connected", slog.String("name", name), slog.String("repo_url", redactURLCredentials(req.RepoURL)), slog.Bool("creating", result.Creating))
 	writeJSON(w, status, result.Resource)
+}
+
+// sendsGitCredential reports whether saving req leaves a token to be sent to its repository.
+func (rt *Router) sendsGitCredential(ctx context.Context, name string, req setGitSourceRequest) (bool, error) {
+	if req.Token != "" || req.ConnectionID != "" {
+		return true, nil
+	}
+	prev, err := rt.gitSources.GetGitSource(ctx, name)
+	if errors.Is(err, store.ErrGitSourceNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load existing git source: %w", err)
+	}
+	if !sameRepoURL(prev.RepoURL, req.RepoURL) {
+		return false, nil
+	}
+	return rt.gitSourceSecrets.Exists(ctx, store.GitSourceSecretsKey(name), gitSourceTokenKey)
 }
 
 var (

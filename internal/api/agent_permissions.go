@@ -213,7 +213,7 @@ func (rt *Router) agentTargetProject(ctx context.Context, req agentRequest) (str
 		return req.ProjectPathID, nil
 	}
 	kind := routeTarget(req.Pattern)
-	if kind == "" || slices.Contains(agentBodyTargetRoutes, req.Pattern) {
+	if kind == "" || slices.Contains(agentBodyTargetRoutes, req.Pattern) && !slices.Contains(agentProjectMoveRoutes, req.Pattern) {
 		return "", nil
 	}
 	lookup := rt.aiControl.EnvironmentOfApp

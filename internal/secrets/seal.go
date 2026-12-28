@@ -21,6 +21,6 @@ func (m *Manager) SealValue(ctx context.Context, serviceName, envKey, plaintext 
 	if err != nil {
 		return nil, fmt.Errorf("secrets: seal value for %q/%q: %w", serviceName, envKey, err)
 	}
-	secretmask.Add(plaintext)
+	secretmask.AddNamed(serviceName, envKey, plaintext)
 	return ct, nil
 }

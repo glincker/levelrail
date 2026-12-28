@@ -72,6 +72,13 @@ var agentBodyTargetRoutes = []string{
 	"PUT /api/v1/databases/{name}/project",
 }
 
+// agentProjectMoveRoutes have a handler that checks the project in the body (authorizeAgentDestination),
+// so the write scope judges the project the target leaves.
+var agentProjectMoveRoutes = []string{
+	"PUT /api/v1/apps/{name}/project",
+	"PUT /api/v1/databases/{name}/project",
+}
+
 // routeTarget is the app or database the matched route declares through its {name} parameter.
 func routeTarget(pattern string) string {
 	_, path, _ := strings.Cut(pattern, " ")

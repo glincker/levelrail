@@ -26,7 +26,7 @@ func TestDeployNote_SetShowClear(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"note":"broke checkout"`) {
 		t.Fatalf("set = %d %s", rec.Code, rec.Body.String())
 	}
-	for _, list := range []string{"/api/v1/apps/web/deploys", "/api/v1/deployments"} {
+	for _, list := range []string{"/api/v1/apps/web/deploy-attempts", "/api/v1/deployments"} {
 		if got := do(http.MethodGet, list, ""); !strings.Contains(got.Body.String(), "broke checkout") {
 			t.Errorf("GET %s = %d %s, want the note", list, got.Code, got.Body.String())
 		}

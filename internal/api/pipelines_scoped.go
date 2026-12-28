@@ -150,7 +150,7 @@ func (rt *Router) callerMayReadProjectSecrets(r *http.Request) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		return false, err
 	}

@@ -35,7 +35,7 @@ func TestUpdateBackupTargetMoveWritesKeyAfterRow(t *testing.T) {
 	secrets.db, secrets.id = db, target.ID
 
 	const endpoint = "https://moved.example.com"
-	body := `{"name":"moved","provider":"custom","endpoint":"` + endpoint + `","bucket":"b","access_key_id":"k","secret_access_key":"v"}`
+	body := `{"name":"moved","provider":"custom","endpoint":"` + endpoint + `","region":"auto","bucket":"b","access_key_id":"k","secret_access_key":"v"}`
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/backup-targets/"+target.ID, body))
 	if rec.Code != http.StatusOK {

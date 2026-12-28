@@ -148,6 +148,9 @@ func controlAllowing(allowEnvs ...string) func(address string) error {
 		if slices.ContainsFunc(allowEnvs, Allowed) {
 			return nil
 		}
+		if isOwnAddress(ip) {
+			return fmt.Errorf("%w: %s is this server (set %s=true to allow)", ErrBlockedAddress, ip, AllowServerAddressEnv)
+		}
 		if IsBlocked(ip) {
 			if len(allowEnvs) == 0 {
 				return fmt.Errorf("%w: %s", ErrBlockedAddress, ip)
@@ -168,7 +171,7 @@ func LiveDial(d *net.Dialer) func(ctx context.Context, network, addr string) (ne
 			return conn, err
 		}
 		remote := conn.RemoteAddr().String()
-		if ap, perr := netip.ParseAddrPort(remote); perr == nil && !IsBlocked(ap.Addr()) {
+		if ap, perr := netip.ParseAddrPort(remote); perr == nil && !IsBlocked(ap.Addr()) && !serverAddress(ap.Addr()) {
 			return conn, nil
 		}
 		return &liveConn{Conn: conn, check: func() error { return d.Control(network, remote, nil) }}, nil

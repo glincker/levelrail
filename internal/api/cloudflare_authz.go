@@ -240,25 +240,9 @@ func (rt *Router) cloudflareDenied(ctx context.Context, principalType, principal
 	return matched && !allowed, nil
 }
 
-// cloudflarePoliciesFor adds the owner's policies to a token's, since a token acts as its owner and a
-// Deny on either must hold. Session links are tokens, so they take the same path.
+// cloudflarePoliciesFor is principalPolicies: a token also carries its owner's Deny.
 func (rt *Router) cloudflarePoliciesFor(ctx context.Context, principalType, principalID string) ([]store.Policy, error) {
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
-	if err != nil || principalType != store.PrincipalTypeToken {
-		return policies, err
-	}
-	rec, err := rt.tokens.GetAPITokenByID(ctx, principalID)
-	if err != nil {
-		return nil, err
-	}
-	if rec.OwnerUserID == "" {
-		return policies, nil
-	}
-	owner, err := rt.policies.ListPoliciesForPrincipal(ctx, store.PrincipalTypeUser, rec.OwnerUserID)
-	if err != nil {
-		return nil, err
-	}
-	return append(slices.Clone(policies), owner...), nil
+	return rt.principalPolicies(ctx, principalType, principalID)
 }
 
 // cloudflareZoneDenied returns a per-zone Deny check for filtering account-wide lists; on failure it has

@@ -368,7 +368,7 @@ func (rt *Router) requireAbilityForResource(required string, resourceFn func(*ht
 		}
 		var hidden bool
 		decision := func(ctx context.Context, principalType, principalID string, abilities []string) (bool, error) {
-			policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
+			policies, err := rt.principalPolicies(ctx, principalType, principalID)
 			if err != nil {
 				return false, err
 			}

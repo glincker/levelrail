@@ -730,7 +730,7 @@ func (rt *Router) callerMayEditBackupHooks(r *http.Request, app string) bool {
 	if err != nil {
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), ptype, pid)
+	policies, err := rt.principalPolicies(r.Context(), ptype, pid)
 	if err != nil {
 		return false
 	}

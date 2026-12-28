@@ -34,7 +34,7 @@ func expand(values []string) []string {
 			continue
 		}
 		for _, x := range lineForms(v) {
-			out = append(append(out, x), encodedForms(x)...)
+			out = append(append(out, x), derivedForms(x)...)
 		}
 	}
 	return out

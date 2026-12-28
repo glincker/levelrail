@@ -41,9 +41,14 @@ func TestAgentLimitsOnBodyNamedTargets(t *testing.T) {
 	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "other", AppID: "elsewhere", Image: "img:v1", Port: 80}); err != nil {
 		t.Fatal(err)
 	}
-	agent := &store.APIToken{ID: "tok_1", AgentID: "agt_1", AgentName: "bot"}
+	token := createTestAgent(t, rt, loginTestSession(t, rt, db)).Token
+	agent, err := rt.lookupBearerToken(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
 	request := func() *http.Request {
 		r := httptest.NewRequest(http.MethodPost, "/api/v1/apps/shop/deploy-spec", nil)
+		r.Header.Set("Authorization", "Bearer "+token)
 		r.Pattern = "POST /api/v1/apps/{name}/deploy-spec"
 		r.SetPathValue("name", "shop")
 		c := context.WithValue(r.Context(), tokenIdentityKey{}, agent)

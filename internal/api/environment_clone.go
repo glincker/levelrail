@@ -290,6 +290,9 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: clone environment: list apps failed", err, slog.String("id", id))
 		return
 	}
+	for i := range source {
+		rt.dropBindMountsUnlessRoot(r, &source[i])
+	}
 	names := make([]string, 0, len(source))
 	for _, svc := range source {
 		names = append(names, svc.Name)

@@ -56,6 +56,15 @@ func bootRehearsalRun(t *testing.T, restoreErr error, output string) (migrationR
 	restorer := &bootRestorer{fakeBackupProtection: drills, runtime: fake, err: restoreErr}
 	rt.backupProtection = restorer
 	fake.output = output
+	// Without an HTTP check only the port is tried, so the answer would not count.
+	svc, err := db.GetDesiredService(context.Background(), rehearsalApp(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc.Health = &store.ServiceHealth{Readiness: &store.ServiceProbe{Path: "/"}}
+	if err := db.SaveDesiredService(context.Background(), *svc); err != nil {
+		t.Fatal(err)
+	}
 	seedRehearsalBackup(t, db, "b1", store.BackupStatusSucceeded, time.Now().Add(time.Minute))
 	got := runRehearsal(t, rt, cookie, `{"source":"backup","boot":true}`)
 	if len(fake.live) != 0 || len(fake.internal) != 0 {

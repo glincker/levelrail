@@ -154,7 +154,7 @@ func (rt *Router) mailAuthorize(w http.ResponseWriter, r *http.Request, teamID, 
 	}
 	var policies []store.Policy
 	if rt.policies != nil {
-		if policies, err = rt.policies.ListPoliciesForPrincipal(r.Context(), pType, pID); err != nil {
+		if policies, err = rt.principalPolicies(r.Context(), pType, pID); err != nil {
 			rt.internalError(w, "api: mail: list policies", err)
 			return "", false
 		}
@@ -245,7 +245,7 @@ func (rt *Router) visibleMailDomains(r *http.Request, db MailboxStore) ([]store.
 	}
 	var policies []store.Policy
 	if rt.policies != nil {
-		if policies, err = rt.policies.ListPoliciesForPrincipal(r.Context(), pType, pID); err != nil {
+		if policies, err = rt.principalPolicies(r.Context(), pType, pID); err != nil {
 			return nil, fmt.Errorf("list policies: %w", err)
 		}
 	}
@@ -350,7 +350,7 @@ func (rt *Router) handleListMailboxes(w http.ResponseWriter, r *http.Request) {
 	}
 	var policies []store.Policy
 	if rt.policies != nil {
-		if policies, err = rt.policies.ListPoliciesForPrincipal(r.Context(), pType, pID); err != nil {
+		if policies, err = rt.principalPolicies(r.Context(), pType, pID); err != nil {
 			rt.internalError(w, "api: mail: list policies", err)
 			return
 		}

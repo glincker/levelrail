@@ -57,6 +57,11 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	mergeOmittedAppFields(&req, *existing, sent)
+	runChosen := req.Image != existing.Image || !slices.Equal(req.Command, existing.Command) ||
+		(req.Entrypoint != nil && !slices.Equal(req.Entrypoint, existing.Entrypoint))
+	if rt.refuseBindMountRun(w, r, existing.BindMounts, runChosen) {
+		return
+	}
 	if tgt, ok := rt.appK8sTargetOf(r.Context(), name); ok {
 		rt.updateK8sTargetApp(w, r, *existing, req, tgt)
 		return

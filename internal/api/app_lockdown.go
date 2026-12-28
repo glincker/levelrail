@@ -179,6 +179,10 @@ func (rt *Router) handleApplyAppLockdown(w http.ResponseWriter, r *http.Request)
 			return
 		}
 	}
+	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, &next)
+	if !ok {
+		return
+	}
 	// No rebase: a change made since the read must not be decided over.
 	next.CheckRev = true
 	err := rt.apps.SaveDesiredService(r.Context(), next)
@@ -190,6 +194,7 @@ func (rt *Router) handleApplyAppLockdown(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: app lockdown: save failed", err, slog.String("name", name))
 		return
 	}
+	contractDone()
 
 	out := lockdownResult{App: name, ReadOnlyRootfs: readOnly, Tmpfs: tmpfs}
 	title := "Lock-down undone, the container is recreated"

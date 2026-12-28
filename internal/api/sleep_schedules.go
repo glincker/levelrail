@@ -274,7 +274,7 @@ func (rt *Router) scheduleActor(ctx context.Context, principalType, principalID 
 		return sleepActor{}, err
 	}
 	c := &refCaller{principalType: principalType, principalID: principalID, abilities: abilities}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
+	policies, err := rt.principalPolicies(ctx, principalType, principalID)
 	if err != nil {
 		return sleepActor{}, fmt.Errorf("load creator policies: %w", err)
 	}

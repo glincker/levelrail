@@ -111,7 +111,6 @@ func attentionViewerFrom(ctx context.Context) (refCaller, bool) {
 func attentionViewerRequest(ctx context.Context, userID string, abilities []string) (*http.Request, error) {
 	viewer := refCaller{principalType: store.PrincipalTypeUser, principalID: userID, abilities: abilities}
 	ctx = context.WithValue(ctx, attentionViewerKey{}, viewer)
-	ctx = context.WithValue(ctx, readCallerKey{}, viewer)
 	ctx = context.WithValue(ctx, teamScopeKey{}, (*teamScope)(nil))
 	r, err := http.NewRequestWithContext(ctx, http.MethodGet, "/api/v1/attention/feed", nil)
 	if err != nil {
@@ -125,6 +124,8 @@ func (rt *Router) attentionViewItems(ctx context.Context, userID, ability string
 	if err != nil {
 		return nil, err
 	}
+	// Loads the viewer's policies once, so every source honors a Deny.
+	r = rt.withReadCaller(r)
 	defer func() {
 		if p := recover(); p != nil {
 			err = fmt.Errorf("api: attention sampler: source panicked: %v", p)

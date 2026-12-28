@@ -206,7 +206,7 @@ func (rt *Router) voterAllowed(ctx context.Context, a store.DeployApproval, typ,
 	if rt.policies == nil {
 		return true
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, typ, id)
+	policies, err := rt.principalPolicies(ctx, typ, id)
 	if err != nil {
 		return false
 	}

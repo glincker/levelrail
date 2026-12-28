@@ -32,6 +32,8 @@ func lifecycleUser(t *testing.T, rt *Router, admin *http.Cookie, email string) u
 func TestPasswordChangeRequiredBlocksSignInUntilCleared(t *testing.T) {
 	db := openTestDB(t)
 	rt := NewRouter(discardLogger(), testBrand(), db)
+	// The dashboard URL is only for the reset mail; these sign-ins come over plain HTTP.
+	rt.allowInsecureLogin = true
 	rt.emailSender = &addressedMail{}
 	if err := db.SetDashboardURL(t.Context(), "https://dash.example.com"); err != nil {
 		t.Fatal(err)

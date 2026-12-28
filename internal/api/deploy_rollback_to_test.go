@@ -27,7 +27,9 @@ func seedTarget(t *testing.T, db *store.DB, a store.DeployAttempt) {
 	if a.Status == "" {
 		a.Status = store.DeployAttemptStatusSucceeded
 	}
-	a.StartedAt = time.Now().Add(-time.Hour)
+	if a.StartedAt.IsZero() {
+		a.StartedAt = time.Now().Add(-time.Hour)
+	}
 	if err := db.SaveDeployAttempt(context.Background(), a); err != nil {
 		t.Fatal(err)
 	}

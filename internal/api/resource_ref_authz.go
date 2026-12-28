@@ -135,7 +135,7 @@ func (rt *Router) newRefCaller(r *http.Request) (*refCaller, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve caller: %w", err)
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		return nil, fmt.Errorf("list policies: %w", err)
 	}

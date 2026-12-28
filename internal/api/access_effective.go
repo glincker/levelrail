@@ -178,7 +178,7 @@ func (rt *Router) handleEffectiveAccess(w http.ResponseWriter, r *http.Request) 
 
 func (rt *Router) buildEffectiveAccess(ctx context.Context, info effectiveSubjectInfo, visible map[string]bool, all bool) (effectiveAccessResponse, error) {
 	out := effectiveAccessResponse{Subject: info.subject, Teams: []accessTeam{}, Policies: []accessPolicy{}, Projects: []effectiveProject{}}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, info.principalType, info.subject.ID)
+	policies, err := rt.principalPolicies(ctx, info.principalType, info.subject.ID)
 	if err != nil {
 		return out, err
 	}

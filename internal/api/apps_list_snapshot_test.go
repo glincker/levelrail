@@ -17,6 +17,10 @@ func TestListSnapshot_CallersDoNotShareResults(t *testing.T) {
 	h := f.rt.Handler()
 	admin := loginTestSession(t, f.rt, f.db)
 	member := f.cookies[allTeamRoles[len(allTeamRoles)-1]]
+	// The summary is instance wide, so its narrower caller is a default team reader with a Deny.
+	reader := storeUserWithAbilitiesForTest(t, f.db, "reader@example.com", []string{AbilityRead})
+	attachTestPolicy(t, f.db, "hide-b", "Deny", AbilityRead, "app:"+appB, store.PrincipalTypeUser, reader.ID)
+	narrowed := sessionCookieForTest(t, f.rt, reader.ID)
 	ctx := withListSnapshot(context.Background())
 	get := func(c *http.Cookie, path string) string {
 		t.Helper()
@@ -31,9 +35,13 @@ func TestListSnapshot_CallersDoNotShareResults(t *testing.T) {
 	}
 	for _, path := range []string{"/api/v1/apps", "/api/v1/apps?status=deploying", "/api/v1/apps-summary"} {
 		all := get(admin, path)
-		own := get(member, path)
+		caller := member
+		if strings.HasSuffix(path, "summary") {
+			caller = narrowed
+		}
+		own := get(caller, path)
 		if strings.Contains(own, `"`+appB+`"`) {
-			t.Errorf("GET %s as a team A member shows another team's app: %s", path, own)
+			t.Errorf("GET %s as a narrower caller shows a hidden app: %s", path, own)
 		}
 		if strings.HasSuffix(path, "summary") && own == all {
 			t.Errorf("GET %s gave both callers the same counts: %s", path, own)

@@ -72,6 +72,9 @@ func TestOtherVolumeMounter(t *testing.T) {
 			t.Fatalf("otherVolumeMounter = %q, %v, want %q", got, err, want)
 		}
 	}
+	if err := db.SaveApp(context.Background(), store.App{ID: "shop", Name: "shop", CreatedAt: "2026-01-01T00:00:00Z", UpdatedAt: "2026-01-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
 	save("shop-web", "shop")
 	save("shop-worker", "shop")
 	check("")

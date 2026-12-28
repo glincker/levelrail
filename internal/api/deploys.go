@@ -177,6 +177,12 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// A checked rollback restores what already ran; anything else is the caller's pick.
+	knownImage := req.Rollback && req.ReleaseID == ""
+	if rt.refuseBindMountRun(w, r, existing.BindMounts, !knownImage && req.Image != existing.Image) {
+		return
+	}
+
 	// A redeploy stores tag@digest, so pull must drop a pin the server added or the tag never moves.
 	if req.Pull && !req.Rollback && req.ReleaseID == "" && req.RerunOf == "" && !req.QueueWhileOffline &&
 		req.Image == existing.Image && docker.ImageDigestOf(req.Image) != "" {
