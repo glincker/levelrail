@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -197,5 +198,60 @@ func TestVolumeCloneRestoreRunner_RunVolumeCloneRestore_RestoreFails_RecordsFail
 	}
 	if len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed {
 		t.Fatalf("finish calls = %+v, want exactly one BackupStatusFailed", hs.finished)
+	}
+}
+
+// existingVolumeCreator also reports whether the volume is there, and records the owner it is created for.
+type existingVolumeCreator struct {
+	fakeVolumeCreator
+	exists bool
+	err    error
+	owner  docker.VolumeOwner
+}
+
+func (f *existingVolumeCreator) VolumeExists(context.Context, string) (bool, error) {
+	return f.exists, f.err
+}
+
+func (f *existingVolumeCreator) EnsureOwnedVolume(ctx context.Context, name string, owner docker.VolumeOwner) error {
+	f.owner = owner
+	return f.EnsureVolume(ctx, name)
+}
+
+func TestVolumeCloneRestoreRunner_RunVolumeCloneRestore_OnlyCreatesNewVolumes(t *testing.T) {
+	for name, tc := range map[string]struct {
+		exists   bool
+		checkErr error
+		wantOK   bool
+	}{
+		"new volume is owned by the source app": {wantOK: true},
+		"existing volume is refused":            {exists: true},
+		"failed check is refused":               {checkErr: errors.New("daemon unreachable")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			hs := newReadyVolumeCloneRestoreStore()
+			restorer := &fakeVolumeRestorer{}
+			volumes := &existingVolumeCreator{exists: tc.exists, err: tc.checkErr}
+			r := &VolumeCloneRestoreRunner{
+				Store: hs, Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: "tar-bytes"},
+				VolumeRestorer: restorer, Volumes: volumes,
+			}
+			err := r.RunVolumeCloneRestore(context.Background(), "vcr_1", "web", "data", "app-web-copy", "bkh_1")
+			if (err == nil) != tc.wantOK {
+				t.Fatalf("RunVolumeCloneRestore() error = %v, want ok = %v", err, tc.wantOK)
+			}
+			if tc.wantOK {
+				if volumes.owner.App != "web" {
+					t.Errorf("owner = %+v, want app web", volumes.owner)
+				}
+				return
+			}
+			if len(volumes.created) != 0 || restorer.gotVolumeName != "" {
+				t.Errorf("created = %v, restored into %q, want neither", volumes.created, restorer.gotVolumeName)
+			}
+			if len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed {
+				t.Errorf("finish calls = %+v, want one failed", hs.finished)
+			}
+		})
 	}
 }

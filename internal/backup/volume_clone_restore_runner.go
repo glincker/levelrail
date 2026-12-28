@@ -46,7 +46,7 @@ type VolumeCloneRestoreRunner struct {
 	Volumes        VolumeCreator
 	// Nodes puts the new volume on the source app's node, so it can be attached there.
 	Nodes VolumeNodeFunc
-	// OwnerApp is the app the new volume is labeled for.
+	// OwnerApp is the app the new volume is labeled for. Empty means the source app.
 	OwnerApp string
 	// Identities decrypt sealed backups; empty is valid for raw ones.
 	Identities []age.Identity
@@ -111,7 +111,19 @@ func (r *VolumeCloneRestoreRunner) createAndRestore(ctx context.Context, sourceS
 	if rt != nil {
 		volumes, restorer = rt, &ContainerVolumeRestorer{Runtime: rt}
 	}
-	if err := docker.EnsureVolumeFor(ctx, volumes, newVolumeName, docker.VolumeOwner{App: r.OwnerApp, Name: newVolumeName}); err != nil {
+	// Restoring wipes the volume first, so one that is already there is never a valid target.
+	exists, _, err := volumeExists(ctx, volumes, newVolumeName)
+	if err != nil {
+		return err
+	}
+	if exists {
+		return fmt.Errorf("volume %q already exists: refusing to restore over it", newVolumeName)
+	}
+	owner := r.OwnerApp
+	if owner == "" {
+		owner = sourceServiceName
+	}
+	if err := docker.EnsureVolumeFor(ctx, volumes, newVolumeName, docker.VolumeOwner{App: owner, Name: newVolumeName}); err != nil {
 		return fmt.Errorf("create volume %q: %w", newVolumeName, err)
 	}
 	return downloadAndRestoreVolume(ctx, r.Store, r.Secrets, r.Downloader, restorer, r.Identities, newVolumeName, backupHistoryID)

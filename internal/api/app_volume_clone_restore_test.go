@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -10,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -225,17 +227,17 @@ func TestHandleVolumeCloneRestore_Success_DefaultsNewVolumeName(t *testing.T) {
 }
 
 // TestHandleVolumeCloneRestore_Success_ExplicitNewVolumeName proves an
-// operator-supplied new_volume_name passes straight through, unmodified.
+// operator-supplied new_volume_name with the app's prefix is used unmodified.
 func TestHandleVolumeCloneRestore_Success_ExplicitNewVolumeName(t *testing.T) {
 	t.Parallel()
 	runner := newFakeVolumeCloneRestoreRunner()
-	rt, db := newTestRouterWithVolumeCloneRestoreRunner(t, runner)
+	rt, db := newCloneRestoreRouterWithNode(t, runner, &fakeBackupProtection{known: true}, nil)
 	cookie := loginTestSession(t, rt, db)
 	seedServiceWithVolume(t, db)
 	seedSucceededVolumeBackupForCloneRestore(t, db, "data")
 
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/volumes/data/restore-as-new", `{"backup_id":"bkh_1","new_volume_name":"web-data-inspect"}`))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/volumes/data/restore-as-new", `{"backup_id":"bkh_1","new_volume_name":"app-web-inspect"}`))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusAccepted, rec.Body.String())
 	}
@@ -244,13 +246,62 @@ func TestHandleVolumeCloneRestore_Success_ExplicitNewVolumeName(t *testing.T) {
 	if err := json.NewDecoder(rec.Body).Decode(&got); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
-	if got.NewVolumeName != "web-data-inspect" {
+	if got.NewVolumeName != "app-web-inspect" {
 		t.Errorf("NewVolumeName = %q, want the operator-supplied value", got.NewVolumeName)
 	}
 
 	call := runner.awaitCall(t)
-	if call.newVolumeName != "web-data-inspect" {
-		t.Errorf("RunVolumeCloneRestore newVolumeName = %q, want web-data-inspect", call.newVolumeName)
+	if call.newVolumeName != "app-web-inspect" {
+		t.Errorf("RunVolumeCloneRestore newVolumeName = %q, want app-web-inspect", call.newVolumeName)
+	}
+}
+
+func newCloneRestoreRouterWithNode(t *testing.T, runner VolumeCloneRestoreRunner, p *fakeBackupProtection, nodeErr error) (*Router, *store.DB) {
+	t.Helper()
+	db := openTestDB(t)
+	resolver := func(string) (docker.Runtime, error) { return bareRuntime{}, nodeErr }
+	return NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db,
+		WithVolumeCloneRestoreRunner(runner), WithBackupProtection(p, db), WithExecRuntime(resolver)), db
+}
+
+func TestHandleVolumeCloneRestore_RefusesUnusableNewVolumeName(t *testing.T) {
+	t.Parallel()
+	free := fakeBackupProtection{known: true}
+	for name, tc := range map[string]struct {
+		volume  string
+		node    fakeBackupProtection
+		nodeErr error
+		want    int
+	}{
+		"database volume":            {"db-main-data", free, nil, http.StatusBadRequest},
+		"another app's prefix":       {"app-api-data", free, nil, http.StatusBadRequest},
+		"illegal characters":         {"app-web-a/b", free, nil, http.StatusBadRequest},
+		"already on the node":        {"app-web-old", fakeBackupProtection{exists: true, known: true}, nil, http.StatusConflict},
+		"declared by a longer name":  {"app-web-admin-data", free, nil, http.StatusConflict},
+		"node cannot check the name": {"app-web-new", fakeBackupProtection{}, nil, http.StatusConflict},
+		"node is not reachable":      {"app-web-new", free, errors.New("offline"), http.StatusBadGateway},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			runner := newFakeVolumeCloneRestoreRunner()
+			rt, db := newCloneRestoreRouterWithNode(t, runner, &tc.node, tc.nodeErr)
+			cookie := loginTestSession(t, rt, db)
+			seedServiceWithVolume(t, db)
+			if err := db.SaveDesiredService(context.Background(), store.DesiredService{
+				Name: "web-admin", Image: "levelrail/thesvg:abc1234",
+				Volumes: []store.ServiceVolume{{Name: "app-web-admin-data", ContainerPath: "/data"}},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			seedSucceededVolumeBackupForCloneRestore(t, db, "data")
+			rec := do(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/volumes/data/restore-as-new", `{"backup_id":"bkh_1","new_volume_name":"`+tc.volume+`"}`)
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.want, rec.Body.String())
+			}
+			if len(runner.calls) != 0 {
+				t.Error("a refused restore reached the runner")
+			}
+		})
 	}
 }
 

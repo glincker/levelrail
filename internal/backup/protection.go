@@ -435,6 +435,10 @@ func (p *Protection) RefreshProtection(ctx context.Context, targetIDs []string) 
 // runtime's node, whatever instance label it carries. known is false when the
 // node cannot check, in which case only a freshly generated name may be used.
 func (p *Protection) VolumeExists(ctx context.Context, rtm docker.Runtime, name string) (exists, known bool, err error) {
+	return volumeExists(ctx, rtm, name)
+}
+
+func volumeExists(ctx context.Context, rtm VolumeCreator, name string) (exists, known bool, err error) {
 	checker, ok := rtm.(interface {
 		VolumeExists(ctx context.Context, name string) (bool, error)
 	})

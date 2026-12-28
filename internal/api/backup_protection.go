@@ -565,17 +565,7 @@ func (rt *Router) handleVolumeRestoreTo(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	exists, known, err := rt.backupProtection.VolumeExists(r.Context(), nodeRuntime, newVolume)
-	if err != nil {
-		rt.internalError(w, "api: volume restore-to: check volume failed", err, slog.String("volume", newVolume))
-		return
-	}
-	if exists {
-		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q already exists on that node: restores never overwrite, choose another name or remove it first", newVolume))
-		return
-	}
-	if !known && explicit {
-		writeError(w, http.StatusConflict, "that node cannot confirm the volume name is unused: leave new_volume_name empty to get a generated name")
+	if rt.refuseTakenVolumeName(w, r, nodeRuntime, newVolume, ownerApp, explicit) {
 		return
 	}
 
@@ -619,6 +609,34 @@ func (rt *Router) chooseRestoreVolumeName(w http.ResponseWriter, req volumeResto
 		return "", false, false
 	}
 	return name, explicit, true
+}
+
+// refuseTakenVolumeName writes the error and returns true unless a restore may create name for ownerApp:
+// it must be missing on the node and not declared by another app or database.
+func (rt *Router) refuseTakenVolumeName(w http.ResponseWriter, r *http.Request, nodeRuntime docker.Runtime, name, ownerApp string, explicit bool) bool {
+	exists, known, err := rt.backupProtection.VolumeExists(r.Context(), nodeRuntime, name)
+	if err != nil {
+		rt.internalError(w, "api: restore into new volume: check volume failed", err, slog.String("volume", name))
+		return true
+	}
+	if !exists {
+		declared, err := rt.systemVolumeOwnership(r.Context())
+		if err != nil {
+			rt.internalError(w, "api: restore into new volume: check volume owner failed", err, slog.String("volume", name))
+			return true
+		}
+		owner := declared.owner[name]
+		exists = owner != "" && owner != ownerApp
+	}
+	if exists {
+		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q already exists: restores never overwrite, choose another name or remove it first", name))
+		return true
+	}
+	if !known && explicit {
+		writeError(w, http.StatusConflict, "that node cannot confirm the volume name is unused: leave new_volume_name empty to get a generated name")
+		return true
+	}
+	return false
 }
 
 // restoreVolumePrefix is the name prefix an app's own volumes carry.
