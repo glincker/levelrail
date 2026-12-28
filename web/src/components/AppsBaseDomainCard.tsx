@@ -28,7 +28,11 @@ import {
 import { DomainMoveButton } from './domainMoveAll/DomainMoveButton'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { ApiError } from '../lib/apiError'
-import { listedZoneNames, ROUTE53_IAM_ACTIONS } from '../lib/zoneSuggestions'
+import {
+  appsDomainCandidate,
+  listedZoneNames,
+  ROUTE53_IAM_ACTIONS,
+} from '../lib/zoneSuggestions'
 import {
   dnsZoneQueryOptions,
   useBackfillBaseDomain,
@@ -40,15 +44,6 @@ import {
 const BASE_DOMAIN_PATTERN =
   /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 const ZONE_HINT_DELAY_MS = 400
-
-// apps.<parent> of the dashboard hostname, or '' when there is none.
-export function appsDomainCandidate(primary: string): string {
-  const labels = primary.toLowerCase().replace(/\.$/, '').split('.')
-  if (labels.length < 2 || /^\d+$/.test(labels[labels.length - 1] ?? '')) {
-    return ''
-  }
-  return `apps.${labels.slice(labels.length > 2 ? 1 : 0).join('.')}`
-}
 
 // One click when a wildcard record for the candidate already points here.
 function DetectedWildcard({

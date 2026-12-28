@@ -370,7 +370,11 @@ function LinkWidget({ w }: { w: DashboardWidget }) {
   if (!isHttpUrl(url)) return null
   return (
     <a
-      href={url}
+      // encodeURI is the escape CodeQL knows; existing %XX and IPv6 brackets stay.
+      href={encodeURI(url)
+        .replace(/%25([0-9a-f]{2})/gi, '%$1')
+        .replace(/%5B/g, '[')
+        .replace(/%5D/g, ']')}
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm transition-colors hover:bg-muted/50"

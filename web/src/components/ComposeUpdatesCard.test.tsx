@@ -25,9 +25,9 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('ComposeUpdatesCard', () => {
   it('applies only the available services of the checked revision', async () => {
-    const fetchFn = vi.fn((_url: string, _init?: RequestInit) =>
-      Promise.resolve(new Response(JSON.stringify(updates))),
-    )
+    const fetchFn = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >(() => Promise.resolve(new Response(JSON.stringify(updates))))
     vi.stubGlobal('fetch', fetchFn)
     render(
       <QueryClientProvider client={new QueryClient()}>

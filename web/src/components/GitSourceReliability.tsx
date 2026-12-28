@@ -1,3 +1,4 @@
+import { gitHostname } from '../lib/gitHost'
 import { gitSettingsPath } from '../lib/gitAccounts'
 import { RefreshCwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useEffect } from 'react'
@@ -54,7 +55,7 @@ export function GitSourceReliability({
   const queryClient = useQueryClient()
   const permissionProvider =
     source.connection?.provider ??
-    (source.repo_url.includes('github.com') ? 'github' : null)
+    (gitHostname(source.repo_url) === 'github.com' ? 'github' : null)
 
   function reregister() {
     register.mutate(undefined, {
