@@ -1,3 +1,5 @@
+import { ListKeyboardHint } from '../ListKeyboardHint'
+import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -40,21 +42,52 @@ const RotateTokenDialog = lazy(() =>
   import('./RotateTokenDialog').then((m) => ({ default: m.RotateTokenDialog })),
 )
 
+import type { TokensSearch } from '../../lib/tokensSearch'
+
 const ROOT_ACTIVE: TokenFilter = { ability: 'root', status: 'active' }
 
 interface TokensExplorerProps {
   status: StatusFilter
   onStatus: (s: StatusFilter) => void
+  /** The view a link or reload restores. */
+  initial?: TokensSearch
+  onView?: (patch: TokensSearch) => void
 }
 
-export function TokensExplorer({ status, onStatus }: TokensExplorerProps) {
+export function TokensExplorer({
+  status,
+  onStatus,
+  initial,
+  onView,
+}: TokensExplorerProps) {
   const { t } = useTranslation('tokenList')
+  const {
+    setContainer: setListContainer,
+    hintOpen,
+    closeHint,
+  } = useListKeyboard<HTMLDivElement>()
   const policy = useTokenExpiryPolicy()
   const isRoot = useIsRoot()
-  const [q, setQ] = useState('')
-  const [kind, setKind] = useState<TokenKind | ''>('')
-  const [ability, setAbility] = useState('')
-  const [sort, setSort] = useState<TokenSort>('created')
+  const [q, setQState] = useState(initial?.q ?? '')
+  const [kind, setKindState] = useState<TokenKind | ''>(initial?.kind ?? '')
+  const [ability, setAbilityState] = useState(initial?.ability ?? '')
+  const [sort, setSortState] = useState<TokenSort>(initial?.sort ?? 'created')
+  const setQ = (v: string) => {
+    setQState(v)
+    onView?.({ q: v })
+  }
+  const setKind = (v: TokenKind | '') => {
+    setKindState(v)
+    onView?.({ kind: v })
+  }
+  const setAbility = (v: string) => {
+    setAbilityState(v)
+    onView?.({ ability: v })
+  }
+  const setSort = (v: TokenSort) => {
+    setSortState(v)
+    onView?.({ sort: v })
+  }
   const [groupBy, setGroupBy] = useState<boolean | null>(null)
   const [selection, setSelection] = useState<TokenSelection>(EMPTY_SELECTION)
   const [revokeTarget, setRevokeTarget] = useState<TokenSelection | null>(null)
@@ -179,7 +212,8 @@ export function TokensExplorer({ status, onStatus }: TokensExplorerProps) {
   const offerCreate = firstRun && !tokenSession && counts?.total === 0
 
   return (
-    <div className="space-y-3">
+    <div ref={setListContainer} className="space-y-3">
+      <ListKeyboardHint open={hintOpen} onClose={closeHint} />
       <TokensToolbar
         q={q}
         onQ={changed(setQ)}

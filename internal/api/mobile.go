@@ -46,7 +46,7 @@ const (
 // (restart, deploy, rollback). Never root, secrets:reveal or signin:approve.
 var mobileTokenAbilities = []string{AbilityRead, AbilityDeploy}
 
-var mobilePlatforms = []string{"ios", "android", "other"}
+var mobilePlatforms = []string{"ios", "android", "macos", "other"}
 
 var mobileCodeEncoding = base32.StdEncoding.WithPadding(base32.NoPadding)
 
@@ -282,7 +282,7 @@ func (rt *Router) handleMobilePair(w http.ResponseWriter, r *http.Request) {
 	}
 	name, nameOK := cleanDeviceName(req.DeviceName)
 	if !nameOK || !slices.Contains(mobilePlatforms, req.Platform) {
-		writeError(w, http.StatusBadRequest, "device_name (1 to 64 printable characters) and platform (ios, android or other) are required")
+		writeError(w, http.StatusBadRequest, "device_name (1 to 64 printable characters) and platform (ios, android, macos or other) are required")
 		return
 	}
 	now := time.Now()

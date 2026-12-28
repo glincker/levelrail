@@ -1,8 +1,10 @@
+import { TruncatedText } from '../components/ui/TruncatedText'
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { cn } from '@/lib/utils'
+import { formatCalendarDate, formatTime } from '@/lib/formatDate'
 import {
   addDays,
   calendarDays,
@@ -88,7 +90,7 @@ function DeployCalendarPage() {
           {t('next')}
         </Button>
         <h2 className="text-sm font-medium">
-          {anchor.toLocaleDateString(undefined, {
+          {formatCalendarDate(anchor, {
             month: 'long',
             year: 'numeric',
           })}
@@ -176,7 +178,7 @@ function DayCell({
   const t = useUntypedNamespaceT('deployCalendar')
   const freezes = events.filter((e) => e.kind === 'freeze')
   const rest = events.filter((e) => e.kind !== 'freeze')
-  const date = day.toLocaleDateString(undefined, {
+  const date = formatCalendarDate(day, {
     weekday: 'short',
     day: 'numeric',
   })
@@ -206,22 +208,23 @@ function DayCell({
         ) : null}
       </div>
       {freezes.map((f) => (
-        <p key={f.id} className="truncate font-medium" title={f.title}>
-          {t('freeze', { name: f.app || f.title })}
-        </p>
+        <TruncatedText
+          key={f.id}
+          as="p"
+          className="font-medium"
+          text={t('freeze', { name: f.app || f.title })}
+        />
       ))}
       {rest.slice(0, limit).map((e) => (
-        <p key={e.id} className="truncate">
-          <Link
-            to="/apps/$name"
-            params={{ name: e.app }}
-            title={e.app}
+        <p key={e.id} className="flex items-center gap-1">
+          <TruncatedText
+            as={Link}
             className="underline-offset-4 hover:underline"
-          >
-            {t(`kind.${e.kind}`)} {e.app}
-          </Link>{' '}
-          <span className="text-muted-foreground">
-            {new Date(e.start).toLocaleTimeString(undefined, {
+            tagProps={{ to: '/apps/$name', params: { name: e.app } }}
+            text={`${t(`kind.${e.kind}`)} ${e.app}`}
+          />
+          <span className="shrink-0 text-muted-foreground">
+            {formatTime(e.start, {
               hour: '2-digit',
               minute: '2-digit',
             })}

@@ -165,6 +165,7 @@ func WithTimeout(d time.Duration) Option {
 // synchronous and blocking (internal/api/builds.go's own doc comment),
 // and a real Dockerfile build can legitimately take minutes.
 func NewClient(baseURL, token string, opts ...Option) *Client {
+	registerTLSPin(baseURL, os.Getenv(EnvTLSFingerprint))
 	c := &Client{
 		baseURL: strings.TrimRight(baseURL, "/"),
 		token:   token,

@@ -35,12 +35,16 @@ func (rt *Router) composeBackupAttentionItems(r *http.Request, abilities []strin
 		rt.logger.Warn("api: attention feed: list compose backup schedules failed", slog.String("error", err.Error()))
 		return nil
 	}
+	if len(scheduled) == 0 {
+		return nil
+	}
+	recent := rt.recentComposeRuns(ctx)
 	var items []attention.Item
 	for _, s := range scheduled {
 		if !canSee(s.App) {
 			continue
 		}
-		runs, err := rt.composeDBBackups.ListComposeServiceBackupRuns(ctx, s.App, s.Service, composeBackupAttentionLookback)
+		runs, err := recent(s.App, s.Service)
 		if err != nil {
 			rt.logger.Warn("api: attention feed: list compose backup runs failed", slog.String("app", s.App), slog.String("error", err.Error()))
 			continue
@@ -56,6 +60,31 @@ func (rt *Router) composeBackupAttentionItems(r *http.Request, abilities []strin
 		}
 	}
 	return items
+}
+
+type recentComposeRunLister interface {
+	ListRecentScheduledComposeBackupRuns(ctx context.Context, perService int) ([]store.ComposeServiceBackupRun, error)
+}
+
+// recentComposeRuns reads every service's newest runs at once when the store can, else one per service.
+func (rt *Router) recentComposeRuns(ctx context.Context) func(app, service string) ([]store.ComposeServiceBackupRun, error) {
+	if lister, ok := rt.composeDBBackups.(recentComposeRunLister); ok {
+		rows, err := lister.ListRecentScheduledComposeBackupRuns(ctx, composeBackupAttentionLookback)
+		if err == nil {
+			byService := map[[2]string][]store.ComposeServiceBackupRun{}
+			for _, run := range rows {
+				k := [2]string{run.App, run.Service}
+				byService[k] = append(byService[k], run)
+			}
+			return func(app, service string) ([]store.ComposeServiceBackupRun, error) {
+				return byService[[2]string{app, service}], nil
+			}
+		}
+		rt.logger.Warn("api: attention feed: batch compose backup runs failed", slog.String("error", err.Error()))
+	}
+	return func(app, service string) ([]store.ComposeServiceBackupRun, error) {
+		return rt.composeDBBackups.ListComposeServiceBackupRuns(ctx, app, service, composeBackupAttentionLookback)
+	}
 }
 
 func composeBackupItem(app, service, since string) attention.Item {

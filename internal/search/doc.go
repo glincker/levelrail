@@ -43,6 +43,8 @@ const (
 	KindMonitor   Kind = "monitor"
 	KindAlertRule Kind = "alert-rule"
 	KindIncident  Kind = "incident"
+	KindToken     Kind = "token"
+	KindApproval  Kind = "approval"
 )
 
 var kindAliases = map[string]Kind{
@@ -57,6 +59,7 @@ var kindAliases = map[string]Kind{
 	"static-sites": KindStaticSite, "sites": KindStaticSite, "scheduled-tasks": KindScheduledTask, "jobs": KindScheduledTask,
 	"pipelines": KindPipeline, "monitors": KindMonitor, "uptime": KindMonitor,
 	"alerts": KindAlertRule, "alert-rules": KindAlertRule, "incidents": KindIncident,
+	"tokens": KindToken, "approvals": KindApproval,
 }
 
 // ParseKind resolves a kind name or alias.
@@ -67,7 +70,8 @@ func ParseKind(s string) (Kind, bool) {
 		KindTag, KindDeployment, KindSetting, KindDoc, KindAction, KindSaved,
 		KindExternalApp, KindVolume, KindCertificate, KindBackupTarget, KindTailscale, KindEnvVar,
 		KindStaticSite, KindScheduledTask,
-		KindPipeline, KindMonitor, KindAlertRule, KindIncident:
+		KindPipeline, KindMonitor, KindAlertRule, KindIncident,
+		KindToken, KindApproval:
 		return k, true
 	}
 	k, ok := kindAliases[s]

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { UseFormReset, UseFormWatch } from 'react-hook-form'
 import { useDebouncedValue } from './useDebouncedValue'
 import { redactDraft } from '../lib/draftRedact'
+import { getStoredUsername } from '../lib/authStore'
 
 const DRAFT_SAVE_DELAY_MS = 600
 
@@ -56,7 +57,7 @@ function withoutKeys<T extends Record<string, unknown>>(
 // CreateResourceWizard's step 2, which remounts fresh via `key={selected}`
 // every time.
 export function useFormDraft<T extends Record<string, unknown>>({
-  storageKey,
+  storageKey: baseKey,
   open,
   watch,
   reset,
@@ -72,6 +73,8 @@ export function useFormDraft<T extends Record<string, unknown>>({
    *  rest of the form is otherwise safe to persist. */
   excludeKeys?: readonly (keyof T)[]
 }) {
+  // Keyed by user so a shared computer never offers another user's draft.
+  const storageKey = `${baseKey}:${getStoredUsername() ?? 'anon'}`
   const [restoredFromDraft, setRestoredFromDraft] = useState(false)
   // Whether the restore effect below has run at least once for the
   // current `open` cycle, regardless of whether it actually found a

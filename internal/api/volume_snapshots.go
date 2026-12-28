@@ -53,6 +53,7 @@ func (rt *Router) registerVolumeSnapshotRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/system/volumes/{name}/fs-snapshots/{snapshot}/rollback", rt.requireAbility(AbilityRoot, rt.handleVolumeRollback))
 	// What a cleanup would delete, then the cleanup of exactly that.
 	mux.HandleFunc("GET /api/v1/system/volumes/{name}/fs-snapshots/prune", rt.requireAbility(AbilityRoot, rt.handlePreviewVolumePrune))
+	// Deletes old filesystem snapshots of a volume.
 	mux.HandleFunc("POST /api/v1/system/volumes/{name}/fs-snapshots/prune", rt.requireAbility(AbilityRoot, rt.handleVolumePrune))
 }
 

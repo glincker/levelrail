@@ -8,6 +8,7 @@ import {
   useProxmoxBackups,
   type ProxmoxGuestBackup,
 } from '../../queries/proxmox'
+import { formatDateTime } from '@/lib/formatDate'
 
 const VARIANT = {
   ok: 'success',
@@ -18,7 +19,7 @@ const VARIANT = {
 
 /** Newest backup of every Proxmox guest, with a manual run. */
 export function ProxmoxBackups() {
-  const { t, i18n } = useTranslation('proxmox')
+  const { t } = useTranslation('proxmox')
   const backups = useProxmoxBackups(true)
   const run = useProxmoxBackupNow()
   const [target, setTarget] = useState<ProxmoxGuestBackup | null>(null)
@@ -57,7 +58,7 @@ export function ProxmoxBackups() {
             </Badge>
             {g.last_good ? (
               <span className="text-xs text-muted-foreground">
-                {new Date(g.last_good).toLocaleString(i18n.language)}
+                {formatDateTime(g.last_good)}
               </span>
             ) : null}
             {g.last_error ? (

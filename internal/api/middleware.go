@@ -9,7 +9,10 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/websec"
 )
 
 // requestIDContextKey is unexported, the standard "don't collide with
@@ -129,20 +132,16 @@ func panicRecoveryMiddleware(logger *slog.Logger) func(http.Handler) http.Handle
 // the log/deploy-log SSE streams: CSP3 upgrades a 'self' connect-src
 // match to ws/wss automatically for a same-origin WebSocket, no explicit
 // ws:／wss: entry needed.
-const contentSecurityPolicy = "default-src 'self'; " +
-	"script-src 'self'; " +
-	"style-src 'self' 'unsafe-inline'; " +
-	"img-src 'self' data: https://www.gravatar.com; " +
-	"font-src 'self' data:; " +
-	"connect-src 'self'; " +
-	"object-src 'none'; " +
-	"base-uri 'self'; " +
-	"form-action 'self'; " +
-	"frame-ancestors 'none'"
+const contentSecurityPolicy = websec.APICSP
 
 // permissionsPolicy denies powerful browser features the dashboard never
 // uses; clipboard-write stays on self for the copy buttons.
-const permissionsPolicy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-write=(self)"
+const permissionsPolicy = websec.PermissionsPolicy
+
+// crossOriginPublic marks badges and status feeds, which other sites embed.
+func crossOriginPublic(path string) bool {
+	return strings.HasPrefix(path, "/public/") || strings.HasSuffix(path, "/badge.svg")
+}
 
 // hstsMaxAge is 180 days: long enough to be meaningful, short enough
 // that disabling APP_ENABLE_HSTS again (see Router.hstsEnabled) doesn't
@@ -171,6 +170,9 @@ func securityHeadersMiddleware(hstsEnabled bool) func(http.Handler) http.Handler
 			h.Set("Content-Security-Policy", contentSecurityPolicy)
 			h.Set("Permissions-Policy", permissionsPolicy)
 			h.Set("Cross-Origin-Opener-Policy", "same-origin")
+			if !crossOriginPublic(r.URL.Path) {
+				h.Set("Cross-Origin-Resource-Policy", websec.ResourcePolicy)
+			}
 			if hstsEnabled {
 				h.Set("Strict-Transport-Security", hsts)
 			}

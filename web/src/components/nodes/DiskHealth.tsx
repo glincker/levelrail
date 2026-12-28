@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useOnScreen } from '../../hooks/useOnScreen'
 import { Sparkline } from '@/components/kit/Sparkline'
 import { Button } from '@/components/ui/button'
 import { useDiskHealth, useStartSelfTest } from '../../queries/diskHealth'
@@ -13,12 +14,13 @@ const COUNTERS = [
 // Stored SMART history per disk; hidden until a reading exists.
 export function DiskHealth({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t } = useTranslation('diskHealth')
-  const { data } = useDiskHealth(nodeId)
+  const [ref, onScreen] = useOnScreen()
+  const { data } = useDiskHealth(nodeId, onScreen)
   const test = useStartSelfTest(nodeId)
   if (!data || data.disks.length === 0) return null
 
   return (
-    <section className="rounded-lg border border-border p-4">
+    <section ref={ref} className="rounded-lg border border-border p-4">
       <h3 className="text-sm font-medium">{t('title')}</h3>
       <ul className="mt-3 divide-y divide-border">
         {data.disks.map((d) => (
@@ -51,7 +53,11 @@ export function DiskHealth({ nodeId }: Readonly<{ nodeId: string }>) {
                     <dt className="text-xs text-muted-foreground">
                       {t(`counter.${c}`)}
                     </dt>
-                    <dd className={rising ? 'text-tone-danger text-lg' : 'text-lg'}>
+                    <dd
+                      className={
+                        rising ? 'text-tone-danger text-lg' : 'text-lg'
+                      }
+                    >
                       {values.at(-1)}
                     </dd>
                     <Sparkline

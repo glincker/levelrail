@@ -12,6 +12,8 @@ import (
 
 // agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
 var agentRefusedReads = routeSet(
+	"GET /api/v1/mobile/overview",
+	"GET /api/v1/overview",
 	// Siblings of these are refused too: history, config and run lists across apps.
 	"GET /api/v1/deployments/calendar",
 	"GET /api/v1/deployments/find",
@@ -312,6 +314,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/system/control-plane-dr/gameday",
 	"GET /api/v1/system/control-plane-dr/backups",
 	"GET /api/v1/system/control-plane-dr/restore-plan",
+	"GET /api/v1/docker/health",
 	"GET /api/v1/system/control-plane-health",
 	"GET /api/v1/system/disk/history",
 	"GET /api/v1/system/doctor/stream",
@@ -341,7 +344,6 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/domains/parked/retention",
 	"GET /api/v1/domains/{domain}/changes",
 	"GET /api/v1/health-presets",
-	"GET /api/v1/mobile/overview",
 	"GET /api/v1/oncall/schedules",
 	"GET /api/v1/oncall/schedules/{id}",
 	"GET /api/v1/preview-groups",

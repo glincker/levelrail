@@ -9,7 +9,6 @@ package registrycatalog
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -20,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/netclient"
 	"github.com/glincker/levelrail/kit/netguard"
 )
 
@@ -139,7 +139,7 @@ func (c *Client) get(ctx context.Context, target, username, password string, out
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Errorf("unexpected status %d from %s", resp.StatusCode, target)
 	}
-	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+	if err := netclient.DecodeJSON(resp.Body, out); err != nil {
 		return fmt.Errorf("decode response from %s: %w", target, err)
 	}
 	return nil

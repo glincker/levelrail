@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "Showing {{loaded}} of {{total}}",
-    "button": "Load more"
+    "button": "Load more",
+    "allLoaded": "{{count}} rows, all loaded",
+    "moreAvailable": "{{count}} loaded, more available"
   },
   "appsList": {
     "quick": {
@@ -782,7 +784,8 @@
       "more_other": "+{{count}} more",
       "region": "Notices",
       "details": "Details",
-      "detailsOf": "Details: {{title}}"
+      "detailsOf": "Details: {{title}}",
+      "stale": "Live updates are off. Last updated {{n}} s ago."
     },
     "notifications": {
       "markAllRead": "Mark all read",

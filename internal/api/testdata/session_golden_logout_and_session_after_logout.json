@@ -4,6 +4,7 @@
     "Status": 204,
     "Body": "",
     "Cookies": [
+      "__Host-session_token=cleared path=/ httponly=true secure=true samesite=2 expires=false maxage_neg=true",
       "session_token=cleared path=/ httponly=true secure=false samesite=2 expires=false maxage_neg=true"
     ],
     "Retry": false

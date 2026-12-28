@@ -13,6 +13,10 @@ Usage:
 Read-only roll-ups of the whole instance, one per area.
 
 Subcommands:
+  summary app-login-create <database>
+      create a new database and its owner with --set key=value
+  summary app-login-delete <database> <login>
+      drop an app login and its data
   summary backup-status 
       control plane backup status
   summary backups 
@@ -23,12 +27,20 @@ Subcommands:
       build runners and their load
   summary changes 
       recent changes across the instance
+  summary client-capabilities 
+      what this server offers a native client
   summary cloud 
       connected cloud accounts and spend
   summary cloud-resources 
       resources found in connected clouds
   summary cloudflare 
       Cloudflare zones, tunnels and records in counts
+  summary csp-reports 
+      recent content security policy violations
+  summary digitalocean-oauth 
+      whether DigitalOcean sign-in is set up
+  summary existing-databases <template-id>
+      databases a template install can reuse
   summary expiring-certs 
       certificates close to expiry
   summary findings 
@@ -41,16 +53,26 @@ Subcommands:
       whether this host can run apps
   summary mobile 
       paired mobile devices and their state
+  summary node-inventory 
+      hardware and software of every node
+  summary node-profile <id>
+      what one node is set up for
   summary observability 
       observability settings in effect
+  summary overview 
+      the client home: apps, alerts and attention in one call
   summary pipelines 
       pipeline run counts and recent failures
   summary security 
       security counts by severity
+  summary session-policy-impact <team-id>
+      who a session policy would sign out
   summary sleep 
       apps that sleep when idle and their state
   summary slo 
       service level objectives and their budgets
+  summary snmp-history <id>
+      recent SNMP readings of a network device
   summary storage 
       what uses disk on this host
   summary usage 

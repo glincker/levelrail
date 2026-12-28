@@ -55,6 +55,19 @@
       "cancel": "取消",
       "confirm": "拒绝请求",
       "busy": "正在拒绝..."
-    }
+    },
+    "exportCsv": "导出 CSV"
+  },
+  "bulk": {
+    "select": "选择 {{app}}",
+    "selected": "已选:{{n}}",
+    "approve": "批准所选",
+    "reject": "拒绝所选",
+    "approveTitle": "批准所选请求?",
+    "rejectTitle": "拒绝所选请求?",
+    "body": "每个请求单独处理,服务器逐一检查。",
+    "clear": "清除选择",
+    "done": "完成",
+    "recorded": "已记录,等待更多批准"
   }
 }

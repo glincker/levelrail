@@ -12,6 +12,7 @@ const composeScheduleBase = "/api/v1/apps/{name}/compose/services/{service}/sche
 // registerComposeScheduleRoutes serves schedules that run a command inside one
 // member service of a compose stack, through that member's job and exec path.
 func (rt *Router) registerComposeScheduleRoutes(mux *http.ServeMux) {
+	// Schedules of every stack member the caller can read.
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/schedules", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListComposeSchedules))
 	mux.HandleFunc("POST "+composeScheduleBase, rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.composeScheduleTarget(AbilityRoot, rt.handleCreateScheduledTask)))
 	mux.HandleFunc("GET "+composeScheduleBase, rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.composeScheduleTarget(AbilityRead, rt.handleListScheduledTasks)))

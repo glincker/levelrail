@@ -78,6 +78,14 @@ func (s *bootState) startTelemetry() {
 		}
 		return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyMetricsMaxReplicaSeries)
 	})
+	collector.SetStatsLimits(func() (int, time.Duration) {
+		if s.apiRouter == nil {
+			return 0, 0
+		}
+		rs := s.apiRouter.RuntimeSettings()
+		return rs.Int(context.Background(), runtimesettings.KeyMetricsStatsConcurrency),
+			rs.Duration(context.Background(), runtimesettings.KeyMetricsStatsTimeout)
+	})
 	if s.apiRouter != nil {
 		s.apiRouter.SetPresence(presence)
 	}

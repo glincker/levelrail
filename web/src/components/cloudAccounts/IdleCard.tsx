@@ -21,39 +21,41 @@ export function IdleCard({ id }: Readonly<{ id: string }>) {
       />
       {rows.length > 0 ? (
         <>
-          <table className="w-full text-left text-sm">
-            <caption className="sr-only">
-              {t('services.cloudwatch.idleTitle')}
-            </caption>
-            <thead className="text-xs text-muted-foreground">
-              <tr>
-                <th scope="col">{t('services.cloudwatch.idleResource')}</th>
-                <th scope="col">{t('services.cloudwatch.idleKind')}</th>
-                <th scope="col">{t('services.cloudwatch.idleAction')}</th>
-                <th scope="col" className="text-right">
-                  {t('services.cloudwatch.idleSaving')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={`${r.kind}-${r.id}`}>
-                  <td className="font-mono text-xs" title={r.detail}>
-                    {r.id}
-                  </td>
-                  <td className="text-xs">
-                    {t(`services.cloudwatch.kind.${r.kind}`)}
-                  </td>
-                  <td className="text-xs">
-                    {t(`services.cloudwatch.action.${r.action}`)}
-                  </td>
-                  <td className="text-right text-xs">
-                    {r.est_monthly_usd.toFixed(2)}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">
+                {t('services.cloudwatch.idleTitle')}
+              </caption>
+              <thead className="text-xs text-muted-foreground">
+                <tr>
+                  <th scope="col">{t('services.cloudwatch.idleResource')}</th>
+                  <th scope="col">{t('services.cloudwatch.idleKind')}</th>
+                  <th scope="col">{t('services.cloudwatch.idleAction')}</th>
+                  <th scope="col" className="text-right">
+                    {t('services.cloudwatch.idleSaving')}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={`${r.kind}-${r.id}`}>
+                    <td className="font-mono text-xs" title={r.detail}>
+                      {r.id}
+                    </td>
+                    <td className="text-xs">
+                      {t(`services.cloudwatch.kind.${r.kind}`)}
+                    </td>
+                    <td className="text-xs">
+                      {t(`services.cloudwatch.action.${r.action}`)}
+                    </td>
+                    <td className="text-right text-xs">
+                      {r.est_monthly_usd.toFixed(2)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="text-sm font-medium">
             {t('services.cloudwatch.idleTotal', {
               usd: idleTotalUsd(rows).toFixed(2),

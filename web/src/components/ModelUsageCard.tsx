@@ -8,6 +8,7 @@ import { useModelUsage } from '../queries/modelKeys'
 import type { ModelUsagePoint } from '../types/models'
 import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { formatNumber } from '@/lib/formatDate'
 
 const WINDOWS = [
   { label: '24h', hours: 24 },
@@ -84,15 +85,15 @@ export function ModelUsageCard({ modelName }: { modelName: string }) {
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Stat
               label={tm('usage.requests')}
-              value={t.requests.toLocaleString()}
+              value={formatNumber(t.requests)}
             />
             <Stat
               label={tm('usage.tokensInOut')}
-              value={`${t.input_tokens.toLocaleString()} / ${t.output_tokens.toLocaleString()}`}
+              value={`${formatNumber(t.input_tokens)} / ${formatNumber(t.output_tokens)}`}
             />
             <Stat
               label={tm('usage.errorsLimited')}
-              value={`${errors.toLocaleString()} (${t.rate_limited.toLocaleString()})`}
+              value={`${formatNumber(errors)} (${formatNumber(t.rate_limited)})`}
             />
             <Stat
               label={tm('usage.avgFirstByte')}

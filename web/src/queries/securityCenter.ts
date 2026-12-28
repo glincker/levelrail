@@ -1,3 +1,4 @@
+import { currentBrowserPushEndpoint } from '../lib/clearUserStorage'
 import {
   queryOptions,
   useMutation,
@@ -309,8 +310,14 @@ export function useRevokeSession() {
 export function useRevokeOtherSessions() {
   const invalidate = useInvalidateSecurity()
   return useMutation<{ revoked: number }, ApiError, string>({
-    mutationFn: (userId) =>
-      send('POST', withUser('/api/v1/security/sessions/revoke-others', userId)),
+    mutationFn: async (userId) => {
+      const endpoint = await currentBrowserPushEndpoint()
+      return send(
+        'POST',
+        withUser('/api/v1/security/sessions/revoke-others', userId),
+        endpoint ? { push_endpoint: endpoint } : undefined,
+      )
+    },
     onSettled: invalidate,
   })
 }

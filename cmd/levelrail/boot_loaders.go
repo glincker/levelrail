@@ -227,8 +227,33 @@ func masterKeyPathWith(dataDir, keyFile string) (string, error) {
 		if st, err := os.Stat(keyPath); err == nil && runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0 { //nolint:gosec // operator-set absolute path from startup config
 			return "", fmt.Errorf("%s %s has mode %o, want 0600: run chmod 600 on it", envMasterKeyFile, keyPath, st.Mode().Perm())
 		}
+		return keyPath, nil
+	}
+	if runtime.GOOS != "windows" {
+		tightenDefaultKey(keyPath)
+		warnOpenDataDir(dataDir)
 	}
 	return keyPath, nil
+}
+
+var chmodKey = os.Chmod
+
+// tightenDefaultKey repairs a key file that others can read. A failed repair is logged, never fatal to boot.
+func tightenDefaultKey(keyPath string) {
+	st, err := os.Stat(keyPath)
+	if err != nil || st.Mode().Perm()&0o077 == 0 {
+		return
+	}
+	slog.Warn("master key was readable by others, tightening to 0600", "path", keyPath, "mode", fmt.Sprintf("%o", st.Mode().Perm()))
+	if err := chmodKey(keyPath, 0o600); err != nil {
+		slog.Error("could not tighten the master key, using it as it is", "path", keyPath, "error", err.Error())
+	}
+}
+
+func warnOpenDataDir(dataDir string) {
+	if st, err := os.Stat(dataDir); err == nil && st.Mode().Perm()&0o007 != 0 {
+		slog.Warn("data directory is open to every local user", "fix", "chmod o-rwx "+dataDir)
+	}
 }
 
 // Shared by the git webhook and the manual build trigger, so both use one BuildKit connection.

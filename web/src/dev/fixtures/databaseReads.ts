@@ -73,6 +73,8 @@ export function databaseRead(
         retention_days: 90,
         series: [],
       } satisfies DatabaseGrowth
+    case 'schema-history':
+      return { changes: [], checked_at: '' }
     case 'params':
       return {
         database: name,

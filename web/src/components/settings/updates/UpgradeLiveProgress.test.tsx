@@ -55,7 +55,7 @@ function view(over: Partial<UpgradeLiveProgressProps>) {
 describe('UpgradeLiveProgress', () => {
   it('shows bytes and percent when the total is known', () => {
     view({ downloadedBytes: 512 * 1024, totalBytes: 1024 * 1024 })
-    expect(screen.getByText(/512.0 KB of 1.0 MB \(50%\)/)).toBeTruthy()
+    expect(screen.getByText(/512 KiB of 1.0 MiB \(50%\)/)).toBeTruthy()
   })
 
   it('marks the current stage in the stepper', () => {

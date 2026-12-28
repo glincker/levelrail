@@ -8,12 +8,13 @@
 package gitprovider
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/netclient"
 )
 
 // IsRateLimited reports whether err is a provider API error caused by rate
@@ -116,7 +117,7 @@ func ExecuteETag(client *http.Client, req *http.Request, prefix, api, label, eta
 	if out == nil {
 		return resp.Header.Get("ETag"), false, nil
 	}
-	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+	if err := netclient.DecodeJSON(resp.Body, out); err != nil {
 		return "", false, fmt.Errorf("%s: decode response for %s: %w", prefix, label, err)
 	}
 	return resp.Header.Get("ETag"), false, nil

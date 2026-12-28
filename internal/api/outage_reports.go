@@ -64,7 +64,7 @@ func toOutageResource(o store.Outage) outageResource {
 
 // outageRunningApps names the apps that are up now.
 func (rt *Router) outageRunningApps(ctx context.Context) ([]string, error) {
-	svcs, err := rt.apps.ListDesiredServices(ctx)
+	svcs, err := rt.routeHeads(ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -20,6 +20,7 @@ type homelabOutput struct {
 }
 
 func homelabStatus(ctx context.Context, c *apiclient.Client, in homelabInput) (any, error) {
+	// ref: cd40367c103f
 	switch in.Source {
 	case "truenas":
 		return c.TrueNASOverview(ctx)

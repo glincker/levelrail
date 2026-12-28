@@ -43,8 +43,11 @@ type existingDatabaseOptions struct {
 }
 
 func (rt *Router) registerTemplateBindRoutes(mux *http.ServeMux) {
+	// Existing databases a template install can reuse.
 	mux.HandleFunc("GET /api/v1/service-templates/{id}/existing-databases", rt.requireAbility(AbilityRoot, rt.handleListExistingDatabases))
+	// Creates a new database and the login that owns it.
 	mux.HandleFunc("POST /api/v1/databases/{name}/app-logins", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionUserCreate, rt.handleCreateAppLogin))
+	// Drops an app login and the data it owns.
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/app-logins/{login}", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleDeleteAppLogin))
 }
 

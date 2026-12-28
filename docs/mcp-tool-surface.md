@@ -62,7 +62,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 
 `levelrail-mcp` lists only a small core plus `list_toolsets`, `enable_toolset` and `disable_toolset`. Enabling a toolset adds its tools for the rest of the session and sends `tools/list_changed`; the table above is what each toolset costs. `--all` (or `APP_MCP_ALL=1`), `--toolsets` and `--tool-profile` keep the static listing for clients without `list_changed` support. The mode and the token's abilities bound every call either way.
 
-21 tools, 1954 estimated tokens (ratchet 3150, ceiling per toolset 4000).
+21 tools, 1954 estimated tokens (ratchet 3184, ceiling per toolset 7857).
 
 - `cancel_deploy`
 - `deploy_app`

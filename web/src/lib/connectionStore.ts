@@ -12,6 +12,8 @@ export interface ConnectionSnapshot {
   dismissed: boolean
   attempt: number
   probing: boolean
+  /** When the live change stream was last heard from, set only while it is silent. */
+  staleSince: number | null
 }
 
 const INITIAL: ConnectionSnapshot = {
@@ -19,6 +21,7 @@ const INITIAL: ConnectionSnapshot = {
   dismissed: false,
   attempt: 0,
   probing: false,
+  staleSince: null,
 }
 
 let snapshot: ConnectionSnapshot = INITIAL
@@ -105,6 +108,14 @@ export function reportError(error: unknown, now = Date.now()): void {
 
 export function reportSuccess(): void {
   failures = []
+}
+
+export function markStreamStale(lastHeard: number): void {
+  if (snapshot.staleSince === null) set({ staleSince: lastHeard })
+}
+
+export function markStreamLive(): void {
+  if (snapshot.staleSince !== null) set({ staleSince: null })
 }
 
 export function dismissConnectionBanner(): void {

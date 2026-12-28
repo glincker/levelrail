@@ -69,6 +69,10 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 		v = e
 	}
 	w.Header().Set("Content-Type", "application/json")
+	// Handlers with their own policy set it before calling.
+	if w.Header().Get("Cache-Control") == "" {
+		w.Header().Set("Cache-Control", "private, no-cache")
+	}
 	w.WriteHeader(status)
 	if v == nil {
 		return

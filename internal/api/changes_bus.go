@@ -59,7 +59,12 @@ type changeBus struct {
 	mu      sync.Mutex
 	subs    atomic.Pointer[[]*changeSub]
 	streams map[string]int
+	// gen counts publishes, so a reader can tell that nothing was written since it last looked.
+	gen atomic.Uint64
 }
+
+// Generation is the number of nudges published so far, with or without subscribers.
+func (b *changeBus) Generation() uint64 { return b.gen.Load() }
 
 func (b *changeBus) Publish(t changeTopic, name string) { b.publish(t, name, nil) }
 
@@ -70,6 +75,7 @@ func (b *changeBus) PublishDetail(t changeTopic, name, eventType string, status 
 }
 
 func (b *changeBus) publish(t changeTopic, name string, d *changeDetail) {
+	b.gen.Add(1)
 	p := b.subs.Load()
 	if p == nil || t >= changeTopicCount {
 		return

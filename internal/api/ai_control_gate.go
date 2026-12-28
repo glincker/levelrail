@@ -135,6 +135,8 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"PUT /api/v1/settings/dashboard-url",
 		"PUT /api/v1/settings/ingress",
 		"POST /api/v1/settings/ingress/https",
+		"POST /api/v1/system/proxy-integration/setup",
+		"PUT /api/v1/settings/proxy-integration",
 		"POST /api/v1/setup/access/apply",
 		"POST /api/v1/settings/dashboard-tunnel",
 		"PUT /api/v1/mail/templates/{key}",

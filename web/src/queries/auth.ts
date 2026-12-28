@@ -23,6 +23,8 @@ import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
 import { forgetSetupToken, setupTokenFromHash } from '../lib/setupTokenHash'
 import { setStoredUsername, clearStoredUsername } from '../lib/authStore'
 import { clearSessionCache } from './shell'
+import { clearUserStorage } from '../lib/clearUserStorage'
+import { removeBrowserPushSubscription } from './pushSubscriptions'
 
 export interface AuthUser {
   username: string
@@ -352,7 +354,10 @@ export function useConsumeSessionLink() {
   const router = useRouter()
   const queryClient = useQueryClient()
   return useMutation<AuthUser, ApiError, SessionLinkRedeem>({
-    mutationFn: consumeSessionLink,
+    mutationFn: async (req) => {
+      if (req.switchAccount) await removePushBeforeLogout()
+      return consumeSessionLink(req)
+    },
     onSuccess: (user, { switchAccount }) => {
       // Nothing fetched for the previous account may outlive a switch.
       if (switchAccount) {
@@ -394,11 +399,28 @@ export function useRegister() {
   })
 }
 
+const DEFAULT_PUSH_CLEANUP_MS = 3000
+
+// Bounded and error-blind: push cleanup never blocks or fails a sign out.
+function removePushBeforeLogout(): Promise<void> {
+  const ms = Number(import.meta.env.VITE_LOGOUT_PUSH_TIMEOUT_MS)
+  return Promise.race([
+    removeBrowserPushSubscription().catch(() => undefined),
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, ms > 0 ? ms : DEFAULT_PUSH_CLEANUP_MS)
+    }),
+  ])
+}
+
 export function useLogout() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: logout,
+    // The push row is deleted while the session is still valid.
+    mutationFn: async () => {
+      await removePushBeforeLogout()
+      await logout()
+    },
     // Always clears local state and navigates away, even if the mutation
     // itself throws (a network error talking to /auth/logout should not
     // strand the operator on a page that still thinks it's authenticated
@@ -408,6 +430,7 @@ export function useLogout() {
       // Cleared after leaving, so no mounted page refetches into the empty cache.
       void Promise.resolve(navigate({ to: '/login' })).then(() => {
         clearSessionCache(queryClient)
+        clearUserStorage()
       })
     },
   })

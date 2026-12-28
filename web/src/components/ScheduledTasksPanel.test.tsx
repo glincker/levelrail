@@ -66,3 +66,38 @@ describe('ScheduledTasksPanel bulk actions', () => {
     expect(screen.queryByText(/^bulk /)).not.toBeInTheDocument()
   })
 })
+
+describe('ScheduledTasksPanel list keys', () => {
+  it('moves to a job with j', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify([
+              {
+                id: 'j1',
+                name: 'nightly',
+                command: ['true'],
+                schedule: '0 3 * * *',
+                enabled: true,
+                consecutive_failures: 0,
+              },
+            ]),
+          ),
+        ),
+      ),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ScheduledTasksPanel appName="web" />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    await screen.findByRole('button', { name: 'Pause all' })
+    await userEvent.setup().keyboard('j')
+    expect(document.activeElement?.closest('tbody')).not.toBeNull()
+  })
+})

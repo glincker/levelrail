@@ -24,6 +24,7 @@ type nodeHardwareOutput struct {
 }
 
 func nodeHardware(ctx context.Context, c *apiclient.Client, in nodeHardwareInput) (any, error) {
+	// ref: 23f970da0bc5
 	if in.NodeID == "" && in.Section != "kernel" {
 		return nil, errors.New("node_id is required")
 	}

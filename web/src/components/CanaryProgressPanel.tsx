@@ -40,45 +40,47 @@ export function CanaryProgressPanel({ canary }: { canary: Canary }) {
       ) : null}
       {progress ? (
         <>
-          <table
-            className="w-full text-sm"
-            aria-label={t('canary.compareLabel')}
-          >
-            <thead>
-              <tr className="text-left text-xs text-muted-foreground">
-                <th className="font-normal" />
-                <th className="font-normal">{t('canary.canaryColumn')}</th>
-                <th className="font-normal">{t('canary.stableColumn')}</th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              <tr>
-                <th scope="row" className="font-normal text-muted-foreground">
-                  {t('canary.requests')}
-                </th>
-                <td>{progress.canary_requests}</td>
-                <td>{progress.stable_requests}</td>
-              </tr>
-              <tr>
-                <th scope="row" className="font-normal text-muted-foreground">
-                  {t('canary.errorRate')}
-                </th>
-                <td className={breaching ? 'text-destructive' : undefined}>
-                  {percent(progress.canary_error_rate)}
-                </td>
-                <td>{percent(progress.stable_error_rate)}</td>
-              </tr>
-              <tr>
-                <th scope="row" className="font-normal text-muted-foreground">
-                  {t('canary.p95')}
-                </th>
-                <td className={breaching ? 'text-destructive' : undefined}>
-                  {millis(progress.canary_p95_ms)}
-                </td>
-                <td>{millis(progress.stable_p95_ms)}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table
+              className="w-full text-sm"
+              aria-label={t('canary.compareLabel')}
+            >
+              <thead>
+                <tr className="text-left text-xs text-muted-foreground">
+                  <th className="font-normal" />
+                  <th className="font-normal">{t('canary.canaryColumn')}</th>
+                  <th className="font-normal">{t('canary.stableColumn')}</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                <tr>
+                  <th scope="row" className="font-normal text-muted-foreground">
+                    {t('canary.requests')}
+                  </th>
+                  <td>{progress.canary_requests}</td>
+                  <td>{progress.stable_requests}</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="font-normal text-muted-foreground">
+                    {t('canary.errorRate')}
+                  </th>
+                  <td className={breaching ? 'text-destructive' : undefined}>
+                    {percent(progress.canary_error_rate)}
+                  </td>
+                  <td>{percent(progress.stable_error_rate)}</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="font-normal text-muted-foreground">
+                    {t('canary.p95')}
+                  </th>
+                  <td className={breaching ? 'text-destructive' : undefined}>
+                    {millis(progress.canary_p95_ms)}
+                  </td>
+                  <td>{millis(progress.stable_p95_ms)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p className="text-xs text-muted-foreground" role="status">
             {breaching
               ? t('canary.breaching', { reason: progress.next })

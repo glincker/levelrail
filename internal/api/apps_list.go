@@ -170,6 +170,41 @@ func (rt *Router) serviceMembership(ctx context.Context) ([]store.ServiceMember,
 	return out, nil
 }
 
+type serviceNameStore interface {
+	ListServiceNamesByApp(ctx context.Context, appID string) ([]string, error)
+}
+
+// appServiceNames lists the services sharing an app row, without full rows when the store can.
+func (rt *Router) appServiceNames(ctx context.Context, appID string) ([]string, error) {
+	if s, ok := rt.appGroups.(serviceNameStore); ok {
+		return s.ListServiceNamesByApp(ctx, appID)
+	}
+	svcs, err := rt.appGroups.ListServicesByApp(ctx, appID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, len(svcs))
+	for i := range svcs {
+		out[i] = svcs[i].Name
+	}
+	return out, nil
+}
+
+// composeMemberNames is composeMembers by name only.
+func (rt *Router) composeMemberNames(ctx context.Context, appID string) ([]string, error) {
+	if rt.appGroups == nil {
+		return nil, store.ErrServiceNotFound
+	}
+	names, err := rt.appServiceNames(ctx, appID)
+	if err != nil {
+		return nil, err
+	}
+	if len(names) == 0 || names[0] == appID {
+		return nil, store.ErrServiceNotFound
+	}
+	return names, nil
+}
+
 // composeAwareRead shows a compose app's records (approvals, attempts) only to a
 // caller who can read every member; unlisted members keep the instance only default.
 func (rt *Router) composeAwareRead(ctx context.Context, scope *resourceScope, canRead func(string) bool, asMember func(stack, member string) bool) func(string) bool {
@@ -223,10 +258,10 @@ func (rt *Router) composeAwareRead(ctx context.Context, scope *resourceScope, ca
 		if ok {
 			return v
 		}
-		members, err := rt.composeMembers(ctx, app)
+		members, err := rt.composeMemberNames(ctx, app)
 		v = err == nil || canRead(app)
 		for _, m := range members {
-			v = v && asMember(app, m.Name)
+			v = v && asMember(app, m)
 		}
 		mu.Lock()
 		memo[app] = v
@@ -241,12 +276,12 @@ func (rt *Router) otherMembersReadable(ctx context.Context, app string, asMember
 	if rt.appGroups == nil {
 		return true
 	}
-	members, err := rt.appGroups.ListServicesByApp(ctx, app)
+	members, err := rt.appServiceNames(ctx, app)
 	if err != nil {
 		return false
 	}
 	for _, m := range members {
-		if m.Name != app && !asMember(app, m.Name) {
+		if m != app && !asMember(app, m) {
 			return false
 		}
 	}

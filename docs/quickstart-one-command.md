@@ -124,7 +124,7 @@ This works only without `--with`, `--domain`, `--replicas`, `--strategy`, `--mem
 ## Deploy on every save
 
 ```bash
-levelrail up --watch
+levelrail-cli up --watch
 ```
 
 `up --watch` uploads the folder, then deploys again after each change. Files

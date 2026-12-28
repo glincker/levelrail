@@ -65,19 +65,20 @@ func (rt *Router) handleNextAdvisor(w http.ResponseWriter, r *http.Request) {
 	var latest *store.DeployAttempt
 	detected := svc.NextCache != ""
 	if rt.deployAttempts != nil {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
-		if err != nil {
-			rt.internalError(w, "api: next advisor: list attempts failed", err, slog.String("name", name))
-			return
-		}
-		for i, a := range attempts {
+		err := rt.walkDeployAttempts(ctx, name, func(a store.DeployAttempt) bool {
 			if latest == nil && a.Status == store.DeployAttemptStatusSucceeded {
-				latest = &attempts[i]
+				latest = &a
 			}
 			if !detected && a.DetectedFramework != "" {
 				detected = strings.EqualFold(a.DetectedFramework, "Next.js")
-				break
+				return true
 			}
+			// A known Next.js app only needs its newest release.
+			return detected && latest != nil
+		})
+		if err != nil {
+			rt.internalError(w, "api: next advisor: list attempts failed", err, slog.String("name", name))
+			return
 		}
 	}
 	resp := nextAdvisorResponse{Detected: detected, Findings: []nextAdvisorFinding{}}

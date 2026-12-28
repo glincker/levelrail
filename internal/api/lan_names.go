@@ -261,7 +261,7 @@ func (rt *Router) writeLANNames(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: local network names status failed", err)
 		return
 	}
-	svcs, err := rt.apps.ListDesiredServices(ctx)
+	svcs, err := rt.routeHeads(ctx)
 	if err != nil {
 		rt.internalError(w, "api: local network names: list apps failed", err)
 		return

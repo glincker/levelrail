@@ -1,3 +1,5 @@
+import { ExportCsvButton } from '../export/ExportCsvButton'
+import { buildRows } from '../../lib/exportRows'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
@@ -269,6 +271,11 @@ export function BuildsPage() {
                       onClearAll={clearFilters}
                     />
                   </div>
+                  <ExportCsvButton
+                    filename="builds.csv"
+                    disabled={shownRows.length === 0}
+                    rows={() => buildRows(shownRows)}
+                  />
                   <Suspense fallback={null}>
                     <SavedViewsMenu
                       list="builds"

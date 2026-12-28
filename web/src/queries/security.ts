@@ -6,6 +6,7 @@
 // own to report on"), so this module has no notion of "acting as a
 // token" anywhere in it, same as queries/tokens.ts.
 
+import { currentBrowserPushEndpoint } from '../lib/clearUserStorage'
 import {
   queryOptions,
   useMutation,
@@ -63,8 +64,16 @@ export function useSession() {
 // session query itself: the caller's own username/expires_at are
 // unchanged by this call.
 export async function revokeOtherSessions(): Promise<void> {
+  // The server drops every other browser's push subscription but this one.
+  const endpoint = await currentBrowserPushEndpoint()
   const res = await fetch('/api/v1/auth/sessions/revoke-others', {
     method: 'POST',
+    ...(endpoint
+      ? {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ push_endpoint: endpoint }),
+        }
+      : {}),
   })
   if (!res.ok) {
     throw new ApiError(

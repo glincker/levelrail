@@ -201,7 +201,7 @@ func (db *DB) GetNode(ctx context.Context, id string) (*Node, error) {
 
 // ListNodes returns every node, ordered by name.
 func (db *DB) ListNodes(ctx context.Context) ([]Node, error) {
-	rows, err := db.QueryContext(ctx, nodeSelectColumns+` FROM nodes ORDER BY name`)
+	rows, err := db.reader().QueryContext(ctx, nodeSelectColumns+` FROM nodes ORDER BY name`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list nodes: %w", err)
 	}
@@ -350,7 +350,7 @@ func (db *DB) ListNodeStatusEventsBefore(ctx context.Context, nodeID string, bef
 	if beforeID <= 0 {
 		beforeID = math.MaxInt64
 	}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, node_id, from_status, to_status, created_at
 		FROM node_status_events WHERE node_id = ? AND id < ? ORDER BY id DESC LIMIT ?
 	`, nodeID, beforeID, limit)

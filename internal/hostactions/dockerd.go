@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/moby/moby/client"
 )
 
 // Docker daemon files and limits.
@@ -155,15 +157,20 @@ func checkDaemonFlags(ctx context.Context, h Host) error {
 	return nil
 }
 
-// dockerInfo asks the running daemon for one field.
-func dockerInfo(ctx context.Context, h Host, field string) (string, error) {
-	out, err := h.Run(ctx, binDocker, "info", "--format", "{{"+field+"}}")
+// DockerInfo implements Host through the Engine API on the local default socket.
+func (System) DockerInfo(ctx context.Context) (string, bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, cmdTimeout)
+	defer cancel()
+	cli, err := client.New()
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
-	// The command line tool can print warnings before the value.
-	lines := strings.Split(strings.TrimSpace(out), "\n")
-	return strings.TrimSpace(lines[len(lines)-1]), nil
+	defer func() { _ = cli.Close() }()
+	res, err := cli.Info(ctx, client.InfoOptions{})
+	if err != nil {
+		return "", false, err
+	}
+	return string(res.Info.Swarm.LocalNodeState), res.Info.LiveRestoreEnabled, nil
 }
 
 // PlanDocker merges the change into daemon.json and keeps every other key.
@@ -181,7 +188,7 @@ func PlanDocker(ctx context.Context, h Host, c DockerChange) (DockerPlan, error)
 	p := DockerPlan{Before: hideDaemonValues(before), before: before, Changed: []string{}}
 	if c.LiveRestore != nil && cfg["live-restore"] != *c.LiveRestore {
 		if *c.LiveRestore {
-			state, err := dockerInfo(ctx, h, ".Swarm.LocalNodeState")
+			state, _, err := h.DockerInfo(ctx)
 			if err != nil {
 				return p, refuse("Docker could not be asked about swarm mode: %v", err)
 			}
@@ -289,14 +296,16 @@ func reloadDocker(ctx context.Context, h Host) error {
 
 // waitLiveRestore proves the running daemon took the setting, since the reload signal always succeeds.
 func waitLiveRestore(ctx context.Context, h Host, want bool) error {
-	got := ""
+	got := "unknown"
 	for i := range reloadChecks {
 		if i > 0 {
 			time.Sleep(reloadCheckEvery)
 		}
-		var err error
-		if got, err = dockerInfo(ctx, h, ".LiveRestoreEnabled"); err == nil && got == strconv.FormatBool(want) {
-			return nil
+		if _, on, err := h.DockerInfo(ctx); err == nil {
+			if on == want {
+				return nil
+			}
+			got = strconv.FormatBool(on)
 		}
 	}
 	return refuse("docker still reports live-restore as %q", got)

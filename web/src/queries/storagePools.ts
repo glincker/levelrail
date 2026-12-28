@@ -16,7 +16,7 @@ export interface StoragePool {
 const path = (nodeId: string) =>
   `/api/v1/nodes/${encodeURIComponent(nodeId)}/storage-pools`
 
-export function useStoragePools(nodeId: string) {
+export function useStoragePools(nodeId: string, poll = true) {
   return useQuery({
     queryKey: ['storage-pools', nodeId],
     queryFn: ({ signal }) =>
@@ -24,7 +24,7 @@ export function useStoragePools(nodeId: string) {
         signal,
         fallbackMessage: 'list storage pools failed',
       }),
-    refetchInterval: 60_000,
+    refetchInterval: poll ? 60_000 : false,
     retry: false,
   })
 }

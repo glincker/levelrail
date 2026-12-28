@@ -53,5 +53,10 @@
     "forgetOnly": "Solo se borra el registro de la copia. La imagen sigue en el registro.",
     "deletes": "La copia se elimina del registro integrado.",
     "confirm": "Quitar"
-  }
+  },
+  "filterLabel": "Filtrar imágenes",
+  "allStates": "Todos los estados",
+  "keepSelected": "Conservar selección ({{count}})",
+  "select": "Seleccionar {{app}}",
+  "noMatch": "Ninguna imagen coincide con el filtro."
 }

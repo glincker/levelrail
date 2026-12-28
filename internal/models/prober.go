@@ -160,7 +160,7 @@ func (p *HTTPProber) getOllamaList(ctx context.Context, dial, path string) (olla
 	if resp.StatusCode != http.StatusOK {
 		return out, fmt.Errorf("models: ollama %s returned HTTP %d", path, resp.StatusCode)
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := netclient.DecodeJSON(resp.Body, &out); err != nil {
 		return out, fmt.Errorf("models: decode ollama %s: %w", path, err)
 	}
 	return out, nil

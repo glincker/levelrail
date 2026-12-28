@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithQueryI18n } from '../test/renderWithQuery'
 import { Route } from './approvals/index'
@@ -18,8 +18,13 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 const HOUR_MS = 3_600_000
 
 describe('approvals queue row', () => {
+  // The status filter lives in the URL, and there is no router here.
+  beforeEach(() => {
+    vi.spyOn(Route, 'useSearch').mockReturnValue({})
+  })
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   it('shows time left and how many approvals are in', async () => {
@@ -55,7 +60,7 @@ describe('approvals queue row', () => {
         <Page />
       </Suspense>,
     )
-    expect((await screen.findAllByText('in 5 hours')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('in 5h')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('1 of 2 approvals').length).toBeGreaterThan(0)
   })
 })

@@ -86,46 +86,48 @@ export function ResolverAnswers({
           title={t('resolvers.empty')}
         />
       ) : (
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">{t('resolvers.caption')}</caption>
-          <thead>
-            <tr className="text-xs text-muted-foreground">
-              <th scope="col" className="py-1 pr-3 font-medium">
-                {t('resolvers.resolver')}
-              </th>
-              <th scope="col" className="py-1 pr-3 font-medium">
-                {t('resolvers.answer')}
-              </th>
-              <th scope="col" className="py-1 font-medium">
-                {t('resolvers.match')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {resolvers.map((r) => {
-              const match = resolverMatch(r, expected)
-              const MatchIcon = MATCH_ICON[match]
-              return (
-                <tr key={r.name} className="border-t border-border">
-                  <th scope="row" className="py-1.5 pr-3 font-medium">
-                    {r.name}
-                  </th>
-                  <td className="py-1.5 pr-3 font-mono text-[13px] break-all">
-                    {r.addresses && r.addresses.length > 0
-                      ? r.addresses.join(', ')
-                      : (r.error ?? t('resolvers.noAnswer'))}
-                  </td>
-                  <td className={cn('py-1.5', MATCH_TONE[match])}>
-                    <span className="inline-flex items-center gap-1">
-                      <MatchIcon aria-hidden="true" className="size-5" />
-                      {t(`resolvers.${match}`)}
-                    </span>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">{t('resolvers.caption')}</caption>
+            <thead>
+              <tr className="text-xs text-muted-foreground">
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t('resolvers.resolver')}
+                </th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t('resolvers.answer')}
+                </th>
+                <th scope="col" className="py-1 font-medium">
+                  {t('resolvers.match')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {resolvers.map((r) => {
+                const match = resolverMatch(r, expected)
+                const MatchIcon = MATCH_ICON[match]
+                return (
+                  <tr key={r.name} className="border-t border-border">
+                    <th scope="row" className="py-1.5 pr-3 font-medium">
+                      {r.name}
+                    </th>
+                    <td className="py-1.5 pr-3 font-mono text-[13px] break-all">
+                      {r.addresses && r.addresses.length > 0
+                        ? r.addresses.join(', ')
+                        : (r.error ?? t('resolvers.noAnswer'))}
+                    </td>
+                    <td className={cn('py-1.5', MATCH_TONE[match])}>
+                      <span className="inline-flex items-center gap-1">
+                        <MatchIcon aria-hidden="true" className="size-5" />
+                        {t(`resolvers.${match}`)}
+                      </span>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )

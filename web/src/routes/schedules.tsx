@@ -4,21 +4,43 @@ import { useTranslation } from 'react-i18next'
 import { CalendarClockGlassIcon } from '@thesvg/ui-react'
 import { EmptyNextAction } from '@/components/EmptyNextAction'
 import { ImageJobsCard } from '@/components/jobs/ImageJobsCard'
-import { SchedulesTimeline } from '@/components/schedules/SchedulesTimeline'
+import {
+  SchedulesTimeline,
+  type SchedulesSearch,
+} from '@/components/schedules/SchedulesTimeline'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { useScheduleOverview } from '@/queries/schedules'
+import { useScheduleOverview, type ScheduleKind } from '@/queries/schedules'
 
 const CrowdedCard = lazy(() => import('@/components/schedules/CrowdedCard'))
 
+const KINDS: ScheduleKind[] = [
+  'backup',
+  'task',
+  'restart',
+  'deploy',
+  'sleep',
+  'wake',
+]
+
 export const Route = createFileRoute('/schedules')({
+  validateSearch: (search: Record<string, unknown>): SchedulesSearch => {
+    const kind = KINDS.find((v) => v === search.kind)
+    return {
+      ...(kind ? { kind } : {}),
+      ...(typeof search.q === 'string' && search.q ? { q: search.q } : {}),
+      ...(search.clashes === true ? { clashes: true } : {}),
+    }
+  },
   component: SchedulesPage,
 })
 
 function SchedulesPage() {
   const { t } = useTranslation('schedules')
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
   const { data, isPending, isError, refetch } = useScheduleOverview()
   return (
     <PageTemplate
@@ -47,7 +69,13 @@ function SchedulesPage() {
           action={<EmptyNextAction next="apps" />}
         />
       ) : (
-        <SchedulesTimeline data={data} />
+        <SchedulesTimeline
+          data={data}
+          initial={search}
+          onView={(view) => {
+            void navigate({ search: view, replace: true })
+          }}
+        />
       )}
       <ImageJobsCard />
     </PageTemplate>

@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-248 of 3601 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+251 of 3749 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 
@@ -10,7 +10,9 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 
 | Method | Path | Ability |
 | --- | --- | --- |
-| GET | `/api/v1/nodes/inventory` | AbilityRoot |
+| POST | `/api/v1/apps/{name}/action-links/inspect` | AbilityRead |
+| POST | `/api/v1/apps/{name}/action-links/mute/redeem` | AbilityWrite |
+| POST | `/api/v1/apps/{name}/action-links/rollback/redeem` | AbilityDeploy |
 | GET | `/api/v1/domains/dns/connect/return` | AbilityRoot |
 | GET | `/healthz` | Public |
 | GET | `/metrics` | AbilityRead |
@@ -28,5 +30,3 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 | GET | `/public/status.rss` | Public |
 | GET | `/s/{token}` | Public |
 | POST | `/oauth/token` | Public |
-| POST | `/s/{token}` | Public |
-| GET | `/.well-known/oauth-protected-resource/mcp` | Public |

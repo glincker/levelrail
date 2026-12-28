@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -77,6 +78,7 @@ export function PipelineOverviewTable({
   loadingMore: boolean
   onLoadMore: () => void
 }) {
+  const { t: tCommon } = useTranslation('common')
   const parentRef = useRef<HTMLDivElement>(null)
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -127,18 +129,25 @@ export function PipelineOverviewTable({
           })}
         </div>
       </div>
-      {hasMore ? (
-        <div className="flex justify-center">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <span className="text-xs text-muted-foreground">
+          {tCommon(hasMore ? 'loadMore.moreAvailable' : 'loadMore.allLoaded', {
+            count: rows.length,
+          })}
+        </span>
+        {hasMore ? (
           <Button
             variant="outline"
             size="sm"
             disabled={loadingMore}
             onClick={onLoadMore}
           >
-            {loadingMore ? 'Loading...' : 'Load more'}
+            {loadingMore
+              ? `${tCommon('loader.label')}...`
+              : tCommon('loadMore.button')}
           </Button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   )
 }

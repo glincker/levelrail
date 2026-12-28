@@ -26,12 +26,13 @@ describe('IncidentsPage export', () => {
   it('writes only the filtered incidents', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() =>
+      vi.fn((url: string) =>
         Promise.resolve(
-          Response.json([
-            row('1', 'Down', 'triggered'),
-            row('2', 'Fixed', 'resolved'),
-          ]),
+          Response.json(
+            url.endsWith('/provider-status')
+              ? { enabled: false, providers: [] }
+              : [row('1', 'Down', 'triggered'), row('2', 'Fixed', 'resolved')],
+          ),
         ),
       ),
     )

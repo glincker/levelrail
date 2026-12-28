@@ -30,6 +30,8 @@ func (rt *Router) searchProviders() []search.Provider {
 		funcProvider{search.KindDoc, docSearchDocs},
 		funcProvider{search.KindStaticSite, rt.staticSiteSearchDocs},
 		funcProvider{search.KindScheduledTask, rt.scheduledTaskSearchDocs},
+		funcProvider{search.KindToken, rt.tokenSearchDocs},
+		funcProvider{search.KindApproval, rt.approvalSearchDocs},
 		search.ActionsProvider{AppNames: rt.searchAppNames, DatabaseNames: rt.searchDatabaseNames, VolumeAppNames: rt.volumeAppNames},
 	}, rt.infraSearchProviders()...)
 }

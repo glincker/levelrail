@@ -12,12 +12,52 @@ import { RunList } from './RunList'
 const dayName = (day: string, options: Intl.DateTimeFormatOptions) =>
   formatDate(`${day}T12:00:00Z`, options)
 
-export function SchedulesTimeline({ data }: { data: ScheduleOverview }) {
+export interface SchedulesSearch {
+  kind?: ScheduleKind
+  q?: string
+  clashes?: boolean
+}
+
+export function SchedulesTimeline({
+  data,
+  initial,
+  onView,
+}: {
+  data: ScheduleOverview
+  initial?: SchedulesSearch
+  onView?: (view: SchedulesSearch) => void
+}) {
   const { t } = useTranslation('schedules')
-  const [kind, setKind] = useState<ScheduleKind | null>(null)
+  const [kind, setKindState] = useState<ScheduleKind | null>(
+    initial?.kind ?? null,
+  )
   const [picked, setPicked] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
-  const [clashesOnly, setClashesOnly] = useState(false)
+  const [query, setQueryState] = useState(initial?.q ?? '')
+  const [clashesOnly, setClashesState] = useState(initial?.clashes ?? false)
+  const report = (patch: {
+    kind?: ScheduleKind | null
+    q?: string
+    clashes?: boolean
+  }) => {
+    const next = { kind, q: query, clashes: clashesOnly, ...patch }
+    onView?.({
+      ...(next.kind ? { kind: next.kind } : {}),
+      ...(next.q ? { q: next.q } : {}),
+      ...(next.clashes ? { clashes: true } : {}),
+    })
+  }
+  const setKind = (v: ScheduleKind | null) => {
+    setKindState(v)
+    report({ kind: v })
+  }
+  const setQuery = (v: string) => {
+    setQueryState(v)
+    report({ q: v })
+  }
+  const setClashesOnly = (v: boolean) => {
+    setClashesState(v)
+    report({ clashes: v })
+  }
   const runs = useMemo(() => findRuns(data.items), [data.items])
   const kinds = [...new Set(data.items.map((i) => i.kind))].sort()
   // Clashes are found across all kinds, so filtering never hides a warning.
@@ -74,7 +114,7 @@ export function SchedulesTimeline({ data }: { data: ScheduleOverview }) {
           size="sm"
           variant={clashesOnly ? 'default' : 'outline'}
           aria-pressed={clashesOnly}
-          onClick={() => setClashesOnly((v) => !v)}
+          onClick={() => setClashesOnly(!clashesOnly)}
         >
           {t('clashesOnly')}
         </Button>

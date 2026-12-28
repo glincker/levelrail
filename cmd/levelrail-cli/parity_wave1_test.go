@@ -17,7 +17,13 @@ func TestRun_ParityWave1Verbs(t *testing.T) {
 		wantPath   string
 		wantBody   string
 	}{
+		{"summary node-profile", []string{"summary", "node-profile", "n1"}, http.MethodGet, "/api/v1/nodes/n1/profile", ""},
+		{"summary app-login-delete", []string{"summary", "app-login-delete", "db", "shop"}, http.MethodDelete, "/api/v1/databases/db/app-logins/shop", ""},
+		{"limits bootstrap-show", []string{"limits", "bootstrap-show"}, http.MethodGet, "/api/v1/bootstrap-scripts/limits", ""},
 		{"summary slo", []string{"summary", "slo"}, http.MethodGet, "/api/v1/slo/summary", ""},
+		{"summary overview", []string{"summary", "overview"}, http.MethodGet, "/api/v1/overview", ""},
+		{"summary client-capabilities", []string{"summary", "client-capabilities"}, http.MethodGet, "/api/v1/client-capabilities", ""},
+		{"summary csp-reports", []string{"summary", "csp-reports"}, http.MethodGet, "/api/v1/system/csp-reports", ""},
 		{"summary cloudflare", []string{"summary", "cloudflare"}, http.MethodGet, "/api/v1/cloudflare/inventory/summary", ""},
 		{"catalog fields", []string{"catalog", "fields", "app"}, http.MethodGet, "/api/v1/field-descriptors/app", ""},
 		{"limits set", []string{"limits", "team-set", "t1", "--set", "max_apps=5", "--set", "strict=true"}, http.MethodPut, "/api/v1/teams/t1/quota", `"max_apps":5`},

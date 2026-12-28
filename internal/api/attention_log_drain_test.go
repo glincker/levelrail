@@ -24,6 +24,7 @@ func TestLogDrainAttention_AppearsClearsAndStaysScoped(t *testing.T) {
 	f := newTeamFixture(t)
 	ctx := context.Background()
 	f.rt.runtimeSettings = runtimesettings.New(f.db, func(string) (string, bool) { return "", false })
+	disableAttentionCache(t, f.rt)
 	for _, app := range []string{appA, appB} {
 		drain := &store.LogDrain{Type: store.LogDrainHTTP, Target: "https://logs.example.com/in?token=sekret", Enabled: true}
 		if err := f.db.UpdateServiceLogDrain(ctx, app, drain); err != nil {

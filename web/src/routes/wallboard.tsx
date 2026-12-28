@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { TruncatedText } from '../components/ui/TruncatedText'
 import { useWallboard, type WallboardItem } from '../queries/wallboard'
 
 export const Route = createFileRoute('/wallboard')({
@@ -26,9 +27,7 @@ function Group({
                 : 'border-border'
             }`}
           >
-            <p className="truncate text-lg" title={i.name}>
-              {i.name}
-            </p>
+            <TruncatedText as="p" className="text-lg" text={i.name} />
             <p
               className={
                 GOOD.includes(i.state)

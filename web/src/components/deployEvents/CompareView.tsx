@@ -102,45 +102,47 @@ export function CompareView({ id, other }: { id: string; other: string }) {
         aria-label={t('compare.title')}
         className="rounded-xl border p-4"
       >
-        <table className="w-full text-sm">
-          <caption className="sr-only">{t('compare.title')}</caption>
-          <thead>
-            <tr className="text-left text-muted-foreground">
-              <th scope="col" className="pb-2 font-medium">
-                {t('compare.phase')}
-              </th>
-              <th scope="col" className="pb-2 font-medium">
-                {t('compare.deployA')}
-              </th>
-              <th scope="col" className="pb-2 font-medium">
-                {t('compare.deployB')}
-              </th>
-              <th scope="col" className="pb-2 font-medium">
-                {t('compare.delta')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {c.phases.map((p) => (
-              <tr key={p.phase} className="border-t">
-                <th scope="row" className="py-1.5 text-left font-normal">
-                  {t(`phases.${p.phase}` as 'phases.build', {
-                    defaultValue: p.phase,
-                  })}
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <caption className="sr-only">{t('compare.title')}</caption>
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th scope="col" className="pb-2 font-medium">
+                  {t('compare.phase')}
                 </th>
-                <td className="py-1.5 tabular-nums">
-                  {p.a_ms === undefined ? '-' : formatMs(p.a_ms)}
-                </td>
-                <td className="py-1.5 tabular-nums">
-                  {p.b_ms === undefined ? '-' : formatMs(p.b_ms)}
-                </td>
-                <td className="py-1.5 tabular-nums">
-                  <Delta d={p} />
-                </td>
+                <th scope="col" className="pb-2 font-medium">
+                  {t('compare.deployA')}
+                </th>
+                <th scope="col" className="pb-2 font-medium">
+                  {t('compare.deployB')}
+                </th>
+                <th scope="col" className="pb-2 font-medium">
+                  {t('compare.delta')}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {c.phases.map((p) => (
+                <tr key={p.phase} className="border-t">
+                  <th scope="row" className="py-1.5 text-left font-normal">
+                    {t(`phases.${p.phase}` as 'phases.build', {
+                      defaultValue: p.phase,
+                    })}
+                  </th>
+                  <td className="py-1.5 tabular-nums">
+                    {p.a_ms === undefined ? '-' : formatMs(p.a_ms)}
+                  </td>
+                  <td className="py-1.5 tabular-nums">
+                    {p.b_ms === undefined ? '-' : formatMs(p.b_ms)}
+                  </td>
+                  <td className="py-1.5 tabular-nums">
+                    <Delta d={p} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <div className="mt-3 flex flex-col gap-2">
           <CodeChips label={t('compare.onlyHere')} codes={c.only_a} />
           <CodeChips label={t('compare.onlyThere')} codes={c.only_b} />

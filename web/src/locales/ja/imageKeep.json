@@ -53,5 +53,10 @@
     "forgetOnly": "記録のみ削除します。イメージはレジストリに残ります。",
     "deletes": "内蔵レジストリからコピーを削除します。",
     "confirm": "削除"
-  }
+  },
+  "filterLabel": "イメージを絞り込む",
+  "allStates": "すべての状態",
+  "keepSelected": "選択分を保持 ({{count}})",
+  "select": "{{app}} を選択",
+  "noMatch": "条件に一致するイメージはありません。"
 }

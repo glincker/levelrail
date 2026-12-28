@@ -11,4 +11,5 @@ func (rt *Router) registerMobileRoutes(mux *http.ServeMux) {
 	// Read tier so a device owner (or the phone itself) can revoke; root or owner is checked inside.
 	mux.HandleFunc("DELETE /api/v1/mobile/devices/{id}", rt.requireAbility(AbilityRead, rt.handleRevokeMobileDevice))
 	mux.HandleFunc("GET /api/v1/mobile/overview", rt.requireAbility(AbilityRead, rt.handleMobileOverview))
+	mux.HandleFunc("GET /api/v1/overview", rt.requireAbility(AbilityRead, rt.handleClientOverview))
 }

@@ -969,6 +969,10 @@
       "currentRequired": "La contraseña actual es obligatoria",
       "descChange": "Cambiar tu contraseña cierra todas las demás sesiones activas de esta cuenta. Este navegador sigue con la sesión iniciada.",
       "descSet": "Esta cuenta actualmente inicia sesión solo mediante OAuth. Definir una contraseña agrega una segunda forma de iniciar sesión.",
+      "tokensBody": "Estos tokens de API y de dispositivo siguen funcionando tras cambiar la contraseña. Revoca los que no reconozcas o no necesites.",
+      "tokensRevoke": "Revocar todos",
+      "tokensKeep": "Conservarlos",
+      "tokensRevoked": "Tokens revocados",
       "mismatch": "Las contraseñas no coinciden",
       "new": "Contraseña nueva",
       "rules": {

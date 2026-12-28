@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useOnScreen } from '../../hooks/useOnScreen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatBytes } from '@/lib/format'
@@ -7,12 +8,13 @@ import { useScrubPool, useStoragePools } from '../../queries/storagePools'
 // ZFS and Btrfs pools of one server; hidden when there are none.
 export function PoolCard({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t } = useTranslation('storagePools')
-  const { data } = useStoragePools(nodeId)
+  const [ref, onScreen] = useOnScreen()
+  const { data } = useStoragePools(nodeId, onScreen)
   const scrub = useScrubPool(nodeId)
   if (!data || data.pools.length === 0) return null
 
   return (
-    <section className="rounded-lg border border-border p-4">
+    <section ref={ref} className="rounded-lg border border-border p-4">
       <h3 className="text-sm font-medium">{t('title')}</h3>
       <ul className="mt-3 divide-y divide-border">
         {data.pools.map((p) => (

@@ -13,6 +13,7 @@ import { BrandTile } from '../../BrandLogoBadge'
 import { hostBrand } from '../../../lib/repoImport'
 import type { PreviewLanguage, RepoPreview } from '../../../queries/repoPreview'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { formatNumber } from '@/lib/formatDate'
 
 const SEGMENT_FILL = [
   'fill-sky-500',
@@ -150,14 +151,14 @@ export function RepoPreviewCard({
       <ul className="flex flex-wrap gap-2 text-xs text-muted-foreground">
         {preview.stars !== undefined ? (
           <Chip icon={<StarGlassIcon aria-hidden="true" className="size-5" />}>
-            {preview.stars.toLocaleString(i18n.language)}
+            {formatNumber(preview.stars)}
           </Chip>
         ) : null}
         {preview.forks !== undefined ? (
           <Chip
             icon={<GitForkGlassIcon aria-hidden="true" className="size-5" />}
           >
-            {preview.forks.toLocaleString(i18n.language)}
+            {formatNumber(preview.forks)}
           </Chip>
         ) : null}
         {branch !== '' ? (

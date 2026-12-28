@@ -20,7 +20,7 @@ import {
 } from '../lib/timeRange'
 import type { DatabaseLogsSearch } from '../lib/observabilitySearch'
 import { TimeRangeControls } from './TimeRangeControls'
-import { formatTime } from '@/lib/formatDate'
+import { formatNumber, formatTime } from '@/lib/formatDate'
 
 // Historical log search over GET /api/v1/databases/{name}/logs
 // (internal/api/database_logs.go): the database-kind counterpart to
@@ -190,11 +190,11 @@ export function DatabaseLogSearchPanel({
             <p className="mb-1.5 px-1 text-xs text-muted-foreground">
               {debouncedQuery
                 ? t('databaseLogs.matching', {
-                    total: entries.length.toLocaleString(),
+                    total: formatNumber(entries.length),
                     query: debouncedQuery,
                   })
                 : t('databaseLogs.entries', {
-                    total: entries.length.toLocaleString(),
+                    total: formatNumber(entries.length),
                   })}
             </p>
             <div

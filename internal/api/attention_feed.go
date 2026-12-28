@@ -41,8 +41,31 @@ func (rt *Router) handleAttentionFeed(w http.ResponseWriter, r *http.Request) {
 // attentionSource reads one kind of attention item; it must not depend on another source having run.
 type attentionSource func(r *http.Request) []attention.Item
 
-// attentionFeedItems gathers every store-backed attention source for the caller.
+// attentionFeedItems returns the caller's items, reused per caller scope for a few seconds.
+// Silences are applied on every call, so a new one takes effect at once.
 func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
+	compute := func() []attention.Item { return rt.computeAttentionItems(r, abilities, now) }
+	var items []attention.Item
+	ttl := rt.attentionCacheTTL(r.Context())
+	var scope [32]byte
+	cacheable := false
+	if ttl > 0 {
+		scope, cacheable = rt.attentionScopeKey(r, abilities)
+	}
+	if cacheable {
+		items = cachedAttention(r, attentionCacheKey{router: rt, scope: scope}, ttl, compute)
+	} else {
+		items = compute()
+	}
+	var silences []store.Silence
+	if rt.attentionPresence(r.Context()).any("silences") {
+		silences = rt.activeSilences(r.Context(), now)
+	}
+	return withoutSilenced(items, silences, now)
+}
+
+// computeAttentionItems gathers every store-backed attention source for the caller.
+func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
 	has := rt.attentionPresence(r.Context())
 	sources := []attentionSource{
 		func(r *http.Request) []attention.Item { return rt.tokenAttentionItems(r, abilities, now) },
@@ -149,12 +172,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.diskUnusedAttentionItems(r, abilities, now) },
 	}
 	limit := rt.bulkLimit(r.Context(), runtimesettings.KeyDashboardCloudConcurrency)
-	items := gatherAttention(r, limit, sources)
-	var silences []store.Silence
-	if has.any("silences") {
-		silences = rt.activeSilences(r.Context(), now)
-	}
-	return withoutSilenced(items, silences, now)
+	return gatherAttention(r, limit, sources)
 }
 
 // attentionPresence says which feature tables hold rows. An unknown table or a failed probe counts as present.

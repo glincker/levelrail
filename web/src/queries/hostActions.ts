@@ -3,6 +3,8 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { postJSON } from './envProtection'
 
 const BASE = '/api/v1/system/host-actions'
+// Short, so an unconfirmed SSH change is seen before it rolls back.
+const SSH_CONFIRM_POLL_MS = 5_000
 
 export const HOST_ACTIONS_STEP_UP = {
   action: 'manage',
@@ -76,7 +78,8 @@ export function hostActionsQueryOptions() {
       }
       return (await res.json()) as HostActionsStatus
     },
-    refetchInterval: (q) => (q.state.data?.ssh.pending_confirm ? 5000 : false),
+    refetchInterval: (q) =>
+      q.state.data?.ssh.pending_confirm ? SSH_CONFIRM_POLL_MS : false,
   })
 }
 

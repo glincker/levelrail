@@ -287,7 +287,6 @@ POST /api/v1/system/images/integrity
 POST /api/v1/system/integrity/check
 POST /api/v1/system/private-access/revert
 POST /api/v1/system/proxy-integration/install
-POST /api/v1/system/proxy-integration/setup
 POST /api/v1/system/proxy-integration/verify
 POST /api/v1/system/resilience/snapshot
 POST /api/v1/system/secrets/rebind
@@ -423,7 +422,6 @@ PUT /api/v1/settings/google-cloud-dns
 PUT /api/v1/settings/heartbeat
 PUT /api/v1/settings/ingress/dns01
 PUT /api/v1/settings/observability
-PUT /api/v1/settings/proxy-integration
 PUT /api/v1/settings/registry
 PUT /api/v1/settings/route53-dns
 PUT /api/v1/settings/runtime/{key}

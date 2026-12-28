@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "{{loaded}} von {{total}} angezeigt",
-    "button": "Mehr laden"
+    "button": "Mehr laden",
+    "allLoaded": "{{count}} Zeilen, alle geladen",
+    "moreAvailable": "{{count}} geladen, weitere verfügbar"
   },
   "appsList": {
     "quick": {
@@ -782,7 +784,8 @@
       "more_other": "+{{count}} weitere",
       "region": "Hinweise",
       "details": "Details",
-      "detailsOf": "Details: {{title}}"
+      "detailsOf": "Details: {{title}}",
+      "stale": "Live-Aktualisierungen sind aus. Zuletzt vor {{n}} s aktualisiert."
     },
     "notifications": {
       "markAllRead": "Alle als gelesen markieren",

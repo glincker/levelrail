@@ -56,9 +56,13 @@ func toComposeMoveResource(m store.ComposeMove) composeMoveResource {
 
 // Root tier like the single app move: it copies volume data between servers.
 func (rt *Router) registerComposeMoveRoutes(mux *http.ServeMux) {
+	// Progress of the latest stack move.
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/move", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleGetComposeMove))
+	// Previews moving a stack to another node.
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/move/preview", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handlePreviewComposeMove))
+	// Moves a stack to another node in the background.
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose/move", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleStartComposeMove))
+	// Stops a running stack move and reverts it.
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/compose/move", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCancelComposeMove))
 }
 

@@ -69,7 +69,9 @@
     "pipeline": "Pipelines",
     "monitor": "Monitores de disponibilidad",
     "alert-rule": "Reglas de alerta",
-    "incident": "Incidentes"
+    "incident": "Incidentes",
+    "token": "Tokens",
+    "approval": "Aprobaciones"
   },
   "showAll": "Mostrar los {{count}}",
   "loading": "Buscando...",

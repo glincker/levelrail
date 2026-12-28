@@ -46,6 +46,8 @@ var explainTable = buildExplainTable()
 func buildExplainTable() map[string]Explanation {
 	list := []Explanation{
 		// Runtime
+		ex("data_dir_access", "Other users on this host can get into the data directory.", "It holds the database and keys, so only the service account should read it.",
+			"Press Re-check on this check after removing access for other users. From a terminal, chmod o-rwx on the data directory does it.", "", KindManual),
 		ex("docker", "The container engine is not answering.", "Nothing can build, deploy or restart until it answers.",
 			"Start the engine on the host, then press Re-check on this check. From a terminal, systemctl start docker works on most Linux hosts.", "", KindManual),
 		ex("backup_retention", "Some scheduled backups are kept forever.", "Old backups pile up until the destination or disk fills.",

@@ -9,10 +9,11 @@ import {
   useServerAccounts,
   type AccountAction,
 } from '../../queries/serverAccounts'
+import { formatDate, formatTime } from '@/lib/formatDate'
 
 // Logins and SSH keys of the server; removals revert unless confirmed.
 export function ServerAccounts({ nodeId }: Readonly<{ nodeId: string }>) {
-  const { t, i18n } = useTranslation('serverAccounts')
+  const { t } = useTranslation('serverAccounts')
   const { data } = useServerAccounts(nodeId)
   const act = useAccountAction(nodeId)
   const [ask, setAsk] = useState<AccountAction | null>(null)
@@ -29,8 +30,7 @@ export function ServerAccounts({ nodeId }: Readonly<{ nodeId: string }>) {
     void stepUp.run(async () => {
       await act.mutateAsync(action)
     })
-  const date = (v?: string) =>
-    v ? new Date(v).toLocaleDateString(i18n.language) : ''
+  const date = (v?: string) => (v ? formatDate(v) : '')
 
   return (
     <section className="space-y-3 rounded-lg border border-border p-4">
@@ -44,7 +44,7 @@ export function ServerAccounts({ nodeId }: Readonly<{ nodeId: string }>) {
           <span className="flex-1">
             {t('pending', {
               name: p.username,
-              time: new Date(p.deadline).toLocaleTimeString(i18n.language),
+              time: formatTime(p.deadline),
             })}
           </span>
           <Button

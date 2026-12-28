@@ -1,3 +1,4 @@
+import { BulkDecide } from '../../components/approvals/BulkDecide'
 import { ApprovalRemoves } from '../../components/apps/ApprovalRemoves'
 import { PromoteVulnNotice } from '../../components/PromoteVulnNotice'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -45,7 +46,8 @@ import type { DeployApprovalResource } from '../../types/deployApproval'
 import { ApiError } from '../../lib/apiError'
 import { canDecideApproval } from '../../lib/deployApprovalStatus'
 import { formatDateTime } from '@/lib/formatDate'
-import { formatRelativeTime } from '@/lib/relativeTime'
+import { RelativeTime } from '@/components/kit/RelativeTime'
+import { downloadCsv } from '@/lib/csvExport'
 
 // Cross-app operational queue for the two-person approval gate on a
 // deploy/promote into a protected environment (internal/api/
@@ -56,13 +58,6 @@ import { formatRelativeTime } from '@/lib/relativeTime'
 // scoped to one app's own detail page; this is the place to see every
 // pending request across every app at once, and to act on decided
 // history via the status filter.
-export const Route = createFileRoute('/approvals/')({
-  loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(deployApprovalListQueryOptions('pending')),
-  component: DeployApprovalsPage,
-  pendingComponent: DeployApprovalsPending,
-})
-
 const STATUS_FILTER_VALUES = [
   'pending',
   'all',
@@ -71,6 +66,22 @@ const STATUS_FILTER_VALUES = [
   'rejected',
   'expired',
 ] as const
+
+type StatusValue = (typeof STATUS_FILTER_VALUES)[number]
+
+export const Route = createFileRoute('/approvals/')({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { status?: StatusValue } => {
+    const status = STATUS_FILTER_VALUES.find((v) => v === search.status)
+    return status && status !== 'pending' ? { status } : {}
+  },
+  loaderDeps: ({ search }) => ({ status: search.status ?? 'pending' }),
+  loader: ({ context: { queryClient }, deps }) =>
+    queryClient.ensureQueryData(deployApprovalListQueryOptions(deps.status)),
+  component: DeployApprovalsPage,
+  pendingComponent: DeployApprovalsPending,
+})
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -179,7 +190,7 @@ function approvalColumns(
           <ApprovalDecisionNote approval={a} />
           {a.status === 'pending' ? (
             <span className="text-xs text-muted-foreground">
-              {formatRelativeTime(a.expires_at)}
+              <RelativeTime at={a.expires_at} live />
             </span>
           ) : null}
           {a.status === 'pending' && (a.approvals_required ?? 0) > 1 ? (
@@ -225,7 +236,17 @@ function DeployApprovalsPage() {
     value,
     label: t(`deployApprovalStatus.${value}`),
   }))
-  const [status, setStatus] = useState('pending')
+  const status = Route.useSearch().status ?? 'pending'
+  const navigate = Route.useNavigate()
+  function setStatus(value: string) {
+    setSelected(new Set())
+    const next = STATUS_FILTER_VALUES.find((v) => v === value)
+    void navigate({
+      search: next && next !== 'pending' ? { status: next } : {},
+      replace: true,
+    })
+  }
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const { data: approvals } = useDeployApprovals(status)
   const approve = useApproveDeployApproval()
   const reject = useRejectDeployApproval()
@@ -285,6 +306,30 @@ function DeployApprovalsPage() {
     })
   }
 
+  function exportCsv() {
+    const header = (
+      [
+        'service',
+        'action',
+        'image',
+        'status',
+        'requestedBy',
+        'created',
+      ] as const
+    ).map((c) => tQueue(`queue.columns.${c}`))
+    downloadCsv(`approvals-${status}.csv`, [
+      header,
+      ...approvals.map((a) => [
+        a.service_name,
+        tQueue(`queue.action.${a.action}`),
+        a.image,
+        t(`deployApprovalStatus.${a.status}`),
+        a.requested_by_name,
+        formatDate(a.created_at),
+      ]),
+    ])
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -297,6 +342,17 @@ function DeployApprovalsPage() {
             description={tQueue('queue.description')}
           />
         </div>
+        {approvals.length > 0 ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-auto"
+            onClick={exportCsv}
+          >
+            {tQueue('queue.exportCsv')}
+          </Button>
+        ) : null}
         <Select value={status} onValueChange={(v) => setStatus(v ?? 'pending')}>
           <SelectTrigger className="w-40">
             <SelectValue />
@@ -312,6 +368,15 @@ function DeployApprovalsPage() {
       </div>
 
       <ApprovalPrompt />
+
+      <BulkDecide
+        rows={approvals.filter(
+          (a) => selected.has(a.id) && canDecideApproval(a.status),
+        )}
+        onClear={() => {
+          setSelected(new Set())
+        }}
+      />
 
       {approvals.length === 0 ? (
         status === 'pending' ? (
@@ -342,6 +407,24 @@ function DeployApprovalsPage() {
           columns={approvalColumns(tQueue)}
           getRowId={(a) => a.id}
           ariaLabel={t('tableLabels.approvals')}
+          leading={{
+            cell: (a) =>
+              canDecideApproval(a.status) ? (
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  aria-label={tQueue('bulk.select', { app: a.service_name })}
+                  checked={selected.has(a.id)}
+                  onChange={(e) => {
+                    const next = new Set(selected)
+                    if (e.target.checked) next.add(a.id)
+                    else next.delete(a.id)
+                    setSelected(next)
+                  }}
+                />
+              ) : null,
+            width: 'w-8',
+          }}
           renderActions={(a) =>
             canDecideApproval(a.status) ? (
               <div className="flex justify-end gap-2">

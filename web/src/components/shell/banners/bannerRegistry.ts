@@ -28,6 +28,7 @@ export const BANNERS = {
   maintenanceActive: { tier: 'warning', dismissible: false },
   domainMaintenance: { tier: 'warning', dismissible: false },
   vacation: { tier: 'warning', dismissible: false },
+  staleData: { tier: 'warning', dismissible: false },
   maintenanceUpcoming: { tier: 'info', dismissible: true },
   twoFactor: { tier: 'info', dismissible: true },
   resolvedLogins: { tier: 'info', dismissible: false },

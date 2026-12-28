@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/authengine"
 )
 
 // deviceAuthTTL is how long a device/user code pair stays valid before
@@ -69,6 +71,24 @@ type deviceStartRequest struct {
 	// so the web approval UI can show "log in from macbook-pro" instead
 	// of an opaque code; never trusted for anything security-relevant.
 	ClientName string `json:"client_name"`
+	// Profile optionally asks for less than the approver holds: "read" or "deploy" (read plus deploy).
+	Profile string `json:"profile,omitempty"`
+}
+
+// deviceProfiles maps a requested profile to its abilities; nil asks for everything.
+var deviceProfiles = map[string][]string{
+	"":       nil,
+	"read":   {AbilityRead},
+	"deploy": {AbilityRead, AbilityDeploy},
+}
+
+// narrowDeviceAbilities intersects what the approver may grant with what was requested.
+// A request for every engine ability is not a narrow one and keeps grant as is.
+func narrowDeviceAbilities(grant, requested []string) []string {
+	if len(requested) == 0 || len(requested) >= len(authengine.EngineAbilities()) {
+		return grant
+	}
+	return slices.DeleteFunc(slices.Clone(requested), func(a string) bool { return !hasAbility(grant, a) })
 }
 
 type deviceStartResponse struct {
@@ -93,6 +113,10 @@ func (rt *Router) handleDeviceAuthStart(w http.ResponseWriter, r *http.Request) 
 
 	var req deviceStartRequest
 	if !decodeReq(w, r, &req) {
+		return
+	}
+	if _, ok := deviceProfiles[req.Profile]; !ok {
+		writeError(w, http.StatusBadRequest, "profile must be read or deploy")
 		return
 	}
 
@@ -138,7 +162,7 @@ type deviceAuthRequestResource struct {
 	// IPMismatch is true when the requesting IP differs from the IP this
 	// listing session came from, a hint the login may not be the operator's own.
 	IPMismatch bool `json:"ip_mismatch"`
-	// Abilities is what approving would grant: the viewer's own abilities, never silently root.
+	// Abilities is what approving would grant: the viewer's own, cut to the requested profile.
 	Abilities []string `json:"abilities"`
 }
 

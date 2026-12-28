@@ -5,7 +5,7 @@
 // session cookie, exactly like every other settings page's own queries.
 
 import { Summary } from '@/components/ui/summary'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import { pathParamNames } from '@/lib/apiExplorerPath'
@@ -81,8 +81,22 @@ async function sendTryItRequest(
   }
 }
 
-export function ApiExplorerRoute({ route }: { route: OpenAPIRoute }) {
-  const [open, setOpen] = useState(false)
+export function ApiExplorerRoute({
+  route,
+  initialOpen = false,
+  onToggle,
+}: {
+  route: OpenAPIRoute
+  initialOpen?: boolean
+  onToggle?: (open: boolean) => void
+}) {
+  const [open, setOpen] = useState(initialOpen)
+  // A route opened by a link is scrolled to once.
+  const [linked] = useState(initialOpen)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (linked) rootRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [linked])
   const paramNames = useMemo(() => pathParamNames(route.path), [route.path])
   const [paramValues, setParamValues] = useState<Record<string, string>>({})
   const [requestBody, setRequestBody] = useState(
@@ -115,135 +129,143 @@ export function ApiExplorerRoute({ route }: { route: OpenAPIRoute }) {
   }
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
-      <CollapsibleTrigger className="flex items-center gap-3 px-3 py-2.5">
-        <Badge
-          variant={methodBadgeVariant[route.method] ?? 'default'}
-          className="w-16 shrink-0 justify-center font-mono"
-        >
-          {route.method}
-        </Badge>
-        <TruncatedText
-          as="code"
-          text={route.path}
-          className="min-w-0 flex-1 truncate text-left text-sm"
-        />
-        <Badge variant="outline" className="shrink-0 font-mono text-xs">
-          {route.ability}
-        </Badge>
-        <ChevronDownGlassIcon
-          className={cn(
-            'size-5 shrink-0 text-muted-foreground transition-transform',
-            open && 'rotate-180',
-          )}
-        />
-      </CollapsibleTrigger>
-      <CollapsiblePanel>
-        <div className="space-y-4 border-t border-border px-3 py-3">
-          <p className="text-sm text-muted-foreground">
-            {route.description || (
-              <span className="italic">
-                No description generated for this route yet.
-              </span>
+    <div ref={rootRef}>
+      <Collapsible
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next)
+          onToggle?.(next)
+        }}
+      >
+        <CollapsibleTrigger className="flex items-center gap-3 px-3 py-2.5">
+          <Badge
+            variant={methodBadgeVariant[route.method] ?? 'default'}
+            className="w-16 shrink-0 justify-center font-mono"
+          >
+            {route.method}
+          </Badge>
+          <TruncatedText
+            as="code"
+            text={route.path}
+            className="min-w-0 flex-1 truncate text-left text-sm"
+          />
+          <Badge variant="outline" className="shrink-0 font-mono text-xs">
+            {route.ability}
+          </Badge>
+          <ChevronDownGlassIcon
+            className={cn(
+              'size-5 shrink-0 text-muted-foreground transition-transform',
+              open && 'rotate-180',
             )}
-          </p>
-
-          {paramNames.length > 0 && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {paramNames.map((name) => (
-                <div key={name} className="space-y-1">
-                  <Label htmlFor={`${route.method}-${route.path}-${name}`}>
-                    {name}
-                  </Label>
-                  <Input
-                    id={`${route.method}-${route.path}-${name}`}
-                    value={paramValues[name] ?? ''}
-                    onChange={(e) =>
-                      setParamValues((prev) => ({
-                        ...prev,
-                        [name]: e.target.value,
-                      }))
-                    }
-                    placeholder={name}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {bodyMethods.has(route.method) && (
-            <div className="space-y-1">
-              <Label>Request body (JSON)</Label>
-              <Textarea
-                value={requestBody}
-                onChange={(e) => setRequestBody(e.target.value)}
-                rows={6}
-                className="font-mono text-xs"
-                placeholder="{}"
-              />
-            </div>
-          )}
-
-          {route.responseBody !== undefined && (
-            <details className="text-xs text-muted-foreground">
-              <Summary className="select-none">Example response</Summary>
-              <CodeBlock
-                className="mt-1"
-                code={JSON.stringify(route.responseBody, null, 2)}
-                language="json"
-              />
-            </details>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => void handleTryIt()}
-              disabled={sending || missingParams}
-            >
-              {sending ? 'Sending…' : 'Try it'}
-            </Button>
-            <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-              {route.method} {resolvedPath}
-            </code>
-          </div>
-          {isMutating && (
-            <p className="text-xs text-tone-warning">
-              This sends a real {route.method} request to this instance, not a
-              simulation.
+          />
+        </CollapsibleTrigger>
+        <CollapsiblePanel>
+          <div className="space-y-4 border-t border-border px-3 py-3">
+            <p className="text-sm text-muted-foreground">
+              {route.description || (
+                <span className="italic">
+                  No description generated for this route yet.
+                </span>
+              )}
             </p>
-          )}
 
-          {!missingParams && (
-            <details className="text-xs text-muted-foreground">
-              <Summary className="select-none">curl</Summary>
-              <CodeBlock
-                className="mt-1"
-                language="shell"
-                wrap
-                code={curlForRequest(
-                  route.method,
-                  `${base}${resolvedPath}`,
-                  bodyMethods.has(route.method) ? requestBody : undefined,
-                )}
-              />
-            </details>
-          )}
+            {paramNames.length > 0 && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {paramNames.map((name) => (
+                  <div key={name} className="space-y-1">
+                    <Label htmlFor={`${route.method}-${route.path}-${name}`}>
+                      {name}
+                    </Label>
+                    <Input
+                      id={`${route.method}-${route.path}-${name}`}
+                      value={paramValues[name] ?? ''}
+                      onChange={(e) =>
+                        setParamValues((prev) => ({
+                          ...prev,
+                          [name]: e.target.value,
+                        }))
+                      }
+                      placeholder={name}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
 
-          {result && (
-            <div className="space-y-1">
-              <Badge variant={result.ok ? 'success' : 'destructive'}>
-                {result.status || 'network error'} ·{' '}
-                {Math.round(result.durationMs)}ms
-              </Badge>
-              <CodeBlock
-                code={result.body}
-                language={/^\s*[[{]/.test(result.body) ? 'json' : undefined}
-              />
+            {bodyMethods.has(route.method) && (
+              <div className="space-y-1">
+                <Label>Request body (JSON)</Label>
+                <Textarea
+                  value={requestBody}
+                  onChange={(e) => setRequestBody(e.target.value)}
+                  rows={6}
+                  className="font-mono text-xs"
+                  placeholder="{}"
+                />
+              </div>
+            )}
+
+            {route.responseBody !== undefined && (
+              <details className="text-xs text-muted-foreground">
+                <Summary className="select-none">Example response</Summary>
+                <CodeBlock
+                  className="mt-1"
+                  code={JSON.stringify(route.responseBody, null, 2)}
+                  language="json"
+                />
+              </details>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                onClick={() => void handleTryIt()}
+                disabled={sending || missingParams}
+              >
+                {sending ? 'Sending…' : 'Try it'}
+              </Button>
+              <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                {route.method} {resolvedPath}
+              </code>
             </div>
-          )}
-        </div>
-      </CollapsiblePanel>
-    </Collapsible>
+            {isMutating && (
+              <p className="text-xs text-tone-warning">
+                This sends a real {route.method} request to this instance, not a
+                simulation.
+              </p>
+            )}
+
+            {!missingParams && (
+              <details className="text-xs text-muted-foreground">
+                <Summary className="select-none">curl</Summary>
+                <CodeBlock
+                  className="mt-1"
+                  language="shell"
+                  wrap
+                  code={curlForRequest(
+                    route.method,
+                    `${base}${resolvedPath}`,
+                    bodyMethods.has(route.method) ? requestBody : undefined,
+                  )}
+                />
+              </details>
+            )}
+
+            {result && (
+              <div className="space-y-1">
+                <Badge variant={result.ok ? 'success' : 'destructive'}>
+                  {result.status || 'network error'} ·{' '}
+                  {Math.round(result.durationMs)}ms
+                </Badge>
+                <CodeBlock
+                  code={result.body}
+                  language={/^\s*[[{]/.test(result.body) ? 'json' : undefined}
+                />
+              </div>
+            )}
+          </div>
+        </CollapsiblePanel>
+      </Collapsible>
+    </div>
   )
 }

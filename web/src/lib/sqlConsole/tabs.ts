@@ -119,6 +119,16 @@ export function tabsReducer(state: TabsState, action: TabsAction): TabsState {
   }
 }
 
+const SECRET_SQL =
+  /\bpassword\b|\bidentified\s+(by|with)\b|\b[a-z][a-z0-9+.-]*:\/\/[^\s'"/:@]*:[^\s'"/@]+@/i
+
+// Statements carrying a credential stay in memory only.
+function withoutSecrets(tab: ConsoleTab): ConsoleTab {
+  return SECRET_SQL.test(tab.sql) || SECRET_SQL.test(tab.savedSql)
+    ? { ...tab, sql: '', savedSql: '' }
+    : tab
+}
+
 const storageKey = (database: string) => `lr.sqlConsole.tabs.${database}`
 
 function isTab(v: unknown): v is ConsoleTab {
@@ -179,7 +189,10 @@ export function saveTabs(database: string, state: TabsState): void {
   try {
     window.localStorage.setItem(
       storageKey(database),
-      JSON.stringify({ tabs: state.tabs, activeId: state.activeId }),
+      JSON.stringify({
+        tabs: state.tabs.map(withoutSecrets),
+        activeId: state.activeId,
+      }),
     )
   } catch {
     // Private mode or quota: tabs just do not persist.

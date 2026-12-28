@@ -190,29 +190,31 @@ function SetupCard({
         />
       ) : null}
       {setup.mode === 'manual' && setup.records.length > 0 ? (
-        <table className="w-full table-fixed text-left text-sm">
-          <caption className="sr-only">{t('domains.recordsLabel')}</caption>
-          <thead className="text-xs text-muted-foreground">
-            <tr>
-              <th className="pr-3 font-normal">{t('domains.type')}</th>
-              <th className="pr-3 font-normal">{t('domains.host')}</th>
-              <th className="font-normal">{t('domains.value')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {setup.records.map((r) => (
-              <tr key={`${r.type}-${r.name}-${r.value}`}>
-                <td className="pr-3 font-mono text-xs">{r.type}</td>
-                <td className="pr-3">
-                  <CopyCell value={r.name} label={t('domains.copyHost')} />
-                </td>
-                <td>
-                  <CopyCell value={r.value} label={t('domains.copyValue')} />
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full table-fixed text-left text-sm">
+            <caption className="sr-only">{t('domains.recordsLabel')}</caption>
+            <thead className="text-xs text-muted-foreground">
+              <tr>
+                <th className="pr-3 font-normal">{t('domains.type')}</th>
+                <th className="pr-3 font-normal">{t('domains.host')}</th>
+                <th className="font-normal">{t('domains.value')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {setup.records.map((r) => (
+                <tr key={`${r.type}-${r.name}-${r.value}`}>
+                  <td className="pr-3 font-mono text-xs">{r.type}</td>
+                  <td className="pr-3">
+                    <CopyCell value={r.name} label={t('domains.copyHost')} />
+                  </td>
+                  <td>
+                    <CopyCell value={r.value} label={t('domains.copyValue')} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
       {status.data?.diagnosis?.length ? (
         <Suspense fallback={null}>

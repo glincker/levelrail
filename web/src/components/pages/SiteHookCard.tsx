@@ -11,6 +11,7 @@ import {
 } from '../../queries/pagesHook'
 import { formatDate } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 /** Secret redeploy URL of a git-connected site. The URL is held in state only, never refetched. */
 export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
@@ -21,16 +22,30 @@ export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
   const [shown, setShown] = useState('')
   const [copied, setCopied] = useState(false)
   const enabled = q.data?.enabled === true
+  const [asking, setAsking] = useState<'rotate' | 'revoke' | null>(null)
   const error = mint.error ?? revoke.error
 
-  function onMint() {
-    if (enabled && !window.confirm(t('hook.confirmRotate'))) return
+  function doMint() {
     mint.mutate(enabled, {
       onSuccess: (h) => {
         setShown(h.url ?? '')
         setCopied(false)
       },
     })
+  }
+
+  function onMint() {
+    if (enabled) setAsking('rotate')
+    else doMint()
+  }
+
+  function onConfirm() {
+    if (asking === 'rotate') doMint()
+    else {
+      setShown('')
+      revoke.mutate()
+    }
+    setAsking(null)
   }
 
   function onCopy() {
@@ -68,10 +83,7 @@ export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
                 disabled={revoke.isPending}
                 title={t('hook.revokeTip')}
                 onClick={() => {
-                  if (window.confirm(t('hook.confirmRevoke'))) {
-                    setShown('')
-                    revoke.mutate()
-                  }
+                  setAsking('revoke')
                 }}
               >
                 {t('hook.revoke')}
@@ -118,6 +130,19 @@ export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
       {shown ? (
         <p className="text-xs text-muted-foreground">{t('hook.shownOnce')}</p>
       ) : null}
+      <ConfirmDialog
+        open={asking !== null}
+        onOpenChange={(open) => {
+          if (!open) setAsking(null)
+        }}
+        title={t('hook.title')}
+        description={t(
+          asking === 'rotate' ? 'hook.confirmRotate' : 'hook.confirmRevoke',
+        )}
+        confirmLabel={t(asking === 'rotate' ? 'hook.rotate' : 'hook.revoke')}
+        tone="destructive"
+        onConfirm={onConfirm}
+      />
     </section>
   )
 }

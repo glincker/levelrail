@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithQueryI18n } from '../test/renderWithQuery'
 import { Route } from './approvals/index'
@@ -37,8 +37,13 @@ const approval = {
 }
 
 describe('approvals queue', () => {
+  // The status filter lives in the URL, and there is no router here.
+  beforeEach(() => {
+    vi.spyOn(Route, 'useSearch').mockReturnValue({})
+  })
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   it('shows the scan that held a promote before it is approved', async () => {

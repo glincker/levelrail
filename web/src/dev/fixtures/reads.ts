@@ -729,6 +729,8 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return EMPTY_CAPABILITIES
     case '/api/v1/local-mode':
       return LOCAL
+    case '/api/v1/me/follows':
+      return { apps: [] }
     case '/api/v1/me/onboarding':
       return ONBOARDING
     case '/api/v1/me/quickstart':

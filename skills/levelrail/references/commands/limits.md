@@ -13,6 +13,10 @@ Usage:
 Resource limits per environment, project or team.
 
 Subcommands:
+  limits bootstrap-set 
+      set bootstrap script limits with --set key=value
+  limits bootstrap-show 
+      show the size and count limits of bootstrap scripts
   limits environment-clear <id>
       remove the limits of an environment
   limits environment-set <id>

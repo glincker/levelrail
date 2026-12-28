@@ -526,6 +526,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 	deploy.SetDefaultSnapshot(rt)
 	if alertingDB != nil {
 		alertingDB.SetHistoryNotifier(rt.NoteInboxChange)
+		alertingDB.SetHistoryItemNotifier(rt.NoteInboxItem)
 	}
 	rt.RecoverMailHolds(context.Background())
 	rt.RecoverKeepFilesHolds(context.Background())

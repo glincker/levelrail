@@ -56,24 +56,26 @@ function DriftDetails({
   return (
     <div className="flex basis-full flex-col gap-2 text-xs">
       {drift.changes.length > 0 ? (
-        <table className="w-full table-fixed text-left">
-          <thead className="text-muted-foreground">
-            <tr>
-              <th className="font-medium">{t('field')}</th>
-              <th className="font-medium">{t('deployed')}</th>
-              <th className="font-medium">{t('saved')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {drift.changes.map((c) => (
-              <tr key={c.field} className="align-top">
-                <td className="break-all font-mono">{c.field}</td>
-                <td className="break-all">{c.from || t('empty')}</td>
-                <td className="break-all">{c.to || t('empty')}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full table-fixed text-left">
+            <thead className="text-muted-foreground">
+              <tr>
+                <th className="font-medium">{t('field')}</th>
+                <th className="font-medium">{t('deployed')}</th>
+                <th className="font-medium">{t('saved')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {drift.changes.map((c) => (
+                <tr key={c.field} className="align-top">
+                  <td className="break-all font-mono">{c.field}</td>
+                  <td className="break-all">{c.from || t('empty')}</td>
+                  <td className="break-all">{c.to || t('empty')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
       {drift.env_changes.length > 0 ? (
         <ul className="flex flex-col gap-1">

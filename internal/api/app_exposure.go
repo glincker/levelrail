@@ -153,6 +153,7 @@ func (rt *Router) takenHostPorts(ctx context.Context, self string) map[int]portH
 		return taken
 	}
 	byContainer := map[string]string{}
+	streamsOf := rt.appStreamsLookup(ctx)
 	for _, s := range svcs {
 		byContainer[application.ContainerName(s.Name, application.NameImage(s), s.RestartNonce)] = s.Name
 		if s.HostPort != nil && s.Name != self {
@@ -170,8 +171,8 @@ func (rt *Router) takenHostPorts(ctx context.Context, self string) map[int]portH
 				}
 			}
 		}
-		if streams, serr := rt.apps.ListAppStreamsForService(ctx, s.Name); serr == nil && s.Name != self {
-			for _, st := range streams {
+		if s.Name != self {
+			for _, st := range streamsOf(s.Name) {
 				add(st.HostPort, holderKindStream, s.Name)
 			}
 		}
@@ -190,6 +191,32 @@ func (rt *Router) takenHostPorts(ctx context.Context, self string) map[int]portH
 		}
 	}
 	return taken
+}
+
+type allAppStreamLister interface {
+	ListAllAppStreams(ctx context.Context) ([]store.AppStream, error)
+}
+
+// appStreamsLookup reads every app's streams at once when the store can, else one app at a time.
+func (rt *Router) appStreamsLookup(ctx context.Context) func(app string) []store.AppStream {
+	if lister, ok := rt.apps.(allAppStreamLister); ok {
+		all, err := lister.ListAllAppStreams(ctx)
+		if err == nil {
+			byApp := map[string][]store.AppStream{}
+			for _, s := range all {
+				byApp[s.ServiceName] = append(byApp[s.ServiceName], s)
+			}
+			return func(app string) []store.AppStream { return byApp[app] }
+		}
+		rt.logger.Warn("api: list app streams failed", slog.String("error", err.Error()))
+	}
+	return func(app string) []store.AppStream {
+		streams, err := rt.apps.ListAppStreamsForService(ctx, app)
+		if err != nil {
+			return nil
+		}
+		return streams
+	}
 }
 
 // selfHostPorts are the host ports this app's own container holds, which

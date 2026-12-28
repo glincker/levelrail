@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -112,7 +113,8 @@ func ResetServerPins() {
 // answered 404: it predates server identity.
 func FetchInstanceInfo(ctx context.Context, hc *http.Client, baseURL string) (*InstanceInfo, error) {
 	if hc == nil {
-		hc = &http.Client{Timeout: 10 * time.Second}
+		registerTLSPin(baseURL, os.Getenv(EnvTLSFingerprint))
+		hc = &http.Client{Timeout: 10 * time.Second, Transport: LocalPinTransport()}
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(baseURL, "/")+instancePath, nil) //nolint:gosec // operator-supplied API target
 	if err != nil {

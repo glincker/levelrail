@@ -229,7 +229,9 @@
   },
   "loadMore": {
     "showing": "Mostrando {{loaded}} de {{total}}",
-    "button": "Carregar mais"
+    "button": "Carregar mais",
+    "allLoaded": "{{count}} linhas, todas carregadas",
+    "moreAvailable": "{{count}} carregadas, há mais"
   },
   "appsList": {
     "quick": {
@@ -790,7 +792,8 @@
       "more_other": "Mais {{count}}",
       "region": "Avisos",
       "details": "Detalhes",
-      "detailsOf": "Detalhes: {{title}}"
+      "detailsOf": "Detalhes: {{title}}",
+      "stale": "As atualizações ao vivo estão paradas. Última há {{n}} s."
     },
     "notifications": {
       "markAllRead": "Marcar todas como lidas",

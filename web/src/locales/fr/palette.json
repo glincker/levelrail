@@ -69,7 +69,9 @@
     "pipeline": "Pipelines",
     "monitor": "Moniteurs de disponibilité",
     "alert-rule": "Règles d’alerte",
-    "incident": "Incidents"
+    "incident": "Incidents",
+    "token": "Jetons",
+    "approval": "Approbations"
   },
   "showAll": "Afficher les {{count}}",
   "loading": "Recherche...",

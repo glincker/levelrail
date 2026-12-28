@@ -101,6 +101,7 @@ export const TokenRowItem = memo(function TokenRowItem({
   )
   return (
     <li
+      data-list-row
       data-status={token.status}
       className={cn(
         'flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/60 px-3 py-2.5 text-sm',
@@ -188,7 +189,9 @@ export const TokenRowItem = memo(function TokenRowItem({
         />
         {revoked ? null : (
           <>
-            <ViewAccessAction kind="token" id={token.id} name={token.name} />
+            <span data-row-primary className="contents">
+              <ViewAccessAction kind="token" id={token.id} name={token.name} />
+            </span>
             <Button
               variant="outline"
               size="sm"

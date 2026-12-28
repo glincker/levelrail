@@ -118,7 +118,7 @@ func (db *DB) getFirstUser(ctx context.Context) (*User, error) {
 
 // ListUsers returns every user, oldest first.
 func (db *DB) ListUsers(ctx context.Context) ([]User, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+userColumns+` FROM users ORDER BY created_at`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT `+userColumns+` FROM users ORDER BY created_at`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list users: %w", err)
 	}

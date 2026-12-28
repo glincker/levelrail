@@ -173,6 +173,15 @@ System endpoints for:
 | POST | `/api/v1/system/host-actions/ssh/rollback` | AbilityRoot | handleHostSSHRollback |
 | POST | `/api/v1/system/host-actions/docker` | AbilityRoot | handleHostDocker |
 | POST | `/api/v1/system/host-actions/docker/revert` | AbilityRoot | handleHostDockerRevert |
+| GET | `/api/v1/system/csp-reports` | AbilityRoot | handleListCSPReports |
+| GET | `/api/v1/system/mac-readiness` | AbilityRoot | handleMacReadiness |
+| GET | `/api/v1/system/kernel-events` | AbilityRoot | handleGetSystemKernelEvents |
+| GET | `/api/v1/system/volumes/{name}/fs-snapshots` | AbilityRoot | handleListVolumeSnapshots |
+| POST | `/api/v1/system/volumes/{name}/fs-snapshots` | AbilityRoot | handleCreateVolumeSnapshot |
+| GET | `/api/v1/system/volumes/{name}/fs-snapshots/{snapshot}/rollback` | AbilityRoot | handlePreviewVolumeRollback |
+| POST | `/api/v1/system/volumes/{name}/fs-snapshots/{snapshot}/rollback` | AbilityRoot | handleVolumeRollback |
+| GET | `/api/v1/system/volumes/{name}/fs-snapshots/prune` | AbilityRoot | handlePreviewVolumePrune |
+| POST | `/api/v1/system/volumes/{name}/fs-snapshots/prune` | AbilityRoot | handleVolumePrune |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -439,6 +448,7 @@ Endpoints for:
 | POST | `/api/v1/settings/lan-names/approve` | AbilityRoot | handleApproveLANNames |
 | POST | `/api/v1/auth/sign-in-requests/codes/{id}/deny` | Public | handleDenyLoginCode |
 | PUT | `/api/v1/auth/tokens/{id}/confirm` | Session | handleSetTokenConfirm |
+| DELETE | `/api/v1/settings/push-subscriptions` | Session | handleDeletePushSubscriptionByEndpoint |
 | GET | `/api/v1/auth/2fa` | Session |  |
 | POST | `/api/v1/auth/2fa/setup` | Session |  |
 | POST | `/api/v1/auth/2fa/confirm` | Session |  |
@@ -1149,9 +1159,35 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/secret-requests` | AbilityRead | handleListSecretRequests |
 | DELETE | `/api/v1/apps/{name}/secret-requests/{id}` | AbilityWriteSensitive | handleRevokeSecretRequest |
 | POST | `/api/v1/apps/{name}/connections/{env_var}/test` | AbilityWrite | handleCheckAppConnection |
+| POST | `/api/v1/apps/{name}/action-links/inspect` | AbilityRead | handleInspectActionLink |
+| POST | `/api/v1/apps/{name}/action-links/rollback/redeem` | AbilityDeploy | handleRedeemActionLink |
+| POST | `/api/v1/apps/{name}/action-links/mute/redeem` | AbilityWrite | handleRedeemActionLink |
+| GET | `/api/v1/apps/{name}/compose/clone/preview` | AbilityRead | handlePreviewComposeClone |
+| POST | `/api/v1/apps/{name}/compose/clone` | AbilityDeploy | handleCloneComposeStack |
+| GET | `/api/v1/apps/{name}/compose/move` | AbilityRoot | handleGetComposeMove |
+| GET | `/api/v1/apps/{name}/compose/move/preview` | AbilityRoot | handlePreviewComposeMove |
+| POST | `/api/v1/apps/{name}/compose/move` | AbilityRoot | handleStartComposeMove |
+| DELETE | `/api/v1/apps/{name}/compose/move` | AbilityRoot | handleCancelComposeMove |
+| GET | `/api/v1/apps/{name}/compose/overrides` | AbilityRead | handleListComposeOverrides |
+| PUT | `/api/v1/apps/{name}/compose/services/{service}/override` | AbilityWrite | handleSetComposeOverride |
+| GET | `/api/v1/apps/{name}/compose/schedules` | AbilityRead | handleListComposeSchedules |
+| GET | `/api/v1/apps/{name}/compose/updates` | AbilityRead | handleGetComposeUpdates |
+| POST | `/api/v1/apps/{name}/compose/updates/apply` | AbilityDeploy | handleApplyComposeUpdates |
+| PUT | `/api/v1/apps/{name}/compose/updates/policy` | AbilityDeploy | handleSetComposeUpdatePolicy |
+| GET | `/api/v1/apps/{name}/image-status` | AbilityRead | handleImageStatus |
+| GET | `/api/v1/apps/{name}/log-patterns` | AbilityRead | handleLogPatterns |
+| PUT | `/api/v1/apps/{name}/log-patterns/{id}/mute` | AbilityWrite | handleMuteLogPattern |
+| DELETE | `/api/v1/apps/{name}/log-patterns/{id}/mute` | AbilityWrite | handleMuteLogPattern |
+| GET | `/api/v1/apps/{name}/predeploy-snapshot` | AbilityRead | handleGetPredeploySnapshotSettings |
+| PUT | `/api/v1/apps/{name}/predeploy-snapshot` | AbilityDeploy | handlePutPredeploySnapshotSettings |
+| GET | `/api/v1/apps/{name}/predeploy-snapshots` | AbilityRead | handleListPredeploySnapshots |
+| POST | `/api/v1/apps/{name}/deploys/{deployId}/rollback-with-data` | AbilityDeploy | handleRollbackWithData |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
+| GET | `/api/v1/service-templates/{id}/existing-databases` | AbilityRoot | handleListExistingDatabases |
+| GET | `/api/v1/apps/{name}/template-reconfigure` | AbilityRead | handleGetTemplateReconfigure |
+| POST | `/api/v1/apps/{name}/template-reconfigure` | AbilityDeploy | handleApplyTemplateReconfigure |
 
 </Accordion>
 
@@ -1485,6 +1521,8 @@ Endpoints for:
 | GET | `/api/v1/databases/{name}/schema-history` | AbilityReadSensitive | handleGetSchemaHistory |
 | GET | `/api/v1/databases/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/databases/{name}/notes` | AbilityWrite |  |
+| POST | `/api/v1/databases/{name}/app-logins` | AbilityRoot | handleCreateAppLogin |
+| DELETE | `/api/v1/databases/{name}/app-logins/{login}` | AbilityRoot | handleDeleteAppLogin |
 
 ## Projects / Organizations / Environments
 
@@ -1761,6 +1799,33 @@ Endpoints for:
 | PUT | `/api/v1/nodes/{id}/patch/window` | AbilityRoot | handleSetPatchWindow |
 | GET | `/api/v1/nodes/{id}/gpu-setup` | AbilityRead | handleGetNodeGPUSetup |
 | POST | `/api/v1/nodes/{id}/gpu-setup` | AbilityRoot | handleStartNodeGPUSetup |
+| GET | `/api/v1/nodes/{id}/accounts` | AbilityRoot | handleListNodeAccounts |
+| POST | `/api/v1/nodes/{id}/accounts/actions` | AbilityRoot | handleNodeAccountAction |
+| GET | `/api/v1/nodes/{id}/bmc` | AbilityRoot | handleGetNodeBMC |
+| PUT | `/api/v1/nodes/{id}/bmc` | AbilityRoot | handlePutNodeBMC |
+| DELETE | `/api/v1/nodes/{id}/bmc/connection` | AbilityRoot | handleDeleteNodeBMC |
+| POST | `/api/v1/nodes/{id}/bmc/power` | AbilityRoot | handleNodeBMCPower |
+| GET | `/api/v1/nodes/{id}/disks` | AbilityRoot | handleListNodeDisks |
+| GET | `/api/v1/nodes/{id}/disks/{disk}/plan` | AbilityRoot | handlePlanNodeDisk |
+| POST | `/api/v1/nodes/{id}/disks/{disk}/format` | AbilityRoot | handleFormatNodeDisk |
+| GET | `/api/v1/nodes/{id}/disk-health` | AbilityRoot | handleGetNodeDiskHealth |
+| POST | `/api/v1/nodes/{id}/disk-health/{disk}/self-test` | AbilityRoot | handleStartDiskSelfTest |
+| GET | `/api/v1/nodes/{id}/gpu-metrics` | AbilityRoot | handleGetNodeGPUMetrics |
+| GET | `/api/v1/nodes/{id}/host-io` | AbilityRoot | handleGetNodeHostIO |
+| GET | `/api/v1/nodes/{id}/kernel-events` | AbilityRoot | handleGetNodeKernelEvents |
+| GET | `/api/v1/nodes/{id}/patch-safety` | AbilityRoot | handleGetNodePatchSafety |
+| PUT | `/api/v1/nodes/{id}/patch-safety` | AbilityRoot | handleSetNodePatchSafety |
+| GET | `/api/v1/nodes/{id}/profile` | AbilityRoot | handleGetNodeProfile |
+| POST | `/api/v1/nodes/{id}/profile/preview` | AbilityRoot | handleNodeProfile |
+| POST | `/api/v1/nodes/{id}/profile/apply` | AbilityRoot | handleNodeProfile |
+| GET | `/api/v1/nodes/{id}/runtime-update` | AbilityRoot | handleGetRuntimeUpdate |
+| POST | `/api/v1/nodes/{id}/runtime-update` | AbilityRoot | handleStartRuntimeUpdate |
+| GET | `/api/v1/nodes/{id}/storage-pools` | AbilityRoot | handleListStoragePools |
+| POST | `/api/v1/nodes/{id}/storage-pools/scrub` | AbilityRoot | handleStartPoolScrub |
+| GET | `/api/v1/nodes/{id}/threats` | AbilityRoot | handleListNodeThreats |
+| POST | `/api/v1/nodes/{id}/threats/actions` | AbilityRoot | handleNodeThreatAction |
+| GET | `/api/v1/nodes/{id}/transfer` | AbilityRoot | handleGetNodeTransfer |
+| PUT | `/api/v1/nodes/{id}/transfer` | AbilityRoot | handleSetNodeTransfer |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -2050,6 +2115,9 @@ Endpoints for:
 | GET | `/api/v1/backup-targets/{id}/forecast` | AbilityRoot | handleBackupTargetForecast |
 | POST | `/api/v1/backup-targets/cloud/connect` | AbilityWriteSensitive | handleStartCloudConnect |
 | POST | `/api/v1/backup-targets/cloud/connect/{session}` | AbilityWriteSensitive | handleFinishCloudConnect |
+| GET | `/api/v1/domains/{domain}/firewall-fix` | AbilityRoot | handleDomainFirewallPlan |
+| POST | `/api/v1/domains/{domain}/firewall-fix` | AbilityRoot | handleDomainFirewallApply |
+| GET | `/api/v1/domains/{domain}/https-check` | AbilityRead | handleDomainHTTPSCheck |
 
 ## Built-in Container Registry
 
@@ -2437,6 +2505,7 @@ Routes that do not fit an existing group.
 | DELETE | `/api/v1/firewall-rules/{id}` | AbilityWriteSensitive | handleDeleteFirewallRule |
 | GET | `/api/v1/openapi.json` | AbilityRead | handleOpenAPISpec |
 | GET | `/api/v1/changelog` | AbilityRead | handleGetChangelog |
+| GET | `/api/v1/client-capabilities` | AbilityRead | handleClientCapabilities |
 | GET | `/api/v1/templates/custom` | AbilityRead | handleListCustomTemplates |
 | DELETE | `/api/v1/templates/custom/{id}` | AbilityWrite | handleDeleteCustomTemplate |
 | GET | `/api/v1/network/proxy` | AbilityRead | handleGetNetworkProxy |
@@ -3830,9 +3899,88 @@ Routes that do not fit an existing group.
 | GET | `/public/secret-requests/{token}` | Public | handleSecretRequestInfo |
 | POST | `/public/secret-requests/{token}` | Public | handleFulfillSecretRequest |
 | POST | `/api/v1/teams/{id}/invites/{invite}/resend` | AbilityWrite | handleResendTeamInvite |
+| POST | `/api/v1/csp-report` | Public | handleCSPReport |
+| GET | `/api/v1/overview` | AbilityRead | handleClientOverview |
+| GET | `/api/v1/network-devices/{id}/snmp` | AbilityRead | handleReadDeviceSNMP |
+| GET | `/api/v1/network-devices/{id}/snmp/history` | AbilityRead | handleDeviceSNMPHistory |
+| PUT | `/api/v1/network-devices/{id}/snmp` | AbilityRoot | handleSaveDeviceSNMP |
+| DELETE | `/api/v1/network-devices/{id}/snmp` | AbilityRoot | handleDeleteDeviceSNMP |
+| GET | `/api/v1/auth-engine/status` | AbilityRoot | handleAuthEngineStatus |
+| GET | `/api/v1/bootstrap-scripts` | AbilityRead | handleListBootstrapScripts |
+| POST | `/api/v1/bootstrap-scripts` | AbilityRoot | handleCreateBootstrapScript |
+| GET | `/api/v1/bootstrap-scripts/limits` | AbilityRead | handleGetBootstrapScriptLimits |
+| PUT | `/api/v1/bootstrap-scripts/limits` | AbilityRoot | handlePutBootstrapScriptLimits |
+| GET | `/api/v1/bootstrap-scripts/{id}` | AbilityRoot | handleGetBootstrapScript |
+| PUT | `/api/v1/bootstrap-scripts/{id}` | AbilityRoot | handleUpdateBootstrapScript |
+| DELETE | `/api/v1/bootstrap-scripts/{id}` | AbilityRoot | handleDeleteBootstrapScript |
+| POST | `/api/v1/docker/lint` | AbilityRead | handleDockerLint |
+| GET | `/api/v1/docker/health` | AbilityRead | handleDockerHealth |
+| GET | `/api/v1/nas/truenas` | AbilityRoot | handleGetTrueNAS |
+| PUT | `/api/v1/nas/truenas` | AbilityRoot | handlePutTrueNAS |
+| DELETE | `/api/v1/nas/truenas` | AbilityRoot | handleDeleteTrueNAS |
+| GET | `/api/v1/nas/truenas/overview` | AbilityRoot | handleTrueNASOverview |
+| POST | `/api/v1/nas/truenas/shares` | AbilityRoot | handleTrueNASShare |
+| GET | `/api/v1/nas/unraid` | AbilityRoot | handleGetUnraid |
+| PUT | `/api/v1/nas/unraid` | AbilityRoot | handlePutUnraid |
+| DELETE | `/api/v1/nas/unraid` | AbilityRoot | handleDeleteUnraid |
+| GET | `/api/v1/nas/unraid/status` | AbilityRoot | handleUnraidStatus |
+| GET | `/api/v1/outages` | AbilityRoot | handleListOutages |
+| GET | `/api/v1/outages/{id}` | AbilityRoot | handleGetOutage |
+| GET | `/api/v1/provider-status` | AbilityRead | handleProviderStatus |
+| GET | `/api/v1/proxmox` | AbilityRoot | handleGetProxmox |
+| PUT | `/api/v1/proxmox` | AbilityRoot | handlePutProxmox |
+| DELETE | `/api/v1/proxmox` | AbilityRoot | handleDeleteProxmox |
+| GET | `/api/v1/proxmox/backups` | AbilityRoot | handleProxmoxBackups |
+| POST | `/api/v1/proxmox/backups` | AbilityRoot | handleProxmoxBackupNow |
+| GET | `/api/v1/proxmox/inventory` | AbilityRoot | handleProxmoxInventory |
+| GET | `/api/v1/reverse-dns` | AbilityRoot | handleReverseDNS |
+| POST | `/api/v1/reverse-dns` | AbilityRoot | handleSetReverseDNS |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |
+| GET | `/api/v1/mqtt` | AbilityRoot | handleGetMQTT |
+| PUT | `/api/v1/mqtt/password` | AbilityRoot | handleSetMQTTPassword |
+| POST | `/api/v1/mqtt/publish` | AbilityRoot | handlePublishMQTT |
+| GET | `/api/v1/syslog` | AbilityRoot | handleGetSyslog |
+| GET | `/api/v1/size-presets` | AbilityRead | handleListSizePresets |
+| GET | `/api/v1/hooks/tls-calendar/{token}` | Public | handleTLSCalendarFeed |
+| GET | `/api/v1/tls/calendar/tokens` | AbilityRoot | handleListTLSCalendarTokens |
+| POST | `/api/v1/tls/calendar/tokens` | AbilityRoot | handleCreateTLSCalendarToken |
+| DELETE | `/api/v1/tls/calendar/tokens/{id}` | AbilityRoot | handleRevokeTLSCalendarToken |
+| POST | `/api/v1/tls/digest/test` | AbilityRoot | handleTestTLSDigest |
+| POST | `/api/v1/tls/export` | AbilityRoot | handleTLSExport |
+| GET | `/api/v1/tls/internal-ca` | AbilityRead | handleGetInternalCA |
+| GET | `/api/v1/tls/internal-ca/file` | AbilityRead | handleInternalCAFile |
+| GET | `/api/v1/tls/internal-ca/link` | AbilityRead | handleInternalCALink |
+| GET | `/api/v1/hooks/internal-ca/{token}/{file}` | Public | handleInternalCALinkFile |
+| GET | `/api/v1/tls/library` | AbilityRoot | handleListTLSLibrary |
+| POST | `/api/v1/tls/library` | AbilityRoot | handleCreateTLSLibraryCert |
+| GET | `/api/v1/tls/library/coverage` | AbilityRoot | handleTLSLibraryCoverage |
+| POST | `/api/v1/tls/library/validate` | AbilityRoot | handleValidateTLSLibraryCert |
+| GET | `/api/v1/tls/library/{id}` | AbilityRoot | handleGetTLSLibraryCert |
+| PUT | `/api/v1/tls/library/{id}` | AbilityRoot | handleReplaceTLSLibraryCert |
+| DELETE | `/api/v1/tls/library/{id}` | AbilityRoot | handleDeleteTLSLibraryCert |
+| GET | `/api/v1/tls/library/{id}/versions` | AbilityRoot | handleListTLSLibraryVersions |
+| POST | `/api/v1/tls/library/{id}/rollback` | AbilityRoot | handleRollbackTLSLibraryCert |
+| POST | `/api/v1/tls/library/{id}/dashboard` | AbilityRoot | handleUseTLSLibraryForDashboard |
+| POST | `/api/v1/tls/library-requests` | AbilityRoot | handleCreateTLSLibraryRequest |
+| GET | `/api/v1/tls/library-requests` | AbilityRoot | handleListTLSLibraryRequests |
+| GET | `/api/v1/tls/library-requests/{id}` | AbilityRoot | handleGetTLSLibraryRequest |
+| GET | `/api/v1/tls/library-requests/{id}/csr` | AbilityRoot | handleGetTLSLibraryRequestCSR |
+| POST | `/api/v1/tls/library-requests/{id}/complete` | AbilityRoot | handleCompleteTLSLibraryRequest |
+| DELETE | `/api/v1/tls/library-requests/{id}` | AbilityRoot | handleCancelTLSLibraryRequest |
+| DELETE | `/api/v1/tls/library-requests/{id}/record` | AbilityRoot | handleDeleteTLSLibraryRequest |
+| GET | `/api/v1/tls/renewal-hooks` | AbilityRoot | handleListTLSRenewHooks |
+| POST | `/api/v1/tls/renewal-hooks/test` | AbilityRoot | handleTestTLSRenewHook |
+| POST | `/api/v1/tls/rotate/plan` | AbilityRoot | handleTLSRotatePlan |
+| POST | `/api/v1/tls/rotate/apply` | AbilityRoot | handleTLSRotateApply |
+| GET | `/api/v1/tls/rotate/{job}` | AbilityRoot | handleTLSRotateStatus |
+| GET | `/api/v1/tls/served` | AbilityRead | handleGetTLSServed |
+| POST | `/api/v1/tls/served/check` | AbilityRoot | handleRunTLSServed |
+| GET | `/api/v1/wallboards` | AbilityRoot | handleListWallboards |
+| POST | `/api/v1/wallboards` | AbilityRoot | handleCreateWallboard |
+| DELETE | `/api/v1/wallboards/{id}` | AbilityRoot | handleDeleteWallboard |
+| GET | `/api/v1/hooks/wallboard` | Public | handlePublicWallboard |
 
 ## See also
 

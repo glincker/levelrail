@@ -22,6 +22,7 @@ import {
 import { TemplateUpgradeConfirm } from '../apps/TemplateUpgradeConfirm'
 import { versionChanges } from './versionChanges'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { formatDateTime } from '@/lib/formatDate'
 
 const RUNS_COLLAPSED = 6
 
@@ -203,7 +204,7 @@ function BulkUpgrade({
 function RecentRuns({
   runs,
 }: Readonly<{ runs: ReadonlyArray<TemplateUpgradeRun> }>) {
-  const { t, i18n } = useTranslation('templateFleet')
+  const { t } = useTranslation('templateFleet')
   const [all, setAll] = useState(false)
   const shown = all ? runs : runs.slice(0, RUNS_COLLAPSED)
   return (
@@ -226,7 +227,7 @@ function RecentRuns({
               </Badge>
               {at ? (
                 <time dateTime={at} className="text-muted-foreground">
-                  {new Date(at).toLocaleString(i18n.language)}
+                  {formatDateTime(at)}
                 </time>
               ) : null}
             </li>

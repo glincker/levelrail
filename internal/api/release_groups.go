@@ -519,17 +519,16 @@ func (t releaseGroupTarget) waitHealthy(ctx context.Context, app, attemptID stri
 	tick := time.NewTicker(releaseGroupPoll)
 	defer tick.Stop()
 	for {
-		attempts, err := t.rt.deployAttempts.ListDeployAttempts(ctx, app)
-		if err == nil && len(attempts) > 0 {
-			i := max(slices.IndexFunc(attempts, func(a store.DeployAttempt) bool { return a.ID == attemptID }), 0)
+		attempt, latest, found, err := t.rt.findDeployAttempt(ctx, app, attemptID)
+		if err == nil && found {
 			conds, cerr := t.rt.deploys.GetConditions(ctx, applicationControllerName(app))
 			if cerr == nil {
-				switch outcome := computeDeployOutcome(attempts[i], i == 0, conds); outcome {
+				switch outcome := computeDeployOutcome(attempt, latest, conds); outcome {
 				case OutcomeHealthy, OutcomeStopped:
 					return nil
 				case OutcomeInProgress:
 				default:
-					return fmt.Errorf("deploy %s: %s", outcome, deployOutcomeReason(attempts[i], outcome, conds))
+					return fmt.Errorf("deploy %s: %s", outcome, deployOutcomeReason(attempt, outcome, conds))
 				}
 			}
 		}
@@ -539,6 +538,20 @@ func (t releaseGroupTarget) waitHealthy(ctx context.Context, app, attemptID stri
 		case <-tick.C:
 		}
 	}
+}
+
+// findDeployAttempt returns attempt id of app, or its newest one when id is not in the history.
+func (rt *Router) findDeployAttempt(ctx context.Context, app, id string) (attempt store.DeployAttempt, latest, found bool, err error) {
+	n := 0
+	err = rt.walkDeployAttempts(ctx, app, func(a store.DeployAttempt) bool {
+		match := a.ID == id
+		if n == 0 || match {
+			attempt, latest, found = a, n == 0, true
+		}
+		n++
+		return match
+	})
+	return attempt, latest, found, err
 }
 
 // RecoverReleaseGroupRuns closes runs a restart interrupted; nothing is retried.

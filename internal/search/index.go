@@ -272,6 +272,28 @@ func splitTags(col string) []string {
 	return strings.Split(col, "|")
 }
 
+// sharesEnoughTrigrams drops a near miss that has only a stray fragment of a long word, such as
+// "val" in both a pasted value and "Approval". Every typoable term needs a quarter of its trigrams.
+func sharesEnoughTrigrams(terms []string, d Doc) bool {
+	text := strings.ToLower(d.Title + " " + d.Body)
+	for _, t := range terms {
+		if !typoable(t) {
+			continue
+		}
+		grams := trigramPhrases([]string{t})
+		shared := 0
+		for _, g := range grams {
+			if strings.Contains(text, strings.ReplaceAll(strings.Trim(g, `"`), `""`, `"`)) {
+				shared++
+			}
+		}
+		if shared < len(grams)/4 {
+			return false
+		}
+	}
+	return true
+}
+
 // trigramPhrases splits terms into overlapping 3-rune windows so a typo still
 // shares most of its trigrams with the intended word.
 func trigramPhrases(terms []string) []string {

@@ -3,7 +3,6 @@ package hostactions
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -59,10 +58,6 @@ func (f *fakeHost) Run(_ context.Context, bin string, args ...string) (string, e
 		return f.unit, nil
 	case strings.Contains(line, "--property=MainPID"):
 		return "77\n", nil
-	case strings.Contains(line, "LocalNodeState"):
-		return f.swarm + "\n", nil
-	case strings.Contains(line, "LiveRestoreEnabled"):
-		return fmt.Sprintln(!f.deaf && strings.Contains(f.files[daemonFile], `"live-restore": true`)), nil
 	case bin == binSystemdRun:
 		f.timer = true
 	case strings.HasPrefix(line, binSystemctl+" stop "+rollbackUnit):
@@ -104,6 +99,12 @@ func (f *fakeHost) Rename(from, to string) error {
 }
 func (f *fakeHost) Remove(p string) error { delete(f.files, p); return nil }
 func (f *fakeHost) Unavailable() string   { return f.unavail }
+func (f *fakeHost) DockerInfo(context.Context) (string, bool, error) {
+	if f.failOn == "DockerInfo" {
+		return "", false, errors.New("boom")
+	}
+	return f.swarm, !f.deaf && strings.Contains(f.files[daemonFile], `"live-restore": true`), nil
+}
 func (f *fakeHost) KeyFileTrusted(p string, _ int) bool {
 	return p != f.badMode
 }
@@ -368,7 +369,7 @@ func TestDockerRefusesWhatWouldStopItStarting(t *testing.T) {
 		"environment flag": func(f *fakeHost) { f.files[dockerProc] = "/usr/bin/dockerd\x00--default-ulimit\x00nofile=1:1" },
 		"process unread":   func(f *fakeHost) { delete(f.files, dockerProc) },
 		"swarm":            func(f *fakeHost) { f.swarm = "active" },
-		"swarm unknown":    func(f *fakeHost) { f.failOn = "LocalNodeState" },
+		"swarm unknown":    func(f *fakeHost) { f.failOn = "DockerInfo" },
 	} {
 		f := newFake()
 		set(f)

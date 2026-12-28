@@ -22,6 +22,8 @@ type DB struct {
 
 	// onHistory runs after a history row is written, so the dashboard can follow the inbox live.
 	onHistory atomic.Pointer[func()]
+	// onHistoryItem receives the new row id, so a live client can name the item.
+	onHistoryItem atomic.Pointer[func(id string)]
 	// onDelivery runs after a channel delivery record is written, so a failing streak can be checked.
 	onDelivery atomic.Pointer[func(ctx context.Context, channelID string)]
 	// attempts mirrors HTTP channel deliveries into the shared webhook attempt log.
@@ -81,6 +83,15 @@ func (db *DB) SetHistoryNotifier(fn func()) {
 		return
 	}
 	db.onHistory.Store(&fn)
+}
+
+// SetHistoryItemNotifier installs fn, called with the id of every recorded history row; nil removes it.
+func (db *DB) SetHistoryItemNotifier(fn func(id string)) {
+	if fn == nil {
+		db.onHistoryItem.Store(nil)
+		return
+	}
+	db.onHistoryItem.Store(&fn)
 }
 
 // SetAttemptSink routes HTTP channel deliveries into the webhook attempt log; nil turns it off.

@@ -53,5 +53,10 @@
     "forgetOnly": "Only the record is removed. The image stays in the registry.",
     "deletes": "The copy is deleted from the built-in registry.",
     "confirm": "Remove"
-  }
+  },
+  "filterLabel": "Filter images",
+  "allStates": "All states",
+  "keepSelected": "Keep selected ({{count}})",
+  "select": "Select {{app}}",
+  "noMatch": "No images match the filter."
 }

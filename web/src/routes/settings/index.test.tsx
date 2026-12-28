@@ -13,6 +13,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   return {
     ...actual,
     useSearch: () => ({}),
+    useNavigate: () => vi.fn(),
     Link: ({
       children,
       to,

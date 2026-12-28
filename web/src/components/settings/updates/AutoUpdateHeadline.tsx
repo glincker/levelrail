@@ -5,13 +5,14 @@ import { UPDATE_STATUS_ID } from '@/lib/updatesAnchors'
 import type { UpdateStatus } from '@/queries/updates'
 import type { UpgradePolicy } from '@/queries/upgradeSchedule'
 import { holdReason } from './installPlan'
+import { formatDate, formatTime } from '@/lib/formatDate'
 
 const HOUR_MS = 3_600_000
 // Decisions the server words as a wait for a human, not a transient hold.
 const REVIEW_HINT = /breaking|major|notes|acknowledg/i
 
 function localTime(d: Date): string {
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return formatTime(d, { hour: '2-digit', minute: '2-digit' })
 }
 
 function scrollToStatus() {
@@ -74,7 +75,7 @@ export function AutoUpdateHeadline({
         })
       : t('quick.headline.inHours', { count: Math.round(ms / HOUR_MS) })
   const time = localTime(start)
-  const day = start.toLocaleDateString([], { weekday: 'short' })
+  const day = formatDate(start, { weekday: 'short' })
   const key = !tag
     ? 'idle'
     : open

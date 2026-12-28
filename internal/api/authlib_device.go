@@ -24,7 +24,7 @@ func DeviceCodeTTL() time.Duration {
 
 func (rt *Router) libraryDeviceStart(w http.ResponseWriter, r *http.Request, req deviceStartRequest) {
 	res, err := rt.authLib.device.StartDevice(r.Context(), authengine.DeviceStartInput{
-		ClientName: req.ClientName, IP: clientIP(r), UserAgent: r.UserAgent(),
+		ClientName: req.ClientName, IP: clientIP(r), UserAgent: r.UserAgent(), Abilities: deviceProfiles[req.Profile],
 	})
 	if err != nil {
 		rt.internalError(w, "api: device auth start: library start failed", err)
@@ -100,7 +100,7 @@ func (rt *Router) libraryListDeviceRequests(w http.ResponseWriter, r *http.Reque
 	for _, p := range pending {
 		out = append(out, deviceAuthRequestResource{
 			UserCode: p.UserCode, ClientName: p.ClientName, CreatedAt: p.CreatedAt, ExpiresAt: p.ExpiresAt,
-			RequesterIP: p.RequesterIP, UserAgent: p.UserAgent, IPMismatch: p.RequesterIP != "" && p.RequesterIP != viewer, Abilities: grant,
+			RequesterIP: p.RequesterIP, UserAgent: p.UserAgent, IPMismatch: p.RequesterIP != "" && p.RequesterIP != viewer, Abilities: narrowDeviceAbilities(grant, p.Abilities),
 		})
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -114,7 +114,17 @@ func (rt *Router) libraryDecideDevice(w http.ResponseWriter, r *http.Request, us
 			rt.internalError(w, "api: decide device auth request: load approver failed", err)
 			return
 		}
-		abilities = capDeviceAbilities(user.Abilities)
+		requested, err := rt.authLib.device.RequestedDeviceAbilities(r.Context(), userCode)
+		if err != nil && !errors.Is(err, authengine.ErrDeviceNotFound) {
+			rt.internalError(w, "api: decide device auth request: load request failed", err)
+			return
+		}
+		abilities = narrowDeviceAbilities(capDeviceAbilities(user.Abilities), requested)
+		// An empty list means "everything requested" to the engine, so refuse it here.
+		if err == nil && len(abilities) == 0 {
+			writeError(w, http.StatusForbidden, "your account lacks the abilities this login needs")
+			return
+		}
 	}
 	req, lookupErr := rt.authLib.device.DeviceRequestByCode(r.Context(), userCode, time.Now())
 	err := rt.authLib.device.DecideDevice(r.Context(), authengine.DeviceDecision{

@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 // Matches internal/api's diskHealthResource.
 export interface DiskReading {
@@ -26,7 +27,7 @@ export interface DiskHealth {
 const path = (nodeId: string) =>
   `/api/v1/nodes/${encodeURIComponent(nodeId)}/disk-health`
 
-export function useDiskHealth(nodeId: string) {
+export function useDiskHealth(nodeId: string, poll = true) {
   return useQuery({
     queryKey: ['disk-health', nodeId],
     queryFn: ({ signal }) =>
@@ -34,21 +35,19 @@ export function useDiskHealth(nodeId: string) {
         signal,
         fallbackMessage: 'fetch disk health failed',
       }),
-    refetchInterval: 60_000,
+    refetchInterval: poll ? 60_000 : false,
     retry: false,
   })
 }
 
 export function useStartSelfTest(nodeId: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ disk, kind }: { disk: string; kind: 'short' | 'long' }) =>
+  return useApiMutation({
+    fn: ({ disk, kind }: { disk: string; kind: 'short' | 'long' }) =>
       apiRequest(`${path(nodeId)}/${encodeURIComponent(disk)}/self-test`, {
         method: 'POST',
         body: { kind },
         fallbackMessage: 'start self-test failed',
       }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ['disk-health', nodeId] }),
+    invalidate: [['disk-health', nodeId]],
   })
 }

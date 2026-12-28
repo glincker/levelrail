@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/netclient"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
 	"github.com/glincker/levelrail/internal/vmruntime/lima"
 )
@@ -226,11 +227,11 @@ func Exchange(ctx context.Context, client *http.Client, port int, token string) 
 	var body struct {
 		ExpiresAt string `json:"expires_at"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+	if err := netclient.DecodeJSON(resp.Body, &body); err != nil {
 		return nil, "", fmt.Errorf("exchange reply: %w", err)
 	}
 	for _, c := range resp.Cookies() {
-		if c.Name == SessionCookie {
+		if c.Name == SessionCookie || c.Name == "__Host-"+SessionCookie {
 			return c, body.ExpiresAt, nil
 		}
 	}

@@ -76,14 +76,16 @@ describe('useFormDraft', () => {
       target: { value: 'demo-app' },
     })
 
-    expect(window.localStorage.getItem('test-draft')).toBeNull()
+    expect(window.localStorage.getItem('test-draft:anon')).toBeNull()
 
     act(() => {
       vi.advanceTimersByTime(700)
     })
 
     // Secret-looking fields are redacted from storage even without excludeKeys.
-    expect(readStoredDraft('test-draft')).toStrictEqual({ name: 'demo-app' })
+    expect(readStoredDraft('test-draft:anon')).toStrictEqual({
+      name: 'demo-app',
+    })
   })
 
   it('never persists an excluded field, even once other fields are saved', () => {
@@ -102,7 +104,7 @@ describe('useFormDraft', () => {
       vi.advanceTimersByTime(700)
     })
 
-    const saved = readStoredDraft('test-draft-secret')
+    const saved = readStoredDraft('test-draft-secret:anon')
     expect(saved).toEqual({ name: 'demo-app' })
     expect(JSON.stringify(saved)).not.toContain('super-secret-token')
   })
@@ -116,18 +118,18 @@ describe('useFormDraft', () => {
     act(() => {
       vi.advanceTimersByTime(700)
     })
-    expect(window.localStorage.getItem('test-draft-clear')).not.toBeNull()
+    expect(window.localStorage.getItem('test-draft-clear:anon')).not.toBeNull()
 
     fireEvent.change(screen.getByLabelText('name'), { target: { value: '' } })
     act(() => {
       vi.advanceTimersByTime(700)
     })
-    expect(window.localStorage.getItem('test-draft-clear')).toBeNull()
+    expect(window.localStorage.getItem('test-draft-clear:anon')).toBeNull()
   })
 
   it('restores a saved draft on a fresh mount and shows the notice', () => {
     window.localStorage.setItem(
-      'test-draft-restore',
+      'test-draft-restore:anon',
       JSON.stringify({ name: 'restored-app', token: '' }),
     )
 
@@ -141,7 +143,7 @@ describe('useFormDraft', () => {
 
   it('discarding the draft clears storage and resets the form to blank', () => {
     window.localStorage.setItem(
-      'test-draft-discard',
+      'test-draft-discard:anon',
       JSON.stringify({ name: 'restored-app', token: '' }),
     )
 
@@ -150,7 +152,7 @@ describe('useFormDraft', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Discard draft' }))
 
-    expect(window.localStorage.getItem('test-draft-discard')).toBeNull()
+    expect(window.localStorage.getItem('test-draft-discard:anon')).toBeNull()
     expect(screen.getByLabelText('name')).toHaveValue('')
     expect(
       screen.queryByText('Restored your unsaved draft from earlier.'),
@@ -159,7 +161,7 @@ describe('useFormDraft', () => {
 
   it('dismissing the notice hides it without discarding the restored values', () => {
     window.localStorage.setItem(
-      'test-draft-dismiss',
+      'test-draft-dismiss:anon',
       JSON.stringify({ name: 'restored-app', token: '' }),
     )
 
@@ -174,7 +176,9 @@ describe('useFormDraft', () => {
     // Dismissing is not discarding: the restored value and the saved
     // draft both stay put.
     expect(screen.getByLabelText('name')).toHaveValue('restored-app')
-    expect(window.localStorage.getItem('test-draft-dismiss')).not.toBeNull()
+    expect(
+      window.localStorage.getItem('test-draft-dismiss:anon'),
+    ).not.toBeNull()
   })
 
   it('clearDraft (a successful submit) removes the draft without touching form values', () => {
@@ -186,19 +190,19 @@ describe('useFormDraft', () => {
     act(() => {
       vi.advanceTimersByTime(700)
     })
-    expect(window.localStorage.getItem('test-draft-submit')).not.toBeNull()
+    expect(window.localStorage.getItem('test-draft-submit:anon')).not.toBeNull()
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Clear (simulated submit)' }),
     )
 
-    expect(window.localStorage.getItem('test-draft-submit')).toBeNull()
+    expect(window.localStorage.getItem('test-draft-submit:anon')).toBeNull()
     expect(screen.getByLabelText('name')).toHaveValue('demo-app')
   })
 
   it('does not restore a draft while closed, and re-checks the next time it opens', () => {
     window.localStorage.setItem(
-      'test-draft-reopen',
+      'test-draft-reopen:anon',
       JSON.stringify({ name: 'restored-app', token: '' }),
     )
 
@@ -211,5 +215,19 @@ describe('useFormDraft', () => {
 
     rerender(<DraftForm storageKey="test-draft-reopen" open />)
     screen.getByText('Restored your unsaved draft from earlier.')
+  })
+
+  it("never restores another user's draft", () => {
+    window.localStorage.setItem(
+      'test-draft-shared:someone-else',
+      JSON.stringify({ name: 'their-app' }),
+    )
+
+    render(<DraftForm storageKey="test-draft-shared" open />)
+
+    expect(
+      screen.queryByText('Restored your unsaved draft from earlier.'),
+    ).not.toBeInTheDocument()
+    expect(screen.getByLabelText('name')).toHaveValue('')
   })
 })

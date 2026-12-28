@@ -243,6 +243,7 @@ func (rt *Router) accountEventMiddleware(next http.Handler) http.Handler {
 		next.ServeHTTP(rec, r)
 		if rec.status >= 200 && rec.status < 300 {
 			rt.recordAccountEvent(context.WithoutCancel(r.Context()), r, userID, action, rec.status)
+			rt.mailAccountChange(r.Context(), userID, action)
 		}
 	})
 }

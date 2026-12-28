@@ -84,7 +84,7 @@ func (s *Service) fetchAllowed(ctx context.Context, q Query, kind Kind, mode mat
 			return nil, err
 		}
 		for _, cd := range page {
-			if seen[cd.doc.Ref] || !allowed(cd.doc) {
+			if seen[cd.doc.Ref] || cd.loose && !sharesEnoughTrigrams(q.Text, cd.doc) || !allowed(cd.doc) {
 				continue
 			}
 			seen[cd.doc.Ref] = true

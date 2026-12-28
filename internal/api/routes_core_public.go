@@ -159,4 +159,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	// "What's new" dashboard panel: recent entries parsed from the
 	// repo's own CHANGELOG.md, AbilityRead like updates above.
 	mux.HandleFunc("GET /api/v1/changelog", rt.requireAbility(AbilityRead, rt.handleGetChangelog))
+
+	// What a native client needs to know before it talks to this server: version, minimum client, features.
+	mux.HandleFunc("GET /api/v1/client-capabilities", rt.requireAbility(AbilityRead, rt.handleClientCapabilities))
 }

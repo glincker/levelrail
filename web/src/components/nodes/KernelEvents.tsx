@@ -1,11 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { useOnScreen } from '../../hooks/useOnScreen'
 import { useKernelEvents } from '../../queries/kernelEvents'
 
 // Kernel faults of one server; hidden when the log is unreadable or clean.
 export function KernelEvents({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t, i18n } = useTranslation('kernelEvents')
-  const { data } = useKernelEvents(nodeId)
+  const [ref, onScreen] = useOnScreen()
+  const { data } = useKernelEvents(nodeId, onScreen)
   if (!data?.available || data.events.length === 0) return null
   const when = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: 'medium',
@@ -13,7 +15,7 @@ export function KernelEvents({ nodeId }: Readonly<{ nodeId: string }>) {
   })
 
   return (
-    <section className="rounded-lg border border-border p-4">
+    <section ref={ref} className="rounded-lg border border-border p-4">
       <h3 className="text-sm font-medium">{t('title')}</h3>
       <ul className="mt-3 divide-y divide-border">
         {data.events.map((e) => (

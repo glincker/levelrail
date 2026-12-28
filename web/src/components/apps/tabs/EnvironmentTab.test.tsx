@@ -24,6 +24,14 @@ vi.mock('../../env/SecretRotationSection', () => ({
   SecretRotationSection: () => null,
 }))
 vi.mock('../../env/EnvHealthCard', () => ({ EnvHealthCard: () => null }))
+vi.mock('../../env/AppRefPicker', () => ({ AppRefPicker: () => null }))
+vi.mock('../../env/RequestSecretDialog', () => ({
+  RequestSecretDialog: () => null,
+}))
+vi.mock('../../env/CodeEnvCard', () => ({ CodeEnvCard: () => null }))
+vi.mock('../PendingChangesNotice', () => ({
+  PendingChangesNotice: () => null,
+}))
 vi.mock('../../env/RunLocallyCard', () => ({ RunLocallyCard: () => null }))
 vi.mock('../../EnvActivityPanel', () => ({ EnvActivityPanel: () => null }))
 vi.mock('../../AppFilesCard', () => ({ AppFilesCard: () => null }))

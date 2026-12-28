@@ -39,9 +39,9 @@ func (rt *Router) DashboardAuthGate(apiHandler, shell http.Handler) http.Handler
 	hook := func(w http.ResponseWriter, r *http.Request) (string, bool) {
 		return rt.resolveShellAuth(apiHandler, w, r)
 	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return hostSessionCookieMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		shell.ServeHTTP(w, r.WithContext(web.WithShellHook(r.Context(), hook)))
-	})
+	}))
 }
 
 // resolveShellAuth returns the meta content to inject, or handled when it already answered.

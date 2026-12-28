@@ -8,6 +8,7 @@ import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { RuntimeSettingRow } from './RuntimeSettingRow'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import { useSyslogLines, useSyslogStatus } from '../../queries/syslog'
+import { formatDateTime, formatTime } from '@/lib/formatDate'
 
 const SYSLOG_SETTINGS = [
   'syslog.enabled',
@@ -18,7 +19,7 @@ const SYSLOG_SETTINGS = [
 
 // Receiver for logs from routers, NAS boxes and other LAN devices.
 export function SyslogCard() {
-  const { t, i18n } = useTranslation('syslog')
+  const { t } = useTranslation('syslog')
   const status = useSyslogStatus()
   const settings = useRuntimeSettings(SYSLOG_SETTINGS)
   const [query, setQuery] = useState('')
@@ -52,8 +53,7 @@ export function SyslogCard() {
         <ul className="text-xs text-muted-foreground">
           {data.senders.map((s) => (
             <li key={s.address}>
-              {s.address}{' '}
-              {new Date(s.last_seen).toLocaleString(i18n.language)}
+              {s.address} {formatDateTime(s.last_seen)}
             </li>
           ))}
         </ul>
@@ -72,8 +72,7 @@ export function SyslogCard() {
           <ul className="max-h-64 overflow-auto font-mono text-xs">
             {lines.data.entries.map((e, i) => (
               <li key={`${e.timestamp}-${i}`} className="break-all">
-                {new Date(e.timestamp).toLocaleTimeString(i18n.language)}{' '}
-                {e.app} {e.message}
+                {formatTime(e.timestamp)} {e.app} {e.message}
               </li>
             ))}
           </ul>

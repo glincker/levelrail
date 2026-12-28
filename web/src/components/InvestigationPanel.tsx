@@ -12,6 +12,7 @@ import { WhatChangedTimeline } from './WhatChangedTimeline'
 import { buttonVariants, Button } from './ui/button'
 import { Skeleton } from './ui/skeleton'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { formatDateTime, formatTime } from '@/lib/formatDate'
 
 function Heading({ children }: { children: string }) {
   return (
@@ -50,12 +51,12 @@ export function InvestigationPanel({
         <div>
           <h3 className="flex items-center gap-1.5 text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
             <SearchGlassIcon className="size-5" aria-hidden="true" />
-            {t('investigation.heading', { time: at.toLocaleString() })}
+            {t('investigation.heading', { time: formatDateTime(at) })}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {t('investigation.window', {
-              from: from.toLocaleTimeString(),
-              to: to.toLocaleTimeString(),
+              from: formatTime(from),
+              to: formatTime(to),
             })}
           </p>
         </div>

@@ -239,10 +239,11 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 
 		switch r.method {
 		case "POST", "PUT", "PATCH":
-			op["requestBody"] = map[string]any{
-				"required": false,
-				"content":  jsonContent(map[string]any{"type": "object", "additionalProperties": true}),
+			var body any = map[string]any{"type": "object", "additionalProperties": true}
+			if typed, ok := resp.Requests[r.key()]; ok {
+				body = typed
 			}
+			op["requestBody"] = map[string]any{"required": false, "content": jsonContent(body)}
 		}
 
 		cleanPath := regPathParam.ReplaceAllString(r.path, "{$1}")
@@ -328,6 +329,7 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 // responseSchemas is the checked-in output of internal/api's schema test, so
 // this generator needs no import of internal/api.
 type responseSchemas struct {
+	Requests   map[string]any            `json:"requests"`
 	Responses  map[string]map[string]any `json:"responses"`
 	Components map[string]any            `json:"components"`
 }

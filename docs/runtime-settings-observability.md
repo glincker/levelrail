@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 595 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 598 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -266,6 +266,7 @@ description: The 595 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `dashboards.attention_feed_cache_seconds` | `5` | Seconds one signed in caller's Status items are reused, so several open tabs compute them once. From 0 to 60; 0 computes on every request. The next request uses a changed value. | int; value must be between 0 and 60; seed `APP_ATTENTION_FEED_CACHE_SECONDS` |
 | `dashboards.import_max_bytes` | `262144` | Largest YAML or JSON dashboard document an import accepts, from 1 KiB to 4 MiB. | int; value must be between 1024 and 4194304 |
 
 ## database_viewer
@@ -632,6 +633,8 @@ description: The 595 runtime settings in the Observability area, with defaults, 
 | `metrics.rollup_every` | `1m` | How often the rollup job runs, from 10s to 24h. A saved change applies after the current wait ends. | duration; value must be a duration between 10s and 24h0m0s; seed `APP_METRICS_ROLLUP_EVERY` |
 | `metrics.rollup_lag` | `30s` | How long a bucket stays open after its end so late samples still land in it, from 1s to 1h. A saved change applies to the next rollup. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_METRICS_ROLLUP_LAG` |
 | `metrics.sample_interval` | `15s` | How often every running container's stats are sampled, from 5 seconds to 5 minutes. A small host can pick 30s or 1m to cut idle CPU, at the cost of coarser charts. The collector uses a saved change on its next tick. | duration; value must be a duration between 5s and 5m0s |
+| `metrics.stats_concurrency` | `4` | Most containers whose stats are read at the same time, from 1 to 32. | int; value must be between 1 and 32; seed `APP_METRICS_STATS_CONCURRENCY` |
+| `metrics.stats_timeout` | `10s` | Longest one container stats read may take before that sample is skipped. | duration; value must be a duration between 1s and 1m0s; seed `APP_METRICS_STATS_TIMEOUT` |
 
 ## monitors
 

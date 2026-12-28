@@ -57,6 +57,20 @@
       },
       "type": "object"
     },
+    "AgentIdentity": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
     "AppBindMountResource": {
       "properties": {
         "container_path": {
@@ -929,6 +943,75 @@
       },
       "type": "object"
     },
+    "CertPayloadResource": {
+      "properties": {
+        "days_left": {
+          "type": "integer"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "failure_kind": {
+          "type": "string"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "not_after": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "not_after",
+        "days_left",
+        "failure_kind"
+      ],
+      "type": "object"
+    },
+    "Change": {
+      "properties": {
+        "actor": {
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "keys": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "likely_cause": {
+          "type": "boolean"
+        },
+        "new_error_types": {
+          "type": "integer"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "kind",
+        "actor",
+        "title"
+      ],
+      "type": "object"
+    },
     "Condition": {
       "properties": {
         "LastTransitionTime": {
@@ -981,6 +1064,63 @@
         "medium",
         "low",
         "unknown"
+      ],
+      "type": "object"
+    },
+    "CreateTokenRequest": {
+      "properties": {
+        "abilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "agent": {
+          "$ref": "#/components/schemas/AgentIdentity"
+        },
+        "allow_changes": {
+          "type": "boolean"
+        },
+        "allowed_networks": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "expires_in_days": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "no_expiry": {
+          "type": "boolean"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "stack": {
+          "type": "string"
+        },
+        "stack_verbs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "team_id": {
+          "type": "string"
+        },
+        "team_role": {
+          "type": "string"
+        },
+        "ttl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "abilities"
       ],
       "type": "object"
     },
@@ -1196,6 +1336,78 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "DeployTriggerRequest": {
+      "properties": {
+        "confirm": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": "string"
+        },
+        "override_freeze": {
+          "type": "boolean"
+        },
+        "override_policy": {
+          "type": "boolean"
+        },
+        "override_policy_codes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "override_policy_reason": {
+          "type": "string"
+        },
+        "override_reason": {
+          "type": "string"
+        },
+        "pull": {
+          "type": "boolean"
+        },
+        "queue_while_offline": {
+          "type": "boolean"
+        },
+        "release_id": {
+          "type": "string"
+        },
+        "rerun_of": {
+          "type": "string"
+        },
+        "rollback": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "image"
+      ],
+      "type": "object"
+    },
+    "DeviceStartRequest": {
+      "properties": {
+        "client_name": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "client_name"
+      ],
+      "type": "object"
+    },
+    "DeviceTokenRequest": {
+      "properties": {
+        "device_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_code"
+      ],
       "type": "object"
     },
     "DnsRecordResource": {
@@ -1818,6 +2030,129 @@
         "kind",
         "hint",
         "match"
+      ],
+      "type": "object"
+    },
+    "InboxItemResource": {
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "cert": {
+          "$ref": "#/components/schemas/CertPayloadResource"
+        },
+        "changes": {
+          "$ref": "#/components/schemas/Result"
+        },
+        "changes_omitted": {
+          "type": "boolean"
+        },
+        "channel_id": {
+          "type": "string"
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "repeat_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "repeats": {
+          "type": "integer"
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "resource_id": {
+          "type": "string"
+        },
+        "rule_id": {
+          "type": "string"
+        },
+        "rule_kind": {
+          "type": "string"
+        },
+        "rule_name": {
+          "type": "string"
+        },
+        "runbook": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string"
+        },
+        "silence_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "rule_id",
+        "rule_name",
+        "rule_kind",
+        "event",
+        "outcome",
+        "read",
+        "resolved",
+        "cursor"
+      ],
+      "type": "object"
+    },
+    "InstanceResource": {
+      "properties": {
+        "fingerprint": {
+          "type": "string"
+        },
+        "instance_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "instance_id",
+        "name",
+        "short_name",
+        "version",
+        "fingerprint"
       ],
       "type": "object"
     },
@@ -2452,6 +2787,45 @@
       ],
       "type": "object"
     },
+    "Result": {
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/components/schemas/Change"
+          },
+          "type": "array"
+        },
+        "since": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "until": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "window_seconds": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "app",
+        "since",
+        "until",
+        "window_seconds",
+        "changes",
+        "total"
+      ],
+      "type": "object"
+    },
     "RetryResource": {
       "properties": {
         "attempt": {
@@ -2819,6 +3193,38 @@
       ],
       "type": "object"
     },
+    "WhoamiResponse": {
+      "properties": {
+        "abilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "confirm_destructive": {
+          "type": "boolean"
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "token_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "abilities",
+        "expires_at"
+      ],
+      "type": "object"
+    },
     "WorkloadTerm": {
       "properties": {
         "match": {
@@ -2840,6 +3246,23 @@
       "type": "object"
     }
   },
+  "requests": {
+    "POST /api/v1/apps/{name}/deploys": {
+      "$ref": "#/components/schemas/DeployTriggerRequest"
+    },
+    "POST /api/v1/apps/{name}/deploys/{deployId}/rollback": {
+      "$ref": "#/components/schemas/DeployTriggerRequest"
+    },
+    "POST /api/v1/auth/device/start": {
+      "$ref": "#/components/schemas/DeviceStartRequest"
+    },
+    "POST /api/v1/auth/device/token": {
+      "$ref": "#/components/schemas/DeviceTokenRequest"
+    },
+    "POST /api/v1/auth/tokens": {
+      "$ref": "#/components/schemas/CreateTokenRequest"
+    }
+  },
   "responses": {
     "GET /api/v1/apps": {
       "items": {
@@ -2858,6 +3281,9 @@
     },
     "GET /api/v1/apps/{name}/removal-plan": {
       "$ref": "#/components/schemas/AppRemovalPlan"
+    },
+    "GET /api/v1/auth/whoami": {
+      "$ref": "#/components/schemas/WhoamiResponse"
     },
     "GET /api/v1/databases": {
       "items": {
@@ -2879,6 +3305,15 @@
         "$ref": "#/components/schemas/DomainResource"
       },
       "type": "array"
+    },
+    "GET /api/v1/inbox": {
+      "items": {
+        "$ref": "#/components/schemas/InboxItemResource"
+      },
+      "type": "array"
+    },
+    "GET /api/v1/instance": {
+      "$ref": "#/components/schemas/InstanceResource"
     },
     "GET /api/v1/nodes": {
       "items": {

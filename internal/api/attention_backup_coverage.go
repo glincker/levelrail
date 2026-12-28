@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -68,13 +69,13 @@ func (rt *Router) unprotectedAttentionItems(r *http.Request) []attention.Item {
 			names = append(names, d.Name)
 		}
 	}
+	protected := rt.protectedVolumes(ctx)
 	for _, svc := range services {
 		if scratchApps[svc.Name] || store.IsCanaryService(svc.Name) || !canSeeApp(svc.Name) {
 			continue
 		}
 		for _, v := range toAppVolumeResources(svc) {
-			cfg, err := rt.serviceVolumeBackupSchedule.GetServiceVolumeBackupSchedule(ctx, svc.Name, v.Name)
-			if err != nil || cfg.BackupSchedule == "" || cfg.BackupTargetID == "" {
+			if !protected(svc.Name, v.Name) {
 				names = append(names, svc.Name+"/"+v.Name)
 			}
 		}
@@ -89,6 +90,31 @@ func (rt *Router) unprotectedAttentionItems(r *http.Request) []attention.Item {
 	it.Action = "Open Backups and protect them in one step"
 	it.Link, it.Class = linkBackups, attention.ClassRecommendation
 	return []attention.Item{it}
+}
+
+type protectedVolumeLister interface {
+	ListProtectedServiceVolumes(ctx context.Context) ([]store.ScheduledVolumeRef, error)
+}
+
+// protectedVolumes reads every volume schedule at once when the store can, else one per volume.
+func (rt *Router) protectedVolumes(ctx context.Context) func(service, volume string) bool {
+	if lister, ok := rt.serviceVolumeBackupSchedule.(protectedVolumeLister); ok {
+		rows, err := lister.ListProtectedServiceVolumes(ctx)
+		if err == nil {
+			set := make(map[store.ScheduledVolumeRef]bool, len(rows))
+			for _, v := range rows {
+				set[v] = true
+			}
+			return func(service, volume string) bool {
+				return set[store.ScheduledVolumeRef{ServiceName: service, VolumeName: volume}]
+			}
+		}
+		rt.logger.Warn("api: attention feed: list volume schedules failed", slog.String("error", err.Error()))
+	}
+	return func(service, volume string) bool {
+		cfg, err := rt.serviceVolumeBackupSchedule.GetServiceVolumeBackupSchedule(ctx, service, volume)
+		return err == nil && cfg.BackupSchedule != "" && cfg.BackupTargetID != ""
+	}
 }
 
 func (rt *Router) orphanAttentionItems(r *http.Request, abilities []string) []attention.Item {

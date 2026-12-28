@@ -60,8 +60,11 @@ type composeUpdatesApplyRequest struct {
 }
 
 func (rt *Router) registerComposeUpdateRoutes(mux *http.ServeMux) {
+	// Image updates available for a stack and its update policy.
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/updates", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetComposeUpdates))
+	// Deploys the selected image updates as a new stack revision.
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose/updates/apply", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleApplyComposeUpdates))
+	// Sets how a stack takes image updates.
 	mux.HandleFunc("PUT /api/v1/apps/{name}/compose/updates/policy", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetComposeUpdatePolicy))
 }
 
@@ -211,17 +214,18 @@ func (rt *Router) runningDigest(ctx context.Context, image string, svc store.Des
 	if d := docker.ImageDigestOf(svc.Image); d != "" {
 		return d
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
+	digest := ""
+	err := rt.walkDeployAttempts(ctx, svc.Name, func(a store.DeployAttempt) bool {
+		if a.Status == store.DeployAttemptStatusSucceeded && a.Image == svc.Image && a.ImageDigest != "" {
+			digest = a.ImageDigest
+		}
+		return digest != ""
+	})
 	if err != nil {
 		rt.logger.Warn("api: compose updates: list deploys failed", slog.String("service", svc.Name), slog.String("error", err.Error()))
 		return ""
 	}
-	for _, a := range attempts {
-		if a.Status == store.DeployAttemptStatusSucceeded && a.Image == svc.Image && a.ImageDigest != "" {
-			return a.ImageDigest
-		}
-	}
-	return ""
+	return digest
 }
 
 func (rt *Router) composeUpdatePolicy(ctx context.Context, appID string) (composeUpdatePolicyResource, error) {

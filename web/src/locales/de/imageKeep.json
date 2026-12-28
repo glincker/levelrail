@@ -53,5 +53,10 @@
     "forgetOnly": "Nur der Eintrag wird entfernt. Das Image bleibt in der Registry.",
     "deletes": "Die Kopie wird aus der integrierten Registry gelöscht.",
     "confirm": "Entfernen"
-  }
+  },
+  "filterLabel": "Images filtern",
+  "allStates": "Alle Status",
+  "keepSelected": "Ausgewählte behalten ({{count}})",
+  "select": "{{app}} auswählen",
+  "noMatch": "Keine Images passen zum Filter."
 }

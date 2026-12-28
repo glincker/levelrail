@@ -16,6 +16,7 @@ import { formatDate } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useServerBase } from '../../lib/serverAddress'
 import { DEFAULT_SOON_DAYS, tokenExpiry } from '../../lib/tokenExpiry'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 type Snippet = keyof ReturnType<typeof ciSnippets>
 
@@ -42,6 +43,9 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
   const { base } = useServerBase()
   const snippets = ciSnippets(name, base)
   const active = (q.data ?? []).filter((x) => !x.revoked_at)
+  const [asking, setAsking] = useState<{ id: string; name: string } | null>(
+    null,
+  )
   const error = create.error ?? revoke.error
 
   function copy(id: string, text: string) {
@@ -134,10 +138,7 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
                 disabled={revoke.isPending}
                 title={t('ci.revokeTip')}
                 onClick={() => {
-                  if (window.confirm(t('ci.confirmRevoke'))) {
-                    setShown('')
-                    revoke.mutate(tok.id)
-                  }
+                  setAsking({ id: tok.id, name: tok.name })
                 }}
               >
                 {t('ci.revoke')}
@@ -167,6 +168,23 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
           </TabsContent>
         ))}
       </Tabs>
+      <ConfirmDialog
+        open={asking !== null}
+        onOpenChange={(open) => {
+          if (!open) setAsking(null)
+        }}
+        title={asking?.name}
+        description={t('ci.confirmRevoke')}
+        confirmLabel={t('ci.revoke')}
+        tone="destructive"
+        onConfirm={() => {
+          if (asking) {
+            setShown('')
+            revoke.mutate(asking.id)
+          }
+          setAsking(null)
+        }}
+      />
     </section>
   )
 }

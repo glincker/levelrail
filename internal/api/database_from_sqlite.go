@@ -158,6 +158,10 @@ func (rt *Router) handlePlanSqliteMove(w http.ResponseWriter, r *http.Request) {
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	// A plan may name the target it is for; naming one needs the same access as loading into it.
+	if !rt.authorizeRefs(w, r, AbilityWrite, sqliteTargetDenial, databaseRef(req.Database)) {
+		return
+	}
 	app := r.PathValue("name")
 	volume, svc, ok := rt.sqliteMoveVolume(w, r, app, req.Volume)
 	if !ok {
@@ -186,14 +190,15 @@ func (rt *Router) handlePlanSqliteMove(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, plan)
 }
 
+var sqliteTargetDenial = refDenial{http.StatusForbidden, "writing into that database needs write access to it"}
+
 // sqliteMoveTarget checks the Postgres database the caller wants to load into.
 func (rt *Router) sqliteMoveTarget(w http.ResponseWriter, r *http.Request, name string) (*store.DesiredDatabase, bool) {
 	if name == "" {
 		writeError(w, http.StatusBadRequest, "database is required")
 		return nil, false
 	}
-	deny := refDenial{http.StatusForbidden, "writing into that database needs write access to it"}
-	if !rt.authorizeRefs(w, r, AbilityWrite, deny, databaseRef(name)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, sqliteTargetDenial, databaseRef(name)) {
 		return nil, false
 	}
 	d, err := rt.databases.GetDesiredDatabase(r.Context(), name)

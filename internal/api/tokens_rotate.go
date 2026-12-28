@@ -22,10 +22,21 @@ type rotateTokenResponse struct {
 	PreviousValidUntil *time.Time `json:"previous_valid_until"`
 }
 
-// sessionOrSelfToken lets a signed-in session or a write token reach the handler;
-// the handler then limits a bearer token to rotating itself.
+// sessionOrSelfToken lets a signed-in session, or any read or write token, reach the handler;
+// the handler then limits a bearer token to rotating itself, which never widens it.
 func (rt *Router) sessionOrSelfToken(next http.HandlerFunc) http.HandlerFunc {
-	return rt.sessionOrSelfTokenAt(AbilityWrite, next)
+	read := rt.sessionOrSelfTokenAt(AbilityRead, next)
+	write := rt.sessionOrSelfTokenAt(AbilityWrite, next)
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Write does not imply read, so a write-only token is checked against what it holds.
+		if raw, ok := bearerToken(r); ok {
+			if tok, err := rt.lookupBearerToken(r.Context(), raw); err == nil && hasAbility(tok.Abilities, AbilityWrite) {
+				write(w, r)
+				return
+			}
+		}
+		read(w, r)
+	}
 }
 
 // sessionOrSelfTokenAt is sessionOrSelfToken with the ability a bearer token needs to reach the handler.
@@ -76,6 +87,7 @@ func (rt *Router) handleRotateToken(w http.ResponseWriter, r *http.Request) {
 // rotateToken does the rotation for a session caller, or for a bearer token rotating itself.
 func (rt *Router) rotateToken(w http.ResponseWriter, r *http.Request, callerID string, fromSession bool) {
 	ctx, id := r.Context(), r.PathValue("id")
+	keepExpiry := false
 	if !fromSession {
 		raw, _ := bearerToken(r)
 		self, err := rt.lookupBearerToken(ctx, raw)
@@ -88,11 +100,12 @@ func (rt *Router) rotateToken(w http.ResponseWriter, r *http.Request, callerID s
 			return
 		}
 		// A rotated copy would not carry the agent link.
-		if self.AgentID != "" {
+		if self.AgentID != "" || self.AgentName != "" {
 			writeError(w, http.StatusForbidden, "an agent cannot rotate its token; the owner issues a new one")
 			return
 		}
 		callerID = self.OwnerUserID
+		keepExpiry = !hasAbility(self.Abilities, AbilityWrite)
 	}
 	links, lerr := rt.agents.AgentTokenIDs(ctx)
 	if lerr != nil {
@@ -142,6 +155,10 @@ func (rt *Router) rotateToken(w http.ResponseWriter, r *http.Request, callerID s
 	if problem != "" {
 		writeError(w, http.StatusBadRequest, problem)
 		return
+	}
+	// Without write, rotating must not buy time.
+	if keepExpiry && old.ExpiresAt != nil && (expiresAt == nil || old.ExpiresAt.Before(*expiresAt)) {
+		expiresAt = old.ExpiresAt
 	}
 	raw, fresh, err := rt.mintReplacement(ctx, old, expiresAt)
 	if err != nil {
@@ -252,15 +269,17 @@ func (rt *Router) findTokenForRotation(ctx context.Context, id, callerID string,
 	return tokenResource{}, false
 }
 
-// rotationExpiry keeps the old lifetime within the policy. A token without an
+// rotationExpiry keeps the old lifetime, never longer, within the policy. A token without an
 // expiry keeps none only while its owner holds root and no maximum lifetime is set.
 func (rt *Router) rotationExpiry(ctx context.Context, old tokenResource, ownerRoot bool) (*time.Time, string) {
+	var life time.Duration
 	days := 0
 	if old.ExpiresAt != nil {
-		days = int((old.ExpiresAt.Sub(old.CreatedAt) + 24*time.Hour - 1) / (24 * time.Hour))
-		if days < 1 {
-			days = rt.defaultTokenLifetimeDays(ctx)
+		life = old.ExpiresAt.Sub(old.CreatedAt)
+		if life <= 0 {
+			return nil, "the token has no lifetime to carry over: create a new token"
 		}
+		days = int((life + 24*time.Hour - 1) / (24 * time.Hour))
 	}
 	msg, err := rt.tokenLifetimeProblem(ctx, days)
 	if err != nil {
@@ -270,9 +289,12 @@ func (rt *Router) rotationExpiry(ctx context.Context, old tokenResource, ownerRo
 		return nil, ""
 	}
 	if msg != "" || days == 0 {
-		days = rt.defaultTokenLifetimeDays(ctx)
+		fallback := time.Duration(rt.defaultTokenLifetimeDays(ctx)) * 24 * time.Hour
+		if life == 0 || fallback < life {
+			life = fallback
+		}
 	}
-	exp := time.Now().Add(time.Duration(days) * 24 * time.Hour)
+	exp := time.Now().Add(life)
 	return &exp, ""
 }
 
@@ -322,7 +344,12 @@ func (rt *Router) mintReplacement(ctx context.Context, old tokenResource, expire
 		_ = rt.tokens.RevokeAPIToken(ctx, legacyID)
 		return "", tokenResource{}, fmt.Errorf("link: %w", err)
 	}
-	rt.copyTokenPolicies(ctx, old.ID, legacyID)
+	// A lost deny policy would widen the replacement, so a failed copy refuses the rotation.
+	if err := rt.copyTokenPolicies(ctx, old.ID, legacyID); err != nil {
+		undo()
+		_ = rt.tokens.RevokeAPIToken(ctx, legacyID)
+		return "", tokenResource{}, err
+	}
 	res := rt.withPolicyAccess(ctx, toTokenResource(legacy))
 	res.Scope = rt.tokenScopeOf(ctx, legacyID)
 	res.AllowedNetworks = old.AllowedNetworks
@@ -369,25 +396,24 @@ func (rt *Router) copyTokenScope(ctx context.Context, fromID, toID string) error
 	return nil
 }
 
-// copyTokenPolicies is best effort: the replacement is never broader than the old token.
-func (rt *Router) copyTokenPolicies(ctx context.Context, fromID, toID string) {
+func (rt *Router) copyTokenPolicies(ctx context.Context, fromID, toID string) error {
 	if rt.policies == nil {
-		return
+		return nil
 	}
 	attached, err := rt.policies.ListPoliciesForPrincipal(ctx, store.PrincipalTypeToken, fromID)
 	if err != nil {
-		rt.logger.Warn("api: rotate token: list policies failed", slog.String("token_id", fromID), slog.String("error", err.Error()))
-		return
+		return fmt.Errorf("list policies: %w", err)
 	}
 	for _, p := range attached {
 		aid, err := store.NewPolicyAttachmentID()
 		if err == nil {
 			err = rt.policies.AttachPolicy(ctx, aid, p.ID, store.PrincipalTypeToken, toID)
 		}
-		if err != nil && !errors.Is(err, context.Canceled) {
-			rt.logger.Warn("api: rotate token: attach policy failed", slog.String("token_id", toID), slog.String("policy_id", p.ID))
+		if err != nil {
+			return fmt.Errorf("attach policy %s: %w", p.ID, err)
 		}
 	}
+	return nil
 }
 
 // bearerStillUsable re-checks the rotating token itself: the lookup returns revoked

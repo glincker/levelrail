@@ -73,6 +73,7 @@ func managerNamespaceMethods(t *testing.T) map[string]nsMethod {
 // namespaceAllowlist names the call sites whose namespace is not routed through the reserved name guard, each with why it is safe.
 // Key is "path under internal:function".
 var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, not credentials
+	"api/app_connection_check.go:managedCheckConn":                       "database namespace, loaded only after authorizeDatabaseRefs",
 	"api/database_password_copies.go:startPasswordCopyScan":              `namespace is a stored database's own name; the database API refuses reserved names at create`,
 	"api/database_password_copies.go:databasePasswordChangedAt":          `namespace is a stored database's own name; the database API refuses reserved names at create`,
 	"api/database_sql_schedule_run.go:sqlScheduleTarget":                 `namespace is a stored database's own name; the database API refuses reserved names at create`,

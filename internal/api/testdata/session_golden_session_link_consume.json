@@ -11,6 +11,7 @@
     "Status": 200,
     "Body": "{\"display_name\":\"root@example.test\",\"username\":\"root@example.test\"}",
     "Cookies": [
+      "__Host-session_token=cleared path=/ httponly=true secure=true samesite=2 expires=false maxage_neg=true",
       "session_token=set path=/ httponly=true secure=false samesite=2 expires=true maxage_neg=false"
     ],
     "Retry": false

@@ -45,26 +45,28 @@ export function CostMonthlyTable() {
         ) : data.projects.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('monthly.empty')}</p>
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-muted-foreground">
-                <th className="py-1 font-medium">{t('monthly.project')}</th>
-                <th className="py-1 font-medium">{t('monthly.resource')}</th>
-                <th className="py-1 text-right font-medium">
-                  {t('monthly.cost')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.projects.map((p) => (
-                <ProjectRows
-                  key={p.project_id}
-                  p={p}
-                  currency={data.currency}
-                />
-              ))}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-muted-foreground">
+                  <th className="py-1 font-medium">{t('monthly.project')}</th>
+                  <th className="py-1 font-medium">{t('monthly.resource')}</th>
+                  <th className="py-1 text-right font-medium">
+                    {t('monthly.cost')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.projects.map((p) => (
+                  <ProjectRows
+                    key={p.project_id}
+                    p={p}
+                    currency={data.currency}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </CardContent>
     </Card>

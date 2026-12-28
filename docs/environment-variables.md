@@ -1303,6 +1303,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DASHBOARD_IDLE_PAUSE_SECONDS` | [`dashboard.idle_pause_seconds`](/runtime-settings-observability#dashboard) | `600` |
 | `APP_DASHBOARD_SLOW_LOAD_HINT_MS` | [`dashboard.slow_load_hint_ms`](/runtime-settings-observability#dashboard) | `6000` |
 | `APP_DASHBOARD_STREAM_FALLBACK_SECONDS` | [`dashboard.stream_fallback_seconds`](/runtime-settings-observability#dashboard) | `120` |
+| `APP_ATTENTION_FEED_CACHE_SECONDS` | [`dashboards.attention_feed_cache_seconds`](/runtime-settings-observability#dashboards) | `5` |
 | `APP_DB_QUERY_MAX_BYTES` | [`database_viewer.max_bytes`](/runtime-settings-observability#database_viewer) | `4194304` |
 | `APP_DB_QUERY_MAX_CELL_BYTES` | [`database_viewer.max_cell_bytes`](/runtime-settings-observability#database_viewer) | `65536` |
 | `APP_DB_VIEWER_MAX_CONCURRENT` | [`database_viewer.max_concurrent`](/runtime-settings-observability#database_viewer) | `4` |
@@ -1521,6 +1522,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_METRICS_ROLLUP_BUDGET` | [`metrics.rollup_budget`](/runtime-settings-observability#metrics) | `5s` |
 | `APP_METRICS_ROLLUP_EVERY` | [`metrics.rollup_every`](/runtime-settings-observability#metrics) | `1m` |
 | `APP_METRICS_ROLLUP_LAG` | [`metrics.rollup_lag`](/runtime-settings-observability#metrics) | `30s` |
+| `APP_METRICS_STATS_CONCURRENCY` | [`metrics.stats_concurrency`](/runtime-settings-observability#metrics) | `4` |
+| `APP_METRICS_STATS_TIMEOUT` | [`metrics.stats_timeout`](/runtime-settings-observability#metrics) | `10s` |
 | `APP_MONITORS_ENABLED` | [`monitors.enabled`](/runtime-settings-observability#monitors) | `false` |
 | `APP_MONITOR_RAW_RETENTION` | [`monitors.raw_retention`](/runtime-settings-observability#monitors) | `48h` |
 | `APP_MONITOR_UNKNOWN_ALERT_ROUNDS` | [`monitors.unknown_alert_rounds`](/runtime-settings-observability#monitors) | `5` |

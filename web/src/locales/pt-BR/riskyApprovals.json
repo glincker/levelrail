@@ -55,6 +55,19 @@
       "cancel": "Cancelar",
       "confirm": "Rejeitar solicitação",
       "busy": "Rejeitando..."
-    }
+    },
+    "exportCsv": "Exportar CSV"
+  },
+  "bulk": {
+    "select": "Selecionar {{app}}",
+    "selected": "Selecionadas: {{n}}",
+    "approve": "Aprovar selecionadas",
+    "reject": "Rejeitar selecionadas",
+    "approveTitle": "Aprovar as solicitações selecionadas?",
+    "rejectTitle": "Rejeitar as solicitações selecionadas?",
+    "body": "Cada solicitação é decidida separadamente e o servidor verifica cada uma.",
+    "clear": "Limpar seleção",
+    "done": "Concluído",
+    "recorded": "Registrada, aguardando mais aprovações"
   }
 }

@@ -826,6 +826,8 @@ type Router struct {
 	gitSources                   GitSourceStore                                                                      // always set, same "core Store interface" shape as backupTargets above: listing/getting/deleting a git source needs no secrets configuration, only connecting one does
 	buildHooks                   BuildHookStore                                                                      // always set, incoming build hook URLs
 	buildHookLimiters            buildHookLimiters
+	cspReports                   cspReports
+	overviewSeen                 overviewSeen
 	imageAutoUpdates             ImageAutoUpdateStore // always set, per-app registry auto-update opt-in
 	forms                        FormsStore           // nil is valid: form routes return 501
 	formsRT                      *formsRuntime

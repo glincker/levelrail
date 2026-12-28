@@ -50,7 +50,7 @@ func consumeSessionLinkRequest(t *testing.T, rt *Router, token string) *httptest
 func sessionCookieFromRecorder(t *testing.T, rec *httptest.ResponseRecorder) *http.Cookie {
 	t.Helper()
 	for _, c := range rec.Result().Cookies() {
-		if c.Name == sessionCookieName {
+		if c.Name == sessionCookieName || (c.Name == hostSessionCookieName && c.Secure && c.Value != "") {
 			return c
 		}
 	}

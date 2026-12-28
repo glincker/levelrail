@@ -20,7 +20,7 @@ export interface KernelEvents {
   events: KernelEvent[]
 }
 
-export function useKernelEvents(nodeId: string) {
+export function useKernelEvents(nodeId: string, poll = true) {
   return useQuery({
     queryKey: ['kernel-events', nodeId],
     queryFn: ({ signal }) =>
@@ -28,7 +28,7 @@ export function useKernelEvents(nodeId: string) {
         `/api/v1/nodes/${encodeURIComponent(nodeId)}/kernel-events`,
         { signal, fallbackMessage: 'fetch kernel faults failed' },
       ),
-    refetchInterval: 60_000,
+    refetchInterval: poll ? 60_000 : false,
     retry: false,
   })
 }

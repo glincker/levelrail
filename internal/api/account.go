@@ -153,5 +153,6 @@ func (rt *Router) handleRevokeOtherSessions(w http.ResponseWriter, r *http.Reque
 	}
 	rt.sessions.revokeAllExcept(userID, cookie.Value)
 	rt.resetSignInTrust(r.Context(), r, userID, "sessions_revoked")
+	rt.dropOtherPushSubscriptions(w, r, userID, true)
 	w.WriteHeader(http.StatusNoContent)
 }

@@ -404,6 +404,7 @@ export function BackupHistoryTableView({
   renderRetry: (record: BackupHistoryRecord) => ReactNode
 }) {
   const { t } = useTranslation('backups')
+  const { t: tCommon } = useTranslation('common')
   const columns: ResponsiveColumn<BackupHistoryRecord>[] = [
     {
       id: 'status',
@@ -504,6 +505,12 @@ export function BackupHistoryTableView({
         <p className="text-sm text-destructive">{loadMoreError}</p>
       ) : null}
 
+      <p className="text-xs text-muted-foreground">
+        {tCommon(exhausted ? 'loadMore.allLoaded' : 'loadMore.moreAvailable', {
+          count: history.length,
+        })}
+      </p>
+
       {!exhausted ? (
         <Button
           type="button"
@@ -512,7 +519,7 @@ export function BackupHistoryTableView({
           disabled={loadingMore}
           onClick={onLoadMore}
         >
-          {loadingMore ? 'Loading...' : 'Load older backups'}
+          {loadingMore ? t('activity.loading') : t('activity.loadOlder')}
         </Button>
       ) : null}
     </div>

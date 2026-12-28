@@ -150,6 +150,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"POST /public/status/subscribe/confirm":          "redeems a single-use emailed token stored hashed, rate limited per IP, uniform error on any mismatch",
 	"GET /api/v1/apps/{name}/badge.svg":              "opt-in per-app deploy status badge for READMEs, serves only status and timestamp, 404s like an unknown route when the app's own badge flag is off",
 	"GET /public/secret-requests/{token}":            "secret request page, the token is the credential (hashed, single use, rate limited, requester rechecked)",
+	"POST /api/v1/csp-report":                        "browsers send CSP violation reports unauthenticated, rate limited per IP, body capped, only known directives kept",
 	"POST /public/secret-requests/{token}":           "secret request fill, the token is the credential (hashed, single use, rate limited, requester rechecked)",
 	"GET /api/v1/hooks/wallboard":                    "wallboard snapshot, authenticated by the header token",
 }

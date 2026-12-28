@@ -470,7 +470,7 @@
     "verification": "验证",
     "actions": "操作",
     "loading": "加载中...",
-    "loadOlder": "加载更早的条目",
+    "loadOlder": "加载更早的备份",
     "showAll": "显示全部活动",
     "showLatest": "仅显示最新"
   },

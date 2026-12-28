@@ -132,50 +132,52 @@ export function UsageCard({ bucketId }: Readonly<{ bucketId: string }>) {
               {t('usage.egressHint')}
             </p>
           </form>
-          <table className="w-full text-sm">
-            <caption className="sr-only">{t('usage.title')}</caption>
-            <thead className="text-xs text-muted-foreground">
-              <tr>
-                <th scope="col" className="text-left font-normal">
-                  <span className="sr-only">{t('usage.thisBucket')}</span>
-                </th>
-                <th scope="col" className="px-2 text-right font-normal">
-                  {t('usage.storage')}
-                </th>
-                <th scope="col" className="px-2 text-right font-normal">
-                  {t('usage.egressCost')}
-                </th>
-                <th scope="col" className="pl-2 text-right font-normal">
-                  {t('usage.total')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <CostRow
-                strong
-                label={`${t('usage.thisBucket')} (${presetName(data.cost.current.preset)})`}
-                line={data.cost.current}
-              />
-            </tbody>
-            <tbody>
-              <tr>
-                <th
-                  scope="colgroup"
-                  colSpan={4}
-                  className="pt-2 text-left text-xs font-normal text-muted-foreground"
-                >
-                  {t('usage.compare')}
-                </th>
-              </tr>
-              {data.cost.compare.map((line) => (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <caption className="sr-only">{t('usage.title')}</caption>
+              <thead className="text-xs text-muted-foreground">
+                <tr>
+                  <th scope="col" className="text-left font-normal">
+                    <span className="sr-only">{t('usage.thisBucket')}</span>
+                  </th>
+                  <th scope="col" className="px-2 text-right font-normal">
+                    {t('usage.storage')}
+                  </th>
+                  <th scope="col" className="px-2 text-right font-normal">
+                    {t('usage.egressCost')}
+                  </th>
+                  <th scope="col" className="pl-2 text-right font-normal">
+                    {t('usage.total')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
                 <CostRow
-                  key={line.preset}
-                  label={presetName(line.preset)}
-                  line={line}
+                  strong
+                  label={`${t('usage.thisBucket')} (${presetName(data.cost.current.preset)})`}
+                  line={data.cost.current}
                 />
-              ))}
-            </tbody>
-          </table>
+              </tbody>
+              <tbody>
+                <tr>
+                  <th
+                    scope="colgroup"
+                    colSpan={4}
+                    className="pt-2 text-left text-xs font-normal text-muted-foreground"
+                  >
+                    {t('usage.compare')}
+                  </th>
+                </tr>
+                {data.cost.compare.map((line) => (
+                  <CostRow
+                    key={line.preset}
+                    label={presetName(line.preset)}
+                    line={line}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="text-xs text-muted-foreground">
             {t('usage.priceDate', { date: data.cost.price_table_date })}{' '}
             {data.cost.override_envs.length > 0

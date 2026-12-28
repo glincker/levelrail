@@ -21,7 +21,6 @@ const (
 	binSystemdRun = "/usr/bin/systemd-run"
 	binSSHD       = "/usr/sbin/sshd"
 	binDockerd    = "/usr/bin/dockerd"
-	binDocker     = "/usr/bin/docker"
 	binJournalctl = "/usr/bin/journalctl"
 	binShell      = "/bin/sh"
 
@@ -49,6 +48,8 @@ type Host interface {
 	KeyFileTrusted(path string, uid int) bool
 	// Unavailable says why nothing may be changed here, or "" when it may.
 	Unavailable() string
+	// DockerInfo asks the running daemon for its swarm node state and whether live-restore is on.
+	DockerInfo(ctx context.Context) (swarmState string, liveRestore bool, err error)
 }
 
 // System is the real host.
@@ -57,7 +58,7 @@ type System struct{}
 // Run implements Host.
 func (System) Run(ctx context.Context, bin string, args ...string) (string, error) {
 	switch bin {
-	case binShutdown, binSystemctl, binSystemdRun, binSSHD, binDockerd, binDocker, binJournalctl:
+	case binShutdown, binSystemctl, binSystemdRun, binSSHD, binDockerd, binJournalctl:
 	default:
 		return "", fmt.Errorf("run %s: not an allowed binary", bin)
 	}

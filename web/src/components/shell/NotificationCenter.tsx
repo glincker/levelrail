@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { BellGlassIcon } from '@thesvg/ui-react'
@@ -18,6 +18,8 @@ import { useDeployApprovalsOptional } from '../../queries/deployApprovals'
 import { failedDeploysQueryOptions } from '../../queries/failedDeploys'
 import { previewsOverviewQueryOptions } from '../../queries/previewsOverview'
 import { useAttentionItems } from '../../queries/attention'
+import { useInboxUnreadCount } from '../../queries/inbox'
+import { setAppBadge } from '../../lib/appBadge'
 import {
   buildNotifications,
   groupNotifications,
@@ -45,6 +47,10 @@ export function NotificationCenter() {
     refetchInterval: pollUnlessMissing(30_000),
   })
   const attention = useAttentionItems()
+  const inboxUnread = useInboxUnreadCount().data
+  useEffect(() => {
+    if (inboxUnread !== undefined) setAppBadge(inboxUnread)
+  }, [inboxUnread])
   const { t: tInbox } = useTranslation('inbox', { useSuspense: false })
   const { t: tShell } = useTranslation('common', { useSuspense: false })
   const { ids, set } = useReadIds()

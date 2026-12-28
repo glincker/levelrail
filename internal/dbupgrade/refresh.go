@@ -2,7 +2,6 @@ package dbupgrade
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -11,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/netclient"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 )
 
@@ -64,7 +64,7 @@ func (l DockerHubLister) ListTags(ctx context.Context, repository string) ([]str
 			return nil, fmt.Errorf("dbupgrade: list tags of %s: %w", repository, err)
 		}
 		var body hubTagsPage
-		err = json.NewDecoder(resp.Body).Decode(&body)
+		err = netclient.DecodeJSON(resp.Body, &body)
 		_ = resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("dbupgrade: list tags of %s: registry returned %s", repository, resp.Status)

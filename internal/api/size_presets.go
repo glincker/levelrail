@@ -7,6 +7,7 @@ import (
 )
 
 func (rt *Router) registerSizePresetRoutes(mux *http.ServeMux) {
+	// CPU and memory size presets offered for apps.
 	mux.HandleFunc("GET /api/v1/size-presets", rt.requireAbility(AbilityRead, rt.handleListSizePresets))
 }
 

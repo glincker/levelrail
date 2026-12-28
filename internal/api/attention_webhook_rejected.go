@@ -1,13 +1,33 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 )
+
+type webhookVerdictLister interface {
+	ListRecentWebhookVerdicts(ctx context.Context, perService int) (map[string][]store.WebhookDelivery, error)
+}
+
+// recentWebhookVerdicts reads every app's newest deliveries at once when the store can, else one per app.
+func (rt *Router) recentWebhookVerdicts(ctx context.Context, limit int) func(app string) ([]store.WebhookDelivery, error) {
+	if lister, ok := rt.webhookDeliveries.(webhookVerdictLister); ok {
+		byApp, err := lister.ListRecentWebhookVerdicts(ctx, limit)
+		if err == nil {
+			return func(app string) ([]store.WebhookDelivery, error) { return byApp[app], nil }
+		}
+		rt.logger.Warn("api: attention feed: batch webhook deliveries failed", slog.String("error", err.Error()))
+	}
+	return func(app string) ([]store.WebhookDelivery, error) {
+		return rt.webhookDeliveries.ListWebhookDeliveries(ctx, app, limit, nil)
+	}
+}
 
 // webhookRejectedAttentionItems names each visible app whose newest pushes were all refused.
 // It reads only the signature verdict, never the headers, body or error text.
@@ -31,13 +51,14 @@ func (rt *Router) webhookRejectedAttentionItems(r *http.Request, abilities []str
 		rt.logger.Warn("api: attention feed: list git sources failed", slog.String("error", err.Error()))
 		return nil
 	}
+	recent := rt.recentWebhookVerdicts(ctx, after)
 	var items []attention.Item
 	for _, s := range sources {
 		app := s.ServiceName
 		if !canSee(app) {
 			continue
 		}
-		ds, err := rt.webhookDeliveries.ListWebhookDeliveries(ctx, app, after, nil)
+		ds, err := recent(app)
 		if err != nil {
 			rt.logger.Warn("api: attention feed: list webhook deliveries failed", slog.String("name", app), slog.String("error", err.Error()))
 			continue

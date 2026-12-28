@@ -46,7 +46,15 @@ describe('incident actions', () => {
   it('offers to clear filters that match nothing', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(Response.json([incident]))),
+      vi.fn((url: string) =>
+        Promise.resolve(
+          Response.json(
+            url.endsWith('/provider-status')
+              ? { enabled: false, providers: [] }
+              : [incident],
+          ),
+        ),
+      ),
     )
     const onSearch = vi.fn()
     renderWithQueryI18n(

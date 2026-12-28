@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "显示 {{loaded}} / {{total}}",
-    "button": "加载更多"
+    "button": "加载更多",
+    "allLoaded": "{{count}} 行，已全部加载",
+    "moreAvailable": "已加载 {{count}} 行，还有更多"
   },
   "appsList": {
     "quick": {
@@ -781,7 +783,8 @@
       "more_other": "另外 {{count}} 条",
       "region": "通知",
       "details": "详情",
-      "detailsOf": "详情：{{title}}"
+      "detailsOf": "详情：{{title}}",
+      "stale": "实时更新已中断。上次更新于 {{n}} 秒前。"
     },
     "notifications": {
       "markAllRead": "全部标为已读",

@@ -118,6 +118,9 @@ func (db *DB) RecordHistory(ctx context.Context, e HistoryEntry) error {
 	if err != nil {
 		return fmt.Errorf("alerting: record history for rule %q: %w", e.RuleID, err)
 	}
+	if p := db.onHistoryItem.Load(); p != nil {
+		(*p)(e.ID)
+	}
 	if p := db.onHistory.Load(); p != nil {
 		(*p)()
 	}

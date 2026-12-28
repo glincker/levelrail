@@ -9,6 +9,7 @@ import {
   replaceInPages,
   type DeploymentPages,
 } from '../lib/deploymentsCache'
+import { openSharedStream, type SharedStream } from '../lib/sharedStream'
 import { deploymentKeys } from '../queries/deployments'
 
 export type DeploymentsStreamState = 'connecting' | 'live' | 'reconnecting'
@@ -95,7 +96,7 @@ export function useDeploymentsStream(
   }
 
   useEffect(() => {
-    let source: EventSource | null = null
+    let source: SharedStream | null = null
     let retry: ReturnType<typeof setTimeout> | undefined
     let summaryTimer: ReturnType<typeof setTimeout> | undefined
     let attempt = 0
@@ -112,7 +113,7 @@ export function useDeploymentsStream(
 
     const connect = () => {
       if (stopped || document.visibilityState === 'hidden') return
-      const es = new EventSource(STREAM_URL)
+      const es = openSharedStream(STREAM_URL)
       source = es
       es.onopen = () => {
         attempt = 0

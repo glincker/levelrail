@@ -230,7 +230,9 @@
   },
   "loadMore": {
     "showing": "Показано {{loaded}} из {{total}}",
-    "button": "Загрузить еще"
+    "button": "Загрузить еще",
+    "allLoaded": "Строк: {{count}}, загружены все",
+    "moreAvailable": "Загружено: {{count}}, есть ещё"
   },
   "appsList": {
     "quick": {
@@ -804,7 +806,8 @@
       "more_other": "Ещё {{count}}",
       "region": "Уведомления",
       "details": "Подробнее",
-      "detailsOf": "Подробнее: {{title}}"
+      "detailsOf": "Подробнее: {{title}}",
+      "stale": "Обновления в реальном времени отключены. Обновлено {{n}} с назад."
     },
     "notifications": {
       "markAllRead": "Отметить все как прочитанные",

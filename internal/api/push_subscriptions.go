@@ -25,6 +25,9 @@ type PushSubscriptions interface {
 	SavePushSubscription(ctx context.Context, s store.PushSubscription, maxPerUser int) error
 	ListPushSubscriptionsForUser(ctx context.Context, userID string) ([]store.PushSubscription, error)
 	DeletePushSubscription(ctx context.Context, id, userID string) error
+	DeletePushSubscriptionByEndpoint(ctx context.Context, endpoint, userID string) error
+	DeletePushSubscriptionsForUser(ctx context.Context, userID string) error
+	DeletePushSubscriptionsForUserExcept(ctx context.Context, userID, keepEndpoint string) error
 }
 
 type pushSubscriptionResource struct {
@@ -167,4 +170,46 @@ func (rt *Router) handleDeletePushSubscription(w http.ResponseWriter, r *http.Re
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleDeletePushSubscriptionByEndpoint removes a push subscription by its endpoint.
+// The endpoint travels in the body: it is a capability URL and must stay out of access logs.
+func (rt *Router) handleDeletePushSubscriptionByEndpoint(w http.ResponseWriter, r *http.Request) {
+	userID, ok := rt.currentSessionUserID(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+	var req struct {
+		Endpoint string `json:"endpoint"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, webpush.MaxRequestBytes)).Decode(&req); err != nil || req.Endpoint == "" {
+		writeError(w, http.StatusBadRequest, "endpoint is required")
+		return
+	}
+	err := rt.pushSubscriptions.DeletePushSubscriptionByEndpoint(r.Context(), req.Endpoint, userID)
+	if errors.Is(err, store.ErrPushSubscriptionNotFound) {
+		writeError(w, http.StatusNotFound, "push subscription not found")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: delete push subscription by endpoint failed", err, slog.String("user_id", userID))
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// dropOtherPushSubscriptions runs after "sign out everywhere else"; the
+// optional push_endpoint in the body names the one browser to keep.
+func (rt *Router) dropOtherPushSubscriptions(w http.ResponseWriter, r *http.Request, userID string, keepCaller bool) {
+	var req struct {
+		PushEndpoint string `json:"push_endpoint"`
+	}
+	if keepCaller && r.Body != nil {
+		// No body means no browser to keep.
+		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, webpush.MaxRequestBytes)).Decode(&req)
+	}
+	if err := rt.pushSubscriptions.DeletePushSubscriptionsForUserExcept(context.WithoutCancel(r.Context()), userID, req.PushEndpoint); err != nil {
+		rt.logger.Warn("api: drop other push subscriptions failed", slog.String("user_id", userID), slog.String("error", err.Error()))
+	}
 }

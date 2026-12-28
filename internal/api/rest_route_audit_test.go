@@ -330,12 +330,14 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/announcements/{id}/dismiss",
 		"POST /api/v1/announcements/{id}/snooze",
 		"POST /api/v1/settings/push-subscriptions",
+		"DELETE /api/v1/settings/push-subscriptions",
 		"DELETE /api/v1/settings/push-subscriptions/{id}",
 		"POST /api/v1/auth/logout",
 	},
-	"the caller's own app follow, audited by recordAccountAction":        {"PUT /api/v1/apps/{name}/follow", "DELETE /api/v1/apps/{name}/follow"},
-	"secret request fill, audited by auditSecretShare without the token": {"POST /public/secret-requests/{token}"},
-	"token confirm setting, audited by saveActionAudit":                  {"PUT /api/v1/auth/tokens/{id}/confirm"},
+	"public browser CSP report: no actor, rate limited, kept in memory only": {"POST /api/v1/csp-report"},
+	"the caller's own app follow, audited by recordAccountAction":            {"PUT /api/v1/apps/{name}/follow", "DELETE /api/v1/apps/{name}/follow"},
+	"secret request fill, audited by auditSecretShare without the token":     {"POST /public/secret-requests/{token}"},
+	"token confirm setting, audited by saveActionAudit":                      {"PUT /api/v1/auth/tokens/{id}/confirm"},
 })
 
 // Real mutating routes with no audit_log row today. Do not add here to silence a new route.

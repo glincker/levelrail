@@ -40,6 +40,9 @@ func (f *apiFakeHost) Remove(path string) error {
 }
 func (f *apiFakeHost) KeyFileTrusted(string, int) bool { return true }
 func (f *apiFakeHost) Unavailable() string             { return "" }
+func (f *apiFakeHost) DockerInfo(context.Context) (string, bool, error) {
+	return "inactive", false, nil
+}
 
 func TestHostPowerNeedsPlanConfirmAndStepUp(t *testing.T) {
 	rt, db := newTestRouter(t)

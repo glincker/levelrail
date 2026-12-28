@@ -84,35 +84,43 @@ export function AppEnvCompareCard({ app }: { app: AppDetail }) {
         ) : null}
         {diff.data ? (
           <div role="status">
-            <table
-              className="w-full table-fixed border-collapse text-left font-mono text-xs"
-              aria-label={t('envCompare.tableLabel')}
-            >
-              <thead className="text-muted-foreground">
-                <tr>
-                  <th className="w-2/3 py-1 pr-2 font-medium">
-                    {t('envCompare.colKey')}
-                  </th>
-                  <th className="w-1/3 py-1 font-medium">
-                    {t('envCompare.colStatus')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.key} className="border-t border-border align-top">
-                    <th scope="row" className="break-all py-1 pr-2 font-normal">
-                      {r.key}
+            <div className="overflow-x-auto">
+              <table
+                className="w-full table-fixed border-collapse text-left font-mono text-xs"
+                aria-label={t('envCompare.tableLabel')}
+              >
+                <thead className="text-muted-foreground">
+                  <tr>
+                    <th className="w-2/3 py-1 pr-2 font-medium">
+                      {t('envCompare.colKey')}
                     </th>
-                    <td className="py-1">
-                      <span className={STATUS_CLASS[r.status]}>
-                        {t(`envCompare.${r.status}`)}
-                      </span>
-                    </td>
+                    <th className="w-1/3 py-1 font-medium">
+                      {t('envCompare.colStatus')}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr
+                      key={r.key}
+                      className="border-t border-border align-top"
+                    >
+                      <th
+                        scope="row"
+                        className="break-all py-1 pr-2 font-normal"
+                      >
+                        {r.key}
+                      </th>
+                      <td className="py-1">
+                        <span className={STATUS_CLASS[r.status]}>
+                          {t(`envCompare.${r.status}`)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p className="pt-2 text-xs text-muted-foreground">
               {t('envCompare.summary', { count: diff.data.same })}
             </p>

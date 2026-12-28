@@ -553,7 +553,6 @@ GET /api/v1/databases/{name}/dynamo/tables
 GET /api/v1/databases/{name}/key
 GET /api/v1/databases/{name}/keys
 GET /api/v1/databases/{name}/links
-GET /api/v1/databases/{name}/logs/stream
 GET /api/v1/databases/{name}/major-upgrade/check
 GET /api/v1/databases/{name}/major-upgrades
 GET /api/v1/databases/{name}/mongo/collections
@@ -773,7 +772,6 @@ GET /api/v1/models/{name}/engine-metrics
 GET /api/v1/models/{name}/fit
 GET /api/v1/models/{name}/keys
 GET /api/v1/models/{name}/logs
-GET /api/v1/models/{name}/logs/stream
 GET /api/v1/models/{name}/usage
 GET /api/v1/network-shares/{id}
 GET /api/v1/node-drains/{id}
@@ -1409,7 +1407,6 @@ POST /api/v1/mail/backups/{id}/restore
 POST /api/v1/mail/broadcasts
 POST /api/v1/mail/broadcasts/test
 POST /api/v1/mail/broadcasts/{id}/cancel
-POST /api/v1/mail/cert/obtain
 POST /api/v1/mail/dns/apply
 POST /api/v1/mail/dns/plan
 POST /api/v1/mail/domains
@@ -1596,7 +1593,6 @@ POST /api/v1/storage/destinations/{id}/test
 POST /api/v1/system/containers/{name}/remove
 POST /api/v1/system/control-plane-dr/drill
 POST /api/v1/system/control-plane-dr/escrow/ack
-POST /api/v1/system/control-plane-dr/gameday
 POST /api/v1/system/control-plane-dr/keys
 POST /api/v1/system/images/integrity
 POST /api/v1/system/integrity/check

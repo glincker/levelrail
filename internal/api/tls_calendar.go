@@ -81,8 +81,11 @@ func (rt *Router) tlsCalendarLimiter() *apiRateLimiter {
 func (rt *Router) registerTLSCalendarRoutes(mux *http.ServeMux) {
 	// ref: 3b7d1e04a9c2
 	mux.HandleFunc("GET /api/v1/hooks/tls-calendar/{token}", rt.handleTLSCalendarFeed)
+	// Lists certificate expiry calendar links.
 	mux.HandleFunc("GET /api/v1/tls/calendar/tokens", rt.requireAbility(AbilityRoot, rt.handleListTLSCalendarTokens))
+	// Creates a certificate expiry calendar link.
 	mux.HandleFunc("POST /api/v1/tls/calendar/tokens", rt.requireAbility(AbilityRoot, rt.writeBudget(rt.handleCreateTLSCalendarToken)))
+	// Revokes a certificate expiry calendar link.
 	mux.HandleFunc("DELETE /api/v1/tls/calendar/tokens/{id}", rt.requireAbility(AbilityRoot, rt.writeBudget(rt.handleRevokeTLSCalendarToken)))
 	mux.HandleFunc("POST /api/v1/tls/digest/test", rt.requireAbility(AbilityRoot, rt.writeBudget(rt.handleTestTLSDigest)))
 }

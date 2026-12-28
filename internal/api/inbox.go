@@ -39,6 +39,10 @@ type inboxItemResource struct {
 	// Repeats counts older identical items folded into this row.
 	Repeats   int      `json:"repeats,omitempty"`
 	RepeatIDs []string `json:"repeat_ids,omitempty"`
+	// Cursor is this item's position, sent back as after= to get only newer items.
+	Cursor string `json:"cursor"`
+	// NextCursor is set on the last item of a full page: before= (or after=) for the next one.
+	NextCursor string `json:"next_cursor,omitempty"`
 }
 
 type inboxPrefsResource struct {
@@ -141,33 +145,52 @@ func (rt *Router) handleListInbox(w http.ResponseWriter, r *http.Request) {
 		}
 		f.Limit = n
 	}
-	if v := q.Get("before"); v != "" {
-		t, err := time.Parse(time.RFC3339Nano, v)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, "before must be an RFC 3339 timestamp")
+	before, after := q.Get("before"), q.Get("after")
+	if before != "" && after != "" {
+		writeError(w, http.StatusBadRequest, "send before or after, not both")
+		return
+	}
+	if before != "" {
+		// A plain timestamp stays accepted from older clients.
+		if t, err := time.Parse(time.RFC3339Nano, before); err == nil {
+			f.Before = &alerting.InboxCursor{At: t}
+		} else if c, err := alerting.ParseInboxCursor(before); err == nil {
+			f.Before = &c
+		} else {
+			writeError(w, http.StatusBadRequest, "before must be a cursor or an RFC 3339 timestamp")
 			return
 		}
-		f.Before = &t
+	}
+	if after != "" {
+		c, err := alerting.ParseInboxCursor(after)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "after must be a cursor")
+			return
+		}
+		f.After = &c
 	}
 	canSee, err := rt.appVisibilityFilter(r)
 	if err != nil {
 		rt.internalError(w, "api: list inbox: visibility", err)
 		return
 	}
+	f.CanSee = canSee
 	items, err := rt.inbox.ListInbox(r.Context(), principal, f)
 	if err != nil {
 		rt.internalError(w, "api: list inbox failed", err)
 		return
 	}
 	out := make([]inboxItemResource, 0, len(items))
+	rows := 0
 	for _, e := range items {
-		if e.App != "" && !canSee(e.App) {
-			continue
-		}
-		out = append(out, inboxItemResource{Read: e.Read, Resolved: e.Resolved, Runbook: e.Runbook, Repeats: e.Repeats, RepeatIDs: e.RepeatIDs, alertHistoryResource: alertHistoryResource{
+		rows += 1 + e.Repeats
+		out = append(out, inboxItemResource{Read: e.Read, Resolved: e.Resolved, Runbook: e.Runbook, Repeats: e.Repeats, RepeatIDs: e.RepeatIDs, Cursor: alerting.InboxCursor{At: e.At, ID: e.ID}.String(), alertHistoryResource: alertHistoryResource{
 			ID: e.ID, At: e.At.UTC(), RuleID: e.RuleID, RuleName: e.RuleName, RuleKind: e.RuleKind, ResourceID: e.ResourceID,
 			App: e.App, Node: e.Node, Severity: e.Severity, Event: e.Event, Outcome: e.Outcome, Detail: e.Detail,
 			SilenceID: e.SilenceID, ChannelID: e.ChannelID, Error: alerting.RedactDeliveryError(e.Error), Cert: certPayloadFrom(e.Cert)}})
+	}
+	if n := len(out); n > 0 && rows >= alerting.InboxPageSize(f.Limit) {
+		out[n-1].NextCursor = items[n-1].Oldest.String()
 	}
 	writeJSON(w, http.StatusOK, out)
 }

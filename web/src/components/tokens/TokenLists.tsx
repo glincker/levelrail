@@ -1,3 +1,5 @@
+import { ExportCsvButton } from '../export/ExportCsvButton'
+import { tokenRows } from '../../lib/exportRows'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -158,6 +160,13 @@ export function FlatTokenList({
     <div>
       <TokenListHeader />
       <Rows tokens={tokens} shared={shared} />
+      <div className="flex justify-end px-3 pt-2">
+        <ExportCsvButton
+          filename="tokens.csv"
+          disabled={tokens.length === 0}
+          rows={() => tokenRows(tokens)}
+        />
+      </div>
       <LoadMoreRow
         loaded={tokens.length}
         total={total}

@@ -20,6 +20,7 @@ import {
   type HostActionResult,
 } from '../../queries/hostActions'
 import { StepUpDialog } from '../env/StepUpDialog'
+import { formatDateTime } from '@/lib/formatDate'
 
 interface Pending {
   path: HostActionPath
@@ -106,7 +107,7 @@ export function HostActionsCard() {
                 <Alert variant="destructive">
                   <AlertDescription className="flex flex-wrap items-center gap-2">
                     {t(`power.scheduled.${data.scheduled_power.action}`, {
-                      at: new Date(data.scheduled_power.at).toLocaleString(),
+                      at: formatDateTime(data.scheduled_power.at),
                     })}
                     <Button
                       size="sm"

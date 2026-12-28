@@ -1,3 +1,5 @@
+import { ExportCsvButton } from '../export/ExportCsvButton'
+import { deploymentRows } from '../../lib/exportRows'
 import { PageTemplate } from '../shell/PageTemplate'
 import { PageBanner } from '../PageBanner'
 import { LazyDeploymentsDiagram } from '../banners/LazyDiagrams'
@@ -418,6 +420,11 @@ export function DeploymentsPage({
           }}
           extra={
             <Suspense fallback={null}>
+              <ExportCsvButton
+                filename="deployments.csv"
+                disabled={visible.length === 0}
+                rows={() => deploymentRows(visible)}
+              />
               <SavedViewsMenu
                 list="deployments"
                 current={{

@@ -1,3 +1,5 @@
+import { ListKeyboardHint } from './ListKeyboardHint'
+import { useListKeyboard } from '../hooks/useListKeyboard'
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CountdownGlassIcon } from '@thesvg/ui-react'
@@ -196,6 +198,11 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
   // Keyed by app, so an open dialog never carries over to another one.
   const [bulk, setBulk] = useState<{ app: string; mode: BulkJobsMode }>()
   const runsRef = useRef<HTMLDivElement>(null)
+  const {
+    setContainer: setListContainer,
+    hintOpen,
+    closeHint,
+  } = useListKeyboard<HTMLDivElement>()
   const [historyJob, setHistoryJob] = useState<{ app: string; id: string }>()
   const columns = useMemo<ResponsiveColumn<ScheduledTask>[]>(
     () => [
@@ -325,35 +332,39 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
               action={<JobDialog appName={appName} jobs={tasks} />}
             />
           ) : (
-            <ResponsiveTable
-              rows={tasks}
-              columns={columns}
-              getRowId={(task) => task.id}
-              ariaLabel={t('title')}
-              renderActions={(task) => (
-                <span className="flex flex-wrap justify-end gap-2">
-                  <RunScheduledTaskButton appName={appName} task={task} />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setHistoryJob({ app: appName, id: task.id })
-                      runsRef.current?.scrollIntoView({ block: 'start' })
-                    }}
-                  >
-                    {t('history.forJob')}
-                  </Button>
-                  <JobDialog appName={appName} task={task} jobs={tasks} />
-                  <JobDialog
-                    appName={appName}
-                    duplicateOf={task}
-                    jobs={tasks}
-                  />
-                  <DeleteScheduledTaskDialog appName={appName} task={task} />
-                </span>
-              )}
-            />
+            <div ref={setListContainer}>
+              <ListKeyboardHint open={hintOpen} onClose={closeHint} />
+              <ResponsiveTable
+                rows={tasks}
+                columns={columns}
+                getRowId={(task) => task.id}
+                ariaLabel={t('title')}
+                renderActions={(task) => (
+                  <span className="flex flex-wrap justify-end gap-2">
+                    <RunScheduledTaskButton appName={appName} task={task} />
+                    <Button
+                      data-row-primary
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setHistoryJob({ app: appName, id: task.id })
+                        runsRef.current?.scrollIntoView({ block: 'start' })
+                      }}
+                    >
+                      {t('history.forJob')}
+                    </Button>
+                    <JobDialog appName={appName} task={task} jobs={tasks} />
+                    <JobDialog
+                      appName={appName}
+                      duplicateOf={task}
+                      jobs={tasks}
+                    />
+                    <DeleteScheduledTaskDialog appName={appName} task={task} />
+                  </span>
+                )}
+              />
+            </div>
           )}
         </div>
       </section>

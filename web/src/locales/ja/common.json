@@ -228,7 +228,9 @@
   },
   "loadMore": {
     "showing": "{{total}}件中{{loaded}}件を表示中",
-    "button": "さらに読み込む"
+    "button": "さらに読み込む",
+    "allLoaded": "{{count}} 件、すべて読み込み済み",
+    "moreAvailable": "{{count}} 件読み込み済み、さらにあります"
   },
   "appsList": {
     "quick": {
@@ -781,7 +783,8 @@
       "more_other": "ほか {{count}} 件",
       "region": "お知らせ",
       "details": "詳細",
-      "detailsOf": "詳細: {{title}}"
+      "detailsOf": "詳細: {{title}}",
+      "stale": "ライブ更新は停止しています。最終更新は {{n}} 秒前です。"
     },
     "notifications": {
       "markAllRead": "すべて既読にする",

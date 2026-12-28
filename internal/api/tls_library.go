@@ -162,6 +162,7 @@ func (rt *Router) registerTLSLibraryRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/tls/library/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteTLSLibraryCert))
 	mux.HandleFunc("GET /api/v1/tls/library/{id}/versions", rt.requireAbility(AbilityRoot, rt.handleListTLSLibraryVersions))
 	mux.HandleFunc("POST /api/v1/tls/library/{id}/rollback", rt.requireAbility(AbilityRoot, rt.handleRollbackTLSLibraryCert))
+	// Serves the dashboard with a certificate from the library.
 	mux.HandleFunc("POST /api/v1/tls/library/{id}/dashboard", rt.requireAbility(AbilityRoot, rt.handleUseTLSLibraryForDashboard))
 }
 

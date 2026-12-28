@@ -186,7 +186,7 @@ func (t *trafficState) undelegatedZones(ttl time.Duration) (names []string, know
 // routeErrorApps lists apps this server's ingress cannot reach, the same
 // verdict GET /api/v1/network/proxy shows.
 func (rt *Router) routeErrorApps(ctx context.Context) (map[string]bool, error) {
-	services, err := rt.apps.ListDesiredServices(ctx)
+	services, err := rt.routeHeads(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list services: %w", err)
 	}
