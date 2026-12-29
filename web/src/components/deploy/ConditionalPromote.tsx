@@ -7,6 +7,7 @@ import { useMinuteNow } from '../../hooks/useMinuteNow'
 import { ApiError, readErrorMessage } from '@/lib/apiError'
 import { defaultScheduleWhen, validateScheduleAt } from '@/lib/scheduleAt'
 import { scheduledDeployKeys } from '@/queries/scheduledDeploys'
+import { randomId } from '../../lib/randomId'
 
 const DEFAULT_HEALTHY_MINUTES = 60
 
@@ -37,7 +38,7 @@ export function ConditionalPromote({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Idempotency-Key': crypto.randomUUID(),
+            'Idempotency-Key': randomId(),
           },
           body: JSON.stringify({
             to,

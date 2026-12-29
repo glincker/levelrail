@@ -165,6 +165,24 @@ func TestVolumeFiles_UploadOverCapRefused(t *testing.T) {
 	}
 }
 
+func TestVolumeFiles_UploadAboveAPIBodyCap(t *testing.T) {
+	t.Setenv("APP_API_MAX_BODY_BYTES", "")
+	t.Setenv("APP_VOLUME_FILE_MAX_UPLOAD_MB", "24")
+	vol := t.TempDir()
+	db := openTestDB(t)
+	rt := NewRouter(discardLogger(), testBrand(), db, WithExecRuntime(func(string) (docker.Runtime, error) { return dirVolumeNode{dir: vol}, nil }))
+	cookie := loginTestSession(t, rt, db)
+	seedServiceWithVolume(t, db)
+	const path = "/api/v1/apps/web/volumes/data/files/content?path="
+
+	if rec := do(t, rt, cookie, http.MethodPut, path+"big", strings.Repeat("x", 20<<20)); rec.Code != http.StatusOK {
+		t.Fatalf("20 MiB = %d %s, want 200", rec.Code, rec.Body.String())
+	}
+	if rec := do(t, rt, cookie, http.MethodPut, path+"huge", strings.Repeat("x", 25<<20)); rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("over the volume cap = %d, want 413", rec.Code)
+	}
+}
+
 func TestTarEntry(t *testing.T) {
 	var buf bytes.Buffer
 	tw := tar.NewWriter(&buf)

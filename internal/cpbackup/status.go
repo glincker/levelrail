@@ -272,12 +272,30 @@ func (s *Service) Problem(now time.Time) string {
 		return "control plane off-box backup is overdue"
 	case s.copyProblem(cfg, now) != "":
 		return s.copyProblem(cfg, now)
+	case s.replicaProblem(now) != "":
+		return s.replicaProblem(now)
 	case !cfg.LastDrillAt.IsZero() && !cfg.LastDrillOK:
 		return "control plane restore drill failed: " + cfg.LastDrillDetail
 	case overdue(eff.DrillSchedule, cfg.LastDrillAt, now, s.Opts.Grace):
 		return "control plane restore drill is overdue"
 	}
 	return ""
+}
+
+// replicaProblem reports changes the replica still lacks after one interval plus the grace.
+func (s *Service) replicaProblem(now time.Time) string {
+	if s.Replica == nil || s.Replica.Interval <= 0 {
+		return ""
+	}
+	st := s.Replica.Status()
+	if st.PendingSince == nil || now.Sub(*st.PendingSince) <= s.Replica.Interval+s.Opts.Grace {
+		return ""
+	}
+	msg := "control plane replica is behind"
+	if st.LastError != "" {
+		msg += ": " + st.LastError
+	}
+	return msg
 }
 
 // DRProblem lets the stale-backup alert rule fire on off-box failures and failed drills.

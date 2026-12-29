@@ -199,17 +199,17 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 	mine := *held
 	mine.Rev = svc.Rev
 	mine.ProcessAttemptID = deployID
-	save := rt.apps.SaveDesiredService
-	if len(mine.BindMounts) > 0 && !rt.callerHasAbility(r, AbilityRoot) {
-		// The held row does not say which env root approved, so none counts.
-		save = func(ctx context.Context, next store.DesiredService) error {
+	// The held row does not say which env root approved, so none counts.
+	admitMounts := len(mine.BindMounts) > 0 && !rt.callerHasAbility(r, AbilityRoot)
+	save := func(ctx context.Context, next store.DesiredService) error {
+		if admitMounts {
 			release, err := rt.AdmitGainedMounts(ctx, next, store.DesiredService{})
 			if err != nil {
 				return err
 			}
 			defer release()
-			return rt.apps.SaveDesiredService(ctx, next)
 		}
+		return rt.apps.SaveDesiredService(ctx, next.WithCheckRev())
 	}
 	_, err = store.SaveRebased(r.Context(), mine, rt.getUnmoved(svc.Image), save, func(fresh store.DesiredService) store.DesiredService {
 		return store.RebaseEnvColumns(*svc, mine, fresh)

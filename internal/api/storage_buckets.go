@@ -673,6 +673,7 @@ func (rt *Router) handleUploadBucketObject(w http.ResponseWriter, r *http.Reques
 		_ = tmp.Close()
 		_ = os.Remove(tmp.Name())
 	}()
+	rt.extendUploadDeadline(w, r)
 	size, err := io.Copy(tmp, r.Body)
 	if err != nil {
 		var tooBig *http.MaxBytesError

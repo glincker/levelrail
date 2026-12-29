@@ -21,7 +21,7 @@ func (rt *Router) bodyLimitMiddleware(next http.Handler) http.Handler {
 		enginePrefix = rt.authEngine.Prefix()
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isComposeUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) || isPeerBackupUpload(r) || isContainerFileWrite(r) {
+		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isComposeUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) || isPeerBackupUpload(r) || isContainerFileWrite(r) || isVolumeFileWrite(r) || isAppBundleImport(r) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -52,6 +52,21 @@ func isContainerFileWrite(r *http.Request) bool {
 	}
 	app, tail, ok := strings.Cut(rest, "/")
 	return ok && app != "" && tail == "container-files"
+}
+
+// isVolumeFileWrite bodies are bounded by volumes.file_max_upload_mb in the handler, after auth.
+func isVolumeFileWrite(r *http.Request) bool {
+	rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/apps/")
+	if !ok || r.Method != http.MethodPut {
+		return false
+	}
+	parts := strings.Split(rest, "/")
+	return len(parts) == 5 && parts[0] != "" && parts[1] == "volumes" && parts[2] != "" && parts[3] == "files" && parts[4] == "content"
+}
+
+// isAppBundleImport is bounded by apps.bundle_import_max_bytes in the handler, after auth.
+func isAppBundleImport(r *http.Request) bool {
+	return r.Method == http.MethodPost && r.URL.Path == "/api/v1/apps/import-bundle"
 }
 
 // isPeerBackupUpload bodies are backup files, bounded by free disk after the peer's credential check.

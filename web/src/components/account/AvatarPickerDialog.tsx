@@ -503,13 +503,17 @@ export function AvatarPickerDialog({
                     >
                       {t('imageUpload.import')}
                     </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => void paste()}
-                    >
-                      {t('avatarPicker.paste')}
-                    </Button>
+                    {/* Reading the clipboard needs HTTPS or localhost. */}
+                    {typeof (navigator.clipboard as Clipboard | undefined)
+                      ?.readText === 'function' ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void paste()}
+                      >
+                        {t('avatarPicker.paste')}
+                      </Button>
+                    ) : null}
                   </div>
                   <p role="status" className="text-sm text-tone-success-fg">
                     {imported ? t('avatarPicker.imported') : ''}

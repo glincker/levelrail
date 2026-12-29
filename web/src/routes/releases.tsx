@@ -18,6 +18,7 @@ import { formatDateTime } from '@/lib/formatDate'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { PageTemplate } from '../components/shell/PageTemplate'
 import { DeploymentsSectionTabs } from '../components/shell/SectionTabGroups'
+import { randomId } from '../lib/randomId'
 
 export const Route = createFileRoute('/releases')({
   component: ReleasesPage,
@@ -39,7 +40,7 @@ async function request<T>(url: string, method = 'GET', body?: unknown) {
     headers: body
       ? {
           'Content-Type': 'application/json',
-          'Idempotency-Key': crypto.randomUUID(),
+          'Idempotency-Key': randomId(),
         }
       : undefined,
     body: body ? JSON.stringify(body) : undefined,

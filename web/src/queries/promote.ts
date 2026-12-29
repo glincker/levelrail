@@ -18,6 +18,7 @@ import { deployApprovalKeys } from './deployApprovals'
 import { scheduledDeployKeys, type ScheduledDeploy } from './scheduledDeploys'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
+import { randomId } from '../lib/randomId'
 
 export const promoteKeys = {
   all: ['promote'] as const,
@@ -154,7 +155,7 @@ export async function promoteApp(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(input.runAt ? { 'Idempotency-Key': crypto.randomUUID() } : {}),
+        ...(input.runAt ? { 'Idempotency-Key': randomId() } : {}),
       },
       body: JSON.stringify({
         to: input.to,

@@ -212,6 +212,7 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 	if !holds && !force {
 		ctx = backup.RequireEmptyTarget(ctx)
 	}
+	rt.extendUploadDeadline(w, r)
 	// Spool first: a cut-off or oversized upload must fail before the engine drops anything.
 	spool, n, err := spoolImportBody(http.MaxBytesReader(w, r.Body, maxBytes))
 	written = n

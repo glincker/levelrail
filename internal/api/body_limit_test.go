@@ -24,6 +24,7 @@ func TestBodyLimitMiddleware(t *testing.T) {
 		{"pre-auth under cap", "/api/v1/auth/login", 512 << 10, http.StatusOK},
 		{"authed under backstop", "/api/v1/apps", 2 << 20, http.StatusOK},
 		{"authed over backstop", "/api/v1/apps", 17 << 20, http.StatusRequestEntityTooLarge},
+		{"bundle import left to the handler", "/api/v1/apps/import-bundle", 17 << 20, http.StatusOK},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

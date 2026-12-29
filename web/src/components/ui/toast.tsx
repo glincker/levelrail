@@ -15,6 +15,7 @@ import {
 } from '@thesvg/ui-react'
 import { isRecentDemoRefusal } from '@/lib/demoToast'
 import { getDemoInfo } from '@/lib/demoStore'
+import { noteErrorToast } from '@/lib/errorToastSignal'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 const toast = ToastPrimitive.createToastManager()
 
@@ -28,6 +29,7 @@ toast.add = (options) => {
   ) {
     return ''
   }
+  if (options.type === 'error') noteErrorToast()
   return addToast(options)
 }
 

@@ -123,6 +123,7 @@ func (rt *Router) handleUploadSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.CleanupUploads(r.Context())
+	rt.extendUploadDeadline(w, r)
 	var body io.Reader = r.Body
 	var zipRes *sourceupload.ZipResult
 	if isZipUpload(r) {

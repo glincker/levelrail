@@ -260,6 +260,7 @@ func (rt *Router) handleUploadAsset(w http.ResponseWriter, r *http.Request) {
 		_ = os.Remove(tmp.Name())
 	}()
 	maxBytes := rt.assetsUploadMax(r.Context())
+	rt.extendUploadDeadline(w, r)
 	size, err := io.Copy(tmp, io.LimitReader(r.Body, maxBytes+1))
 	if err != nil {
 		var tooBig *http.MaxBytesError

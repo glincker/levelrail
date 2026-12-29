@@ -184,6 +184,7 @@ func (rt *Router) handleImportVolume(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), timeout)
 	defer cancel()
 
+	extendReadDeadline(w, timeout)
 	body := http.MaxBytesReader(w, r.Body, maxBytes)
 	stats, err := (&backup.VolumeTransfer{Runtime: nodeRuntime}).Import(ctx, dockerVolume, body, backup.ImportOptions{
 		MaxBytes: maxBytes, Overwrite: overwrite, SpoolDir: spoolDir, RuntimeUser: svc.User,

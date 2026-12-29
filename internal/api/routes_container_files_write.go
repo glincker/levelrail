@@ -177,6 +177,7 @@ func (rt *Router) spoolContainerUpload(w http.ResponseWriter, r *http.Request, l
 		rt.internalError(w, "api: container file upload: temp file failed", err)
 		return nil, 0, false
 	}
+	rt.extendUploadDeadline(w, r)
 	size, err := io.Copy(f, http.MaxBytesReader(w, r.Body, limit))
 	if err == nil {
 		_, err = f.Seek(0, io.SeekStart)

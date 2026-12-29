@@ -101,7 +101,7 @@ const queryClient = new QueryClient({
     onError: (error, _vars, _ctx, mutation) => {
       reportError(error)
       void endSessionIfGone(error, endSession)
-      toastMutationError(error, mutation)
+      toastMutationError(error, mutation, queryClient.getMutationCache())
     },
   }),
   // staleTime dedupes mounts of the same key; polling hooks keep their own intervals (paused when hidden).

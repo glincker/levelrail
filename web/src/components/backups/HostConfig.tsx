@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
+import { copyText } from '@/lib/clipboard'
 import { formatDateTime } from '@/lib/formatDate'
 import { useHubStepUp } from '../../hooks/useHubStepUp'
 import {
@@ -72,11 +73,11 @@ function RestoreDialog({
             type="button"
             variant="outline"
             onClick={() => {
-              void navigator.clipboard
-                .writeText(preview.data?.safe_lines?.join('\n') ?? '')
-                .then(() => {
-                  toast.add({ title: t('copied'), type: 'success' })
-                })
+              void copyText(
+                preview.data?.safe_lines?.join('\n') ?? '',
+                undefined,
+                { title: t('copied') },
+              )
             }}
           >
             {t('copySafe')}

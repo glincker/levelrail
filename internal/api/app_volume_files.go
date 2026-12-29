@@ -323,6 +323,7 @@ func (rt *Router) handlePutVolumeFile(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("file exceeds the %d MB upload limit", limit>>20))
 		return
 	}
+	rt.extendUploadDeadline(w, r)
 	cr := &countingReader{r: http.MaxBytesReader(w, r.Body, limit+1)}
 	if err := node.VolumeWrite(r.Context(), dockerVolume, p, cr, limit); err != nil {
 		st := rt.writeVolumeFileError(w, "api: upload volume file failed", err, slog.String("name", r.PathValue("name")))
