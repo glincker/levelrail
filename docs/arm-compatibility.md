@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-467 listed, 15 amd64 only, 284 unknown, of 766 templates.
+465 listed, 15 amd64 only, 283 unknown, of 763 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -132,7 +132,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `crowdsec` | unknown | not tested |
 | `cryptgeon` | listed | not tested |
 | `cyberchef` | amd64 only | pass |
-| `dagster` | listed | not tested |
 | `dagu` | unknown | not tested |
 | `dashdot` | unknown | not tested |
 | `dashy` | listed | pass |
@@ -505,7 +504,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `openhands` | unknown | not tested |
 | `openlist` | listed | not tested |
 | `openobserve` | listed | not tested |
-| `openproject` | listed | not tested |
 | `openresty` | unknown | not tested |
 | `opensearch` | unknown | not tested |
 | `openspeedtest` | unknown | not tested |
@@ -737,7 +735,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `upsnap` | unknown | not tested |
 | `uptime-kuma` | unknown | not tested |
 | `valkey` | listed | pass |
-| `vane` | unknown | not tested |
 | `vault` | listed | not tested |
 | `vaultwarden` | listed | pass |
 | `vector` | unknown | not tested |

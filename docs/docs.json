@@ -908,7 +908,6 @@
               "self-host/text-embeddings-inference",
               "self-host/text-generation-inference",
               "self-host/unstructured",
-              "self-host/vane",
               "self-host/vllm",
               "self-host/wyoming-openwakeword",
               "self-host/wyoming-piper"
@@ -919,7 +918,6 @@
             "pages": [
               "self-host/ackee",
               "self-host/superset",
-              "self-host/dagster",
               "self-host/embystat",
               "self-host/goatcounter",
               "self-host/liwan",
@@ -1595,7 +1593,6 @@
               "self-host/obsidian-livesync",
               "self-host/ontime",
               "self-host/opengym",
-              "self-host/openproject",
               "self-host/osticket",
               "self-host/outline",
               "self-host/pairdrop",
