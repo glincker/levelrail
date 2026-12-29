@@ -78,6 +78,8 @@ type composePreview struct {
 	stillCurrent func(ctx context.Context) error
 	// noRegistryMatch keeps stored registry credentials away from the preview's image pulls.
 	noRegistryMatch bool
+	// fork marks every service as deployed with a fork's limits.
+	fork bool
 	// imagesOnly refuses a build: every built service must have been given an image.
 	imagesOnly bool
 	// mail points every service's mail variables at the preview's catcher; nil is off.
@@ -154,6 +156,9 @@ func (p *composePreview) shape(services []store.DesiredService) error {
 		labels[spec.NoSharedEnvLabel] = "true"
 		if p.noRegistryMatch {
 			labels[spec.NoRegistryMatchLabel] = "true"
+		}
+		if p.fork {
+			labels[forkSecuredLabel] = "true"
 		}
 		d.Labels = labels
 		env := make(map[string]string, len(d.Env)+len(p.env))
@@ -296,6 +301,7 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 		imagesOnly:      len(vars.Images) > 0,
 		stillCurrent:    vars.StillCurrent,
 		noRegistryMatch: !previewInheritsEnv(vars.Fork, vars.Policy),
+		fork:            vars.Fork,
 		maxServices:     rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxServices),
 		maxMemory:       int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxMemoryMiB)) * bytesPerMiB,
 		maxNanoCPUs:     int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxCPUMillis)) * nanoCPUsPerMilli,

@@ -244,9 +244,8 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 	policy := rt.withPreviewSizeProfile(ctx, rt.previewSettings(ctx, appName))
 	// A literal image has no placeholders, so the tag template yields it unchanged.
 	policy.ImageTagTemplate = req.Image
-	if isGroupedPreviewSource(gs) {
-		policy.DatabaseStrategy = store.PreviewDatabaseStrategyNone
-	}
+	// The image is unverified, so it never gets the app's database, not even with the shared strategy.
+	policy.DatabaseStrategy = store.PreviewDatabaseStrategyNone
 	// The branch is caller-supplied and unverified, so it never selects branch env overrides or the host.
 	vars := previewEnvVars{PRNumber: req.PRNumber, HeadSHA: req.SHA, Policy: policy, NoSecrets: true, Images: req.Images}
 	wantDomain, hostErr := rt.previewDomainForBranch(ctx, appName, req.PRNumber, "")

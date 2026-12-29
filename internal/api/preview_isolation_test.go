@@ -104,6 +104,13 @@ func TestPreviewSecrets_ForkWithSecretsOptInStillDropsDatabaseCredentials(t *tes
 	rt, db, secret, builder := setUpPreviewApp(t)
 	seedProdSecrets(t, db)
 	allowForkPreviews(t, db, true)
+	// Neither value can be read here, and a fork preview is refused until an override says what to use.
+	override := "preview-only"
+	for _, k := range []string{"API_KEY", "VAULT_TOKEN"} {
+		if err := db.SetServicePreviewEnvOverride(context.Background(), "web", k, &override); err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	sendPullRequestWebhook(rt, secret, githubPullRequestBodyFrom("opened", 42, "sha1", "main", "mallory/web"))
 	if len(builder.calls) != 1 {

@@ -179,3 +179,35 @@ func TestHandleCreatePreviewFromImage(t *testing.T) {
 		t.Fatalf("preview row = %+v, err = %v", p, err)
 	}
 }
+
+func TestHandleCreatePreviewFromImage_SharedStrategyKeepsNoDatabase(t *testing.T) {
+	rt, db, _, builder := setUpPreviewApp(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	seedDatabase(t, db, "main")
+	if err := db.SaveDesiredService(ctx, store.DesiredService{
+		Name: "web", Image: "img:v1", Port: 3000,
+		Env: map[string]string{"FOO": "bar", "DATABASE_URL": "postgres://db/prod"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetServiceDatabaseEnvVar(ctx, "web", "LEDGER", &store.DatabaseEnvRef{Database: "main", Field: "url"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SavePreviewAppSettings(ctx, store.PreviewAppSettings{AppName: "web", OnLimit: store.PreviewOnLimitEvictOldest, DatabaseStrategy: store.PreviewDatabaseStrategyShared}); err != nil {
+		t.Fatal(err)
+	}
+
+	if rec := postImagePreview(t, rt, cookie, "7"); rec.Code != http.StatusCreated || len(builder.calls) != 1 {
+		t.Fatalf("status = %d, builds = %d, body = %s", rec.Code, len(builder.calls), rec.Body.String())
+	}
+	env := builder.calls[0].Service.Env
+	if _, ok := env["FOO"]; !ok {
+		t.Fatalf("env = %v, want the plain app env kept", previewEnvKeyList(env))
+	}
+	for _, k := range []string{"DATABASE_URL", "LEDGER"} {
+		if _, ok := env[k]; ok {
+			t.Errorf("image preview got the app's database setting %q", k)
+		}
+	}
+}

@@ -78,7 +78,8 @@ func (rt *Router) handleResetPreviewData(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if len(gs.Services) == 0 && len(gs.Databases) == 0 && gs.ComposePath == "" {
-		if why := rt.previewSeedRefusal(ctx, name, settings); why != "" {
+		safe, _ := forkSafePreviewPolicy(p.IsFork, settings)
+		if why := rt.previewSeedRefusal(ctx, name, safe); why != "" {
 			writeError(w, http.StatusConflict, "nothing was reset: "+why)
 			return
 		}

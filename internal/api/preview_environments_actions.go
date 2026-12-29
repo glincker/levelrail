@@ -276,6 +276,17 @@ func (rt *Router) setPreviewSuspended(w http.ResponseWriter, r *http.Request, st
 		rt.internalError(w, "api: preview "+action+": list services", err, slog.String("preview_app", preview.PreviewAppID))
 		return
 	}
+	if !stop && preview.IsFork {
+		held, err := rt.unsecuredForkServices(ctx, *preview)
+		if err != nil {
+			rt.internalError(w, "api: preview "+action+": check fork services", err, slog.String("preview_app", preview.PreviewAppID))
+			return
+		}
+		if len(held) > 0 {
+			writeError(w, http.StatusConflict, "this fork preview was stopped by an upgrade: redeploy it or push a commit to start it again")
+			return
+		}
+	}
 	if !stop {
 		// All of them first, so that a held one does not leave the preview half started.
 		for _, n := range names {
