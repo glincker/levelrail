@@ -178,3 +178,47 @@
   reviewed_at: "2026-12-15"
   expires: "2028-01-18"
   note: docker/Dockerfile header calls this the official evershop/evershop image
+- namespace: docker.io/openproject
+  source_orgs: [opf]
+  evidence: https://github.com/opf/openproject/blob/2b274a234c59c823c140191110ceb13a36cfff01/docs/installation-and-operations/installation/docker/README.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-28"
+  expires: "2028-01-20"
+  note: Docker install guide links Docker Hub openproject/openproject as where release tags are pushed
+- namespace: docker.io/dagster
+  source_orgs: [dagster-io]
+  evidence: https://github.com/dagster-io/dagster/blob/0706cc7f933f825ea3f66187156b1164620a7df9/helm/dagster/values.yaml
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-28"
+  expires: "2028-01-22"
+  note: official Helm chart defaults to docker.io/dagster/dagster-celery-k8s
+- namespace: docker.io/casbin
+  source_orgs: [casdoor]
+  evidence: https://github.com/casdoor/casdoor/blob/293d2dcbc95c91455188d213b41a6ce71a597c5c/README.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-28"
+  expires: "2028-01-24"
+  note: README links Docker Hub casbin/casdoor and the pulls badge names it
+- namespace: docker.io/itzcrazykns1337
+  source_orgs: [ItzCrazyKns]
+  evidence: https://github.com/ItzCrazyKns/Vane/blob/81b04e803e4b286f5be6b4a937d4d5904542b298/README.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-28"
+  expires: "2028-01-26"
+  personal: true
+  repos: [itzcrazykns1337/vane]
+  note: README links itzcrazykns1337/vane, the maintainer's own Docker Hub account
+- namespace: docker.io/kestra
+  source_orgs: [kestra-io]
+  evidence: https://github.com/kestra-io/kestra/blob/ff12b65e88e52fd021ab318b9953db00723e1ab9/README.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-28"
+  expires: "2028-01-28"
+  note: README quick start runs kestra/kestra
+- namespace: docker.io/quickwit
+  source_orgs: [quickwit-oss]
+  evidence: https://github.com/quickwit-oss/quickwit/blob/fa65761370c61d5a5ebb51a6f6d0641ef03e644c/docs/get-started/installation.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-28"
+  expires: "2028-01-30"
+  note: installation guide links Docker Hub quickwit/quickwit

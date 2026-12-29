@@ -4366,15 +4366,6 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
-      "image": "trinodb/trino",
-      "tag": "484",
-      "platforms": [
-        "linux/amd64",
-        "linux/arm64"
-      ],
-      "checked_at": "2026-12-28T18:21:09Z"
-    },
-    {
       "image": "twentycrm/twenty",
       "tag": "v1.15",
       "platforms": [
@@ -6485,10 +6476,6 @@
     "triliumnext": [
       "linux/amd64",
       "linux/arm",
-      "linux/arm64"
-    ],
-    "trino": [
-      "linux/amd64",
       "linux/arm64"
     ],
     "tuwunel": [

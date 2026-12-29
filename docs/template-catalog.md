@@ -27,7 +27,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (760 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (757 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -35,7 +35,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (760 en
 | [Analytics](#analytics) | 14 |
 | [Applications](#applications) | 58 |
 | [Automation](#automation) | 14 |
-| [Communication](#communication) | 39 |
+| [Communication](#communication) | 37 |
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 52 |
 | [Developer Tools](#developer-tools) | 109 |
@@ -51,7 +51,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (760 en
 | [Storage](#storage) | 33 |
 | [Backups](#backups) | 3 |
 | [Database](#database) | 1 |
-| [Databases](#databases) | 13 |
+| [Databases](#databases) | 12 |
 | [Mail](#mail) | 3 |
 | [Networking](#networking) | 10 |
 | [Social](#social) | 1 |
@@ -236,7 +236,6 @@ Generated from `internal/catalog.Templates` plus registry-only templates (760 en
 | [FreeScout](https://github.com/freescout-helpdesk/freescout/wiki) | A free, self-hosted help desk and shared mailbox, a lighter alternative to Zendesk or Help Scout. | `freescout` |  |  |
 | [Gancio](https://gancio.org/install/docker) | A shared agenda for local communities, with events, federation and no tracking. | `gancio` |  |  |
 | [Gotify](https://gotify.net/docs/) | A simple push notification server with a REST API and web UI, for sending messages to your devices. | `gotify` |  |  |
-| [Jitsi Meet](https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-docker) | Video meetings in the browser, with the web page, XMPP server, conference focus and video bridge. Only accounts you create can start a room, guests can join it. | `jitsi` | video, meetings, webrtc |  |
 | [Ketesa](https://github.com/etkecc/ketesa#readme) | A web admin panel for a Matrix Synapse server, formerly Synapse Admin. Static app: you sign in with an admin account of your own homeserver. | `ketesa` |  |  |
 | [Libredesk](https://docs.libredesk.io) | A customer support desk with a shared inbox, live chat and automations. Runs the app with its own PostgreSQL and Redis. Sign in as System with the password you set. | `libredesk` |  |  |
 | [Listmonk](https://listmonk.app/docs/) | A self-hosted newsletter and mailing list manager with a fast, dependency-light core. | `listmonk` |  |  |
@@ -266,7 +265,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [The Lounge](https://thelounge.chat/docs) | A modern web IRC client that stays connected for you, so you can read what you missed from any device. Users are created from the command line, and chat history is kept on a volume. | `thelounge` |  |  |
 | [Tuwunel](https://matrix-construct.github.io/tuwunel) | A fast Matrix homeserver written in Rust, the successor to Conduit and conduwuit. Uses an embedded RocksDB store in a named volume. Registration needs the token you set at install. | `tuwunel` |  |  |
 | [ZNC](https://wiki.znc.in/ZNC) | An IRC bouncer that stays connected and replays the messages you missed. | `znc` |  |  |
-| [Zulip](https://zulip.readthedocs.io/projects/docker/en/latest/) | A team chat server organised into channels and topics, with Postgres, Redis, RabbitMQ and Memcached. You create the first organization with a one-time link made from a terminal. | `zulip` | chat, team, messaging |  |
 
 ## Dashboard
 
@@ -911,7 +909,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Memgraph](https://memgraph.com/docs) | An in-memory graph database that speaks Cypher over the Bolt protocol. | `memgraph` |  |  |
 | [ParadeDB](https://docs.paradedb.com/deploy/self-hosted/docker) | Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume. | `paradedb` |  |  |
 | [Redis Stack Server](https://redis.io/docs/latest/operate/oss_and_stack) | Redis with JSON, search, time series and probabilistic modules built in. | `redis-stack` |  |  |
-| [Trino](https://trino.io/docs/current/) | A distributed SQL query engine as a single node, with the sample tpch and tpcds catalogs and an in-memory catalog. A login sits in front of the public address. | `trino` | sql, analytics, query-engine |  |
 
 ## Mail
 

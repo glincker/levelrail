@@ -209,7 +209,6 @@ export const TEMPLATE_LOGO_LOADERS: Record<
   jellyfin: () => import('@thesvg/react/jellyfin'),
   jellyseerr: () => import('@thesvg/react/jellyseerr'),
   jenkins: () => import('@thesvg/react/jenkins'),
-  jitsi: () => import('@thesvg/react/jitsi'),
   joomla: () => import('@thesvg/react/joomla'),
   joplin: () => import('@thesvg/react/joplin'),
   'joplin-server': () => import('@thesvg/react/joplin'),
@@ -489,7 +488,6 @@ export const TEMPLATE_LOGO_LOADERS: Record<
   transmission: () => import('@thesvg/react/transmission'),
   trilium: () => import('@thesvg/react/trilium'),
   triliumnext: () => import('@thesvg/react/trilium'),
-  trino: () => import('@thesvg/react/trino'),
   twenty: () => import('@thesvg/react/twenty'),
   typesense: () => import('@thesvg/react/typesense'),
   ubuntu: () => import('@thesvg/react/ubuntu'),
@@ -530,7 +528,6 @@ export const TEMPLATE_LOGO_LOADERS: Record<
   zigbee2mqtt: () => import('@thesvg/react/zigbee2mqtt'),
   zipline: () => import('@thesvg/react/zipline'),
   zot: () => import('@thesvg/react/zot'),
-  zulip: () => import('@thesvg/react/zulip'),
 }
 
 export const MISSING_TEMPLATE_LOGOS: readonly string[] = [

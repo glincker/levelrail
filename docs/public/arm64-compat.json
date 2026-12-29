@@ -2,14 +2,14 @@
   "generated_at": "2026-12-10T03:16:46Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 760,
-    "images": 822,
-    "arm64_yes": 418,
+    "templates": 757,
+    "images": 814,
+    "arm64_yes": 417,
     "arm64_no": 15,
-    "arm64_unknown": 327,
-    "image_arm64_yes": 461,
+    "arm64_unknown": 325,
+    "image_arm64_yes": 460,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 346
+    "image_arm64_unknown": 339
   },
   "templates": [
     {
@@ -5992,41 +5992,6 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
-        }
-      ]
-    },
-    {
-      "id": "jitsi",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "ghcr.io/jitsi/jicofo:stable-11653",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "ghcr.io/jitsi/jvb:stable-11653",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "ghcr.io/jitsi/prosody:stable-11653",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "ghcr.io/jitsi/web:stable-11653",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
         }
       ]
     },
@@ -14951,39 +14916,6 @@
       ]
     },
     {
-      "id": "trino",
-      "amd64": "yes",
-      "arm64": "yes",
-      "images": [
-        {
-          "ref": "caddy:2.11.9-alpine",
-          "platforms": [
-            "linux/amd64",
-            "linux/arm",
-            "linux/arm64",
-            "linux/ppc64le",
-            "linux/riscv64",
-            "linux/s390x"
-          ],
-          "amd64": "yes",
-          "arm64": "yes",
-          "source": "manifest",
-          "checked_at": "2026-12-28T18:21:09Z"
-        },
-        {
-          "ref": "trinodb/trino:484",
-          "platforms": [
-            "linux/amd64",
-            "linux/arm64"
-          ],
-          "amd64": "yes",
-          "arm64": "yes",
-          "source": "manifest",
-          "checked_at": "2026-12-28T18:21:09Z"
-        }
-      ]
-    },
-    {
       "id": "ttyd",
       "amd64": "unknown",
       "arm64": "unknown",
@@ -16603,57 +16535,6 @@
       "images": [
         {
           "ref": "ghcr.io/project-zot/zot:v2.1.23",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        }
-      ]
-    },
-    {
-      "id": "zulip",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "ghcr.io/zulip/zulip-server:13.5-0",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "memcached:1.6-alpine",
-          "platforms": [
-            "linux/386",
-            "linux/amd64",
-            "linux/arm",
-            "linux/arm64",
-            "linux/ppc64le",
-            "linux/riscv64",
-            "linux/s390x"
-          ],
-          "amd64": "yes",
-          "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
-        },
-        {
-          "ref": "rabbitmq:4.2.9@sha256:0b7d3c89232873db9efac8827086e3a886be3a44e5fd44ad6576988458e1925f",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "redis:7.4.2-alpine",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "zulip/zulip-postgresql:14@sha256:e71ba8616fa42cdc1b248f51263d9290c29681cb8c1992eb9b498af0bb656b29",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",

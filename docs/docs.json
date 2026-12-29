@@ -1007,7 +1007,6 @@
               "self-host/freescout",
               "self-host/gancio",
               "self-host/gotify",
-              "self-host/jitsi",
               "self-host/ketesa",
               "self-host/libredesk",
               "self-host/listmonk",
@@ -1030,8 +1029,7 @@
               "self-host/stalwart",
               "self-host/thelounge",
               "self-host/tuwunel",
-              "self-host/znc",
-              "self-host/zulip"
+              "self-host/znc"
             ]
           },
           {
@@ -1125,8 +1123,7 @@
               "self-host/libredb-studio",
               "self-host/memgraph",
               "self-host/paradedb",
-              "self-host/redis-stack",
-              "self-host/trino"
+              "self-host/redis-stack"
             ]
           },
           {

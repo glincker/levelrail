@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-468 listed, 15 amd64 only, 277 unknown, of 760 templates.
+467 listed, 15 amd64 only, 275 unknown, of 757 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -297,7 +297,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `jellyseerr` | listed | not tested |
 | `jellystat` | listed | not tested |
 | `jenkins` | listed | not tested |
-| `jitsi` | unknown | not tested |
 | `joomla` | listed | not tested |
 | `joplin` | listed | not tested |
 | `joplin-server` | listed | not tested |
@@ -709,7 +708,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `transmission` | listed | not tested |
 | `trilium` | listed | not tested |
 | `triliumnext` | listed | pass |
-| `trino` | listed | not tested |
 | `ttyd` | unknown | not tested |
 | `tubesync` | unknown | not tested |
 | `tududi` | listed | not tested |
@@ -784,5 +782,4 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `znc` | listed | not tested |
 | `zookeeper` | listed | not tested |
 | `zot` | unknown | not tested |
-| `zulip` | unknown | not tested |
 | `zwave-js-ui` | unknown | not tested |

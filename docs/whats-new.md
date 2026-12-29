@@ -7,6 +7,10 @@ description: "The most useful features from Levelrail 1.6.0 to 2.1.4, each with 
 
 The features from 1.6.0 to 2.1.4 that are worth trying, grouped by what you want to do. Every line links to the how-to. The full list is in the [changelog](/changelog).
 
+## Next release
+
+- Heartbeat monitors can accept Sentry SDK cron check-ins sent with the app's DSN key. Turn it on in the monitor form or with `--sdk-check-ins`; check-ins are ignored while it is off.
+
 ## New in 2.1.4
 
 <CardGroup cols={2}>
