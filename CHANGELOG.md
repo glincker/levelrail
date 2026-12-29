@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.1.5](https://github.com/glincker/levelrail/compare/v2.1.4...v2.1.5) (2026-12-29)
+
+
+### Features
+
+* instance restart, health check headers, safer cleanup and more controls ([c1d8817](https://github.com/glincker/levelrail/commit/c1d8817536b20eaaa8ec9acc1c0ae574b02ccb69))
+* Levelrail v2.1.5 ([#2109](https://github.com/glincker/levelrail/issues/2109)) ([c1d8817](https://github.com/glincker/levelrail/commit/c1d8817536b20eaaa8ec9acc1c0ae574b02ccb69))
+* one-click Cloudflare protect, publish and R2 storage fixes ([c1d8817](https://github.com/glincker/levelrail/commit/c1d8817536b20eaaa8ec9acc1c0ae574b02ccb69))
+
+
+### Bug Fixes
+
+* tighten permission, input and masking checks ([c1d8817](https://github.com/glincker/levelrail/commit/c1d8817536b20eaaa8ec9acc1c0ae574b02ccb69))
+
+
+### Documentation
+
+* refresh pages and align public numbers to one facts file ([c1d8817](https://github.com/glincker/levelrail/commit/c1d8817536b20eaaa8ec9acc1c0ae574b02ccb69))
+
 ## [2.1.4](https://github.com/glincker/levelrail/compare/v2.1.3...v2.1.4) (2026-12-28)
 
 
