@@ -3686,10 +3686,6 @@
   "stopped",
   "updated_at"
  ],
- "rehearse_migration": [
-  "id",
-  "status"
- ],
  "reject_deploy_approval": [
   "action",
   "also_removes",

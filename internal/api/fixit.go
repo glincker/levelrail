@@ -3,11 +3,9 @@ package api
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net"
 	"net/http"
 	"net/netip"
-	"os/exec"
 	"runtime"
 	"strings"
 	"sync"
@@ -20,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/fixit"
+	"github.com/glincker/levelrail/internal/hostactions"
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/serverready"
 	"github.com/glincker/levelrail/internal/store"
@@ -514,22 +513,7 @@ func timeSyncFix(hostFn func() fixit.HostEnv) fixit.Fix {
 		Host: hostFn,
 		GOOS: runtime.GOOS,
 		Exec: func(ctx context.Context, argv ...string) ([]byte, error) {
-			return runHostCommand(ctx, dashboardURLProbeTimeout, argv...)
+			return hostactions.TimeSync(ctx, dashboardURLProbeTimeout, argv...)
 		},
 	})
-}
-
-// runHostCommand returns stdout, and puts stderr in the error so the operator sees why it failed.
-func runHostCommand(ctx context.Context, limit time.Duration, argv ...string) ([]byte, error) {
-	ctx, cancel := context.WithTimeout(ctx, limit)
-	defer cancel()
-	out, err := exec.CommandContext(ctx, argv[0], argv[1:]...).Output() // #nosec G204 -- fixed argv, no shell
-	var exit *exec.ExitError
-	switch {
-	case errors.Is(ctx.Err(), context.DeadlineExceeded):
-		return out, fmt.Errorf("%s did not finish within %s: %w", argv[0], limit, ctx.Err())
-	case errors.As(err, &exit) && len(exit.Stderr) > 0:
-		return out, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(exit.Stderr)))
-	}
-	return out, err
 }

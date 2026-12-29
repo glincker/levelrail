@@ -43,29 +43,6 @@ func TestGetMigrationRehearsalReadsAndMasks(t *testing.T) {
 	}
 }
 
-func TestRehearseMigrationSendsNoCommand(t *testing.T) {
-	var body map[string]any
-	var path string
-	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
-		path = r.Method + " " + r.URL.Path
-		_ = json.NewDecoder(r.Body).Decode(&body)
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(apiclient.MigrationRehearsal{ID: "r2", Status: "copying"})
-	})
-	var out rehearseMigrationOutput
-	decodeStructured(t, call(t, session, "rehearse_migration", map[string]any{"name": "web", "database": "main"}), &out)
-	if path != "POST /api/v1/apps/web/migration-rehearsals" || out.ID != "r2" {
-		t.Fatalf("path %q, out %+v", path, out)
-	}
-	if len(body) != 1 || body["database"] != "main" {
-		t.Fatalf("body = %v, want only the database", body)
-	}
-	res := call(t, session, "rehearse_migration", map[string]any{"name": "web", "command": "rm -rf /data"})
-	if !res.IsError {
-		t.Fatal("a command field must be rejected")
-	}
-}
-
-func TestRehearseMigration_Surface403(t *testing.T) {
-	assertToolsSurface403(t, []toolCase{{tool: "rehearse_migration", args: map[string]any{"name": "web"}}})
+func TestGetMigrationRehearsal_Surface403(t *testing.T) {
+	assertToolsSurface403(t, []toolCase{{tool: "get_migration_rehearsal", args: map[string]any{"name": "web"}}})
 }

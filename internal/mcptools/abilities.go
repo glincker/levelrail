@@ -54,7 +54,7 @@ var rootTierTools = map[string]struct{}{
 	"list_event_webhooks": {}, "test_event_webhook": {},
 	"restart_plugin": {}, "replay_event_webhook_delivery": {},
 	"run_go_live": {}, "renew_domain_certificate": {}, "add_scheduled_task": {}, "update_scheduled_task": {},
-	"get_data_recovery_report": {}, "get_migration_rehearsal": {}, "rehearse_migration": {},
+	"get_data_recovery_report": {}, "get_migration_rehearsal": {},
 }
 
 // writeReadTools change nothing but their API route needs the write ability.

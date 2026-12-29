@@ -19,16 +19,6 @@ type getMigrationRehearsalOutput struct {
 	List      *apiclient.MigrationRehearsalList `json:"list,omitempty"`
 }
 
-type rehearseMigrationInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
-	Database string `json:"database,omitempty" jsonschema:"optional when the app has one"`
-}
-
-type rehearseMigrationOutput struct {
-	ID     string `json:"id"`
-	Status string `json:"status"`
-}
-
 // maskText hides registered and secret-shaped values: a command or its output can echo credentials.
 func maskText(s string) string { return secretmask.RedactText(secretmask.Mask(s)) }
 
@@ -65,17 +55,5 @@ func registerMigrationRehearsalTools(server *mcp.Server, client *apiclient.Clien
 			list.Rehearsals[i] = maskRehearsal(list.Rehearsals[i])
 		}
 		return nil, getMigrationRehearsalOutput{List: &list}, nil
-	})
-
-	// No command field: only the app's saved migration command can run.
-	addTool(server, &mcp.Tool{
-		Name:        "rehearse_migration",
-		Description: "Run the app's saved migration on a database copy. Poll get_migration_rehearsal.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in rehearseMigrationInput) (*mcp.CallToolResult, rehearseMigrationOutput, error) {
-		m, err := client.StartMigrationRehearsal(ctx, in.Name, apiclient.MigrationRehearsalRequest{Database: in.Database})
-		if err != nil {
-			return nil, rehearseMigrationOutput{}, fmt.Errorf("rehearse migration of app %q: %w", in.Name, err)
-		}
-		return nil, rehearseMigrationOutput{ID: m.ID, Status: m.Status}, nil
 	})
 }

@@ -16,13 +16,14 @@ import (
 
 // Fixed binaries. Nothing outside this list is ever run.
 const (
-	binShutdown   = "/sbin/shutdown"
-	binSystemctl  = "/usr/bin/systemctl"
-	binSystemdRun = "/usr/bin/systemd-run"
-	binSSHD       = "/usr/sbin/sshd"
-	binDockerd    = "/usr/bin/dockerd"
-	binJournalctl = "/usr/bin/journalctl"
-	binShell      = "/bin/sh"
+	binShutdown    = "/sbin/shutdown"
+	binSystemctl   = "/usr/bin/systemctl"
+	binSystemdRun  = "/usr/bin/systemd-run"
+	binSSHD        = "/usr/sbin/sshd"
+	binDockerd     = "/usr/bin/dockerd"
+	binJournalctl  = "/usr/bin/journalctl"
+	binShell       = "/bin/sh"
+	binTimedatectl = "/usr/bin/timedatectl"
 
 	maxFile    = 256 << 10
 	cmdTimeout = 2 * time.Minute
@@ -72,6 +73,30 @@ func (System) Run(ctx context.Context, bin string, args ...string) (string, erro
 		return string(out), fmt.Errorf("%s: %w: %s", bin, err, strings.TrimSpace(string(out)))
 	}
 	return string(out), nil
+}
+
+// TimeSync runs timedatectl or systemctl for the time sync check and returns stdout.
+func TimeSync(ctx context.Context, limit time.Duration, argv ...string) ([]byte, error) {
+	bins := map[string]string{"timedatectl": binTimedatectl, "systemctl": binSystemctl}
+	if len(argv) == 0 || bins[argv[0]] == "" {
+		return nil, refuse("not a time sync command")
+	}
+	return output(ctx, limit, append([]string{bins[argv[0]]}, argv[1:]...)...)
+}
+
+// output returns stdout, and puts stderr in the error so the operator sees why it failed.
+func output(ctx context.Context, limit time.Duration, argv ...string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, argv[0], argv[1:]...).Output() //nolint:gosec // callers pass a fixed binary and fixed arguments
+	var exit *exec.ExitError
+	switch {
+	case errors.Is(ctx.Err(), context.DeadlineExceeded):
+		return out, fmt.Errorf("%s did not finish within %s: %w", argv[0], limit, ctx.Err())
+	case errors.As(err, &exit) && len(exit.Stderr) > 0:
+		return out, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(exit.Stderr)))
+	}
+	return out, err
 }
 
 // Read implements Host with a size cap.

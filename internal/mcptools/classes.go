@@ -283,7 +283,6 @@ var toolTable = map[string]Meta{
 	"list_preview_environments":             {clsR, "previews", unt},
 	"wait_for_preview":                      {clsR, "previews", unt},
 	"get_migration_rehearsal":               {clsR, "databases", sens | unt},
-	"rehearse_migration":                    {clsM, "databases", 0},
 	"create_preview":                        {clsM, "previews", unt | outb | wg},
 	"get_preview_idle_report":               {clsR, "previews", 0},
 	"get_preview_queue":                     {clsR, "previews", unt},
