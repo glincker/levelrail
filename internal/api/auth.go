@@ -427,6 +427,10 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 	next = rt.withBranchReadyGate(rt.withTeamGate(required, rt.withDomainClaimCaller(next)))
 	return func(w http.ResponseWriter, r *http.Request) {
 		rt.aliasLocalNodePath(r)
+		if readOnlyLimited(r.Context()) && !ReadOnlyAllows(r, required) {
+			writeError(w, http.StatusForbidden, "this connection is read only")
+			return
+		}
 		// A worker's in-process principal never falls through to header based sign-in.
 		if sc, ok := systemCallerFrom(r.Context()); ok {
 			rt.serveSystemCaller(w, r, sc, required, direct)

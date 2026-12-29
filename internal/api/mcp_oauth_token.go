@@ -87,6 +87,11 @@ func (m *mcpHTTP) handleMCPToken(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// Per address first: the per client key below is dodged by changing client_id.
+	if allowed, retry := m.oauthLimit.allow("token-ip:" + clientIP(r)); !allowed {
+		writeRateLimited(w, retry)
+		return
+	}
 	if mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mt != "application/x-www-form-urlencoded" {
 		oauthErrorBody(w, http.StatusBadRequest, "invalid_request", "Content-Type must be application/x-www-form-urlencoded")
 		return
