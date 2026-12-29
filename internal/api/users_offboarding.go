@@ -572,6 +572,7 @@ func (rt *Router) auditOffboardStep(r *http.Request, userID string, s offboardSt
 // already revoked the library's copy, and an older copy outside it must not work again once the
 // account is enabled. It counts those that were usable, now or in planned.
 func (rt *Router) offboardRevokeTokens(ctx context.Context, userID string, planned []offboardingCredential) (int, error) {
+	rt.awaitRedeems()
 	live, owned, err := rt.offboardingTokens(ctx, userID)
 	if err != nil {
 		return 0, err
@@ -589,7 +590,9 @@ func (rt *Router) offboardRevokeTokens(ctx context.Context, userID string, plann
 			return n, fmt.Errorf("revoke token %s: %w", id, err)
 		}
 		// Sessions opened with a token are keyed by the token, not by its owner.
-		rt.sessions.revokeAll(id)
+		if err := rt.sessions.revokeAll(id); err != nil {
+			return n, fmt.Errorf("end sessions of token %s: %w", id, err)
+		}
 		if usable[id] {
 			n++
 		}
@@ -600,10 +603,9 @@ func (rt *Router) offboardRevokeTokens(ctx context.Context, userID string, plann
 // offboardEndSessions reports the planned number, since disabling the account already closed most of them.
 func (rt *Router) offboardEndSessions(r *http.Request, userID string, planned int) (int, error) {
 	ctx := r.Context()
-	if err := rt.libSessions.RevokeAll(ctx, userID); err != nil {
+	if err := rt.sessions.revokeAll(userID); err != nil {
 		return 0, fmt.Errorf("end sessions: %w", err)
 	}
-	rt.sessions.revokeAll(userID)
 	rt.resetSignInTrust(ctx, r, userID, offboardReason)
 	rt.sec.posture.invalidate()
 	return planned, nil
@@ -722,7 +724,9 @@ func (rt *Router) offboardBlockSignIn(ctx context.Context, userID string, disabl
 	if err := rt.authEngine.DisableUser(ctx, userID); err != nil {
 		return 0, err
 	}
-	rt.sessions.revokeAll(userID)
+	if err := rt.sessions.revokeAll(userID); err != nil {
+		return 0, fmt.Errorf("end sessions: %w", err)
+	}
 	rt.dropCloudGrantsFor(ctx, store.CloudPrincipalUser, userID)
 	rt.dropPushSubscriptions(ctx, userID)
 	if disabled {

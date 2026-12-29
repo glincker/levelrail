@@ -122,7 +122,7 @@ func runSpendCaps(prog, verb string, args []string, stdout, stderr io.Writer, lo
 		if err := client.ResumeSpendCapApp(ctx, name, *reason); err != nil {
 			return fail("resume", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"app": name, "status": "resumed"}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"app": name, "status": "resumed"}, func() {
 			_, _ = fmt.Fprintf(stdout, "%s started; it stays up until the limit lifts or the month rolls over\n", name)
 		})
 	case "override":
@@ -134,7 +134,7 @@ func runSpendCaps(prog, verb string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return fail("override", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, g, func() {
+		return writeResult(stdout, stderr, of, g, func() {
 			if g.Override != nil {
 				_, _ = fmt.Fprintf(stdout, "deploys of %s are allowed until %s\n", name, g.Override.ExpiresAt.Format("2006-01-02 15:04 MST"))
 			}
@@ -144,7 +144,7 @@ func runSpendCaps(prog, verb string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return fail("revoke", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, g, func() {
+		return writeResult(stdout, stderr, of, g, func() {
 			_, _ = fmt.Fprintf(stdout, "deploy override of %s revoked\n", name)
 		})
 	case "dry-run":
@@ -161,7 +161,7 @@ func runSpendCaps(prog, verb string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return fail("dry-run", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { printSpendDryRun(stdout, res) })
+		return writeResult(stdout, stderr, of, res, func() { printSpendDryRun(stdout, res) })
 	case "status":
 		return spendCapStatus(ctx, client, scope, name, stdout, stderr, jsonOut, of)
 	case "rm":
@@ -184,8 +184,7 @@ func runSpendCaps(prog, verb string, args []string, stdout, stderr io.Writer, lo
 
 	thresholds, err := optionalThresholds(*warn)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: --warn: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("--warn: %v", err))
 	}
 	in := spendSetInput{cost: *cost, egress: *egress, thresholds: thresholds, mode: *mode, action: *action, visited: map[string]bool{}}
 	fs.Visit(func(f *flag.Flag) { in.visited[f.Name] = true })
@@ -264,7 +263,7 @@ func spendCapSetApp(ctx context.Context, client *Client, app string, in spendSet
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set cap: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, b, func() { printAppBudget(stdout, b) })
+	return writeResult(stdout, stderr, of, b, func() { printAppBudget(stdout, b) })
 }
 
 func spendCapSetProject(ctx context.Context, client *Client, project string, in spendSetInput, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
@@ -307,7 +306,7 @@ func spendCapSetProject(ctx context.Context, client *Client, project string, in 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set cap: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved, func() {
+	return writeResult(stdout, stderr, of, saved, func() {
 		_, _ = fmt.Fprintf(stdout, "project %s: %.2f a month, guard %s, action %s\n", project, saved.Monthly, saved.GuardMode, saved.Action)
 	})
 }
@@ -318,7 +317,7 @@ func spendCapStatus(ctx context.Context, client *Client, scope, name string, std
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("cap status: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, b, func() {
+		return writeResult(stdout, stderr, of, b, func() {
 			printAppBudget(stdout, b)
 			printSpendForecast(stdout, b)
 		})
@@ -327,7 +326,7 @@ func spendCapStatus(ctx context.Context, client *Client, scope, name string, std
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cap status: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, b, func() {
+	return writeResult(stdout, stderr, of, b, func() {
 		_, _ = fmt.Fprintf(stdout, "project %s: %.2f of %.2f %s (%.0f%%), projected %.2f at month end (%s)\n  guard %s, at 100%% %s, level %s\n",
 			name, b.Spent, b.Monthly, b.Currency, b.Pct, b.Forecast.Mid, b.Forecast.Confidence, b.GuardMode, b.Action, levelOrOK(b.Level))
 	})
@@ -361,7 +360,7 @@ func spendCapsPaused(ctx context.Context, client *Client, stdout, stderr io.Writ
 	if apps == nil {
 		apps = []apiclient.SpendCapPaused{}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, apps, func() {
+	return writeResult(stdout, stderr, of, apps, func() {
 		if len(apps) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no apps are stopped by a spend cap")
 			return
@@ -384,7 +383,7 @@ func spendCapsList(ctx context.Context, client *Client, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list caps: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"apps": apps.Caps, "budgets": budgets.Budgets}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"apps": apps.Caps, "budgets": budgets.Budgets}, func() {
 		if len(apps.Caps) == 0 && len(budgets.Budgets) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no spend caps set")
 			return

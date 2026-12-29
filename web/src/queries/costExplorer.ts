@@ -15,6 +15,7 @@ import type {
   CostExploration,
   CostExploreParams,
 } from '../types/costExplorer'
+import { readSignal } from '../lib/apiRequest'
 
 export const costKeys = {
   all: ['costs'] as const,
@@ -55,10 +56,10 @@ export function costExploreQueryOptions(p: CostExploreParams) {
   else q.set('period', p.period)
   return queryOptions({
     queryKey: costKeys.explore(p),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<CostExploration>(
         `/api/v1/costs/explore?${q.toString()}`,
-        {},
+        { signal: readSignal(signal) },
         'fetch cost explorer',
       ),
     staleTime: 60_000,
@@ -73,8 +74,12 @@ export function useCostExplore(p: CostExploreParams) {
 export function useCostBudgets() {
   return useQuery({
     queryKey: costKeys.budgets(),
-    queryFn: () =>
-      request<CostBudgets>('/api/v1/costs/budgets', {}, 'fetch cost budgets'),
+    queryFn: ({ signal }) =>
+      request<CostBudgets>(
+        '/api/v1/costs/budgets',
+        { signal: readSignal(signal) },
+        'fetch cost budgets',
+      ),
     staleTime: 30_000,
     retry: false,
   })

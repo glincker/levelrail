@@ -69,10 +69,7 @@ Run "%[1]s cleanup <subcommand> -h" for a subcommand's own flags.
 
 func runCleanupList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cleanup list", "print the cleanup targets as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cleanup list [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cleanup list [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -86,15 +83,12 @@ func runCleanupList(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list cleanup targets: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() { printCleanupTargetsTable(stdout, list) })
+	return writeResult(stdout, stderr, of, list, func() { printCleanupTargetsTable(stdout, list) })
 }
 
 func runCleanupMode(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cleanup mode", "print the updated target as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cleanup mode ID off|preview|on [flags]\n\noff never runs the target. preview makes scheduled runs record what would be\ndeleted without deleting. on lets the scheduler delete.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cleanup mode ID off|preview|on [flags]\n\noff never runs the target. preview makes scheduled runs record what would be\ndeleted without deleting. on lets the scheduler delete.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -114,7 +108,7 @@ func runCleanupMode(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set cleanup mode for %s: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "%s mode: %s\n", id, mode)
 	})
 }
@@ -124,10 +118,7 @@ func runCleanupRuns(prog string, args []string, stdout, stderr io.Writer, lookup
 	target := fs.String("target", "", "only runs of this cleanup target ID")
 	since := fs.String("since", "", "only runs started on or after this date (YYYY-MM-DD or RFC 3339)")
 	format := fs.String("format", "", "output format: table, json or csv (overrides --output)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cleanup runs [--target ID] [--since DATE] [--format table|json|csv] [flags]\n\nLists scheduled, manual and CLI cleanup runs, dry runs included.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cleanup runs [--target ID] [--since DATE] [--format table|json|csv] [flags]\n\nLists scheduled, manual and CLI cleanup runs, dry runs included.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -160,7 +151,7 @@ func runCleanupRuns(prog string, args []string, stdout, stderr io.Writer, lookup
 	if *format == cleanupFormatCSV {
 		return writeCleanupRunsCSV(stdout, stderr, page.Runs)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, page, func() { printCleanupRunsTable(stdout, page.Runs) })
+	return writeResult(stdout, stderr, of, page, func() { printCleanupRunsTable(stdout, page.Runs) })
 }
 
 // parseCleanupSince accepts a calendar date or RFC 3339 and returns RFC 3339 in UTC, or "" when unset.

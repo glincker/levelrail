@@ -85,7 +85,7 @@ type TunnelPublished struct {
 // GetFixitSetting returns a stored setting value.
 func (db *DB) GetFixitSetting(ctx context.Context, key string) (string, bool, error) {
 	var v string
-	err := db.QueryRowContext(ctx, `SELECT value FROM fixit_settings WHERE key = ?`, key).Scan(&v)
+	err := db.reader().QueryRowContext(ctx, `SELECT value FROM fixit_settings WHERE key = ?`, key).Scan(&v)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", false, nil
 	}

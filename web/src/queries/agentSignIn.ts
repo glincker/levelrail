@@ -7,6 +7,7 @@ import { liveMs } from '../lib/pollTier'
 import type { Ability } from '../types/token'
 import { agentIdentityKeys } from './agentIdentities'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AgentSignInRequest {
   id: string
@@ -43,8 +44,8 @@ export const agentSignInKeys = {
 
 const base = '/api/v1/agents/sign-in/requests'
 
-async function getJSON<T>(path: string): Promise<T> {
-  const res = await fetch(path)
+async function getJSON<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(path, { signal: readSignal(signal) })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -65,8 +66,8 @@ export function normalizeAgentCode(code: string): string {
 export function agentSignInListQueryOptions() {
   return queryOptions({
     queryKey: agentSignInKeys.list(),
-    queryFn: async () => {
-      const body = await getJSON<unknown>(base)
+    queryFn: async ({ signal }) => {
+      const body = await getJSON<unknown>(base, signal)
       return Array.isArray(body) ? (body as AgentSignInRequest[]) : []
     },
   })
@@ -89,8 +90,11 @@ export function useAgentSignInReview(code: string) {
   const normalized = normalizeAgentCode(code)
   return useQuery({
     queryKey: agentSignInKeys.review(normalized),
-    queryFn: () =>
-      getJSON<AgentSignInReview>(`${base}/${encodeURIComponent(normalized)}`),
+    queryFn: ({ signal }) =>
+      getJSON<AgentSignInReview>(
+        `${base}/${encodeURIComponent(normalized)}`,
+        signal,
+      ),
     enabled: normalized.length === 8,
     retry: false,
     staleTime: Infinity,

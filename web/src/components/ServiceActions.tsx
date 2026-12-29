@@ -40,7 +40,7 @@ export function ServiceActions({
     setError(null)
     try {
       const fresh = await fetchApp(svc.name)
-      await update.mutateAsync({ ...fresh, replicas: next })
+      await update.mutateAsync({ name: fresh.name, replicas: next })
       await invalidateAppGroup(queryClient, appName)
     } catch (e) {
       setError(e instanceof Error ? e.message : t('scaleFailed'))

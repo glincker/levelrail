@@ -32,7 +32,7 @@ func runAppsPreviewsLimits(prog string, args []string, stdout, stderr io.Writer,
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get preview limits: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, overview.Limits, func() {
+		return writeResult(stdout, stderr, of, overview.Limits, func() {
 			_, _ = fmt.Fprintf(stdout, "live previews: %d (platform limit %s)\nper-app limit: %s\n",
 				overview.Limits.LiveTotal, limitLabel(overview.Limits.MaxTotal), limitLabel(overview.Limits.MaxPerApp))
 		})
@@ -67,7 +67,7 @@ func runAppsPreviewsLimits(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview limits for app %q: %w", appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, policy, func() { printPreviewPolicy(stdout, appName, policy) })
+	return writeResult(stdout, stderr, of, policy, func() { printPreviewPolicy(stdout, appName, policy) })
 }
 
 func limitLabel(n int) string {
@@ -144,7 +144,7 @@ func runAppsPreviewsApprove(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("approve preview for app %q pr #%d: %w", appName, prNumber, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "preview for app %q pr #%d approved and deploying\n", appName, prNumber)
 	})
 }

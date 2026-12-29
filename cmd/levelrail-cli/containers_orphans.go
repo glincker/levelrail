@@ -25,10 +25,7 @@ func runOrphanReport(prog, name string, args []string, stdout, stderr io.Writer,
 	if allowDry {
 		fs.BoolVar(&dry, "dry-run", false, "report what would be removed without removing anything")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s [flags]\n\nFlags:\n", prog, name)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s [flags]\n\nFlags:\n", prog, name))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

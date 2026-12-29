@@ -42,18 +42,25 @@ type MigrationRehearsal struct {
 	CreatedBy     string
 	CreatedAt     string
 	FinishedAt    string
+	// BackupID is set for a run on a restored backup, and BackupStartedAt tells how old its data is.
+	BackupID        string
+	BackupStartedAt string
+	// Health is what the booted release answered.
+	Health string
 }
 
 const migrationRehearsalColumns = `id, app_name, database_name, branch_name, copy_mode, image, command, command_source,
-	status, reason, exit_code, duration_ms, output, schema_diff, created_by, created_at, finished_at`
+	status, reason, exit_code, duration_ms, output, schema_diff, created_by, created_at, finished_at,
+	backup_id, backup_started_at, health`
 
 // CreateMigrationRehearsal stores a new run and drops the oldest finished runs of the app past keep.
 func (db *DB) CreateMigrationRehearsal(ctx context.Context, m MigrationRehearsal, keep int) error {
 	m.Command = secretmask.Mask(m.Command)
 	if _, err := db.ExecContext(ctx, `INSERT INTO migration_rehearsals (`+migrationRehearsalColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		m.ID, m.AppName, m.DatabaseName, m.BranchName, m.CopyMode, m.Image, m.Command, m.CommandSource,
-		m.Status, m.Reason, m.ExitCode, m.DurationMS, m.Output, m.SchemaDiff, m.CreatedBy, m.CreatedAt, m.FinishedAt); err != nil {
+		m.Status, m.Reason, m.ExitCode, m.DurationMS, m.Output, m.SchemaDiff, m.CreatedBy, m.CreatedAt, m.FinishedAt,
+		m.BackupID, m.BackupStartedAt, m.Health); err != nil {
 		return fmt.Errorf("store: create migration rehearsal for %q: %w", m.AppName, err)
 	}
 	if keep <= 0 {
@@ -70,9 +77,9 @@ func (db *DB) CreateMigrationRehearsal(ctx context.Context, m MigrationRehearsal
 func (db *DB) UpdateMigrationRehearsal(ctx context.Context, m MigrationRehearsal) error {
 	m.Command = secretmask.Mask(m.Command)
 	res, err := db.ExecContext(ctx, `UPDATE migration_rehearsals
-		SET command = ?, status = ?, reason = ?, exit_code = ?, duration_ms = ?, output = ?, schema_diff = ?, finished_at = ?
+		SET command = ?, status = ?, reason = ?, exit_code = ?, duration_ms = ?, output = ?, schema_diff = ?, finished_at = ?, health = ?
 		WHERE id = ? AND finished_at = ''`,
-		m.Command, m.Status, m.Reason, m.ExitCode, m.DurationMS, m.Output, m.SchemaDiff, m.FinishedAt, m.ID)
+		m.Command, m.Status, m.Reason, m.ExitCode, m.DurationMS, m.Output, m.SchemaDiff, m.FinishedAt, m.Health, m.ID)
 	if err != nil {
 		return fmt.Errorf("store: update migration rehearsal %q: %w", m.ID, err)
 	}
@@ -115,7 +122,8 @@ func (db *DB) queryMigrationRehearsals(ctx context.Context, where string, args .
 		var m MigrationRehearsal
 		var exit sql.NullInt64
 		if err := rows.Scan(&m.ID, &m.AppName, &m.DatabaseName, &m.BranchName, &m.CopyMode, &m.Image, &m.Command, &m.CommandSource,
-			&m.Status, &m.Reason, &exit, &m.DurationMS, &m.Output, &m.SchemaDiff, &m.CreatedBy, &m.CreatedAt, &m.FinishedAt); err != nil {
+			&m.Status, &m.Reason, &exit, &m.DurationMS, &m.Output, &m.SchemaDiff, &m.CreatedBy, &m.CreatedAt, &m.FinishedAt,
+			&m.BackupID, &m.BackupStartedAt, &m.Health); err != nil {
 			return nil, fmt.Errorf("store: scan migration rehearsal: %w", err)
 		}
 		if exit.Valid {

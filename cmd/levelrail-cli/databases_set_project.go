@@ -30,7 +30,7 @@ func runDatabasesSetProject(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set project for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "database %q moved into project %q\n", name, projectID)
 	})
 }
@@ -76,7 +76,7 @@ func runDatabasesClearProject(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear project for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "database %q removed from its project\n", name)
 	})
 }

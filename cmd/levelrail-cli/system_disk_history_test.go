@@ -52,3 +52,25 @@ func TestRun_SystemDiskHistory(t *testing.T) {
 		t.Errorf("negative days exit %d", got)
 	}
 }
+
+func TestPrintDiskHistory_ForecastRange(t *testing.T) {
+	days := func(v float64) *float64 { return &v }
+	for name, tc := range map[string]struct {
+		min, max *float64
+		want     string
+	}{
+		"range":        {days(20), days(45), "full in 20 to 45 days (from"},
+		"open ended":   {days(20), nil, "full in 20 days or later (from"},
+		"same rounded": {days(29.8), days(30.2), "full in about 30 days (from"},
+		"no bounds":    {nil, nil, "full in about 30 days (from"},
+	} {
+		var out bytes.Buffer
+		printDiskHistory(&out, apiclient.DiskHistory{
+			Samples:  []diskhistory.Sample{{At: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC), TotalBytes: 100 << 30}},
+			Forecast: apiclient.DiskForecast{DaysUntilFull: days(30), DaysUntilFullMin: tc.min, DaysUntilFullMax: tc.max, BasisDays: 7},
+		}, 4)
+		if !strings.Contains(out.String(), tc.want) {
+			t.Errorf("%s: %q", name, out.String())
+		}
+	}
+}

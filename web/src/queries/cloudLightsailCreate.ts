@@ -48,11 +48,11 @@ function useList<T>(
     queryKey: [...key(id), resource, region],
     retry: false,
     enabled,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const query = region ? `?region=${encodeURIComponent(region)}` : ''
       const res = await apiRequest<Record<string, T[] | null>>(
         `${base(id)}/${resource}${query}`,
-        { fallbackMessage: `load ${resource} failed` },
+        { fallbackMessage: `load ${resource} failed`, signal },
       )
       return res[resource] ?? []
     },

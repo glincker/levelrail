@@ -206,6 +206,8 @@ var readOnlyMayMutate = map[string]string{ //nolint:gosec // route paths and rea
 	"DELETE /api/v1/mobile/devices/{id}":                              "self service: revokes only a phone the caller paired, or any phone for root",
 	"POST /api/v1/project-templates/{id}/render":                      "renders starter files from submitted parameters, persists nothing",
 	"POST /api/v1/apps/{name}/action-links/inspect":                   "verifies a signed action link and shows its target, spends nothing (only the redeem routes spend it), gated by AbilityRead on the app",
+	"POST /ofrep/v1/evaluate/flags/{key}":                             "evaluates a flag for an OpenFeature SDK, gated by AbilityRead plus read access to the flag's app, persists nothing",
+	"POST /ofrep/v1/evaluate/flags":                                   "evaluates flags for an OpenFeature SDK, gated by AbilityRead, lists only flags of apps the caller can read, persists nothing",
 	"POST /api/v1/docker/lint":                                        "lints a submitted Dockerfile text, never builds or stores it, gated by AbilityRead",
 	"POST /api/v1/apps/{name}/health/discover":                        "active HTTP probes of a running container, gated by AbilityRead, persists nothing",
 	"PUT /api/v1/apps/{name}/follow":                                  "self service: the caller's own follow setting, app read is rechecked",

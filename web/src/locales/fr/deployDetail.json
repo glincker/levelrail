@@ -1,9 +1,22 @@
 {
+  "rollbackCompare": {
+    "failed": "Impossible de comparer avec ce déploiement",
+    "retry": "Réessayer"
+  },
   "stepNav": {
     "label": "Autres deploys",
     "older": "Précédent : {{ref}}",
     "newer": "Suivant : {{ref}}",
     "target": "Retour à"
+  },
+  "imageSize": {
+    "grew": "L'image est passée de {{from}} à {{to}} (plus grande)",
+    "shrank": "L'image est passée de {{from}} à {{to}} (plus petite)",
+    "same": "Taille de l'image inchangée : {{to}}",
+    "first": "Taille de l'image {{to}}, aucun déploiement réussi antérieur à comparer",
+    "previousUnknown": "Taille de l'image {{to}}, taille précédente inconnue",
+    "unknown": "Taille de l'image inconnue",
+    "overLimit": "(au-delà du seuil d'alerte de {{percent}} %)"
   },
   "receipt": {
     "button": "Reçu (JSON)",
@@ -398,7 +411,8 @@
     "cache": {
       "hit": "Cache trouvé",
       "miss": "Cache manqué",
-      "partial": "Cache {{cached}} sur {{total}}"
+      "partial": "Cache {{cached}} sur {{total}}",
+      "unknown": "Cache inconnu"
     },
     "logTitle": "Journal {{stage}}",
     "logLabel": "Sortie du journal {{stage}}",
@@ -406,7 +420,10 @@
     "logError": "Le flux du journal de l'étape s'est interrompu. Il se reconnecte seul.",
     "followOn": "Suivi actif",
     "followOff": "Suivre",
-    "copy": "Copier"
+    "copy": "Copier",
+    "driver": "Builder : {{driver}}",
+    "singleLabel": "Résultat du build",
+    "noStageEvents": "Ce builder ne signale pas d'étapes."
   },
   "sections": {
     "summary": "Résumé",
@@ -440,7 +457,8 @@
     "redeployStarted": "Redéploiement lancé.",
     "redeployFailed": "Redéploiement impossible.",
     "rollbackStarted": "Retour arrière lancé.",
-    "rollbackFailed": "Retour arrière impossible."
+    "rollbackFailed": "Retour arrière impossible.",
+    "retryWhy": "Reconstruit le dernier commit de la branche, pas celui qui a échoué."
   },
   "repoFix": {
     "title": "Corriger dans votre dépôt",
@@ -591,5 +609,15 @@
     "badge": "Conservée",
     "hint": "Le nettoyage ne supprime jamais cette version ni son image, vous pouvez donc y revenir.",
     "error": "Impossible de modifier la conservation de cette version"
+  },
+  "restart": {
+    "resumed": {
+      "title": "Repris après un redémarrage",
+      "body": "Le plan de contrôle a redémarré après la bascule de ce déploiement. La mise en service a repris, vous n'avez rien à faire."
+    },
+    "stopped": {
+      "title": "Non repris après un redémarrage",
+      "body": "Le plan de contrôle a redémarré pendant ce déploiement. Certaines modifications sont peut-être déjà appliquées. Réessayez pour déployer à nouveau."
+    }
   }
 }

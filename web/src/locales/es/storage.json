@@ -28,7 +28,11 @@
     "safe": "Se pueden quitar {{size}} sin riesgo.",
     "nothingSafe": "No hace falta quitar nada.",
     "forecast_one": "Se llenará en unos {{count}} día al ritmo actual.",
-    "forecast_other": "Se llenará en unos {{count}} días al ritmo actual."
+    "forecast_other": "Se llenará en unos {{count}} días al ritmo actual.",
+    "forecastRange_one": "Se llenará en {{soonest}} a {{count}} día al ritmo actual.",
+    "forecastRange_other": "Se llenará en {{soonest}} a {{count}} días al ritmo actual.",
+    "forecastAtLeast_one": "Se llenará en {{count}} día o más al ritmo actual.",
+    "forecastAtLeast_other": "Se llenará en {{count}} días o más al ritmo actual."
   },
   "disk": {
     "label": "Uso del disco",
@@ -107,5 +111,20 @@
     "confirmTitle": "¿Eliminar {{count}} imágenes sin usar?",
     "consequence": "Las imágenes listadas se borran de este servidor y habrá que descargarlas o compilarlas de nuevo.",
     "removed": "Imágenes eliminadas: {{count}}. Se liberó {{size}}."
+  },
+  "archiveObjects": {
+    "title": "Objetos archivados",
+    "empty": "Todavía no hay nada archivado. Los objetos aparecen aquí tras la primera ejecución.",
+    "download": "Descargar",
+    "loadMore": "Cargar más",
+    "from": "Desde (hora local)",
+    "to": "Hasta (hora local)",
+    "grep": "Que contenga (opcional)",
+    "range": "Descargar intervalo",
+    "running": "Descargando",
+    "badRange": "El inicio debe ser anterior al final.",
+    "noLines": "No hay líneas archivadas en este intervalo.",
+    "saved": "Líneas guardadas: {{count}}",
+    "tooLarge": "Este intervalo supera {{size}}. Elige uno más corto."
   }
 }

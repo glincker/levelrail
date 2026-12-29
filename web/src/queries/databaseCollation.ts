@@ -91,10 +91,11 @@ export function useCollationRun(name: string) {
   const queryClient = useQueryClient()
   const query = useQuery({
     queryKey: databaseCollationKeys.run(name),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ run: CollationRun | null }>(`${base(name)}/run`, {
           fallbackMessage: 'read index rebuild failed',
+          signal,
         })
       ).run ?? null,
     retry: false,

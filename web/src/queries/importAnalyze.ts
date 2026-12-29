@@ -1,4 +1,5 @@
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
+import type { DockerLintFinding } from './dockerIntegration'
 
 // POST /api/v1/imports/analyze (internal/api/imports_analyze.go): a
 // read-only, provider-API analysis of one repository. Nothing is created.
@@ -108,6 +109,8 @@ export interface ImportAnalysis {
   warnings: AnalyzeWarning[]
   detection?: Detection
   packages?: WorkspacePackage[]
+  /** Lint of the Dockerfile this build would use; absent when there is none. */
+  dockerfile_findings?: DockerLintFinding[]
   files_read: number
   tree_truncated: boolean
 }
@@ -152,16 +155,11 @@ export interface ImportAnalyzeRequest {
 export async function analyzeImport(
   req: ImportAnalyzeRequest,
 ): Promise<ImportAnalysis> {
-  const res = await fetch('/api/v1/imports/analyze', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `analyze repository failed: ${res.status}`),
-    )
-  }
-  return normalizeAnalysis((await res.json()) as RawImportAnalysis)
+  return normalizeAnalysis(
+    await apiRequest<RawImportAnalysis>('/api/v1/imports/analyze', {
+      method: 'POST',
+      body: req,
+      fallbackMessage: 'analyze repository failed',
+    }),
+  )
 }

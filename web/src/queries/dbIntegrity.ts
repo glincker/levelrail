@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useInvalidatingMutation } from '../lib/useInvalidatingMutation'
 import { EnvApiError } from './envProtection'
 import { pollMs } from '../lib/pollTier'
@@ -61,13 +62,11 @@ export function useIntegrity() {
 export function useCheckIntegrity() {
   return useInvalidatingMutation({
     mutationFn: async (full: boolean): Promise<IntegrityStatus> => {
-      const res = await fetch(`${URL}/check`, {
+      return apiRequest<IntegrityStatus>(`${URL}/check`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full }),
+        body: { full },
+        fallbackMessage: 'integrity check failed',
       })
-      if (!res.ok) throw await failure(res, 'integrity check')
-      return (await res.json()) as IntegrityStatus
     },
     invalidate: () => [KEY, ['control-plane-health']],
   })

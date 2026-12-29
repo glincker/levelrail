@@ -37,10 +37,7 @@ func templatesFavoritesUsage(prog, verb string) string {
 // runTemplatesStar handles star and unstar, which differ only in the direction of the change.
 func runTemplatesStar(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates "+verb, "print the starred template ids as a JSON array", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, templatesFavoritesUsage(prog, verb))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, templatesFavoritesUsage(prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -82,7 +79,7 @@ func runTemplatesStar(prog, verb string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save starred templates: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved.Favorites, func() {
+	return writeResult(stdout, stderr, of, saved.Favorites, func() {
 		_, _ = fmt.Fprintf(stdout, "%sred %s\n", verb, strings.Join(ids, ", "))
 	})
 }
@@ -90,10 +87,7 @@ func runTemplatesStar(prog, verb string, args []string, stdout, stderr io.Writer
 // runTemplatesPinned lists the starred templates, or the recently used ones.
 func runTemplatesPinned(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates "+verb, "print the result as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, templatesFavoritesUsage(prog, verb))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, templatesFavoritesUsage(prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -126,7 +120,7 @@ func runTemplatesPinned(prog, verb string, args []string, stdout, stderr io.Writ
 			rows = append(rows, row)
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rows, func() {
+	return writeResult(stdout, stderr, of, rows, func() {
 		if len(rows) == 0 {
 			if verb == "recent" {
 				_, _ = fmt.Fprintln(stdout, "no recently used templates")

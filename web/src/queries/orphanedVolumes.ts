@@ -10,6 +10,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { systemStatusKeys } from './systemStatus'
+import { readSignal } from '../lib/apiRequest'
 
 // OrphanedVolume mirrors internal/api's orphanedVolumeResource exactly.
 // size_bytes is absent when the volume driver didn't report a size,
@@ -35,8 +36,12 @@ export const orphanedVolumesKeys = {
   all: ['orphaned-volumes'] as const,
 }
 
-async function fetchOrphanedVolumes(): Promise<OrphanedVolume[]> {
-  const res = await fetch('/api/v1/system/volumes/orphaned')
+async function fetchOrphanedVolumes(
+  signal?: AbortSignal,
+): Promise<OrphanedVolume[]> {
+  const res = await fetch('/api/v1/system/volumes/orphaned', {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) {
     return []
   }
@@ -62,7 +67,7 @@ async function fetchOrphanedVolumes(): Promise<OrphanedVolume[]> {
 export function useOrphanedVolumes() {
   return useQuery({
     queryKey: orphanedVolumesKeys.all,
-    queryFn: fetchOrphanedVolumes,
+    queryFn: ({ signal }) => fetchOrphanedVolumes(signal),
   })
 }
 

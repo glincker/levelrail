@@ -62,7 +62,7 @@ func TestAnonymousVolumes_DryRunListsAndRemovesNothing(t *testing.T) {
 	if d.pruned != 0 || len(removed) != 0 {
 		t.Fatalf("dry run removed: pruned=%d removed=%v", d.pruned, removed)
 	}
-	if it := anonItem(t, res); it.Action != ActionWouldRemove || it.SizeBytes != 12 {
+	if it := anonItem(t, res); it.Action != ActionWouldRemove || it.SizeBytes != 12 || !strings.HasSuffix(it.Detail, ": aaaa, bbbb") {
 		t.Fatalf("item = %+v", it)
 	}
 }

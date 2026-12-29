@@ -12,7 +12,7 @@ type AuthStore interface {
 	GetUserByEmail(ctx context.Context, email string) (*store.User, error)
 	GetUserByID(ctx context.Context, id string) (*store.User, error)
 	CreateUser(ctx context.Context, u store.User) error
-	UpdateUserPasswordHash(ctx context.Context, id string, hash *string) error
+	ReplaceUserPassword(ctx context.Context, id string, checked *string, hash string) error
 	UpdateUserLastLogin(ctx context.Context, id string, when time.Time) error
 	CountUsers(ctx context.Context) (int, error)
 	ListUsers(ctx context.Context) ([]store.User, error)

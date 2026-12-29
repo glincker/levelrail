@@ -14,7 +14,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // The fixed, small set of status codes this feature covers, mirroring
 // internal/api's domainErrorPagesAllowedStatusCodes exactly.
@@ -50,24 +51,18 @@ function errorPagesPath(appName: string, domain: string): string {
 export async function fetchDomainErrorPages(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainErrorPages> {
-  const res = await fetch(errorPagesPath(appName, domain))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch domain error pages failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainErrorPages
+  return apiRequest<DomainErrorPages>(errorPagesPath(appName, domain), {
+    fallbackMessage: 'fetch domain error pages failed',
+    signal,
+  })
 }
 
 export function domainErrorPagesQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainErrorPagesKeys.detail(appName, domain),
-    queryFn: () => fetchDomainErrorPages(appName, domain),
+    queryFn: ({ signal }) => fetchDomainErrorPages(appName, domain, signal),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })
@@ -82,21 +77,11 @@ async function setDomainErrorPage(
   domain: string,
   req: SetDomainErrorPageRequest,
 ): Promise<DomainErrorPages> {
-  const res = await fetch(errorPagesPath(appName, domain), {
+  return apiRequest<DomainErrorPages>(errorPagesPath(appName, domain), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'set domain error page failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set domain error page failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainErrorPages
 }
 
 export function useSetDomainErrorPage(appName: string, domain: string) {
@@ -124,17 +109,10 @@ async function clearDomainErrorPage(
     statusCode === undefined
       ? errorPagesPath(appName, domain)
       : `${errorPagesPath(appName, domain)}?status_code=${statusCode}`
-  const res = await fetch(path, { method: 'DELETE' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `clear domain error page failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainErrorPages
+  return apiRequest<DomainErrorPages>(path, {
+    method: 'DELETE',
+    fallbackMessage: 'clear domain error page failed',
+  })
 }
 
 export function useClearDomainErrorPage(appName: string, domain: string) {

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -52,10 +53,14 @@ func (c *Cache) Prune(now time.Time) ([]string, error) {
 		if !expired && total <= c.cfg.MaxBytes {
 			continue
 		}
-		if c.busy(mi.name) {
+		trash, ok, err := c.claimIdle(mi.name)
+		if err != nil {
+			return removed, err
+		}
+		if !ok {
 			continue
 		}
-		if err := os.RemoveAll(filepath.Join(c.cfg.Dir, mi.name)); err != nil {
+		if err := c.removeDir(trash); err != nil {
 			return removed, err
 		}
 		total -= mi.size
@@ -64,12 +69,29 @@ func (c *Cache) Prune(now time.Time) ([]string, error) {
 	return removed, nil
 }
 
-func (c *Cache) busy(key string) bool {
+// claimIdle moves an unused mirror aside under the lock, so a checkout that starts
+// during the slow delete gets a fresh directory. A leftover is pruned like any mirror.
+func (c *Cache) claimIdle(key string) (string, bool, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	st := c.mirrors[key]
-	return st != nil && st.users > 0
+	if st := c.mirrors[key]; st != nil && st.users > 0 {
+		return "", false, nil
+	}
+	dir := filepath.Join(c.cfg.Dir, key)
+	trash := dir
+	if !strings.HasSuffix(key, trashSuffix) {
+		trash += trashSuffix
+		if err := os.Rename(dir, trash); err != nil {
+			if os.IsNotExist(err) {
+				return "", false, nil
+			}
+			return "", false, err
+		}
+	}
+	return trash, true, nil
 }
+
+const trashSuffix = ".trash"
 
 func (c *Cache) pruneQuietly() {
 	if removed, err := c.Prune(c.now()); err != nil {

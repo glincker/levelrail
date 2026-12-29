@@ -187,9 +187,9 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 	}
 	defer unlock()
 	// Scheduled backups skip this database until the import ends.
-	clearBusy, idle := backup.TryMarkImport(backup.DatabaseBusyKey(name))
-	if !idle {
-		fail(http.StatusConflict, msgDatabaseBusy)
+	clearBusy, busy := backup.TryMarkRestore(name)
+	if busy != nil {
+		fail(http.StatusConflict, restoreBusyMessage(busy))
 		return
 	}
 	defer clearBusy()
@@ -209,6 +209,9 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 	// The body is spooled before the engine is touched, so a client that leaves mid restore must not cut the restore short.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(lockedCtx), copyTimeout())
 	defer cancel()
+	if !holds && !force {
+		ctx = backup.RequireEmptyTarget(ctx)
+	}
 	// Spool first: a cut-off or oversized upload must fail before the engine drops anything.
 	spool, n, err := spoolImportBody(http.MaxBytesReader(w, r.Body, maxBytes))
 	written = n
@@ -266,12 +269,22 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 			fail(http.StatusGatewayTimeout, "the import ran past the time limit")
 			return
 		}
+		if wroteDuringImport(err) {
+			fail(http.StatusConflict, "the database received data during the upload: pass force with confirm to replace it")
+			return
+		}
 		class, exit := importErrorClass(err)
 		rt.logger.Error("api: database import failed", slog.String("engine", db.Engine), slog.String("database", name), slog.Int("exit_status", exit), slog.String("error_class", class))
 		fail(http.StatusBadGateway, "the restore failed; check that the dump matches this database engine")
 		return
 	}
 	writeJSON(w, http.StatusOK, databaseImportResource{Database: name, Engine: db.Engine, Bytes: written, Replaced: replaced})
+}
+
+// wroteDuringImport reports the restore transaction's own empty check refusing.
+func wroteDuringImport(err error) bool {
+	var exit *docker.ExecExitError
+	return errors.As(err, &exit) && strings.Contains(exit.Stderr, backup.TargetNotEmptyMarker)
 }
 
 // importSpool is the fully received dump, held in a private temp file.

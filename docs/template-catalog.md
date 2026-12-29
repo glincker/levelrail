@@ -27,12 +27,12 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (754 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (757 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
-| [AI](#ai) | 55 |
-| [Analytics](#analytics) | 13 |
+| [AI](#ai) | 56 |
+| [Analytics](#analytics) | 14 |
 | [Applications](#applications) | 58 |
 | [Automation](#automation) | 14 |
 | [Communication](#communication) | 37 |
@@ -51,7 +51,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (754 en
 | [Storage](#storage) | 33 |
 | [Backups](#backups) | 3 |
 | [Database](#database) | 1 |
-| [Databases](#databases) | 11 |
+| [Databases](#databases) | 12 |
 | [Mail](#mail) | 3 |
 | [Networking](#networking) | 10 |
 | [Social](#social) | 1 |
@@ -112,6 +112,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (754 en
 | [Text Embeddings Inference](https://huggingface.co/docs/text-embeddings-inference) | A lean server that turns text into embeddings with popular open models, on CPU with no extra setup. | `text-embeddings-inference` |  |  |
 | [Text Generation Inference](https://huggingface.co/docs/text-generation-inference) | Hugging Face's production inference server for transformer language models, with continuous batching and streaming. | `text-generation-inference` |  | Requires GPU |
 | [Unstructured](https://github.com/Unstructured-IO/unstructured-api) | An API that turns PDFs, Word files, and other documents into clean data for RAG pipelines. | `unstructured` |  |  |
+| [Vane](https://github.com/ItzCrazyKns/Vane#readme) | An answer engine that searches the web and replies with cited sources, with SearXNG built in. Add a model provider in the app after install. It has no login, so restrict access before exposing it. | `vane` | search, assistant |  |
 | [vLLM](https://docs.vllm.ai) | A fast, high-throughput inference server that exposes an OpenAI-compatible API for open-weight language models. | `vllm` |  | Requires GPU |
 | [Wyoming openWakeWord](https://github.com/rhasspy/wyoming-openwakeword#readme) | Local wake word detection over the Wyoming protocol for Home Assistant voice assistants, preloaded with the ok nabu model. | `wyoming-openwakeword` |  |  |
 | [Wyoming Piper](https://github.com/rhasspy/wyoming-piper#readme) | Fast local text to speech over the Wyoming protocol, used by Home Assistant voice assistants. Downloads the chosen voice on first start. | `wyoming-piper` |  |  |
@@ -122,6 +123,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (754 en
 | --- | --- | --- | --- | --- |
 | [Ackee](https://github.com/electerious/Ackee/blob/master/docs/Get%20started.md) | A self-hosted, privacy-friendly web analytics tool that tracks page views without cookies or personal data. MIT licensed. Runs with a MongoDB service. The admin password is generated for you and shown in the deployment variables. | `ackee` |  |  |
 | [Apache Superset](https://superset.apache.org/docs/intro) | A business intelligence platform for exploring data and building dashboards, with its metadata kept in SQLite. | `superset` | bi, dashboards, sql |  |
+| [Dagster](https://docs.dagster.io/) | A data orchestrator with a web interface and a scheduler daemon, with run history in Postgres. It starts with an empty project. The web page has no login, so restrict access before exposing it. | `dagster` | data, orchestration, pipelines |  |
 | [EmbyStat](https://github.com/mregni/EmbyStat) | Watch statistics and insight dashboards for your Emby or Jellyfin server. | `embystat` |  |  |
 | [GoatCounter](https://www.goatcounter.com/help) | A privacy-friendly, open-source web analytics platform that never tracks individual visitors. | `goatcounter` |  |  |
 | [Liwan](https://liwan.dev/guides/authentication/) | Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run. | `liwan` |  |  |
@@ -206,7 +208,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (754 en
 | [Automatisch](https://automatisch.io/docs) | A workflow automation tool that connects apps with triggers and actions. | `automatisch` |  |  |
 | [Cronicle](https://github.com/jhuckaby/Cronicle) | A multi-server task scheduler and runner with a web UI, live logs and history. | `cronicle` |  |  |
 | [Dagu](https://docs.dagu.sh/) | A workflow engine that runs DAGs defined in plain YAML files, with a web UI. | `dagu` |  |  |
-| [Kestra](https://kestra.io/docs) | An event driven workflow orchestrator where flows are defined in YAML. | `kestra` |  |  |
+| [Kestra](https://kestra.io/docs) | A workflow orchestrator with flows written in YAML, schedules, triggers and a web editor, backed by Postgres. The Docker socket is not mounted, so tasks that start their own containers do not work here. | `kestra` | workflows, orchestration, scheduling |  |
 | [n8n](https://docs.n8n.io) | Build automations and connect your tools with a visual, node-based workflow editor. | `n8n` |  |  |
 | [n8n (Postgres)](https://docs.n8n.io/hosting/installation/server-setups/postgresql/) | n8n backed by Postgres instead of its default SQLite file, for production workflow volumes. | `n8n-postgres` |  |  |
 | [n8n (queue mode)](https://docs.n8n.io/hosting/scaling/queue-mode/) | Workflow automation with runs handed to a separate worker through Redis, backed by Postgres. | `n8n-queue` |  |  |
@@ -656,7 +658,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Pulse](https://github.com/rcourtman/Pulse/blob/main/docs/INSTALL.md) | A monitoring dashboard for Proxmox, Docker and Kubernetes hosts with alerts and built in SQLite history. You connect your servers after signing in with the generated password. | `pulse` |  |  |
 | [Pushgateway](https://prometheus.io/docs/practices/pushing/) | A Prometheus Pushgateway that holds metrics pushed by short-lived batch jobs so a Prometheus server can scrape them. Pushed groups are kept on a persistent volume. | `pushgateway` |  |  |
 | [Pyroscope](https://grafana.com/docs/pyroscope/latest/) | A continuous profiling database with a web UI and a data volume. The UI has no login, so restrict access before exposing it. Applications push profiles to port 4040. | `pyroscope` |  |  |
-| [Quickwit](https://quickwit.io/docs) | A cloud-native search engine for logs and traces that keeps data on cheap object storage. | `quickwit` |  |  |
+| [Quickwit](https://quickwit.io/docs) | A search engine for logs and traces with a REST API and a small web page, with a data volume. Send data to port 7280 from this project. The API has no login, so restrict access before exposing it. | `quickwit` | search, logs, tracing |  |
 | [Scrutiny](https://github.com/AnalogJ/scrutiny/blob/master/docs/INSTALL_HUB_SPOKE.md) | Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks. | `scrutiny` |  |  |
 | [SiteWatcher](https://github.com/NikKurkov/sitewatcher/blob/main/docs/usage.en.md) | Track uptime, response times, TLS certificate expiry and domain registration expiry, and publish status pages. | `sitewatcher` |  |  |
 | [SmokePing](https://oss.oetiker.ch/smokeping/doc/index.en.html) | A latency and packet loss monitor that pings your targets and graphs jitter over time. GPL-2.0 licensed. Targets live in the Targets file under the config volume. There is no login, so keep it private or behind an auth proxy. | `smokeping` |  |  |
@@ -740,7 +742,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Obsidian LiveSync (CouchDB)](https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md) | A self-hosted CouchDB backend for the Obsidian LiveSync plugin, syncing your notes across devices. | `obsidian-livesync` |  |  |
 | [Ontime](https://docs.getontime.no) | A browser based scheduler for live events. Build a run of show, then share timers, cue sheets and countdown views with the crew on any screen. Keeps its project data in one volume. | `ontime` |  |  |
 | [openGym](https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md) | A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin. | `opengym` |  |  |
-| [OpenProject](https://www.openproject.org/docs/installation-and-operations/) | Project management with work packages, Gantt charts and boards. | `openproject` |  |  |
+| [OpenProject](https://www.openproject.org/docs/) | A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container. | `openproject` | project-management, issue-tracking |  |
 | [osTicket](https://docs.osticket.com/en/latest/) | A widely used open-source support ticket system for teams handling customer requests. | `osticket` |  |  |
 | [Outline](https://docs.getoutline.com) | A fast, structured team wiki and knowledge base with real-time collaborative editing. | `outline` |  |  |
 | [PairDrop](https://github.com/schlagmichdoch/PairDrop) | An AirDrop-style app for sending files and messages between devices on the same network, from any browser. | `pairdrop` |  |  |
@@ -798,7 +800,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Authelia](https://www.authelia.com/configuration/prologue/introduction/) | Single sign-on and two-factor portal. The admin user is created at first boot from a generated password (visible in the service environment settings, never on a process command line); more users go in /data/users.yml. Sessions are scoped to this portal's own host, so widen the cookie domain in /config/configuration.yml before protecting other apps. One-time codes are written to /data/notification.txt. | `authelia` | sso, auth, two-factor |  |
 | [authentik](https://docs.goauthentik.io) | An identity provider and SSO platform with flows, policies, and support for OIDC, SAML, LDAP, and proxy auth. | `authentik` |  |  |
 | [Cap](https://capjs.js.org/) | A lightweight, privacy-friendly proof-of-work CAPTCHA, an alternative to reCAPTCHA or hCaptcha. | `cap-captcha` |  |  |
-| [Casdoor](https://casdoor.org/docs/overview) | An identity and SSO platform with OAuth 2, OIDC, SAML and LDAP support. | `casdoor` |  |  |
+| [Casdoor](https://casdoor.org/docs/overview) | A single sign-on and identity server with OAuth 2.0, OIDC and SAML, user management and a web console, backed by Postgres. | `casdoor` | sso, identity, oauth |  |
 | [Cerbos](https://docs.cerbos.dev) | Stateless policy decision point for application permissions. Policies are YAML files in a named volume and applications ask it over HTTP or gRPC whether an action is allowed. | `cerbos` |  |  |
 | [CrowdSec Local API](https://docs.crowdsec.net/) | Collaborative security engine run here as the local API that other agents and bouncers register with. The log reading agent and the online API are switched off. | `crowdsec` |  |  |
 | [Cryptgeon](https://github.com/cupcakearmy/cryptgeon) | A self-destructing note and file sharing service inspired by PrivNote, with end-to-end encryption. | `cryptgeon` |  |  |
@@ -856,7 +858,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Garage](https://garagehq.deuxfleurs.fr/documentation/quick-start/) | A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API. | `garage` |  |  |
 | [Gokapi](https://gokapi.readthedocs.io) | A lightweight self-hosted file sharing server with expiring download links. | `gokapi` |  |  |
 | [Kopia](https://kopia.io/docs/installation/#quick-setup-using-docker) | Fast, incremental, encrypted backups to a repository, driven from a web UI instead of a cron script. | `kopia` |  |  |
-| [MinIO](https://min.io/docs/minio/linux/index.html) | S3-compatible object storage you run yourself, with a built-in web console. | `minio` |  |  |
+| [MinIO](https://min.io/docs/minio/linux/index.html) | S3-compatible object storage with a web console. Needs a MinIO licence key. | `minio` |  |  |
 | [miniserve](https://github.com/svenstaro/miniserve) | A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password. | `miniserve` |  |  |
 | [Nextcloud with Postgres and Redis](https://docs.nextcloud.com/server/latest/admin_manual/installation/) | Nextcloud file sync, sharing and collaboration on the official image with a bundled Postgres database and a Redis cache for file locking. The admin account is created on first start with the generated password. | `nextcloud-postgres` | files, cloud-storage, collaboration |  |
 | [OpenList](https://doc.oplist.org) | A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start. | `openlist` |  |  |
@@ -902,6 +904,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Garnet](https://microsoft.github.io/garnet/docs) | A cache store from Microsoft that speaks the Redis protocol, with data persisted to a volume. A generated password is required to connect. | `garnet` |  |  |
 | [GreptimeDB](https://docs.greptime.com/getting-started/installation/greptimedb-standalone/) | A time series database for metrics, logs and traces with SQL, PromQL and OpenTelemetry ingest. This runs a single standalone node with no login on the HTTP port. | `greptimedb` |  |  |
 | [immudb](https://docs.immudb.io) | Append only database that can prove records were never altered, with a web console. Data lives in a named volume and the admin password is generated at install. | `immudb` |  |  |
+| [Lakekeeper](https://docs.lakekeeper.io) | An Apache Iceberg REST catalog with a web page, backed by Postgres. You bring the S3 compatible storage for the table data. A login sits in front of the public address. | `lakekeeper` | iceberg, lakehouse, catalog |  |
 | [LibreDB Studio](https://github.com/libredb/libredb-studio) | A browser based SQL and NoSQL client for PostgreSQL, MySQL, MongoDB, Redis and more, with a query editor, schema explorer and saved connections. MIT licensed. The admin password and session secret are generated for you and shown in the deployment variables. | `libredb-studio` |  |  |
 | [Memgraph](https://memgraph.com/docs) | An in-memory graph database that speaks Cypher over the Bolt protocol. | `memgraph` |  |  |
 | [ParadeDB](https://docs.paradedb.com/deploy/self-hosted/docker) | Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume. | `paradedb` |  |  |

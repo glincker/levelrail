@@ -374,7 +374,18 @@
     "lastSuccess": "Dernier envoi {{when}}",
     "linesLost_one": "{{count}} ligne perdue",
     "linesLost_other": "{{count}} lignes perdues",
-    "editSettings": "Modifier les réglages"
+    "editSettings": "Modifier les réglages",
+    "sentTo": "Déjà envoyé vers {{name}}",
+    "notSentTo": "Non envoyé vers {{name}}",
+    "sendThere": "Envoyer aussi cette application là-bas",
+    "useOnOthers": "Utiliser sur d'autres applications",
+    "applyHint": "Remplace le transfert de journaux existant de ces applications.",
+    "selectAll": "Tout sélectionner",
+    "apply": "Appliquer à {{count}}",
+    "applying": "Application...",
+    "applyClose": "Terminé",
+    "applied": "Transfert configuré sur {{count}} applications.",
+    "applyFailed": "Échec de configuration pour : {{apps}}"
   },
   "agentListing": {
     "title": "Ajouter à votre agent de code",

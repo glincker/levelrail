@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -111,5 +112,14 @@ func TestComposeDeployRefusesPlatformHosts(t *testing.T) {
 				t.Fatalf("status = %d, want 409; body = %s", rec.Code, rec.Body.String())
 			}
 		})
+	}
+}
+
+func TestCanonicalSubmittedDomains(t *testing.T) {
+	got := canonicalSubmittedDomains([]string{"Shop.Example.com.", "old.example.com", "Keep.example.com"},
+		[]string{"Old.example.com", "Keep.example.com"})
+	want := []string{"shop.example.com", "Old.example.com", "Keep.example.com"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("domains = %v, want %v", got, want)
 	}
 }

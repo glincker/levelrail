@@ -251,7 +251,7 @@ func ruleImagePull(in Input, lines []line) *Cause {
 		{pullNotFoundNeedles, "Image or tag not found", "The registry has no image with this name and tag.", "Check the image name and tag for typos and confirm the tag was pushed.", ConfidenceHigh},
 	}
 	for _, k := range kinds {
-		if l, ok := firstContains(lines, k.needles...); ok {
+		if l, ok := firstPullLine(lines, k.needles); ok {
 			return &Cause{
 				Code:        CauseImagePullFailed,
 				Title:       k.title,
@@ -263,6 +263,34 @@ func ruleImagePull(in Input, lines []line) *Cause {
 		}
 	}
 	return nil
+}
+
+// Apps log these words about their own requests, so a log line also needs registry context.
+var (
+	pullAmbiguousNeedles = []string{"unauthorized", "authentication required", "rate limit", "too many requests", "denied:", "incorrect username or password", "name unknown"}
+	pullContextNeedles   = []string{"manifest", "pull ", "pulling", "registry", "repository", "docker"}
+)
+
+// firstPullLine is firstContains for registry refusals only.
+func firstPullLine(lines []line, needles []string) (line, bool) {
+	for _, l := range lines {
+		low := strings.ToLower(l.text)
+		if _, _, pkg := firstMatchAny([]line{l}, packageLoginRes); pkg {
+			continue
+		}
+		for _, n := range needles {
+			if !strings.Contains(low, n) || (n == "denied:" && strings.Contains(low, "permission denied:")) {
+				continue
+			}
+			if l.source == "logs" && slices.Contains(pullAmbiguousNeedles, n) {
+				if _, context := firstContains([]line{l}, pullContextNeedles...); !context {
+					continue
+				}
+			}
+			return l, true
+		}
+	}
+	return line{}, false
 }
 
 func ruleBuildOutOfDisk(in Input, lines []line) *Cause {

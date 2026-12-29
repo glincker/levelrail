@@ -3,9 +3,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { APP_SIZES, sizesFromPresets, type AppSize } from '../lib/appSizes'
+import { readSignal } from '../lib/apiRequest'
 
-async function fetchAppSizes(): Promise<AppSize[]> {
-  const res = await fetch('/api/v1/size-presets')
+async function fetchAppSizes(signal?: AbortSignal): Promise<AppSize[]> {
+  const res = await fetch('/api/v1/size-presets', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -21,7 +24,7 @@ async function fetchAppSizes(): Promise<AppSize[]> {
 export function useAppSizes(): { sizes: readonly AppSize[]; failed: boolean } {
   const { data, isError } = useQuery({
     queryKey: ['size-presets'],
-    queryFn: fetchAppSizes,
+    queryFn: ({ signal }) => fetchAppSizes(signal),
     staleTime: 60_000,
     retry: false,
   })

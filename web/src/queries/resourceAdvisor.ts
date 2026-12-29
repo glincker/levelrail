@@ -21,6 +21,7 @@ import type {
   AdvisorSummary,
   BetaFeature,
 } from '../types/resourceAdvisor'
+import { readSignal } from '../lib/apiRequest'
 
 export const advisorKeys = {
   all: ['resource-advisor'] as const,
@@ -68,10 +69,10 @@ export function advisorFindingsQueryOptions(
   const qs = params.toString()
   return queryOptions({
     queryKey: advisorKeys.findings(resource, includeHidden),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<AdvisorFindings>(
         `/api/v1/resource-advisor/findings${qs ? `?${qs}` : ''}`,
-        {},
+        { signal: readSignal(signal) },
         'fetch resource advice',
       ),
     staleTime: 30_000,
@@ -82,10 +83,10 @@ export function advisorSummaryQueryOptions() {
   const scope = currentScope()
   return queryOptions({
     queryKey: advisorKeys.summary(scopeKey(scope)),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<AdvisorSummary>(
         scopeUrl('/api/v1/resource-advisor/summary', scope),
-        {},
+        { signal: readSignal(signal) },
         'fetch resource advice summary',
       ),
     staleTime: 60_000,
@@ -181,10 +182,10 @@ export function useFindingState() {
 export function betaFeaturesQueryOptions() {
   return queryOptions({
     queryKey: betaFeatureKeys.all,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<BetaFeature[]>(
         '/api/v1/settings/beta-features',
-        {},
+        { signal: readSignal(signal) },
         'fetch beta features',
       ),
   })

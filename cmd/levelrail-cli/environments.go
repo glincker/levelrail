@@ -82,10 +82,7 @@ Move one app with "%[1]s apps move-env" and one database with
 
 func runEnvironmentsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "environments list", "print environments as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s environments list [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s environments list [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -95,7 +92,7 @@ func runEnvironmentsList(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list environments: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, envs, func() { printGlobalEnvironmentsTable(stdout, envs) })
+	return writeResult(stdout, stderr, of, envs, func() { printGlobalEnvironmentsTable(stdout, envs) })
 }
 
 func printGlobalEnvironmentsTable(out io.Writer, envs []apiclient.GlobalEnvironmentResource) {
@@ -118,10 +115,7 @@ func runEnvironmentsCreate(prog string, args []string, stdout, stderr io.Writer,
 	fs.StringVar(&req.Kind, "kind", "custom", "dev, test, uat, production or custom")
 	fs.BoolVar(&req.Protected, "protected", false, "require approval for deploys and moves that touch this environment")
 	fs.IntVar(&req.SortOrder, "sort-order", 0, "position in lists, lower first")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s environments create --name NAME [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s environments create --name NAME [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -134,8 +128,11 @@ func runEnvironmentsCreate(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create environment %q: %w", req.Name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	// The app name is the reader's to fill in, so it stays a placeholder.
+	next := nextCommand(prog, "apps", "set-environment") + " <app> " + shellWord(created.ID)
+	return writeResult(stdout, stderr, of, withNext{created, next}, func() {
 		_, _ = fmt.Fprintf(stdout, "environment %q created (id %s, kind %s)\n", created.Name, created.ID, created.Kind)
+		printNext(stdout, next)
 	})
 }
 
@@ -146,10 +143,7 @@ func runEnvironmentsUpdate(prog string, args []string, stdout, stderr io.Writer,
 	sortOrder := fs.Int("sort-order", 0, "position in lists, lower first")
 	protected := fs.Bool("protected", false, "protect or unprotect (pass --protected=false to clear)")
 	approvers := fs.Int("required-approvers", 1, "distinct approvers a deploy into this environment needs before it is released (1 to the server max)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s environments update <id> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s environments update <id> [flags]\n\nFlags:\n", prog))
 	id, tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseEnvironmentIDCommand(fs, args, stderr, prog, "environments update", apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP})
 	if !ok {
 		return exitCode
@@ -177,7 +171,7 @@ func runEnvironmentsUpdate(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update environment %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "environment %q updated (kind %s, protected %t)\n", updated.Name, updated.Kind, updated.Protected)
 	})
 }
@@ -186,10 +180,7 @@ func runEnvironmentsDelete(prog string, args []string, stdout, stderr io.Writer,
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "environments delete", "print the result as JSON to stdout and nothing else", stderr)
 	moveTo := fs.String("move-to", "", "retag every app and database to this environment id before deleting")
 	yes := fs.Bool("yes", false, "delete without asking for confirmation")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s environments delete <id> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s environments delete <id> [flags]\n\nFlags:\n", prog))
 	id, tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseEnvironmentIDCommand(fs, args, stderr, prog, "environments delete", apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP})
 	if !ok {
 		return exitCode
@@ -201,7 +192,7 @@ func runEnvironmentsDelete(prog string, args []string, stdout, stderr io.Writer,
 	if err := client.DeleteEnvironmentMoveTo(context.Background(), id, *moveTo); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete environment %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"deleted": id}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"deleted": id}, func() {
 		_, _ = fmt.Fprintf(stdout, "environment %q deleted\n", id)
 	})
 }

@@ -52,6 +52,7 @@ func (c *Controller) runInitContainers(ctx context.Context, desired *store.Desir
 }
 
 func (c *Controller) runInitContainer(ctx context.Context, desired *store.DesiredService, releaseImage, name string, command []string, env map[string]string, timeout time.Duration) error {
+	defer ownTimeLimit(ctx, timeout)()
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cname := InitContainerName(c.serviceName, name)

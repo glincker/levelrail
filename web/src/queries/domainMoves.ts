@@ -87,9 +87,10 @@ const isMoving = (status: DomainMove['status'] | undefined) =>
 export function domainMoveListQueryOptions() {
   return queryOptions({
     queryKey: domainMoveKeys.list(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ moves: DomainMove[] | null }>(BASE, {
         fallbackMessage: 'list domain moves failed',
+        signal,
       }),
   })
 }
@@ -97,9 +98,10 @@ export function domainMoveListQueryOptions() {
 export function domainMoveQueryOptions(id: string) {
   return queryOptions({
     queryKey: domainMoveKeys.one(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<DomainMove>(movePath(id, 'progress'), {
         fallbackMessage: 'read domain move failed',
+        signal,
       }),
     refetchInterval: (query) =>
       isMoving(query.state.data?.status) ? POLL_MS : false,

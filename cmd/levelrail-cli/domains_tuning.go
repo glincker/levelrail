@@ -80,10 +80,7 @@ func runDomainsTuningVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		fs.IntVar(&streamT, "stream-timeout", 0, "longest websocket lifetime in seconds (needs --websocket), 0 for the default")
 		fs.IntVar(&closeD, "close-delay", 0, "seconds an open websocket survives a config reload (needs --websocket), 0 for the default")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> <domain> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> <domain> [flags]\n\nFlags:\n", prog, label))
 	client, appName, domain, jsonOut, of, exitCode, ok := domainWAFResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, label, stderr, lookupEnv)
 	if !ok {
 		return exitCode
@@ -100,8 +97,7 @@ func runDomainsTuningVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		given := map[string]bool{}
 		fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
 		if len(given) == 0 {
-			_, _ = fmt.Fprintf(stderr, "%s: domains tuning set needs --preset or at least one tuning flag\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "domains tuning set needs --preset or at least one tuning flag")
 		}
 		cur, getErr := client.GetDomainTuning(ctx, appName, domain)
 		if getErr != nil {
@@ -114,8 +110,7 @@ func runDomainsTuningVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		}
 		if given["preset"] {
 			if req, err = tuningPreset(preset, cur); err != nil {
-				_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-				return exitUsage
+				return usageError(stderr, prog, fmt.Sprintf("%v", err))
 			}
 		} else if req.Preset != "" {
 			req.Preset = "custom"
@@ -126,7 +121,7 @@ func runDomainsTuningVerb(prog, verb string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for domain %q: %w", label, domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Configured {
 			_, _ = fmt.Fprintf(stdout, "%s uses the ingress defaults\n", res.Domain)
 			return

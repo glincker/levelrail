@@ -57,10 +57,7 @@ func runContainerFilesWrite(prog, verb string, args []string, stdout, stderr io.
 	case "rm":
 		fs.BoolVar(&recursive, "recursive", false, "delete a folder and everything in it")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "%s\nFlags:\n", containerFilesUsage(prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("%s\nFlags:\n", containerFilesUsage(prog)))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -76,8 +73,7 @@ func runContainerFilesWrite(prog, verb string, args []string, stdout, stderr io.
 	switch verb {
 	case "put":
 		if from == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: %s needs --from\n", prog, label)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s needs --from", label))
 		}
 		raw, err := os.ReadFile(from) //nolint:gosec // the operator names their own local file
 		if err != nil {
@@ -96,7 +92,7 @@ func runContainerFilesWrite(prog, verb string, args []string, stdout, stderr io.
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %v: %w", label, pos, err))
 	}
 	res := map[string]any{"app": pos[0], "path": pos[1], "ok": true}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s %s on %s\n", pos[1], done, pos[0])
 	})
 }

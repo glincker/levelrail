@@ -21,7 +21,7 @@ func TestScheduledDeployAttention_MissedClearsOnDeploy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := db.ClaimScheduledDeploy(ctx, d.ID, time.Now()); err != nil {
+	if err := db.ClaimScheduledDeploy(ctx, d.ID, d.UpdatedAt, time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.FinishScheduledDeploy(ctx, d.ID, store.ScheduledDeployMissed, "server was down", "", time.Now()); err != nil {

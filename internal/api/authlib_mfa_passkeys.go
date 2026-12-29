@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/go-webauthn/webauthn/protocol"
@@ -26,24 +27,15 @@ func passkeyResourceFromLib(p authengine.Passkey) passkeyResource {
 
 const codeLastSignInMethod = "last_sign_in_method"
 
-// removalLocksOut reports whether deleting a passkey would leave the account with no way to sign in.
-func removalLocksOut(passkeys int, hasPassword, hasTOTP bool) bool {
-	return passkeys <= 1 && !hasPassword && !hasTOTP
-}
-
-// wouldLockOut checks the last-passkey guard for one user; an unreadable account fails open to the library delete.
-func (l *authLibMFA) wouldLockOut(r *http.Request, userID, id string) bool {
-	rows, err := l.mfa.PasskeyList(r.Context(), userID)
-	if err != nil || len(rows) != 1 || rows[0].ID != id {
-		return false
+// wouldLockOut reports whether deleting passkey id would leave no way to sign in.
+// An error means unknown, and the caller refuses the removal.
+func (l *authLibMFA) wouldLockOut(r *http.Request, userID, id string) (bool, error) {
+	rows, err := l.rt.accountPasskeys(r.Context(), userID)
+	if err != nil || !slices.ContainsFunc(rows, func(p authengine.Passkey) bool { return p.ID == id }) {
+		return false, err
 	}
-	user, err := l.rt.auth.GetUserByID(r.Context(), userID)
-	if err != nil {
-		return false
-	}
-	hasPassword := user.PasswordHash != nil && *user.PasswordHash != ""
-	status, err := l.mfa.TOTPStatus(r.Context(), userID)
-	return removalLocksOut(len(rows), hasPassword, err == nil && status.Enabled)
+	left, err := l.rt.usableSignInMethods(r.Context(), userID, signInRemoval{passkeyID: id})
+	return left == 0, err
 }
 
 func (l *authLibMFA) passkeysReady(w http.ResponseWriter) bool {
@@ -143,15 +135,22 @@ func (l *authLibMFA) deletePasskey(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, msgAuthRequired)
 		return
 	}
-	if l.wouldLockOut(r, userID, r.PathValue("id")) {
-		writeCodedError(w, http.StatusConflict, codeLastSignInMethod, "this is your only way to sign in: add a password, two-factor or another passkey first")
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
+	locksOut, err := l.wouldLockOut(r, userID, r.PathValue("id"))
+	if err != nil {
+		l.fail(w, "api: delete passkey: count sign-in methods failed", userID, err)
+		return
+	}
+	if locksOut {
+		writeCodedError(w, http.StatusConflict, codeLastSignInMethod, "this is your only way to sign in: add a password, a linked provider or another passkey first")
 		return
 	}
 	if l.lastRootPasskey(r, userID) {
 		writeCodedError(w, http.StatusConflict, errCodeRootPasskeyMissing, "passkeys are required for root accounts: add another passkey before removing this one")
 		return
 	}
-	err := l.mfa.PasskeyDelete(r.Context(), userID, r.PathValue("id"))
+	err = l.mfa.PasskeyDelete(r.Context(), userID, r.PathValue("id"))
 	if errors.Is(err, authengine.ErrPasskeyNotFound) {
 		writeError(w, http.StatusNotFound, "passkey not found")
 		return
@@ -307,5 +306,5 @@ func (l *authLibMFA) finishLogin(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: passkey login finish: establish session failed", err, slog.String("user_id", user.ID))
 		return
 	}
-	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
+	writeJSON(w, http.StatusOK, signedInResponse(*user))
 }

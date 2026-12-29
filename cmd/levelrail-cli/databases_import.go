@@ -69,7 +69,7 @@ func runDatabasesImport(prog string, args []string, stdin io.Reader, stdout, std
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("import into database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "imported %d bytes into database %s\n", res.Bytes, name)
 	})
 }

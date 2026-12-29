@@ -120,7 +120,7 @@ func (db *DB) GetIngressSettings(ctx context.Context) (IngressSettings, error) {
 		dnsTTL           int
 		dnsProxied       int
 	)
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT primary_domain, acme_enabled, acme_email, acme_directory_url, hsts_enabled, fallback_domains_disabled, public_https_port, tls_terminated_upstream,
 			apps_base_domain, dns_cname_target, dns_ttl_seconds, dns_proxied
 		FROM ingress_settings
@@ -238,7 +238,7 @@ type ServiceDomain struct {
 // queries for uniqueness enforcement, exposed here as a plain listing
 // for GET /api/v1/domains rather than a single-domain lookup.
 func (db *DB) ListServiceDomains(ctx context.Context) ([]ServiceDomain, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT domain, service_name
 		FROM service_domains
 		ORDER BY domain

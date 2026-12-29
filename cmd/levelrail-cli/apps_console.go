@@ -61,8 +61,7 @@ func runAppsConsole(prog string, args []string, stdout, stderr io.Writer, lookup
 
 	if len(extra) == 0 {
 		if !term.IsTerminal(int(os.Stdin.Fd())) {
-			_, _ = fmt.Fprintf(stderr, "%s: apps console needs a terminal on stdin; pass the command after \"--\" for a one-shot, e.g. \"%s apps console %s -- list\"\n", prog, prog, name)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("apps console needs a terminal on stdin; pass the command after \"--\" for a one-shot, e.g. \"%s apps console %s -- list\"", prog, name))
 		}
 		profile := resolveProfile(creds.Profile, lookupEnv)
 		return runAppsExecInteractive(prog, name, base, terminalCredentials{

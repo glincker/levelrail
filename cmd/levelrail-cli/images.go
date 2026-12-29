@@ -155,7 +155,7 @@ func runImagesList(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("list images: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%d images, %s total, %s reclaimable by retention (keeping the newest %d deploys per app)\n",
 			res.Totals.Count, humanBytes(res.Totals.SizeBytes), reclaimText(res.Totals.ReclaimBytes, res.Totals.ReclaimMaxBytes, res.Totals.ReclaimExact), res.Retention.KeepPerApp)
 		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
@@ -202,7 +202,7 @@ func runImagesLayers(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image layers: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SIZE\tSHARE\tCREATED BY")
 		for _, l := range res.Layers {
@@ -239,7 +239,7 @@ func runImagesGC(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image gc: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	rc := writeResult(stdout, stderr, c.of, res, func() {
 		if res.DryRun {
 			var total, shared int64
 			sharers := 0
@@ -262,6 +262,10 @@ func runImagesGC(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			_, _ = fmt.Fprintf(stdout, "could not remove %s: %s\n", shortImageID(f.ID), f.Error)
 		}
 	})
+	if rc == exitOK && !res.DryRun && len(res.Failed) > 0 {
+		return exitCheckFailed
+	}
+	return rc
 }
 
 func runImagesVerify(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -287,7 +291,7 @@ func runImagesVerify(prog string, args []string, stdout, stderr io.Writer, looku
 	if res.Status != "verified" && res.Status != "not_configured" {
 		exit = exitCheckFailed
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	if rc := writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: %s\n", res.Status, res.Message)
 	}); rc != exitOK {
 		return rc
@@ -323,7 +327,7 @@ func runImagesRemove(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("remove images: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	rc := writeResult(stdout, stderr, c.of, res, func() {
 		if res.DryRun {
 			var total, shared int64
 			sharers := 0
@@ -350,6 +354,10 @@ func runImagesRemove(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintf(stdout, "could not remove %s: %s\n", shortImageID(f.ID), f.Error)
 		}
 	})
+	if rc == exitOK && !res.DryRun && len(res.Failed) > 0 {
+		return exitCheckFailed
+	}
+	return rc
 }
 
 // runImagesRetention implements "images retention get|set <app>".
@@ -378,7 +386,7 @@ func runImagesRetention(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image retention: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, c.of, res, func() { printImageRetention(stdout, res) })
+		return writeResult(stdout, stderr, c.of, res, func() { printImageRetention(stdout, res) })
 	}
 	if keep < 0 {
 		return usageError(stderr, prog, "images retention set needs --keep N")
@@ -388,7 +396,7 @@ func runImagesRetention(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image retention preview: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+		return writeResult(stdout, stderr, c.of, res, func() {
 			for _, e := range res.Remove {
 				_, _ = fmt.Fprintf(stdout, "would remove %s %s (%s)\n", shortImageID(e.ID), strings.Join(e.Tags, ","), humanBytes(e.ReclaimBytes))
 			}
@@ -399,7 +407,7 @@ func runImagesRetention(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image retention: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() { printImageRetention(stdout, res) })
+	return writeResult(stdout, stderr, c.of, res, func() { printImageRetention(stdout, res) })
 }
 
 func printImageRetention(w io.Writer, res apiclient.ImageRetentionResource) {
@@ -429,7 +437,7 @@ func runImagesPrepull(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image prepull: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s is on the node\n", res.Ref)
 	})
 }

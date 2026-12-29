@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { updatesKeys, type UpdatePreflight } from './updates'
 
 export type ScheduleState =
@@ -166,10 +167,11 @@ async function failure(res: Response, what: string): Promise<ApiError> {
 export function scheduleQueryOptions() {
   return queryOptions({
     queryKey: scheduleKeys.schedule(),
-    queryFn: async (): Promise<UpgradeScheduleStatus> => {
-      const res = await fetch('/api/v1/updates/schedule')
-      if (!res.ok) throw await failure(res, 'fetch upgrade schedule')
-      return (await res.json()) as UpgradeScheduleStatus
+    queryFn: async ({ signal }): Promise<UpgradeScheduleStatus> => {
+      return apiRequest<UpgradeScheduleStatus>('/api/v1/updates/schedule', {
+        fallbackMessage: 'fetch upgrade schedule failed',
+        signal,
+      })
     },
     staleTime: 15_000,
     retry: false,
@@ -179,11 +181,12 @@ export function scheduleQueryOptions() {
 export function policyQueryOptions() {
   return queryOptions({
     queryKey: scheduleKeys.policy(),
-    queryFn: async (): Promise<UpgradePolicy | null> => {
+    queryFn: async ({ signal }): Promise<UpgradePolicy | null> => {
       if (await isKnownNonRoot()) return null
-      const res = await fetch('/api/v1/updates/auto')
-      if (!res.ok) throw await failure(res, 'fetch automatic upgrade policy')
-      return (await res.json()) as UpgradePolicy
+      return apiRequest<UpgradePolicy>('/api/v1/updates/auto', {
+        fallbackMessage: 'fetch automatic upgrade policy failed',
+        signal,
+      })
     },
     staleTime: 30_000,
     retry: false,
@@ -195,13 +198,11 @@ export function useSetPolicy() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (input: UpgradePolicyInput): Promise<UpgradePolicy> => {
-      const res = await fetch('/api/v1/updates/auto', {
+      return apiRequest<UpgradePolicy>('/api/v1/updates/auto', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
+        body: input,
+        fallbackMessage: 'save automatic upgrades failed',
       })
-      if (!res.ok) throw await failure(res, 'save automatic upgrades')
-      return (await res.json()) as UpgradePolicy
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(scheduleKeys.policy(), updated)
@@ -267,9 +268,10 @@ export function useCancelSchedule() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (): Promise<UpgradeSchedule> => {
-      const res = await fetch('/api/v1/updates/schedule', { method: 'DELETE' })
-      if (!res.ok) throw await failure(res, 'cancel scheduled upgrade')
-      return (await res.json()) as UpgradeSchedule
+      return apiRequest<UpgradeSchedule>('/api/v1/updates/schedule', {
+        method: 'DELETE',
+        fallbackMessage: 'cancel scheduled upgrade failed',
+      })
     },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: scheduleKeys.schedule() }),
@@ -289,9 +291,10 @@ export function useBackupNow() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (): Promise<BackupNowResult> => {
-      const res = await fetch('/api/v1/updates/backup-now', { method: 'POST' })
-      if (!res.ok) throw await failure(res, 'back up now')
-      return (await res.json()) as BackupNowResult
+      return apiRequest<BackupNowResult>('/api/v1/updates/backup-now', {
+        method: 'POST',
+        fallbackMessage: 'back up now failed',
+      })
     },
     onSuccess: (result) => {
       queryClient.setQueryData(scheduleKeys.preflight(), result.preflight)
@@ -306,9 +309,10 @@ export function useRecheckPreflight(opts?: InlineErrorOptions) {
   return useMutation({
     meta: inlineErrorMeta(opts),
     mutationFn: async (): Promise<UpdatePreflight> => {
-      const res = await fetch('/api/v1/updates/preflight?refresh=1')
-      if (!res.ok) throw await failure(res, 're-check upgrade preflight')
-      return (await res.json()) as UpdatePreflight
+      return apiRequest<UpdatePreflight>(
+        '/api/v1/updates/preflight?refresh=1',
+        { fallbackMessage: 're-check upgrade preflight failed' },
+      )
     },
     onSuccess: (result) => {
       queryClient.setQueryData(scheduleKeys.preflight(), result)

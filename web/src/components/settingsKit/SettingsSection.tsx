@@ -24,6 +24,7 @@ import { InfoTip } from '../kit/InfoTip'
 import { Button } from '@/components/ui/button'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 import { cn } from '@/lib/utils'
+import '@/styles/sectionBody.css'
 
 const FLASH_MS = 2000
 

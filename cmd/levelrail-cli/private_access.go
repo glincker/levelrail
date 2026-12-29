@@ -56,10 +56,7 @@ func runPrivateAccessShow(prog string, args []string, stdout, stderr io.Writer, 
 	if check {
 		fs.StringVar(&baseline, "baseline", "", "fingerprint from an earlier check, to see whether the public set changed")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s [flags]\n\nFlags:\n", prog, name)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s [flags]\n\nFlags:\n", prog, name))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -69,7 +66,7 @@ func runPrivateAccessShow(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get private access: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if check {
 			printPrivateAccessCheck(stdout, res)
 			return
@@ -135,10 +132,7 @@ func runPrivateAccessRevert(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, name, "print the result as JSON to stdout and nothing else", stderr)
 	var apps appNameList
 	fs.Var(&apps, "app", "app to put back on its previous bind (repeatable); default: every app whose private address is gone")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s [--app NAME ...] [flags]\n\nFlags:\n", prog, name)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s [--app NAME ...] [flags]\n\nFlags:\n", prog, name))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -164,7 +158,7 @@ func runPrivateAccessRevert(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revert private access: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, a := range res.Reverted {
 			_, _ = fmt.Fprintf(stdout, "reverted:    %s\n", a)
 		}

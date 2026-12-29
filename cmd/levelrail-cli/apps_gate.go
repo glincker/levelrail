@@ -45,7 +45,7 @@ func runAppsGate(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, gate, func() {
+	return writeResult(stdout, stderr, of, gate, func() {
 		if !gate.Configured {
 			_, _ = fmt.Fprintln(stdout, "no external gate")
 			return

@@ -56,7 +56,30 @@ vi.mock('../queries/storage', () => ({
   }),
 }))
 
+const savedKey = vi.hoisted(() => ({ useConnection: '' }))
+
+vi.mock('../queries/backupTargets', () => ({
+  useSavedKey: () => ({
+    data: savedKey.useConnection
+      ? {
+          mode: 'reuse',
+          candidates: [
+            {
+              ref: savedKey.useConnection,
+              label: 'nightly',
+              owner_label: 'nightly',
+              warnings: [],
+            },
+          ],
+        }
+      : undefined,
+    useConnection: savedKey.useConnection,
+    setPicked: vi.fn(),
+  }),
+}))
+
 afterEach(() => {
+  savedKey.useConnection = ''
   createMutate.mockReset()
   testMutate.mockReset()
 })

@@ -28,9 +28,14 @@ function target(over: Partial<CleanupTarget>): CleanupTarget {
 }
 
 let puts: { url: string; body: string }[] = []
+let bounds: {
+  days_until_full_min?: number
+  days_until_full_max?: number | null
+} = {}
 
 beforeEach(() => {
   puts = []
+  bounds = {}
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
@@ -41,7 +46,7 @@ beforeEach(() => {
         body = {
           samples: [],
           retention_days: 90,
-          forecast: { days_until_full: 12, basis_days: 30 },
+          forecast: { days_until_full: 12, basis_days: 30, ...bounds },
         }
       else if (url.includes('docker') || url.includes('system'))
         body = { data_dir_total_bytes: 100 * GB, data_dir_free_bytes: 4 * GB }
@@ -73,6 +78,12 @@ describe('CleanupDiskPanel', () => {
   it('says how long until the disk is full', async () => {
     await renderInRouter(<CleanupDiskPanel targets={[target({})]} canEdit />)
     expect(await screen.findByText(/full in about 12 days/)).toBeInTheDocument()
+  })
+
+  it('shows the range between the soonest and latest date', async () => {
+    bounds = { days_until_full_min: 9, days_until_full_max: 21 }
+    await renderInRouter(<CleanupDiskPanel targets={[target({})]} canEdit />)
+    expect(await screen.findByText(/full in 9 to 21 days/i)).toBeInTheDocument()
   })
 
   it('saves the thresholds through runtime settings', async () => {

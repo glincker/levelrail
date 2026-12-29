@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
@@ -290,6 +291,11 @@ func (rt *Router) snapshotOneDatabase(ctx context.Context, app, prior, targetID,
 	if err != nil {
 		return fail(err.Error())
 	}
+	endRun, free := backup.TryClaimBackup(dbName)
+	if !free {
+		return fail(msgBackupBusyDatabase)
+	}
+	defer endRun()
 	row.BackupHistoryID = historyID
 	runCtx, cancel := context.WithTimeout(ctx, predeploySnapshotTimeout())
 	defer cancel()

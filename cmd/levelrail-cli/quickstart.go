@@ -60,7 +60,7 @@ func runQuickstart(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("quickstart %s: %w", sub, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, q, func() { printMeQuickstart(stdout, prog, q) })
+	return writeResult(stdout, stderr, of, q, func() { printMeQuickstart(stdout, prog, q) })
 }
 
 // quickstartCommands maps a step id to the CLI commands that complete it.

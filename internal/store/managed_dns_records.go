@@ -42,7 +42,7 @@ func (db *DB) SaveManagedDNSRecord(ctx context.Context, r ManagedDNSRecord) erro
 
 // ListManagedDNSRecords returns the records tracked for domain.
 func (db *DB) ListManagedDNSRecords(ctx context.Context, domain string) ([]ManagedDNSRecord, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT domain, provider, zone, name, record_type, value, app_name, created_at
 		FROM managed_dns_records WHERE domain = ? ORDER BY record_type
 	`, domain)

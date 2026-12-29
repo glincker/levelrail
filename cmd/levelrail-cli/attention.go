@@ -130,8 +130,12 @@ func (r attentionReport) print(out io.Writer) {
 // 403 and 404 are expected: a narrow token or an older server.
 func noteUnread(w io.Writer, prefix string, unread []error) (failed error) {
 	for _, err := range unread {
-		_, _ = fmt.Fprintf(w, "%sCould not check: %v\n", prefix, err)
 		var apiErr *apiclient.APIError
+		note := ""
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusForbidden {
+			note = " (skipped: this sign-in is not allowed to read it)"
+		}
+		_, _ = fmt.Fprintf(w, "%sCould not check: %v%s\n", prefix, err, note)
 		if errors.As(err, &apiErr) && (apiErr.StatusCode == http.StatusForbidden || apiErr.StatusCode == http.StatusNotFound) {
 			continue
 		}
@@ -207,8 +211,8 @@ deploy, starts an overdue backup, runs a failing scheduled task once (with
 --yes) or applies a safe automatic fix; for anything
 else it prints the next command. IDs are in the JSON output. "attention fix
 --all" prints one plan and its hash. With --yes --plan HASH it runs exactly that
-plan; with --yes alone it asks first. Restore drills, base image rebuilds and
-ending maintenance are left for their own id. A source that cannot be read is
+plan; with --yes alone it asks first. Restore drills, base image rebuilds,
+ending maintenance and cleanups that delete data are left for their own id. A source that cannot be read is
 reported and the exit code is not 0.
 
 Flags:

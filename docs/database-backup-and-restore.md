@@ -138,6 +138,18 @@ List past attempts with `levelrail-cli backups restores <database>`.
 
 **Back up the current data first.** The restore dialog offers this, ticked by default, when the database has a saved backup target. In the CLI, add `--safety-backup`; the API takes `"safety_backup": true`. If that backup fails, nothing is restored.
 
+**Pause the apps while restoring.** Off by default. The dashboard offers a checkbox when apps use the database. In the CLI, add `--pause-apps`; the API takes `"pause_apps": true` and answers with `paused_apps`.
+
+- The linked apps that are running or asleep are stopped before the safety backup and the restore, and started when the restore ends, whether it succeeded, failed or was canceled. A sleeping app stays asleep: traffic cannot wake it during the restore, and wakes it as usual afterwards.
+- Apps you had already stopped stay stopped, and so does an app you stop during the restore. An app that was stopped before the restore is not held: it can still be started by hand while the restore runs, so leave it stopped until the restore ends.
+- A running job of a linked app refuses the restore before anything is stopped: wait until it ends.
+- Jobs of a paused app are skipped during the restore, also when you run them by hand.
+- A paused app cannot be started until the restore ends. An app with replicas on several servers is stopped on all of them.
+- You need the `deploy` ability on every app to be paused. A protected app, an app on an offline node or a Kubernetes cluster, a rollout budget, or saved changes that wait for approval refuse the request before anything is stopped.
+- If one app cannot be stopped, the others are started again and nothing is restored. The restore's error does not name the app, the server log does.
+- If an app cannot be started again, for example because a change saved meanwhile waits for approval, it stays stopped. Its activity and the restore's entry in the history say so.
+- If the control plane restarts during the restore, the apps are **not** started for you, because the database may be half restored. The restore is marked failed, its entry in the history lists the apps you may see, and each app gets an entry in its activity. An app that was asleep is stopped, so traffic cannot wake it. Check the database, run the restore again if needed, then start them.
+
 ### Restore as new (non-destructive)
 
 ```bash
@@ -197,6 +209,19 @@ verification "bkv_9wq2ktz4h" of backup "bkh_p93kd7z1q" started; check "levelrail
 ```
 
 On the dashboard, use the **Verify** button and badge in the Verification column of the backup history table.
+
+### When a backup fails
+
+A failed attempt carries `failure_kind` and `guidance` in the history JSON, for databases and app volumes. The dashboard shows the fix under the error, with **Retry** on the newest failed row. `backups list` prints the cause, the fix and the retry command below the table.
+
+| `failure_kind` | What to do |
+| --- | --- |
+| `credentials` | Update the access key on the backup target, then Test connection. |
+| `destination_unreachable` | Check endpoint, region, bucket and network, then Test connection. |
+| `disk_space` | Clean up unused Docker data or free space. |
+| `target_missing` | Point the schedule at a current backup target. |
+| `object_damaged` | Check the bucket's lifecycle rules and take a new backup. |
+| `other` | Read the error and check the database or volume is running. |
 
 ### Download or delete a backup
 

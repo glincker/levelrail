@@ -68,10 +68,7 @@ func runAppsAutoUpdateVerb(prog, verb string, args []string, stdout, stderr io.W
 		fs.StringVar(&versionRange, "range", "", "follow the newest release tag in a semver range such as '1.x', '^1.2.3' or '>=1.2.0 <2.0.0' (use '*' to clear)")
 		fs.BoolVar(&clearWindow, "clear-window", false, "remove the apply window so updates apply at once")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps auto-update %s <app-name> [flags]\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps auto-update %s <app-name> [flags]\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -88,7 +85,7 @@ func runAppsAutoUpdateVerb(prog, verb string, args []string, stdout, stderr io.W
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("auto-update webhook for app %q: %w", appName, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, hook, func() {
+		return writeResult(stdout, stderr, of, hook, func() {
 			printImageUpdateWebhook(stdout, client.PublicURL(ctx)+hook.Path, hook.SigningSecret)
 		})
 	}
@@ -119,7 +116,7 @@ func runAppsAutoUpdateVerb(prog, verb string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("auto-update %s for app %q: %w", verb, appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printImageAutoUpdate(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printImageAutoUpdate(stdout, result) })
 }
 
 // printImageUpdateWebhook prints the one-time URL and the one-line setup for each registry that can push to it.

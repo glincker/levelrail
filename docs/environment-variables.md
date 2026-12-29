@@ -141,6 +141,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CONTAINER_CHANGES_MAX_RAW_CHANGES` | [`containers.changes_max_raw_changes`](/runtime-settings-security#containers) | `20000` |
 | `APP_CONTAINER_CHANGES_MAX_STAT_CALLS` | [`containers.changes_max_stat_calls`](/runtime-settings-security#containers) | `200` |
 | `APP_CONTAINER_CHANGES_TIMEOUT_SECONDS` | [`containers.changes_timeout_seconds`](/runtime-settings-security#containers) | `30` |
+| `APP_CONTAINER_LOCKDOWN_MIN_AGE_MINUTES` | [`containers.lockdown_min_age_minutes`](/runtime-settings-security#containers) | `60` |
 | `APP_CREDENTIAL_REMINDER_INTERVAL` | [`credential_expiry.reminder_interval`](/runtime-settings-security#credential_expiry) | `6h` |
 | `APP_CREDENTIAL_REMINDER_WINDOWS_DAYS` | [`credential_expiry.reminder_windows_days`](/runtime-settings-security#credential_expiry) | `14:7:1` |
 | `APP_CREDENTIAL_ROTATION_GRACE` | [`credential_expiry.rotation_grace`](/runtime-settings-security#credential_expiry) | `24h` |
@@ -220,10 +221,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_STATUS_LINKS` | [`pipelines.status_links`](/runtime-settings-security#pipelines) | `false` |
 | `APP_PLUGIN_EGRESS_MODE` | [`plugins.egress_mode`](/runtime-settings-security#plugins) | `proxy` |
 | `APP_POLICY_BACKUP_WINDOW_HOURS` | [`policy.backup_window_hours`](/runtime-settings-security#policy) | `24` |
+| `APP_POLICY_ERROR_BUDGET_MIN_PERCENT` | [`policy.error_budget_min_percent`](/runtime-settings-security#policy) | `0` |
 | `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings-security#policy) | `10` |
 | `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings-security#policy) | `15` |
 | `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings-security#policy) | empty |
 | `APP_POLICY_PROVEN_RESTORE_WINDOW_HOURS` | [`policy.proven_restore_window_hours`](/runtime-settings-security#policy) | `168` |
+| `APP_POLICY_REHEARSAL_WINDOW_HOURS` | [`policy.rehearsal_window_hours`](/runtime-settings-security#policy) | `168` |
 | `APP_PROFILE_GRAVATAR_CACHE_MAX` | [`profile.gravatar_cache_max`](/runtime-settings-security#profile) | `256` |
 | `APP_PROFILE_GRAVATAR_CACHE_TTL` | [`profile.gravatar_cache_ttl`](/runtime-settings-security#profile) | `1h` |
 | `APP_PROFILE_GRAVATAR_ENABLED` | [`profile.gravatar_enabled`](/runtime-settings-security#profile) | `false` |
@@ -274,6 +277,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_WEBHOOK_REPLAY_WINDOW` | [`security.webhook_replay_window`](/runtime-settings-security#security) | `10m` |
 | `APP_WEBHOOK_REQUIRE_SIGNED_COMMITS` | [`security.webhook_require_signed_commits`](/runtime-settings-security#security) | `false` |
 | `APP_WEBHOOK_SECRET_GRACE` | [`security.webhook_secret_grace`](/runtime-settings-security#security) | `24h` |
+| `APP_SERVER_CONTEXT_MAX_BYTES` | [`server_context.max_bytes`](/runtime-settings-security#server_context) | `16384` |
+| `APP_SERVER_CONTEXT_MAX_ITEMS` | [`server_context.max_items`](/runtime-settings-security#server_context) | `50` |
 | `APP_SESSIONS_BINDING` | [`sessions.binding`](/runtime-settings-security#sessions) | `off` |
 | `APP_SESSIONS_EXPIRY_NOTICE` | [`sessions.expiry_notice`](/runtime-settings-security#sessions) | `5m` |
 | `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` | [`sessions.idle_timeout`](/runtime-settings-security#sessions) | `8h` |
@@ -464,6 +469,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_INGRESS_TRUSTED_PROXY_PRESET` | [`ingress.trusted_proxy_preset`](/runtime-settings-networking#ingress) | `none` |
 | `APP_INGRESS_UNMATCHED_MODE` | [`ingress.unmatched_mode`](/runtime-settings-networking#ingress) | `diagnostic` |
 | `APP_INGRESS_UNMATCHED_REDIRECT_URL` | [`ingress.unmatched_redirect_url`](/runtime-settings-networking#ingress) | empty |
+| `APP_WELLKNOWN_MAX_BYTES` | [`ingress.wellknown_max_bytes`](/runtime-settings-networking#ingress) | `131072` |
 | `APP_MACOS_PROBE_TIMEOUT` | [`macos.probe_timeout`](/runtime-settings-networking#macos) | `10s` |
 | `APP_MAIL_CERT_CHECK_MINUTES` | [`mail.cert_check_minutes`](/runtime-settings-networking#mail) | `60` |
 | `APP_MAIL_CERT_ORDER_WAIT_MINUTES` | [`mail.cert_order_wait_minutes`](/runtime-settings-networking#mail) | `10` |
@@ -642,7 +648,6 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BRANCHES_EXPIRY_INTERVAL` | [`branches.expiry_interval`](/runtime-settings-deploys#branches) | `5m` |
 | `APP_BRANCHES_EXPIRY_WARNING` | [`branches.expiry_warning`](/runtime-settings-deploys#branches) | `2h` |
 | `APP_BRANCHES_FAILED_RETENTION` | [`branches.failed_retention`](/runtime-settings-deploys#branches) | `24h` |
-| `APP_BRANCHES_FAST_PATH` | [`branches.fast_path`](/runtime-settings-deploys#branches) | `auto` |
 | `APP_BRANCHES_MASK_PREVIEW_ROWS` | [`branches.mask_preview_rows`](/runtime-settings-deploys#branches) | `5` |
 | `APP_BRANCHES_MAX_DEPTH` | [`branches.max_depth`](/runtime-settings-deploys#branches) | `3` |
 | `APP_BRANCHES_MAX_PER_ROOT` | [`branches.max_per_root`](/runtime-settings-deploys#branches) | `10` |
@@ -725,6 +730,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUILD_RUNNERS_ELASTIC_ORPHAN_AGE_SECONDS` | [`build_runners.elastic.orphan_age_seconds`](/runtime-settings-deploys#build_runners) | `1800` |
 | `APP_BUILD_RUNNERS_ELASTIC_QUEUE_WAIT_THRESHOLD_SECONDS` | [`build_runners.elastic.queue_wait_threshold_seconds`](/runtime-settings-deploys#build_runners) | `180` |
 | `APP_BUILD_OVERRIDE_MAX_BYTES` | [`builds.dockerfile_override_max_bytes`](/runtime-settings-deploys#builds) | `65536` |
+| `LEVELRAIL_LINT_MIN_RELEASE_AGE_DAYS` | [`builds.lint_min_release_age_days`](/runtime-settings-deploys#builds) | `0` |
 | `APP_BUILD_MEMORY_MB` | [`builds.memory_limit_mb`](/runtime-settings-deploys#builds) | `0` |
 | `APP_BUILD_PATCH_MAX_BYTES` | [`builds.patch_max_bytes`](/runtime-settings-deploys#builds) | `131072` |
 | `APP_BUILD_PATCH_MAX_COUNT` | [`builds.patch_max_count`](/runtime-settings-deploys#builds) | `10` |
@@ -829,6 +835,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_HOLD_REQUESTS_MAX` | [`deploy.hold_requests_max`](/runtime-settings-deploys#deploy) | `200` |
 | `APP_DEPLOY_HOLD_REQUESTS_SECONDS` | [`deploy.hold_requests_seconds`](/runtime-settings-deploys#deploy) | `30` |
 | `APP_DEPLOY_HOOK_TIMEOUT` | [`deploy.hook_timeout`](/runtime-settings-deploys#deploy) | `5m` |
+| `APP_DEPLOY_IMAGE_GROWTH_WARN_PERCENT` | [`deploy.image_growth_warn_percent`](/runtime-settings-deploys#deploy) | `50` |
 | `APP_INLINE_SOURCE_KEEP` | [`deploy.inline_source_keep`](/runtime-settings-deploys#deploy) | `10` |
 | `APP_INLINE_SOURCE_MAX_BYTES` | [`deploy.inline_source_max_bytes`](/runtime-settings-deploys#deploy) | `262144` |
 | `APP_INLINE_SOURCE_MAX_FILES` | [`deploy.inline_source_max_files`](/runtime-settings-deploys#deploy) | `20` |
@@ -1076,6 +1083,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SANDBOXES_MAX_TTL_SECONDS` | [`sandboxes.max_ttl_seconds`](/runtime-settings-deploys#sandboxes) | `604800` |
 | `APP_SANDBOXES_SWEEP_INTERVAL_SECONDS` | [`sandboxes.sweep_interval_seconds`](/runtime-settings-deploys#sandboxes) | `60` |
 | `APP_SCHEDULED_TASK_ATTENTION_FAILURES` | [`scheduled_tasks.attention_failures`](/runtime-settings-deploys#scheduled_tasks) | `3` |
+| `APP_JOBS_IMPORT_MAX_BYTES` | [`scheduled_tasks.import_max_bytes`](/runtime-settings-deploys#scheduled_tasks) | `262144` |
+| `APP_JOBS_IMPORT_MAX_LINES` | [`scheduled_tasks.import_max_lines`](/runtime-settings-deploys#scheduled_tasks) | `1000` |
 | `SCHEDULE_OVERVIEW_DAYS` | [`schedules.overview_days`](/runtime-settings-deploys#schedules) | `7` |
 | `SCHEDULE_OVERVIEW_PER_ITEM` | [`schedules.overview_per_item`](/runtime-settings-deploys#schedules) | `25` |
 | `APP_SLEEP_BULK_MAX_TARGETS` | [`sleep.bulk.max_targets`](/runtime-settings-deploys#sleep) | `50` |
@@ -1193,6 +1202,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ALERTS_DEFAULTS_ENABLED` | [`alerts.defaults_enabled`](/runtime-settings-observability#alerts) | `true` |
 | `APP_ALERTS_DIGEST_SCHEDULE` | [`alerts.digest_schedule`](/runtime-settings-observability#alerts) | `off` |
 | `APP_ALERT_GROUP_WINDOW` | [`alerts.group_window_seconds`](/runtime-settings-observability#alerts) | `0` |
+| `APP_ALERTS_INCLUDE_PREVIEWS` | [`alerts.include_previews`](/runtime-settings-observability#alerts) | `false` |
 | `APP_ALERTS_MESH_LINK_HOLD` | [`alerts.mesh_link_hold`](/runtime-settings-observability#alerts) | `5m` |
 | `APP_ALERTS_NOTIFY_ON_SLEEP` | [`alerts.notify_on_sleep`](/runtime-settings-observability#alerts) | `false` |
 | `APP_ALERTS_RENOTIFY_INTERVAL` | [`alerts.renotify_interval`](/runtime-settings-observability#alerts) | `0` |
@@ -1435,6 +1445,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ERROR_SUSPECT_COMMITS` | [`errors.suspect_commits`](/runtime-settings-observability#errors) | `20` |
 | `APP_ERROR_SUSPECT_HISTORY` | [`errors.suspect_history`](/runtime-settings-observability#errors) | `100` |
 | `APP_ERROR_SUSPECT_TIMEOUT_SECONDS` | [`errors.suspect_timeout_seconds`](/runtime-settings-observability#errors) | `10` |
+| `APP_EVENT_WEBHOOK_REPLAY_COOLDOWN_SECONDS` | [`event_webhooks.replay_cooldown_seconds`](/runtime-settings-observability#event_webhooks) | `60` |
 | `APP_CHANGES_STREAM_BUFFER` | [`events.changes_buffer`](/runtime-settings-observability#events) | `64` |
 | `APP_CHANGES_STREAM_HEARTBEAT` | [`events.changes_heartbeat`](/runtime-settings-observability#events) | `20s` |
 | `APP_CHANGES_STREAM_MAX_PER_CALLER` | [`events.changes_max_streams_per_caller`](/runtime-settings-observability#events) | `4` |
@@ -1533,6 +1544,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_METRICS_ROLLUP_LAG` | [`metrics.rollup_lag`](/runtime-settings-observability#metrics) | `30s` |
 | `APP_METRICS_STATS_CONCURRENCY` | [`metrics.stats_concurrency`](/runtime-settings-observability#metrics) | `4` |
 | `APP_METRICS_STATS_TIMEOUT` | [`metrics.stats_timeout`](/runtime-settings-observability#metrics) | `10s` |
+| `APP_MONITORS_AUTO_WATCH` | [`monitors.auto_watch`](/runtime-settings-observability#monitors) | `false` |
 | `APP_MONITORS_ENABLED` | [`monitors.enabled`](/runtime-settings-observability#monitors) | `false` |
 | `APP_MONITOR_RAW_RETENTION` | [`monitors.raw_retention`](/runtime-settings-observability#monitors) | `48h` |
 | `APP_MONITOR_UNKNOWN_ALERT_ROUNDS` | [`monitors.unknown_alert_rounds`](/runtime-settings-observability#monitors) | `5` |
@@ -1570,6 +1582,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODES_PATCH_POLL_INTERVAL` | [`nodes.patch_poll_interval`](/runtime-settings-observability#nodes) | `2s` |
 | `APP_STALE_ROUTE_MAX_AGE` | [`nodes.stale_route_max_age`](/runtime-settings-observability#nodes) | `10m` |
 | `LEVELRAIL_NODE_WAKE_UDP_PORT` | [`nodes.wake_udp_port`](/runtime-settings-observability#nodes) | `9` |
+| `APP_FLIGHT_RECORDER_ENABLED` | [`observability.flight_recorder_enabled`](/runtime-settings-observability#observability) | `false` |
+| `APP_FLIGHT_RECORDER_MAX_MB` | [`observability.flight_recorder_max_mb`](/runtime-settings-observability#observability) | `8` |
+| `APP_FLIGHT_RECORDER_MIN_INTERVAL` | [`observability.flight_recorder_min_interval`](/runtime-settings-observability#observability) | `1m` |
 | `APP_DOCTOR_DISK_BAD_SECTORS_WARN` | [`observability.hardware_disk_bad_sectors_warn`](/runtime-settings-observability#observability) | `1` |
 | `APP_DOCTOR_DISK_TEMP_WARN_CELSIUS` | [`observability.hardware_disk_temp_warn_celsius`](/runtime-settings-observability#observability) | `60` |
 | `APP_DOCTOR_NVME_MEDIA_ERRORS_WARN` | [`observability.hardware_nvme_media_errors_warn`](/runtime-settings-observability#observability) | `1` |
@@ -1585,6 +1600,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_OTLP_INGEST_MAX_BODY_BYTES` | [`otlp.ingest_max_body_bytes`](/runtime-settings-observability#otlp) | `4194304` |
 | `APP_OTLP_INGEST_MAX_LINE_BYTES` | [`otlp.ingest_max_line_bytes`](/runtime-settings-observability#otlp) | `8192` |
 | `APP_OTLP_INGEST_MAX_RECORDS` | [`otlp.ingest_max_records`](/runtime-settings-observability#otlp) | `5000` |
+| `APP_OTLP_INGEST_PER_MIN` | [`otlp.ingest_requests_per_min`](/runtime-settings-observability#otlp) | `600` |
 | `APP_OUTAGE_INTERVAL` | [`outage.interval`](/runtime-settings-observability#outage) | `1m` |
 | `APP_OUTAGE_MIN_GAP` | [`outage.min_gap`](/runtime-settings-observability#outage) | `3m` |
 | `APP_OUTAGE_PROBE_TARGETS` | [`outage.probe_targets`](/runtime-settings-observability#outage) | empty |
@@ -1769,6 +1785,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_TARGET_RPO_HOURS` | [`backups.target_rpo_hours`](/runtime-settings-data-retention#backups) | `0` |
 | `APP_BACKUP_TARGET_RTO_MINUTES` | [`backups.target_rto_minutes`](/runtime-settings-data-retention#backups) | `0` |
 | `APP_BACKUP_UNPROTECTED_INCLUDE_NEVER_RAN` | [`backups.unprotected_alert_include_never_ran`](/runtime-settings-data-retention#backups) | `true` |
+| `APP_BUCKET_COPY_MAX_OBJECT_BYTES` | [`bucket_copy.max_object_bytes`](/runtime-settings-data-retention#bucket_copy) | `536870912` |
+| `APP_BUCKET_COPY_MAX_TOTAL_BYTES` | [`bucket_copy.max_total_bytes`](/runtime-settings-data-retention#bucket_copy) | `5368709120` |
+| `APP_BUCKET_COPY_WORKERS` | [`bucket_copy.workers`](/runtime-settings-data-retention#bucket_copy) | `4` |
 | `APP_BUCKET_UNFINISHED_LIST_MAX` | [`bucket_unfinished.list_max`](/runtime-settings-data-retention#bucket_unfinished) | `500` |
 | `APP_BUCKET_UNFINISHED_MIN_AGE` | [`bucket_unfinished.min_age`](/runtime-settings-data-retention#bucket_unfinished) | `168h` |
 | `LEVELRAIL_CANVAS_DRAFT_MAX_BYTES` | [`canvas.draft_max_bytes`](/runtime-settings-data-retention#canvas) | `32768` |
@@ -1823,7 +1842,6 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_OFFLINE_DRIVE_RETRY_BACKOFF` | [`offline_drive.retry_backoff`](/runtime-settings-data-retention#offline_drive) | `5m` |
 | `APP_OFFLINE_DRIVE_RETRY_BACKOFF_MAX` | [`offline_drive.retry_backoff_max`](/runtime-settings-data-retention#offline_drive) | `24h` |
 | `APP_OFFLINE_DRIVE_UNSEEN_AFTER` | [`offline_drive.unseen_after`](/runtime-settings-data-retention#offline_drive) | `168h` |
-| `APP_PAGES_BUILD_CACHE_MAX_BYTES` | [`pages.build_cache_max_bytes`](/runtime-settings-data-retention#pages) | `1073741824` |
 | `APP_PAGES_BUILD_LOG_MAX_BYTES` | [`pages.build_log_max_bytes`](/runtime-settings-data-retention#pages) | `5242880` |
 | `APP_PAGES_BUILD_LOG_RETENTION` | [`pages.build_log_retention`](/runtime-settings-data-retention#pages) | `720h` |
 | `LEVELRAIL_PROJECT_GROUP_MEMBERS_MAX` | [`projects.group_members_max`](/runtime-settings-data-retention#projects) | `200` |
@@ -1894,7 +1912,6 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_READINESS_PERIOD_SECONDS` | [`k8s.readiness_period_seconds`](/runtime-settings-experimental#k8s) | `10` |
 | `APP_K8S_REQUEST_TIMEOUT` | [`k8s.request_timeout`](/runtime-settings-experimental#k8s) | `15s` |
 | `APP_K8S_RUN_AS_USER` | [`k8s.run_as_user`](/runtime-settings-experimental#k8s) | `10001` |
-| `APP_K8S_STATUS_POLL_INTERVAL` | [`k8s.status_poll_interval`](/runtime-settings-experimental#k8s) | `10s` |
 | `APP_K8S_WORKLOADS_PAGE_SIZE` | [`k8s.workloads_page_size`](/runtime-settings-experimental#k8s) | `100` |
 | `APP_ONBOARDING_ENABLED` | [`onboarding.enabled`](/runtime-settings-experimental#onboarding) | `true` |
 | `APP_ONBOARDING_QUICKSTART_SAMPLE_TEMPLATE` | [`onboarding.quickstart_sample_template`](/runtime-settings-experimental#onboarding) | `mazanoke` |
@@ -1941,7 +1958,6 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROVISION_ORACLE_MAX_A1_OCPU` | [`provision.oracle.max_a1_ocpu`](/runtime-settings-experimental#provision) | `0` |
 | `APP_PROVISION_ORACLE_MAX_BOOT_VOLUME_GB` | [`provision.oracle.max_boot_volume_gb`](/runtime-settings-experimental#provision) | `200` |
 | `APP_PROVISION_ORACLE_MAX_E2_MICRO` | [`provision.oracle.max_e2_micro`](/runtime-settings-experimental#provision) | `0` |
-| `APP_PROVISION_ORACLE_VCN_CIDR` | [`provision.oracle.vcn_cidr`](/runtime-settings-experimental#provision) | `10.0.0.0/16` |
 | `APP_PROVISION_RESOURCES_CACHE_TTL_SECONDS` | [`provision.resources.cache_ttl_seconds`](/runtime-settings-experimental#provision) | `60` |
 | `APP_PROVISION_RESOURCES_REFRESH_MIN_INTERVAL_SECONDS` | [`provision.resources.refresh_min_interval_seconds`](/runtime-settings-experimental#provision) | `15` |
 | `APP_PROVISION_SPEND_CACHE_TTL_SECONDS` | [`provision.spend.cache_ttl_seconds`](/runtime-settings-experimental#provision) | `3600` |
@@ -1961,6 +1977,35 @@ These variables now take a whole number of seconds. The old duration-valued name
 | `APP_HF_TIMEOUT_SECONDS` | `APP_HF_TIMEOUT` (`10s`, now `10`) | `models.hf_timeout_seconds` |
 
 If you set an old name in your environment, switch to the new one and write the value in seconds.
+
+## Status warnings
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_ATTENTION_COPY_UNHEALTHY_AFTER` | `10m` | How long a database read copy may be lagging, disconnected or unreachable before it is listed on Status. A failed or stale copy is listed at once. Control plane. |
+
+## Bucket copy, static sites and live readings
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_AGENT_REPORT_MAX_ROWS` | `20000` | Most audit rows read for the [per agent report](/ai-control#what-did-each-agent-do-this-week). Older activity is marked as not counted. Control plane. |
+| `APP_DISK_FORECAST_SCORE_DAYS` | `7` | How far ahead each past disk forecast is checked against what happened. Control plane. |
+| `APP_AGENT_SESSION_GAP` | `30m` | Changes by one agent closer together than this are shown as one sitting by [`agents session`](/agents#agent-sessions-and-reversal). Control plane. |
+| `APP_BUCKET_COPY_MAX_OBJECTS` | `10000` | Most objects in a bucket for a [server-side bucket copy](/object-storage#copy-one-bucket-into-another). A larger bucket is refused. Control plane. |
+| `APP_BUCKET_COPY_WORKERS` | `4` | Objects one server-side bucket copy moves at once, 1 to 32. Runtime setting `bucket_copy.workers`. Control plane. |
+| `APP_BUCKET_COPY_TIMEOUT_SECONDS` | `300` | Longest one bucket copy run can take. Running it again continues with the rest. Control plane. |
+| `APP_CONTAINERS_CPU_SAMPLE_GAP` | `1s` | Shortest time between the two readings used to work out a container's CPU percent. Control plane. |
+| `APP_CONTAINERS_CPU_SAMPLE_MAX_AGE` | `1m` | Oldest earlier reading that is still compared with a new one. Control plane. |
+| `APP_JOBS_ENV_MASK_MIN_LENGTH` | `8` | Shortest [one-job `--env` value](/jobs#override-a-variable-for-one-job) hidden in the output. Names that look secret use half of it. Control plane. |
+| `APP_MEMORY_ATTRIBUTION_TIMEOUT` | `30s` | Longest one reading of what is using the server's memory can take. Control plane. |
+| `APP_METRICS_DETECT_MAX_PORTS` | `8` | Most ports tried when [finding an app's metrics endpoint](/metrics-reference#app-metrics-endpoint). Never more than 32. Control plane. |
+| `APP_METRICS_DETECT_BUDGET` | `20s` | Longest one search for a metrics endpoint can take. Control plane. |
+| `APP_MOBILE_PAIR_DECIDE_TIMEOUT` | `5s` | How long device pairing waits for the pairing decision. Control plane. |
+| `APP_RUNTIME_ADVISORIES_FILE` | empty | A JSON file that replaces the shipped runc advisory table used by the [doctor](/doctor). Control plane. |
+| `APP_STATIC_PRECOMPRESS` | on | `off` or `false` stops publishing from writing compressed copies of [static site](/static-routing) files. Control plane. |
+| `APP_STATIC_PRECOMPRESS_MIN_LENGTH` | `1024` | Smallest file, in bytes, that publishing compresses. Control plane. |
+| `APP_STATIC_PRECOMPRESS_BROTLI_QUALITY` | `9` | Brotli level from 0 to 11. Higher gives smaller files and a slower publish. Control plane. |
+| `APP_STATIC_PRECOMPRESSED` | `br,zstd,gzip` | Precompressed encodings the ingress serves, in order of preference. `off` turns them off. Control plane. |
 
 ## Browser push
 
@@ -2096,7 +2141,8 @@ Each of these sets how often a background loop wakes to check for work. Five-fie
 | `APP_DEPLOY_APPROVAL_SWEEP_INTERVAL` | `5m` | How often pending deploy approvals are checked against their 24 hour expiry. See [Chat deploy approvals](/chat-deploy-approvals). Control plane. |
 | `APP_RESOURCE_RECOMMENDATION_LOOKBACK` | `168h` (7 days) | History window used when computing app resource recommendations. Control plane. |
 | `APP_RECONCILE_WORKERS` | `1` | How many apps may reconcile at once, so one slow or failing app does not delay the others. `1` keeps the sequential pass; `4` or `8` is recommended with many apps. Above 1, each app reconcile is cut after `APP_RECONCILE_KEY_TIMEOUT` (default `10m`) and retried. Control plane. |
-| `APP_RECONCILE_READINESS_REQUEUE` | `2s` | Go duration. Delay before a not-yet-ready app is checked again. Only used when `APP_RECONCILE_WORKERS` is above 1. Control plane. |
+| `APP_RECONCILE_READINESS_REQUEUE` | `2s` | Go duration. Longest delay before a not-yet-ready app is checked again. Only used when `APP_RECONCILE_WORKERS` is above 1. Control plane. |
+| `APP_RECONCILE_READINESS_FIRST_REQUEUE` | `250ms` | Go duration. First delay for a new release; it grows with the release age up to `APP_RECONCILE_READINESS_REQUEUE`. Set it to that value or higher for a fixed delay. Control plane. |
 
 For the invalid-value behavior of the first three, see the note at the end of this page.
 
@@ -2119,6 +2165,7 @@ These tune the scheduled off-box copy of the control plane's own state and its r
 | `APP_PITR_WAL_SEGMENT_BYTES` | `16777216` (16 MiB) | WAL segment size, in bytes, that the restore path assumes when it maps a base backup's start position to a segment. Set it only if the Postgres server was initialized with a non-default WAL segment size. Positive integer. Control plane. See [Managing databases](/managing-databases#point-in-time-restore). |
 | `APP_PITR_BINLOG_EXPIRE_SECONDS` | `604800` (7 days) | How long a MySQL or MariaDB database keeps closed binary log files on its own host. Shipped copies in the backup target are pruned by base backup retention instead. Positive integer. Control plane. |
 | `APP_PITR_MYSQL_TOOLS_IMAGE` | `percona/percona-server:8.4` | Image a MySQL point-in-time restore starts briefly to run `mysqlbinlog`, which the official MySQL image does not ship. MariaDB restores do not use it. Control plane. |
+| `APP_POLICY_HISTORY_MAX_DAYS` | `90` | Most days of past deploys a deploy policy dry run reads when asked for history. Control plane. |
 | `APP_PREVIEW_BUILD_SECRETS` | unset (off) | Set to a true value to let preview (pull request) builds use `build.secrets`. Off by default because a pull request can change the Dockerfile and read the secret. Read on every build. Control plane. |
 | `APP_STATIC_KEEP_RELEASES` | `10` | How many releases of one static site stay on disk after a publish. Values below 3 are raised to 3. The live, previous and in-use releases are never deleted. Read on every publish. Control plane. |
 | `APP_STATIC_BUILD_ENV_PREFIXES` | `VITE_,NEXT_PUBLIC_,PUBLIC_,GATSBY_` | Comma separated name prefixes of an app's literal env vars that are passed to a static build. Secrets, references and Vault values are never passed. Empty passes nothing. Read on every static build. Control plane. |
@@ -2249,6 +2296,7 @@ The control plane heartbeat variables (`APP_HEARTBEAT_URL`, `APP_HEARTBEAT_FAIL_
 | --- | --- | --- |
 | `APP_CERT_EXPIRY_WARNING_WINDOW` | `336h` (14 days) | How close to expiry a certificate must be before it counts as expiring, for both the certificate expiry alert rules and the API. Control plane. |
 | `APP_CERT_FAIL_DAYS` | `14` | Days left below which an auto-renewed certificate makes the doctor's certificate check fail (and raises an attention item). Control plane. |
+| `APP_CERT_FAIL_LIFETIME_RATIO` | `0.2` | For short lived certificates the failing window is this share of the certificate's lifetime when that is shorter than `APP_CERT_FAIL_DAYS`. Above 0 and below 1. Control plane. |
 | `APP_CERT_WATCHDOG_INTERVAL` | `10m` | How often the renewal watchdog looks for stuck or failing renewals. Control plane. |
 | `APP_CERT_WATCHDOG_BACKOFF` | `30m` | First retry delay of the renewal watchdog; it doubles per attempt up to 12 hours. Control plane. |
 | `APP_ACME_FAILED_PER_HOUR` | `5` | Failed validations per hostname per hour the certificate preflight treats as the Let's Encrypt limit. Control plane. |
@@ -2261,6 +2309,7 @@ The control plane heartbeat variables (`APP_HEARTBEAT_URL`, `APP_HEARTBEAT_FAIL_
 | `APP_DB_REVEAL_PER_MINUTE` | ``5`` | Database credential reveals allowed per minute. Control plane. |
 | `APP_INSTANCE_INFO_RATE_PER_MINUTE` | ``60`` | Requests per minute the instance info endpoint accepts. Control plane. |
 | `APP_SCIM_REQUESTS_PER_TOKEN_PER_MINUTE` | ``600`` | SCIM requests each token may make per minute. Control plane. |
+| `LEVELRAIL_SECURITY_TXT_WARN_DAYS` | `30` | Days before the `Expires` date of a domain's `security.txt` that an attention item appears. Control plane. |
 
 For all of these, a value that does not parse logs a warning and uses the default. For the two request thresholds, zero or a negative duration also means the default.
 
@@ -2280,6 +2329,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_DOCTOR_PUBLIC_IP_ENDPOINT` | `https://api.ipify.org` | URL that returns the caller's public IP as plain text, used by the `public_ip` doctor check and by deploy preflight. Control plane. |
 | `APP_DIAGNOSE_PROBE_TIMEOUT` | `4s` | Time limit for each live probe (container state and container logs) when diagnosing an app. Zero or invalid values use the default. Control plane. |
 | `APP_ATTENTION_COPY_FAILURE_DAYS` | `14` | Days a failed data copy stays in the attention feed before it drops to history. Positive integer. Control plane. |
+| `APP_ATTENTION_FORGE_STATUS_FAILURES` | `3` | Failed commit status posts in a row before an app is raised in the attention feed. Positive integer, capped at 20. Control plane. |
 | `APP_ATTENTION_DIAGNOSE_LIMIT` | `10` | Maximum number of distinct apps `levelrail-cli attention` asks the control plane to diagnose when it marks items as fixable. Integer, `0` skips diagnosis. CLI. |
 | `APP_ANALYSIS_DEPLOY_PROXIMITY` | ``1h`` | How close to a deploy an event must be before the analysis links it to that deploy. Control plane. |
 | `APP_ANALYSIS_LOG_ERROR_MIN` | ``5`` | Error log lines needed before the analysis reports an error pattern. Control plane. |
@@ -2388,6 +2438,8 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_CHANGELOG_FILE` | ``./CHANGELOG.md`` | Path to the changelog shown in the what's-new panel. A missing file is not an error, and the panel is empty. Control plane. |
 | `APP_CLI_BINARY` | computed | Path to the CLI binary the control plane console runs. Unset looks for it next to the control plane binary, never on PATH. Control plane. |
 | `APP_AUDIT_ANCHOR_DIR` | computed | Local directory where audit log anchors, which are checkpoints of the audit log, are written. Control plane. |
+| `APP_DB_CACHE_AUTO_PERCENT` | `2` | Share of container or host memory for the SQLite page cache across all connections, used while `store.cache_size_mb` is 0. 0 keeps the SQLite default. Integer, 0 to 25. Control plane. |
+| `APP_DB_MMAP_AUTO_PERCENT` | `6` | Share of container or host memory SQLite may memory map (at most 256 MB), used while `store.mmap_size_mb` is 0. 0 turns it off. Integer, 0 to 25. Control plane. |
 | `APP_AUDIT_SAVE_TIMEOUT` | `15s` | Longest wait to save one audit log or database query history row. The save continues when the client disconnects. Duration. Control plane. |
 
 ## Startup and restarts
@@ -2454,13 +2506,20 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_DB_RECREATE_BACKOFF_MAX` | ``15m`` | Longest wait between database recreates under backoff. Control plane. |
 | `APP_EXTERNAL_DB_PROBE_TIMEOUT` | ``2m`` | Time limit for probing an external database connection. Control plane. |
 | `APP_PREVIEW_SEED_TIMEOUT` | ``30m`` | Time limit for seeding a preview's database from the newest source backup. Control plane. |
+| `APP_PREVIEW_SEEN_MAX` | `4096` | How many previews the control plane remembers the latest pull request update time for, to ignore late deliveries. Control plane. |
 | `APP_PREVIEW_MIGRATE_TIMEOUT` | ``10m`` | Default time limit for a preview's migrate command when the app sets none. Control plane. |
 | `APP_MIGRATION_REHEARSAL_KEEP` | `20` | How many migration rehearsal results are kept per app. Control plane. |
+| `APP_MIGRATION_REHEARSAL_HEALTH_SECONDS` | `90` | How long a rehearsal on a backup copy waits for the app to become healthy. A longer readiness timeout on the app raises it. Seconds. Control plane. |
+| `APP_MIGRATION_REHEARSAL_HEALTH_MAX_SECONDS` | `600` | Longest that wait can be, whatever the app's readiness timeout says. Seconds. Control plane. |
+| `APP_MIGRATION_REHEARSAL_LOG_LINES` | `200` | Log lines kept from the rehearsal container. Control plane. |
+| `APP_MIGRATION_REHEARSAL_SIZE_FACTOR` | `10` | The stored backup size is multiplied by this to estimate the restored size for the free disk check. Control plane. |
+| `APP_MIGRATION_REHEARSAL_UNMASKED_KEYS` | empty | Comma separated variable names whose values may show in rehearsal output, added to the built in list. Control plane. |
 | `APP_PREVIEW_MIGRATE_WAIT` | ``2m`` | How long to wait for the preview container to run before its migrate command. Control plane. |
 | `APP_FAILURE_CONTEXT_QUIET` | ``2m`` | How long an app must run without restarting after recovery before a past crash loop stops showing as current. Control plane. |
 | `APP_RERUN_CHAIN_MAX_DEPTH` | ``50`` | Longest chain of deploy reruns followed when counting attempts. Control plane. |
 | `APP_LB_TRAFFIC_WINDOW` | ``5m`` | Time window over which load balancer traffic is counted. Control plane. |
-| `APP_SECRETMASK_MAX_VALUES` | ``20000`` | Most secret values the output redactor tracks at once. Control plane. |
+| `APP_SECRETMASK_MAX_VALUES` | ``20000`` | Most secret values without an owner that the output redactor tracks at once. Control plane. |
+| `APP_SECRETMASK_MAX_VALUES_PER_OWNER` | ``2000`` | Most values the output redactor tracks for one app or other secret owner, oldest dropped first. Control plane. |
 | `APP_TOKEN_CLEANUP_MAX_BATCHES` | ``25`` | Most batches the token cleanup deletes in one run. Control plane. |
 
 ## Infrastructure stacks
@@ -2568,6 +2627,11 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | --- | --- | --- |
 | `APP_AI_EMPTY_RESULT_LIMIT` | ``3`` | Empty tool results in a row the AI assistant tolerates before it stops the run. Control plane. |
 | `APP_AI_REPEAT_LIMIT` | ``3`` | Times the AI assistant may repeat the same tool call before it stops the run. Control plane. |
+| `APP_AI_TOOL_SELECT_MAX` | ``20`` | Most tools the AI assistant sends per question; the rest are found with `find_tools`. `0` sends every tool. Control plane. |
+| `APP_AI_TURN_TOKEN_BUDGET` | `0` | Tokens one question may use. `0` is unlimited. Control plane. |
+| `APP_AI_TURN_TIME_BUDGET` | `0` | Time one question may take, as a Go duration such as `2m`. `0` is unlimited. Control plane. |
+| `APP_AI_TURN_BUDGET_PERCENT` | `80` | Share of either budget at which the assistant stops calling tools and answers. Control plane. |
+| `APP_AI_TURN_TOKEN_TTL` | `15m` | How long the short lived token of one assistant turn stays valid. Control plane. |
 
 ## Command line client
 
@@ -2575,12 +2639,14 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | --- | --- | --- |
 | `APP_API_TOKEN` | computed | API token the CLI uses when no --token flag or profile token is given. CLI. |
 | `APP_AUDIT_ANCHOR_FETCH_TIMEOUT` | ``30s`` | Time limit for the CLI to fetch an audit anchor. CLI. |
+| `APP_CLI_POLL_ERROR_GRACE` | ``2m`` | How long a CLI wait rides out failed reads in a row (network errors, 429, 502, 503, 504) before it stops. The work may still be running on the server. Go duration above zero; anything else uses the default. CLI. |
 | `APP_CLI_PROVISION_POLL_INTERVAL` | ``1s`` | How often the CLI polls a database provision for progress. CLI. |
 | `APP_CLOUD_CONNECT_TIMEOUT_SECONDS` | `120` | Seconds one `oci` call may take during `levelrail-cli cloud connect oci`. Integer above zero; anything else uses the default. CLI. |
 | `APP_CLOUD_ENGINE_STOP_GRACE_SECONDS` | `5` | Seconds a cancelled cloud engine step gets after the interrupt before its runtime client is killed and the container removed. Control plane. |
 | `APP_CLOUD_ENGINE_REMOVE_TIMEOUT_SECONDS` | `15` | Seconds the best effort container removal after a cancelled cloud engine step may take. Control plane. |
 | `APP_CLI_PROVISION_WAIT_TIMEOUT` | ``15m`` | How long the CLI waits for a database provision before it gives up. CLI. |
 | `APP_DEPLOY_CERT_WAIT` | ``2m`` | How long the deploy command waits for the certificate to become ready. CLI. |
+| `APP_DEPLOY_FOLLOW_TIMEOUT` | `10m` | How long `--wait` follows a deploy before it gives up, unless `--timeout` is set. Go duration. CLI. |
 | `APP_UPLOAD_MAX_BYTES` | computed | Largest deploy upload the CLI sends, in bytes. CLI. |
 | `APP_EXTERNAL_DB_PASSWORD` | computed | Password for an external database added from the CLI. Prefer the stdin flag so the value stays out of shell history. CLI. |
 | `APP_IMPORT_SOURCE_TOKEN` | computed | Token for the source platform in a platform import, which keeps it out of shell history. CLI. |
@@ -2620,7 +2686,9 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_FORWARDER_ALLOW_LOOPBACK` | computed | Lets the traffic forwarder reach loopback addresses on this host. Widens which destinations the server may call; leave off unless a forwarded service runs on this host. Ingress. |
 | `APP_FORWARDER_ALLOW_PRIVATE_NETWORKS` | computed | Lets the traffic forwarder reach private network addresses. Widens which destinations the server may call; leave off unless forwarded services run on an internal network. Ingress. |
 | `APP_GATE_ALLOW_HTTP` | computed | Allows the auth gate check endpoint to use plain HTTP. Widens which destinations the server may call and sends gate checks unencrypted; leave off unless the gate runs on a trusted private network. Ingress. |
+| `APP_GIT_ALLOW_HTTP_CREDENTIALS` | ``false`` | Lets a git token be sent over plain http, for a git server on a trusted network. Control plane. |
 | `APP_GIT_ALLOW_PRIVATE_NETWORKS` | computed | Lets git fetches reach private network hosts, so repository URLs on internal hosts work. Widens which destinations the server may call; leave off unless your repositories live on an internal host. Control plane. |
+| `APP_OUTBOUND_ALLOW_SERVER_ADDRESS` | ``false`` | Outbound requests to this server's own public addresses (its interfaces and an IP in `APP_PUBLIC_HOST`) reach only the ingress ports (80, 443 and the configured ingress ports). Set to `true` to allow every port. Control plane. |
 | `APP_GIT_WEBHOOK_ALLOW_PRIVATE` | computed | Lets git webhook targets resolve to private addresses. Widens which destinations the server may call; leave off unless the webhook receiver is internal. Control plane. |
 | `APP_IMPORT_ALLOW_LOOPBACK` | computed | Lets platform imports reach loopback addresses on the source. Widens which destinations the server may call; leave off unless the source platform runs on this host. Control plane. |
 | `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` | computed | Lets platform imports reach private network addresses. Widens which destinations the server may call; leave off unless the source platform sits on an internal network. Control plane. |
@@ -2689,5 +2757,6 @@ See [Volume files](/volume-files). Control plane and agent.
 | --- | --- | --- |
 | `APP_LOG_MASK_IDLE_FLUSH` | `250ms` | Live log streams hold the last few lines back so a secret split across two lines is still masked. This is how long a held tail waits for the next line before it is sent anyway, so a multi-line secret whose lines arrive more than this apart is not masked. Only registered multi-line values cause lines to be held. Go duration, positive values only. Control plane. |
 | `APP_LOG_STREAM_PING_INTERVAL` | `15s` | Keep-alive comment on quiet app, database and deploy log streams, so a proxy or tunnel idle timeout does not cut them. Go duration, positive values only. Control plane. |
+| `APP_DEPLOY_LOG_ORPHAN_GRACE` | `24h` | Build logs of a deploy that is no longer in history (pruned, deleted, or a release group build that never became a deploy) are removed once their newest line is this old. Keep it longer than your longest build. `0` turns the sweep off. Go duration. Control plane. |
 | `APP_LOG_FOLLOW_RETRY_WINDOW` | `2m` | How long `apps logs --follow` and `databases logs --follow` keep reconnecting a dropped stream before exiting with an error. `0` turns reconnecting off. Go duration. CLI. |
 | `APP_DEPLOY_WAIT_PROGRESS_INTERVAL` | `30s` | How often `apps deploys wait` and `apps deploy --wait` say on stderr that they are still waiting. Status changes always print. Go duration, positive values only. CLI. |

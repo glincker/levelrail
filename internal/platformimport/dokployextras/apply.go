@@ -77,6 +77,35 @@ func pending(state string) bool {
 	return state == StateNeedsSecret || state == StateWouldCreate
 }
 
+// LimitToCreated keeps schedules for databases this run created (source id to new name), or an
+// earlier run already scheduled per the journal.
+func (imp *BackupImport) LimitToCreated(created map[string]string, jr Journal) {
+	if imp == nil {
+		return
+	}
+	for i := range imp.Schedules {
+		s := &imp.Schedules[i]
+		if s.State != StateWouldCreate {
+			continue
+		}
+		if name, ok := created[s.SourceID]; ok {
+			s.Database = name
+		} else if _, ok := findCreated(jr, KindBackupSchedule, s.Database); !ok {
+			s.State, s.Detail = StateSkipped, "the chosen target only schedules databases this run creates"
+		}
+	}
+}
+
+// ApplySchedules sets the schedules alone, for a chosen target that needs no target or channel creation.
+func ApplySchedules(ctx context.Context, client *apiclient.Client, imp *BackupImport, jr Journal) {
+	if imp == nil {
+		return
+	}
+	for i := range imp.Schedules {
+		applySchedule(ctx, client, &imp.Schedules[i], nil, jr)
+	}
+}
+
 // ApplyBackups creates through the same API calls as a manual target create and schedule
 // set, so scoping, encryption of keys, validation and audit match a manual create.
 func ApplyBackups(ctx context.Context, client *apiclient.Client, imp *BackupImport, jr Journal) {
@@ -162,14 +191,18 @@ func applySchedule(ctx context.Context, client *apiclient.Client, s *BackupSched
 	if s.State != StateWouldCreate {
 		return
 	}
-	if t == nil || t.State != StateCreated {
-		s.State, s.Detail = StatePending, "bind it once the target exists: "+ScheduleHint(s, "<id>")
-		return
+	targetID := s.TargetID
+	if targetID == "" {
+		if t == nil || t.State != StateCreated {
+			s.State, s.Detail = StatePending, "bind it once the target exists: "+ScheduleHint(s, "<id>")
+			return
+		}
+		targetID = t.ID
 	}
 	db, err := client.GetDatabase(ctx, s.Database)
 	switch {
 	case isNotFound(err):
-		s.State, s.Detail = StatePending, "database "+s.Database+" is not on the target yet; after importing it run: "+ScheduleHint(s, t.ID)
+		s.State, s.Detail = StatePending, "database "+s.Database+" is not on the target yet; after importing it run: "+ScheduleHint(s, targetID)
 		return
 	case err != nil:
 		s.State, s.Detail = StateFailed, CleanDetail(err.Error())
@@ -183,20 +216,22 @@ func applySchedule(ctx context.Context, client *apiclient.Client, s *BackupSched
 		s.State, s.Detail = StateExists, "the database already has a backup schedule, left unchanged"
 		return
 	}
-	if _, err := client.SetBackupSchedule(ctx, s.Database, apiclient.SetBackupScheduleRequest{TargetID: t.ID, Schedule: s.Cron, Retain: s.Retain}); err != nil {
+	if _, err := client.SetBackupSchedule(ctx, s.Database, apiclient.SetBackupScheduleRequest{TargetID: targetID, Schedule: s.Cron, Retain: s.Retain}); err != nil {
 		s.State, s.Detail = StateFailed, CleanDetail(err.Error())
 		failed(jr, KindBackupSchedule, s.Database)
 		return
 	}
 	if s.Paused {
 		if _, err := client.PauseBackupSchedule(ctx, s.Database, true); err != nil {
-			pauseFailed(ctx, client, s, t.ID, err, jr)
+			pauseFailed(ctx, client, s, targetID, err, jr)
 			return
 		}
 	}
 	s.State = StateCreated
-	s.Detail = "bound to existing database " + s.Database + ", which this run did not create; check it is the right one"
-	created(jr, Record{Kind: KindBackupSchedule, Name: s.Database, ID: t.ID, Cron: s.Cron})
+	if s.TargetID == "" {
+		s.Detail = "bound to existing database " + s.Database + ", which this run did not create; check it is the right one"
+	}
+	created(jr, Record{Kind: KindBackupSchedule, Name: s.Database, ID: targetID, Cron: s.Cron})
 }
 
 // pauseFailed removes a schedule that could not be paused. If that fails too, the journal

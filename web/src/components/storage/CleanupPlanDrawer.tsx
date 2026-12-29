@@ -337,7 +337,7 @@ function previewBytes(report: JanitorPlanReport): number {
 function daysBought(history: DiskHistory | undefined, reclaimed: number) {
   const forecast = history?.forecast
   if (!forecast || forecast.basis_days < MIN_FORECAST_DAYS) return null
-  const until = forecast.days_until_full
+  const until = forecast.days_until_full_min ?? forecast.days_until_full
   const free = history.samples.at(-1)?.free_bytes
   if (until === null || !(until > 0) || !free) return null
   const days = Math.round((reclaimed * until) / free)

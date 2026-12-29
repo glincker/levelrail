@@ -1,13 +1,14 @@
 package api
 
 import (
-	"compress/gzip"
 	"mime"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/klauspost/compress/gzip"
 )
 
 // envAPICompression set to "off" disables response compression.

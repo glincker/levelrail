@@ -26,7 +26,7 @@ func TestFirstRunLoginArgs(t *testing.T) {
 			if has := strings.Contains(got, "--device"); has != tt.wantDevice {
 				t.Fatalf("args %q: device flag = %v, want %v", got, has, tt.wantDevice)
 			}
-			if !strings.Contains(got, "--api-url "+tt.apiURL) {
+			if !strings.HasPrefix(got, tt.apiURL+" ") {
 				t.Fatalf("args %q missing the server URL", got)
 			}
 		})
@@ -53,7 +53,7 @@ func TestRun_NoCredentialsNamesTheFix(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	run("levelrail-cli-test", []string{"apps", "list", "--api-url", srv.URL}, &stdout, &stderr, envMap())
-	for _, want := range []string{"not signed in", "login --api-url " + srv.URL, "--token"} {
+	for _, want := range []string{"not signed in", "login " + srv.URL, "--token"} {
 		if !strings.Contains(stderr.String(), want) {
 			t.Errorf("stderr = %q, want it to contain %q", stderr.String(), want)
 		}
@@ -82,7 +82,7 @@ func TestSetup_FirstRunFlow(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("exit = %d, stderr %q", code, errb.String())
 	}
-	if !strings.Contains(strings.Join(gotArgs, " "), "--api-url https://deploy.example.com") {
+	if !strings.HasPrefix(strings.Join(gotArgs, " "), "https://deploy.example.com ") {
 		t.Errorf("login args = %v", gotArgs)
 	}
 	for _, want := range []string{"lr doctor", "lr up", "lr ls", "▟█"} {

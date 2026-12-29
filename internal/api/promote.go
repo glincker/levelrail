@@ -185,6 +185,9 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusForbidden, "your account lacks the required ability on the target app (needs "+AbilityDeploy+")"), appRef(res.target.Name)) {
 		return
 	}
+	if rt.refuseBindMountRun(w, r, res.target.BindMounts, true) {
+		return
+	}
 	if req.ReleaseID != "" {
 		if rel, ok = rt.requestedRelease(w, r, res.source.Name, req.ReleaseID); !ok {
 			return

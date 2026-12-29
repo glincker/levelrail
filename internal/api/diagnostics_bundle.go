@@ -94,6 +94,14 @@ func (rt *Router) handleDiagnosticsBundle(w http.ResponseWriter, r *http.Request
 	if logs := diagbundle.Recent.Text(); logs != "" {
 		opts.Files = append(opts.Files, diagbundle.File{Name: "logs.jsonl", Text: logs})
 	}
+	// The execution trace cannot be redacted, so only an instance admin gets it.
+	if snap := rt.slowRequests.flight.snapshot(); snap != nil && rt.callerIsInstanceAdmin(r) {
+		if opts.MaxBytes > 0 && captured+int64(len(snap)) > opts.MaxBytes {
+			opts.Failures = append(opts.Failures, "flight trace: over the bundle size limit")
+		} else {
+			opts.Files = append(opts.Files, diagbundle.File{Name: "flight-trace.out", Raw: snap})
+		}
+	}
 
 	var buf bytes.Buffer
 	if err := diagbundle.Write(&buf, opts); err != nil {
@@ -109,6 +117,12 @@ func (rt *Router) handleDiagnosticsBundle(w http.ResponseWriter, r *http.Request
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="levelrail-diagnostics-%s.zip"`, now.Format("20060102-150405")))
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(buf.Bytes())
+}
+
+// callerIsInstanceAdmin resolves the caller's abilities; an error reads as not an admin.
+func (rt *Router) callerIsInstanceAdmin(r *http.Request) bool {
+	abilities, err := rt.callerAbilities(r)
+	return err == nil && rt.isInstanceAdmin(r, abilities)
 }
 
 // safeEnvNames are the env names whose values cannot carry a credential.

@@ -60,6 +60,7 @@ describe('JobRunsPanel history', () => {
     await waitFor(() => {
       expect(fetchMock).toHaveBeenLastCalledWith(
         '/api/v1/apps/demo-app/jobs/sct_1/runs?limit=100',
+        { signal: expect.any(AbortSignal) as AbortSignal },
       )
     })
   })

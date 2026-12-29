@@ -1516,6 +1516,8 @@
     "tagOption": "#{{tag}}"
   },
   "bulk": {
+    "addTag": "添加标签",
+    "removeTag": "移除标签",
     "region": "批量操作",
     "selected_other": "已选择 {{count}} 个",
     "selectAll_other": "选择所有显示的 {{count}} 个数据库",
@@ -1774,6 +1776,10 @@
       "upgrade_running": "正在升级版本。",
       "backup_running": "正在备份。"
     }
+  },
+  "pitrUnavailable": {
+    "button": "恢复",
+    "reason": "无法恢复：该数据库运行在其他节点上，而时间点恢复仅适用于控制平面所在节点。请从常规备份恢复，或将数据库迁移到控制平面节点。"
   },
   "pitrDisable": {
     "title": "关闭 {{name}} 的时间点恢复？",

@@ -44,7 +44,7 @@ func runDeploymentsAISummary(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy ai summary: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, sum, func() { printDeployAISummary(stdout, sum) })
+	return writeResult(stdout, stderr, of, sum, func() { printDeployAISummary(stdout, sum) })
 }
 
 func printDeployAISummary(out io.Writer, s apiclient.DeployAISummary) {

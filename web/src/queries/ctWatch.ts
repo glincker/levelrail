@@ -2,6 +2,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface CTWatchFinding {
   domain: string
@@ -38,8 +39,13 @@ async function json(res: Response, what: string): Promise<CTWatchStatus> {
 export function ctWatchQueryOptions() {
   return queryOptions({
     queryKey: ctWatchKeys.all,
-    queryFn: async () =>
-      json(await fetch('/api/v1/certificates/ct-watch'), 'fetch ct watch'),
+    queryFn: async ({ signal }) =>
+      json(
+        await fetch('/api/v1/certificates/ct-watch', {
+          signal: readSignal(signal),
+        }),
+        'fetch ct watch',
+      ),
     staleTime: 30_000,
   })
 }

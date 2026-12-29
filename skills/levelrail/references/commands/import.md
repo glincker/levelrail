@@ -131,6 +131,8 @@ Flags:
   --only string         comma-separated source ids or names to import
   --collision string    suffix (default) or skip when a name is taken
   --db-version string   engine version for databases the source reports none for (postgres=16,redis=7.4)
+  --backup-target ID    existing backup target that takes the schedules of the databases this
+                        run creates, created paused; no targets or channels are added
   --cloud-account ID    digitalocean only: read through a connected cloud account, no token
   --team string         Vercel team id or slug, or Fly organization slug (default personal)
   --insecure-tls        skip TLS verification of the source

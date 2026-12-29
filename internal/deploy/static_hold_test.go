@@ -98,6 +98,34 @@ func TestPipeline_DeployStatic_RedeployWhileLockedConverges(t *testing.T) {
 	}
 }
 
+func TestPipeline_DeployStatic_LockedSameCommitKeepsLiveFiles(t *testing.T) {
+	locks := &fakeStaticLocks{}
+	p := New(&fakeBuilder{}, &fakeServiceStore{}, WithStaticSiteStore(&fakeStaticSiteStore{}), WithStaticRootDir(t.TempDir()), WithPublishLocks(locks))
+	sourceDir := t.TempDir()
+	writeTree(t, sourceDir, map[string]string{"dist/index.html": "v1"})
+	req := Request{ServiceName: "docs", Service: staticService(), SourceDir: sourceDir, CommitSHA: "abc", AttemptID: "dpl_1"}
+	live, err := p.Deploy(context.Background(), req, nil)
+	if err != nil {
+		t.Fatalf("first deploy: %v", err)
+	}
+	locks.lock = &store.PublishLock{ServiceName: "docs"}
+	writeTree(t, sourceDir, map[string]string{"dist/index.html": "v2"})
+	req.AttemptID = "dpl_2"
+	held, err := p.Deploy(context.Background(), req, nil)
+	if err != nil {
+		t.Fatalf("locked deploy: %v", err)
+	}
+	if held == live || locks.sites["dpl_2"].RootDir != held {
+		t.Fatalf("held dir = %q, live dir = %q, held site = %+v", held, live, locks.sites["dpl_2"])
+	}
+	for dir, want := range map[string]string{live: "v1", held: "v2"} {
+		got, err := os.ReadFile(filepath.Clean(filepath.Join(dir, "index.html")))
+		if err != nil || string(got) != want {
+			t.Errorf("%s index.html = %q (%v), want %q", dir, got, err, want)
+		}
+	}
+}
+
 func TestImageTrigger_PublishLock(t *testing.T) {
 	locked := &store.PublishLock{ServiceName: "web"}
 	tests := []struct {

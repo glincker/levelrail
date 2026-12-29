@@ -36,6 +36,8 @@ import {
   type FormOutput,
 } from '../lib/createAppFromGit'
 import { appNameProblem } from '../lib/appName'
+import { defaultCreateProject } from '../lib/createProject'
+import { resolveSubmittedProjectId } from '../lib/createResourcePlacement'
 import { AppNameHint } from './AppNameHint'
 import { useFormDraft } from '../hooks/useFormDraft'
 import { useNameFree } from '../hooks/useNameFree'
@@ -286,6 +288,8 @@ export function CreateAppFromGitFields({
     if (preset.build_type !== 'dockerfile') {
       setValue('buildType', preset.build_type, opts)
     }
+    // Port and health go out only on create, so a retry must not change them.
+    if (createdName) return
     if (preset.port > 0) {
       releasePort()
       setValue('port', String(preset.port), opts)
@@ -395,6 +399,8 @@ export function CreateAppFromGitFields({
           values.healthCheckPath,
         ),
         ...envPayloadFrom(rowsFor(values.buildType)),
+        // Outside the current project the app is filtered out of the list.
+        project_id: resolveSubmittedProjectId(defaultCreateProject()),
         target:
           k8sTarget.enabled && k8sTarget.cluster !== ''
             ? {

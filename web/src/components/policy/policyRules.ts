@@ -16,6 +16,8 @@ export const VALUED_RULES: PolicyRuleId[] = [
 export const OPTIONAL_LIMIT_RULES: PolicyRuleId[] = [
   'require_recent_backup',
   'require_proven_restore',
+  'require_rehearsal',
+  'require_error_budget',
 ]
 
 export function isNumericRule(id: PolicyRuleId): boolean {

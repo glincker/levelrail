@@ -3,6 +3,10 @@
   "description": "Frees disk on this node on a schedule: unused containers and images, build cache over budget, orphaned volumes (held in quarantine first) and old failed deploy attempts. Rollback targets and volumes used by running apps are never removed.",
   "loadError": "Could not load the cleanup status.",
   "notConfigured": "Cleanup is not available on this control plane.",
+  "autoReclaimInactive": {
+    "title": "Auto reclaim will do nothing",
+    "body": "Auto reclaim is on but the cleanup policy is off, so nothing is reclaimed. Turn on the cleanup policy."
+  },
   "mode": {
     "off": "Off",
     "preview": "Preview only",
@@ -16,12 +20,19 @@
     "reclaimed": "Reclaimed so far: {{size}}",
     "lastPass": "Last pass {{when}} ({{trigger}}, {{size}})",
     "noPass": "No cleanup has run yet.",
+    "forecastRange_one": "At the current growth rate the disk is full in {{soonest}} to {{count}} day.",
+    "forecastRange_other": "At the current growth rate the disk is full in {{soonest}} to {{count}} days.",
+    "forecastAtLeast_one": "At the current growth rate the disk is full in {{count}} day or later.",
+    "forecastAtLeast_other": "At the current growth rate the disk is full in {{count}} days or later.",
     "forecast_one": "At the current growth rate the disk is full in about {{count}} day.",
     "forecast_other": "At the current growth rate the disk is full in about {{count}} days.",
     "trigger": {
       "scheduled": "scheduled",
       "manual": "manual",
-      "disk_fix": "disk fix"
+      "disk_fix": "disk fix",
+      "auto_reclaim": "auto reclaim",
+      "autopilot": "autopilot",
+      "node_guardrail": "node guardrail"
     }
   },
   "pressure": {
@@ -107,6 +118,10 @@
     "deleteVolumesHelp": "Off keeps orphaned volumes listed forever. Database volumes are never deleted.",
     "attemptDays": "Deploy attempt retention (days)",
     "attemptKeep": "Newest attempts kept per app",
+    "keepImages": "Images to keep",
+    "keepImagesHelp": "One pattern per line, for example ghcr.io/acme/*. A matching image is never removed by a cleanup pass.",
+    "keepVolumes": "Volumes to keep",
+    "keepVolumesHelp": "One pattern per line, for example media-*. A matching volume is never removed by a cleanup pass.",
     "stages": "Stages",
     "save": "Save policy",
     "rootOnly": "Only a root account can change the policy.",

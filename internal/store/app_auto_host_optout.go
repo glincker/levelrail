@@ -14,8 +14,14 @@ func (db *DB) GetAppAutoHostOptOut(ctx context.Context, app string) (bool, error
 	return n > 0, nil
 }
 
-// SetAppAutoHostOptOut records or clears app's opt-out.
+// SetAppAutoHostOptOut records or clears app's opt-out. Clearing it is the owner's yes, so the
+// automatic hostname then also stays beside the app's own domains.
 func (db *DB) SetAppAutoHostOptOut(ctx context.Context, app string, optOut bool) error {
+	if !optOut {
+		if _, err := db.ExecContext(ctx, `DELETE FROM app_auto_host_beside_off WHERE app_name = ?`, app); err != nil {
+			return fmt.Errorf("store: allow auto host beside domains: %w", err)
+		}
+	}
 	q := `DELETE FROM app_auto_host_optout WHERE app_name = ?`
 	if optOut {
 		q = `INSERT OR IGNORE INTO app_auto_host_optout (app_name) VALUES (?)`
@@ -28,7 +34,16 @@ func (db *DB) SetAppAutoHostOptOut(ctx context.Context, app string, optOut bool)
 
 // ListAppAutoHostOptOuts returns every opted-out app name.
 func (db *DB) ListAppAutoHostOptOuts(ctx context.Context) (map[string]bool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT app_name FROM app_auto_host_optout`)
+	return db.autoHostApps(ctx, `SELECT app_name FROM app_auto_host_optout`)
+}
+
+// ListAppAutoHostBesideOff returns the apps whose automatic hostname is not served beside their own domains (migrations/4491).
+func (db *DB) ListAppAutoHostBesideOff(ctx context.Context) (map[string]bool, error) {
+	return db.autoHostApps(ctx, `SELECT app_name FROM app_auto_host_beside_off`)
+}
+
+func (db *DB) autoHostApps(ctx context.Context, query string) (map[string]bool, error) {
+	rows, err := db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("store: list auto host opt-outs: %w", err)
 	}

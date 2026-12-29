@@ -47,8 +47,7 @@ func runNodesTaint(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitCode
 	}
 	if fs.NArg() < 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: nodes taint needs a node id\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "nodes taint needs a node id")
 	}
 	id, specs := fs.Arg(0), fs.Args()[1:]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -60,24 +59,19 @@ func runNodesTaint(prog string, args []string, stdout, stderr io.Writer, lookupE
 	} else {
 		taints, perr := parseTaints(specs)
 		if perr != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, perr)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", perr))
 		}
 		res, err = client.SetNodeTaints(ctx, id, taints)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node taints %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Taints) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no taints")
 		}
 		for _, t := range res.Taints {
 			_, _ = fmt.Fprintf(stdout, "  %s\n", formatTaint(t))
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

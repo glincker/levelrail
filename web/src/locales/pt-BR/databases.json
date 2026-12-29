@@ -1534,6 +1534,8 @@
     "tagOption": "#{{tag}}"
   },
   "bulk": {
+    "addTag": "Adicionar tag",
+    "removeTag": "Remover tag",
     "region": "Ações em massa",
     "selected_one": "{{count}} selecionado",
     "selected_many": "{{count}} selecionados",
@@ -1802,6 +1804,10 @@
       "upgrade_running": "Uma atualização de versão está em andamento.",
       "backup_running": "Um backup está em andamento."
     }
+  },
+  "pitrUnavailable": {
+    "button": "Restaurar",
+    "reason": "A restauração está indisponível: este banco de dados roda em outro nó, e a restauração para um ponto no tempo só funciona no nó do plano de controle. Restaure um backup comum ou mova o banco de dados para o nó do plano de controle."
   },
   "pitrDisable": {
     "title": "Desativar a restauração pontual de {{name}}?",

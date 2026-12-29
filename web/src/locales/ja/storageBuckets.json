@@ -215,5 +215,37 @@
     "copied": "リンクをコピーしました。",
     "create": "リンクを作成",
     "creating": "作成中..."
+  },
+  "copy": {
+    "open": "コピー先",
+    "title": "{{name}} をコピー",
+    "target": "コピー先",
+    "choose": "バケットを選択",
+    "overwrite": "内容が異なるオブジェクトを置き換える",
+    "showPlan": "計画を表示",
+    "run": "コピー",
+    "working": "処理中",
+    "close": "閉じる",
+    "plan": "コピー対象 {{missing}} 件、サイズ違い {{different}} 件、同じサイズ {{same}} 件。",
+    "done": "コピー {{copied}} 件、検証済み {{verified}} 件、不足 {{missing}} 件、相違 {{different}} 件。",
+    "timedOut": "時間制限に達しました。もう一度コピーすると再開します。",
+    "reason": {
+      "unsafe_key": "安全でないキー名",
+      "too_large": "オブジェクトの上限を超えています",
+      "total_limit": "実行の上限に達しました。もう一度コピーしてください",
+      "over_quota": "コピー先が容量制限を超えます",
+      "size_mismatch": "コピー中にサイズが変わりました",
+      "source_changed": "コピー元で変更されました",
+      "target_changed": "コピー先で変更されました",
+      "not_overwritten": "内容が異なるため置き換えていません",
+      "checksum_mismatch": "チェックサムが一致しません",
+      "verify_failed": "コピー後に読み戻せませんでした",
+      "compare_failed": "比較できませんでした",
+      "copy_failed": "コピーに失敗しました"
+    },
+    "warning": {
+      "metadata_not_copied": "コピーされるのはオブジェクトの内容のみで、コンテンツタイプなどのメタデータはコピーされません。",
+      "target_public": "コピー先は公開バケットですが、コピー元は非公開です。コピーしたデータは誰でも読めます。"
+    }
   }
 }

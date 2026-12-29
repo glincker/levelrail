@@ -8,9 +8,14 @@ import (
 // ErrImportInProgress means a volume import is running for the app.
 var ErrImportInProgress = errors.New("backup: a volume import is running for this app, retry when it finishes")
 
+// ErrBackupInProgress means a backup of the database is running, so its data must not be replaced.
+var ErrBackupInProgress = errors.New("backup: a backup of this database is running, retry when it finishes")
+
 var (
 	importMu   sync.Mutex
 	importApps = map[string]int{}
+	// backupRuns counts running backups per database, under importMu so a backup and a restore cannot both start.
+	backupRuns = map[string]int{}
 )
 
 // MarkImport records an import under way for app; the returned func clears it.
@@ -30,6 +35,51 @@ func TryMarkImport(app string) (func(), bool) {
 	}
 	importApps[app]++
 	return func() { clearImport(app) }, true
+}
+
+// TryMarkRestore marks a database busy for a run that replaces its data, refusing while
+// another job holds it or a backup reads it.
+func TryMarkRestore(database string) (func(), error) {
+	key := DatabaseBusyKey(database)
+	importMu.Lock()
+	defer importMu.Unlock()
+	if importApps[key] > 0 {
+		return nil, ErrImportInProgress
+	}
+	if backupRuns[database] > 0 {
+		return nil, ErrBackupInProgress
+	}
+	importApps[key]++
+	return func() { clearImport(key) }, nil
+}
+
+// TryClaimBackup claims a database for a backup unless a restore, import or similar holds it.
+func TryClaimBackup(database string) (release func(), ok bool) {
+	importMu.Lock()
+	defer importMu.Unlock()
+	if importApps[DatabaseBusyKey(database)] > 0 {
+		return nil, false
+	}
+	return addBackupRun(database), true
+}
+
+// claimBackup counts a running backup without asking, because a restore takes its safety backup while it holds the database.
+func claimBackup(database string) (release func()) {
+	importMu.Lock()
+	defer importMu.Unlock()
+	return addBackupRun(database)
+}
+
+// addBackupRun needs importMu held.
+func addBackupRun(database string) func() {
+	backupRuns[database]++
+	return sync.OnceFunc(func() {
+		importMu.Lock()
+		defer importMu.Unlock()
+		if backupRuns[database]--; backupRuns[database] <= 0 {
+			delete(backupRuns, database)
+		}
+	})
 }
 
 func clearImport(app string) {

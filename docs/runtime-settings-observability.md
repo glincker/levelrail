@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 607 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 614 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -74,6 +74,7 @@ description: The 607 runtime settings in the Observability area, with defaults, 
 | `alerts.duration_regression_percent` | `50` | A deploy_duration_regression alert fires when an app's recent build or deploy p50 grows past this percent over its own earlier p50, naming the stage that grew. 0 turns the check off. | int; value must be between 0 and 1000 |
 | `alerts.duration_regression_recent` | `3` | How many of the newest succeeded builds or deploys of an app form its current p50 for the duration regression alert. | int; value must be between 1 and 30 |
 | `alerts.group_window_seconds` | `0` | How long firing alerts for one target wait to be sent as one combined message. 0 sends each alert at once. Grouped alerts show as grouped in the alert history. | int; value must be between 0 and 3600; seed `APP_ALERT_GROUP_WINDOW` |
+| `alerts.include_previews` | `false` | Include pull request previews and their databases in the default alert rules and the weekly digest. Off by default. A rule you make for one preview fires either way. | bool; any valid bool; seed `APP_ALERTS_INCLUDE_PREVIEWS` |
 | `alerts.mesh_link_hold` | `5m` | How long the private link between two servers must stay down before the mesh_link_down alert fires, from 0s to 24h. A rule with its own for duration uses that instead. | duration; value must be a duration between 0s and 24h0m0s; seed `APP_ALERTS_MESH_LINK_HOLD` |
 | `alerts.notify_on_sleep` | `false` | Off by default: an app stopped by sleep-when-idle sends no alerts while it sleeps. Turn on to be told about sleeping apps too. | bool; any valid bool; seed `APP_ALERTS_NOTIFY_ON_SLEEP` |
 | `alerts.renotify_interval` | `0` | Hours between repeat notifications for an alert that is still firing and has not been read in the Inbox. 0 turns repeats off. | int; value must be between 0 and 720; seed `APP_ALERTS_RENOTIFY_INTERVAL` |
@@ -470,6 +471,12 @@ description: The 607 runtime settings in the Observability area, with defaults, 
 | `errors.suspect_history` | `100` | Commits read back from a deploy to find the previous deploy's commit. From 10 to 100. Some git providers return fewer. | int; value must be between 10 and 100; seed `APP_ERROR_SUSPECT_HISTORY` |
 | `errors.suspect_timeout_seconds` | `10` | Seconds the git provider lookups for one error may take. From 1 to 60. | int; value must be between 1 and 60; seed `APP_ERROR_SUSPECT_TIMEOUT_SECONDS` |
 
+## event_webhooks
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `event_webhooks.replay_cooldown_seconds` | `60` | Seconds before the same delivery can be replayed again. From 1 to 86400. | int; value must be between 1 and 86400; seed `APP_EVENT_WEBHOOK_REPLAY_COOLDOWN_SECONDS` |
+
 ## events
 
 | Key | Default | Description | Type, range, seed |
@@ -654,6 +661,7 @@ description: The 607 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `monitors.auto_watch` | `false` | Add an HTTPS uptime monitor for each app domain added after this is turned on, once it is serving. Wildcard, non-public and password protected domains are skipped, a deleted monitor is not recreated, and it stops at the monitor limit. Needs uptime monitors. | bool; any valid bool; seed `APP_MONITORS_AUTO_WATCH` |
 | `monitors.enabled` | `false` | Run uptime monitors (http, tcp, tls, dns, ping and cron heartbeat checks). Turning it on starts the engine and turning it off stops it within seconds; saved monitors and history are kept. | bool; any valid bool; seed `APP_MONITORS_ENABLED` |
 | `monitors.raw_retention` | `48h` | How long each uptime monitor check result is kept before the prune job deletes it, from 1h to 8760h; hourly rollups are kept on their own window. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_MONITOR_RAW_RETENTION` |
 | `monitors.unknown_alert_rounds` | `5` | Check rounds in a row without enough location answers before the monitor_unknown alert fires, from 1 to 10000. 0 turns it off. | int; value must be between 0 and 10000; seed `APP_MONITOR_UNKNOWN_ALERT_ROUNDS` |
@@ -706,6 +714,9 @@ description: The 607 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `observability.flight_recorder_enabled` | `false` | Keeps a short rolling execution trace and saves it in memory when an API request crosses the slow threshold. Instance admins get it in the diagnostics bundle. Off by default: a trace can hold internal names and strings. | bool; any valid bool; seed `APP_FLIGHT_RECORDER_ENABLED` |
+| `observability.flight_recorder_max_mb` | `8` | Largest saved trace in MB, from 1 to 64. A bigger snapshot is discarded. A saved change applies when the recorder next starts. | int; value must be between 1 and 64; seed `APP_FLIGHT_RECORDER_MAX_MB` |
+| `observability.flight_recorder_min_interval` | `1m` | Shortest time between two saved traces, from 1 second to 24 hours, so a burst of slow requests does not keep rewriting the trace. | duration; value must be a duration between 1s and 24h0m0s; seed `APP_FLIGHT_RECORDER_MIN_INTERVAL` |
 | `observability.hardware_disk_bad_sectors_warn` | `1` | The hardware health check warns when a SATA disk reports this many reallocated or pending sectors, from 1 to 100000. | int; value must be between 1 and 100000; seed `APP_DOCTOR_DISK_BAD_SECTORS_WARN` |
 | `observability.hardware_disk_temp_warn_celsius` | `60` | The hardware health check warns when a disk on the control plane host reaches this many degrees Celsius, from 30 to 100. | int; value must be between 30 and 100; seed `APP_DOCTOR_DISK_TEMP_WARN_CELSIUS` |
 | `observability.hardware_nvme_media_errors_warn` | `1` | The hardware health check warns when an NVMe disk reports this many media errors, from 1 to 100000. | int; value must be between 1 and 100000; seed `APP_DOCTOR_NVME_MEDIA_ERRORS_WARN` |
@@ -731,6 +742,7 @@ description: The 607 runtime settings in the Observability area, with defaults, 
 | `otlp.ingest_max_body_bytes` | `4194304` | Largest decompressed OTLP logs or metrics request in bytes. From 64 KiB to 64 MiB. Bigger requests get 413. | int; value must be between 65536 and 67108864; seed `APP_OTLP_INGEST_MAX_BODY_BYTES` |
 | `otlp.ingest_max_line_bytes` | `8192` | Longest stored log message in bytes, longer ones are cut. From 256 to 65536. | int; value must be between 256 and 65536; seed `APP_OTLP_INGEST_MAX_LINE_BYTES` |
 | `otlp.ingest_max_records` | `5000` | Most log records or metric points one request may carry. From 100 to 100000. A request over the limit is rejected whole with 413. | int; value must be between 100 and 100000; seed `APP_OTLP_INGEST_MAX_RECORDS` |
+| `otlp.ingest_requests_per_min` | `600` | Most OTLP requests (traces, logs and metrics together) one app may send per minute. From 1 to 1000000. More get 429 with Retry-After. | int; value must be between 1 and 1000000; seed `APP_OTLP_INGEST_PER_MIN` |
 
 ## outage
 
@@ -885,8 +897,8 @@ description: The 607 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `store.cache_size_mb` | `0` | Page cache per control plane database connection in megabytes, 0 to 4096. 0 keeps the SQLite default. Applies to the writer and read connections within a minute. | int; value must be between 0 and 4096; seed `APP_DB_CACHE_SIZE_MB` |
-| `store.mmap_size_mb` | `0` | How much of the control plane database file SQLite may memory map, 0 to 16384. 0 turns memory mapping off. Applies within a minute. | int; value must be between 0 and 16384; seed `APP_DB_MMAP_SIZE_MB` |
+| `store.cache_size_mb` | `0` | Page cache per control plane database connection in megabytes, 0 to 4096. 0 sizes it from host memory (APP_DB_CACHE_AUTO_PERCENT). Applies to the writer and read connections within a minute. | int; value must be between 0 and 4096; seed `APP_DB_CACHE_SIZE_MB` |
+| `store.mmap_size_mb` | `0` | How much of the control plane database file SQLite may memory map, 0 to 16384. 0 sizes it from host memory (APP_DB_MMAP_AUTO_PERCENT). Applies within a minute. | int; value must be between 0 and 16384; seed `APP_DB_MMAP_SIZE_MB` |
 | `store.optimize_interval` | `6h` | How often the control plane database refreshes its query planner statistics (PRAGMA optimize). 0 turns the periodic run off; one run still happens at shutdown. A saved change applies within a minute. | duration; value must be 0 or a duration up to 720h0m0s; seed `APP_DB_OPTIMIZE_INTERVAL` |
 | `store.read_connections` | `4` | How many read-only connections the control plane database keeps, from 1 to 32. A saved change resizes the pool within a minute. Turning the pool off (APP_DB_READ_CONNS=0) stays a boot-only environment choice and is not changed live. | int; value must be between 1 and 32; seed `APP_DB_READ_CONNS` |
 | `store.synchronous` | `default` | How hard SQLite syncs the WAL to disk: default, normal or full. Normal is faster but a power loss can drop the last commits. OFF is not offered. Applies within a minute. Weakening it asks for confirmation. | string; one of default, normal, full; seed `APP_DB_SYNCHRONOUS` |

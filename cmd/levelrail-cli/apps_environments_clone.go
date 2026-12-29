@@ -30,7 +30,7 @@ func runAppsEnvironmentsClonePreview(prog string, args []string, stdout, stderr 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview clone of environment %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, preview, func() { printEnvironmentClonePreviewHuman(stdout, preview) })
+	return writeResult(stdout, stderr, of, preview, func() { printEnvironmentClonePreviewHuman(stdout, preview) })
 }
 
 func printEnvironmentClonePreviewHuman(w io.Writer, prev environmentClonePreviewResource) {
@@ -131,7 +131,7 @@ func runAppsEnvironmentsClone(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clone environment %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "environment %q cloned into %q (id %s); reconcile is asynchronous, check \"%s apps status <name>\" for each app below\n", id, result.Environment.Name, result.Environment.ID, prog)
 		for _, a := range result.Apps {
 			_, _ = fmt.Fprintf(stdout, "  %s -> %s (image %s)\n", a.SourceApp, a.NewApp, a.Image)

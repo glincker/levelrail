@@ -144,10 +144,7 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	mode := fs.String("mode", "", "deep removes the containers; nap pauses them, waking almost instantly but keeping their memory (enable; deep by default)")
 	var ignore stringList
 	fs.Var(&ignore, "ignore-path", "request path that never counts as traffic, such as /healthz; repeatable (enable)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps sleep %s <app-name> [flags]\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps sleep %s <app-name> [flags]\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -239,7 +236,7 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 			hist = &h
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		if !result.Enabled {
 			_, _ = fmt.Fprintln(stdout, "sleep: off")
 			if verb == "status" {
@@ -288,7 +285,7 @@ func runAppsSleepSuggest(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("sleep suggestion for app %q: %w", appName, err))
 	}
 	result := sleepSuggestResult{App: appName, Enabled: cur.Enabled, Suggestion: cur.Suggestion}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		switch {
 		case result.Enabled:
 			_, _ = fmt.Fprintf(stdout, "sleep is already on, after %d minutes idle\n", cur.IdleMinutes)
@@ -317,7 +314,7 @@ func runAppsSleepList(prog string, args []string, stdout, stderr io.Writer, look
 			lastWoke[a.Name] = *h.Stats.LastWokeAt
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, fleet, func() {
+	return writeResult(stdout, stderr, of, fleet, func() {
 		if fleet.Enabled == 0 {
 			_, _ = fmt.Fprintln(stdout, "no app sleeps when idle")
 			return

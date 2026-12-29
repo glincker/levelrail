@@ -41,7 +41,7 @@ describe('MoveBackupTargetDialog', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((_url: string, init?: RequestInit) => {
-        if (!init) {
+        if (init?.method !== 'POST') {
           return Promise.resolve(
             Response.json([target, { id: 'new', name: 'new bucket' }]),
           )
@@ -78,7 +78,7 @@ describe('MoveBackupTargetDialog', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((_url: string, init?: RequestInit) => {
-        if (!init) {
+        if (init?.method !== 'POST') {
           return Promise.resolve(
             Response.json([target, { id: 'new', name: 'new bucket' }]),
           )

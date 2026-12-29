@@ -4,6 +4,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -69,6 +70,36 @@ func TestRun_DatabasesDelete_Force(t *testing.T) {
 	runCLIExpectOK(t, []string{"databases", "delete", "main", "--force", "--api-url", srv.URL})
 	if gotQuery != "force=true" {
 		t.Errorf("query = %q, want force=true", gotQuery)
+	}
+}
+
+func TestRun_DatabasesDelete_ForceRestart(t *testing.T) {
+	apps := &sharedApplyServer{restarted: map[string]bool{}}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodDelete {
+			w.Header().Set("X-Detached-Apps", "e-bad,a-ok,a-ok")
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		apps.ServeHTTP(w, r)
+	}))
+	defer srv.Close()
+
+	var stdout, stderr strings.Builder
+	argv := []string{"databases", "delete", "main", "--force", "--restart", "--json", "--api-url", srv.URL}
+	code := run("levelrail-cli-test", argv, &stdout, &stderr, envMap())
+	if code != exitDeployNotHealthy {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr.String())
+	}
+	want := []string{"POST /apps/a-ok/restart", "POST /apps/e-bad/restart"}
+	if !slices.Equal(apps.calls, want) {
+		t.Errorf("calls = %v, want %v", apps.calls, want)
+	}
+	if !strings.Contains(stderr.String(), "e-bad: failed") {
+		t.Errorf("stderr = %q, want the failed app named", stderr.String())
+	}
+	if !strings.Contains(stdout.String(), `"deleted": true`) {
+		t.Errorf("stdout = %q", stdout.String())
 	}
 }
 

@@ -47,6 +47,9 @@ describe('monitor helpers', () => {
     expect(
       deriveMonitorState({ enabled: true, state: 'recovering' }, undefined),
     ).toBe('recovering')
+    expect(
+      deriveMonitorState({ enabled: true, state: 'app_asleep' }, undefined),
+    ).toBe('app_asleep')
     expect(deriveMonitorState({ enabled: true }, results([false]))).toBe('down')
   })
   it('computes uptime and name suggestion', () => {
@@ -140,6 +143,37 @@ describe('MonitorForm edit', () => {
     const patch = calls.find((c) => c.init?.method === 'PATCH')
     expect(patch?.url).toBe('/api/v1/monitors/m1')
     expect(patch?.init?.body).toBe('{"url":"https://example.com/b"}')
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('MonitorForm SDK check-ins', () => {
+  it('turns the toggle on and sends only that field', async () => {
+    const calls: { url: string; init?: RequestInit }[] = []
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      calls.push({ url, init })
+      return Promise.resolve(new Response(JSON.stringify(mon)))
+    })
+    const onDone = vi.fn()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MonitorForm
+          monitor={{ ...mon, kind: 'heartbeat', url: undefined }}
+          onDone={onDone}
+        />
+      </QueryClientProvider>,
+    )
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /form\.sdkCheckIns|Sentry SDK check-ins/,
+      }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: /edit\.save|^Save$/ }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalled()
+    })
+    const patch = calls.find((c) => c.init?.method === 'PATCH')
+    expect(patch?.init?.body).toBe('{"sdk_check_ins":true}')
     vi.unstubAllGlobals()
   })
 })

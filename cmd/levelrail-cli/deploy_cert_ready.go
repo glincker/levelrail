@@ -56,12 +56,16 @@ func waitForDomainCert(ctx context.Context, c *Client, domain string, window tim
 }
 
 // certNote is the stderr line that qualifies a live URL whose certificate is not ready.
-func certNote(url, state string) string {
+func certNote(prog, liveURL, state string) string {
+	check := prog + " domains check"
+	if u, err := url.Parse(liveURL); err == nil && u.Hostname() != "" {
+		check += " " + u.Hostname()
+	}
 	switch state {
 	case certPending:
-		return "live on " + url + " (certificate is being issued, usually under a minute; the URL may not answer until then)"
+		return "live on " + liveURL + " (certificate is being issued, usually under a minute; the URL may not answer until then, check with \"" + check + "\")"
 	case certFailed:
-		return "live on " + url + " (certificate issuance failed, check \"domains certificates\")"
+		return "live on " + liveURL + " (certificate issuance failed, check \"" + check + "\")"
 	}
 	return ""
 }

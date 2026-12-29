@@ -126,7 +126,7 @@ func (db *DB) GetReleaseGroupRun(ctx context.Context, group, id string) (*Releas
 
 // GetReleaseGroupRunByID returns nil when no run has this id.
 func (db *DB) GetReleaseGroupRunByID(ctx context.Context, id string) (*ReleaseGroupRun, error) {
-	r, err := scanReleaseGroupRun(db.QueryRowContext(ctx, `SELECT `+releaseGroupRunColumns+` FROM release_group_runs WHERE id = ?`, id).Scan)
+	r, err := scanReleaseGroupRun(db.reader().QueryRowContext(ctx, `SELECT `+releaseGroupRunColumns+` FROM release_group_runs WHERE id = ?`, id).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

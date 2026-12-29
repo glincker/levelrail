@@ -29,6 +29,7 @@ const (
 	samlErrNoEmail        = "sso_no_email"
 	samlErrDisabled       = "account_disabled"
 	samlErrRootLink       = "sso_root_not_linkable"
+	samlErrEmailInUse     = "sso_email_in_use"
 
 	auditActionSAMLSignIn   = "sso.saml.signed_in"
 	auditActionSAMLRejected = "sso.saml.rejected"
@@ -46,8 +47,12 @@ type samlFlow struct {
 	connectionID string
 	requestID    string
 	testUser     string
-	returnTo     string
-	expires      time.Time
+	// Set only for an account-settings link: who started it, from which session.
+	linkUserID  string
+	sessionHash string
+	nonce       string
+	returnTo    string
+	expires     time.Time
 }
 
 func newSAMLFlowStore() *samlFlowStore { return &samlFlowStore{pending: map[string]samlFlow{}} }
@@ -253,6 +258,10 @@ func (rt *Router) handleSAMLACS(w http.ResponseWriter, r *http.Request) {
 		rt.samlReject(w, r, c, samlErrInvalidState, "no outstanding request for this browser")
 		return
 	}
+	if flow.linkUserID != "" {
+		rt.acceptSAMLLink(w, r, c, flow, samlResponse)
+		return
+	}
 	if flow.testUser != "" {
 		rt.finishSAMLTest(w, r, c, flow, samlResponse)
 		return
@@ -263,14 +272,35 @@ func (rt *Router) handleSAMLACS(w http.ResponseWriter, r *http.Request) {
 		rt.samlReject(w, r, c, samlErrInvalid, err.Error())
 		return
 	}
-	plan, code, err := rt.samlPlanSignIn(ctx, c, ident)
+	user, token, code, detail := rt.samlSignIn(r, c, ident, samlResponse)
 	if code != "" {
-		detail := code
-		if err != nil {
-			detail = err.Error()
-		}
 		rt.samlReject(w, r, c, code, detail)
 		return
+	}
+	rt.finishSAMLSignIn(w, r, c, user, token, flow.returnTo)
+}
+
+// samlPlannedHook lets a test observe the state between the plan and the library. It is nil outside tests.
+var samlPlannedHook func()
+
+// samlSignIn plans, finishes and settles under accountMutationMu, so no unlink or account change lands
+// in between. It returns before the approval hold, which can wait.
+func (rt *Router) samlSignIn(r *http.Request, c store.SSOConnection, ident authengine.SAMLAssertion, samlResponse string) (user store.User, token, code, detail string) {
+	ctx := r.Context()
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
+	describe := func(code string, err error) string {
+		if err != nil {
+			return err.Error()
+		}
+		return code
+	}
+	plan, code, err := rt.samlPlanSignIn(ctx, c, ident)
+	if code != "" {
+		return store.User{}, "", code, describe(code, err)
+	}
+	if samlPlannedHook != nil {
+		samlPlannedHook()
 	}
 	token, engineUser, err := rt.authEngine.FinishSAMLLogin(ctx, c.LibraryID, samlResponse, r.UserAgent(), clientIP(r))
 	if err != nil {
@@ -280,22 +310,16 @@ func (rt *Router) handleSAMLACS(w http.ResponseWriter, r *http.Request) {
 		if authengine.IsCode(err, authengine.CodeAccountDisabled) {
 			code = samlErrDisabled
 		}
-		rt.samlReject(w, r, c, code, err.Error())
-		return
+		return store.User{}, "", code, err.Error()
 	}
-	user, code, err := rt.samlSettleUser(ctx, c, plan, engineUser)
+	user, code, err = rt.samlSettleUser(ctx, c, plan, engineUser)
 	if code != "" {
 		rt.libSessions.Revoke(ctx, token)
 		rt.samlUnlink(ctx, c, plan)
 		rt.samlRollback(ctx, plan)
-		detail := code
-		if err != nil {
-			detail = err.Error()
-		}
-		rt.samlReject(w, r, c, code, detail)
-		return
+		return store.User{}, "", code, describe(code, err)
 	}
-	rt.finishSAMLSignIn(w, r, c, user, token, flow.returnTo)
+	return user, token, "", ""
 }
 
 func (rt *Router) finishSAMLSignIn(w http.ResponseWriter, r *http.Request, c store.SSOConnection, user store.User, token, back string) {

@@ -24,6 +24,8 @@ type PlatformImportRequest struct {
 	CloudAccountID string `json:"cloud_account_id,omitempty"`
 	// Snapshot is pasted file content for the file based platforms.
 	Snapshot string `json:"snapshot,omitempty"`
+	// BackupScheduleTargetID is an existing target that takes every imported database schedule.
+	BackupScheduleTargetID string `json:"backup_schedule_target_id,omitempty"`
 }
 
 // PlatformImportItem is one row of a platform import report.
@@ -55,10 +57,26 @@ type PlatformImportCutover struct {
 
 // PlatformImportReport is the discover or apply result.
 type PlatformImportReport struct {
-	Platform string               `json:"platform"`
-	Items    []PlatformImportItem `json:"items"`
-	Counts   map[string]int       `json:"counts"`
-	Notes    []string             `json:"notes,omitempty"`
+	Platform string                 `json:"platform"`
+	Items    []PlatformImportItem   `json:"items"`
+	Counts   map[string]int         `json:"counts"`
+	Notes    []string               `json:"notes,omitempty"`
+	Backups  *PlatformImportBackups `json:"backups,omitempty"`
+}
+
+// PlatformImportBackups is the schedule half of the backup plan.
+type PlatformImportBackups struct {
+	Schedules []PlatformImportSchedule `json:"schedules"`
+}
+
+// PlatformImportSchedule is one database backup schedule of the plan or result.
+type PlatformImportSchedule struct {
+	Database string `json:"database"`
+	Target   string `json:"target"`
+	Cron     string `json:"cron"`
+	Paused   bool   `json:"paused"`
+	State    string `json:"state"`
+	Detail   string `json:"detail,omitempty"`
 }
 
 // DiscoverPlatformImport calls POST /api/v1/imports/platform/discover.

@@ -878,7 +878,15 @@
       "clientId": "Eine Client-ID ist erforderlich, um diesen Anbieter zu aktivieren",
       "clientSecret": "Beim ersten Aktivieren dieses Anbieters ist ein Client-Secret erforderlich",
       "issuerUrl": "Eine Issuer-URL ist erforderlich, um OIDC zu aktivieren"
-    }
+    },
+    "next": {
+      "unconfigured": "Registriere bei {{provider}} eine App mit der Callback-URL und trage dann Client-ID und Secret ein.",
+      "disabled": "Zugangsdaten sind gespeichert. Aktiviere die Anmeldung, um sie zu nutzen.",
+      "connected": "Anmeldung mit {{provider}} ist möglich."
+    },
+    "setUp": "Einrichten",
+    "openConsole": "{{provider}}-Konsole öffnen",
+    "loadError": "Anmeldeanbieter konnten nicht geladen werden"
   },
   "gitProviders": {
     "eyebrow": "Git-Anbieter",
@@ -1440,7 +1448,7 @@
       "title": "{{name}} aktualisieren",
       "description": "Anmeldedaten ändern. Apps verweisen über den Namen darauf, ein neuer Name bricht diese Verweise.",
       "password": "Neues Passwort oder Token",
-      "passwordHint": "Leer lassen, um das gespeicherte zu behalten.",
+      "passwordHint": "Leer lassen, um das gespeicherte zu behalten. Bei Änderung von Registry-Host, Schema oder Port ist es erneut nötig.",
       "cancel": "Abbrechen",
       "save": "Speichern und testen",
       "saving": "Wird gespeichert...",
@@ -1870,13 +1878,6 @@
       "showAll": "Alle {{total}} Sitzungen anzeigen",
       "showFewer": "Weniger anzeigen"
     },
-    "providers": {
-      "title": "Verknüpfte Anmeldeanbieter",
-      "description": "Verknüpfen Sie einen Identitätsanbieter, um sich damit anzumelden. Das Verknüpfen braucht diese aktive Sitzung.",
-      "none": "Auf dieser Instanz sind keine Anmeldeanbieter aktiviert.",
-      "linked": "Verknüpft",
-      "link": "Verknüpfen"
-    },
     "tokens": {
       "title": "Meine API-Tokens",
       "description": "Tokens, die Sie für CLI, CI oder Agenten erstellt haben.",
@@ -1947,7 +1948,10 @@
         "symbol": "Ein Sonderzeichen",
         "met": "(erfüllt)",
         "unmet": "(nicht erfüllt)"
-      }
+      },
+      "temporary": "Temporäres Passwort",
+      "temporaryHint": "Das Passwort, mit dem Sie sich angemeldet haben, oder das vom Zurücksetzen auf dem Server ausgegebene.",
+      "sameAsCurrent": "Das neue Passwort muss sich vom aktuellen unterscheiden"
     },
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
@@ -2016,7 +2020,6 @@
       "manage": "Verwalten",
       "enable": "Aktivieren",
       "password": "Passwort",
-      "sso": "Single Sign-on",
       "changeEmail": "E-Mail ändern",
       "next": "Nächster Schritt",
       "nextReason": {
@@ -3422,6 +3425,8 @@
     },
     "reason": {
       "no_backup": "Kein erfolgreiches Backup gefunden",
+      "backup_empty": "Alle Sicherungen dieses Volumes sind leer",
+      "newest_backup_empty": "Die neueste Sicherung ist leer. Stelle eine ältere über die App wieder her.",
       "backup_too_old": "Das neueste Backup ist älter als die Altersgrenze",
       "already_restored": "Bereits wiederhergestellt",
       "not_retried": "Nicht Teil der Wiederholung",

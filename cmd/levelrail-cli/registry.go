@@ -67,10 +67,7 @@ Run "%[1]s registry <subcommand> -h" for a subcommand's own flags.
 
 func runRegistryRepositories(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "registry repositories", "print repositories as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s registry repositories [flags]\n\nLists every repository pushed to the built-in registry.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s registry repositories [flags]\n\nLists every repository pushed to the built-in registry.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -84,11 +81,7 @@ func runRegistryRepositories(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list registry repositories: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, repos, func() { printRegistryRepositories(stdout, repos) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, repos, func() { printRegistryRepositories(stdout, repos) })
 }
 
 func printRegistryRepositories(out io.Writer, repos registryRepositoriesResource) {
@@ -105,10 +98,7 @@ func runRegistryTags(prog string, args []string, stdout, stderr io.Writer, looku
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "registry tags", "print tags as a JSON array to stdout and nothing else", stderr)
 	var repositoryFlag string
 	fs.StringVar(&repositoryFlag, "repository", "", "repository name to list tags for (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s registry tags --repository NAME [flags]\n\nLists every tag pushed for one repository in the built-in registry.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s registry tags --repository NAME [flags]\n\nLists every tag pushed for one repository in the built-in registry.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -127,11 +117,7 @@ func runRegistryTags(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list registry tags: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, tags, func() { printRegistryTags(stdout, tags) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, tags, func() { printRegistryTags(stdout, tags) })
 }
 
 func printRegistryTags(out io.Writer, tags registryTagsResource) {
@@ -146,10 +132,7 @@ func printRegistryTags(out io.Writer, tags registryTagsResource) {
 
 func runRegistryStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "registry status", registryJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s registry status [flags]\n\nShows the built-in registry's current settings and container status.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s registry status [flags]\n\nShows the built-in registry's current settings and container status.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -163,21 +146,14 @@ func runRegistryStatus(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get registry settings: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printRegistrySettings(stdout, settings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printRegistrySettings(stdout, settings) })
 }
 
 func runRegistryEnable(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "registry enable", registryJSONUsage, stderr)
 	var hostFlag string
 	fs.StringVar(&hostFlag, "host", "", "hostname the embedded ingress routes to the registry container (required; for multi-node, a WireGuard mesh-resolvable name)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s registry enable --host HOST [flags]\n\nProvisions and enables the built-in container registry. The first call\ngenerates a username and password and prints the password once.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s registry enable --host HOST [flags]\n\nProvisions and enables the built-in container registry. The first call\ngenerates a username and password and prints the password once.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -196,19 +172,12 @@ func runRegistryEnable(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("enable registry: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printRegistrySettings(stdout, settings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printRegistrySettings(stdout, settings) })
 }
 
 func runRegistryDisable(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "registry disable", registryJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s registry disable [flags]\n\nDisables the built-in registry and forgets its generated credentials.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s registry disable [flags]\n\nDisables the built-in registry and forgets its generated credentials.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -222,11 +191,7 @@ func runRegistryDisable(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disable registry: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printRegistrySettings(stdout, settings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printRegistrySettings(stdout, settings) })
 }
 
 func printRegistrySettings(out io.Writer, s registrySettingsResource) {

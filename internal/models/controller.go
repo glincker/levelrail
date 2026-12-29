@@ -75,6 +75,7 @@ type Controller struct {
 	now     func() time.Time
 	weights Weights
 	cpu     CPUPolicy
+	exits   *EngineExits
 }
 
 // Option configures a Controller.
@@ -216,12 +217,17 @@ func (c *Controller) converge(ctx context.Context, m *store.Model, node NodeInfo
 		return c.create(ctx, m, node, target, image, hfToken)
 	}
 	if !state.Running {
+		c.noteExit(ctx, target)
 		if err := c.runtime.Start(ctx, state.ID); err != nil {
 			return notReady("StartFailed", err.Error()), fmt.Errorf("models/%s: start %q: %w", c.name, target, err)
 		}
-		return notReady("Starting", "engine container is starting"), nil
+		return c.reportExits(target, notReady("Starting", "engine container is starting")), nil
 	}
-	return c.observe(ctx, m, node, state)
+	res, err := c.observe(ctx, m, node, state)
+	if err != nil {
+		return res, err
+	}
+	return c.reportExits(target, res), nil
 }
 
 func gpuBlock(m *store.Model, node NodeInfo) *reconcile.Result {

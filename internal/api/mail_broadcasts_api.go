@@ -78,7 +78,7 @@ func (rt *Router) planBroadcast(ctx context.Context, req mailBroadcastRequest) (
 		return plan, b, err
 	}
 	plan.send, plan.held = rt.audience(rules, dir, suppressed)
-	plan.mailAudiencePreview = previewOf(plan.send, plan.held)
+	plan.mailAudiencePreview = mailPreviewOf(plan.send, plan.held)
 	used, err := rt.mail.db.CountMailBroadcastRecipientsSince(ctx, time.Now().Add(-24*time.Hour))
 	if err != nil {
 		return plan, b, err

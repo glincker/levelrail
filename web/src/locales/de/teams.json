@@ -169,7 +169,8 @@
     "readOnly": "Nur Team-Admins und Inhaber können diese Limits ändern.",
     "live": "Aktuell genutzt: {{live}} von {{reserved}} reserviert ({{sampled}} von {{total}} Apps melden)",
     "liveOfReserved": "{{percent}} % der Reservierung",
-    "liveLabel": "{{resource}} aktuell genutzt"
+    "liveLabel": "{{resource}} aktuell genutzt",
+    "environmentHint": "Limits für alles in dieser Umgebung, zusätzlich zu Projekt- und Teamlimits. Die niedrigste Obergrenze gilt."
   },
   "abilitiesDialog": {
     "chooseOne": "Wähle mindestens eine Berechtigung zum Speichern. Um jeden Zugriff zu beenden, entferne den Benutzer."
@@ -204,5 +205,19 @@
     "deleteTitle": "Team {{name}} löschen?",
     "deleteBody": "Mitglieder verlieren den über dieses Team gewährten Zugriff. Verschiebe oder lösche zuerst seine Projekte. Dies kann nicht rückgängig gemacht werden.",
     "deleted": "Team gelöscht"
+  },
+  "envDefaults": {
+    "title": "Standardwerte für neue Apps",
+    "hint": "Hier erstellte Apps ohne eigene Ressourcen übernehmen diese Limits und Anforderungen. Werte der App haben immer Vorrang, und die niedrigste Kontingentgrenze gilt weiterhin. 0 bedeutet kein Standard.",
+    "fields": {
+      "memory_mb": "Speicherlimit (MB)",
+      "cpu": "CPU-Limit (Kerne)",
+      "request_memory_mb": "Speicheranforderung (MB)",
+      "request_cpu": "CPU-Anforderung (Kerne)"
+    },
+    "save": "Standardwerte speichern",
+    "clear": "Standardwerte löschen",
+    "saved": "Standardwerte der Umgebung gespeichert",
+    "cleared": "Standardwerte der Umgebung gelöscht"
   }
 }

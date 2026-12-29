@@ -24,6 +24,7 @@ import type { GitSourceResource } from '../types/gitSource'
 import { gitProviderKeys } from './gitProviders'
 import { gitRepoKeys } from './gitRepos'
 import { gitSourceKeys } from './gitSources'
+import { readSignal } from '../lib/apiRequest'
 
 export const gitConnectionKeys = {
   all: ['git-connections'] as const,
@@ -62,10 +63,10 @@ export function gitConnectionsQueryOptions(provider?: GitConnectionProvider) {
     : '/api/v1/git-connections'
   return queryOptions({
     queryKey: gitConnectionKeys.list(provider),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<GitProviderConnection[]>(
         url,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch git connections failed',
       ),
   })
@@ -211,10 +212,10 @@ export function useGitConnectionBranches(
 ) {
   return useQuery({
     queryKey: gitConnectionKeys.branches(connectionId, repo),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<GitConnectionBranch[]>(
         `/api/v1/git-connections/${encodeURIComponent(connectionId)}/branches?repo=${encodeURIComponent(repo)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch branches failed',
       ),
     enabled: enabled && connectionId !== '' && repo !== '',
@@ -241,10 +242,10 @@ export function connectRepoAsSource(
 export function useGitConnectionAccess(id: string) {
   return useQuery({
     queryKey: [...gitConnectionKeys.all, 'access', id],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<GitAccessInfo>(
         `/api/v1/git-connections/${encodeURIComponent(id)}/access`,
-        undefined,
+        { signal: readSignal(signal) },
         'Could not load access details',
       ),
     retry: false,

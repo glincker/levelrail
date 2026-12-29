@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PointInTimeRestoreSection } from './PointInTimeRestoreSection'
 import type { DatabaseResource } from '../types/databaseDetail'
-import { renderWithQuery as renderWithClient } from '@/test/renderWithQuery'
+import {
+  renderWithQuery as renderWithClient,
+  renderWithQueryI18n,
+} from '@/test/renderWithQuery'
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
@@ -121,5 +124,29 @@ describe('PointInTimeRestoreSection', () => {
     await waitFor(() => {
       expect(screen.getByText('Base backups')).toBeInTheDocument()
     })
+  })
+
+  it('disables restore and says why when the server offers no restore mode', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<(input: RequestInfo | URL) => Promise<Response>>((input) => {
+        const url = requestUrlOf(input)
+        if (url.endsWith('/pitr')) {
+          return Promise.resolve(
+            fakeJsonResponse({
+              enabled: true,
+              has_base_backup: true,
+              restore_modes: [],
+            }),
+          )
+        }
+        return Promise.resolve(fakeJsonResponse([]))
+      }),
+    )
+
+    renderWithQueryI18n(<PointInTimeRestoreSection database={makeDatabase()} />)
+
+    expect(await screen.findByText(/runs on another node/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restore' })).toBeDisabled()
   })
 })

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export interface ControlPlaneBackup {
@@ -47,18 +48,11 @@ export interface ControlPlaneDrillResult {
 }
 
 export async function drillControlPlaneBackup(): Promise<ControlPlaneDrillResult> {
-  const res = await fetch('/api/v1/backups/drill', {
+  return apiRequest<ControlPlaneDrillResult>('/api/v1/backups/drill', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ control_plane: true }),
+    body: { control_plane: true },
+    fallbackMessage: 'restore test failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `restore test failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ControlPlaneDrillResult
 }
 
 export const controlPlaneBackupKeys = {
@@ -73,47 +67,39 @@ export function controlPlaneBackupDownloadUrl(name: string): string {
   return `${BASE}/${encodeURIComponent(name)}/download`
 }
 
-export async function fetchControlPlaneBackups(): Promise<
-  ControlPlaneBackup[]
-> {
-  const res = await fetch(BASE)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list backups failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as ControlPlaneBackup[] | null) ?? []
+export async function fetchControlPlaneBackups(
+  signal?: AbortSignal,
+): Promise<ControlPlaneBackup[]> {
+  return (
+    (await apiRequest<ControlPlaneBackup[] | null>(BASE, {
+      fallbackMessage: 'list backups failed',
+      signal,
+    })) ?? []
+  )
 }
 
-export async function fetchControlPlaneBackupStatus(): Promise<ControlPlaneBackupStatus> {
-  const res = await fetch(`${BASE}/status`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `backup status failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ControlPlaneBackupStatus
+export async function fetchControlPlaneBackupStatus(
+  signal?: AbortSignal,
+): Promise<ControlPlaneBackupStatus> {
+  return apiRequest<ControlPlaneBackupStatus>(`${BASE}/status`, {
+    fallbackMessage: 'backup status failed',
+    signal,
+  })
 }
 
 export function useControlPlaneBackupStatus() {
   return useQuery({
     queryKey: controlPlaneBackupKeys.status(),
-    queryFn: fetchControlPlaneBackupStatus,
+    queryFn: ({ signal }) => fetchControlPlaneBackupStatus(signal),
     retry: false,
   })
 }
 
 export async function createControlPlaneBackup(): Promise<ControlPlaneBackup> {
-  const res = await fetch(BASE, { method: 'POST' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create backup failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ControlPlaneBackup
+  return apiRequest<ControlPlaneBackup>(BASE, {
+    method: 'POST',
+    fallbackMessage: 'create backup failed',
+  })
 }
 
 export async function deleteControlPlaneBackup(name: string): Promise<void> {
@@ -131,16 +117,10 @@ export async function deleteControlPlaneBackup(name: string): Promise<void> {
 export async function verifyControlPlaneBackup(
   name: string,
 ): Promise<ControlPlaneBackupVerification> {
-  const res = await fetch(`${BASE}/${encodeURIComponent(name)}/verify`, {
-    method: 'POST',
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `verify backup failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ControlPlaneBackupVerification
+  return apiRequest<ControlPlaneBackupVerification>(
+    `${BASE}/${encodeURIComponent(name)}/verify`,
+    { method: 'POST', fallbackMessage: 'verify backup failed' },
+  )
 }
 
 export function useVerifyControlPlaneBackup() {
@@ -153,7 +133,7 @@ export function useVerifyControlPlaneBackup() {
 export function useControlPlaneBackups() {
   return useQuery({
     queryKey: controlPlaneBackupKeys.list(),
-    queryFn: fetchControlPlaneBackups,
+    queryFn: ({ signal }) => fetchControlPlaneBackups(signal),
     retry: false,
   })
 }

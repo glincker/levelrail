@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/nodehealth"
 	"github.com/glincker/levelrail/internal/store"
@@ -681,6 +682,38 @@ func TestHandleDrainNode_TeardownDispatchesOnDrainedNode(t *testing.T) {
 	}
 }
 
+func TestHandleDrainNode_BusyDatabaseStays(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	seedNode(t, db, "node_busy", "busy")
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "busydb", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatalf("seed database: %v", err)
+	}
+	if err := db.UpdateDatabaseNode(ctx, "busydb", "node_busy"); err != nil {
+		t.Fatalf("place database: %v", err)
+	}
+	clearBusy, ok := backup.TryMarkImport(backup.DatabaseBusyKey("busydb"))
+	if !ok {
+		t.Fatal("database already marked busy")
+	}
+	defer clearBusy()
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/nodes/node_busy/drain", ""))
+	var got drainNodeResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode: %v, body = %s", err, rec.Body.String())
+	}
+	if len(got.Blocked) != 1 || got.Blocked[0].Name != "busydb" || len(got.MovedDatabases) != 0 {
+		t.Errorf("blocked = %v, moved = %v, want busydb blocked", got.Blocked, got.MovedDatabases)
+	}
+	d, err := db.GetDesiredDatabase(ctx, "busydb")
+	if err != nil || d.NodeID != "node_busy" {
+		t.Errorf("database = %+v, %v, want it left on node_busy", d, err)
+	}
+}
+
 func TestHandleDrainNode_ToExplicitTarget(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
@@ -1152,6 +1185,36 @@ func TestHandleDrainNode_PartialFailure(t *testing.T) {
 	}
 	if len(apps.updateCalls) != 3 {
 		t.Fatalf("UpdateServiceNode call count = %d, want 3: every listed service must be attempted, not just the ones before the failure", len(apps.updateCalls))
+	}
+}
+
+func TestHandleDeleteNode_BlockedByDatabaseCopyOrModel(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	seedNode(t, db, "node_copy", "copy")
+	seedNode(t, db, "node_gpu", "gpu")
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "pg", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatalf("seed database: %v", err)
+	}
+	if err := db.AddDatabaseCopy(ctx, "pg", "zone-a", "node_copy", "zone-b"); err != nil {
+		t.Fatalf("add copy: %v", err)
+	}
+	if err := db.SaveModel(ctx, store.Model{Name: "llm", Engine: "ollama", ModelRef: "llama3", NodeID: "node_gpu"}); err != nil {
+		t.Fatalf("seed model: %v", err)
+	}
+
+	for _, path := range []string{"/api/v1/nodes/node_copy", "/api/v1/nodes/node_gpu?force=true"} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, path, ""))
+		if rec.Code != http.StatusConflict {
+			t.Errorf("DELETE %s status = %d, want %d, body = %s", path, rec.Code, http.StatusConflict, rec.Body.String())
+		}
+	}
+	for _, id := range []string{"node_copy", "node_gpu"} {
+		if _, err := db.GetNode(ctx, id); err != nil {
+			t.Errorf("GetNode(%s) = %v, want the node kept", id, err)
+		}
 	}
 }
 

@@ -38,7 +38,7 @@ func (db *DB) SaveRollbackPin(ctx context.Context, p RollbackPin) error {
 }
 
 func (db *DB) queryRollbackPins(ctx context.Context, what, where string, args ...any) ([]RollbackPin, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT service_name, deploy_attempt_id, image, image_id, pin_ref, created_at
 		FROM rollback_pins WHERE `+where, args...)
 	if err != nil {

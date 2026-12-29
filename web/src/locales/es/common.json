@@ -11,6 +11,7 @@
     "next": "Siguiente paso:"
   },
   "deployHistory": {
+    "note": "Nota",
     "filters": {
       "search": "Buscar mensaje, commit, autor",
       "branch": "Rama",
@@ -199,6 +200,8 @@
     "moreAvailable": "{{count}} cargadas, hay más"
   },
   "appsList": {
+    "showPreviews": "Mostrar vistas previas ({{total}})",
+    "hidePreviews": "Ocultar vistas previas",
     "quick": {
       "open": "Abrir {{domain}}",
       "redeploy": "Volver a desplegar {{name}}",
@@ -362,7 +365,9 @@
     "deleting": "Eliminando...",
     "deleted": "Aplicación \"{{name}}\" eliminada.",
     "pendingTitle": "Aplicación \"{{name}}\" eliminada, limpieza pendiente.",
-    "pendingDescription": "Sus contenedores aún no se han eliminado ({{reason}}). La limpieza se reintenta automáticamente."
+    "pendingDescription": "Sus contenedores aún no se han eliminado ({{reason}}). La limpieza se reintenta automáticamente.",
+    "dependents": "Estas aplicaciones dependen de ella y pueden dejar de funcionar: {{apps}}",
+    "dependentsUnknown": "No se pudo comprobar qué aplicaciones dependen de ella."
   },
   "cascadeDelete": {
     "label": "Eliminar también todo lo que contiene",
@@ -782,7 +787,8 @@
         "exchange_failed": "Falló el inicio de sesión con el proveedor. Inténtalo de nuevo.",
         "userinfo_failed": "No se pudieron leer los datos de tu cuenta desde el proveedor.",
         "domain_not_allowed": "El inicio de sesión está restringido a determinados dominios de correo y tu cuenta no coincide.",
-        "email_in_use": "Ya existe una cuenta con este correo. Inicia sesión con tu contraseña y conecta este proveedor desde Ajustes.",
+        "email_in_use": "Ya existe una cuenta con este correo. Inicia sesión como de costumbre y vincula este proveedor en los ajustes de tu cuenta.",
+        "sso_email_in_use": "Ya existe una cuenta con este correo. Inicia sesión como de costumbre y vincula el inicio de sesión único en los ajustes de tu cuenta. Si no tienes otra forma de entrar, pide ayuda a un administrador.",
         "already_linked": "Esa identidad ya está vinculada a otro usuario.",
         "rate_limited": "Demasiados intentos de inicio de sesión. Espera un minuto e inténtalo de nuevo.",
         "saml_unavailable": "El inicio de sesión único no está disponible ahora. Pide a un administrador que revise la conexión SAML.",
@@ -839,7 +845,7 @@
       },
       "password": {
         "title": "Restablecer la contraseña de administrador",
-        "body": "Imprime una contraseña nueva una sola vez, cierra la sesión de esa cuenta en todas partes y borra el bloqueo."
+        "body": "Muestra una contraseña temporal una sola vez, cierra todas las sesiones de esa cuenta y quita el bloqueo. En el siguiente inicio de sesión estableces una contraseña nueva. La autenticación de dos factores no cambia, y el comando indica si está activada."
       },
       "token": {
         "title": "Obtener un token raíz de corta duración",
@@ -847,7 +853,7 @@
       },
       "twofactor": {
         "title": "Perdiste tu autenticador",
-        "body": "Restablece la contraseña y quita la verificación en dos pasos de esa cuenta."
+        "body": "Restablece la contraseña del mismo modo y además quita la autenticación de dos factores de esa cuenta."
       }
     },
     "approvalNote": "Para un inicio de sesión pendiente de aprobación, la pantalla de aprobación muestra el comando exacto."
@@ -2152,6 +2158,14 @@
     "pending": "Eliminando...",
     "deleted": "Entorno \"{{name}}\" eliminado."
   },
+  "featureFlagSdk": {
+    "summary": "Conectar un SDK de OpenFeature",
+    "intro": "Los SDK estándar de OpenFeature leen estas flags con su proveedor OFREP.",
+    "url": "URL del servidor",
+    "header": "Cabecera",
+    "serverOnly": "Mantén el token en el servidor. Puede leer mucho más que las flags: nunca lo incluyas en un navegador ni en una app móvil.",
+    "docs": "Documentación de feature flags"
+  },
   "featureFlagTargeting": {
     "envTitle": "Entornos",
     "envHelp": "Un valor aquí sustituye al interruptor Activado cuando se consulta ese entorno.",
@@ -2207,5 +2221,13 @@
       "tls": "Falló el protocolo TLS.",
       "unknown": "La prueba no pudo determinarlo."
     }
-  }
+  },
+  "createDatabaseBackups": {
+    "label": "Copia de seguridad diaria",
+    "hint": "Cada día a las 3:00 en {{target}}.",
+    "none": "Aún no hay destino de copias, así que esta base de datos no tendrá copia de seguridad.",
+    "addTarget": "Añadir un destino",
+    "failed": "{{name}} se creó, pero las copias no se activaron. Actívalas en su pestaña de copias."
+  },
+  "addChannel": "Añadir un canal"
 }

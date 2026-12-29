@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"math"
 	"net/http"
-	"regexp"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -22,7 +22,7 @@ const (
 
 var (
 	canvasLayoutViews    = map[string]bool{canvasLayoutViewArchitecture: true}
-	canvasLayoutNodeIDRe = regexp.MustCompile(`^[a-z][a-z_]{0,31}:\S+$`)
+	canvasLayoutNodeIDRe = lazyre.New(`^[a-z][a-z_]{0,31}:\S+$`)
 )
 
 // canvasLayoutStore is the slice of the store the layout routes need. Every call takes the caller's own user id.

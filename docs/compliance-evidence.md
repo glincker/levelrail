@@ -58,6 +58,7 @@ Generation runs as a background job with progress, so it never blocks a request,
 | `access-reviews.json` | Campaigns created or completed in the range, with every row and decision. |
 | `backups.json` | Backup runs in the range with status, size and restore test results. |
 | `deploy-approvals.json` | Deploy approval requests, who requested and decided, and the outcome. |
+| `releases.json` | One entry per successful release: SBOM, vulnerability scan, VEX statements for accepted findings, provenance and approver. Each entry lists the parts that are missing. VEX reflects the findings accepted when the pack was generated. |
 | `security-settings.json` | Security policy, posture checks, session lifetime and audit retention at generation time. |
 | `tls-certificates.json` | Uploaded and managed certificate names with dates. Certificate bodies and private keys are never included. |
 | `manifest.json` | SHA-256 and size of every file, the range, the signing key id and a statement of what the pack is. |

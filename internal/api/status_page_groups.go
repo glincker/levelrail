@@ -1,9 +1,9 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/statuspage"
@@ -33,14 +33,13 @@ func (rt *Router) handleListStatusGroups(w http.ResponseWriter, r *http.Request)
 }
 
 func (rt *Router) saveStatusGroup(w http.ResponseWriter, r *http.Request, id string, status int) {
-	var req statusGroupResource
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[statusGroupResource](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	req.Name = strings.TrimSpace(req.Name)
-	if req.Name == "" || len(req.Name) > statuspage.TuningFromEnv().GroupNameMax {
-		writeError(w, http.StatusBadRequest, "name is required and must fit the group name limit")
+	if limit := statuspage.TuningFromEnv().GroupNameMax; req.Name == "" || len(req.Name) > limit {
+		writeError(w, http.StatusBadRequest, "name is required and must be at most "+strconv.Itoa(limit)+" bytes")
 		return
 	}
 	g := store.StatusGroup{ID: id, Name: req.Name, Position: req.Position}
@@ -61,8 +60,8 @@ func (rt *Router) handleCreateStatusGroup(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: create status group: list failed", err)
 		return
 	}
-	if len(existing) >= statuspage.TuningFromEnv().GroupsMax {
-		writeError(w, http.StatusBadRequest, "too many groups")
+	if limit := statuspage.TuningFromEnv().GroupsMax; len(existing) >= limit {
+		writeError(w, http.StatusBadRequest, "too many groups: at most "+strconv.Itoa(limit))
 		return
 	}
 	id, err := store.NewStatusID("sg_")

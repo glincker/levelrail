@@ -71,6 +71,8 @@ type BackupHistory struct {
 	ManifestBytes  int64
 	// InstanceID is the database instance that took the backup, empty for rows from before it was recorded.
 	InstanceID string
+	// Empty marks a succeeded volume backup that held no files.
+	Empty bool
 }
 
 // StartBackupHistory records a backup attempt beginning, status
@@ -142,7 +144,7 @@ func (db *DB) GetBackupHistory(ctx context.Context, id string) (BackupHistory, e
 		SELECT `+backupHistoryColumns+`
 		FROM backup_history
 		WHERE id = ?
-	`, id).Scan(&h.ID, &h.DatabaseName, &h.ResourceKind, &h.ServiceName, &h.VolumeName, &h.TargetID, &h.ObjectKey, &h.SizeBytes, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt, &h.ChecksumSHA256, &h.Codec, &h.ManifestDigest, &h.ManifestFiles, &h.ManifestBytes, &h.InstanceID)
+	`, id).Scan(&h.ID, &h.DatabaseName, &h.ResourceKind, &h.ServiceName, &h.VolumeName, &h.TargetID, &h.ObjectKey, &h.SizeBytes, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt, &h.ChecksumSHA256, &h.Codec, &h.ManifestDigest, &h.ManifestFiles, &h.ManifestBytes, &h.InstanceID, &h.Empty)
 	if errors.Is(err, sql.ErrNoRows) {
 		return BackupHistory{}, ErrBackupHistoryNotFound
 	}
@@ -209,6 +211,11 @@ type PrunedBackup struct {
 	ObjectKey string
 }
 
+// ownedDatabaseBackupSQL keeps retention off the backups of an earlier database that used the same
+// name (same rule as DesiredDatabase.OwnsBackup). No database row owns nothing. It binds the name twice.
+const ownedDatabaseBackupSQL = `((instance_id != '' AND instance_id = (SELECT instance_id FROM desired_databases WHERE name = ?))
+	OR (instance_id = '' AND started_at >= (SELECT created_at FROM desired_databases WHERE name = ?)))`
+
 // PruneBackupHistory deletes every succeeded backup_history row for
 // databaseName that violates either retention limit: beyond the newest
 // keep (ordered by started_at), or older than olderThan, and returns the.
@@ -234,20 +241,20 @@ func (db *DB) PruneBackupHistory(ctx context.Context, databaseName string, keep 
 	// comparison a TEXT column relies on for chronological ordering.
 	rows, err := tx.QueryContext(ctx, `
 		SELECT id, target_id, object_key FROM backup_history
-		WHERE database_name = ? AND status = ?
+		WHERE database_name = ? AND status = ? AND `+ownedDatabaseBackupSQL+`
 		AND id NOT IN (SELECT history_id FROM backup_pins)
 		AND (
 			(? AND id NOT IN (
 				SELECT id FROM backup_history
-				WHERE database_name = ? AND status = ?
+				WHERE database_name = ? AND status = ? AND `+ownedDatabaseBackupSQL+`
 				AND id NOT IN (SELECT history_id FROM backup_pins)
 				ORDER BY started_at DESC
 				LIMIT ?
 			))
 			OR (? AND started_at < ?)
 		)
-	`, databaseName, BackupStatusSucceeded,
-		countActive, databaseName, BackupStatusSucceeded, keep,
+	`, databaseName, BackupStatusSucceeded, databaseName, databaseName,
+		countActive, databaseName, BackupStatusSucceeded, databaseName, databaseName, keep,
 		ageActive, olderThan.UTC().Format(time.RFC3339))
 	if err != nil {
 		return nil, fmt.Errorf("store: prune backup history for %q: select stale rows: %w", databaseName, err)
@@ -332,7 +339,7 @@ func (db *DB) ListAllBackupHistory(ctx context.Context, limit int, before *time.
 		err  error
 	)
 	if before != nil {
-		rows, err = db.QueryContext(ctx, `
+		rows, err = db.reader().QueryContext(ctx, `
 			SELECT `+backupHistoryColumns+`
 			FROM backup_history
 			WHERE started_at < ?
@@ -340,7 +347,7 @@ func (db *DB) ListAllBackupHistory(ctx context.Context, limit int, before *time.
 			LIMIT ?
 		`, before.UTC().Format(time.RFC3339), limit)
 	} else {
-		rows, err = db.QueryContext(ctx, `
+		rows, err = db.reader().QueryContext(ctx, `
 			SELECT `+backupHistoryColumns+`
 			FROM backup_history
 			ORDER BY started_at DESC
@@ -369,7 +376,7 @@ func scanBackupHistoryRows(rows *sql.Rows) ([]BackupHistory, error) {
 	var out []BackupHistory
 	for rows.Next() {
 		var h BackupHistory
-		if err := rows.Scan(&h.ID, &h.DatabaseName, &h.ResourceKind, &h.ServiceName, &h.VolumeName, &h.TargetID, &h.ObjectKey, &h.SizeBytes, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt, &h.ChecksumSHA256, &h.Codec, &h.ManifestDigest, &h.ManifestFiles, &h.ManifestBytes, &h.InstanceID); err != nil {
+		if err := rows.Scan(&h.ID, &h.DatabaseName, &h.ResourceKind, &h.ServiceName, &h.VolumeName, &h.TargetID, &h.ObjectKey, &h.SizeBytes, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt, &h.ChecksumSHA256, &h.Codec, &h.ManifestDigest, &h.ManifestFiles, &h.ManifestBytes, &h.InstanceID, &h.Empty); err != nil {
 			return nil, fmt.Errorf("scan backup history row: %w", err)
 		}
 		out = append(out, h)
@@ -393,25 +400,25 @@ func (db *DB) ListServiceVolumeBackupHistory(ctx context.Context, serviceName, v
 		err  error
 	)
 	if before != nil {
-		rows, err = db.QueryContext(ctx, `
+		rows, err = db.reader().QueryContext(ctx, `
 			SELECT `+backupHistoryColumns+`
 			FROM backup_history
-			WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND started_at < ?
+			WHERE resource_kind = 'volume' AND service_name = ? AND volume_name = ? AND started_at < ?
 			AND (instance_id = COALESCE((SELECT instance_id FROM service_instances WHERE name = ?), '-') OR (? AND instance_id = ''))
 			AND (? = '' OR instr(object_key, ?) = 0)
 			ORDER BY started_at DESC
 			LIMIT ?
-		`, BackupResourceKindVolume, serviceName, volumeName, before.UTC().Format(time.RFC3339), serviceName, legacy, hidden, hidden, limit)
+		`, serviceName, volumeName, before.UTC().Format(time.RFC3339), serviceName, legacy, hidden, hidden, limit)
 	} else {
-		rows, err = db.QueryContext(ctx, `
+		rows, err = db.reader().QueryContext(ctx, `
 			SELECT `+backupHistoryColumns+`
 			FROM backup_history
-			WHERE resource_kind = ? AND service_name = ? AND volume_name = ?
+			WHERE resource_kind = 'volume' AND service_name = ? AND volume_name = ?
 			AND (instance_id = COALESCE((SELECT instance_id FROM service_instances WHERE name = ?), '-') OR (? AND instance_id = ''))
 			AND (? = '' OR instr(object_key, ?) = 0)
 			ORDER BY started_at DESC
 			LIMIT ?
-		`, BackupResourceKindVolume, serviceName, volumeName, serviceName, legacy, hidden, hidden, limit)
+		`, serviceName, volumeName, serviceName, legacy, hidden, hidden, limit)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("store: list backup history for service %q volume %q: %w", serviceName, volumeName, err)
@@ -440,6 +447,10 @@ func (db *DB) PruneContinuousVolumeBackups(ctx context.Context, serviceName, vol
 	return db.pruneVolumeHistory(ctx, serviceName, volumeName, keep, time.Time{}, true)
 }
 
+// currentVolumeBackupSQL leaves out backups of an earlier app that used the same name, which a delete
+// leaves unstamped. It binds ?1.
+const currentVolumeBackupSQL = `instance_id = COALESCE((SELECT instance_id FROM service_instances WHERE name = ?1), '-')`
+
 func (db *DB) pruneVolumeHistory(ctx context.Context, serviceName, volumeName string, keep int, olderThan time.Time, continuous bool) ([]PrunedBackup, error) {
 	defer db.noteChange(ChangeBackups)
 	countActive := keep > 0
@@ -456,25 +467,29 @@ func (db *DB) pruneVolumeHistory(ctx context.Context, serviceName, volumeName st
 		_ = tx.Rollback() // no-op if Commit already succeeded
 	}()
 
+	// Empty backups are counted on their own, so they never push out one that holds files.
+	const scope = `resource_kind = 'volume' AND service_name = ?1 AND volume_name = ?2 AND status = ?3 AND (instr(object_key, ?4) > 0) = ?5 AND ` + currentVolumeBackupSQL
 	rows, err := tx.QueryContext(ctx, `
-		SELECT id, target_id, object_key FROM backup_history
-		WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND status = ?
+		SELECT id, target_id, object_key FROM backup_history AS h
+		WHERE `+scope+`
 		AND id NOT IN (SELECT history_id FROM backup_pins)
-		AND (instr(object_key, ?) > 0) = ?
 		AND (
-			(? AND id NOT IN (
+			(?6 AND id NOT IN (
 				SELECT id FROM backup_history
-				WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND status = ?
+				WHERE `+scope+` AND empty = h.empty
 				AND id NOT IN (SELECT history_id FROM backup_pins)
-				AND (instr(object_key, ?) > 0) = ?
 				ORDER BY started_at DESC
-				LIMIT ?
+				LIMIT ?7
 			))
-			OR (? AND started_at < ?)
+			OR (?8 AND started_at < ?9 AND id NOT IN (
+				SELECT newest.id FROM (
+					SELECT id, started_at FROM backup_history WHERE `+scope+` AND empty = 0 ORDER BY started_at DESC LIMIT 1
+				) AS newest
+				WHERE EXISTS (SELECT 1 FROM backup_history WHERE `+scope+` AND empty = 1 AND started_at > newest.started_at)
+			))
 		)
-	`, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded, ContinuousCopyMarker, continuous,
-		countActive, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded, ContinuousCopyMarker, continuous, keep,
-		ageActive, olderThan.UTC().Format(time.RFC3339))
+	`, serviceName, volumeName, BackupStatusSucceeded, ContinuousCopyMarker, continuous,
+		countActive, keep, ageActive, olderThan.UTC().Format(time.RFC3339))
 	if err != nil {
 		return nil, fmt.Errorf("store: prune backup history for service %q volume %q: select stale rows: %w", serviceName, volumeName, err)
 	}

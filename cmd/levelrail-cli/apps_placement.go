@@ -72,8 +72,7 @@ func runAppsPlacement(prog string, args []string, stdout, stderr io.Writer, look
 	fs.StringVar(&warmNodes, "warm-node", "", "comma-separated node ids that keep the app's image pulled")
 	fs.StringVar(&warmLabels, "warm-label", "", "comma-separated key=value labels; nodes with all of them keep the image pulled")
 	fs.BoolVar(&clearWarm, "clear-warm", false, "stop keeping the image pulled anywhere")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, `Usage:
+	setUsage(fs, stderr, fmt.Sprintf(`Usage:
   %[1]s apps placement <name> [--database] [--pool <pool> | --clear-pool]
       [--warm-node a,b] [--warm-label k=v] [--clear-warm] [flags]
 
@@ -81,9 +80,7 @@ Shows why an app runs on its node: which nodes were considered, which were
 refused and the shortfall, and a fresh evaluation of every node right now.
 
 Flags:
-`, prog)
-		fs.PrintDefaults()
-	}
+`, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -110,7 +107,7 @@ Flags:
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("placement decision for %s %q: %w", kind, name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, view, func() {
+	return writeResult(stdout, stderr, of, view, func() {
 		_, _ = fmt.Fprintf(stdout, "%s %s runs on %s\n", view.Kind, view.Name, nodeLabel(view.NodeID))
 		if view.Kind == "app" {
 			_, _ = fmt.Fprintf(stdout, "pool: %s\n", noneIfEmpty(view.Pool))
@@ -124,11 +121,7 @@ Flags:
 		for _, w := range view.Warnings {
 			_, _ = fmt.Fprintf(stdout, "warning: %s\n", w)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runNodesAllocations implements "nodes allocations": requested versus allocatable per node.
@@ -146,7 +139,7 @@ func runNodesAllocations(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node allocations: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		p := res.Policy
 		_, _ = fmt.Fprintf(stdout, "policy: cpu %d%%, memory %d%%, keep %d%% disk free, reject unknown capacity: %t\n", p.CPUOvercommitPercent, p.MemoryOvercommitPercent, p.MinFreeDiskPercent, p.RejectUnknown)
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
@@ -155,11 +148,7 @@ func runNodesAllocations(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\n", n.Name, n.Workloads, dimSummary(n.Dimensions))
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // applyAppPlacementEdits applies --pool and warm flags; handled is false when

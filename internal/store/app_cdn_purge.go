@@ -12,7 +12,7 @@ import (
 func (db *DB) GetAppPurgeOnDeploy(ctx context.Context, app string) (bool, error) {
 	// ref: 631511baa57d
 	var v int
-	err := db.QueryRowContext(ctx, `SELECT purge_on_deploy FROM app_cdn_purge_settings WHERE app_name = ?`, app).Scan(&v)
+	err := db.reader().QueryRowContext(ctx, `SELECT purge_on_deploy FROM app_cdn_purge_settings WHERE app_name = ?`, app).Scan(&v)
 	if errors.Is(err, sql.ErrNoRows) {
 		return true, nil
 	}

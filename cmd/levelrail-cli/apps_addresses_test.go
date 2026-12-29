@@ -65,3 +65,11 @@ func TestAppsAddresses_LockedAppDoesNotStopTheRest(t *testing.T) {
 		}
 	}
 }
+
+func TestStatusGuidance_AddressCheckSaysWhy(t *testing.T) {
+	msg := "token lacks the required ability (needs root): the connection check runs probes inside the calling app's container"
+	why, next, ok := statusGuidance("lrail", &apiError{StatusCode: 403, Message: msg}, "")
+	if !ok || !strings.Contains(why, "needs root") || len(next) != 2 || !strings.Contains(next[0], "--check") {
+		t.Fatalf("why=%q next=%v", why, next)
+	}
+}

@@ -13,10 +13,7 @@ import (
 func runReadiness(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "readiness", "print the readiness report as JSON to stdout and nothing else", stderr)
 	domain := fs.String("domain", "", "also check that this `domain` resolves to this server")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s readiness [--domain example.com] [flags]\n\nChecks whether this server is ready: owners of ports 80 and 443 (Traefik, nginx,\nCaddy), Docker version and rootless mode, exposed Docker API, disk, memory,\nfirewall and the DNS of the intended domain. Prints the recommended install\nmode (own ports or behind your existing proxy) and the exact next step.\nExits 1 when a check fails.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s readiness [--domain example.com] [flags]\n\nChecks whether this server is ready: owners of ports 80 and 443 (Traefik, nginx,\nCaddy), Docker version and rootless mode, exposed Docker API, disk, memory,\nfirewall and the DNS of the intended domain. Prints the recommended install\nmode (own ports or behind your existing proxy) and the exact next step.\nExits 1 when a check fails.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

@@ -8,13 +8,13 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -233,7 +233,7 @@ func (rt *Router) composeBuildVars(r *http.Request, app string, members []store.
 }
 
 // wholeVarRe matches a line that is one variable and nothing else, so its value is the variable's.
-var wholeVarRe = regexp.MustCompile(`^\$\{([A-Za-z_][A-Za-z0-9_]*)(?::?[-?][^${}]*)?\}$`)
+var wholeVarRe = lazyre.New(`^\$\{([A-Za-z_][A-Za-z0-9_]*)(?::?[-?][^${}]*)?\}$`)
 
 type composeKeep int
 

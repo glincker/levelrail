@@ -71,7 +71,7 @@ func runCostsExplore(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("explore costs: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printCostExploration(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printCostExploration(stdout, res) })
 }
 
 func printCostExploration(out io.Writer, res apiclient.CostExploration) {
@@ -183,8 +183,7 @@ func runCostsBudgets(prog string, args []string, stdout, stderr io.Writer, looku
 	if *thresholds != "" {
 		t, err := parseThresholds(*thresholds)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: --thresholds: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("--thresholds: %v", err))
 		}
 		body["thresholds"] = t
 	}
@@ -198,7 +197,7 @@ func runCostsBudgets(prog string, args []string, stdout, stderr io.Writer, looku
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("create budget: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, b, func() { _, _ = fmt.Fprintf(stdout, "created budget %s (%s)\n", b.ID, b.Name) })
+		return writeResult(stdout, stderr, of, b, func() { _, _ = fmt.Fprintf(stdout, "created budget %s (%s)\n", b.ID, b.Name) })
 	case "set":
 		if len(rest) != 1 || len(body) == 0 {
 			_, _ = fmt.Fprintf(stderr, "usage: %s costs budgets set BUDGET-ID [--name N] [--monthly AMOUNT] [--thresholds 50,80,100] [--action pause]\n", prog)
@@ -208,7 +207,7 @@ func runCostsBudgets(prog string, args []string, stdout, stderr io.Writer, looku
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("update budget: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, b, func() { _, _ = fmt.Fprintf(stdout, "updated budget %s (%s)\n", b.ID, b.Name) })
+		return writeResult(stdout, stderr, of, b, func() { _, _ = fmt.Fprintf(stdout, "updated budget %s (%s)\n", b.ID, b.Name) })
 	case "delete":
 		if len(rest) != 1 {
 			_, _ = fmt.Fprintf(stderr, "usage: %s costs budgets delete BUDGET-ID\n", prog)
@@ -228,7 +227,7 @@ func runCostsBudgets(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list budgets: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printCostBudgets(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printCostBudgets(stdout, res) })
 }
 
 func printCostBudgets(out io.Writer, res apiclient.CostBudgets) {

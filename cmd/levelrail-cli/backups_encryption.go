@@ -46,8 +46,7 @@ stay as they are and still restore. Changing the setting needs a root token.
 			enabled = true
 		case "off":
 		default:
-			_, _ = fmt.Fprintf(stderr, "%s: expected on or off, got %q\n", prog, rest[1])
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("expected on or off, got %q", rest[1]))
 		}
 		res, err = c.client.SetBackupTargetEncryption(context.Background(), rest[0], enabled)
 	}

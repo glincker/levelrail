@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -14,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -57,10 +57,10 @@ var errCommenterIdentity = errors.New("the forge answered for a different accoun
 
 // forgeLoginPattern covers GitLab and Gitea names. It holds no slash, space or
 // markdown character, so a match is safe in a path and in a code span.
-var forgeLoginPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}$`)
+var forgeLoginPattern = lazyre.New(`^[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}$`)
 
 // bitbucketUUIDPattern is safe inside a quoted Bitbucket query.
-var bitbucketUUIDPattern = regexp.MustCompile(`^\{[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}$`)
+var bitbucketUUIDPattern = lazyre.New(`^\{[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}$`)
 
 func validCommenterLogin(ev webhook.IssueCommentEvent) bool {
 	// Bitbucket is identified by account id; its name was cleaned by the parser.

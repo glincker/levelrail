@@ -44,7 +44,7 @@ func runPluginsConfigGet(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plugins config get %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, cfg, func() { printPluginConfig(stdout, prog, cfg) })
+	return writeResult(stdout, stderr, of, cfg, func() { printPluginConfig(stdout, prog, cfg) })
 }
 
 func printPluginConfig(out io.Writer, prog string, cfg apiclient.PluginConfig) {
@@ -93,8 +93,7 @@ func runPluginsConfigSet(prog string, args []string, stdout, stderr io.Writer, l
 	}
 	rest := fs.Args()
 	if len(rest) == 0 || (len(rest) == 1 && *file == "") {
-		_, _ = fmt.Fprintf(stderr, "%s: plugins config set needs a plugin name and --file or key=value pairs\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "plugins config set needs a plugin name and --file or key=value pairs")
 	}
 	name := rest[0]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -121,7 +120,7 @@ func runPluginsConfigSet(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		switch {
 		case len(res.Changed) == 0 && len(res.AddedHosts) == 0 && len(res.RemovedHosts) == 0:
 			_, _ = fmt.Fprintf(stdout, "nothing to change for %q\n", name)

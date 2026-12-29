@@ -20,6 +20,18 @@ vi.mock('react-i18next', () => ({
 const fakeKeyId = '0'.repeat(16)
 
 describe('NodeHandoffDialog', () => {
+  it('names every release field', () => {
+    render(
+      <NodeHandoffDialog
+        target={{ mode: 'release', nodeId: 'n1', nodeName: 'edge-1' }}
+        onClose={() => undefined}
+      />,
+    )
+    for (const name of ['handoff.toKey', 'handoff.typeName']) {
+      expect(screen.getByRole('textbox', { name })).toBeInTheDocument()
+    }
+  })
+
   it('keeps release disabled until the node name is typed', async () => {
     render(
       <NodeHandoffDialog

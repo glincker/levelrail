@@ -213,7 +213,7 @@ export function ChartAlertDialog({
       >
         {rules.isError ? (
           <div role="alert" className="flex flex-wrap items-center gap-2">
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {denied
                 ? t('chartAlert.noPermission')
                 : t('chartAlert.rulesError', { message: rules.error.message })}

@@ -83,6 +83,24 @@ The command waits for the result and exits non-zero when the migration fails or 
 
 A rehearsal is started by hand and never blocks a deploy. The time is a hint: a copy has no live traffic, so waiting for locks does not show. `APP_MIGRATION_REHEARSAL_KEEP` (default 20) sets how many results are kept per app.
 
+## Rehearse from the newest backup
+
+This checks that the newest backup of the app's database restores. It runs no migration and no app code.
+
+```bash
+levelrail-cli apps rehearse web --from-backup
+```
+
+Add `--database NAME` when the app is linked to more than one. In the dashboard, use **Restore newest backup** under **Rehearse the migration**.
+
+- The backup is restored into a throwaway server with no network. The live database is not touched.
+- It is recorded as a restore drill. Only a result with `restore_ok` counts as restored.
+- Only the newest successful backup is used. It is refused if that backup belongs to an earlier database of the same name, or the database is in another project than the app.
+- Backups kept only on a local or node target cannot be drilled.
+- A person has to start it. Agent tokens are refused.
+
+The [`require_rehearsal` deploy rule](deploy-policies.md) can require a passed restore before a release.
+
 ## Limits
 
 - At deploy time only SQL in `psql -c`, `mysql -e` and similar arguments is read, including through `sh -c`, `su -c`, `eval` and `$'...'` quoting, three levels deep. Not read: heredocs and here-strings, SQL piped in (`echo ... | psql`), input redirects, `-f` files, scripts, `ssh`, `xargs` with SQL from input, encoded text and other language runtimes. Block mode is a guard against mistakes, not against someone trying to get around it.

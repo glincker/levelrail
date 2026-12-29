@@ -41,6 +41,21 @@ func (t throughputFlags) apply(res *serviceResources) error {
 	return nil
 }
 
+// applyReadOnlyRoot sets the per app read-only root choice; "inherit" drops it so the server default applies.
+func applyReadOnlyRoot(res *serviceResources, v string) error {
+	switch v {
+	case "":
+	case "on", "off":
+		on := v == "on"
+		res.ReadOnlyRootfs = &on
+	case "inherit":
+		res.ReadOnlyRootfs = nil
+	default:
+		return newValidationError("--read-only-root must be on, off or inherit, got %q", v)
+	}
+	return nil
+}
+
 // parseGPUFlag reads "off", "all" or a count; "" and "off" both yield no request.
 func parseGPUFlag(v string) (*apiclient.ServiceGPU, error) {
 	switch v {

@@ -16,6 +16,8 @@ import { ApiError } from '@/lib/apiError'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import {
   useMigrationRehearsals,
+  useRehearsalDrill,
+  useStartBackupRehearsal,
   useStartRehearsal,
   type MigrationRehearsals,
 } from '../../queries/migrationRehearsal'
@@ -78,18 +80,19 @@ function RehearsalForm({
   const database = picked || (data.databases[0] ?? '')
   const running = data.rehearsals.some((r) => !r.finished_at)
   const needsCommand = !data.command && command.trim() === ''
+  const input = () => ({
+    image: image.trim() || undefined,
+    command: command.trim() || undefined,
+    database: database || undefined,
+    skip_env: skip.split(/[\s,]+/).filter(Boolean),
+  })
 
   return (
     <form
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault()
-        start.mutate({
-          image: image.trim() || undefined,
-          command: command.trim() || undefined,
-          database: database || undefined,
-          skip_env: skip.split(/[\s,]+/).filter(Boolean),
-        })
+        start.mutate(input())
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -150,7 +153,74 @@ function RehearsalForm({
       >
         {running ? t('running') : t('start')}
       </Button>
+      <div className="space-y-2 border-t pt-4">
+        <p className="text-sm text-muted-foreground">{t('boot.description')}</p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={start.isPending || running || !database}
+          onClick={() =>
+            start.mutate({ ...input(), source: 'backup', boot: true })
+          }
+        >
+          {t('boot.start')}
+        </Button>
+      </div>
+      <BackupRehearsal appName={appName} database={database} />
     </form>
+  )
+}
+
+export function BackupRehearsal({
+  appName,
+  database,
+  label,
+}: Readonly<{ appName: string; database: string; label?: string }>) {
+  const { t } = useTranslation('migrationRehearsal')
+  const start = useStartBackupRehearsal(appName)
+  const drill = useRehearsalDrill(start.data?.drill_id)
+  const result = drill.data
+  const running = !!start.data && (!result || result.status === 'running')
+  // A drill that only checked the file did not restore it.
+  const restored = result?.status === 'passed' && result.restore_ok
+  const error = start.error ?? drill.error
+
+  return (
+    <div className="space-y-2 border-t pt-4">
+      <p className="text-sm text-muted-foreground">{t('backup.description')}</p>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={start.isPending || (running && !drill.error) || !database}
+        onClick={() => start.mutate(database)}
+      >
+        {label ?? t('backup.start')}
+      </Button>
+      {error ? (
+        <p role="alert" className="text-sm text-tone-danger">
+          {error.message}
+        </p>
+      ) : null}
+      {start.data && !error ? (
+        <div role="status" className="text-sm">
+          <p>
+            {t('backup.taken', {
+              database: start.data.database,
+              when: formatRelativeTime(start.data.backup_started_at),
+            })}
+          </p>
+          {running ? <p>{t('backup.restoring')}</p> : null}
+          {!running && restored ? <p>{t('backup.restored')}</p> : null}
+          {!running && !restored ? (
+            <p className="text-tone-danger">
+              {t('backup.notRestored')} {result?.error}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   )
 }
 

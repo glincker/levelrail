@@ -15,8 +15,7 @@ func runPagesPreviews(prog string, args []string, stdout, stderr io.Writer, look
 		return exitCode
 	}
 	if fs.NArg() != 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: pages previews requires a site name\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pages previews requires a site name")
 	}
 	name := fs.Arg(0)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -24,7 +23,7 @@ func runPagesPreviews(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list previews of %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"site": name, "previews": previews}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"site": name, "previews": previews}, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "BRANCH\tSTATUS\tCOMMIT\tUPDATED\tURL")
 		for _, p := range previews {

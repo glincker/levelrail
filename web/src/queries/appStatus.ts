@@ -4,6 +4,7 @@ import type { ReconcileCondition } from '../types/deploy'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { topicPollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 // GET /api/v1/apps/{name}/status (internal/api/deploys.go handleAppStatus).
 export interface AppStatus {
@@ -24,8 +25,14 @@ export const appStatusKeys = {
 }
 
 /** A 404 means an older server without the route: no outcome, local rules apply. */
-export async function fetchAppStatus(appName: string): Promise<AppStatus> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/status`)
+export async function fetchAppStatus(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<AppStatus> {
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(appName)}/status`,
+    { signal: readSignal(signal) },
+  )
   if (res.status === 404) return { conditions: [] }
   if (!res.ok) {
     throw new ApiError(
@@ -40,7 +47,7 @@ export async function fetchAppStatus(appName: string): Promise<AppStatus> {
 export function appStatusQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appStatusKeys.status(appName),
-    queryFn: () => fetchAppStatus(appName),
+    queryFn: ({ signal }) => fetchAppStatus(appName, signal),
     refetchInterval: () => topicPollMs('active', 'deploys'),
   })
 }

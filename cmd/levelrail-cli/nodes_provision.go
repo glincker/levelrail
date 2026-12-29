@@ -56,14 +56,10 @@ func runNodesProvision(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create node provision: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, provisioned, func() {
+	return writeResult(stdout, stderr, of, provisioned, func() {
 		_, _ = fmt.Fprintf(stdout, "provision %s created, status: %s\n", provisioned.ID, provisioned.Status)
 		_, _ = fmt.Fprintf(stdout, "poll with: %s nodes provisions show %s\n", prog, provisioned.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // Derived from the API URL host plus the fixed agent port 9443; empty if the URL does not parse.

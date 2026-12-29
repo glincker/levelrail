@@ -87,7 +87,7 @@ func (db *DB) GetGitHubAppConnection(ctx context.Context) (GitHubAppConnection, 
 		installationID sql.NullInt64
 		accountLogin   sql.NullString
 	)
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT app_id, client_id, slug, instance_url, installation_id, account_login, created_at
 		FROM github_app_connections
 		WHERE id = 1

@@ -74,7 +74,7 @@ func runDomainsCert(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	if wait {
 		if st, err = waitForCert(ctx, client, domain, st, timeout); err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("certificate status for %q: %w", domain, err))
+			return reportError(stdout, stderr, jsonOut, withResume(fmt.Errorf("certificate status for %q: %w", domain, err), prog+" domains certificates"))
 		}
 	}
 	res.Status = &st
@@ -95,17 +95,22 @@ func onlyPortsFailed(p apiclient.CertPreflight) bool {
 }
 
 func renderCertResult(stdout, stderr io.Writer, of outputFlags, res certResult) int {
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printCertResult(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printCertResult(stdout, res) })
 }
 
 func waitForCert(ctx context.Context, client *Client, domain string, st apiclient.DomainCertStatus, timeout time.Duration) (apiclient.DomainCertStatus, error) {
 	deadline := time.Now().Add(timeout)
+	guard := newPollGuard()
 	for st.State == certPending && time.Now().Before(deadline) {
 		time.Sleep(certWaitPoll)
 		next, err := client.DomainCertStatus(ctx, domain)
 		if err != nil {
-			return st, err
+			if stop := guard.failed(err); stop != nil {
+				return st, stop
+			}
+			continue
 		}
+		guard.ok()
 		st = next
 	}
 	return st, nil

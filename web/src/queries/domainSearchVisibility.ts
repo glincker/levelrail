@@ -7,7 +7,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DomainSearchVisibility {
   domain: string
@@ -26,18 +27,12 @@ function path(appName: string, domain: string): string {
 async function fetchDomainSearchVisibility(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainSearchVisibility> {
-  const res = await fetch(path(appName, domain))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch search visibility failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainSearchVisibility
+  return apiRequest<DomainSearchVisibility>(path(appName, domain), {
+    fallbackMessage: 'fetch search visibility failed',
+    signal,
+  })
 }
 
 export function domainSearchVisibilityQueryOptions(
@@ -46,7 +41,8 @@ export function domainSearchVisibilityQueryOptions(
 ) {
   return queryOptions({
     queryKey: domainSearchVisibilityKeys.detail(appName, domain),
-    queryFn: () => fetchDomainSearchVisibility(appName, domain),
+    queryFn: ({ signal }) =>
+      fetchDomainSearchVisibility(appName, domain, signal),
     enabled: appName.length > 0 && domain.length > 0,
     staleTime: 30_000,
   })
@@ -60,21 +56,11 @@ export function useSetDomainSearchVisibility(appName: string, domain: string) {
   const queryClient = useQueryClient()
   return useMutation<DomainSearchVisibility, ApiError, boolean>({
     mutationFn: async (hidden) => {
-      const res = await fetch(path(appName, domain), {
+      return apiRequest<DomainSearchVisibility>(path(appName, domain), {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hidden }),
+        body: { hidden },
+        fallbackMessage: 'update search visibility failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `update search visibility failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as DomainSearchVisibility
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(

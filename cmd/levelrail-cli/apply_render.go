@@ -65,7 +65,7 @@ func printPlan(w io.Writer, p iac.Plan) {
 	}
 	_, _ = fmt.Fprint(w, "\n\n")
 	for _, c := range p.Changes {
-		if c.Action == iac.ActionNoop {
+		if c.Action == iac.ActionNoop && iac.IgnoredFields(c.Warnings) == "" {
 			continue
 		}
 		loc := ""
@@ -90,6 +90,9 @@ func printPlan(w io.Writer, p iac.Plan) {
 
 func printApplyResult(w io.Writer, r iac.ApplyResult) {
 	for _, it := range r.Results {
+		if note := iac.IgnoredFields(it.Warnings); note != "" {
+			_, _ = fmt.Fprintf(w, "warning: %s %s\n", it.Key(), note)
+		}
 		if it.Status == iac.StatusNoop {
 			continue
 		}

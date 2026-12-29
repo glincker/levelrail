@@ -60,9 +60,10 @@ const pressureKey = ['schedule-pressure'] as const
 export function useSchedulePressure() {
   return useQuery({
     queryKey: pressureKey,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<SchedulePressure>('/api/v1/schedules/pressure', {
         fallbackMessage: 'fetch schedule pressure failed',
+        signal,
       }),
   })
 }

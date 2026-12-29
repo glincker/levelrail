@@ -255,7 +255,10 @@ func (e *Engine) Run(ctx context.Context, opts Options) (Report, error) {
 	if sc != nil {
 		rep.Ignored = sc.ignored
 	}
-	e.lastRun = now
+	// A preview must not push the next scheduled pass back.
+	if !opts.DryRun || opts.Trigger == TriggerScheduled {
+		e.lastRun = now
+	}
 	e.record(ctx, rep)
 	return rep, nil
 }

@@ -74,8 +74,7 @@ type preflightRequestBody struct {
 // does not exist yet, described entirely by the request body.
 func (rt *Router) handlePreflightNew(w http.ResponseWriter, r *http.Request) {
 	var body preflightRequestBody
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, preflightBodyLimit)).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &body, preflightBodyLimit) {
 		return
 	}
 	body.NodeID = rt.canonicalNodeID(body.NodeID)

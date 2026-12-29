@@ -11,7 +11,7 @@ func StackOwnerKey(kind, key string) string { return kind + "\x00" + key }
 // ListStackOwnerNames maps every owned resource (see StackOwnerKey) to the
 // name of the stack owning it, in one query, so list responses avoid N+1.
 func (db *DB) ListStackOwnerNames(ctx context.Context) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT r.kind, r.key, s.name FROM stack_resources r JOIN stacks s ON s.id = r.stack_id`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT r.kind, r.key, s.name FROM stack_resources r JOIN stacks s ON s.id = r.stack_id`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list stack owners: %w", err)
 	}

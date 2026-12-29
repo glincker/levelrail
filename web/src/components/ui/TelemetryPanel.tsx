@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import '@/styles/telemetryBackdrop.css'
 
 export type TelemetryState = 'ok' | 'warn' | 'fault'
 

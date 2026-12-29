@@ -4,6 +4,7 @@ import type {
   AnalysisReportSummary,
 } from '../types/analysisReport'
 import { appKeys } from './apps'
+import { readSignal } from '../lib/apiRequest'
 
 export const analysisReportsKeys = {
   list: (appName: string) =>
@@ -14,9 +15,11 @@ export const analysisReportsKeys = {
 // 404/501 mean analysis is off; treated as empty so the section stays hidden.
 export async function fetchAnalysisReports(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AnalysisReportSummary[]> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/analysis/reports?limit=20`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 404 || res.status === 501) return []
   if (!res.ok) throw new Error(`fetch analysis reports failed: ${res.status}`)
@@ -25,8 +28,12 @@ export async function fetchAnalysisReports(
 
 export async function fetchAnalysisReport(
   id: string,
+  signal?: AbortSignal,
 ): Promise<AnalysisReportDetail | null> {
-  const res = await fetch(`/api/v1/analysis/reports/${encodeURIComponent(id)}`)
+  const res = await fetch(
+    `/api/v1/analysis/reports/${encodeURIComponent(id)}`,
+    { signal: readSignal(signal) },
+  )
   if (res.status === 404 || res.status === 501) return null
   if (!res.ok) throw new Error(`fetch analysis report failed: ${res.status}`)
   return (await res.json()) as AnalysisReportDetail
@@ -35,7 +42,7 @@ export async function fetchAnalysisReport(
 export function useAnalysisReports(appName: string) {
   return useQuery({
     queryKey: analysisReportsKeys.list(appName),
-    queryFn: () => fetchAnalysisReports(appName),
+    queryFn: ({ signal }) => fetchAnalysisReports(appName, signal),
     retry: false,
   })
 }
@@ -43,7 +50,7 @@ export function useAnalysisReports(appName: string) {
 export function useAnalysisReport(id: string, enabled: boolean) {
   return useQuery({
     queryKey: analysisReportsKeys.detail(id),
-    queryFn: () => fetchAnalysisReport(id),
+    queryFn: ({ signal }) => fetchAnalysisReport(id, signal),
     enabled,
     retry: false,
   })

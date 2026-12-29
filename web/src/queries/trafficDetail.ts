@@ -7,6 +7,7 @@ import type { TrafficDetail, TrafficWindow } from '../types/trafficDetail'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 const LIVE_REFETCH_MS = pollMs('active')
 
@@ -18,9 +19,11 @@ export const trafficDetailKeys = {
 export async function fetchTrafficDetail(
   appName: string,
   window: TrafficWindow,
+  signal?: AbortSignal,
 ): Promise<TrafficDetail> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/traffic?window=${window}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -40,7 +43,7 @@ export function trafficDetailQueryOptions(
 ) {
   return queryOptions({
     queryKey: trafficDetailKeys.detail(appName, window),
-    queryFn: () => fetchTrafficDetail(appName, window),
+    queryFn: ({ signal }) => fetchTrafficDetail(appName, window, signal),
     refetchInterval: LIVE_REFETCH_MS,
     placeholderData: keepPreviousData,
   })

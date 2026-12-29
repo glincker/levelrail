@@ -4,7 +4,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { tokenKeys } from './tokens'
 
 export const aiControlKeys = {
@@ -29,23 +29,19 @@ export interface UpdateAiControlRequest {
   allowed_env_kinds: string[]
 }
 
-async function failure(res: Response, what: string): Promise<ApiError> {
-  return new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${res.status}`),
-  )
-}
-
-export async function fetchAiControl(): Promise<AiControlSettings> {
-  const res = await fetch('/api/v1/settings/ai-control')
-  if (!res.ok) throw await failure(res, 'fetch AI control')
-  return (await res.json()) as AiControlSettings
+export async function fetchAiControl(
+  signal?: AbortSignal,
+): Promise<AiControlSettings> {
+  return apiRequest<AiControlSettings>('/api/v1/settings/ai-control', {
+    fallbackMessage: 'fetch AI control failed',
+    signal,
+  })
 }
 
 export function aiControlQueryOptions() {
   return queryOptions({
     queryKey: aiControlKeys.all,
-    queryFn: fetchAiControl,
+    queryFn: ({ signal }) => fetchAiControl(signal),
     staleTime: 10_000,
   })
 }
@@ -57,13 +53,11 @@ export function useAiControl() {
 export async function updateAiControl(
   req: UpdateAiControlRequest,
 ): Promise<AiControlSettings> {
-  const res = await fetch('/api/v1/settings/ai-control', {
+  return apiRequest<AiControlSettings>('/api/v1/settings/ai-control', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'update AI control failed',
   })
-  if (!res.ok) throw await failure(res, 'update AI control')
-  return (await res.json()) as AiControlSettings
 }
 
 export function useUpdateAiControl() {
@@ -78,11 +72,10 @@ export function useUpdateAiControl() {
 }
 
 export async function revokeAgentTokens(): Promise<{ revoked: number }> {
-  const res = await fetch('/api/v1/settings/ai-control/revoke-agent-tokens', {
-    method: 'POST',
-  })
-  if (!res.ok) throw await failure(res, 'revoke agent tokens')
-  return (await res.json()) as { revoked: number }
+  return apiRequest<{ revoked: number }>(
+    '/api/v1/settings/ai-control/revoke-agent-tokens',
+    { method: 'POST', fallbackMessage: 'revoke agent tokens failed' },
+  )
 }
 
 export function useRevokeAgentTokens() {

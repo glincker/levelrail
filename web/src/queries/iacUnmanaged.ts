@@ -1,7 +1,7 @@
 // GET /api/v1/iac/unmanaged: apps and databases that no stack owns.
 
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { stackKeys } from './stacks'
 
 export interface IacUnmanaged {
@@ -12,15 +12,11 @@ export interface IacUnmanaged {
 export function iacUnmanagedQueryOptions() {
   return queryOptions({
     queryKey: [...stackKeys.all, 'unmanaged'] as const,
-    queryFn: async (): Promise<IacUnmanaged> => {
-      const res = await fetch('/api/v1/iac/unmanaged')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `unmanaged failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as IacUnmanaged
+    queryFn: async ({ signal }): Promise<IacUnmanaged> => {
+      return apiRequest<IacUnmanaged>('/api/v1/iac/unmanaged', {
+        fallbackMessage: 'unmanaged failed',
+        signal,
+      })
     },
   })
 }

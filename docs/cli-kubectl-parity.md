@@ -6,6 +6,10 @@ description: "Use kubectl style get, describe, delete, edit, port-forward and cp
 
 If you already know kubectl, the same muscle memory works here. The generic verbs work on three kinds: `app`, `database` (alias `db`) and `node`. Plural forms are accepted.
 
+## Verb synonyms
+
+Inside any command group, `ls` and `list`, `rm`, `remove` and `delete`, and `show` and `get` mean the same verb. A group keeps the words it already has, and help and completion show those. `apps ls`, `apps remove web` and `databases get main` therefore work wherever the group has the matching verb.
+
 ## Verb mapping
 
 | You type | What it does | Same as |

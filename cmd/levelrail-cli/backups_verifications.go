@@ -27,7 +27,7 @@ func runBackupsVerifications(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list verifications for backup %q: %w", backupID, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, verifications, func() { printBackupVerificationsTable(stdout, verifications) })
+	return writeResult(stdout, stderr, of, verifications, func() { printBackupVerificationsTable(stdout, verifications) })
 }
 
 // printBackupVerificationsTable prints a compact, aligned table of

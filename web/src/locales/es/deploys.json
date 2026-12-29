@@ -1268,7 +1268,19 @@
     "hostHeader": "Cabecera Host",
     "interval": "Intervalo (segundos)",
     "timeout": "Tiempo de espera (segundos)",
-    "failures": "Umbral de fallos"
+    "failures": "Umbral de fallos",
+    "headers": "Cabeceras de la solicitud",
+    "headersHelp": "Se envían con la comprobación, por ejemplo X-Forwarded-Proto: https. Se guardan en texto plano, así que no pongas credenciales.",
+    "headerName": "Nombre de la cabecera",
+    "headerValue": "Valor de la cabecera",
+    "addHeader": "Añadir cabecera",
+    "removeHeader": "Quitar la cabecera {{n}}",
+    "headerError": {
+      "name": "Usa letras, números y guiones en el nombre.",
+      "refused": "Esta cabecera no está permitida: las credenciales quedarían en texto plano y Host tiene su propio campo.",
+      "duplicate": "Esta cabecera ya está en la lista.",
+      "value": "El valor no puede contener saltos de línea ni caracteres de control."
+    }
   },
   "probeDetect": {
     "run": "Autodetectar",
@@ -1295,5 +1307,13 @@
     "changed": "Cambios de versión",
     "removed": "Eliminados",
     "truncated": "La lista se cortó en el límite del servidor."
+  },
+  "note": {
+    "add": "Añadir nota",
+    "edit": "Editar nota",
+    "label": "Nota del despliegue",
+    "placeholder": "Añade una nota breve, p. ej. no revertir a este",
+    "save": "Guardar nota",
+    "failed": "No se pudo guardar la nota."
   }
 }

@@ -77,24 +77,19 @@ func runAppsTracking(prog string, args []string, stdin io.Reader, stdout, stderr
 	case "test", "detach":
 		fs.StringVar(&f.connectionRef, "connection", "", "which connection, when the app is attached to more than one")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, appsTrackingUsage(prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, appsTrackingUsage(prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	if fs.NArg() != len(want) {
-		_, _ = fmt.Fprintf(stderr, "%s: %s needs %s\n", prog, label, needsText(want))
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s needs %s", label, needsText(want)))
 	}
 	run := trackingRun{client: apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv), args: fs.Args(), flags: f}
 	if verb == "connect" {
 		key, err := readTrackingKey(f.keyStdin, stdin, lookupEnv)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 		run.key = key
 	}
@@ -102,7 +97,7 @@ func runAppsTracking(prog string, args []string, stdin io.Reader, stdout, stderr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if code := writeScheduledTaskResult(stdout, stderr, of, value, func() { human(stdout) }); code != exitOK {
+	if code := writeResult(stdout, stderr, of, value, func() { human(stdout) }); code != exitOK {
 		return code
 	}
 	return trackingExitCode(value)

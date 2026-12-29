@@ -71,10 +71,7 @@ func runAppsLogFiles(prog string, args []string, stdout, stderr io.Writer, looku
 	fs.IntVar(&lines, "lines", 0, "how many lines from the end to show (server default 200)")
 	fs.BoolVar(&follow, "follow", false, "keep printing new lines until Ctrl+C (needs --path)")
 	fs.BoolVar(&follow, "f", false, "shorthand for --follow")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps log-files <name>                              list log files in the running container\n  %[1]s apps log-files <name> --path <file> [--follow]     show the last lines of one file\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s apps log-files <name>                              list log files in the running container\n  %[1]s apps log-files <name> --path <file> [--follow]     show the last lines of one file\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -84,8 +81,7 @@ func runAppsLogFiles(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitUsage
 	}
 	if follow && file == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: %s --follow needs --path\n", prog, label)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s --follow needs --path", label))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -104,7 +100,7 @@ func runAppsLogFiles(prog string, args []string, stdout, stderr io.Writer, looku
 		if err := get(base, &res); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			switch {
 			case !res.Searchable:
 				_, _ = fmt.Fprintf(stdout, "%s's image has no find command, pass the file with --path\n", name)
@@ -127,7 +123,7 @@ func runAppsLogFiles(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	if !follow {
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { printLogLines(stdout, res.Lines) })
+		return writeResult(stdout, stderr, of, res, func() { printLogLines(stdout, res.Lines) })
 	}
 	printLogLines(stdout, res.Lines)
 	wait := logFileFollowInterval

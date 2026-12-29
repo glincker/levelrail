@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { BrandIcon } from '@/components/BrandIcon'
+import { LoadError } from '@/components/LoadError'
 import { GitRepoListPicker } from '@/components/GitRepoListPicker'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { splitRepo, WRITEBACK_BRAND } from '@/lib/gitWriteback'
@@ -66,6 +67,12 @@ export function GitWritebackPage() {
               {t('repo.change')}
             </Button>
           </div>
+          {author.isError ? (
+            <LoadError
+              error={author.error}
+              onRetry={() => void author.refetch()}
+            />
+          ) : null}
           <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
             <WritebackTree
               owner={owner}

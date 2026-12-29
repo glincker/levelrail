@@ -3,11 +3,11 @@ package api
 import (
 	"context"
 	"path"
-	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/githubapp"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -19,7 +19,7 @@ const (
 )
 
 // sourceLocation matches file:line. The extension list keeps host:port pairs out.
-var sourceLocation = regexp.MustCompile(`(?:^|[\s("'\[]|file://)([\w.@+/-]+\.(?:go|py|jsx?|tsx?|mjs|cjs|mts|cts|vue|svelte|rb|php|rs|java|kt|scala|groovy|exs?|swift|dart|lua|cc?|cpp|hh?|hpp)):(\d{1,7})\b`)
+var sourceLocation = lazyre.New(`(?:^|[\s("'\[]|file://)([\w.@+/-]+\.(?:go|py|jsx?|tsx?|mjs|cjs|mts|cts|vue|svelte|rb|php|rs|java|kt|scala|groovy|exs?|swift|dart|lua|cc?|cpp|hh?|hpp)):(\d{1,7})\b`)
 
 // vendoredDirs hold third party code, where a stack frame says nothing about the pull request.
 var vendoredDirs = []string{"node_modules", "vendor", "site-packages", "dist-packages"}

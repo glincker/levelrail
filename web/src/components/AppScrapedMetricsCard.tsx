@@ -2,8 +2,10 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChartLineGlassIcon } from '@thesvg/ui-react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
+  useDetectScrapeTarget,
   useSaveScrapeTarget,
   useScrapeTarget,
   useScrapedNames,
@@ -71,6 +73,10 @@ export function AppScrapedMetricsCard({ appName }: { appName: string }) {
         )}
       </div>
 
+      {target.isSuccess && (!configured || target.data.last_error) && (
+        <FindMetrics appName={appName} replaces={configured} />
+      )}
+
       <TargetForm
         key={target.data?.updated_at ?? (target.isSuccess ? 'new' : 'loading')}
         appName={appName}
@@ -119,6 +125,58 @@ export function AppScrapedMetricsCard({ appName }: { appName: string }) {
         </ul>
       )}
     </section>
+  )
+}
+
+function FindMetrics({
+  appName,
+  replaces,
+}: {
+  appName: string
+  replaces: boolean
+}) {
+  const [confirming, setConfirming] = useState(false)
+  const { t } = useTranslation('observability')
+  const detect = useDetectScrapeTarget(appName)
+  const result = detect.data
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        disabled={detect.isPending}
+        onClick={() =>
+          replaces ? setConfirming(true) : detect.mutate(false)
+        }
+        className="h-8 rounded-lg border border-border px-3 text-sm font-medium disabled:opacity-50"
+      >
+        {detect.isPending ? t('appScrape.finding') : t('appScrape.find')}
+      </button>
+      <p role="status" className="text-xs text-muted-foreground">
+        {result?.found &&
+          t('appScrape.found', { port: result.port, path: result.path })}
+        {result?.reason === 'not_running' && t('appScrape.notRunning')}
+        {result?.reason === 'no_ports' && t('appScrape.noPorts')}
+        {result?.reason === 'not_found' &&
+          t('appScrape.notFound', { ports: result.tried.join(', ') })}
+      </p>
+      {detect.error && (
+        <p role="alert" className="w-full text-xs text-destructive">
+          {detect.error.message}
+        </p>
+      )}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t('appScrape.replaceTitle')}
+        description={t('appScrape.replaceBody')}
+        confirmLabel={t('appScrape.replaceConfirm')}
+        onConfirm={() => {
+          setConfirming(false)
+          detect.mutate(true)
+        }}
+      />
+    </div>
   )
 }
 

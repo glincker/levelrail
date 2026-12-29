@@ -25,6 +25,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { AiChatSession, AiToolCall } from '../types/aiAssistant'
 
 export interface AiSessionSummary {
@@ -32,25 +33,19 @@ export interface AiSessionSummary {
 }
 
 export async function createAiSession(): Promise<AiSessionSummary> {
-  const res = await fetch('/api/v1/ai/sessions', { method: 'POST' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create AI session failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AiSessionSummary
+  return apiRequest<AiSessionSummary>('/api/v1/ai/sessions', {
+    method: 'POST',
+    fallbackMessage: 'create AI session failed',
+  })
 }
 
 export async function fetchAiSession(id: string): Promise<AiChatSession> {
-  const res = await fetch(`/api/v1/ai/sessions/${encodeURIComponent(id)}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch AI session failed: ${res.status}`),
-    )
-  }
-  return normalizeAiSession((await res.json()) as AiChatSession)
+  return normalizeAiSession(
+    await apiRequest<AiChatSession>(
+      `/api/v1/ai/sessions/${encodeURIComponent(id)}`,
+      { fallbackMessage: 'fetch AI session failed' },
+    ),
+  )
 }
 
 // The stored transcript names a tool call `name` and its outcome `status`;
@@ -95,21 +90,21 @@ export const aiSessionsKeys = {
   all: ['ai-sessions'] as const,
 }
 
-export async function listAiSessions(): Promise<AiSessionListItem[]> {
-  const res = await fetch('/api/v1/ai/sessions')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list AI sessions failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as AiSessionListItem[] | null) ?? []
+export async function listAiSessions(
+  signal?: AbortSignal,
+): Promise<AiSessionListItem[]> {
+  return (
+    (await apiRequest<AiSessionListItem[] | null>('/api/v1/ai/sessions', {
+      fallbackMessage: 'list AI sessions failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function aiSessionsQueryOptions() {
   return queryOptions({
     queryKey: aiSessionsKeys.all,
-    queryFn: listAiSessions,
+    queryFn: ({ signal }) => listAiSessions(signal),
     staleTime: 10_000,
   })
 }

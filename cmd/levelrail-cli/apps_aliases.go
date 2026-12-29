@@ -15,10 +15,7 @@ func runAppsAliases(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps aliases", "print the aliases as JSON to stdout and nothing else", stderr)
 	set := fs.String("set", "", "comma separated alias names that replace the current list")
 	clearAll := fs.Bool("clear", false, "remove every alias")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps aliases <name> [--set a,b | --clear] [flags]\n\nExtra DNS names other apps on a shared private network reach this app by.\nWithout --set or --clear the current list is shown. A running app picks\nup a change on private networks live and on its own network at next restart.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps aliases <name> [--set a,b | --clear] [flags]\n\nExtra DNS names other apps on a shared private network reach this app by.\nWithout --set or --clear the current list is shown. A running app picks\nup a change on private networks live and on its own network at next restart.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps aliases", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -40,7 +37,7 @@ func runAppsAliases(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("aliases for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Aliases) == 0 {
 			_, _ = fmt.Fprintf(stdout, "no aliases\nadd one: %s apps aliases %s --set NAME\n", prog, name)
 			return

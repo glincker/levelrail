@@ -1,0 +1,33 @@
+{
+  "title": "Was verloren geht, wenn dieser Server ausfällt",
+  "description": "Eine reine Leseschätzung aus aktueller Kapazität und Wiederherstellungstests. Ein Umzug verschiebt keine Daten: Daten kommen nur aus einem Backup zurück.",
+  "loadFailed": "Bericht konnte nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "controlPlane": "Levelrail selbst läuft auf diesem Server. Nichts zieht um, bis die Steuerungsebene wiederhergestellt ist.",
+  "noWorkloads": "Hier laufen keine Apps oder Datenbanken.",
+  "noData": "Hier liegen keine App-Volumes, Host-Pfade oder Datenbanken.",
+  "fitTitle": "Wohin die Workloads passen würden",
+  "fits": "Passt auf {{node}}",
+  "noRoom": "Passt nicht: {{reason}}",
+  "dataTitle": "Hier gespeicherte Daten",
+  "hostPath": "Host-Pfad von {{app}}",
+  "database": "Datenbank",
+  "newestBackup": "Neuestes Backup {{when}}",
+  "provenAt": "Wiederherstellung zuletzt belegt {{when}}",
+  "status": {
+    "proven": "Wiederherstellung belegt",
+    "stale": "Nachweis ist veraltet",
+    "failing": "Letzter Wiederherstellungstest fehlgeschlagen",
+    "never": "Nie testweise wiederhergestellt",
+    "local_only": "Nur eine lokale Kopie, kann ebenfalls verloren gehen",
+    "no_backup": "Kein Backup",
+    "unknown": "Unbekannt"
+  },
+  "summary": {
+    "proven": "Belegt: {{n}}",
+    "unproven": "Nicht belegt: {{n}}",
+    "noBackup": "Ohne Backup: {{n}}",
+    "unknown": "Unbekannt: {{n}}"
+  },
+  "oldestProven": "Älteste belegte Daten: neuestes Backup {{when}}"
+}

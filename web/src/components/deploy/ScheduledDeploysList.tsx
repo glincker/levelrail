@@ -5,12 +5,19 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Input } from '@/components/ui/input'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import {
   useCancelScheduledDeploy,
   useCreateScheduledDeploy,
   useScheduledDeploys,
+  useUpdateScheduledDeploy,
+  type ScheduledDeploy,
+  type ScheduledDeployChanges,
 } from '../../queries/scheduledDeploys'
+import { toLocalInput } from '@/lib/deployFreeze'
+import { validateScheduleAt } from '@/lib/scheduleAt'
 import { useDeployFreezeOptional } from '../../queries/deployFreeze'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -41,6 +48,120 @@ const RETRY_LEAD_MS =
 
 const RETRYABLE = new Set(['failed', 'missed', 'skipped_freeze'])
 
+// Sends only what changed, so an untouched field keeps its server value.
+function EditScheduledDeployDialog({
+  appName,
+  deploy,
+  onClose,
+}: {
+  appName: string
+  deploy: ScheduledDeploy
+  onClose: () => void
+}) {
+  const { t } = useTranslation('smartDeploy')
+  const update = useUpdateScheduledDeploy(appName)
+  const field = deploy.kind === 'git' ? 'ref' : 'image'
+  const [initialWhen] = useState(() => toLocalInput(deploy.run_at))
+  const [when, setWhen] = useState(initialWhen)
+  const [target, setTarget] = useState(deploy[field] ?? '')
+  const [timeError, setTimeError] = useState<string | null>(null)
+
+  const changes: ScheduledDeployChanges = {}
+  if (target.trim() !== (deploy[field] ?? '')) changes[field] = target.trim()
+  const dirty = when !== initialWhen || changes[field] !== undefined
+  // Someone else scheduled it: saving again confirms the target shown here.
+  const mustConfirm = update.error?.code === 'schedule_target_required'
+
+  return (
+    <ModalShell
+      open
+      size="sm"
+      title={t('schedule.edit.title')}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
+      <form
+        className="space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!dirty || !target.trim()) return
+          const next: ScheduledDeployChanges = { ...changes }
+          if (when !== initialWhen) {
+            const at = validateScheduleAt(when, Date.now())
+            setTimeError(at.error)
+            if (at.error) return
+            next.run_at = at.iso
+          }
+          if (mustConfirm) next[field] = target.trim()
+          next.updated_at = deploy.updated_at
+          update.mutate(
+            { id: deploy.id, changes: next },
+            {
+              onSuccess: () => {
+                toast.add({
+                  title: t('schedule.toast.updated'),
+                  type: 'success',
+                })
+                onClose()
+              },
+            },
+          )
+        }}
+      >
+        <label className="block space-y-1 text-sm">
+          <span>{t('schedule.whenLabel')}</span>
+          <Input
+            type="datetime-local"
+            value={when}
+            onChange={(e) => {
+              setWhen(e.target.value)
+              setTimeError(null)
+            }}
+          />
+        </label>
+        <label className="block space-y-1 text-sm">
+          <span>{t(`schedule.edit.${field}`)}</span>
+          <Input
+            value={target}
+            onChange={(e) => {
+              setTarget(e.target.value)
+            }}
+          />
+        </label>
+        <p className="text-xs text-muted-foreground">
+          {t('schedule.edit.note')}
+        </p>
+        {timeError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {t(`schedule.${timeError}`)}
+          </p>
+        ) : null}
+        {update.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {mustConfirm
+              ? t('schedule.edit.confirmTarget')
+              : update.error.message}
+          </p>
+        ) : null}
+        <ModalFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('schedule.edit.close')}
+          </Button>
+          <Button
+            type="submit"
+            disabled={!dirty || !target.trim() || update.isPending}
+          >
+            {t(
+              update.isPending ? 'schedule.edit.saving' : 'schedule.edit.save',
+            )}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
+  )
+}
+
 // Upcoming and recent one-shot deploys of an app, with cancel for pending ones.
 export function ScheduledDeploysList({ appName }: { appName: string }) {
   const { t } = useTranslation('smartDeploy')
@@ -49,6 +170,7 @@ export function ScheduledDeploysList({ appName }: { appName: string }) {
   const create = useCreateScheduledDeploy(appName)
   const freeze = useDeployFreezeOptional(appName)
   const [canceling, setCanceling] = useState<string | null>(null)
+  const [editing, setEditing] = useState<ScheduledDeploy | null>(null)
   const rows = list.data ?? []
   const frozenUntil = freeze.data?.status.frozen
     ? freeze.data.status.until
@@ -154,6 +276,17 @@ export function ScheduledDeploysList({ appName }: { appName: string }) {
                   {t('schedule.list.retry')}
                 </Button>
               ) : null}
+              {d.status === 'pending' && d.kind !== 'promote' ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setEditing(d)
+                  }}
+                >
+                  {t('schedule.list.edit')}
+                </Button>
+              ) : null}
               {d.status === 'pending' ? (
                 <Button
                   size="sm"
@@ -170,6 +303,15 @@ export function ScheduledDeploysList({ appName }: { appName: string }) {
           </div>
         ))}
       </CardContent>
+      {editing ? (
+        <EditScheduledDeployDialog
+          appName={appName}
+          deploy={editing}
+          onClose={() => {
+            setEditing(null)
+          }}
+        />
+      ) : null}
       <ConfirmDialog
         open={canceling !== null}
         onOpenChange={(open) => {

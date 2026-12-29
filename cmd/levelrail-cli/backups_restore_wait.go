@@ -23,8 +23,9 @@ const (
 func waitRestoreItems(ctx context.Context, client *Client, app string, items []apiclient.AppRestoreToNodeItem, interval, timeout time.Duration, progress io.Writer) (int, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+	guard := newPollGuard()
 	for {
-		running := 0
+		running, dropped := 0, false
 		for i := range items {
 			it := &items[i]
 			if it.Status != restoreItemStarted {
@@ -32,7 +33,10 @@ func waitRestoreItems(ctx context.Context, client *Client, app string, items []a
 			}
 			status, reason, err := restoreOutcome(ctx, client, app, *it)
 			if err != nil && ctx.Err() == nil {
-				return exitOK, err
+				if stop := guard.failed(err); stop != nil {
+					return exitOK, stop
+				}
+				dropped = true
 			}
 			if status == "" {
 				running++
@@ -43,6 +47,9 @@ func waitRestoreItems(ctx context.Context, client *Client, app string, items []a
 		}
 		if running == 0 {
 			break
+		}
+		if !dropped {
+			guard.ok()
 		}
 		select {
 		case <-ctx.Done():

@@ -29,8 +29,12 @@ const (
 // Env names and defaults for the thresholds this package reads.
 const (
 	EnvFailDays = "APP_CERT_FAIL_DAYS"
+	// EnvFailLifetimeRatio caps the failure window for short lived certificates.
+	EnvFailLifetimeRatio = "APP_CERT_FAIL_LIFETIME_RATIO"
 
 	defaultFailDays = 14
+
+	defaultFailLifetimeRatio = 0.2
 )
 
 // Name pattern used only for a leaf that carries no issuer organisation.
@@ -126,6 +130,25 @@ func FailDays() int {
 		return n
 	}
 	return defaultFailDays
+}
+
+// FailWindow is how long before notAfter an auto-renewed certificate counts as
+// failing: FailDays, or APP_CERT_FAIL_LIFETIME_RATIO of its lifetime if shorter.
+func FailWindow(notBefore, notAfter time.Time) time.Duration {
+	window := time.Duration(FailDays()) * 24 * time.Hour
+	if notBefore.IsZero() {
+		return window
+	}
+	ratio := defaultFailLifetimeRatio
+	if r, err := strconv.ParseFloat(os.Getenv(EnvFailLifetimeRatio), 64); err == nil && r > 0 && r < 1 {
+		ratio = r
+	}
+	// Only a short lived certificate is capped, so a raised FailDays holds for the rest.
+	short := defaultFailDays * 24 * time.Hour
+	if scaled := time.Duration(float64(notAfter.Sub(notBefore)) * ratio); scaled > 0 && scaled < window && scaled < short {
+		return scaled
+	}
+	return window
 }
 
 // Trusted reports whether browsers accept certificates of this kind.

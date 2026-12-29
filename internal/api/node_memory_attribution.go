@@ -6,6 +6,8 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/sync/singleflight"
+
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/orphans"
@@ -15,6 +17,9 @@ import (
 const (
 	memoryAttributionTTL = 15 * time.Second
 	otherContainersTop   = 5
+
+	envMemoryAttributionTimeout     = "APP_MEMORY_ATTRIBUTION_TIMEOUT"
+	defaultMemoryAttributionTimeout = 30 * time.Second
 )
 
 // unmanagedContainerUsage is one running container Levelrail does not manage.
@@ -54,34 +59,72 @@ func splitHostMemory(total, available, services, levelrail, other float64) (lr, 
 }
 
 type memoryAttributionCache struct {
-	mu   sync.Mutex
-	at   time.Time
-	data hostMemoryAttribution
+	mu      sync.Mutex
+	at      time.Time
+	data    hostMemoryAttribution
+	refresh singleflight.Group
+}
+
+func (c *memoryAttributionCache) read() (hostMemoryAttribution, time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.data, c.at
 }
 
 // localMemoryAttribution is cached briefly because it fans out one docker
-// stats call per unmanaged container.
+// stats call per unmanaged container. A stale value is served while one
+// refresh runs; only the very first caller waits.
 func (rt *Router) localMemoryAttribution(ctx context.Context) hostMemoryAttribution {
 	c := &rt.memAttribution
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if !c.at.IsZero() && time.Since(c.at) < memoryAttributionTTL {
-		return c.data
+	data, at := c.read()
+	if !at.IsZero() && time.Since(at) < memoryAttributionTTL {
+		return data
 	}
-	out := hostMemoryAttribution{Levelrail: float64(telemetry.SelfRSSBytes())}
-	if rt.containers != nil {
-		if stats, ok := rt.containers.(docker.StatsInspector); ok {
-			if list, err := rt.containers.ListByPrefix(ctx, ""); err == nil {
-				if desired, derr := rt.loadOrphanDesired(ctx); derr == nil {
-					own, other, top := containerUsage(ctx, list, desired, stats)
-					out.Levelrail += own
-					out.OtherContainers, out.OtherTop = other, top
-				}
-			}
+	done := c.refresh.DoChan("local", func() (any, error) {
+		if data, at := c.read(); !at.IsZero() && time.Since(at) < memoryAttributionTTL {
+			return data, nil
 		}
+		// The sample outlives the request that started it, so it needs its own bound.
+		sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), envPositiveDuration(envMemoryAttributionTimeout, defaultMemoryAttributionTimeout))
+		defer cancel()
+		out := rt.sampleMemoryAttribution(sctx)
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		c.at, c.data = time.Now(), out
+		return out, nil
+	})
+	if !at.IsZero() {
+		return data
 	}
-	c.at = time.Now()
-	c.data = out
+	select {
+	case r := <-done:
+		out, _ := r.Val.(hostMemoryAttribution)
+		return out
+	case <-ctx.Done():
+		return hostMemoryAttribution{Levelrail: float64(telemetry.SelfRSSBytes())}
+	}
+}
+
+func (rt *Router) sampleMemoryAttribution(ctx context.Context) hostMemoryAttribution {
+	out := hostMemoryAttribution{Levelrail: float64(telemetry.SelfRSSBytes())}
+	if rt.containers == nil {
+		return out
+	}
+	stats, ok := rt.containers.(docker.StatsInspector)
+	if !ok {
+		return out
+	}
+	list, err := rt.containers.ListByPrefix(ctx, "")
+	if err != nil {
+		return out
+	}
+	desired, err := rt.loadOrphanDesired(ctx)
+	if err != nil {
+		return out
+	}
+	own, other, top := containerUsage(ctx, list, desired, stats)
+	out.Levelrail += own
+	out.OtherContainers, out.OtherTop = other, top
 	return out
 }
 
@@ -89,6 +132,8 @@ func (rt *Router) localMemoryAttribution(ctx context.Context) hostMemoryAttribut
 // own helpers and everything else. Apps and databases are counted elsewhere.
 func containerUsage(ctx context.Context, list []docker.ContainerState, desired orphans.Desired, stats docker.StatsInspector) (own, sum float64, top []unmanagedContainerUsage) {
 	var rows []unmanagedContainerUsage
+	var picked []docker.ContainerState
+	var ids []string
 	for _, ct := range list {
 		if !ct.Running || desired.ContainerNames[ct.Name] {
 			continue
@@ -97,12 +142,15 @@ func containerUsage(ctx context.Context, list []docker.ContainerState, desired o
 		if !ours && orphans.IsManaged(ct, desired, "") {
 			continue
 		}
-		s, err := stats.Stats(ctx, ct.ID)
-		if err != nil {
+		picked, ids = append(picked, ct), append(ids, ct.ID)
+	}
+	for i, r := range docker.StatsMany(ctx, stats, ids) {
+		if r.Err != nil {
 			continue
 		}
-		v := float64(s.MemoryUsageBytes)
-		if ours {
+		ct := picked[i]
+		v := float64(r.Stats.MemoryUsageBytes)
+		if docker.LevelrailOwned(ct.Labels) {
 			own += v
 			continue
 		}

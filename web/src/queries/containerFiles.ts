@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // GET /api/v1/apps/{name}/container-files (internal/api/routes_container_files.go).
 export interface ContainerFileEntry {
@@ -24,17 +24,10 @@ export function containerFilesQueryOptions(app: string, path: string) {
   return queryOptions({
     queryKey: containerFileKeys.list(app, path),
     queryFn: async ({ signal }): Promise<ContainerFileListing> => {
-      const res = await fetch(
+      return apiRequest<ContainerFileListing>(
         `/api/v1/apps/${encodeURIComponent(app)}/container-files?path=${encodeURIComponent(path)}`,
-        { signal },
+        { signal, fallbackMessage: 'list files failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `list files failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as ContainerFileListing
     },
     retry: false,
   })

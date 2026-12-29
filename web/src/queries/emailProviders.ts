@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { emailSettingsKeys, type EmailBackend } from './emailSettings'
+import { methodSignal } from '../lib/apiRequest'
 
 export const emailProvidersKey = ['email-settings', 'providers'] as const
 
@@ -59,12 +60,14 @@ async function request<T>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -82,8 +85,13 @@ async function request<T>(
 export function emailProvidersQueryOptions() {
   return queryOptions({
     queryKey: emailProvidersKey,
-    queryFn: async (): Promise<EmailProvider[]> => {
-      const body = await request<{ providers?: EmailProvider[] }>('GET', BASE)
+    queryFn: async ({ signal }): Promise<EmailProvider[]> => {
+      const body = await request<{ providers?: EmailProvider[] }>(
+        'GET',
+        BASE,
+        undefined,
+        signal,
+      )
       return body.providers ?? []
     },
     staleTime: 15_000,

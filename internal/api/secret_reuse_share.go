@@ -161,6 +161,9 @@ func (rt *Router) applySecretShare(w http.ResponseWriter, r *http.Request, call 
 	}
 	var created []byte
 	if !place.Exists {
+		if rt.refuseSharedRunKeys(w, r, place.Kind, place.ID, []string{place.Key}) {
+			return false
+		}
 		if !rt.checkSharedSecretEnv(ctx, w, scope, place.ID, place.Key, plan.value) {
 			return false
 		}

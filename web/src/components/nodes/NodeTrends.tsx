@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Sparkline } from '@/components/kit'
+import { useOnScreen } from '@/hooks/useOnScreen'
 import { useNodeMetricSeries } from '../../queries/nodeMetrics'
 import type { NodeMetricName } from '../../types/nodeMetrics'
 
@@ -24,15 +25,20 @@ function Trend({
   metric,
   label,
   range,
+  enabled,
 }: {
   nodeId: string
   metric: NodeMetricName
   label: string
   range: ReturnType<typeof trendRange>
+  enabled: boolean
 }) {
   const { t } = useTranslation('nodes')
   // Metrics need root and telemetry; without them the row keeps a flat dash.
-  const { data } = useNodeMetricSeries(nodeId, metric, range, { retry: false })
+  const { data } = useNodeMetricSeries(nodeId, metric, range, {
+    enabled,
+    retry: false,
+  })
   const values = data?.points.map((p) => p.value) ?? []
   return (
     <span className="flex flex-col text-[0.65rem] text-muted-foreground">
@@ -53,8 +59,9 @@ function Trend({
 export function NodeTrends({ nodeId }: { nodeId: string }) {
   const { t } = useTranslation('nodes')
   const [range] = useState(trendRange)
+  const [ref, onScreen] = useOnScreen(false)
   return (
-    <span className="flex gap-2">
+    <span ref={ref} className="flex gap-2">
       {TRENDS.map(({ metric, label }) => (
         <Trend
           key={metric}
@@ -62,6 +69,7 @@ export function NodeTrends({ nodeId }: { nodeId: string }) {
           metric={metric}
           label={t(`trend.${label}`)}
           range={range}
+          enabled={onScreen}
         />
       ))}
     </span>

@@ -125,10 +125,7 @@ func printUpstreamHint(out io.Writer, prog string, r apiclient.LoadBalancerResou
 
 func runLBShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb show", "print the config as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb show <app> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb show <app> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "lb show", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -137,7 +134,7 @@ func runLBShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get load balancer for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		printLBHuman(stdout, res)
 		printUpstreamHint(stdout, prog, res)
 	})
@@ -145,10 +142,7 @@ func runLBShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 
 func runLBClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb clear", "print {\"cleared\": true} as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb clear <app> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb clear <app> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "lb clear", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -156,17 +150,14 @@ func runLBClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	if err := client.DeleteLoadBalancer(context.Background(), name); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear load balancer for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "load balancer cleared for app %q\n", name)
 	})
 }
 
 func runLBStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb status", "print the status as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb status <app> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb status <app> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "lb status", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -175,7 +166,7 @@ func runLBStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get load balancer status for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, st, func() {
+	return writeResult(stdout, stderr, of, st, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: %s (%s), algorithm %s\n", st.Service, st.Reason, st.Message, st.Algorithm)
 		for _, u := range st.Upstreams {
 			line := fmt.Sprintf("  %-28s %-10s weight=%d active=%d fails=%d", u.Dial, u.State, u.Weight, u.ActiveConns, u.Fails)
@@ -194,10 +185,7 @@ func runLBExport(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb export", "print the artifact as JSON to stdout and nothing else", stderr)
 	format := fs.String("format", "", "terraform, cdk, cloudformation, caddy or caddy-json (required)")
 	outFile := fs.String("out", "", "write the generated file here instead of stdout")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb export <app> --format FORMAT [--out FILE] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb export <app> --format FORMAT [--out FILE] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -226,17 +214,14 @@ func runLBExport(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		_, _ = fmt.Fprintf(stderr, "wrote %s\n", *outFile)
 		return exitOK
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, art, func() { _, _ = fmt.Fprint(stdout, art.Body) })
+	return writeResult(stdout, stderr, of, art, func() { _, _ = fmt.Fprint(stdout, art.Body) })
 }
 
 func runLBImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb import", "print the resulting config as JSON to stdout and nothing else", stderr)
 	file := fs.String("file", "", "app.yaml to read the loadbalancer: block from (required)")
 	service := fs.String("service", "", "service inside app.yaml (default: the app name)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb import <app> --file app.yaml [--service S] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb import <app> --file app.yaml [--service S] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -274,7 +259,7 @@ func runLBImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("import load balancer for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printLBHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printLBHuman(stdout, res) })
 }
 
 func parseWeights(s string) ([]int, error) {
@@ -316,10 +301,7 @@ func runLBSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	upstreamTLS := fs.Bool("upstream-tls", false, "speak HTTPS to upstreams")
 	tlsInsecure := fs.Bool("upstream-tls-insecure", false, "skip upstream certificate verification")
 	tlsName := fs.String("upstream-tls-server-name", "", "expected upstream certificate name")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb set <app> [flags]\n\nOnly the flags you pass change; everything else keeps its current value.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb set <app> [flags]\n\nOnly the flags you pass change; everything else keeps its current value.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -330,8 +312,7 @@ func runLBSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	}
 	w, err := parseWeights(*weights)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 
 	set := map[string]bool{}
@@ -358,5 +339,5 @@ func runLBSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set load balancer for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printLBHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printLBHuman(stdout, res) })
 }

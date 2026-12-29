@@ -655,6 +655,7 @@ func toServiceProbe(p spec.Probe) (serviceProbe, error) {
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,
+		Headers:         p.Headers,
 		TLSSkipVerify:   p.TLSSkipVerify,
 		FollowRedirects: p.FollowRedirects,
 		ExpectedStatus:  string(p.ExpectedStatus),
@@ -1009,7 +1010,7 @@ func fetchAndPrintCreatedApp(ctx context.Context, client *Client, created appRes
 	final.DeployAttemptID = created.DeployAttemptID
 	final.AutoDomain, final.DNS = created.AutoDomain, created.DNS
 
-	if err := renderResult(stdout, of.Format, of.Query, final, func() {
+	return writeResult(stdout, stderr, of, final, func() {
 		_, _ = fmt.Fprintf(stderr, "app %q created\n", final.Name)
 		if final.DeployAttemptID != "" {
 			_, _ = fmt.Fprintf(stderr, "deploy log: %s apps deploys logs %s %s\n", prog, final.Name, final.DeployAttemptID)
@@ -1025,11 +1026,7 @@ func fetchAndPrintCreatedApp(ctx context.Context, client *Client, created appRes
 		} else {
 			_, _ = fmt.Fprintf(stderr, "next: %s domains add %s DOMAIN gives it an address of its own\n", prog, final.Name)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // printSelfSignedNote says the automatic https URL has no certificate while
@@ -1155,6 +1152,9 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 	if isAPI {
 		if apiErr.Fix != "" {
 			_, _ = fmt.Fprintf(stderr, "next: %s\n", apiErr.Fix)
+			if apiErr.FixCommand != "" {
+				_, _ = fmt.Fprintf(stderr, "next:  %s\n", invokedName(apiErr.FixCommand))
+			}
 		} else if hint := publishedPortHint(apiErr.Code); hint != "" {
 			_, _ = fmt.Fprintf(stderr, "hint: %s\n", hint)
 		}

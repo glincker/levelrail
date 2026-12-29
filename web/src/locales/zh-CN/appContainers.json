@@ -44,6 +44,27 @@
   "noLimit": "无限制",
   "usage": "{{used}} / {{limit}}",
   "changes": {
+    "lockdown": {
+      "apply": "应用",
+      "confirmTitle": "将根文件系统设为只读?",
+      "confirmBody": "根文件系统将变为只读,容器会重新创建。",
+      "confirmTmpfs": "添加的 tmpfs: {{paths}}",
+      "confirmVolumes": "未挂载,写入将失败: {{paths}}",
+      "confirmAction": "应用并重建",
+      "applying": "正在应用",
+      "applied": "已应用只读根文件系统。",
+      "undo": "撤销",
+      "undone": "已撤销锁定。",
+      "cannotApply": "应用前请先解决阻止项,或等待完整的建议。",
+      "title": "锁定建议",
+      "body": "若根文件系统设为只读，以下路径仍需可写。",
+      "none": "未发现挂载路径之外的写入。",
+      "tooYoung": "暂无建议：容器需先运行 {{minutes}} 分钟。",
+      "ageUnknown": "暂无建议：容器运行时长未知。",
+      "tmpfs": "tmpfs",
+      "volumes": "需要数据卷",
+      "blocked": "妨碍只读根文件系统"
+    },
     "title": "已更改的文件",
     "description": "将运行中的容器与其镜像进行比较。仅比较路径,不读取内容。",
     "check": "检查已更改的文件",
@@ -127,5 +148,13 @@
     }
   },
   "logs": "日志",
-  "logsFor": "{{container}} 的日志"
+  "logsFor": "{{container}} 的日志",
+  "restart": {
+    "action": "重启",
+    "actionFor": "重启 {{container}}",
+    "title": "重启此实例？",
+    "body": "{{container}} 将停止后重新启动，其他实例保持运行。",
+    "pending": "正在重启",
+    "done": "已重启 {{container}}"
+  }
 }

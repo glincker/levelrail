@@ -574,3 +574,26 @@ func TestHandleTriggerPITRRestore_BaseBackupNotOfThisDatabase_NotFound(t *testin
 		})
 	}
 }
+
+func TestHandleEnablePITR_RemoteNode_Refused(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedPostgresDatabaseForAPI(t, db)
+	ctx := context.Background()
+	if err := db.UpdateDatabaseNode(ctx, "main", "node_far"); err != nil {
+		t.Fatalf("UpdateDatabaseNode() error = %v", err)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/pitr", ""))
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusConflict, rec.Body.String())
+	}
+	got, err := db.GetDesiredDatabase(ctx, "main")
+	if err != nil {
+		t.Fatalf("GetDesiredDatabase() error = %v", err)
+	}
+	if got.PITREnabled {
+		t.Error("PITREnabled = true, want unchanged")
+	}
+}

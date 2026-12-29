@@ -102,3 +102,42 @@ func TestKnownCallsAreNotGaps(t *testing.T) {
 		}
 	}
 }
+
+// TestDashboardRoutesRatchet fails when more routes lose or never get a screen.
+func TestDashboardRoutesRatchet(t *testing.T) {
+	gaps, err := unreachable("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile("dashboard-ratchet.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	limit, err := strconv.Atoi(strings.TrimSpace(string(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(gaps) > limit {
+		t.Fatalf("%d API routes have no dashboard screen, ratchet allows %d: add a client or a noScreen entry with a reason", len(gaps), limit)
+	}
+}
+
+func TestWebPathLiteralsFollowHelpers(t *testing.T) {
+	dir := t.TempDir()
+	src := "const base = (app: string) =>\n  `/api/v1/apps/${encodeURIComponent(app)}`\n" +
+		"export const read = (app: string) => fetch(`${base(app)}/reach?x=1`)\n" +
+		"// `/api/v1/apps/{name}/badge` is only a note\n"
+	if err := os.WriteFile(filepath.Join(dir, "a.ts"), []byte(src), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	lits, err := webPathLiterals(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !covered("/api/v1/apps/{name}/reach", lits) || covered("/api/v1/apps/{name}/badge", lits) {
+		t.Fatalf("literals %v", lits)
+	}
+	if !allowedWithoutScreen("/api/v1/scim/v2/Users") || allowedWithoutScreen("/api/v1/apps/{name}/reach") {
+		t.Fatal("allowlist matches the wrong routes")
+	}
+}

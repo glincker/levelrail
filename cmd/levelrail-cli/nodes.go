@@ -128,6 +128,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesCapacityForecast(prog, rest, stdout, stderr, lookupEnv)
 	case "scale-in":
 		return runNodesScaleIn(prog, rest, stdout, stderr, lookupEnv)
+	case "guardrails":
+		return runNodesGuardrails(prog, rest, stdout, stderr, lookupEnv)
 	case "capacity":
 		return runNodesCapacity(prog, rest, stdout, stderr, lookupEnv)
 	case "cleanup":
@@ -142,6 +144,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesRejoinMesh(prog, rest, stdout, stderr, lookupEnv)
 	case "reenroll-token":
 		return runNodesReenrollToken(prog, rest, stdout, stderr, lookupEnv)
+	case "baseline":
+		return runNodesBaseline(prog, rest, stdout, stderr, lookupEnv)
 	case "host-key":
 		return runNodesHostKey(prog, rest, stdout, stderr, lookupEnv)
 	case "revoke-cert":
@@ -232,6 +236,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes preflight <id-or-name> [--wait]                       show a node's detected labels and preflight checks with fixes
   %[1]s nodes domains                                               capacity per provider, region and zone, and single-domain warnings
   %[1]s nodes bmc <node> [flags]                                    power, sensors and event log of the management controller
+  %[1]s nodes guardrails set <node> [--disk-warn-free-pct N] [--auto-clean=BOOL] [flags]   change a node's disk, inode, memory and swap thresholds
   %[1]s nodes get <id> [flags]                                      show one node
   %[1]s nodes delete <id> [flags]                                    delete a node (fails if it still has placements, drain first)
   %[1]s nodes import --provider NAME --instance-id ID [--name N] [--mesh]   mint a join token for an existing cloud instance, nothing on the instance is changed
@@ -294,6 +299,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes mesh [flags]                                           show this control plane's live WireGuard mesh state and peers
   %[1]s nodes rotate-key <id> [flags]                                rotate a node's WireGuard key (local or remote)
   %[1]s nodes rejoin-mesh <id> [flags]                               force an immediate mesh resync for a peer that looks stuck
+  %[1]s nodes baseline [accept] <node> [flags]                          show what changed on a server, or accept it as the baseline
   %[1]s nodes host-key [accept] <node> [flags]                          show the pinned ssh host key and any changed key, or accept it with step-up
   %[1]s nodes reenroll-token <id> [flags]                            mint a one-time token to re-issue a node's agent certificate, shown once
   %[1]s nodes revoke-cert <id> [flags]                               revoke a node's agent certificate and disconnect it

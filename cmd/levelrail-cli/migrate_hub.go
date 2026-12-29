@@ -92,10 +92,7 @@ apply reuses the one held for the session, or reads one line with --password-std
 // documents its own flags through PrintDefaults.
 func hubFlagSet(prog, verb, jsonHelp string, stderr io.Writer) (*flag.FlagSet, apiFlagPtrs) {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "migrate hub sessions "+verb, jsonHelp, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, migrateHubUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, migrateHubUsage(prog)+"\nFlags:\n")
 	return fs, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}
 }
 
@@ -116,7 +113,7 @@ func runHubSessionsList(prog string, args []string, stdout, stderr io.Writer, lo
 	if list == nil {
 		list = []apiclient.HubSession{}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "No migration session.")
 		}
@@ -141,7 +138,7 @@ func runHubSessionsShow(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("show migration session %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, s, func() { printHubSessionDetail(stdout, s) })
+	return writeResult(stdout, stderr, of, s, func() { printHubSessionDetail(stdout, s) })
 }
 
 func printHubSessionDetail(w io.Writer, s apiclient.HubSession) {
@@ -188,7 +185,7 @@ func runHubSessionsSelect(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update selection of %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, s, func() { printHubSessionDetail(stdout, s) })
+	return writeResult(stdout, stderr, of, s, func() { printHubSessionDetail(stdout, s) })
 }
 
 // hubSelections folds the flags into one entry per source database, in the
@@ -253,7 +250,7 @@ func runHubSessionsStep(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("move session %q to %s: %w", rest[0], rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, s, func() { printHubSessionDetail(stdout, s) })
+	return writeResult(stdout, stderr, of, s, func() { printHubSessionDetail(stdout, s) })
 }
 
 func runHubSessionsApply(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -286,7 +283,7 @@ func runHubSessionsApply(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply migration session %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, s, func() { printHubSessionDetail(stdout, s) })
+	return writeResult(stdout, stderr, of, s, func() { printHubSessionDetail(stdout, s) })
 }
 
 // readPipedPassword reads one line from a pipe; a terminal is refused so the
@@ -334,7 +331,7 @@ func runHubSessionsReceipt(prog string, args []string, stdout, stderr io.Writer,
 		if err := json.Unmarshal(raw, &v); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("decode receipt: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, v, func() { _ = writeJSONValue(stdout, v) })
+		return writeResult(stdout, stderr, of, v, func() { _ = writeJSONValue(stdout, v) })
 	}
 	body, err := json.MarshalIndent(raw, "", "  ")
 	if err != nil {
@@ -420,7 +417,7 @@ func runHubSessionsConnection(prog string, args []string, reveal bool, stdout, s
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s of %s in session %q: %w", verb, rest[1], rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, conn, func() {
+	return writeResult(stdout, stderr, of, conn, func() {
 		_, _ = fmt.Fprintf(stdout, "%s %s on %s:%d user %s\n", conn.Engine, conn.Database, conn.Host, conn.Port, conn.Username)
 		for _, e := range conn.Env {
 			_, _ = fmt.Fprintf(stdout, "  %s=%s\n", e.EnvVar, e.Value)
@@ -451,7 +448,7 @@ func runHubSessionsDelete(prog string, args []string, stdout, stderr io.Writer, 
 	if err := client.DeleteMigrationSession(context.Background(), rest[0]); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete migration session %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"id": rest[0], "status": "deleted"}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"id": rest[0], "status": "deleted"}, func() {
 		_, _ = fmt.Fprintf(stdout, "deleted migration session %s\n", rest[0])
 	})
 }

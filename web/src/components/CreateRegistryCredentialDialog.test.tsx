@@ -5,6 +5,7 @@ import { CreateRegistryCredentialDialog } from './CreateRegistryCredentialDialog
 import type { Brand } from '../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { AllI18n } from '@/test/allI18n'
+import { toast } from '@/components/ui/toast'
 
 vi.mock('../hooks/useBrand', () => ({
   useBrand: (): Brand => ({
@@ -18,6 +19,16 @@ vi.mock('../hooks/useBrand', () => ({
     DocsURL: 'https://test.example/docs',
     DiscussionsURL: '',
     RepoURL: '',
+  }),
+}))
+
+// Covered by GitTokenLogin.test.tsx; its lookup would add fetches to the counts here.
+vi.mock('./registry/GitTokenLogin', () => ({ GitTokenLogin: () => null }))
+
+// Field labels come from the server registry; the fallbacks are what these tests read.
+vi.mock('../queries/useBackupTargetFields', () => ({
+  useRegistryCredentialFields: () => ({
+    label: (_id: string, fallback: string) => fallback,
   }),
 }))
 
@@ -228,6 +239,47 @@ describe('CreateRegistryCredentialDialog', () => {
     }
     expect(body.registry_host).toBe('ghcr.io')
     expect(body.name).toBe('ghcr')
+  })
+})
+
+describe('CreateRegistryCredentialDialog test after create', () => {
+  it.each([
+    [204, /passed the connection test/],
+    [502, /connection test failed: unauthorized/],
+  ])('tests the new login (%i)', async (status, message) => {
+    const fetchMock = mockFetchRoutes({
+      'POST /api/v1/registry-credentials': jsonRoute({
+        id: 'cred-3',
+        name: 'ghcr',
+        registry_host: 'ghcr.io',
+        username: 'bot',
+        created_at: '2026-01-01T00:00:00Z',
+      }),
+      'POST /api/v1/registry-credentials/cred-3/test': jsonRoute(
+        { error: 'unauthorized' },
+        status,
+      ),
+    })
+    const add = vi.spyOn(toast, 'add')
+    renderDialog()
+    await openDialog()
+    fireEvent.change(screen.getByLabelText('Username'), {
+      target: { value: 'bot' },
+    })
+    fireEvent.change(screen.getByLabelText(/Password/), {
+      target: { value: 'super-secret' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add credential' }))
+
+    await waitFor(() => {
+      expect(add).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          title: expect.stringMatching(message) as string,
+        }),
+      )
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    add.mockRestore()
   })
 })
 

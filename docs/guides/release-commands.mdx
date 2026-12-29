@@ -39,7 +39,23 @@ You can also set the hook in the dashboard: open the app, then **Deploy settings
 1. The new container starts.
 2. The pre-deploy hook runs in it (replica 0 only, even with several replicas).
 3. If it exits with 0, the deploy continues to the readiness check and traffic moves.
-4. If it exits nonzero or runs past the timeout, the handoff is aborted with the reason `PreDeployHookFailed`. The old container keeps serving.
+4. If it exits nonzero, the handoff is aborted with the reason `PreDeployHookFailed` and the deploy is recorded as failed with the hook's error. The old container keeps serving. The hook is retried automatically with backoff (5 minutes when the app has a pinned host port or a writable volume), so make it safe to run more than once. `levelrail-cli apps processes my-app` shows the last hook result.
+5. If it is cut off, the release stops with `PreDeployHookFailed` and the command is not run again by itself, because it may be half applied. The old version keeps serving. If it was stopped for the deploy (a pinned host port or a writable volume), it is started again, after a restart of Levelrail too. The `recreate` strategy removes the old container first, so nothing serves until you retry. Check the data, then retry:
+
+```bash
+levelrail-cli apps processes my-app --retry-release
+```
+
+The dashboard shows the same **Retry** next to the release command. Deploying a new image also runs the hook again.
+
+These count as cut off:
+
+- The command runs past the timeout.
+- Levelrail stops or restarts while the command runs, for example during an upgrade. The result is lost, so a retry is needed even if the command went on to finish.
+- The command is killed by a signal (exit codes 129 to 192), or its container stops while it runs.
+- Levelrail has no record for a running container, for example after restoring an older control plane backup. The container keeps running until you retry.
+
+On a remote node, update the Levelrail agent too: an older agent can report a command as finished while it is still running.
 
 `postDeploy` runs after traffic has moved and old containers are removed. A failure is reported as `PostDeployHookFailed`, but it never rolls back the deploy.
 
@@ -47,7 +63,7 @@ Write migrations so the old code still works against the new schema (add columns
 
 ## Change the timeout
 
-A hook that runs longer than `deploy.hook_timeout` counts as failed. The default is 5m, the range is 10s to 6h. Raise it for a slow migration:
+A hook that runs longer than `deploy.hook_timeout` is cut off and waits for a retry. The default is 5m, the range is 10s to 6h. Raise it for a slow migration:
 
 ```bash
 levelrail-cli settings runtime set deploy.hook_timeout 30m

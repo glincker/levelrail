@@ -15,7 +15,6 @@ import (
 	"log/slog"
 	"net/http"
 	"path"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -25,6 +24,7 @@ import (
 	"gopkg.in/yaml.v3"
 	pkcs12 "software.sslmate.com/src/go-pkcs12"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -54,9 +54,9 @@ const (
 )
 
 var (
-	k8sNameRe      = regexp.MustCompile(`^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$`)
-	k8sNamespaceRe = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
-	fileSafeRe     = regexp.MustCompile(`[^a-zA-Z0-9._-]+`)
+	k8sNameRe      = lazyre.New(`^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$`)
+	k8sNamespaceRe = lazyre.New(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
+	fileSafeRe     = lazyre.New(`[^a-zA-Z0-9._-]+`)
 )
 
 type tlsExportSource struct {

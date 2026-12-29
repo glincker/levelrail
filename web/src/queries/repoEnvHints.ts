@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // One env var name a repository documents (POST /api/v1/apps/repo-plan).
 // The server never returns values, only names and hints.
@@ -20,25 +20,17 @@ export interface RepoEnvHintRequest {
 }
 
 export const repoEnvHintKeys = {
-  hints: (repoUrl: string, ref: string, dir: string) =>
-    ['repo-env-hints', repoUrl, ref, dir] as const,
+  hints: (repoUrl: string, ref: string, dir: string, authed: boolean) =>
+    ['repo-env-hints', repoUrl, ref, dir, authed] as const,
 }
 
 export async function fetchRepoEnvHints(
   req: RepoEnvHintRequest,
 ): Promise<RepoEnvHint[]> {
-  const res = await fetch('/api/v1/apps/repo-plan', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `repo env scan failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { env?: RepoEnvHint[] | null }
+  const body = await apiRequest<{ env?: RepoEnvHint[] | null }>(
+    '/api/v1/apps/repo-plan',
+    { method: 'POST', body: req, fallbackMessage: 'repo env scan failed' },
+  )
   return body.env ?? []
 }
 
@@ -48,6 +40,7 @@ export function repoEnvHintOptions(req: RepoEnvHintRequest, enabled: boolean) {
       req.repo_url,
       req.ref ?? '',
       req.base_directory ?? '',
+      Boolean(req.token),
     ),
     queryFn: () => fetchRepoEnvHints(req),
     enabled,

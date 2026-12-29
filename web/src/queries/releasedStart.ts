@@ -1,4 +1,4 @@
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { AppDetail } from '../types/appDetail'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
@@ -7,17 +7,10 @@ import { useApiMutation } from './useApiMutation'
 async function startOnRelease(name: string, plan: string): Promise<AppDetail> {
   const query =
     plan === '' ? '' : `?release_changes=${encodeURIComponent(plan)}`
-  const res = await fetch(
+  return apiRequest<AppDetail>(
     `/api/v1/apps/${encodeURIComponent(name)}/start${query}`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'start app failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `start app failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
 }
 
 export function useStartOnRelease(name: string) {

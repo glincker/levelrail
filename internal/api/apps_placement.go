@@ -136,6 +136,23 @@ type setAppProjectRequest struct {
 	ProjectID string `json:"project_id"`
 }
 
+// environmentLeftByProjectMove reports the app's environment when it belongs to a project the app
+// is leaving, so its shared variables must not follow. Global environments stay.
+func (rt *Router) environmentLeftByProjectMove(ctx context.Context, svc store.DesiredService, projectID string) (store.Environment, bool, error) {
+	if svc.EnvironmentID == "" || svc.ProjectID == projectID || rt.environments == nil {
+		return store.Environment{}, false, nil
+	}
+	env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID)
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		return store.Environment{}, false, nil
+	}
+	if err != nil {
+		return store.Environment{}, false, err
+	}
+	global := env.Scope == store.EnvironmentScopeGlobal || env.ProjectID == store.GlobalProjectID
+	return env, !global && env.ProjectID != projectID, nil
+}
+
 // handleSetAppProject handles PUT /api/v1/apps/{name}/project
 // (projects.go): the only way an existing app's project assignment
 // actually changes, see appResource's own ProjectID field doc comment.
@@ -151,7 +168,7 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := rt.validateProjectID(r.Context(), req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, AbilityWrite, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return
@@ -164,11 +181,50 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	svc, err := rt.apps.GetDesiredService(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		writeError(w, http.StatusNotFound, "app not found")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: set app project: load failed", err, slog.String("name", name))
+		return
+	}
+	env, leaves, err := rt.environmentLeftByProjectMove(r.Context(), *svc, req.ProjectID)
+	if err != nil {
+		rt.internalError(w, "api: set app project: load environment failed", err, slog.String("name", name))
+		return
+	}
+	if req.ProjectID != svc.ProjectID && rt.refuseBindMountJoin(w, r, svc.BindMounts, req.ProjectID, "") {
+		return
+	}
+	if leaves && (env.Protected || rt.riskyDeployGate(r.Context(), env)) {
+		writeError(w, http.StatusConflict, "this app is in a protected environment of its current project: move it out of that environment first")
+		return
+	}
+
+	if leaves {
+		// Leaving an environment is frozen like any environment move; override through that move.
+		if _, ok := rt.freezeGate(w, r, name, freezeOverride{}); !ok {
+			return
+		}
+	}
+
 	quotaRelease, quotaOK := rt.admitAppMoveQuota(w, r, name, req.ProjectID)
 	if !quotaOK {
 		return
 	}
 	defer quotaRelease()
+
+	// Cleared before the project changes, so a failure on either write can be retried.
+	if leaves {
+		move := environmentMove{kind: environmentMoveApp, name: name, currentID: env.ID}
+		if err := rt.applyEnvironmentMove(r.Context(), move.kind, name, ""); err != nil {
+			rt.writeMoveError(w, move, err)
+			return
+		}
+		rt.recordMoveEvent(r, move, env, store.Environment{})
+	}
 
 	if err := rt.apps.UpdateServiceProject(r.Context(), name, req.ProjectID); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -177,6 +233,5 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set app project failed", err, slog.String("name", name))
 		return
 	}
-
 	rt.reloadAndWriteApp(w, r, name, "set app project")
 }

@@ -18,10 +18,7 @@ func runAppsTimeline(prog string, args []string, stdout, stderr io.Writer, looku
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps timeline", "print the timeline as JSON to stdout and nothing else", stderr)
 	var limit int
 	fs.IntVar(&limit, "limit", defaultTimelineLimit, "how many entries to show, newest first")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps timeline <name> [--limit N] [flags]\n\nShows what happened to an app, newest first: deploys, rollbacks, restarts,\nenv, secret and config changes (key names only, never values), scaling,\nstop and start, commit statuses posted to the git forge and connection bindings.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps timeline <name> [--limit N] [flags]\n\nShows what happened to an app, newest first: deploys, rollbacks, restarts,\nenv, secret and config changes (key names only, never values), scaling,\nstop and start, commit statuses posted to the git forge and connection bindings.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps timeline", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -33,7 +30,7 @@ func runAppsTimeline(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get timeline for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, resp, func() { printTimelineHuman(stdout, resp) })
+	return writeResult(stdout, stderr, of, resp, func() { printTimelineHuman(stdout, resp) })
 }
 
 func printTimelineHuman(out io.Writer, resp apiclient.TimelineResponse) {

@@ -3,7 +3,6 @@ package api
 import (
 	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -43,9 +42,8 @@ type shieldRecommendedResource struct {
 // any shield row, even a disabled one, is left alone, and nothing runs while a proxy hides client IPs.
 func (rt *Router) handleApplyRecommendedShield(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	var req shieldRecommendedRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPolicyBody)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[shieldRecommendedRequest](w, r, maxPolicyBody, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)

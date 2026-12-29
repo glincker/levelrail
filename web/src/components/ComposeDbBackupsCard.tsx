@@ -3,6 +3,7 @@ import { CronPreview } from './CronPreview'
 import { useState, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadError } from './LoadError'
+import { BackupErrorHint } from './backups/BackupErrorHint'
 import { Link } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
@@ -133,6 +134,9 @@ function RunsList({ app, service }: { app: string; service: string }) {
               <span className="min-w-0 break-words text-destructive">
                 {run.error}
               </span>
+            ) : null}
+            {run.status === 'failed' ? (
+              <BackupErrorHint error={run.error} className="basis-full" />
             ) : null}
             {run.status === 'succeeded' && run.object_key ? (
               <Button

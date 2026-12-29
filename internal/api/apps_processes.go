@@ -23,6 +23,33 @@ type processAPIStore interface {
 	DeleteFailedReleaseRun(ctx context.Context, service, image string) (bool, error)
 }
 
+// preDeployRetryStore holds pre-deploy commands that were cut off and wait for a person.
+type preDeployRetryStore interface {
+	UnfinishedPreDeployRuns(ctx context.Context, service, releaseID string) ([]store.PreDeployContainerRun, error)
+	ClearInterruptedPreDeployRuns(ctx context.Context, service, releaseID string) (bool, error)
+}
+
+// interruptedPreDeploy is the release entry for an app whose pre-deploy command was cut off, nil otherwise.
+func (rt *Router) interruptedPreDeploy(ctx context.Context, svc *store.DesiredService) (*appReleaseResource, error) {
+	hs, ok := rt.apps.(preDeployRetryStore)
+	if !ok || svc.Hooks == nil || svc.Hooks.PreDeploy == "" {
+		return nil, nil
+	}
+	runs, err := hs.UnfinishedPreDeployRuns(ctx, svc.Name, application.NameImage(*svc))
+	if err != nil {
+		return nil, err
+	}
+	for _, run := range runs {
+		if run.NeedsRetry() {
+			return &appReleaseResource{
+				Command: []string{svc.Hooks.PreDeploy}, Status: store.ReleaseFailed,
+				Output: "It is not known whether the pre-deploy command finished, it may be half applied. Check the data, then retry.",
+			}, nil
+		}
+	}
+	return nil, nil
+}
+
 type appProcessResource struct {
 	Name     string   `json:"name"`
 	Command  []string `json:"command,omitempty"`
@@ -151,6 +178,16 @@ func (rt *Router) handleGetAppProcesses(w http.ResponseWriter, r *http.Request) 
 			out.Release.Status, out.Release.Output = run.Status, run.Output
 		}
 	}
+	if out.Release == nil || out.Release.Status != store.ReleaseFailed {
+		cut, err := rt.interruptedPreDeploy(r.Context(), svc)
+		if err != nil {
+			rt.internalError(w, "api: app processes: pre-deploy query failed", err, slog.String("name", svc.Name))
+			return
+		}
+		if cut != nil {
+			out.Release = cut
+		}
+	}
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -233,11 +270,21 @@ func (rt *Router) handleRetryAppRelease(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: retry release failed", err, slog.String("name", svc.Name))
 		return
 	}
+	if hs, ok := rt.apps.(preDeployRetryStore); ok {
+		hook, err := hs.ClearInterruptedPreDeployRuns(r.Context(), svc.Name, application.NameImage(*svc))
+		if err != nil {
+			rt.internalError(w, "api: retry pre-deploy command failed", err, slog.String("name", svc.Name))
+			return
+		}
+		cleared = cleared || hook
+	}
 	if !cleared {
 		writeError(w, http.StatusConflict, "no failed release for the current image")
 		return
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: store.AppEventRestart, Title: "Retried release command"})
+	// The desired row did not change, so nothing else would lift the failure backoff.
+	rt.nudgeController(application.ControllerName(svc.Name))
 	w.WriteHeader(http.StatusAccepted)
 }
 

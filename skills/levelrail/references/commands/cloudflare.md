@@ -22,7 +22,7 @@ Usage:
   levelrail-cli cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
   levelrail-cli cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
   levelrail-cli cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)
-  levelrail-cli cloudflare r2 list|create|delete|public|use-for-backups   R2 buckets, public access and backup targets (see cloudflare r2 help)
+  levelrail-cli cloudflare r2 list|create|delete|public|use-for-backups|use-for-storage   R2 buckets, public access, backup targets (see cloudflare r2 help)
   levelrail-cli cloudflare overview   Health, drift, protection posture, expiring certificates and recent activity
   levelrail-cli cloudflare cache status|purge|dev-mode ZONE_ID   Zone cache status, purge and development mode (see cloudflare cache help)
   levelrail-cli cloudflare analytics show ZONE_ID   Zone traffic, cache ratio and errors
@@ -220,7 +220,7 @@ for example --api-url http://127.0.0.1:8080 (or set LEVELRAIL_API_URL or APP_API
 
 ## levelrail-cli cloudflare r2
 
-Subcommands: create, delete, list, public, use-for-backups
+Subcommands: create, delete, list, public, use-for-backups, use-for-storage
 
 ```
 Usage:
@@ -229,6 +229,7 @@ Usage:
   levelrail-cli cloudflare r2 delete NAME [--force] [--dry-run] [--otp CODE]
   levelrail-cli cloudflare r2 public NAME [--r2-dev on|off] [--domain HOST --zone ZONE_ID [--off]] [--dry-run] [--otp CODE]
   levelrail-cli cloudflare r2 use-for-backups NAME --name TARGET [--create-bucket] [--key-id-file FILE --secret-file FILE|-] [--no-encrypt] [--dry-run]
+  levelrail-cli cloudflare r2 use-for-storage NAME --name DESTINATION [--create-bucket] [--dry-run]
 
 Delete is critical and needs --otp (a dry run needs none). It answers bucket_not_empty while objects remain (Levelrail never deletes objects)
 and bucket_in_use while a backup target points at the bucket; --force overrides only the second.

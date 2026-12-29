@@ -142,16 +142,18 @@ func applyEngineCapacity(ctx context.Context, goos string, rt docker.Runtime, ou
 func unmanagedContainerUsage(ctx context.Context, list []docker.ContainerState, stats docker.StatsInspector) (uint64, []UnmanagedContainer) {
 	var rows []UnmanagedContainer
 	var sum uint64
+	var names, ids []string
 	for _, ct := range list {
-		if !ct.Running || docker.LevelrailOwned(ct.Labels) {
+		if ct.Running && !docker.LevelrailOwned(ct.Labels) {
+			names, ids = append(names, ct.Name), append(ids, ct.ID)
+		}
+	}
+	for i, r := range docker.StatsMany(ctx, stats, ids) {
+		if r.Err != nil {
 			continue
 		}
-		s, err := stats.Stats(ctx, ct.ID)
-		if err != nil {
-			continue
-		}
-		sum += s.MemoryUsageBytes
-		rows = append(rows, UnmanagedContainer{Name: ct.Name, MemoryBytes: s.MemoryUsageBytes})
+		sum += r.Stats.MemoryUsageBytes
+		rows = append(rows, UnmanagedContainer{Name: names[i], MemoryBytes: r.Stats.MemoryUsageBytes})
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].MemoryBytes > rows[j].MemoryBytes })
 	if len(rows) > otherTopN {

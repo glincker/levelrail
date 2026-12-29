@@ -1,7 +1,7 @@
 // GET /api/v1/dns/queries (internal/api/dns_queries.go); logs and access reuse their own queries.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type QuerySource =
   'logs' | 'access' | 'dns' | 'metrics' | 'traces' | 'changes'
@@ -53,15 +53,11 @@ export function dnsQueryParams(f: DnsQueryFilters): URLSearchParams {
 export function dnsQueriesQueryOptions(f: DnsQueryFilters) {
   return queryOptions({
     queryKey: ['dns-queries', f] as const,
-    queryFn: async () => {
-      const res = await fetch(`/api/v1/dns/queries?${dnsQueryParams(f)}`)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `dns queries failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DnsQueriesResponse
+    queryFn: async ({ signal }) => {
+      return apiRequest<DnsQueriesResponse>(
+        `/api/v1/dns/queries?${dnsQueryParams(f)}`,
+        { fallbackMessage: 'dns queries failed', signal },
+      )
     },
   })
 }

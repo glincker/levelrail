@@ -45,3 +45,44 @@ func TestNodeBaselineAcceptKeepsUnknownSections(t *testing.T) {
 		t.Fatalf("baseline = %+v, err = %v", got, err)
 	}
 }
+
+func TestAcceptNodeBaselineRefusesAStaleRevision(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveNode(ctx, Node{ID: "n1", Name: "n1", Status: NodeStatusPending, CreatedAt: time.Now(), UpdatedAt: time.Now()}); err != nil {
+		t.Fatalf("seed node: %v", err)
+	}
+	if err := db.SaveNodeSnapshot(ctx, "n1", NodeSnapshot{"sshd": {Known: true, Data: []byte(`{}`)}}, time.Now()); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	shown, err := db.GetNodeBaseline(ctx, "n1")
+	if err != nil {
+		t.Fatalf("get: %v", err)
+	}
+	if err := db.AcceptNodeBaseline(ctx, "n1", shown.Revision, "a", time.Now()); err != nil {
+		t.Fatalf("accept: %v", err)
+	}
+	// Someone else accepted since this revision was shown.
+	if err := db.AcceptNodeBaseline(ctx, "n1", shown.Revision, "b", time.Now()); !errors.Is(err, ErrNodeBaselineChanged) {
+		t.Fatalf("stale accept = %v, want ErrNodeBaselineChanged", err)
+	}
+}
+
+func TestLocalNodeBaselineNeedsNoNodeRow(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveNodeSnapshot(ctx, LocalNodeBaselineID, NodeSnapshot{"sshd": {Known: true, Data: []byte(`{}`)}}, time.Now()); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	b, err := db.GetNodeBaseline(ctx, LocalNodeBaselineID)
+	if err != nil {
+		t.Fatalf("get: %v", err)
+	}
+	if err := db.AcceptNodeBaseline(ctx, LocalNodeBaselineID, b.Revision, "a", time.Now()); err != nil {
+		t.Fatalf("accept: %v", err)
+	}
+	rows, err := db.ListNodeBaselines(ctx)
+	if err != nil || len(rows) != 1 || rows[0].Accepted == nil {
+		t.Fatalf("rows = %+v, err %v", rows, err)
+	}
+}

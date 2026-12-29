@@ -15,6 +15,7 @@ import type {
   UsageSettings,
   UsageSettingsUpdate,
 } from '../types/usage'
+import { readSignal } from '../lib/apiRequest'
 
 export const usageKeys = {
   all: ['usage'] as const,
@@ -51,10 +52,10 @@ function send(method: string, body: unknown): RequestInit {
 export function usageReportQueryOptions(period: UsagePeriod) {
   return queryOptions({
     queryKey: usageKeys.report(period),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<UsageReport>(
         `/api/v1/usage/report?period=${period}`,
-        {},
+        { signal: readSignal(signal) },
         'fetch usage report',
       ),
     staleTime: 60_000,
@@ -70,10 +71,10 @@ export function useUsageReport(period: UsagePeriod, enabled = true) {
 export function useUsageSettings() {
   return useQuery({
     queryKey: usageKeys.settings(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<UsageSettings>(
         '/api/v1/usage/settings',
-        {},
+        { signal: readSignal(signal) },
         'fetch usage prices',
       ),
     retry: false,
@@ -104,8 +105,12 @@ export function useSaveUsageSettings() {
 export function useUsageBudgets() {
   return useQuery({
     queryKey: usageKeys.budgets(),
-    queryFn: () =>
-      request<UsageBudgets>('/api/v1/usage/budgets', {}, 'fetch budgets'),
+    queryFn: ({ signal }) =>
+      request<UsageBudgets>(
+        '/api/v1/usage/budgets',
+        { signal: readSignal(signal) },
+        'fetch budgets',
+      ),
     staleTime: 60_000,
   })
 }

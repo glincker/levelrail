@@ -59,6 +59,7 @@
     "container_not_running": "容器未运行",
     "skipped_concurrency": "已跳过，上一次运行仍在进行",
     "skipped_freeze": "已跳过，部署冻结生效中",
+    "skipped_stopped": "已跳过，应用已停止",
     "replaced": "已被更新的运行替换",
     "missed": "错过了计划时间",
     "interrupted": "因重启而中断"
@@ -281,6 +282,11 @@
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
     "rerunSubmit": "Re-run",
+    "rerunEnv": "本次运行的变量",
+    "rerunEnvName": "名称",
+    "rerunEnvValue": "值",
+    "rerunEnvAdd": "添加变量",
+    "rerunEnvRemove": "移除",
     "jobFilter": "任务",
     "allJobs": "所有任务",
     "older": "显示更早的运行",
@@ -332,6 +338,14 @@
       "alerts": "失败时告警",
       "keepRuns_other": "保留 {{count}} 次运行",
       "keepDays_other": "保留 {{count}} 天"
+    },
+    "alertRule": {
+      "missing": "此应用还没有发送任务失败通知的告警规则。",
+      "create": "创建告警",
+      "channel": "通知渠道",
+      "addChannel": "添加通知渠道",
+      "name": "任务失败",
+      "created": "告警已创建"
     }
   },
   "spark": {
@@ -415,5 +429,6 @@
   "dots": {
     "label": "{{name}} 的最近运行",
     "run": "{{status}}，{{time}}。查看日志"
-  }
+  },
+  "commandWithheld": "命令已隐藏：需要读取敏感值的权限"
 }

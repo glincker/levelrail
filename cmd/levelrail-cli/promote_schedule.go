@@ -41,7 +41,7 @@ func runAppsPromoteIfHealthy(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("schedule promotion of app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res.Scheduled, func() {
+	return writeResult(stdout, stderr, of, res.Scheduled, func() {
 		if sd := res.Scheduled; sd != nil {
 			_, _ = fmt.Fprintf(stdout, "scheduled %s on %s at %s, canceled if %s turns unhealthy (id %s)\n",
 				describeScheduledDeploy(*sd), sd.ServiceName, sd.RunAt.Local().Format(time.RFC3339), name, sd.ID)

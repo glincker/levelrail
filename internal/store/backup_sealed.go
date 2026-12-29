@@ -197,6 +197,18 @@ func (db *DB) ListOwedPostHooks(ctx context.Context) ([]OwedPostHook, error) {
 	return out, rows.Err()
 }
 
+// SetBackupEmpty labels a backup that held no files.
+func (db *DB) SetBackupEmpty(ctx context.Context, id string) error {
+	res, err := db.ExecContext(ctx, `UPDATE backup_history SET empty = 1 WHERE id = ?`, id)
+	if err != nil {
+		return fmt.Errorf("store: mark backup %q empty: %w", id, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrBackupHistoryNotFound
+	}
+	return nil
+}
+
 // SetBackupSealInfo records how a succeeded backup object was encoded and its
 // content manifest.
 func (db *DB) SetBackupSealInfo(ctx context.Context, id, codec, manifestDigest string, files, bytes int64) error {
@@ -213,7 +225,7 @@ func (db *DB) SetBackupSealInfo(ctx context.Context, id, codec, manifestDigest s
 	return nil
 }
 
-const backupHistoryColumns = `id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, ` + runStatusColumn + `, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id`
+const backupHistoryColumns = `id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, ` + runStatusColumn + `, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id, empty`
 
 // ListSucceededVolumeBackups returns every succeeded backup of one volume,
 // newest first, with no paging: retention needs the whole set.
@@ -221,9 +233,10 @@ func (db *DB) ListSucceededVolumeBackups(ctx context.Context, serviceName, volum
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+backupHistoryColumns+`
 		FROM backup_history
-		WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND status = ? AND instr(object_key, ?) = 0
+		WHERE resource_kind = 'volume' AND service_name = ?1 AND volume_name = ?2 AND status = ?3 AND instr(object_key, ?4) = 0
+		AND `+currentVolumeBackupSQL+`
 		ORDER BY started_at DESC
-	`, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded, ContinuousCopyMarker)
+	`, serviceName, volumeName, BackupStatusSucceeded, ContinuousCopyMarker)
 	if err != nil {
 		return nil, fmt.Errorf("store: list succeeded backups for %q/%q: %w", serviceName, volumeName, err)
 	}
@@ -236,8 +249,8 @@ func (db *DB) ListSucceededVolumeBackups(ctx context.Context, serviceName, volum
 func (db *DB) ListRunningBackups(ctx context.Context, startedBefore time.Time) ([]BackupHistory, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+backupHistoryColumns+`
-		FROM backup_history WHERE status = ? AND started_at < ? ORDER BY started_at
-	`, BackupStatusRunning, startedBefore.UTC().Format(time.RFC3339))
+		FROM backup_history WHERE status = 'running' AND started_at < ? ORDER BY started_at
+	`, startedBefore.UTC().Format(time.RFC3339))
 	if err != nil {
 		return nil, fmt.Errorf("store: list running backups: %w", err)
 	}
@@ -395,7 +408,7 @@ func (db *DB) ListBackupDrills(ctx context.Context, serviceName, volumeName, dat
 	if limit <= 0 {
 		limit = 50
 	}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+backupDrillColumns+` FROM backup_drills
 		WHERE (? = '' OR service_name = ?) AND (? = '' OR volume_name = ?) AND (? = '' OR database_name = ?)
 		ORDER BY started_at DESC LIMIT ?

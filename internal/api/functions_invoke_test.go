@@ -179,3 +179,18 @@ func TestInvocationHistoryCarriesColdAndRealDurationOfInvoke(t *testing.T) {
 		t.Errorf("history = %+v, want cold at 1700ms", got)
 	}
 }
+
+func TestFunctionRouteTLSVerifiesOffLoopback(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	for _, local := range []string{"127.0.0.1", "::1", "localhost"} {
+		if !rt.functionRouteTLS(local).InsecureSkipVerify {
+			t.Errorf("%s: want the loopback exception", local)
+		}
+	}
+	for _, local := range []string{"203.0.112.7", "host.example.com"} {
+		cfg := rt.functionRouteTLS(local)
+		if cfg.InsecureSkipVerify || cfg.RootCAs == nil {
+			t.Errorf("%s: certificate not verified", local)
+		}
+	}
+}

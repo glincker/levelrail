@@ -34,7 +34,7 @@ func runImagesUpstream(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image upstream: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%d of %d outside images are gone from their registry, %d of them without a kept copy.\n", res.Gone, res.Total, res.GoneWithoutCopy)
 		if res.Total == 0 {
 			return
@@ -81,7 +81,7 @@ func runImagesKeep(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("keep images: %w", err))
 	}
-	exit := writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	exit := writeResult(stdout, stderr, c.of, res, func() {
 		printImageKeep(stdout, res)
 		if res.DryRun && !dry {
 			_, _ = fmt.Fprintln(stdout, "Run again with --yes to copy them.")
@@ -140,7 +140,7 @@ func runImagesKept(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("kept images: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if len(res.Images) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no kept images")
 			return
@@ -188,7 +188,7 @@ func runImagesKeptRemove(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("remove kept image: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s (copy of %s, %s), apps: %s\n", res.Image.CopyRef, res.Image.Source, humanBytes(res.Image.SizeBytes), keptUsers(res.Image))
 		switch {
 		case res.Removed && res.CopyRemains:

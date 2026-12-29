@@ -266,7 +266,7 @@ export function VolumePolicyDialog({
     >
       <div className="grid gap-4">
         {policy.isError ? (
-          <p className="text-sm text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             {t('policy.loadFailed', { error: policy.error.message })}
           </p>
         ) : policy.data ? (

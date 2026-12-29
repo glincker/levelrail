@@ -253,6 +253,11 @@ func (rt *Router) handleListAppAddresses(w http.ResponseWriter, r *http.Request)
 	if app != "" && !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) {
 		return
 	}
+	if app != "" {
+		if _, ok := rt.loadRevealApp(w, r, app); !ok {
+			return
+		}
+	}
 	world, findings, err := rt.appAddressFindings(r, app, r.URL.Query().Get("project"))
 	if err != nil {
 		rt.internalError(w, "api: app addresses failed", err)
@@ -268,8 +273,13 @@ func (rt *Router) handleCheckAppAddresses(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
-	if req.App != "" && !rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) {
+	if req.App != "" && (!rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) || !rt.authorizeAgentRefs(w, r, appRef(req.App))) {
 		return
+	}
+	if req.App != "" {
+		if _, ok := rt.loadRevealApp(w, r, req.App); !ok {
+			return
+		}
 	}
 	world, findings, err := rt.appAddressFindings(r, req.App, req.Project)
 	if err != nil {

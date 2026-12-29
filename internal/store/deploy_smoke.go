@@ -159,12 +159,36 @@ func (db *DB) RecordSmokeRun(ctx context.Context, r DeploySmokeRun) (bool, error
 
 // ListSmokeRuns returns the results stored for one deploy, automatic first.
 func (db *DB) ListSmokeRuns(ctx context.Context, attemptID string) ([]DeploySmokeRun, error) {
-	rows, err := db.QueryContext(ctx, `
+	return db.querySmokeRuns(ctx, "list smoke runs for "+attemptID, `
 		SELECT deploy_attempt_id, trigger_kind, service_name, status, attempts, message, results, finished_at
 		FROM deploy_smoke_runs WHERE deploy_attempt_id = ? ORDER BY trigger_kind
 	`, attemptID)
+}
+
+// ListCurrentReleaseSmokeRuns returns, per service, the smoke runs of its newest
+// succeeded attempt, in one query so the attention feed does not read per app.
+func (db *DB) ListCurrentReleaseSmokeRuns(ctx context.Context) (map[string][]DeploySmokeRun, error) {
+	runs, err := db.querySmokeRuns(ctx, "list current release smoke runs", `
+		SELECT r.deploy_attempt_id, r.trigger_kind, r.service_name, r.status, r.attempts, r.message, r.results, r.finished_at
+		FROM deploy_smoke_runs r WHERE r.deploy_attempt_id = (
+			SELECT a.id FROM deploy_attempts a WHERE a.service_name = r.service_name AND a.status = ?
+			ORDER BY a.started_at DESC, a.id DESC LIMIT 1)
+		ORDER BY r.service_name, r.trigger_kind
+	`, DeployAttemptStatusSucceeded)
 	if err != nil {
-		return nil, fmt.Errorf("store: list smoke runs for %q: %w", attemptID, err)
+		return nil, err
+	}
+	out := map[string][]DeploySmokeRun{}
+	for _, r := range runs {
+		out[r.ServiceName] = append(out[r.ServiceName], r)
+	}
+	return out, nil
+}
+
+func (db *DB) querySmokeRuns(ctx context.Context, what, query string, args ...any) ([]DeploySmokeRun, error) {
+	rows, err := db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("store: %s: %w", what, err)
 	}
 	defer func() { _ = rows.Close() }()
 	var out []DeploySmokeRun
@@ -177,7 +201,7 @@ func (db *DB) ListSmokeRuns(ctx context.Context, attemptID string) ([]DeploySmok
 			return nil, fmt.Errorf("store: scan smoke run: %w", err)
 		}
 		if err := json.Unmarshal([]byte(results), &r.Results); err != nil {
-			return nil, fmt.Errorf("store: decode smoke run for %q: %w", attemptID, err)
+			return nil, fmt.Errorf("store: decode smoke run for %q: %w", r.DeployAttemptID, err)
 		}
 		if r.FinishedAt, err = time.Parse(time.RFC3339Nano, finished); err != nil {
 			return nil, fmt.Errorf("store: parse smoke run time: %w", err)

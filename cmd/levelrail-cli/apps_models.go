@@ -47,10 +47,7 @@ Run "%[1]s apps models <subcommand> -h" for a subcommand's own flags.
 
 func runAppsModelsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps models list", "print the attached models as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps models list <app> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps models list <app> [flags]\n\nFlags:\n", prog))
 	client, appName, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps models list", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -59,21 +56,14 @@ func runAppsModelsList(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list models of app %q: %w", appName, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() { printAppModelsHuman(stdout, list) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, list, func() { printAppModelsHuman(stdout, list) })
 }
 
 func runAppsModelsAttach(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps models attach", "print the resulting attachment as JSON to stdout and nothing else", stderr)
 	var envPrefix string
 	fs.StringVar(&envPrefix, "env-prefix", "", "prefix of the injected env vars (default MODEL: MODEL_BASE_URL, MODEL_NAME, MODEL_API_KEY)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps models attach <app> <model> [--env-prefix PREFIX] [flags]\n\nMints a key for <model>, stores it as an app secret and injects the model's\naddress, name and key at the app's next container start. The key is never shown.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps models attach <app> <model> [--env-prefix PREFIX] [flags]\n\nMints a key for <model>, stores it as an app secret and injects the model's\naddress, name and key at the app's next container start. The key is never shown.\n\nFlags:\n", prog))
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps models attach", argsLabel: "an app name and a model name"}
 	client, appName, model, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
 	if !ok {
@@ -83,15 +73,12 @@ func runAppsModelsAttach(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("attach model %q to app %q: %w", model, appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppModelsHuman(stdout, []apiclient.AppModelResource{result}) })
+	return writeResult(stdout, stderr, of, result, func() { printAppModelsHuman(stdout, []apiclient.AppModelResource{result}) })
 }
 
 func runAppsModelsDetach(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps models detach", "print {\"detached\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps models detach <app> <model> [flags]\n\nRemoves the model's env vars from <app> and revokes the key.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps models detach <app> <model> [flags]\n\nRemoves the model's env vars from <app> and revokes the key.\n\nFlags:\n", prog))
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps models detach", argsLabel: "an app name and a model name"}
 	client, appName, model, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
 	if !ok {
@@ -100,7 +87,7 @@ func runAppsModelsDetach(prog string, args []string, stdout, stderr io.Writer, l
 	if err := client.DetachAppModel(context.Background(), appName, model); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("detach model %q from app %q: %w", model, appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"detached": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"detached": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "model %q detached from app %q\n", model, appName)
 	})
 }

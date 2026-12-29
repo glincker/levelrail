@@ -67,7 +67,9 @@ function SaveRow({
     <div className="space-y-2">
       {save.isError ? (
         <div role="alert" className="space-y-1">
-          <p className="text-sm text-destructive">{save.error.message}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {save.error.message}
+          </p>
           {save.error instanceof ApiError &&
           [403, 409].includes(save.error.status) ? (
             <Button

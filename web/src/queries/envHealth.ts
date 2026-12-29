@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { appKeys } from './apps'
+import { invalidateOneApp } from './apps'
+import { readSignal } from '../lib/apiRequest'
 
 export interface EnvFinding {
   kind: string
@@ -36,8 +37,10 @@ async function readJSON<T>(res: Response, fallback: string): Promise<T> {
 export function useEnvCheck(app: string) {
   return useQuery({
     queryKey: envHealthKeys.check(app),
-    queryFn: async (): Promise<EnvFinding[]> => {
-      const res = await fetch(`${appPath(app)}/env/check`)
+    queryFn: async ({ signal }): Promise<EnvFinding[]> => {
+      const res = await fetch(`${appPath(app)}/env/check`, {
+        signal: readSignal(signal),
+      })
       const body = await readJSON<{ findings: EnvFinding[] }>(
         res,
         `check env failed: ${String(res.status)}`,
@@ -50,9 +53,10 @@ export function useEnvCheck(app: string) {
 export function useEnvHistory(app: string, limit = 10) {
   return useQuery({
     queryKey: [...envHealthKeys.history(app), limit],
-    queryFn: async (): Promise<EnvChange[]> => {
+    queryFn: async ({ signal }): Promise<EnvChange[]> => {
       const res = await fetch(
         `${appPath(app)}/env/history?limit=${String(limit)}`,
+        { signal: readSignal(signal) },
       )
       const body = await readJSON<{ changes: EnvChange[] }>(
         res,
@@ -80,7 +84,7 @@ export function useFixEnvFinding(app: string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: envHealthKeys.check(app) })
       void qc.invalidateQueries({ queryKey: envHealthKeys.history(app) })
-      void qc.invalidateQueries({ queryKey: appKeys.all })
+      void invalidateOneApp(qc, app)
     },
   })
 }

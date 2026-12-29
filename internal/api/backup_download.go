@@ -78,8 +78,7 @@ func (rt *Router) handleDownloadBackup(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: download backup: load backup history failed", err, slog.String("backup_id", historyID))
 		return
 	}
-	if h.DatabaseName != name {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("backup %q was taken from database %q, not %q", historyID, h.DatabaseName, name))
+	if !rt.authorizeBackupSource(w, r, h, name) {
 		return
 	}
 	if !db.OwnsBackup(h.InstanceID, h.StartedAt) {

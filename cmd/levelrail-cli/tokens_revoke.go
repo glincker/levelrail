@@ -89,10 +89,11 @@ func runTokensRevoke(prog string, args []string, stdout, stderr io.Writer, looku
 		if !errors.As(err, &apiErr) || (apiErr.StatusCode != http.StatusUnauthorized && apiErr.StatusCode != http.StatusForbidden) {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke token %q: %w", id, err))
 		}
-		// The server may only let a signed-in session revoke; say so rather than a CI-mode prompt error.
+		// The server may only let a signed-in session revoke; say why rather than a bare prompt or CI-mode error.
 		if ciMode {
-			return reportError(stdout, stderr, jsonOut, newValidationError("the server did not accept the API token for revoking; pass --username and --password to revoke with a session login"))
+			return reportError(stdout, stderr, jsonOut, newValidationError("the server did not accept the API token for revoking (%s); pass --username and --password to revoke with a session login", apiErr.Message))
 		}
+		_, _ = fmt.Fprintf(stderr, "%s: the API token was not accepted for revoking (%s), signing in with a session instead\n", prog, apiErr.Message)
 	}
 	sessionClient, _, err := loggedInSessionClient(ctx, sessionFlags{*usernameP, *passwordP, *apiURLFlagP, *profileFlagP}, prog, lookupEnv, stdin, stderr)
 	if err != nil {

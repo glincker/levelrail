@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { JanitorReport, JanitorStageName } from './janitor'
 
 export interface JanitorItemSelection {
@@ -80,21 +81,21 @@ export function useJanitorPlanRun() {
   })
 }
 
-async function fetchHistory(): Promise<JanitorPlanReport[]> {
-  const res = await fetch('/api/v1/system/janitor/runs?limit=20')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `load cleanup history failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as JanitorPlanReport[] | null) ?? []
+async function fetchHistory(
+  signal?: AbortSignal,
+): Promise<JanitorPlanReport[]> {
+  return (
+    (await apiRequest<JanitorPlanReport[] | null>(
+      '/api/v1/system/janitor/runs?limit=20',
+      { fallbackMessage: 'load cleanup history failed', signal },
+    )) ?? []
+  )
 }
 
 export function useJanitorPlanHistory(enabled: boolean) {
   return useQuery({
     queryKey: janitorPlanKeys.history,
-    queryFn: fetchHistory,
+    queryFn: ({ signal }) => fetchHistory(signal),
     enabled,
   })
 }

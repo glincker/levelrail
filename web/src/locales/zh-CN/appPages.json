@@ -44,7 +44,14 @@
       "swapNeedsMemory": "设置交换分区前需要先设置内存限制",
       "swapWhole": "交换分区必须是整数 MiB",
       "swapBelowMemory": "交换分区值包含内存，因此不能小于内存限制",
-      "cpuList": "请输入 CPU 列表或范围，例如 \"0-3\" 或 \"0,2\""
+      "cpuList": "请输入 CPU 列表或范围，例如 \"0-3\" 或 \"0,2\"",
+      "readOnlyRoot": "只读根文件系统",
+      "readOnlyRootHint": "应用只能写入卷和临时挂载。更改此项会重新创建容器。",
+      "readOnlyRootMode": {
+        "inherit": "服务器默认值",
+        "on": "开启",
+        "off": "关闭"
+      }
     },
     "gpu": {
       "label": "显卡",

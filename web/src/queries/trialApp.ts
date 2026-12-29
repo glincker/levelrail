@@ -3,7 +3,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface KeepTrialResult {
   name: string
@@ -13,16 +13,10 @@ export interface KeepTrialResult {
 }
 
 export async function keepTrialApp(name: string): Promise<KeepTrialResult> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/keep`, {
-    method: 'POST',
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `keep app failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as KeepTrialResult
+  return apiRequest<KeepTrialResult>(
+    `/api/v1/apps/${encodeURIComponent(name)}/keep`,
+    { method: 'POST', fallbackMessage: 'keep app failed' },
+  )
 }
 
 export function useKeepTrialApp() {

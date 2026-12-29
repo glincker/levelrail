@@ -59,10 +59,7 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs.BoolVar(&f.repoFix, "repo-fix", false, "show the file change in the repository that would fix a failed build (GitHub)")
 	fs.StringVar(&f.openPR, "open-pr", "", "open a pull request with the change of this code, as printed by --repo-fix")
 	fs.StringVar(&f.digest, "digest", "", "with --open-pr, the digest of the change you reviewed")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, appsRepairUsageText, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf(appsRepairUsageText, prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps repair", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -85,7 +82,7 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list repairs of %q: %w", name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, sessions, func() {
+		return writeResult(stdout, stderr, of, sessions, func() {
 			if len(sessions) == 0 {
 				_, _ = fmt.Fprintln(stdout, "no repair sessions")
 			}
@@ -121,7 +118,7 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 			}
 		}
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, s, func() { printRepair(stdout, prog, s) })
+	code := writeResult(stdout, stderr, of, s, func() { printRepair(stdout, prog, s) })
 	switch {
 	case code != exitOK || !f.wait:
 		return code

@@ -1,0 +1,9 @@
+{
+  "loading": "Liste des éléments à supprimer en cours...",
+  "failed": "Impossible de lister ce qui serait supprimé, donc rien ne peut être nettoyé : {{error}}",
+  "containers": "Conteneurs",
+  "images": "Images",
+  "volumes": "Volumes",
+  "none": "Aucun",
+  "buildCache": "Cache de build inactif : {{size}} (tous les builds du serveur, pas seulement ceux de Levelrail)"
+}

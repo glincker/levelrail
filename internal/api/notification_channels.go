@@ -7,13 +7,13 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -27,7 +27,7 @@ import (
 // package which tolerate a slow target.
 const notificationChannelTestTimeout = 10 * time.Second
 
-var pluginKindName = regexp.MustCompile(`^[a-z][a-z0-9-]{1,39}$`)
+var pluginKindName = lazyre.New(`^[a-z][a-z0-9-]{1,39}$`)
 
 // NotificationChannels is the store surface the channel handlers need.
 // *alerting.DB satisfies this structurally.
@@ -673,7 +673,7 @@ func chatApprovalScopeChanged(existing alerting.NotificationChannel, req createN
 }
 
 // discordPublicKeyHex matches an ed25519 public key as Discord shows it.
-var discordPublicKeyHex = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)
+var discordPublicKeyHex = lazyre.New(`^[0-9a-fA-F]{64}$`)
 
 // validateInteractiveShape ties the channel kind to its webhook URL and the
 // interactive secret, so the stored secret is only read the way it was set up.

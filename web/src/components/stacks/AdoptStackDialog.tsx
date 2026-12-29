@@ -18,9 +18,10 @@ import {
 } from '../../queries/iacExport'
 import {
   useApplyNewStack,
-  usePlanNewStack,
+  useStackPlan,
   type StackApplyInput,
 } from '../../queries/stackApply'
+import { ApprovalPendingLink, PlanJobStatus } from './PlanJobStatus'
 
 const STACK_NAME = /^[a-z][a-z0-9-]*$/
 
@@ -62,7 +63,7 @@ interface Props {
 function AdoptForm({ selection, defaultProject, onClose }: Readonly<Props>) {
   const { t: ta } = useTranslation('stackApply')
   const exported = useQuery(adoptExportQueryOptions(selection))
-  const plan = usePlanNewStack()
+  const { plan, preview, job, waiting } = useStackPlan()
   const apply = useApplyNewStack()
   const confirmId = useId()
   const [name, setName] = useState('')
@@ -91,7 +92,6 @@ function AdoptForm({ selection, defaultProject, onClose }: Readonly<Props>) {
     input.project !== '' &&
     files.length > 0 &&
     !hidden
-  const preview = plan.data
   const hash = preview?.plan?.hash
   const changes =
     preview?.plan?.changes?.filter((c) => c.action !== 'noop') ?? []
@@ -149,14 +149,24 @@ function AdoptForm({ selection, defaultProject, onClose }: Readonly<Props>) {
         </p>
       ))}
 
+      {plan.data && !preview ? (
+        <div className="text-xs">
+          <PlanJobStatus
+            stack={input.name}
+            job={job.data}
+            error={job.error}
+            onRetry={() => {
+              plan.mutate(input)
+            }}
+          />
+        </div>
+      ) : null}
       {preview ? (
         <div className="space-y-2 text-xs">
           {preview.stack_exists ? (
             <p className="text-destructive">{ta('exists')}</p>
           ) : null}
-          {!preview.plan ? (
-            <p role="status">{ta('planQueued')}</p>
-          ) : changes.length ? (
+          {changes.length ? (
             <ul className="max-h-48 overflow-y-auto font-mono">
               {changes.map((c) => (
                 <li
@@ -207,6 +217,7 @@ function AdoptForm({ selection, defaultProject, onClose }: Readonly<Props>) {
           {error.message}
         </p>
       ) : null}
+      <ApprovalPendingLink stack={input.name} error={plan.error} />
 
       <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>
@@ -215,7 +226,7 @@ function AdoptForm({ selection, defaultProject, onClose }: Readonly<Props>) {
         <Button
           type="submit"
           variant="outline"
-          disabled={!ready || plan.isPending || apply.isPending}
+          disabled={!ready || plan.isPending || waiting || apply.isPending}
         >
           {plan.isPending ? ta('planning') : ta('preview')}
         </Button>

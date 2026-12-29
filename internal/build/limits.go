@@ -427,6 +427,8 @@ func (l *Limiter) acquire(ctx context.Context, node string, limit int, key strin
 	}
 	ch := make(chan struct{})
 	n.waiters = append(n.waiters, slotWaiter{ch: ch, key: key})
+	// A raised limit leaves slots free that no release will hand out.
+	n.admitWaiters()
 	l.mu.Unlock()
 
 	select {
@@ -469,6 +471,10 @@ func (l *Limiter) release(node, key string) {
 			delete(n.byKey, key)
 		}
 	}
+	n.admitWaiters()
+}
+
+func (n *nodeSlots) admitWaiters() {
 	for len(n.waiters) > 0 && (n.limit <= 0 || n.running < n.limit) {
 		i := n.pickWaiter()
 		w := n.waiters[i]

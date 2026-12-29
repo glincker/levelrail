@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface BootstrapScript {
   id: string
@@ -33,8 +34,10 @@ async function call(url: string, what: string, init?: RequestInit) {
 export function bootstrapScriptsQueryOptions() {
   return queryOptions({
     queryKey: KEY,
-    queryFn: async (): Promise<BootstrapScript[]> => {
-      const res = await call(BASE, 'fetch bootstrap scripts')
+    queryFn: async ({ signal }): Promise<BootstrapScript[]> => {
+      const res = await call(BASE, 'fetch bootstrap scripts', {
+        signal: readSignal(signal),
+      })
       return ((await res.json()) as BootstrapScript[] | null) ?? []
     },
   })
@@ -43,8 +46,10 @@ export function bootstrapScriptsQueryOptions() {
 export function bootstrapLimitsQueryOptions() {
   return queryOptions({
     queryKey: [...KEY, 'limits'] as const,
-    queryFn: async (): Promise<BootstrapLimits> => {
-      const res = await call(`${BASE}/limits`, 'fetch bootstrap limits')
+    queryFn: async ({ signal }): Promise<BootstrapLimits> => {
+      const res = await call(`${BASE}/limits`, 'fetch bootstrap limits', {
+        signal: readSignal(signal),
+      })
       return (await res.json()) as BootstrapLimits
     },
   })

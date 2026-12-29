@@ -2,22 +2,21 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/lanname"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 const maxHostnameLength = 253
 
-var hostnameLabel = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+var hostnameLabel = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // validateHostname accepts a lowercase DNS hostname of at least two labels,
 // without a wildcard or trailing dot.
@@ -187,8 +186,7 @@ type baseDomainBackfillResponse struct {
 func (rt *Router) handleBackfillBaseDomain(w http.ResponseWriter, r *http.Request) {
 	var req baseDomainBackfillRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, goLiveBodyLimit)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, goLiveBodyLimit) {
 			return
 		}
 	}

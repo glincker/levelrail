@@ -83,6 +83,14 @@ in_ct 'wait "$(cat /tmp/probe.pid)" 2>/dev/null; sleep 18' || true
 in_ct 'cat /tmp/probe.out'
 in_ct 'grep -q "fails=0" /tmp/probe.out' || { echo "connections were refused during a restart"; exit 1; }
 
+echo "== same-release upgrade with new ports moves the sockets and the drop-in"
+docker exec "$name" timeout 300 env $env_args LEVELRAIL_HTTP_PORT=9080 sh /root/install.sh upgrade >/dev/null
+in_ct 'grep -qx "Environment=APP_INGRESS_HTTP_ADDR=:9080" /etc/systemd/system/levelrail.service.d/10-install.conf' ||
+	{ echo "requested port was not written to the drop-in"; exit 1; }
+in_ct 'ss -ltn "sport = :9080"' | grep -q ':9080' || { echo "socket did not move to 9080"; exit 1; }
+docker exec "$name" timeout 300 env $env_args LEVELRAIL_HTTP_PORT=80 sh /root/install.sh upgrade >/dev/null
+in_ct 'ss -ltn "sport = :80"' | grep -q ':80' || { echo "socket did not move back to 80"; exit 1; }
+
 echo "== upgrade back to a self-bound ingress"
 docker exec "$name" timeout 300 env $env_args LEVELRAIL_SOCKET_ACTIVATION=0 sh /root/install.sh upgrade >/dev/null
 if in_ct 'systemctl is-active --quiet levelrail-https.socket'; then echo "socket unit still active"; exit 1; fi

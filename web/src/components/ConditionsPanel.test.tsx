@@ -1,5 +1,12 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { DatabasesI18n } from '../test/databasesI18n'
 import type { ReconcileCondition } from '../types/deploy'
@@ -32,7 +39,40 @@ const ready: ReconcileCondition = {
   LastTransitionTime: '2026-10-01T00:00:00Z',
 }
 
+const quarantined: ReconcileCondition = {
+  ...ready,
+  Status: 'False',
+  Reason: 'Quarantined',
+}
+
 describe('ConditionsPanel', () => {
+  it('offers resume only for a quarantined app, and posts to it', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(new Response('{"resumed":1}')),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const panel = (conditions: ReconcileCondition[], appName?: string) => (
+      <QueryClientProvider client={new QueryClient()}>
+        <DatabasesI18n>
+          <ConditionsPanel conditions={conditions} appName={appName} />
+        </DatabasesI18n>
+      </QueryClientProvider>
+    )
+    const { rerender } = render(panel([quarantined]))
+    expect(screen.queryByRole('button')).toBeNull()
+    rerender(panel([ready], 'web'))
+    expect(screen.queryByRole('button')).toBeNull()
+    rerender(panel([quarantined], 'web'))
+    fireEvent.click(screen.getByRole('button'))
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/apps/web/resume',
+        expect.objectContaining({ method: 'POST' }),
+      )
+    })
+    vi.unstubAllGlobals()
+  })
+
   it('shows human copy and keeps the raw condition inside Technical details', () => {
     const { container } = render(
       <DatabasesI18n>

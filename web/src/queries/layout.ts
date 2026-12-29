@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import type { LayoutDoc } from '../lib/usage/layoutDoc'
+import { readSignal } from '../lib/apiRequest'
 
 const ENDPOINT = '/api/v1/me/preferences/layout'
 
@@ -8,8 +9,11 @@ const ENDPOINT = '/api/v1/me/preferences/layout'
 export type ServerLayout =
   { available: false } | { available: true; layout: LayoutDoc | null }
 
-export async function fetchLayout(): Promise<ServerLayout> {
-  const res = await fetch(ENDPOINT, { cache: 'no-store' })
+export async function fetchLayout(signal?: AbortSignal): Promise<ServerLayout> {
+  const res = await fetch(ENDPOINT, {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (res.status === 404 || res.status === 403 || res.status === 501) {
     return { available: false }
   }
@@ -38,7 +42,7 @@ export async function putLayout(layout: LayoutDoc): Promise<void> {
 export const layoutQueryOptions = () =>
   queryOptions({
     queryKey: ['me', 'preferences', 'layout'] as const,
-    queryFn: fetchLayout,
+    queryFn: ({ signal }) => fetchLayout(signal),
     staleTime: Infinity,
     gcTime: Infinity,
     retry: false,

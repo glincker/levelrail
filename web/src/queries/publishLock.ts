@@ -11,6 +11,7 @@ import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { postJson } from './deployControl'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '@/lib/pollTier'
 
 export interface PublishLock {
@@ -53,18 +54,11 @@ async function sendLock(
 export function publishLockQueryOptions(appName: string) {
   return queryOptions({
     queryKey: publishLockKeys.detail(appName),
-    queryFn: async (): Promise<PublishLock> => {
-      const res = await fetch(lockURL(appName))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch publish lock failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as PublishLock
+    queryFn: async ({ signal }): Promise<PublishLock> => {
+      return apiRequest<PublishLock>(lockURL(appName), {
+        fallbackMessage: 'fetch publish lock failed',
+        signal,
+      })
     },
     refetchInterval: pollMs('steady'),
     retry: false,

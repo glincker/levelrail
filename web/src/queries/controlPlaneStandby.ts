@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 // Status changes on the server's own schedule, so the open page re-reads it.
 const POLL_MS = 15_000
@@ -43,7 +44,7 @@ async function request(init?: RequestInit): Promise<ControlPlaneStandby> {
 export function useControlPlaneStandby() {
   return useQuery({
     queryKey: key,
-    queryFn: () => request(),
+    queryFn: ({ signal }) => request({ signal: readSignal(signal) }),
     retry: false,
     refetchInterval: POLL_MS,
   })

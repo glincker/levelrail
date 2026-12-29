@@ -3,6 +3,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { envHealthKeys } from './envHealth'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface EnvRevision {
   rev: number
@@ -39,9 +40,9 @@ export function useEnvRevisions(app: string) {
   return useQuery({
     queryKey: envRevisionKeys.list(app),
     retry: false,
-    queryFn: async (): Promise<EnvRevision[]> => {
+    queryFn: async ({ signal }): Promise<EnvRevision[]> => {
       const body = await readJSON<{ revisions: EnvRevision[] }>(
-        await fetch(base(app)),
+        await fetch(base(app), { signal: readSignal(signal) }),
         'load env revisions failed',
       )
       return body.revisions
@@ -58,10 +59,11 @@ export function useEnvRevisionDiff(
   return useQuery({
     queryKey: envRevisionKeys.diff(app, from, to ?? 0),
     enabled: to !== null,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<EnvRevisionDiff>(
         await fetch(
           `${base(app)}/diff?from=${String(from)}&to=${String(to ?? 0)}`,
+          { signal: readSignal(signal) },
         ),
         'compare env revisions failed',
       ),

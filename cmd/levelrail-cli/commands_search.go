@@ -11,6 +11,7 @@ func commandsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s commands search <words...>    find the commands that match, best three first
   %[1]s help <words...>               the same search
+  %[1]s commands --json               every command with summary and usage
 
 Matches against the offline command tree and each command's help text,
 for example: %[1]s commands search roll back

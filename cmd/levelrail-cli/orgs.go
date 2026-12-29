@@ -117,8 +117,7 @@ func runOrgsAvatar(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 		data, err := os.ReadFile(c.args[1])
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: read %s: %v\n", prog, c.args[1], err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("read %s: %v", c.args[1], err))
 		}
 		o, err := c.client.SetOrganizationAvatar(context.Background(), c.args[0], data)
 		return c.finish(stdout, stderr, o, err, func() {
@@ -133,8 +132,7 @@ func runOrgsAvatar(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return code
 		}
 		if !yes {
-			_, _ = fmt.Fprintf(stderr, "%s: orgs avatar rm removes the avatar of %s; pass --yes to confirm\n", prog, c.args[0])
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("orgs avatar rm removes the avatar of %s; pass --yes to confirm", c.args[0]))
 		}
 		err := c.client.DeleteOrganizationAvatar(context.Background(), c.args[0])
 		return c.finish(stdout, stderr, map[string]bool{"removed": true}, err, func() {

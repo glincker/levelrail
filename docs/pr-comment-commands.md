@@ -83,7 +83,7 @@ curl -X PUT "$APP_API_URL/api/v1/apps/web/preview-settings" \
 </Tab>
 </Tabs>
 
-The webhook on the repository must also deliver the **Issue comments** event. Add it in the repository's webhook settings next to the push and pull request events. Levelrail does not change an existing webhook for you.
+The webhook on the repository must also deliver the **Issue comments** event. A GitHub webhook Levelrail creates includes it. For an older one, run the webhook repair on the app's git source (register webhook), which adds the missing events and keeps the ones you added. You can also tick it in the repository's webhook settings.
 
 - **GitLab:** a webhook Levelrail creates now includes comments. For an older one, open the project's **Settings**, **Webhooks**, edit the hook and turn on **Comments**.
 - **Gitea and Forgejo:** the pull request events Levelrail already subscribes to include comments on pull requests. For a hook you added by hand, turn on **Pull Request Comment**.

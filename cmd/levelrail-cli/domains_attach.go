@@ -17,10 +17,7 @@ func runDomainsAttach(prog string, args []string, stdout, stderr io.Writer, look
 	tunnel := fs.String("tunnel", "", "tunnel id for --target tunnel")
 	proxied := fs.Bool("proxied", false, "proxy the record through Cloudflare")
 	dry := fs.Bool("dry-run", false, "show the plan without changing anything")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains attach --app <name> [--target server_ip|tunnel|custom] [flags] <hostname>\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains attach --app <name> [--target server_ip|tunnel|custom] [flags] <hostname>\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -63,10 +60,7 @@ func runDomainsDetach(prog string, args []string, stdout, stderr io.Writer, look
 	removeDNS := fs.Bool("remove-dns", false, "also delete the DNS records Levelrail created for it")
 	force := fs.Bool("force", false, "with --remove-dns, also delete records Levelrail did not create (needs step-up)")
 	dry := fs.Bool("dry-run", false, "show the plan without changing anything")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains detach --app <name> [--remove-dns] [flags] <hostname>\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains detach --app <name> [--remove-dns] [flags] <hostname>\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -89,7 +83,11 @@ func printStepsResult(stdout, stderr io.Writer, of outputFlags, res apiclient.Do
 		if steps, ok := res["steps"].([]any); ok {
 			for _, s := range steps {
 				if m, ok := s.(map[string]any); ok {
-					_, _ = fmt.Fprintf(stdout, "  %v\t%v\t%v\n", m["id"], m["status"], m["detail"])
+					line := fmt.Sprintf("  %v\t%v", m["id"], m["status"])
+					if d := m["detail"]; d != nil {
+						line += fmt.Sprintf("\t%v", d)
+					}
+					_, _ = fmt.Fprintln(stdout, line)
 				}
 			}
 		}

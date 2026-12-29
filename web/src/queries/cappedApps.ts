@@ -4,6 +4,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 import { appKeys } from './apps'
 import { spendCapsQueryOptions } from './spendCap'
+import { readSignal } from '../lib/apiRequest'
 
 export interface CappedApp {
   app: string
@@ -26,8 +27,12 @@ async function send(url: string, what: string, init?: RequestInit) {
 export function useCappedApps() {
   return useQuery({
     queryKey: cappedKey,
-    queryFn: async (): Promise<CappedApp[]> => {
-      const res = await send('/api/v1/costs/capped-apps', 'Loading capped apps')
+    queryFn: async ({ signal }): Promise<CappedApp[]> => {
+      const res = await send(
+        '/api/v1/costs/capped-apps',
+        'Loading capped apps',
+        { signal: readSignal(signal) },
+      )
       const body: unknown = await res.json()
       return Array.isArray(body) ? (body as CappedApp[]) : []
     },

@@ -28,5 +28,25 @@
   },
   "count": "匹配数：{{total}}",
   "moreIds": "显示其余公告 ID：{{total}}",
-  "fewerIds": "收起"
+  "fewerIds": "收起",
+  "rebuild": {
+    "open": "重新构建受影响的应用：{{total}}",
+    "title": "重新构建受影响的应用",
+    "subtitle": "使用同一提交，在最新的基础镜像上构建。",
+    "checking": "检查中",
+    "ready": "可以重新构建",
+    "queued": "重新构建已排队，打开应用",
+    "running": "排队中",
+    "confirm": "立即重新构建：{{total}}",
+    "after": "较新的基础镜像不一定包含修复。重新构建后请再次搜索确认。",
+    "reasons": {
+      "no_update": "没有已知的更新基础镜像",
+      "no_builder": "未配置构建",
+      "no_git_source": "没有单一的 git 源，请改为重新部署",
+      "unsupported_source": "不是从其 git 源构建的，请改为重新部署",
+      "no_commit": "未记录提交，请改为重新部署",
+      "deploy_pending": "已有部署正在运行或排队",
+      "protected": "需要审批，请推送到分支"
+    }
+  }
 }

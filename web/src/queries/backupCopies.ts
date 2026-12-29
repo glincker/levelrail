@@ -7,6 +7,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { BackupCopy, BackupCopySettings } from '../types/backupCopy'
 import { topicPollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const backupCopyKeys = {
   all: ['backup-copies'] as const,
@@ -27,9 +28,11 @@ async function readJSON<T>(res: Response, what: string): Promise<T> {
 export function backupCopySettingsQueryOptions() {
   return queryOptions({
     queryKey: backupCopyKeys.settings(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<BackupCopySettings>(
-        await fetch('/api/v1/backups/copy-settings'),
+        await fetch('/api/v1/backups/copy-settings', {
+          signal: readSignal(signal),
+        }),
         'fetch backup copy settings',
       ),
   })
@@ -38,9 +41,9 @@ export function backupCopySettingsQueryOptions() {
 export function backupCopyListQueryOptions() {
   return queryOptions({
     queryKey: backupCopyKeys.list(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<BackupCopy[]>(
-        await fetch('/api/v1/backups/copies'),
+        await fetch('/api/v1/backups/copies', { signal: readSignal(signal) }),
         'fetch backup copies',
       ),
     refetchInterval: () => topicPollMs('steady', 'backups'),

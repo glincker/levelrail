@@ -9,7 +9,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { BackupHistoryRecord } from '../types/backupHistory'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const allBackupHistoryKeys = {
   all: ['backups'] as const,
@@ -27,29 +27,23 @@ export const ALL_BACKUP_HISTORY_PAGE_SIZE = 50
 // contract.
 export async function fetchAllBackupHistory(
   opts: { limit?: number; before?: string } = {},
+  signal?: AbortSignal,
 ): Promise<BackupHistoryRecord[]> {
   const params = new URLSearchParams()
   if (opts.limit) params.set('limit', String(opts.limit))
   if (opts.before) params.set('before', opts.before)
   const qs = params.toString()
-  const res = await fetch(`/api/v1/backups${qs ? `?${qs}` : ''}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch all backup history failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as BackupHistoryRecord[] | null
+  const body = await apiRequest<BackupHistoryRecord[] | null>(
+    `/api/v1/backups${qs ? `?${qs}` : ''}`,
+    { fallbackMessage: 'fetch all backup history failed', signal },
+  )
   return body ?? []
 }
 
 export function allBackupHistoryQueryOptions() {
   return queryOptions({
     queryKey: allBackupHistoryKeys.list(),
-    queryFn: () => fetchAllBackupHistory(),
+    queryFn: ({ signal }) => fetchAllBackupHistory(undefined, signal),
   })
 }
 

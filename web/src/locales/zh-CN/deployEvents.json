@@ -136,5 +136,27 @@
   "error": {
     "title": "无法加载此部署",
     "notFound": "此部署不存在,或你无权读取其应用。"
+  },
+  "timeSplit": {
+    "title": "工作与等待",
+    "work": "工作",
+    "wait": "等待",
+    "other": "未记录",
+    "largest": "最长等待:{{kind}}({{time}})",
+    "noWait": "没有任何等待。",
+    "budgetLabel": "时间预算(秒)",
+    "budgetSave": "保存预算",
+    "budgetHint": "设为 0 可关闭预算。如需接收通知，请添加“部署耗时变慢”告警规则。",
+    "over": "本次部署超出预算 {{over}}。",
+    "within": "本次部署在预算内。",
+    "saveError": "无法保存预算。",
+    "kinds": {
+      "queued": "排队等待",
+      "held": "等待审批",
+      "depends_on": "依赖项",
+      "readiness": "就绪检查",
+      "stability": "稳定性检查",
+      "drain": "排空旧容器"
+    }
   }
 }

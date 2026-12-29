@@ -70,17 +70,13 @@ func runNodesMaintenance(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("nodes maintenance %s: %w", verb, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		node := "<id>"
 		if len(pos) > 0 {
 			node = pos[0]
 		}
 		printNodeMaintenance(stdout, res, fmt.Sprintf("%s nodes maintenance add %s --for 2h", prog, node))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func buildMaintenanceRequest(startS, endS string, length time.Duration, reason string, weekly, drain bool, now time.Time) (apiclient.NodeMaintenanceRequest, error) {

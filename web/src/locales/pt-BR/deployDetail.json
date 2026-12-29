@@ -1,9 +1,22 @@
 {
+  "rollbackCompare": {
+    "failed": "Não foi possível comparar com essa implantação",
+    "retry": "Tentar novamente"
+  },
   "stepNav": {
     "label": "Outros deploys",
     "older": "Anterior: {{ref}}",
     "newer": "Seguinte: {{ref}}",
     "target": "Voltando para"
+  },
+  "imageSize": {
+    "grew": "A imagem cresceu de {{from}} para {{to}}",
+    "shrank": "A imagem diminuiu de {{from}} para {{to}}",
+    "same": "Tamanho da imagem inalterado em {{to}}",
+    "first": "Tamanho da imagem {{to}}, sem implantação bem-sucedida anterior para comparar",
+    "previousUnknown": "Tamanho da imagem {{to}}, tamanho anterior desconhecido",
+    "unknown": "Tamanho da imagem desconhecido",
+    "overLimit": "(acima do aviso de {{percent}}%)"
   },
   "receipt": {
     "button": "Recibo (JSON)",
@@ -596,5 +609,15 @@
     "badge": "Mantida",
     "hint": "A limpeza nunca remove esta versão nem a imagem dela, então é possível voltar para ela.",
     "error": "Não foi possível alterar se esta versão é mantida"
+  },
+  "restart": {
+    "resumed": {
+      "title": "Retomado após uma reinicialização",
+      "body": "O plano de controle reiniciou depois que este deploy fez a troca. O rollout foi retomado e você não precisa fazer nada."
+    },
+    "stopped": {
+      "title": "Não retomado após uma reinicialização",
+      "body": "O plano de controle reiniciou enquanto este deploy estava em execução. Algumas alterações podem já ter sido aplicadas. Tente novamente para fazer o deploy."
+    }
   }
 }

@@ -523,7 +523,10 @@ func (rt *Router) runScheduledRestart(ctx context.Context, st appRestartSchedule
 		regular = now.Add(floor)
 	}
 	regularStamp := regular.UTC().Format(time.RFC3339)
-	reason, err := rt.restartSkipReason(ctx, *svc, now, normalizeAction(s.Action))
+	reason, err := supersededReason(ctx, st, s, now)
+	if err == nil && reason == "" {
+		reason, err = rt.restartSkipReason(ctx, *svc, now, normalizeAction(s.Action))
+	}
 	if err != nil {
 		return false, rt.backOffRestartRow(ctx, st, s, now, regular, err)
 	}

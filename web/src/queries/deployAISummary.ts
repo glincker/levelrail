@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { postJson } from './deployControl'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DeployAISummaryText {
   deploy_id: string
@@ -38,8 +39,9 @@ function summaryUrl(deployId: string): string {
 /** Null when the control plane has no summarizer (501) or the deploy is gone (404). */
 async function fetchDeployAISummary(
   deployId: string,
+  signal?: AbortSignal,
 ): Promise<DeployAISummary | null> {
-  const res = await fetch(summaryUrl(deployId))
+  const res = await fetch(summaryUrl(deployId), { signal: readSignal(signal) })
   if (res.status === 404 || res.status === 501) return null
   if (!res.ok) {
     throw new ApiError(
@@ -53,7 +55,7 @@ async function fetchDeployAISummary(
 export function useDeployAISummary(deployId: string, enabled: boolean) {
   return useQuery({
     queryKey: deployAISummaryKeys.one(deployId),
-    queryFn: () => fetchDeployAISummary(deployId),
+    queryFn: ({ signal }) => fetchDeployAISummary(deployId, signal),
     enabled,
     staleTime: 30_000,
   })

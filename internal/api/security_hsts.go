@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
@@ -137,9 +136,8 @@ type hstsRequest struct {
 
 // handlePutHSTS turns HSTS on only after a fresh probe passes; turning it off is always allowed.
 func (rt *Router) handlePutHSTS(w http.ResponseWriter, r *http.Request) {
-	var req hstsRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[hstsRequest](w, r, 1<<10)
+	if !ok {
 		return
 	}
 	if req.Enabled {

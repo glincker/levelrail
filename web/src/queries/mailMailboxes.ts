@@ -2,7 +2,8 @@
 // Generated passwords are returned to the caller only: never cached, never persisted.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { EnvApiError } from './envProtection'
 
 export interface MailDomain {
@@ -104,28 +105,21 @@ async function send<T>(
 /** mailSend is the shared mail write helper; errors keep the step-up code. */
 export const mailSend = send
 
-async function read<T>(path: string): Promise<T> {
-  const res = await fetch(path)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `mail request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, { fallbackMessage: 'mail request failed', signal })
 }
 
 export const useMailDomains = (enabled = true) =>
   useQuery({
     queryKey: mailKeys.domains,
-    queryFn: () => read<MailDomain[]>('/api/v1/mail/domains'),
+    queryFn: ({ signal }) => read<MailDomain[]>('/api/v1/mail/domains', signal),
     enabled,
   })
 
 export const useMailboxes = (enabled = true) =>
   useQuery({
     queryKey: mailKeys.mailboxes,
-    queryFn: () => read<Mailbox[]>('/api/v1/mail/mailboxes'),
+    queryFn: ({ signal }) => read<Mailbox[]>('/api/v1/mail/mailboxes', signal),
     enabled,
   })
 
@@ -133,11 +127,11 @@ export const useMailboxes = (enabled = true) =>
 export const useMailAliases = (domains: string[]) =>
   useQuery({
     queryKey: [...mailKeys.aliases, domains],
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await Promise.all(
           domains.map((d) =>
-            read<MailAlias[]>(`/api/v1/mail/aliases?domain=${enc(d)}`),
+            read<MailAlias[]>(`/api/v1/mail/aliases?domain=${enc(d)}`, signal),
           ),
         )
       ).flat(),
@@ -148,7 +142,7 @@ export const useMailAliases = (domains: string[]) =>
 export const useMailQueue = (enabled = true) =>
   useQuery({
     queryKey: mailKeys.queue,
-    queryFn: () => read<MailQueue>('/api/v1/mail/queue'),
+    queryFn: ({ signal }) => read<MailQueue>('/api/v1/mail/queue', signal),
     enabled,
     retry: false,
   })

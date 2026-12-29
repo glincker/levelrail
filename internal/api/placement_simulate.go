@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/placement"
@@ -71,6 +72,9 @@ type failureSimulationResponse struct {
 	Lost  []string `json:"lost_node_ids"`
 	Count int      `json:"displaced"`
 	placement.Simulation
+	// ControlPlaneLost is true when Levelrail itself runs on a lost server.
+	ControlPlaneLost bool           `json:"control_plane_lost"`
+	Data             serverLossData `json:"data"`
 }
 
 // handleFailureSimulation handles GET /api/v1/nodes/failure-simulation: what
@@ -106,6 +110,15 @@ func (rt *Router) handleFailureSimulation(w http.ResponseWriter, r *http.Request
 	}
 	out.Simulation = core.FailNodes(r.Context(), cands, work, dead)
 	out.Count = len(out.Placed)
+	lost := make(map[string]bool, len(out.Lost))
+	for _, id := range out.Lost {
+		lost[id] = true
+		out.ControlPlaneLost = out.ControlPlaneLost || id == rt.homeNodeID("")
+	}
+	if out.Data, err = rt.serverLossData(r.Context(), lost, time.Now()); err != nil {
+		rt.internalError(w, "api: failure simulation: data failed", err)
+		return
+	}
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -119,15 +132,6 @@ func (rt *Router) displaceableWorkloads(r *http.Request) ([]placement.Workload, 
 	if err != nil {
 		return nil, err
 	}
-	home := func(id string) string {
-		if id == "" && rt.localNodeID == "" {
-			return controlHostID
-		}
-		if id == "" {
-			return rt.localNodeID
-		}
-		return id
-	}
 	mixed := rt.mixedFleet(ctx)
 	var out []placement.Workload
 	for _, s := range services {
@@ -135,7 +139,7 @@ func (rt *Router) displaceableWorkloads(r *http.Request) ([]placement.Workload, 
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, placement.Workload{Name: s.Name, NodeID: home(s.NodeID), Needs: serviceRequests(s.Resources, s.Replicas), Selector: sel,
+		out = append(out, placement.Workload{Name: s.Name, NodeID: rt.homeNodeID(s.NodeID), Needs: serviceRequests(s.Resources, s.Replicas), Selector: sel,
 			ImageArchs: rt.serviceImageArchs(ctx, s, mixed)})
 	}
 	for _, d := range databases {
@@ -143,9 +147,20 @@ func (rt *Router) displaceableWorkloads(r *http.Request) ([]placement.Workload, 
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, placement.Workload{Name: d.Name, NodeID: home(d.NodeID), Selector: sel})
+		out = append(out, placement.Workload{Name: d.Name, NodeID: rt.homeNodeID(d.NodeID), Selector: sel})
 	}
 	return out, nil
+}
+
+// homeNodeID maps an empty node id to the control plane host.
+func (rt *Router) homeNodeID(id string) string {
+	if id != "" {
+		return id
+	}
+	if rt.localNodeID != "" {
+		return rt.localNodeID
+	}
+	return controlHostID
 }
 
 func queryInt(raw string, def int) (int, error) {

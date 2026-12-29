@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Cause codes a typed diagnosis can carry.
@@ -71,6 +72,8 @@ type Cause struct {
 	Confidence  string
 	Evidence    []Signal
 	Fixes       []Fix
+	// Missing lists what could not be checked for this cause.
+	Missing []string
 }
 
 // Facts are structured observations about the app and its container that
@@ -83,6 +86,7 @@ type Facts struct {
 	HasExit     bool
 	ExitCode    int
 	OOMKilled   bool
+	ExitedAt    time.Time
 	// ForcedStop says the exit was a stop that was asked for and ended with a kill.
 	ForcedStop     bool
 	NodeArch       string
@@ -157,6 +161,11 @@ func Analyze(in Input) []Cause {
 		}
 	}
 	causes = append(causes, hostCauses(in)...)
+	return orderCauses(causes)
+}
+
+// orderCauses sorts by confidence, then rule order, and numbers the fixes across the slice.
+func orderCauses(causes []Cause) []Cause {
 	sort.SliceStable(causes, func(i, j int) bool {
 		return confidenceRank(causes[i].Confidence) > confidenceRank(causes[j].Confidence)
 	})

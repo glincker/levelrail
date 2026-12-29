@@ -102,9 +102,10 @@ export function DnsProvidersPage() {
       (filter === 'all' || z.provider === filter) &&
       z.name.toLowerCase().includes(q),
   )
+  const { refetch } = zonesQuery
   const refetchZones = useCallback(
-    async () => (await zonesQuery.refetch()).data?.zones,
-    [zonesQuery],
+    async () => (await refetch()).data?.zones,
+    [refetch],
   )
   const anyConnected = PROVIDER_IDS.some(
     (id) => states[id].status !== 'notConnected',

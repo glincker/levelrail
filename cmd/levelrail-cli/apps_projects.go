@@ -139,7 +139,7 @@ func runAppsProjectsCreate(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create project %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q created (id %s)\n", created.Name, created.ID)
 	})
 }
@@ -177,7 +177,7 @@ func runAppsProjectsList(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list projects: %w", err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, projects, func() { printProjectsTable(stdout, projects) })
+	return writeResult(stdout, stderr, of, projects, func() { printProjectsTable(stdout, projects) })
 }
 
 func printProjectsTable(out io.Writer, projects []projectResource) {
@@ -230,7 +230,7 @@ func runAppsProjectsGet(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get project %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		_, _ = fmt.Fprintf(stdout, "id:      %s\nname:    %s\norg_id:  %s\ncreated: %s\ndefault environment: %s\n", p.ID, p.Name, p.OrgID, p.CreatedAt, p.DefaultEnvironmentID)
 	})
 }
@@ -254,10 +254,7 @@ Flags:
 
 func runAppsProjectsRename(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps projects rename", "print the project as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps projects rename <id> <new-name> [flags]\n\nChanges the display name only; the id and every app inside stay as they are.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps projects rename <id> <new-name> [flags]\n\nChanges the display name only; the id and every app inside stay as they are.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -271,7 +268,7 @@ func runAppsProjectsRename(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rename project %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q renamed to %q\n", rest[0], p.Name)
 	})
 }
@@ -298,7 +295,7 @@ func runAppsProjectsDelete(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete project %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{}, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q deleted\n", id)
 	})
 }
@@ -343,7 +340,7 @@ func runAppsProjectsStop(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stop project %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printProjectLifecycleResult(stdout, id, "stopped", result) })
+	return writeResult(stdout, stderr, of, result, func() { printProjectLifecycleResult(stdout, id, "stopped", result) })
 }
 
 func appsProjectsStopUsage(prog string) string {
@@ -395,7 +392,7 @@ func runAppsProjectsRestart(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restart project %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q: %d app(s) restart requested\n", id, result.RestartedCount)
 		if len(result.Failed) > 0 {
 			_, _ = fmt.Fprintf(stdout, "failed to restart: %s\n", strings.Join(result.Failed, ", "))
@@ -449,7 +446,7 @@ func runAppsProjectsStart(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start project %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printProjectLifecycleResult(stdout, id, "started", result) })
+	return writeResult(stdout, stderr, of, result, func() { printProjectLifecycleResult(stdout, id, "started", result) })
 }
 
 func appsProjectsStartUsage(prog string) string {
@@ -518,7 +515,7 @@ func runAppsProjectsEnvGet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get env vars for project %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, vars, func() { printEnvVarsTable(stdout, vars) })
+	return writeResult(stdout, stderr, of, vars, func() { printEnvVarsTable(stdout, vars) })
 }
 
 func appsProjectsEnvGetUsage(prog string) string {
@@ -563,7 +560,7 @@ func runAppsProjectsEnvSet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set env vars for project %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q env vars replaced (%d set)\n", id, len(updated))
 	})
 }

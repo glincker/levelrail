@@ -156,11 +156,7 @@ func runBench(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		rep.StillServed = &served
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, rep, func() { printBenchHuman(stdout, rep) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rep, func() { printBenchHuman(stdout, rep) })
 }
 
 func postNoBody(ctx context.Context, c *http.Client, url string) error {

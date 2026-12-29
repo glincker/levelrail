@@ -14,13 +14,13 @@ import (
 	"net/http"
 	"net/url"
 	"path"
-	"regexp"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/iac"
@@ -44,7 +44,7 @@ const (
 	auditStackSettings = "stack.settings"
 )
 
-var stackEnvRe = regexp.MustCompile(`\$\{\{\s*env\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}`)
+var stackEnvRe = lazyre.New(`\$\{\{\s*env\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}`)
 
 // stackAfterLease is a test seam that runs once the lease is held, so a test
 // can force two applies to overlap. It is nil in production.
@@ -194,6 +194,8 @@ type stackRequest struct {
 	Attachments map[string]string `json:"attachments,omitempty"`
 	// ConfirmDestroy is the stack name typed to let a prune delete compose apps.
 	ConfirmDestroy string `json:"confirm_destroy,omitempty"`
+	// adoptNotes says which documents adopt left where they are.
+	adoptNotes []string
 }
 
 type stackLockResource struct {
@@ -744,8 +746,9 @@ func (rt *Router) handleStackPlan(w http.ResponseWriter, r *http.Request) {
 	if !ok || rt.refuseWeaken(w, r, req) {
 		return
 	}
+	rt.assignAdoptProject(r, &req)
 	name := r.PathValue("name")
-	resp := stackPlanResponse{Stack: name}
+	resp := stackPlanResponse{Stack: name, Warnings: slices.Clone(req.adoptNotes)}
 	var project string
 	prune := req.Prune
 	stack, err := ss.GetStackByName(r.Context(), name)
@@ -840,6 +843,7 @@ func (rt *Router) handleStackApply(w http.ResponseWriter, r *http.Request) {
 	if !ok || rt.refuseWeaken(w, r, req) {
 		return
 	}
+	rt.assignAdoptProject(r, &req)
 	checked := false
 	stack, err := ss.GetStackByName(r.Context(), r.PathValue("name"))
 	if errors.Is(err, store.ErrStackNotFound) {
@@ -857,7 +861,7 @@ func (rt *Router) handleStackApply(w http.ResponseWriter, r *http.Request) {
 		rt.writeStackError(w, "apply", err)
 		return
 	}
-	rt.runStack(w, r, ss, stackRun{stack: stack, req: req, action: auditStackApply, hashChecked: checked})
+	rt.runStack(w, r, ss, stackRun{stack: stack, req: req, action: auditStackApply, hashChecked: checked, warnings: slices.Clone(req.adoptNotes)})
 }
 
 // newRows records what one first apply created, so a late refusal removes only that.

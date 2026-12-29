@@ -91,11 +91,11 @@ export function useAwsSnapshots(id: string) {
   return useQuery({
     queryKey: key(id, 'ebs-snapshots'),
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ snapshots: AwsSnapshot[] | null }>(
           `${base(id)}/ebs/snapshots`,
-          { fallbackMessage: 'load snapshots failed' },
+          { fallbackMessage: 'load snapshots failed', signal },
         )
       ).snapshots ?? [],
   })
@@ -105,11 +105,11 @@ export function useAwsVolumes(id: string) {
   return useQuery({
     queryKey: key(id, 'ebs-volumes'),
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ volumes: AwsVolume[] | null }>(
           `${base(id)}/ebs/volumes`,
-          { fallbackMessage: 'load volumes failed' },
+          { fallbackMessage: 'load volumes failed', signal },
         )
       ).volumes ?? [],
   })
@@ -154,10 +154,10 @@ export function useAwsMetrics(
     queryKey: key(id, `metrics-${instanceId}-${names}-${String(hours)}`),
     enabled: instanceId !== '',
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AwsMetrics>(
         `${base(id)}/cloudwatch/metrics?instance_id=${enc(instanceId)}&names=${enc(names)}&hours=${String(hours)}`,
-        { fallbackMessage: 'load metrics failed' },
+        { fallbackMessage: 'load metrics failed', signal },
       ),
   })
 }
@@ -166,11 +166,11 @@ export function useAwsLogGroups(id: string, prefix: string, limit: number) {
   return useQuery({
     queryKey: key(id, `log-groups-${prefix}-${String(limit)}`),
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ groups: AwsLogGroup[] | null }>(
           `${base(id)}/cloudwatch/log-groups?prefix=${enc(prefix)}&limit=${String(limit)}`,
-          { fallbackMessage: 'load log groups failed' },
+          { fallbackMessage: 'load log groups failed', signal },
         )
       ).groups ?? [],
   })
@@ -184,13 +184,16 @@ export function useAwsLogEvents(
   limit: number,
 ) {
   return useQuery({
-    queryKey: key(id, `log-events-${group}-${filter}-${String(hours)}`),
+    queryKey: key(
+      id,
+      `log-events-${group}-${filter}-${String(hours)}-${String(limit)}`,
+    ),
     enabled: group !== '',
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AwsLogEvents>(
         `${base(id)}/cloudwatch/log-events?group=${enc(group)}&filter=${enc(filter)}&hours=${String(hours)}&limit=${String(limit)}`,
-        { fallbackMessage: 'load log events failed' },
+        { fallbackMessage: 'load log events failed', signal },
       ),
   })
 }
@@ -199,11 +202,11 @@ export function useAwsIdle(id: string) {
   return useQuery({
     queryKey: key(id, 'idle'),
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ suggestions: AwsIdleSuggestion[] | null }>(
           `${base(id)}/idle`,
-          { fallbackMessage: 'load idle suggestions failed' },
+          { fallbackMessage: 'load idle suggestions failed', signal },
         )
       ).suggestions ?? [],
   })

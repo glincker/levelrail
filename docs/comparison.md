@@ -1,6 +1,6 @@
 ---
 title: vs Coolify, Dokploy, CapRover, Dokku, and Kamal
-description: "Honest comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, what each is good at, and what ships without a paywall."
+description: "Comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, design differences and what ships without a paywall."
 "og:image": "https://docs.levelrail.com/public/og/comparison.png"
 "twitter:image": "https://docs.levelrail.com/public/og/comparison.png"
 "og:url": "https://docs.levelrail.com/comparison"
@@ -17,7 +17,6 @@ Levelrail is stable on a single server and ready to run your apps. This page sho
 ## How to read this page
 
 - Statements about other projects are limited to what their public documentation and repositories state. They can be out of date: these projects ship quickly. Check their own docs for current details.
-- Where something is uncertain, we say so.
 
 ## At a glance
 
@@ -34,15 +33,15 @@ Levelrail is stable on a single server and ready to run your apps. This page sho
 
 ## How each project works
 
-Coolify has a large catalog of one-click services and a polished dashboard, and it manages servers you already have over plain SSH with nothing to install beyond Docker.
+Coolify offers one-click services and a dashboard, and manages servers over SSH with Docker installed.
 
 Dokploy builds on Docker Swarm, so [multi-node](/multi-node) scheduling and rolling updates come from Swarm, with a dashboard on top.
 
 CapRover is a long-running, simple, Swarm-based platform with a one-click app store and a CLI.
 
-Dokku is the classic "Heroku on your own box": `git push` to deploy, buildpacks, a rich plugin ecosystem, and almost no idle footprint because there is no long-running control service. Coming from Dokku? See the [command map](/migration-reference-docker#dokku-command-map).
+Dokku is a "Heroku on your own box" tool: `git push` to deploy, buildpacks and plugins, with no long-running control service. Coming from Dokku? See the [command map](/migration-reference-docker#dokku-command-map).
 
-Kamal is deliberately minimal: no control plane, no database, no agent. It runs over SSH from your CI and pairs with `kamal-proxy` for zero-downtime cutover. There is no dashboard.
+Kamal is a command line tool: no control plane, no database, no agent. It runs over SSH from your CI and pairs with `kamal-proxy` for zero-downtime cutover. There is no dashboard.
 
 ## Where Levelrail differs
 

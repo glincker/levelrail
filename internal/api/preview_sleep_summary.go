@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/prpreview"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 type previewIdleResource struct {
@@ -37,6 +38,19 @@ func (rt *Router) handlePreviewIdleReport(w http.ResponseWriter, r *http.Request
 		Previews:         make([]previewIdleResource, 0, len(previews)),
 	}
 	now := time.Now().UTC()
+	// Only enabled rows are listed; a missing name is the disabled zero value, as a single read gives.
+	settings := map[string]store.AppSleep{}
+	sleepReadable := rt.appSleep != nil
+	if sleepReadable && len(previews) > 0 {
+		rows, err := rt.appSleep.ListAppSleep(ctx)
+		if err != nil {
+			rt.logger.Warn("api: preview idle report: read sleep failed", slog.String("error", err.Error()), slog.String("name", name))
+			sleepReadable = false
+		}
+		for _, row := range rows {
+			settings[row.ServiceName] = row
+		}
+	}
 	for _, p := range previews {
 		services, err := rt.previewServices(ctx, p.PreviewAppID)
 		if err != nil {
@@ -45,14 +59,10 @@ func (rt *Router) handlePreviewIdleReport(w http.ResponseWriter, r *http.Request
 		}
 		var states []prpreview.IdleService
 		for _, s := range services {
-			if isPreviewMail(s) || rt.appSleep == nil {
+			if isPreviewMail(s) || !sleepReadable {
 				continue
 			}
-			setting, err := rt.appSleep.GetAppSleep(ctx, s.Name)
-			if err != nil {
-				rt.logger.Warn("api: preview idle report: read sleep failed", slog.String("error", err.Error()), slog.String("service", s.Name))
-				continue
-			}
+			setting := settings[s.Name]
 			state := prpreview.IdleService{Sleeping: setting.Sleeping, IdleMinutes: setting.IdleMinutes}
 			if events := rt.sleepEvents(); events != nil {
 				if st, err := events.GetSleepStats(ctx, s.Name, now); err == nil {

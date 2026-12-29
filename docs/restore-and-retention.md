@@ -23,7 +23,7 @@ If the control plane restarts during a restore, the app stays stopped and nothin
 
 ### Restore to a new volume, app or node
 
-`POST /api/v1/apps/{name}/volumes/{volume}/restore-to` restores a volume backup into a new volume and never writes to an existing one. It takes an optional `target_app` (names the volume for that app so deploying it mounts the data), an optional `node_id`, and an optional `new_volume_name`. On the CLI:
+`POST /api/v1/apps/{name}/volumes/{volume}/restore-to` restores a volume backup into a new volume and never writes to an existing one. It takes an optional `target_app` (names the volume for that app so deploying it mounts the data), an optional `node_id`, and an optional `new_volume_name`. A chosen name must start with the owning app's volume prefix (`app-<app>-`) and must not fall under another app's longer prefix, such as `app-web-api-` when the owner is `web`. On the CLI:
 
 ```bash
 levelrail-cli backups volumes restore <app> <volume> --backup ID [--target-app APP] [--node NODE] [--new-volume NAME]

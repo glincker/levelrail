@@ -85,6 +85,7 @@ func runAppVolumeBackupsRestore(prog string, args []string, stdout, stderr io.Wr
 	fs.StringVar(&confirm, "confirm", "", "must exactly equal \"<app>/<volume>\" to skip the interactive confirmation prompt")
 	dryRun := fs.Bool("dry-run", false, "show what the restore would add, overwrite and delete, and send nothing")
 	acceptExcluded := fs.Bool("accept-excluded", false, "restore even though the backup left paths out, and lose the live files there")
+	waitP, timeoutP := opWaitFlags(fs, "restore")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appVolumeBackupsRestoreUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -128,6 +129,11 @@ func runAppVolumeBackupsRestore(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, backupNotFoundError(backupID))
 	}
 
+	waitLimit, err := opWaitLimit(waitP, timeoutP)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+
 	if err := resolveVolumeRestoreConfirmation(name, volume, confirm, stdin, stderr); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
@@ -144,13 +150,17 @@ func runAppVolumeBackupsRestore(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, started, func() {
-		_, _ = fmt.Fprintf(stdout, "restore %q of %s/%s from backup %q started; check \"%s app-volume-backups restores %s %s\" for status\n", started.ID, name, volume, backupID, prog, name, volume)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
+	if waitLimit > 0 {
+		return finishListedWait(stdout, stderr, jsonOut, of, "restore", started, waitLimit,
+			func(r apiclient.RestoreHistoryResource) listedAttempt { return listedAttempt{r.ID, r.Status, r.Error} },
+			func(ctx context.Context) ([]apiclient.RestoreHistoryResource, error) {
+				return client.ListVolumeRestores(ctx, name, volume)
+			})
 	}
-	return exitOK
+
+	return writeResult(stdout, stderr, of, started, func() {
+		_, _ = fmt.Fprintf(stdout, "restore %q of %s/%s from backup %q started; check \"%s app-volume-backups restores %s %s\" for status\n", started.ID, name, volume, backupID, prog, name, volume)
+	})
 }
 
 func appVolumeBackupsRestoreUsage(prog string) string {
@@ -170,6 +180,8 @@ Flags:
   --backup string          id of a previously succeeded backup to restore from (required)
   --dry-run                  compare the backup with the live files and list what would be added, overwritten and deleted, send no restore, exit 0
   --accept-excluded          restore a backup that left paths out, the live files in those paths are deleted and not brought back
+  --wait                     block until the restore finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout string           with --wait, give up and exit 6 after this long (default 5m)
   --confirm string        must exactly equal "<app>/<volume>" to skip the interactive prompt
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)

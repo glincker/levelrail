@@ -1,9 +1,7 @@
 package main
 
 import (
-	"bufio"
 	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -12,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
-	"golang.org/x/term"
 )
 
 func deleteUsage(prog string) string {
@@ -49,17 +46,9 @@ Flags:
 %[2]s`, prog, commonFlagsHelp)
 }
 
-// confirmYes asks on a terminal; without one the caller must pass --yes.
+// confirmYes is confirmAction for callers that already handled --yes.
 func confirmYes(stderr io.Writer, question string) error {
-	if f, ok := stdinSource.(*os.File); !ok || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
-		return errors.New("not a terminal: pass --yes to continue without confirmation")
-	}
-	_, _ = fmt.Fprintf(stderr, "%s [y/N] ", question)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
-	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
-		return errors.New("cancelled")
-	}
-	return nil
+	return confirmAction(stdinSource, stderr, strings.TrimSuffix(question, "?"), false, "--yes")
 }
 
 func runDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

@@ -214,3 +214,58 @@ describe('LogDrainCard removal', () => {
     })
   })
 })
+
+describe('LogDrainCard existing destinations', () => {
+  function stubDestinations(apps: string[]) {
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve(
+            input === '/api/v1/export/destinations' && !init?.method
+              ? [
+                  {
+                    id: 'd1',
+                    name: 'central',
+                    kind: 'logs_loki',
+                    enabled: true,
+                    apps,
+                  },
+                ]
+              : { id: 'x', fields: [] },
+          ),
+      } as unknown as Response),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <LogDrainCard app={{ name: 'web' } as unknown as AppDetail} />
+      </QueryClientProvider>,
+    )
+    return fetchMock
+  }
+
+  it('says when an empty app list already covers this app', async () => {
+    stubDestinations([])
+    expect(await screen.findByText('logDrain.sentTo')).toBeTruthy()
+    expect(
+      screen.queryByRole('button', { name: 'logDrain.sendThere' }),
+    ).toBeNull()
+  })
+
+  it('adds this app to a destination limited to others', async () => {
+    const fetchMock = stubDestinations(['api'])
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'logDrain.sendThere' }),
+    )
+    await waitFor(() => {
+      const patch = fetchMock.mock.calls.find(
+        ([, init]) => init?.method === 'PATCH',
+      )
+      expect(JSON.parse(patch?.[1]?.body as string)).toEqual({
+        apps: ['api', 'web'],
+      })
+    })
+  })
+})

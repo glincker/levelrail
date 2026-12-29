@@ -30,7 +30,7 @@ func TestParse_StartupAndTCPProbe(t *testing.T) {
 
 func TestParse_ProbeKindsCannotMix(t *testing.T) {
 	_, err := Parse(specWithService("    health:\n      startup: { tcp: true, path: /x }\n"))
-	if err == nil || !strings.Contains(err.Error(), "tcp probe cannot also set path or exec") {
+	if err == nil || !strings.Contains(err.Error(), "tcp probe cannot also set path, headers or exec") {
 		t.Fatalf("Parse() error = %v, want the tcp mix rejection", err)
 	}
 }

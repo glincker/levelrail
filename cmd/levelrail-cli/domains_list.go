@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"text/tabwriter"
 )
 
 func runDomainsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -25,11 +24,7 @@ func runDomainsList(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	domains = applyListOpts(domains, lo)
 
-	if err := renderResult(stdout, of.Format, of.Query, domains, func() { printDomainsTable(stdout, domains) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, domains, func() { printDomainsTable(stdout, domains) })
 }
 
 // printDomainsTable prints a compact, aligned table of domains, the
@@ -40,8 +35,7 @@ func printDomainsTable(out io.Writer, domains []domainResource) {
 		_, _ = fmt.Fprintln(out, emptyHint("domains", "domains --help"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "DOMAIN\tSERVICE\tSOURCE\tCERT\tURL")
+	table := statusTable{header: []string{"DOMAIN", "SERVICE", "SOURCE", "CERT", "URL"}, col: 3}
 	for _, d := range domains {
 		source, service := "configured", d.ServiceName
 		if d.Automatic {
@@ -60,9 +54,10 @@ func printDomainsTable(out io.Writer, domains []domainResource) {
 		if len(d.Issues) > 0 {
 			link = "(" + d.Issues[0].Severity + ": " + d.Issues[0].Message + ")"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.Domain, service, source, domainListCert(d), link)
+		cert := domainListCert(d)
+		table.add(domainCertMark(cert), d.Domain, service, source, cert, link)
 	}
-	_ = tw.Flush()
+	table.write(out)
 }
 
 func domainsListUsage(prog string) string {
@@ -80,6 +75,18 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+func domainCertMark(cert string) markState {
+	switch cert {
+	case "issued":
+		return markOK
+	case "failed", "expired":
+		return markFail
+	case "pending", "internal (untrusted)":
+		return markWarn
+	}
+	return markIdle
 }
 
 // domainListCert reports the certificate state the API exposes: failed

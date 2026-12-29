@@ -120,7 +120,7 @@ func (db *DB) GetAppIntegrationByKey(ctx context.Context, serviceName, integrati
 // serviceName, oldest first, the same creation-order convention
 // ListScheduledTasksForService already uses.
 func (db *DB) ListAppIntegrationsForService(ctx context.Context, serviceName string) ([]AppIntegration, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, service_name, integration_key, created_at, updated_at
 		FROM app_integrations
 		WHERE service_name = ?

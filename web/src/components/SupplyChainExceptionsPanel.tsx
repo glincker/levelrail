@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/toast'
 import { formatAbsolute } from '@/lib/dateFormat'
 import {
   useAddScanException,
+  useDownloadScanVex,
   useRemoveScanException,
   useScanExceptions,
 } from '../queries/supplyChainExceptions'
@@ -33,6 +34,7 @@ export function SupplyChainExceptionsPanel({ appName }: { appName: string }) {
   const list = useScanExceptions(appName, true)
   const add = useAddScanException(appName)
   const remove = useRemoveScanException(appName)
+  const vex = useDownloadScanVex(appName)
   const [vulnId, setVulnId] = useState('')
   const [owner, setOwner] = useState('')
   const [reason, setReason] = useState('')
@@ -95,6 +97,17 @@ export function SupplyChainExceptionsPanel({ appName }: { appName: string }) {
     })
   }
 
+  function downloadVex() {
+    vex.mutate(undefined, {
+      onError: (error) =>
+        toast.add({
+          title: t('exceptions.vexError'),
+          description: error.message,
+          type: 'error',
+        }),
+    })
+  }
+
   return (
     <section
       aria-labelledby="scan-exceptions-title"
@@ -149,6 +162,18 @@ export function SupplyChainExceptionsPanel({ appName }: { appName: string }) {
           ))}
         </ul>
       )}
+
+      {list.data && list.data.exceptions.length > 0 ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={vex.isPending}
+          onClick={downloadVex}
+        >
+          {t('exceptions.downloadVex')}
+        </Button>
+      ) : null}
 
       <form
         onSubmit={submit}

@@ -64,7 +64,7 @@ func forwardersResult(stdout, stderr io.Writer, inv policyInvocation, res apicli
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("forwarders for domain %q: %w", inv.domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() { printForwardersHuman(stdout, res) })
+	return writeResult(stdout, stderr, inv.of, res, func() { printForwardersHuman(stdout, res) })
 }
 
 func runForwardersShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

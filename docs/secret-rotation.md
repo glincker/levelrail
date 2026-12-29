@@ -57,7 +57,7 @@ levelrail-cli apps secrets rotation replace web JWT_SECRET --value-file ./new-se
 
 `due` lists policies across every app and needs the root ability.
 
-`rotation replace` writes a new value without restarting the app. Pass the value with `--value-file` (a path, or `-` for stdin), or leave it out to have one generated. The old value is kept as `<KEY>_PREVIOUS` for the grace window, and `--yes` is required. Redeploy the app to pick the new value up. Never pass the value as a command argument.
+`rotation replace` writes a new value and does not restart the app unless you pass `--apply`. Pass the value with `--value-file` (a path, or `-` for stdin), or leave it out to have one generated. The old value is kept as `<KEY>_PREVIOUS` for the grace window, and `--yes` is required. Without `--apply`, the command prints the one to run to pick the new value up. Never pass the value as a command argument.
 
 ## Replace a secret that leaked into the logs
 

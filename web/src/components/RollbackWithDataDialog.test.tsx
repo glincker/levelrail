@@ -143,6 +143,7 @@ describe('RollbackWithDataDialog', () => {
     expect(panel).toHaveTextContent('FLAG')
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining('/deploys/compare?from=dep_0'),
+      { signal: expect.any(AbortSignal) as AbortSignal },
     )
   })
 

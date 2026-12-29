@@ -63,6 +63,9 @@ func (c *Controller) FinishSpread(ctx context.Context) error {
 			c.promoteRelease(ctx, c.spreadDesired)
 		}
 	}
+	if len(errs) == 0 {
+		c.settleReleased(ctx)
+	}
 	return errors.Join(errs...)
 }
 

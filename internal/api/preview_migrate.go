@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploycontext"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretconn"
@@ -36,7 +36,7 @@ const (
 	previewMigratePoll      = 2 * time.Second
 )
 
-var previewImagePlaceholder = regexp.MustCompile(`\{(number|sha|short_sha|branch)\}`)
+var previewImagePlaceholder = lazyre.New(`\{(number|sha|short_sha|branch)\}`)
 
 // previewMigrateTimeout is the app's own bound, else the platform default.
 func previewMigrateTimeout(s store.PreviewAppSettings) time.Duration {

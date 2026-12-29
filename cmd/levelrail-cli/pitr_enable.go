@@ -44,12 +44,12 @@ func runPITREnable(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 
 	if baseCronSet && baseCron == "" {
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"status": "schedule cleared, PITR unchanged"}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"status": "schedule cleared, PITR unchanged"}, func() {
 			_, _ = fmt.Fprintf(stdout, "base backup schedule cleared, PITR unchanged for database %q\n", name)
 		})
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"status": "enabled"}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"status": "enabled"}, func() {
 		_, _ = fmt.Fprintf(stdout, "point-in-time restore enabled for database %q; take a base backup with \"%s pitr base-backups trigger %s --target ID\"\n", name, prog, name)
 	})
 }

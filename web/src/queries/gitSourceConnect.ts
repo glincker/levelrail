@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { GitSourceBuildType } from '../types/gitSource'
 
 export interface GitSourcePlanPreserved {
@@ -63,25 +64,18 @@ export async function fetchGitSourcePlan(
   branch: string,
   connectionId = '',
 ): Promise<GitSourcePlan> {
-  const res = await fetch(
+  return apiRequest<GitSourcePlan>(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/plan`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         repo_url: repoUrl,
         branch,
         ...(connectionId ? { connection_id: connectionId } : {}),
-      }),
+      },
+      fallbackMessage: 'plan git source failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `plan git source failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitSourcePlan
 }
 
 // Plan persists nothing, so it reruns freely as the picked repo or branch changes.

@@ -79,18 +79,20 @@ export const isDnsConflict = (e: unknown) => hasCode(e, 'conflict')
 export const isStale = (e: unknown) => hasCode(e, 'stale')
 export const isDnsUnavailable = isCfUnavailable
 
+export const dnsRecordsQueryOptions = (zone: string) => ({
+  ...cfCache('slow'),
+  queryKey: dnsKey(zone),
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    cfRequest<{ items: DnsRecord[] }>(base(zone), {
+      signal,
+      fallbackMessage: 'Could not load DNS records',
+    }),
+  enabled: zone !== '',
+  retry: false,
+})
+
 export function useDnsRecords(zone: string) {
-  return useQuery({
-    ...cfCache('slow'),
-    queryKey: dnsKey(zone),
-    queryFn: ({ signal }) =>
-      cfRequest<{ items: DnsRecord[] }>(base(zone), {
-        signal,
-        fallbackMessage: 'Could not load DNS records',
-      }),
-    enabled: zone !== '',
-    retry: false,
-  })
+  return useQuery(dnsRecordsQueryOptions(zone))
 }
 
 export interface DnsWriteVars {

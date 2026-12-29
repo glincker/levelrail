@@ -31,11 +31,7 @@ func runVolumesOrphanedCleanup(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cleanup orphaned volumes: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printCleanupOrphanedVolumesHuman(stdout, result) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, result, func() { printCleanupOrphanedVolumesHuman(stdout, result) })
 }
 
 func printCleanupOrphanedVolumesHuman(out io.Writer, r cleanupOrphanedVolumesResult) {

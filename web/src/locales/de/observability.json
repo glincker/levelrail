@@ -495,7 +495,16 @@
     "save": "Ziel speichern",
     "lastError": "Letzter Abruf fehlgeschlagen: {{error}}",
     "invalidPort": "Geben Sie einen Port von 1 bis 65535 ein.",
-    "invalidPath": "Verwenden Sie einen einfachen Pfad wie /metrics."
+    "invalidPath": "Verwenden Sie einen einfachen Pfad wie /metrics.",
+    "find": "Metriken suchen",
+    "finding": "Suche läuft...",
+    "found": "Metriken auf Port {{port}} unter {{path}} gefunden und gespeichert.",
+    "notRunning": "Die App läuft nicht.",
+    "noPorts": "Kein Port zum Prüfen vorhanden.",
+    "notFound": "Kein Metrik-Endpunkt auf diesen Ports: {{ports}}.",
+    "replaceTitle": "Scrape-Ziel ersetzen?",
+    "replaceBody": "Ein gefundener Endpunkt überschreibt den aktuellen Port und Pfad.",
+    "replaceConfirm": "Ziel ersetzen"
   },
   "replicas": {
     "title": "Pro Replikat",
@@ -505,6 +514,8 @@
     "memory": "Arbeitsspeicher"
   },
   "accessSearch": {
+    "downloadCsv": "CSV herunterladen",
+    "downloadNdjson": "NDJSON herunterladen",
     "formLabel": "Anfragefilter",
     "status": "Status",
     "anyStatus": "Beliebiger Status",
@@ -522,6 +533,7 @@
     "colTime": "Zeit",
     "colStatus": "Status",
     "colMethod": "Methode",
+    "colApp": "App",
     "colPath": "Host und Pfad",
     "colDuration": "ms",
     "truncated": "Die Suche hat ihr Scanlimit erreicht. Grenzen Sie die Filter für ein vollständiges Ergebnis ein.",

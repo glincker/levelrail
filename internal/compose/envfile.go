@@ -175,7 +175,12 @@ func parseDotenv(body string) (map[string]string, error) {
 		if !ok || key == "" || strings.ContainsAny(key, " \t") {
 			return nil, fmt.Errorf("line %d: expected KEY=VALUE", i+1)
 		}
-		parsed, err := parseDotenvValue(strings.TrimSpace(val))
+		trimmed := strings.TrimSpace(val)
+		// "KEY= # note" is an empty value; "KEY=#x" stays literal.
+		if strings.HasPrefix(trimmed, "#") && (val[0] == ' ' || val[0] == '\t') {
+			trimmed = ""
+		}
+		parsed, err := parseDotenvValue(trimmed)
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", i+1, err)
 		}

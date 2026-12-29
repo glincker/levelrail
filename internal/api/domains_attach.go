@@ -83,7 +83,7 @@ func (rt *Router) requireAppWrite(w http.ResponseWriter, r *http.Request, app st
 		rt.internalError(w, "api: domains: resolve caller", err)
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), pt, pid)
+	policies, err := rt.principalPolicies(r.Context(), pt, pid)
 	if err != nil {
 		rt.internalError(w, "api: domains: policy lookup", err)
 		return false

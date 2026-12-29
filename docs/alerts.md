@@ -131,6 +131,10 @@ Four rules watch every managed database from metrics Levelrail already collects.
 
 A rule stays firing until the value is clearly back inside its limit, so a reading on the line does not flap. A database with no fresh statistics never starts one of these alerts, and a firing connections, cache or long query alert stays open while a recently sampled database (within 24 hours) has gone silent. Databases on remote nodes and non-Postgres engines are not sampled for these figures. Only counts are stored, never query text. Read the latest figures with `levelrail-cli databases health <name>` or `GET /api/v1/databases/{name}/health-figures`. A replication lag rule is not included because that figure is not collected yet. The Doctor page shows one `database_alerts` row listing every database breaching a rule right now.
 
+## Pull request previews
+
+The default rules and the weekly digest leave out pull request previews and their throwaway databases, so a broken branch does not alert the team. A rule you make for one preview still fires, and branch deploys are alerted like any app. If the preview lookup fails, previews are alerted on as before. The weekly digest still counts previews in cost. To include them everywhere, turn on the `alerts.include_previews` runtime setting.
+
 ## Weekly digest
 
 One plain text mail a week with apps, deploys, restarts, certificates, backups and disk use. It is off by default. Turn it on with the `alerts.digest_schedule` runtime setting (for example `mon@08`, UTC) or `levelrail-cli alerts digest schedule mon@08`. It is sent to the admin only when email is configured. See it first with `levelrail-cli alerts digest preview`.

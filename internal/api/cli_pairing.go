@@ -210,6 +210,7 @@ func (rt *Router) handleRedeemCLIPairing(w http.ResponseWriter, r *http.Request)
 		rt.refuseCLIPairing(w, r, "malformed")
 		return
 	}
+	defer rt.holdRedeem()()
 	ctx := r.Context()
 	now := time.Now()
 	rec, err := ps.GetMobilePairingCodeByLookup(ctx, cliPairingLookup(code), now, cliPairingMaxTries)
@@ -234,6 +235,11 @@ func (rt *Router) handleRedeemCLIPairing(w http.ResponseWriter, r *http.Request)
 	}
 	user, err := rt.auth.GetUserByID(ctx, rec.OwnerUserID)
 	if err != nil {
+		rt.refuseCLIPairing(w, r, rec.ID)
+		return
+	}
+	// A code shown before the reset must not hand out a token past the forced change.
+	if user.PasswordChangeDue || rt.accountDisabled(ctx, user.ID) {
 		rt.refuseCLIPairing(w, r, rec.ID)
 		return
 	}

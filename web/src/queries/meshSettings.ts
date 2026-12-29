@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { networkTopologyKeys } from './networkTopology'
 
 export type MeshCheckStatus = 'pass' | 'warn' | 'fail'
@@ -37,21 +37,17 @@ export const meshSettingsKeys = {
   all: ['mesh-settings'] as const,
 }
 
-async function fetchMeshSettings(): Promise<MeshSettings> {
-  const res = await fetch('/api/v1/mesh/settings')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch mesh settings failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as MeshSettings
+async function fetchMeshSettings(signal?: AbortSignal): Promise<MeshSettings> {
+  return apiRequest<MeshSettings>('/api/v1/mesh/settings', {
+    fallbackMessage: 'fetch mesh settings failed',
+    signal,
+  })
 }
 
 export function meshSettingsQueryOptions() {
   return queryOptions({
     queryKey: meshSettingsKeys.all,
-    queryFn: fetchMeshSettings,
+    queryFn: ({ signal }) => fetchMeshSettings(signal),
     staleTime: 10_000,
   })
 }
@@ -69,18 +65,11 @@ interface UpdateMeshSettingsInput {
 async function updateMeshSettings(
   input: UpdateMeshSettingsInput,
 ): Promise<MeshSettings> {
-  const res = await fetch('/api/v1/mesh/settings', {
+  return apiRequest<MeshSettings>('/api/v1/mesh/settings', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: input,
+    fallbackMessage: 'update mesh settings failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `update mesh settings failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as MeshSettings
 }
 
 export function useUpdateMeshSettings() {

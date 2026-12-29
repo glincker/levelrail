@@ -67,3 +67,15 @@ func TestRootHandler_GitProviderAppSecretsWired(t *testing.T) {
 		})
 	}
 }
+
+func TestComposeMuxSendsOFREPToTheAPI(t *testing.T) {
+	answer := func(code int) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(code) })
+	}
+	mux := composeMux(answer(http.StatusTeapot), nil, answer(http.StatusOK))
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/ofrep/v1/evaluate/flags/a", nil))
+	if rec.Code != http.StatusTeapot {
+		t.Fatalf("status = %d, want the API handler", rec.Code)
+	}
+}

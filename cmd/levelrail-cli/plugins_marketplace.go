@@ -109,7 +109,7 @@ func runMarketplaceSearch(prog string, args []string, stdout, stderr io.Writer, 
 		}
 	}
 	result := apiclient.MarketplaceCatalog{Entries: hits, Sources: cat.Sources}
-	return writeScheduledTaskResult(stdout, stderr, r.of, result, func() {
+	return writeResult(stdout, stderr, r.of, result, func() {
 		printMarketplaceSources(stderr, cat.Sources, true)
 		if len(hits) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no plugins match")
@@ -213,7 +213,7 @@ func runMarketplaceInfo(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return r.fail(stdout, stderr, "marketplace info", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, pv, func() { printMarketplacePreview(stdout, pv) })
+	return writeResult(stdout, stderr, r.of, pv, func() { printMarketplacePreview(stdout, pv) })
 }
 
 type installFlags struct {
@@ -408,7 +408,7 @@ func runMarketplaceInstall(prog string, args []string, stdout, stderr io.Writer,
 	if out.failed() {
 		return reportFailedOutcome(stdout, stderr, r.jsonOut, out)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, out, func() { printMarketplaceOutcome(stdout, out) })
+	return writeResult(stdout, stderr, r.of, out, func() { printMarketplaceOutcome(stdout, out) })
 }
 
 // updateOne reviews and updates a single plugin. With all set, anything that asks
@@ -502,7 +502,7 @@ func runMarketplaceUpdate(prog string, args []string, stdout, stderr io.Writer, 
 			break
 		}
 	}
-	rc := writeScheduledTaskResult(stdout, stderr, r.of, results, func() {
+	rc := writeResult(stdout, stderr, r.of, results, func() {
 		if len(results) == 0 {
 			_, _ = fmt.Fprintln(stdout, "nothing to update")
 		}
@@ -557,7 +557,7 @@ func runMarketplaceRefresh(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return r.fail(stdout, stderr, "marketplace refresh", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, cat, func() { printMarketplaceSourceTable(stdout, cat.Sources) })
+	return writeResult(stdout, stderr, r.of, cat, func() { printMarketplaceSourceTable(stdout, cat.Sources) })
 }
 
 func printMarketplaceSourceTable(out io.Writer, sources []apiclient.MarketplaceSource) {
@@ -585,7 +585,7 @@ func runMarketplaceSources(prog string, args []string, stdout, stderr io.Writer,
 		if err != nil {
 			return r.fail(stdout, stderr, "marketplace sources", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, r.of, cat.Sources, func() { printMarketplaceSourceTable(stdout, cat.Sources) })
+		return writeResult(stdout, stderr, r.of, cat.Sources, func() { printMarketplaceSourceTable(stdout, cat.Sources) })
 	case "add":
 		var name, url, key *string
 		r, code, ok := newMarketplaceRun(prog, "sources add", rest, stderr, lookupEnv, func(fs *flag.FlagSet) {
@@ -604,7 +604,7 @@ func runMarketplaceSources(prog string, args []string, stdout, stderr io.Writer,
 		if err != nil {
 			return r.fail(stdout, stderr, "add marketplace source", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, r.of, s, func() {
+		return writeResult(stdout, stderr, r.of, s, func() {
 			_, _ = fmt.Fprintf(stdout, "added source %s (%s), root key %s\n", s.Name, s.ID, s.RootKeyID)
 		})
 	case "remove":
@@ -619,7 +619,7 @@ func runMarketplaceSources(prog string, args []string, stdout, stderr io.Writer,
 		if err := r.client.RemoveMarketplaceSource(context.Background(), id); err != nil {
 			return r.fail(stdout, stderr, "remove marketplace source", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, r.of, map[string]string{"id": id, "status": "removed"}, func() {
+		return writeResult(stdout, stderr, r.of, map[string]string{"id": id, "status": "removed"}, func() {
 			_, _ = fmt.Fprintf(stdout, "source %s removed\n", id)
 		})
 	default:

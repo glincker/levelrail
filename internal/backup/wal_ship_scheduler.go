@@ -16,6 +16,8 @@ type WALShipStatus struct {
 	LastAttemptAt time.Time
 	LastSuccessAt time.Time
 	LastError     string
+	// FailingSince is when the current run of failed passes began, zero after a success.
+	FailingSince time.Time
 	// Shipped counts segments uploaded since the control plane started.
 	Shipped  int
 	TargetID string
@@ -151,9 +153,13 @@ func (s *WALShipScheduler) ship(ctx context.Context, d store.DesiredDatabase, ta
 		st.TargetID = targetID
 		if err != nil {
 			st.LastError = err.Error()
+			if st.FailingSince.IsZero() {
+				st.FailingSince = now
+			}
 			return
 		}
 		st.LastError = ""
+		st.FailingSince = time.Time{}
 		st.LastSuccessAt = now
 		st.Shipped += n
 	})

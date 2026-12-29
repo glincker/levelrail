@@ -59,6 +59,7 @@
     "container_not_running": "Container läuft nicht",
     "skipped_concurrency": "Übersprungen, vorherige Ausführung läuft noch",
     "skipped_freeze": "Übersprungen, Deploy-Freeze aktiv",
+    "skipped_stopped": "Übersprungen, App ist gestoppt",
     "replaced": "Durch neuere Ausführung ersetzt",
     "missed": "Geplanter Zeitpunkt verpasst",
     "interrupted": "Durch Neustart unterbrochen"
@@ -287,6 +288,11 @@
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
     "rerunSubmit": "Re-run",
+    "rerunEnv": "Variablen für diesen Lauf",
+    "rerunEnvName": "Name",
+    "rerunEnvValue": "Wert",
+    "rerunEnvAdd": "Variable hinzufügen",
+    "rerunEnvRemove": "Entfernen",
     "jobFilter": "Job",
     "allJobs": "Alle Jobs",
     "older": "Ältere Ausführungen anzeigen",
@@ -340,6 +346,14 @@
       "keepRuns_other": "Behält {{count}} Ausführungen",
       "keepDays_one": "Behält {{count}} Tag",
       "keepDays_other": "Behält {{count}} Tage"
+    },
+    "alertRule": {
+      "missing": "Für diese App sendet noch keine Alarmregel Job-Fehler.",
+      "create": "Alarm erstellen",
+      "channel": "Benachrichtigungskanal",
+      "addChannel": "Benachrichtigungskanal hinzufügen",
+      "name": "Job schlägt fehl",
+      "created": "Alarm erstellt"
     }
   },
   "spark": {
@@ -423,5 +437,6 @@
   "dots": {
     "label": "Letzte Läufe von {{name}}",
     "run": "{{status}}, {{time}}. Log ansehen"
-  }
+  },
+  "commandWithheld": "Befehl ausgeblendet: du brauchst Zugriff auf vertrauliche Werte"
 }

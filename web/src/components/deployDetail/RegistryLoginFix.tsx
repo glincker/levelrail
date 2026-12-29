@@ -22,6 +22,7 @@ const PULL_CODES = new Set([
   'registry_auth_failed',
   'image_pull_failed',
   'registry-auth',
+  'registry_rate_limited',
 ])
 
 function loginHost(stored: string): string {

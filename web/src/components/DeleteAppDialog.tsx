@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import { appDetailQueryOptions, useDeleteApp } from '../queries/apps'
 import { useBackupCoverage } from '../queries/backupCoverage'
 import { useAppRemovalPlan, type CleanupKind } from '../queries/removalPlan'
+import { AppDependentsNote } from './apps/AppDependentsNote'
 import { RemovalPlan } from './apps/RemovalPlan'
 import { toastLeftovers } from './apps/removalToast'
 import { DeleteBackupPanel } from './backups/DeleteBackupPanel'
@@ -54,8 +55,15 @@ export function DeleteAppDialog({
     })),
     open,
   )
+  const hasCopy =
+    backup.status === 'succeeded' ||
+    (coverage.data?.resources ?? []).some(
+      (row) =>
+        row.kind === 'volume' && row.app_name === name && row.backup_count > 0,
+    )
   // Backups are kept by retention days unless the owner also deletes the data.
-  const retention = deleteData ? 0 : (coverage.data?.defaults.retain_days ?? 0)
+  const retention =
+    deleteData || !hasCopy ? 0 : (coverage.data?.defaults.retain_days ?? 0)
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -91,7 +99,7 @@ export function DeleteAppDialog({
         impact={{
           volumes: deleteData ? volumes : 0,
           domains: detail.data?.domains?.length ?? 0,
-          backupRetentionDays: volumes > 0 ? retention : 0,
+          backupRetentionDays: retention,
         }}
         confirmLabel={t('deleteApp.confirm', { name })}
         pendingLabel={t('deleteApp.deleting')}
@@ -127,6 +135,7 @@ export function DeleteAppDialog({
           )
         }}
       >
+        <AppDependentsNote name={name} open={open} />
         <DeleteDataOption
           kind="app"
           checked={deleteData}

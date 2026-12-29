@@ -146,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 275 not checked** of 754 templates.
+Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 275 not checked** of 757 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -254,6 +254,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 275 not checked** of 
 | `crowdsec` | not checked | - |
 | `cryptgeon` | yes | linux/amd64, linux/arm64 |
 | `cyberchef` | amd64 only | linux/amd64 |
+| `dagster` | yes | linux/amd64, linux/arm64 |
 | `dagu` | not checked | - |
 | `dashdot` | not checked | - |
 | `dashy` | yes | linux/amd64, linux/arm64 |
@@ -440,7 +441,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 275 not checked** of 
 | `keila` | not checked | - |
 | `kellnr` | not checked | - |
 | `kener` | not checked | - |
-| `kestra` | not checked | - |
+| `kestra` | yes | linux/amd64, linux/arm64 |
 | `ketesa` | not checked | - |
 | `keycloak` | yes | linux/amd64, linux/arm64 |
 | `keycloak-postgres` | yes | linux/amd64, linux/arm64 |
@@ -456,6 +457,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 275 not checked** of 
 | `kubo` | yes | linux/amd64, linux/arm64 |
 | `kutt` | yes | linux/amd64, linux/arm64 |
 | `label-studio` | yes | linux/amd64, linux/arm64 |
+| `lakekeeper` | yes | linux/amd64, linux/arm64 |
 | `langflow` | yes | linux/amd64, linux/arm64 |
 | `langfuse` | yes | linux/amd64, linux/arm64 |
 | `languagetool` | yes | linux/amd64, linux/arm64 |
@@ -850,6 +852,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 275 not checked** of 
 | `upsnap` | not checked | - |
 | `uptime-kuma` | not checked | - |
 | `valkey` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
+| `vane` | not checked | - |
 | `vault` | yes | linux/386, linux/amd64, linux/arm64 |
 | `vaultwarden` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `vector` | not checked | - |

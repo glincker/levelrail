@@ -6,14 +6,18 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/cloudflareips"
 	"github.com/glincker/levelrail/internal/dnsinspect"
 	"github.com/glincker/levelrail/internal/domaindoctor"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/tlsowner"
 	"github.com/glincker/levelrail/kit/netguard"
 )
 
@@ -357,6 +361,11 @@ func (rt *Router) runDomainCheckAgainst(ctx context.Context, domain, expectedHos
 	resp.ExpectedIPv4, resp.ExpectedIPv6 = splitByFamily(expected)
 
 	switch {
+	case result.resolved && rt.servedByTunnel(ctx, domain, result.resolvedHosts):
+		// A tunnel name points at Cloudflare on purpose, so the server address is not the target.
+		resp.Status, resp.Verdict = domainCheckStatusConnected, domaindoctor.VerdictReady
+		rt.domainChecks.waited(domain, false, time.Now())
+		return resp
 	case result.resolved && hostsOverlap(result.resolvedHosts, expected):
 		resp.Status = domainCheckStatusConnected
 		rt.domainChecks.waited(domain, false, time.Now())
@@ -396,6 +405,18 @@ func (rt *Router) runDomainCheckAgainst(ctx context.Context, domain, expectedHos
 	rt.applyDNSVerdict(ctx, &resp, domain, expected, result)
 	rt.flagStaleIPv6(ctx, &resp, expected)
 	return resp
+}
+
+// servedByTunnel is true when a tunnel owns the name and it resolves to Cloudflare's edge.
+func (rt *Router) servedByTunnel(ctx context.Context, domain string, resolved []string) bool {
+	if rt.tlsSnapshot(ctx).Owner(domain) != tlsowner.Tunnel {
+		return false
+	}
+	edge := cloudflareips.Default()
+	return slices.ContainsFunc(resolved, func(h string) bool {
+		ip, err := netip.ParseAddr(h)
+		return err == nil && edge.Contains(ip)
+	})
 }
 
 // AbilityRead: reads live DNS state and performs no write.

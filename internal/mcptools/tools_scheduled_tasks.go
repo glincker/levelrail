@@ -9,13 +9,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// registerScheduledTaskTools registers only the read side of scheduled
-// tasks: an app's cron-driven commands, and each one's most recent run
-// outcome. Creating, editing, deleting, or running one now stays a
-// human-in-the-loop action in the CLI/dashboard, matching feature
-// flags' own read-only MCP surface (tools_flags.go) for the same
-// reason: "run now" has a real, immediate side effect inside a live
-// container.
+// registerScheduledTaskTools registers task reads and "run now". Deleting stays
+// in the CLI and dashboard; running is confirm-gated.
 func registerScheduledTaskTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_scheduled_tasks",
@@ -49,6 +44,24 @@ func registerScheduledTaskTools(server *mcp.Server, client *apiclient.Client) {
 		}
 		return nil, out, nil
 	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "run_scheduled_task",
+		Description: "Run a scheduled task now; poll get_scheduled_task for the result.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in runScheduledTaskInput) (*mcp.CallToolResult, apiclient.ScheduledTaskResource, error) {
+		task, err := client.RunScheduledTask(ctx, in.Name, in.ID)
+		if err != nil {
+			return nil, apiclient.ScheduledTaskResource{}, fmt.Errorf("run scheduled task %q for app %q: %w", in.ID, in.Name, err)
+		}
+		// Output of an earlier run can print secrets.
+		task.LastRunOutput = ""
+		return nil, task, nil
+	})
+}
+
+type runScheduledTaskInput struct {
+	Name string `json:"name" jsonschema:"the app's name that owns the task"`
+	ID   string `json:"id"`
 }
 
 // maxTaskRuns bounds one history answer so it cannot flood the agent's context.

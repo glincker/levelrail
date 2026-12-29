@@ -1,0 +1,9 @@
+{
+  "loading": "Liste der zu entfernenden Elemente wird erstellt...",
+  "failed": "Die Liste konnte nicht erstellt werden, daher wird nichts bereinigt: {{error}}",
+  "containers": "Container",
+  "images": "Images",
+  "volumes": "Volumes",
+  "none": "Keine",
+  "buildCache": "Ungenutzter Build-Cache: {{size}} (alle Builds auf dem Server, nicht nur die von Levelrail)"
+}

@@ -23,6 +23,7 @@ import {
   type ExistingVolumeInfo,
   readErrorMessage,
 } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
 import { summarizeDatabaseStatus } from '../lib/databaseStatus'
@@ -41,6 +42,15 @@ export const databaseKeys = {
 // Narrow invalidation helpers so mutations share one key shape.
 function invalidateDatabaseList(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: databaseKeys.list() })
+}
+
+// Same shape as invalidateOneApp in apps.ts.
+export function invalidateOneDatabase(queryClient: QueryClient, name?: string) {
+  return queryClient.invalidateQueries({
+    queryKey: databaseKeys.all,
+    predicate: ({ queryKey }) =>
+      queryKey[1] !== 'detail' || queryKey[2] === name,
+  })
 }
 
 // Stopped and asleep databases stay as they are until someone acts.
@@ -66,20 +76,17 @@ function databasePollMs(
 export async function fetchDatabases(
   environment = '',
   project = '',
+  signal?: AbortSignal,
 ): Promise<DatabaseListEntry[]> {
   const qs = new URLSearchParams()
   if (environment) qs.set('environment', environment)
   if (project) qs.set('project', project)
-  const res = await fetch(
-    qs.size ? `/api/v1/databases?${qs.toString()}` : '/api/v1/databases',
+  return (
+    (await apiRequest<DatabaseListEntry[] | null>(
+      qs.size ? `/api/v1/databases?${qs.toString()}` : '/api/v1/databases',
+      { fallbackMessage: 'fetch databases failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch databases failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as DatabaseListEntry[] | null) ?? []
 }
 
 // Shared options object between the route loader's
@@ -90,7 +97,7 @@ export function databaseListQueryOptions() {
   const project = getProjectScope()
   return queryOptions({
     queryKey: databaseKeys.list(environment, project),
-    queryFn: () => fetchDatabases(environment, project),
+    queryFn: ({ signal }) => fetchDatabases(environment, project, signal),
     refetchInterval: (query) =>
       databasePollMs((query.state.data ?? []).map((d) => d.status)),
   })
@@ -110,8 +117,13 @@ export function useDatabases(enabled = true) {
 // Fetches a single database resource for the detail route, GET
 // /api/v1/databases/{name} (internal/api/databases.go's
 // handleGetDatabase).
-export async function fetchDatabase(name: string): Promise<DatabaseResource> {
-  const res = await fetch(`/api/v1/databases/${encodeURIComponent(name)}`)
+export async function fetchDatabase(
+  name: string,
+  signal?: AbortSignal,
+): Promise<DatabaseResource> {
+  const res = await fetch(`/api/v1/databases/${encodeURIComponent(name)}`, {
+    signal: readSignal(signal),
+  })
   if (res.status === 404) {
     throw new ApiError(404, `database not found: ${name}`)
   }
@@ -127,7 +139,7 @@ export async function fetchDatabase(name: string): Promise<DatabaseResource> {
 export function databaseDetailQueryOptions(name: string) {
   return queryOptions({
     queryKey: databaseKeys.detail(name),
-    queryFn: () => fetchDatabase(name),
+    queryFn: ({ signal }) => fetchDatabase(name, signal),
   })
 }
 
@@ -147,27 +159,19 @@ export function useDatabase(name: string) {
 // the backend.
 export async function fetchDatabaseStatus(
   name: string,
+  signal?: AbortSignal,
 ): Promise<ReconcileCondition[]> {
-  const res = await fetch(
+  const body = await apiRequest<ReconcileCondition[] | null>(
     `/api/v1/databases/${encodeURIComponent(name)}/status`,
+    { fallbackMessage: 'fetch database status failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch database status failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as ReconcileCondition[] | null
   return body ?? []
 }
 
 export function databaseStatusQueryOptions(name: string) {
   return queryOptions({
     queryKey: databaseKeys.status(name),
-    queryFn: () => fetchDatabaseStatus(name),
+    queryFn: ({ signal }) => fetchDatabaseStatus(name, signal),
     refetchInterval: (query) =>
       query.state.data
         ? databasePollMs([summarizeDatabaseStatus(query.state.data)])
@@ -335,51 +339,24 @@ export function useDeleteDatabase() {
 // request, is what actually removes or recreates the container. No
 // request body. Mirrors queries/apps.ts's stopApp/startApp.
 async function stopDatabase(name: string): Promise<DatabaseResource> {
-  const res = await fetch(
+  return apiRequest<DatabaseResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/stop`,
-    {
-      method: 'POST',
-    },
+    { method: 'POST', fallbackMessage: 'stop database failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `stop database failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseResource
 }
 
 async function startDatabase(name: string): Promise<DatabaseResource> {
-  const res = await fetch(
+  return apiRequest<DatabaseResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/start`,
-    {
-      method: 'POST',
-    },
+    { method: 'POST', fallbackMessage: 'start database failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `start database failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseResource
 }
 
 export async function restartDatabase(name: string): Promise<DatabaseResource> {
-  const res = await fetch(
+  return apiRequest<DatabaseResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/restart`,
-    {
-      method: 'POST',
-    },
+    { method: 'POST', fallbackMessage: 'restart database failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `restart database failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseResource
 }
 
 export function useStopDatabase() {
@@ -423,21 +400,14 @@ export async function setDatabaseNode(
   name: string,
   nodeId: string,
 ): Promise<DatabaseResource> {
-  const res = await fetch(
+  return apiRequest<DatabaseResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/node`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ node_id: nodeId }),
+      body: { node_id: nodeId },
+      fallbackMessage: 'set database node failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set database node failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseResource
 }
 
 export function useSetDatabaseNode() {
@@ -460,21 +430,14 @@ export async function setDatabaseProject(
   name: string,
   projectId: string,
 ): Promise<DatabaseResource> {
-  const res = await fetch(
+  return apiRequest<DatabaseResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/project`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ project_id: projectId }),
+      body: { project_id: projectId },
+      fallbackMessage: 'set database project failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set database project failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseResource
 }
 
 export function useSetDatabaseProject() {
@@ -515,27 +478,17 @@ export async function setDatabasePublicAccess(
   port?: number,
   bindAddress?: string,
 ): Promise<DatabasePublicAccessResource> {
-  const res = await fetch(
+  return apiRequest<DatabasePublicAccessResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/public-access`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         ...(port ? { port } : {}),
         ...(bindAddress ? { bind_address: bindAddress } : {}),
-      }),
+      },
+      fallbackMessage: 'set database public access failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set database public access failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DatabasePublicAccessResource
 }
 
 // On success, patches the cached DatabaseResource directly (the same
@@ -627,24 +580,14 @@ export async function setDatabaseResources(
   name: string,
   resources: ServiceResources | null,
 ): Promise<DatabaseResource> {
-  const res = await fetch(
+  return apiRequest<DatabaseResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/resources`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resources }),
+      body: { resources },
+      fallbackMessage: 'set database resources failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set database resources failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DatabaseResource
 }
 
 export function useSetDatabaseResources() {
@@ -672,24 +615,17 @@ export async function setDatabaseVersion(
   version: string,
   dropIncompatibleParams = false,
 ): Promise<DatabaseResource> {
-  const res = await fetch(
+  return apiRequest<DatabaseResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/version`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         version,
         ...(dropIncompatibleParams ? { drop_incompatible_params: true } : {}),
-      }),
+      },
+      fallbackMessage: 'set database version failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set database version failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseResource
 }
 
 export function useSetDatabaseVersion() {
@@ -744,27 +680,20 @@ export async function setDatabaseBackupSchedule({
   retainDays,
   timezone,
 }: SetDatabaseBackupScheduleRequest): Promise<BackupScheduleResource> {
-  const res = await fetch(
+  return apiRequest<BackupScheduleResource>(
     `/api/v1/databases/${encodeURIComponent(name)}/backup-schedule`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         target_id: targetId,
         schedule,
         retain,
         retain_days: retainDays,
         timezone,
-      }),
+      },
+      fallbackMessage: 'set backup schedule failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set backup schedule failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as BackupScheduleResource
 }
 
 // Patches the cached DatabaseResource directly, the same "PUT response

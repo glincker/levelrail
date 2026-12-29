@@ -31,11 +31,7 @@ func runFleet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("fleet summary: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printFleetSummary(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printFleetSummary(stdout, res) })
 }
 
 func printFleetSummary(out io.Writer, s apiclient.FleetSummary) {

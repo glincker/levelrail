@@ -16,6 +16,7 @@ import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
 import { logsTabState } from '../../../lib/appTabState'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadError } from '../../LoadError'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAppHelpers } from '../../../queries/appHelpers'
 import { HelperLogsPanel } from '../../apps/HelperLogsPanel'
@@ -120,6 +121,15 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
     conditionCount: conditions.length,
   })
   if (state === 'loading') return <LogsSkeleton />
+  // A failed history read is not "never deployed".
+  if (state === 'empty' && attempts.isError && !attempts.data) {
+    return (
+      <LoadError
+        error={attempts.error}
+        onRetry={() => void attempts.refetch()}
+      />
+    )
+  }
   if (state === 'empty') {
     return (
       <EmptyState

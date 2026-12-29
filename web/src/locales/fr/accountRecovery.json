@@ -70,7 +70,12 @@
   "locked": {
     "title": "Si vous êtes verrouillé dehors",
     "body": "Exécutez ces commandes sur le serveur lui-même, en tant que propriétaire.",
-    "show": "Afficher les commandes hôte ({{n}})"
+    "show": "Afficher les commandes hôte ({{n}})",
+    "temporary": "Une réinitialisation donne un mot de passe temporaire, et la connexion suivante en demande un nouveau.",
+    "twoFactorOn": "L'authentification à deux facteurs est activée pour votre compte : la connexion demande donc aussi un code après une réinitialisation. Si vous perdez votre application d'authentification et vos codes de récupération, utilisez la commande contenant --reset-2fa.",
+    "twoFactorOff": "L'authentification à deux facteurs est désactivée pour votre compte : aucun code n'est demandé après une réinitialisation.",
+    "oneCommand": "Cette commande vous redonne accès :",
+    "lostCommand": "Authentificateur et codes de récupération perdus aussi ? Celle-ci retire également les deux facteurs :"
   },
   "banner": {
     "at_risk": "Vous risquez d'être verrouillé dehors : une étape de récupération manque.",

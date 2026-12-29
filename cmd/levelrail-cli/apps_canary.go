@@ -69,10 +69,7 @@ func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Write
 	interval := fs.String("interval", "", "staged canary: how long each stage observes traffic, such as 5m (start)")
 	maxErr := fs.Float64("max-error-rate", 0, "staged canary: roll back when the canary 5xx rate exceeds the stable release by this fraction (start)")
 	maxP95 := fs.Float64("max-p95-ratio", 0, "staged canary: roll back when the canary p95 latency exceeds this multiple of the stable release (start)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps canary %s <app-name> [flags]\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps canary %s <app-name> [flags]\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -82,14 +79,12 @@ func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Write
 		return exitUsage
 	}
 	if verb == "start" && (*image == "") == (*ref == "") {
-		_, _ = fmt.Fprintf(stderr, "%s: apps canary start requires either --image or --ref\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps canary start requires either --image or --ref")
 	}
 	weightSet := false
 	fs.Visit(func(f *flag.Flag) { weightSet = weightSet || f.Name == "weight" })
 	if verb == "weight" && !weightSet {
-		_, _ = fmt.Fprintf(stderr, "%s: apps canary weight requires --weight\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps canary weight requires --weight")
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -107,12 +102,10 @@ func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Write
 	case "start":
 		req := apiclient.CanaryStartRequest{Image: *image, Ref: *ref, Weight: *weight, Interval: *interval, MaxErrorRate: *maxErr, MaxP95Ratio: *maxP95}
 		if req.Stages, err = parseCanaryStages(*stages); err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: apps canary start: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("apps canary start: %v", err))
 		}
 		if req.Steps, err = parseCanarySteps(*steps); err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: apps canary start: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("apps canary start: %v", err))
 		}
 		result, err = client.StartCanaryWith(ctx, appName, req)
 	case "weight":
@@ -131,7 +124,7 @@ func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("canary %s for app %q: %w", verb, appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		printCanary(stdout, verb, result)
 		if verb == "status" {
 			printCanaryServices(stdout, result.Services)

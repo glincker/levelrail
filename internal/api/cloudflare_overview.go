@@ -259,6 +259,8 @@ func startOverviewSection(r *http.Request, timeout time.Duration, warnDays int, 
 		defer cancel()
 		run := overviewRun{s: newOverviewData(warnDays)}
 		fn(r.Clone(sctx), &run.s, &run.degraded)
+		// A source that gave up at the deadline is slow, not broken.
+		run.timedOut = run.degraded && errors.Is(sctx.Err(), context.DeadlineExceeded)
 		done <- run
 	}()
 	return func() overviewRun {
@@ -323,7 +325,11 @@ func (rt *Router) buildOverview(r *http.Request, caller *overviewCaller) overvie
 		}
 	}
 	if certs != nil {
-		if cr := certs(); note("certs", cr) {
+		switch cr := certs(); {
+		case cr.timedOut:
+			// Accounts with many zones outlast the deadline; the read finishes and fills the cache, so health stands.
+			d.errs["certs"] = "timeout"
+		case note("certs", cr):
 			d.certs = cr.s.certs
 		}
 	}

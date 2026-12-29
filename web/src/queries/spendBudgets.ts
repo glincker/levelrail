@@ -119,10 +119,11 @@ export function parseSpendSummary(body: unknown): SpendSummaryRow[] {
 export function spendBudgetsQueryOptions() {
   return queryOptions({
     queryKey: spendBudgetKeys.list(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       parseSpendBudgets(
         await apiRequest('/api/v1/spend-budgets', {
           fallbackMessage: 'load spend budgets failed',
+          signal,
         }),
       ),
   })
@@ -131,10 +132,11 @@ export function spendBudgetsQueryOptions() {
 export function spendSummaryQueryOptions() {
   return queryOptions({
     queryKey: spendBudgetKeys.summary(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       parseSpendSummary(
         await apiRequest('/api/v1/spend-budgets/summary', {
           fallbackMessage: 'load spend summary failed',
+          signal,
         }),
       ),
   })

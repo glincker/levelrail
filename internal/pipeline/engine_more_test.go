@@ -55,12 +55,12 @@ func TestCheckoutUsesTokenWithoutLeakingIt(t *testing.T) {
 	if h.rt.ran("git remote add origin 'https://example.test/org/app.git'") != 1 || h.rt.ran("checkout -q --force 'abc123'") != 1 {
 		t.Errorf("checkout script missing: %v", h.rt.scripts)
 	}
-	if h.rt.ran("http.extraHeader") != 1 {
+	if h.rt.ran("GIT_CONFIG_KEY_0='http.https://example.test/.extraHeader'") != 1 {
 		t.Error("token was not sent as an auth header")
 	}
 	for _, s := range h.rt.scripts {
-		if strings.Contains(s, "tok-abcdef-123456") && !strings.Contains(s, "http.extraHeader") {
-			t.Errorf("raw token outside the auth header: %q", s)
+		if strings.Contains(s, "tok-abcdef-123456") || strings.Contains(s, "git -c") {
+			t.Errorf("token or config flag in the checkout script: %q", s)
 		}
 	}
 	if strings.Contains(h.logs(run.ID), "tok-abcdef-123456") {
@@ -68,6 +68,19 @@ func TestCheckoutUsesTokenWithoutLeakingIt(t *testing.T) {
 	}
 	if h.rt.liveContainers() != 0 {
 		t.Errorf("checkout container leaked: %d", h.rt.liveContainers())
+	}
+}
+
+func TestCheckoutRefusesTokenOverHTTP(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t, okHandler)
+	h.e.cfg.Source = fakeSource{url: "http://example.test/org/app.git", token: "tok-abcdef-123456"}
+	run := h.start(h.save("version: 1\njobs:\n  t:\n    image: a\n    steps:\n      - run: echo hi\n"), StartOptions{SHA: "abc123"})
+	if got := h.done(run.ID); got.Status == store.PipelineStatusSucceeded {
+		t.Fatalf("run = %s, want a refusal", got.Status)
+	}
+	if h.rt.ran("GIT_CONFIG_VALUE_0") != 0 {
+		t.Error("credential reached a script")
 	}
 }
 

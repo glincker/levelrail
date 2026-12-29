@@ -48,6 +48,7 @@ import { BackupScheduleSuggestion } from './backups/BackupScheduleSuggestion'
 import { EncryptedBackupBadge } from './EncryptedBackupBadge'
 import { BackupVerificationBadge } from './BackupVerificationBadge'
 import { CancelRunButton } from './backups/CancelRunButton'
+import { backupErrorHint } from '@/lib/backupErrorHint'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 import type { DatabaseResource } from '../types/databaseDetail'
@@ -410,7 +411,16 @@ export function BackupHistoryTableView({
       id: 'status',
       header: 'Status',
       primary: true,
-      cell: (r) => <RestoreStatusCell status={r.status} error={r.error} />,
+      cell: (r) => (
+        <div className="flex min-w-0 flex-col gap-1">
+          <RestoreStatusCell status={r.status} error={r.error} />
+          {r.guidance && !backupErrorHint(r.error ?? '') ? (
+            <span className="max-w-[20rem] text-xs text-muted-foreground">
+              {r.guidance}
+            </span>
+          ) : null}
+        </div>
+      ),
     },
     {
       id: 'encryption',

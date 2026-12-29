@@ -21,10 +21,7 @@ func runAppsDeploysBisect(prog string, args []string, stdout, stderr io.Writer, 
 	fs.Var(&good, "good", "deploy attempt ID that worked (repeatable, at least one)")
 	fs.Var(&bad, "bad", "deploy attempt ID that was broken (repeatable, at least one)")
 	fs.Var(&skip, "skip", "deploy attempt ID that cannot be tested (repeatable)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "usage: %s apps deploys bisect <name> --good ID --bad ID [--skip ID] [flags]\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("usage: %s apps deploys bisect <name> --good ID --bad ID [--skip ID] [flags]\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -45,11 +42,7 @@ func runAppsDeploysBisect(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("bisect deploys of app %q: %w", rest[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printDeployBisectHuman(stdout, prog, rest[0], res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printDeployBisectHuman(stdout, prog, rest[0], res) })
 }
 
 func printDeployBisectHuman(w io.Writer, prog, app string, res apiclient.DeployBisectResource) {

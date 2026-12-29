@@ -274,10 +274,7 @@ func runProjectsRepairWebhooks(prog string, args []string, stdout, stderr io.Wri
 	var dryRun, yes bool
 	fs.BoolVar(&dryRun, "dry-run", false, "list the apps and change nothing")
 	fs.BoolVar(&yes, "yes", false, "do not ask for confirmation")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s projects repair-webhooks <project> [--dry-run] [--yes] [flags]\n\nRegisters the push webhook again for the apps of a project where it is\nmissing or failed, one app at a time.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s projects repair-webhooks <project> [--dry-run] [--yes] [flags]\n\nRegisters the push webhook again for the apps of a project where it is\nmissing or failed, one app at a time.\n\nFlags:\n", prog))
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return code
@@ -322,7 +319,7 @@ func runProjectsRepairWebhooks(prog string, args []string, stdout, stderr io.Wri
 			stopped = psetRepairOne(ctx, c, &res.Apps[i])
 		}
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { psetPrintRepair(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { psetPrintRepair(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	// An app that could not be read may still need the repair.

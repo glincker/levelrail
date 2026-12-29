@@ -6,7 +6,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"sort"
+	"strconv"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/prpreview"
@@ -237,6 +240,10 @@ func (rt *Router) admitPreviewEvent(ctx context.Context, appName string, gs stor
 		return nil, true, http.StatusConflict, fmt.Sprintf("refused: preview name %q is already an app\n", previewName)
 	}
 
+	if rt.stalePreviewUpdate(ctx, existing, previewName, ev) {
+		return nil, true, http.StatusOK, fmt.Sprintf("ignored: a newer update of pull request #%d was already handled\n", ev.Number)
+	}
+
 	settings := rt.previewSettings(ctx, appName)
 	if len(gs.Services) > 0 {
 		keys := make([]string, 0, len(gs.Services))
@@ -303,6 +310,72 @@ func (rt *Router) admitPreviewEvent(ctx context.Context, appName string, gs stor
 	}
 	*posts = append(*posts, func() { rt.supersedePreviewStatus(ctx, gs, existing, ev.HeadSHA, "") })
 	return row, false, 0, ""
+}
+
+type previewSeenKey struct {
+	rt   *Router
+	name string
+}
+
+const (
+	envPreviewSeenMax     = "APP_PREVIEW_SEEN_MAX"
+	defaultPreviewSeenMax = 4096
+)
+
+// previewSeen holds the newest provider update time per preview. In memory: late deliveries arrive within minutes.
+var (
+	previewSeenMu sync.Mutex
+	previewSeen   = map[previewSeenKey]time.Time{}
+)
+
+// notePreviewSeen keeps at as the newest time for key, dropping the oldest entry when full.
+// The caller holds previewSeenMu.
+func notePreviewSeen(key previewSeenKey, at time.Time) {
+	newest, ok := previewSeen[key]
+	if ok && !at.After(newest) {
+		return
+	}
+	limit := defaultPreviewSeenMax
+	if n, err := strconv.Atoi(os.Getenv(envPreviewSeenMax)); err == nil && n > 0 {
+		limit = n
+	}
+	for !ok && len(previewSeen) >= limit {
+		var oldest previewSeenKey
+		var oldestAt time.Time
+		for k, v := range previewSeen {
+			if oldestAt.IsZero() || v.Before(oldestAt) {
+				oldest, oldestAt = k, v
+			}
+		}
+		delete(previewSeen, oldest)
+	}
+	previewSeen[key] = at
+}
+
+// notePreviewClosed remembers when the pull request closed, so a late update cannot rebuild its preview.
+func (rt *Router) notePreviewClosed(previewName string, at time.Time) {
+	if at.IsZero() {
+		return
+	}
+	previewSeenMu.Lock()
+	defer previewSeenMu.Unlock()
+	notePreviewSeen(previewSeenKey{rt, previewName}, at)
+}
+
+// stalePreviewUpdate reports an older update delivered after a newer one or after the close, and otherwise
+// remembers ev's time. A replay is an operator's own choice, so it passes.
+func (rt *Router) stalePreviewUpdate(ctx context.Context, existing *store.PreviewEnvironment, previewName string, ev webhook.PullRequestEvent) bool {
+	if ev.UpdatedAt.IsZero() || isWebhookReplay(ctx) {
+		return false
+	}
+	key := previewSeenKey{rt, previewName}
+	previewSeenMu.Lock()
+	defer previewSeenMu.Unlock()
+	if newest, ok := previewSeen[key]; ok && ev.UpdatedAt.Before(newest) && (existing == nil || existing.HeadSHA != ev.HeadSHA) {
+		return true
+	}
+	notePreviewSeen(key, ev.UpdatedAt)
+	return false
 }
 
 // previewNameHeld reports whether an app or service already has the name a new preview would take.

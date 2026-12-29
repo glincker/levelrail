@@ -16,7 +16,8 @@ func checkPolicy(req Request, env Env) []Check {
 	var out []Check
 	for _, v := range policy.Evaluate(env.Policy, subj) {
 		st := StatusWarn
-		if v.Blocks() {
+		// Preflight has no drill history, so the deploy gate is what refuses for rehearsal.
+		if v.Blocks() && v.Rule != policy.RuleRequireRehearsal {
 			st = StatusFail
 		}
 		out = append(out, Check{ID: "policy." + v.Rule, Name: "Deploy policy", Status: st, Reason: v.Message, Fix: v.NextAction, Code: v.Code})

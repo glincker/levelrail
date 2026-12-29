@@ -40,17 +40,13 @@ func runBackupsPin(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s backup %q of database %q: %w", verb, backupID, name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"pinned": pin}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"pinned": pin}, func() {
 		if pin {
 			_, _ = fmt.Fprintf(stdout, "backup %q of database %q pinned: retention and delete will skip it\n", backupID, name)
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "backup %q of database %q unpinned\n", backupID, name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func backupsPinUsage(prog string) string {

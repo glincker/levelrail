@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/mail"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/ingress"
@@ -402,9 +404,9 @@ func (rt *Router) primaryDomainOwner(ctx context.Context, domain string) (string
 	if err != nil {
 		return "", err
 	}
-	want := strings.ToLower(domain)
+	want := store.CanonicalDomain(domain)
 	for _, d := range domains {
-		if strings.ToLower(d.Domain) == want {
+		if store.CanonicalDomain(d.Domain) == want {
 			return d.ServiceName, nil
 		}
 	}
@@ -493,6 +495,8 @@ type domainResource struct {
 	// Automatic marks a generated <app>.<dashed-ip>.sslip.io hostname: it
 	// is routed but not stored on the app, so no per-domain feature applies.
 	Automatic bool `json:"automatic,omitempty"`
+	// Preview marks a pull request preview's hostname, which goes away with the PR.
+	Preview bool `json:"preview,omitempty"`
 	// ACMEFailure is the CA's last error for this hostname, so a domain
 	// stuck without a certificate shows why on the list.
 	ACMEFailure *acmeFailureResource `json:"acme_failure,omitempty"`
@@ -609,6 +613,9 @@ func (rt *Router) handleListDomains(w http.ResponseWriter, r *http.Request) {
 	out = rt.mergeCloudflareDomains(w, r, out, source)
 	out = pageQueryDefault(w, r, out, appListMaxLimit)
 	ctx := withTLSSnapshotMemo(r.Context())
+	if err := rt.markPreviewDomains(ctx, out); err != nil {
+		rt.logger.Warn("api: list domains: previews not marked", slog.String("error", err.Error()))
+	}
 	rt.annotateDomainTLS(ctx, out)
 	rt.annotateDomainReach(ctx, out)
 	rt.annotateDomainReachability(ctx, out)
@@ -617,6 +624,21 @@ func (rt *Router) handleListDomains(w http.ResponseWriter, r *http.Request) {
 	rt.annotateDomainEnvAndExpiry(ctx, out)
 	rt.annotateDomainFallback(ctx, out)
 	writeJSON(w, http.StatusOK, out)
+}
+
+// markPreviewDomains flags rows served by a pull request preview, including a compose preview's extra services.
+func (rt *Router) markPreviewDomains(ctx context.Context, rows []domainResource) error {
+	envs, err := rt.previewEnvironments.ListPreviewEnvironments(ctx)
+	if err != nil {
+		return fmt.Errorf("list preview environments: %w", err)
+	}
+	for i := range rows {
+		name := rows[i].ServiceName
+		rows[i].Preview = name != "" && slices.ContainsFunc(envs, func(p store.PreviewEnvironment) bool {
+			return name == p.PreviewAppID || strings.HasPrefix(name, p.PreviewAppID+"-")
+		})
+	}
+	return nil
 }
 
 // automaticDomains lists the generated sslip.io hostnames every app without

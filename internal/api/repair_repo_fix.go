@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"net/http"
 	"path"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -16,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/gitwriteback"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/repofix"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -419,7 +419,7 @@ func repoFixChanged(ctx context.Context, p repoFixPlan, commit string, f repofix
 	return err == nil && (f.NewFile || old.Content != f.Before), err
 }
 
-var noBuildPlanRe = regexp.MustCompile(`(?i)could(?:n't| not) determine how to build|failed to generate build plan|no provider (?:found|matched|detected)`)
+var noBuildPlanRe = lazyre.New(`(?i)could(?:n't| not) determine how to build|failed to generate build plan|no provider (?:found|matched|detected)`)
 
 // repoFixEvidence reads the failure signals and the causes found in them; own are the names the app is served on.
 func repoFixEvidence(in diagnose.Input, causes []diagnose.Cause, own []string) repofix.Evidence {

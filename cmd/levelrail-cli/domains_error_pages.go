@@ -64,10 +64,7 @@ func runDomainsErrorPagesGet(prog string, args []string, stdout, stderr io.Write
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains error-pages get", domainsErrorPagesJSONUsage, stderr)
 	var codeFlag int
 	fs.IntVar(&codeFlag, "code", 0, "show only this status code's mapping (default: show every configured mapping)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains error-pages get <app> <domain> [--code N] [flags]\n\nShows a domain's currently configured custom error pages.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains error-pages get <app> <domain> [--code N] [flags]\n\nShows a domain's currently configured custom error pages.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -89,7 +86,7 @@ func runDomainsErrorPagesGet(prog string, args []string, stdout, stderr io.Write
 		pages.Pages = filterDomainErrorPages(pages.Pages, codeFlag)
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, pages, func() { printDomainErrorPagesHuman(stdout, pages) })
+	return writeResult(stdout, stderr, of, pages, func() { printDomainErrorPagesHuman(stdout, pages) })
 }
 
 func runDomainsErrorPagesSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -99,10 +96,7 @@ func runDomainsErrorPagesSet(prog string, args []string, stdout, stderr io.Write
 	fs.IntVar(&codeFlag, "code", 0, "status code to set a custom page for ("+domainsErrorPagesAllowedCodes+") (required)")
 	fs.StringVar(&bodyFlag, "body", "", "custom HTML to serve, given inline")
 	fs.StringVar(&bodyFileFlag, "body-file", "", "path to an HTML file to serve; mutually exclusive with --body")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains error-pages set <app> <domain> --code N (--body TEXT | --body-file PATH) [flags]\n\nSets the custom page <domain> serves for status code --code, replacing any previously set page for that same code.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains error-pages set <app> <domain> --code N (--body TEXT | --body-file PATH) [flags]\n\nSets the custom page <domain> serves for status code --code, replacing any previously set page for that same code.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -148,17 +142,14 @@ func runDomainsErrorPagesSet(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set error page for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, pages, func() { printDomainErrorPagesHuman(stdout, pages) })
+	return writeResult(stdout, stderr, of, pages, func() { printDomainErrorPagesHuman(stdout, pages) })
 }
 
 func runDomainsErrorPagesClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains error-pages clear", domainsErrorPagesJSONUsage, stderr)
 	var codeFlag int
 	fs.IntVar(&codeFlag, "code", 0, "clear only this status code's mapping (default: clear every mapping)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains error-pages clear <app> <domain> [--code N] [flags]\n\nRemoves one mapping (--code) or every custom error page (no --code) configured on <domain>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains error-pages clear <app> <domain> [--code N] [flags]\n\nRemoves one mapping (--code) or every custom error page (no --code) configured on <domain>.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -183,7 +174,7 @@ func runDomainsErrorPagesClear(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear error pages for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, pages, func() {
+	return writeResult(stdout, stderr, of, pages, func() {
 		_, _ = fmt.Fprintf(stdout, "error pages cleared for domain %q\n", domain)
 	})
 }

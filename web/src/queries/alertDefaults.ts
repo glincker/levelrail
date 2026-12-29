@@ -3,6 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DefaultAlert {
   id: string
@@ -35,10 +36,11 @@ async function request<T>(url: string, what: string, init?: RequestInit) {
 export function defaultAlertsQueryOptions() {
   return queryOptions({
     queryKey: defaultAlertKeys.all,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DefaultAlert[]>(
         '/api/v1/alert-defaults',
         'Loading default alerts',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -80,10 +82,11 @@ export function useDigestPreview(enabled: boolean) {
     queryKey: [...defaultAlertKeys.all, 'digest-preview'],
     enabled,
     staleTime: 0,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<{ subject: string; text: string }>(
         '/api/v1/alert-defaults/digest-preview',
         'Loading the digest preview',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -102,10 +105,11 @@ const settingsKey = [...defaultAlertKeys.all, 'settings'] as const
 export function useDefaultAlertSettings() {
   return useQuery({
     queryKey: settingsKey,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DefaultAlertSettings>(
         '/api/v1/alert-defaults/settings',
         'Loading default alert settings',
+        { signal: readSignal(signal) },
       ),
   })
 }

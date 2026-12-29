@@ -136,12 +136,10 @@ func runUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return exitValidation
 	}
 	if fs.NArg() > 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: update takes no arguments, got %q\n", prog, fs.Arg(0))
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("update takes no arguments, got %q", fs.Arg(0)))
 	}
 	if *rollback && (*check || *target != "" || *channel != "") {
-		_, _ = fmt.Fprintf(stderr, "%s: --rollback cannot be combined with --check, --version or --channel\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--rollback cannot be combined with --check, --version or --channel")
 	}
 	if *rollback {
 		return runUpdateRollback(prog, *dryRun, *force, *yes, format, *queryFlag, *jsonOut, stdout, stderr, lookupEnv)

@@ -10,7 +10,7 @@ description: "Levelrail is an open source, self-hosted deployment platform in on
 
 **Levelrail is an open source (Apache 2.0), self-hosted deployment platform that runs as one Go binary and turns your own Linux servers or cloud accounts into a private cloud. It deploys apps from git or Docker images with automatic HTTPS, runs databases with backups, keeps logs and metrics, and exposes the same API to people, the CLI, Terraform and AI agents through MCP, with an audit log.**
 
-The control plane idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026-11-18 (see [Performance](/performance) and [Benchmarks](/benchmarks)). Your apps use their own resources on top. There is one edition and no license key.
+The control plane idles at 348 MiB of RAM, v2.1.4 pre-release build on a 2 vCPU x86 VPS, measured 2026-12-28 (see [Performance](/performance) and [Benchmarks](/benchmarks)). Your apps use their own resources on top. There is one edition and no license key.
 
 ## Install in one screen
 
@@ -51,7 +51,7 @@ The installer prints `Levelrail vX.Y.Z installed and running.` and a setup link.
     An MCP server with the same permissions as the API, plus an off switch in AI control.
   </Card>
   <Card title="Templates" icon="/assets/icons/cloud-arrow-up.svg" href="/template-catalog">
-    660+ one-click templates for databases, tools and AI stacks.
+    740+ one-click templates for databases, tools and AI stacks.
   </Card>
   <Card title="Observability" icon="/assets/icons/tree-structure.svg" href="/observability">
     Metrics, logs, monitors and alerts stored on your own nodes.
@@ -82,12 +82,12 @@ The installer prints `Levelrail vX.Y.Z installed and running.` and a setup link.
 ## What is in the product
 
 - **Ship with git push.** Dockerfile, Compose and Railpack builds, previews, rollback. See [Deploying apps](/deploying-apps).
-- **Templates.** 660+ templates in the catalog. See [Template catalog](/template-catalog).
+- **Templates.** 740+ templates in the catalog. See [Template catalog](/template-catalog).
 - **Sleep when idle.** Idle apps use no memory or CPU and wake on request. See [Sleep when idle](/sleep-when-idle).
 - **Cloudflare Tunnel.** No open inbound port. See [Cloudflare Tunnel](/cloudflare-tunnel).
 - **Automatic HTTPS and edge.** Ingress, firewall, rate limits. See [Domains and ingress](/domains-and-ingress) and [Firewall](/firewall).
 - **Spin up nodes on any cloud.** Six providers. See [Node provisioning](/node-provisioning) and [Cloud integrations](/cloud-integrations).
-- **Managed databases and backups.** 13 engines, restore drills. See [Managed databases](/managed-databases).
+- **Managed databases and backups.** 15 engines, restore drills. See [Managed databases](/managed-databases).
 - **Built-in metrics, logs and alerts.** See [Monitors](/monitors) and [Status page](/status-page).
 - **SSO, RBAC and audit log.** See [Identity and access](/identity-and-access).
 - **CLI, API, Terraform and MCP.** See [CLI reference](/cli-reference), [API reference](/api-reference) and [Terraform provider](/terraform-provider).

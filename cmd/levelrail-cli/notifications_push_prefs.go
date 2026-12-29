@@ -71,7 +71,7 @@ func runPushPrefs(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			return fail(err)
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, prefs, func() {
+	return writeResult(stdout, stderr, of, prefs, func() {
 		level := prefs.MinSeverity
 		if level == "" {
 			level = "all"
@@ -85,9 +85,5 @@ func runPushPrefs(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			events = "none"
 		}
 		_, _ = fmt.Fprintf(stdout, "minimum severity: %s\nmuted projects: %s\nmuted events: %s\n", level, muted, events)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

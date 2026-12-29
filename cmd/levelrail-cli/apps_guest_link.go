@@ -65,8 +65,7 @@ func runAppsGuestLink(prog string, args []string, stdout, stderr io.Writer, look
 	switch verb {
 	case "create":
 		if *who == "" || *expires == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: %s needs --label and --expires-in\n", prog, label)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s needs --label and --expires-in", label))
 		}
 		req := apiclient.CreateGuestLinkRequest{Label: *who, ExpiresIn: *expires}
 		var res apiclient.CreatedGuestLink
@@ -84,8 +83,7 @@ func runAppsGuestLink(prog string, args []string, stdout, stderr io.Writer, look
 		})
 	case "revoke":
 		if *id == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: %s needs --id\n", prog, label)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s needs --id", label))
 		}
 		var err error
 		if *pr > 0 {

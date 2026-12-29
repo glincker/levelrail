@@ -49,7 +49,7 @@ The token expires after 30 days by default (`APP_MOBILE_TOKEN_TTL`, for example 
 | `DELETE /api/v1/mobile/devices/{id}` | read, owner or root | Revoke a phone and its token |
 | `GET /api/v1/mobile/overview` | read | Server, attention items, apps, nodes, 24h deploys, open incidents |
 
-`POST /api/v1/mobile/pair` is rate limited per IP (`APP_MOBILE_PAIR_PER_MINUTE`, default 10) and per code. Five wrong guesses burn a code. Every failure returns the same `400` with code `pairing_invalid`, so a caller cannot tell an unknown code from an expired or used one.
+`POST /api/v1/mobile/pair` is rate limited per IP (`APP_MOBILE_PAIR_PER_MINUTE`, default 10) and per code. Five wrong guesses burn a code. Every failure returns the same `400` with code `pairing_invalid`, so a caller cannot tell an unknown code from an expired or used one. If the pairing decision does not arrive within `APP_MOBILE_PAIR_DECIDE_TIMEOUT` (default `5s`), pairing is refused and a new code is needed.
 
 ### Overview and caching
 

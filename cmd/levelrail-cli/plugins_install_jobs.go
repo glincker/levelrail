@@ -67,8 +67,7 @@ func runInstallJobStart(prog string, args []string, stdout, stderr io.Writer, lo
 		return exitUsage
 	}
 	if *source == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --source is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--source is required")
 	}
 	ctx := context.Background()
 	st, err := r.client.StartPluginInstallJob(ctx, apiclient.InstallJobInput{Source: *source, PluginID: id, Version: *version})
@@ -76,7 +75,7 @@ func runInstallJobStart(prog string, args []string, stdout, stderr io.Writer, lo
 		return r.fail(stdout, stderr, "start plugin install", err)
 	}
 	if !*wait {
-		return writeScheduledTaskResult(stdout, stderr, r.of, st, func() {
+		return writeResult(stdout, stderr, r.of, st, func() {
 			_, _ = fmt.Fprintf(stdout, "Install job %s %s. Follow it with:\n  %s plugins install-jobs get %s\n", st.ID, st.State, prog, st.ID)
 		})
 	}
@@ -84,7 +83,7 @@ func runInstallJobStart(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return r.fail(stdout, stderr, "wait for plugin install", err)
 	}
-	rc := writeScheduledTaskResult(stdout, stderr, r.of, job, func() { printInstallJob(stdout, job) })
+	rc := writeResult(stdout, stderr, r.of, job, func() { printInstallJob(stdout, job) })
 	if rc == exitOK && job.State != "ready" {
 		return exitAPIError
 	}
@@ -138,7 +137,7 @@ func runInstallJobList(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return r.fail(stdout, stderr, "list plugin install jobs", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, jobs, func() {
+	return writeResult(stdout, stderr, r.of, jobs, func() {
 		for _, j := range jobs {
 			_, _ = fmt.Fprintf(stdout, "%s  %-24s %-10s %s\n", j.ID, j.PluginID, j.State, j.CreatedAt)
 		}
@@ -158,7 +157,7 @@ func runInstallJobGet(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return r.fail(stdout, stderr, "get plugin install job", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, job, func() { printInstallJob(stdout, job) })
+	return writeResult(stdout, stderr, r.of, job, func() { printInstallJob(stdout, job) })
 }
 
 func runPluginsOrphans(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -192,7 +191,7 @@ func runOrphansClean(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return r.fail(stdout, stderr, "clean plugin orphans", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, map[string][]string{"removed": removed}, func() {
+	return writeResult(stdout, stderr, r.of, map[string][]string{"removed": removed}, func() {
 		if len(removed) == 0 {
 			_, _ = fmt.Fprintf(stdout, "nothing left over for %s\n", id)
 			return

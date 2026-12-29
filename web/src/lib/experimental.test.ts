@@ -12,6 +12,7 @@ import {
   isFeatureVisible,
   lockedSearch,
   requireExperimental,
+  safeReturnPath,
 } from './experimental'
 
 const gatedGlobal = [
@@ -113,5 +114,13 @@ describe('requireExperimental', () => {
         search: { feature: 'load-balancer', from: '/loadbalancers' },
       },
     })
+  })
+})
+
+describe('safeReturnPath control characters', () => {
+  it('rejects control characters and backslashes', () => {
+    expect(safeReturnPath('/\t/evil.example')).toBeUndefined()
+    expect(safeReturnPath('/\n/evil.example')).toBeUndefined()
+    expect(safeReturnPath('/\\evil.example')).toBeUndefined()
   })
 })

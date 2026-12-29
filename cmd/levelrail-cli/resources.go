@@ -67,7 +67,7 @@ func runResourcesList(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list resources: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() { printResources(stdout, list) })
+	return writeResult(stdout, stderr, of, list, func() { printResources(stdout, list) })
 }
 
 func printResources(out io.Writer, list apiclient.ConsoleList) {
@@ -122,7 +122,7 @@ func runResourcesTag(prog, action string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, resp, func() { printBulkTag(stdout, resp) })
+	return writeResult(stdout, stderr, of, resp, func() { printBulkTag(stdout, resp) })
 }
 
 func printBulkTag(out io.Writer, resp apiclient.ConsoleBulkTagResponse) {
@@ -173,7 +173,7 @@ func runResourcesViews(prog string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("save view: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, v, func() { _, _ = fmt.Fprintf(stdout, "saved view %s (%s)\n", v.Name, v.ID) })
+		return writeResult(stdout, stderr, of, v, func() { _, _ = fmt.Fprintf(stdout, "saved view %s (%s)\n", v.Name, v.ID) })
 	case "delete":
 		if fs.NArg() != 1 {
 			_, _ = fmt.Fprint(stderr, resourcesUsage(prog))
@@ -189,7 +189,7 @@ func runResourcesViews(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list views: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, views, func() {
+	return writeResult(stdout, stderr, of, views, func() {
 		if len(views) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no saved views")
 			return

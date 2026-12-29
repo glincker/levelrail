@@ -40,8 +40,8 @@ const requestsKey = ['tls-library', 'requests'] as const
 export function certRequestsQueryOptions() {
   return queryOptions({
     queryKey: requestsKey,
-    queryFn: () =>
-      getJSON<{ items: CertRequest[] | null }>(BASE, 'fetch requests'),
+    queryFn: ({ signal }) =>
+      getJSON<{ items: CertRequest[] | null }>(BASE, 'fetch requests', signal),
     retry,
     staleTime: 10_000,
   })

@@ -77,7 +77,7 @@ func (db *DB) keepPreviousDashboardHost(ctx context.Context, next string) error 
 // GetDashboardURL returns the configured public dashboard URL, or "" when unset.
 func (db *DB) GetDashboardURL(ctx context.Context) (string, error) {
 	var u sql.NullString
-	err := db.QueryRowContext(ctx, `SELECT dashboard_url FROM ingress_settings WHERE id = 1`).Scan(&u)
+	err := db.reader().QueryRowContext(ctx, `SELECT dashboard_url FROM ingress_settings WHERE id = 1`).Scan(&u)
 	if err != nil {
 		return "", fmt.Errorf("store: get dashboard url: %w", err)
 	}

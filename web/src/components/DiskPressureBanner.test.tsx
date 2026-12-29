@@ -88,6 +88,22 @@ describe('DiskPressureBanner', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Full in about 12 days')
   })
 
+  it('names the soonest date when there is a range', () => {
+    useDockerHealthPoll.mockReturnValue(status(8))
+    useDiskHistory.mockReturnValue({
+      data: {
+        forecast: {
+          days_until_full: 30,
+          days_until_full_min: 20,
+          days_until_full_max: 45,
+          basis_days: 7,
+        },
+      },
+    })
+    render(<DiskPressureBanner />)
+    expect(screen.getByRole('alert')).toHaveTextContent('Full in about 20 days')
+  })
+
   it('drops the self link on the storage page', () => {
     useRouter.mockReturnValue({})
     useDockerHealthPoll.mockReturnValue(status(8))

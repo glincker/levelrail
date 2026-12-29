@@ -7,7 +7,7 @@ import (
 
 // ListNodeLabels returns every node's labels keyed by node ID.
 func (db *DB) ListNodeLabels(ctx context.Context) (map[string]map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT node_id, key, value FROM node_labels ORDER BY node_id, key`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT node_id, key, value FROM node_labels ORDER BY node_id, key`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list node labels: %w", err)
 	}
@@ -49,7 +49,7 @@ func (db *DB) SetNodeLabels(ctx context.Context, nodeID string, labels map[strin
 
 // GetPlacementSelector returns the selector of one app or database, empty when unset.
 func (db *DB) GetPlacementSelector(ctx context.Context, kind, resource string) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT key, value FROM placement_selectors WHERE kind = ? AND resource = ?`, kind, resource)
+	rows, err := db.reader().QueryContext(ctx, `SELECT key, value FROM placement_selectors WHERE kind = ? AND resource = ?`, kind, resource)
 	if err != nil {
 		return nil, fmt.Errorf("store: get placement selector %s/%s: %w", kind, resource, err)
 	}

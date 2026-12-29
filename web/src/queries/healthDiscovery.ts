@@ -5,7 +5,7 @@
 // is a fresh, real probe, never a stale result replayed from the cache.
 
 import { useMutation } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface HealthDiscoveryAttempt {
   path: string
@@ -24,17 +24,10 @@ export interface HealthDiscoveryResult {
 export async function discoverAppHealth(
   name: string,
 ): Promise<HealthDiscoveryResult> {
-  const res = await fetch(
+  return apiRequest<HealthDiscoveryResult>(
     `/api/v1/apps/${encodeURIComponent(name)}/health/discover`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'discover health failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `discover health failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as HealthDiscoveryResult
 }
 
 export function useDiscoverAppHealth() {

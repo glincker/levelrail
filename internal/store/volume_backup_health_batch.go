@@ -11,15 +11,15 @@ func (db *DB) ListVolumeBackupStates(ctx context.Context, serviceName string) (m
 	// ref: 2e3c8757774c
 	legacy := legacyBackupsAllowed(ctx)
 	hidden := hiddenCopyMarker(ctx)
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT s.volume_name, COALESCE((
 			SELECT h.status FROM backup_history h
-			WHERE h.resource_kind = ? AND h.service_name = s.service_name AND h.volume_name = s.volume_name
+			WHERE h.resource_kind = 'volume' AND h.service_name = s.service_name AND h.volume_name = s.volume_name
 			AND (h.instance_id = COALESCE((SELECT instance_id FROM service_instances WHERE name = s.service_name), '-') OR (? AND h.instance_id = ''))
 			AND (? = '' OR instr(h.object_key, ?) = 0)
 			ORDER BY h.started_at DESC LIMIT 1), '')
 		FROM service_volume_backups s WHERE s.service_name = ?`,
-		BackupResourceKindVolume, legacy, hidden, hidden, serviceName)
+		legacy, hidden, hidden, serviceName)
 	if err != nil {
 		return nil, fmt.Errorf("store: list volume backup states for %q: %w", serviceName, err)
 	}

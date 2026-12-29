@@ -27,6 +27,7 @@ import {
 import { RuntimeNumberSettings } from './RuntimeNumberSettings'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { serverUrl, useServerBase } from '../../lib/serverAddress'
+import { NoChannelsLink } from '../NoChannelsLink'
 
 const ALARM_KEY = 'tls.calendar.alarm_days'
 const ENABLED_KEY = 'tls.digest.enabled'
@@ -262,7 +263,9 @@ function DigestChannels({ selected }: { selected: string[] }) {
   const list = (channels.data ?? []).filter((c) => c.enabled)
   if (list.length === 0) {
     return (
-      <p className="text-xs text-muted-foreground">{t('digest.noChannels')}</p>
+      <p className="text-xs text-muted-foreground">
+        {t('digest.noChannels')} <NoChannelsLink />
+      </p>
     )
   }
   return (

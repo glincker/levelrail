@@ -74,10 +74,7 @@ Run "%[1]s domains maintenance <subcommand> -h" for a subcommand's own flags.
 func runDomainsMaintenanceGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains maintenance get", domainsMaintenanceJSONUsage, stderr)
 	appWide := fs.Bool("app", false, appWideUsage)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains maintenance get <app> <domain> [flags]\n\nShows a domain's currently configured maintenance state.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains maintenance get <app> <domain> [flags]\n\nShows a domain's currently configured maintenance state.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -103,16 +100,13 @@ func runDomainsMaintenanceGet(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get maintenance state for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, m, func() { printDomainMaintenanceHuman(stdout, m) })
+	return writeResult(stdout, stderr, of, m, func() { printDomainMaintenanceHuman(stdout, m) })
 }
 
 func runDomainsMaintenanceSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains maintenance set", domainsMaintenanceJSONUsage, stderr)
 	appWide := fs.Bool("app", false, appWideUsage)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains maintenance set <app> <domain> [flags]\n\nEnables maintenance mode on <domain>. Running it again replaces the settings.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains maintenance set <app> <domain> [flags]\n\nEnables maintenance mode on <domain>. Running it again replaces the settings.\n\nFlags:\n", prog))
 	opts := maintenanceSetFlags(fs)
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -131,8 +125,7 @@ func runDomainsMaintenanceSet(prog string, args []string, stdout, stderr io.Writ
 
 	req, err := opts.request(time.Now())
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: domains maintenance set: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("domains maintenance set: %v", err))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -145,16 +138,13 @@ func runDomainsMaintenanceSet(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("enable maintenance mode for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, m, func() { printDomainMaintenanceHuman(stdout, m) })
+	return writeResult(stdout, stderr, of, m, func() { printDomainMaintenanceHuman(stdout, m) })
 }
 
 func runDomainsMaintenanceClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains maintenance clear", domainsMaintenanceJSONUsage, stderr)
 	appWide := fs.Bool("app", false, appWideUsage)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains maintenance clear <app> <domain> [flags]\n\nDisables maintenance mode on <domain>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains maintenance clear <app> <domain> [flags]\n\nDisables maintenance mode on <domain>.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -180,7 +170,7 @@ func runDomainsMaintenanceClear(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disable maintenance mode for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, m, func() {
+	return writeResult(stdout, stderr, of, m, func() {
 		_, _ = fmt.Fprintf(stdout, "maintenance mode disabled for domain %q\n", domain)
 	})
 }
@@ -300,10 +290,7 @@ func (o maintenanceSetOptions) request(now time.Time) (apiclient.SetDomainMainte
 
 func runDomainsMaintenanceStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains maintenance status", domainsMaintenanceJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains maintenance status [flags]\n\nLists every domain currently in maintenance across all apps.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains maintenance status [flags]\n\nLists every domain currently in maintenance across all apps.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -313,7 +300,7 @@ func runDomainsMaintenanceStatus(prog string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list domains in maintenance: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printFleetMaintenance(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printFleetMaintenance(stdout, res) })
 }
 
 func printFleetMaintenance(out io.Writer, res apiclient.FleetMaintenanceResource) {
@@ -340,10 +327,7 @@ func printFleetMaintenance(out io.Writer, res apiclient.FleetMaintenanceResource
 
 func runDomainsMaintenancePreview(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains maintenance preview", domainsMaintenanceJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains maintenance preview [flags]\n\nPrints the status, Retry-After and HTML visitors would get. Changes nothing.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains maintenance preview [flags]\n\nPrints the status, Retry-After and HTML visitors would get. Changes nothing.\n\nFlags:\n", prog))
 	title := fs.String("title", "", "maintenance page title")
 	message := fs.String("message", "", "maintenance page message")
 	retry := fs.Duration("retry-after", 0, "Retry-After, e.g. 10m (default 5m)")
@@ -356,7 +340,7 @@ func runDomainsMaintenancePreview(prog string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview maintenance page: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "status: %d\nretry-after: %ss\n\n%s", res.Status, res.RetryAfter, res.HTML)
 	})
 }

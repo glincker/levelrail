@@ -3,6 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface ServerAddressPair {
   ipv4?: string
@@ -36,9 +37,12 @@ export const serverAddressKeys = {
   forDomain: (domain: string) => ['server-address', domain] as const,
 }
 
-async function fetchServerAddress(domain: string): Promise<ServerAddress> {
+async function fetchServerAddress(
+  domain: string,
+  signal?: AbortSignal,
+): Promise<ServerAddress> {
   const url = domain ? `${PATH}?domain=${encodeURIComponent(domain)}` : PATH
-  const res = await fetch(url)
+  const res = await fetch(url, { signal: readSignal(signal) })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -53,7 +57,7 @@ export function serverAddressQueryOptions(domain = '') {
     queryKey: domain
       ? serverAddressKeys.forDomain(domain)
       : serverAddressKeys.all,
-    queryFn: () => fetchServerAddress(domain),
+    queryFn: ({ signal }) => fetchServerAddress(domain, signal),
     staleTime: 60_000,
   })
 }

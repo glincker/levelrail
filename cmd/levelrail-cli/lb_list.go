@@ -13,10 +13,7 @@ func runLBList(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb list", "print the list as JSON to stdout and nothing else", stderr)
 	state := fs.String("state", "", "only balancers in this state: balancing, degraded or none")
 	search := fs.String("search", "", "only apps whose name contains this text")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb list [--state S] [--search Q] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb list [--state S] [--search Q] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -31,7 +28,7 @@ func runLBList(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list load balancers: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printLBList(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printLBList(stdout, res) })
 }
 
 func printLBList(out io.Writer, res apiclient.LoadBalancerList) {

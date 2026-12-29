@@ -6,5 +6,8 @@
   "billingDay": "Día de facturación",
   "countBoth": "Contar también la entrada",
   "save": "Guardar",
+  "saved": "Cupo guardado",
+  "allowanceRule": "Introduce un número entero de 0 a 1000000. 0 elimina el cupo.",
+  "billingDayRule": "Introduce un día entero del 1 al 28.",
   "failed": "No se pudo guardar la cuota"
 }

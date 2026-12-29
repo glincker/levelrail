@@ -5,6 +5,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import type { TriggerDeployResult } from './deploys'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type CandidateStatus =
   'building' | 'starting' | 'ready' | 'failed' | 'removing'
@@ -86,8 +87,10 @@ const MOVING: ReadonlySet<CandidateStatus> = new Set([
 export function deployCandidateQueryOptions(app: string) {
   return queryOptions({
     queryKey: candidateKey(app),
-    queryFn: () =>
-      send<DeployCandidateState>(candidateUrl(app), 'read version on trial'),
+    queryFn: ({ signal }) =>
+      send<DeployCandidateState>(candidateUrl(app), 'read version on trial', {
+        signal: readSignal(signal),
+      }),
     retry: false,
     // Only while something is on its way; a settled card stays quiet.
     refetchInterval: (query) => {

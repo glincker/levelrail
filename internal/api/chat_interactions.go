@@ -421,6 +421,11 @@ func (rt *Router) decideChatApproval(ctx context.Context, approve bool, approval
 		if err != nil {
 			return "Could not approve: " + err.Error()
 		}
+		action := "deploy_approval.chat_approve"
+		if resp.Approval.Status == store.DeployApprovalStatusPending {
+			action = "deploy_approval.chat_vote"
+		}
+		rt.auditChatDecision(ctx, action, approvalID, channelID, deciderName)
 		if a.Action == store.DeployApprovalActionDeleteApp && resp.Approval.Status != store.DeployApprovalStatusPending {
 			return approvedDeleteChatText(deciderName, a.ServiceName, resp.Cleanup)
 		}
@@ -431,7 +436,13 @@ func (rt *Router) decideChatApproval(ctx context.Context, approve bool, approval
 	if err != nil {
 		return "Could not deny: " + err.Error()
 	}
+	rt.auditChatDecision(ctx, "deploy_approval.chat_reject", approvalID, channelID, deciderName)
 	return fmt.Sprintf("Denied by %s. %s was not deployed.", deciderName, resource.ServiceName)
+}
+
+// auditChatDecision records a chat click, which has no session or token for the request audit to see.
+func (rt *Router) auditChatDecision(ctx context.Context, action, approvalID, channelID, deciderName string) {
+	rt.auditSystemEvent(context.WithoutCancel(ctx), chatApprovalActorType+":"+channelID, action, approvalID+" by "+deciderName)
 }
 
 // approvedDeleteChatText names what is left, since nobody else sees the result of a replayed delete.

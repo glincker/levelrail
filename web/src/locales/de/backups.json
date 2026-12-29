@@ -15,6 +15,10 @@
     "localWindow": "Neueste lokale Sicherung: {{window}} alt",
     "copyLag": "Externe Kopie im Rückstand: {{window}}"
   },
+  "emptyBackup": {
+    "badge": "Leer, keine Dateien",
+    "hint": "Das Volume enthielt bei dieser Sicherung keine Dateien, daraus lässt sich also nichts wiederherstellen."
+  },
   "sizeDrop": {
     "badge": "{{percent}}% kleiner als üblich",
     "hint": "Deutlich kleiner als die früheren Backups. Prüfen Sie, ob die Daten noch vorhanden sind, bevor alte Backups entfernt werden."
@@ -95,7 +99,7 @@
     "node": "Knoten",
     "sameNode": "Derselbe Node wie die App",
     "newName": "Volume-Name",
-    "newNameHint": "Behalten Sie das Präfix {{prefix}}, damit die App das Volume verwenden kann. Leer erzeugt einen Namen, den die App nicht einbinden kann.",
+    "newNameHint": "Der Name muss mit {{prefix}} beginnen, sonst wird die Wiederherstellung abgelehnt. Leer erzeugt einen Namen, den die App nicht einbinden kann.",
     "summary": "Backup {{backup}} in ein neues Volume {{name}} auf {{node}} wiederherstellen.",
     "generatedName": "einen erzeugten Namen",
     "next": "Weiter",
@@ -420,7 +424,11 @@
     "done_one": "{{count}} Ressource geplant",
     "done_other": "{{count}} Ressourcen geplant",
     "someFailed_one": "{{count}} konnte nicht geplant werden.",
-    "someFailed_other": "{{count}} konnten nicht geplant werden."
+    "someFailed_other": "{{count}} konnten nicht geplant werden.",
+    "controlPlane": {
+      "off": "Levelrail selbst: Kopie außerhalb des Servers ist aus",
+      "setUp": "Einrichten"
+    }
   },
   "safety": {
     "title": "Verschlüsselung und Bucket-Sicherheit",
@@ -1137,5 +1145,9 @@
     "scheduleLoadError": "Der Backup-Zeitplan konnte nicht geladen werden: {{error}}",
     "retry": "Erneut versuchen",
     "nextRun": "Nächster Lauf: {{when}}."
+  },
+  "createdTest": {
+    "ok": "\"{{name}}\" hat den Verbindungstest bestanden.",
+    "failed": "\"{{name}}\" wurde gespeichert, aber der Verbindungstest schlug fehl: {{error}}. Mit Testen am Ziel erneut versuchen."
   }
 }

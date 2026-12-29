@@ -48,7 +48,7 @@ func (rt *Router) audience(rules mailgroups.Rules, dir mailgroups.Directory, sup
 	return mailgroups.Split(mailgroups.Resolve(dir, rules, time.Now()), suppressed, true)
 }
 
-func previewOf(send, held []mailgroups.Recipient) mailAudiencePreview {
+func mailPreviewOf(send, held []mailgroups.Recipient) mailAudiencePreview {
 	p := mailAudiencePreview{Total: len(send) + len(held), Deliverable: len(send), Suppressed: len(held), Sample: []string{}}
 	for i, rc := range send {
 		if i >= mailPreviewSize {
@@ -193,7 +193,7 @@ func (rt *Router) handleGetMailGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	send, held := rt.audience(decodeGroupRules(*g), dir, suppressed)
-	writeJSON(w, http.StatusOK, map[string]any{"group": rt.groupView(*g, dir, suppressed), "preview": previewOf(send, held)})
+	writeJSON(w, http.StatusOK, map[string]any{"group": rt.groupView(*g, dir, suppressed), "preview": mailPreviewOf(send, held)})
 }
 
 // handleUpdateMailGroup handles PUT /api/v1/mail/groups/{id}.
@@ -249,7 +249,7 @@ func (rt *Router) handlePreviewMailAudience(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	send, held := rt.audience(req.Rules, dir, suppressed)
-	writeJSON(w, http.StatusOK, previewOf(send, held))
+	writeJSON(w, http.StatusOK, mailPreviewOf(send, held))
 }
 
 // handleMailAudienceOptions handles GET /api/v1/mail/audience-options: what the rule editor can pick from.

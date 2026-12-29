@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { firstLoadRequests } from './first-load-requests.mjs'
 
 const distDir = path.resolve(import.meta.dirname, '..', 'dist')
 const distAssets = path.join(distDir, 'assets')
@@ -105,6 +106,11 @@ try {
 const FIRST_LOAD_BUDGET_BYTES =
   Number(process.env.FIRST_LOAD_BUDGET_BYTES) || 2_300_000
 
+// Requests index.html makes before first paint: 12 measured on 2026-12-28
+// (theme script, entry, 7 preloads, 2 stylesheets, font), 2 spare.
+const FIRST_LOAD_REQUEST_BUDGET =
+  Number(process.env.FIRST_LOAD_REQUEST_BUDGET) || 14
+
 function firstLoadBytes() {
   const html = readFileSync(path.join(distDir, 'index.html'), 'utf8')
   const refs = [
@@ -122,7 +128,32 @@ if (jsFiles.length === 0) {
   process.exit(1)
 }
 
+// Locale groups come from vite-plugins/localeGroups.ts; a new or grown area has
+// no entry in bundle-budgets.json, so name it instead of passing silently.
+const LOCALE_REPORT_MIN_BYTES =
+  Number(process.env.BUNDLE_LOCALE_REPORT_MIN_BYTES) || 30_000
+
+function unbudgetedLocaleGroups() {
+  const budgets = JSON.parse(
+    readFileSync(path.join(distDir, '..', 'bundle-budgets.json'), 'utf8'),
+  ).chunks
+  return jsFiles.flatMap((file) => {
+    const name = /^(locale-.+)-[\w-]{8}\.js$/.exec(file)?.[1]
+    const size = statSync(path.join(distAssets, file)).size
+    return name && !(name in budgets) && size >= LOCALE_REPORT_MIN_BYTES
+      ? [`${name} (${toKb(size)} kB)`]
+      : []
+  })
+}
+
 const exemptFiles = loadExemptFiles()
+const unbudgeted = unbudgetedLocaleGroups()
+if (unbudgeted.length > 0) {
+  console.warn(
+    `[check-bundle-size] note: locale groups without a budget: ${unbudgeted.join(', ')}`,
+  )
+}
+
 let failed = false
 let checked = 0
 for (const name of jsFiles) {
@@ -145,6 +176,16 @@ if (firstLoad > FIRST_LOAD_BUDGET_BYTES) {
   )
 }
 
+const requests = firstLoadRequests(
+  readFileSync(path.join(distDir, 'index.html'), 'utf8'),
+)
+if (requests.length > FIRST_LOAD_REQUEST_BUDGET) {
+  console.error(
+    `[check-bundle-size] FAIL first load makes ${requests.length} requests, budget ${FIRST_LOAD_REQUEST_BUDGET}: ${requests.join(' ')}`,
+  )
+  process.exit(1)
+}
+
 if (failed) {
   console.error(
     '[check-bundle-size] one or more chunks exceed the size budget. Fix: split large routes with dynamic import() (see web/vite.config.ts), then run: cd web && npm run build && npm run check-bundle-size. Report: node scripts/bundle-report.js',
@@ -157,5 +198,5 @@ const exemptNote =
     ? ` (${exemptFiles.size} exempt lazy dependency chunks skipped)`
     : ''
 console.log(
-  `[check-bundle-size] all ${checked} chunks within ${toKb(budgetBytes)} kB budget, first load ${toKb(firstLoad)} kB of ${toKb(FIRST_LOAD_BUDGET_BYTES)} kB${exemptNote}`,
+  `[check-bundle-size] all ${checked} chunks within ${toKb(budgetBytes)} kB budget, first load ${toKb(firstLoad)} kB of ${toKb(FIRST_LOAD_BUDGET_BYTES)} kB, ${requests.length} of ${FIRST_LOAD_REQUEST_BUDGET} first load requests${exemptNote}`,
 )

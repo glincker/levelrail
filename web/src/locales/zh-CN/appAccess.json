@@ -83,7 +83,9 @@
     "unknown": "尚未检查"
   },
   "others": {
-    "title": "其他入口"
+    "title": "其他入口",
+    "backup": "自动地址 {{address}} 会保留作为备用。",
+    "domainDown": "您的域名没有响应，因此优先显示自动地址。"
   },
   "advanced": {
     "title": "高级:供其他应用和此服务器使用的地址",

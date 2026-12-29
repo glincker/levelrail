@@ -62,7 +62,7 @@ func (db *DB) GetScheduledTaskHTTP(ctx context.Context, taskID string) (Schedule
 	h := ScheduledTaskHTTP{TaskID: taskID}
 	var bg int
 	var headers string
-	err := db.QueryRowContext(ctx, `SELECT method, path, body, background, headers FROM scheduled_task_http WHERE task_id = ?`, taskID).
+	err := db.reader().QueryRowContext(ctx, `SELECT method, path, body, background, headers FROM scheduled_task_http WHERE task_id = ?`, taskID).
 		Scan(&h.Method, &h.Path, &h.Body, &bg, &headers)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ScheduledTaskHTTP{}, ErrScheduledTaskHTTPNotFound

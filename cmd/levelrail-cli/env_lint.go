@@ -52,8 +52,7 @@ func runEnvLint(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		case strings.HasPrefix(a, "--format="):
 			format = strings.TrimPrefix(a, "--format=")
 		case strings.HasPrefix(a, "-"):
-			_, _ = fmt.Fprintf(stderr, "%s: unknown flag %s\n", prog, a)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("unknown flag %s", a))
 		default:
 			files = append(files, a)
 		}

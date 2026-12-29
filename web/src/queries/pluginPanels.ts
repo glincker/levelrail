@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { methodSignal } from '../lib/apiRequest'
 
 export type PanelSlot = 'plugins' | 'app-detail' | 'settings' | 'dashboard'
 
@@ -62,6 +63,7 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
@@ -69,6 +71,7 @@ async function send<T>(
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -82,10 +85,12 @@ async function send<T>(
 export function pluginPanelsQueryOptions(slot: PanelSlot) {
   return queryOptions({
     queryKey: pluginPanelKeys.slot(slot),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<PluginPanelEntry[]>(
         'GET',
         `/api/v1/plugin-panels?slot=${encodeURIComponent(slot)}`,
+        undefined,
+        signal,
       ),
     staleTime: 30_000,
     retry: false,
@@ -108,8 +113,13 @@ export function usePanelData(
   const query = appId ? `?app_id=${encodeURIComponent(appId)}` : ''
   return useQuery({
     queryKey: pluginPanelKeys.data(plugin, panel, appId),
-    queryFn: () =>
-      send<PanelView>('GET', `${panelPath(plugin, panel)}/data${query}`),
+    queryFn: ({ signal }) =>
+      send<PanelView>(
+        'GET',
+        `${panelPath(plugin, panel)}/data${query}`,
+        undefined,
+        signal,
+      ),
     staleTime: 15_000,
     refetchInterval: pollMs('steady'),
     retry: false,

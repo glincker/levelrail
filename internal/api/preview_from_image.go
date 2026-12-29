@@ -7,12 +7,12 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/diskguard"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -22,8 +22,8 @@ import (
 const maxImagePreviewPRNumber = 1 << 24
 
 var (
-	previewBranchPattern = regexp.MustCompile(`^[A-Za-z0-9._/-]{0,200}$`)
-	previewSHAPattern    = regexp.MustCompile(`^[0-9a-fA-F]{0,64}$`)
+	previewBranchPattern = lazyre.New(`^[A-Za-z0-9._/-]{0,200}$`)
+	previewSHAPattern    = lazyre.New(`^[0-9a-fA-F]{0,64}$`)
 )
 
 // isImagePreview marks a preview made from a CI image: its head repo is the app name, which no

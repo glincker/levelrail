@@ -58,3 +58,49 @@ func TestProvision_FewRestartsKeepWaiting(t *testing.T) {
 		t.Fatalf("reason = %s, want Starting below the threshold", res.Conditions[0].Reason)
 	}
 }
+
+type restartedRuntime struct {
+	*fakeRuntime
+	started time.Time
+}
+
+func (r *restartedRuntime) InspectExitState(context.Context, string) (*docker.ExitState, error) {
+	return &docker.ExitState{Running: true, RestartCount: 1, StartedAt: r.started}, nil
+}
+
+func TestController_Reconcile_JustRestartedContainerIsNotReady(t *testing.T) {
+	for name, tc := range map[string]struct {
+		age  time.Duration
+		want string
+	}{"just restarted": {time.Second, "Starting"}, "settled": {time.Hour, "AlreadyRunning"}} {
+		t.Run(name, func(t *testing.T) {
+			rt := &restartedRuntime{fakeRuntime: newFakeRuntime(), started: time.Now().Add(-tc.age)}
+			rt.seed(containerName("main"), ImageRef(store.EngineRedis, "7"), true)
+			desired := &store.DesiredDatabase{Name: "main", Engine: store.EngineRedis, Version: "7"}
+			c := New("main", &fakeStore{db: desired}, rt)
+			if _, err := c.Reconcile(context.Background()); err != nil {
+				t.Fatalf("first Reconcile() error = %v", err)
+			}
+			res, err := c.Reconcile(context.Background())
+			if err != nil {
+				t.Fatalf("Reconcile() error = %v", err)
+			}
+			if got := res.Conditions[0].Reason; got != tc.want {
+				t.Errorf("reason = %s, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestRestartsWithinCountsOnlyTheWindow(t *testing.T) {
+	s := NewSharedState()
+	now := time.Now()
+	for _, step := range []struct {
+		after       time.Duration
+		total, want int
+	}{{0, 7, 1}, {time.Second, 10, 3}, {time.Hour, 11, 1}, {time.Hour + time.Second, 0, 1}} {
+		if got := s.restartsWithin("main", step.total, now.Add(step.after), time.Minute); got != step.want {
+			t.Errorf("restartsWithin(total %d) = %d, want %d", step.total, got, step.want)
+		}
+	}
+}

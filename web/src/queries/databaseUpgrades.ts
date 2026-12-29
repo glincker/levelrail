@@ -13,6 +13,7 @@ import type {
 } from '../types/databaseUpgrades'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { databaseKeys } from './databases'
+import { readSignal } from '../lib/apiRequest'
 
 const POLL_MS = 5_000
 
@@ -49,10 +50,10 @@ function json(method: string, body: unknown): RequestInit {
 export function databaseUpgradesQueryOptions(name: string) {
   return queryOptions({
     queryKey: databaseUpgradeKeys.detail(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DatabaseUpgrades>(
         `${base(name)}/upgrades`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch upgrades',
       ),
     staleTime: 10_000,
@@ -92,10 +93,10 @@ export function useUpgradeNow(name: string) {
 export function usePlatformUpgradePolicy() {
   return useQuery({
     queryKey: databaseUpgradeKeys.platform,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<UpgradePolicy>(
         '/api/v1/settings/database-upgrades',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch platform upgrade policy',
       ),
     retry: false,

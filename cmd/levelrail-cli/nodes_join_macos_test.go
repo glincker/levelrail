@@ -9,6 +9,14 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
+func TestPrintMacOSJoinSelfStarting(t *testing.T) {
+	var out strings.Builder
+	printMacOSJoin(&out, "agent & p=$!; brew services restart agent")
+	if got := out.String(); strings.Contains(got, "Ctrl-C") || !strings.Contains(got, "starts the agent at login by itself") {
+		t.Errorf("self starting command got the manual hint: %q", got)
+	}
+}
+
 func TestRun_NodesJoinMacOSCommand(t *testing.T) {
 	const mac = "brew install example/agent\nAPP_JOIN_TOKEN=tok agent"
 	for _, tc := range []struct {

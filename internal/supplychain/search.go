@@ -49,7 +49,7 @@ const (
 	defaultIndexKeep        = 3
 )
 
-var advisoryID = regexp.MustCompile(`(?i)^(CVE-\d{4}-\d+|GHSA(-[0-9a-z]{4}){3}|(GO|PYSEC|RUSTSEC|MAL)-\d{4}-\d+|(DSA|DLA|USN)-\d+-\d+|(RHSA|ELSA|ALSA)-\d{4}:\d+)$`)
+var advisoryID = regexp.MustCompile(`(?i)^(CVE-\d{4}-\d+|GHSA(-[0-9a-z]{4}){3}|(GO|PYSEC|RUSTSEC|MAL)-\d{4}-\d+|(DSA|DLA|USN)-\d+-\d+|(RHSA|ELSA|ALSA)-\d{4}:\d+|ALAS(2|2023)?-\d{4}-\d+|TEMP(-[0-9a-z]+)+)$`)
 
 // SearchQuery asks which running apps contain a package or an advisory.
 type SearchQuery struct {

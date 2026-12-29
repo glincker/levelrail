@@ -131,7 +131,7 @@ func runSettingsHeartbeatVerb(prog, verb string, args []string, stdout, stderr i
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("heartbeat %s: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printHeartbeatHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printHeartbeatHuman(stdout, res) })
 }
 
 func printHeartbeatHuman(out io.Writer, r apiclient.HeartbeatResource) {

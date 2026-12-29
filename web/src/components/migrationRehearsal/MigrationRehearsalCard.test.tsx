@@ -65,3 +65,82 @@ it('starts a rehearsal of an image and shows why the last one failed', async () 
     { image: 'acme/web:2', database: 'main', skip_env: [] },
   ])
 })
+
+it('does not call a file check a restore of the newest backup', async () => {
+  const sent: unknown[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        sent.push(JSON.parse(init.body as string))
+        return Promise.resolve(
+          Response.json(
+            {
+              database: 'main',
+              backup_id: 'b1',
+              backup_started_at: '2026-12-24T00:00:00Z',
+              drill_id: 'bkd1',
+            },
+            { status: 202 },
+          ),
+        )
+      }
+      if (url.endsWith('/backups/drills/bkd1')) {
+        return Promise.resolve(
+          Response.json({ status: 'passed', restore_ok: false }),
+        )
+      }
+      return Promise.resolve(
+        Response.json({ rehearsals: [], databases: ['main'] }),
+      )
+    }),
+  )
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <MigrationRehearsalCard appName="web" />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  )
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Restore newest backup' }),
+  )
+  expect(
+    await screen.findByText(
+      /The backup was not restored/,
+      {},
+      { timeout: 8000 },
+    ),
+  ).toBeInTheDocument()
+  expect(sent).toEqual([{ source: 'backup', database: 'main' }])
+}, 10000)
+
+it('starts the release on the newest backup', async () => {
+  const sent: unknown[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        sent.push(JSON.parse(init.body as string))
+      }
+      return Promise.resolve(
+        Response.json({ rehearsals: [], databases: ['main'] }),
+      )
+    }),
+  )
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <MigrationRehearsalCard appName="web" />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  )
+  await userEvent.click(
+    await screen.findByRole('button', {
+      name: 'Start release on newest backup',
+    }),
+  )
+  expect(sent).toEqual([
+    { database: 'main', skip_env: [], source: 'backup', boot: true },
+  ])
+})

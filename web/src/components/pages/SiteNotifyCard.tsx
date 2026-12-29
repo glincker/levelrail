@@ -18,6 +18,7 @@ import {
   type NotifyDraft,
   type PagesNotify,
 } from '../../queries/pagesNotify'
+import { NoChannelsLink } from '../NoChannelsLink'
 
 /** Deploy outcome notifications for one site: switch, event filter and an attached channel. */
 export default function SiteNotifyCard({ name }: Readonly<{ name: string }>) {
@@ -150,9 +151,13 @@ function NotifyForm({
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {options.length === 0 && !channels.isPending
-            ? t('notify.noChannels')
-            : t('notify.noneAttached')}
+          {options.length === 0 && !channels.isPending ? (
+            <>
+              {t('notify.noChannels')} <NoChannelsLink />
+            </>
+          ) : (
+            t('notify.noneAttached')
+          )}
         </p>
       )}
     </div>

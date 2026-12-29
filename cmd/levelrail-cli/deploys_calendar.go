@@ -29,7 +29,7 @@ func runDeploymentsCalendar(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy calendar: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, cal, func() {
+	return writeResult(stdout, stderr, of, cal, func() {
 		if len(cal.Events) == 0 {
 			_, _ = fmt.Fprintln(stdout, "nothing in this range")
 			return

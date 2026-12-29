@@ -10,6 +10,7 @@ import {
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export type LoadBalancerAlgorithm =
   | 'round_robin'
@@ -161,10 +162,10 @@ async function requestJson<T>(
 export function useUpstreamProbe(appName: string) {
   return useQuery({
     queryKey: [...appLoadBalancerKeys.detail(appName), 'probe'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<LoadBalancerResource>(
         lbPath(appName, '?probe=true'),
-        undefined,
+        { signal: readSignal(signal) },
         'probe app protocol',
       ),
     meta: { errorToast: false },
@@ -175,10 +176,10 @@ export function useUpstreamProbe(appName: string) {
 export function appLoadBalancerQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appLoadBalancerKeys.detail(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<LoadBalancerResource>(
         lbPath(appName),
-        undefined,
+        { signal: readSignal(signal) },
         'fetch load balancer',
       ),
   })
@@ -193,10 +194,10 @@ export function useAppLoadBalancer(appName: string) {
 export function useAppLoadBalancerStatus(appName: string, enabled: boolean) {
   return useQuery({
     queryKey: appLoadBalancerKeys.status(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<LoadBalancerStatus>(
         lbPath(appName, '/status'),
-        undefined,
+        { signal: readSignal(signal) },
         'fetch load balancer status',
       ),
     enabled,
@@ -265,10 +266,10 @@ export function useLoadBalancerExport(
 ) {
   return useQuery({
     queryKey: appLoadBalancerKeys.export(appName, format),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<LoadBalancerArtifact>(
         lbPath(appName, `/export?format=${encodeURIComponent(format)}`),
-        undefined,
+        { signal: readSignal(signal) },
         'export load balancer',
       ),
     enabled,

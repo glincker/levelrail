@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretsource"
 	"github.com/glincker/levelrail/internal/store"
@@ -75,7 +76,7 @@ func (rt *Router) handleSetAppVaultEnv(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set app vault env: load app failed", err, slog.String("name", name))
 		return
 	}
-	if rt.refuseModelOwned(w, r, name, key) {
+	if rt.refuseModelOwned(w, r, name, key) || rt.refuseBindMountRun(w, r, existing.BindMounts, envrules.RunsCode(key)) {
 		return
 	}
 	if req.Conn != "" && !rt.allowSecretRefs(w, r, existing.EnvironmentID, connRef) {

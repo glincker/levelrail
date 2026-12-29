@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type AuthGateProvider = 'external' | 'builtin'
 export type AuthGateRuleKind = 'user' | 'team' | 'role'
@@ -99,15 +100,18 @@ async function readJSON<T>(res: Response, fallback: string): Promise<T> {
 export async function fetchDomainAuthGate(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainAuthGate> {
-  const res = await fetch(authGatePath(appName, domain))
+  const res = await fetch(authGatePath(appName, domain), {
+    signal: readSignal(signal),
+  })
   return readJSON(res, `fetch domain auth gate failed: ${res.status}`)
 }
 
 export function domainAuthGateQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainAuthGateKeys.detail(appName, domain),
-    queryFn: () => fetchDomainAuthGate(appName, domain),
+    queryFn: ({ signal }) => fetchDomainAuthGate(appName, domain, signal),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })
@@ -168,9 +172,11 @@ export async function fetchAuthGateEvents(
   appName: string,
   domain: string,
   since: string,
+  signal?: AbortSignal,
 ): Promise<AuthGateEvents> {
   const res = await fetch(
     `${authGatePath(appName, domain)}/events?since=${encodeURIComponent(since)}`,
+    { signal: readSignal(signal) },
   )
   return readJSON(res, `fetch access log failed: ${res.status}`)
 }
@@ -183,7 +189,8 @@ export function useAuthGateEvents(
 ) {
   return useQuery({
     queryKey: domainAuthGateKeys.events(appName, domain, since),
-    queryFn: () => fetchAuthGateEvents(appName, domain, since),
+    queryFn: ({ signal }) =>
+      fetchAuthGateEvents(appName, domain, since, signal),
     enabled: enabled && domain.length > 0,
     staleTime: 15_000,
   })

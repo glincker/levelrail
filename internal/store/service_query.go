@@ -83,7 +83,7 @@ func (db *DB) ResolveServiceVolumeDockerName(ctx context.Context, serviceName, v
 // GetDesiredService returns the desired state for name, or
 // ErrServiceNotFound if no such service has been saved.
 func (db *DB) GetDesiredService(ctx context.Context, name string) (*DesiredService, error) {
-	row := db.QueryRowContext(ctx, `
+	row := db.reader().QueryRowContext(ctx, `
 		SELECT `+desiredServiceColumns+`
 		FROM desired_services
 		WHERE name = ?
@@ -189,6 +189,23 @@ func collectDesiredServices(rows *sql.Rows) ([]DesiredService, error) {
 	return out, nil
 }
 
+// releaseServiceInstance ends an app's identity. Its backups outlive it as unowned rows: root can
+// still restore them, a newcomer of the name never inherits them.
+func releaseServiceInstance(ctx context.Context, tx *sql.Tx, name string) error {
+	for _, q := range []string{
+		`UPDATE backup_history SET instance_id = '' WHERE resource_kind = 'volume' AND service_name = ?1
+			AND instance_id = (SELECT instance_id FROM service_instances WHERE name = ?1)`,
+		`UPDATE compose_service_backup_runs SET instance_id = ''
+			WHERE instance_id = (SELECT instance_id FROM service_instances WHERE name = ?1)`,
+		`DELETE FROM service_instances WHERE name = ?1`,
+	} {
+		if _, err := tx.ExecContext(ctx, q, name); err != nil {
+			return fmt.Errorf("release app instance: %w", err)
+		}
+	}
+	return nil
+}
+
 // SetServiceDeletedHook installs a callback run once a service's delete has committed.
 func (db *DB) SetServiceDeletedHook(f func(name string)) { db.deletedHook.Store(&f) }
 
@@ -196,7 +213,7 @@ func (db *DB) SetServiceDeletedHook(f func(name string)) { db.deletedHook.Store(
 // ErrServiceNotFound if it does not exist. It does not stop running
 // containers; converging to zero is the reconciler's job.
 func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
-	tx, err := db.BeginTx(ctx, nil)
+	tx, passed, err := db.beginGuarded(ctx)
 	if err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
 	}
@@ -235,12 +252,7 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	}
 	// A soft delete keeps history for a restore; the name stays reserved so no new app inherits it.
 	if !revisionsKept(ctx) {
-		// Volume backups outlive a hard delete as unowned rows: root can still restore them, a newcomer never inherits them.
-		if _, err := tx.ExecContext(ctx, `UPDATE backup_history SET instance_id = '' WHERE resource_kind = 'volume' AND service_name = ?
-			AND instance_id = (SELECT instance_id FROM service_instances WHERE name = ?)`, name, name); err != nil {
-			return fmt.Errorf("store: delete desired service %q: release volume backups: %w", name, err)
-		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM service_instances WHERE name = ?`, name); err != nil {
+		if err := releaseServiceInstance(ctx, tx, name); err != nil {
 			return fmt.Errorf("store: delete desired service %q: %w", name, err)
 		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM app_share_mounts WHERE service_name = ?`, name); err != nil {
@@ -263,6 +275,7 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
 	}
+	passed()
 	if hook := db.deletedHook.Load(); hook != nil {
 		(*hook)(name)
 	}

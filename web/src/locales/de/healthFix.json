@@ -17,6 +17,9 @@
     "pending": "Wird angelegt",
     "done_one": "{{count}} Monitor angelegt",
     "done_other": "{{count}} Monitore angelegt",
-    "failed": "Abgebrochen bei {{name}}: {{message}}"
+    "auto": "Neue Domains überwachen",
+    "autoFailed": "Monitore angelegt, aber die Überwachung neuer Domains konnte nicht aktiviert werden: {{message}}",
+    "failed": "Abgebrochen bei {{name}}: {{message}}",
+    "previews": "Übersprungen (Vorschau): {{names}}"
   }
 }

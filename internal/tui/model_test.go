@@ -30,6 +30,8 @@ type fakeAPI struct {
 	logLines []LogLine
 	diag     Diagnosis
 	diagErr  error
+	plan     DrainPlan
+	drains   []DrainState
 }
 
 func (f *fakeAPI) Diagnose(_ context.Context, app, id string) (Diagnosis, error) {
@@ -204,12 +206,12 @@ func TestConfirmGatedActions(t *testing.T) {
 		wantCall string
 		wantMsg  string
 	}{
-		{"restart with name", []string{"r"}, "api", "restart api", ""},
-		{"restart wrong name", []string{"r"}, "ap", "", "name did not match"},
+		{"restart with name", []string{"r"}, "web", "restart web", ""},
+		{"restart wrong name", []string{"r"}, "we", "", "name did not match"},
 		{"deploy via command", []string{":", "d", "e", "p", "l", "o", "y", "space", "w", "e", "b", "enter"}, "web", "deploy web reg/web:2.0", ""},
-		{"rollback picks newest succeeded non-live", []string{"j", "b"}, "web", "rollback web d-web-good", ""},
-		{"rollback without target", []string{"b"}, "api", "", "no earlier succeeded deploy"},
-		{"stop", []string{"x"}, "api", "stop api", ""},
+		{"rollback picks newest succeeded non-live", []string{"b"}, "web", "rollback web d-web-good", ""},
+		{"rollback without target", []string{"j", "b"}, "api", "", "no earlier succeeded deploy"},
+		{"stop", []string{"x"}, "web", "stop web", ""},
 		{"start", []string{"j", "j", "o"}, "worker", "start worker", ""},
 	}
 	for _, tc := range tests {
@@ -334,8 +336,8 @@ func TestSelectionFollowsResourceAcrossRefresh(t *testing.T) {
 	f := newFake().fast
 	f.Apps = append([]AppRow{{Name: "aaa", Status: "Healthy"}}, f.Apps...)
 	m = m.applyFast(f)
-	if r, _ := m.selectedRow(); r.Key != "web" {
-		t.Fatalf("cursor moved off web to %q", r.Key)
+	if r, _ := m.selectedRow(); r.Key != "api" {
+		t.Fatalf("cursor moved off api to %q", r.Key)
 	}
 }
 
@@ -406,7 +408,7 @@ func TestViewGolden(t *testing.T) {
 			return m
 		},
 		"app_detail": func(m Model) Model {
-			m, _ = press(m, "j", "enter")
+			m, _ = press(m, "enter")
 			return m
 		},
 		"alerts": func(m Model) Model {
@@ -415,7 +417,7 @@ func TestViewGolden(t *testing.T) {
 		},
 		"confirm": func(m Model) Model {
 			m, _ = press(m, "r")
-			return typeText(m, "ap")
+			return typeText(m, "we")
 		},
 		"help": func(m Model) Model {
 			m, _ = press(m, "?")

@@ -35,7 +35,7 @@ func runAppsSetEnvironment(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set environment for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "app %q tagged with environment %q\n", name, environmentID)
 	})
 }
@@ -83,7 +83,7 @@ func runAppsClearEnvironment(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear environment for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "app %q untagged from its environment\n", name)
 	})
 }

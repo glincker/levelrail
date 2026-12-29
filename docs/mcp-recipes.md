@@ -72,6 +72,14 @@ Runs: `deploy_app` with `wait=true`, or `wait_for_deploy` for a deploy already r
 
 Comes back: `status: failed` and a short `diagnosis` with the failure `class`, `cause`, `fix`, `confidence` and a log `excerpt`. The excerpt has secrets masked and terminal control codes removed, so the assistant can quote it. For the full ranked causes call `diagnose_app_failure`.
 
+### Restart a database
+
+Prompt: "Restart the database orders-db."
+
+Runs: `restart_database` with `name=orders-db`, then `get_database` to check it.
+
+Comes back: the database resource, never its credentials. `stop_database` and `drain_node` need `--mode full` and ask you to confirm first, see [safe setup](/mcp-safe-setup).
+
 ## Attach a resource instead of calling a tool
 
 In a client that supports resources, attach `levelrail://apps/web/logs?tail=100` and ask "what is the most common error here". The log lines arrive in an untrusted data block, the same as a tool result. Attach `levelrail://docs/rollback` before asking "walk me through rolling back" to ground the answer in the runbook.

@@ -16,6 +16,7 @@ var appNameSettings = []struct{ table, column, extra string }{
 	{"log_archive_policies", "app_name", " AND app_name <> ''"},
 	{"app_archive_sources", "app_name", ""},
 	{"app_auto_host_optout", "app_name", ""},
+	{"app_auto_host_beside_off", "app_name", ""},
 	{"app_build_runner", "app_name", ""},
 	{"app_context_config", "app_name", ""},
 	{"app_credential_brokers", "app", ""},
@@ -46,8 +47,11 @@ var appNameSettings = []struct{ table, column, extra string }{
 	{"iac_export_targets", "app", ""},
 	{"issue_links", "app_name", ""},
 	{"log_pattern_mutes", "app", ""},
+	// Ended windows stay as history; one still to run must not freeze or announce on the next app.
+	{"maintenance_windows", "target", " AND scope = 'app' AND (ongoing = 1 OR datetime(ends_at) > datetime('now'))"},
 	{"image_parts", "app_name", " AND NOT EXISTS (SELECT 1 FROM desired_services s WHERE s.image = image_parts.tag AND s.name <> image_parts.app_name)"},
 	{"pipeline_sync", "app_name", ""},
+	{"placement_selectors", "resource", " AND kind = 'app'"},
 	{"preview_app_settings", "app_name", ""},
 	{"preview_env_excludes", "service_name", ""},
 	{"rollout_policies", "service_name", ""},
@@ -56,6 +60,8 @@ var appNameSettings = []struct{ table, column, extra string }{
 	{"secret_requests", "app_name", ""},
 	{"shipped_comments", "app_name", ""},
 	{"split_tests", "app_name", ""},
+	// Otherwise the next app of this name is published on the status page with the old uptime.
+	{"status_components", "target", " AND kind = 'app'"},
 	{"storage_bucket_bindings", "app_name", ""},
 }
 

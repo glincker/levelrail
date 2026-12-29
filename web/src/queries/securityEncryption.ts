@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type EncryptionState = 'encrypted' | 'not_encrypted' | 'unknown'
 
@@ -31,9 +32,10 @@ export const encryptionKey = ['security', 'encryption'] as const
 export function encryptionQueryOptions() {
   return queryOptions({
     queryKey: encryptionKey,
-    queryFn: async (): Promise<EncryptionReport> => {
+    queryFn: async ({ signal }): Promise<EncryptionReport> => {
       const res = await fetch('/api/v1/security/encryption', {
         credentials: 'same-origin',
+        signal: readSignal(signal),
       })
       if (!res.ok) {
         throw new ApiError(

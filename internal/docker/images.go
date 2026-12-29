@@ -49,24 +49,39 @@ func (r ImageRecord) MatchesRef(refs []string) bool {
 // PruneDanglingImagesKeeping removes our own dangling images one by one,
 // skipping protected ones and every image this instance did not build.
 func (c *Client) PruneDanglingImagesKeeping(ctx context.Context, protected []string) (PruneImagesResult, error) {
+	return c.pruneDanglingImages(ctx, protected, nil)
+}
+
+func (c *Client) pruneDanglingImages(ctx context.Context, protected []string, kept func(ImageRecord) bool) (PruneImagesResult, error) {
 	recs, err := c.ListAllImages(ctx)
 	if err != nil {
 		return PruneImagesResult{}, err
 	}
 	var res PruneImagesResult
-	for _, r := range recs {
-		if len(r.Tags) != 0 || r.Containers > 0 || !r.Owned() || r.MatchesRef(protected) {
-			continue
-		}
+	for _, r := range prunableImages(recs, protected, kept) {
 		// Non-forced, so the daemon keeps any image still in use.
 		if err := c.RemoveImage(ctx, r.ID); err != nil {
 			continue
 		}
 		res.Removed = append(res.Removed, r.ID)
-		res.ReclaimedBytes += uint64(max(r.SizeBytes-max(r.SharedBytes, 0), 0)) //nolint:gosec // guarded non-negative
+		res.ReclaimedBytes += uint64(freedImageBytes(r)) //nolint:gosec // guarded non-negative
 	}
 	return res, nil
 }
+
+// prunableImages is the one selection both the plan and the real run use.
+func prunableImages(recs []ImageRecord, protected []string, kept func(ImageRecord) bool) []ImageRecord {
+	var out []ImageRecord
+	for _, r := range recs {
+		if len(r.Tags) != 0 || r.Containers > 0 || !r.Owned() || r.MatchesRef(protected) || (kept != nil && kept(r)) {
+			continue
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+func freedImageBytes(r ImageRecord) int64 { return max(r.SizeBytes-max(r.SharedBytes, 0), 0) }
 
 // ImageLayer is one history entry of an image, newest layer first.
 type ImageLayer struct {

@@ -51,11 +51,11 @@ export function useAwsCfDistributions(id: string) {
   return useQuery({
     queryKey: [...key(id), 'distributions'],
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ distributions: AwsCfDistribution[] | null }>(
           `${base(id)}/cloudfront/distributions`,
-          { fallbackMessage: 'load distributions failed' },
+          { fallbackMessage: 'load distributions failed', signal },
         )
       ).distributions ?? [],
   })
@@ -66,11 +66,11 @@ export function useAwsCfInvalidations(id: string, did: string | null) {
     queryKey: [...key(id), 'invalidations', did ?? ''],
     enabled: did !== null,
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ invalidations: AwsCfInvalidation[] | null }>(
           `${base(id)}/cloudfront/distributions/${enc(did ?? '')}/invalidations`,
-          { fallbackMessage: 'load invalidations failed' },
+          { fallbackMessage: 'load invalidations failed', signal },
         )
       ).invalidations ?? [],
   })
@@ -97,10 +97,10 @@ export function useAwsSsmInstances(id: string) {
   return useQuery({
     queryKey: [...key(id), 'ssm-instances'],
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ region: string; instances: AwsSsmInstance[] | null }>(
         `${base(id)}/ssm/instances`,
-        { fallbackMessage: 'load managed instances failed' },
+        { fallbackMessage: 'load managed instances failed', signal },
       ),
   })
 }

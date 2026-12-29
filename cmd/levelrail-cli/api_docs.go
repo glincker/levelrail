@@ -24,11 +24,7 @@ func runAPIDocs(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get openapi spec: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, spec, func() { printAPIDocsHuman(stdout, spec) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, spec, func() { printAPIDocsHuman(stdout, spec) })
 }
 
 func printAPIDocsHuman(out io.Writer, spec openAPISpecResource) {

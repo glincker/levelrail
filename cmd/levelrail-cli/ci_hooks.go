@@ -94,8 +94,7 @@ func runHookCall(prog, label string, spec hookSpec, args []string, stdout, stder
 			_, _ = fmt.Fprint(stdout, hookUsage(prog))
 			return exitOK
 		}
-		_, _ = fmt.Fprintf(stderr, "%s: %s: %v\n", prog, label, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: %v", label, err))
 	}
 	path, err := hookPath(label, spec, fs.Args(), *signal, lookupEnv)
 	if err != nil {

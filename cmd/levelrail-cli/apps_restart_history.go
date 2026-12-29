@@ -11,10 +11,7 @@ func runAppsRestartHistory(prog string, args []string, stdout, stderr io.Writer,
 	// ref: 6f849bacd9b4
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps restart-history", "print the history as JSON to stdout and nothing else", stderr)
 	limit := fs.Int("limit", 0, "show at most this many restarts (default: all kept)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps restart-history <app-name> [flags]\n\nWhen the app's container restarted, with its exit code and whether it ran out of memory.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps restart-history <app-name> [flags]\n\nWhen the app's container restarted, with its exit code and whether it ran out of memory.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -28,7 +25,7 @@ func runAppsRestartHistory(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restart history of app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, history, func() {
+	return writeResult(stdout, stderr, of, history, func() {
 		if len(history.Restarts) == 0 {
 			_, _ = fmt.Fprintf(stdout, "no restarts recorded for %q\n", name)
 			return
@@ -43,9 +40,5 @@ func runAppsRestartHistory(prog string, args []string, stdout, stderr io.Writer,
 			}
 			_, _ = fmt.Fprintf(stdout, "%s  %s  %s\n", r.At.UTC().Format(time.RFC3339), cause, r.Container)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

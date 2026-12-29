@@ -21,13 +21,9 @@ func runAuditPurge(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("purge audit log: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "purged %d audit log entries\n", result.Deleted)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func auditPurgeUsage(prog string) string {

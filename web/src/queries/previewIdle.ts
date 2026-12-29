@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface PreviewIdleReport {
   idle_sleep_minutes: number
@@ -12,17 +12,11 @@ export interface PreviewIdleReport {
 export function usePreviewIdleReport(appName: string) {
   return useQuery({
     queryKey: ['preview-idle', appName],
-    queryFn: async (): Promise<PreviewIdleReport> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<PreviewIdleReport> => {
+      return apiRequest<PreviewIdleReport>(
         `/api/v1/apps/${encodeURIComponent(appName)}/previews/idle`,
+        { fallbackMessage: 'fetch preview idle', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch preview idle: ${res.status}`),
-        )
-      }
-      return (await res.json()) as PreviewIdleReport
     },
   })
 }

@@ -44,6 +44,25 @@ func LoadFallbackResolver(ctx context.Context, src any, publicHost string) Fallb
 	return r
 }
 
+// LoadAppFallbackResolver is LoadFallbackResolver for a caller that names one app only: one read when src
+// supports it, with the same degradation on a failed read.
+func LoadAppFallbackResolver(ctx context.Context, src any, publicHost, app string) FallbackResolver {
+	as, ok := src.(interface {
+		GetAppAutoHostChoice(ctx context.Context, app string) (def, own store.DNSProviderChoice, optOut bool, err error)
+	})
+	if !ok {
+		return LoadFallbackResolver(ctx, src, publicHost)
+	}
+	def, own, off, err := as.GetAppAutoHostChoice(ctx, app)
+	if err != nil {
+		return LoadFallbackResolver(ctx, src, publicHost)
+	}
+	r := NewFallbackResolver(publicHost, ProviderChoice{Provider: def.Provider, CustomBase: def.CustomBaseDomain},
+		map[string]ProviderChoice{app: {Provider: own.Provider, CustomBase: own.CustomBaseDomain}})
+	r.optOut = map[string]bool{app: off}
+	return r
+}
+
 // OptedOut reports whether app has no automatic hostname by choice.
 func (r FallbackResolver) OptedOut(app string) bool { return r.optOut[app] }
 

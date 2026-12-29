@@ -72,10 +72,7 @@ Run "%[1]s cloudflare-tunnel <subcommand> -h" for a subcommand's own flags.
 
 func runCloudflareTunnelGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cloudflare-tunnel get", cloudflareTunnelJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cloudflare-tunnel get [flags]\n\nShows the current Cloudflare Tunnel settings and connection status.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cloudflare-tunnel get [flags]\n\nShows the current Cloudflare Tunnel settings and connection status.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -89,11 +86,7 @@ func runCloudflareTunnelGet(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get cloudflare tunnel settings: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printCloudflareTunnelSettings(stdout, settings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printCloudflareTunnelSettings(stdout, settings) })
 }
 
 func runCloudflareTunnelSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
@@ -103,10 +96,7 @@ func runCloudflareTunnelSet(prog string, args []string, stdout, stderr io.Writer
 	fs.BoolVar(&tokenStdinFlag, "token-stdin", false, "read the tunnel token from the first line of stdin, keeping it out of the process list and shell history")
 	fs.StringVar(&cfTunnelTokenFlag, "cf-tunnel-token", "", "Cloudflare Tunnel token from your Zero Trust dashboard (required the first time the tunnel is enabled; omit to keep the currently stored token; distinct from --token, this CLI's own bearer auth flag; --token-stdin or "+cloudflareTunnelTokenEnv+" keep it off the command line)")
 	fs.BoolVar(&enabledFlag, "enabled", true, "run the cloudflared container (pass --enabled=false to disable without clearing the stored token)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cloudflare-tunnel set --token-stdin [flags]\n\nConfigures Cloudflare Tunnel, enabling or disabling the cloudflared\ncontainer. A token is required the first time the tunnel is enabled: use --token-stdin,\nthe %s environment variable or --cf-tunnel-token.\n\nFlags:\n", prog, cloudflareTunnelTokenEnv)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cloudflare-tunnel set --token-stdin [flags]\n\nConfigures Cloudflare Tunnel, enabling or disabling the cloudflared\ncontainer. A token is required the first time the tunnel is enabled: use --token-stdin,\nthe %s environment variable or --cf-tunnel-token.\n\nFlags:\n", prog, cloudflareTunnelTokenEnv))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -115,8 +105,7 @@ func runCloudflareTunnelSet(prog string, args []string, stdout, stderr io.Writer
 
 	tunnelToken, err := resolveTunnelToken(cfTunnelTokenFlag, tokenStdinFlag, stdin, lookupEnv)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -136,16 +125,12 @@ func runCloudflareTunnelSet(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set cloudflare tunnel settings: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() {
+	return writeResult(stdout, stderr, of, settings, func() {
 		printCloudflareTunnelSettings(stdout, settings)
 		if settings.Enabled {
 			_, _ = fmt.Fprintf(stdout, "next: %[1]s cloudflare-tunnel check <hostname>\nnext: %[1]s cloudflare-tunnel routes\n", prog)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // resolveTunnelToken picks the token source; empty keeps the stored token.
@@ -174,10 +159,7 @@ func runCloudflareTunnelLogs(prog string, args []string, stdout, stderr io.Write
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cloudflare-tunnel logs", "print the logs as JSON to stdout and nothing else", stderr)
 	var lines int
 	fs.IntVar(&lines, "lines", 0, "how many recent lines to read (0 uses the server default)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cloudflare-tunnel logs [--lines N] [flags]\n\nShows recent cloudflared logs with the tunnel token redacted. Needs the root ability.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cloudflare-tunnel logs [--lines N] [flags]\n\nShows recent cloudflared logs with the tunnel token redacted. Needs the root ability.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -191,11 +173,7 @@ func runCloudflareTunnelLogs(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get cloudflare tunnel logs: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printCloudflareTunnelLogs(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printCloudflareTunnelLogs(stdout, res) })
 }
 
 func printCloudflareTunnelLogs(out io.Writer, r cloudflareTunnelLogsResource) {
@@ -208,10 +186,7 @@ func printCloudflareTunnelLogs(out io.Writer, r cloudflareTunnelLogsResource) {
 
 func runCloudflareTunnelDisconnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cloudflare-tunnel disconnect", cloudflareTunnelJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cloudflare-tunnel disconnect [flags]\n\nDisables Cloudflare Tunnel and forgets the stored token.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cloudflare-tunnel disconnect [flags]\n\nDisables Cloudflare Tunnel and forgets the stored token.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -225,11 +200,7 @@ func runCloudflareTunnelDisconnect(prog string, args []string, stdout, stderr io
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disconnect cloudflare tunnel: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printCloudflareTunnelSettings(stdout, settings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printCloudflareTunnelSettings(stdout, settings) })
 }
 
 func printCloudflareTunnelSettings(out io.Writer, s cloudflareTunnelResource) {

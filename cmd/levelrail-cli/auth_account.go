@@ -213,15 +213,38 @@ Flags:
 `+accountFlagsUsage, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
 }
 
-// runAuthUnlink implements "auth unlink <provider>".
-func runAuthUnlink(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "auth unlink", "print a JSON result object to stdout and nothing else", stderr)
+// runAuthUnlink implements "auth unlink <provider>": it takes the password, a token alone is not proof.
+func runAuthUnlink(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
+	fs, usernameP, passwordP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := sessionFlagSet(prog, "auth unlink", "print a JSON result object to stdout and nothing else", stderr)
+	code := fs.String("code", "", "current authenticator code, when two-factor authentication is on")
+	recoveryCode := fs.String("recovery-code", "", "a single-use recovery code that confirms the unlink, so --code can sign in without a prompt")
+	wait := fs.Bool("wait", false, "wait for new-device approval even when not at a terminal (default: fail at once with the fix)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, authUnlinkUsage(prog)) }
-	client, provider, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog: prog, cmdLabel: "auth unlink", argLabel: "provider"}, lookupEnv)
+	jsonOut, of, exitCode, ok := parseSessionFlags(fs, args, jsonOutP, outputFlagP, queryFlagP, prog, stderr)
 	if !ok {
 		return exitCode
 	}
-	if err := client.UnlinkProvider(context.Background(), provider); err != nil {
+	provider, ok := requireOneArg(fs, stderr, prog, "auth unlink", "provider")
+	if !ok {
+		return exitUsage
+	}
+	username, password, err := resolveLoginCredentials(*usernameP, *passwordP, stdin, stderr, func() (string, error) {
+		b, err := term.ReadPassword(int(os.Stdin.Fd()))
+		return string(b), err
+	})
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	ctx := withApprovalOptions(withSignInCode(context.Background(), *code), approvalOptions{wait: *wait})
+	client, exitCode, ok := buildSessionClient(ctx, sessionFlags{username, password, *apiURLFlagP, *profileFlagP}, prog, lookupEnv, stdin, stdout, stderr, jsonOut)
+	if !ok {
+		return exitCode
+	}
+	proof, recovery, err := client.proofCode(*code, *recoveryCode, stdin, stderr)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if err := client.UnlinkProvider(ctx, provider, password, proof, recovery); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("unlink %s: %w", provider, err))
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"status": "unlinked", "provider": provider}, func() {
@@ -233,11 +256,26 @@ func authUnlinkUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s auth unlink <provider> [flags]
 
-Removes a linked sign-in provider from your account. Refused when it is
-your only way to sign in: set a password or add a passkey first.
+Removes a linked sign-in provider from your account. It asks for your
+password (and authenticator code), so a token alone is not enough. Refused
+when it is your only way to sign in: set a password or add a passkey first.
+
+With two-factor on, --code signs in and each code works once, so you are asked
+for the next one to confirm. Without a terminal, add --recovery-code.
 
 Flags:
-`+accountFlagsUsage, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+  --code string           current authenticator code, when two-factor is on
+  --recovery-code string  a single-use recovery code to confirm with instead of the next code
+  --username string       account email (prompted if omitted)
+  --password string       account password (prompted without echo if omitted)
+  --wait                  wait for new-device approval even when not at a terminal
+  --api-url string        control plane base URL (default: %[2]s env var, then %[3]s)
+  --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")
+  --json                  print a JSON result object to stdout, nothing else
+  --output string         output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
+  --query string          JMESPath expression to filter the result before printing
+  -h, --help              show this help
+`, prog, apiURLEnvHelp, defaultAPIURL)
 }
 
 // runAuthDeleteAccount implements "auth delete-account": permanent, so it
@@ -261,12 +299,16 @@ func runAuthDeleteAccount(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	ctx := context.Background()
+	ctx := withSignInCode(context.Background(), *code)
 	client, exitCode, ok := buildSessionClient(ctx, sessionFlags{username, password, *apiURLFlagP, *profileFlagP}, prog, lookupEnv, stdin, stdout, stderr, jsonOut)
 	if !ok {
 		return exitCode
 	}
-	if err := client.DeleteAccount(ctx, *confirm, password, *code); err != nil {
+	proof, recovery, err := client.proofCode(*code, "", stdin, stderr)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if err := client.DeleteAccount(ctx, *confirm, password, proof, recovery); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete account: %w", err))
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"status": "deleted"}, func() {

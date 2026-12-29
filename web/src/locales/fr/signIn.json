@@ -54,7 +54,13 @@
     "back": "Retour à la connexion",
     "useAuthenticator": "Utiliser un code d'authentification",
     "useRecovery": "Utiliser un code de récupération",
-    "lockedHelp": "Patientez, utilisez un code de récupération ou demandez à un administrateur de réinitialiser votre double authentification."
+    "lockedHelp": "Patientez, utilisez un code de récupération ou demandez à un administrateur de réinitialiser votre double authentification.",
+    "on": "L'authentification à deux facteurs est activée pour ce compte : saisissez un code de votre application d'authentification.",
+    "onSince": "L'authentification à deux facteurs est activée pour ce compte : application d'authentification, configurée le {{date}}.",
+    "cannot": "Impossible d'obtenir un code ?",
+    "helpRecovery": "Utilisez l'un des codes de récupération enregistrés lors de la configuration.",
+    "helpAdmin": "Demandez à un autre administrateur de retirer l'authentification à deux facteurs de votre compte.",
+    "helpServer": "Avec un accès au serveur, une commande retire l'authentification à deux facteurs. Les clés d'accès sont conservées."
   },
   "requests": {
     "bannerTitle": "Quelqu'un se connecte à votre compte",
@@ -104,7 +110,9 @@
     "discoverable": "Se connecter avec une passkey",
     "cancelled": "Demande de passkey fermée.",
     "timeout": "La demande de passkey a expiré.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "noneHere": "Si aucune clé d'accès n'a été proposée, aucune n'est enregistrée sur cet appareil pour {{host}}. Utilisez votre mot de passe.",
+    "rejectedHint": "Elle a peut-être été retirée du compte ou créée pour un autre serveur. Utilisez votre mot de passe."
   },
   "approvalCard": {
     "title": "Approuver cette connexion ?",
@@ -311,7 +319,7 @@
     "unavailable": "La réinitialisation du mot de passe par e-mail n'est pas disponible sur ce serveur.",
     "otherWaysAdmin": "Demandez à un administrateur de ce serveur de vous aider à vous reconnecter.",
     "otherWaysHost": "Si vous gérez le serveur, définissez un nouveau mot de passe sur l'hôte :",
-    "resetTwoFactor": "Ajoutez --reset-2fa si vous avez aussi perdu votre second facteur.",
+    "resetTwoFactor": "Une réinitialisation conserve l'authentification à deux facteurs. Ajoutez --reset-2fa si vous avez aussi perdu votre second facteur.",
     "checking": "Vérification...",
     "send": "Envoyer le lien de réinitialisation",
     "sending": "Envoi...",
@@ -328,7 +336,7 @@
     "submit": "Réinitialiser le mot de passe",
     "submitting": "Réinitialisation...",
     "doneTitle": "Mot de passe réinitialisé",
-    "done": "Votre mot de passe a été modifié. Toutes les autres sessions ont été déconnectées.",
+    "done": "Votre mot de passe a été modifié. Toutes les autres sessions ont été déconnectées. Si l'authentification à deux facteurs est activée pour ce compte, un code sera toujours demandé à la connexion.",
     "goToSignIn": "Aller à la connexion",
     "back": "Retour à la connexion",
     "missingToken": "Il manque le jeton de réinitialisation dans ce lien.",
@@ -448,5 +456,28 @@
     "title": "Bienvenue sur {{name}}",
     "line": "Votre serveur est prêt. Mettons-y quelque chose à vous.",
     "start": "Commencer"
+  },
+  "setPassword": {
+    "title": "Définir un nouveau mot de passe",
+    "description": "Vous vous êtes connecté avec un mot de passe temporaire. Choisissez le vôtre avant toute autre chose. La protection supplémentaire vient ensuite et reste facultative.",
+    "submit": "Définir le mot de passe",
+    "saving": "Enregistrement...",
+    "signOut": "Se déconnecter",
+    "doneTitle": "Mot de passe défini",
+    "doneBody": "Vos autres sessions ont été déconnectées. Vous pouvez ajouter une protection maintenant ou passer cette étape.",
+    "passkeyReview": {
+      "title": "Vérifiez vos clés d'accès",
+      "hint": "Elles permettent toujours de se connecter sans le mot de passe. Supprimez celles que vous ne reconnaissez pas."
+    },
+    "twoFactor": {
+      "title": "Ajouter l'authentification à deux facteurs",
+      "hint": "La connexion demandera aussi un code provenant d'une application sur votre téléphone."
+    },
+    "passkey": {
+      "title": "Ajouter une clé d'accès",
+      "hint": "Connectez-vous avec votre empreinte, votre visage ou le code de l'appareil au lieu de saisir un mot de passe."
+    },
+    "continue": "Continuer",
+    "skip": "Passer pour l'instant"
   }
 }

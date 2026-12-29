@@ -165,7 +165,7 @@ export function PITRRestoreIntoNewDialog({
           </Field>
 
           {triggerRestore.isError ? (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {triggerRestore.error.message}
             </p>
           ) : null}

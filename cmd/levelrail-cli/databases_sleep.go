@@ -36,7 +36,7 @@ func runDatabasesSleepVerb(verb, prog string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", command, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDatabaseSleep(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDatabaseSleep(stdout, res) })
 }
 
 func printDatabaseSleep(w io.Writer, s apiclient.DatabaseSleepResource) {

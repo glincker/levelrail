@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface McpConsent {
   id: string
@@ -72,10 +73,10 @@ export function useMcpConsent(id: string) {
   return useQuery(
     queryOptions({
       queryKey: mcpOauthKeys.consent(id),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         request<McpConsent>(
           `${consentBase}/${encodeURIComponent(id)}`,
-          undefined,
+          { signal: readSignal(signal) },
           'load consent request',
         ),
       retry: false,
@@ -100,8 +101,12 @@ export function useMcpClients(enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: mcpOauthKeys.clients(),
-      queryFn: () =>
-        request<McpClient[]>(clientsBase, undefined, 'list AI clients'),
+      queryFn: ({ signal }) =>
+        request<McpClient[]>(
+          clientsBase,
+          { signal: readSignal(signal) },
+          'list AI clients',
+        ),
       enabled,
       retry: false,
     }),

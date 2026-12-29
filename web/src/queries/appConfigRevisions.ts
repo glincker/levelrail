@@ -41,10 +41,10 @@ export const configRevisionKeys = {
 export function useConfigRevisions(appName: string) {
   return useQuery({
     queryKey: configRevisionKeys.list(appName),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await apiRequest<{ revisions?: ConfigRevision[] | null }>(
         `/api/v1/apps/${encodeURIComponent(appName)}/changes?window=${MIN_WINDOW}`,
-        { fallbackMessage: 'fetch config revisions failed' },
+        { fallbackMessage: 'fetch config revisions failed', signal },
       )
       return res.revisions ?? []
     },

@@ -1,6 +1,7 @@
 // Undo window for deleted apps and databases (GET and POST /api/v1/recently-deleted).
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { appKeys } from './apps'
 import { databaseKeys } from './databases'
 import { useApiMutation } from './useApiMutation'
@@ -20,24 +21,19 @@ export const recentlyDeletedKeys = {
   all: ['recently-deleted'] as const,
 }
 
-async function fetchRecentlyDeleted(): Promise<RecentlyDeletedEntry[]> {
-  const res = await fetch('/api/v1/recently-deleted')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `list recently deleted failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as RecentlyDeletedEntry[]
+async function fetchRecentlyDeleted(
+  signal?: AbortSignal,
+): Promise<RecentlyDeletedEntry[]> {
+  return apiRequest<RecentlyDeletedEntry[]>('/api/v1/recently-deleted', {
+    fallbackMessage: 'list recently deleted failed',
+    signal,
+  })
 }
 
 export function useRecentlyDeleted() {
   return useQuery({
     queryKey: recentlyDeletedKeys.all,
-    queryFn: fetchRecentlyDeleted,
+    queryFn: ({ signal }) => fetchRecentlyDeleted(signal),
   })
 }
 

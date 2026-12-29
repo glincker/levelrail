@@ -20,7 +20,6 @@ import (
 	"github.com/glincker/levelrail/internal/golive"
 	"github.com/glincker/levelrail/internal/hostfw"
 	"github.com/glincker/levelrail/internal/hostprovider"
-	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -116,8 +115,8 @@ func (rt *Router) goLivePort(ctx context.Context, svc *store.DesiredService, run
 		}
 	}
 	if p.ZeroConfigURL == "" {
-		if ing, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil && !ing.FallbackDomainsDisabled && ingress.ServesHTTP(*svc) {
-			if fb, ok := rt.autoHost(ctx, svc.Name); ok {
+		if ing, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil {
+			if fb, ok := rt.servedAutoHost(ctx, ing, *svc); ok {
 				p.ZeroConfigURL = rt.ingressHTTPSURL(ing, fb)
 			}
 		}

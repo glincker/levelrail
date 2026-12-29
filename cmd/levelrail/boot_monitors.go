@@ -37,6 +37,7 @@ func (s *bootState) superviseMonitors(cfg monitor.Config) {
 		on := s.apiRouter.RuntimeSettings().Bool(s.ctx, runtimesettings.KeyMonitorsEnabled)
 		switch {
 		case on && stop == nil:
+			seedMonitorAlerts(s.ctx, s.logger, s.alertingDB)
 			ctx, cancel := context.WithCancel(s.ctx)
 			stop, done = cancel, make(chan struct{})
 			go func() { defer close(done); s.runMonitors(ctx, cfg) }()
@@ -65,12 +66,12 @@ func (s *bootState) runMonitors(ctx context.Context, cfg monitor.Config) {
 	cfg.UserAgent = s.b.BinaryName + "-monitor"
 	downs := alerting.NewMonitorDownTracker()
 	unknowns := alerting.NewMonitorDownTracker()
-	if s.alertingEngine != nil {
-		s.alertingEngine.SetMonitorDowns(downs)
-		s.alertingEngine.SetMonitorUnknowns(unknowns)
+	hold := &monitorMaintenance{Hosts: s.db, Logger: s.logger}
+	if s.alertingDB != nil {
+		hold.Alerts = s.alertingDB
 	}
-	opener := s.newIncidentOpener()
-	linker := s.newMonitorLinker()
+	opener := s.newIncidentOpener(hold)
+	linker := s.newMonitorLinker(hold)
 	localNode := meshLocalNodeID(s.meshCfg)
 	if localNode == "" {
 		localNode = readLocalNodeID(s.agentDataDir)
@@ -90,6 +91,7 @@ func (s *bootState) runMonitors(ctx context.Context, cfg monitor.Config) {
 		}
 		s.logger.Warn("monitor state changed", slog.String("monitor", t.Monitor.ID), slog.String("state", t.State), slog.String("reason", t.Reason))
 	}}
+	opts.Skip = monitorAppState{Apps: s.db, Logger: s.logger}.Skip
 	if s.agentRegistry != nil {
 		opts.Remote = agent.MonitorProber{Registry: s.agentRegistry, MaxRedirects: cfg.MaxRedirects}
 	}
@@ -97,6 +99,13 @@ func (s *bootState) runMonitors(ctx context.Context, cfg monitor.Config) {
 		opts.Secrets = s.secretsManager
 	}
 	svc := monitor.New(opts)
+	hold.Monitor = svc.Get
+	// Before the alert engine sees the tracker, or an open monitor_down alert resolves and refires.
+	svc.Restore(ctx)
+	if s.alertingEngine != nil {
+		s.alertingEngine.SetMonitorDowns(heldMonitorDowns{ctx: ctx, src: downs, hold: hold})
+		s.alertingEngine.SetMonitorUnknowns(unknowns)
+	}
 	svc.SetRawRetentionSource(retentionSetting(s.apiRouter, runtimesettings.KeyMonitorRawRetained, 0))
 	svc.SetUnknownRoundsSource(func() int {
 		return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyMonitorUnknownRounds)
@@ -121,7 +130,7 @@ func (s *bootState) runMonitors(ctx context.Context, cfg monitor.Config) {
 }
 
 // newIncidentOpener returns nil unless APP_MONITORS_ENABLED and APP_INCIDENTS_ENABLED are both true.
-func (s *bootState) newIncidentOpener() *incident.Opener {
+func (s *bootState) newIncidentOpener(hold *monitorMaintenance) *incident.Opener {
 	cfg, err := incident.ConfigFromEnv(os.LookupEnv)
 	if err != nil {
 		s.logger.Error("incidents configuration invalid", slog.String("error", err.Error()))
@@ -130,14 +139,15 @@ func (s *bootState) newIncidentOpener() *incident.Opener {
 	if !cfg.Enabled || s.alertingDB == nil {
 		return nil
 	}
-	guard := incidentAlertGuard{Src: s.alertingDB, Logger: s.logger}
-	s.apiRouter.SetIncidents(s.db, cfg.UpdateBodyMax)
-	return incident.New(cfg, s.db, guard, s.logger)
+	guard := incidentAlertGuard{Src: s.alertingDB, Logger: s.logger, Hold: hold}
+	incidents := s.incidentStore()
+	s.apiRouter.SetIncidents(incidents, cfg.UpdateBodyMax)
+	return incident.New(cfg, incidents, guard, s.logger)
 }
 
 // newMonitorLinker builds the opt-in status page link; it runs under APP_MONITORS_ENABLED alone and
 // does nothing for a monitor until its status_link setting is on.
-func (s *bootState) newMonitorLinker() *incident.Linker {
+func (s *bootState) newMonitorLinker(hold *monitorMaintenance) *incident.Linker {
 	cfg, err := incident.LinkConfigFromEnv(os.LookupEnv)
 	if err != nil {
 		s.logger.Error("monitor link configuration invalid", slog.String("error", err.Error()))
@@ -145,7 +155,7 @@ func (s *bootState) newMonitorLinker() *incident.Linker {
 	}
 	var guard incident.Guard
 	if s.alertingDB != nil {
-		guard = incidentAlertGuard{Src: s.alertingDB, Logger: s.logger}
+		guard = incidentAlertGuard{Src: s.alertingDB, Logger: s.logger, Hold: hold}
 	}
 	audit := func(ctx context.Context, action, monitorID, incidentID string) {
 		detail, _ := json.Marshal(map[string]string{"monitor_id": monitorID, "incident_id": incidentID})
@@ -156,5 +166,5 @@ func (s *bootState) newMonitorLinker() *incident.Linker {
 			s.logger.Error("monitor link audit failed", slog.String("error", err.Error()))
 		}
 	}
-	return incident.NewLinker(cfg, s.db, guard, nil, audit, s.logger)
+	return incident.NewLinker(cfg, s.incidentStore(), guard, nil, audit, s.logger)
 }

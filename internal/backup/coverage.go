@@ -58,6 +58,8 @@ type CoverageRow struct {
 	BackupCount        int
 	Encrypted          bool
 	ProtectionLevel    string
+	// Health is the row this was derived from, nil when the resource has none.
+	Health *ResourceHealth
 }
 
 // CoverageSummary aggregates the non-scratch rows.
@@ -94,6 +96,7 @@ func DeriveCoverage(resources []CoverageResource, health []ResourceHealth) ([]Co
 		row := CoverageRow{Kind: res.Kind, AppName: res.AppName, Name: res.Name, Scratch: res.Scratch, Schedule: res.Schedule, TargetID: res.TargetID}
 		h := byKey[coverageKey{res.Kind, res.AppName, res.Name}]
 		if h != nil {
+			row.Health = h
 			fillFromHealth(&row, h)
 		}
 		row.State, row.Reason = coverageState(res, h)

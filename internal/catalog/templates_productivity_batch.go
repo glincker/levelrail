@@ -91,7 +91,7 @@ func productivityBatchTemplates() []Template {
     environment:
       RUST_LOG: info
       APPFLOWY_ENVIRONMENT: production
-      APPFLOWY_BASE_URL: http://localhost:3000
+      APPFLOWY_BASE_URL: ${SERVICE_URL_ADMIN_FRONTEND:-http://localhost:3000}
       APPFLOWY_DATABASE_URL: postgres://appflowy:$SERVICE_PASSWORD_DB@postgres:5432/appflowy
       APPFLOWY_REDIS_URI: redis://redis:6379
       APPFLOWY_GOTRUE_JWT_SECRET: $SERVICE_PASSWORD_64_JWT
@@ -366,7 +366,7 @@ func productivityBatchTemplates() []Template {
       plane-mq:
         condition: service_started
     environment:
-      WEB_URL: http://localhost:8080
+      WEB_URL: ${SERVICE_URL_PROXY:-http://localhost:8080}
       DATABASE_URL: postgresql://plane:$SERVICE_PASSWORD_DB@plane-db/plane
       SECRET_KEY: $SERVICE_PASSWORD_64_SECRETKEY
       AMQP_URL: amqp://plane:$SERVICE_PASSWORD_MQ@plane-mq:5672/plane

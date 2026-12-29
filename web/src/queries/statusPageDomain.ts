@@ -8,6 +8,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { shouldPollDomain } from '../lib/statusDomain'
 import { statusPageKeys } from './statusPage'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface StatusDnsRecord {
   name: string
@@ -133,7 +134,8 @@ export const statusDomainKey = [...statusPageKeys.all, 'domain'] as const
 export function useStatusDomain(enabled = true) {
   return useQuery({
     queryKey: statusDomainKey,
-    queryFn: () => call<StatusDomain>(PATH),
+    queryFn: ({ signal }) =>
+      call<StatusDomain>(PATH, { signal: readSignal(signal) }),
     enabled,
     retry: false,
     refetchInterval: (query) =>

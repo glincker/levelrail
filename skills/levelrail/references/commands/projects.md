@@ -78,7 +78,12 @@ Subcommands: create, delete, list, restore, show
 Usage:
   levelrail-cli projects restore-point <subcommand> [flags]
 
-Subcommands: create, delete, list, restore, show
+Subcommands:
+  create
+  delete
+  list
+  restore
+  show
 
 Run "levelrail-cli projects restore-point <subcommand> --help" for its flags.
 ```
@@ -91,7 +96,12 @@ Subcommands: create, delete, list, restore, show
 Usage:
   levelrail-cli projects restore-points <subcommand> [flags]
 
-Subcommands: create, delete, list, restore, show
+Subcommands:
+  create
+  delete
+  list
+  restore
+  show
 
 Run "levelrail-cli projects restore-points <subcommand> --help" for its flags.
 ```

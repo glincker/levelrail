@@ -9,6 +9,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/formatDate'
+import { HostnameCheck } from '../mapping/HostnameCheck'
 import { TunnelSteps } from './TunnelSteps'
 import {
   useTunnelStatus,
@@ -142,6 +143,7 @@ export function TunnelCard({
                 {h.path ?? ''}
               </span>
               <span className="text-muted-foreground">{h.service}</span>
+              <HostnameCheck hostname={h.hostname} />
             </li>
           ))}
         </ul>

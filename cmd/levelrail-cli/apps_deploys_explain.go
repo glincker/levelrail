@@ -34,7 +34,7 @@ func runAppsDeploysExplain(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("explain deploy for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, d, func() { printDeployExplanation(stdout, prog, name, d) })
+	return writeResult(stdout, stderr, of, d, func() { printDeployExplanation(stdout, prog, name, d) })
 }
 
 const maxExplainEvidence = 3
@@ -57,8 +57,11 @@ func printDeployExplanation(out io.Writer, prog, name string, d apiclient.Diagno
 			if i == maxExplainEvidence {
 				break
 			}
-			_, _ = fmt.Fprintf(out, "  %s\n", e.Excerpt)
+			_, _ = fmt.Fprintf(out, "  %s (%s, %s)\n", e.Excerpt, e.Source, factTime(e.At))
 		}
+	}
+	for _, m := range c.Missing {
+		_, _ = fmt.Fprintf(out, "missing: %s\n", m)
 	}
 	for _, f := range c.Fixes {
 		_, _ = fmt.Fprintf(out, "fix %d [%s]: %s\n", f.N, f.Kind, f.Label)

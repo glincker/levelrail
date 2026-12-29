@@ -16,6 +16,16 @@ func seedUserOnboardingUser(t *testing.T, db *DB, id string) {
 	}
 }
 
+// seedOldUserOnboardingUser writes the row by hand: CreateUser needs columns an older schema does not have.
+func seedOldUserOnboardingUser(t *testing.T, db *DB, id string) {
+	t.Helper()
+	if _, err := db.ExecContext(context.Background(),
+		`INSERT INTO users (id, email, display_name, abilities, is_first_user, created_at) VALUES (?, ?, ?, '[]', 0, ?)`,
+		id, id+"@example.com", id, formatTime(time.Now().UTC())); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestUserOnboardingTransitions(t *testing.T) {
 	states := []UserOnboardingState{UserOnboardingNotStarted, UserOnboardingInProgress, UserOnboardingSnoozed, UserOnboardingCompleted, UserOnboardingDismissed}
 	// path reaches each state from not_started through legal moves.
@@ -127,8 +137,8 @@ func TestUserOnboardingAutoOpenOnlyForAccountsMadeAfterUpgrade(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	seedUserOnboardingUser(t, old, "untouched")
-	seedUserOnboardingUser(t, old, "midway")
+	seedOldUserOnboardingUser(t, old, "untouched")
+	seedOldUserOnboardingUser(t, old, "midway")
 	if _, err := old.ExecContext(ctx, `INSERT INTO user_onboarding (user_id, state, updated_at) VALUES ('midway', 'in_progress', '')`); err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +174,7 @@ func TestUserOnboardingWhatsNewIsOfferedOnceToOlderAccounts(t *testing.T) {
 	for id, state := range map[string]UserOnboardingState{
 		"finishes": UserOnboardingNotStarted, "dismisses": UserOnboardingInProgress, "settled": UserOnboardingDismissed,
 	} {
-		seedUserOnboardingUser(t, old, id)
+		seedOldUserOnboardingUser(t, old, id)
 		if _, err := old.ExecContext(ctx, `INSERT INTO user_onboarding (user_id, state, updated_at, auto_open) VALUES (?, ?, '', 0)`, id, string(state)); err != nil {
 			t.Fatal(err)
 		}

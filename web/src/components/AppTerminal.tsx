@@ -57,6 +57,24 @@ function prefersDarkTerminal(): boolean {
   return document.documentElement.classList.contains('dark')
 }
 
+// Draws with WebGL when it can. A missing chunk, no WebGL or a lost context
+// leaves or restores xterm's DOM renderer.
+async function loadWebglRenderer(term: Terminal, isDisposed: () => boolean) {
+  try {
+    const { WebglAddon } = await import('@xterm/addon-webgl')
+    if (isDisposed()) return
+    const webgl = new WebglAddon()
+    webgl.onContextLoss(() => webgl.dispose())
+    try {
+      term.loadAddon(webgl)
+    } catch {
+      webgl.dispose()
+    }
+  } catch {
+    // The DOM renderer is already drawing.
+  }
+}
+
 // The whole scrollback as text, with soft-wrapped rows joined back into one line.
 function sessionText(term: Terminal): string {
   const buffer = term.buffer.active
@@ -163,6 +181,8 @@ export function AppTerminal({
     term.open(container)
     fit.fit()
     terminalRef.current = term
+    let disposed = false
+    void loadWebglRenderer(term, () => disposed)
 
     setState('connecting')
     const socket = new WebSocket(
@@ -186,6 +206,10 @@ export function AppTerminal({
 
     socket.onopen = () => {
       setState('open')
+      // A fit while connecting was not sent, and the URL holds the older size.
+      socket.send(
+        JSON.stringify({ type: 'resize', rows: term.rows, cols: term.cols }),
+      )
       term.focus()
     }
     socket.onmessage = (event: MessageEvent<ArrayBuffer | string>) => {
@@ -232,6 +256,7 @@ export function AppTerminal({
     observer.observe(container)
 
     return () => {
+      disposed = true
       observer.disconnect()
       dataSub.dispose()
       binarySub.dispose()

@@ -62,10 +62,16 @@ func confirmAction(stdin io.Reader, stderr io.Writer, question string, yes bool,
 	if f, ok := stdin.(*os.File); ciMode || !ok || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
 		return newValidationError("%s needs confirmation but input is disabled: pass %s", question, yesFlag)
 	}
-	_, _ = fmt.Fprintf(stderr, "%s? [y/N] ", question)
-	line, _ := bufio.NewReader(stdin).ReadString('\n')
-	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
+	if !askYes(bufio.NewReader(stdin), stderr, question+"?") {
 		return newValidationError("cancelled")
 	}
 	return nil
+}
+
+// askYes writes the question and reads one answer, the default is no. Callers decide whether asking is allowed.
+func askYes(in *bufio.Reader, stderr io.Writer, question string) bool {
+	_, _ = fmt.Fprintf(stderr, "%s [y/N] ", question)
+	line, _ := in.ReadString('\n')
+	a := strings.ToLower(strings.TrimSpace(line))
+	return a == "y" || a == "yes"
 }

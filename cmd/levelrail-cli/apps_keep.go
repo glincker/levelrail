@@ -25,18 +25,14 @@ func runAppsKeep(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("keep app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.AlreadyKept {
 			_, _ = fmt.Fprintf(stdout, "app %q was already kept as a permanent app\n", name)
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "app %q is now a permanent app (%s)\n", name, strings.Join(res.Kept, ", "))
 		_, _ = fmt.Fprintf(stdout, "next: add a domain, a volume backup schedule and an alert rule, see \"%s apps overview %s\"\n", prog, name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsKeepUsage(prog string) string {

@@ -304,5 +304,12 @@
     "copy": "コピー",
     "fixDns": "DNS を修正"
   },
-  "cdnNotPurged": "CDN キャッシュを削除できませんでした"
+  "cdnNotPurged": "CDN キャッシュを削除できませんでした",
+  "resume": {
+    "button": "再開",
+    "released": "解放したコンテナ: {{total}}",
+    "nothing": "保留中のコンテナはありませんでした。",
+    "fixFirst": "先に原因を修正してください。",
+    "logs": "ログを開く"
+  }
 }

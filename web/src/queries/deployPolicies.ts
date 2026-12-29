@@ -3,6 +3,7 @@
 import { queryOptions, useMutation } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export type PolicyScope = 'org' | 'project' | 'environment'
 export type PolicyMode = 'off' | 'warn' | 'enforce'
@@ -23,6 +24,8 @@ export const POLICY_RULE_IDS = [
   'require_provenance_commit_match',
   'require_recent_backup',
   'require_proven_restore',
+  'require_rehearsal',
+  'require_error_budget',
 ] as const
 
 export type PolicyRuleId = (typeof POLICY_RULE_IDS)[number]
@@ -64,6 +67,12 @@ export interface PolicyCheckResult {
   failing: number
   warning: number
   apps: PolicyCheckApp[]
+  history?: {
+    days: number
+    deploys: number
+    flagged: number
+    apps: { app: string; flagged: number; codes: string[] }[]
+  }
 }
 
 export interface PolicyCheckRequest {
@@ -71,6 +80,7 @@ export interface PolicyCheckRequest {
   scope?: PolicyScope
   scope_id?: string
   rules?: PolicyRules
+  history_days?: number
 }
 
 export const deployPolicyKeys = {
@@ -84,12 +94,14 @@ async function request<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -106,7 +118,8 @@ const scopePath = (scope: PolicyScope, id: string) =>
 export function deployPoliciesQueryOptions() {
   return queryOptions({
     queryKey: deployPolicyKeys.list(),
-    queryFn: () => request<DeployPolicy[]>('GET', BASE),
+    queryFn: ({ signal }) =>
+      request<DeployPolicy[]>('GET', BASE, undefined, signal),
     retry: false,
   })
 }

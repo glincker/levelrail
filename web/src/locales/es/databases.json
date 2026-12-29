@@ -1525,6 +1525,8 @@
     "tagOption": "#{{tag}}"
   },
   "bulk": {
+    "addTag": "Añadir etiqueta",
+    "removeTag": "Quitar etiqueta",
     "region": "Acciones en lote",
     "selected_one": "{{count}} seleccionada",
     "selected_other": "{{count}} seleccionadas",
@@ -1788,6 +1790,10 @@
       "upgrade_running": "Hay una actualización de versión en curso.",
       "backup_running": "Hay una copia de seguridad en curso."
     }
+  },
+  "pitrUnavailable": {
+    "button": "Restaurar",
+    "reason": "La restauración no está disponible: esta base de datos se ejecuta en otro nodo y la restauración a un punto en el tiempo solo funciona en el nodo del plano de control. Restaura una copia de seguridad normal o mueve la base de datos al nodo del plano de control."
   },
   "pitrDisable": {
     "title": "¿Desactivar la restauración a un momento dado de {{name}}?",

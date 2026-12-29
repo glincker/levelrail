@@ -29,13 +29,9 @@ func runTagsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create tag %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "tag %q created (id %s)\n", created.Name, created.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func tagsCreateUsage(prog string) string {

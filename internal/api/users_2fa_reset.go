@@ -67,7 +67,11 @@ func (rt *Router) handleResetUserTwoFactor(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: reset user 2fa failed", err, slog.String("user_id", id))
 		return
 	}
-	rt.sessions.revokeAll(id)
+	rt.retireApprovedCodes(r.Context(), id, userTwoFactorResetRevokeNote)
+	if err := rt.sessions.revokeAll(id); err != nil {
+		rt.internalError(w, "api: reset user 2fa: end sessions failed", err, slog.String("user_id", id))
+		return
+	}
 	rt.revokeTrustedDevices(r.Context(), r, anonymousSignIn(id), id, userTwoFactorResetRevokeNote)
 	rt.retireSignInRequests(r.Context(), r, id, userTwoFactorResetRevokeNote)
 	rt.revokeSignInApproveTokens(r.Context(), r, id, userTwoFactorResetRevokeNote)

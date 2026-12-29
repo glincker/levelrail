@@ -3,7 +3,12 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '@/test/allI18n'
+import backupsEn from '@/locales/en/backups.json'
 import { ExternalAppBackups } from './ExternalAppBackups'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+}))
 
 describe('ExternalAppBackups', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -91,5 +96,41 @@ describe('ExternalAppBackups', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/db: not started\. .*busy/)).toBeInTheDocument()
     expect(posted).toHaveLength(2)
+  })
+
+  it('adds a next step to a failed volume backup', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const failed = {
+          id: 'b1',
+          status: 'failed',
+          started_at: '2026-01-01T00:00:00Z',
+          size_bytes: 0,
+          error: 'api error NoSuchBucket: gone',
+        }
+        const volume = {
+          name: 'db',
+          container: 'blog',
+          path: '/db',
+          backups: [failed],
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify(url.includes('backup-targets') ? [] : [volume]),
+          ),
+        )
+      }),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={new QueryClient()}>
+          <ExternalAppBackups name="blog" />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    expect(
+      await screen.findByText(backupsEn.errorHint.bucket, { exact: false }),
+    ).toBeInTheDocument()
   })
 })

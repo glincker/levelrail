@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"slices"
 	"strings"
 
 	theauth "github.com/glincker/theauth-go/v2"
@@ -237,45 +236,24 @@ func ValidEntraTenantID(s string) bool {
 	return true
 }
 
-// checkSignup mirrors the in-house order: a linked identity always signs in; an
-// email held by another account is refused (the library links only verified
-// emails); only a brand new account is held to the provider's allowed domain.
+// checkSignup gates a sign-in: a stored link (provider and subject) always signs
+// in, and an identity is never attached to an existing account by email (that is
+// done from account settings). Only a new account is held to the signup rules.
 func (rt *oauthRuntime) checkSignup(ctx context.Context, provider string, s store.OAuthProviderSettings, info *theauth.ProviderUser) error {
-	linked, err := rt.exists(ctx, `SELECT 1 FROM theauth_oauth_accounts WHERE provider = ? AND provider_user_id = ?`, provider, info.ID)
+	linked, err := rt.linkedAccount(ctx, provider, info.ID)
 	if err != nil || linked {
 		return err
 	}
 	email := identity.NormalizeEmail(info.Email)
-	// A shared-tenant Microsoft mail attribute is attacker-controlled, so it never links.
-	sharedTenant := provider == store.OAuthProviderMicrosoft && sharedMicrosoftTenant(s.TenantID)
-	var legacyID, engineID sql.NullString
-	var abilities string
-	err = rt.db.QueryRowContext(ctx, `
-		SELECT u.id, m.engine_id, u.abilities FROM users u
-		LEFT JOIN authengine_user_map m ON m.legacy_id = u.id
-		WHERE lower(u.email) = ?`, email).Scan(&legacyID, &engineID, &abilities)
-	switch {
-	case err == nil:
-		// Same rule as SAML: an email match never hands a root account to a provider.
-		if !engineID.Valid || !info.EmailVerified || sharedTenant || isRootAbilities(abilities) {
-			return errEmailInUse
-		}
-		return nil
-	case !errors.Is(err, sql.ErrNoRows):
-		return fmt.Errorf("authengine: look up user by email: %w", err)
-	}
-	held, err := rt.exists(ctx, `SELECT 1 FROM theauth_users WHERE email = ?`, email)
+	taken, err := emailHasAccount(ctx, rt.db, email)
 	if err != nil {
 		return err
 	}
-	if held {
-		if !info.EmailVerified || sharedTenant {
-			return errEmailInUse
-		}
-		return nil
+	if taken {
+		return errEmailInUse
 	}
-	// On the shared tenant the mail attribute is controlled by whoever owns the
-	// signing-in directory, so it cannot back a new account.
+	// A shared-tenant Microsoft mail attribute is controlled by whoever owns the signing-in directory.
+	sharedTenant := provider == store.OAuthProviderMicrosoft && sharedMicrosoftTenant(s.TenantID)
 	if sharedTenant {
 		return errTenantRequired
 	}
@@ -285,7 +263,94 @@ func (rt *oauthRuntime) checkSignup(ctx context.Context, provider string, s stor
 	if s.AllowedEmailDomain != "" && !emailInDomain(email, s.AllowedEmailDomain) {
 		return errDomainNotAllowed
 	}
+	// A library user with no platform account is a leftover: the library must not attach to it.
+	return rt.dropLibraryOrphan(ctx, email, strings.ToLower(strings.TrimSpace(info.Email)))
+}
+
+func (rt *oauthRuntime) dropLibraryOrphan(ctx context.Context, emails ...string) error {
+	tx, err := rt.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("authengine: drop orphan library user: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	for _, email := range emails {
+		if err := dropOrphan(ctx, tx, email); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("authengine: drop orphan library user: %w", err)
+	}
 	return nil
+}
+
+// refuseEmailLink runs when the library found an account by email. Returning an error stops it
+// from linking, which also covers an account that appeared after the gate ran.
+func refuseEmailLink(ctx context.Context, _ theauth.OAuthConflictPayload) (string, error) {
+	flowFrom(ctx).fail(OAuthErrEmailInUse)
+	return "", errEmailInUse
+}
+
+// linkedAccount reports a stored link for this subject. One recorded only on the platform side
+// gets its library row back here, so the library never has to fall back to the email.
+func (rt *oauthRuntime) linkedAccount(ctx context.Context, provider, providerUserID string) (bool, error) {
+	linked, err := rowExists(ctx, rt.db, `SELECT 1 FROM theauth_oauth_accounts WHERE provider = ? AND provider_user_id = ?`, provider, providerUserID)
+	if err != nil || linked {
+		return linked, err
+	}
+	var u LegacyUser
+	var created string
+	err = rt.db.QueryRowContext(ctx, `
+		SELECT u.id, u.email, u.display_name, u.created_at FROM user_oauth_identities i
+		JOIN users u ON u.id = i.user_id WHERE i.provider = ? AND i.provider_user_id = ?`,
+		provider, providerUserID).Scan(&u.ID, &u.Email, &u.DisplayName, &created)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("authengine: look up linked identity: %w", err)
+	}
+	engineID, err := engineUserFor(ctx, rt.db, u.ID)
+	if err != nil {
+		return false, err
+	}
+	if engineID == "" {
+		if u.CreatedAt, err = parseLegacyTime(created); err != nil {
+			return false, err
+		}
+		if engineID, err = (&Sessions{db: rt.db}).SyncUser(ctx, u); err != nil {
+			return false, err
+		}
+	}
+	if err := rt.insertOAuthAccount(ctx, rt.db, engineID, provider, providerUserID); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// emailHasAccount reports whether email belongs to a platform account, under its
+// current address or the one its library user still carries.
+func emailHasAccount(ctx context.Context, q rowQuerier, email string) (bool, error) {
+	return rowExists(ctx, q, `
+		SELECT 1 FROM users WHERE lower(email) = ?
+		UNION ALL
+		SELECT 1 FROM theauth_users t JOIN authengine_user_map m ON m.engine_id = t.id WHERE lower(t.email) = ?
+		LIMIT 1`, email, email)
+}
+
+// OAuthSignInAccount tells a dry run what the sign-in gate would find, writing nothing:
+// whether this subject is already linked and whether the email has an account.
+func (e *Engine) OAuthSignInAccount(ctx context.Context, provider, providerUserID, email string) (linked, emailTaken bool, err error) {
+	linked, err = rowExists(ctx, e.db, `
+		SELECT 1 FROM theauth_oauth_accounts WHERE provider = ? AND provider_user_id = ?
+		UNION ALL
+		SELECT 1 FROM user_oauth_identities WHERE provider = ? AND provider_user_id = ?
+		LIMIT 1`, provider, providerUserID, provider, providerUserID)
+	if err != nil || linked || email == "" {
+		return linked, false, err
+	}
+	emailTaken, err = emailHasAccount(ctx, e.db, identity.NormalizeEmail(email))
+	return false, emailTaken, err
 }
 
 // sharedMicrosoftTenant reports a tenant setting that lets any directory sign in.
@@ -297,18 +362,9 @@ func sharedMicrosoftTenant(tenant string) bool {
 	return false
 }
 
-func isRootAbilities(raw string) bool {
-	var abilities []string
-	if json.Unmarshal([]byte(raw), &abilities) != nil {
-		// Unreadable abilities are treated as privileged so they never link.
-		return true
-	}
-	return slices.Contains(abilities, AbilityRoot)
-}
-
-func (rt *oauthRuntime) exists(ctx context.Context, query string, args ...any) (bool, error) {
+func rowExists(ctx context.Context, q rowQuerier, query string, args ...any) (bool, error) {
 	var one int
-	err := rt.db.QueryRowContext(ctx, query, args...).Scan(&one)
+	err := q.QueryRowContext(ctx, query, args...).Scan(&one)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}

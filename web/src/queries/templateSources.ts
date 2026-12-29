@@ -3,6 +3,7 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const BASE = '/api/v1/templates/sources'
 
@@ -13,7 +14,8 @@ export const templateSourceKeys = {
   list: () => [...templateSourceKeys.all, 'list'] as const,
   entries: (name: string) =>
     [...templateSourceKeys.all, 'entries', name] as const,
-  entry: (id: string) => [...templateSourceKeys.all, 'entry', id] as const,
+  entry: (source: string, id: string) =>
+    [...templateSourceKeys.all, 'entry', source, id] as const,
 }
 
 export interface TemplateSource {
@@ -99,14 +101,22 @@ function entryPath(source: string, id: string): string {
   return `${sourcePath(source)}/templates/${encodeURIComponent(short)}`
 }
 
-async function fetchSources(): Promise<TemplateSource[]> {
-  const res = await check(await fetch(BASE), 'fetch template sources')
+async function fetchSources(signal?: AbortSignal): Promise<TemplateSource[]> {
+  const res = await check(
+    await fetch(BASE, { signal: readSignal(signal) }),
+    'fetch template sources',
+  )
   return ((await res.json()) as TemplateSource[] | null) ?? []
 }
 
-async function fetchEntries(name: string): Promise<TemplateSourceEntry[]> {
+async function fetchEntries(
+  name: string,
+  signal?: AbortSignal,
+): Promise<TemplateSourceEntry[]> {
   const res = await check(
-    await fetch(`${sourcePath(name)}/templates`),
+    await fetch(`${sourcePath(name)}/templates`, {
+      signal: readSignal(signal),
+    }),
     'fetch source templates',
   )
   return ((await res.json()) as TemplateSourceEntry[] | null) ?? []
@@ -132,7 +142,7 @@ export function useTemplateSources(enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: templateSourceKeys.list(),
-      queryFn: fetchSources,
+      queryFn: ({ signal }) => fetchSources(signal),
       staleTime: 10_000,
       enabled,
     }),
@@ -142,7 +152,7 @@ export function useTemplateSources(enabled: boolean) {
 export function useTemplateSourceEntries(name: string) {
   return useQuery({
     queryKey: templateSourceKeys.entries(name),
-    queryFn: () => fetchEntries(name),
+    queryFn: ({ signal }) => fetchEntries(name, signal),
     staleTime: 10_000,
   })
 }
@@ -150,10 +160,10 @@ export function useTemplateSourceEntries(name: string) {
 // Never served from cache: an approval must cover the text on screen.
 export function useTemplateSourceEntry(source: string, id: string) {
   return useQuery({
-    queryKey: templateSourceKeys.entry(id),
-    queryFn: async () => {
+    queryKey: templateSourceKeys.entry(source, id),
+    queryFn: async ({ signal }) => {
       const res = await check(
-        await fetch(entryPath(source, id)),
+        await fetch(entryPath(source, id), { signal: readSignal(signal) }),
         'fetch source template',
       )
       return (await res.json()) as TemplateSourceEntryDetail

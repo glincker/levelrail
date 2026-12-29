@@ -3,6 +3,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export interface DeployLogShare {
@@ -44,10 +45,11 @@ async function failed(res: Response, what: string): Promise<never> {
 export function deployLogSharesQueryOptions(app: string) {
   return queryOptions({
     queryKey: deployLogShareKeys.list(app),
-    queryFn: async (): Promise<DeployLogShareList> => {
-      const res = await fetch(`${base(app)}/deploy-log-shares`)
-      if (!res.ok) return failed(res, 'load deploy log links')
-      return (await res.json()) as DeployLogShareList
+    queryFn: async ({ signal }): Promise<DeployLogShareList> => {
+      return apiRequest<DeployLogShareList>(`${base(app)}/deploy-log-shares`, {
+        fallbackMessage: 'load deploy log links failed',
+        signal,
+      })
     },
   })
 }
@@ -60,16 +62,14 @@ export function useCreateDeployLogShare(app: string, deployId: string) {
   return useApiMutation<DeployLogShareCreated, string>({
     meta: { errorToast: false },
     fn: async (ttl) => {
-      const res = await fetch(
+      return apiRequest<DeployLogShareCreated>(
         `${base(app)}/deploys/${encodeURIComponent(deployId)}/share`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ttl }),
+          body: { ttl },
+          fallbackMessage: 'create deploy log link failed',
         },
       )
-      if (!res.ok) return failed(res, 'create deploy log link')
-      return (await res.json()) as DeployLogShareCreated
     },
     invalidate: [deployLogShareKeys.list(app)],
   })

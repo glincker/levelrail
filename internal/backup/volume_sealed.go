@@ -75,6 +75,7 @@ type sealedResult struct {
 	hasMan   bool
 	// warning is set when the backup succeeded but may not be consistent.
 	warning string
+	empty   bool
 }
 
 func volumeObjectKey(serviceName, volumeName string, at time.Time, historyID, ext, codec string) string {
@@ -203,6 +204,7 @@ func (r *Runner) sealedAttempt(ctx context.Context, serviceName, volumeName, doc
 			return counted.n, "", res, fmt.Errorf("archive of volume %q is not a readable tar: %w", dockerVolumeName, manErr)
 		}
 		res.manifest, res.hasMan = man, true
+		res.empty = man.Files == 0
 	}
 	return counted.n, hex.EncodeToString(counted.hash.Sum(nil)), res, nil
 }

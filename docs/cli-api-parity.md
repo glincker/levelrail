@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-251 of 3760 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+251 of 3786 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 
@@ -30,3 +30,30 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 | GET | `/public/status.rss` | Public |
 | GET | `/s/{token}` | Public |
 | POST | `/oauth/token` | Public |
+
+## Dashboard gaps
+
+558 API routes have no dashboard source that names their path. Inbound and machine endpoints (webhooks, callbacks, SCIM and the like) are not counted. Paths built through helpers the generator cannot follow are over-reported. A ratchet test fails when the count grows.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| GET | `/api/v1/apps/{name}/badge.svg` | Public |
+| GET | `/api/v1/apps/{name}/build-plan` | AbilityRead |
+| GET | `/api/v1/apps/{name}/guest-links` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/moves` | AbilityRead |
+| GET | `/api/v1/apps/{name}/placement` | AbilityRead |
+| GET | `/api/v1/apps/{name}/terminal` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/tunnel` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/watch` | AbilityRead |
+| POST | `/api/v1/apps/{name}/guest-links` | AbilityRoot |
+| POST | `/api/v1/apps/{name}/local-image` | AbilityDeploy |
+| POST | `/api/v1/apps/{name}/move` | AbilityRoot |
+| POST | `/api/v1/apps/{name}/move-with-volumes` | AbilityRoot |
+| PUT | `/api/v1/apps/{name}/placement` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/autoscale/history` | AbilityRead |
+| GET | `/api/v1/apps/{name}/base-image/auto-rebuild` | AbilityRead |
+| GET | `/api/v1/apps/{name}/budget/history` | AbilityRead |
+| GET | `/api/v1/apps/{name}/loadbalancer/export` | AbilityRead |
+| GET | `/api/v1/apps/{name}/loadbalancer/status` | AbilityRead |
+| GET | `/api/v1/apps/{name}/migration-rehearsals/{id}` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/move/preview` | AbilityRoot |

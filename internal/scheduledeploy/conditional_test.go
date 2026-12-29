@@ -17,7 +17,9 @@ func (f *fakeConditional) ListPendingConditionalPromotions(context.Context) ([]s
 	return []store.ConditionalPromotion{{Deploy: store.ScheduledDeploy{ID: "ok"}}, {Deploy: store.ScheduledDeploy{ID: "bad"}}}, nil
 }
 
-func (f *fakeConditional) ClaimScheduledDeploy(context.Context, string, time.Time) error { return nil }
+func (f *fakeConditional) ClaimScheduledDeploy(context.Context, string, time.Time, time.Time) error {
+	return nil
+}
 
 func (f *fakeConditional) FinishScheduledDeploy(_ context.Context, id, _, reason, _ string, _ time.Time) error {
 	f.finished[id] = reason

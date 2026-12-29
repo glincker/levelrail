@@ -276,7 +276,7 @@ func (db *DB) getMCPGrant(ctx context.Context, where string, arg any) (*MCPOAuth
 	var g MCPOAuthGrant
 	var scopes string
 	var revoked sql.NullInt64
-	err := db.QueryRowContext(ctx, `SELECT id, client_id, user_id, scopes, resource, request_id, expires_at, revoked_at FROM mcp_oauth_grants WHERE `+where, arg).
+	err := db.reader().QueryRowContext(ctx, `SELECT id, client_id, user_id, scopes, resource, request_id, expires_at, revoked_at FROM mcp_oauth_grants WHERE `+where, arg).
 		Scan(&g.ID, &g.ClientID, &g.UserID, &scopes, &g.Resource, &g.RequestID, &g.ExpiresAt, &revoked)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrMCPOAuthNotFound
@@ -300,13 +300,32 @@ func (db *DB) GetMCPOAuthGrantByToken(ctx context.Context, tokenID string) (*MCP
 	return db.getMCPGrant(ctx, "id = (SELECT grant_id FROM mcp_oauth_tokens WHERE token_id = ?)", tokenID)
 }
 
+// LiveMCPOAuthGrantIDs lists userID's grants that can still be refreshed into a new access token.
+func (db *DB) LiveMCPOAuthGrantIDs(ctx context.Context, userID string, now int64) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `SELECT id FROM mcp_oauth_grants WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?`, userID, now)
+	if err != nil {
+		return nil, fmt.Errorf("store: list mcp oauth grants: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("store: scan mcp oauth grant: %w", err)
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
+}
+
 // GetMCPOAuthGrantByRequest returns the grant created from an authorization request.
 func (db *DB) GetMCPOAuthGrantByRequest(ctx context.Context, requestID string) (*MCPOAuthGrant, error) {
 	return db.getMCPGrant(ctx, "request_id = ?", requestID)
 }
 
 // RotateMCPOAuthRefresh spends the presented refresh hash and stores its
-// successor. A hash that was already spent reports MCPRefreshReused.
+// successor. A hash that was already spent reports MCPRefreshReused, one of a
+// revoked grant MCPRefreshExpired.
 func (db *DB) RotateMCPOAuthRefresh(ctx context.Context, oldHash, newHash string, newExpires int64, newTokenID string, now int64) (MCPRefreshOutcome, string, error) {
 	var grantID string
 	var exp int64
@@ -335,6 +354,14 @@ func (db *DB) RotateMCPOAuthRefresh(ctx context.Context, oldHash, newHash string
 	}
 	if n, _ := res.RowsAffected(); n != 1 {
 		return MCPRefreshReused, grantID, nil
+	}
+	// Read under the write lock: a revoke since the caller loaded the grant must not be outlived by a new token.
+	var live bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM mcp_oauth_grants WHERE id = ? AND revoked_at IS NULL)`, grantID).Scan(&live); err != nil {
+		return MCPRefreshUnknown, "", fmt.Errorf("store: rotate mcp oauth refresh: check grant: %w", err)
+	}
+	if !live {
+		return MCPRefreshExpired, grantID, nil
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO mcp_oauth_refresh (hash, grant_id, expires_at) VALUES (?, ?, ?)`, newHash, grantID, newExpires); err != nil {
 		return MCPRefreshUnknown, "", fmt.Errorf("store: rotate mcp oauth refresh: %w", err)

@@ -93,6 +93,8 @@ This reads every object of the range, one at a time, and keeps the lines with `-
 - A range with no lines is not an error. No file is written.
 - A line stored twice by overlapping dumps is written once. Lines from overlapping objects can be slightly out of time order.
 
+In the dashboard, the archived objects list has **Load more** for older pages. For one app you can also pick a start and end time (and optional text) and download the matching lines as one `.ndjson` file. The browser builds that file in memory, so a range that unpacks to more than 100 MiB (build setting `VITE_LOG_RANGE_MAX_BYTES`) is refused: choose a shorter one, or use the CLI.
+
 Equivalently, `GET /api/v1/log-archive/objects?target_id=<id>&app=web` lists keys page by page (100 per page, follow `next`), and `GET /api/v1/log-archive/objects/download?target_id=<id>&key=<key>` streams the object back with `Content-Type: application/gzip`. Download is limited to keys under the archive prefix; a key outside it is rejected.
 
 Read an object with `zcat file.ndjson.gz | jq .`. Archived objects have no search index; use your bucket provider's tooling (Athena, DuckDB, `zgrep`) to search them.

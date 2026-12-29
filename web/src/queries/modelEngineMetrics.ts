@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { EngineMetricsReport } from '../types/models'
 import { modelKeys, requestJson } from './models'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 const ENGINE_METRICS_REFETCH_MS = pollMs('active')
 
@@ -13,10 +14,10 @@ export const modelEngineMetricsKey = (name: string, hours: number) =>
 export function useModelEngineMetrics(name: string, hours: number) {
   return useQuery({
     queryKey: modelEngineMetricsKey(name, hours),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<EngineMetricsReport>(
         `/api/v1/models/${encodeURIComponent(name)}/engine-metrics?since=${String(hours)}h`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch engine metrics',
       ),
     refetchInterval: ENGINE_METRICS_REFETCH_MS,

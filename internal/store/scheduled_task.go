@@ -43,6 +43,8 @@ const (
 	ScheduledTaskStatusInterrupted = "interrupted"
 	// ScheduledTaskStatusSkippedFreeze marks a tick skipped during a deploy freeze window.
 	ScheduledTaskStatusSkippedFreeze = "skipped_freeze"
+	// ScheduledTaskStatusSkippedStopped marks a run not started because the app is stopped.
+	ScheduledTaskStatusSkippedStopped = "skipped_stopped"
 )
 
 // Scheduled task execution modes and catch-up policies.
@@ -103,6 +105,8 @@ type ScheduledTask struct {
 	ID          string
 	ServiceName string
 	Command     []string
+	// ExtraEnv overrides the app's env for one run. It is never stored.
+	ExtraEnv map[string]string
 	// SpecHTTP is the request of a spec-declared http job. It is stored in
 	// scheduled_task_http by SyncSpecScheduledTasks, not in this table.
 	SpecHTTP *ScheduledTaskHTTP
@@ -212,7 +216,7 @@ func normalizeConcurrencyPolicy(policy string) string {
 // GetScheduledTask returns the scheduled task with this ID, or
 // ErrScheduledTaskNotFound.
 func (db *DB) GetScheduledTask(ctx context.Context, id string) (ScheduledTask, error) {
-	row := db.QueryRowContext(ctx, `
+	row := db.reader().QueryRowContext(ctx, `
 		SELECT `+scheduledTaskColumns+`
 		FROM scheduled_tasks
 		WHERE id = ?
@@ -231,7 +235,7 @@ func (db *DB) GetScheduledTask(ctx context.Context, id string) (ScheduledTask, e
 // serviceName, oldest first, the same creation-order convention
 // ListBackupTargets already uses.
 func (db *DB) ListScheduledTasksForService(ctx context.Context, serviceName string) ([]ScheduledTask, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+scheduledTaskColumns+`
 		FROM scheduled_tasks
 		WHERE service_name = ?
@@ -248,7 +252,7 @@ func (db *DB) ListScheduledTasksForService(ctx context.Context, serviceName stri
 // own per-tick query (idx_scheduled_tasks_enabled, migrations/
 // 0048_scheduled_tasks.sql, supports exactly this filter).
 func (db *DB) ListEnabledScheduledTasks(ctx context.Context) ([]ScheduledTask, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+scheduledTaskColumns+`
 		FROM scheduled_tasks
 		WHERE enabled = 1
@@ -295,19 +299,20 @@ func (db *DB) UpdateScheduledTask(ctx context.Context, id string, command []stri
 // ErrScheduledTaskNotFound if id doesn't exist, e.g. the task was
 // deleted between being picked up by a tick and this call.
 func (db *DB) RecordScheduledTaskRun(ctx context.Context, id string, ranAt time.Time, status, output string) error {
+	defer db.noteChange(ChangeScheduledTasks)
 	output = secretmask.Mask(output)
 	res, err := db.ExecContext(ctx, `
 		UPDATE scheduled_tasks
 		SET last_run_at = ?, last_run_status = ?, last_run_output = ?, updated_at = ?,
 			consecutive_failures = CASE
 				WHEN ? = ? THEN 0
-				WHEN ? IN (?, ?, ?) THEN consecutive_failures
+				WHEN ? IN (?, ?, ?, ?) THEN consecutive_failures
 				ELSE consecutive_failures + 1
 			END
 		WHERE id = ?
 	`, formatTime(ranAt), status, output, formatTime(ranAt),
 		status, ScheduledTaskStatusSuccess,
-		status, ScheduledTaskStatusSkippedConcurrency, ScheduledTaskStatusReplaced, ScheduledTaskStatusSkippedFreeze,
+		status, ScheduledTaskStatusSkippedConcurrency, ScheduledTaskStatusReplaced, ScheduledTaskStatusSkippedFreeze, ScheduledTaskStatusSkippedStopped,
 		id)
 	if err != nil {
 		return fmt.Errorf("store: record scheduled task run %q: %w", id, err)

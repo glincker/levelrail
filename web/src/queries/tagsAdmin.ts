@@ -5,6 +5,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { tagKeys, type Tag } from './tags'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface TagApp {
   name: string
@@ -15,15 +16,17 @@ async function send(
   method: string,
   what: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<Response> {
   const res = await fetch(
     url,
     body === undefined
-      ? { method }
+      ? { method, signal: methodSignal(method, signal) }
       : {
           method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
+          signal: methodSignal(method, signal),
         },
   )
   if (!res.ok) {
@@ -38,11 +41,13 @@ async function send(
 export function tagAppsQueryOptions(tagId: string) {
   return queryOptions({
     queryKey: [...tagKeys.all, 'apps', tagId] as const,
-    queryFn: async (): Promise<TagApp[]> => {
+    queryFn: async ({ signal }): Promise<TagApp[]> => {
       const res = await send(
         `/api/v1/tags/${encodeURIComponent(tagId)}/apps`,
         'GET',
         'fetch tag apps',
+        undefined,
+        signal,
       )
       return ((await res.json()) as TagApp[] | null) ?? []
     },

@@ -21,7 +21,7 @@ func (db *DB) EmergencyLockState(ctx context.Context) (EmergencyLock, error) {
 	var l EmergencyLock
 	var locked int
 	var at string
-	err := db.QueryRowContext(ctx, `SELECT locked, reason, locked_by, locked_at FROM emergency_lock WHERE id = 1`).
+	err := db.reader().QueryRowContext(ctx, `SELECT locked, reason, locked_by, locked_at FROM emergency_lock WHERE id = 1`).
 		Scan(&locked, &l.Reason, &l.LockedBy, &at)
 	if errors.Is(err, sql.ErrNoRows) {
 		return EmergencyLock{}, nil

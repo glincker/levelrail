@@ -326,5 +326,5 @@ func (l *authLibMFA) verify(w http.ResponseWriter, r *http.Request) {
 	if req.RememberDevice && !noTrust {
 		rt.trustDevice(w, r, user.ID)
 	}
-	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
+	writeJSON(w, http.StatusOK, signedInResponse(*user))
 }

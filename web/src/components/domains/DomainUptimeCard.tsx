@@ -6,6 +6,7 @@ import { useAbilities } from '../../hooks/useAbilities'
 import { useCreateMonitor, useMonitors } from '../../queries/monitors'
 import type { Monitor } from '../../types/monitor'
 import { MonitorAlertNotice } from '../monitors/MonitorAlertNotice'
+import { ProtectedMonitorFix } from '../monitors/ProtectedMonitorFix'
 import { DetailCard } from './DomainDetailParts'
 
 // Same values the monitor form starts with.
@@ -41,6 +42,9 @@ export function DomainUptimeCard({ domain }: { domain: string }) {
               {t(`state.${state}`)}
             </Badge>
           </p>
+          {state === 'down' && can('write') ? (
+            <ProtectedMonitorFix monitor={found} />
+          ) : null}
           <MonitorAlertNotice monitors={[found]} />
         </>
       ) : (

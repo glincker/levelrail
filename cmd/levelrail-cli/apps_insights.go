@@ -14,10 +14,7 @@ import (
 // runAppsSummary implements "apps summary": fleet status counts.
 func runAppsSummary(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps summary", "print the summary as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps summary [flags]\n\nShows how many apps are running, failing, deploying, stopped, asleep or unknown.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps summary [flags]\n\nShows how many apps are running, failing, deploying, stopped, asleep or unknown.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -27,7 +24,7 @@ func runAppsSummary(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get apps summary: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, sum, func() {
+	return writeResult(stdout, stderr, of, sum, func() {
 		_, _ = fmt.Fprintf(stdout, "total %d: running %d, failing %d, deploying %d, stopped %d, asleep %d, unknown %d\n",
 			sum.Total, sum.Running, sum.Failing, sum.Deploying, sum.Stopped, sum.Asleep, sum.Unknown)
 	})
@@ -38,10 +35,7 @@ func runAppsChanges(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps changes", "print the changes as JSON to stdout and nothing else", stderr)
 	var window string
 	fs.StringVar(&window, "window", "", "look-back window as a duration from 1s to 24h (default: server setting)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps changes <name> [--window 1h] [flags]\n\nLists deploys, config, env, secret and scaling changes in the recent window,\nmarking the likely cause of a regression, then the config revisions that\n\"apps revert\" can return to. Secret values are never shown.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps changes <name> [--window 1h] [flags]\n\nLists deploys, config, env, secret and scaling changes in the recent window,\nmarking the likely cause of a regression, then the config revisions that\n\"apps revert\" can return to. Secret values are never shown.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps changes", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -50,7 +44,7 @@ func runAppsChanges(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get changes for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printAppChangesHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printAppChangesHuman(stdout, res) })
 }
 
 func printAppChangesHuman(out io.Writer, res *apiclient.RecentChangesResource) {
@@ -81,10 +75,7 @@ func printAppChangesHuman(out io.Writer, res *apiclient.RecentChangesResource) {
 // runAppsDeploysProbes implements "apps deploys probes <name> <deploy-id>".
 func runAppsDeploysProbes(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps deploys probes", "print the probe attempts as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps deploys probes <name> <deploy-id> [flags]\n\nLists each readiness-probe attempt a deploy's cutover made, with status\ncode and latency.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps deploys probes <name> <deploy-id> [flags]\n\nLists each readiness-probe attempt a deploy's cutover made, with status\ncode and latency.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -98,7 +89,7 @@ func runAppsDeploysProbes(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list probe attempts for app %q deploy %q: %w", rest[0], rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, attempts, func() { printProbeAttemptsHuman(stdout, attempts) })
+	return writeResult(stdout, stderr, of, attempts, func() { printProbeAttemptsHuman(stdout, attempts) })
 }
 
 func printProbeAttemptsHuman(out io.Writer, attempts []apiclient.ProbeAttempt) {

@@ -133,6 +133,12 @@ func (rt *Router) handlePutOAuthSSOPolicy(w http.ResponseWriter, r *http.Request
 		writeError(w, status, err.Error())
 		return
 	}
+	// Held until saved, so the account check still holds when the policy lands.
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
+	if rt.refuseNewLockout(w, r, s.Provider, allowedBy(s.SSOPolicy.AllowedDomains), allowedBy(p.AllowedDomains)) {
+		return
+	}
 	if err := rt.oauthSettings.SetOAuthSSOPolicy(r.Context(), s.Provider, p); err != nil {
 		rt.internalError(w, "api: save oauth sso policy failed", err)
 		return

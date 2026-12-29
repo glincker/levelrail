@@ -167,6 +167,11 @@ func (rt *Router) scheduledPromotionRefusal(ctx context.Context, s promotionSche
 	if !allowed {
 		return promotionRefusal{http.StatusForbidden, msgScheduledPromoteAccess}, nil
 	}
+	if msg, err := rt.bindMountRequesterRefusal(ctx, target.BindMounts, res.source.Name, s.actorType, s.actorID); err != nil {
+		return promotionRefusal{}, err
+	} else if msg != "" {
+		return promotionRefusal{http.StatusForbidden, msg}, nil
+	}
 	if msg := rt.appProtectedReason(ctx, target.Name); msg != "" {
 		return promotionRefusal{http.StatusLocked, msg}, nil
 	}

@@ -51,6 +51,8 @@ type HealthBackup struct {
 	Error     string
 	// TargetID is where this backup was written, which may differ from the scheduled target.
 	TargetID string
+	// Empty marks a volume backup that held no files.
+	Empty bool
 }
 
 // DrillSummary is one drill in a health row.
@@ -217,6 +219,7 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 		return nil, err
 	}
 	disowned := map[drillKey]map[string]bool{}
+	emptyIDs := map[string]bool{}
 	oldestOwned := map[drillKey]string{}
 	// attempts are newest first.
 	for _, h := range attempts {
@@ -233,6 +236,9 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 			continue
 		}
 		oldestOwned[keyOf(h)] = h.StartedAt
+		if h.Empty {
+			emptyIDs[h.ID] = true
+		}
 		r := get(keyOf(h))
 		if r.TargetID == "" {
 			r.TargetID = h.TargetID
@@ -277,7 +283,8 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 		if r.LastDrill == nil {
 			r.LastDrill = &s
 		}
-		if d.Status == store.DrillStatusPassed && r.LastVerifiedRestore == nil {
+		// Restoring nothing proves nothing.
+		if d.Status == store.DrillStatusPassed && r.LastVerifiedRestore == nil && !emptyIDs[d.BackupHistoryID] {
 			r.LastVerifiedRestore = &s
 		}
 	}
@@ -316,7 +323,7 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 }
 
 func summarizeBackup(h store.BackupHistory) HealthBackup {
-	return HealthBackup{ID: h.ID, At: h.StartedAt, Status: h.Status, SizeBytes: h.SizeBytes, Codec: h.Codec, Error: h.Error, TargetID: h.TargetID}
+	return HealthBackup{ID: h.ID, At: h.StartedAt, Status: h.Status, SizeBytes: h.SizeBytes, Codec: h.Codec, Error: h.Error, TargetID: h.TargetID, Empty: h.Empty}
 }
 
 func (p *Protection) classify(r *ResourceHealth, now time.Time) (state, reason string) {
@@ -325,6 +332,8 @@ func (p *Protection) classify(r *ResourceHealth, now time.Time) (state, reason s
 		return HealthFailing, "every backup attempt has failed"
 	case r.LastBackup == nil:
 		return HealthUnprotected, "no successful backup yet"
+	case r.LastBackup.Empty:
+		return HealthWarning, "the newest backup is empty: the volume held no files"
 	case r.LastDrill != nil && r.LastDrill.Status == store.DrillStatusFailed:
 		return HealthFailing, "the last restore drill failed"
 	case r.LastFinished != nil && r.LastFinished.Status == store.BackupStatusFailed && r.LastFinished.At > r.LastBackup.At:

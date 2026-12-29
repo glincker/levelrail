@@ -33,11 +33,7 @@ func runFirewallHost(prog, verb string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("firewall %s: %w", verb, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printHostFirewall(stdout, verb, dryRun, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printHostFirewall(stdout, verb, dryRun, res) })
 }
 
 func printHostFirewall(out io.Writer, verb string, dryRun bool, res hostFirewallResource) {

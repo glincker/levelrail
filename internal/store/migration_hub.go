@@ -195,6 +195,24 @@ func (db *DB) ListMigrationItems(ctx context.Context, sessionID string) ([]Migra
 	return out, rows.Err()
 }
 
+// ListAllMigrationItems returns every session's databases keyed by session id, each ordered by source name.
+func (db *DB) ListAllMigrationItems(ctx context.Context) (map[string][]MigrationItem, error) {
+	rows, err := db.QueryContext(ctx, hubItemSelect+` ORDER BY session_id, source_db`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list all migration items: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string][]MigrationItem{}
+	for rows.Next() {
+		it, err := scanHubItem(rows.Scan)
+		if err != nil {
+			return nil, fmt.Errorf("store: list all migration items: %w", err)
+		}
+		out[it.SessionID] = append(out[it.SessionID], it)
+	}
+	return out, rows.Err()
+}
+
 // SetMigrationItemPlan stores the operator's selection, name and version.
 func (db *DB) SetMigrationItemPlan(ctx context.Context, sessionID, sourceDB, targetName, targetVersion string, selected bool) error {
 	_, err := db.ExecContext(ctx, `UPDATE migration_hub_items SET target_name = ?, target_version = ?, selected = ? WHERE session_id = ? AND source_db = ?`,

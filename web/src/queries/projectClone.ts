@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { appKeys } from './apps'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
+import { invalidateOneApp } from './apps'
 import { projectKeys } from './projects'
 
 export type CloneDomains = 'none' | 'placeholder'
@@ -30,26 +31,15 @@ export function useCloneProject(projectId: string) {
   return useMutation<ProjectClonePlan, ApiError, ProjectCloneRequest>({
     meta: { errorToast: false },
     mutationFn: async (body) => {
-      const res = await fetch(
+      return apiRequest<ProjectClonePlan>(
         `/api/v1/projects/${encodeURIComponent(projectId)}/clone`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        },
+        { method: 'POST', body, fallbackMessage: 'clone project failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `clone project failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as ProjectClonePlan
     },
     onSuccess: (plan) => {
       if (!plan.applied) return
       void queryClient.invalidateQueries({ queryKey: projectKeys.list() })
-      void queryClient.invalidateQueries({ queryKey: appKeys.all })
+      void invalidateOneApp(queryClient)
     },
   })
 }

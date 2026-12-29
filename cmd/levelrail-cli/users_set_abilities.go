@@ -40,13 +40,9 @@ func runUsersSetAbilities(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set abilities for user %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "user %q abilities updated: %v\n", updated.Email, updated.Abilities)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func usersSetAbilitiesUsage(prog string) string {

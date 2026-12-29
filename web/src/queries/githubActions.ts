@@ -8,7 +8,8 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface GitHubActionsSetting {
   environment: string
@@ -25,24 +26,20 @@ function url(appName: string) {
   return `/api/v1/apps/${encodeURIComponent(appName)}/github-actions`
 }
 
-async function fetchSetting(appName: string): Promise<GitHubActionsSetting> {
-  const res = await fetch(url(appName))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch github actions setting failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitHubActionsSetting
+async function fetchSetting(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<GitHubActionsSetting> {
+  return apiRequest<GitHubActionsSetting>(url(appName), {
+    fallbackMessage: 'fetch github actions setting failed',
+    signal,
+  })
 }
 
 export function githubActionsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: githubActionsKeys.detail(appName),
-    queryFn: () => fetchSetting(appName),
+    queryFn: ({ signal }) => fetchSetting(appName, signal),
   })
 }
 
@@ -54,21 +51,11 @@ async function putSetting(
   appName: string,
   input: GitHubActionsSetting,
 ): Promise<GitHubActionsSetting> {
-  const res = await fetch(url(appName), {
+  return apiRequest<GitHubActionsSetting>(url(appName), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: input,
+    fallbackMessage: 'save github actions setting failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `save github actions setting failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitHubActionsSetting
 }
 
 export function useSetGitHubActionsSetting(appName: string) {

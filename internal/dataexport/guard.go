@@ -123,7 +123,7 @@ func guardedDialer() *net.Dialer {
 			if allowPrivate() {
 				return nil
 			}
-			if netguard.IsBlocked(ip) {
+			if netguard.IsBlocked(ip) || netguard.OwnAddressRefused(address) {
 				return fmt.Errorf("%w: %s", ErrBlockedDestination, ip)
 			}
 			return nil

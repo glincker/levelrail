@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -429,7 +430,10 @@ type createRepoHookRequest struct {
 	Config createRepoHookConfig `json:"config"`
 }
 
-// CreateRepoWebhook registers a push webhook on owner/repo pointed at
+// repoWebhookEvents are what deploys, pull request previews, release mode and comment commands need.
+var repoWebhookEvents = []string{"push", "pull_request", "release", "issue_comment"}
+
+// CreateRepoWebhook registers a webhook on owner/repo pointed at
 // hookURL, authenticated with an installation access token. Distinct
 // from the App's own hook_attributes (see this package's own doc
 // comment): that's a single, App-wide webhook used only for check
@@ -444,7 +448,7 @@ func (c *Client) CreateRepoWebhook(ctx context.Context, instanceURL, token, owne
 	body, err := json.Marshal(createRepoHookRequest{ //nolint:gosec // secret is sent to GitHub to configure delivery signing, not a leaked credential
 		Name:   "web",
 		Active: true,
-		Events: []string{"push"},
+		Events: repoWebhookEvents,
 		Config: createRepoHookConfig{URL: hookURL, ContentType: "json", Secret: secret},
 	})
 	if err != nil {
@@ -457,8 +461,9 @@ func (c *Client) CreateRepoWebhook(ctx context.Context, instanceURL, token, owne
 // RepoWebhook is one existing hook on a repository, reduced to what a
 // repair needs to tell whether the control plane's hook is already there.
 type RepoWebhook struct {
-	ID     int64 `json:"id"`
-	Active bool  `json:"active"`
+	ID     int64    `json:"id"`
+	Active bool     `json:"active"`
+	Events []string `json:"events"`
 	Config struct {
 		URL string `json:"url"`
 	} `json:"config"`
@@ -475,6 +480,54 @@ func (c *Client) ListRepoWebhooks(ctx context.Context, instanceURL, token, owner
 		return nil, fmt.Errorf("%w: %w", ErrPermissionDenied, apiErr)
 	}
 	return out, err
+}
+
+type updateRepoHookRequest struct {
+	Active    bool                 `json:"active"`
+	AddEvents []string             `json:"add_events,omitempty"`
+	Config    createRepoHookConfig `json:"config"`
+}
+
+// EnsureRepoWebhookEvents reports whether a hook already points at hookURL and, if so, rewrites its
+// secret (GitHub never returns it, so a reconnect leaves it stale) and adds the events it lacks.
+func (c *Client) EnsureRepoWebhookEvents(ctx context.Context, instanceURL, token, owner, repo, hookURL, secret string) (bool, error) {
+	hooks, err := c.ListRepoWebhooks(ctx, instanceURL, token, owner, repo)
+	if err != nil {
+		return false, err
+	}
+	found := false
+	for _, h := range hooks {
+		if h.Config.URL != hookURL {
+			continue
+		}
+		found = true
+		body, err := json.Marshal(updateRepoHookRequest{ //nolint:gosec // secret is sent to GitHub to configure delivery signing
+			Active:    true,
+			AddEvents: missingRepoWebhookEvents(h.Events),
+			Config:    createRepoHookConfig{URL: hookURL, ContentType: "json", Secret: secret},
+		})
+		if err != nil {
+			return true, fmt.Errorf("githubapp: marshal webhook update: %w", err)
+		}
+		path := fmt.Sprintf("/repos/%s/%s/hooks/%d", url.PathEscape(owner), url.PathEscape(repo), h.ID)
+		if err := c.doWithBody(ctx, c.APIBaseURL(instanceURL), http.MethodPatch, path, bearerPrefix+token, body); err != nil {
+			return true, err
+		}
+	}
+	return found, nil
+}
+
+func missingRepoWebhookEvents(have []string) []string {
+	if slices.Contains(have, "*") {
+		return nil
+	}
+	var out []string
+	for _, e := range repoWebhookEvents {
+		if !slices.Contains(have, e) {
+			out = append(out, e)
+		}
+	}
+	return out
 }
 
 // DeleteRepoWebhook removes one hook by id.

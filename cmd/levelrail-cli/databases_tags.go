@@ -43,13 +43,9 @@ func runDatabasesTag(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("tag database %q with %q: %w", dbName, tagName, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, attached, func() {
+	return writeResult(stdout, stderr, of, attached, func() {
 		_, _ = fmt.Fprintf(stdout, "database %q tagged %q\n", dbName, attached.Name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runDatabasesUntag implements "databases untag <db> <tag>", resolving the tag name to its ID.
@@ -75,13 +71,9 @@ func runDatabasesUntag(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("untag database %q from %q: %w", dbName, tagName, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"detached": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"detached": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "database %q untagged %q\n", dbName, tagName)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runDatabasesTags implements "databases tags <db>".
@@ -103,7 +95,7 @@ func runDatabasesTags(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list tags for database %q: %w", dbName, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, tags, func() {
+	return writeResult(stdout, stderr, of, tags, func() {
 		if len(tags) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no tags")
 			return
@@ -111,11 +103,7 @@ func runDatabasesTags(prog string, args []string, stdout, stderr io.Writer, look
 		for _, t := range tags {
 			_, _ = fmt.Fprintln(stdout, t.Name)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runTagsDatabases implements "tags databases <tag>": databases the caller can read that carry the tag.
@@ -141,7 +129,7 @@ func runTagsDatabases(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list databases for tag %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, dbs, func() {
+	return writeResult(stdout, stderr, of, dbs, func() {
 		if len(dbs) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no databases tagged")
 			return
@@ -152,11 +140,7 @@ func runTagsDatabases(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintln(tw, d.Name)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // resolveDatabaseTagID reads the database's own tags, so a team-only member never needs the global tag list.

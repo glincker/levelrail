@@ -26,18 +26,14 @@ func runAppsAlertsTemplate(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply alert template to app %q: %w", appName, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, r := range res.Created {
 			_, _ = fmt.Fprintf(stdout, "created  %s (%s)\n", r.Name, r.Kind)
 		}
 		for _, n := range res.Skipped {
 			_, _ = fmt.Fprintf(stdout, "skipped  %s (already exists)\n", n)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsAlertsTemplateUsage(prog string) string {

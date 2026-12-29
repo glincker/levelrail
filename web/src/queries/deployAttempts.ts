@@ -13,6 +13,7 @@ import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const deployAttemptKeys = {
   list: (appName: string) =>
@@ -35,10 +36,12 @@ export interface DeployAttemptPage {
 export async function fetchDeployAttemptsPage(
   appName: string,
   cursor?: string,
+  signal?: AbortSignal,
 ): Promise<DeployAttemptPage> {
   const q = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploy-attempts${q}`,
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -58,8 +61,9 @@ export async function fetchDeployAttemptsPage(
 
 export async function fetchDeployAttempts(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<DeployAttempt[]> {
-  const page = await fetchDeployAttemptsPage(appName)
+  const page = await fetchDeployAttemptsPage(appName, undefined, signal)
   nextCursors.set(appName, page.next)
   return page.attempts
 }
@@ -86,7 +90,7 @@ function attemptPollInterval(attempts: DeployAttempt[]): number | false {
 export function deployAttemptsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deployAttemptKeys.list(appName),
-    queryFn: () => fetchDeployAttempts(appName),
+    queryFn: ({ signal }) => fetchDeployAttempts(appName, signal),
     refetchInterval: (query) => attemptPollInterval(query.state.data ?? []),
   })
 }

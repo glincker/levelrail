@@ -9,6 +9,8 @@ import (
 )
 
 func registerDeployApprovalTools(server *mcp.Server, client *apiclient.Client) {
+	registerWaitApprovalTool(server, client)
+
 	addTool(server, &mcp.Tool{
 		Name:        "list_deploy_approvals",
 		Description: "Pending (status 'all': every) two-person approvals for deploys or promotes into protected environments. service filters by app.",

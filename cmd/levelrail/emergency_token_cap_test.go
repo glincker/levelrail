@@ -22,7 +22,7 @@ func TestRunEmergencyToken_RevokesOldestBeyondTheCap(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	if err := recoverAdminUser(ctx, seed, "admin", "correct horse battery staple"); err != nil {
+	if err := recoverAdminUser(ctx, seed, "admin", "correct horse battery staple", false); err != nil {
 		t.Fatalf("seed admin: %v", err)
 	}
 	_ = seed.Close()

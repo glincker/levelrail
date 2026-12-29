@@ -30,8 +30,14 @@ func TypeForRequest(method, path, action string) string {
 	if verb == "" {
 		return ""
 	}
-	if len(segs) > 2 && method == http.MethodPost {
-		verb = segs[len(segs)-1]
+	if len(segs) > 2 {
+		switch method {
+		case http.MethodPost:
+			verb = segs[len(segs)-1]
+		case http.MethodDelete:
+			// Removing part of a resource changes it, the resource itself survives.
+			verb = "update"
+		}
 	}
 	return segs[0] + "." + verb
 }

@@ -4,13 +4,17 @@ import { formatNode } from '../../lib/viewContext'
 import { useAppListOptional } from '../../queries/apps'
 import { useNodeListOptional } from '../../queries/nodes'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '../LoadError'
 import { NodeCapacityCard } from '../nodes/NodeCapacityCard'
 import { NODE_PARAM, SHEET_PARAM, type SheetTab } from './resourceSheetTabs'
 
 function AppsOnServer({ nodeId }: { nodeId: string }) {
   const t = useUntypedNamespaceT('canvas')
   const navigate = useNavigate()
-  const { data } = useAppListOptional()
+  const { data, isError, error, refetch } = useAppListOptional()
+  if (isError && !data) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
   const apps = (data ?? []).filter((a) => a.node_id === nodeId)
   if (apps.length === 0) {
     return (
@@ -54,8 +58,21 @@ export function ServerSheetBody({
   tab: SheetTab
 }) {
   const t = useUntypedNamespaceT('canvas')
-  const { data: nodes, isPending } = useNodeListOptional()
+  const {
+    data: nodes,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useNodeListOptional()
   if (isPending) return <Skeleton className="m-3 h-40" aria-hidden="true" />
+  if (isError && !nodes) {
+    return (
+      <div className="p-4">
+        <LoadError error={error} onRetry={() => void refetch()} />
+      </div>
+    )
+  }
   if (!nodes?.some((n) => n.id === nodeId)) {
     return (
       <p className="p-4 text-sm text-muted-foreground">

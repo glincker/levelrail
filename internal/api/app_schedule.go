@@ -112,6 +112,9 @@ func (rt *Router) handleSetAppSchedule(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "branch is required")
 		return
 	}
+	if rt.refuseBindMountRef(w, r, name, req.Branch) {
+		return
+	}
 	var sched *cronexpr.Schedule
 	var runAt time.Time
 	switch {

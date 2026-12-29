@@ -309,5 +309,12 @@
     "copy": "Copier",
     "fixDns": "Corriger le DNS"
   },
-  "cdnNotPurged": "Cache CDN non purgé"
+  "cdnNotPurged": "Cache CDN non purgé",
+  "resume": {
+    "button": "Reprendre",
+    "released": "Conteneurs libérés : {{total}}",
+    "nothing": "Rien n’était retenu.",
+    "fixFirst": "Corrigez d’abord la cause.",
+    "logs": "Ouvrir les journaux"
+  }
 }

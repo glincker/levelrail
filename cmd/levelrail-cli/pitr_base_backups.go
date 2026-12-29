@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"text/tabwriter"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // runPITRBaseBackups dispatches "pitr base-backups <verb> <database>
@@ -62,7 +64,7 @@ func runPITRBaseBackupsList(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list base backups for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, history, func() { printBaseBackupHistoryTable(stdout, history) })
+	return writeResult(stdout, stderr, of, history, func() { printBaseBackupHistoryTable(stdout, history) })
 }
 
 func printBaseBackupHistoryTable(out io.Writer, history []baseBackupHistoryResource) {
@@ -101,6 +103,7 @@ func runPITRBaseBackupsTrigger(prog string, args []string, stdout, stderr io.Wri
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "pitr base-backups trigger", "print the started base backup attempt as JSON to stdout and nothing else", stderr)
 	var targetID string
 	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required)")
+	waitP, timeoutP := opWaitFlags(fs, "base backup")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, pitrBaseBackupsTriggerUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -117,6 +120,11 @@ func runPITRBaseBackupsTrigger(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, newValidationError("--target is required"))
 	}
 
+	waitLimit, err := opWaitLimit(waitP, timeoutP)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	started, err := client.TriggerBaseBackup(context.Background(), name, targetID)
@@ -124,7 +132,17 @@ func runPITRBaseBackupsTrigger(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("trigger base backup for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
+	if waitLimit > 0 {
+		return finishListedWait(stdout, stderr, jsonOut, of, "base backup", started, waitLimit,
+			func(b apiclient.BaseBackupHistoryResource) listedAttempt {
+				return listedAttempt{b.ID, b.Status, b.Error}
+			},
+			func(ctx context.Context) ([]apiclient.BaseBackupHistoryResource, error) {
+				return client.ListBaseBackups(ctx, name)
+			})
+	}
+
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "base backup %q for database %q started; check \"%s pitr base-backups list %s\" for status\n", started.ID, name, prog, name)
 	})
 }
@@ -139,6 +157,8 @@ already enabled ("pitr enable <database>").
 
 Flags:
   --target string          backup target id to back up to (required)
+  --wait                   block until the base backup finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

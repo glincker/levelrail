@@ -39,7 +39,7 @@ func runCostsExport(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		return exitOK
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		w := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(w, "GROUP\tNAME\tTOTAL\tPREVIOUS\tCURRENCY")
 		for _, r := range res.Rows {

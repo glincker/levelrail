@@ -156,6 +156,7 @@ func (s *Service) Start(ctx context.Context, opts PlanOptions) (Report, error) {
 	s.mu.Unlock()
 	s.save(ctx, &rep)
 	go s.execute(&rep) //nolint:gosec // the run outlives the request that started it
+	snap.Outcome = BuildOutcome(snap, true)
 	return snap, nil
 }
 
@@ -283,6 +284,23 @@ func finalState(sum Summary) string {
 
 // Report returns the live run when one exists, else the last saved report.
 func (s *Service) Report(ctx context.Context) (Report, bool, error) {
+	rep, ok, err := s.latest(ctx)
+	if ok {
+		rep.Outcome = BuildOutcome(rep, s.speaksForData(rep))
+	}
+	return rep, ok, err
+}
+
+// speaksForData is false for a report that may describe the server before a restore.
+func (s *Service) speaksForData(rep Report) bool {
+	if s.EmptiedAt == nil {
+		return true
+	}
+	at, err := s.EmptiedAt()
+	return err == nil && (at.IsZero() || rep.GeneratedAt.After(at))
+}
+
+func (s *Service) latest(ctx context.Context) (Report, bool, error) {
 	s.mu.Lock()
 	if s.current != nil {
 		snap := snapshot(s.current)

@@ -1,6 +1,7 @@
 // POST /api/v1/databases/{name}/branches (internal/api/database_branch.go).
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { databaseKeys } from './databases'
 
 export interface CreateDatabaseBranchRequest {
@@ -22,21 +23,10 @@ export async function createDatabaseBranch(
   source: string,
   req: CreateDatabaseBranchRequest,
 ): Promise<DatabaseBranchRecord> {
-  const res = await fetch(
+  return apiRequest<DatabaseBranchRecord>(
     `/api/v1/databases/${encodeURIComponent(source)}/branches`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    },
+    { method: 'POST', body: req, fallbackMessage: 'branch database failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `branch database failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseBranchRecord
 }
 
 export function useCreateDatabaseBranch(source: string) {

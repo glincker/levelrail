@@ -77,17 +77,40 @@ func (t *Tool) Detect(ctx context.Context, path string) (Target, error) {
 	if !filepath.IsAbs(path) || filepath.Clean(path) != path || path == "/" {
 		return Target{}, ErrUnsupported
 	}
-	if raw, err := t.run(ctx, "zfs", "list", "-H", "-t", "filesystem", "-o", "name,mountpoint"); err == nil {
+	var causes []error
+	note := func(step string, err error) {
+		// A tool that is not installed is the ordinary case, not a failure.
+		if err == nil || errors.Is(err, exec.ErrNotFound) {
+			return
+		}
+		var exit *exec.ExitError
+		if errors.As(err, &exit) && len(exit.Stderr) > 0 {
+			err = fmt.Errorf("%w: %s", err, strings.TrimSpace(string(exit.Stderr)))
+		}
+		causes = append(causes, fmt.Errorf("%s: %w", step, err))
+	}
+	raw, err := t.run(ctx, "zfs", "list", "-H", "-t", "filesystem", "-o", "name,mountpoint")
+	note("zfs list", err)
+	if err == nil {
 		if ds, ok := ownDataset(string(raw), path); ok {
 			return Target{Kind: KindZFS, Path: path, Dataset: ds}, nil
 		}
 	}
-	if _, err := t.run(ctx, "btrfs", "subvolume", "show", path); err == nil {
+	_, err = t.run(ctx, "btrfs", "subvolume", "show", path)
+	note("btrfs subvolume show", err)
+	if err == nil {
 		// A nested subvolume would be left out of the snapshot and lost on rollback.
 		nested, err := t.run(ctx, "btrfs", "subvolume", "list", "-o", path)
+		note("btrfs subvolume list", err)
 		if err == nil && strings.TrimSpace(string(nested)) == "" {
 			return Target{Kind: KindBtrfs, Path: path}, nil
 		}
+	}
+	if err := ctx.Err(); err != nil {
+		return Target{}, fmt.Errorf("fssnapshot: detect: %w", err)
+	}
+	if len(causes) > 0 {
+		return Target{}, fmt.Errorf("%w (%w)", ErrUnsupported, errors.Join(causes...))
 	}
 	return Target{}, ErrUnsupported
 }

@@ -26,7 +26,7 @@ func countFixAll(items []attention.Item) int {
 	// ref: db56a5975dd7
 	n := 0
 	for _, it := range items {
-		if slices.Contains(fixAllKinds, it.Kind) {
+		if slices.Contains(fixAllKinds, it.Kind) && !it.NoBulk {
 			n++
 		}
 	}
@@ -57,6 +57,7 @@ func runAttentionFixAll(prog string, args []string, stdout, stderr io.Writer, lo
 			if err != nil {
 				return nil, nil, err
 			}
+			f.noDelete = true
 			execute := f.yes && !f.dryRun
 			planning := f
 			planning.dryRun = true

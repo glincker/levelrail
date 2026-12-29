@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 158 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 160 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -87,6 +87,14 @@ description: The 158 runtime settings in the Data retention area, with defaults,
 | `backups.target_rto_minutes` | `0` | The longest restore you accept. The recovery posture card turns red for a resource whose last restore drill took longer than this. 0 sets no target. | int; value must be between 0 and 10080; seed `APP_BACKUP_TARGET_RTO_MINUTES` |
 | `backups.unprotected_alert_include_never_ran` | `true` | The backup_unprotected alert always counts resources with no backup schedule. When on, it also counts resources that are scheduled but whose first backup never completed. The rule's own wait time is the grace period. | bool; any valid bool; seed `APP_BACKUP_UNPROTECTED_INCLUDE_NEVER_RAN` |
 
+## bucket_copy
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `bucket_copy.max_object_bytes` | `536870912` | Objects above this size are left out, from 1 KiB to 5 GiB. Each one is held on local disk while it is copied. | int; value must be between 1024 and 5368709120; seed `APP_BUCKET_COPY_MAX_OBJECT_BYTES` |
+| `bucket_copy.max_total_bytes` | `5368709120` | A run stops writing at this many bytes, from 1 KiB to 1 TiB. Copying again continues with the rest. | int; value must be between 1024 and 1099511627776; seed `APP_BUCKET_COPY_MAX_TOTAL_BYTES` |
+| `bucket_copy.workers` | `4` | From 1 to 32. Each one can hold an object of the largest size on local disk. | int; value must be between 1 and 32; seed `APP_BUCKET_COPY_WORKERS` |
+
 ## bucket_unfinished
 
 | Key | Default | Description | Type, range, seed |
@@ -159,7 +167,7 @@ description: The 158 runtime settings in the Data retention area, with defaults,
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `disk.auto_reclaim` | `false` | When the disk guard drops to low, remove unused images and idle build cache once. Images on the keep list, running containers, volumes and anything a build or deploy is using are never touched. Respects the cleanup policy preview mode. | bool; any valid bool; seed `APP_DISK_AUTO_RECLAIM` |
+| `disk.auto_reclaim` | `false` | When the disk guard drops to low, remove unused images and idle build cache once. Images on the keep list, running containers, volumes and anything a build or deploy is using are never touched. Needs the cleanup policy turned on, otherwise nothing is reclaimed and cleanup history says so. Respects its preview mode. | bool; any valid bool; seed `APP_DISK_AUTO_RECLAIM` |
 | `disk.auto_reclaim_cooldown_minutes` | `60` | After an automatic reclaim, the next one waits at least this long even if the disk drops to low again (5 to 10080). | int; value must be between 5 and 10080; seed `APP_DISK_AUTO_RECLAIM_COOLDOWN_MINUTES` |
 | `disk.autopilot` | `false` | When on and free space drops below the threshold, remove dangling images and idle build cache within a per run cap. Named volumes, data directories and anything an app references are never touched. Off means previews only. | bool; any valid bool; seed `APP_DISK_AUTOPILOT` |
 | `disk.autopilot_cache_max_age_days` | `7` | The autopilot removes only build cache idle for at least this many days (1 to 365). | int; value must be between 1 and 365; seed `APP_DISK_AUTOPILOT_CACHE_MAX_AGE_DAYS` |
@@ -224,7 +232,6 @@ description: The 158 runtime settings in the Data retention area, with defaults,
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `pages.build_cache_max_bytes` | `1073741824` | Largest dependency cache in bytes kept for one Pages site. The oldest lockfile cache is evicted first; caches are never shared between sites. | int; value must be between 1048576 and 1099511627776; seed `APP_PAGES_BUILD_CACHE_MAX_BYTES` |
 | `pages.build_log_max_bytes` | `5242880` | Largest build log in bytes served per Pages deploy. When a log is bigger, the oldest output is dropped and a notice is shown. | int; value must be between 65536 and 1073741824; seed `APP_PAGES_BUILD_LOG_MAX_BYTES` |
 | `pages.build_log_retention` | `720h` | How long a finished Pages deploy's build log stays readable before the logs endpoint answers 410. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_PAGES_BUILD_LOG_RETENTION` |
 

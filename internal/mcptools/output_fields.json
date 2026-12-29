@@ -20,6 +20,46 @@
   "status_reason",
   "weight"
  ],
+ "add_scheduled_task": [
+  "after_job",
+  "after_job_name",
+  "alert_on_failure",
+  "catch_up",
+  "catch_up_lookback_seconds",
+  "command",
+  "concurrency_policy",
+  "consecutive_failures",
+  "consecutive_missed",
+  "cpu_limit_millis",
+  "created_at",
+  "enabled",
+  "heartbeat_configured",
+  "heartbeat_host",
+  "http",
+  "id",
+  "keep_days",
+  "keep_runs",
+  "last_run_at",
+  "last_run_output",
+  "last_run_output_withheld",
+  "last_run_status",
+  "max_retries",
+  "memory_limit_mb",
+  "mode",
+  "name",
+  "next_run_at",
+  "overlap_policy",
+  "retry_backoff_seconds",
+  "run_id",
+  "running_since",
+  "schedule",
+  "service_name",
+  "source",
+  "timeout_seconds",
+  "timezone",
+  "updated_at",
+  "warn_after_seconds"
+ ],
  "ai_control_status": [
   "allowed_env_kinds",
   "explanation",
@@ -139,6 +179,10 @@
   "counts",
   "dry_run",
   "results"
+ ],
+ "cancel_backup_run": [
+  "id",
+  "status"
  ],
  "cancel_deploy": [
   "author",
@@ -321,6 +365,76 @@
   "dry_run",
   "results"
  ],
+ "cordon_node": [
+  "accepts_app_workloads",
+  "accepts_build_workloads",
+  "address",
+  "agent",
+  "alert_status",
+  "build_trust",
+  "cert",
+  "cert_fingerprint",
+  "created_at",
+  "failure",
+  "gpu",
+  "id",
+  "is_local",
+  "joined_at",
+  "labels",
+  "last_seen_at",
+  "lifecycle",
+  "name",
+  "placed_apps",
+  "placed_databases",
+  "provider",
+  "region",
+  "schedulable",
+  "ssh_host_key",
+  "status",
+  "status_reason",
+  "taints",
+  "zone"
+ ],
+ "create_alert_rule": [
+  "action",
+  "backup_database_name",
+  "backup_resource_kind",
+  "backup_service_name",
+  "backup_volume_name",
+  "channel_id",
+  "comparator",
+  "consecutive_failures",
+  "enabled",
+  "escalate_after",
+  "escalate_channel_id",
+  "firing",
+  "firing_since",
+  "flap_threshold",
+  "flap_window",
+  "for_duration",
+  "id",
+  "kind",
+  "labels",
+  "last_evaluated_at",
+  "last_value",
+  "log_rule",
+  "metric",
+  "name",
+  "notify_kind",
+  "notify_url",
+  "pending_since",
+  "resource_id",
+  "restart_count_threshold",
+  "restart_window",
+  "runbook",
+  "scheduled_task_id",
+  "severity",
+  "silenced",
+  "silenced_by",
+  "slo",
+  "threshold",
+  "warnings"
+ ],
  "create_alert_silence": [
   "broad",
   "can_change",
@@ -369,6 +483,12 @@
   "test_status",
   "tested_at"
  ],
+ "create_preview": [
+  "domain",
+  "pr_number",
+  "status",
+  "status_reason"
+ ],
  "create_project_restore_point": [
   "created_at",
   "error",
@@ -396,9 +516,22 @@
   "state_reason",
   "target_id"
  ],
+ "create_volume_backup": [
+  "error",
+  "finished_at",
+  "id",
+  "size_bytes",
+  "started_at",
+  "status"
+ ],
  "create_volume_snapshot": [
   "at",
   "name"
+ ],
+ "delete_domain_wellknown_file": [
+  "domain",
+  "files",
+  "max_bytes"
  ],
  "delete_model": [
   "ok"
@@ -565,6 +698,7 @@
   "failure",
   "fixable",
   "matched_signals",
+  "proposal",
   "recent_changes",
   "suggestion"
  ],
@@ -622,6 +756,19 @@
   "domain",
   "findings",
   "status"
+ ],
+ "drain_node": [
+  "blocked",
+  "error",
+  "finished_at",
+  "id",
+  "moves",
+  "node_id",
+  "note",
+  "started_at",
+  "status",
+  "target_node_id",
+  "updated_at"
  ],
  "expire_alert_silence": [
   "broad",
@@ -994,6 +1141,7 @@
   "url"
  ],
  "get_attention": [
+  "history",
   "items"
  ],
  "get_build_cache": [
@@ -1072,6 +1220,14 @@
   "to_node_id",
   "updated_at"
  ],
+ "get_container_changes": [
+  "app",
+  "containers",
+  "lockdown",
+  "status",
+  "suspicious",
+  "unchecked"
+ ],
  "get_control_plane_dr_status": [
   "backup_running",
   "certs",
@@ -1119,6 +1275,10 @@
   "name",
   "project_id",
   "scope"
+ ],
+ "get_data_recovery_report": [
+  "found",
+  "report"
  ],
  "get_database": [
   "auth",
@@ -1269,6 +1429,7 @@
   "requested_by_type",
   "service_name",
   "source_service_name",
+  "state_digest",
   "status",
   "vulnerabilities"
  ],
@@ -1291,6 +1452,32 @@
   "timeout_seconds",
   "url"
  ],
+ "get_deploy_receipt": [
+  "app",
+  "approval",
+  "commit",
+  "deploy_id",
+  "finished_at",
+  "gate_timeline",
+  "generated_at",
+  "image",
+  "image_size",
+  "incomplete",
+  "install_id",
+  "key_id",
+  "lookup_errors",
+  "provenance",
+  "requester",
+  "rerun_of",
+  "sbom",
+  "schema_version",
+  "sig",
+  "signed",
+  "source",
+  "started_at",
+  "status",
+  "verdict"
+ ],
  "get_deploy_sbom": [
   "available",
   "bytes",
@@ -1312,6 +1499,7 @@
   "live",
   "log_lines",
   "phase_ms",
+  "time",
   "traffic",
   "verdict"
  ],
@@ -1365,6 +1553,11 @@
   "expires_at",
   "uploaded_at",
   "warnings"
+ ],
+ "get_domain_wellknown_files": [
+  "domain",
+  "files",
+  "max_bytes"
  ],
  "get_email_settings": [
   "backend",
@@ -1433,6 +1626,19 @@
  "get_firewall_exposure": [
   "exposed",
   "items"
+ ],
+ "get_go_live": [
+  "app",
+  "checked_at",
+  "dns",
+  "domain",
+  "plan_hash",
+  "policy",
+  "run_id",
+  "state",
+  "steps",
+  "undoable",
+  "url"
  ],
  "get_homelab_status": [
   "data",
@@ -1523,6 +1729,10 @@
   "sessions",
   "step",
   "verified"
+ ],
+ "get_migration_rehearsal": [
+  "list",
+  "rehearsal"
  ],
  "get_migration_verify_report": [
   "differences",
@@ -1783,6 +1993,9 @@
   "reason",
   "supported"
  ],
+ "get_scan_exceptions_vex": [
+  "document"
+ ],
  "get_scheduled_task": [
   "after_job",
   "after_job_name",
@@ -1839,6 +2052,20 @@
   "restricted_ports",
   "rules_readable",
   "truncated"
+ ],
+ "get_server_context": [
+  "apps",
+  "caller",
+  "databases",
+  "domains",
+  "freezes",
+  "generated_at",
+  "incidents",
+  "omitted",
+  "problems",
+  "projects",
+  "servers",
+  "unavailable"
  ],
  "get_service_template": [
   "access",
@@ -2032,6 +2259,11 @@
   "mesh_dns",
   "node_id"
  ],
+ "lint_dockerfile": [
+  "dockerignore_suggestion",
+  "findings",
+  "fixed_dockerfile"
+ ],
  "list_agent_activity": [
   "ability",
   "action",
@@ -2150,9 +2382,12 @@
  ],
  "list_app_volume_backups": [
   "checksum_sha256",
+  "contents",
   "database_name",
   "error",
+  "failure_kind",
   "finished_at",
+  "guidance",
   "id",
   "label",
   "object_key",
@@ -2360,6 +2595,7 @@
   "requested_by_type",
   "service_name",
   "source_service_name",
+  "state_digest",
   "status",
   "vulnerabilities"
  ],
@@ -2457,6 +2693,17 @@
   "required_approvers",
   "scope",
   "sort_order"
+ ],
+ "list_event_webhooks": [
+  "dead",
+  "delivered",
+  "enabled",
+  "events",
+  "host",
+  "id",
+  "last_status",
+  "name",
+  "pending"
  ],
  "list_export_destinations": [
   "destinations"
@@ -3105,6 +3352,11 @@
   "status",
   "url"
  ],
+ "pause_database_backup": [
+  "paused",
+  "schedule",
+  "target_id"
+ ],
  "plan_apply": [
   "changes",
   "hash",
@@ -3145,6 +3397,9 @@
   "order",
   "services",
   "to_node_id"
+ ],
+ "plan_go_live": [
+  "plans"
  ],
  "plan_import": [
   "compose_yaml",
@@ -3407,6 +3662,30 @@
   "message",
   "status"
  ],
+ "redeploy_preview": [
+  "app_name",
+  "branch",
+  "created_at",
+  "database_isolations",
+  "databases_unknown",
+  "domain",
+  "ephemeral_databases",
+  "expires_at",
+  "extended",
+  "gated",
+  "head_repo",
+  "head_sha",
+  "is_fork",
+  "mail_url",
+  "pr_number",
+  "preview_app_id",
+  "stale",
+  "state",
+  "status",
+  "status_reason",
+  "stopped",
+  "updated_at"
+ ],
  "reject_deploy_approval": [
   "action",
   "also_removes",
@@ -3431,8 +3710,22 @@
   "requested_by_type",
   "service_name",
   "source_service_name",
+  "state_digest",
   "status",
   "vulnerabilities"
+ ],
+ "renew_domain_certificate": [
+  "domain",
+  "dropped_fallback",
+  "explanation",
+  "had_stored_certificate",
+  "previous_error",
+  "reason",
+  "status"
+ ],
+ "replay_event_webhook_delivery": [
+  "id",
+  "state"
  ],
  "replay_requests_against_preview": [
   "differs",
@@ -3537,10 +3830,76 @@
   "volumes",
   "workload"
  ],
+ "restart_database": [
+  "auth",
+  "auto_placed",
+  "backup_retain",
+  "backup_retain_days",
+  "backup_schedule",
+  "backup_skip_reason",
+  "backup_skipped_at",
+  "backup_target_id",
+  "backup_timezone",
+  "engine",
+  "existing_volume",
+  "instance_id",
+  "name",
+  "node_id",
+  "pooler_enabled",
+  "project_id",
+  "provision_reason",
+  "provision_state",
+  "public_bind_address",
+  "public_port",
+  "publicly_accessible",
+  "resources",
+  "sleeping",
+  "status",
+  "suspended",
+  "tls",
+  "tls_enabled",
+  "version"
+ ],
  "restart_model": [
   "ok"
  ],
+ "restart_plugin": [
+  "health",
+  "name",
+  "running"
+ ],
+ "restore_database_as_new": [
+  "backup_at",
+  "backup_id",
+  "dry_run",
+  "new_name",
+  "previous",
+  "restore_id",
+  "size_bytes",
+  "source",
+  "status"
+ ],
+ "restore_volume_as_new": [
+  "backup_at",
+  "backup_id",
+  "dry_run",
+  "new_name",
+  "previous",
+  "restore_id",
+  "size_bytes",
+  "source",
+  "status"
+ ],
+ "resume_app": [
+  "resumed"
+ ],
  "retry_app_release": [
+  "started"
+ ],
+ "retry_build": [
+  "message"
+ ],
+ "retry_database_provision": [
   "started"
  ],
  "reverse_dns_check": [
@@ -3716,10 +4075,74 @@
   "output",
   "started_at"
  ],
+ "run_go_live": [
+  "app",
+  "checked_at",
+  "dns",
+  "domain",
+  "plan_hash",
+  "policy",
+  "run_id",
+  "state",
+  "steps",
+  "undoable",
+  "url"
+ ],
+ "run_held_preview": [
+  "app",
+  "branch",
+  "dry_run",
+  "head_repo",
+  "head_sha",
+  "is_fork",
+  "pr_number",
+  "status",
+  "warning"
+ ],
  "run_restore_drill": [
   "backup_id",
   "drill_id",
   "status"
+ ],
+ "run_scheduled_task": [
+  "after_job",
+  "after_job_name",
+  "alert_on_failure",
+  "catch_up",
+  "catch_up_lookback_seconds",
+  "command",
+  "concurrency_policy",
+  "consecutive_failures",
+  "consecutive_missed",
+  "cpu_limit_millis",
+  "created_at",
+  "enabled",
+  "heartbeat_configured",
+  "heartbeat_host",
+  "http",
+  "id",
+  "keep_days",
+  "keep_runs",
+  "last_run_at",
+  "last_run_output",
+  "last_run_output_withheld",
+  "last_run_status",
+  "max_retries",
+  "memory_limit_mb",
+  "mode",
+  "name",
+  "next_run_at",
+  "overlap_policy",
+  "retry_backoff_seconds",
+  "run_id",
+  "running_since",
+  "schedule",
+  "service_name",
+  "source",
+  "timeout_seconds",
+  "timezone",
+  "updated_at",
+  "warn_after_seconds"
  ],
  "run_sqlite_move": [
   "database",
@@ -3913,6 +4336,16 @@
   "override",
   "service"
  ],
+ "set_database_backup_schedule": [
+  "paused",
+  "schedule",
+  "target_id"
+ ],
+ "set_domain_wellknown_file": [
+  "domain",
+  "files",
+  "max_bytes"
+ ],
  "set_load_balancer_upstream_state": [
   "active_connections",
   "admin_state",
@@ -4014,6 +4447,36 @@
   "status_reason",
   "weight"
  ],
+ "start_database": [
+  "auth",
+  "auto_placed",
+  "backup_retain",
+  "backup_retain_days",
+  "backup_schedule",
+  "backup_skip_reason",
+  "backup_skipped_at",
+  "backup_target_id",
+  "backup_timezone",
+  "engine",
+  "existing_volume",
+  "instance_id",
+  "name",
+  "node_id",
+  "pooler_enabled",
+  "project_id",
+  "provision_reason",
+  "provision_state",
+  "public_bind_address",
+  "public_port",
+  "publicly_accessible",
+  "resources",
+  "sleeping",
+  "status",
+  "suspended",
+  "tls",
+  "tls_enabled",
+  "version"
+ ],
  "start_disk_self_test": [
   "started"
  ],
@@ -4034,6 +4497,60 @@
  ],
  "start_runtime_update": [
   "started"
+ ],
+ "stop_database": [
+  "auth",
+  "auto_placed",
+  "backup_retain",
+  "backup_retain_days",
+  "backup_schedule",
+  "backup_skip_reason",
+  "backup_skipped_at",
+  "backup_target_id",
+  "backup_timezone",
+  "engine",
+  "existing_volume",
+  "instance_id",
+  "name",
+  "node_id",
+  "pooler_enabled",
+  "project_id",
+  "provision_reason",
+  "provision_state",
+  "public_bind_address",
+  "public_port",
+  "publicly_accessible",
+  "resources",
+  "sleeping",
+  "status",
+  "suspended",
+  "tls",
+  "tls_enabled",
+  "version"
+ ],
+ "stop_preview": [
+  "app_name",
+  "branch",
+  "created_at",
+  "database_isolations",
+  "databases_unknown",
+  "domain",
+  "ephemeral_databases",
+  "expires_at",
+  "extended",
+  "gated",
+  "head_repo",
+  "head_sha",
+  "is_fork",
+  "mail_url",
+  "pr_number",
+  "preview_app_id",
+  "stale",
+  "state",
+  "status",
+  "status_reason",
+  "stopped",
+  "updated_at"
  ],
  "suggest_least_privilege": [
   "note",
@@ -4058,6 +4575,17 @@
  "sweep_stale_preview_environments": [
   "swept"
  ],
+ "teardown_preview": [
+  "app",
+  "branch",
+  "dry_run",
+  "head_repo",
+  "head_sha",
+  "is_fork",
+  "pr_number",
+  "status",
+  "warning"
+ ],
  "test_app_database_connection": [
   "database_name",
   "detail",
@@ -4069,6 +4597,11 @@
  ],
  "test_backup_target_connection": [
   "ok"
+ ],
+ "test_event_webhook": [
+  "error",
+  "ok",
+  "status"
  ],
  "test_storage_destination": [
   "fix",
@@ -4102,6 +4635,46 @@
   "redeploy_needed",
   "secret"
  ],
+ "update_scheduled_task": [
+  "after_job",
+  "after_job_name",
+  "alert_on_failure",
+  "catch_up",
+  "catch_up_lookback_seconds",
+  "command",
+  "concurrency_policy",
+  "consecutive_failures",
+  "consecutive_missed",
+  "cpu_limit_millis",
+  "created_at",
+  "enabled",
+  "heartbeat_configured",
+  "heartbeat_host",
+  "http",
+  "id",
+  "keep_days",
+  "keep_runs",
+  "last_run_at",
+  "last_run_output",
+  "last_run_output_withheld",
+  "last_run_status",
+  "max_retries",
+  "memory_limit_mb",
+  "mode",
+  "name",
+  "next_run_at",
+  "overlap_policy",
+  "retry_backoff_seconds",
+  "run_id",
+  "running_since",
+  "schedule",
+  "service_name",
+  "source",
+  "timeout_seconds",
+  "timezone",
+  "updated_at",
+  "warn_after_seconds"
+ ],
  "verify_audit_log": [
   "chain_ok",
   "checked",
@@ -4115,6 +4688,10 @@
   "range_end_hash",
   "unchained",
   "unverified"
+ ],
+ "verify_backup": [
+  "id",
+  "status"
  ],
  "verify_control_plane_backup": [
   "checks",
@@ -4130,6 +4707,45 @@
   "failure",
   "poll_again",
   "status"
+ ],
+ "wait_for_deploy_approval": [
+  "approval",
+  "poll_again",
+  "status"
+ ],
+ "wait_for_preview": [
+  "app",
+  "failure",
+  "head_sha",
+  "poll_again",
+  "pr_number",
+  "state",
+  "status",
+  "url"
+ ],
+ "wake_preview": [
+  "app_name",
+  "branch",
+  "created_at",
+  "database_isolations",
+  "databases_unknown",
+  "domain",
+  "ephemeral_databases",
+  "expires_at",
+  "extended",
+  "gated",
+  "head_repo",
+  "head_sha",
+  "is_fork",
+  "mail_url",
+  "pr_number",
+  "preview_app_id",
+  "stale",
+  "state",
+  "status",
+  "status_reason",
+  "stopped",
+  "updated_at"
  ],
  "whoami": [
   "abilities",

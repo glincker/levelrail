@@ -118,6 +118,7 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	clone := cloneDesiredService(*source, req.NewName, deriveCloneDomains(source.Domains, cloneDomains))
+	rt.dropBindMountsUnlessRoot(r, &clone)
 	// Checked against the source: the clone starts without its access rules.
 	if !rt.refuseGuardedLANNames(w, r, name, clone.Domains) {
 		return

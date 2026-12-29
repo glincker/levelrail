@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -233,9 +232,8 @@ func (rt *Router) handleCreateSilence(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "silences storage is not configured")
 		return
 	}
-	var req createIssueSilenceRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, silenceMaxBodyBytes)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[createIssueSilenceRequest](w, r, silenceMaxBodyBytes)
+	if !ok {
 		return
 	}
 	req.IssueKey, req.Scope, req.Reason = strings.TrimSpace(req.IssueKey), strings.TrimSpace(req.Scope), strings.TrimSpace(req.Reason)
@@ -268,7 +266,7 @@ func (rt *Router) handleCreateSilence(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if req.Scope != "" && !rt.authorizeRefs(w, r, AbilityWrite, refDenial{}, appRef(req.Scope)) {
+	if req.Scope != "" && (!rt.authorizeRefs(w, r, AbilityWrite, refDenial{}, appRef(req.Scope)) || !rt.authorizeAgentRefs(w, r, appRef(req.Scope))) {
 		return
 	}
 	id, err := store.NewSilenceID()

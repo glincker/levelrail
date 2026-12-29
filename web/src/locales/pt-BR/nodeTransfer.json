@@ -6,5 +6,8 @@
   "billingDay": "Dia de cobrança",
   "countBoth": "Contar também a entrada",
   "save": "Salvar",
+  "saved": "Franquia salva",
+  "allowanceRule": "Digite um número inteiro de 0 a 1000000. 0 remove a franquia.",
+  "billingDayRule": "Digite um dia inteiro de 1 a 28.",
   "failed": "Não foi possível salvar a franquia"
 }

@@ -14,10 +14,7 @@ const logResendPollEvery = 2 * time.Second
 func runAppsLogDrainMissed(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 78984b687d70
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps log-drain missed", "print the plan as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps log-drain missed <name> [flags]\n\nShows the log lines an app's drain never received.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps log-drain missed <name> [flags]\n\nShows the log lines an app's drain never received.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -31,7 +28,7 @@ func runAppsLogDrainMissed(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get missed logs of app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, plan, func() { printLogResendPlan(stdout, plan) })
+	return writeResult(stdout, stderr, of, plan, func() { printLogResendPlan(stdout, plan) })
 }
 
 func runAppsLogDrainResend(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -45,10 +42,7 @@ func runAppsLogDrainResend(prog string, args []string, stdout, stderr io.Writer,
 	fs.BoolVar(&wait, "wait", false, "wait until the run ends")
 	fs.BoolVar(&stop, "stop", false, "stop the running resend")
 	fs.BoolVar(&showStatus, "status", false, "show the latest run and send nothing")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps log-drain resend <name> [flags]\n\nSends stored log lines to the app's saved drain again. Some may arrive twice.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps log-drain resend <name> [flags]\n\nSends stored log lines to the app's saved drain again. Some may arrive twice.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -70,7 +64,7 @@ func runAppsLogDrainResend(prog string, args []string, stdout, stderr io.Writer,
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s log resend of app %q: %w", verb, name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, status, func() { printLogResendStatus(stdout, status, true) })
+		return writeResult(stdout, stderr, of, status, func() { printLogResendStatus(stdout, status, true) })
 	}
 	var req apiclient.LogResendRequest
 	for _, f := range []struct {
@@ -94,7 +88,7 @@ func runAppsLogDrainResend(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan log resend of app %q: %w", name, err))
 	}
 	if dryRun {
-		return writeScheduledTaskResult(stdout, stderr, of, plan, func() { printLogResendPlan(stdout, plan) })
+		return writeResult(stdout, stderr, of, plan, func() { printLogResendPlan(stdout, plan) })
 	}
 	if !yes {
 		printLogResendPlan(stderr, plan)
@@ -111,7 +105,7 @@ func runAppsLogDrainResend(prog string, args []string, stdout, stderr io.Writer,
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read log resend of app %q: %w", name, err))
 		}
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, status, func() { printLogResendStatus(stdout, status, req.Since != nil) })
+	code := writeResult(stdout, stderr, of, status, func() { printLogResendStatus(stdout, status, req.Since != nil) })
 	if code == exitOK && (status.State == "failed" || status.State == "stopped") {
 		return exitCheckFailed
 	}

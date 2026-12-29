@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { SSOTestResult } from './ssoOidc'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface SAMLCertificateInfo {
   subject: string
@@ -101,11 +102,13 @@ export async function ssoRequest<T>(
   url: string,
   method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'GET',
   body?: object,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -124,22 +127,34 @@ const CONNECTIONS = '/api/v1/sso/saml/connections'
 export function samlConnectionsQueryOptions() {
   return queryOptions({
     queryKey: ssoKeys.connections(),
-    queryFn: () => ssoRequest<SAMLConnection[]>(CONNECTIONS),
+    queryFn: ({ signal }) =>
+      ssoRequest<SAMLConnection[]>(CONNECTIONS, undefined, undefined, signal),
   })
 }
 
 export function ssoMappingsQueryOptions() {
   return queryOptions({
     queryKey: ssoKeys.mappings(),
-    queryFn: () =>
-      ssoRequest<{ mappings: SSOGroupMapping[] }>('/api/v1/sso/group-mappings'),
+    queryFn: ({ signal }) =>
+      ssoRequest<{ mappings: SSOGroupMapping[] }>(
+        '/api/v1/sso/group-mappings',
+        undefined,
+        undefined,
+        signal,
+      ),
   })
 }
 
 export function ssoSettingsQueryOptions() {
   return queryOptions({
     queryKey: ssoKeys.settings(),
-    queryFn: () => ssoRequest<SSOSettings>('/api/v1/sso/settings'),
+    queryFn: ({ signal }) =>
+      ssoRequest<SSOSettings>(
+        '/api/v1/sso/settings',
+        undefined,
+        undefined,
+        signal,
+      ),
   })
 }
 
@@ -148,8 +163,13 @@ export function usePublicSAMLProviders(enabled = true) {
   return useQuery({
     enabled,
     queryKey: ssoKeys.publicProviders(),
-    queryFn: async () => {
-      const body = await ssoRequest<unknown>('/api/v1/auth/saml/providers')
+    queryFn: async ({ signal }) => {
+      const body = await ssoRequest<unknown>(
+        '/api/v1/auth/saml/providers',
+        undefined,
+        undefined,
+        signal,
+      )
       return Array.isArray(body) ? (body as PublicSAMLProvider[]) : []
     },
     staleTime: 60_000,
@@ -217,11 +237,66 @@ export function useSaveSSOMappings() {
   )
 }
 
+/** The server refused enforcement because these accounts would have no way in. */
+export class SSOLockoutError extends ApiError {
+  readonly accounts: string[]
+  /** Accounts an admin may bind; the rest link a provider themselves. */
+  readonly bindable?: string[]
+
+  constructor(message: string, accounts: string[], bindable?: string[]) {
+    super(409, message, { code: 'sso_unlinked_accounts' })
+    this.name = 'SSOLockoutError'
+    this.accounts = accounts
+    this.bindable = bindable
+  }
+}
+
+async function setSSOEnforce(enforce: boolean): Promise<SSOSettings> {
+  const url = '/api/v1/sso/settings'
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enforce_sso: enforce }),
+  })
+  if (res.ok) return (await res.json()) as SSOSettings
+  const body = (await res
+    .clone()
+    .json()
+    .catch(() => null)) as {
+    error?: string
+    code?: string
+    accounts?: string[]
+    bindable?: string[]
+  } | null
+  if (body?.code === 'sso_unlinked_accounts' && body.accounts) {
+    throw new SSOLockoutError(body.error ?? '', body.accounts, body.bindable)
+  }
+  throw new ApiError(
+    res.status,
+    await readErrorMessage(res, `PUT ${url} failed: ${res.status}`),
+  )
+}
+
 export function useSetSSOEnforce() {
-  return useSSOMutation((enforce: boolean) =>
-    ssoRequest<SSOSettings>('/api/v1/sso/settings', 'PUT', {
-      enforce_sso: enforce,
-    }),
+  return useSSOMutation(setSSOEnforce)
+}
+
+export function useBindSAMLIdentity() {
+  return useSSOMutation(
+    ({
+      connectionId,
+      email,
+      nameId,
+    }: {
+      connectionId: string
+      email: string
+      nameId: string
+    }) =>
+      ssoRequest<undefined>(
+        `${CONNECTIONS}/${encodeURIComponent(connectionId)}/identities`,
+        'POST',
+        { email, name_id: nameId },
+      ),
   )
 }
 
@@ -248,7 +323,8 @@ const SCIM_TOKENS = '/api/v1/sso/scim/tokens'
 export function scimTokensQueryOptions() {
   return queryOptions({
     queryKey: ssoKeys.scimTokens(),
-    queryFn: () => ssoRequest<SCIMToken[]>(SCIM_TOKENS),
+    queryFn: ({ signal }) =>
+      ssoRequest<SCIMToken[]>(SCIM_TOKENS, undefined, undefined, signal),
   })
 }
 

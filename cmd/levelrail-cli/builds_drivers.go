@@ -22,7 +22,7 @@ func runBuildsDrivers(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds drivers: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, rs, func() { printBuildDrivers(stdout, rs) })
+	return writeResult(stdout, stderr, c.of, rs, func() { printBuildDrivers(stdout, rs) })
 }
 
 func runBuildsDriversSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -37,7 +37,7 @@ func runBuildsDriversSet(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds drivers set: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "build.driver set to %v", res.Value)
 		if res.PendingRestart {
 			_, _ = fmt.Fprint(stdout, " (applies after a control plane restart)")

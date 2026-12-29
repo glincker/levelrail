@@ -399,7 +399,7 @@ func (rt *Router) cloudScopedOut(ctx context.Context, db cloudAuthzStore, princi
 }
 
 func (rt *Router) cloudDenied(ctx context.Context, principalType, principalID, ability string, res cloudResource) (bool, error) {
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
+	policies, err := rt.principalPolicies(ctx, principalType, principalID)
 	if err != nil {
 		return false, err
 	}

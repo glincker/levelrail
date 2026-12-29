@@ -135,7 +135,7 @@ func (rt *Router) newRefCaller(r *http.Request) (*refCaller, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve caller: %w", err)
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		return nil, fmt.Errorf("list policies: %w", err)
 	}
@@ -457,7 +457,7 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 			return false
 		}
 	}
-	if !rt.authorizeAgentServiceNames(w, r, appName, names) {
+	if !rt.authorizeAgentServiceNames(w, r, appName, names) || !rt.refuseAgentTargets(w, r, appName, member, names) {
 		return false
 	}
 	// An existing group is a redeploy: a write deny must not block it when deploy is allowed.

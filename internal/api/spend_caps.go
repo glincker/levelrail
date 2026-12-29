@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -152,9 +151,8 @@ func (rt *Router) handlePutSpendCap(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "spend caps are not available")
 		return
 	}
-	var req spendCapRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[spendCapRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	current, curErr := c.Store.GetSpendCap(r.Context(), name)

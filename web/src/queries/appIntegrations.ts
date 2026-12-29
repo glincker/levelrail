@@ -18,6 +18,7 @@ import type {
 } from '../types/appIntegrations'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const integrationCatalogKeys = {
   all: ['integration-catalog'] as const,
@@ -30,26 +31,21 @@ export const appIntegrationKeys = {
     [...appIntegrationKeys.all(appName), 'list'] as const,
 }
 
-export async function fetchIntegrationCatalog(): Promise<
-  IntegrationCatalogEntry[]
-> {
-  const res = await fetch('/api/v1/integrations')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch integration catalog failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as IntegrationCatalogEntry[] | null) ?? []
+export async function fetchIntegrationCatalog(
+  signal?: AbortSignal,
+): Promise<IntegrationCatalogEntry[]> {
+  return (
+    (await apiRequest<IntegrationCatalogEntry[] | null>(
+      '/api/v1/integrations',
+      { fallbackMessage: 'fetch integration catalog failed', signal },
+    )) ?? []
+  )
 }
 
 export function integrationCatalogQueryOptions() {
   return queryOptions({
     queryKey: integrationCatalogKeys.all,
-    queryFn: fetchIntegrationCatalog,
+    queryFn: ({ signal }) => fetchIntegrationCatalog(signal),
   })
 }
 
@@ -59,26 +55,20 @@ export function useIntegrationCatalog() {
 
 export async function fetchAppIntegrations(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AppIntegration[]> {
-  const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/integrations`,
+  return (
+    (await apiRequest<AppIntegration[] | null>(
+      `/api/v1/apps/${encodeURIComponent(appName)}/integrations`,
+      { fallbackMessage: 'fetch app integrations failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch app integrations failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as AppIntegration[] | null) ?? []
 }
 
 export function appIntegrationListQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appIntegrationKeys.list(appName),
-    queryFn: () => fetchAppIntegrations(appName),
+    queryFn: ({ signal }) => fetchAppIntegrations(appName, signal),
   })
 }
 
@@ -90,21 +80,10 @@ export async function attachAppIntegration(
   appName: string,
   req: AttachAppIntegrationRequest,
 ): Promise<AppIntegration> {
-  const res = await fetch(
+  return apiRequest<AppIntegration>(
     `/api/v1/apps/${encodeURIComponent(appName)}/integrations`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    },
+    { method: 'POST', body: req, fallbackMessage: 'attach integration failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `attach integration failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppIntegration
 }
 
 export function useAttachAppIntegration(appName: string) {

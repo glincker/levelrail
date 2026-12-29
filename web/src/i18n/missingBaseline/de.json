@@ -1,29 +1,4 @@
 {
-  "missing": [
-    "cloudflareHub:narrowerConfirm",
-    "dbMonitoring:growth.chart",
-    "dbMonitoring:growth.days",
-    "dbMonitoring:growth.empty",
-    "dbMonitoring:growth.indexes",
-    "dbMonitoring:growth.range",
-    "dbMonitoring:growth.tables",
-    "dbMonitoring:growth.title",
-    "deployDetail:buildStages.cache.unknown",
-    "deployDetail:buildStages.driver",
-    "deployDetail:buildStages.noStageEvents",
-    "deployDetail:buildStages.singleLabel",
-    "deployDetail:runActions.retryWhy",
-    "teams:envDefaults.clear",
-    "teams:envDefaults.cleared",
-    "teams:envDefaults.fields.cpu",
-    "teams:envDefaults.fields.memory_mb",
-    "teams:envDefaults.fields.request_cpu",
-    "teams:envDefaults.fields.request_memory_mb",
-    "teams:envDefaults.hint",
-    "teams:envDefaults.save",
-    "teams:envDefaults.saved",
-    "teams:envDefaults.title",
-    "teams:quota.environmentHint"
-  ],
+  "missing": [],
   "knownIssues": []
 }

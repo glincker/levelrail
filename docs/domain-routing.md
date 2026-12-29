@@ -185,6 +185,10 @@ levelrail-cli apps set-node <app-name> <this control plane's own node id>
 levelrail-cli apps clear-node <app-name>
 ```
 
+## Suggested hostnames
+
+With a DNS zone connected, the add domain dialogs suggest a free name under it, built from the app name (`shop`, then `shop-2` and so on). Choose **Use** to take it.
+
 ## Rename an app's domain
 
 ```sh
@@ -193,6 +197,8 @@ levelrail-cli domains rename web old.example.com new.example.com
 ```
 
 The command shows its plan and asks before it changes anything (`--yes` skips the question). It reads what the old name answers, adds the new name, waits until it serves over HTTPS, replaces the old host name in the app's variables, restarts the app, waits until it is healthy, and then redirects the old name with a `308` that keeps the path. `--keep-old` leaves the old name serving instead, and `--timeout` bounds each wait.
+
+Uptime monitors that check the old name are listed in the plan (and in `--json` under `monitors`). Once the rename has worked they are repointed to the new name, keeping the port, path and query. `--keep-monitors` leaves them alone, and so does a monitor that only accepts `3xx` codes, because it watches the redirect. A rename that fails leaves every monitor unchanged. A monitor that cannot be updated does not undo the rename: the command prints the `monitors update` command that fixes it and exits with a failed check. A monitor with custom headers needs them sent again, so replace each `VALUE` in that command.
 
 It stops before changing anything when:
 
@@ -345,7 +351,7 @@ levelrail-cli apps streams list my-postgres
 levelrail-cli apps streams delete my-postgres <id>
 ```
 
-The dashboard's app **Streams** tab lists, adds and removes forwards, and the API is `GET`/`POST`/`DELETE /api/v1/apps/{name}/streams`.
+The dashboard's app **Streams** tab lists, adds and removes forwards, and the API is `GET`/`POST /api/v1/apps/{name}/streams` and `DELETE /api/v1/apps/{name}/streams/{id}`.
 
 Streams use the same embedded Caddy through its [`layer4`](https://github.com/mholt/caddy-l4) app, not a second proxy.
 

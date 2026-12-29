@@ -256,7 +256,6 @@ func (c *Controller) discoverUpstreams(ctx context.Context, svc store.DesiredSer
 		}
 	}
 	switch {
-	case svc.NodeID == "":
 	case anyRunning(out):
 		c.rememberPool(svc, out)
 	case unanswered:
@@ -264,8 +263,8 @@ func (c *Controller) discoverUpstreams(ctx context.Context, svc store.DesiredSer
 			return last
 		}
 	default:
-		// The node answered and nothing runs, so the old ports may now be another app's.
-		c.remoteDials.pools.Delete(svc.Name)
+		// The engine answered and nothing runs, so the old ports may now be another app's.
+		c.remoteDials.forgetPool(svc.Name)
 	}
 	return out
 }

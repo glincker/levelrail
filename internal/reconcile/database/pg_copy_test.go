@@ -2,8 +2,12 @@ package database
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -148,6 +152,32 @@ func TestCopyReplicationRuleAndSlotCap(t *testing.T) {
 	} {
 		if got := slotCap(tt.setting, tt.freeKB, tt.wal, tt.percent); got != tt.want {
 			t.Errorf("slotCap(%d, %d, %d, %d) = %d, want %d", tt.setting, tt.freeKB, tt.wal, tt.percent, got, tt.want)
+		}
+	}
+}
+
+func TestCopyFingerprintChangesOnlyForAlpineKeyOwner(t *testing.T) {
+	c := NewCopyController(CopyConfig{Database: "main", Zone: "b", TLS: &TLSMaterial{CertPEM: []byte("CERT"), KeyPEM: []byte("KEY")}})
+	for version, unchanged := range map[string]bool{"16": true, "16-alpine": false} {
+		spec, err := c.replicaSpec(&store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: version},
+			namesForCopy("main", "b"), &copyPrimary{port: 5432}, "10.181.0.3")
+		if err != nil {
+			t.Fatalf("replicaSpec() error = %v", err)
+		}
+		// The shape released copies were fingerprinted with.
+		before, err := json.Marshal(struct {
+			Image     string
+			Command   []string
+			Ports     []docker.PortBinding
+			Resources *docker.Resources
+			TLS       bool
+		}{spec.Image, spec.Command, spec.Ports, spec.Resources, true})
+		if err != nil {
+			t.Fatalf("Marshal() error = %v", err)
+		}
+		sum := sha256.Sum256(before)
+		if got := spec.Labels[copyConfigLabel] == hex.EncodeToString(sum[:8]); got != unchanged {
+			t.Errorf("%s: fingerprint unchanged = %v, want %v", version, got, unchanged)
 		}
 	}
 }

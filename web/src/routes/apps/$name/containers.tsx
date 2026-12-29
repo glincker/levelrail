@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { AppContainersPanel } from '../../../components/apps/AppContainersPanel'
+import { RestartInstanceButton } from '../../../components/RestartInstanceButton'
 import { replicaIndexOf } from '../../../queries/appContainers'
 
 // Per-replica container details; route code splitting keeps it out of the first load.
@@ -42,6 +43,13 @@ function ContainersSection() {
           >
             {t('logs')}
           </Link>
+          {c.state === 'running' ? (
+            <RestartInstanceButton
+              appName={name}
+              containerId={c.id}
+              containerName={c.name}
+            />
+          ) : null}
         </span>
       )}
     />

@@ -21,8 +21,9 @@ import { appKeys } from './apps'
 import { deployKeys } from './deploys'
 import { deployAttemptKeys } from './deployAttempts'
 import { EnvApiError } from './envProtection'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { getEnvironmentScope } from '../lib/environmentScope'
+import i18n from 'i18next'
 
 export const deployApprovalKeys = {
   all: ['deploy-approvals'] as const,
@@ -41,6 +42,7 @@ export async function fetchDeployApprovals(
   status = 'pending',
   service?: string,
   environment = '',
+  signal?: AbortSignal,
 ): Promise<DeployApprovalResource[]> {
   const params = new URLSearchParams({ status })
   if (service) {
@@ -49,17 +51,10 @@ export async function fetchDeployApprovals(
   if (environment) {
     params.set('environment', environment)
   }
-  const res = await fetch(`/api/v1/deploy-approvals?${params.toString()}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `list deploy approvals failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as DeployApprovalListResult
+  const body = await apiRequest<DeployApprovalListResult>(
+    `/api/v1/deploy-approvals?${params.toString()}`,
+    { fallbackMessage: 'list deploy approvals failed', signal },
+  )
   return body.approvals ?? []
 }
 
@@ -67,20 +62,11 @@ export async function fetchDeployApprovals(
 export function useDeployApproval(id: string) {
   return useQuery({
     queryKey: deployApprovalKeys.detail(id),
-    queryFn: async () => {
-      const res = await fetch(
+    queryFn: async ({ signal }) => {
+      return apiRequest<DeployApprovalResource>(
         `/api/v1/deploy-approvals/${encodeURIComponent(id)}`,
+        { fallbackMessage: 'get deploy approval failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `get deploy approval failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as DeployApprovalResource
     },
   })
 }
@@ -92,7 +78,8 @@ export function deployApprovalListQueryOptions(
   const environment = getEnvironmentScope()
   return queryOptions({
     queryKey: deployApprovalKeys.list(status, service, environment),
-    queryFn: () => fetchDeployApprovals(status, service, environment),
+    queryFn: ({ signal }) =>
+      fetchDeployApprovals(status, service, environment, signal),
   })
 }
 
@@ -123,17 +110,36 @@ export function useDeployApprovalsOptional(
   })
 }
 
+// A stale hold names what moved in brackets; say it in the reader's language and what to do next.
+function staleHoldMessage(serverMessage: string): string {
+  const moved = /\(([^()]*)\)/.exec(serverMessage)?.[1]
+  if (!moved) return serverMessage
+  return i18n.t('stale.approve', {
+    ns: 'riskyApprovals',
+    moved,
+    defaultValue: serverMessage,
+  })
+}
+
 async function decideDeployApproval(
   id: string,
   verb: 'approve' | 'reject',
   reason?: string,
+  stateDigest?: string,
 ): Promise<DeployApprovalResource | DeployApprovalDecisionResult> {
+  const sent =
+    reason || stateDigest
+      ? JSON.stringify({
+          reason: reason || undefined,
+          state_digest: stateDigest,
+        })
+      : undefined
   const res = await fetch(
     `/api/v1/deploy-approvals/${encodeURIComponent(id)}/${verb}`,
     {
       method: 'POST',
-      headers: reason ? { 'Content-Type': 'application/json' } : undefined,
-      body: reason ? JSON.stringify({ reason }) : undefined,
+      headers: sent ? { 'Content-Type': 'application/json' } : undefined,
+      body: sent,
     },
   )
   if (!res.ok) {
@@ -142,9 +148,11 @@ async function decideDeployApproval(
       error?: string
       code?: string
     } | null
+    const message =
+      body?.error ?? `${verb} deploy approval failed: ${String(res.status)}`
     throw new EnvApiError(
       res.status,
-      body?.error ?? `${verb} deploy approval failed: ${String(res.status)}`,
+      body?.code === 'plan_stale' ? staleHoldMessage(message) : message,
       body?.code ?? '',
     )
   }
@@ -162,11 +170,20 @@ export function useApproveDeployApproval() {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: (id: string) =>
+    // Takes the approval as shown, so what is approved is the state the person saw.
+    mutationFn: ({
+      id,
+      current_state_digest: seen,
+    }: Pick<DeployApprovalResource, 'id' | 'current_state_digest'>) =>
       decideDeployApproval(
         id,
         'approve',
+        undefined,
+        seen,
       ) as Promise<DeployApprovalDecisionResult>,
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: deployApprovalKeys.all })
+    },
     onSuccess: (result) => {
       const name = result.approval.service_name
       const left = leftovers(result.cleanup)

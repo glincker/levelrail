@@ -2,24 +2,17 @@
 // queries: nothing fires until an operator asks.
 import { useMutation, useQuery } from '@tanstack/react-query'
 import type { PreflightReport, PreflightRequest } from '../types/preflight'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 async function postPreflight(
   url: string,
   body: PreflightRequest,
 ): Promise<PreflightReport> {
-  const res = await fetch(url, {
+  return apiRequest<PreflightReport>(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: 'preflight failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `preflight failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as PreflightReport
 }
 
 export function usePreflightApp(appName: string) {

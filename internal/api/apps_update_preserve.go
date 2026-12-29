@@ -1,13 +1,19 @@
 package api
 
 import (
+	"cmp"
+	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"maps"
 	"net/http"
 	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -42,7 +48,7 @@ func decodeAppUpdate(w http.ResponseWriter, r *http.Request, req *appResource) (
 // appUpdateFields lists the keys mergeOmittedAppFields can fill from storage.
 var appUpdateFields = []string{
 	"image", "port", "host_port", "published_ports", "bind_address", "domains", "env",
-	"resources", "health", "hooks", "strategy", "replicas", "icon", "next_cache", "next_image_cache", "labels", "command", "tolerations", "affinity", "dns_names",
+	"resources", "health", "hooks", "strategy", "replicas", "icon", "next_cache", "next_image_cache", "labels", "command", "entrypoint", "tolerations", "affinity", "dns_names",
 	"registry_credential",
 }
 
@@ -71,9 +77,260 @@ func mergeOmittedAppFields(req *appResource, existing store.DesiredService, sent
 	keep("next_image_cache", func() { req.NextImageCache = existing.NextImageCache })
 	keep("labels", func() { req.Labels = existing.Labels })
 	keep("command", func() { req.Command = existing.Command })
+	keep("entrypoint", func() { req.Entrypoint = existing.Entrypoint })
 	keep("tolerations", func() { req.Tolerations, _ = placement.DecodeRules(existing.Tolerations, nil) })
 	keep("dns_names", func() { req.DNSNames = existing.InternalDNSNames })
 	keep("affinity", func() { _, req.Affinity = placement.DecodeRules(nil, existing.Affinity) })
+}
+
+// Host directories are root's to hand out, so only root may choose what runs beside them.
+func (rt *Router) refuseBindMountRun(w http.ResponseWriter, r *http.Request, mounts []store.ServiceBindMount, chosen bool) bool {
+	if !chosen || len(mounts) == 0 || rt.callerHasAbility(r, AbilityRoot) {
+		return false
+	}
+	writeError(w, http.StatusForbidden, msgBindMountRun)
+	return true
+}
+
+const msgBindMountRun = "this app mounts host directories: changing what it runs needs the root ability"
+
+// refuseBindMountApps is refuseBindMountRun for callers that hold only app names; an unreadable app refuses.
+func (rt *Router) refuseBindMountApps(w http.ResponseWriter, r *http.Request, names ...string) bool {
+	mounts, err := rt.bindMountsOf(r.Context(), names...)
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return true
+	}
+	return rt.refuseBindMountRun(w, r, mounts, true)
+}
+
+// envTier is one shared env scope: a sharedKind constant and its id.
+type envTier struct{ kind, id string }
+
+// refuseSharedRunKeys refuses code-running keys on a shared tier that an app with host mounts reads.
+func (rt *Router) refuseSharedRunKeys(w http.ResponseWriter, r *http.Request, kind, id string, keys []string) bool {
+	if !slices.ContainsFunc(keys, envrules.RunsCode) || rt.callerHasAbility(r, AbilityRoot) {
+		return false
+	}
+	scope, ok := rt.sharedRotationScope(kind, id)
+	if !ok {
+		rt.internalError(w, "api: check host mounts failed", errUnknownSharedScope)
+		return true
+	}
+	names, err := scope.consumers(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return true
+	}
+	mounts, err := rt.bindMountsOf(r.Context(), names...)
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return true
+	}
+	return rt.refuseBindMountRun(w, r, mounts, true)
+}
+
+// joinedTiers lists the shared tiers an app starts reading when it joins a project or environment.
+func (rt *Router) joinedTiers(ctx context.Context, projectID, environmentID string) ([]envTier, error) {
+	tiers := []envTier{{sharedKindEnvironment, environmentID}, {sharedKindProject, projectID}}
+	if projectID == "" {
+		return tiers, nil
+	}
+	p, err := rt.projects.GetProject(ctx, projectID)
+	if err != nil {
+		return nil, fmt.Errorf("load project: %w", err)
+	}
+	return append(tiers, envTier{sharedKindOrganization, p.OrgID}), nil
+}
+
+// tiersHoldRunKeys reports a code-running key already stored in any of the tiers.
+func (rt *Router) tiersHoldRunKeys(ctx context.Context, tiers ...envTier) (bool, error) {
+	for _, t := range tiers {
+		if t.id == "" {
+			continue
+		}
+		scope, ok := rt.sharedRotationScope(t.kind, t.id)
+		if !ok {
+			return false, errUnknownSharedScope
+		}
+		vars, err := scope.sec.listAll(ctx, t.id)
+		if err != nil {
+			return false, fmt.Errorf("list %s env: %w", t.kind, err)
+		}
+		if slices.ContainsFunc(vars, func(v store.SharedEnvVar) bool { return envrules.RunsCode(v.Key) }) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// bindMountJoinRefused reports that only root may move these mounts into a project or environment holding such keys.
+func (rt *Router) bindMountJoinRefused(r *http.Request, mounts []store.ServiceBindMount, projectID, environmentID string) (bool, error) {
+	if len(mounts) == 0 || rt.callerHasAbility(r, AbilityRoot) {
+		return false, nil
+	}
+	tiers, err := rt.joinedTiers(r.Context(), projectID, environmentID)
+	if err != nil {
+		return false, err
+	}
+	return rt.tiersHoldRunKeys(r.Context(), tiers...)
+}
+
+// refuseBindMountJoin is bindMountJoinRefused writing the response.
+func (rt *Router) refuseBindMountJoin(w http.ResponseWriter, r *http.Request, mounts []store.ServiceBindMount, projectID, environmentID string) bool {
+	holds, err := rt.bindMountJoinRefused(r, mounts, projectID, environmentID)
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return true
+	}
+	return rt.refuseBindMountRun(w, r, mounts, holds)
+}
+
+// refuseBindMountRef gates a git deploy of ref; the source's own branch is what a push deploys anyway.
+func (rt *Router) refuseBindMountRef(w http.ResponseWriter, r *http.Request, name, ref string) bool {
+	mounts, err := rt.refBindMounts(r.Context(), name, ref)
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return true
+	}
+	return rt.refuseBindMountRun(w, r, mounts, true)
+}
+
+func (rt *Router) bindMountsOf(ctx context.Context, names ...string) ([]store.ServiceBindMount, error) {
+	var out []store.ServiceBindMount
+	for _, name := range names {
+		svc, err := rt.apps.GetDesiredService(ctx, name)
+		if errors.Is(err, store.ErrServiceNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("load app %q: %w", name, err)
+		}
+		out = append(out, svc.BindMounts...)
+	}
+	return out, nil
+}
+
+// refBindMounts lists the host mounts a deploy of ref runs beside, none when ref is the stored branch.
+func (rt *Router) refBindMounts(ctx context.Context, name, ref string) ([]store.ServiceBindMount, error) {
+	gs, err := rt.gitSources.GetGitSource(ctx, name)
+	if errors.Is(err, store.ErrGitSourceNotFound) {
+		return rt.bindMountsOf(ctx, name)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("load git source: %w", err)
+	}
+	if ref == gitSourceBranch(*gs) {
+		return nil, nil
+	}
+	return rt.bindMountsOf(ctx, gitSourceApps(name, gs.AdditionalServices)...)
+}
+
+// gitSourceApps names every app a push to one source rebuilds with its stored mounts.
+func gitSourceApps(name string, additional map[string]store.GitSourceBuild) []string {
+	return append(slices.Sorted(maps.Keys(additional)), name)
+}
+
+// bindMountRequesterRefusal is the same gate for a stored requester, checked when the work runs without a request.
+func (rt *Router) bindMountRequesterRefusal(ctx context.Context, mounts []store.ServiceBindMount, app, reqType, reqID string) (string, error) {
+	if len(mounts) == 0 {
+		return "", nil
+	}
+	abilities, _, ok, err := rt.principalAbilities(ctx, store.AppAutoPromote{AppName: app, EnabledByType: reqType, EnabledByID: reqID}, true)
+	if err != nil {
+		return "", fmt.Errorf("check requester for host mounts: %w", err)
+	}
+	if !ok || !hasAbility(abilities, AbilityRoot) {
+		return msgBindMountRun, nil
+	}
+	return "", nil
+}
+
+// buildsStoredSource reports a build that repeats what a push to the connected source would build.
+func (rt *Router) buildsStoredSource(ctx context.Context, name string, req triggerBuildRequest) bool {
+	if rt.gitSources == nil || req.UploadHash != "" || req.SourceURL != "" || req.InlineSource != nil || len(req.Build.Args) > 0 {
+		return false
+	}
+	gs, err := rt.gitSources.GetGitSource(ctx, name)
+	if err != nil {
+		return false
+	}
+	return req.RepoURL == gs.RepoURL && req.Ref == gitSourceBranch(*gs) &&
+		cmp.Or(req.Build.Type, spec.BuildDockerfile) == cmp.Or(gs.BuildType, spec.BuildDockerfile) &&
+		req.Build.Path == gs.BuildPath && req.Build.BaseDirectory == gs.BaseDirectory
+}
+
+// updateChoosesRun reports whether a merged PUT changes code that runs inside the container.
+func updateChoosesRun(req appResource, existing store.DesiredService) bool {
+	if req.Image != existing.Image || !slices.Equal(req.Command, existing.Command) ||
+		(req.Entrypoint != nil && !slices.Equal(req.Entrypoint, existing.Entrypoint)) {
+		return true
+	}
+	if hooksOrZero(req.Hooks) != hooksOrZero(existing.Hooks) || probesChooseRun(req.Health, existing.Health) || envChoosesRun(req.Env, existing.Env) {
+		return true
+	}
+	held := store.SecretEnvNames(existing.SecretEnv)
+	for _, k := range req.SecretEnv {
+		if envrules.RunsCode(k) && !slices.Contains(held, k) {
+			return true
+		}
+	}
+	for k, v := range req.VaultEnv {
+		next, old := v.store(), existing.VaultEnv[k]
+		next.Unvetted = old.Unvetted
+		if envrules.RunsCode(k) && next != old {
+			return true
+		}
+	}
+	return false
+}
+
+func hooksOrZero(h *store.ServiceHooks) store.ServiceHooks {
+	if h == nil {
+		return store.ServiceHooks{}
+	}
+	return *h
+}
+
+// probesChooseRun reports a new or changed exec probe, which is a command run in the container.
+func probesChooseRun(next, old *store.ServiceHealth) bool {
+	execs := func(h *store.ServiceHealth) [3][]string {
+		var out [3][]string
+		if h == nil {
+			return out
+		}
+		for i, p := range []*store.ServiceProbe{h.Readiness, h.Liveness, h.Startup} {
+			if p != nil {
+				out[i] = p.Exec
+			}
+		}
+		return out
+	}
+	was := execs(old)
+	for i, e := range execs(next) {
+		if len(e) > 0 && !slices.Equal(e, was[i]) {
+			return true
+		}
+	}
+	return false
+}
+
+// envChoosesRun reports a set key that makes a loader or interpreter run other code. An echoed mask is no change.
+func envChoosesRun(set, old map[string]string) bool {
+	for k, v := range set {
+		was, had := old[k]
+		if envrules.RunsCode(k) && (!had || was != v) && (!had || !envredact.IsPlaceholder(v)) {
+			return true
+		}
+	}
+	return false
+}
+
+// A copy runs under a name its creator picked, so it only keeps host directories for root.
+func (rt *Router) dropBindMountsUnlessRoot(r *http.Request, svc *store.DesiredService) {
+	if !rt.callerHasAbility(r, AbilityRoot) {
+		svc.BindMounts = nil
+	}
 }
 
 // Carries stored fields the PUT body cannot express, since SaveDesiredService rewrites every column.
@@ -85,7 +342,9 @@ func preserveUnsentAppFields(desired *store.DesiredService, existing store.Desir
 	desired.TemplateID = existing.TemplateID
 	desired.Volumes = existing.Volumes
 	desired.BindMounts = existing.BindMounts
-	desired.Entrypoint = existing.Entrypoint
+	if req.Entrypoint == nil {
+		desired.Entrypoint = existing.Entrypoint
+	}
 	desired.User, desired.WorkingDir = existing.User, existing.WorkingDir
 	desired.Runtime = existing.Runtime
 	desired.PullPolicy = existing.PullPolicy
@@ -94,7 +353,7 @@ func preserveUnsentAppFields(desired *store.DesiredService, existing store.Desir
 	desired.DependsOnHealthy = existing.DependsOnHealthy
 	desired.Health = store.KeepComposeHealth(desired.Health, existing.Health)
 	// Grants follow the template's own image and command; either changing drops them.
-	if !imageChanged && slices.Equal(desired.Command, existing.Command) {
+	if !imageChanged && slices.Equal(desired.Command, existing.Command) && slices.Equal(desired.Entrypoint, existing.Entrypoint) {
 		desired.GrantedCaps = existing.GrantedCaps
 		if desired.Port != existing.Port || !slices.Equal(desired.PublishedPorts, existing.PublishedPorts) {
 			desired.GrantedCaps = withoutHostGrants(existing.GrantedCaps)

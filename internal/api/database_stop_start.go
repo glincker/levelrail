@@ -78,24 +78,13 @@ func (rt *Router) setDatabaseSuspendedLocked(ctx context.Context, name string, s
 // holdDatabase keeps imports, restores and sleep off the database while its
 // container is taken away, and refuses one an upgrade or move is rewriting.
 func (rt *Router) holdDatabase(w http.ResponseWriter, r *http.Request, name string) (release func(), ok bool) {
-	clearBusy, free := backup.TryMarkImport(backup.DatabaseBusyKey(name))
-	if !free {
-		writeError(w, http.StatusConflict, msgDatabaseBusy)
-		return nil, false
-	}
-	// Point-in-time restores hold this lock, not the busy mark.
-	_, unlock, err := backup.LockRestore(context.WithoutCancel(r.Context()), databaseContainerName(name))
+	release, reason, err := rt.tryHoldDatabase(r.Context(), name)
 	if err != nil {
-		clearBusy()
-		writeError(w, http.StatusConflict, "a restore of this database is running: wait for it to finish")
+		rt.internalError(w, "api: check running major upgrade failed", err, slog.String("name", name))
 		return nil, false
 	}
-	release = func() {
-		unlock()
-		clearBusy()
-	}
-	if rt.refuseWhileUpgrading(w, r, name) {
-		release()
+	if reason != "" {
+		writeError(w, http.StatusConflict, reason)
 		return nil, false
 	}
 	if rt.refuseWhileMoving(w, r, name) {
@@ -103,6 +92,35 @@ func (rt *Router) holdDatabase(w http.ResponseWriter, r *http.Request, name stri
 		return nil, false
 	}
 	return release, true
+}
+
+// tryHoldDatabase is holdDatabase's lock part for callers that report a busy database themselves:
+// reason is set, and nothing is held, when something else is using it.
+func (rt *Router) tryHoldDatabase(ctx context.Context, name string) (release func(), reason string, err error) {
+	clearBusy, free := backup.TryMarkImport(backup.DatabaseBusyKey(name))
+	if !free {
+		return nil, msgDatabaseBusy, nil
+	}
+	// Point-in-time restores hold this lock, not the busy mark.
+	_, unlock, lockErr := backup.LockRestore(context.WithoutCancel(ctx), databaseContainerName(name))
+	if lockErr != nil {
+		clearBusy()
+		return nil, "a restore of this database is running: wait for it to finish", nil
+	}
+	release = func() {
+		unlock()
+		clearBusy()
+	}
+	running, err := rt.majorUpgradeRunning(ctx, name)
+	if err != nil {
+		release()
+		return nil, "", err
+	}
+	if running {
+		release()
+		return nil, databaseUpgradingMessage, nil
+	}
+	return release, "", nil
 }
 
 const databaseUpgradingMessage = "an upgrade of this database is running: wait for it to finish"

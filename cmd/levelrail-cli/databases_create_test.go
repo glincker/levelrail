@@ -2,6 +2,9 @@ package main
 
 import (
 	"bytes"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"strings"
 	"testing"
@@ -160,5 +163,46 @@ func TestPlanDatabaseCreateCacheAccess(t *testing.T) {
 		if _, err := planDatabaseCreate(f); err == nil {
 			t.Fatalf("%+v: want a validation error", f)
 		}
+	}
+}
+
+func TestRunDatabasesCreate_NextNamesLinkCommand(t *testing.T) {
+	tests := []struct {
+		name     string
+		status   string
+		apps     string
+		extra    []string
+		wantLink string
+	}{
+		{name: "ready with one app", status: "ready", apps: `[{"name":"web"}]`, wantLink: "databases link pg web --apply"},
+		{name: "ready with two apps", status: "ready", apps: `[{"name":"web"},{"name":"api"}]`, wantLink: "databases link pg APP --apply"},
+		{name: "failed", status: "failed", apps: `[]`},
+		{name: "no wait", status: "ready", apps: `[]`, extra: []string{"--no-wait"}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/api/v1/databases/pg/provision":
+					_, _ = io.WriteString(w, `{"status":"`+tc.status+`"}`)
+				case "/api/v1/apps":
+					_, _ = io.WriteString(w, tc.apps)
+				default:
+					w.WriteHeader(http.StatusCreated)
+					_, _ = io.WriteString(w, `{"name":"pg","engine":"postgres"}`)
+				}
+			}))
+			defer srv.Close()
+			args := append([]string{"databases", "create", "--name", "pg", "--engine", "postgres", "--api-url", srv.URL}, tc.extra...)
+			var stdout, stderr bytes.Buffer
+			run("levelrail-cli-test", args, &stdout, &stderr, envMap())
+			got := stderr.String()
+			if tc.wantLink == "" && strings.Contains(got, "databases link") {
+				t.Errorf("stderr = %q, want no link command", got)
+			}
+			if !strings.Contains(got, tc.wantLink) {
+				t.Errorf("stderr = %q, want %q", got, tc.wantLink)
+			}
+		})
 	}
 }

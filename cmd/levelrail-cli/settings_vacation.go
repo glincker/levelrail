@@ -74,7 +74,7 @@ func runSettingsVacationVerb(prog, verb string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Active && res.Until != nil {
 			_, _ = fmt.Fprintf(stdout, "vacation: ON until %s (%d days left)\n", res.Until.Format(time.RFC3339), res.DaysLeft)
 			return

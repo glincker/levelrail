@@ -66,6 +66,10 @@ type RollbackTargetResource struct {
 	PinRef   string    `json:"pin_ref"`
 	PinnedAt time.Time `json:"pinned_at"`
 	Live     bool      `json:"live"`
+	// DeployedAt is the first successful deploy of this image; nil when unknown.
+	DeployedAt *time.Time `json:"deployed_at,omitempty"`
+	// LastLiveAt is the latest successful deploy of this release, rollbacks included.
+	LastLiveAt *time.Time `json:"last_live_at,omitempty"`
 	// Present is nil when it was not or could not be checked.
 	Present   *bool  `json:"present,omitempty"`
 	Held      bool   `json:"held"`

@@ -73,7 +73,7 @@ A token passed with `--token` is visible in the process list while the command r
 
 - Database contents and volume contents, see [data copy](/migration-reference#step-2-copy-database-data).
 - Git apps do not build by themselves: connect the repository and run a build.
-- Dokploy scheduled jobs are not read. Recreate them as scheduled tasks.
+- Enabled Dokploy application schedules become scheduled jobs. Disabled ones are listed with the `jobs create` command to run. Compose and server schedules are listed only, and a schedule timezone is not carried over.
 
 ## Dokploy: Compose stacks
 
@@ -88,6 +88,7 @@ Three switches control the apply step. All are off by default:
 - **Include credentials** copies the source's storage keys and channel tokens to this instance. They go straight into the normal create calls and are never shown in the page, the response or the journal. It needs a token with `write:sensitive`.
 - **Keep backup schedules running**: off, imported schedules are created paused. On, schedules that ran on the source keep running.
 - **Create alert channels enabled**: off, imported channels are created disabled. On, enabled channels immediately receive broadcast notices.
+**Backup target for imported schedules** puts every imported database's schedule on a target you already have, instead of the source destinations.
 
 Targets, schedules and channels are created through the same API calls as a manual create, so the same abilities, team scope, validation and audit apply. A name that already exists is left unchanged. When no app or database is selected, the page imports backups and channels only.
 

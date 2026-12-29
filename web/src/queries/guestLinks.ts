@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 // Mirrors internal/api's guestLinkResource.
 export interface GuestLink {
@@ -30,8 +31,10 @@ async function request(url: string, init?: RequestInit): Promise<Response> {
 export function useGuestLinks(appName: string, enabled: boolean, pr?: number) {
   return useQuery({
     queryKey: key(appName, pr),
-    queryFn: async () =>
-      (await (await request(path(appName, pr))).json()) as GuestLink[],
+    queryFn: async ({ signal }) =>
+      (await (
+        await request(path(appName, pr), { signal: readSignal(signal) })
+      ).json()) as GuestLink[],
     enabled,
     staleTime: 30_000,
   })

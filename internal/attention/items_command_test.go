@@ -72,3 +72,44 @@ func TestKinds_ListsEveryKindConstant(t *testing.T) {
 		})
 	}
 }
+
+func TestCommandFor_ServerNamedKinds(t *testing.T) {
+	t.Parallel()
+	for kind, words := range map[string]string{
+		KindWebhookRejected:  "apps git-source rotate-secret",
+		KindBranchDeleted:    "apps git-source get",
+		"stack_sync_failed":  "stack sync refresh",
+		"stack_sync_pending": "stack sync status",
+		"log_drain_failing":  "apps log-drain get",
+	} {
+		items := []Item{{Kind: kind, Subject: "web"}, {Kind: kind, Subject: "-rf"}}
+		FillCommands(items)
+		if want := " " + words + " web"; !strings.HasSuffix(items[0].Command, want) {
+			t.Errorf("%s: command %q, want suffix %q", kind, items[0].Command, want)
+		}
+		if items[1].Command != "" {
+			t.Errorf("%s: unsafe subject got %q", kind, items[1].Command)
+		}
+	}
+}
+
+func TestCommandFor_OneCallKinds(t *testing.T) {
+	t.Parallel()
+	for _, kind := range []string{
+		KindBuildQueuePaused, KindPluginDown, KindStatusWebhookPaused, KindNotificationChannelFailing, KindExternalAppDown,
+	} {
+		got := commandFor(Item{ID: kind + ":x", Kind: kind, Subject: "x"})
+		if !strings.HasSuffix(got, " attention fix "+kind+":x") {
+			t.Errorf("%s: command %q", kind, got)
+		}
+	}
+	params := map[string]string{"database": "pg", "schedule_id": "s1", "reason": "access"}
+	item := Item{ID: KindSQLSchedulePaused + ":s1", Kind: KindSQLSchedulePaused, Subject: "pg", Params: params}
+	if got := commandFor(item); !strings.HasSuffix(got, " attention fix sql_schedule_paused:s1") {
+		t.Errorf("paused schedule: command %q", got)
+	}
+	params["reason"] = "unsure"
+	if got := commandFor(item); !strings.HasSuffix(got, " databases sql-schedules runs pg s1") {
+		t.Errorf("unsure schedule: command %q", got)
+	}
+}

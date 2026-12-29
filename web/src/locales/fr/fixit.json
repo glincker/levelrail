@@ -9,7 +9,12 @@
   "risk": {
     "safe": "Sans risque",
     "restarts": "Redémarre un service",
-    "exposes": "Ouvre l'accès"
+    "exposes": "Ouvre l'accès",
+    "deletes": "Supprime des données"
+  },
+  "confirmDelete": {
+    "title": "Supprimer les données inutilisées ?",
+    "body": "Cela peut retirer des conteneurs arrêtés qu’aucune application ne gère, des volumes anonymes et des données Docker orphelines. Cette action est irréversible."
   },
   "kind": {
     "auto": "Un clic",

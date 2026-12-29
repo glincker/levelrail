@@ -8,13 +8,27 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { formatElapsed } from '../../lib/buildQueueFormat'
+import { ApiError } from '../../lib/apiError'
+import { LoadError } from '../LoadError'
 import { useBuildQueue } from '../../queries/buildQueue'
 import { QueueCancelButton } from './QueueCancelButton'
 
 // Lists what holds the build slots and what waits; hidden when both are empty.
 export function BuildQueuePanel() {
   const { t } = useTranslation('deploys')
-  const { data: queue } = useBuildQueue()
+  const { data: queue, error, refetch } = useBuildQueue()
+  if (!queue && error) {
+    if (error instanceof ApiError && [403, 501].includes(error.status)) {
+      return null
+    }
+    return (
+      <LoadError
+        title={t('buildQueue.panel.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (!queue || (queue.running.length === 0 && queue.queued.length === 0)) {
     return null
   }

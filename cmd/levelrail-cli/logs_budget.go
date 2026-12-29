@@ -86,8 +86,7 @@ func runAppsLogBudget(prog string, args []string, stdout, stderr io.Writer, look
 	switch verb {
 	case "set":
 		if maxMB < 0 {
-			_, _ = fmt.Fprintf(stderr, "%s: --max-mb is required\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "--max-mb is required")
 		}
 		res, err := c.client.SetLogBudget(ctx, app, maxMB)
 		if err != nil {

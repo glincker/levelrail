@@ -116,11 +116,7 @@ func runDatabasesBranchCreate(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("branch database %q as %q: %w", rest[0], rest[1], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "branch %q of database %q started; check \"%s databases get %s\" for status\n", res.Name, res.BranchedFrom, prog, res.Name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

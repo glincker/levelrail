@@ -1,7 +1,7 @@
 // /api/v1/apps/{name}/errors/{fingerprint}/suspects (internal/api/errors_suspects.go).
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { errorKeys } from './errorTracking'
 
 export interface SuspectDeploy {
@@ -44,20 +44,11 @@ export function useErrorSuspects(app: string, fingerprint: string) {
     queryKey: [...errorKeys.detail(app, fingerprint), 'suspects'] as const,
     staleTime: SUSPECTS_STALE_MS,
     refetchOnWindowFocus: false,
-    queryFn: async () => {
-      const res = await fetch(
+    queryFn: async ({ signal }) => {
+      return apiRequest<ErrorSuspects>(
         `/api/v1/apps/${encodeURIComponent(app)}/errors/${encodeURIComponent(fingerprint)}/suspects`,
+        { fallbackMessage: 'find likely cause failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `find likely cause failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as ErrorSuspects
     },
   })
 }

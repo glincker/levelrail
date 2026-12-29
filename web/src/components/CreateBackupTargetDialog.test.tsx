@@ -8,6 +8,11 @@ import { CreateBackupTargetDialog } from './CreateBackupTargetDialog'
 import type { FieldDescriptor } from '../types/fieldDescriptor'
 
 const createMutate = vi.fn()
+const { testAsync, toastAdd } = vi.hoisted(() => ({
+  testAsync: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
+  toastAdd: vi.fn(),
+}))
+vi.mock('@/components/ui/toast', () => ({ toast: { add: toastAdd } }))
 const savedKey = vi.hoisted(() => ({
   candidates: [] as { ref: string; preselected: boolean }[],
 }))
@@ -25,7 +30,7 @@ vi.mock('../queries/backupTargets', () => ({
     isPending: false,
     isError: false,
   }),
-  useTestBackupTarget: () => ({ mutate: vi.fn() }),
+  useTestBackupTarget: () => ({ mutate: vi.fn(), mutateAsync: testAsync }),
   useSavedKey: (storage: string | null) => {
     const [picked, setPicked] = useState<string | null>(null)
     const data =
@@ -94,6 +99,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   createMutate.mockReset()
+  testAsync.mockClear()
+  toastAdd.mockClear()
   savedKey.candidates = []
 })
 
@@ -144,6 +151,31 @@ describe('CreateBackupTargetDialog presets', () => {
     const sent = await sentRequest()
     expect(sent.provider).toBe('aws')
     expect(sent).not.toHaveProperty('use_connection')
+  })
+})
+
+describe('CreateBackupTargetDialog test after create', () => {
+  it.each([
+    ['success', () => Promise.resolve()],
+    ['error', () => Promise.reject(new Error('access denied'))],
+  ])('tests a new S3 target and reports %s', async (type, result) => {
+    testAsync.mockImplementationOnce(result)
+    createMutate.mockImplementation(
+      (_req, opts: { onSuccess: (created: object) => void }) => {
+        opts.onSuccess({ id: 'bt_1', name: 'nightly' })
+      },
+    )
+    await openDialog()
+    set('name', 'nightly')
+    set('s3-bucket', 'bk')
+    set('s3-access_key_id', 'AKID')
+    set('s3-secret_access_key', 'shh')
+    submitForm()
+    await waitFor(() => {
+      expect(toastAdd).toHaveBeenCalledTimes(2)
+    })
+    expect(testAsync).toHaveBeenCalledWith('bt_1')
+    expect(toastAdd).toHaveBeenLastCalledWith(expect.objectContaining({ type }))
   })
 })
 

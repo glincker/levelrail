@@ -71,7 +71,12 @@
     "alert-rule": "Правила оповещений",
     "incident": "Инциденты",
     "token": "Токены",
-    "approval": "Согласования"
+    "approval": "Согласования",
+    "bucket": "Бакеты хранилища",
+    "channel": "Каналы уведомлений",
+    "registry-login": "Входы в реестры",
+    "git-connection": "Подключения Git",
+    "model": "Модели"
   },
   "showAll": "Показать все {{count}}",
   "loading": "Поиск...",

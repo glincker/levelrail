@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -79,7 +79,7 @@ func (rt *Router) proofWindow(ctx context.Context) time.Duration {
 	return time.Duration(days) * 24 * time.Hour
 }
 
-var templateDatabaseImage = regexp.MustCompile(`(?m)^\s*image:\s*["']?(?:[\w.\-]+/)*(postgres|postgis|mysql|mariadb|mongo|redis|valkey|clickhouse|timescaledb)\b`)
+var templateDatabaseImage = lazyre.New(`(?m)^\s*image:\s*["']?(?:[\w.\-]+/)*(postgres|postgis|mysql|mariadb|mongo|redis|valkey|clickhouse|timescaledb)\b`)
 
 // templateResourceHints reports whether a Compose body bundles a database image and declares volumes.
 func templateResourceHints(compose string) (needsDatabase, hasVolume bool) {

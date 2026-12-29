@@ -11,10 +11,7 @@ import (
 
 func runNodesResourceUsage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes resource-usage", "print fleet resource usage as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes resource-usage [flags]\n\nLists every node's latest known CPU, memory, and disk usage, plus a\nfleet-wide rollup, the same numbers the dashboard's fleet summary shows.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes resource-usage [flags]\n\nLists every node's latest known CPU, memory, and disk usage, plus a\nfleet-wide rollup, the same numbers the dashboard's fleet summary shows.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -28,11 +25,7 @@ func runNodesResourceUsage(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get fleet resource usage: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, usage, func() { printFleetResourceUsageTable(stdout, usage) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, usage, func() { printFleetResourceUsageTable(stdout, usage) })
 }
 
 func printFleetResourceUsageTable(out io.Writer, usage fleetResourceUsageResource) {

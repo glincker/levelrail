@@ -10,6 +10,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export interface ScrapeTarget {
   configured: boolean
@@ -58,9 +59,12 @@ async function readJSON<T>(res: Response, what: string): Promise<T> {
   return (await res.json()) as T
 }
 
-export async function fetchScrapeTarget(app: string): Promise<ScrapeTarget> {
+export async function fetchScrapeTarget(
+  app: string,
+  signal?: AbortSignal,
+): Promise<ScrapeTarget> {
   return readJSON(
-    await fetch(`${base(app)}/scrape-target`),
+    await fetch(`${base(app)}/scrape-target`, { signal: readSignal(signal) }),
     'fetch scrape target',
   )
 }
@@ -76,6 +80,35 @@ export async function saveScrapeTarget(
     body: JSON.stringify({ port, path }),
   })
   return readJSON(res, 'save scrape target')
+}
+
+export interface ScrapeDetection {
+  found: boolean
+  port?: number
+  path?: string
+  reason?: 'not_running' | 'no_ports' | 'not_found'
+  tried: number[]
+}
+
+export async function detectScrapeTarget(
+  app: string,
+  replace = false,
+): Promise<ScrapeDetection> {
+  const query = replace ? '?replace=true' : ''
+  const res = await fetch(`${base(app)}/scrape-target/detect${query}`, {
+    method: 'POST',
+  })
+  return readJSON(res, 'find metrics endpoint')
+}
+
+export function useDetectScrapeTarget(app: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (replace: boolean) => detectScrapeTarget(app, replace),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: scrapedMetricsKeys.target(app) })
+    },
+  })
 }
 
 export async function fetchScrapedMetrics(
@@ -99,7 +132,7 @@ export async function fetchScrapedMetrics(
 export function useScrapeTarget(app: string) {
   return useQuery({
     queryKey: scrapedMetricsKeys.target(app),
-    queryFn: () => fetchScrapeTarget(app),
+    queryFn: ({ signal }) => fetchScrapeTarget(app, signal),
   })
 }
 

@@ -58,6 +58,7 @@ const (
 )
 
 var kindInfos = map[string]kindInfo{
+	KindServerLoss:              {"Losing a server would lose data", "Back these up to a target off the server, then run a restore test", "/backups", false},
 	KindOfflineDriveStale:       {"The backup drive is out of date", "Plug the drive in and mount it at its folder", "/backups", false},
 	KindLANAddressMoved:         {"The home server's address changed", "Open the homelab page, review what broke and apply the fix", "/homelab", false},
 	KindDiskUnused:              {"Server %s has unused disk space", "Open the server and grow the disk", linkNodes, false},
@@ -137,6 +138,7 @@ var kindInfos = map[string]kindInfo{
 	KindPluginUpdates:           {"Plugin updates are available", "Open the marketplace and review each update", linkPlugins + "#marketplace", false},
 	KindAccessReviewOverdue:     {"Access review %s is overdue", "Open the compliance tab and finish the review", linkCenter + "?tab=compliance", false},
 	KindScheduledDeployMissed:   {"Scheduled deploy of %s did not run", "Open the app's deploys and retry it or schedule it again", linkApps, true},
+	KindScheduleFailing:         {"Scheduled work on %s is failing", "Open the app, fix the cause and run it again", linkApps, true},
 	KindSmokeFailed:             {"Smoke checks of %s failed", "Read the failed check, fix it and deploy again", linkApps, true},
 	KindAutoRollback:            {"%s was rolled back automatically", "Open the failed deploy, fix the cause and ship again", linkApps, true},
 	KindStackApplyFailed:        {"Stack %s failed to apply", "Open the revision, read the reason, then apply a fix or roll back", linkStacks, false},
@@ -151,6 +153,10 @@ var kindInfos = map[string]kindInfo{
 	KindBMCFault:                {"Hardware of %s reports a fault", "Open the server and check the management controller sensors", linkNodes, false},
 	KindHostIO:                  {"Disk or network of %s is struggling", "Open the server and check the disk and network card", linkNodes, false},
 	KindPatchBatch:              {"Update of server %s did not finish", "Open Servers and update the remaining servers", linkNodes, false},
+	KindDockerDown:              {"Docker is not reachable", "Start Docker on this server, then check Control plane health", "/settings/control-plane-health", false},
+	KindSelfUpgradeFailed:       {"The upgrade to %s did not complete", "Open Updates, read the reason, then retry or acknowledge it", linkUpdates, false},
+	KindNodeDrainStopped:        {"Drain of %s stopped", "Fix the cause and drain again, or uncordon the server", linkNodes, false},
+	KindDatabaseCopyBroken:      {"Read copy of %s is not healthy", "Remove the copy and add it again", linkDBs, true},
 	KindNodeBaselineDrift:       {"Server %s changed since its baseline", "Review the changes, then accept them as the new baseline", linkNodes, false},
 }
 
@@ -159,6 +165,12 @@ var kindInfos = map[string]kindInfo{
 func newItem(severity, kind, subject, detail string) Item {
 	it := Item{Severity: severity, Kind: kind, Subject: subject, Detail: detail, ID: kind + ":" + subject}
 	decorate(&it)
+	return it
+}
+
+// ForTeamInvites points an invitations row that holds only team invites at Teams.
+func ForTeamInvites(it Item) Item {
+	it.Link, it.Action = linkTeams, "Open Teams and resend or revoke them"
 	return it
 }
 
@@ -271,6 +283,15 @@ func Kinds() []string {
 	return out
 }
 
+// FillCommands sets the CLI next step on items that have none, such as server built ones.
+func FillCommands(items []Item) {
+	for i := range items {
+		if items[i].Command == "" {
+			items[i].Command = commandFor(items[i])
+		}
+	}
+}
+
 // commandFor returns the CLI next step for an item, or "" when there is none.
 func commandFor(it Item) string {
 	// A control character could disguise what a pasted command does, a leading dash would read as a flag.
@@ -291,7 +312,8 @@ func commandFor(it Item) string {
 	var args string
 	switch it.Kind {
 	case "deploy", "doctor", "disk", KindBackupOverdue, KindRestoreDrillFailed, KindScheduledTaskFailing,
-		"node_cert", "node_agent", KindBaseImageRebuild, KindDBSecurityUpdates:
+		"node_cert", "node_agent", KindBaseImageRebuild, KindDBSecurityUpdates,
+		KindBuildQueuePaused, KindPluginDown, KindStatusWebhookPaused, KindNotificationChannelFailing, KindExternalAppDown:
 		args = with("attention fix", it.ID)
 	case KindMaintenanceLong:
 		// A domain no app owns has no maintenance switch in the CLI.
@@ -312,8 +334,15 @@ func commandFor(it Item) string {
 		args = "mail cert status"
 	case KindForcedStop:
 		args = with("apps stops", it.Subject)
-	case "node", "node_enroll", KindNodeFailure, KindNodeHostKey, KindNodeReenroll, KindNodeCapacity, KindNodeOSEOL, KindNodeReboot:
+	case "node", "node_enroll", KindNodeFailure, KindNodeHostKey, KindNodeReenroll, KindNodeOSEOL, KindNodeReboot:
 		args = with("nodes get", it.Subject)
+	case KindNodeCapacity:
+		// "nodes get" has no record to show for the control plane server; capacity takes its id.
+		id := it.Params["node_id"]
+		if id == "" {
+			id = it.Subject
+		}
+		args = with("nodes capacity", id)
 	case "certificate", "cert_renewal", kindCertRevoked, kindCertOCSP:
 		args = with("domains diagnose", it.Subject)
 	case KindOfflineDriveStale:
@@ -349,12 +378,27 @@ func commandFor(it Item) string {
 		args = "git-providers"
 	case "update":
 		args = "upgrade --check"
+	case KindNodeDrainStopped:
+		args = with("nodes drains", it.Subject)
+	case KindDatabaseCopyBroken:
+		args = with("databases copies list", it.Subject)
+	case KindDockerDown:
+		args = "doctor"
+	case KindSelfUpgradeFailed:
+		if it.Params["attempt"] != "" {
+			args = with("upgrade retry", it.Params["attempt"])
+		} else {
+			args = "upgrade --history"
+		}
 	case KindUpgradeBlocked:
 		args = "upgrade schedule show"
 	case KindRegistryLoginExpiry:
 		args = "registry-credentials list"
 	case KindInvites:
 		args = "invites list"
+		if it.Link == linkTeams {
+			args = "teams list"
+		}
 	case KindLoginAnomaly:
 		args = "audit-log --failed"
 	case KindAccountFlagged:
@@ -386,17 +430,31 @@ func commandFor(it Item) string {
 	case KindDatabaseCollation:
 		args = with("databases collation fix", it.Subject)
 	case KindSQLSchedulePaused, KindSQLScheduleFailing:
-		args = with("databases sql-schedules runs", it.Subject, strings.TrimPrefix(it.ID, it.Kind+":"))
+		// A change with an unknown result is read first, never resumed from here.
+		if it.Kind == KindSQLSchedulePaused && it.Params["schedule_id"] != "" && it.Params["reason"] != "unsure" {
+			args = with("attention fix", it.ID)
+		} else {
+			args = with("databases sql-schedules runs", it.Subject, strings.TrimPrefix(it.ID, it.Kind+":"))
+		}
 	case KindGitSourceBroken:
 		args = "apps git-source health"
 	case KindAppAddressBroken:
 		args = with("apps addresses", it.Subject)
+	case KindWebhookRejected:
+		args = with("apps git-source rotate-secret", it.Subject)
+	case KindBranchDeleted:
+		args = with("apps git-source get", it.Subject)
+	// The server names these two kinds. A pending plan is read before anything runs.
+	case "stack_sync_failed":
+		args = with("stack sync refresh", it.Subject)
+	case "stack_sync_pending":
+		args = with("stack sync status", it.Subject)
+	case "log_drain_failing":
+		args = with("apps log-drain get", it.Subject)
 	case KindPathRuleRefused:
 		args = with("domains forwarders show", it.Params["app"], it.Subject)
 	case KindFixStandingStopped:
 		args = "fixes auto"
-	case KindPluginDown:
-		args = with("plugins restart", it.Subject)
 	case KindPluginKeyUntrusted:
 		args = "plugins trust list"
 	case KindPluginSourceFailing:
@@ -407,14 +465,12 @@ func commandFor(it Item) string {
 		args = "compliance access-review list"
 	case KindDiskUnused:
 		args = with("nodes disk-grow", it.Subject)
-	case KindScheduledDeployMissed, KindAutoRollback:
+	case KindScheduledDeployMissed, KindAutoRollback, KindScheduleFailing:
 		args = with("apps deploys list", it.Subject)
 	case KindSmokeFailed:
 		args = with("apps smoke result", it.Subject)
 	case KindStackApplyFailed:
 		args = with("stack history", it.Subject)
-	case KindExternalAppDown:
-		args = with("external-apps get", it.Subject)
 	case KindDeviceConfig:
 		args = "device-configs list"
 	case KindProviderOutage:
@@ -437,13 +493,11 @@ func commandFor(it Item) string {
 		args = "nodes patch-batch status"
 	case KindDeployInterrupted, KindDeployRefused:
 		args = with("apps deploys list", it.Subject)
-	case KindBuildQueuePaused:
-		args = "builds queue"
 	case KindFunctionQueue:
 		args = with("functions queue status", it.Subject)
 	case kindBackupUnprotected:
 		args = "backups coverage --unprotected"
-	case kindRestoreUnproven:
+	case kindRestoreUnproven, KindServerLoss:
 		args = "backups coverage"
 	case kindRehearsal:
 		args = "control-plane gameday --last"

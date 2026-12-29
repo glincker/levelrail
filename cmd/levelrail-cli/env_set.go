@@ -109,7 +109,7 @@ func runEnvSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	result.Saved = changed
 	result.Applied = changed && doApply
 	result.Pending = changed && !doApply
-	code := writeScheduledTaskResult(stdout, stderr, of, result, func() { printEnvImportHuman(stdout, name, result) })
+	code := writeResult(stdout, stderr, of, result, func() { printEnvImportHuman(stdout, name, result) })
 	if changed {
 		hintOut := stdout
 		if of.Format == outputJSON || of.Query != "" {

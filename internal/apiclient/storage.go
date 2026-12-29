@@ -54,11 +54,13 @@ type StorageDestinationRequest struct {
 	PathStyle       *bool  `json:"path_style,omitempty"`
 	AccessKeyID     string `json:"access_key_id,omitempty"`
 	SecretAccessKey string `json:"secret_access_key,omitempty"`
-	Verify          bool   `json:"verify,omitempty"`
-	Kind            string `json:"kind,omitempty"`
-	NodeID          string `json:"node_id,omitempty"`
-	Directory       string `json:"directory,omitempty"`
-	QuotaBytes      *int64 `json:"quota_bytes,omitempty"`
+	// UseConnection is a ref from GET /api/v1/connections/compatible, sent instead of the two keys.
+	UseConnection string `json:"use_connection,omitempty"`
+	Verify        bool   `json:"verify,omitempty"`
+	Kind          string `json:"kind,omitempty"`
+	NodeID        string `json:"node_id,omitempty"`
+	Directory     string `json:"directory,omitempty"`
+	QuotaBytes    *int64 `json:"quota_bytes,omitempty"`
 }
 
 // StorageProbeStep is one step of a connection probe.

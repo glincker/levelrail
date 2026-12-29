@@ -14,6 +14,7 @@ func (rt *Router) registerJobRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/jobs/runs/{id}/cancel", rt.requireAbilityForResource(AbilityRoot, rt.oneShotAppFromID, rt.handleCancelOneShotJob))
 
 	mux.HandleFunc("POST /api/v1/apps/{name}/jobs", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateScheduledTask))
+	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/import-preview", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handlePreviewCrontabImport))
 	mux.HandleFunc("GET /api/v1/apps/{name}/jobs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTasks))
 	mux.HandleFunc("GET /api/v1/apps/{name}/jobs/{id}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScheduledTask))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/jobs/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleUpdateScheduledTask))

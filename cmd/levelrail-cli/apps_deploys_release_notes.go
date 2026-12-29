@@ -37,11 +37,7 @@ func runAppsDeploysReleaseNotes(prog string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("release notes for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, notes, func() { printReleaseNotesHuman(stdout, notes) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, notes, func() { printReleaseNotesHuman(stdout, notes) })
 }
 
 func printReleaseNotesHuman(w io.Writer, n releaseNotesResource) {

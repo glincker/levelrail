@@ -284,7 +284,7 @@ func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Req
 		return
 	}
 	scope, _ := rt.sharedRotationScope(kind, id)
-	if !rt.loadSharedEnvScope(w, r, scope.sec, id, "rotate") {
+	if !rt.loadSharedEnvScope(w, r, scope.sec, id, "rotate") || rt.refuseSharedRunKeys(w, r, kind, id, []string{key}) {
 		return
 	}
 	var req rotateSharedEnvRequest

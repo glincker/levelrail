@@ -42,7 +42,7 @@ func runPluginsRun(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if !res.OK {
 			code = exitCheckFailed
 		}
-		if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintln(stdout, actionLine(res)) }); rc != exitOK {
+		if rc := writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintln(stdout, actionLine(res)) }); rc != exitOK {
 			return rc
 		}
 		return code
@@ -51,7 +51,7 @@ func runPluginsRun(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plugins run %s %s: %w", name, id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, view, func() { printPluginView(stdout, view) })
+	return writeResult(stdout, stderr, of, view, func() { printPluginView(stdout, view) })
 }
 
 func findPluginCommand(p apiclient.Plugin, id string) (apiclient.PluginCommand, bool) {

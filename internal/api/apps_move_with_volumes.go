@@ -187,7 +187,8 @@ func (rt *Router) moveAppWithVolumes(w http.ResponseWriter, r *http.Request, req
 		return
 	}
 
-	if len(existing.Volumes) == 0 || fromNodeID == req.NodeID {
+	// "" and the local id are one Docker daemon: a copy there would clear the volume it reads.
+	if len(existing.Volumes) == 0 || rt.moveExec().sameNode(fromNodeID, req.NodeID) {
 		steps := &appVolumeMoveSteps{rt: rt, ctx: r.Context(), moveID: moveID}
 		finish := steps.start("update_placement")
 		if err := rt.applyPlainNodeMove(r.Context(), name, fromNodeID, req.NodeID); err != nil {

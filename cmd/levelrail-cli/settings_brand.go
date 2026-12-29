@@ -114,7 +114,7 @@ func runSettingsBrandSet(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set brand settings: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printBrandSettingsHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printBrandSettingsHuman(stdout, res) })
 }
 
 func printBrandSettingsHuman(out io.Writer, r brandSettingsResource) {

@@ -61,10 +61,7 @@ func runIncidentsPostmortemEdit(prog string, args []string, stdout, stderr io.Wr
 	resolution := fs.String("resolution", "", "how it was fixed")
 	var items stringListFlag
 	fs.Var(&items, "action-item", "follow-up task (repeatable; replaces the saved list)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s incidents postmortem edit <id> [--summary <text>] [--impact <text>] [--root-cause <text>] [--resolution <text>] [--action-item <text>]... [flags]\n\nOnly the flags you pass change. Refused once the postmortem is published.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s incidents postmortem edit <id> [--summary <text>] [--impact <text>] [--root-cause <text>] [--resolution <text>] [--action-item <text>]... [flags]\n\nOnly the flags you pass change. Refused once the postmortem is published.\n\nFlags:\n", prog))
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, stderr, singleArgCmd{prog, "incidents postmortem edit", "incident id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -133,5 +130,5 @@ func safeTerminalBlock(s string) string {
 
 // writeIncidentResult renders a JSON value or the plain printer, the shared CLI result path.
 func writeIncidentResult(stdout, stderr io.Writer, of outputFlags, value any, plain func()) int {
-	return writeScheduledTaskResult(stdout, stderr, of, value, plain)
+	return writeResult(stdout, stderr, of, value, plain)
 }

@@ -6,7 +6,7 @@ description: "Run the same Cloud Run container on a server you own with Levelrai
 
 **Run the same container on a server you own**
 
-Cloud Run is a good fit for bursty traffic. For a service that is up all day, a fixed-price server can cost less. Levelrail deploys the same image with TLS, rollback, logs and metrics. You operate the server.
+For a service that is up all day, a fixed-price server can cost less. Levelrail deploys the same image with TLS, rollback, logs and metrics. You operate the server.
 
 [Migration guide](/migrate-from-cloud-run) | [Get started](/getting-started)
 

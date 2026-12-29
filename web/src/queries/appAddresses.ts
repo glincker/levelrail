@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AddressEndpoint {
   scheme?: string
@@ -63,11 +64,15 @@ export const appAddressKeys = {
     ['appAddresses', scope.app ?? '', scope.project ?? ''] as const,
 }
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+async function call<T>(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(
     path,
     body === undefined
-      ? undefined
+      ? { signal: readSignal(signal) }
       : {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -92,10 +97,12 @@ export function addressText(e: AddressEndpoint): string {
 export function useAppAddresses(scope: AddressScope) {
   return useQuery({
     queryKey: appAddressKeys.list(scope),
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       const q = new URLSearchParams({ ...scope }).toString()
       return call<AddressList>(
         `/api/v1/private-networks/addresses${q ? `?${q}` : ''}`,
+        undefined,
+        signal,
       )
     },
     retry: false,

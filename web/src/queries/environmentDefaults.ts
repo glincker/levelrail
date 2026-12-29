@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface EnvironmentDefaults {
   environment_id: string
@@ -28,12 +29,14 @@ async function request<T>(
   method: string,
   url: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -47,7 +50,8 @@ async function request<T>(
 export function environmentDefaultsQueryOptions(id: string) {
   return queryOptions({
     queryKey: environmentDefaultsKeys.one(id),
-    queryFn: () => request<EnvironmentDefaults>('GET', path(id)),
+    queryFn: ({ signal }) =>
+      request<EnvironmentDefaults>('GET', path(id), undefined, signal),
     enabled: id !== '',
   })
 }

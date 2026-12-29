@@ -25,7 +25,7 @@ func runPluginsTest(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plugins test %q: %w", name, err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		state := "failed"
 		if res.OK {
 			state = "ok"
@@ -69,7 +69,7 @@ func runPluginsDNSProvider(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plugins dns-provider: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Plugin == "" {
 			_, _ = fmt.Fprintln(stdout, "DNS records are written by the built-in client")
 			return

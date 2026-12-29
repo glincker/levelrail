@@ -29,13 +29,9 @@ func runNodesBuildTrust(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set build trust for node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "node %q build trust: %s\n", res.ID, res.BuildTrust)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodesBuildTrustUsage(prog string) string {
@@ -75,17 +71,13 @@ func runEnvironmentsBuilders(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("builders of environment %q: %w", rest[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		allowed := "default policy"
 		if len(res.AllowedBuilders) > 0 {
 			allowed = strings.Join(res.AllowedBuilders, ", ")
 		}
 		_, _ = fmt.Fprintf(stdout, "environment %s (%s): allowed builders: %s; personal builders allowed: %t\n", res.EnvironmentID, res.Kind, allowed, res.PersonalAllowed)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func environmentsBuildersUsage(prog string) string {

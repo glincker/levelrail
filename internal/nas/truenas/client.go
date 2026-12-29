@@ -65,7 +65,11 @@ type Session struct {
 
 // Dial connects over TLS and signs in. TrueNAS revokes keys sent over plain connections, so there is no plain mode.
 func Dial(ctx context.Context, cfg Config) (*Session, error) {
-	hc := &http.Client{Transport: &http.Transport{TLSClientConfig: tlspin.Config(cfg.Fingerprint)}}
+	hc := &http.Client{
+		Transport: &http.Transport{TLSClientConfig: tlspin.Config(cfg.Fingerprint)},
+		// The session stays with the configured host.
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
 	ws, res, err := websocket.Dial(ctx, "wss://"+cfg.Host+"/api/current", &websocket.DialOptions{HTTPClient: hc})
 	if res != nil && res.Body != nil {
 		defer func() { _ = res.Body.Close() }()

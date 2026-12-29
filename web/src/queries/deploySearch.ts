@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { Deployment } from '../types/deployment'
 
 export interface DeployFindEntry {
@@ -19,23 +19,20 @@ export interface DeployFindResult {
   entries: DeployFindEntry[]
 }
 
-async function fetchDeployFind(ref: string): Promise<DeployFindResult> {
-  const res = await fetch(
+async function fetchDeployFind(
+  ref: string,
+  signal?: AbortSignal,
+): Promise<DeployFindResult> {
+  return apiRequest<DeployFindResult>(
     `/api/v1/deployments/find?${new URLSearchParams({ ref }).toString()}`,
+    { fallbackMessage: 'find deploys failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `find deploys failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DeployFindResult
 }
 
 export function useDeployFind(ref: string) {
   return useQuery({
     queryKey: ['deployments', 'find', ref],
-    queryFn: () => fetchDeployFind(ref),
+    queryFn: ({ signal }) => fetchDeployFind(ref, signal),
     enabled: ref !== '',
   })
 }

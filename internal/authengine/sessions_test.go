@@ -66,7 +66,7 @@ func (e *sessEnv) user(t *testing.T, id, email string) authengine.LegacyUser {
 	if err := e.db.CreateUser(context.Background(), u); err != nil {
 		t.Fatalf("CreateUser: %v", err)
 	}
-	return authengine.LegacyUser{ID: id, Email: email, DisplayName: email, PasswordHash: h, CreatedAt: u.CreatedAt}
+	return authengine.LegacyUser{ID: id, Email: email, DisplayName: email, CreatedAt: u.CreatedAt}
 }
 
 func (e *sessEnv) login(t *testing.T, email, pw string) (string, error) {
@@ -267,14 +267,14 @@ func TestSessionsResetPasswordThroughLibrary(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("reset email was not relayed")
 	}
-	owner, err := e.sess.ResetPassword(ctx, token, "a-new-password-1", "198.51.100.9")
+	owner, _, err := e.sess.ResetPassword(ctx, token, "a-new-password-1", "198.51.100.9")
 	if err != nil || owner != "user_a" {
 		t.Fatalf("ResetPassword = %q, %v", owner, err)
 	}
 	if _, ok := e.sess.Lookup(ctx, old); ok {
 		t.Error("session survived a password reset")
 	}
-	if _, err := e.sess.ResetPassword(ctx, token, "a-new-password-2", "198.51.100.9"); err == nil {
+	if _, _, err := e.sess.ResetPassword(ctx, token, "a-new-password-2", "198.51.100.9"); err == nil {
 		t.Error("reset token redeemed twice")
 	}
 	if _, err := e.login(t, "a@example.test", "a-new-password-1"); err != nil {
@@ -306,6 +306,32 @@ func TestSessionsRecoverAdminClearsSessionsAndLockout(t *testing.T) {
 	}
 }
 
+// A sign-in or session link that loaded the user before a recovery must not bring the old password back.
+func TestSessionsSyncUserKeepsTheNewestPassword(t *testing.T) {
+	e := newSessEnv(t)
+	ctx := context.Background()
+	stale := e.user(t, "user_a", "a@example.test")
+	if _, err := e.sess.SyncUser(ctx, stale); err != nil {
+		t.Fatal(err)
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte("recovered-pass-9"), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.db.SetTemporaryPasswordHash(ctx, "user_a", string(hash)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.sess.SyncUser(ctx, stale); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.login(t, "a@example.test", sessPassword); err == nil {
+		t.Error("the replaced password signs in")
+	}
+	if _, err := e.login(t, "a@example.test", "recovered-pass-9"); err != nil {
+		t.Errorf("sign-in with the newest password: %v", err)
+	}
+}
+
 func TestSessionsSyncHooksRaceFree(t *testing.T) {
 	e := newSessEnv(t)
 	ctx := context.Background()
@@ -320,7 +346,7 @@ func TestSessionsSyncHooksRaceFree(t *testing.T) {
 				if _, err := e.sess.SyncUser(ctx, u); err != nil {
 					t.Errorf("SyncUser: %v", err)
 				}
-				if _, err := e.sess.SyncPassword(ctx, u.ID, u.PasswordHash); err != nil {
+				if _, err := e.sess.SyncPassword(ctx, u.ID); err != nil {
 					t.Errorf("SyncPassword: %v", err)
 				}
 			}()

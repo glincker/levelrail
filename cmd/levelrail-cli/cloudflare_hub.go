@@ -83,7 +83,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
   %[1]s cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
   %[1]s cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)
-  %[1]s cloudflare r2 list|create|delete|public|use-for-backups   R2 buckets, public access and backup targets (see cloudflare r2 help)
+  %[1]s cloudflare r2 list|create|delete|public|use-for-backups|use-for-storage   R2 buckets, public access, backup targets (see cloudflare r2 help)
   %[1]s cloudflare overview   Health, drift, protection posture, expiring certificates and recent activity
   %[1]s cloudflare cache status|purge|dev-mode ZONE_ID   Zone cache status, purge and development mode (see cloudflare cache help)
   %[1]s cloudflare analytics show ZONE_ID   Zone traffic, cache ratio and errors
@@ -142,6 +142,9 @@ func cloudflareCommands() map[string]apiCmd {
 		"roll": {label: "cloudflare roll", usage: cloudflareUsage,
 			setup: func(fs *flag.FlagSet) { fs.BoolVar(&yes, "yes", false, "skip the confirmation prompt") },
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+				if !yes && inputDisabled(os.Stdin) {
+					return nil, nil, newValidationError("%s", "roll needs confirmation but input is disabled: pass --yes")
+				}
 				if !yes && !confirmRoll(os.Stdin) {
 					return nil, nil, errors.New("roll cancelled, nothing changed")
 				}

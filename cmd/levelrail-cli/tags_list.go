@@ -24,11 +24,7 @@ func runTagsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list tags: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, tags, func() { printTagsTable(stdout, tags) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, tags, func() { printTagsTable(stdout, tags) })
 }
 
 func printTagsTable(out io.Writer, tags []tagResource) {

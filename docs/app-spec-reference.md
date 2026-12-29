@@ -115,6 +115,7 @@ A prebuilt image needs no build block: `image: ghcr.io/your-org/web:1.0` on the 
 | `hooks` | `Hooks` | no | none | Pre/post-deploy commands run inside the container. Not meaningful when `build.type` is `static` or `compose`. |
 | `jobs` | list of `Job` | no | none | Cron-scheduled commands, each run in a fresh container of this service's image or exec'd into it. See [Scheduled jobs](/scheduled-jobs). Not meaningful when `build.type` is `static` or `compose`. |
 | `command` | list of string | no | none | Overrides the image's own default `CMD`. A plain argv list, never shell-interpreted. |
+| `entrypoint` | list of string | no | none | Overrides the image's own `ENTRYPOINT`. A plain argv list, never shell-interpreted. Removing it keeps the stored value. |
 | `user` | string | no | image's `USER` | Container user as a name or uid, optionally `:group` or `:gid` (no spaces or shell characters, max `APP_SERVICE_USER_MAX_LEN`, default 64). Applies inside the container only; `root` is allowed, as in Docker. |
 | `working_dir` | string | no | image's `WORKDIR` | Absolute working directory (max `APP_SERVICE_WORKING_DIR_MAX_LEN`, default 1024). Changing either recreates the container. |
 | `runtime` | object | no | none | Allowlisted docker options, see [Runtime options](runtime-options.md) |
@@ -147,6 +148,7 @@ A prebuilt image needs no build block: `image: ghcr.io/your-org/web:1.0` on the 
 | `image` | string | conditional | none | Full registry reference such as `ghcr.io/org/app:v1.2.3`. Required when `type` is `image`, rejected otherwise. Nothing is built; the image is deployed as is. |
 | `registryCredential` | string | no | none | Name of a registry credential saved in Levelrail, used to pull `image` from a private registry. Empty means an unauthenticated pull. |
 | `args` | map of string to string | no | none | Dockerfile build-time `ARG` values, passed through to BuildKit as `--build-arg` equivalents. Only meaningful when `type` is `dockerfile`. Values are plain text and end up in image history, so never put a secret in `args`. |
+| `target` | string | no | last stage | Dockerfile stage to build. Wins over the app's saved build target setting. Only valid when `type` is `dockerfile`. |
 | `secrets` | list of string | no | none | Names of app secrets mounted as BuildKit secrets with the same id, for `RUN --mount=type=secret,id=NAME`. Each name must be a valid variable name, unique, and already created under the app's secrets. A secret is usable only after it is enabled for build use (`apps secrets set --build-time`, or `apps secrets build-time`); otherwise the deploy fails. Preview (pull request) builds reject `secrets` unless `APP_PREVIEW_BUILD_SECRETS` is set to a true value on the control plane (default off). The value is never written to the image, but log masking only catches the exact value, not encoded forms, and anyone who can change the Dockerfile can read an enabled secret during the build. Only valid when `type` is `dockerfile`; the cap is `APP_BUILD_SECRETS_MAX` (default 20). |
 
 ### `Egress`
@@ -196,8 +198,9 @@ A probe is an HTTP(S) request (set `path`), a command run inside the container (
 | `path` | string | one of `path`/`exec` | none | HTTP path to request, starting with `/`. |
 | `scheme` | string | no | `http` | `http` or `https`. |
 | `host` | string | no | none | `Host` header to send, and the TLS server name for certificate verification. A bare hostname or `host:port`. |
+| `headers` | map of strings | no | none | Extra request headers, for example `X-Forwarded-Proto: https`. Values are stored in plain text, so `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key` and `X-Auth-Token` are refused, as are `Host` (use `host`) and framing headers. Up to `APP_PROBE_MAX_HEADERS` (default 10) headers of `APP_PROBE_MAX_HEADER_BYTES` (default 1024) bytes each. A remote server needs an agent that supports headers. |
 | `tls_skip_verify` | boolean | no | `false` | Accept any certificate. Only valid with `scheme: https`; meant for the self-signed certificates most images generate for themselves. Verification stays on unless this is set. |
-| `follow_redirects` | boolean | no | follow | `false` judges a 3xx response itself against `expected_status` instead of following it. Left unset, redirects are followed (up to `APP_PROBE_MAX_REDIRECTS`, default 10), which is how probes behaved before this field existed. |
+| `follow_redirects` | boolean | no | follow | `false` judges a 3xx response itself against `expected_status` instead of following it. Left unset, redirects are followed (up to `APP_PROBE_MAX_REDIRECTS`, default 10), which is how probes behaved before this field existed. A redirect is followed only on the probed host and port, never from `https` to `http`. A health path that redirects anywhere else, including the app's public domain, fails the probe. |
 | `expected_status` | string, integer, or list | no | `200-299` | Accepted status codes: a code (`204`), a range (`200-399`), a comma-separated string (`"200,301-302"`), or a list (`[200, "301-302"]`). |
 | `exec` | string or list | one of `path`/`exec` | none | A string runs through `/bin/sh -c`; a list runs as argv (for images with no shell). Exit code 0 means healthy. Runs through the Docker Engine API, bounded by `timeout`; its output (capped at `APP_PROBE_EXEC_OUTPUT_BYTES`, default 512) shows up in the failure reason. A command that hangs past `timeout` is reported as failed, but Docker has no API to kill an exec'd process, so it keeps running inside the container. |
 | `tcp` | boolean | one of `path`/`exec`/`tcp` | `false` | Healthy when a TCP connection to the service `port` opens. Needs a `port`, and cannot be combined with `path` or `exec`. |
@@ -215,6 +218,8 @@ health:
     path: /api/health
     scheme: https
     tls_skip_verify: true      # self-signed certificate inside the container
+    headers:
+      X-Forwarded-Proto: https
     follow_redirects: false
     expected_status: 200-399   # a login redirect counts as up
   liveness:
@@ -390,7 +395,7 @@ services:
 | any other name | `command` (required), `replicas` (default 1, `0` stops it), `resources` (`memory`, `cpu`) | A worker. It moves to a new image after web is ready, and is restarted if it exits. |
 
 - A failed release is not retried for the same image. Retry it with `levelrail-cli apps processes <app> --retry-release`, or deploy a fix.
-- See and scale processes with `levelrail-cli apps processes <app> --scale worker=4`, or `GET` and `PUT /api/v1/apps/{name}/processes`. Counts read as running/wanted (`2/3`); only the wanted count shows when the app's server cannot be reached.
+- See and scale processes with `levelrail-cli apps processes <app> --scale worker=4`, or `GET /api/v1/apps/{name}/processes` and `PUT /api/v1/apps/{name}/processes/{process}`. Counts read as running/wanted (`2/3`); only the wanted count shows when the app's server cannot be reached.
 - `levelrail-cli apps logs <app>` includes worker output and names the process on each line. A worker that keeps restarting fires the app's crash loop alert, but never an automatic rollback.
 - A release cut off by a control plane restart counts as failed, so a half applied migration is never rerun on its own.
 - Rolling back to an image that was already released does not run the command again.

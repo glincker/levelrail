@@ -9,10 +9,7 @@ import (
 // Read-only estimate of what the app would cost elsewhere, not a real bill.
 func runAppsCostEstimate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps cost", "print the estimate as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps cost <name> [flags]\n\nEstimates what this app's declared (or, failing that, observed)\nCPU/memory allocation would cost per month under a few illustrative\nreference pricing providers. This is an ESTIMATE, not a real bill;\nsee docs/cost-estimate.md for the formula and how to correct the\nrates for your own region with APP_COST_ESTIMATE_* env vars.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps cost <name> [flags]\n\nEstimates what this app's declared (or, failing that, observed)\nCPU/memory allocation would cost per month under a few illustrative\nreference pricing providers. This is an ESTIMATE, not a real bill;\nsee docs/cost-estimate.md for the formula and how to correct the\nrates for your own region with APP_COST_ESTIMATE_* env vars.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps cost", "app name"}, lookupEnv)
 	if !ok {
@@ -24,7 +21,7 @@ func runAppsCostEstimate(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get cost estimate for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, est, func() { printCostEstimateHuman(stdout, name, est) })
+	return writeResult(stdout, stderr, of, est, func() { printCostEstimateHuman(stdout, name, est) })
 }
 
 func printCostEstimateHuman(out io.Writer, name string, est costEstimateResource) {

@@ -25,9 +25,10 @@ export function useConnectionProfiles() {
   return useQuery({
     queryKey: connectionProfileKeys.list(),
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ConnectionProfile[]>(BASE, {
         fallbackMessage: 'load connection profiles failed',
+        signal,
       }),
   })
 }
@@ -37,9 +38,10 @@ export function useTrustedInstances(enabled: boolean) {
     queryKey: connectionProfileKeys.trusted(),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<TrustedInstancesResponse>(`${BASE}/trusted-instances`, {
         fallbackMessage: 'load trusted instances failed',
+        signal,
       }),
   })
 }

@@ -878,7 +878,15 @@
       "clientId": "L'ID client est requis pour activer ce fournisseur",
       "clientSecret": "Le secret client est requis la première fois que ce fournisseur est activé",
       "issuerUrl": "L'URL de l'émetteur est requise pour activer OIDC"
-    }
+    },
+    "next": {
+      "unconfigured": "Enregistrez une application chez {{provider}} avec l'URL de rappel, puis ajoutez son ID client et son secret.",
+      "disabled": "Les identifiants sont enregistrés. Activez la connexion pour l'utiliser.",
+      "connected": "La connexion avec {{provider}} est disponible."
+    },
+    "setUp": "Mettre en place",
+    "openConsole": "Ouvrir la console {{provider}}",
+    "loadError": "Impossible de charger les fournisseurs de connexion"
   },
   "gitProviders": {
     "eyebrow": "Fournisseur Git",
@@ -1442,7 +1450,7 @@
       "title": "Mettre à jour {{name}}",
       "description": "Modifiez les identifiants. Les applications les désignent par leur nom, donc les renommer rompt ces références.",
       "password": "Nouveau mot de passe ou jeton",
-      "passwordHint": "Laissez vide pour garder celui enregistré.",
+      "passwordHint": "Laissez vide pour garder celui enregistré. Il faut le ressaisir si l’hôte, le schéma ou le port du registre change.",
       "cancel": "Annuler",
       "save": "Enregistrer et tester",
       "saving": "Enregistrement...",
@@ -1882,13 +1890,6 @@
       "showAll": "Afficher les {{total}} sessions",
       "showFewer": "Afficher moins"
     },
-    "providers": {
-      "title": "Fournisseurs de connexion liés",
-      "description": "Liez un fournisseur d'identité pour vous connecter avec lui. La liaison nécessite cette session active.",
-      "none": "Aucun fournisseur de connexion n'est activé sur cette instance.",
-      "linked": "Lié",
-      "link": "Lier"
-    },
     "tokens": {
       "title": "Mes tokens d'API",
       "description": "Tokens que vous avez créés pour la CLI, la CI ou des agents.",
@@ -1959,7 +1960,10 @@
         "symbol": "Un symbole",
         "met": "(respecté)",
         "unmet": "(non respecté)"
-      }
+      },
+      "temporary": "Mot de passe temporaire",
+      "temporaryHint": "Le mot de passe utilisé pour vous connecter, ou celui affiché par la réinitialisation sur le serveur.",
+      "sameAsCurrent": "Le nouveau mot de passe doit être différent de l'actuel"
     },
     "twoFactor": {
       "title": "Authentification à deux facteurs",
@@ -2029,7 +2033,6 @@
       "manage": "Gérer",
       "enable": "Activer",
       "password": "Mot de passe",
-      "sso": "Authentification unique",
       "changeEmail": "Modifier l'e-mail",
       "next": "Étape suivante",
       "nextReason": {
@@ -3435,6 +3438,8 @@
     },
     "reason": {
       "no_backup": "Aucune sauvegarde réussie trouvée",
+      "backup_empty": "Toutes les sauvegardes de ce volume sont vides",
+      "newest_backup_empty": "La sauvegarde la plus récente est vide. Restaurez-en une plus ancienne depuis l’application.",
       "backup_too_old": "La dernière sauvegarde est plus ancienne que la limite d'âge",
       "already_restored": "Déjà restauré",
       "not_retried": "Hors de la relance",

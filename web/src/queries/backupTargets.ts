@@ -26,6 +26,7 @@ import type {
   SftpHostKeyScan,
 } from '../types/backupTarget'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const backupTargetKeys = {
   all: ['backup-targets'] as const,
@@ -35,21 +36,21 @@ export const backupTargetKeys = {
 // GET /api/v1/backup-targets (handleListBackupTargets). Unlike create,
 // this handler never checks for a configured master key, so it has no
 // 501 case: it just lists whatever rows already exist.
-export async function fetchBackupTargets(): Promise<BackupTarget[]> {
-  const res = await fetch('/api/v1/backup-targets')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch backup targets failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as BackupTarget[] | null) ?? []
+export async function fetchBackupTargets(
+  signal?: AbortSignal,
+): Promise<BackupTarget[]> {
+  return (
+    (await apiRequest<BackupTarget[] | null>('/api/v1/backup-targets', {
+      fallbackMessage: 'fetch backup targets failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function backupTargetListQueryOptions() {
   return queryOptions({
     queryKey: backupTargetKeys.list(),
-    queryFn: fetchBackupTargets,
+    queryFn: ({ signal }) => fetchBackupTargets(signal),
   })
 }
 
@@ -71,26 +72,23 @@ export function useBackupTargetsOptional() {
 // GET /api/v1/connections/compatible: saved keys that can feed a target on this storage.
 export async function fetchCompatibleConnections(
   storage: string,
+  signal?: AbortSignal,
 ): Promise<CompatibleConnections> {
   const params = new URLSearchParams({
     consumer: 'backup_target',
     provider: storage,
   })
-  const res = await fetch(`/api/v1/connections/compatible?${params.toString()}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch saved keys failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as CompatibleConnections
+  return apiRequest<CompatibleConnections>(
+    `/api/v1/connections/compatible?${params.toString()}`,
+    { fallbackMessage: 'fetch saved keys failed', signal },
+  )
 }
 
 // Optional by design: a caller without access just types the key as before.
 export function useCompatibleConnections(storage: string | null) {
   return useQuery({
     queryKey: [...backupTargetKeys.all, 'compatible', storage] as const,
-    queryFn: () => fetchCompatibleConnections(storage ?? ''),
+    queryFn: ({ signal }) => fetchCompatibleConnections(storage ?? '', signal),
     enabled: storage !== null,
     retry: false,
   })
@@ -158,25 +156,21 @@ export async function setBackupTargetKeys({
   ...key
 }: SetBackupTargetKeys): Promise<BackupTarget> {
   const { id, name, provider, endpoint, region, bucket } = target
-  const res = await fetch(`/api/v1/backup-targets/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name,
-      provider,
-      endpoint,
-      region,
-      bucket,
-      ...key,
-    }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `update backup target failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as BackupTarget
+  return apiRequest<BackupTarget>(
+    `/api/v1/backup-targets/${encodeURIComponent(id)}`,
+    {
+      method: 'PUT',
+      body: {
+        name,
+        provider,
+        endpoint,
+        region,
+        bucket,
+        ...key,
+      },
+      fallbackMessage: 'update backup target failed',
+    },
+  )
 }
 
 export function useSetBackupTargetKeys() {
@@ -263,17 +257,10 @@ export interface BackupTargetDrillReport {
 export async function drillBackupTarget(
   id: string,
 ): Promise<BackupTargetDrillReport> {
-  const res = await fetch(
+  return apiRequest<BackupTargetDrillReport>(
     `/api/v1/backup-targets/${encodeURIComponent(id)}/drill`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'drill backup target failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `drill backup target failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as BackupTargetDrillReport
 }
 
 export function useDrillBackupTarget() {
@@ -288,18 +275,11 @@ export function useDrillBackupTarget() {
 export async function scanSftpHostKey(
   endpoint: string,
 ): Promise<SftpHostKeyScan> {
-  const res = await fetch('/api/v1/backup-targets/sftp-host-key', {
+  return apiRequest<SftpHostKeyScan>('/api/v1/backup-targets/sftp-host-key', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ endpoint }),
+    body: { endpoint },
+    fallbackMessage: 'scan host key failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `scan host key failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as SftpHostKeyScan
 }
 
 export function useScanSftpHostKey() {
@@ -318,21 +298,19 @@ export interface LocalBackupStatus {
   min_free_mb: number
 }
 
-export async function fetchLocalBackupStatus(): Promise<LocalBackupStatus> {
-  const res = await fetch('/api/v1/backup-targets/local-status')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `local backup status failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as LocalBackupStatus
+export async function fetchLocalBackupStatus(
+  signal?: AbortSignal,
+): Promise<LocalBackupStatus> {
+  return apiRequest<LocalBackupStatus>('/api/v1/backup-targets/local-status', {
+    fallbackMessage: 'local backup status failed',
+    signal,
+  })
 }
 
 export function useLocalBackupStatus() {
   return useQuery({
     queryKey: [...backupTargetKeys.all, 'local-status'] as const,
-    queryFn: fetchLocalBackupStatus,
+    queryFn: ({ signal }) => fetchLocalBackupStatus(signal),
     retry: false,
   })
 }
@@ -359,21 +337,10 @@ export async function moveBackupTarget({
   id,
   ...body
 }: MoveBackupTarget): Promise<BackupTargetMovePlan> {
-  const res = await fetch(
+  return apiRequest<BackupTargetMovePlan>(
     `/api/v1/backup-targets/${encodeURIComponent(id)}/move`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    },
+    { method: 'POST', body, fallbackMessage: 'move backup target failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `move backup target failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as BackupTargetMovePlan
 }
 
 export function useMoveBackupTarget() {

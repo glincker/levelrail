@@ -56,7 +56,7 @@ func runDomainsDiagnose(prog string, args []string, stdout, stderr io.Writer, lo
 			}
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() {
+	return writeResult(stdout, stderr, of, rep, func() {
 		for _, a := range applied {
 			_, _ = fmt.Fprintf(stdout, "applied: %s\n", a)
 		}
@@ -159,7 +159,7 @@ func runDomainsAdd(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 		result.Domains = append(result.Domains, entry)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		for _, d := range result.Domains {
 			_, _ = fmt.Fprintf(stdout, "%s added to app %q\n", d.Domain, app)
 			printDomainsAddDNS(stdout, prog, d)

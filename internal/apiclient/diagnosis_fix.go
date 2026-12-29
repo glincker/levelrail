@@ -9,7 +9,15 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 )
+
+// DiagnosisFact is one piece of a cause's evidence; At is nil when unknown.
+type DiagnosisFact struct {
+	Source  string     `json:"source"`
+	Excerpt string     `json:"excerpt"`
+	At      *time.Time `json:"at,omitempty"`
+}
 
 // DiagnosisChange is one field edit a fix proposes, on the app resource's
 // own JSON paths ("port", "health.readiness.path", "resources.memory_bytes",
@@ -34,12 +42,13 @@ type DiagnosisFix struct {
 
 // DiagnosisCause is one typed, evidence-backed reason for a failure.
 type DiagnosisCause struct {
-	Code        string            `json:"code"`
-	Title       string            `json:"title"`
-	Explanation string            `json:"explanation"`
-	Confidence  string            `json:"confidence"`
-	Evidence    []DiagnosisSignal `json:"evidence"`
-	Fixes       []DiagnosisFix    `json:"fixes"`
+	Code        string          `json:"code"`
+	Title       string          `json:"title"`
+	Explanation string          `json:"explanation"`
+	Confidence  string          `json:"confidence"`
+	Evidence    []DiagnosisFact `json:"evidence"`
+	Fixes       []DiagnosisFix  `json:"fixes"`
+	Missing     []string        `json:"missing,omitempty"`
 }
 
 // FindDiagnosisFix returns fix number n across every cause.

@@ -215,5 +215,37 @@
     "copied": "Link copied.",
     "create": "Create link",
     "creating": "Creating..."
+  },
+  "copy": {
+    "open": "Copy to",
+    "title": "Copy {{name}}",
+    "target": "Copy to",
+    "choose": "Choose a bucket",
+    "overwrite": "Replace objects that differ",
+    "showPlan": "Show plan",
+    "run": "Copy",
+    "working": "Working",
+    "close": "Close",
+    "plan": "{{missing}} to copy, {{different}} differ in size, {{same}} equal in size.",
+    "done": "{{copied}} copied, {{verified}} verified, {{missing}} missing, {{different}} different.",
+    "timedOut": "The time limit was reached. Copy again to resume.",
+    "reason": {
+      "unsafe_key": "Unsafe key name",
+      "too_large": "Larger than the object limit",
+      "total_limit": "Run limit reached, copy again",
+      "over_quota": "Target is over its quota",
+      "size_mismatch": "Size changed while copying",
+      "source_changed": "Changed in the source",
+      "target_changed": "Changed in the target",
+      "not_overwritten": "Differs, not replaced",
+      "checksum_mismatch": "Checksum differs",
+      "verify_failed": "Copied, could not be read back",
+      "compare_failed": "Could not be compared",
+      "copy_failed": "Copy failed"
+    },
+    "warning": {
+      "metadata_not_copied": "Only object contents are copied, not content types or other metadata.",
+      "target_public": "The target bucket is public and the source is not: anyone can read what is copied."
+    }
   }
 }

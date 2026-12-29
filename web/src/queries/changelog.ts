@@ -4,7 +4,7 @@
 // dashboard's "What's new" panel data source.
 
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface ChangelogEntry {
   version: string
@@ -21,21 +21,19 @@ export const changelogKeys = {
   all: ['changelog'] as const,
 }
 
-export async function fetchChangelog(): Promise<ChangelogResponse> {
-  const res = await fetch('/api/v1/changelog')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch changelog failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ChangelogResponse
+export async function fetchChangelog(
+  signal?: AbortSignal,
+): Promise<ChangelogResponse> {
+  return apiRequest<ChangelogResponse>('/api/v1/changelog', {
+    fallbackMessage: 'fetch changelog failed',
+    signal,
+  })
 }
 
 export function changelogQueryOptions() {
   return queryOptions({
     queryKey: changelogKeys.all,
-    queryFn: fetchChangelog,
+    queryFn: ({ signal }) => fetchChangelog(signal),
     staleTime: 5 * 60_000,
   })
 }

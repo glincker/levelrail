@@ -27,16 +27,17 @@ Every fix also states its risk (`safe`, `restarts`, `exposes`), whether it can b
 | `mesh.public_address.set` | Control plane public address | auto | Saves the address agents dial as a setting that overrides `APP_AGENT_ADVERTISE_HOST`, no restart. Candidates come from interface addresses and the host you opened the dashboard with. |
 | `mesh.wireguard.privileges` | WireGuard support | guided | Detects systemd, Docker, or a dev run, and prints only the snippet for that environment (a systemd drop-in with `AmbientCapabilities=CAP_NET_ADMIN`, docker flags, or run as root). |
 | `mesh.udp_port.holder` | UDP port available | guided | Names the process or container holding the mesh UDP port and the command to stop it. The port is fixed, so there is no pick-another-port tier yet. |
-| `disk.reclaim` | Disk space (the low-disk banner) | auto | Previews unused containers, dangling images, anonymous volumes, build cache, and orphaned networks with sizes, then prunes them. Rollback images are kept. Volumes are deleted only when `delete_orphan_volumes` is on in the cleanup policy. When the cleanup engine is not running, only unused images and build cache are removed. |
+| `disk.reclaim` | Disk space (the low-disk banner) | auto | Previews unused containers, dangling images, anonymous volumes, build cache, and orphaned networks with sizes, then prunes them. Rollback images are kept. It deletes data, so it always needs an explicit confirmation and cannot be given a standing approval. Volumes are deleted only when `delete_orphan_volumes` is on in the cleanup policy. When the cleanup engine is not running, only unused images and build cache are removed. |
 | `docker.network_pool.prune` | App network pool | auto | Removes orphaned app networks to free subnets. |
 | `alerts.defaults.create` | Default alert rules | auto | Creates the shipped alert rules for node disk space, node offline, failed deploys and expiring certificates, only for kinds no rule covers yet. Thresholds come from the same env defaults and settings as the first-boot defaults. It adds no channel and sends nothing. Undo by deleting the listed rule ids. |
 | `docker.logs.limit` | Container log rotation | auto | Sets the container log size and file count where they are 0, then restarts only the apps whose containers have no limit, one at a time. See [container log limits](#container-log-limits). |
 
-Two more one-click fixes need root and cannot be given a standing approval:
+These one-click fixes need root and cannot be given a standing approval:
 
 | ID | What it does |
 | --- | --- |
 | `backups.overdue.run` | Runs every late scheduled database and app volume backup, one at a time, and reports each result. A backup already running is not started again. |
+| `host.timesync.enable` | Turns time sync on with `timedatectl set-ntp true` when the control plane host has it off. It installs nothing and never sets the time. It is not offered in a container, on macOS, or while chrony or ntpd is running. Without root under systemd it shows the command instead. Undo with `timedatectl set-ntp false`. |
 | `host.swap.create` | Adds a swap file on the control plane host when it has none. The size is `host.swap_size_mb`, or the size of RAM when unset, at `/swapfile-levelrail`, with a line in `/etc/fstab`. It needs free disk of twice the size and leaves existing swap alone. When the control plane is in a container or not running as root under systemd, it shows the command to run on the host instead. |
 
 ## Container log limits
@@ -82,8 +83,8 @@ Turn it on from the switch beside the fix, or with the CLI:
 
 ```bash
 levelrail-cli fixes auto list
-levelrail-cli fixes auto enable disk.reclaim
-levelrail-cli fixes auto disable disk.reclaim
+levelrail-cli fixes auto enable docker.network_pool.prune
+levelrail-cli fixes auto disable docker.network_pool.prune
 ```
 
 ## CLI
@@ -96,7 +97,7 @@ levelrail-cli fixes apply mesh.public_address.set --param host=203.0.113.9 --yes
 
 ## API
 
-`GET /api/v1/fixes`, `POST /api/v1/fixes/{id}/preview`, and `POST /api/v1/fixes/{id}/apply` (root). Standing approvals are `GET /api/v1/fixes/standing` and `PUT /api/v1/fixes/standing` (root) with `{"fix_id": "disk.reclaim", "enabled": true}`. Apply responds with `fixed`, `still_failing`, `cannot_fix_here`, or `skipped`.
+`GET /api/v1/fixes`, `POST /api/v1/fixes/{id}/preview`, and `POST /api/v1/fixes/{id}/apply` (root). Standing approvals are `GET /api/v1/fixes/standing` and `PUT /api/v1/fixes/standing` (root) with `{"fix_id": "docker.network_pool.prune", "enabled": true}`. `disk.reclaim` and `docker.orphans.prune` (risk `deletes`) are refused unless the apply body has `"confirm": true`; `attention fix --all` and `doctor --fix` never run them. Apply responds with `fixed`, `still_failing`, `cannot_fix_here`, or `skipped`.
 
 ## Limits
 

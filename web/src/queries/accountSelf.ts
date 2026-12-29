@@ -8,6 +8,7 @@ import {
 import { ApiError } from '../lib/apiError'
 import { accountKeys } from './myAccess'
 import { sessionKeys } from './security'
+import { methodSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_1000_MS = 1000
@@ -30,6 +31,7 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
@@ -37,6 +39,7 @@ async function send<T>(
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     const parsed = (await res.json().catch(() => null)) as {
@@ -62,6 +65,7 @@ export const accountSelfKeys = {
   preferences: ['account', 'preferences'] as const,
   deleteCheck: ['account', 'delete-check'] as const,
   emailChange: ['account', 'email-change'] as const,
+  linkedAccounts: ['account', 'linked-accounts'] as const,
 }
 
 export type ActivityKind =
@@ -97,11 +101,16 @@ export function activityQueryOptions(kind: ActivityKind | 'important' | 'all') {
   return infiniteQueryOptions({
     queryKey: [...accountSelfKeys.activity, kind],
     initialPageParam: '',
-    queryFn: ({ pageParam }) => {
+    queryFn: ({ signal, pageParam }) => {
       const q = new URLSearchParams({ limit: '25' })
       if (kind !== 'important') q.set('kind', kind)
       if (pageParam !== '') q.set('cursor', pageParam)
-      return send<ActivityPage>('GET', `/api/v1/auth/my-activity?${q}`)
+      return send<ActivityPage>(
+        'GET',
+        `/api/v1/auth/my-activity?${q}`,
+        undefined,
+        signal,
+      )
     },
     getNextPageParam: (last) => last.next_cursor,
   })
@@ -118,7 +127,8 @@ export interface Preferences {
 export function preferencesQueryOptions() {
   return queryOptions({
     queryKey: accountSelfKeys.preferences,
-    queryFn: () => send<Preferences>('GET', '/api/v1/auth/preferences'),
+    queryFn: ({ signal }) =>
+      send<Preferences>('GET', '/api/v1/auth/preferences', undefined, signal),
     staleTime: 5 * 60_000,
   })
 }
@@ -177,10 +187,12 @@ export function accountExportQueryOptions(id: string | null) {
   return queryOptions({
     queryKey: ['account', 'export', id] as const,
     enabled: id !== null,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<AccountExportJob>(
         'GET',
         `/api/v1/auth/export/${encodeURIComponent(id ?? '')}`,
+        undefined,
+        signal,
       ),
     refetchInterval: (query) =>
       query.state.data?.status === 'pending' ? POLL_1000_MS : false,
@@ -209,8 +221,13 @@ export interface DeleteCheck {
 export function deleteCheckQueryOptions() {
   return queryOptions({
     queryKey: accountSelfKeys.deleteCheck,
-    queryFn: () =>
-      send<DeleteCheck>('GET', '/api/v1/auth/delete-account/check'),
+    queryFn: ({ signal }) =>
+      send<DeleteCheck>(
+        'GET',
+        '/api/v1/auth/delete-account/check',
+        undefined,
+        signal,
+      ),
   })
 }
 
@@ -221,13 +238,70 @@ export function useDeleteAccount() {
   })
 }
 
+export interface LinkSearch {
+  link?: string
+  linked?: string
+  link_error?: string
+}
+
+export function parseLinkSearch(search: Record<string, unknown>): LinkSearch {
+  const out: LinkSearch = {}
+  for (const key of ['link', 'linked', 'link_error'] as const) {
+    const value = search[key]
+    if (typeof value === 'string' && value !== '') out[key] = value
+  }
+  return out
+}
+
+export interface LinkedAccount {
+  provider: string
+  kind?: 'saml'
+  display_name?: string
+  account_label?: string
+  linked_at: string
+  provider_enabled: boolean
+  can_unlink: boolean
+  blocked_reason?: string
+}
+
+export interface LinkedAccounts {
+  linked: LinkedAccount[]
+  available: { provider: string; kind?: 'saml'; display_name?: string }[]
+  proof: 'step_up' | 'recent_sign_in'
+}
+
+export function linkedAccountsQueryOptions() {
+  return queryOptions({
+    queryKey: accountSelfKeys.linkedAccounts,
+    queryFn: ({ signal }) =>
+      send<LinkedAccounts>(
+        'GET',
+        '/api/v1/auth/linked-accounts',
+        undefined,
+        signal,
+      ),
+  })
+}
+
+export function useStartProviderLink() {
+  return useMutation<{ authorize_url: string }, AccountApiError, string>({
+    mutationFn: (provider) =>
+      send(
+        'POST',
+        `/api/v1/auth/oauth/${encodeURIComponent(provider)}/link/start`,
+        {},
+      ),
+  })
+}
+
 export function useUnlinkProvider() {
   const qc = useQueryClient()
   return useMutation<void, AccountApiError, string>({
     mutationFn: (provider) =>
-      send('DELETE', `/api/v1/auth/link/${encodeURIComponent(provider)}`),
+      send('DELETE', `/api/v1/auth/link/${encodeURIComponent(provider)}`, {}),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: accountKeys.access })
+      void qc.invalidateQueries({ queryKey: accountSelfKeys.linkedAccounts })
       void qc.invalidateQueries({ queryKey: accountSelfKeys.activity })
     },
   })
@@ -236,8 +310,13 @@ export function useUnlinkProvider() {
 export function emailChangeStatusQueryOptions() {
   return queryOptions({
     queryKey: accountSelfKeys.emailChange,
-    queryFn: () =>
-      send<{ available: boolean }>('GET', '/api/v1/auth/email-change'),
+    queryFn: ({ signal }) =>
+      send<{ available: boolean }>(
+        'GET',
+        '/api/v1/auth/email-change',
+        undefined,
+        signal,
+      ),
   })
 }
 

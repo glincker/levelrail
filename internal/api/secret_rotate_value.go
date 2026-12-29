@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/secretrotation"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -42,11 +43,15 @@ func (rt *Router) handleRotateSecretValue(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "a grace-window key cannot be rotated")
 		return
 	}
-	if _, err := rt.apps.GetDesiredService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
+	app, err := rt.apps.GetDesiredService(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: rotate secret value: load app failed", err, slog.String("name", name))
+		return
+	}
+	if rt.refuseBindMountRun(w, r, app.BindMounts, envrules.RunsCode(key)) {
 		return
 	}
 	var req rotateSecretValueRequest

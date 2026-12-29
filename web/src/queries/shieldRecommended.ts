@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Recommended abuse shield for an app (internal/api/app_shield_recommended.go).
 
@@ -21,27 +21,17 @@ export function useRecommendedShield(appName: string) {
       dryRun: boolean
       blockBots: boolean
     }): Promise<ShieldRecommended> => {
-      const res = await fetch(
+      return apiRequest<ShieldRecommended>(
         `/api/v1/apps/${encodeURIComponent(appName)}/shield/recommended`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+          body: {
             dry_run: input.dryRun,
             block_bots: input.blockBots,
-          }),
+          },
+          fallbackMessage: 'recommended shield failed',
         },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `recommended shield failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as ShieldRecommended
     },
     onSuccess: (data) => {
       if (!data.dry_run && data.applied.length > 0) {

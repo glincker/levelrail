@@ -416,7 +416,7 @@ func runMCPInstall(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return fail("--json does not prompt: pass --yes to write")
 		}
 		f, isFile := stdinSource.(*os.File)
-		if !isFile || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
+		if ciMode || !isFile || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
 			_, _ = fmt.Fprintln(stderr, "not a terminal: pass --yes to write")
 			return exitUsage
 		}

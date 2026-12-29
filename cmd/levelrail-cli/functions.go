@@ -127,10 +127,7 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		envs[k] = val
 		return nil
 	})
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s functions %s [<name>] [flags]\n\ninvocations: --limit N. invoke: --replay ID.\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s functions %s [<name>] [flags]\n\ninvocations: --limit N. invoke: --replay ID.\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -147,9 +144,9 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		for _, f := range res.Functions {
 			rows = append(rows, functionRow{Name: f.Name, Image: f.Image, IdleMinutes: f.IdleMinutes, Asleep: f.Sleeping, URL: f.URL, Invocations: f.Invocations, P95Ms: f.P95Ms})
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, rows, func() {
+		return writeResult(stdout, stderr, of, rows, func() {
 			if len(rows) == 0 {
-				_, _ = fmt.Fprintln(stdout, "no functions")
+				_, _ = fmt.Fprintln(stdout, emptyNextStep("functions", "functions deploy <name> --starter node"))
 				return
 			}
 			for _, r := range rows {
@@ -238,7 +235,7 @@ func deployFunction(ctx context.Context, client *Client, name, image string, por
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("function %q was created but sleep could not be set (fix with: apps sleep enable %s --hold): %w", name, name, err))
 	}
 	row := functionRow{Name: name, Image: app.Image, IdleMinutes: int(idle.Minutes()), URL: publicURL(ctx, client, app)}
-	return writeScheduledTaskResult(stdout, stderr, of, row, func() {
+	return writeResult(stdout, stderr, of, row, func() {
 		_, _ = fmt.Fprintf(stdout, "function %q deployed, sleeps after %dm idle\n", name, row.IdleMinutes)
 		if row.URL != "" {
 			_, _ = fmt.Fprintf(stdout, "url: %s\n", row.URL)
@@ -309,7 +306,7 @@ func listFunctionInvocations(ctx context.Context, client *Client, name string, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list invocations of %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res.Invocations, func() {
+	return writeResult(stdout, stderr, of, res.Invocations, func() {
 		if len(res.Invocations) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no recorded calls")
 			return

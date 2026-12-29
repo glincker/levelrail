@@ -14,10 +14,7 @@ func runSystemMQTT(prog string, args []string, stdin io.Reader, stdout, stderr i
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	publish := fs.Bool("publish", false, "publish state once now")
 	passwordStdin := fs.Bool("password-stdin", false, "read the broker password from stdin and store it")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system mqtt [flags]\n\nShows what is published over MQTT for Home Assistant. Configure it with the\nmqtt.* runtime settings.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system mqtt [flags]\n\nShows what is published over MQTT for Home Assistant. Configure it with the\nmqtt.* runtime settings.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -42,7 +39,7 @@ func runSystemMQTT(prog string, args []string, stdin io.Reader, stdout, stderr i
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "mqtt: enabled=%t broker=%s entities=%d\n", res.Enabled, res.Broker, res.Entities)
 		if res.Error != "" {
 			_, _ = fmt.Fprintf(stdout, "  error: %s\n", res.Error)

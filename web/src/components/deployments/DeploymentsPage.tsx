@@ -208,34 +208,52 @@ export function DeploymentsPage({
     if (row && onOpenDetails) onOpenDetails(row)
     else setOpen(id)
   }
-  const searching =
-    openId !== '' &&
-    !drawerRow &&
-    (listQuery.hasNextPage || listQuery.isFetching)
+  const {
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = listQuery
+  const searching = openId !== '' && !drawerRow && (hasNextPage || isFetching)
 
   useEffect(() => {
     if (
       openId &&
       !drawerRow &&
-      listQuery.hasNextPage &&
-      !listQuery.isFetchingNextPage &&
-      !listQuery.isFetchNextPageError
+      hasNextPage &&
+      !isFetchingNextPage &&
+      !isFetchNextPageError
     ) {
-      void listQuery.fetchNextPage()
+      void fetchNextPage()
     }
-  }, [openId, drawerRow, listQuery])
+  }, [
+    openId,
+    drawerRow,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  ])
 
   useEffect(() => {
     if (
       filters.author &&
       rows.length < MIN_AUTHOR_ROWS &&
-      listQuery.hasNextPage &&
-      !listQuery.isFetchingNextPage &&
-      !listQuery.isFetchNextPageError
+      hasNextPage &&
+      !isFetchingNextPage &&
+      !isFetchNextPageError
     ) {
-      void listQuery.fetchNextPage()
+      void fetchNextPage()
     }
-  }, [filters.author, rows.length, listQuery])
+  }, [
+    filters.author,
+    rows.length,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  ])
 
   const target = drawerRow ?? rows.find((d) => d.id === focusId)
 
@@ -545,6 +563,7 @@ export function DeploymentsPage({
               rows={visible}
               now={now}
               openId={openId}
+              onNote={setOpen}
               focusId={focusId}
               onOpen={(id) => {
                 setFocusId(id)

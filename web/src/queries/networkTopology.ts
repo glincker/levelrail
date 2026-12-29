@@ -6,30 +6,25 @@
 
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import type { NetworkTopologyResponse } from '../types/networkTopology'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const networkTopologyKeys = {
   all: ['network-topology'] as const,
 }
 
-export async function fetchNetworkTopology(): Promise<NetworkTopologyResponse> {
-  const res = await fetch('/api/v1/network/topology')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch network topology failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as NetworkTopologyResponse
+export async function fetchNetworkTopology(
+  signal?: AbortSignal,
+): Promise<NetworkTopologyResponse> {
+  return apiRequest<NetworkTopologyResponse>('/api/v1/network/topology', {
+    fallbackMessage: 'fetch network topology failed',
+    signal,
+  })
 }
 
 export function networkTopologyQueryOptions() {
   return queryOptions({
     queryKey: networkTopologyKeys.all,
-    queryFn: fetchNetworkTopology,
+    queryFn: ({ signal }) => fetchNetworkTopology(signal),
   })
 }
 

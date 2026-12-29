@@ -21,6 +21,7 @@ import type {
 } from '../types/deployNotify'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export const deployNotifyTargetKeys = {
   all: (appName: string) =>
@@ -35,9 +36,11 @@ export const deployNotifyTargetKeys = {
 // does no client-side filtering either.
 export async function fetchDeployNotifyTargets(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<DeployNotifyTarget[]> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploy-notify-targets`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(
@@ -60,7 +63,7 @@ export async function fetchDeployNotifyTargets(
 export function deployNotifyTargetListQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deployNotifyTargetKeys.list(appName),
-    queryFn: () => fetchDeployNotifyTargets(appName),
+    queryFn: ({ signal }) => fetchDeployNotifyTargets(appName, signal),
   })
 }
 
@@ -77,24 +80,14 @@ export async function createDeployNotifyTarget(
   appName: string,
   req: CreateDeployNotifyTargetRequest,
 ): Promise<DeployNotifyTarget> {
-  const res = await fetch(
+  return apiRequest<DeployNotifyTarget>(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploy-notify-targets`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
+      body: req,
+      fallbackMessage: 'create deploy notify target failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `create deploy notify target failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DeployNotifyTarget
 }
 
 export function useCreateDeployNotifyTarget(appName: string) {
@@ -143,4 +136,30 @@ export function useDeleteDeployNotifyTarget(appName: string) {
       })
     },
   })
+}
+
+export interface ApplyFailure {
+  app: string
+  message: string
+}
+
+// One app at a time; an app that already has the channel is left alone.
+export async function addNotifyTargetToApps(
+  apps: string[],
+  req: CreateDeployNotifyTargetRequest,
+): Promise<ApplyFailure[]> {
+  const failed: ApplyFailure[] = []
+  for (const app of apps) {
+    try {
+      const existing = await fetchDeployNotifyTargets(app)
+      if (existing.some((x) => x.channel_id === req.channel_id)) continue
+      await createDeployNotifyTarget(app, req)
+    } catch (err) {
+      failed.push({
+        app,
+        message: err instanceof Error ? err.message : String(err),
+      })
+    }
+  }
+  return failed
 }

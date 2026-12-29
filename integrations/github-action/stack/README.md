@@ -2,7 +2,7 @@
 
 A composite action that runs the GitOps loop for a Levelrail stack: plan on pull requests, apply on merge. It installs `levelrail-cli` and wraps `levelrail-cli stack plan` and `levelrail-cli stack apply`.
 
-Stacks are gated by `APP_EXPERIMENTAL=iac`. The action sets it for the CLI; the server needs it too.
+Stacks are gated by `APP_EXPERIMENTAL=iac`. The action sets it for the CLI. On the server, set it too or turn on Platform as code in Settings.
 
 ## Inputs
 

@@ -253,7 +253,8 @@ func (e *Engine) applyConfirmationResult(ctx context.Context, conf store.AIChatC
 
 // Loops for another model call only when a full round of read-only calls left nothing pending.
 func (e *Engine) continueTurn(ctx context.Context, tools ToolExecutor, sessionID string, llm Provider, sink Sink) error {
-	tools = newGuardedTools(tools, e.limits)
+	tools = newGuardedTools(selectingTools{ToolExecutor: tools, max: e.limits.ToolSelectMax}, e.limits)
+	budget := turnBudget{limits: e.limits, start: e.now()}
 	for step := 0; ; step++ {
 		if e.limits.MaxSteps > 0 && step >= e.limits.MaxSteps {
 			return e.stopAtMaxSteps(ctx, sessionID, sink)
@@ -271,16 +272,29 @@ func (e *Engine) continueTurn(ctx context.Context, tools ToolExecutor, sessionID
 			return fmt.Errorf("ai: continue turn: %w", err)
 		}
 
+		system, stop := e.systemPrompt, ""
+		if step > 0 {
+			stop = budget.reached(e.now())
+		}
+		if stop != "" {
+			system += "\n\n" + stopInstruction
+		}
+
 		stepCtx, cancel := e.stepContext(ctx)
 		stepCtx = WithAttemptObserver(stepCtx, func(a Attempt) { e.recordAttempt(ctx, sessionID, msgID, a) })
 		turn, err := llm.Complete(stepCtx, ChatRequest{
-			System: e.systemPrompt, Messages: mergeAdjacent(buildProviderMessages(rows)), Tools: specs,
+			System: system, Messages: mergeAdjacent(buildProviderMessages(rows)), Tools: selectTools(specs, rows, e.limits.ToolSelectMax),
 		}, sink.TextDelta)
 		cancel()
 		if err != nil {
 			e.saveInterrupted(ctx, sessionID, msgID, turn.Text, err)
 			reportError(sink, err)
 			return fmt.Errorf("ai: continue turn: %w", err)
+		}
+
+		budget.add(turn.Usage)
+		if stop != "" {
+			return e.finishOverBudget(ctx, sessionID, msgID, turn.Text, stop, sink)
 		}
 
 		now := time.Now().UTC()

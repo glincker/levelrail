@@ -22,7 +22,7 @@ func (db *DB) requireDeployAttempt(ctx context.Context, id string) error {
 }
 
 func (db *DB) queryDeployAttempts(ctx context.Context, what, where string, args ...any) ([]DeployAttempt, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+deployAttemptColumns+` FROM deploy_attempts WHERE `+where, args...) //nolint:gosec // where is a package-internal constant clause
+	rows, err := db.reader().QueryContext(ctx, `SELECT `+deployAttemptColumns+` FROM deploy_attempts WHERE `+where, args...) //nolint:gosec // where is a package-internal constant clause
 	if err != nil {
 		return nil, fmt.Errorf("store: list %s deploy attempts: %w", what, err)
 	}

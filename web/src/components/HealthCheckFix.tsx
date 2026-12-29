@@ -25,7 +25,7 @@ function Fixes({
   const redeploy = useRedeployApp(app.name, app.image)
   const busy = update.isPending || redeploy.isPending
   const apply = (health: AppDetail['health']) => {
-    update.mutate({ ...app, health }, { onSuccess: redeploy.redeploy })
+    update.mutate({ name: app.name, health }, { onSuccess: redeploy.redeploy })
   }
   return (
     <span

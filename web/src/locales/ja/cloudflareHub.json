@@ -24,6 +24,7 @@
   "connect": "接続",
   "connecting": "確認中...",
   "replace": "置き換え",
+  "narrowerConfirm": "それでも置き換える",
   "cancel": "キャンセル",
   "createHint": "トークンが必要ですか?",
   "createLink": "Cloudflare で作成",
@@ -167,7 +168,10 @@
       "aggressive": "積極的",
       "basic": "基本",
       "simplified": "簡易"
-    }
+    },
+    "weakSsl": "SSL {{mode}}: リダイレクトループの恐れがあります",
+    "devOn": "開発モードはオン",
+    "pending": "ゾーンを有効にするには、これらのネームサーバーをレジストラで設定してください: {{servers}}"
   },
   "sync": {
     "last": "最終同期 {{when}}",
@@ -1366,5 +1370,71 @@
     "saving": "保存中...",
     "removeTitle": "{{name}} を削除しますか?",
     "removeConsequence": "Levelrail はこのトークンを破棄し、このアカウントのドメインを管理しなくなります。"
+  },
+  "next": {
+    "title": "次に行うこと",
+    "clear": "このアカウントで対応が必要な項目はありません。",
+    "tone": {
+      "danger": "異常",
+      "warning": "要対応",
+      "neutral": "注記",
+      "success": "完了"
+    },
+    "item": {
+      "permissions_other": "トークンに {{count}} 件の権限が不足しています。先頭は {{name}} です。",
+      "unmapped_other": "{{count}} 件のアプリドメインに有効なDNSレコードがありません。先頭は {{name}} です。",
+      "tunnelDown_other": "{{count}} 件のトンネルが正常ではありません。先頭は {{name}} です。",
+      "tunnelNoRoute_other": "接続済みの {{count}} 件のトンネルがホスト名を提供していません。先頭は {{name}} です。",
+      "cnameMissing_other": "{{count}} 件のトンネルのホスト名にDNSレコードがありません。先頭は {{name}} です。",
+      "zonePending_other": "{{count}} 件のゾーンはまだ有効になっていません。先頭は {{name}} です。",
+      "sslWeak_other": "{{count}} 件のゾーンがFlexibleまたはOffの暗号化を使用しています。先頭は {{name}} です。",
+      "devMode_other": "{{count}} 件のゾーンで開発モードがオンです。先頭は {{name}} です。",
+      "certs_other": "{{count}} 件の証明書がまもなく期限切れになります。先頭は {{name}} です。",
+      "drift_other": "Levelrail以外で {{count}} 件の変更が行われました。"
+    },
+    "action": {
+      "permissions": "トークンを確認",
+      "unmapped": "今すぐ割り当て",
+      "tunnelDown": "トンネルを開く",
+      "tunnelNoRoute": "ホスト名を追加",
+      "cnameMissing": "ルートを修正",
+      "zonePending": "ゾーンを開く",
+      "sslWeak": "SSLを変更",
+      "devMode": "ゾーンを開く",
+      "certs": "証明書を開く",
+      "drift": "変更を確認"
+    }
+  },
+  "map": {
+    "title": "Cloudflare上のドメイン",
+    "empty": "{{zones}} を使用しているアプリのドメインはまだありません。アプリにドメインを追加して、ここで割り当ててください。",
+    "standalone": "プロキシ済みドメイン",
+    "map": "割り当て",
+    "mapOne": "{{domain}} を割り当て",
+    "mapAll_other": "{{count}} 件すべてを割り当て",
+    "records": "レコード",
+    "more_other": "さらに {{count}} 件を表示",
+    "less": "表示を減らす",
+    "addDomain": "ドメインを管理",
+    "state": {
+      "tunnel": "トンネル経由",
+      "proxied": "プロキシ済み",
+      "dnsOnly": "DNSのみ",
+      "wildcard": "ワイルドカードレコード",
+      "missing": "レコードなし",
+      "conflict": "別の先を指しています",
+      "unknown": "読み取れません"
+    }
+  },
+  "check": {
+    "run": "確認",
+    "running": "確認中...",
+    "label": "{{hostname}} のHTTPSを確認",
+    "fix": "ドメインを開いて修正",
+    "status": {
+      "ok": "HTTPSで到達可能",
+      "warn": "警告ありで動作",
+      "error": "動作していません"
+    }
   }
 }

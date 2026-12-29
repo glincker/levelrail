@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/glincker/levelrail/internal/spec"
 	"maps"
+	"net/url"
 	"regexp"
 	"slices"
 	"strings"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 var (
@@ -196,7 +198,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 				return nil, err
 			}
 			env["PIPELINE_OIDC_TOKEN"] = token
-			jr.mask.add(token)
+			jr.mask.addMinted(jr.run.AppName, token)
 		}
 		reqURL, reqToken, err := jr.oidcRequestCreds()
 		if err != nil {
@@ -205,7 +207,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 		if reqURL != "" {
 			env["PIPELINE_OIDC_REQUEST_URL"] = reqURL
 			env["PIPELINE_OIDC_REQUEST_TOKEN"] = reqToken
-			jr.mask.add(reqToken)
+			jr.mask.addMinted(jr.run.AppName, reqToken)
 		}
 	}
 	return env, nil
@@ -432,6 +434,23 @@ func (jr *jobRun) setup(ctx context.Context, k int) error {
 	return jr.checkout(ctx, k, repo.url, repo.token)
 }
 
+// AllowHTTPAuthEnv lets a git credential travel over plain http, for a LAN git server.
+const AllowHTTPAuthEnv = "APP_GIT_ALLOW_HTTP_CREDENTIALS"
+
+// CleartextCredential reports whether a credential sent to repoURL would be readable on the network.
+func CleartextCredential(repoURL string) bool {
+	return strings.HasPrefix(httpOrigin(repoURL), "http://") && !netguard.Allowed(AllowHTTPAuthEnv)
+}
+
+// httpOrigin is "scheme://host/" for an http(s) URL, else "".
+func httpOrigin(repoURL string) string {
+	u, err := url.Parse(repoURL)
+	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return ""
+	}
+	return u.Scheme + "://" + u.Host + "/"
+}
+
 type repoRef struct{ url, token string }
 
 // repoInfo returns ok=false for project and instance pipelines, which have no repository.
@@ -456,12 +475,19 @@ func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error 
 	if strings.HasPrefix(ref, "-") || strings.HasPrefix(jr.run.Ref, "-") || strings.HasPrefix(jr.run.CommitSHA, "-") {
 		return fmt.Errorf("checkout: refusing ref or commit starting with a dash")
 	}
-	auth := ""
-	if token != "" {
+	auth := map[string]string{}
+	if token != "" && CleartextCredential(url) {
+		return fmt.Errorf("checkout: refusing to send a token over plain http (set %s=true to allow)", AllowHTTPAuthEnv)
+	}
+	if origin := httpOrigin(url); token != "" && origin != "" {
 		basic := base64.StdEncoding.EncodeToString([]byte("x-access-token:" + token))
-		jr.mask.add(token)
-		jr.mask.add(basic)
-		auth = "-c http.extraHeader=" + shellQuote("Authorization: Basic "+basic)
+		jr.mask.addMinted(jr.run.AppName, token)
+		jr.mask.addMinted(jr.run.AppName, basic)
+		// Environment, not -c: argv is visible to process listings. Scoped so no other host gets it.
+		auth = map[string]string{
+			"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http." + origin + ".extraHeader",
+			"GIT_CONFIG_VALUE_0": "Authorization: Basic " + basic,
+		}
 	}
 	name := e.jobPrefix(jr.run.ID, jr.row.ID) + "-git"
 	id, err := jr.rt.Create(ctx, docker.ContainerSpec{
@@ -479,14 +505,14 @@ func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error 
 	if jr.run.CommitSHA != "" {
 		target = jr.run.CommitSHA
 	}
-	body := fmt.Sprintf("git init -q .\ngit remote add origin %s\ngit %s fetch -q --depth 1 -- origin %s || git %s fetch -q -- origin\ngit checkout -q --force %s --\n",
-		shellQuote(url), auth, shellQuote(ref), auth, shellQuote(target))
+	body := fmt.Sprintf("git init -q .\ngit remote add origin %s\ngit fetch -q --depth 1 -- origin %s || git fetch -q -- origin\ngit checkout -q --force %s --\n",
+		shellQuote(url), shellQuote(ref), shellQuote(target))
 	if jr.run.Isolation != "" {
 		// A retry reuses the workspace; drop git config the earlier attempt could have written.
 		body = "rm -rf ./.git\n" + body
 	}
 	jr.sink.Line(k, "stdout", fmt.Sprintf("checking out %s", ref))
-	if _, err := jr.exec(ctx, k, id, buildScript(nil, body)); err != nil {
+	if _, err := jr.exec(ctx, k, id, buildScript(auth, body)); err != nil {
 		return fmt.Errorf("checkout: %w", err)
 	}
 	return nil

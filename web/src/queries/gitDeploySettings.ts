@@ -8,28 +8,22 @@ import type {
   GitSourceResource,
   SetGitDeploySettingsRequest,
 } from '../types/gitSource'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { gitSourceKeys } from './gitSources'
 
 export async function setGitDeploySettings(
   name: string,
   req: SetGitDeploySettingsRequest,
 ): Promise<GitDeploySettings> {
-  const res = await fetch(
+  return apiRequest<GitDeploySettings>(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/deploy-settings`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
+      body: req,
+      fallbackMessage: 'save deploy settings failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `save deploy settings failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitDeploySettings
 }
 
 export function useSetGitDeploySettings(name: string) {

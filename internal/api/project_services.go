@@ -566,10 +566,13 @@ func (rt *Router) envKeyChanges(ctx context.Context, svc store.DesiredService, a
 }
 
 // withPinnedAgent carries the agent name of the token behind a session link, so per step gates see it.
-func (rt *Router) withPinnedAgent(r *http.Request, originTokenID string) *http.Request {
+func (rt *Router) withPinnedAgent(r *http.Request, originTokenID string) (*http.Request, error) {
 	rec, err := rt.tokens.GetAPITokenByID(r.Context(), originTokenID)
-	if err != nil || rt.bindAgent(r.Context(), rec) != nil {
-		return r
+	if err != nil {
+		return nil, fmt.Errorf("api: pinned session token: %w", err)
 	}
-	return r.WithContext(withAgentName(r.Context(), rec.AgentName))
+	if err := rt.bindAgent(r.Context(), rec); err != nil {
+		return nil, err
+	}
+	return r.WithContext(withAgentCall(withAgentName(r.Context(), rec.AgentName), rec)), nil
 }

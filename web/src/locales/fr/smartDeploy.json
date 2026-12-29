@@ -186,7 +186,8 @@
       "failed": "Impossible de planifier le deploy.",
       "canceled": "Deploy planifié annulé.",
       "cancelFailed": "Impossible d'annuler le deploy planifié.",
-      "retried": "Replanifié. Il démarre dans quelques minutes."
+      "retried": "Replanifié. Il démarre dans quelques minutes.",
+      "updated": "Deploy planifié mis à jour."
     },
     "list": {
       "title": "Deploys planifiés",
@@ -215,7 +216,18 @@
         "canceled": "Annulé",
         "failed": "Échoué"
       },
-      "retry": "Relancer"
+      "retry": "Relancer",
+      "edit": "Modifier"
+    },
+    "edit": {
+      "title": "Modifier le deploy planifié",
+      "image": "Image",
+      "ref": "Branche, tag ou commit",
+      "note": "Il s'exécutera avec vos permissions. Si les déploiements exigent une approbation, seule la personne qui l'a planifié peut changer l'heure. Sinon, annulez-le et planifiez-le à nouveau.",
+      "confirmTarget": "Quelqu'un d'autre a planifié ce deploy. Vérifiez ce qu'il déploie, puis enregistrez à nouveau pour le reprendre.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement",
+      "close": "Fermer"
     }
   },
   "pause": {

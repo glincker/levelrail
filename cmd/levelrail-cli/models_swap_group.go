@@ -13,10 +13,7 @@ func runModelsSwapGroup(prog string, args []string, stdout, stderr io.Writer, lo
 	var group string
 	clearGroup := fs.Bool("clear", false, "remove the model from its swap group")
 	fs.StringVar(&group, "group", "", "swap group name: models sharing it on the same node/GPU cannot both be resident")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models swap-group <name> --group GROUP\n  %s models swap-group <name> --clear\n\nModels in the same swap group on the same node share one GPU: waking one stops the group's\ncurrent resident model first to free VRAM.\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models swap-group <name> --group GROUP\n  %s models swap-group <name> --clear\n\nModels in the same swap group on the same node share one GPU: waking one stops the group's\ncurrent resident model first to free VRAM.\n\nFlags:\n", prog, prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models swap-group", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -29,7 +26,7 @@ func runModelsSwapGroup(prog string, args []string, stdout, stderr io.Writer, lo
 	if err := client.SetModelSwapGroup(context.Background(), name, group); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set swap group of model %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
 		if group == "" {
 			_, _ = fmt.Fprintf(stdout, "model %q is no longer in a swap group\n", name)
 			return

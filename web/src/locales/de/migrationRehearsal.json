@@ -20,5 +20,20 @@
     "passed": "Bestanden",
     "failed": "Fehlgeschlagen",
     "error": "Nicht ausführbar"
+  },
+  "backup": {
+    "description": "Das neueste Backup der Datenbank ohne Netzwerk wiederherstellen. Es läuft kein App-Code.",
+    "start": "Neuestes Backup wiederherstellen",
+    "taken": "Backup von {{database}}, erstellt {{when}}.",
+    "restoring": "Wird wiederhergestellt",
+    "restored": "Das Backup wurde wiederhergestellt.",
+    "notRestored": "Das Backup wurde nicht wiederhergestellt.",
+    "rehearseNow": "{{database}} jetzt proben"
+  },
+  "boot": {
+    "description": "Stellt die neueste Sicherung wieder her, migriert sie, startet die Version dagegen und prüft ihren Zustand. Sie ist von jedem Netzwerk getrennt, und Geheimnisse werden durch Zufallswerte ersetzt.",
+    "start": "Version auf neuester Sicherung starten",
+    "taken": "Daten aus einer Sicherung von {{when}}.",
+    "health": "Zustand: {{detail}}"
   }
 }

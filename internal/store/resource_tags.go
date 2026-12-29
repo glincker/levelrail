@@ -129,7 +129,7 @@ type TagUsage struct {
 // CountTagUsage returns attachment counts per tag id; a tag with none has no key.
 func (db *DB) CountTagUsage(ctx context.Context) (map[string]TagUsage, error) {
 	out := map[string]TagUsage{}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT tag_id, 1, COUNT(*) FROM app_tags GROUP BY tag_id
 		UNION ALL
 		SELECT tag_id, 0, COUNT(*) FROM resource_tags GROUP BY tag_id`)
@@ -220,7 +220,7 @@ func (db *DB) ListTagsForResource(ctx context.Context, ref ResourceRef) ([]Tag, 
 
 // ListTagsForKind returns tags per resource name for one non-app kind.
 func (db *DB) ListTagsForKind(ctx context.Context, kind string) (map[string][]Tag, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT rt.name, t.id, t.name, t.created_at FROM resource_tags rt JOIN tags t ON t.id = rt.tag_id
 		WHERE rt.kind = ? ORDER BY rt.name, t.name`, kind)
 	if err != nil {

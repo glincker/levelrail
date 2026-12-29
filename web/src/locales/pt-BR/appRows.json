@@ -309,5 +309,12 @@
     "copy": "Copiar",
     "fixDns": "Corrigir DNS"
   },
-  "cdnNotPurged": "Cache da CDN não foi limpo"
+  "cdnNotPurged": "Cache da CDN não foi limpo",
+  "resume": {
+    "button": "Retomar",
+    "released": "Contêineres liberados: {{total}}",
+    "nothing": "Nada estava retido.",
+    "fixFirst": "Corrija a causa antes.",
+    "logs": "Abrir logs"
+  }
 }

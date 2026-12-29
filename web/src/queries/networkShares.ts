@@ -8,7 +8,6 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
-  useSuspenseQuery,
 } from '@tanstack/react-query'
 import type {
   CreateNetworkShareRequest,
@@ -17,6 +16,7 @@ import type {
   UpdateNetworkShareRequest,
 } from '../types/networkShare'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const networkShareKeys = {
   all: ['network-shares'] as const,
@@ -25,26 +25,22 @@ export const networkShareKeys = {
 
 // GET /api/v1/network-shares (handleListNetworkShares): no 501 case,
 // just lists whatever rows already exist.
-export async function fetchNetworkShares(): Promise<NetworkShare[]> {
-  const res = await fetch('/api/v1/network-shares')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch network shares failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as NetworkShare[] | null) ?? []
+export async function fetchNetworkShares(
+  signal?: AbortSignal,
+): Promise<NetworkShare[]> {
+  return (
+    (await apiRequest<NetworkShare[] | null>('/api/v1/network-shares', {
+      fallbackMessage: 'fetch network shares failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function networkShareListQueryOptions() {
   return queryOptions({
     queryKey: networkShareKeys.list(),
-    queryFn: fetchNetworkShares,
+    queryFn: ({ signal }) => fetchNetworkShares(signal),
   })
-}
-
-export function useNetworkShares() {
-  return useSuspenseQuery(networkShareListQueryOptions())
 }
 
 // Non-suspending variant for a volume-attach form that wants the share
@@ -187,21 +183,21 @@ export function useTestNetworkShare() {
 }
 
 // GET reports what a scan would cover, POST runs it (admin only).
-async function discoverHosts(method: 'GET' | 'POST'): Promise<DiscoverResult> {
-  const res = await fetch('/api/v1/network-shares/discover', { method })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `network scan failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DiscoverResult
+async function discoverHosts(
+  method: 'GET' | 'POST',
+  signal?: AbortSignal,
+): Promise<DiscoverResult> {
+  return apiRequest<DiscoverResult>('/api/v1/network-shares/discover', {
+    method,
+    fallbackMessage: 'network scan failed',
+    signal,
+  })
 }
 
 export function useDiscoverPlan() {
   return useQuery({
     queryKey: [...networkShareKeys.all, 'discover-plan'],
-    queryFn: () => discoverHosts('GET'),
+    queryFn: ({ signal }) => discoverHosts('GET', signal),
     retry: false,
   })
 }

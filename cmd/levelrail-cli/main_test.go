@@ -20,6 +20,7 @@ func TestRun_Dispatch(t *testing.T) {
 		{name: "no args", args: nil, wantExit: exitUsage, wantStderr: "Usage:"},
 		{name: "root help", args: []string{"-h"}, wantExit: exitOK, wantStdout: "Usage:"},
 		{name: "root help long form", args: []string{"--help"}, wantExit: exitOK, wantStdout: "Usage:"},
+		{name: "help topic", args: []string{"help", "data"}, wantExit: exitOK, wantStdout: "backups list"},
 		{name: "unknown command", args: []string{"bogus"}, wantExit: exitUsage, wantStderr: "unknown command"},
 		{name: "apps help", args: []string{"apps", "-h"}, wantExit: exitOK, wantStdout: "apps create"},
 		{name: "apps no subcommand", args: []string{"apps"}, wantExit: exitUsage, wantStderr: "Usage:"},

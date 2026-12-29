@@ -16,6 +16,7 @@ import type {
   UpdateEventWebhookRequest,
 } from '../types/eventWebhooks'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const eventWebhookKeys = {
   all: ['event-webhooks'] as const,
@@ -58,15 +59,23 @@ const base = '/api/v1/event-webhooks'
 // The most rows the deliveries route returns in one read.
 export const DELIVERY_READ_LIMIT = 200
 
-export function fetchEventWebhooks() {
-  return request<EventWebhook[]>(base, undefined, 'fetch event webhooks')
+export function fetchEventWebhooks(signal?: AbortSignal) {
+  return request<EventWebhook[]>(
+    base,
+    { signal: readSignal(signal) },
+    'fetch event webhooks',
+  )
 }
 
-export function fetchEventDeliveries(id: string, limit?: number) {
+export function fetchEventDeliveries(
+  id: string,
+  limit?: number,
+  signal?: AbortSignal,
+) {
   const query = limit ? `?limit=${limit}` : ''
   return request<EventWebhookDelivery[]>(
     `${base}/${encodeURIComponent(id)}/deliveries${query}`,
-    undefined,
+    { signal: readSignal(signal) },
     'fetch deliveries',
   )
 }
@@ -87,10 +96,12 @@ export function replayEventDelivery(deliveryId: string) {
   )
 }
 
-export async function fetchEventWebhookTypes(): Promise<string[]> {
+export async function fetchEventWebhookTypes(
+  signal?: AbortSignal,
+): Promise<string[]> {
   const types = await request<unknown>(
     '/api/v1/event-webhook-types',
-    undefined,
+    { signal: readSignal(signal) },
     'fetch event types',
   )
   if (!Array.isArray(types)) throw new Error('fetch event types: bad response')
@@ -100,7 +111,7 @@ export async function fetchEventWebhookTypes(): Promise<string[]> {
 export function useEventWebhookTypes(enabled = true) {
   return useQuery({
     queryKey: [...eventWebhookKeys.all, 'types'] as const,
-    queryFn: fetchEventWebhookTypes,
+    queryFn: ({ signal }) => fetchEventWebhookTypes(signal),
     staleTime: Infinity,
     retry: false,
     enabled,
@@ -111,7 +122,7 @@ export function useEventWebhooks() {
   return useQuery(
     queryOptions({
       queryKey: eventWebhookKeys.list(),
-      queryFn: fetchEventWebhooks,
+      queryFn: ({ signal }) => fetchEventWebhooks(signal),
       refetchInterval: REFETCH_MS,
       retry: false,
     }),
@@ -122,7 +133,7 @@ export function useEventWebhookDeliveries(id: string, enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: eventWebhookKeys.deliveries(id),
-      queryFn: () => fetchEventDeliveries(id),
+      queryFn: ({ signal }) => fetchEventDeliveries(id, undefined, signal),
       refetchInterval: REFETCH_MS,
       enabled,
     }),

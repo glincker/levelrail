@@ -54,6 +54,8 @@ func runPages(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runPagesSettings(prog, rest, stdout, stderr, lookupEnv)
 	case "preset":
 		return runPagesPreset(prog, rest, stdout, stderr, lookupEnv)
+	case "checks":
+		return runPagesChecks(prog, rest, stdout, stderr, lookupEnv)
 	case "broken-links":
 		return runPagesBrokenLinks(prog, rest, stdout, stderr, lookupEnv)
 	case "routes":
@@ -94,6 +96,7 @@ func pagesUsage(prog string) string {
   %[1]s pages domains status <name> <domain> [flags]
   %[1]s pages routes show|test|lint <name> [flags]
   %[1]s pages routes list|add|rm <name> ...
+  %[1]s pages checks <site> [--fail-on warn|fail]          score a published site
   %[1]s pages broken-links <site> [--dir ./dist] [--fix]   redirect broken addresses
   %[1]s pages settings show|set <name> [flags]
   %[1]s pages preset list|show|set <name> [preset|none]   cache and security header presets
@@ -226,7 +229,7 @@ func runPagesShow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("show site %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, site, func() { printPagesSite(stdout, site) })
+	return writeResult(stdout, stderr, of, site, func() { printPagesSite(stdout, site) })
 }
 
 func printPagesSite(out io.Writer, s staticSiteDetail) {
@@ -289,8 +292,7 @@ func runPagesRollback(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	rest := fs.Args()
 	if len(rest) < 1 || len(rest) > 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: pages rollback requires a site name and an optional deploy id\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pages rollback requires a site name and an optional deploy id")
 	}
 	name := rest[0]
 	ctx := context.Background()
@@ -311,7 +313,7 @@ func runPagesRollback(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("roll back site %q to %q: %w", name, version, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"site": name, "rolled_back_to": version, "deploy_id": res.DeployID, "serving": res.Serving}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"site": name, "rolled_back_to": version, "deploy_id": res.DeployID, "serving": res.Serving}, func() {
 		_, _ = fmt.Fprintf(stdout, "site %q rolled back to deploy %s\n", name, version)
 		printPagesServingNote(stdout, res.Serving)
 	})
@@ -344,7 +346,7 @@ func runPagesDomains(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q on site %q: %w", verb, rest[1], rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printPagesDomain(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printPagesDomain(stdout, res) })
 }
 
 func printPagesDomain(out io.Writer, d staticSiteDomain) {

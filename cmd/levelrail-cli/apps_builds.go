@@ -53,10 +53,7 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 	fs.StringVar(&baseDirectory, "base-directory", "", "subdirectory of the repo to build from, for a monorepo")
 	fs.StringVar(&image, "image", "", "prebuilt registry reference to deploy as-is (--build-type image only, no repo/ref build)")
 	fs.Var(stringMapFlag(buildArgs), "build-arg", "Dockerfile build arg as KEY=VALUE, repeatable (--build-type dockerfile only)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps builds trigger <name> --repo URL --ref REF [flags]\n\nBuilds an image from a git source and deploys it to <name>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps builds trigger <name> --repo URL --ref REF [flags]\n\nBuilds an image from a git source and deploys it to <name>.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -122,7 +119,7 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 	if result.WaitingForNode != nil {
 		return reportNodeWait(prog, name, result.ID, *result.WaitingForNode, false, stdout, stderr, of, result)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "build triggered for app %q, deploy attempt %q (check \"apps deploys list %s\" or \"apps deploys logs %s %s\")\n", name, result.ID, name, name, result.ID)
 	})
 }

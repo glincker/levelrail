@@ -25,7 +25,7 @@ func runModelsFitCPU(prog string, stdout, stderr io.Writer, jsonOut bool, of out
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("check cpu model fit: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printCPUFit(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printCPUFit(stdout, rep) })
 }
 
 func printCPUFit(out io.Writer, r apiclient.CPUFitReport) {
@@ -55,10 +55,7 @@ func runModelsCatalog(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models catalog", "print the curated list as JSON to stdout and nothing else", stderr)
 	var node string
 	fs.StringVar(&node, "node", "", "rate the models against this node (default: this host)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models catalog [flags]\n\nLists the curated small models that can run on CPU, with the licence, the memory\nthey need and an estimated speed on this server. Only Apache-2.0 and MIT models are\ncurated. Weights download from Hugging Face to your server only when you deploy one.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models catalog [flags]\n\nLists the curated small models that can run on CPU, with the licence, the memory\nthey need and an estimated speed on this server. Only Apache-2.0 and MIT models are\ncurated. Weights download from Hugging Face to your server only when you deploy one.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -68,7 +65,7 @@ func runModelsCatalog(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read local model catalog: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, cat, func() { printLocalCatalog(stdout, cat) })
+	return writeResult(stdout, stderr, of, cat, func() { printLocalCatalog(stdout, cat) })
 }
 
 func printLocalCatalog(out io.Writer, c apiclient.LocalModelCatalog) {
@@ -87,10 +84,7 @@ func printLocalCatalog(out io.Writer, c apiclient.LocalModelCatalog) {
 
 func runModelsBenchmark(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models benchmark", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models benchmark <name> [flags]\n\nRuns a short fixed prompt set through the running model and reports prompt and\ngeneration speed, time to first token and peak memory. It has a hard time cap, is\nrate limited, and never starts a stopped model (wake it first).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models benchmark <name> [flags]\n\nRuns a short fixed prompt set through the running model and reports prompt and\ngeneration speed, time to first token and peak memory. It has a hard time cap, is\nrate limited, and never starts a stopped model (wake it first).\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models benchmark", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -99,7 +93,7 @@ func runModelsBenchmark(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("benchmark model %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printBenchmark(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printBenchmark(stdout, res) })
 }
 
 func printBenchmark(out io.Writer, r apiclient.ModelBenchmarkResult) {

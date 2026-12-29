@@ -62,7 +62,7 @@ func runAppsCopySettings(prog string, args []string, stdout, stderr io.Writer, l
 			return reportError(stdout, stderr, jsonOut, copySafeError(err))
 		}
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { printAppCopy(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { printAppCopy(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	return appCopyExitCode(res, *yes)

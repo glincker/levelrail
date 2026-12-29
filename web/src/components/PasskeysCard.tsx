@@ -25,13 +25,19 @@ import { SecurityRow } from './account/AccountCardStates'
 import { AddPasskeyDialog } from './passkeys/AddPasskeyDialog'
 import { PasskeyRow } from './passkeys/PasskeyRow'
 
-export function PasskeysRow({ id }: { id: string }) {
+export function PasskeysRow({
+  id,
+  defaultExpanded = false,
+}: {
+  id: string
+  defaultExpanded?: boolean
+}) {
   const { t } = useTranslation('passkeys')
   const { t: ts } = useTranslation('settings')
   const panelId = useId()
   // The security rail deep links here, so arrive with the list already open.
   const [expanded, setExpanded] = useState(
-    () => window.location.hash === `#${id}`,
+    () => defaultExpanded || window.location.hash === `#${id}`,
   )
   const { data: passkeys } = usePasskeys()
   const [addOpen, setAddOpen] = useState(false)

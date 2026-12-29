@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/attention"
 )
 
 // Row mappers copy only display fields: env values, secrets and tokens
@@ -61,7 +62,8 @@ func deployRows(in []apiclient.DeploymentResource) []DeployRow {
 func attentionRows(in []apiclient.AttentionFeedItem) []AttentionRow {
 	out := make([]AttentionRow, 0, len(in))
 	for _, a := range in {
-		out = append(out, AttentionRow{Severity: a.Severity, Kind: a.Kind, Subject: a.Subject, Title: a.Title, Detail: a.Detail})
+		out = append(out, AttentionRow{Severity: a.Severity, Kind: a.Kind, Subject: a.Subject, Title: a.Title, Detail: a.Detail, Action: a.Action, Command: attention.FeedCommand(a),
+			TaskID: a.Params["task_id"], TaskName: a.Params["name"], CanRun: a.Params["can_run"] == "true"})
 	}
 	return out
 }
@@ -78,10 +80,33 @@ func dbRows(in []apiclient.DatabaseResource) []DBRow {
 	return out
 }
 
+func drainPlanView(p apiclient.NodeDrainPlan) DrainPlan {
+	out := DrainPlan{Moves: p.Moves, Stays: p.Stays}
+	for _, it := range p.Items {
+		row := DrainItem{Kind: it.Kind, Name: it.Name, Reason: it.Reason}
+		if it.TargetNode != nil {
+			row.Target = it.TargetNode.Name
+		}
+		out.Items = append(out.Items, row)
+	}
+	return out
+}
+
+func drainView(d apiclient.NodeDrainResource) DrainState {
+	out := DrainState{ID: d.ID, Status: d.Status, Error: d.Error, Done: d.Done()}
+	for _, mv := range d.Moves {
+		out.Moves = append(out.Moves, DrainMove{Kind: mv.Kind, Name: mv.Resource, Status: mv.Status, Error: mv.Error})
+	}
+	for _, b := range d.Blocked {
+		out.Blocked = append(out.Blocked, DrainItem{Kind: b.Kind, Name: b.Name, Reason: b.Reason})
+	}
+	return out
+}
+
 func nodeRows(in []apiclient.NodeResource) []NodeRow {
 	out := make([]NodeRow, 0, len(in))
 	for _, n := range in {
-		row := NodeRow{Name: n.Name, Address: n.Address, Status: n.Status, Schedulable: n.Schedulable, Local: n.IsLocal}
+		row := NodeRow{ID: n.ID, Name: n.Name, Address: n.Address, Status: n.Status, Schedulable: n.Schedulable, Local: n.IsLocal}
 		if n.LastSeenAt != nil {
 			row.LastSeen = *n.LastSeenAt
 		}

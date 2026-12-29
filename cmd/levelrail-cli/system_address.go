@@ -19,6 +19,8 @@ func runSystem(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, systemUsage(prog))
 		return exitOK
+	case "context":
+		return runSystemContext(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mac-readiness":
 		return runSystemMacReadiness(prog, args[1:], stdout, stderr, lookupEnv)
 	case "unraid":
@@ -79,6 +81,7 @@ func systemUsage(prog string) string {
   %[1]s system address [--domain NAME] [flags]   show this server's public IPv4 and IPv6
   %[1]s system address --ipv4 IP [--ipv6 IP]     override the detected addresses
   %[1]s system address --clear                   go back to detection
+  %[1]s system context                            what this token can see: apps, databases, problems, freezes
   %[1]s system mac-readiness                      does a Mac server come back after a power cut
   %[1]s system unraid                             array, parity and shares of the connected Unraid
   %[1]s system truenas                            pools, disks and alerts of the connected TrueNAS
@@ -114,17 +117,13 @@ func runSystemAddress(prog string, args []string, stdout, stderr io.Writer, look
 	fs.StringVar(&ipv4, "ipv4", "", "override the public IPv4 address")
 	fs.StringVar(&ipv6, "ipv6", "", "override the public IPv6 address")
 	fs.BoolVar(&clearOverride, "clear", false, "remove the override and use detection again")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, systemUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, systemUsage(prog)+"\nFlags:\n")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	if clearOverride && (ipv4 != "" || ipv6 != "") {
-		_, _ = fmt.Fprintf(stderr, "%s: --clear cannot be combined with --ipv4 or --ipv6\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--clear cannot be combined with --ipv4 or --ipv6")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -137,7 +136,7 @@ func runSystemAddress(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get server address: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, addr, func() { printServerAddress(stdout, addr) })
+	return writeResult(stdout, stderr, of, addr, func() { printServerAddress(stdout, addr) })
 }
 
 func printServerAddress(out io.Writer, a apiclient.ServerAddress) {

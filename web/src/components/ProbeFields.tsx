@@ -16,6 +16,7 @@ import { presetTiming, probeTimingDefaults } from '../lib/healthCheckDefaults'
 import { useHealthPresets, type HealthPreset } from '../queries/healthPresets'
 import { formatDurationNs } from '../lib/format'
 import { HealthCheckAutoDetect } from './HealthCheckAutoDetect'
+import { ProbeHeaderFields } from './ProbeHeaderFields'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -445,6 +446,12 @@ function AdvancedFields({
                 />
                 <FieldError errors={[errors?.host]} />
               </Field>
+              <ProbeHeaderFields
+                fieldPrefix={fieldPrefix}
+                control={control}
+                register={register}
+                formState={formState}
+              />
             </>
           ) : null}
           <TimingFields

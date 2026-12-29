@@ -34,6 +34,7 @@ import type {
   AppVolume,
 } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
@@ -58,6 +59,16 @@ function invalidateAppDetail(queryClient: QueryClient, name: string) {
   void queryClient.invalidateQueries({ queryKey: appKeys.detail(name) })
 }
 
+// Every list and fleet view, plus the named app's detail reads; other apps'
+// details are left alone. Without a name (new apps) no detail is refetched.
+export function invalidateOneApp(queryClient: QueryClient, name?: string) {
+  return queryClient.invalidateQueries({
+    queryKey: appKeys.all,
+    predicate: ({ queryKey }) =>
+      queryKey[1] !== 'detail' || queryKey[2] === name,
+  })
+}
+
 // Fetches every app from the control plane API. GET /api/v1/apps
 // (internal/api/apps.go's handleListApps) returns a bare array of
 // appListResource (AppDetail plus a batched status summary, see
@@ -67,20 +78,17 @@ function invalidateAppDetail(queryClient: QueryClient, name: string) {
 export async function fetchApps(
   environment = '',
   project = '',
+  signal?: AbortSignal,
 ): Promise<AppListEntry[]> {
   const qs = new URLSearchParams()
   if (environment) qs.set('environment', environment)
   if (project) qs.set('project', project)
-  const res = await fetch(
-    qs.size ? `/api/v1/apps?${qs.toString()}` : '/api/v1/apps',
+  return (
+    (await apiRequest<AppListEntry[] | null>(
+      qs.size ? `/api/v1/apps?${qs.toString()}` : '/api/v1/apps',
+      { fallbackMessage: 'fetch apps failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch apps failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as AppListEntry[] | null) ?? []
 }
 
 // Shared options object between the route loader's
@@ -91,7 +99,7 @@ export function appListQueryOptions() {
   const project = getProjectScope()
   return queryOptions({
     queryKey: appKeys.list(environment, project),
-    queryFn: () => fetchApps(environment, project),
+    queryFn: ({ signal }) => fetchApps(environment, project, signal),
     staleTime: DEDUPE_STALE_MS,
   })
 }
@@ -110,8 +118,13 @@ export function useAppListOptional(enabled = true) {
 // from fetchAppPage above: that returns list-page summary rows, this
 // returns everything the detail route needs to read and, on save,
 // re-send in full (PUT is a full replace, see updateApp below).
-export async function fetchApp(name: string): Promise<AppDetail> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}`)
+export async function fetchApp(
+  name: string,
+  signal?: AbortSignal,
+): Promise<AppDetail> {
+  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}`, {
+    signal: readSignal(signal),
+  })
   if (res.status === 404) {
     throw new ApiError(404, `app not found: ${name}`)
   }
@@ -131,7 +144,7 @@ export async function fetchApp(name: string): Promise<AppDetail> {
 export function appDetailQueryOptions(name: string) {
   return queryOptions({
     queryKey: appKeys.detail(name),
-    queryFn: () => fetchApp(name),
+    queryFn: ({ signal }) => fetchApp(name, signal),
   })
 }
 
@@ -167,18 +180,10 @@ export function useImageWarningToast() {
 export async function updateApp(
   app: Partial<AppDetail> & Pick<AppDetail, 'name'>,
 ): Promise<UpdatedApp> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(app.name)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(app),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `update app failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as UpdatedApp
+  return apiRequest<UpdatedApp>(
+    `/api/v1/apps/${encodeURIComponent(app.name)}`,
+    { method: 'PUT', body: app, fallbackMessage: 'update app failed' },
+  )
 }
 
 // Shared mutation hook for both DomainEditor and EnvEditor: same
@@ -267,18 +272,11 @@ export interface CreateAppRequest {
 // surfaces verbatim so CreateAppDialog can show the real server message
 // on a conflict instead of a generic failure.
 export async function createApp(req: CreateAppRequest): Promise<AppDetail> {
-  const res = await fetch('/api/v1/apps', {
+  return apiRequest<AppDetail>('/api/v1/apps', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'create app failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create app failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
 }
 
 // Mirrors useUpdateApp's cache-write shape: the 201 response already is
@@ -320,18 +318,14 @@ export async function setAppNode(
   name: string,
   nodeId: string,
 ): Promise<AppDetail> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/node`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ node_id: nodeId }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set app node failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
+  return apiRequest<AppDetail>(
+    `/api/v1/apps/${encodeURIComponent(name)}/node`,
+    {
+      method: 'PUT',
+      body: { node_id: nodeId },
+      fallbackMessage: 'set app node failed',
+    },
+  )
 }
 
 export function useSetAppNode() {
@@ -355,18 +349,14 @@ export async function setAppProject(
   name: string,
   projectId: string,
 ): Promise<AppDetail> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/project`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ project_id: projectId }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set app project failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
+  return apiRequest<AppDetail>(
+    `/api/v1/apps/${encodeURIComponent(name)}/project`,
+    {
+      method: 'PUT',
+      body: { project_id: projectId },
+      fallbackMessage: 'set app project failed',
+    },
+  )
 }
 
 export function useSetAppProject() {
@@ -390,24 +380,17 @@ export async function setAppEnvironment(
   environmentId: string,
   confirm = false,
 ): Promise<AppDetail> {
-  const res = await fetch(
+  return apiRequest<AppDetail>(
     `/api/v1/apps/${encodeURIComponent(name)}/environment`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         environment_id: environmentId,
         ...(confirm ? { confirm: true } : {}),
-      }),
+      },
+      fallbackMessage: 'set app environment failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set app environment failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
 }
 
 export function useSetAppEnvironment() {
@@ -448,18 +431,14 @@ export async function setAppStorage(
   name: string,
   storageTargetId: string,
 ): Promise<AppStorageResource> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/storage`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ storage_target_id: storageTargetId }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set app storage failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppStorageResource
+  return apiRequest<AppStorageResource>(
+    `/api/v1/apps/${encodeURIComponent(name)}/storage`,
+    {
+      method: 'PUT',
+      body: { storage_target_id: storageTargetId },
+      fallbackMessage: 'set app storage failed',
+    },
+  )
 }
 
 export function useSetAppStorage() {
@@ -540,21 +519,10 @@ export async function setLogDrain(
   name: string,
   drain: Partial<LogDrainInput>,
 ): Promise<LogDrainResource> {
-  const res = await fetch(
+  return apiRequest<LogDrainResource>(
     `/api/v1/apps/${encodeURIComponent(name)}/log-drain?keep_unset=true`,
-    {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(drain),
-    },
+    { method: 'PUT', body: drain, fallbackMessage: 'set log drain failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set log drain failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as LogDrainResource
 }
 
 export function useSetLogDrain() {
@@ -641,22 +609,18 @@ export async function setAppDatabase(
   name: string,
   req: { databaseName: string; envVar?: string; field?: string },
 ): Promise<AppDatabaseResource> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/database`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      database_name: req.databaseName,
-      env_var: req.envVar,
-      field: req.field,
-    }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set app database failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDatabaseResource
+  return apiRequest<AppDatabaseResource>(
+    `/api/v1/apps/${encodeURIComponent(name)}/database`,
+    {
+      method: 'PUT',
+      body: {
+        database_name: req.databaseName,
+        env_var: req.envVar,
+        field: req.field,
+      },
+      fallbackMessage: 'set app database failed',
+    },
+  )
 }
 
 export function useSetAppDatabase() {
@@ -732,17 +696,10 @@ export async function restartApp(
   name: string,
   signal?: AbortSignal,
 ): Promise<AppDetail> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/restart`, {
-    method: 'POST',
-    signal,
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `restart app failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
+  return apiRequest<AppDetail>(
+    `/api/v1/apps/${encodeURIComponent(name)}/restart`,
+    { method: 'POST', signal, fallbackMessage: 'restart app failed' },
+  )
 }
 
 export function useRestartApp() {
@@ -763,29 +720,17 @@ export function useRestartApp() {
 // this request, is what actually stops or starts containers. No request
 // body.
 async function stopApp(name: string): Promise<AppDetail> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/stop`, {
-    method: 'POST',
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `stop app failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
+  return apiRequest<AppDetail>(
+    `/api/v1/apps/${encodeURIComponent(name)}/stop`,
+    { method: 'POST', fallbackMessage: 'stop app failed' },
+  )
 }
 
 async function startApp(name: string): Promise<AppDetail> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/start`, {
-    method: 'POST',
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `start app failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
+  return apiRequest<AppDetail>(
+    `/api/v1/apps/${encodeURIComponent(name)}/start`,
+    { method: 'POST', fallbackMessage: 'start app failed' },
+  )
 }
 
 // Flips suspended in the cached detail at once and returns a rollback
@@ -900,23 +845,20 @@ export interface ClonePreview {
   source_domains: string[]
 }
 
-export async function fetchClonePreview(name: string): Promise<ClonePreview> {
-  const res = await fetch(
+export async function fetchClonePreview(
+  name: string,
+  signal?: AbortSignal,
+): Promise<ClonePreview> {
+  return apiRequest<ClonePreview>(
     `/api/v1/apps/${encodeURIComponent(name)}/clone/preview`,
+    { fallbackMessage: 'clone preview failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `clone preview failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ClonePreview
 }
 
 export function useClonePreview(name: string, enabled: boolean) {
   return useQuery({
     queryKey: [...appKeys.detail(name), 'clone-preview'] as const,
-    queryFn: () => fetchClonePreview(name),
+    queryFn: ({ signal }) => fetchClonePreview(name, signal),
     enabled,
     retry: false,
   })

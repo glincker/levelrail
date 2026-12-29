@@ -2,7 +2,7 @@
 // (internal/api/loadbalancer_list.go): the cross-app load balancer overview.
 
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { LoadBalancerAlgorithm } from './appLoadBalancer'
 import { topicPollMs } from '../lib/pollTier'
 
@@ -43,24 +43,21 @@ export const loadBalancerListKeys = {
 
 export async function fetchLoadBalancers(
   params: LoadBalancerListParams,
+  signal?: AbortSignal,
 ): Promise<LoadBalancerList> {
   const q = new URLSearchParams({ limit: String(OVERVIEW_PAGE_LIMIT) })
   if (params.search) q.set('q', params.search)
   if (params.state) q.set('state', params.state)
-  const res = await fetch(`/api/v1/loadbalancers?${q.toString()}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch load balancers failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as LoadBalancerList
+  return apiRequest<LoadBalancerList>(`/api/v1/loadbalancers?${q.toString()}`, {
+    fallbackMessage: 'fetch load balancers failed',
+    signal,
+  })
 }
 
 export function loadBalancerListQueryOptions(params: LoadBalancerListParams) {
   return queryOptions({
     queryKey: loadBalancerListKeys.list(params),
-    queryFn: () => fetchLoadBalancers(params),
+    queryFn: ({ signal }) => fetchLoadBalancers(params, signal),
     refetchInterval: () => topicPollMs('steady', 'loadbalancers'),
     placeholderData: keepPreviousData,
   })

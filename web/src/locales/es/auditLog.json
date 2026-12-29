@@ -116,6 +116,16 @@
     "outside_other": "Este rango está íntegro, pero la cadena completa tiene {{count}} problemas fuera de él. Verifica sin rango."
   },
   "agentActivity": {
+    "report": {
+      "title": "Por agente, últimos {{days}} días",
+      "agent": "Agente",
+      "changes": "Cambios",
+      "held": "Retenidos",
+      "refused": "Rechazados",
+      "failed": "Fallidos",
+      "undone": "Deshechos",
+      "truncated": "La actividad anterior no se cuenta."
+    },
     "toggle": "Actividad de agentes",
     "label": "Acciones de agentes, tokens e IA",
     "summary": "{{method}} {{path}}",

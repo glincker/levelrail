@@ -103,7 +103,7 @@ func runBucketDir(c cliCall, download bool, o bucketDirOptions, stdin io.Reader)
 func (b *bucketDir) report(c cliCall, firstErr error) int {
 	code := b.finish(io.Discard, c.stderr, c.of, firstErr)
 	doc := bucketDirResult{Bucket: b.o.bucket, Prefix: b.remote, Warnings: b.warnings, cpDirResult: b.res}
-	written := writeScheduledTaskResult(c.stdout, c.stderr, c.of, doc, func() {
+	written := writeResult(c.stdout, c.stderr, c.of, doc, func() {
 		if !b.res.DryRun {
 			_, _ = fmt.Fprintf(c.stdout, "copied %d files (%d bytes)\n", len(b.res.Copied), b.res.Bytes)
 		}

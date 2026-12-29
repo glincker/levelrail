@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -51,7 +52,7 @@ func (db *DB) EnvironmentRefsOfApps(ctx context.Context, names []string) (map[st
 	if err != nil {
 		return nil, fmt.Errorf("store: encode app names: %w", err)
 	}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT s.name, e.id, e.name, e.kind, e.scope, e.project_id, e.protected
 		FROM desired_services s JOIN environments e ON e.id = s.environment_id
 		WHERE s.name IN (SELECT value FROM json_each(?))`, string(raw))
@@ -199,4 +200,134 @@ func (db *DB) LatestBackupDrillsForDatabases(ctx context.Context, names []string
 		out[d.DatabaseName] = d
 	}
 	return out, nil
+}
+
+var allGitSourcesSQL = strings.Replace(selectGitSource, "WHERE service_name = ?", "", 1)
+
+// ListFullGitSources is GetGitSource for every connected source, in two queries.
+func (db *DB) ListFullGitSources(ctx context.Context) ([]GitSource, error) {
+	rows, err := db.reader().QueryContext(ctx, allGitSourcesSQL)
+	if err != nil {
+		return nil, fmt.Errorf("store: list full git sources: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []GitSource
+	at := map[string]int{}
+	for rows.Next() {
+		g, err := scanGitSource(rows.Scan)
+		if err != nil {
+			return nil, fmt.Errorf("store: list full git sources: scan: %w", err)
+		}
+		at[g.ServiceName] = len(out)
+		out = append(out, *g)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: list full git sources: %w", err)
+	}
+	inputs, err := db.reader().QueryContext(ctx, `SELECT service_name, args, secrets FROM git_source_build_inputs`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list build inputs: %w", err)
+	}
+	defer func() { _ = inputs.Close() }()
+	for inputs.Next() {
+		var name, args, secrets string
+		if err := inputs.Scan(&name, &args, &secrets); err != nil {
+			return nil, fmt.Errorf("store: list build inputs: scan: %w", err)
+		}
+		i, ok := at[name]
+		if !ok {
+			continue
+		}
+		if err := json.Unmarshal([]byte(args), &out[i].BuildArgs); err != nil {
+			return nil, fmt.Errorf("store: build inputs of %q: decode args: %w", name, err)
+		}
+		if err := json.Unmarshal([]byte(secrets), &out[i].BuildSecrets); err != nil {
+			return nil, fmt.Errorf("store: build inputs of %q: decode secrets: %w", name, err)
+		}
+	}
+	return out, inputs.Err()
+}
+
+// ListAppScheduleHistoryForServices is ListAppScheduleHistory for many services in one query.
+func (db *DB) ListAppScheduleHistoryForServices(ctx context.Context, names []string, limit int) (map[string][]AppScheduleHistoryEntry, error) {
+	out := make(map[string][]AppScheduleHistoryEntry, len(names))
+	if len(names) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode service names: %w", err)
+	}
+	rows, err := db.reader().QueryContext(ctx, `
+		SELECT id, service_name, scheduled_for, fired_at, status, reason, created_at FROM (
+			SELECT *, ROW_NUMBER() OVER (PARTITION BY service_name ORDER BY fired_at DESC, id DESC) AS rn
+			FROM app_schedule_history WHERE service_name IN (SELECT value FROM json_each(?))
+		) WHERE rn <= ? ORDER BY service_name, rn
+	`, string(raw), limit)
+	if err != nil {
+		return nil, fmt.Errorf("store: list app schedule history for services: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var e AppScheduleHistoryEntry
+		var scheduledFor, firedAt, createdAt string
+		if err := rows.Scan(&e.ID, &e.ServiceName, &scheduledFor, &firedAt, &e.Status, &e.Reason, &createdAt); err != nil {
+			return nil, fmt.Errorf("store: scan app schedule history: %w", err)
+		}
+		if e.ScheduledFor, err = time.Parse(time.RFC3339Nano, scheduledFor); err != nil {
+			return nil, fmt.Errorf("parse scheduled_for: %w", err)
+		}
+		if e.FiredAt, err = time.Parse(time.RFC3339Nano, firedAt); err != nil {
+			return nil, fmt.Errorf("parse fired_at: %w", err)
+		}
+		if e.CreatedAt, err = time.Parse(time.RFC3339Nano, createdAt); err != nil {
+			return nil, fmt.Errorf("parse created_at: %w", err)
+		}
+		out[e.ServiceName] = append(out[e.ServiceName], e)
+	}
+	return out, rows.Err()
+}
+
+// DatabaseProvisionLog is a database's newest provisioning attempt and its events in order.
+type DatabaseProvisionLog struct {
+	AttemptID string
+	Events    []DatabaseProvisionEvent
+}
+
+// LatestDatabaseProvisionAttempts is LatestDatabaseProvisionAttempt for many databases in one query.
+func (db *DB) LatestDatabaseProvisionAttempts(ctx context.Context, names []string) (map[string]DatabaseProvisionLog, error) {
+	out := make(map[string]DatabaseProvisionLog, len(names))
+	if len(names) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode database names: %w", err)
+	}
+	rows, err := db.reader().QueryContext(ctx, `
+		SELECT e.id, e.database_name, e.attempt_id, e.step, e.status, e.detail, e.current, e.total, e.at
+		FROM database_provision_events e
+		WHERE e.attempt_id IN (
+			SELECT x.attempt_id FROM database_provision_events x WHERE x.id IN (
+				SELECT MAX(id) FROM database_provision_events
+				WHERE database_name IN (SELECT value FROM json_each(?)) GROUP BY database_name))
+		ORDER BY e.id
+	`, string(raw))
+	if err != nil {
+		return nil, fmt.Errorf("store: latest provision attempts: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var e DatabaseProvisionEvent
+		var at string
+		if err := rows.Scan(&e.ID, &e.Database, &e.AttemptID, &e.Step, &e.Status, &e.Detail, &e.Current, &e.Total, &at); err != nil {
+			return nil, fmt.Errorf("store: scan provision event: %w", err)
+		}
+		e.At, _ = time.Parse(time.RFC3339Nano, at)
+		l := out[e.Database]
+		l.AttemptID = e.AttemptID
+		l.Events = append(l.Events, e)
+		out[e.Database] = l
+	}
+	return out, rows.Err()
 }

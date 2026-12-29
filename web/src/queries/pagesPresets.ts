@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { staticSitesKeys } from './staticSites'
+import { readSignal } from '../lib/apiRequest'
 
 export interface PagesPreset {
   id: string
@@ -36,9 +37,9 @@ export function usePagesPresets() {
   return useQuery(
     queryOptions({
       queryKey: [...staticSitesKeys.all, 'presets'] as const,
-      queryFn: async (): Promise<PagesPreset[]> => {
+      queryFn: async ({ signal }): Promise<PagesPreset[]> => {
         const body = await readJson<{ presets: PagesPreset[] }>(
-          await fetch('/api/v1/pages/presets'),
+          await fetch('/api/v1/pages/presets', { signal: readSignal(signal) }),
           'presets',
         )
         return body.presets
@@ -53,10 +54,11 @@ export function useSitePreset(name: string) {
   return useQuery(
     queryOptions({
       queryKey: choiceKey(name),
-      queryFn: async (): Promise<PresetChoice> =>
+      queryFn: async ({ signal }): Promise<PresetChoice> =>
         readJson<PresetChoice>(
           await fetch(
             `/api/v1/static-sites/${encodeURIComponent(name)}/preset`,
+            { signal: readSignal(signal) },
           ),
           'preset',
         ),

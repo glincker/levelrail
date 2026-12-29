@@ -113,7 +113,42 @@ func (c *Client) DownloadAccountExport(ctx context.Context, id string) ([]byte, 
 	return c.downloadRaw(ctx, "/api/v1/auth/export/"+PathEscape(id)+"/download")
 }
 
-// UnlinkProvider calls DELETE /api/v1/auth/link/{provider}.
-func (c *Client) UnlinkProvider(ctx context.Context, provider string) error {
-	return c.del(ctx, "/api/v1/auth/link/"+PathEscape(provider))
+// LinkedAccount mirrors internal/api's linkedAccount.
+type LinkedAccount struct {
+	Provider        string    `json:"provider"`
+	Kind            string    `json:"kind,omitempty"`
+	DisplayName     string    `json:"display_name,omitempty"`
+	AccountLabel    string    `json:"account_label,omitempty"`
+	LinkedAt        time.Time `json:"linked_at"`
+	ProviderEnabled bool      `json:"provider_enabled"`
+	CanUnlink       bool      `json:"can_unlink"`
+	BlockedReason   string    `json:"blocked_reason,omitempty"`
+}
+
+// LinkableProvider mirrors internal/api's linkableProvider.
+type LinkableProvider struct {
+	Provider    string `json:"provider"`
+	Kind        string `json:"kind,omitempty"`
+	DisplayName string `json:"display_name,omitempty"`
+}
+
+// LinkedAccounts mirrors internal/api's linkedAccountsResponse.
+type LinkedAccounts struct {
+	Linked    []LinkedAccount    `json:"linked"`
+	Available []LinkableProvider `json:"available"`
+	Proof     string             `json:"proof"`
+}
+
+// ListLinkedAccounts calls GET /api/v1/auth/linked-accounts.
+func (c *Client) ListLinkedAccounts(ctx context.Context) (LinkedAccounts, error) {
+	return getJSON[LinkedAccounts](ctx, c, "/api/v1/auth/linked-accounts")
+}
+
+// UnlinkProvider calls DELETE /api/v1/auth/link/{provider} with an inline password proof.
+func (c *Client) UnlinkProvider(ctx context.Context, provider, password, code string) error {
+	proof := struct {
+		Password string `json:"password,omitempty"`
+		Code     string `json:"code,omitempty"`
+	}{password, code}
+	return c.do(ctx, http.MethodDelete, "/api/v1/auth/link/"+PathEscape(provider), proof, nil)
 }

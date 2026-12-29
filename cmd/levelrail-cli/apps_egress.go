@@ -56,10 +56,7 @@ Run "%[1]s apps egress <subcommand> -h" for a subcommand's own flags.
 
 func runAppsEgressGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps egress get", "print the current policy as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps egress get <name> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps egress get <name> [flags]\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps egress get", "app name"}, lookupEnv)
 	if !ok {
@@ -71,17 +68,14 @@ func runAppsEgressGet(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get egress policy for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppEgressPolicyHuman(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printAppEgressPolicyHuman(stdout, result) })
 }
 
 func runAppsEgressSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps egress set", "print the resulting policy as JSON to stdout and nothing else", stderr)
 	var allow egressAllowFlag
 	fs.Var(&allow, "allow", "a \"host:port\" this app may reach, repeatable (at least one required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps egress set <name> --allow host:port [--allow host:port ...] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps egress set <name> --allow host:port [--allow host:port ...] [flags]\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -104,15 +98,12 @@ func runAppsEgressSet(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set egress policy for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppEgressPolicyHuman(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printAppEgressPolicyHuman(stdout, result) })
 }
 
 func runAppsEgressClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps egress clear", "print {\"cleared\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps egress clear <name> [flags]\n\nOpts <name> back out to unrestricted egress, tearing down its egress\nsidecar on the next reconcile pass.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps egress clear <name> [flags]\n\nOpts <name> back out to unrestricted egress, tearing down its egress\nsidecar on the next reconcile pass.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps egress clear", "app name"}, lookupEnv)
 	if !ok {
@@ -123,7 +114,7 @@ func runAppsEgressClear(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear egress policy for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "egress policy cleared for app %q (unrestricted egress)\n", name)
 	})
 }

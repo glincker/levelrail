@@ -1525,6 +1525,8 @@
     "tagOption": "#{{tag}}"
   },
   "bulk": {
+    "addTag": "Add tag",
+    "removeTag": "Remove tag",
     "region": "Bulk actions",
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected",
@@ -1788,6 +1790,10 @@
       "upgrade_running": "A version upgrade is running.",
       "backup_running": "A backup is running."
     }
+  },
+  "pitrUnavailable": {
+    "button": "Restore",
+    "reason": "Restore is unavailable: this database runs on another node, and point-in-time restore only works on the control plane's own node. Restore an ordinary backup, or move the database to the control plane node."
   },
   "pitrDisable": {
     "title": "Turn off point-in-time restore for {{name}}?",

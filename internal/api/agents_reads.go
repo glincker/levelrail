@@ -107,6 +107,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/imports/platform/databases/{name}",
 	"GET /api/v1/incidents",
 	"GET /api/v1/incidents/{id}",
+	"GET /api/v1/incidents/{id}/case",
 	"GET /api/v1/incidents/{id}/postmortem",
 	"GET /api/v1/incidents/{id}/timeline",
 	// The forwarding rows name the server's private network address.
@@ -352,6 +353,8 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/previews",
 	"GET /api/v1/saved-views",
 	"GET /api/v1/scheduled-maintenance",
+	// The handler leaves out problems and incidents for agents without production reach.
+	"GET /api/v1/server-context",
 	"GET /api/v1/schedules",
 	"GET /api/v1/settings/previews/domain/status",
 	"GET /api/v1/sleep/overview",
@@ -438,6 +441,11 @@ func (rt *Router) agentMayReachDatabase(r *http.Request, ability, name string) b
 	if err == nil {
 		req := newAgentRequest(r, ability)
 		req.ResourceKind, req.ResourceName = "database", name
+		// The gates read the kind from the pattern, and the route's own gate already applied any task pass.
+		if routeTarget(req.Pattern) != "database" {
+			req.Pattern = req.Method + " /api/v1/databases/{name}"
+		}
+		req.PassChecked = true
 		reason, err = rt.agentAccessRefusal(r.Context(), rec, req)
 	}
 	if err != nil {

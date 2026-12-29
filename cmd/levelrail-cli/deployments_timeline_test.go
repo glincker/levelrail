@@ -98,3 +98,18 @@ func TestRun_DeploymentsTimeline_NeedsID(t *testing.T) {
 		t.Fatalf("exit = %d, want usage", got)
 	}
 }
+
+func TestRun_AppsDeploysTimeline_OneDeployPrintsTimeSplit(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"deploy_id":"dep_1","app":"web","verdict":"succeeded","events":[],"time_split":{"total_ms":50000,"work_ms":12000,"wait_ms":30000,"other_ms":8000,"largest_wait":{"kind":"readiness","ms":30000}}}`))
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "deploys", "timeline", "dep_1", "--api-url", srv.URL})
+	for _, want := range []string{"12s working", "30s waiting", "largest wait: readiness (30s)", "apps deploys probes web dep_1"} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("stdout missing %q:\n%s", want, stdout)
+		}
+	}
+}

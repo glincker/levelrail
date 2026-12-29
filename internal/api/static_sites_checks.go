@@ -8,11 +8,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/staticroutes"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -57,11 +57,11 @@ type staticSiteChecksResponse struct {
 }
 
 var (
-	titleTagRe  = regexp.MustCompile(`(?is)<title[^>]*>\s*\S`)
-	metaDescRe  = regexp.MustCompile(`(?is)<meta[^>]+name\s*=\s*["']description["'][^>]*>`)
-	metaViewRe  = regexp.MustCompile(`(?is)<meta[^>]+name\s*=\s*["']viewport["'][^>]*>`)
-	linkAttrRe  = regexp.MustCompile(`(?is)\b(?:href|src)\s*=\s*["']([^"']+)["']`)
-	rasterImgRe = regexp.MustCompile(`(?i)\.(png|jpe?g|bmp|tiff?|gif)$`)
+	titleTagRe  = lazyre.New(`(?is)<title[^>]*>\s*\S`)
+	metaDescRe  = lazyre.New(`(?is)<meta[^>]+name\s*=\s*["']description["'][^>]*>`)
+	metaViewRe  = lazyre.New(`(?is)<meta[^>]+name\s*=\s*["']viewport["'][^>]*>`)
+	linkAttrRe  = lazyre.New(`(?is)\b(?:href|src)\s*=\s*["']([^"']+)["']`)
+	rasterImgRe = lazyre.New(`(?i)\.(png|jpe?g|bmp|tiff?|gif)$`)
 )
 
 // handleStaticSiteChecks handles GET /api/v1/static-sites/{name}/checks: a pure

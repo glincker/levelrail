@@ -31,6 +31,7 @@ type migrateUndoFlags struct {
 	journal, targetToken, targetAPIURL, targetProfile string
 	dryRun, yes, force, includeData                   bool
 	forceApps                                         ackList
+	confirmCount                                      int
 }
 
 // runMigrateUndo removes only what the journal records this run created, newest first, through the
@@ -45,6 +46,7 @@ func runMigrateUndo(prog, source string, args []string, stdin io.Reader, stdout,
 	fs.BoolVar(&f.force, "force", false, "also remove apps deployed since the run (never an app whose fingerprint does not match)")
 	fs.Var(&f.forceApps, "force-app", "remove this one app even though its fingerprint is missing or does not match (repeatable)")
 	fs.BoolVar(&f.includeData, "include-data", false, "also remove apps holding volume data, with their volumes, after a typed confirmation")
+	fs.IntVar(&f.confirmCount, "confirm-count", 0, "with --include-data: the number of apps with data to delete, instead of typing it")
 	fs.StringVar(&f.targetToken, "target-token", "", "Levelrail API token (overrides "+apiTokenEnvHelp+" and the credentials file)")
 	fs.StringVar(&f.targetAPIURL, "target-api-url", "", "Levelrail control plane base URL (overrides "+apiURLEnvHelp+" and the credentials file)")
 	fs.StringVar(&f.targetProfile, "target-profile", "", "named credentials profile for the target Levelrail instance")
@@ -89,7 +91,10 @@ func runMigrateUndo(prog, source string, args []string, stdin io.Reader, stdout,
 	if removes == 0 {
 		return exitOK
 	}
-	if dataRemoves > 0 && !confirmDataCount(stdin, stderr, dataRemoves) {
+	if dataRemoves > 0 && f.confirmCount == 0 && inputDisabled(stdin) {
+		return reportError(stdout, stderr, false, newValidationError("deleting volume data needs confirmation but input is disabled: pass --confirm-count %d", dataRemoves))
+	}
+	if dataRemoves > 0 && f.confirmCount != dataRemoves && (f.confirmCount != 0 || !confirmDataCount(stdin, stderr, dataRemoves)) {
 		return reportError(stdout, stderr, false, newValidationError("%s", "the typed count did not match, nothing was removed"))
 	}
 	return executeUndo(ctx, client, f, j, plan, stdout, stderr)
@@ -243,6 +248,7 @@ Flags:
                             does not match (repeatable, must be an app the run created)
   --include-data            also remove apps holding volume data, with their volumes,
                             after you type the number of such apps to confirm
+  --confirm-count int       that number, instead of typing it (needed when input is not a terminal)
   --target-token string     Levelrail API token (default: %[3]s env var, then the credentials file)
   --target-api-url string   Levelrail control plane base URL (default: %[4]s env var, then the credentials file)
   --target-profile string   named credentials profile for the target Levelrail instance

@@ -1,4 +1,6 @@
 {
+  "bulkSchedule": "Schedule maintenance",
+  "bulkOverlap": "These servers will be down at the same time. Apps may have fewer places to move to.",
   "title": "Maintenance",
   "description": "Windows that cordon this node, mute its alerts and can drain it first.",
   "maxDays_one": "A window may last up to {{count}} day.",

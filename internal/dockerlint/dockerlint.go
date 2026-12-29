@@ -3,7 +3,9 @@
 package dockerlint
 
 import (
+	"path"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -14,6 +16,9 @@ const (
 	RuleMultiStage  = "single-stage-build"
 	RuleDockerignor = "no-dockerignore"
 	RuleFloatingTag = "floating-base-tag"
+	RuleNpmInstall  = "npm-install"
+	RuleNpmLockfile = "install-before-lockfile"
+	RuleReleaseAge  = "no-minimum-release-age"
 
 	SeverityWarn = "warn"
 	SeverityInfo = "info"
@@ -103,8 +108,12 @@ func isRoot(user string) bool {
 }
 
 // Lint inspects dockerfile. hasDockerignore says whether the build context ships a .dockerignore.
-func Lint(dockerfile string, hasDockerignore bool) Result {
+func Lint(dockerfile string, hasDockerignore bool, opts ...Options) Result {
 	ins := parse(dockerfile)
+	minAge := 0
+	for _, o := range opts {
+		minAge = o.MinReleaseAgeDays
+	}
 	res := Result{Findings: []Finding{}, FixedDockerfile: dockerfile}
 
 	var froms []int
@@ -126,6 +135,8 @@ func Lint(dockerfile string, hasDockerignore bool) Result {
 	if len(froms) == 0 {
 		return res
 	}
+	res.Findings = append(res.Findings, npmFindings(ins)...)
+	res.Findings = append(res.Findings, releaseAgeFindings(ins, minAge)...)
 
 	final := ins[froms[len(froms)-1]:]
 	user, hasHealth, lastEntry := "", false, -1
@@ -166,6 +177,103 @@ func Lint(dockerfile string, hasDockerignore bool) Result {
 		res.DockerignoreHint = dockerignoreSuggestion
 	}
 	return res
+}
+
+var (
+	npmInstallCmd = regexp.MustCompile(`\bnpm(\s+)(install|i)(\s|$|[;&|"\]])`)
+	shellSplit    = regexp.MustCompile(`&&|\|\||;|\|`)
+	lockfiles     = []string{"package-lock.json", "npm-shrinkwrap.json"}
+)
+
+// installsFromManifest reports an npm install of the whole project, the form npm ci replaces.
+func installsFromManifest(run string) bool {
+	clean := strings.NewReplacer("[", " ", "]", " ", `"`, " ", ",", " ").Replace(run)
+	for _, seg := range shellSplit.Split(clean, -1) {
+		f := strings.Fields(seg)
+		for len(f) > 0 && (strings.HasPrefix(f[0], "--") || strings.Contains(f[0], "=")) {
+			f = f[1:]
+		}
+		if len(f) < 2 || f[0] != "npm" || (f[1] != "install" && f[1] != "i") {
+			continue
+		}
+		if wholeProject(f[2:]) {
+			return true
+		}
+	}
+	return false
+}
+
+// wholeProject is false for global installs and for installs naming a package.
+func wholeProject(args []string) bool {
+	for i := 0; i < len(args); i++ {
+		switch a := args[i]; {
+		case a == "-g" || a == "--global" || a == "--location=global":
+			return false
+		case a == "--prefix" || a == "--registry" || a == "--cache":
+			i++
+		case strings.HasPrefix(a, "-") || strings.Contains(a, ">"):
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// copiesLockfile errs on the side of true: a whole directory may hold the lockfile.
+func copiesLockfile(args string) bool {
+	clean := strings.NewReplacer("[", " ", "]", " ", `"`, " ", ",", " ").Replace(args)
+	var f []string
+	for _, a := range strings.Fields(clean) {
+		if !strings.HasPrefix(a, "--") {
+			f = append(f, a)
+		}
+	}
+	if len(f) < 2 {
+		return false
+	}
+	for _, src := range f[:len(f)-1] {
+		if src == "." || strings.HasSuffix(src, "/") {
+			return true
+		}
+		base := path.Base(src)
+		if slices.ContainsFunc(lockfiles, func(name string) bool {
+			ok, err := path.Match(base, name)
+			return err == nil && ok
+		}) {
+			return true
+		}
+	}
+	return false
+}
+
+func npmFindings(ins []instruction) []Finding {
+	var out []Finding
+	stages := map[string]bool{}
+	stage, hasLock := "", false
+	for _, in := range ins {
+		switch in.op {
+		case "FROM":
+			ref, name := baseRef(in.args)
+			hasLock, stage = stages[strings.ToLower(ref)], name
+		case "COPY", "ADD":
+			hasLock = hasLock || copiesLockfile(in.args)
+		case "RUN":
+			if !installsFromManifest(in.args) {
+				continue
+			}
+			fixed := npmInstallCmd.ReplaceAllString(in.args, "npm${1}ci${3}")
+			out = append(out, Finding{Rule: RuleNpmInstall, Severity: SeverityInfo, Line: in.line,
+				Message: "npm install can change the dependency versions during a build. npm ci installs exactly what the lockfile says. Replace with: RUN " + fixed})
+			if !hasLock && !slices.ContainsFunc(lockfiles, func(n string) bool { return strings.Contains(in.args, n) }) {
+				out = append(out, Finding{Rule: RuleNpmLockfile, Severity: SeverityWarn, Line: in.line,
+					Message: "Dependencies are installed before any lockfile is copied, so versions are resolved fresh on every build. Add this line first: COPY package.json package-lock.json ./"})
+			}
+		}
+		if stage != "" {
+			stages[stage] = hasLock
+		}
+	}
+	return out
 }
 
 func insertUser(src string, beforeLine int) string {

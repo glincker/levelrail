@@ -44,10 +44,7 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 	dynamicDir := fs.String("dynamic-dir", "", "host directory the managed nginx files are written to")
 	asJSON := fs.Bool("json", false, "print the report as JSON")
 	fs.Var(apps, "app", "app for a host name, upstream or address, as NAME=APP (repeatable)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s proxy import nginx|caddy <file or dir> [--out dir] [--app NAME=APP] [--strict]\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s proxy import nginx|caddy <file or dir> [--out dir] [--app NAME=APP] [--strict]\n", prog))
 	usage := fs.Usage
 	if len(args) == 0 {
 		usage()

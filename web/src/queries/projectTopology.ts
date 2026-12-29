@@ -6,6 +6,7 @@ import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import type { ProjectTopologyGraph } from '../types/projectTopology'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const projectTopologyKeys = {
   all: ['project-topology'] as const,
@@ -15,9 +16,11 @@ export const projectTopologyKeys = {
 
 export async function fetchProjectTopology(
   projectId: string,
+  signal?: AbortSignal,
 ): Promise<ProjectTopologyGraph> {
   const res = await fetch(
     `/api/v1/projects/${encodeURIComponent(projectId)}/topology`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 404) {
     throw new ApiError(404, `project not found: ${projectId}`)
@@ -37,7 +40,7 @@ export async function fetchProjectTopology(
 export function projectTopologyQueryOptions(projectId: string) {
   return queryOptions({
     queryKey: projectTopologyKeys.detail(projectId),
-    queryFn: () => fetchProjectTopology(projectId),
+    queryFn: ({ signal }) => fetchProjectTopology(projectId, signal),
   })
 }
 

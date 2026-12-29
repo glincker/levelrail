@@ -13,6 +13,7 @@ import type {
   SetupGuideStepId,
 } from '../lib/setupGuide'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const setupGuideKey = ['setup-guide'] as const
 
@@ -28,14 +29,19 @@ async function readGuide(res: Response, what: string): Promise<SetupGuide> {
   return (await res.json()) as SetupGuide
 }
 
-export async function fetchSetupGuide(): Promise<SetupGuide> {
-  return readGuide(await fetch('/api/v1/setup/guide'), 'fetch setup guide')
+export async function fetchSetupGuide(
+  signal?: AbortSignal,
+): Promise<SetupGuide> {
+  return readGuide(
+    await fetch('/api/v1/setup/guide', { signal: readSignal(signal) }),
+    'fetch setup guide',
+  )
 }
 
 export function setupGuideQueryOptions(staleTime = 30_000) {
   return queryOptions({
     queryKey: setupGuideKey,
-    queryFn: fetchSetupGuide,
+    queryFn: ({ signal }) => fetchSetupGuide(signal),
     staleTime,
   })
 }

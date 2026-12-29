@@ -62,6 +62,8 @@ interface Draft {
   inputs: RuleInputs
 }
 
+const HISTORY_DAYS = Number(import.meta.env.VITE_POLICY_HISTORY_DAYS) || 30
+
 function formFromRules(rules: PolicyRules) {
   const modes: Modes = {}
   for (const rid of POLICY_RULE_IDS) {
@@ -191,7 +193,7 @@ function DeployPoliciesPage() {
   function onDryRun() {
     const rules = build()
     if (!rules) return
-    check.mutate({ scope, scope_id: id, rules })
+    check.mutate({ scope, scope_id: id, rules, history_days: HISTORY_DAYS })
   }
 
   return (

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { DeployBisect } from '../types/deployBisect'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface BisectMarks {
   good: string[]
@@ -23,17 +23,11 @@ export function useDeployBisect(appName: string, marks: BisectMarks) {
     queryKey: [...appKeys.detail(appName), 'deploy-bisect', search],
     enabled: marks.good.length > 0 && marks.bad.length > 0,
     retry: false,
-    queryFn: async () => {
-      const res = await fetch(
+    queryFn: async ({ signal }) => {
+      return apiRequest<DeployBisect>(
         `/api/v1/apps/${encodeURIComponent(appName)}/deploys/bisect?${search}`,
+        { fallbackMessage: 'bisect failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `bisect failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DeployBisect
     },
   })
 }

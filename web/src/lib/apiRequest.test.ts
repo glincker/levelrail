@@ -20,7 +20,7 @@ describe('apiRequest', () => {
       method: undefined,
       headers: undefined,
       body: undefined,
-      signal: undefined,
+      signal: expect.any(AbortSignal) as AbortSignal,
     })
   })
 
@@ -37,6 +37,21 @@ describe('apiRequest', () => {
       body: '{"a":1}',
       signal: undefined,
     })
+  })
+
+  it('cancels a read with the caller signal but never adds one to a write', async () => {
+    const fn = mockFetch(Response.json({}))
+    const stop = new AbortController()
+    await apiRequest('/x', { signal: stop.signal, fallbackMessage: 'f' })
+    const passed = (fn.mock.calls[0]?.[1] as RequestInit).signal
+    stop.abort()
+    expect(passed?.aborted).toBe(true)
+    mockFetch(Response.json({}))
+    await apiRequest('/x', { method: 'DELETE', fallbackMessage: 'f' })
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      '/x',
+      expect.objectContaining({ signal: undefined }),
+    )
   })
 
   it('returns null on 204', async () => {

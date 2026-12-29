@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { DnsTokenVerification } from './dnsVerification'
+import { methodSignal } from '../lib/apiRequest'
 
 const PATH = '/api/v1/settings/google-cloud-dns'
 
@@ -40,11 +41,13 @@ async function send<T>(
   path: string,
   method: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -58,7 +61,8 @@ async function send<T>(
 export function googleCloudDnsQueryOptions() {
   return queryOptions({
     queryKey: googleCloudDnsKeys.all,
-    queryFn: () => send<GoogleCloudDnsSettings>(PATH, 'GET'),
+    queryFn: ({ signal }) =>
+      send<GoogleCloudDnsSettings>(PATH, 'GET', undefined, signal),
     staleTime: 60_000,
   })
 }

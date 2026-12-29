@@ -50,11 +50,7 @@ func runIAMTemplatesList(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list policy templates: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() { printPolicyTemplatesTable(stdout, list.Templates) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, list, func() { printPolicyTemplatesTable(stdout, list.Templates) })
 }
 
 func printPolicyTemplatesTable(out io.Writer, templates []apiclient.PolicyTemplate) {
@@ -129,17 +125,13 @@ func runIAMTemplatesApply(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply policy template %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "policy %q (id %s) created from template %s", res.Policy.Name, res.Policy.ID, id)
 		if res.Attached {
 			_, _ = fmt.Fprint(stdout, " and attached")
 		}
 		_, _ = fmt.Fprintln(stdout)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func iamTemplatesApplyUsage(prog string) string {

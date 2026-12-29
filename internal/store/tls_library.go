@@ -156,7 +156,7 @@ func (db *DB) GetTLSLibraryCert(ctx context.Context, id string) (TLSLibraryCert,
 
 // ListTLSLibraryCerts returns every library certificate with its active version, by name.
 func (db *DB) ListTLSLibraryCerts(ctx context.Context) ([]TLSLibraryCert, error) {
-	rows, err := db.QueryContext(ctx, tlsLibrarySelect+` ORDER BY c.name, c.id`)
+	rows, err := db.reader().QueryContext(ctx, tlsLibrarySelect+` ORDER BY c.name, c.id`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list tls library certs: %w", err)
 	}

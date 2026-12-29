@@ -16,6 +16,7 @@ import type {
   VolumeCloneRestoreRecord,
 } from '../types/volumeCloneRestore'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { volumeBackupHistoryKeys } from './volumeBackupHistory'
 
 export const volumeCloneRestoreKeys = {
@@ -46,18 +47,12 @@ function volumeCloneRestoreListPath(
 export async function fetchVolumeCloneRestores(
   appName: string,
   volumeName: string,
+  signal?: AbortSignal,
 ): Promise<VolumeCloneRestoreRecord[]> {
-  const res = await fetch(volumeCloneRestoreListPath(appName, volumeName))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch volume clone restore history failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as VolumeCloneRestoreRecord[] | null
+  const body = await apiRequest<VolumeCloneRestoreRecord[] | null>(
+    volumeCloneRestoreListPath(appName, volumeName),
+    { fallbackMessage: 'fetch volume clone restore history failed', signal },
+  )
   return body ?? []
 }
 
@@ -67,7 +62,8 @@ export function volumeCloneRestoreListQueryOptions(
 ) {
   return queryOptions({
     queryKey: volumeCloneRestoreKeys.list(appName, volumeName),
-    queryFn: () => fetchVolumeCloneRestores(appName, volumeName),
+    queryFn: ({ signal }) =>
+      fetchVolumeCloneRestores(appName, volumeName, signal),
   })
 }
 

@@ -91,7 +91,7 @@ func (db *DB) GetStackSync(ctx context.Context, stackID string) (StackSyncRecord
 
 // ListEnabledStackSyncs returns every stack with sync turned on.
 func (db *DB) ListEnabledStackSyncs(ctx context.Context) ([]StackSyncRecord, error) {
-	rows, err := db.QueryContext(ctx, "SELECT "+stackSyncCols+" FROM stack_sync y JOIN stacks s ON s.id = y.stack_id WHERE y.enabled = 1 ORDER BY s.name")
+	rows, err := db.reader().QueryContext(ctx, "SELECT "+stackSyncCols+" FROM stack_sync y JOIN stacks s ON s.id = y.stack_id WHERE y.enabled = 1 ORDER BY s.name")
 	if err != nil {
 		return nil, fmt.Errorf("store: list stack syncs: %w", err)
 	}

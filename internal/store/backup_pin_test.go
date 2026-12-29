@@ -11,6 +11,7 @@ func TestPinnedBackupSurvivesPruneAndDelete(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
 	target := seedBackupTarget(t, db)
+	seedPruneDatabase(t, db)
 	for i, id := range []string{"p1", "p2", "p3", "p4"} {
 		at := time.Date(2026, 8, 14, 0, i, 0, 0, time.UTC).Format(time.RFC3339)
 		if err := db.StartBackupHistory(ctx, BackupHistory{ID: id, DatabaseName: "mydb", TargetID: target.ID, ObjectKey: id, StartedAt: at}); err != nil {

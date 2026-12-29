@@ -17,6 +17,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useNodeDrains } from '../queries/nodeMoves'
 import { DrainStatusBadge, NodeDrainProgress } from './nodes/NodeDrainProgress'
 import { useNodeNames } from './nodes/useNodeNames'
+import { BringBackDialog } from './nodes/BringBackDialog'
+import type { NodeDrain } from '../types/nodeMoves'
 import { formatDateTime } from '@/lib/formatDate'
 
 // Offered on the newest unfinished drain, so retrying does not mean finding the header button.
@@ -43,6 +45,38 @@ function DrainAgain({ nodeId }: { nodeId: string }) {
         <DrainNodeDialog
           node={node}
           control={{ open, onOpenChange: setOpen, hideTrigger: true }}
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Offered once the newest drain finished and moved something away.
+function BringBack({ drain }: { drain: NodeDrain }) {
+  const { t } = useTranslation('nodes')
+  const { can } = useAbilities()
+  const [open, setOpen] = useState(false)
+  if (!can('root') || !drain.moves.some((m) => m.status === 'succeeded')) {
+    return null
+  }
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
+        {t('bringBack.open')}
+      </Button>
+      {open ? (
+        <BringBackDialog
+          drain={drain}
+          onClose={() => {
+            setOpen(false)
+          }}
         />
       ) : null}
     </>
@@ -116,6 +150,9 @@ export function NodeDrainsCard({ nodeId }: { nodeId: string }) {
                 {index === 0 &&
                 (drain.status === 'failed' || drain.status === 'partial') ? (
                   <DrainAgain nodeId={nodeId} />
+                ) : null}
+                {index === 0 && drain.status !== 'running' ? (
+                  <BringBack drain={drain} />
                 ) : null}
               </div>
             ))}

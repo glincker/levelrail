@@ -137,6 +137,7 @@
 #   LEVELRAIL_MIN_DISK_GB    free disk requirement (default: 10)
 #   LEVELRAIL_MIN_DOCKER_MAJOR  minimum Docker major version (default: 24)
 #   LEVELRAIL_HEALTH_WAIT    seconds to wait for the service (default: 60)
+#   LEVELRAIL_LOG_LINES      service log lines shown when it fails to start (default: 40)
 #   LEVELRAIL_CONFIGURE_UFW  set to 1 to allow SSH, 80/tcp, 443/tcp, and 443/udp in
 #                            ufw and enable it if inactive. Off by default.
 #   LEVELRAIL_NO_BANNER      set to 1 to leave the logo out of the final message
@@ -202,6 +203,7 @@ COEXIST_HTTPS_PORT="${LEVELRAIL_COEXIST_HTTPS_PORT:-8443}"
 DOMAIN_HINT="${LEVELRAIL_DOMAIN:-}"
 EMAIL_HINT="${LEVELRAIL_EMAIL:-}"
 REACH_STATE="skipped"
+BLOCKED_PORTS=""
 # Set here so offline runs, which skip discovery, stay clean under set -u.
 PUBLIC_IP=""
 PUBLIC_HOST="${APP_PUBLIC_HOST:-}"
@@ -234,6 +236,7 @@ MIN_RAM_MB="${LEVELRAIL_MIN_RAM_MB:-1024}"
 MIN_DISK_GB="${LEVELRAIL_MIN_DISK_GB:-10}"
 MIN_DOCKER_MAJOR="${LEVELRAIL_MIN_DOCKER_MAJOR:-24}"
 HEALTH_WAIT="${LEVELRAIL_HEALTH_WAIT:-60}"
+LOG_LINES="${LEVELRAIL_LOG_LINES:-40}"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
 SIGNATURE_PIN="${DATA_DIR}/release-signature.pin"
 FIREWALL_RECORD="${DATA_DIR}/installer-firewall-rules"
@@ -1847,6 +1850,19 @@ remove_socket_units() {
 	rm -f "/etc/systemd/system/${HTTP_SOCKET_UNIT}" "/etc/systemd/system/${HTTPS_SOCKET_UNIT}"
 }
 
+# socket_ports_stale is true when existing socket units listen on other ports
+# than this run chose. systemd keeps the old socket open until it is stopped.
+socket_ports_stale() {
+	[ -f "/etc/systemd/system/${HTTP_SOCKET_UNIT}" ] || return 1
+	! grep -qx "ListenStream=${HTTP_PORT}" "/etc/systemd/system/${HTTP_SOCKET_UNIT}" ||
+		! grep -qx "ListenStream=${HTTPS_PORT}" "/etc/systemd/system/${HTTPS_SOCKET_UNIT}" 2>/dev/null
+}
+
+stop_sockets() {
+	systemctl stop "$SERVICE_NAME" >/dev/null 2>&1 || true
+	systemctl stop "$HTTP_SOCKET_UNIT" "$HTTPS_SOCKET_UNIT" >/dev/null 2>&1 || true
+}
+
 # render_unit prints the main unit. Addresses live in the drop-in, so an
 # upgrade that rewrites this file can never reset them.
 render_unit() {
@@ -1998,13 +2014,17 @@ write_dropin() {
 	} >"$DROPIN_PATH"
 }
 
+# settings_requested is true when this run passed a setting the drop-in holds.
+settings_requested() {
+	[ "$HTTP_PORT_PINNED" -eq 1 ] || [ "$HTTPS_PORT_PINNED" -eq 1 ] || [ "$DASHBOARD_PORT_PINNED" -eq 1 ] ||
+		[ "$PUBLIC_HOST_PINNED" -eq 1 ] || [ "$PROFILE_PINNED" -eq 1 ] || [ "$RUNTIME_PINNED" -eq 1 ] ||
+		[ "$REGISTRY_MIRROR_PINNED" -eq 1 ] || [ "$OFFLINE" -eq 1 ]
+}
+
 # ensure_dropin keeps an existing drop-in untouched unless settings were
 # passed this run, and builds it from the legacy main unit's values otherwise.
 ensure_dropin() {
-	if [ -f "$DROPIN_PATH" ] && [ "$HTTP_PORT_PINNED" -eq 0 ] && [ "$HTTPS_PORT_PINNED" -eq 0 ] &&
-		[ "$DASHBOARD_PORT_PINNED" -eq 0 ] && [ "$PUBLIC_HOST_PINNED" -eq 0 ] && [ "$COEXIST" -eq 0 ] &&
-		[ "$PROFILE_PINNED" -eq 0 ] && [ "$SETTINGS_CHANGED" -eq 0 ] && [ "$RUNTIME_PINNED" -eq 0 ] &&
-		[ "$REGISTRY_MIRROR_PINNED" -eq 0 ] && [ "$OFFLINE" -eq 0 ]; then
+	if [ -f "$DROPIN_PATH" ] && ! settings_requested && [ "$COEXIST" -eq 0 ] && [ "$SETTINGS_CHANGED" -eq 0 ]; then
 		return 0
 	fi
 	write_dropin
@@ -2172,6 +2192,18 @@ open_node_ports() {
 	open_ports "$FIREWALL_RECORD" $(node_port_specs)
 }
 
+# print_service_log shows the last service log lines on a failed start. Output
+# gets pasted into issues, so lines that may carry a credential are dropped.
+print_service_log() {
+	command -v journalctl >/dev/null 2>&1 || return 0
+	case "$LOG_LINES" in "" | *[!0-9]*) LOG_LINES=40 ;; esac
+	recent="$(journalctl -u "$SERVICE_NAME" -n "$LOG_LINES" --no-pager 2>/dev/null |
+		sed '/BEGIN [A-Z ]*PRIVATE KEY/,/END [A-Z ]*PRIVATE KEY/d' |
+		grep -viE 'token|secret|passw|authorization|bearer|cookie|credential|api[_-]?key|master[_. -]?key|private key|setup=|pairing|://[^/ ]*@' || true)"
+	[ -n "$recent" ] || return 0
+	printf 'Last service log lines (lines that may hold credentials are left out):\n%s\n' "$recent" >&2
+}
+
 wait_healthy() {
 	log "Waiting for the control plane to come up..."
 	waited=0
@@ -2183,6 +2215,7 @@ wait_healthy() {
 		sleep 2
 		waited=$((waited + 2))
 	done
+	print_service_log
 	fatal "control plane did not become healthy within ${HEALTH_WAIT}s. Check: systemctl status ${SERVICE_NAME} && journalctl -u ${SERVICE_NAME} -n 100 --no-pager"
 }
 
@@ -2206,6 +2239,8 @@ healthy_within() {
 rollback_failed_upgrade() {
 	previous="$1"
 	warn "${VERSION} did not become healthy within ${HEALTH_WAIT}s, restoring the previous binary"
+	# Read before the restart, so the tail shows the failed release.
+	print_service_log
 	systemctl stop "$SERVICE_NAME" >/dev/null 2>&1 || true
 	rm -f "${DATA_DIR}/upgrade-context.json"
 	install -m 0755 "$previous" "$BIN_PATH"
@@ -2317,6 +2352,7 @@ reachability_test() {
 		return 0
 	fi
 	REACH_STATE="blocked"
+	BLOCKED_PORTS="${blocked# }"
 	warn "port(s)${blocked} did not answer on ${PUBLIC_IP}. Apps and TLS certificates need 80 and 443 open."
 	cat <<EOF
   If this server runs a host firewall, open the ports:
@@ -2509,6 +2545,18 @@ print_template_link() {
 	log ""
 }
 
+# print_blocked_ports repeats the reachability warning in the closing summary,
+# where the earlier one has scrolled away.
+print_blocked_ports() {
+	[ "$REACH_STATE" = "blocked" ] || return 0
+	cat <<EOF
+Port(s) ${BLOCKED_PORTS} did not answer from this server's public address.
+Open them in your host and provider firewalls before you click "Enable HTTPS".
+Until then, use the SSH tunnel above to reach the dashboard.
+
+EOF
+}
+
 print_summary() {
 	token=""
 	token_hidden=0
@@ -2577,6 +2625,7 @@ secret is encrypted with it, and it cannot be recovered if lost.
 The dashboard is served over plain HTTP until you enable HTTPS.
 
 EOF
+	print_blocked_ports
 	sslip_hint
 	cat <<EOF
 
@@ -2890,12 +2939,17 @@ do_install() {
 	apply_protection
 	[ "$FRESH_INSTALL" -eq 0 ] || seed_docker_guard
 	write_unit
-	[ "$SOCKET_ACTIVATION" != "1" ] || write_socket_units
+	sockets_stale=0
+	if [ "$SOCKET_ACTIVATION" = "1" ]; then
+		! socket_ports_stale || sockets_stale=1
+		write_socket_units
+	fi
 	configure_ufw
 	open_node_ports
 	systemctl daemon-reload
 	systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
 	if [ "$SOCKET_ACTIVATION" = "1" ]; then
+		[ "$sockets_stale" -eq 0 ] || stop_sockets
 		systemctl enable --now "$HTTP_SOCKET_UNIT" "$HTTPS_SOCKET_UNIT" >/dev/null 2>&1
 	fi
 	write_upgrade_marker "install.sh install"
@@ -2917,13 +2971,18 @@ do_upgrade() {
 	[ -n "$GOARCH" ] || fatal "unsupported architecture: $(uname -m)"
 	load_settings
 	[ "$COEXIST" -eq 0 ] || apply_coexist
+	sockets_stale=0
+	if socket_ports_stale; then
+		sockets_stale=1
+		[ -n "$SOCKET_ACTIVATION" ] || SOCKET_ACTIVATION=1
+	fi
 	warn_taken_ports
 	warn_unit_drift
 	open_node_ports
 	pre_upgrade_bin="${BIN_PATH}.pre-upgrade"
 	cp -p "$BIN_PATH" "$pre_upgrade_bin"
 	install_binary
-	if [ "$SAME_BINARY" -eq 1 ] && [ -z "$SOCKET_ACTIVATION" ] && [ "$COEXIST" -eq 0 ] && [ "$SETTINGS_CHANGED" -eq 0 ] && service_active; then
+	if [ "$SAME_BINARY" -eq 1 ] && [ -z "$SOCKET_ACTIVATION" ] && [ "$COEXIST" -eq 0 ] && [ "$SETTINGS_CHANGED" -eq 0 ] && ! settings_requested && service_active; then
 		rm -f "$pre_upgrade_bin"
 		drop_engine_backups
 		apply_protection
@@ -2941,6 +3000,7 @@ do_upgrade() {
 		write_socket_units
 		systemctl daemon-reload
 		systemctl stop "$SERVICE_NAME" >/dev/null 2>&1 || true
+		[ "$sockets_stale" -eq 0 ] || stop_sockets
 		systemctl enable --now "$HTTP_SOCKET_UNIT" "$HTTPS_SOCKET_UNIT" >/dev/null 2>&1
 		;;
 	0)

@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"net/http"
 	"path"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/appwizard"
 	"github.com/glincker/levelrail/internal/gitwriteback"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -27,7 +27,7 @@ const (
 )
 
 // A base directory lands in a shell line, so only plain path characters pass.
-var testGateDirRe = regexp.MustCompile(`^[A-Za-z0-9._/-]*$`)
+var testGateDirRe = lazyre.New(`^[A-Za-z0-9._/-]*$`)
 
 type testGateResource struct {
 	Detected bool                `json:"detected"`

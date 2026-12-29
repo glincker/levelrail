@@ -12,9 +12,11 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/localbuild"
 )
 
@@ -26,6 +28,34 @@ type localDeployResult struct {
 	Image    string   `json:"image,omitempty"`
 	Deployed bool     `json:"deployed"`
 	Pending  bool     `json:"pending_approval,omitempty"`
+
+	Findings []apiclient.DockerLintFinding `json:"dockerfile_findings,omitempty"`
+}
+
+// lintLocalDockerfile checks a Dockerfile on this computer. It is advice only, so
+// a missing file or a failed call never stops the deploy.
+func lintLocalDockerfile(ctx context.Context, client *Client, path, contextDir string, stderr io.Writer) []apiclient.DockerLintFinding {
+	src, err := os.ReadFile(path) //nolint:gosec // the operator's own Dockerfile
+	if err != nil {
+		return nil
+	}
+	_, statErr := os.Stat(filepath.Join(contextDir, ".dockerignore"))
+	res, err := client.LintDockerfile(ctx, string(src), statErr == nil)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "note: could not check the Dockerfile: %v\n", err)
+		return nil
+	}
+	return res.Findings
+}
+
+func printDockerfileFindings(w io.Writer, findings []apiclient.DockerLintFinding) {
+	for _, f := range findings {
+		loc := ""
+		if f.Line > 0 {
+			loc = fmt.Sprintf(" line %d", f.Line)
+		}
+		_, _ = fmt.Fprintf(w, "Dockerfile %s%s (%s): %s\n", f.Severity, loc, f.Rule, f.Message)
+	}
 }
 
 func wantsLocalBuildDeploy(args []string) bool {
@@ -90,6 +120,16 @@ func runDeployLocalBuild(prog string, args []string, stdout, stderr io.Writer, l
 		return fail(err)
 	}
 	res := localDeployResult{App: app, Platform: platform, Builder: build.Builder, Command: build.Args}
+	if build.Builder == "docker" {
+		dockerfile := file
+		if dockerfile == "" {
+			dockerfile = filepath.Join(dir, "Dockerfile")
+		}
+		res.Findings = lintLocalDockerfile(ctx, c.client, dockerfile, dir, stderr)
+		if !c.jsonO {
+			printDockerfileFindings(stderr, res.Findings)
+		}
+	}
 	if !dryRun {
 		cmd := exec.CommandContext(ctx, build.Args[0], build.Args[1:]...) //nolint:gosec // fixed tools, the operator's own directory
 		cmd.Stdout, cmd.Stderr = stderr, stderr
@@ -113,7 +153,7 @@ func runDeployLocalBuild(prog string, args []string, stdout, stderr io.Writer, l
 		res.Pending = out.PendingApproval != nil
 		res.Deployed = !res.Pending
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		switch {
 		case dryRun:
 			_, _ = fmt.Fprintf(stdout, "would build for %s and deploy to %s:\n  %s\n", res.Platform, res.App, strings.Join(res.Command, " "))

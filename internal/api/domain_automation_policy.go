@@ -4,11 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
-var dnsPluginNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]{1,39}$`)
+var dnsPluginNamePattern = lazyre.New(`^[a-z][a-z0-9-]{1,39}$`)
 
 // www_policy values.
 const (

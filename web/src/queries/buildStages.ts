@@ -7,6 +7,7 @@ import {
   type BuildStagesResponse,
 } from '../lib/buildStages'
 import { appKeys } from './apps'
+import { readSignal } from '../lib/apiRequest'
 
 export const buildStageKeys = {
   detail: (appName: string, deployId: string) =>
@@ -20,9 +21,11 @@ export const BUILD_STAGES_POLL_MS = Number(
 export async function fetchBuildStages(
   appName: string,
   deployId: string,
+  signal?: AbortSignal,
 ): Promise<BuildStagesResponse> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploys/${encodeURIComponent(deployId)}/stages`,
+    { signal: readSignal(signal) },
   )
   // A deploy from before stage recording has no stages, not an error.
   if (res.status === 404) return normalizeBuildStages(null)
@@ -40,7 +43,7 @@ export async function fetchBuildStages(
 export function buildStagesQueryOptions(appName: string, deployId: string) {
   return queryOptions({
     queryKey: buildStageKeys.detail(appName, deployId),
-    queryFn: () => fetchBuildStages(appName, deployId),
+    queryFn: ({ signal }) => fetchBuildStages(appName, deployId, signal),
     refetchInterval: (query) =>
       stagesPollInterval(query.state.data, BUILD_STAGES_POLL_MS),
   })

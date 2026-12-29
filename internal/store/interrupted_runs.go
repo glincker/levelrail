@@ -28,7 +28,8 @@ func (db *DB) RecoverInterruptedRuns(ctx context.Context, now time.Time) (map[st
 	var errs []error
 	// First, because the plain texts below would hide that an app is still stopped.
 	restoresErr := db.settleCutOffRestores(ctx, now, settled)
-	if err := errors.Join(restoresErr, db.settleCutOffMoves(ctx, now, settled)); err != nil {
+	pausedErr := db.settlePausedRestores(ctx)
+	if err := errors.Join(restoresErr, pausedErr, db.settleCutOffMoves(ctx, now, settled)); err != nil {
 		errs = append(errs, err)
 	}
 	for _, t := range interruptedRunTables {
@@ -36,6 +37,9 @@ func (db *DB) RecoverInterruptedRuns(ctx context.Context, now time.Time) (map[st
 		if restoresErr != nil && t.table == "restore_history" {
 			// Left running they still hold their app, and the next start settles them.
 			settle += ` AND resource_kind != 'volume'`
+		}
+		if pausedErr != nil && t.table == "restore_history" {
+			settle += ` AND id NOT IN (SELECT restore_id FROM restore_app_pauses WHERE state = 'paused')`
 		}
 		res, err := db.ExecContext(ctx, settle, t.message, now.UTC().Format(time.RFC3339))
 		if err != nil {

@@ -174,6 +174,8 @@ func (c cliCtx) runSAML(args []string) int {
 				}
 				return printTestLogin(c, cl.URL("/api/v1/sso/saml/connections/"+apiclient.PathEscape(id)+"/test/start"))
 			})
+	case "bind":
+		return c.runSAMLBind(rest)
 	case "import-metadata":
 		return c.runSAMLImport(rest)
 	case "metadata":
@@ -193,6 +195,29 @@ func (c cliCtx) runSAML(args []string) int {
 	}
 	_, _ = fmt.Fprintf(c.stderr, "%s: unknown sso saml subcommand %q\n", c.prog, args[0])
 	return exitUsage
+}
+
+func (c cliCtx) runSAMLBind(args []string) int {
+	var email, nameID string
+	return c.runAPI("sso saml bind", "sso saml bind <id> --email E --name-id ID [flags]", args,
+		func(fs *flag.FlagSet) {
+			fs.StringVar(&email, "email", "", "account with no other way to sign in")
+			fs.StringVar(&nameID, "name-id", "", "NameID the IDP sends for this person, exactly")
+		},
+		func(ctx context.Context, cl *Client, fs *flag.FlagSet) (any, func(), error) {
+			id, err := oneArg(fs, "connection id")
+			if err != nil {
+				return nil, nil, err
+			}
+			if email == "" || nameID == "" {
+				return nil, nil, newValidationError("give --email and --name-id")
+			}
+			if err := cl.BindSAMLIdentity(ctx, id, email, nameID); err != nil {
+				return nil, nil, err
+			}
+			_, _ = fmt.Fprintf(c.stdout, "bound %s to saml connection %s\n", email, id)
+			return nil, nil, nil
+		})
 }
 
 func (c cliCtx) runSAMLImport(args []string) int {

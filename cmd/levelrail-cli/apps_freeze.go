@@ -146,7 +146,7 @@ func runAppsFreezeVerb(prog, verb string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDeployFreezeHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDeployFreezeHuman(stdout, res) })
 }
 
 func printDeployFreezeHuman(out io.Writer, res apiclient.DeployFreezeResource) {

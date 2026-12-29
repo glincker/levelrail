@@ -56,10 +56,7 @@ func runAppsEnvGet(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env get", "print the result as JSON", stderr)
 	var reveal bool
 	fs.BoolVar(&reveal, "reveal", false, "show a sensitive or secret value; asks for your password (and authenticator code) interactively")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env get <name> <KEY> [--reveal] [flags]\n\nPrints one variable. Sensitive and secret values stay masked unless\n--reveal is given; reveal needs a token with read:sensitive and\nsecrets:reveal, APP_SECRET_REVEAL_TOKENS=on on the server, and your\npassword typed at the prompt. Every reveal is audited.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps env get <name> <KEY> [--reveal] [flags]\n\nPrints one variable. Sensitive and secret values stay masked unless\n--reveal is given; reveal needs a token with read:sensitive and\nsecrets:reveal, APP_SECRET_REVEAL_TOKENS=on on the server, and your\npassword typed at the prompt. Every reveal is audited.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -96,7 +93,7 @@ func runAppsEnvGet(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("reveal %s on app %q: %w", key, name, err))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintln(stdout, result.Value)
 		if result.Value == apiclient.MaskedEnvValue {
 			_, _ = fmt.Fprintf(stderr, "%s is sensitive; add --reveal to show it\n", key)

@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -70,9 +69,8 @@ func (rt *Router) previewToken(r *http.Request, repoURL, accountID string) strin
 // handlePreviewRepo handles POST /api/v1/git-sources/preview. Host failures
 // are answered 200 with a kind so the wizard can degrade instead of erroring.
 func (rt *Router) handlePreviewRepo(w http.ResponseWriter, r *http.Request) {
-	var req repoPreviewRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, analyzeBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[repoPreviewRequest](w, r, analyzeBodyLimit)
+	if !ok {
 		return
 	}
 	req.RepoURL = strings.TrimSpace(req.RepoURL)

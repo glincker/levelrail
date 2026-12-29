@@ -157,7 +157,7 @@ export function OverviewHero({
               >
                 <div className="flex min-w-0 items-center gap-0.5">
                   <UrlLine appName={app.name} url={url} />
-                  <AutoUrlInfo appName={app.name} />
+                  <AutoUrlInfo appName={app.name} shown={url} />
                 </div>
                 {isStatic && domainCount === 0 ? (
                   <Link

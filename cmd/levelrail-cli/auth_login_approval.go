@@ -34,6 +34,8 @@ type approvalPollResponse struct {
 	Username    string `json:"username"`
 	MFARequired bool   `json:"mfa_required"`
 	MFAToken    string `json:"mfa_token"`
+
+	PasswordChangeRequired bool `json:"password_change_required"`
 }
 
 type approvalOptions struct {
@@ -117,7 +119,7 @@ func approvalHostHint(id string, match int) string {
 }
 
 func approvalPairingHint(prog string) string {
-	return fmt.Sprintf("Faster: open the dashboard, copy the command from the \"Connect your CLI\" card and run it (%s login --api-url <url> --code XXXX-XXXX).", prog)
+	return fmt.Sprintf("Faster: open the dashboard, select \"Connect CLI\" in the header, copy the command and run it (%s login --api-url <url> --code XXXX-XXXX).", prog)
 }
 
 // awaitApproval waits for another session of the account to approve this
@@ -155,7 +157,7 @@ func twoFactorRequiredError(prog, done string) error {
 			done, prog, envLevelrailToken, prog)}
 	}
 	return &apiError{StatusCode: http.StatusUnauthorized, Message: fmt.Sprintf(
-		"%s, but two-factor authentication is on: use %s auth login --device, or %s auth login --code XXXX-XXXX with a code from the dashboard's \"Connect your CLI\" card", done, prog, prog)}
+		"%s, but two-factor authentication is on: use %s auth login --device, or %s auth login --code XXXX-XXXX with a code from the dashboard's \"Connect CLI\" button", done, prog, prog)}
 }
 
 func wantOpen(mode string, interactive bool, lookupEnv func(string) (string, bool)) bool {
@@ -187,7 +189,7 @@ func (c *authSessionClient) pollApproval(ctx context.Context, prog string, timeo
 		case "pending":
 			now := time.Now()
 			if !now.Before(deadline) {
-				return loginResponse{}, &apiError{StatusCode: http.StatusUnauthorized, Message: fmt.Sprintf("nobody approved the sign-in within %s: run %s login again, or use a code from the dashboard's \"Connect your CLI\" card (--code)", timeout.Round(time.Second), prog)}
+				return loginResponse{}, &apiError{StatusCode: http.StatusUnauthorized, Message: fmt.Sprintf("nobody approved the sign-in within %s: run %s login again, or use a code from the dashboard's \"Connect CLI\" button (--code)", timeout.Round(time.Second), prog)}
 			}
 			if !now.Before(nextNote) {
 				_, _ = fmt.Fprintf(stderr, "Still waiting, %s left.\n", time.Until(deadline).Round(time.Second))
@@ -197,7 +199,7 @@ func (c *authSessionClient) pollApproval(ctx context.Context, prog string, timeo
 			if poll.MFARequired {
 				return loginResponse{Username: poll.Username, MFARequired: true, MFAToken: poll.MFAToken}, nil
 			}
-			return loginResponse{Username: poll.Username}, nil
+			return loginResponse{Username: poll.Username, PasswordChangeRequired: poll.PasswordChangeRequired}, nil
 		case "denied":
 			return loginResponse{}, &apiError{StatusCode: http.StatusUnauthorized, Message: "the sign-in was denied from another session"}
 		default:

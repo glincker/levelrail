@@ -44,6 +44,8 @@ npx skills add https://github.com/glincker/levelrail --skill levelrail
 
 `agents skills install` writes into the client's skills folder (`--global` for your home directory, `--dir` for anywhere else) and never overwrites a file you changed unless you pass `--force`.
 
+`agents doctor [client]` checks in one go that you are signed in, that the MCP entry is present and answers, that installed skill files match this CLI and which tool profile the entry uses. Each failed line names the next command. It never writes anything.
+
 ## Verify the connection
 
 ```bash
@@ -66,11 +68,19 @@ The MCP server exposes a subset of its tools depending on the mode. Each mode lo
 | Mode | Tools | Use it for |
 | --- | --- | --- |
 | `agent-core` (a tool profile, `--tool-profile agent-core`) | 15 | Shipping and debugging one app. The default for `init`. |
-| `read-only` | 276 tools in on-demand toolsets | Observers that must not change anything. |
-| `standard` | 276 tools in on-demand toolsets | Read and mutating tools, no destructive ones. |
-| `full` | 276 tools in on-demand toolsets | Every tool, including destructive ones. |
+| `read-only` | 282 tools in on-demand toolsets | Observers that must not change anything. |
+| `standard` | 282 tools in on-demand toolsets | Read and mutating tools, no destructive ones. |
+| `full` | 282 tools in on-demand toolsets | Every tool, including destructive ones. |
 
 Exact per-toolset counts are in [MCP tool surface](/mcp-tool-surface); [Agent tooling audit](/agent-tooling-audit) explains how token costs are measured.
+
+Three more tool profiles suit one kind of job. Choose one with `--tool-profile` or `APP_MCP_TOOL_PROFILE`. The mode and the token's abilities still apply.
+
+| Profile | Use it for |
+| --- | --- |
+| `coding` | Build, deploy and preview one app. |
+| `incident` | Find why an app is failing, then restart, resume or roll it back. |
+| `review` | Read only: deploys, scans and approvals. |
 
 ## Tokens
 
@@ -137,9 +147,36 @@ with the deploy ability (delete also needs write) approves or rejects it in the 
 retries the call once and it passes; the next retry past the cap is held again. Held, approved and denied each write an audit row.
 An agent token can never approve or reject, including its own hold.
 
+To wait for the answer, call `wait_for_deploy_approval` (MCP, `poll_again` means call again) or run `levelrail-cli deploy-approvals wait ID`, which exits 0 when approved, 5 when rejected or expired and 6 at `--timeout`.
+
+## Task pass
+
+For one job, give an agent hours and a list of apps instead of days and the whole instance:
+
+```sh
+levelrail-cli agents create --name fix-web --client claude-code --ability deploy --hours 3 --app web
+```
+
+The agent expires after those hours. Each listed app must exist. The agent can change only those apps, and only to deploy, roll back, restart, stop, start, edit env and secrets, edit app settings and health, or manage previews. Every other change is refused, including new database links, clone, promote and project moves. Reads are not narrowed by the list. Every other limit still applies. A pass holds up to 20 apps (`APP_AGENT_PASS_MAX_APPS`).
+
+## Refusals
+
+A refused agent request carries `reason_code` and `next`, so the agent does not retry or guess. `next` is one of `wait` (the daily cap resets), `narrow_the_target` (the change is outside what this agent may touch) or `ask_a_person`.
+
+## Proposed fix
+
+`diagnose_app_failure` returns `proposal`: at most one change with the values that undo it, when the cause is certain and there is exactly one safe fix. Otherwise `no_safe_proposal` says why. Nothing is applied: the agent sends the change as a normal request.
+
 ## Agent timeline and undo
 
 `agents timeline <id> [--since 24h] [--until ...] [--limit N] [--json]`, `GET /api/v1/agents/{id}/timeline` and the
 `list_agent_activity` MCP tool (`agent_id`) list what one agent did. A deploy, rollback, delete or config change carries a
 `risk` and, when a restore point or an earlier succeeded deploy is recorded, an `undo` call. Nothing is snapshotted for this.
 Config changes show risk but have no undo.
+
+## Agent sessions and reversal
+
+`agents session <id> [--limit N] [--json]` lists what one agent changed, grouped into sittings, newest first, and says what reversing each change would take: `exact` (an earlier successful deploy), `restore point` (a recently deleted resource) or `none`. Where there is a way back it prints the command. It runs nothing. Grouping is a guess: changes less than `APP_AGENT_SESSION_GAP` (default 30m) apart count as one sitting.
+
+The API is `GET /api/v1/agents/{id}/session-plan` with the timeline's `since`, `until`, `limit` and `before` filters. A dashboard session or a token with the `root` ability can read it. `truncated: true` means older entries were not read, so raise the limit.
+

@@ -19,10 +19,7 @@ func runNodesAccounts(prog string, args []string, stdout, stderr io.Writer, look
 	confirm := fs.String("confirm", "", "keep a pending removal by id, after checking you can still log in")
 	revert := fs.String("revert", "", "put a pending removal back by id")
 	otp := fs.String("otp", "", "authenticator code, needed by --remove-key and --lock")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes accounts <node-id> [flags]\n\nLists logins and SSH key fingerprints. Removals revert unless confirmed.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes accounts <node-id> [flags]\n\nLists logins and SSH key fingerprints. Removals revert unless confirmed.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		fs.Usage()
 		return exitUsage
@@ -55,7 +52,7 @@ func runNodesAccounts(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Supported {
 			_, _ = fmt.Fprintln(stdout, "login review works on the control plane server only")
 			return
@@ -69,9 +66,5 @@ func runNodesAccounts(prog string, args []string, stdout, stderr io.Writer, look
 		for _, p := range res.Pending {
 			_, _ = fmt.Fprintf(stdout, "pending %s on %s reverts at %s unless you run --confirm %s\n", p.Kind, p.Username, p.Deadline, p.ID)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

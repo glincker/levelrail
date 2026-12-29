@@ -37,6 +37,7 @@ func runAppsDeploysShow(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, attempt, func() {
 		printDeployAttemptDetail(stdout, attempt)
+		printDeployResume(stdout, prog, attempt)
 		// Phases are best effort: an older control plane simply lacks them.
 		if ph, perr := client.GetDeployPhases(context.Background(), attempt.ID); perr == nil && len(ph.Phases) > 0 {
 			printDeployPhases(stdout, ph)
@@ -114,6 +115,23 @@ func printDeployAttemptDetail(w io.Writer, a deployAttemptResource) {
 	if a.Failure != nil {
 		_, _ = fmt.Fprintln(w)
 		printDeployFailure(w, a.Failure)
+	}
+}
+
+// printDeployResume says what a control plane restart left of this deploy, matched on the server's reason text.
+func printDeployResume(w io.Writer, prog string, a deployAttemptResource) {
+	switch {
+	case strings.HasPrefix(a.Reason, "recovered: the control plane restarted"):
+		_, _ = fmt.Fprintln(w, "resumed:  after a control plane restart the rollout continued, nothing to do")
+	case strings.HasPrefix(a.Reason, "interrupted: the control plane restarted"):
+		from := "--image " + unpinnedImage(a.Image)
+		switch {
+		case a.CommitSHA != "":
+			from = "--commit " + a.CommitSHA
+		case a.Image == "":
+			from = "--latest"
+		}
+		_, _ = fmt.Fprintf(w, "resumed:  no, a control plane restart interrupted this deploy; some of its changes may already be applied\nretry:    %s apps deploy %s %s\n", prog, a.ServiceName, from)
 	}
 }
 

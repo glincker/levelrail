@@ -139,7 +139,7 @@ export function EditLogRuleDialog({
             />
           </Field>
           {updateRule.isError ? (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {updateRule.error.message}
             </p>
           ) : null}

@@ -65,10 +65,7 @@ func runPreviewVerb(prog, verb string, args []string, stdout, stderr io.Writer, 
 		waitMS = fs.Int("wait-ms", -1, "extra milliseconds to let the page settle before the screenshot")
 		all    = fs.Bool("all", false, "delete every preview of the app, including the current release's")
 	)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, label))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -102,14 +99,14 @@ func runPreviewVerb(prog, verb string, args []string, stdout, stderr io.Writer, 
 		if perr != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, perr))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, pruned, func() {
+		return writeResult(stdout, stderr, of, pruned, func() {
 			_, _ = fmt.Fprintf(stdout, "removed %d previews, freed %s\n", pruned.Removed, diskspace.HumanBytes(pruned.FreedBytes))
 		})
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printPreviewHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printPreviewHuman(stdout, res) })
 }
 
 func printPreviewHuman(out io.Writer, s apiclient.PreviewStatus) {
@@ -145,10 +142,7 @@ func printPreviewHuman(out io.Writer, s apiclient.PreviewStatus) {
 func runPreviewHistory(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	const label = "preview history"
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the previews as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, label))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -157,7 +151,7 @@ func runPreviewHistory(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list previews of app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no previews")
 			return
@@ -175,10 +169,7 @@ func runPreviewImage(prog string, args []string, stdout, stderr io.Writer, looku
 	const label = "preview image"
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the saved file and size as JSON", stderr)
 	file := fs.String("file", "", "where to write the JPEG image, - for stdout (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> <deployment-id> --file F [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> <deployment-id> --file F [flags]\n\nFlags:\n", prog, label))
 	client, app, deployID, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, twoArgCmd{prog, label, "an app name and a deployment id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -199,7 +190,7 @@ func runPreviewImage(prog string, args []string, stdout, stderr io.Writer, looku
 	if err := os.WriteFile(*file, data, 0o600); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write image: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"file": *file, "bytes": len(data)}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"file": *file, "bytes": len(data)}, func() {
 		_, _ = fmt.Fprintf(stdout, "saved %s to %s\n", diskspace.HumanBytes(int64(len(data))), *file)
 	})
 }

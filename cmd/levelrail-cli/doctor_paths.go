@@ -69,10 +69,7 @@ func buildDoctorPaths(lookupEnv func(string) (string, bool), exists func(string)
 func runDoctorPaths(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	cat := doctorStrings()
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "doctor paths", cat.render("paths_flag_json"), stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, cat.render("paths_usage", "prog", prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, cat.render("paths_usage", "prog", prog))
 	_, _, _, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return code

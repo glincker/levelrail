@@ -72,15 +72,11 @@ func runStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		recordServerVersion(prog, resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), sum.Server.Version)
 	}
 	st := errorStyler(stdout, jsonOut)
-	if err := renderResult(stdout, of.Format, of.Query, sum, func() {
+	return writeResult(stdout, stderr, of, sum, func() {
 		printStatusSummary(stdout, st, prog, sum, time.Now(), nil)
 		_, _ = fmt.Fprintln(stdout)
 		printLegacyStatus(stdout, prog, sum)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func statusUsage(prog string) string {

@@ -163,3 +163,12 @@ describe('parseEnvReport', () => {
     ])
   })
 })
+
+describe('parseEnvBlock comment only values', () => {
+  it('reads a comment after = as empty', () => {
+    expect(parseEnvBlock('A= # note\nB=#literal')).toEqual([
+      { key: 'A', value: '' },
+      { key: 'B', value: '#literal' },
+    ])
+  })
+})

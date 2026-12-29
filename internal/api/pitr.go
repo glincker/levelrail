@@ -308,6 +308,11 @@ func (rt *Router) handleEnablePITR(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	// Restore runs on the control plane's Docker only, so WAL from another node could never be restored.
+	if db.Engine == store.EnginePostgres && !db.PITREnabled && !rt.isLocalNode(db.NodeID) {
+		writeError(w, http.StatusConflict, "point-in-time restore works only on the control plane's own node. Use scheduled backups or move the database there. Nothing was changed")
+		return
+	}
 	// WAL ships to the base backup target, which defaults to the database's own.
 	if rt.refuseAgentTarget(w, r, cmp.Or(req.BaseBackupTargetID, db.BaseBackupTargetID, db.BackupTargetID)) {
 		return
@@ -440,13 +445,20 @@ func (rt *Router) handleTriggerBaseBackup(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	endRun, free := backup.TryClaimBackup(name)
+	if !free {
+		writeError(w, http.StatusConflict, msgBackupBusyDatabase)
+		return
+	}
 	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger base backup", db.BackupTargetID, db.BaseBackupTargetID)
 	if !ok {
+		endRun()
 		return
 	}
 
 	containerName := databaseContainerName(name)
 	go func() { //nolint:gosec // deliberately not r.Context(): see handleTriggerBackup's own identical reasoning, backups.go
+		defer endRun()
 		if err := rt.baseBackupRunner.RunBaseBackup(context.Background(), historyID, name, containerName, req.TargetID); err != nil {
 			rt.logger.Error("api: base backup run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}
@@ -570,8 +582,16 @@ func (rt *Router) handleTriggerPITRRestore(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusConflict, "another restore of this database is already running")
 		return
 	}
+	// Marked before the goroutine starts so a scheduled backup cannot slip in between.
+	clearBusy, busy := backup.TryMarkRestore(name)
+	if busy != nil {
+		unlock()
+		writeError(w, http.StatusConflict, restoreBusyMessage(busy))
+		return
+	}
 	go func() { //nolint:gosec // deliberately not r.Context(): see handleTriggerRestore's own identical reasoning, restore.go
 		defer unlock()
+		defer clearBusy()
 		if err := rt.pitrRestoreRunner.RunPITRRestore(runCtx, historyID, name, containerName, dataVolumeName, req.BaseBackupID, target); err != nil {
 			rt.logger.Error("api: pitr restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}

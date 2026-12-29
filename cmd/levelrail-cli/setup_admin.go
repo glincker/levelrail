@@ -34,10 +34,7 @@ func runSetupAdmin(prog string, args []string, stdout, stderr io.Writer, lookupE
 	apiURL := fs.String("api-url", "", "control plane base URL (default: "+apiURLEnvHelp+" env var, then "+defaultAPIURL+")")
 	profile := fs.String("profile", "", "credentials profile (overrides "+envProfile+")")
 	skipCheck := fs.Bool("skip-setup-check", false, "go on without asking when an older server cannot say whether it still needs an admin")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s setup admin [--username U] [--api-url URL] [--profile NAME] [--skip-setup-check]\n\nCreates the first admin on a fresh server. Run \"setup-token\" on the host to get the token, then set %s and %s (or answer the prompts).\n\nFlags:\n", prog, envSetupToken, envAdminPassword)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s setup admin [--username U] [--api-url URL] [--profile NAME] [--skip-setup-check]\n\nCreates the first admin on a fresh server. Run \"setup-token\" on the host to get the token, then set %s and %s (or answer the prompts).\n\nFlags:\n", prog, envSetupToken, envAdminPassword))
 	if err := fs.Parse(args); err != nil {
 		return exitUsage
 	}

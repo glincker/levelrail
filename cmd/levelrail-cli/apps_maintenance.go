@@ -49,10 +49,7 @@ func runAppsMaintenanceVerb(prog, verb string, args []string, stdout, stderr io.
 	if verb == "set" {
 		opts = maintenanceSetFlags(fs)
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, cmd)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, cmd))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -67,8 +64,7 @@ func runAppsMaintenanceVerb(prog, verb string, args []string, stdout, stderr io.
 	case "set":
 		req, err := opts.request(time.Now())
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %s: %v\n", prog, cmd, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s: %v", cmd, err))
 		}
 		code := appMaintenanceSet(stdout, stderr, jsonOut, of, apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv), app, req)
 		// Only for people: structured output and queries stay exactly as before.

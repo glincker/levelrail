@@ -27,11 +27,7 @@ func runNodesProvidersHub(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("provider %q hub: %w", provider, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, hub, func() { printProviderHub(stdout, hub) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, hub, func() { printProviderHub(stdout, hub) })
 }
 
 func hubMap(m map[string]any, key string) map[string]any {

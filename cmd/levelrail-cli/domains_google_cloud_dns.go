@@ -73,10 +73,7 @@ func runGoogleCloudDNSVerb(prog, verb string, args []string, stdout, stderr io.W
 	if keyFlag != "" {
 		keyFilePtr = registerDescriptorFlagsWhen(fs, fielddesc.DNSProvider, map[string]string{"provider": "googlecloud"})[keyFlag]
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains google-cloud-dns %s [flags]\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains google-cloud-dns %s [flags]\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -95,11 +92,7 @@ func runGoogleCloudDNSVerb(prog, verb string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s google cloud dns: %w", verb, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { render(stdout) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, result, func() { render(stdout) })
 }
 
 func printGoogleCloudDNSSettings(out io.Writer, s googleCloudDNSResource) {

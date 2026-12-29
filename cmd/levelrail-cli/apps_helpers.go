@@ -93,7 +93,7 @@ func runAppsHelpers(prog string, args []string, stdout, stderr io.Writer, lookup
 			return fail(err)
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, cfg, func() {
+	return writeResult(stdout, stderr, of, cfg, func() {
 		if len(cfg.Init)+len(cfg.Sidecars) == 0 {
 			_, _ = fmt.Fprintf(stdout, "app %q has no init steps or sidecars\n", name)
 			return
@@ -105,11 +105,7 @@ func runAppsHelpers(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		printList("init", cfg.Init)
 		printList("sidecar", cfg.Sidecars)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // editHelpers returns cfg with one helper added, replaced or removed. Stored

@@ -234,7 +234,15 @@ type repoWebhookLister interface {
 	ListRepoWebhooks(ctx context.Context, instanceURL, token, owner, repo string) ([]githubapp.RepoWebhook, error)
 }
 
-func (rt *Router) githubHookExists(ctx context.Context, instanceURL, token, owner, repo, hookURL string) (bool, error) {
+// repoWebhookEventEnsurer is optional too; it finds the hook and resets its secret, state and events.
+type repoWebhookEventEnsurer interface {
+	EnsureRepoWebhookEvents(ctx context.Context, instanceURL, token, owner, repo, hookURL, secret string) (bool, error)
+}
+
+func (rt *Router) githubHookExists(ctx context.Context, instanceURL, token, owner, repo, hookURL, secret string) (bool, error) {
+	if e, ok := rt.githubAppClient.(repoWebhookEventEnsurer); ok {
+		return e.EnsureRepoWebhookEvents(ctx, instanceURL, token, owner, repo, hookURL, secret)
+	}
 	l, ok := rt.githubAppClient.(repoWebhookLister)
 	if !ok {
 		return false, nil
@@ -355,7 +363,7 @@ func (rt *Router) registerHookGitHub(ctx context.Context, host, path, hookURL, s
 	if !matched || err != nil {
 		return matched, err
 	}
-	exists, err := rt.githubHookExists(ctx, r.instanceURL, r.token, r.owner, r.repo, hookURL)
+	exists, err := rt.githubHookExists(ctx, r.instanceURL, r.token, r.owner, r.repo, hookURL, secret)
 	if err != nil {
 		if errors.Is(err, githubapp.ErrPermissionDenied) {
 			return true, errors.New(errHooksPermissionText)
@@ -453,8 +461,11 @@ func (rt *Router) adoptExistingWebhook(ctx context.Context, name string, gs stor
 	if err != nil || !exists {
 		return false, err
 	}
+	if err := rt.ensureAdoptedHook(ctx, provider, name, gs, base+gitSourceWebhookPath(name)); err != nil {
+		return false, err
+	}
 	rt.adoptWebhook(ctx, name, gs, base)
-	// Its secret and events were not read, so it is never recorded as registered.
+	// No delivery has proven it yet, so it is never recorded as registered.
 	rt.setWebhookState(ctx, name, store.GitWebhookFound, "")
 	return true, nil
 }

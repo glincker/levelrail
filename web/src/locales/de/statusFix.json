@@ -58,5 +58,113 @@
   "sqlSchedule": {
     "button": "Fortsetzen",
     "label": "Pausierten SQL-Zeitplan auf {{name}} fortsetzen"
+  },
+  "statusWebhook": {
+    "button": "Fortsetzen",
+    "label": "Status-Webhook {{name}} fortsetzen"
+  },
+  "patches": {
+    "button": "Patches einspielen",
+    "confirmTitle": "Sicherheitspatches für Datenbanken einspielen?",
+    "confirmBody": "Jede Datenbank mit neuer Version wird gesichert, aktualisiert und neu gestartet.",
+    "reading": "{{name}}: Versionen werden gelesen",
+    "unreadable": "{{name}}: übersprungen, Upgrades nicht lesbar: {{error}}",
+    "line": "{{name}}: {{from}} auf {{to}}",
+    "skip": {
+      "active": "{{name}}: übersprungen, ein Upgrade läuft bereits",
+      "blocked": "{{name}}: übersprungen, blockiert: {{detail}}",
+      "none": "{{name}}: übersprungen, kein Sicherheitspatch für die aktuelle Hauptversion"
+    },
+    "failed": "Gestartete Upgrades: {{started}}. Nicht gestartet: {{names}}",
+    "started_one": "{{count}} Upgrade gestartet",
+    "started_other": "{{count}} Upgrades gestartet"
+  },
+  "address": {
+    "button": "Adresse reparieren",
+    "label": "Adresse von {{name}} reparieren"
+  },
+  "drain": {
+    "uncordon": "Sperre aufheben",
+    "uncordonLabel": "Sperre von {{name}} aufheben",
+    "again": "Erneut leeren",
+    "againLabel": "{{name}} erneut leeren",
+    "confirmTitle": "Sperre von {{name}} aufheben?",
+    "confirmBody": "Der Server nimmt wieder neue Apps und Datenbanken an. Bereits Verschobenes bleibt, wo es ist."
+  },
+  "upgrade": {
+    "button": "Wiederholen",
+    "label": "Upgrade auf {{version}} wiederholen",
+    "confirmTitle": "Upgrade auf {{version}} wiederholen?",
+    "confirmBody": "Die Steuerungsebene führt das Upgrade erneut aus und startet neu.",
+    "started": "Upgrade gestartet",
+    "openUpdates": "Updates öffnen"
+  },
+  "indexes": {
+    "button": "Indizes neu aufbauen",
+    "label": "Indizes von {{name}} neu aufbauen"
+  },
+  "copy": {
+    "button": "Kopie neu erstellen",
+    "label": "Lesekopie von {{name}} neu erstellen",
+    "working": "Kopie wird neu erstellt",
+    "confirmTitle": "Lesekopie von {{name}} neu erstellen?",
+    "confirmBody": "Die Kopie wird entfernt und auf demselben Server neu angelegt. Bis die neue Kopie aufgeholt hat, gibt es keine Redundanz.",
+    "started": "Lesekopie von {{name}} wird angelegt",
+    "notRemoved": "Die Kopie wurde nicht entfernt"
+  },
+  "tokens": {
+    "button": "Abgelaufene entfernen",
+    "confirmTitle": "Abgelaufene API-Tokens entfernen?",
+    "confirmBody": "Diese Tokens werden widerrufen. Anfragen damit werden bereits abgelehnt.",
+    "failed": "Entfernt: {{removed}}. Nicht entfernt: {{names}}",
+    "removed_one": "{{count}} Token entfernt",
+    "removed_other": "{{count}} Tokens entfernt"
+  },
+  "retryCert": {
+    "button": "Erneut anfordern",
+    "pending": "Wird angefordert...",
+    "requested": "Zertifikat angefordert."
+  },
+  "restoreTests": {
+    "button": "Wiederherstellungstests starten",
+    "started": "Wiederherstellungstests gestartet",
+    "running": "Ein Wiederherstellungstest läuft bereits",
+    "skipped": "Auf diesem Server gespeichert, nicht testbar: {{names}}",
+    "partial": "{{started}} von {{total}} gestartet. {{error}}"
+  },
+  "securityTxt": {
+    "button": "Um ein Jahr verlängern",
+    "title": "security.txt von {{domain}} verlängern?",
+    "description": "Die Expires-Zeile wird auf {{date}} gesetzt. Sonst ändert sich nichts an der Datei.",
+    "confirm": "Neues Datum speichern",
+    "signed": "Diese Datei ist PGP-signiert, eine Änderung würde die Signatur ungültig machen. Signieren Sie eine neue Kopie und speichern Sie sie auf der Domainseite.",
+    "open": "Domain öffnen"
+  },
+  "stackSync": {
+    "button": "Git erneut prüfen",
+    "label": "Git für Stack {{name}} erneut prüfen",
+    "confirmTitle": "Stack {{name}} prüfen und anwenden?",
+    "confirmBody": "Anwenden ist jetzt aktiv: Die Git-Prüfung wendet auch den neuesten Commit auf den Stack an.",
+    "confirm": "Prüfen und anwenden"
+  },
+  "pluginSource": {
+    "button": "Quelle erneut prüfen",
+    "label": "Plugin-Quelle {{name}} erneut prüfen"
+  },
+  "rollback": {
+    "button": "Zurücksetzen",
+    "label": "{{name}} zurücksetzen",
+    "confirmTitle": "{{name}} auf {{release}} zurücksetzen?",
+    "confirmBody": "Die App wird mit {{image}} neu bereitgestellt, erstmals bereitgestellt am {{date}}. Auch die gespeicherte Konfiguration wird wiederhergestellt, nicht nur das Image.",
+    "started": "Zurücksetzen gestartet",
+    "pending": "Wartet auf Genehmigung"
+  },
+  "rotateWebhook": {
+    "button": "Secret rotieren",
+    "label": "Webhook-Secret von {{name}} rotieren"
+  },
+  "capacity": {
+    "open": "Server öffnen",
+    "label": "Server {{name}} öffnen"
   }
 }

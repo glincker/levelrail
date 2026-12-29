@@ -224,6 +224,27 @@ type setProjectOrganizationRequest struct {
 	OrgID string `json:"org_id"`
 }
 
+// refuseTeamMoveMounts keeps a team's code-running keys away from host mounts joining it.
+func (rt *Router) refuseTeamMoveMounts(w http.ResponseWriter, r *http.Request, projectID, orgID string) bool {
+	if rt.callerHasAbility(r, AbilityRoot) {
+		return false
+	}
+	holds, err := rt.tiersHoldRunKeys(r.Context(), envTier{sharedKindOrganization, orgID})
+	if err != nil {
+		rt.internalError(w, "api: move project: check host mounts failed", err)
+		return true
+	}
+	if !holds {
+		return false
+	}
+	names, err := rt.projectConsumers(r.Context(), projectID)
+	if err != nil {
+		rt.internalError(w, "api: move project: check host mounts failed", err)
+		return true
+	}
+	return rt.refuseBindMountApps(w, r, names...)
+}
+
 // handleSetProjectOrganization moves a project to another team, or previews the move with ?dry_run=true.
 //
 // handleSetProjectOrganization handles PUT /api/v1/projects/{id}/organization.
@@ -244,6 +265,9 @@ func (rt *Router) handleSetProjectOrganization(w http.ResponseWriter, r *http.Re
 	}
 	src, actor, ok := rt.mayMoveProjectBetweenTeams(w, r, projectID, req.OrgID)
 	if !ok {
+		return
+	}
+	if req.OrgID != "" && req.OrgID != src && rt.refuseTeamMoveMounts(w, r, projectID, req.OrgID) {
 		return
 	}
 	mover, ok := rt.teamDB().(projectTeamMover)

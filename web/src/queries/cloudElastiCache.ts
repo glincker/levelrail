@@ -30,11 +30,11 @@ export function useAwsCacheGroups(id: string) {
   return useQuery({
     queryKey: [...key(id), 'groups'],
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ replication_groups: AwsCacheGroup[] | null }>(
           `${base(id)}/replication-groups`,
-          { fallbackMessage: 'load caches failed' },
+          { fallbackMessage: 'load caches failed', signal },
         )
       ).replication_groups ?? [],
   })
@@ -44,11 +44,11 @@ export function useAwsCacheClusters(id: string) {
   return useQuery({
     queryKey: [...key(id), 'clusters'],
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ clusters: AwsCacheCluster[] | null }>(
           `${base(id)}/clusters`,
-          { fallbackMessage: 'load cache clusters failed' },
+          { fallbackMessage: 'load cache clusters failed', signal },
         )
       ).clusters ?? [],
   })

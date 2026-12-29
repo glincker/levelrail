@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -209,9 +208,8 @@ func (rt *Router) handlePutSupplyChain(w http.ResponseWriter, r *http.Request) {
 	if !rt.supplyChainReady(w, r) {
 		return
 	}
-	var req supplyChainSettingsRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, supplyChainBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[supplyChainSettingsRequest](w, r, supplyChainBodyLimit)
+	if !ok {
 		return
 	}
 	app := r.PathValue("name")
@@ -231,9 +229,8 @@ func (rt *Router) handleSupplyChainOverride(w http.ResponseWriter, r *http.Reque
 	if !rt.supplyChainReady(w, r) {
 		return
 	}
-	var req supplyChainOverrideRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, supplyChainBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[supplyChainOverrideRequest](w, r, supplyChainBodyLimit)
+	if !ok {
 		return
 	}
 	app := r.PathValue("name")

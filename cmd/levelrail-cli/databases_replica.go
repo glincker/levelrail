@@ -46,15 +46,14 @@ func runDatabasesReplica(prog string, args []string, stdout, stderr io.Writer, l
 		return exitUsage
 	}
 	if *node == "" || *fence == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: %s needs --node and --fence\n", prog, cmd)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s needs --node and --fence", cmd))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	res, err := client.PromoteDatabaseReplica(context.Background(), name, *node, *fence, *dry)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for database %q: %w", cmd, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printPromoteResult(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printPromoteResult(stdout, res) })
 }
 
 func printPromoteResult(w io.Writer, res apiclient.PromoteReplicaResult) {
@@ -97,7 +96,7 @@ func runDatabasesReplicaState(prog, verb string, args []string, stdout, stderr i
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for database %q: %w", cmd, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "promotion %s node %s state %s\n", res.ID, res.NodeID, res.State)
 		if res.Error != "" {
 			_, _ = fmt.Fprintf(stdout, "error: %s\n", res.Error)

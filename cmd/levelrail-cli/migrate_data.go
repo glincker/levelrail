@@ -108,6 +108,7 @@ func waitForCopy(ctx context.Context, client *Client, name string, st apiclient.
 	if !quiet {
 		_, _ = fmt.Fprintf(stderr, "Copying data into %s, this can take a while. Ctrl-C stops waiting, the copy keeps running.\n", name)
 	}
+	guard := newPollGuard()
 	for st.Status == "copying" {
 		select {
 		case <-ctx.Done():
@@ -116,8 +117,12 @@ func waitForCopy(ctx context.Context, client *Client, name string, st apiclient.
 		}
 		next, err := client.GetDatabaseDataCopy(ctx, name)
 		if err != nil {
-			return st, fmt.Errorf("read copy status of %s: %w", name, err)
+			if stop := guard.failed(err); stop != nil {
+				return st, withResume(fmt.Errorf("read copy status of %s: %w", name, stop), "migrate db-status "+name)
+			}
+			continue
 		}
+		guard.ok()
 		st = next
 	}
 	return st, nil
@@ -207,8 +212,7 @@ func runMigrateVolumes(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitUsage
 	}
 	if source == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --source user@host is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--source user@host is required")
 	}
 	client := apiClientFromFlags(prog, f.apiURL, "", f.profile, lookupEnv)
 	res, err := client.MigrationVolumeGuide(context.Background(), source, app)

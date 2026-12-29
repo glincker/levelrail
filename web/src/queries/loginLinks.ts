@@ -4,6 +4,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AuthUser, MFARequiredResponse } from './auth'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const BASE = '/api/v1/auth/login-links'
 const LIST_KEY = ['auth', 'login-links'] as const
@@ -88,8 +89,8 @@ export function useRedeemLoginLink() {
 export function loginLinksQueryOptions() {
   return queryOptions({
     queryKey: LIST_KEY,
-    queryFn: async () => {
-      const res = await fetch(BASE)
+    queryFn: async ({ signal }) => {
+      const res = await fetch(BASE, { signal: readSignal(signal) })
       return (await checked(res, 'list login links')).json() as Promise<
         LoginLinkSummary[]
       >

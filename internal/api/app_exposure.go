@@ -15,7 +15,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/diagnose"
-	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/firewall"
@@ -417,10 +416,8 @@ func (rt *Router) fillExposureURLs(ctx context.Context, svc *store.DesiredServic
 	for _, d := range svc.Domains {
 		plan.URLs = append(plan.URLs, exposureURL{Kind: "domain", URL: rt.ingressHTTPSURL(ing, d)})
 	}
-	if len(svc.Domains) == 0 && !ing.FallbackDomainsDisabled && ingress.ServesHTTP(*svc) {
-		if fb, ok := rt.autoHost(ctx, svc.Name); ok {
-			plan.URLs = append(plan.URLs, exposureURL{Kind: "fallback", URL: rt.ingressHTTPSURL(ing, fb)})
-		}
+	if fb, ok := rt.servedAutoHost(ctx, ing, *svc); ok {
+		plan.URLs = append(plan.URLs, exposureURL{Kind: "fallback", URL: rt.ingressHTTPSURL(ing, fb)})
 	}
 	if plan.Mode == exposureModeDirect && plan.HostPort > 0 && rt.publicHost != "" {
 		plan.URLs = append(plan.URLs, exposureURL{Kind: "direct", URL: "http://" + exposureHostPort(rt.publicHost, plan.HostPort)})

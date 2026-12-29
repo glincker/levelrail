@@ -10,6 +10,14 @@ import {
 } from '../../queries/nodeTransfer'
 
 const GB = 1_000_000_000
+// Limits mirror internal/api/node_transfer.go.
+const MAX_ALLOWANCE_GB = 1_000_000
+const MAX_BILLING_DAY = 28
+
+function isWholeBetween(value: string, min: number, max: number) {
+  const n = Number(value)
+  return value.trim() !== '' && Number.isInteger(n) && n >= min && n <= max
+}
 
 function PlanForm({
   nodeId,
@@ -22,19 +30,28 @@ function PlanForm({
   )
   const [day, setDay] = useState(String(transfer.billing_day))
   const [total, setTotal] = useState(transfer.direction === 'total')
+  // Blank is only safe with no stored allowance, otherwise it would clear it.
+  const allowanceValid =
+    allowance === ''
+      ? !transfer.allowance_gb
+      : isWholeBetween(allowance, 0, MAX_ALLOWANCE_GB)
+  const dayValid = isWholeBetween(day, 1, MAX_BILLING_DAY)
 
   return (
     <form
       className="flex flex-wrap items-end gap-3"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault()
+        if (!allowanceValid || !dayValid) return
         save.mutate(
           {
-            allowance_gb: Number(allowance) || 0,
-            billing_day: Number(day) || 1,
+            allowance_gb: Number(allowance),
+            billing_day: Number(day),
             direction: total ? 'total' : 'outbound',
           },
           {
+            onSuccess: () => toast.add({ title: t('saved'), type: 'success' }),
             onError: (err: Error) =>
               toast.add({
                 title: t('failed'),
@@ -51,6 +68,7 @@ function PlanForm({
           type="number"
           min={0}
           value={allowance}
+          aria-invalid={!allowanceValid}
           onChange={(e) => setAllowance(e.target.value)}
         />
       </label>
@@ -61,6 +79,7 @@ function PlanForm({
           min={1}
           max={28}
           value={day}
+          aria-invalid={!dayValid}
           onChange={(e) => setDay(e.target.value)}
         />
       </label>
@@ -72,9 +91,23 @@ function PlanForm({
         />
         {t('countBoth')}
       </label>
-      <Button type="submit" size="sm" disabled={save.isPending}>
+      <Button
+        type="submit"
+        size="sm"
+        disabled={save.isPending || !allowanceValid || !dayValid}
+      >
         {t('save')}
       </Button>
+      {allowanceValid ? null : (
+        <p className="w-full text-sm text-destructive" role="alert">
+          {t('allowanceRule')}
+        </p>
+      )}
+      {dayValid ? null : (
+        <p className="w-full text-sm text-destructive" role="alert">
+          {t('billingDayRule')}
+        </p>
+      )}
     </form>
   )
 }

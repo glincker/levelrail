@@ -21,6 +21,7 @@ import type {
   TriggerBackupRequest,
 } from '../types/backupHistory'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { allBackupHistoryKeys } from './allBackupHistory'
 
 export const volumeBackupHistoryKeys = {
@@ -50,24 +51,16 @@ export async function fetchVolumeBackupHistory(
   appName: string,
   volumeName: string,
   opts: { limit?: number; before?: string } = {},
+  signal?: AbortSignal,
 ): Promise<VolumeBackupRecord[]> {
   const params = new URLSearchParams()
   if (opts.limit) params.set('limit', String(opts.limit))
   if (opts.before) params.set('before', opts.before)
   const qs = params.toString()
-  const res = await fetch(
+  const body = await apiRequest<VolumeBackupRecord[] | null>(
     `${volumeBackupsPath(appName, volumeName)}${qs ? `?${qs}` : ''}`,
+    { fallbackMessage: 'fetch volume backup history failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch volume backup history failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as VolumeBackupRecord[] | null
   return body ?? []
 }
 
@@ -89,7 +82,8 @@ export function volumeBackupHistoryListQueryOptions(
 ) {
   return queryOptions({
     queryKey: volumeBackupHistoryKeys.list(appName, volumeName),
-    queryFn: () => fetchVolumeBackupHistory(appName, volumeName),
+    queryFn: ({ signal }) =>
+      fetchVolumeBackupHistory(appName, volumeName, undefined, signal),
   })
 }
 

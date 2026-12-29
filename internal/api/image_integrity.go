@@ -249,11 +249,45 @@ func (rt *Router) handleCheckImageIntegrity(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, http.StatusOK, out)
 }
 
+// releaseKeys maps an image to its release, so a rollback's pin tag counts as the release it restored.
+func releaseKeys(targets []rollbackTargetResource) func(string) string {
+	pinned := map[string]string{}
+	for _, t := range targets {
+		if from, to := unpinnedRef(t.PinRef), unpinnedRef(t.Image); from != "" && from != to {
+			pinned[from] = to
+		}
+	}
+	return func(ref string) string {
+		key := unpinnedRef(ref)
+		// Bounded: a pin of a pin resolves, a cycle cannot loop.
+		for range len(pinned) {
+			next, ok := pinned[key]
+			if !ok {
+				break
+			}
+			key = next
+		}
+		return key
+	}
+}
+
 // annotateRollbackTargets says for each target whether its image can still be used and what protects it.
 func (rt *Router) annotateRollbackTargets(ctx context.Context, svc store.DesiredService, targets []rollbackTargetResource, attempts []store.DeployAttempt) {
 	byID := make(map[string]store.DeployAttempt, len(attempts))
+	firstDeployed, lastDeployed := map[string]time.Time{}, map[string]time.Time{}
+	release := releaseKeys(targets)
 	for _, a := range attempts {
 		byID[a.ID] = a
+		if a.Status != store.DeployAttemptStatusSucceeded || a.Image == "" || a.StartedAt.IsZero() {
+			continue
+		}
+		key := release(a.Image)
+		if at, ok := lastDeployed[key]; !ok || a.StartedAt.After(at) {
+			lastDeployed[key] = a.StartedAt
+		}
+		if at, ok := firstDeployed[key]; !ok || a.StartedAt.Before(at) {
+			firstDeployed[key] = a.StartedAt
+		}
 	}
 	var held map[rollbackref.HolderKey]bool
 	if rt.imageGuard != nil {
@@ -268,6 +302,12 @@ func (rt *Router) annotateRollbackTargets(ctx context.Context, svc store.Desired
 		t := &targets[i]
 		a := byID[t.DeployID]
 		t.CommitSHA, t.State = a.CommitSHA, rollbackStateUnknown
+		if at, ok := firstDeployed[release(t.Image)]; ok {
+			t.DeployedAt = &at
+		}
+		if at, ok := lastDeployed[release(t.Image)]; ok {
+			t.LastLiveAt = &at
+		}
 		t.Held = t.PinRef != "" && held[rollbackref.HolderKey{App: svc.Name, DeployID: t.DeployID}]
 		var pin *store.RollbackPin
 		if t.PinRef != "" {

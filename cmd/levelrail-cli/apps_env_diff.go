@@ -24,17 +24,13 @@ func printEnvDiff(out io.Writer, r apiclient.EnvDiff) {
 
 func runAppsEnvDiff(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env diff", "print the diff as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env diff <app-a> <app-b> [flags]\n\nCompares the env keys of two apps, for example staging against production.\nThe second argument may also be environment:<id> or preview.\nValues are never shown, only which keys are added, removed or differ.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps env diff <app-a> <app-b> [flags]\n\nCompares the env keys of two apps, for example staging against production.\nThe second argument may also be environment:<id> or preview.\nValues are never shown, only which keys are added, removed or differ.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	if fs.NArg() != 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps env diff takes exactly two arguments\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps env diff takes exactly two arguments")
 	}
 	nameA, against := fs.Arg(0), fs.Arg(1)
 
@@ -43,5 +39,5 @@ func runAppsEnvDiff(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printEnvDiff(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printEnvDiff(stdout, res) })
 }

@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type SecretProviderType =
   | 'doppler'
@@ -67,8 +68,8 @@ async function failure(res: Response, what: string): Promise<ApiError> {
 export function secretProvidersQueryOptions() {
   return queryOptions({
     queryKey: secretProviderKeys.all,
-    queryFn: async (): Promise<SecretProvider[]> => {
-      const res = await fetch(BASE)
+    queryFn: async ({ signal }): Promise<SecretProvider[]> => {
+      const res = await fetch(BASE, { signal: readSignal(signal) })
       if (!res.ok) throw await failure(res, 'list secret providers')
       const body = (await res.json()) as { providers: SecretProvider[] }
       return body.providers

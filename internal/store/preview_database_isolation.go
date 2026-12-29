@@ -86,7 +86,7 @@ func (db *DB) GetPreviewDatabaseIsolationByPreviewAndKey(ctx context.Context, pr
 // ListPreviewDatabaseIsolationsByPreview returns every isolation
 // tracking row for previewEnvironmentID.
 func (db *DB) ListPreviewDatabaseIsolationsByPreview(ctx context.Context, previewEnvironmentID string) ([]PreviewDatabaseIsolation, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+previewDatabaseIsolationColumns+`
 		FROM preview_database_isolations WHERE preview_environment_id = ? ORDER BY source_key ASC
 	`, previewEnvironmentID)

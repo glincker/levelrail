@@ -56,6 +56,35 @@ func TestAppMetricsRowCapAndDeleteRace(t *testing.T) {
 	}
 }
 
+func TestAppMetricsRowCountFollowsPrune(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SetAppMetricsTarget(ctx, AppMetricsTarget{App: "web", Port: 9100, Path: "/metrics"}); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	old := []AppMetricSample{{Name: "x", At: now.Add(-48 * time.Hour), Value: 1}}
+	fresh := []AppMetricSample{{Name: "x", At: now, Value: 2}}
+	if err := db.InsertAppMetricSamples(ctx, "web", old, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.InsertAppMetricSamples(ctx, "web", fresh, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.InsertAppMetricSamples(ctx, "web", fresh, 2); !errors.Is(err, ErrAppMetricsRowCap) {
+		t.Fatalf("insert at cap = %v", err)
+	}
+	if _, err := db.PruneAppMetricSamples(ctx, now.Add(-24*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.InsertAppMetricSamples(ctx, "web", fresh, 2); err != nil {
+		t.Fatalf("insert after prune = %v", err)
+	}
+	if err := db.InsertAppMetricSamples(ctx, "web", fresh, 2); !errors.Is(err, ErrAppMetricsRowCap) {
+		t.Fatalf("insert at cap after prune = %v", err)
+	}
+}
+
 func TestAppMetricsDroppedWithApp(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()

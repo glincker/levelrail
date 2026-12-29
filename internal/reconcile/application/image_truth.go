@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -303,14 +304,21 @@ func (c *Controller) supersededPrevious(all []docker.ContainerState, targets []s
 }
 
 // pruneSupersededPrevious is the best-effort, level-triggered cleanup run when
-// the desired release is not ready: it never touches the targets or the newest
-// running previous release.
+// the desired release is not ready: it never touches the targets, the newest
+// running previous release or one an open handoff may go back to.
 func (c *Controller) pruneSupersededPrevious(ctx context.Context, targets []string) {
 	all, err := c.listPrefix(ctx, c.serviceName+"-")
 	if err != nil {
 		return
 	}
-	_ = c.removeContainers(ctx, c.supersededPrevious(all, targets))
+	recorded, err := c.releasedRecords(ctx)
+	if err != nil {
+		return
+	}
+	due := slices.DeleteFunc(c.supersededPrevious(all, targets), func(cs docker.ContainerState) bool {
+		return slices.ContainsFunc(recorded, func(rc store.ReleasedContainer) bool { return rc.ContainerID == cs.ID })
+	})
+	_ = c.removeContainers(ctx, due)
 }
 
 // supersededRelease is the newest running release other than name's own, the

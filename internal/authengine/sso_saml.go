@@ -6,8 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	theauth "github.com/glincker/theauth-go/v2"
+	"github.com/oklog/ulid/v2"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // ErrSAMLConnectionNotFound means no library connection has that id.
@@ -231,6 +235,75 @@ func (e *Engine) ForgetSAMLIdentity(ctx context.Context, connID, nameID, userID 
 		return false, fmt.Errorf("authengine: forget saml identity: %w", err)
 	}
 	return held == 0, nil
+}
+
+// LinkSAMLIdentity binds (connection, NameID) to engineUserID. A NameID another user
+// holds, or a second NameID on the connection for this user, is refused. Callers serialize.
+func (e *Engine) LinkSAMLIdentity(ctx context.Context, engineUserID, connID, nameID string) error {
+	conn, err := e.samlConnID(connID)
+	if err != nil {
+		return err
+	}
+	uid, err := parseULID(engineUserID)
+	if err != nil {
+		return err
+	}
+	var held string
+	err = e.db.QueryRowContext(ctx, `SELECT user_id FROM theauth_saml_identities
+		WHERE connection_id = ? AND (name_id = ? OR user_id = ?) LIMIT 1`, connID, nameID, engineUserID).Scan(&held)
+	switch {
+	case err == nil:
+		return store.ErrOAuthIdentityAlreadyLinked
+	case !errors.Is(err, sql.ErrNoRows):
+		return fmt.Errorf("authengine: check saml identity: %w", err)
+	}
+	// The library refuses a linked identity whose user is not an instance member.
+	if _, err := e.EnsureInstanceMember(ctx, engineUserID); err != nil {
+		return err
+	}
+	if _, err := e.store.UpsertSAMLIdentity(ctx, theauth.SAMLIdentity{
+		ID: ulid.Make(), ConnectionID: conn, UserID: uid, NameID: nameID, CreatedAt: time.Now(),
+	}); err != nil {
+		return fmt.Errorf("authengine: link saml identity: %w", err)
+	}
+	return nil
+}
+
+// UnlinkSAMLIdentity drops a platform user's identity on one connection.
+func (e *Engine) UnlinkSAMLIdentity(ctx context.Context, legacyUserID, connID string) error {
+	res, err := e.db.ExecContext(ctx, `DELETE FROM theauth_saml_identities WHERE connection_id = ?
+		AND user_id = (SELECT engine_id FROM authengine_user_map WHERE legacy_id = ?)`, connID, legacyUserID)
+	if err != nil {
+		return fmt.Errorf("authengine: unlink saml identity: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("authengine: unlink saml identity: %w", err)
+	}
+	if n == 0 {
+		return store.ErrOAuthIdentityNotFound
+	}
+	return nil
+}
+
+// SAMLLinkTimes maps each connection a platform user is linked on to when it was linked.
+func (e *Engine) SAMLLinkTimes(ctx context.Context, legacyUserID string) (map[string]time.Time, error) {
+	rows, err := e.db.QueryContext(ctx, `SELECT connection_id, created_at FROM theauth_saml_identities
+		WHERE user_id = (SELECT engine_id FROM authengine_user_map WHERE legacy_id = ?)`, legacyUserID)
+	if err != nil {
+		return nil, fmt.Errorf("authengine: saml link times: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]time.Time{}
+	for rows.Next() {
+		var id string
+		var micro int64
+		if err := rows.Scan(&id, &micro); err != nil {
+			return nil, fmt.Errorf("authengine: saml link times: %w", err)
+		}
+		out[id] = time.UnixMicro(micro).UTC()
+	}
+	return out, rows.Err()
 }
 
 // LegacyUserFor maps a library user id to the platform user, or "".

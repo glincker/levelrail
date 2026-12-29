@@ -53,7 +53,7 @@ func runAppsRecentlyDeletedList(prog string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list recently deleted: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rows, func() {
+	return writeResult(stdout, stderr, of, rows, func() {
 		if len(rows) == 0 {
 			_, _ = fmt.Fprintln(stdout, "nothing to restore")
 			return
@@ -64,11 +64,7 @@ func runAppsRecentlyDeletedList(prog string, args []string, stdout, stderr io.Wr
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.Kind, r.Name, r.DeletedAt.Format("2006-01-02 15:04"), r.ExpiresAt.Format("2006-01-02 15:04"))
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runAppsRecentlyDeletedRestore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

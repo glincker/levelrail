@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import { visualizer } from 'rollup-plugin-visualizer'
@@ -9,6 +10,10 @@ import { docsAssetsPlugin } from './vite-plugins/docsAssets.js'
 import { docsRawSplitPlugin } from './vite-plugins/docsRawSplit.js'
 import { foldColorMixFallbackPlugin } from './vite-plugins/foldColorMixFallback.js'
 import { precompressPlugin } from './vite-plugins/precompress.js'
+import {
+  localeChunkName,
+  withoutLocaleChunks,
+} from './vite-plugins/localeGroups.js'
 import { mermaidDagreLayoutPlugin } from './vite-plugins/mermaidDagreLayout.js'
 
 // index.html already links the $initial groups, so lazy imports need not list them again.
@@ -23,7 +28,9 @@ export default defineConfig({
       resolveDependencies: (_url, deps, { hostType }) =>
         hostType === 'html'
           ? deps
-          : deps.filter((dep) => !INITIAL_CHUNK_RE.test(dep)),
+          : withoutLocaleChunks(deps).filter(
+              (dep) => !INITIAL_CHUNK_RE.test(dep),
+            ),
     },
     // Off by default (including for release.yml's build): the manifest
     // is only useful to scripts/check-bundle-size.js's mermaid-chunk
@@ -44,6 +51,14 @@ export default defineConfig({
         // modules keep splitting per route. Per-module chunks cost one round trip each.
         codeSplitting: {
           groups: [
+            // Source layout and loaders stay per namespace; only the output is merged.
+            {
+              name: (id: string) => localeChunkName(id),
+              test: (id: string) =>
+                process.env.BUNDLE_LOCALE_GROUPS !== 'off' &&
+                localeChunkName(id) !== null,
+              priority: 15,
+            },
             {
               name: 'react',
               test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
@@ -148,6 +163,10 @@ export default defineConfig({
       generatedRouteTree: './src/routeTree.gen.ts',
     }),
     react(),
+    // Annotation mode: only functions marked "use memo" are compiled.
+    babel({
+      presets: [reactCompilerPreset({ compilationMode: 'annotation' })],
+    }),
     tailwindcss(),
     docsManifestPlugin(),
     docsAssetsPlugin(),

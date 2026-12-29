@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -44,5 +45,16 @@ func TestNodeRebootAttentionItems(t *testing.T) {
 	}
 	if len(got) != 2 || !got["waiting"] || !got["silent"] {
 		t.Fatalf("subjects = %v, want waiting and silent", got)
+	}
+
+	rt.localNodeID = "silent"
+	for _, it := range rt.nodeRebootAttentionItems(req, []string{AbilityRoot}) {
+		wantLink, wantCommand := "/nodes/"+it.Subject, false
+		if it.Subject == "silent" {
+			wantLink, wantCommand = "/security", true
+		}
+		if it.Link != wantLink || strings.Contains(it.Action, "levelrail-cli host-actions reboot") != wantCommand {
+			t.Errorf("%s: link = %q, action = %q", it.Subject, it.Link, it.Action)
+		}
 	}
 }

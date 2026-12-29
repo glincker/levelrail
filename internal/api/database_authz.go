@@ -21,7 +21,7 @@ type dbPolicyEngine struct {
 
 func (e *dbPolicyEngine) Evaluate(ctx context.Context, c dbauthz.Caller, ability string, action dbauthz.Action, resource string) (dbauthz.Verdict, error) {
 	if !e.loaded {
-		p, err := e.rt.policies.ListPoliciesForPrincipal(ctx, c.PrincipalType, c.PrincipalID)
+		p, err := e.rt.principalPolicies(ctx, c.PrincipalType, c.PrincipalID)
 		if err != nil {
 			return dbauthz.Verdict{}, err
 		}

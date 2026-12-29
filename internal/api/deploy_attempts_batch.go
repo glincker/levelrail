@@ -93,7 +93,7 @@ func (rt *Router) perAppReadDecision(r *http.Request) (func(name string) (bool, 
 	if err != nil {
 		return nil, fmt.Errorf("resolve caller: %w", err)
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		return nil, fmt.Errorf("list caller policies: %w", err)
 	}

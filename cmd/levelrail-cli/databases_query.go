@@ -61,7 +61,7 @@ func runDatabasesQuery(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("query database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		printQueryWarnings(stderr, result.Warnings)
 		printQueryResultHuman(stdout, result)
 	})
@@ -128,10 +128,7 @@ func runDatabasesSchema(prog string, args []string, stdout, stderr io.Writer, lo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases schema", "print the schema as JSON to stdout and nothing else", stderr)
 	var columns bool
 	fs.BoolVar(&columns, "columns", false, "also list each table's columns and indexes")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases schema <name> [--columns] [flags]\n\nLists a Postgres, MySQL, MariaDB, or ClickHouse (read only) database's schemas and tables with\nrow estimates and sizes. Reads need the read:sensitive ability.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases schema <name> [--columns] [flags]\n\nLists a Postgres, MySQL, MariaDB, or ClickHouse (read only) database's schemas and tables with\nrow estimates and sizes. Reads need the read:sensitive ability.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "databases schema", "database name"}, lookupEnv)
 	if !ok {
@@ -141,7 +138,7 @@ func runDatabasesSchema(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get schema for database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, schema, func() { printSchemaHuman(stdout, schema, columns) })
+	return writeResult(stdout, stderr, of, schema, func() { printSchemaHuman(stdout, schema, columns) })
 }
 
 func printSchemaHuman(out io.Writer, s apiclient.DatabaseSchemaResource, columns bool) {

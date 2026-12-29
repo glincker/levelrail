@@ -126,9 +126,38 @@ printf 'keys|%s\n' "$n"`
 	return []string{"sh", "-c", script}, nil
 }
 
-// TargetEmptinessCommand is TargetCountCommand except Redis sums the keys of every
-// logical database, so data held only in db 1 or higher still counts as data.
+// PostgresUserObjectsQuery names everything a user made: an import drops the public schema, so a
+// view or function alone is data too. Extension members other than tables are the image's own.
+const PostgresUserObjectsQuery = `SELECT o.label, 1 FROM (
+SELECT n.nspname || '.' || c.relname AS label, n.nspname, 'pg_catalog.pg_class'::regclass AS cls, c.oid, c.relkind IN ('r', 'p') AS is_table FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+UNION ALL SELECT n.nspname || '.' || p.proname, n.nspname, 'pg_catalog.pg_proc'::regclass, p.oid, false FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+UNION ALL SELECT n.nspname || '.' || t.typname, n.nspname, 'pg_catalog.pg_type'::regclass, t.oid, false FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace WHERE t.typtype IN ('d', 'e', 'r')
+UNION ALL SELECT 'largeobject.' || l.oid, 'public', 'pg_catalog.pg_largeobject'::regclass, l.oid, false FROM pg_catalog.pg_largeobject_metadata l
+) o WHERE o.nspname <> 'information_schema' AND o.nspname !~ '^pg_' AND (o.is_table OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d WHERE d.classid = o.cls AND d.objid = o.oid AND d.deptype = 'e'))`
+
+// mysqlObjectsQuery counts views, routines and events as data, not only base tables.
+const mysqlObjectsQuery = `SELECT CONCAT(TABLE_NAME, '|1') FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ` +
+	`UNION ALL SELECT CONCAT(ROUTINE_NAME, '|1') FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = DATABASE() ` +
+	`UNION ALL SELECT CONCAT(EVENT_NAME, '|1') FROM information_schema.EVENTS WHERE EVENT_SCHEMA = DATABASE()`
+
+// MySQLUserObjectsQuery lists what an import would overwrite on mysql and mariadb.
+const MySQLUserObjectsQuery = mysqlObjectsQuery
+
+// TargetEmptinessCommand prints one "name|count" line per thing an import would overwrite. Redis sums
+// the keys of every logical database, so data held only in db 1 or higher still counts as data.
 func TargetEmptinessCommand(engine string) ([]string, error) {
+	switch engine {
+	case EnginePostgres:
+		return []string{"sh", "-c", `psql --no-password -At -F '|' -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_USER" <<'SQL'
+` + PostgresUserObjectsQuery + `;
+SQL`}, nil
+	case EngineMySQL:
+		return []string{"sh", "-c", `export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
+exec mysql -uroot -N -B -e "` + mysqlObjectsQuery + `" "$MYSQL_DATABASE"`}, nil
+	case EngineMariaDB:
+		return []string{"sh", "-c", `export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"
+exec mariadb -uroot -N -B -e "` + mysqlObjectsQuery + `" "$MARIADB_DATABASE"`}, nil
+	}
 	if !isRedisFamily(engine) {
 		return TargetCountCommand(engine)
 	}

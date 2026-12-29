@@ -20,6 +20,7 @@ import { appListQueryOptions } from '../queries/apps'
 import { statusBucket } from '../lib/appsListView'
 import { CreateEnvironmentDialog } from './CreateEnvironmentDialog'
 import { DeleteEnvironmentDialog } from './DeleteEnvironmentDialog'
+import { LoadError } from './LoadError'
 
 // A project's environments (staging, production, ...), primed by
 // routes/projects/$id.tsx's own loader via environmentListQueryOptions,
@@ -31,9 +32,13 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
   const { data: environments } = useEnvironments(projectId)
   const ladder = useCreateEnvironmentLadder(projectId)
   const { t } = useTranslation('environments')
-  const { data: project } = useQuery(projectDetailQueryOptions(projectId))
+  const projectQuery = useQuery(projectDetailQueryOptions(projectId))
+  const project = projectQuery.data
   const setDefault = useSetDefaultEnvironment(projectId)
-  const { data: apps } = useQuery(appListQueryOptions())
+  const appsQuery = useQuery(appListQueryOptions())
+  const apps = appsQuery.data
+  // Without these the failing badges and the default mark are silently missing.
+  const failed = [projectQuery, appsQuery].find((q) => q.isError && !q.data)
   const failingIn = (envId: string) =>
     (apps ?? []).filter(
       (a) => a.environment_id === envId && statusBucket(a) === 'failing',
@@ -95,7 +100,13 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
           <CreateEnvironmentDialog projectId={projectId} />
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
+        {failed ? (
+          <LoadError
+            error={failed.error}
+            onRetry={() => void failed.refetch()}
+          />
+        ) : null}
         {environments.length === 0 ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span>{t('panel.empty')}</span>

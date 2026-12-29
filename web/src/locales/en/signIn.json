@@ -53,7 +53,13 @@
     "back": "Back to sign in",
     "useAuthenticator": "Use authenticator code",
     "useRecovery": "Use a recovery code",
-    "lockedHelp": "Wait it out, use a recovery code, or ask an administrator to reset your two-factor authentication."
+    "lockedHelp": "Wait it out, use a recovery code, or ask an administrator to reset your two-factor authentication.",
+    "on": "Two-factor is on for this account: enter a code from your authenticator app.",
+    "onSince": "Two-factor is on for this account: authenticator app, set up on {{date}}.",
+    "cannot": "Cannot get a code?",
+    "helpRecovery": "Use one of the recovery codes saved when two-factor was set up.",
+    "helpAdmin": "Ask another administrator to remove two-factor from your account.",
+    "helpServer": "With access to the server, one command removes two-factor. Passkeys are kept."
   },
   "requests": {
     "bannerTitle": "Someone is signing in to your account",
@@ -103,7 +109,9 @@
     "discoverable": "Sign in with a passkey",
     "cancelled": "Passkey prompt closed.",
     "timeout": "The passkey prompt timed out.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "noneHere": "If no passkey was offered, none is saved on this device for {{host}}. Use your password.",
+    "rejectedHint": "It may have been removed from the account, or made for another server. Use your password."
   },
   "approvalCard": {
     "title": "Approve this sign-in?",
@@ -305,7 +313,7 @@
     "unavailable": "Password reset by email is not available on this server.",
     "otherWaysAdmin": "Ask an administrator of this server to help you back in.",
     "otherWaysHost": "If you run the server, set a new password on the host:",
-    "resetTwoFactor": "Add --reset-2fa if you also lost your second factor.",
+    "resetTwoFactor": "A reset keeps two-factor authentication. Add --reset-2fa if you also lost your second factor.",
     "checking": "Checking...",
     "send": "Send reset link",
     "sending": "Sending...",
@@ -322,7 +330,7 @@
     "submit": "Reset password",
     "submitting": "Resetting...",
     "doneTitle": "Password reset",
-    "done": "Your password has been changed. Every other session was signed out.",
+    "done": "Your password has been changed. Every other session was signed out. If two-factor is on for this account, sign-in still asks for a code.",
     "goToSignIn": "Go to sign in",
     "back": "Back to sign in",
     "missingToken": "This link is missing its reset token.",
@@ -442,5 +450,28 @@
     "title": "Welcome to {{name}}",
     "line": "Your server is ready. Let's put something of yours on it.",
     "start": "Start"
+  },
+  "setPassword": {
+    "title": "Set a new password",
+    "description": "You signed in with a temporary password. Choose your own before anything else opens. Extra sign-in protection comes after, and is optional.",
+    "submit": "Set password",
+    "saving": "Saving...",
+    "signOut": "Sign out",
+    "doneTitle": "Password set",
+    "doneBody": "Your other sessions were signed out. You can add more protection now, or skip it.",
+    "passkeyReview": {
+      "title": "Check your passkeys",
+      "hint": "These still sign in without the password. Remove any you do not recognize."
+    },
+    "twoFactor": {
+      "title": "Add two-factor authentication",
+      "hint": "Sign-in then also asks for a code from an app on your phone."
+    },
+    "passkey": {
+      "title": "Add a passkey",
+      "hint": "Sign in with your fingerprint, face or device PIN instead of typing a password."
+    },
+    "continue": "Continue",
+    "skip": "Skip for now"
   }
 }

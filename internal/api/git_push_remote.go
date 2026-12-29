@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -258,9 +257,8 @@ func (rt *Router) handleSetGitRemoteBranch(w http.ResponseWriter, r *http.Reques
 	if !rt.gitPushReady(w, r, name) {
 		return
 	}
-	var req gitRemoteBranchRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[gitRemoteBranchRequest](w, r, 4<<10)
+	if !ok {
 		return
 	}
 	branch := strings.TrimSpace(req.Branch)

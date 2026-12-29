@@ -1,0 +1,57 @@
+id: lakekeeper
+name: Lakekeeper
+description: An Apache Iceberg REST catalog with a web page, backed by Postgres. You bring the S3 compatible storage for the table data. A login sits in front of the public address.
+icon: database
+category: Databases
+tags: [iceberg, lakehouse, catalog]
+documentation_url: https://docs.lakekeeper.io
+source_repo: https://github.com/lakekeeper/lakekeeper
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/lakekeeper/lakekeeper/blob/main/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 1073741824
+first_boot_seconds: 60
+first_run:
+  - Open the address, sign in with the login you set, accept the terms to bootstrap, then add a warehouse that points at your S3 bucket.
+  - The catalog has no accounts of its own. Query engines in the same project use http://lakekeeper:8181/catalog without the login.
+env:
+  - key: ADMIN_USER
+    label: Login name
+    description: Name asked by the browser login in front of the service.
+    default: admin
+  - key: ADMIN_PASSWORD
+    label: Login password
+    description: Password of that login.
+    generate: password
+    length: 32
+    secret: true
+  - key: DB_PASSWORD
+    label: Database password
+    description: Password for the bundled Postgres database.
+    generate: password
+    length: 32
+    secret: true
+  - key: ENCRYPTION_KEY
+    label: Encryption key
+    description: Encrypts stored storage credentials. Changing it makes them unreadable.
+    generate: password
+    length: 48
+    secret: true
+domains:
+  - service: gate
+    port: 8080
+    description: Public address of the Lakekeeper web page and API.
+healthcheck:
+  service: gate
+  port: 8080
+  path: /healthz
+access:
+  kind: generated
+  service: gate
+  username_env: ADMIN_USER
+  password_env: ADMIN_PASSWORD
+  source: https://docs.lakekeeper.io/docs/latest/configuration/

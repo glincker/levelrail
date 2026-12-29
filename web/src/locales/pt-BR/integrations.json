@@ -378,7 +378,18 @@
     "lastSuccess": "Última entrega {{when}}",
     "linesLost_one": "{{count}} linha perdida",
     "linesLost_other": "{{count}} linhas perdidas",
-    "editSettings": "Editar configurações"
+    "editSettings": "Editar configurações",
+    "sentTo": "Já enviado para {{name}}",
+    "notSentTo": "Não enviado para {{name}}",
+    "sendThere": "Enviar este app para lá também",
+    "useOnOthers": "Usar em outros apps",
+    "applyHint": "Substitui o encaminhamento de logs que esses apps já tenham.",
+    "selectAll": "Selecionar tudo",
+    "apply": "Aplicar a {{count}}",
+    "applying": "Aplicando...",
+    "applyClose": "Concluído",
+    "applied": "Encaminhamento definido em {{count}} apps.",
+    "applyFailed": "Não foi possível definir em: {{apps}}"
   },
   "agentListing": {
     "title": "Adicionar ao seu agente de código",

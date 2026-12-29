@@ -105,7 +105,7 @@ func (db *DB) ListTeamMembers(ctx context.Context, teamID string) ([]TeamMember,
 
 // UserTeamRoles maps each team the user belongs to onto their role there.
 func (db *DB) UserTeamRoles(ctx context.Context, userID string) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT team_id, role FROM team_members WHERE user_id = ?`, userID)
+	rows, err := db.reader().QueryContext(ctx, `SELECT team_id, role FROM team_members WHERE user_id = ?`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("store: user team roles %q: %w", userID, err)
 	}

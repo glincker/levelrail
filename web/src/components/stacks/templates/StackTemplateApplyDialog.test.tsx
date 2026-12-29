@@ -61,4 +61,57 @@ describe('StackTemplateApplyDialog', () => {
       )
     })
   })
+
+  async function planQueued(job: object) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          jsonResponse(
+            url.endsWith('/plan')
+              ? {
+                  status: 'queued',
+                  poll_url: '/api/v1/stacks/shop/plan-jobs/pj_1',
+                }
+              : job,
+          ),
+        ),
+      ),
+    )
+    renderWithProviders(
+      <StackTemplateApplyDialog
+        defaultName="shop"
+        files={[{ name: 'app.yaml', content: 'kind: App' }]}
+        secretNames={[]}
+      />,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Create stack' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Preview plan' }))
+  }
+
+  it('shows the changes of a finished plan job and enables apply', async () => {
+    await planQueued({
+      status: 'done',
+      result: {
+        plan: {
+          hash: 'h2',
+          changes: [{ kind: 'Database', name: 'main', action: 'create' }],
+        },
+      },
+    })
+    expect(await screen.findByText(/Database\/main/)).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Apply' }).hasAttribute('disabled'),
+    ).toBe(false)
+  })
+
+  it('shows why a plan job failed and offers to plan again', async () => {
+    await planQueued({
+      status: 'failed',
+      code: 'plan_timeout',
+      error: 'too slow',
+    })
+    expect(await screen.findByText(/plan_timeout\): too slow/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Plan again' })).toBeTruthy()
+  })
 })

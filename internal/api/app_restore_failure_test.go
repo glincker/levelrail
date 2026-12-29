@@ -189,3 +189,35 @@ func TestHardDeleteAndPurgeEraseTraceIngestToken(t *testing.T) {
 	}
 	requireNoSecrets(t, db, ns)
 }
+
+func TestDeletedAppErrorIngestKeyDoesNotSurviveReuse(t *testing.T) {
+	t.Parallel()
+	rt, db, m, cookie := newSecretsRestoreRouter(t)
+	ctx := context.Background()
+	ns := store.ErrorIngestSecretsKey("web")
+	if err := m.SetValue(ctx, ns, errorIngestSecretName, "t"); err != nil {
+		t.Fatal(err)
+	}
+	rt.errTrack.keys.put("web", "t", time.Now())
+	if got := secretsDo(t, rt, cookie, http.MethodDelete, "/api/v1/apps/web?delete_data=true&confirm=web", ""); got != http.StatusNoContent {
+		t.Fatalf("delete = %d", got)
+	}
+	requireNoSecrets(t, db, ns)
+	if _, ok := rt.errTrack.keys.get("web", time.Now()); ok {
+		t.Fatal("cached error ingest key survived the delete")
+	}
+
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.SetValue(ctx, ns, errorIngestSecretName, "t"); err != nil {
+		t.Fatal(err)
+	}
+	if got := secretsDo(t, rt, cookie, http.MethodDelete, "/api/v1/apps/web", ""); got != http.StatusNoContent {
+		t.Fatalf("soft delete = %d", got)
+	}
+	if _, err := rt.SweepRecentlyDeleted(ctx, time.Now().Add(400*24*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	requireNoSecrets(t, db, ns)
+}

@@ -164,7 +164,6 @@ func (rt *Router) certificateStatuses(r *http.Request) ([]certificateStatus, err
 	}
 
 	snap := rt.tlsSnapshot(r.Context())
-	shortLived := attention.ShortLivedCertLimit()
 	staples := alerting.ListOCSPStatuses(r.Context(), rt.certs, infos, time.Now(), rt.logger)
 	out := make([]certificateStatus, 0, len(infos))
 	for _, info := range infos {
@@ -198,7 +197,7 @@ func (rt *Router) certificateStatuses(r *http.Request) ([]certificateStatus, err
 
 			ACMEFailure: failure,
 			TLSOwner:    tlsOwner,
-			ExpiryClass: attention.CertExpiryClass(certDoctorFacts(truth), shortLived),
+			ExpiryClass: attention.CertExpiryClass(certDoctorFacts(truth)),
 			Kind:        badge.Kind, DaysLeft: badge.DaysLeft, LastRenewal: badge.LastRenewal, NextRetryAt: badge.NextRetryAt,
 
 			OCSPStatus: staple.Status, OCSPThisUpdate: ocspTime(staple.ThisUpdate),

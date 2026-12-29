@@ -14,7 +14,7 @@
 // shape useImageTagsOptional/useNodeListOptional already establish.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const registryCatalogKeys = {
   repositories: ['registry-catalog', 'repositories'] as const,
@@ -22,25 +22,20 @@ export const registryCatalogKeys = {
     ['registry-catalog', 'tags', repository] as const,
 }
 
-export async function fetchRegistryRepositories(): Promise<string[]> {
-  const res = await fetch('/api/v1/registry/repositories')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `list registry repositories failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as { repositories: string[] | null } | null
+export async function fetchRegistryRepositories(
+  signal?: AbortSignal,
+): Promise<string[]> {
+  const body = await apiRequest<{ repositories: string[] | null } | null>(
+    '/api/v1/registry/repositories',
+    { fallbackMessage: 'list registry repositories failed', signal },
+  )
   return body?.repositories ?? []
 }
 
 export function registryRepositoriesQueryOptions() {
   return queryOptions({
     queryKey: registryCatalogKeys.repositories,
-    queryFn: fetchRegistryRepositories,
+    queryFn: ({ signal }) => fetchRegistryRepositories(signal),
   })
 }
 
@@ -57,24 +52,21 @@ export function useRegistryRepositoriesOptional(enabled: boolean) {
   })
 }
 
-export async function fetchRegistryTags(repository: string): Promise<string[]> {
-  const res = await fetch(
+export async function fetchRegistryTags(
+  repository: string,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  const body = await apiRequest<{ tags: string[] | null } | null>(
     `/api/v1/registry/tags?repository=${encodeURIComponent(repository)}`,
+    { fallbackMessage: 'list registry tags failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list registry tags failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { tags: string[] | null } | null
   return body?.tags ?? []
 }
 
 export function registryTagsQueryOptions(repository: string) {
   return queryOptions({
     queryKey: registryCatalogKeys.tags(repository),
-    queryFn: () => fetchRegistryTags(repository),
+    queryFn: ({ signal }) => fetchRegistryTags(repository, signal),
   })
 }
 

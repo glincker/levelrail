@@ -70,5 +70,9 @@
     "clear": "Clear selection",
     "done": "Done",
     "recorded": "Recorded, waiting for more approvals"
+  },
+  "stale": {
+    "approve": "Not approved: the app changed since this was requested ({{moved}}). Ask the agent to send the request again.",
+    "noState": "No state check: changes made after this request are not detected."
   }
 }

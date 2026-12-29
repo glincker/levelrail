@@ -106,6 +106,8 @@ type oneShotRequest struct {
 	Parallelism    int      `json:"parallelism"`
 	BackoffLimit   *int     `json:"backoff_limit"`
 	TimeoutSeconds int      `json:"timeout_seconds"`
+	// Env overrides the app's variables for this job only; it is not stored.
+	Env map[string]string `json:"env,omitempty"`
 	// Spark replaces Command with a spark-submit line and sets the memory cap and timeout.
 	Spark *scheduledtask.SparkSubmit `json:"spark,omitempty"`
 }
@@ -220,10 +222,14 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "app and command are required")
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) || !rt.authorizeAgentRefs(w, r, appRef(req.App)) {
 		return
 	}
 	if !rt.requireJobApp(w, r, req.App, "start one-shot job") || !rt.requireJobExecAccess(w, r, req.App) {
+		return
+	}
+	if msg := rt.bundleEnvRefusal(r.Context(), req.Env, nil); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
 	attempter, ok := rt.scheduledTaskRunner.(oneShotAttempter)
@@ -273,7 +279,7 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 	}
 	now := time.Now().UTC()
 	task := store.ScheduledTask{
-		ID: taskID, ServiceName: req.App, Command: req.Command, Schedule: oneShotTaskSchedule, Enabled: false,
+		ID: taskID, ServiceName: req.App, Command: req.Command, ExtraEnv: req.Env, Schedule: oneShotTaskSchedule, Enabled: false,
 		Name: oneShotTaskNamePrefix + jobID, Mode: store.ScheduledTaskModeFresh, TimeoutSeconds: timeout,
 		Source: store.ScheduledTaskSourceAPI, CreatedAt: now, UpdatedAt: now,
 	}

@@ -3,7 +3,7 @@
 // computed deploy suggestions. A 404 means no git source is connected.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type CommitDeployStatus =
   | 'deployed'
@@ -78,21 +78,16 @@ export async function fetchGitSourceCommits(
   appName: string,
   branch: string,
   refresh: boolean,
+  signal?: AbortSignal,
 ): Promise<GitSourceCommitsResponse> {
   const params = new URLSearchParams()
   if (branch) params.set('branch', branch)
   if (refresh) params.set('refresh', '1')
   const qs = params.toString()
-  const res = await fetch(
+  return apiRequest<GitSourceCommitsResponse>(
     `/api/v1/apps/${encodeURIComponent(appName)}/git-source/commits${qs ? `?${qs}` : ''}`,
+    { fallbackMessage: 'fetch commits failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch commits failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitSourceCommitsResponse
 }
 
 const COMMITS_STALE_MS = 15_000
@@ -100,7 +95,8 @@ const COMMITS_STALE_MS = 15_000
 export function gitSourceCommitsQueryOptions(appName: string, branch: string) {
   return queryOptions({
     queryKey: gitSourceCommitsKeys.list(appName, branch),
-    queryFn: () => fetchGitSourceCommits(appName, branch, false),
+    queryFn: ({ signal }) =>
+      fetchGitSourceCommits(appName, branch, false, signal),
     staleTime: COMMITS_STALE_MS,
     retry: false,
   })

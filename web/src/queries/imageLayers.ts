@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface ImageLayer {
   id: string
@@ -18,16 +18,10 @@ export function useImageLayers(node: string, id: string) {
     queryKey: ['image-layers', node, id] as const,
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({ id, node })
-      const res = await fetch(`/api/v1/images/layers?${params.toString()}`, {
-        signal,
-      })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch image layers: ${res.status}`),
-        )
-      }
-      return (await res.json()) as ImageLayers
+      return apiRequest<ImageLayers>(
+        `/api/v1/images/layers?${params.toString()}`,
+        { signal, fallbackMessage: 'fetch image layers' },
+      )
     },
   })
 }

@@ -32,6 +32,8 @@ type User struct {
 	SetupIP             string
 	CreatedAt           time.Time
 	LastLoginAt         *time.Time
+	// PasswordChangeDue is set while the password is a temporary one issued on the server.
+	PasswordChangeDue bool
 	// TeamID and TeamRole pick the team a new user joins; empty means the
 	// default team with a role matching Abilities.
 	TeamID   string
@@ -41,6 +43,9 @@ type User struct {
 // ErrUserNotFound is returned by GetUserByID and GetUserByEmail when no
 // row matches.
 var ErrUserNotFound = errors.New("store: user not found")
+
+// ErrUserPasswordChanged means the password is no longer the one the caller checked.
+var ErrUserPasswordChanged = errors.New("store: user password was changed meanwhile")
 
 // ErrUserEmailExists is CreateUser's failure mode when email is already
 // taken by a different row.
@@ -68,9 +73,9 @@ func (db *DB) CreateUser(ctx context.Context, u User) error {
 		return fmt.Errorf("store: marshal abilities for user %q: %w", u.ID, err)
 	}
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO users (id, email, display_name, password_hash, abilities, is_first_user, created_at, last_login_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-	`, u.ID, u.Email, u.DisplayName, nullableString(u.PasswordHash), string(abilitiesJSON), isFirst, formatTime(u.CreatedAt), formatTimePtr(u.LastLoginAt))
+		INSERT INTO users (id, email, display_name, password_hash, abilities, is_first_user, created_at, last_login_at, password_change_due)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, u.ID, u.Email, u.DisplayName, nullableString(u.PasswordHash), string(abilitiesJSON), isFirst, formatTime(u.CreatedAt), formatTimePtr(u.LastLoginAt), u.PasswordChangeDue)
 	if err == nil {
 		return db.joinInitialTeam(ctx, u)
 	}
@@ -89,11 +94,11 @@ func (db *DB) CreateUser(ctx context.Context, u User) error {
 // userColumns is the shared SELECT column list every user-row reader
 // below uses, so scanUser's argument order never drifts from what a
 // given query actually asked for.
-const userColumns = `id, email, display_name, password_hash, abilities, is_first_user, created_at, last_login_at, first_login_trust_used, setup_session_id, setup_ip`
+const userColumns = `id, email, display_name, password_hash, abilities, is_first_user, created_at, last_login_at, first_login_trust_used, setup_session_id, setup_ip, password_change_due`
 
 // GetUserByID returns the user with this ID, or ErrUserNotFound.
 func (db *DB) GetUserByID(ctx context.Context, id string) (*User, error) {
-	row := db.QueryRowContext(ctx, `SELECT `+userColumns+` FROM users WHERE id = ?`, id)
+	row := db.reader().QueryRowContext(ctx, `SELECT `+userColumns+` FROM users WHERE id = ?`, id)
 	return scanUser(row.Scan)
 }
 
@@ -151,15 +156,45 @@ func (db *DB) CountUsers(ctx context.Context) (int, error) {
 }
 
 // UpdateUserPasswordHash sets (or, given a nil hash, clears) a user's
-// password. Returns ErrUserNotFound if id doesn't exist.
+// password and ends a pending forced change. Returns ErrUserNotFound if id doesn't exist.
 func (db *DB) UpdateUserPasswordHash(ctx context.Context, id string, hash *string) error {
 	res, err := db.ExecContext(ctx, `
-		UPDATE users SET password_hash = ? WHERE id = ?
+		UPDATE users SET password_hash = ?, password_change_due = 0 WHERE id = ?
 	`, nullableString(hash), id)
 	if err != nil {
 		return fmt.Errorf("store: update user %q password: %w", id, err)
 	}
 	return rowsAffectedOrNotFound(res, ErrUserNotFound, "update user %q password", id)
+}
+
+// ReplaceUserPassword is ReplaceUserPasswordIn outside a transaction.
+func (db *DB) ReplaceUserPassword(ctx context.Context, id string, checked *string, hash string) error {
+	return ReplaceUserPasswordIn(ctx, db, id, checked, hash)
+}
+
+// ReplaceUserPasswordIn sets a new password and ends a pending forced change, but only while the stored
+// hash is still checked (nil means none). Anything else, a recovery on the server included, wins and the
+// caller gets ErrUserPasswordChanged.
+func ReplaceUserPasswordIn(ctx context.Context, ex execer, id string, checked *string, hash string) error {
+	res, err := ex.ExecContext(ctx, `
+		UPDATE users SET password_hash = ?, password_change_due = 0 WHERE id = ? AND password_hash IS ?
+	`, hash, id, nullableString(checked))
+	if err != nil {
+		return fmt.Errorf("store: replace user %q password: %w", id, err)
+	}
+	return rowsAffectedOrNotFound(res, ErrUserPasswordChanged, "replace user %q password", id)
+}
+
+// SetTemporaryPasswordHash sets a password the user must replace at the next
+// sign-in, in one statement so the two can never disagree.
+func (db *DB) SetTemporaryPasswordHash(ctx context.Context, id, hash string) error {
+	res, err := db.ExecContext(ctx, `
+		UPDATE users SET password_hash = ?, password_change_due = 1 WHERE id = ?
+	`, hash, id)
+	if err != nil {
+		return fmt.Errorf("store: set temporary password for user %q: %w", id, err)
+	}
+	return rowsAffectedOrNotFound(res, ErrUserNotFound, "set temporary password for user %q", id)
 }
 
 // UpdateUserDisplayName sets a user's display name. Returns ErrUserNotFound
@@ -252,7 +287,7 @@ func scanUser(scan func(dest ...any) error) (*User, error) {
 		lastLoginNull sql.NullString
 		trustUsed     int
 	)
-	if err := scan(&u.ID, &u.Email, &u.DisplayName, &passwordHash, &abilitiesJSON, &isFirst, &createdAt, &lastLoginNull, &trustUsed, &u.SetupSessionID, &u.SetupIP); err != nil {
+	if err := scan(&u.ID, &u.Email, &u.DisplayName, &passwordHash, &abilitiesJSON, &isFirst, &createdAt, &lastLoginNull, &trustUsed, &u.SetupSessionID, &u.SetupIP, &u.PasswordChangeDue); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrUserNotFound
 		}

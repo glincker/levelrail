@@ -8,12 +8,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/privnet"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
@@ -21,7 +22,7 @@ import (
 
 const privateNetworkEnforceTimeout = 30 * time.Second
 
-var privateNetworkNameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,39}$`)
+var privateNetworkNameRE = lazyre.New(`^[a-z0-9][a-z0-9-]{0,39}$`)
 
 // Edge fix kinds.
 const (
@@ -308,7 +309,7 @@ func (rt *Router) handleCreatePrivateNetwork(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, bad)
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app in members"), appRefs(req.Members)...) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app in members"), appRefs(req.Members)...) || !rt.authorizeAgentMembers(w, r, apps, members, nil) {
 		return
 	}
 	existing, err := cfg.Store.ListPrivateNetworks(r.Context())
@@ -325,6 +326,9 @@ func (rt *Router) handleCreatePrivateNetwork(w http.ResponseWriter, r *http.Requ
 	id, err := newPrivateNetworkID()
 	if err != nil {
 		rt.internalError(w, "api: create private network: id", err)
+		return
+	}
+	if !rt.authorizeAgentRefs(w, r, projectRef(req.ProjectID)) {
 		return
 	}
 	n := store.PrivateNetwork{ID: id, Name: req.Name, ProjectID: req.ProjectID, DefaultDeny: req.DefaultDeny, Members: members, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
@@ -360,6 +364,20 @@ func (rt *Router) handleUpdatePrivateNetwork(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	id := r.PathValue("id")
+	networks, err := cfg.Store.ListPrivateNetworks(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: update private network: list", err)
+		return
+	}
+	var held []string
+	for _, n := range networks {
+		if n.ID == id {
+			held = n.Members
+		}
+	}
+	if !rt.authorizeAgentMembers(w, r, apps, members, held) {
+		return
+	}
 	if err := cfg.Store.UpdatePrivateNetwork(r.Context(), id, req.DefaultDeny, members); err != nil {
 		if errors.Is(err, store.ErrPrivateNetworkNotFound) {
 			writeError(w, http.StatusNotFound, "private network not found")
@@ -532,4 +550,25 @@ func (rt *Router) handlePrivateNetworkMap(w http.ResponseWriter, r *http.Request
 		resp.Edges = append(resp.Edges, out)
 	}
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// authorizeAgentMembers applies the agent limits to every service of the apps being added to a network.
+func (rt *Router) authorizeAgentMembers(w http.ResponseWriter, r *http.Request, apps []store.App, members, held []string) bool {
+	names := appNameIndex(apps)
+	var refs []resourceRef
+	for _, id := range members {
+		if slices.Contains(held, id) {
+			continue
+		}
+		services, err := rt.appGroups.ListServicesByApp(r.Context(), names[id])
+		if err != nil {
+			rt.internalError(w, "api: private network: list services", err)
+			return false
+		}
+		refs = append(refs, appRef(names[id]))
+		for _, s := range services {
+			refs = append(refs, appRef(s.Name))
+		}
+	}
+	return rt.authorizeAgentRefs(w, r, refs...)
 }

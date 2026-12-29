@@ -2,13 +2,16 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -27,7 +30,7 @@ func (rt *Router) stillAuthorized(ctx context.Context, r *http.Request, required
 		}
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
+	policies, err := rt.principalPolicies(ctx, principalType, principalID)
 	if err != nil {
 		rt.logger.Warn("api: stream re-authorization policy lookup failed", slog.String("error", err.Error()))
 		return false
@@ -40,9 +43,77 @@ func (rt *Router) stillAuthorized(ctx context.Context, r *http.Request, required
 	return allowed && !hidden
 }
 
+// principalPolicies is the caller's attached policies; a token also carries its owner's
+// Deny statements. An owner Allow is left out so it cannot widen the token.
+func (rt *Router) principalPolicies(ctx context.Context, principalType, principalID string) ([]store.Policy, error) {
+	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
+	if err != nil || principalType != store.PrincipalTypeToken {
+		return policies, err
+	}
+	ownerID, err := rt.tokenOwnerID(ctx, principalID)
+	if err != nil || ownerID == "" {
+		return policies, err
+	}
+	owner, err := rt.policies.ListPoliciesForPrincipal(ctx, store.PrincipalTypeUser, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	out := slices.Clone(policies)
+	for _, p := range owner {
+		doc, derr := parseDocumentCached(p.Document)
+		if derr != nil {
+			continue
+		}
+		var deny Document
+		for _, s := range doc.Statement {
+			if s.Effect == EffectDeny {
+				deny.Statement = append(deny.Statement, s)
+			}
+		}
+		if len(deny.Statement) == 0 {
+			continue
+		}
+		raw, merr := json.Marshal(deny)
+		if merr != nil {
+			return nil, fmt.Errorf("api: encode owner policy %q: %w", p.ID, merr)
+		}
+		p.Document = string(raw)
+		out = append(out, p)
+	}
+	return out, nil
+}
+
+// tokenOwnerID is the owning user of a token from either token table, empty when it has none.
+func (rt *Router) tokenOwnerID(ctx context.Context, tokenID string) (string, error) {
+	if rt.tokens != nil {
+		rec, err := rt.tokens.GetAPITokenByID(ctx, tokenID)
+		if err == nil {
+			return rec.OwnerUserID, nil
+		}
+		if !errors.Is(err, store.ErrAPITokenNotFound) {
+			return "", fmt.Errorf("api: load token %q: %w", tokenID, err)
+		}
+	}
+	if rt.authLib.tokens == nil {
+		return "", nil
+	}
+	lib, err := rt.authLib.tokens.GetToken(ctx, tokenID)
+	if errors.Is(err, authengine.ErrTokenUnknown) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("api: load library token %q: %w", tokenID, err)
+	}
+	return lib.OwnerLegacyID, nil
+}
+
 var errCallerGone = errors.New("caller is no longer valid")
 
 func (rt *Router) resolveCaller(ctx context.Context, r *http.Request) (principalType, principalID string, abilities []string, err error) {
+	// The sampler holds no credential to re-check.
+	if v, ok := attentionViewerFrom(r.Context()); ok {
+		return v.principalType, v.principalID, v.abilities, nil
+	}
 	if userID, ok := rt.currentSessionUserID(r); ok {
 		if gerr := rt.expireRoleGrantsCtx(ctx, userID); gerr != nil {
 			return "", "", nil, fmt.Errorf("expire role grants: %w", gerr)
@@ -84,6 +155,21 @@ func (rt *Router) resolveCaller(ctx context.Context, r *http.Request) (principal
 		abilities = rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities)
 	}
 	return store.PrincipalTypeToken, rec.ID, abilities, nil
+}
+
+// freshCaller is r without the per-request auth answers, for streams that resolve their caller again after opening.
+func freshCaller(r *http.Request) *http.Request {
+	return r.WithContext(authMemoBypass(withoutProjectAccessMemo(r.Context())))
+}
+
+// ownedAppsOnly refuses an app with no known owner unless the caller reads every team, as in changeFilter.allows.
+func ownedAppsOnly(scope *resourceScope, allowed func(string) bool) func(string) bool {
+	return func(app string) bool {
+		if scope.teams != nil && scope.appOwner[app] == nil && !scope.teams.allTeams {
+			return false
+		}
+		return allowed(app)
+	}
 }
 
 // watchAuthorization re-checks r's caller every streamRecheckInterval and

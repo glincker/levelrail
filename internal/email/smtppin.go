@@ -54,7 +54,7 @@ func PinFor(stored, addr string) string {
 	return sha
 }
 
-// FetchSMTPCertSHA256 reads the leaf certificate a submission server presents (implicit TLS on 465,
+// FetchSMTPCertSHA256 reads the leaf certificate a submission server presents (implicit TLS on 465 and 2465,
 // STARTTLS otherwise). It authenticates nothing; callers use it only on a private network they trust.
 func FetchSMTPCertSHA256(ctx context.Context, addr string) (string, error) {
 	host, port, err := net.SplitHostPort(addr)
@@ -70,7 +70,7 @@ func FetchSMTPCertSHA256(ctx context.Context, addr string) (string, error) {
 			return nil
 		}}
 	dialer := &net.Dialer{Timeout: smtpDialTimeout}
-	if port == "465" {
+	if implicitTLSPort(port) {
 		conn, err := (&tls.Dialer{NetDialer: dialer, Config: cfg}).DialContext(ctx, "tcp", addr)
 		if err != nil {
 			return "", err

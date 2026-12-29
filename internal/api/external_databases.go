@@ -143,7 +143,7 @@ func (rt *Router) decodeExternalDatabaseRequest(w http.ResponseWriter, r *http.R
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadGateway, msgExternalNodeUnreachable), nodeRef(req.NodeID)) {
 		return req, false
 	}
-	if err := rt.validateProjectID(r.Context(), req.ProjectID); errors.Is(err, store.ErrProjectNotFound) {
+	if err := rt.authorizeProjectRef(r, AbilityWrite, req.ProjectID); errors.Is(err, store.ErrProjectNotFound) {
 		writeError(w, http.StatusBadRequest, "unknown project_id")
 		return req, false
 	} else if err != nil {

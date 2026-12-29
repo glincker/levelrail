@@ -103,10 +103,7 @@ func runSettingsEmailSet(prog string, args []string, stdout, stderr io.Writer, l
 	fs.StringVar(&sesAccessKeyID, "ses-access-key-id", "", "AWS SES access key ID (required when backend is ses)")
 	fs.StringVar(&sesFrom, "ses-from", "", "AWS SES \"from\" address (required when backend is ses)")
 	fs.StringVar(&sesSecretAccessKey, "ses-secret-access-key", "", "AWS SES secret access key (omit on update to keep the stored value)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings email set --backend smtp|ses|ses_smtp|resend|postmark|sendgrid|mailgun [flags]\n\nConfigures outbound email. Sender: --from, --from-name, --reply-to, --envelope-from.\nLimits: --sends-per-minute, --sends-per-day. Security: --tls-mode, --tls-skip-verify.\nSES over SMTP: --ses-smtp-username, --ses-smtp-password, --ses-smtp-port.\nAPI providers: --resend-from, --resend-api-key, --postmark-token, --sendgrid-api-key,\n--mailgun-api-key, --mailgun-domain, --mailgun-region.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings email set --backend smtp|ses|ses_smtp|resend|postmark|sendgrid|mailgun [flags]\n\nConfigures outbound email. Sender: --from, --from-name, --reply-to, --envelope-from.\nLimits: --sends-per-minute, --sends-per-day. Security: --tls-mode, --tls-skip-verify.\nSES over SMTP: --ses-smtp-username, --ses-smtp-password, --ses-smtp-port.\nAPI providers: --resend-from, --resend-api-key, --postmark-token, --sendgrid-api-key,\n--mailgun-api-key, --mailgun-domain, --mailgun-region.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -130,7 +127,7 @@ func runSettingsEmailSet(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set email settings: %w", err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, settings, func() { printEmailSettingsHuman(stdout, settings) })
+	return writeResult(stdout, stderr, of, settings, func() { printEmailSettingsHuman(stdout, settings) })
 }
 
 func printEmailSettingsHuman(out io.Writer, s emailSettingsResource) {

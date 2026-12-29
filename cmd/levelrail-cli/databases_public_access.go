@@ -46,10 +46,7 @@ func runDatabasesPublicAccessSet(prog string, args []string, stdout, stderr io.W
 	var bindAddress string
 	fs.IntVar(&port, "port", 0, "host port to expose on (default: auto-assigned by the control plane)")
 	fs.StringVar(&bindAddress, "bind-address", "", "network interface the port binds to: \"private\" (loopback only, the default), \"public\" (every interface), or a literal IP")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases public-access set <database> [flags]\n\nExposes <database> on a host port so a database GUI tool (pgAdmin,\nTablePlus, RedisInsight) can connect from your own machine, not just\nfrom inside the Docker network. Replaces any previously configured\npublic-access state for <database>; an omitted --port or --bind-address\nkeeps the current one.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases public-access set <database> [flags]\n\nExposes <database> on a host port so a database GUI tool (pgAdmin,\nTablePlus, RedisInsight) can connect from your own machine, not just\nfrom inside the Docker network. Replaces any previously configured\npublic-access state for <database>; an omitted --port or --bind-address\nkeeps the current one.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -84,7 +81,7 @@ func runDatabasesPublicAccessSet(prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set public access for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "database %q publicly accessible on port %d, bound to %q\n", name, result.PublicPort, result.BindAddress)
 	})
 }
@@ -93,10 +90,7 @@ func runDatabasesPublicAccessSet(prog string, args []string, stdout, stderr io.W
 // clear <database>": DELETE /api/v1/databases/{name}/public-access.
 func runDatabasesPublicAccessClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases public-access clear", "print {\"cleared\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases public-access clear <database> [flags]\n\nReturns <database> to internal-network-only: no host port bound.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases public-access clear <database> [flags]\n\nReturns <database> to internal-network-only: no host port bound.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -114,7 +108,7 @@ func runDatabasesPublicAccessClear(prog string, args []string, stdout, stderr io
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear public access for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "public access removed for database %q\n", name)
 	})
 }

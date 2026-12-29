@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SuggestionSpec } from './fleetSuggestions'
 import type { SetupGuide, SetupGuideStep } from './setupGuide'
-import type { DeployAttempt } from '../types/deployAttempt'
+import type { Deployment } from '../types/deployment'
 import { buildNextSteps, dayPeriod, deployRows } from './dashboardHome'
 
 describe('dayPeriod', () => {
@@ -108,38 +108,39 @@ describe('buildNextSteps', () => {
 })
 
 describe('deployRows', () => {
-  const attempt = (
+  const deployment = (
     id: string,
-    at: string,
-    extra: Partial<DeployAttempt> = {},
-  ): DeployAttempt => {
-    const base: Partial<DeployAttempt> = {
+    extra: Partial<Deployment> = {},
+  ): Deployment => {
+    const base: Partial<Deployment> = {
       id,
-      service_name: 'web',
+      app: 'web',
       image: 'nginx',
-      status: 'succeeded',
-      started_at: at,
+      status: 'ready',
+      trigger: 'manual',
+      reason_code: '',
+      commit_sha: '',
+      branch: '',
+      started_at: '2026-10-01T00:00:00Z',
+      finished_at: null,
       ...extra,
     }
-    return base as DeployAttempt
+    return base as Deployment
   }
 
-  it('sorts newest first, caps, and builds a detail line', () => {
-    const rows = deployRows(
-      {
-        web: [
-          attempt('a', '2026-10-01T00:00:00Z'),
-          attempt('b', '2026-10-03T00:00:00Z', {
-            branch: 'main',
-            commit_sha: 'abcdef1234',
-          }),
-        ],
-        api: [attempt('c', '2026-10-02T00:00:00Z', { source: 'image' })],
-      },
-      2,
-    )
-    expect(rows.map((r) => r.id)).toEqual(['b', 'c'])
+  it('keeps server order, maps status and builds a detail line', () => {
+    const rows = deployRows([
+      deployment('b', { branch: 'main', commit_sha: 'abcdef1234' }),
+      deployment('c', { status: 'building' }),
+      deployment('d', { status: 'queued', reason_code: 'NodeOffline:n1' }),
+    ])
+    expect(rows.map((r) => r.id)).toEqual(['b', 'c', 'd'])
+    expect(rows.map((r) => r.status)).toEqual([
+      'succeeded',
+      'running',
+      'pending',
+    ])
     expect(rows[0]?.detail).toBe('main @ abcdef1')
-    expect(rows[1]?.detail).toBe('image')
+    expect(rows[1]?.detail).toBe('manual')
   })
 })

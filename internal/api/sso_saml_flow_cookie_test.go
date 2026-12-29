@@ -145,6 +145,8 @@ func TestSAMLRefusedSignInKeepsALinkWrittenMeanwhile(t *testing.T) {
 	if err != nil || owner == "" {
 		t.Fatalf("owner identity = %q %v", owner, err)
 	}
+	id, flow = h.start()
+	wantSAMLSession(t, h, h.post(flow, h.respond(id, "nid-wide", "other@example.com")))
 	before := h.libraryUsers()
 	samlUnlinkRaceHook = func() {
 		if _, err := h.db.ExecContext(ctx, `UPDATE theauth_saml_identities SET user_id = ? WHERE name_id = ?`, owner, "nid-wide"); err != nil {
@@ -153,8 +155,9 @@ func TestSAMLRefusedSignInKeepsALinkWrittenMeanwhile(t *testing.T) {
 	}
 	t.Cleanup(func() { samlUnlinkRaceHook = nil })
 
-	id, flow = h.start()
-	wantSAMLError(t, h.post(flow, h.respond(id, "nid-wide", "ｕser@example.com")), samlErrInternal)
+	// A refused sign-in that planned another user, while the link moves to the owner underneath it.
+	h.rt.samlUnlink(ctx, store.SSOConnection{ID: h.connID, LibraryID: h.libID()},
+		samlPlan{expectEngine: owner, nameID: "nid-wide"})
 	if got, err := h.rt.authEngine.SAMLIdentityUser(ctx, h.libID(), "nid-wide"); err != nil || got != owner {
 		t.Fatalf("concurrent link = %q %v, want it kept for %q", got, err, owner)
 	}
@@ -182,6 +185,8 @@ func TestSAMLRefusedJoinForgetsTheLink(t *testing.T) {
 	if got, err := h.rt.authEngine.SAMLIdentityUser(ctx, h.libID(), "nid-join"); err != nil || got != "" {
 		t.Fatalf("link kept without membership = %q %v", got, err)
 	}
+	// The account still exists, and an identity is never attached to an existing account by email.
 	id, flow = h.start()
-	wantSAMLSession(t, h, h.post(flow, h.respond(id, "nid-join", "join@example.com")))
+	wantSAMLError(t, h.post(flow, h.respond(id, "nid-join", "join@example.com")), samlErrEmailInUse)
+	h.wantNoIdentity("nid-join")
 }

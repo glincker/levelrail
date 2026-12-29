@@ -171,7 +171,7 @@ func parseAllFlags(prog string, args []string) (f cliFlags, err error) {
 	fs.StringVar(&f.listen, "listen", "", "address to bind in --transport=http mode (default "+defaultListenAddr+", loopback only)")
 	fs.StringVar(&f.mode, "mode", "", "tool exposure: \"read-only\", \"standard\" (default, no destructive tools) or \"full\" (overrides "+mcptools.EnvMode+")")
 	fs.StringVar(&f.toolsets, "toolsets", "", "comma separated tool groups to expose, default all (overrides "+mcptools.EnvToolsets+")")
-	fs.StringVar(&f.toolProfile, "tool-profile", "", "tool profile: \""+mcptools.ProfileAgentCore+"\" exposes a small allowlist of core agent tools (overrides "+mcptools.EnvToolProfile+")")
+	fs.StringVar(&f.toolProfile, "tool-profile", "", "tool profile, a small allowlist for one job: "+strings.Join(mcptools.Profiles(), ", ")+" (overrides "+mcptools.EnvToolProfile+")")
 	fs.StringVar(&f.team, "team", "", "narrow every request to one team (overrides "+apiclient.EnvTeam+")")
 	fs.StringVar(&f.project, "project", "", "narrow every request to one project (overrides "+apiclient.EnvProject+")")
 	fs.StringVar(&f.printConfig, "print-config", "", "print a ready MCP client config block for one of: "+strings.Join(configClients, ", ")+", then exit (read-only unless --allow-write or --mode is set)")

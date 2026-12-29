@@ -34,7 +34,7 @@ func runAppsPreviewsQueue(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview queue for app %q: %w", appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, queue, func() {
+	return writeResult(stdout, stderr, of, queue, func() {
 		if len(queue) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no pull requests are waiting")
 			return

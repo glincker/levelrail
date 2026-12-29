@@ -3,6 +3,7 @@ package alerting
 import (
 	"context"
 	"fmt"
+	"os"
 	"time"
 )
 
@@ -53,6 +54,7 @@ func CertRenewalStates(infos []CertInfo, obs []CertExpiryObservation, threshold 
 	if threshold <= 0 {
 		threshold = DefaultCertRenewalStalledThreshold
 	}
+	ratio := CertPolicyFromEnv(os.Getenv).RenewRatio
 	out := make(map[string]string, len(infos))
 	for _, info := range infos {
 		out[info.Domain] = CertRenewalOK
@@ -60,6 +62,9 @@ func CertRenewalStates(infos []CertInfo, obs []CertExpiryObservation, threshold 
 		case certStatusExpired:
 			out[info.Domain] = CertRenewalStalled
 		case certStatusExpiringSoon:
+			if renewalNotDue(info, ratio, threshold, now) {
+				continue
+			}
 			for _, o := range obs {
 				if o.Domain == info.Domain && o.Status != certStatusHealthy &&
 					o.EpisodeNotAfter.Equal(info.NotAfter) && now.Sub(o.EpisodeStartedAt) >= threshold {
@@ -70,4 +75,14 @@ func CertRenewalStates(infos []CertInfo, obs []CertExpiryObservation, threshold 
 		}
 	}
 	return out
+}
+
+// renewalNotDue is true while an auto-renewed certificate is not yet late, so a
+// short lifetime that is always inside the warning window is not called stalled.
+func renewalNotDue(info CertInfo, ratio float64, threshold time.Duration, now time.Time) bool {
+	if info.Custom || info.Device || info.OriginCA || info.NotBefore.IsZero() {
+		return false
+	}
+	share := time.Duration(float64(info.NotAfter.Sub(info.NotBefore)) * ratio)
+	return now.Before(info.NotAfter.Add(-share).Add(min(threshold, share/2)))
 }

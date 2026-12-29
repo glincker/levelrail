@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -213,7 +214,12 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 export function controlPlaneDrQueryOptions() {
   return queryOptions({
     queryKey: controlPlaneDrKeys.status(),
-    queryFn: () => request<ControlPlaneDr>('', undefined, 'load status'),
+    queryFn: ({ signal }) =>
+      request<ControlPlaneDr>(
+        '',
+        { signal: readSignal(signal) },
+        'load status',
+      ),
     retry: false,
   })
 }
@@ -261,10 +267,10 @@ export function useRecoveryRehearsal() {
   const qc = useQueryClient()
   const query = useQuery({
     queryKey: controlPlaneDrKeys.rehearsal(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<RehearsalStatus>(
         `/gameday?history=${REHEARSAL_HISTORY}`,
-        undefined,
+        { signal: readSignal(signal) },
         'load rehearsal',
       ),
     retry: false,
@@ -322,10 +328,10 @@ export function useAckControlPlaneEscrow() {
 export function useControlPlaneRestorePlan(enabled: boolean) {
   return useQuery({
     queryKey: controlPlaneDrKeys.restorePlan(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ControlPlaneRestorePlan>(
         '/restore-plan',
-        undefined,
+        { signal: readSignal(signal) },
         'load restore plan',
       ),
     enabled,
@@ -347,10 +353,10 @@ export function useGenerateControlPlaneDrKeypair() {
 export function useControlPlaneDrBackups(enabled: boolean) {
   return useQuery({
     queryKey: controlPlaneDrKeys.backups(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await request<ControlPlaneDrRemoteBackup[] | null>(
         '/backups',
-        undefined,
+        { signal: readSignal(signal) },
         'list off-site backups',
       )) ?? [],
     enabled,

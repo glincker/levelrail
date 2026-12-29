@@ -2,12 +2,17 @@ package mcptools
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
+
+type pruneSystemInput struct {
+	Confirm bool `json:"confirm" jsonschema:"must be true, the removal cannot be undone"`
+}
 
 func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
@@ -61,8 +66,11 @@ func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "prune_system",
-		Description: "Remove stopped containers, dangling images, unused volumes and build cache fleet-wide, never anything an app or database still desires.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.SystemPruneResult, error) {
+		Description: "Remove stopped containers, dangling images, unused volumes and build cache fleet-wide, never anything an app or database still desires. Needs confirm=true.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pruneSystemInput) (*mcp.CallToolResult, apiclient.SystemPruneResult, error) {
+		if !in.Confirm {
+			return nil, apiclient.SystemPruneResult{}, errors.New("prune_system needs confirm=true: it also removes anonymous volumes no app owns")
+		}
 		result, err := client.PruneSystem(ctx)
 		if err != nil {
 			return nil, apiclient.SystemPruneResult{}, fmt.Errorf("prune system: %w", err)

@@ -33,11 +33,17 @@ export interface SqliteMoveRequest {
 const base = (app: string) =>
   `/api/v1/apps/${encodeURIComponent(app)}/sqlite-move`
 
-function send<T>(method: string, path: string, body?: unknown): Promise<T> {
+function send<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   return apiRequest<T>(path, {
     method,
     body,
     fallbackMessage: 'sqlite move request failed',
+    signal,
   })
 }
 
@@ -46,7 +52,8 @@ const key = (app: string) => ['sqlite-move', app] as const
 export function useSqliteMove(app: string, enabled: boolean) {
   return useQuery({
     queryKey: key(app),
-    queryFn: () => send<SqliteMove>('GET', base(app)),
+    queryFn: ({ signal }) =>
+      send<SqliteMove>('GET', base(app), undefined, signal),
     enabled,
     retry: false,
     refetchInterval: (q) =>
@@ -60,10 +67,12 @@ export function useSqliteMove(app: string, enabled: boolean) {
 export function useSqliteFiles(app: string, volume: string) {
   return useQuery({
     queryKey: [...key(app), 'files', volume],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<{ files: string[] }>(
         'GET',
         `${base(app)}/files?volume=${encodeURIComponent(volume)}`,
+        undefined,
+        signal,
       ),
     enabled: volume !== '',
     retry: false,

@@ -522,8 +522,12 @@ func (rt *Router) handleVolumeRestoreTo(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusConflict, fmt.Sprintf("backup %q has status %q, only a succeeded backup can be restored from", req.BackupID, bh.Status))
 		return
 	}
+	if err := backup.RefuseEmptyBackup(bh); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
 
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown target_app"), appRef(strings.TrimSpace(req.TargetApp))) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown target_app"), appRef(strings.TrimSpace(req.TargetApp))) || !rt.authorizeAgentRefs(w, r, appRef(strings.TrimSpace(req.TargetApp))) {
 		return
 	}
 	req.NodeID = rt.canonicalNodeID(req.NodeID)
@@ -568,6 +572,9 @@ func (rt *Router) handleVolumeRestoreTo(w http.ResponseWriter, r *http.Request) 
 	if rt.refuseTakenVolumeName(w, r, nodeRuntime, newVolume, ownerApp, explicit) {
 		return
 	}
+	if strings.TrimSpace(req.NewVolumeName) != "" && rt.refuseSharedPrefixName(w, r, ownerApp, newVolume) {
+		return
+	}
 
 	historyID, err := randomVolumeCloneRestoreID()
 	if err != nil {
@@ -581,6 +588,9 @@ func (rt *Router) handleVolumeRestoreTo(w http.ResponseWriter, r *http.Request) 
 	}()
 	writeJSON(w, http.StatusAccepted, map[string]string{"id": historyID, "new_volume_name": newVolume, "node_id": nodeID})
 }
+
+// msgVolumeNameUnconfirmed refuses a chosen name nothing could check.
+const msgVolumeNameUnconfirmed = "that node cannot confirm the volume name is unused: leave new_volume_name empty to get a generated name"
 
 // chooseRestoreVolumeName resolves the new volume's name from the request,
 // writing the error response itself on a bad request.
@@ -611,32 +621,55 @@ func (rt *Router) chooseRestoreVolumeName(w http.ResponseWriter, req volumeResto
 	return name, explicit, true
 }
 
-// refuseTakenVolumeName writes the error and returns true unless a restore may create name for ownerApp:
-// it must be missing on the node and not declared by another app or database.
+// refuseTakenVolumeName writes the refusal when name is on the node already, is declared by
+// another app or database, or was chosen by the caller and the node cannot tell.
 func (rt *Router) refuseTakenVolumeName(w http.ResponseWriter, r *http.Request, nodeRuntime docker.Runtime, name, ownerApp string, explicit bool) bool {
 	exists, known, err := rt.backupProtection.VolumeExists(r.Context(), nodeRuntime, name)
 	if err != nil {
-		rt.internalError(w, "api: restore into new volume: check volume failed", err, slog.String("volume", name))
+		rt.internalError(w, "api: volume restore: check volume failed", err, slog.String("volume", name))
 		return true
 	}
-	if !exists {
-		declared, err := rt.systemVolumeOwnership(r.Context())
-		if err != nil {
-			rt.internalError(w, "api: restore into new volume: check volume owner failed", err, slog.String("volume", name))
-			return true
-		}
-		owner := declared.owner[name]
-		exists = owner != "" && owner != ownerApp
-	}
 	if exists {
-		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q already exists: restores never overwrite, choose another name or remove it first", name))
+		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q already exists on that node: restores never overwrite, choose another name or remove it first", name))
+		return true
+	}
+	declared, err := rt.systemVolumeOwnership(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: volume restore: check volume owner failed", err, slog.String("volume", name))
+		return true
+	}
+	if owner := declared.owner[name]; owner != "" && owner != ownerApp {
+		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q is already declared elsewhere: restores never overwrite, choose another name", name))
 		return true
 	}
 	if !known && explicit {
-		writeError(w, http.StatusConflict, "that node cannot confirm the volume name is unused: leave new_volume_name empty to get a generated name")
+		writeError(w, http.StatusConflict, msgVolumeNameUnconfirmed)
+		return true
+	}
+	if !explicit {
+		return false
+	}
+	services, err := rt.apps.ListDesiredServices(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: volume restore: list apps failed", err, slog.String("volume", name))
+		return true
+	}
+	if other := longerVolumePrefixApp(name, ownerApp, services); other != "" {
+		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q is in the name range of app %q, choose another name", name, other))
 		return true
 	}
 	return false
+}
+
+// longerVolumePrefixApp names the app, if any, whose volume prefix fits name more closely
+// than ownerApp's does: "app-web-api-x" belongs to web-api, not to web.
+func longerVolumePrefixApp(name, ownerApp string, services []store.DesiredService) string {
+	for _, svc := range services {
+		if len(svc.Name) > len(ownerApp) && strings.HasPrefix(name, restoreVolumePrefix(svc.Name)) {
+			return svc.Name
+		}
+	}
+	return ""
 }
 
 // restoreVolumePrefix is the name prefix an app's own volumes carry.
@@ -697,7 +730,7 @@ func (rt *Router) callerMayEditBackupHooks(r *http.Request, app string) bool {
 	if err != nil {
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), ptype, pid)
+	policies, err := rt.principalPolicies(r.Context(), ptype, pid)
 	if err != nil {
 		return false
 	}

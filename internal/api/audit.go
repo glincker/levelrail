@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -148,9 +149,9 @@ const AuditActionSensitiveRead = "sensitive_read"
 // AuditActionRequestReplay marks a captured request sent to an app again.
 const AuditActionRequestReplay = "request_capture.replay"
 
-var requestReplayPath = regexp.MustCompile(`^/api/v1/apps/[^/]+/request-capture/requests/[^/]+/replay$`)
+var requestReplayPath = lazyre.New(`^/api/v1/apps/[^/]+/request-capture/requests/[^/]+/replay$`)
 
-var sensitiveReadPath = regexp.MustCompile(`^/api/v1/(apps|organizations|environments)/[^/]+(/previews/[^/]+)?/(env(/(bound|secrets|all))?|secrets|branch-env)$`)
+var sensitiveReadPath = lazyre.New(`^/api/v1/(apps|organizations|environments)/[^/]+(/previews/[^/]+)?/(env(/(bound|secrets|all))?|secrets|branch-env)$`)
 
 // Log, export and Loki reads gate at plain Read but can carry secrets or PII.
 // Matching is by path only, so a stream or download is audited once per request.
@@ -166,7 +167,7 @@ var sensitiveContentReadPath = regexp.MustCompile(`^/api/v1/(` +
 	`)$`)
 
 // sensitiveLokiQueryPath is the Loki query surface, which Grafana also calls with POST.
-var sensitiveLokiQueryPath = regexp.MustCompile(`^/api/v1/loki(/loki/api/v1)?/query(_range)?$`)
+var sensitiveLokiQueryPath = lazyre.New(`^/api/v1/loki(/loki/api/v1)?/query(_range)?$`)
 
 func sensitiveReadRoute(r *http.Request) bool {
 	switch r.Method {
@@ -374,6 +375,7 @@ func parseAuditLogQuery(w http.ResponseWriter, r *http.Request) (limit int, befo
 
 	filter = store.AuditEntryFilter{
 		Path:       r.URL.Query().Get("path"),
+		PathUnder:  r.URL.Query().Get("path_under"),
 		Method:     r.URL.Query().Get("method"),
 		ClientKind: r.URL.Query().Get("client_kind"),
 		Search:     strings.TrimSpace(r.URL.Query().Get("q")),
@@ -420,6 +422,7 @@ func parseAuditLogQuery(w http.ResponseWriter, r *http.Request) (limit int, befo
 // pagination. ?limit defaults to defaultAuditLogLimit, capped at
 // maxAuditLogLimit. ?path and ?method narrow to one resource's own
 // trail (e.g. an app's config-change history), both exact match.
+// ?path_under matches that path and everything below it, using the path index.
 // ?client_kind narrows to one caller surface (cli/dashboard/mcp/api), also
 // exact match. ?since (inclusive) and ?until (exclusive) bound created_at as
 // RFC3339 timestamps; ?actor matches the actor name exactly. ?q is a case-insensitive substring search across actor

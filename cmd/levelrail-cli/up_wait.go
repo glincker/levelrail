@@ -92,7 +92,7 @@ func upWaitExit(status string) int {
 func printUpWaitVerdict(stderr io.Writer, prog string, result *upResult) {
 	_, _ = fmt.Fprintf(stderr, "deploy %s: %s after %s\n", result.DeployID, result.Status, result.elapsed.Round(time.Second))
 	if result.Status == apiclient.DeployOutcomeHealthy {
-		if note := certNote(result.URL, result.Certificate); note != "" {
+		if note := certNote(prog, result.URL, result.Certificate); note != "" {
 			_, _ = fmt.Fprintln(stderr, note)
 		}
 		if note := internalCANote(result.URL, result.CertificateKind); note != "" {

@@ -1,6 +1,6 @@
 // GET /api/v1/backup-targets/field-descriptors (handleGetBackupTargetFields).
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { FieldDescriptorSet } from '../types/fieldDescriptor'
 
 export const fieldDescriptorKeys = {
@@ -15,15 +15,14 @@ export const fieldDescriptorKeys = {
   ],
 }
 
-async function fetchFields(url: string): Promise<FieldDescriptorSet> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `load fields failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as FieldDescriptorSet
+async function fetchFields(
+  url: string,
+  signal?: AbortSignal,
+): Promise<FieldDescriptorSet> {
+  return apiRequest<FieldDescriptorSet>(url, {
+    fallbackMessage: 'load fields failed',
+    signal,
+  })
 }
 
 export const fetchBackupTargetFields = () =>
@@ -32,7 +31,8 @@ export const fetchBackupTargetFields = () =>
 export function logDrainFieldsQueryOptions() {
   return queryOptions({
     queryKey: fieldDescriptorKeys.logDrain,
-    queryFn: () => fetchFields('/api/v1/log-drains/field-descriptors'),
+    queryFn: ({ signal }) =>
+      fetchFields('/api/v1/log-drains/field-descriptors', signal),
     staleTime: Infinity,
   })
 }
@@ -50,8 +50,11 @@ export function backupTargetFieldsQueryOptions() {
 export function fieldDescriptorsQueryOptions(resource: string) {
   return queryOptions({
     queryKey: fieldDescriptorKeys.resource(resource),
-    queryFn: () =>
-      fetchFields(`/api/v1/field-descriptors/${encodeURIComponent(resource)}`),
+    queryFn: ({ signal }) =>
+      fetchFields(
+        `/api/v1/field-descriptors/${encodeURIComponent(resource)}`,
+        signal,
+      ),
     staleTime: Infinity,
   })
 }

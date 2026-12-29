@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import { setupGuideKey } from './setupGuide'
+import { readSignal } from '../lib/apiRequest'
 
 export type OnboardingState =
   'not_started' | 'in_progress' | 'snoozed' | 'completed' | 'dismissed'
@@ -60,8 +61,13 @@ async function failure(res: Response, what: string): Promise<ApiError> {
 }
 
 /** fetchMeOnboarding resolves null when the route is missing (older server) so callers stay quiet. */
-export async function fetchMeOnboarding(): Promise<MeOnboarding | null> {
-  const res = await fetch(ENDPOINT, { cache: 'no-store' })
+export async function fetchMeOnboarding(
+  signal?: AbortSignal,
+): Promise<MeOnboarding | null> {
+  const res = await fetch(ENDPOINT, {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (res.status === 404) return null
   if (!res.ok) throw await failure(res, 'fetch onboarding')
   return (await res.json()) as MeOnboarding
@@ -70,7 +76,7 @@ export async function fetchMeOnboarding(): Promise<MeOnboarding | null> {
 export function meOnboardingQueryOptions() {
   return queryOptions({
     queryKey: meOnboardingKey,
-    queryFn: fetchMeOnboarding,
+    queryFn: ({ signal }) => fetchMeOnboarding(signal),
     staleTime: 30_000,
   })
 }

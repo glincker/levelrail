@@ -48,6 +48,8 @@ func runAppsDeploys(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsDeploysFailed(prog, args[1:], stdout, stderr, lookupEnv)
 	case "receipt":
 		return runAppsDeploysReceipt(prog, args[1:], stdout, stderr, lookupEnv)
+	case "budget":
+		return runAppsDeploysBudget(prog, args[1:], stdout, stderr, lookupEnv)
 	case "timeline":
 		return runAppsDeploysTimeline(prog, args[1:], stdout, stderr, lookupEnv)
 	case "steps":
@@ -62,6 +64,8 @@ func runAppsDeploys(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsDeploysBuildReport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cancel":
 		return runAppsDeploysCancel(prog, args[1:], stdout, stderr, lookupEnv)
+	case "note":
+		return runAppsDeploysNote(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pin":
 		return runAppsDeploysPin(prog, false, args[1:], stdout, stderr, lookupEnv)
 	case "unpin":
@@ -96,12 +100,14 @@ func appsDeploysUsage(prog string) string {
   %[1]s apps deploys logs <name> <deploy-id> [flags]              one deploy attempt's full build/log output
   %[1]s apps deploys failed [--since 24h] [flags]                 every app's latest failed deploy in the window, fleet-wide
   %[1]s apps deploys timeline [--since 24h] [flags]               fleet-wide deploys as bars on a shared time axis
+  %[1]s apps deploys budget get|set <name> [duration|off]          the app's deploy time budget
   %[1]s apps deploys steps <name> <deploy-id> [flags]             one deploy attempt's pipeline steps, live until it ends
   %[1]s apps deploys stages <name> <deploy-id> [--tail S]         build stages with timings and cache state, or one stage's log
   %[1]s apps deploys probes <name> <deploy-id> [flags]            readiness-probe attempts a deploy's cutover made
   %[1]s apps deploys gate <name> [deploy-id] [--watch]            readiness gate, cutover, drain and post-deploy watch timeline
   %[1]s apps deploys build-report <name> <deploy-id> [flags]      Next.js route table and build warnings from one attempt's log
   %[1]s apps deploys cancel <name> <deploy-id> [flags]            cancel a queued or in-progress deploy before it cuts traffic
+  %[1]s apps deploys note <name> <deploy-id> <text> [flags]       set a short note on a deploy, "" clears it
   %[1]s apps deploys pin <name> <deploy-id> [flags]               keep a deploy and its image out of retention and cleanup
   %[1]s apps deploys unpin <name> <deploy-id> [flags]             release a pin so retention may remove it again
   %[1]s apps deploys share <name> <deploy-id> [--ttl 1h]          expiring read-only link to one deploy log, secrets masked
@@ -139,8 +145,18 @@ func runAppsDeploysList(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list deploy attempts for app %q: %w", name, err))
 	}
+	// --all overrides the page size on the wire, so the cap is applied here.
+	if filter.All && filter.Limit > 0 && len(attempts) > filter.Limit {
+		attempts = attempts[:filter.Limit]
+	}
 
-	code := writeScheduledTaskResult(stdout, stderr, of, attempts, func() { printDeployAttemptsHuman(stdout, attempts) })
+	code := writeScheduledTaskResult(stdout, stderr, of, attempts, func() {
+		if of.Format == outputWide {
+			printDeployAttemptsHuman(stdout, attempts)
+			return
+		}
+		printDeployAttemptsShort(stdout, attempts)
+	})
 	if code == exitOK && failOnError && len(attempts) > 0 && attempts[0].Status == "failed" {
 		return exitDeployNotHealthy
 	}
@@ -153,7 +169,8 @@ func appsDeploysListUsage(prog string) string {
 
 Lists name's real deploy history, newest first: one row per "apps
 deploy"/"apps rollback"/webhook-triggered/compose-fan-out trigger, with
-its id, image, source, status, and timing. Use an id from here with
+its id, status, trigger, branch, age and error. --output wide adds the image,
+digest, rollout, framework, author and timestamps. Use an id from here with
 "apps deploys compare --from ID" or "apps wait --attempt-id ID".
 
 Flags:

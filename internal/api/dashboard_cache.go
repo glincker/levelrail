@@ -154,11 +154,12 @@ func (rt *Router) pingDocker(ctx context.Context) error {
 }
 
 // latestByMetric is telemetry.LatestByMetric behind the dashboard cache.
-// The returned slice is shared between callers and must not be modified.
+// Only current samples are returned, filtered after the cache so their age is judged now.
 func (rt *Router) latestByMetric(ctx context.Context, metric string) ([]telemetry.Sample, error) {
 	defer timePhase(ctx, "telemetry_latest")()
 	if rt.dash.ttl <= 0 {
-		return rt.telemetry.LatestByMetric(ctx, metric)
+		samples, err := rt.telemetry.LatestByMetric(ctx, metric)
+		return rt.liveSamples(ctx, samples), err
 	}
 	v, err := rt.dash.get(ctx, "latest:"+metric, func(ctx context.Context) (any, error) {
 		return rt.telemetry.LatestByMetric(ctx, metric)
@@ -167,5 +168,5 @@ func (rt *Router) latestByMetric(ctx context.Context, metric string) ([]telemetr
 		return nil, err
 	}
 	samples, _ := v.([]telemetry.Sample)
-	return samples, nil
+	return rt.liveSamples(ctx, samples), nil
 }

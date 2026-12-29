@@ -9,6 +9,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { SlowQueryEntry, SlowQueriesResponse } from '../types/slowQueries'
 import { databaseKeys } from './databases'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SlowQueryParams {
   from: Date
@@ -44,6 +45,7 @@ export const databaseSlowQueryKeys = {
 export async function fetchDatabaseSlowQueries(
   databaseName: string,
   params: SlowQueryParams,
+  signal?: AbortSignal,
 ): Promise<SlowQueryResult> {
   const query = new URLSearchParams({
     from: params.from.toISOString(),
@@ -57,6 +59,7 @@ export async function fetchDatabaseSlowQueries(
   }
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(databaseName)}/slow-queries?${query.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -92,7 +95,8 @@ export function databaseSlowQueriesQueryOptions(
       params.limit,
       params.offset,
     ),
-    queryFn: () => fetchDatabaseSlowQueries(databaseName, params),
+    queryFn: ({ signal }) =>
+      fetchDatabaseSlowQueries(databaseName, params, signal),
   })
 }
 

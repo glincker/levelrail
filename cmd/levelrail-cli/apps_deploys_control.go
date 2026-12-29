@@ -32,7 +32,7 @@ func runAppsDeploysCancel(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel deploy %q of app %q: %w", deployID, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, attempt, func() {
+	return writeResult(stdout, stderr, of, attempt, func() {
 		_, _ = fmt.Fprintf(stdout, "deploy %s of app %q is now %s\n", attempt.ID, name, attempt.Status)
 	})
 }
@@ -93,7 +93,7 @@ func runAppsDeploysRollbackTo(prog string, args []string, stdout, stderr io.Writ
 	}
 	if result.PendingApproval != nil {
 		approval := *result.PendingApproval
-		return writeScheduledTaskResult(stdout, stderr, of, approval, func() {
+		return writeResult(stdout, stderr, of, approval, func() {
 			printDeployApprovalPendingHuman(stderr, prog, approval)
 		})
 	}
@@ -108,7 +108,7 @@ func runAppsDeploysRollbackTo(prog string, args []string, stdout, stderr io.Writ
 		}
 		return followDeployGate(ctx, client, name, gate, 2*time.Second, jsonOut, stdout, stderr)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stderr, "app %q now targets image %q; reconcile is asynchronous, follow it with \"%s deploy status %s --watch\"\n", updated.Name, updated.Image, prog, updated.Name)
 		printAppHuman(stdout, updated)
 	})
@@ -188,7 +188,7 @@ func runAppsCancelSupersededVerb(prog, verb string, args []string, stdout, stder
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "cancel-superseded: %t\n", result.Enabled)
 	})
 }

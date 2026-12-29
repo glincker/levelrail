@@ -10,7 +10,7 @@ const (
 func hostCauses(in Input) []Cause {
 	// ref: 9d453480472c
 	var out []Cause
-	if f := in.Facts.KernelFault; f != "" && in.Facts.HasExit {
+	if f := truncate(in.Facts.KernelFault); f != "" && in.Facts.HasExit {
 		out = append(out, Cause{
 			Code:        CauseKernelFault,
 			Title:       "The server's kernel reported a fault when the app stopped",
@@ -20,7 +20,7 @@ func hostCauses(in Input) []Cause {
 			Fixes:       []Fix{{Label: "Check the server's kernel events and disks", Kind: FixManual, Hint: "Open the server's kernel events"}},
 		})
 	}
-	if p := in.Facts.ProviderOutage; p != "" && in.Attempt != nil && in.Attempt.Status == "failed" {
+	if p := truncate(in.Facts.ProviderOutage); p != "" && in.Attempt != nil && in.Attempt.Status == "failed" {
 		out = append(out, Cause{
 			Code:        CauseProviderOutage,
 			Title:       "A connected provider reports a problem",

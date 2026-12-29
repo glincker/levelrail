@@ -3,6 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { certificatesKeys } from './certificates'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface OwnCert {
   id: string
@@ -180,8 +181,15 @@ export async function ensureOk(res: Response, what: string): Promise<Response> {
   return res
 }
 
-export async function getJSON<T>(path: string, what: string): Promise<T> {
-  const res = await ensureOk(await fetch(path), what)
+export async function getJSON<T>(
+  path: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await ensureOk(
+    await fetch(path, { signal: readSignal(signal) }),
+    what,
+  )
   return (await res.json()) as T
 }
 
@@ -199,7 +207,8 @@ export const retry = (count: number, error: Error) =>
 export function ownCertsQueryOptions() {
   return queryOptions({
     queryKey: tlsLibraryKeys.list,
-    queryFn: () => getJSON<OwnCertList>(BASE, 'fetch own certificates'),
+    queryFn: ({ signal }) =>
+      getJSON<OwnCertList>(BASE, 'fetch own certificates', signal),
     retry,
     staleTime: 10_000,
   })
@@ -208,8 +217,8 @@ export function ownCertsQueryOptions() {
 export function ownCertCoverageQueryOptions() {
   return queryOptions({
     queryKey: tlsLibraryKeys.coverage,
-    queryFn: () =>
-      getJSON<OwnCertCoverage>(`${BASE}/coverage`, 'fetch coverage'),
+    queryFn: ({ signal }) =>
+      getJSON<OwnCertCoverage>(`${BASE}/coverage`, 'fetch coverage', signal),
     retry,
     staleTime: 10_000,
   })
@@ -218,10 +227,11 @@ export function ownCertCoverageQueryOptions() {
 export function ownCertVersionsQueryOptions(id: string) {
   return queryOptions({
     queryKey: tlsLibraryKeys.versions(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<{ versions: OwnCertVersion[] | null }>(
         `${certPath(id)}/versions`,
         'fetch versions',
+        signal,
       ),
     retry,
   })

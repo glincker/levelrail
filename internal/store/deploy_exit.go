@@ -94,7 +94,7 @@ func (db *DB) GetDeployExit(ctx context.Context, serviceName, attemptID string) 
 
 // LatestDeployExit returns serviceName's most recent capture, or nil.
 func (db *DB) LatestDeployExit(ctx context.Context, serviceName string) (*DeployExit, error) {
-	row := db.QueryRowContext(ctx, `SELECT `+deployExitColumns+` FROM deploy_exit_captures
+	row := db.reader().QueryRowContext(ctx, `SELECT `+deployExitColumns+` FROM deploy_exit_captures
 		WHERE service_name = ? ORDER BY captured_at DESC LIMIT 1`, serviceName)
 	return scanDeployExit(row.Scan)
 }

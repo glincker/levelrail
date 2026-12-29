@@ -26,6 +26,7 @@ import (
 
 	"github.com/glincker/levelrail/kit/httpx"
 
+	"github.com/glincker/levelrail/internal/ofrep"
 	"github.com/glincker/levelrail/internal/version"
 )
 
@@ -55,11 +56,25 @@ type Client struct {
 	retry       RetryPolicy
 	inProcess   bool
 	dryRun      bool
-	sleep       func(context.Context, time.Duration) error
+	// timeoutSet records an explicit WithTimeout, which then bounds transfers too.
+	timeoutSet bool
+	// onWrite runs before each mutating request is built.
+	onWrite func()
+	sleep   func(context.Context, time.Duration) error
 	// onContractWarn receives the Env-Contract-Warning header value of a successful response.
 	onContractWarn func(keys string)
 	// onServerVersion receives a validated X-Levelrail-Version of a response to an authenticated request.
 	onServerVersion func(serverURL, version string)
+	// onTokenExpiry receives the expiry the server reports for the token in use when it is near.
+	onTokenExpiry func(expires time.Time)
+}
+
+// TokenExpiresHeader is sent by the server when the calling token expires soon.
+const TokenExpiresHeader = "X-Levelrail-Token-Expires" //nolint:gosec // header name, not a credential
+
+// WithTokenExpiry reports the server's near-expiry notice for the client's own token.
+func WithTokenExpiry(fn func(expires time.Time)) Option {
+	return func(c *Client) { c.onTokenExpiry = fn }
 }
 
 // ServerVersionHeader is sent by the server on responses to authenticated requests.
@@ -117,19 +132,31 @@ func WithDryRun() Option {
 	return func(c *Client) { c.dryRun = true }
 }
 
+// WithWriteNotice calls fn before each request that may write; a dry run never calls it.
+func WithWriteNotice(fn func()) Option {
+	return func(c *Client) { c.onWrite = fn }
+}
+
 // RefuseDryRun is the one dry-run rule: a *DryRunError for any request that may write.
 // The compose preview is a POST only to carry the file, so it still goes through.
 func RefuseDryRun(dryRun bool, method, path string) error {
-	if !dryRun || method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions || strings.HasPrefix(path, composePreviewPath) {
+	if !dryRun || !mayWrite(method, path) {
 		return nil
 	}
 	return &DryRunError{Method: method, Path: path}
+}
+
+func mayWrite(method, path string) bool {
+	return method != http.MethodGet && method != http.MethodHead && method != http.MethodOptions && !strings.HasPrefix(path, composePreviewPath)
 }
 
 // newRequest builds every hand-made request that may write, so a new method cannot skip the dry-run rule.
 func (c *Client) newRequest(ctx context.Context, method, path string, body io.Reader) (*http.Request, error) {
 	if err := RefuseDryRun(c.dryRun, method, path); err != nil {
 		return nil, err
+	}
+	if c.onWrite != nil && mayWrite(method, path) {
+		c.onWrite()
 	}
 	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, body) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
 	if err != nil {
@@ -155,6 +182,7 @@ func WithTimeout(d time.Duration) Option {
 	return func(c *Client) {
 		if d > 0 {
 			c.hc.Timeout = d
+			c.timeoutSet = true
 		}
 	}
 }
@@ -291,6 +319,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	if v := CleanServerVersion(resp.Header.Get(ServerVersionHeader)); v != "" && c.token != "" && c.onServerVersion != nil {
 		c.onServerVersion(c.baseURL, v)
 	}
+	if exp, perr := time.Parse(time.RFC3339, resp.Header.Get(TokenExpiresHeader)); perr == nil && c.token != "" && c.onTokenExpiry != nil {
+		c.onTokenExpiry(exp)
+	}
 	var apiErr *APIError
 	if c.token == "" && c.noAuthFix != "" && errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusUnauthorized {
 		apiErr.Message = c.noAuthFix
@@ -319,7 +350,7 @@ func decodeResponse(resp *http.Response, out any) error {
 		if coded.Code == "" && coded.codeInError() {
 			coded.Code = coded.Error
 		}
-		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags, Violations: coded.policyViolations(), Firewall: FirewallBlockOf(resp, data)}
+		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, ReasonCode: coded.ReasonCode, Next: coded.Next, RequestID: coded.RequestID, Fix: coded.fixText(), FixCommand: coded.fixCommand(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags, Violations: coded.policyViolations(), Firewall: FirewallBlockOf(resp, data)}
 	}
 	if err := heldForApproval(resp.StatusCode, data); err != nil {
 		return err
@@ -431,6 +462,7 @@ func (c *Client) ListApps(ctx context.Context) ([]AppResource, error) {
 type ListAppsOptions struct {
 	Limit, Offset int
 	Environment   string
+	Tags          []string
 }
 
 // AppsPage is one page of GET /api/v1/apps, returned by ListAppsPage.
@@ -456,6 +488,9 @@ func (c *Client) ListAppsPage(ctx context.Context, opts ListAppsOptions) (AppsPa
 	}
 	if opts.Environment != "" {
 		q.Set("environment", opts.Environment)
+	}
+	for _, t := range opts.Tags {
+		q.Add("tag", t)
 	}
 	if enc := q.Encode(); enc != "" {
 		path += "?" + enc
@@ -681,10 +716,15 @@ func (c *Client) ApproveDeployApproval(ctx context.Context, id string) (DeployAp
 
 // ApproveDeployApprovalWithProof is ApproveDeployApproval with an optional step-up proof.
 func (c *Client) ApproveDeployApprovalWithProof(ctx context.Context, id string, proof *StepUpProof) (DeployApprovalDecisionResult, error) {
+	return c.ApproveDeployApprovalWithState(ctx, id, "", proof)
+}
+
+// ApproveDeployApprovalWithState also names the state the approver read, which a held agent action requires.
+func (c *Client) ApproveDeployApprovalWithState(ctx context.Context, id, stateDigest string, proof *StepUpProof) (DeployApprovalDecisionResult, error) {
 	var out DeployApprovalDecisionResult
 	var body any
-	if proof != nil {
-		body = ApproveDeployApprovalRequest{StepUp: proof}
+	if proof != nil || stateDigest != "" {
+		body = ApproveDeployApprovalRequest{StepUp: proof, StateDigest: stateDigest}
 	}
 	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/approve", body, &out)
 	return out, err
@@ -4622,6 +4662,13 @@ func (c *Client) PruneSystem(ctx context.Context) (SystemPruneResult, error) {
 	return out, err
 }
 
+// PlanSystemPrune lists what PruneSystem would remove and changes nothing.
+func (c *Client) PlanSystemPrune(ctx context.Context) (SystemPruneResult, error) {
+	var out SystemPruneResult
+	err := c.do(ctx, http.MethodGet, "/api/v1/system/prune/plan", nil, &out)
+	return out, err
+}
+
 // StopOrphanedContainer calls POST /api/v1/system/containers/{name}/stop.
 // Server-side re-confirms the container isn't Levelrail-managed (409 if
 // it is); use "apps stop" for a managed app instead.
@@ -5342,7 +5389,7 @@ func (c *Client) downloadTo(ctx context.Context, path string, w io.Writer) (int6
 		req.Header.Set("User-Agent", c.userAgent)
 	}
 	start := time.Now()
-	resp, err := c.hc.Do(req) //nolint:gosec // same target as above
+	resp, err := c.transferClient().Do(req) //nolint:gosec // same target as above
 	if err != nil {
 		TraceRequest(http.MethodGet, c.baseURL+path, "", time.Since(start), err)
 		return 0, fmt.Errorf("request GET %s: %w", c.baseURL+path, err)
@@ -6172,5 +6219,19 @@ func (c *Client) GetProxyConfig(ctx context.Context, app, node string) (ProxyCon
 	}
 	var out ProxyConfigResource
 	err := c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}
+
+// EvaluateFlag calls POST /ofrep/v1/evaluate/flags/{key}, the OpenFeature evaluation of one flag.
+func (c *Client) EvaluateFlag(ctx context.Context, key string, evalContext map[string]string) (ofrep.Success, error) {
+	var out ofrep.Success
+	err := c.do(ctx, http.MethodPost, "/ofrep/v1/evaluate/flags/"+PathEscape(key), map[string]any{"context": evalContext}, &out)
+	return out, err
+}
+
+// EvaluateFlags calls POST /ofrep/v1/evaluate/flags for every flag the token can read.
+func (c *Client) EvaluateFlags(ctx context.Context, evalContext map[string]string) (ofrep.Bulk, error) {
+	var out ofrep.Bulk
+	err := c.do(ctx, http.MethodPost, "/ofrep/v1/evaluate/flags", map[string]any{"context": evalContext}, &out)
 	return out, err
 }

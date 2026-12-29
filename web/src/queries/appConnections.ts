@@ -13,6 +13,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface AppConnection {
   env_var: string
@@ -46,26 +47,20 @@ export const appConnectionKeys = {
 
 export async function fetchAppConnections(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AppConnection[]> {
-  const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/connections`,
+  return (
+    (await apiRequest<AppConnection[] | null>(
+      `/api/v1/apps/${encodeURIComponent(appName)}/connections`,
+      { fallbackMessage: 'fetch app connections failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch app connections failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as AppConnection[] | null) ?? []
 }
 
 export function appConnectionsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appConnectionKeys.list(appName),
-    queryFn: () => fetchAppConnections(appName),
+    queryFn: ({ signal }) => fetchAppConnections(appName, signal),
     enabled: appName.length > 0,
   })
 }
@@ -76,26 +71,20 @@ export function useAppConnections(appName: string) {
 
 export async function fetchConnectableDatabases(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<ConnectableDatabase[]> {
-  const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/connectable-databases`,
+  return (
+    (await apiRequest<ConnectableDatabase[] | null>(
+      `/api/v1/apps/${encodeURIComponent(appName)}/connectable-databases`,
+      { fallbackMessage: 'fetch connectable databases failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch connectable databases failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as ConnectableDatabase[] | null) ?? []
 }
 
 export function connectableDatabasesQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appConnectionKeys.connectable(appName),
-    queryFn: () => fetchConnectableDatabases(appName),
+    queryFn: ({ signal }) => fetchConnectableDatabases(appName, signal),
     enabled: appName.length > 0,
   })
 }
@@ -114,28 +103,18 @@ export async function createAppConnection(
   appName: string,
   input: CreateAppConnectionInput,
 ): Promise<AppConnection> {
-  const res = await fetch(
+  return apiRequest<AppConnection>(
     `/api/v1/apps/${encodeURIComponent(appName)}/connections`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         database: input.database,
         field: input.field,
         env_var: input.envVar,
-      }),
+      },
+      fallbackMessage: 'create app connection failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `create app connection failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as AppConnection
 }
 
 // Invalidates both the connections list and the connectable-databases
@@ -202,17 +181,10 @@ export async function testAppConnection(
   appName: string,
   envVar: string,
 ): Promise<AppConnectionCheck> {
-  const res = await fetch(
+  return apiRequest<AppConnectionCheck>(
     `/api/v1/apps/${encodeURIComponent(appName)}/connections/${encodeURIComponent(envVar)}/test`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'test app connection failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `test app connection failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppConnectionCheck
 }
 
 export function useTestAppConnection(appName: string) {

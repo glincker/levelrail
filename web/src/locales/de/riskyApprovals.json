@@ -70,5 +70,9 @@
     "clear": "Auswahl aufheben",
     "done": "Erledigt",
     "recorded": "Erfasst, weitere Genehmigungen ausstehend"
+  },
+  "stale": {
+    "approve": "Nicht genehmigt: Die App wurde seit der Anfrage geändert ({{moved}}). Bitten Sie den Agenten, die Anfrage erneut zu senden.",
+    "noState": "Keine Zustandsprüfung: Änderungen nach dieser Anfrage werden nicht erkannt."
   }
 }

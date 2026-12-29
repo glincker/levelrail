@@ -60,7 +60,7 @@ func runDeployStatic(prog, src string, o staticOpts, newClient func() *Client, s
 		res.Hash = o.fromHash
 		if o.dryRun {
 			say("would republish upload %s as static site %q", shortHash(o.fromHash), name)
-			return writeScheduledTaskResult(stdout, stderr, of, res, func() {})
+			return writeResult(stdout, stderr, of, res, func() {})
 		}
 		client := newClient()
 		fromHash, err := resolveUploadHash(ctx, client, name, o.fromHash)
@@ -119,7 +119,7 @@ func runDeployStatic(prog, src string, o staticOpts, newClient func() *Client, s
 		say("  preview %q: the app itself is not changed", o.preview)
 	}
 	if o.dryRun {
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			for _, p := range res.FileList {
 				_, _ = fmt.Fprintln(stdout, p)
 			}

@@ -142,19 +142,36 @@ func (rt *Router) handleListInterruptedWork(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: interrupted work: list", err)
 		return
 	}
+	var apps map[string]store.DesiredService
 	for _, work := range works {
 		if !canSee(work.App) {
 			continue
 		}
-		svc, err := rt.apps.GetDesiredService(r.Context(), work.App)
-		if errors.Is(err, store.ErrServiceNotFound) {
-			continue
+		if apps == nil {
+			list, err := rt.apps.ListDesiredServices(r.Context())
+			if err != nil {
+				rt.internalError(w, "api: interrupted work: load apps", err)
+				return
+			}
+			apps = make(map[string]store.DesiredService, len(list))
+			for _, s := range list {
+				apps[s.Name] = s
+			}
 		}
-		if err != nil {
-			rt.internalError(w, "api: interrupted work: load app", err)
-			return
+		svc, ok := apps[work.App]
+		if !ok {
+			// The list leaves out CI services, so a miss is confirmed by name.
+			one, err := rt.apps.GetDesiredService(r.Context(), work.App)
+			if errors.Is(err, store.ErrServiceNotFound) {
+				continue
+			}
+			if err != nil {
+				rt.internalError(w, "api: interrupted work: load app", err)
+				return
+			}
+			svc = *one
 		}
-		item := rt.interruptedItemOf(r.Context(), *svc, work)
+		item := rt.interruptedItemOf(r.Context(), svc, work)
 		item.Actions = []interruptedAction{}
 		out.Items = append(out.Items, item)
 	}

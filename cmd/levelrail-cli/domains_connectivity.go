@@ -73,7 +73,7 @@ func runDomainsConnectivity(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("check ingress connectivity: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printConnectivityHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printConnectivityHuman(stdout, res) })
 }
 
 func printConnectivityHuman(out io.Writer, r apiclient.IngressConnectivity) {

@@ -4,6 +4,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_3000_MS = 3000
@@ -118,7 +119,10 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
 export function useDatabaseCopies() {
   return useQuery({
     queryKey: migrationKeys.copies,
-    queryFn: () => send<DatabaseCopy[]>('/api/v1/imports/platform/databases'),
+    queryFn: ({ signal }) =>
+      send<DatabaseCopy[]>('/api/v1/imports/platform/databases', {
+        signal: readSignal(signal),
+      }),
     refetchInterval: (q) =>
       q.state.data?.some((d) => d.status === 'copying') ? POLL_3000_MS : false,
   })

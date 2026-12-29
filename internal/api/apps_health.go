@@ -98,6 +98,9 @@ func (rt *Router) saveAppHealth(w http.ResponseWriter, r *http.Request, name str
 	if err == nil {
 		health = keepSelfHeal(health, existing.Health)
 		health = store.KeepComposeHealth(health, existing.Health)
+		if rt.refuseBindMountRun(w, r, existing.BindMounts, probesChooseRun(health, existing.Health)) {
+			return
+		}
 		if match := strings.Trim(strings.TrimPrefix(strings.TrimSpace(r.Header.Get("If-Match")), "W/"), `"`); match != "" {
 			upd, canSwap := rt.apps.(healthUpdater)
 			if !canSwap {

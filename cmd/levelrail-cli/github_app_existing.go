@@ -28,18 +28,14 @@ func runGitHubAppUseExisting(prog string, args []string, stdout, stderr io.Write
 	save := fs.Bool("save", false, "connect the App (default: only verify and show it)")
 	replace := fs.Int64("replace", 0, "with --save, overwrite the connected App with this `app-id`, as shown without --save")
 	updateWebhook := fs.Bool("update-webhook", false, "with --save, point the App's webhook at this server")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s --app-id ID --private-key-file PATH|- [--save] [flags]\n\nVerifies the key with GitHub and shows the App, its installations and any\nmissing permissions. Nothing is stored without --save. The App's webhook\nURL is never changed without --update-webhook.\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s --app-id ID --private-key-file PATH|- [--save] [flags]\n\nVerifies the key with GitHub and shows the App, its installations and any\nmissing permissions. Nothing is stored without --save. The App's webhook\nURL is never changed without --update-webhook.\n\nFlags:\n", prog, label))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	usage := func(msg string) int {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: %s\n", prog, label, msg)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: %s", label, msg))
 	}
 	switch {
 	case fs.NArg() > 0:
@@ -75,7 +71,7 @@ func runGitHubAppUseExisting(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("use existing github app: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, app, func() {
+	return writeResult(stdout, stderr, of, app, func() {
 		printExistingGitHubApp(stdout, app)
 	})
 }

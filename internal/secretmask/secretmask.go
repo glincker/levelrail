@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -27,25 +28,34 @@ const (
 	// defaultMaxPrimaries caps distinct secrets; override with APP_SECRETMASK_MAX_VALUES.
 	defaultMaxPrimaries = 20000
 	maxValuesEnv        = "APP_SECRETMASK_MAX_VALUES"
+	// defaultMaxPerOwner caps one namespace's values, so no app can use up another's room.
+	defaultMaxPerOwner = 2000
+	maxPerOwnerEnv     = "APP_SECRETMASK_MAX_VALUES_PER_OWNER"
 )
 
-func maxPrimaries() int {
-	if n, err := strconv.Atoi(os.Getenv(maxValuesEnv)); err == nil && n > 0 {
+func envLimit(name string, def int) int {
+	if n, err := strconv.Atoi(os.Getenv(name)); err == nil && n > 0 {
 		return n
 	}
-	return defaultMaxPrimaries
+	return def
 }
 
 // Registry holds secret values and rewrites text that contains them.
 type Registry struct {
 	mu        sync.Mutex
 	primaries map[string]struct{}
-	// forms maps an encoded form to the primary it came from.
-	forms  map[string]string
-	max    int
-	warned atomic.Bool
-	dirty  atomic.Bool
-	sorted atomic.Pointer[[]string]
+	// forms maps an encoded or single-line form to the primary it came from.
+	forms    map[string]string
+	formRefs map[string]int
+	max      int
+	// pinned holds unowned values, the only ones max counts; owners lists the rest, oldest first.
+	pinned   map[string]struct{}
+	owners   map[string][]string
+	held     map[string]int
+	perOwner int
+	warned   atomic.Bool
+	dirty    atomic.Bool
+	sorted   atomic.Pointer[[]string]
 	// maxNL is the longest registered value containing a newline, zero if none.
 	maxNL  atomic.Int64
 	nlList atomic.Pointer[[]string]
@@ -54,7 +64,11 @@ type Registry struct {
 
 // New returns an empty registry.
 func New() *Registry {
-	r := &Registry{primaries: make(map[string]struct{}), forms: make(map[string]string), max: maxPrimaries()}
+	r := &Registry{
+		primaries: make(map[string]struct{}), forms: make(map[string]string), formRefs: make(map[string]int),
+		pinned: make(map[string]struct{}), owners: make(map[string][]string), held: make(map[string]int),
+		max: envLimit(maxValuesEnv, defaultMaxPrimaries), perOwner: envLimit(maxPerOwnerEnv, defaultMaxPerOwner),
+	}
 	empty := []string{}
 	r.sorted.Store(&empty)
 	r.nlList.Store(&empty)
@@ -62,10 +76,16 @@ func New() *Registry {
 }
 
 // Add registers a secret value; short values are ignored. The cap counts primary
-// values only, encoded forms ride along, and a primary is never evicted.
-func (r *Registry) Add(v string) {
+// unowned values only, other forms ride along, and an unowned value is never evicted.
+func (r *Registry) Add(v string) { r.addFor("", v) }
+
+// AddOwned registers a rotating value (a minted token, a resolved reference) under owner,
+// whose quota drops its oldest values so they do not pile up in the unowned cap.
+func (r *Registry) AddOwned(owner, v string) { r.addFor(owner, v) }
+
+func (r *Registry) addFor(owner, v string) {
 	for _, x := range lineForms(v) {
-		r.add(x)
+		r.add(owner, x)
 	}
 }
 
@@ -85,28 +105,172 @@ func lineForms(v string) []string {
 	return out
 }
 
-func (r *Registry) add(v string) {
+func (r *Registry) add(owner, v string) {
 	if len(v) < MinLength {
 		return
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if _, ok := r.primaries[v]; ok {
+	if owner != "" {
+		r.addOwned(owner, v)
 		return
 	}
-	if len(r.primaries) >= r.max {
+	if _, ok := r.pinned[v]; ok {
+		return
+	}
+	if len(r.pinned) >= r.max {
 		if r.warned.CompareAndSwap(false, true) {
-			slog.Warn("secretmask: registry full, new secrets are not masked", slog.Int("primaries", len(r.primaries)))
+			slog.Warn("secretmask: registry full, new unowned secrets are not masked", slog.Int("values", len(r.pinned)))
 		}
 		return
 	}
-	// Tools echo a secret base64 or URL encoded (auth headers, DSNs), so those forms are masked too.
-	for _, form := range encodedForms(v) {
+	r.pinned[v] = struct{}{}
+	r.insert(v)
+}
+
+// addOwned never refuses a value: past the quota the owner's own oldest one makes room.
+func (r *Registry) addOwned(owner, v string) {
+	list := r.owners[owner]
+	if i := slices.Index(list, v); i >= 0 {
+		r.owners[owner] = append(slices.Delete(list, i, i+1), v)
+		return
+	}
+	list = append(list, v)
+	r.held[v]++
+	r.insert(v)
+	for len(list) > r.perOwner {
+		old := list[0]
+		list = list[1:]
+		r.release(old)
+		slog.Warn("secretmask: owner quota reached, its oldest value is no longer masked",
+			slog.String("owner", owner), slog.Int("quota", r.perOwner))
+	}
+	r.owners[owner] = list
+}
+
+func (r *Registry) insert(v string) {
+	if _, ok := r.primaries[v]; ok {
+		return
+	}
+	for _, form := range derivedForms(v) {
 		r.forms[form] = v
+		r.formRefs[form]++
 	}
 	r.primaries[v] = struct{}{}
 	// Sorting is deferred to the next Mask so a burst of Adds (startup preload) pays once.
 	r.dirty.Store(true)
+}
+
+func (r *Registry) release(v string) {
+	if r.held[v]--; r.held[v] > 0 {
+		return
+	}
+	delete(r.held, v)
+	if _, ok := r.pinned[v]; ok {
+		return
+	}
+	for _, form := range derivedForms(v) {
+		if r.formRefs[form]--; r.formRefs[form] <= 0 {
+			delete(r.formRefs, form)
+			delete(r.forms, form)
+		}
+	}
+	delete(r.primaries, v)
+	r.dirty.Store(true)
+}
+
+// derivedForms are the encodings tools echo (auth headers, DSNs) plus each line of a multi-line credential.
+func derivedForms(v string) []string {
+	out := encodedForms(v)
+	for _, l := range bodyLines(v) {
+		if !slices.Contains(out, l) {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// bodyLines are the parts of a credential that show up on their own: the secret strings of a
+// JSON document, or the lines of a PEM block. PEM markers are not secret, and other multi-line
+// values are only masked whole, so a lone line of one stays readable.
+func bodyLines(v string) []string {
+	trimmed := strings.TrimSpace(v)
+	if strings.HasPrefix(trimmed, "{") || strings.HasPrefix(trimmed, "[") {
+		var doc any
+		if json.Unmarshal([]byte(trimmed), &doc) == nil {
+			var out []string
+			jsonSecrets(doc, false, v, &out)
+			return out
+		}
+		// Unparseable, so which parts are secret is unknown: keep every line masked.
+		if strings.HasPrefix(trimmed, "{") {
+			return splitBody(v, v)
+		}
+	}
+	if !strings.Contains(v, privateKeyBegin) {
+		return nil
+	}
+	return splitBody(v, v)
+}
+
+func splitBody(v, whole string) []string {
+	if !strings.Contains(v, "\n") {
+		return nil
+	}
+	var out []string
+	for _, l := range strings.Split(v, "\n") {
+		l = strings.TrimSpace(l)
+		if len(l) < MinLength || l == whole || strings.HasPrefix(l, "-----BEGIN") || strings.HasPrefix(l, "-----END") {
+			continue
+		}
+		if !slices.Contains(out, l) {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// jsonSecrets collects the strings of doc that sit under a sensitive name or look like a secret.
+func jsonSecrets(doc any, sensitive bool, whole string, out *[]string) {
+	switch t := doc.(type) {
+	case map[string]any:
+		for k, child := range t {
+			jsonSecrets(child, sensitive || sensitiveName(k), whole, out)
+		}
+	case []any:
+		for _, child := range t {
+			jsonSecrets(child, sensitive, whole, out)
+		}
+	case string:
+		if len(t) < MinLength || t == whole || !sensitive && !looksSecret(t) {
+			return
+		}
+		// The escaped forms are how the string reads where the document is printed as is.
+		found := append([]string{t}, jsonForms(t)...)
+		if strings.Contains(t, privateKeyBegin) {
+			found = append(found, splitBody(t, whole)...)
+		}
+		for _, f := range found {
+			if len(f) >= MinLength && !slices.Contains(*out, f) {
+				*out = append(*out, f)
+			}
+		}
+	}
+}
+
+var sensitiveKey = regexp.MustCompile(`(?i)authorization|^(?:auth|key|pass|pwd)$|key[_-]?data|` + secretNames)
+
+// sensitiveName leaves out addresses such as token_uri, which are public.
+func sensitiveName(k string) bool {
+	l := strings.ToLower(k)
+	if strings.HasSuffix(l, "uri") || strings.HasSuffix(l, "url") || strings.HasSuffix(l, "endpoint") {
+		return false
+	}
+	return sensitiveKey.MatchString(k)
+}
+
+func looksSecret(s string) bool {
+	return len(DetectShapes(s, -1)) > 0 || RedactText(s) != s
 }
 
 func (r *Registry) snapshot() []string {
@@ -292,6 +456,9 @@ var shared = New()
 
 // Add registers v in the process-wide registry.
 func Add(v string) { shared.Add(v) }
+
+// AddOwned registers v in the process-wide registry under owner.
+func AddOwned(owner, v string) { shared.AddOwned(owner, v) }
 
 // Mask masks s with the process-wide registry.
 func Mask(s string) string { return shared.Mask(s) }

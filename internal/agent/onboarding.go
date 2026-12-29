@@ -147,6 +147,7 @@ func probeDocker(ctx context.Context, rt docker.Runtime, f *nodepreflight.Facts)
 	}); ok {
 		f.DockerVersion, _ = v.ServerVersion(ctx)
 	}
+	f.Runtime = probeEngineRuntime(ctx, rt)
 	if h, ok := rt.(interface {
 		HostCapabilities(context.Context) (docker.HostCapabilities, error)
 	}); ok {
@@ -157,6 +158,33 @@ func probeDocker(ctx context.Context, rt docker.Runtime, f *nodepreflight.Facts)
 			}
 		}
 	}
+}
+
+func probeEngineRuntime(ctx context.Context, rt docker.Runtime) nodepreflight.EngineRuntime {
+	lister, ok := rt.(interface {
+		EngineComponents(context.Context) ([]docker.EngineComponent, string, error)
+	})
+	if !ok {
+		return nodepreflight.EngineRuntime{}
+	}
+	comps, osName, err := lister.EngineComponents(ctx)
+	if err != nil {
+		return nodepreflight.EngineRuntime{}
+	}
+	kind := docker.RuntimeKindUnknown
+	if r, ok := rt.(interface{ Runtime() docker.RuntimeInfo }); ok {
+		kind = r.Runtime().Kind
+	}
+	names := make([]string, len(comps))
+	for i, c := range comps {
+		names[i] = c.Name
+	}
+	kind = docker.RefineKind(kind, docker.EngineIdentity{Components: names, OperatingSystem: osName})
+	runc, _, other := docker.RuncComponent(comps)
+	engine, target := docker.AdvisoryTarget(kind, osName)
+	return nodepreflight.EngineRuntime{
+		Runc: runc, Containerd: docker.ContainerdVersion(comps), OCIRuntime: other, OS: target, Engine: engine,
+	}.Sanitized()
 }
 
 func udpPortFree(port int) bool {
@@ -225,6 +253,8 @@ func onboardingToPB(r OnboardingReport) *agentpb.OnboardingReport {
 		HostPlatformConfidence: f.Platform.Confidence, HostPlatformSource: f.Platform.Source,
 		OsId: f.OSID, OsVersion: f.OSVersion, OsName: f.OSName, KernelVersion: f.Kernel,
 	}
+	out.RuncVersion, out.ContainerdVersion, out.OciRuntime = f.Runtime.Runc, f.Runtime.Containerd, f.Runtime.OCIRuntime
+	out.EngineOs, out.EngineKind = f.Runtime.OS, f.Runtime.Engine
 	out.Hardware = hardwareToPB(r.Hardware)
 	netBootToPB(r.NetBoot, out)
 	if c := f.Docker; c != nil {
@@ -265,6 +295,10 @@ func onboardingFromPB(p *agentpb.OnboardingReport) OnboardingReport {
 			MeshPort: int(p.GetMeshPort()), MeshPortBindable: p.GetMeshPortBindable(),
 			DiskTotalBytes: p.GetDiskTotalBytes(), DiskFreeBytes: p.GetDiskFreeBytes(),
 			AgentTime: at, Provider: cloud.Provider, Platform: platform, Docker: caps,
+			Runtime: nodepreflight.EngineRuntime{
+				Runc: p.GetRuncVersion(), Containerd: p.GetContainerdVersion(), OCIRuntime: p.GetOciRuntime(),
+				OS: p.GetEngineOs(), Engine: p.GetEngineKind(),
+			}.Sanitized(),
 			OSID: nodepreflight.CleanOSText(p.GetOsId()), OSVersion: nodepreflight.CleanOSText(p.GetOsVersion()),
 			OSName: nodepreflight.CleanOSText(p.GetOsName()), Kernel: nodepreflight.CleanOSText(p.GetKernelVersion()),
 		},

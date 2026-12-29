@@ -12,6 +12,7 @@ package diagnose
 import (
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/kit/untrusted"
 )
@@ -28,6 +29,8 @@ const (
 type Signal struct {
 	Source  string
 	Excerpt string
+	// At is when the fact happened or was read, zero when unknown.
+	At time.Time
 }
 
 // Result is what Diagnose returns.
@@ -44,12 +47,14 @@ type Result struct {
 type AttemptInput struct {
 	Status string
 	Error  string
+	At     time.Time
 }
 
 // ConditionInput is one reconcile condition, the same shape
 // GET /api/v1/apps/{name}/deploys already returns.
 type ConditionInput struct {
 	Type, Status, Reason, Message string
+	At                            time.Time
 }
 
 // CrashloopInput is a crashloop alert rule's current evaluation state,
@@ -71,7 +76,10 @@ type Input struct {
 	Conditions     []ConditionInput
 	Crashloop      *CrashloopInput
 	RecentLogLines []string
-	Facts          Facts
+	// LogTimes pairs with RecentLogLines; a different length means times are unknown.
+	LogTimes    []time.Time
+	CollectedAt time.Time
+	Facts       Facts
 }
 
 type textSource struct {

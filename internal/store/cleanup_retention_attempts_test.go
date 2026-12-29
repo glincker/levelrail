@@ -8,6 +8,7 @@ import (
 )
 
 var attemptRowSeeds = map[string]string{ //nolint:gosec // G101: table names and SQL, no credentials
+	"deploy_notes":          `INSERT INTO deploy_notes (deploy_attempt_id, service_name, note, updated_by, updated_at) VALUES (?1, 'web', 'n', 'u', ?2)`,
 	"probe_attempts":        `INSERT INTO probe_attempts (deploy_attempt_id, target, success, probed_at) VALUES (?1, 't', 1, ?2)`,
 	"deploy_supply_chain":   `INSERT INTO deploy_supply_chain (attempt_id, app_name, generated_at) VALUES (?1, 'web', ?2)`,
 	"supply_chain_packages": `INSERT INTO supply_chain_packages (attempt_id, name_key, name, version) VALUES (?1, 'p', 'p', ?2)`,

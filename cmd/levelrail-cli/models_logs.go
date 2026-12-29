@@ -25,10 +25,7 @@ func runModelsLogs(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs.IntVar(&tail, "tail", 0, "only show the last N entries (client-side)")
 	fs.BoolVar(&follow, "follow", false, "stream new log lines live until Ctrl+C")
 	fs.BoolVar(&follow, "f", false, "shorthand for --follow")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s models logs <name> [flags]\n  %[1]s models logs <name> --follow\n\nSearches a model engine's stored logs, or streams them live with --follow\n(model download and load progress shows up here).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s models logs <name> [flags]\n  %[1]s models logs <name> --follow\n\nSearches a model engine's stored logs, or streams them live with --follow\n(model download and load progress shows up here).\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -71,9 +68,5 @@ func runModelsLogs(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("query logs for model %q: %w", name, err))
 	}
 	entries = tailEntries(entries, tail)
-	if err := renderResult(stdout, of.Format, of.Query, entries, func() { printLogEntriesHuman(stdout, entries) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, entries, func() { printLogEntriesHuman(stdout, entries) })
 }

@@ -40,7 +40,7 @@ func (db *DB) SaveServiceTemplateDefaults(ctx context.Context, d ServiceTemplate
 // GetServiceTemplateDefaults returns the row for serviceName, or nil when none exists.
 func (db *DB) GetServiceTemplateDefaults(ctx context.Context, serviceName string) (*ServiceTemplateDefaults, error) {
 	d := ServiceTemplateDefaults{ServiceName: serviceName}
-	err := db.QueryRowContext(ctx, `SELECT template_id, strategy, strategy_reason, memory_bytes FROM service_template_defaults WHERE service_name = ?`, serviceName).
+	err := db.reader().QueryRowContext(ctx, `SELECT template_id, strategy, strategy_reason, memory_bytes FROM service_template_defaults WHERE service_name = ?`, serviceName).
 		Scan(&d.TemplateID, &d.Strategy, &d.StrategyReason, &d.MemoryBytes)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil

@@ -15,8 +15,7 @@ func runPagesDeploys(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitCode
 	}
 	if fs.NArg() != 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: pages deploys requires a site name\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pages deploys requires a site name")
 	}
 	name := fs.Arg(0)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -24,7 +23,7 @@ func runPagesDeploys(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list deploys of %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"site": name, "deploys": deploys}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"site": name, "deploys": deploys}, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DEPLOY\tSTATUS\tLIVE\tSTARTED\tURL")
 		for _, d := range deploys {
@@ -46,8 +45,7 @@ func runPagesPromote(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitCode
 	}
 	if fs.NArg() != 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: pages promote requires a site name and a deploy id\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pages promote requires a site name and a deploy id")
 	}
 	name, id := fs.Arg(0), fs.Arg(1)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -55,7 +53,7 @@ func runPagesPromote(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote deploy %q of site %q: %w", id, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"site": name, "promoted": id, "serving": res.Serving}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"site": name, "promoted": id, "serving": res.Serving}, func() {
 		_, _ = fmt.Fprintf(stdout, "site %q now serves deploy %s\n", name, id)
 		printPagesServingNote(stdout, res.Serving)
 	})

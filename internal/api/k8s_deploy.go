@@ -6,7 +6,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/k8sconn"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -27,11 +27,11 @@ const (
 
 var (
 	// The optional first group is a registry host with a port (host:5000/img).
-	k8sImageRe = regexp.MustCompile(`^([a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?:[0-9]{1,5}/)?[a-z0-9][a-z0-9._/-]{0,200}(:[A-Za-z0-9._-]{1,128})?(@sha256:[a-f0-9]{64})?$`)
+	k8sImageRe = lazyre.New(`^([a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?:[0-9]{1,5}/)?[a-z0-9][a-z0-9._/-]{0,200}(:[A-Za-z0-9._-]{1,128})?(@sha256:[a-f0-9]{64})?$`)
 	// App names become Service names, which must start with a letter.
-	k8sAppNameRe = regexp.MustCompile(`^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$`)
-	k8sHostRe    = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$`)
-	k8sEnvNameRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
+	k8sAppNameRe = lazyre.New(`^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$`)
+	k8sHostRe    = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$`)
+	k8sEnvNameRe = lazyre.New(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
 )
 
 // K8sDeploymentRows is the store surface the deploy and status routes need.
@@ -175,8 +175,7 @@ func (rt *Router) handleDeployK8sApp(w http.ResponseWriter, r *http.Request) {
 	}
 	lim := k8sconn.LoadLimits(ctx, rt.runtimeSettings)
 	var req k8sDeployRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, lim.MaxBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, lim.MaxBody) {
 		return
 	}
 	rt.runK8sDeploy(w, r, c, req)

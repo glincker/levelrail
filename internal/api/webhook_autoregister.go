@@ -239,6 +239,9 @@ func (rt *Router) autoRegisterWebhook(ctx context.Context, name string) {
 	switch {
 	case regErr != nil:
 	case exists:
+		if regErr = rt.ensureAdoptedHook(callCtx, provider, name, *gs, base+gitSourceWebhookPath(name)); regErr != nil {
+			break
+		}
 		rt.adoptWebhook(callCtx, name, *gs, base)
 		if owner, err := rt.webhookOwner(callCtx, name); err != nil || owner != webhookOwnerSelf+base {
 			// Not ours, so its secret may be another one.
@@ -325,7 +328,7 @@ func azureRepoHostAndPath(repoURL string) (host, path string) {
 	return strings.ToLower(u.Hostname()), path
 }
 
-// webhookAlreadyExists is always false for GitHub, whose create path does its own lookup.
+// webhookAlreadyExists is false without a hook lookup; a GitHub App source looks in registerHookGitHub.
 func (rt *Router) webhookAlreadyExists(ctx context.Context, provider string, gs store.GitSource, hookURL string) (bool, error) {
 	if adapter, ok := rt.gitAdapter(provider); !ok || adapter.hookExists == nil {
 		return false, nil
@@ -340,6 +343,34 @@ func (rt *Router) webhookAlreadyExists(ctx context.Context, provider string, gs 
 		return false, fmt.Errorf("look up webhooks: %w", webhookPermissionError(t.adapter, err))
 	}
 	return exists, nil
+}
+
+// ensureAdoptedHook resets the secret and events of an adopted GitHub hook; other providers are left alone.
+func (rt *Router) ensureAdoptedHook(ctx context.Context, provider, name string, gs store.GitSource, hookURL string) error {
+	e, ok := rt.githubUser.(repoWebhookEventEnsurer)
+	if provider != gitProviderGitHub || !ok {
+		return nil
+	}
+	if rt.gitSourceSecrets == nil {
+		return errors.New("git sources are not configured on this control plane (no master key set)")
+	}
+	secret, err := rt.gitSourceSecrets.Resolve(ctx, store.GitSourceSecretsKey(name), gitSourceSecretKey)
+	if err != nil {
+		return fmt.Errorf("resolve webhook secret: %w", err)
+	}
+	_, path := repoHostAndPath(gs.RepoURL)
+	t, err := rt.webhookTargetFor(ctx, provider, gs, path)
+	if err != nil {
+		return err
+	}
+	owner, repo, err := splitGitHubRepo(t.repo)
+	if err != nil {
+		return err
+	}
+	if _, err := e.EnsureRepoWebhookEvents(ctx, t.conn.InstanceURL, t.token, owner, repo, hookURL, secret); err != nil {
+		return fmt.Errorf("update webhook: %w", webhookPermissionError(t.adapter, err))
+	}
+	return nil
 }
 
 // webhookPermissions names what the connected account needs, in the provider's own words.

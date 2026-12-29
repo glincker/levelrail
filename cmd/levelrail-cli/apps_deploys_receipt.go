@@ -54,7 +54,8 @@ func appsDeploysReceiptUsage(prog string) string {
   %[1]s apps deploys receipt <name> <deploy-id> [--out file] [--format json|md] [flags]
 
 Downloads the deploy receipt: commit, image digest and how it was obtained,
-requester, approver, SBOM summary and gate timeline. The receipt is unsigned
+requester, approver, image size against the previous successful deploy, SBOM
+summary and gate timeline. The receipt is unsigned
 and holds names and digests only, never env values or tokens.
 
 Flags:

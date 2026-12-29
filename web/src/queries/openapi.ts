@@ -5,7 +5,7 @@
 // convention as every other settings query in this directory.
 
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Mirrors internal/api/openapi.go's openAPISpecRoute exactly.
 // requestBody/responseBody are raw JSON examples, present only for the
@@ -32,15 +32,13 @@ export const openAPIKeys = {
   all: ['openapi-spec'] as const,
 }
 
-export async function fetchOpenAPISpec(): Promise<OpenAPISpec> {
-  const res = await fetch('/api/v1/openapi.json')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch API spec failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as OpenAPISpec
+export async function fetchOpenAPISpec(
+  signal?: AbortSignal,
+): Promise<OpenAPISpec> {
+  return apiRequest<OpenAPISpec>('/api/v1/openapi.json', {
+    fallbackMessage: 'fetch API spec failed',
+    signal,
+  })
 }
 
 // The spec changes only when the binary is rebuilt (it's generated at
@@ -49,7 +47,7 @@ export async function fetchOpenAPISpec(): Promise<OpenAPISpec> {
 export function openAPISpecQueryOptions() {
   return queryOptions({
     queryKey: openAPIKeys.all,
-    queryFn: fetchOpenAPISpec,
+    queryFn: ({ signal }) => fetchOpenAPISpec(signal),
     staleTime: Infinity,
   })
 }

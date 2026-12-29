@@ -50,17 +50,19 @@ type ServiceGPU struct {
 
 // ServiceProbe is one readiness or liveness check.
 type ServiceProbe struct {
-	Path            string        `json:"path"`
-	Scheme          string        `json:"scheme,omitempty"`
-	Host            string        `json:"host,omitempty"`
-	TLSSkipVerify   bool          `json:"tls_skip_verify,omitempty"`
-	FollowRedirects *bool         `json:"follow_redirects,omitempty"`
-	ExpectedStatus  string        `json:"expected_status,omitempty"`
-	Exec            []string      `json:"exec,omitempty"`
-	TCP             bool          `json:"tcp,omitempty"`
-	Interval        time.Duration `json:"interval,omitempty"`
-	Timeout         time.Duration `json:"timeout,omitempty"`
-	Failures        int           `json:"failures,omitempty"`
+	Path   string `json:"path"`
+	Scheme string `json:"scheme,omitempty"`
+	Host   string `json:"host,omitempty"`
+	// Headers are extra request headers of an HTTP probe.
+	Headers         map[string]string `json:"headers,omitempty"`
+	TLSSkipVerify   bool              `json:"tls_skip_verify,omitempty"`
+	FollowRedirects *bool             `json:"follow_redirects,omitempty"`
+	ExpectedStatus  string            `json:"expected_status,omitempty"`
+	Exec            []string          `json:"exec,omitempty"`
+	TCP             bool              `json:"tcp,omitempty"`
+	Interval        time.Duration     `json:"interval,omitempty"`
+	Timeout         time.Duration     `json:"timeout,omitempty"`
+	Failures        int               `json:"failures,omitempty"`
 	// Platform marks a probe declared to run from outside the container
 	// (compose x-levelrail-healthcheck), never as an in-container exec.
 	Platform bool `json:"platform,omitempty"`
@@ -91,6 +93,7 @@ func (p ServiceProbe) ProbeConfig() probe.Config {
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,
+		Headers:         p.Headers,
 		TLSSkipVerify:   p.TLSSkipVerify,
 		FollowRedirects: p.FollowRedirects,
 		ExpectedStatus:  p.ExpectedStatus,

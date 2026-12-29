@@ -49,6 +49,10 @@ func SumAcrossResources(nodeResourceID, metric string, samples []Sample) []Sampl
 		}
 		if b.rollup {
 			out[i].Count, out[i].Sum = b.count, b.sum*float64(b.count)
+			if isRequestCounter(metric) {
+				// A counter's Value is already its total.
+				out[i].Sum = b.sum
+			}
 			out[i].Min, out[i].Max = b.lo, b.hi
 		}
 	}

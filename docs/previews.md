@@ -17,6 +17,10 @@ This page covers the lifecycle and the safety defaults. Related pages:
 
 Connect a git source to the app, then enable previews on the app's Previews page (or `levelrail-cli apps previews enable <app>`). Turn on `pr-status` if you want the pull request comment and commit status. Previews are off until you do both.
 
+## Previews in the app list
+
+The dashboard app list folds preview apps behind **Show previews**, and `apps list` hides them from its table unless you pass `--previews`. The API and the CLI's JSON output still return every app; preview rows carry `preview_of` (parent app and pull request number) when you can read the parent.
+
 ## What a preview gets
 
 | Property | Default |
@@ -179,6 +183,10 @@ On the Deployments page, open **Previews**, tick the previews (or press **Select
 A removal that only finishes in part is reported as not fully removed, and the preview stays listed. The run stops when the server answers that you are signed out, not allowed, or sending too many requests. An unclear result (no answer or a server error) is never resent: check the list before you try again.
 
 The dashboard's previews overview also groups previews by pull request across apps. **Remove all** names every preview before tearing them down and reports any that failed.
+
+## Agents
+
+With `--allow-write`, the MCP server offers `redeploy_preview`, `wake_preview`, `stop_preview`, `teardown_preview` and `run_held_preview`. Approving runs the pull request's code on your server: the agent calls it with `dry_run` first, you review the commit, and the approval never shares the app's secrets. See [MCP write tools](/mcp#write-tools-allow-write).
 
 ## What this does not do
 

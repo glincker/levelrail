@@ -13,10 +13,14 @@ import (
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/compliance"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/supplychain"
 )
 
 // SetCompliance enables the access review and evidence pack routes.
-func (rt *Router) SetCompliance(s *compliance.Service) { rt.compliance = s }
+func (rt *Router) SetCompliance(s *compliance.Service) {
+	s.SetReleaseChain(releaseChain{supplychain.NewSQLStore(s.Store())})
+	rt.compliance = s
+}
 
 func (rt *Router) complianceOrNotImplemented(w http.ResponseWriter) (*compliance.Service, bool) {
 	if rt.compliance == nil {
@@ -85,10 +89,16 @@ func (c complianceUserRemover) RemoveUser(ctx context.Context, userID, actorID s
 			return errors.New("cannot remove the last remaining root user")
 		}
 	}
+	if err := rt.closeIssuedInvites(ctx, userID); err != nil {
+		return err
+	}
 	if err := rt.auth.DeleteUser(ctx, userID); err != nil {
 		return err
 	}
-	rt.sessions.revokeAll(userID)
+	// The account is gone, so its sessions no longer resolve; a leftover row is only logged.
+	if err := rt.sessions.revokeAll(userID); err != nil {
+		rt.logger.Error("api: end sessions of deleted user failed", slog.String("user_id", userID), slog.String("error", err.Error()))
+	}
 	return nil
 }
 

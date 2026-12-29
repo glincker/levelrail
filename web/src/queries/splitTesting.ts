@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { methodSignal } from '../lib/apiRequest'
 
 export type SplitVariantKind = 'production' | 'branch' | 'release'
 
@@ -71,6 +72,7 @@ async function request(
   method: string,
   suffix: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<SplitTest> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/split${suffix}`,
@@ -78,6 +80,7 @@ async function request(
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
+      signal: methodSignal(method, signal),
     },
   )
   if (!res.ok) {
@@ -92,7 +95,7 @@ async function request(
 export function splitQueryOptions(appName: string) {
   return queryOptions({
     queryKey: splitKeys.detail(appName),
-    queryFn: () => request(appName, 'GET', ''),
+    queryFn: ({ signal }) => request(appName, 'GET', '', undefined, signal),
     refetchInterval: (query) =>
       query.state.data?.active ? LIVE_REFRESH_MS : false,
   })

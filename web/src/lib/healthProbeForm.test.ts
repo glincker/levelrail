@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { statusSetError, toProbe, toProbeFieldValues } from './healthProbeForm'
+import {
+  probeSchema,
+  statusSetError,
+  toProbe,
+  toProbeFieldValues,
+} from './healthProbeForm'
 
 describe('statusSetError', () => {
   it.each([
@@ -84,5 +89,28 @@ describe('toProbe with a stored probe', () => {
       path: '',
       tcp: true,
     })
+  })
+})
+
+describe('probe headers', () => {
+  const stored = {
+    path: '/up',
+    headers: { 'X-Forwarded-Proto': 'https' },
+  }
+
+  it('round trips and drops blank rows', () => {
+    const values = toProbeFieldValues(stored)
+    values.headers.push({ name: '', value: '' })
+    expect(toProbe(values)?.headers).toEqual(stored.headers)
+  })
+
+  it('refuses a credential header', () => {
+    const values = {
+      ...toProbeFieldValues(stored),
+      enabled: true,
+      headers: [{ name: 'Authorization', value: 'x' }],
+    }
+    const result = probeSchema.safeParse(values)
+    expect(result.error?.issues[0]?.message).toBe('refused')
   })
 })

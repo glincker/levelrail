@@ -374,7 +374,18 @@
     "lastSuccess": "Last delivery {{when}}",
     "linesLost_one": "{{count}} line lost",
     "linesLost_other": "{{count}} lines lost",
-    "editSettings": "Edit settings"
+    "editSettings": "Edit settings",
+    "sentTo": "Already sent to {{name}}",
+    "notSentTo": "Not sent to {{name}}",
+    "sendThere": "Send this app there too",
+    "useOnOthers": "Use it on other apps",
+    "applyHint": "This replaces any log drain those apps already have.",
+    "selectAll": "Select all",
+    "apply": "Apply to {{count}}",
+    "applying": "Applying...",
+    "applyClose": "Done",
+    "applied": "Drain set on {{count}} apps.",
+    "applyFailed": "Could not set the drain on: {{apps}}"
   },
   "agentListing": {
     "title": "Add to your coding agent",

@@ -44,7 +44,14 @@
       "swapNeedsMemory": "O swap exige que o limite de memória também esteja definido",
       "swapWhole": "O swap deve ser um número inteiro de MiB",
       "swapBelowMemory": "O swap soma memória e swap, então deve ser pelo menos o limite de memória",
-      "cpuList": "Informe uma lista ou faixa de CPU, ex.: \"0-3\" ou \"0,2\""
+      "cpuList": "Informe uma lista ou faixa de CPU, ex.: \"0-3\" ou \"0,2\"",
+      "readOnlyRoot": "Raiz somente leitura",
+      "readOnlyRootHint": "O app passa a gravar apenas em volumes e montagens temporárias. A alteração recria o contêiner.",
+      "readOnlyRootMode": {
+        "inherit": "Padrão do servidor",
+        "on": "Ativada",
+        "off": "Desativada"
+      }
     },
     "gpu": {
       "label": "Placa de vídeo",

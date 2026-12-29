@@ -1,7 +1,8 @@
 // Coolify exit report (internal/api/coolify_exit.go): per-resource outcomes and the cutover checklist.
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type ExitOutcome = 'imported' | 'skipped' | 'manual'
 
@@ -47,17 +48,11 @@ export function useCoolifyExitReport(id: string, enabled: boolean) {
     queryKey: coolifyExitKeys.one(id),
     enabled,
     retry: false,
-    queryFn: async () => {
-      const res = await fetch(
+    queryFn: async ({ signal }) => {
+      return apiRequest<CoolifyExitReport>(
         `/api/v1/migration/apps/sessions/${encodeURIComponent(id)}/exit-report`,
+        { fallbackMessage: 'request failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `request failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as CoolifyExitReport
     },
   })
 }

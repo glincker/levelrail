@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -23,9 +22,8 @@ type repoPlanRequest struct {
 // names, ports, warnings) for a repository. It reads through the provider
 // API like the wizard detect route and applies nothing.
 func (rt *Router) handleRepoPlan(w http.ResponseWriter, r *http.Request) {
-	var req repoPlanRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, analyzeBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[repoPlanRequest](w, r, analyzeBodyLimit)
+	if !ok {
 		return
 	}
 	req.RepoURL = strings.TrimSpace(req.RepoURL)

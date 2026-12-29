@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/otlpingest"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -142,6 +143,17 @@ func (rt *Router) authTraceIngest(r *http.Request, header string) string {
 // handleOTLPTraces handles POST /api/v1/otlp/v1/traces, the path an OTLP/HTTP
 // exporter reaches when its endpoint is <base>/api/v1/otlp. It carries its
 // own bearer credential: the ingest key of exactly one app.
+// allowOTLP charges one request to the app's ingest bucket, separate from its error tracking one.
+func (rt *Router) allowOTLP(w http.ResponseWriter, r *http.Request, app string) bool {
+	perMin := rt.changesSettings().Limit(r.Context(), runtimesettings.KeyOTLPIngestPerMin)
+	ok, wait := rt.errTrack.allow("otlp:"+app, perMin, time.Now())
+	if !ok {
+		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+		writeError(w, http.StatusTooManyRequests, "OTLP ingest rate limit exceeded: send fewer, larger batches or raise "+runtimesettings.KeyOTLPIngestPerMin)
+	}
+	return ok
+}
+
 func (rt *Router) handleOTLPTraces(w http.ResponseWriter, r *http.Request) {
 	if rt.traces == nil {
 		writeError(w, http.StatusNotImplemented, "trace ingest is not configured on this control plane")
@@ -150,6 +162,9 @@ func (rt *Router) handleOTLPTraces(w http.ResponseWriter, r *http.Request) {
 	app := rt.authTraceIngest(r, r.Header.Get("Authorization"))
 	if app == "" {
 		writeError(w, http.StatusUnauthorized, "missing or invalid ingest key")
+		return
+	}
+	if !rt.allowOTLP(w, r, app) {
 		return
 	}
 	var src io.Reader = http.MaxBytesReader(w, r.Body, maxOTLPBody)

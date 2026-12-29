@@ -71,7 +71,12 @@
     "alert-rule": "Alarmregeln",
     "incident": "Vorfälle",
     "token": "Tokens",
-    "approval": "Freigaben"
+    "approval": "Freigaben",
+    "bucket": "Speicher-Buckets",
+    "channel": "Benachrichtigungskanäle",
+    "registry-login": "Registry-Anmeldungen",
+    "git-connection": "Git-Verbindungen",
+    "model": "Modelle"
   },
   "showAll": "Alle {{count}} anzeigen",
   "loading": "Suche läuft...",

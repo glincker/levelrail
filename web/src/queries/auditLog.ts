@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-query'
 import { toCsv } from '../lib/csvExport'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '@/lib/pollTier'
 
 export {
@@ -45,14 +46,16 @@ export const auditLogKeys = {
   all: ['audit-log'] as const,
   list: (before?: string) =>
     [...auditLogKeys.all, 'list', before ?? null] as const,
-  scoped: (path: string, method: string) =>
-    [...auditLogKeys.all, 'scoped', path, method] as const,
+  scoped: (path: string, method: string, limit: number) =>
+    [...auditLogKeys.all, 'scoped', path, method, limit] as const,
 }
 
 export interface AuditLogQueryOptions {
   limit?: number
   before?: string
   path?: string
+  // That path and everything below it.
+  pathUnder?: string
   method?: string
   clientKind?: string
   search?: string
@@ -79,6 +82,7 @@ export function buildAuditLogParams(
   if (opts.limit) params.set('limit', String(opts.limit))
   if (opts.before) params.set('before', opts.before)
   if (opts.path) params.set('path', opts.path)
+  if (opts.pathUnder) params.set('path_under', opts.pathUnder)
   if (opts.method) params.set('method', opts.method)
   if (opts.clientKind) params.set('client_kind', opts.clientKind)
   const search = opts.search?.trim()
@@ -108,16 +112,15 @@ export const CLIENT_KIND_OPTIONS = ['cli', 'dashboard', 'mcp', 'api'] as const
 
 export async function fetchAuditLog(
   opts: AuditLogQueryOptions = {},
+  signal?: AbortSignal,
 ): Promise<AuditLogEntry[]> {
   const qs = buildAuditLogParams(opts).toString()
-  const res = await fetch(`/api/v1/audit-log${qs ? `?${qs}` : ''}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch audit log failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as AuditLogEntry[] | null) ?? []
+  return (
+    (await apiRequest<AuditLogEntry[] | null>(
+      `/api/v1/audit-log${qs ? `?${qs}` : ''}`,
+      { fallbackMessage: 'fetch audit log failed', signal },
+    )) ?? []
+  )
 }
 
 // AgentActivityEntry is an audit row from a token, MCP or API client or AI agent,
@@ -131,14 +134,12 @@ export async function fetchAgentActivity(
   opts: AuditLogQueryOptions = {},
 ): Promise<AgentActivityEntry[]> {
   const qs = buildAuditLogParams(opts).toString()
-  const res = await fetch(`/api/v1/agent-activity${qs ? `?${qs}` : ''}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch agent activity failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as AgentActivityEntry[] | null) ?? []
+  return (
+    (await apiRequest<AgentActivityEntry[] | null>(
+      `/api/v1/agent-activity${qs ? `?${qs}` : ''}`,
+      { fallbackMessage: 'fetch agent activity failed' },
+    )) ?? []
+  )
 }
 
 // AUDIT_LOG_EXPORT_LIMIT mirrors internal/api/audit.go's own
@@ -273,7 +274,7 @@ export async function fetchAuditLogCsvAll(
 export function auditLogQueryOptions(before?: string, clientKind?: string) {
   return queryOptions({
     queryKey: [...auditLogKeys.list(before), clientKind ?? null] as const,
-    queryFn: () => fetchAuditLog({ before, clientKind }),
+    queryFn: ({ signal }) => fetchAuditLog({ before, clientKind }, signal),
   })
 }
 
@@ -289,8 +290,9 @@ export function useAuditLog(before?: string, clientKind?: string) {
 export function appConfigActivityQueryOptions(appName: string, limit = 5) {
   const path = `/api/v1/apps/${appName}`
   return queryOptions({
-    queryKey: auditLogKeys.scoped(path, 'PUT'),
-    queryFn: () => fetchAuditLog({ path, method: 'PUT', limit }),
+    queryKey: auditLogKeys.scoped(path, 'PUT', limit),
+    queryFn: ({ signal }) =>
+      fetchAuditLog({ path, method: 'PUT', limit }, signal),
   })
 }
 
@@ -311,14 +313,10 @@ export interface PurgeAuditLogResult {
 // wants old entries cleared immediately rather than waiting for the next
 // automatic sweep.
 export async function purgeAuditLog(): Promise<PurgeAuditLogResult> {
-  const res = await fetch('/api/v1/audit-log/purge', { method: 'POST' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `purge audit log failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as PurgeAuditLogResult
+  return apiRequest<PurgeAuditLogResult>('/api/v1/audit-log/purge', {
+    method: 'POST',
+    fallbackMessage: 'purge audit log failed',
+  })
 }
 
 export interface AuditChainProblem {
@@ -344,25 +342,22 @@ export interface AuditChainReport {
 
 export async function fetchAuditChainReport(
   range: { from?: number; to?: number } = {},
+  signal?: AbortSignal,
 ): Promise<AuditChainReport> {
   const params = new URLSearchParams()
   if (range.from) params.set('from', String(range.from))
   if (range.to) params.set('to', String(range.to))
   const qs = params.toString()
-  const res = await fetch(`/api/v1/audit-log/verify${qs ? `?${qs}` : ''}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `verify audit log failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AuditChainReport
+  return apiRequest<AuditChainReport>(
+    `/api/v1/audit-log/verify${qs ? `?${qs}` : ''}`,
+    { fallbackMessage: 'verify audit log failed', signal },
+  )
 }
 
 export const auditChainQueryOptions = () =>
   queryOptions({
     queryKey: [...auditLogKeys.all, 'verify'] as const,
-    queryFn: () => fetchAuditChainReport(),
+    queryFn: ({ signal }) => fetchAuditChainReport(undefined, signal),
     retry: false,
     staleTime: 60_000,
   })
@@ -392,22 +387,20 @@ export interface AuditAnchorStatus {
 
 const AUDIT_ANCHOR_REFETCH_MS = pollMs('steady')
 
-export async function fetchAuditAnchorStatus(): Promise<AuditAnchorStatus> {
-  const res = await fetch('/api/v1/audit-log/anchor-status')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `audit anchor status failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AuditAnchorStatus
+export async function fetchAuditAnchorStatus(
+  signal?: AbortSignal,
+): Promise<AuditAnchorStatus> {
+  return apiRequest<AuditAnchorStatus>('/api/v1/audit-log/anchor-status', {
+    fallbackMessage: 'audit anchor status failed',
+    signal,
+  })
 }
 
 // A 403 or 404 means this account or server has no anchor status, so stop retrying and polling.
 export const auditAnchorStatusQueryOptions = () =>
   queryOptions({
     queryKey: [...auditLogKeys.all, 'anchor-status'] as const,
-    queryFn: fetchAuditAnchorStatus,
+    queryFn: ({ signal }) => fetchAuditAnchorStatus(signal),
     retry: false,
     refetchInterval: (query) =>
       query.state.error ? false : AUDIT_ANCHOR_REFETCH_MS,
@@ -421,21 +414,19 @@ export interface AuditAnchorKey {
   install_id: string
 }
 
-export async function fetchAuditAnchorKey(): Promise<AuditAnchorKey> {
-  const res = await fetch('/api/v1/audit-log/anchor-key')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `audit anchor key failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AuditAnchorKey
+export async function fetchAuditAnchorKey(
+  signal?: AbortSignal,
+): Promise<AuditAnchorKey> {
+  return apiRequest<AuditAnchorKey>('/api/v1/audit-log/anchor-key', {
+    fallbackMessage: 'audit anchor key failed',
+    signal,
+  })
 }
 
 export const auditAnchorKeyQueryOptions = () =>
   queryOptions({
     queryKey: [...auditLogKeys.all, 'anchor-key'] as const,
-    queryFn: fetchAuditAnchorKey,
+    queryFn: ({ signal }) => fetchAuditAnchorKey(signal),
     retry: false,
     staleTime: Infinity,
   })
@@ -462,14 +453,9 @@ export interface AuditAnchorReport {
 export const AUDIT_ANCHOR_MAX_BYTES = 8 << 20
 
 export async function fetchAuditAnchorHead(): Promise<AuditAnchor> {
-  const res = await fetch('/api/v1/audit-log/anchor')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `audit anchor failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AuditAnchor
+  return apiRequest<AuditAnchor>('/api/v1/audit-log/anchor', {
+    fallbackMessage: 'audit anchor failed',
+  })
 }
 
 function isAnchor(v: unknown): v is AuditAnchor {
@@ -501,16 +487,9 @@ export function parseAuditAnchors(text: string): AuditAnchor[] | null {
 export async function checkAuditAnchors(
   anchors: AuditAnchor[],
 ): Promise<AuditAnchorReport> {
-  const res = await fetch('/api/v1/audit-log/anchor-check', {
+  return apiRequest<AuditAnchorReport>('/api/v1/audit-log/anchor-check', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ anchors }),
+    body: { anchors },
+    fallbackMessage: 'audit anchor check failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `audit anchor check failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AuditAnchorReport
 }

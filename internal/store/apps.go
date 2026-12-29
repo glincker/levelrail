@@ -146,7 +146,7 @@ func (db *DB) GetApp(ctx context.Context, id string) (App, error) {
 // name) are already two distinct methods rather than one overloaded
 // one.
 func (db *DB) GetAppByName(ctx context.Context, name string) (App, error) {
-	return scanApp(db.QueryRowContext(ctx, `
+	return scanApp(db.reader().QueryRowContext(ctx, `
 		SELECT id, name, project_id, created_at, updated_at
 		FROM apps
 		WHERE name = ?
@@ -246,6 +246,10 @@ func (db *DB) deleteAppRow(ctx context.Context, query, id string, keep func(cont
 	if err := dropAppGroupSettings(ctx, tx, id); err != nil {
 		return 0, err
 	}
+	// Also before the cascade: a later app of the same names must not own these backups.
+	if err := releaseAppGroupInstances(ctx, tx, id); err != nil {
+		return 0, err
+	}
 	res, err := tx.ExecContext(ctx, query, args...)
 	if err != nil {
 		return 0, err
@@ -264,12 +268,38 @@ func (db *DB) deleteAppRow(ctx context.Context, query, id string, keep func(cont
 	return n, tx.Commit()
 }
 
+// releaseAppGroupInstances releases the instance of every service of an app.
+func releaseAppGroupInstances(ctx context.Context, tx *sql.Tx, appID string) error {
+	rows, err := tx.QueryContext(ctx, `SELECT name FROM desired_services WHERE app_id = ?`, appID)
+	if err != nil {
+		return fmt.Errorf("list app services: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var names []string
+	for rows.Next() {
+		var n string
+		if err := rows.Scan(&n); err != nil {
+			return fmt.Errorf("list app services: %w", err)
+		}
+		names = append(names, n)
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("list app services: %w", err)
+	}
+	for _, n := range names {
+		if err := releaseServiceInstance(ctx, tx, n); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // ListServicesByApp returns every service belonging to appID, ordered
 // by name. This is the read side of stage 1 multi-service apps: an
 // app's member services, for a group-status rollup or a detail view.
 // Retained deploy copies share the AppID but are not members, so they are skipped.
 func (db *DB) ListServicesByApp(ctx context.Context, appID string) ([]DesiredService, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+desiredServiceColumns+`
 		FROM desired_services
 		WHERE `+appMemberFilter+`

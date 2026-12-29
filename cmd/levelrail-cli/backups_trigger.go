@@ -59,10 +59,11 @@ func runBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, loo
 	if *waitP {
 		final, code, werr := waitedBackup(client, name, started, waitTimeout)
 		if werr != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for backup %q: %w", started.ID, werr))
+			return reportError(stdout, stderr, jsonOut, withResume(fmt.Errorf("wait for backup %q: %w", started.ID, werr), prog+" backups list "+name))
 		}
 		if err := renderResult(stdout, of.Format, of.Query, final, func() {
 			_, _ = fmt.Fprintf(stdout, "backup %q for database %q: %s\n", final.ID, name, waitedStatus(final.Status, code))
+			printWaitBackupFailure(stdout, prog, final)
 		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
@@ -70,13 +71,9 @@ func runBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, loo
 		return code
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "backup %q for database %q started; check \"%s backups list %s\" for status\n", started.ID, name, prog, name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 const opWaitPollInterval = 3 * time.Second
@@ -98,15 +95,20 @@ func waitForOperation[T any](ctx context.Context, timeout, interval time.Duratio
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cur := initial
+	guard := newPollGuard()
 	for {
 		got, found, err := fetch(ctx)
-		if err != nil {
-			if ctx.Err() != nil {
-				return cur, exitDeployTimeout, nil
+		switch {
+		case err == nil:
+			guard.ok()
+		case ctx.Err() != nil:
+			return cur, exitDeployTimeout, nil
+		default:
+			if stop := guard.failed(err); stop != nil {
+				return cur, exitOK, stop
 			}
-			return cur, exitOK, err
 		}
-		if found {
+		if err == nil && found {
 			cur = got
 			switch status(cur) {
 			case "succeeded":
@@ -171,11 +173,9 @@ func finishListedWait[T any](stdout, stderr io.Writer, jsonOut bool, of outputFl
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for %s %q: %w", label, id, err))
 	}
-	printed := writeScheduledTaskResult(stdout, stderr, of, final, func() {
+	printed := writeResult(stdout, stderr, of, final, func() {
 		_, _ = fmt.Fprintf(stdout, "%s %q: %s\n", label, id, waitedStatus(view(final).status, code))
-		if msg := view(final).err; msg != "" {
-			_, _ = fmt.Fprintf(stdout, "  %s\n", msg)
-		}
+		printWaitError(stdout, view(final).err)
 	})
 	if printed != exitOK {
 		return printed

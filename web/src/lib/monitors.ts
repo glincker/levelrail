@@ -6,7 +6,15 @@ import type {
 } from '../types/monitor'
 
 export type MonitorState =
-  'up' | 'suspect' | 'down' | 'recovering' | 'degraded' | 'paused' | 'unknown'
+  | 'up'
+  | 'suspect'
+  | 'down'
+  | 'recovering'
+  | 'degraded'
+  | 'paused'
+  | 'unknown'
+  | 'app_stopped'
+  | 'app_asleep'
 
 // The pill prefers the confirmed state from the API and falls back to the
 // newest probe outcome when it is absent (older servers, no probe yet).

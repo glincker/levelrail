@@ -63,10 +63,13 @@ const appPath = (app: string) =>
 export function useInterruptedList(enabled: boolean) {
   return useQuery({
     queryKey: interruptedWorkKeys.list(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ items: InterruptedItem[] | null }>(
         '/api/v1/recovery/interrupted',
-        { fallbackMessage: 'failed to list cut off moves and restores' },
+        {
+          fallbackMessage: 'failed to list cut off moves and restores',
+          signal,
+        },
       ),
     retry: false,
     enabled,
@@ -76,9 +79,10 @@ export function useInterruptedList(enabled: boolean) {
 export function useInterruptedWork(app: string, enabled = true) {
   return useQuery({
     queryKey: interruptedWorkKeys.app(app),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<InterruptedWork>(appPath(app), {
         fallbackMessage: `failed to read the cut off work of ${app}`,
+        signal,
       }),
     retry: false,
     enabled,

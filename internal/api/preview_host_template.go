@@ -2,17 +2,17 @@ package api
 
 import (
 	"context"
-	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 const maxPreviewHostTemplate = 200
 
-var previewHostPlaceholder = regexp.MustCompile(`\{(number|branch|domain)\}`)
+var previewHostPlaceholder = lazyre.New(`\{(number|branch|domain)\}`)
 
 // renderPreviewHost expands the template; the branch becomes one DNS label.
 // ok is false when the result is not a plausible hostname.
@@ -26,7 +26,7 @@ func renderPreviewHost(tpl, domain string, number int, branch string) (string, b
 	return host, validPreviewHostname(host)
 }
 
-var previewHostnamePattern = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+var previewHostnamePattern = lazyre.New(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 func validPreviewHostname(h string) bool {
 	return len(h) <= 253 && previewHostnamePattern.MatchString(h)

@@ -131,7 +131,7 @@ func errorSchema() map[string]any {
 			"error":      map[string]any{"type": "string", "description": "Human readable message."},
 			"code":       code,
 			"message":    map[string]any{"type": "string", "description": "Same text as error on classified failures."},
-			"fix":        map[string]any{"type": "object", "description": "Suggested remedy on classified failures.", "properties": map[string]any{"id": map[string]any{"type": "string"}, "label": map[string]any{"type": "string", "description": "What the fix does, in words."}}},
+			"fix":        map[string]any{"type": "object", "description": "Suggested remedy on classified failures.", "properties": map[string]any{"id": map[string]any{"type": "string"}, "label": map[string]any{"type": "string", "description": "What the fix does, in words."}, "command": map[string]any{"type": "string", "description": "CLI command for the fix, when there is one."}}},
 			"request_id": map[string]any{"type": "string", "description": "Correlation id, equal to the X-Request-Id response header."},
 		},
 	}

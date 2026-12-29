@@ -37,6 +37,7 @@
     "dismiss": "Ignorer"
   },
   "deployHistory": {
+    "note": "Note",
     "filters": {
       "search": "Rechercher un message, un commit, un auteur",
       "branch": "Branche",
@@ -233,6 +234,8 @@
     "moreAvailable": "{{count}} chargées, il y en a d’autres"
   },
   "appsList": {
+    "showPreviews": "Afficher les aperçus ({{total}})",
+    "hidePreviews": "Masquer les aperçus",
     "quick": {
       "open": "Ouvrir {{domain}}",
       "redeploy": "Redéployer {{name}}",
@@ -411,7 +414,9 @@
     "deleting": "Suppression...",
     "deleted": "Application « {{name}} » supprimée.",
     "pendingTitle": "Application « {{name}} » supprimée, nettoyage en attente.",
-    "pendingDescription": "Ses conteneurs ne sont pas encore retirés ({{reason}}). Le nettoyage réessaie automatiquement."
+    "pendingDescription": "Ses conteneurs ne sont pas encore retirés ({{reason}}). Le nettoyage réessaie automatiquement.",
+    "dependents": "Ces applications en dépendent et pourraient cesser de fonctionner : {{apps}}",
+    "dependentsUnknown": "Impossible de vérifier quelles applications en dépendent."
   },
   "cascadeDelete": {
     "label": "Supprimer aussi tout ce qu'il contient",
@@ -1038,7 +1043,8 @@
         "exchange_failed": "La connexion avec le fournisseur a échoué. Réessayez.",
         "userinfo_failed": "Impossible de lire les informations de votre compte chez le fournisseur.",
         "domain_not_allowed": "La connexion est limitée à certains domaines e-mail, et votre compte ne correspond pas.",
-        "email_in_use": "Un compte avec cet e-mail existe déjà. Connectez-vous avec votre mot de passe, puis liez ce fournisseur depuis les paramètres.",
+        "email_in_use": "Un compte avec cet e-mail existe déjà. Connectez-vous comme d’habitude, puis liez ce fournisseur dans les paramètres de votre compte.",
+        "sso_email_in_use": "Un compte avec cet e-mail existe déjà. Connectez-vous comme d’habitude, puis liez l’authentification unique dans les paramètres de votre compte. Si vous n’avez aucun autre moyen de vous connecter, contactez un administrateur.",
         "already_linked": "Cette identité est déjà liée à un autre utilisateur.",
         "rate_limited": "Trop de tentatives de connexion. Attendez une minute et réessayez.",
         "saml_unavailable": "L'authentification unique n'est pas disponible pour le moment. Demandez à un administrateur de vérifier la connexion SAML.",
@@ -1169,7 +1175,7 @@
       },
       "password": {
         "title": "Réinitialiser le mot de passe administrateur",
-        "body": "Affiche un nouveau mot de passe une seule fois, déconnecte ce compte partout et lève le verrouillage."
+        "body": "Affiche une seule fois un mot de passe temporaire, déconnecte ce compte partout et lève le blocage. Vous définissez un nouveau mot de passe à la prochaine connexion. L'authentification à deux facteurs ne change pas, et la commande indique si elle est activée."
       },
       "token": {
         "title": "Obtenir un jeton root de courte durée",
@@ -1177,7 +1183,7 @@
       },
       "twofactor": {
         "title": "Authentificateur perdu",
-        "body": "Réinitialise le mot de passe et supprime la double authentification de ce compte."
+        "body": "Réinitialise le mot de passe de la même façon et retire aussi l'authentification à deux facteurs de ce compte."
       }
     },
     "approvalNote": "Pour une connexion en attente d'approbation, l'écran d'approbation affiche la commande exacte."
@@ -2155,6 +2161,14 @@
     "pending": "Suppression...",
     "deleted": "Environnement \"{{name}}\" supprimé."
   },
+  "featureFlagSdk": {
+    "summary": "Connecter un SDK OpenFeature",
+    "intro": "Les SDK OpenFeature standard lisent ces flags avec leur fournisseur OFREP.",
+    "url": "URL du serveur",
+    "header": "En-tête",
+    "serverOnly": "Gardez le jeton côté serveur. Il peut lire bien plus que les flags : ne le livrez jamais à un navigateur ou à une application mobile.",
+    "docs": "Documentation des feature flags"
+  },
   "featureFlagTargeting": {
     "envTitle": "Environnements",
     "envHelp": "Une valeur ici remplace l'interrupteur Activé quand un appelant demande cet environnement.",
@@ -2210,5 +2224,13 @@
       "tls": "La négociation TLS a échoué.",
       "unknown": "Le test n'a pas pu conclure."
     }
-  }
+  },
+  "createDatabaseBackups": {
+    "label": "Sauvegarde quotidienne",
+    "hint": "Chaque jour à 3 h vers {{target}}.",
+    "none": "Aucune destination de sauvegarde, cette base ne sera donc pas sauvegardée.",
+    "addTarget": "Ajouter une destination",
+    "failed": "{{name}} a été créée, mais les sauvegardes n’ont pas été activées. Activez-les dans son onglet Sauvegardes."
+  },
+  "addChannel": "Ajouter un canal"
 }

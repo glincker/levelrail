@@ -32,3 +32,23 @@ func TestRunOne_SingleWorkerKeyOnlyRequeueIsFixed(t *testing.T) {
 		t.Fatalf("streak = %d, want 0 (fixed delay, no backoff)", n)
 	}
 }
+
+func TestAfterKeyKeepsOneTimerPerController(t *testing.T) {
+	e := NewEngine(testLogger())
+	fired := make(chan string, 2)
+	e.afterKey("app/a", time.Hour, func() { fired <- "first" })
+	e.afterKey("app/a", time.Millisecond, func() { fired <- "second" })
+	select {
+	case got := <-fired:
+		if got != "second" {
+			t.Fatalf("fired %q, want only the newest timer", got)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("newest timer never fired")
+	}
+	e.timerMu.Lock()
+	defer e.timerMu.Unlock()
+	if len(e.keyTimers) != 0 {
+		t.Fatalf("pending timers = %d, want none left behind", len(e.keyTimers))
+	}
+}

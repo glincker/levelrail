@@ -94,6 +94,7 @@
     "disableConsequence1": "Apps and databases on other servers lose their cross-server internal addresses.",
     "disableConsequence2": "Everything on this server keeps working locally.",
     "agentHost": "Address agents connect to",
+    "agentHostRule": "Enter a hostname or IP address only, without a scheme or port.",
     "agentHostSave": "Save address",
     "agentHostHint": "Public hostname or IP of this server, without a port. Applies right away. Leave empty to use the default."
   },

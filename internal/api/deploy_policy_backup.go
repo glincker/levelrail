@@ -45,12 +45,16 @@ func newestSuccess(rows []store.BackupHistory) time.Time {
 // rule fails closed.
 func (rt *Router) backupState(ctx context.Context, set policy.Set, svc store.DesiredService) *policy.BackupState {
 	proofOn := provenRestoreRuleOn(set)
-	if !backupRuleOn(set) && !proofOn {
+	rehearsalOn := rehearsalRuleOn(set)
+	if !backupRuleOn(set) && !proofOn && !rehearsalOn {
 		return nil
 	}
 	st := &policy.BackupState{Now: time.Now()}
 	if proofOn {
 		rt.provenRestoreState(ctx, st, svc)
+	}
+	if rehearsalOn {
+		st.Rehearsal = rt.rehearsalState(ctx, svc, st.Now)
 	}
 	if !backupRuleOn(set) {
 		return st

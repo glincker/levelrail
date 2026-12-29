@@ -1,16 +1,10 @@
 package main
 
 import (
-	"bufio"
 	"context"
-	"errors"
 	"fmt"
 	"io"
-	"os"
-	"strings"
 	"time"
-
-	"golang.org/x/term"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -92,16 +86,12 @@ func runSystemRestartStatus(prog string, args []string, stdout, stderr io.Writer
 }
 
 func renderRestart(stdout, stderr io.Writer, of outputFlags, r apiclient.SystemRestart, extra func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, r, func() {
+	return writeResult(stdout, stderr, of, r, func() {
 		if extra != nil {
 			extra()
 		}
 		printSystemRestartHuman(stdout, r)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printSystemRestartHuman(out io.Writer, r apiclient.SystemRestart) {
@@ -115,15 +105,7 @@ func printSystemRestartHuman(out io.Writer, r apiclient.SystemRestart) {
 }
 
 func confirmRestart(stderr io.Writer) error {
-	if f, ok := stdinSource.(*os.File); !ok || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
-		return errors.New("not a terminal: pass --yes to restart without confirmation")
-	}
-	_, _ = fmt.Fprint(stderr, "Restart the control plane? The dashboard and API are briefly unavailable. [y/N] ")
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
-	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
-		return errors.New("cancelled")
-	}
-	return nil
+	return confirmAction(stdinSource, stderr, "Restart the control plane (the dashboard and API are briefly unavailable)", false, "--yes")
 }
 
 // waitForRestart polls until boot_id differs from oldBootID. Connection

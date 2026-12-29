@@ -58,7 +58,7 @@ export function AppNextCacheRow({ app }: { app: AppDetail }) {
             disabled={pending}
             onCheckedChange={(checked) =>
               update.mutate(
-                { ...app, next_cache: checked ? 'redis' : 'none' },
+                { name: app.name, next_cache: checked ? 'redis' : 'none' },
                 {
                   onSuccess: () =>
                     toast.add({ title: t('saved'), type: 'success' }),

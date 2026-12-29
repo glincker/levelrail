@@ -95,13 +95,15 @@ func TestAgentLimits_AlertCopyTargets(t *testing.T) {
 
 func TestAgentLimits_ProjectDestination(t *testing.T) {
 	for name, tc := range map[string]struct {
-		target, project string
-		refused         bool
+		target, project, scope string
+		refused                bool
 	}{
-		"app into another project":      {"/api/v1/apps/devapp/project", "proj_2", true},
-		"app within its project":        {"/api/v1/apps/devapp/project", "proj_1", false},
-		"database into another project": {"/api/v1/databases/devdb/project", "proj_2", true},
-		"database within its project":   {"/api/v1/databases/devdb/project", "proj_1", false},
+		"app into another project":              {"/api/v1/apps/devapp/project", "proj_2", "proj_1", true},
+		"app within its project":                {"/api/v1/apps/devapp/project", "proj_1", "proj_1", false},
+		"app out of an unwritable project":      {"/api/v1/apps/devapp/project", "proj_2", "proj_2", true},
+		"database into another project":         {"/api/v1/databases/devdb/project", "proj_2", "proj_1", true},
+		"database within its project":           {"/api/v1/databases/devdb/project", "proj_1", "proj_1", false},
+		"database out of an unwritable project": {"/api/v1/databases/devdb/project", "proj_2", "proj_2", true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			rt, db, tokens := namedTargetFixture(t)
@@ -121,7 +123,7 @@ func TestAgentLimits_ProjectDestination(t *testing.T) {
 				t.Fatal(err)
 			}
 			setAgentSetting(t, rt, runtimesettings.KeyAgentWriteScope, `"projects"`)
-			setAgentSetting(t, rt, runtimesettings.KeyAgentWriteProjects, `["proj_1"]`)
+			setAgentSetting(t, rt, runtimesettings.KeyAgentWriteProjects, `["`+tc.scope+`"]`)
 			rec := gateDo(rt, http.MethodPut, tc.target, tokens["agent-write"], `{"project_id":"`+tc.project+`"}`)
 			refused := rec.Code == http.StatusForbidden && strings.Contains(rec.Body.String(), msgAgentOutOfScope)
 			if refused != tc.refused {

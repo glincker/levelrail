@@ -17,6 +17,25 @@ export function PolicyCheckResults({ result }: { result: PolicyCheckResult }) {
       {result.apps.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('result.clean')}</p>
       ) : null}
+      {result.history ? (
+        <div className="space-y-1 text-sm">
+          <p>
+            {t('history.summary', {
+              days: result.history.days,
+              flagged: result.history.flagged,
+              deploys: result.history.deploys,
+            })}
+          </p>
+          <ul className="text-muted-foreground">
+            {result.history.apps.map((a) => (
+              <li key={a.app}>
+                {a.app}: {a.flagged} ({a.codes.join(', ')})
+              </li>
+            ))}
+          </ul>
+          <p className="text-muted-foreground">{t('history.scope')}</p>
+        </div>
+      ) : null}
       {result.apps.map((a) => (
         <Card key={a.app}>
           <CardContent className="space-y-2">

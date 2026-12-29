@@ -148,7 +148,7 @@ export async function fetchProxyIntegration(): Promise<ProxyIntegration | null> 
 export function proxyIntegrationQueryOptions() {
   return queryOptions({
     queryKey: proxyIntegrationKeys.all,
-    queryFn: fetchProxyIntegration,
+    queryFn: () => fetchProxyIntegration(),
     staleTime: 5_000,
     retry: false,
   })

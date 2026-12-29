@@ -16,10 +16,10 @@ import (
 type stagePruner struct{ stages []string }
 
 func (p *stagePruner) Prune(ctx context.Context, keep []string) docker.PruneResult {
-	return p.PruneKeepingImages(ctx, keep, nil)
+	return p.PruneKeeping(ctx, docker.PruneKeep{Containers: keep})
 }
 
-func (p *stagePruner) PruneKeepingImages(context.Context, []string, []string) docker.PruneResult {
+func (p *stagePruner) PruneKeeping(context.Context, docker.PruneKeep) docker.PruneResult {
 	p.stages = append(p.stages, "containers", "images", "volumes", "cache")
 	return docker.PruneResult{}
 }
@@ -65,6 +65,12 @@ func TestReclaimFixesWithoutJanitorKeepVolumesAndContainers(t *testing.T) {
 
 			rec = httptest.NewRecorder()
 			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/fixes/"+id+"/apply", "{}"))
+			if rec.Code != http.StatusBadRequest || len(p.stages) != 0 {
+				t.Fatalf("apply without confirm: status %d stages %v: %s", rec.Code, p.stages, rec.Body)
+			}
+
+			rec = httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/fixes/"+id+"/apply", `{"confirm":true}`))
 			if rec.Code != http.StatusOK {
 				t.Fatalf("apply status %d: %s", rec.Code, rec.Body)
 			}

@@ -124,6 +124,43 @@ describe('SupplyChainExceptionsPanel', () => {
     )
   })
 
+  it('downloads the VEX document', async () => {
+    const user = userEvent.setup()
+    const createUrl = vi.fn(() => 'blob:vex')
+    URL.createObjectURL = createUrl
+    URL.revokeObjectURL = vi.fn()
+    const fetchMock = vi.fn((input: string) =>
+      Promise.resolve(
+        input.endsWith('/supply-chain/vex')
+          ? ({
+              ok: true,
+              status: 200,
+              blob: () => Promise.resolve(new Blob(['{}'])),
+            } as unknown as Response)
+          : res({ exceptions: list, max_days: 60 }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {})
+    renderPanel()
+    await user.click(
+      await screen.findByRole('button', { name: /download vex/i }),
+    )
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/apps/web/supply-chain/vex')
+    expect(createUrl).toHaveBeenCalled()
+    click.mockRestore()
+  })
+
+  it('offers no VEX download without exceptions', async () => {
+    list = []
+    renderPanel()
+    await screen.findByText(/no exceptions/i)
+    expect(screen.queryByRole('button', { name: /download vex/i })).toBeNull()
+  })
+
   it('shows a load failure with retry instead of nothing', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn(() => Promise.resolve(res({ error: 'boom' }, 500)))

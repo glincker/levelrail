@@ -35,11 +35,7 @@ func runSecurityAdvisories(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("security advisories: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printAdvisories(stdout, mode, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printAdvisories(stdout, mode, res) })
 }
 
 func printAdvisories(w io.Writer, mode string, res apiclient.AdvisoriesResource) {
@@ -88,15 +84,11 @@ func runSecurityAdvisoryRefresh(prog string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("security advisories refresh: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.PendingApproval != nil {
 			_, _ = fmt.Fprintf(stdout, "Refresh of %s is waiting for approval (%s).\n", fs.Arg(0), res.PendingApproval.ID)
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "Refresh of %s accepted: redeploying on the newest digest of its tag.\n", fs.Arg(0))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

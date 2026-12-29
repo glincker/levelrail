@@ -153,3 +153,56 @@ func TestEnvironmentEnvCopy_MarksAppsOnlyOnChange(t *testing.T) {
 		}
 	}
 }
+
+func TestEnvironmentEnvCopy_UnreadableSecretKeepsTargetPlainValue(t *testing.T) {
+	rt, db, _, _ := copyEnvFixture(t)
+	ctx := context.Background()
+	if err := db.SaveAPIToken(ctx, store.APIToken{ID: "tok_cp", Name: "tok_cp", TokenHash: hashToken("copy-plain"), Abilities: []string{AbilityRead, AbilityWrite}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, body := range []string{
+		`{"from_environment_id":"env_a","keys":["MIXED"],"overwrite":true,"dry_run":true}`,
+		`{"from_environment_id":"env_a","keys":["MIXED"],"overwrite":true}`,
+	} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodPost, "/api/v1/environments/env_b/env/copy", body, "copy-plain"))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+		}
+		var out environmentEnvCopyResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+			t.Fatal(err)
+		}
+		if len(out.Results) != 1 || out.Results[0].Action != envCopySkip {
+			t.Fatalf("results = %+v, want one skip", out.Results)
+		}
+	}
+	vars, err := db.ListEnvironmentEnvVars(ctx, "env_b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if vars["MIXED"] != "mixed-b-plain-value" {
+		t.Fatalf("MIXED = %q, want it kept", vars["MIXED"])
+	}
+}
+
+func TestEnvironmentEnvCopy_PreviewMatchesDeclared(t *testing.T) {
+	rt, db, _, _ := copyEnvFixture(t)
+	if err := db.SaveAPIToken(context.Background(), store.APIToken{ID: "tok_cp", Name: "tok_cp", TokenHash: hashToken("copy-plain"), Abilities: []string{AbilityRead, AbilityWrite}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, dryRun := range []string{"true", "false"} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodPost, "/api/v1/environments/env_b/env/copy", `{"from_environment_id":"env_a","keys":["ENV_ONLY_SECRET"],"dry_run":`+dryRun+`}`, "copy-plain"))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+		}
+		var out environmentEnvCopyResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+			t.Fatal(err)
+		}
+		if len(out.Results) != 1 || out.Results[0].Action != envCopyDeclared {
+			t.Fatalf("dry_run=%s results = %+v, want one declared", dryRun, out.Results)
+		}
+	}
+}

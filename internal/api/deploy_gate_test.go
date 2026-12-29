@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"testing"
 	"time"
@@ -183,5 +184,51 @@ func TestRollbackTargets_ListIncludesSucceededDeploysWithoutPin(t *testing.T) {
 	}
 	if len(targets["targets"]) != 1 || targets["targets"][0].Image != "web:v1" || targets["targets"][0].DeployID != "dep_v1" {
 		t.Fatalf("targets = %+v, want the unpinned succeeded deploy web:v1", targets)
+	}
+}
+
+// deployed_at is the release's first successful deploy, so a redeploy does not make it newer.
+func TestRollbackTargets_DeployedAtIsFirstDeploy(t *testing.T) {
+	rt, db, cookie := newGateRouter(t)
+	svc := store.DesiredService{Name: "web", Image: "web:v1", Port: 80}
+	first := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	snap := store.NewDeployAttemptSnapshot(svc)
+	seedTarget(t, db, store.DeployAttempt{ID: "dep_v1", Image: "web:v1", StartedAt: first, Snapshot: snap})
+	seedTarget(t, db, store.DeployAttempt{ID: "dep_v1b", Image: "web:v1", StartedAt: first.Add(48 * time.Hour), Snapshot: snap})
+
+	rec := serve(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/rollback-targets", ""))
+	var targets map[string][]rollbackTargetResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &targets); err != nil {
+		t.Fatal(err)
+	}
+	if len(targets["targets"]) != 1 || targets["targets"][0].DeployedAt == nil || !targets["targets"][0].DeployedAt.Equal(first) {
+		t.Fatalf("targets = %+v, want web:v1 deployed at %s", targets, first)
+	}
+}
+
+// last_live_at follows redeploys and rollbacks, so a bad release between two good ones ranks older.
+func TestRollbackTargets_LastLiveAtIsLatestDeploy(t *testing.T) {
+	rt, db, cookie := newGateRouter(t)
+	snap := store.NewDeployAttemptSnapshot(store.DesiredService{Name: "web", Image: "web:v1", Port: 80})
+	first := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	for i, image := range []string{"web:v1", "web:bad", "web:v1", "web:v3"} {
+		seedTarget(t, db, store.DeployAttempt{ID: fmt.Sprintf("dep_%d", i), Image: image, StartedAt: first.Add(time.Duration(i) * time.Hour), Snapshot: snap})
+	}
+
+	rec := serve(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/rollback-targets", ""))
+	var targets map[string][]rollbackTargetResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &targets); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]time.Time{}
+	for _, target := range targets["targets"] {
+		if target.LastLiveAt != nil {
+			got[target.Image] = *target.LastLiveAt
+		}
+	}
+	for image, want := range map[string]time.Time{"web:v1": first.Add(2 * time.Hour), "web:bad": first.Add(time.Hour), "web:v3": first.Add(3 * time.Hour)} {
+		if !got[image].Equal(want) {
+			t.Errorf("%s last_live_at = %s, want %s", image, got[image], want)
+		}
 	}
 }

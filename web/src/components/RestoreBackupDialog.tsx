@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { RestorePreviewPanel } from './RestorePreviewPanel'
 import { BackupContents } from './databases/BackupContents'
+import { useLinkedApps } from './databases/useLinkedApps'
 import { useTriggerRestore } from '../queries/restoreHistory'
 import { useRestorePreview } from '../queries/restorePreview'
 import type { ApiError } from '../lib/apiError'
@@ -42,6 +43,7 @@ export function RestoreBackupDialog({
   const { t } = useTranslation('restorePreview')
   const optionId = useId()
   const [safety, setSafety] = useState(true)
+  const [pauseApps, setPauseApps] = useState(false)
   // The backup goes to the database's saved storage, so without one there is no option.
   const detail = useQuery({
     ...databaseDetailQueryOptions(databaseName),
@@ -57,6 +59,7 @@ export function RestoreBackupDialog({
     databaseName,
     canBackUp && safety,
     chosen.length < contents.length ? chosen : undefined,
+    pauseApps,
   )
   // Only SQL engines record what they hold.
   const listsDatabases = ['postgres', 'mysql', 'mariadb'].includes(
@@ -78,6 +81,7 @@ export function RestoreBackupDialog({
       blocked={contents.length > 0 && chosen.length === 0}
       onClose={() => {
         setExcluded(new Set())
+        setPauseApps(false)
       }}
       options={
         <>
@@ -88,6 +92,11 @@ export function RestoreBackupDialog({
               onToggle={toggle}
             />
           ) : null}
+          <PauseAppsOption
+            databaseName={databaseName}
+            checked={pauseApps}
+            onChange={setPauseApps}
+          />
           {canBackUp ? (
             <div className="flex items-start gap-2 rounded-md border border-border p-3">
               <Checkbox
@@ -115,6 +124,44 @@ export function RestoreBackupDialog({
       triggerRestore={triggerRestore}
       previewDatabase={databaseName}
     />
+  )
+}
+
+// Rendered only in the open dialog, so links are read when they matter.
+function PauseAppsOption({
+  databaseName,
+  checked,
+  onChange,
+}: {
+  databaseName: string
+  checked: boolean
+  onChange: (next: boolean) => void
+}) {
+  const { t } = useTranslation('restorePreview')
+  const id = useId()
+  const { apps } = useLinkedApps(databaseName)
+  if (apps.length === 0) {
+    return null
+  }
+  return (
+    <div className="flex items-start gap-2 rounded-md border border-border p-3">
+      <Checkbox
+        id={id}
+        checked={checked}
+        onCheckedChange={(next) => {
+          onChange(next === true)
+        }}
+        className="mt-0.5"
+      />
+      <div className="space-y-1">
+        <Label htmlFor={id}>
+          {t('pauseApps.label', { count: apps.length })}
+        </Label>
+        <p className="text-xs text-muted-foreground">
+          {t('pauseApps.hint', { apps: apps.join(', ') })}
+        </p>
+      </div>
+    </div>
   )
 }
 
@@ -229,7 +276,7 @@ export function ConfirmRestoreDialog({
             />
           </Field>
           {triggerRestore.isError ? (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {triggerRestore.error.message}
             </p>
           ) : null}

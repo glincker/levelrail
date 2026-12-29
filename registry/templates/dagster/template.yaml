@@ -1,0 +1,72 @@
+id: dagster
+name: Dagster
+slogan: A data orchestrator with a web interface and a scheduler daemon, with run history in Postgres. It starts with an empty project. The web page has no login, so restrict access before exposing it.
+description: A data orchestrator with a web interface and a scheduler daemon, with run history in Postgres. It starts with an empty project. The web page has no login, so restrict access before exposing it.
+category: Analytics
+documentation_url: https://docs.dagster.io/
+recommended_memory_bytes: 2147483648
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: dagster
+    name: Dagster
+    description: A data orchestrator with a web interface and a scheduler daemon, with run history in Postgres. It starts with an empty project. The web page has no login, so restrict access before exposing it.
+    icon: graph
+    category: Analytics
+    documentation_url: https://docs.dagster.io/
+    source_repo: https://github.com/dagster-io/dagster
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/dagster-io/dagster/blob/master/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - data
+        - orchestration
+        - pipelines
+    first_run:
+        - Restrict who can reach the address. The web page has no login.
+        - Put your assets and jobs in the definitions config of both services.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 2147483648
+    env:
+        - key: DB_PASSWORD
+          label: Database password
+          description: Password for the bundled Postgres database.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: dagster
+          port: 3000
+          description: Public address of the Dagster web page.
+    healthcheck:
+        service: dagster
+        port: 3000
+        path: /server_info
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: dagster
+        source: https://docs.dagster.io/deployment/oss/deployment-options/docker

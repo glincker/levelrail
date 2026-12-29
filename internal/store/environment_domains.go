@@ -68,7 +68,7 @@ func (r DomainRewrite) ApplyAll(hosts []string) []string {
 // ListServiceEnvironmentDomains returns name's per-environment domain sets,
 // keyed by environment ID.
 func (db *DB) ListServiceEnvironmentDomains(ctx context.Context, name string) (map[string][]string, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT environment_id, domain FROM service_environment_domains
 		WHERE service_name = ? ORDER BY environment_id, domain`, name)
 	if err != nil {
@@ -92,7 +92,7 @@ func (db *DB) ListServiceEnvironmentDomains(ctx context.Context, name string) (m
 // ListAllServiceEnvironmentDomains returns every app's per-environment
 // domain sets, keyed by app name then environment ID.
 func (db *DB) ListAllServiceEnvironmentDomains(ctx context.Context) (map[string]map[string][]string, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT service_name, environment_id, domain FROM service_environment_domains
 		ORDER BY service_name, environment_id, domain`)
 	if err != nil {

@@ -141,7 +141,7 @@ func runPrivateNetworksMembers(prog, verb string, args []string, stdout, stderr 
 		m.apply(ctx, &res)
 	}
 
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { pnmPrint(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { pnmPrint(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	if pnmFailed(res) {

@@ -118,7 +118,7 @@ func (rt *Router) authorizeLoginGate(ctx context.Context, g store.AppLoginGate, 
 	default:
 		return false, gateReasonNotAllowed, nil
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, store.PrincipalTypeUser, user.ID)
+	policies, err := rt.principalPolicies(ctx, store.PrincipalTypeUser, user.ID)
 	if err != nil {
 		return false, "", fmt.Errorf("api: login gate policies: %w", err)
 	}

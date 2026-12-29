@@ -83,7 +83,7 @@ func runAppsPredeploySnapshot(prog string, args []string, stdout, stderr io.Writ
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set predeploy snapshot policy for app %q: %w", appName, err))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "predeploy-snapshot for app %q: mode %s, target %q\n", appName, result.Mode, result.TargetID)
 	})
 }
@@ -148,7 +148,7 @@ func runAppsRollbackWithData(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("roll back app %q with data: %w", appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		if result.DryRun {
 			for _, p := range result.Preview {
 				_, _ = fmt.Fprintf(stdout, "database %s: writes since the snapshot are %s (about %d minutes of writes), restored into a new database\n", p.Database, p.WritesSince, p.MinutesSinceSnapshot)

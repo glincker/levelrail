@@ -25,6 +25,7 @@ func appsScanExceptionsUsage(prog string) string {
   %[1]s apps scan exceptions list <app>
   %[1]s apps scan exceptions add <app> --cve ID --owner NAME --reason TEXT --expires DATE|DURATION
   %[1]s apps scan exceptions remove <app> <id> [--yes]
+  %[1]s apps scan exceptions export <app> [--status S]   OpenVEX document of the accepted findings
 
 An exception lets one known vulnerability pass the scan gate of one app until it
 expires. Every exception needs an owner, a reason and an expiry (a date such as
@@ -93,6 +94,8 @@ func runAppsScanExceptions(prog string, args []string, stdout, stderr io.Writer,
 		return runScanExceptionsAdd(prog, args[1:], stdout, stderr, lookupEnv)
 	case "remove", "rm":
 		return runScanExceptionsRemove(prog, args[1:], stdout, stderr, lookupEnv)
+	case "export":
+		return runScanExceptionsExport(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps scan exceptions subcommand %q\n\n%s", prog, args[0], appsScanExceptionsUsage(prog))
 		return exitUsage

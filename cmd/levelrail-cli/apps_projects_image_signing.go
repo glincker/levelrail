@@ -32,8 +32,7 @@ func runAppsProjectsImageSigning(prog string, args []string, stdout, stderr io.W
 		want = 2
 	}
 	if len(fs.Args()) != want {
-		_, _ = fmt.Fprintf(stderr, "%s: projects image-signing %s needs %d argument(s)\n", prog, sub, want)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("projects image-signing %s needs %d argument(s)", sub, want))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()

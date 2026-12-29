@@ -25,6 +25,7 @@ import type {
   RotateTokenResponse,
   TokenResource,
 } from '../types/token'
+import { readSignal } from '../lib/apiRequest'
 
 export const tokenKeys = {
   all: ['tokens'] as const,
@@ -43,8 +44,10 @@ async function readErrorMessage(
 // Revoked tokens stay in this array, they are not filtered out here:
 // TokenTable is responsible for rendering their revoked status distinctly,
 // not this fetcher for hiding them.
-export async function fetchTokens(): Promise<TokenResource[]> {
-  const res = await fetch('/api/v1/auth/tokens')
+export async function fetchTokens(
+  signal?: AbortSignal,
+): Promise<TokenResource[]> {
+  const res = await fetch('/api/v1/auth/tokens', { signal: readSignal(signal) })
   if (!res.ok) {
     throw new Error(`fetch tokens failed: ${res.status}`)
   }
@@ -54,7 +57,7 @@ export async function fetchTokens(): Promise<TokenResource[]> {
 export function tokenListQueryOptions() {
   return queryOptions({
     queryKey: tokenKeys.list(),
-    queryFn: fetchTokens,
+    queryFn: ({ signal }) => fetchTokens(signal),
   })
 }
 

@@ -36,11 +36,7 @@ func runTagsApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list apps for tag %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, apps, func() { printTagAppsTable(stdout, apps) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, apps, func() { printTagAppsTable(stdout, apps) })
 }
 
 func printTagAppsTable(out io.Writer, apps []tagAppResource) {

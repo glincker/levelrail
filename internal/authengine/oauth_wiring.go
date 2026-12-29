@@ -93,6 +93,7 @@ func applyOAuth(tcfg *theauth.Config, cfg Config, db *sql.DB) *oauthRuntime {
 		TrustedPeer: w.TrustedPeer,
 	}
 	rt.resolver = newProviderResolver(rt)
+	tcfg.LifecycleHooks = &theauth.LifecycleHooks{OnOAuthConflict: refuseEmailLink}
 	tcfg.ProviderResolver = rt.resolver
 	tcfg.ProviderResolverTTL = oauthProviderTTL()
 	tcfg.OAuth = &theauth.OAuthConfig{

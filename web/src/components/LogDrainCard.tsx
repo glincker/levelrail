@@ -31,6 +31,8 @@ import { useLogDrainFields } from '../queries/useBackupTargetFields'
 import type { AppDetail, LogDrainInput, LogDrainType } from '../types/appDetail'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LogDrainDeliveryStatus } from './LogDrainDeliveryStatus'
+import { ApplyToApps } from './logDrain/ApplyToApps'
+import { ExistingDestinations } from './logDrain/ExistingDestinations'
 
 // Configure/remove card for PUT/DELETE /api/v1/apps/{name}/log-drain
 // (internal/api/apps_log_drain.go): forwards this app's container logs
@@ -52,6 +54,9 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
   const clearLogDrain = useClearLogDrain()
   const pending = setLogDrain.isPending || clearLogDrain.isPending
   const [confirmingRemove, setConfirmingRemove] = useState(false)
+  const [justSaved, setJustSaved] = useState<Partial<LogDrainInput> | null>(
+    null,
+  )
 
   // On an existing drain only edited fields go out, so a paused drain stays
   // paused and a redacted target is never written back.
@@ -88,13 +93,16 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
       })
       return
     }
+    const drain = changes()
+    const isNew = !existing
     setLogDrain.mutate(
       {
         name: app.name,
-        drain: changes(),
+        drain,
       },
       {
         onSuccess: () => {
+          if (isNew) setJustSaved(drain)
           setHeaderValue('')
           setToken('')
           toast.add({
@@ -118,6 +126,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
     clearLogDrain.mutate(app.name, {
       onSuccess: () => {
         setConfirmingRemove(false)
+        setJustSaved(null)
         setTarget('')
         setHeaderName('')
         setHeaderValue('')
@@ -150,6 +159,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        <ExistingDestinations appName={app.name} />
         {existing?.enabled ? (
           <LogDrainDeliveryStatus
             appName={app.name}
@@ -407,6 +417,15 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
             ) : null}
           </div>
         </div>
+        {justSaved ? (
+          <ApplyToApps
+            appName={app.name}
+            drain={justSaved}
+            onClose={() => {
+              setJustSaved(null)
+            }}
+          />
+        ) : null}
       </CardContent>
       <ConfirmDialog
         open={confirmingRemove}

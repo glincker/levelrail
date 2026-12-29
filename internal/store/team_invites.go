@@ -17,29 +17,31 @@ var ErrTeamInviteInvalid = errors.New("store: team invite is invalid or expired"
 
 // TeamInvite is a pending, accepted or revoked invitation into a team.
 type TeamInvite struct {
-	ID         string
-	TeamID     string
-	Email      string
-	Role       string
-	TokenHash  string
-	CreatedBy  string
-	CreatedAt  time.Time
-	ExpiresAt  time.Time
-	AcceptedAt *time.Time
-	AcceptedBy string
-	RevokedAt  *time.Time
+	ID        string
+	TeamID    string
+	Email     string
+	Role      string
+	TokenHash string
+	CreatedBy string
+	// IssuerTokenID is set only when the sending token has no owner.
+	IssuerTokenID string
+	CreatedAt     time.Time
+	ExpiresAt     time.Time
+	AcceptedAt    *time.Time
+	AcceptedBy    string
+	RevokedAt     *time.Time
 	// ProjectIDs are the projects the invite lands the member on, first one first.
 	ProjectIDs []string
 }
 
-const teamInviteColumns = `id, team_id, email, role, token_hash, created_by, created_at, expires_at, accepted_at, COALESCE(accepted_by, ''), revoked_at, project_ids`
+const teamInviteColumns = `id, team_id, email, role, token_hash, created_by, created_at, expires_at, accepted_at, COALESCE(accepted_by, ''), revoked_at, project_ids, issuer_token_id`
 
 func scanTeamInvite(scan func(dest ...any) error) (TeamInvite, error) {
 	var inv TeamInvite
 	var created, expires string
 	var accepted, revoked sql.NullString
 	var projects string
-	if err := scan(&inv.ID, &inv.TeamID, &inv.Email, &inv.Role, &inv.TokenHash, &inv.CreatedBy, &created, &expires, &accepted, &inv.AcceptedBy, &revoked, &projects); err != nil {
+	if err := scan(&inv.ID, &inv.TeamID, &inv.Email, &inv.Role, &inv.TokenHash, &inv.CreatedBy, &created, &expires, &accepted, &inv.AcceptedBy, &revoked, &projects, &inv.IssuerTokenID); err != nil {
 		return TeamInvite{}, err
 	}
 	if projects != "" {
@@ -67,9 +69,9 @@ func (db *DB) CreateTeamInvite(ctx context.Context, inv TeamInvite) error {
 		return ErrInvalidTeamRole
 	}
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO team_invites (id, team_id, email, role, token_hash, created_by, created_at, expires_at, project_ids)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		inv.ID, inv.TeamID, inv.Email, inv.Role, inv.TokenHash, inv.CreatedBy, formatTime(inv.CreatedAt), formatTime(inv.ExpiresAt), strings.Join(inv.ProjectIDs, ","))
+		INSERT INTO team_invites (id, team_id, email, role, token_hash, created_by, created_at, expires_at, project_ids, issuer_token_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		inv.ID, inv.TeamID, inv.Email, inv.Role, inv.TokenHash, inv.CreatedBy, formatTime(inv.CreatedAt), formatTime(inv.ExpiresAt), strings.Join(inv.ProjectIDs, ","), inv.IssuerTokenID)
 	if err != nil {
 		return fmt.Errorf("store: create team invite: %w", err)
 	}
@@ -183,7 +185,7 @@ func (db *DB) SetAPITokenScope(ctx context.Context, s APITokenScope) error {
 // GetAPITokenScope returns a token's scope, or nil when it is unscoped.
 func (db *DB) GetAPITokenScope(ctx context.Context, tokenID string) (*APITokenScope, error) {
 	s := APITokenScope{TokenID: tokenID}
-	err := db.QueryRowContext(ctx, `SELECT team_id, project_id, role FROM api_token_scopes WHERE token_id = ?`, tokenID).
+	err := db.reader().QueryRowContext(ctx, `SELECT team_id, project_id, role FROM api_token_scopes WHERE token_id = ?`, tokenID).
 		Scan(&s.TeamID, &s.ProjectID, &s.Role)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -299,7 +301,7 @@ func (db *DB) SetAPITokenStackScope(ctx context.Context, s APITokenStackScope) e
 func (db *DB) GetAPITokenStackScope(ctx context.Context, tokenID string) (*APITokenStackScope, error) {
 	s := APITokenStackScope{TokenID: tokenID}
 	var verbs string
-	err := db.QueryRowContext(ctx, `SELECT stack_id, verbs FROM api_token_stack_scopes WHERE token_id = ?`, tokenID).Scan(&s.StackID, &verbs)
+	err := db.reader().QueryRowContext(ctx, `SELECT stack_id, verbs FROM api_token_stack_scopes WHERE token_id = ?`, tokenID).Scan(&s.StackID, &verbs)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

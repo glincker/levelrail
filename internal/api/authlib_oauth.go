@@ -16,7 +16,6 @@ type AuthLibOAuth interface {
 	OAuthStart(r *http.Request, provider string) authengine.OAuthOutcome
 	OAuthCallback(r *http.Request, provider string) authengine.OAuthOutcome
 	ResolveOAuthUser(ctx context.Context, provider, providerUserID, newUserRoleID string) (userID string, created bool, err error)
-	LinkOAuthIdentity(ctx context.Context, legacyUserID, provider, providerUserID string) error
 	InvalidateProvider(name string)
 	OAuthRedirectURI(r *http.Request, provider string) (string, error)
 }
@@ -28,17 +27,6 @@ func (rt *Router) authLibOAuthActive() bool {
 func (rt *Router) authLibOAuthInvalidate(provider string) {
 	if rt.authLibOAuthActive() {
 		rt.authLibOAuth.InvalidateProvider(provider)
-	}
-}
-
-// authLibOAuthMirrorLink keeps the library's account table in step with an identity
-// linked through the in-house link flow.
-func (rt *Router) authLibOAuthMirrorLink(ctx context.Context, userID, provider, providerUserID string) {
-	if !rt.authLibOAuthActive() {
-		return
-	}
-	if err := rt.authLibOAuth.LinkOAuthIdentity(ctx, userID, provider, providerUserID); err != nil {
-		rt.logger.Warn("api: mirror linked oauth identity failed", slog.String("provider", provider), slog.String("user_id", userID), slog.String("error", err.Error()))
 	}
 }
 

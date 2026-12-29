@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { appDeliveryKeys } from './appDelivery'
 import { connectionKeys } from './connections'
 import type { AppBinding } from '../types/appDelivery'
@@ -31,18 +32,11 @@ async function bindConnection({
 }: BindInput): Promise<AppBinding> {
   const body: Record<string, unknown> = { ref, role }
   if (rules.trim() !== '') body.rules = JSON.parse(rules) as unknown
-  const res = await fetch(bindingsUrl(app), {
+  return apiRequest<AppBinding>(bindingsUrl(app), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: 'bind connection failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `bind connection failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppBinding
 }
 
 async function unbindConnection({ app, id }: UnbindInput): Promise<void> {

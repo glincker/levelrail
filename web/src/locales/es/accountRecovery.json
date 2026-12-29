@@ -70,7 +70,12 @@
   "locked": {
     "title": "Si te quedas fuera",
     "body": "Ejecuta esto en el propio servidor, como dueño del servidor.",
-    "show": "Mostrar comandos del host ({{n}})"
+    "show": "Mostrar comandos del host ({{n}})",
+    "temporary": "Un restablecimiento da una contraseña temporal, y el siguiente inicio de sesión pide una nueva.",
+    "twoFactorOn": "La autenticación de dos factores está activada en tu cuenta, así que el inicio de sesión también pide un código tras un restablecimiento. Si pierdes el autenticador y los códigos de recuperación, usa el comando que incluye --reset-2fa.",
+    "twoFactorOff": "La autenticación de dos factores está desactivada en tu cuenta, así que tras un restablecimiento no se pide ningún código.",
+    "oneCommand": "Este comando te devuelve el acceso:",
+    "lostCommand": "¿También perdiste el autenticador y los códigos de recuperación? Este además quita los dos factores:"
   },
   "banner": {
     "at_risk": "Podrías quedarte fuera: falta un paso de recuperación.",

@@ -24,6 +24,7 @@
   "connect": "Connecter",
   "connecting": "Vérification...",
   "replace": "Remplacer",
+  "narrowerConfirm": "Remplacer quand même",
   "cancel": "Annuler",
   "createHint": "Besoin d'un jeton ?",
   "createLink": "En créer un sur Cloudflare",
@@ -167,7 +168,10 @@
       "aggressive": "Agressif",
       "basic": "Basique",
       "simplified": "Simplifié"
-    }
+    },
+    "weakSsl": "SSL {{mode}} : risque de boucle de redirection",
+    "devOn": "Mode développement activé",
+    "pending": "Définissez ces serveurs de noms chez votre registrar pour activer la zone : {{servers}}"
   },
   "sync": {
     "last": "Dernière synchro {{when}}",
@@ -1339,8 +1343,8 @@
   "zonePicker": {
     "label": "Zones",
     "search": "Rechercher des zones",
-    "count_one": "{{count}} zone",
     "count_many": "{{count}} zones",
+    "count_one": "{{count}} zone",
     "count_other": "{{count}} zones",
     "all": "Toutes les zones",
     "noMatch": "Aucune zone correspondante",
@@ -1368,5 +1372,95 @@
     "saving": "Enregistrement...",
     "removeTitle": "Retirer {{name}} ?",
     "removeConsequence": "Levelrail oublie ce jeton et ne gère plus les domaines de ce compte."
+  },
+  "next": {
+    "title": "Prochaines étapes",
+    "clear": "Rien ne demande d'attention sur ce compte.",
+    "tone": {
+      "danger": "En panne",
+      "warning": "À corriger",
+      "neutral": "Note",
+      "success": "Terminé"
+    },
+    "item": {
+      "permissions_many": "Il manque {{count}} autorisations au jeton, à commencer par {{name}}.",
+      "permissions_one": "Il manque {{name}} au jeton.",
+      "permissions_other": "Il manque {{count}} autorisations au jeton, à commencer par {{name}}.",
+      "unmapped_many": "{{count}} domaines d'application n'ont aucun enregistrement DNS fonctionnel, à commencer par {{name}}.",
+      "unmapped_one": "{{name}} n'a aucun enregistrement DNS fonctionnel.",
+      "unmapped_other": "{{count}} domaines d'application n'ont aucun enregistrement DNS fonctionnel, à commencer par {{name}}.",
+      "tunnelDown_many": "{{count}} tunnels ne sont pas en bon état, à commencer par {{name}}.",
+      "tunnelDown_one": "Le tunnel {{name}} n'est pas en bon état.",
+      "tunnelDown_other": "{{count}} tunnels ne sont pas en bon état, à commencer par {{name}}.",
+      "tunnelNoRoute_many": "{{count}} tunnels connectés ne servent aucun nom d'hôte, à commencer par {{name}}.",
+      "tunnelNoRoute_one": "Le tunnel {{name}} est connecté mais ne sert aucun nom d'hôte.",
+      "tunnelNoRoute_other": "{{count}} tunnels connectés ne servent aucun nom d'hôte, à commencer par {{name}}.",
+      "cnameMissing_many": "Il manque des enregistrements DNS pour {{count}} noms d'hôte de tunnel, à commencer par {{name}}.",
+      "cnameMissing_one": "{{name}} est routé, mais son enregistrement DNS est manquant.",
+      "cnameMissing_other": "Il manque des enregistrements DNS pour {{count}} noms d'hôte de tunnel, à commencer par {{name}}.",
+      "zonePending_many": "{{count}} zones ne sont pas encore actives, à commencer par {{name}}.",
+      "zonePending_one": "{{name}} n'est pas encore actif. Vérifiez ses serveurs de noms.",
+      "zonePending_other": "{{count}} zones ne sont pas encore actives, à commencer par {{name}}.",
+      "sslWeak_many": "{{count}} zones utilisent le chiffrement Flexible ou Off, à commencer par {{name}}.",
+      "sslWeak_one": "{{name}} utilise le chiffrement Flexible ou Off, ce qui peut provoquer des boucles de redirection.",
+      "sslWeak_other": "{{count}} zones utilisent le chiffrement Flexible ou Off, à commencer par {{name}}.",
+      "devMode_many": "Le mode développement est activé pour {{count}} zones, à commencer par {{name}}.",
+      "devMode_one": "Le mode développement est activé pour {{name}}, donc rien n'est mis en cache.",
+      "devMode_other": "Le mode développement est activé pour {{count}} zones, à commencer par {{name}}.",
+      "certs_many": "{{count}} certificats expirent bientôt, à commencer par {{name}}.",
+      "certs_one": "Le certificat de {{name}} expire bientôt.",
+      "certs_other": "{{count}} certificats expirent bientôt, à commencer par {{name}}.",
+      "drift_many": "{{count}} modifications ont été faites en dehors de Levelrail.",
+      "drift_one": "{{count}} modification a été faite en dehors de Levelrail.",
+      "drift_other": "{{count}} modifications ont été faites en dehors de Levelrail."
+    },
+    "action": {
+      "permissions": "Vérifier le jeton",
+      "unmapped": "Associer",
+      "tunnelDown": "Ouvrir le tunnel",
+      "tunnelNoRoute": "Ajouter un nom d'hôte",
+      "cnameMissing": "Corriger les routes",
+      "zonePending": "Ouvrir les zones",
+      "sslWeak": "Modifier SSL",
+      "devMode": "Ouvrir les zones",
+      "certs": "Ouvrir les certificats",
+      "drift": "Vérifier les modifications"
+    }
+  },
+  "map": {
+    "title": "Vos domaines sur Cloudflare",
+    "empty": "Aucun domaine d'application n'utilise encore {{zones}}. Ajoutez-en un à une application et associez-le ici.",
+    "standalone": "Domaine proxifié",
+    "map": "Associer",
+    "mapOne": "Associer {{domain}}",
+    "mapAll_many": "Associer les {{count}}",
+    "mapAll_one": "Associer {{count}} domaine",
+    "mapAll_other": "Associer les {{count}}",
+    "records": "Enregistrements",
+    "more_many": "Afficher {{count}} de plus",
+    "more_one": "Afficher {{count}} de plus",
+    "more_other": "Afficher {{count}} de plus",
+    "less": "Afficher moins",
+    "addDomain": "Gérer les domaines",
+    "state": {
+      "tunnel": "Via le tunnel",
+      "proxied": "Proxifié",
+      "dnsOnly": "DNS seul",
+      "wildcard": "Enregistrement générique",
+      "missing": "Aucun enregistrement",
+      "conflict": "Pointe ailleurs",
+      "unknown": "Illisible"
+    }
+  },
+  "check": {
+    "run": "Vérifier",
+    "running": "Vérification...",
+    "label": "Vérifier HTTPS pour {{hostname}}",
+    "fix": "Ouvrez le domaine pour corriger",
+    "status": {
+      "ok": "Accessible en HTTPS",
+      "warn": "Fonctionne avec des avertissements",
+      "error": "Ne fonctionne pas"
+    }
   }
 }

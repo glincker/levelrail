@@ -166,9 +166,8 @@ func (rt *Router) handlePutPreview(w http.ResponseWriter, r *http.Request) {
 	if !rt.previewReady(w, r) {
 		return
 	}
-	var req previewSettingsRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, previewBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[previewSettingsRequest](w, r, previewBodyLimit)
+	if !ok {
 		return
 	}
 	app := r.PathValue("name")
@@ -218,8 +217,7 @@ func (rt *Router) handlePrunePreview(w http.ResponseWriter, r *http.Request) {
 	}
 	var req previewPruneRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, previewBodyLimit)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, previewBodyLimit) {
 			return
 		}
 	}

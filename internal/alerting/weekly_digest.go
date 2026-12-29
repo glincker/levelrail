@@ -52,6 +52,8 @@ type WeeklyFacts struct {
 	WarningsKnown                    bool
 	WarningsOpened, WarningsResolved int
 	WarningsOpen                     []string
+	// DashboardURL is the public base URL, empty when none is configured.
+	DashboardURL string
 }
 
 // WarningSource reads server warning history.
@@ -109,6 +111,10 @@ type WeeklySources struct {
 	// CertWarnDays lists certificates expiring within this many days.
 	CertWarnDays int
 	Logger       *slog.Logger
+	// Previews leaves pull request previews out of the app and database figures; cost still counts them.
+	Previews PreviewScopeSource
+	// DashboardURL returns the public base URL; nil or empty leaves the link out.
+	DashboardURL func(ctx context.Context) string
 }
 
 // CollectWeeklyFacts reads one week ending at now. A failing section is logged and skipped so one bad source never blocks the mail.
@@ -118,6 +124,9 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		logger = slog.Default()
 	}
 	f := WeeklyFacts{Since: now.Add(-7 * 24 * time.Hour), Until: now}
+	if src.DashboardURL != nil {
+		f.DashboardURL = strings.TrimRight(strings.TrimSpace(src.DashboardURL(ctx)), "/")
+	}
 	if src.Warnings != nil {
 		opened, resolved, open, err := src.Warnings.AttentionWeek(ctx, f.Since, digestTopWarnings)
 		if err != nil {
@@ -129,15 +138,17 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 			}
 		}
 	}
+	previews := loadPreviewScope(ctx, src.Previews, logger)
 	if src.Services != nil {
 		svcs, err := src.Services.ListDesiredServices(ctx)
 		if err != nil {
 			logger.Warn("weekly digest: list apps failed", slog.String("error", err.Error()))
 		}
-		f.Apps = len(svcs)
 		if err == nil {
 			addDigestCost(&f, svcs, src)
 		}
+		svcs = withoutServices(svcs, previews.Services)
+		f.Apps = len(svcs)
 		for _, s := range svcs {
 			if src.Attempts != nil {
 				at, err := src.Attempts.ListDeployAttempts(ctx, s.Name)
@@ -167,7 +178,7 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		if err != nil {
 			logger.Warn("weekly digest: list databases failed", slog.String("error", err.Error()))
 		}
-		for _, d := range dbs {
+		for _, d := range withoutDatabases(dbs, previews.Databases) {
 			hist, err := src.Backups.ListBackupHistory(ctx, d.Name, 50, nil)
 			if err != nil {
 				continue
@@ -426,6 +437,9 @@ func RenderWeeklyDigest(f WeeklyFacts) (subject, text, htmlBody string) {
 	}
 	if f.CostLabel != "" && f.CostApps+f.CostUnpriced > 0 {
 		lines = append(lines, fmt.Sprintf("Estimated monthly cost (%s reference rates, not a bill): %.2f USD for %d apps, %d without limits not priced", f.CostLabel, f.CostUSD, f.CostApps, f.CostUnpriced))
+	}
+	if f.DashboardURL != "" {
+		lines = append(lines, "Open: "+f.DashboardURL+"/status")
 	}
 	head := fmt.Sprintf("Week of %s to %s", f.Since.UTC().Format("2006-01-02"), f.Until.UTC().Format("2006-01-02"))
 	text = head + "\n\n" + strings.Join(lines, "\n") + "\n"

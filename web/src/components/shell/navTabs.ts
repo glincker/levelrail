@@ -1,5 +1,9 @@
 import type { ExperimentalFeature } from '@/lib/experimental'
+import { registryPath } from '@/lib/navRegistry'
 import type { GlobalTo } from './navModel'
+
+// Paths come from the registry; folded pages without an entry stay literal.
+const at = (id: string) => registryPath(id) as GlobalTo
 
 // Literal ids keep the shell.navTabs i18n keys type-checked.
 export type NavTabId =
@@ -88,7 +92,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
   {
     id: 'apps',
     tabs: [
-      { id: 'apps', to: '/apps' },
+      { id: 'apps', to: at('apps') },
       { id: 'variables', to: '/variables' },
       { id: 'sources', to: '/sources' },
       { id: 'gitWriteback', to: '/git-writeback' },
@@ -98,87 +102,95 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
   {
     id: 'pipelines',
     tabs: [
-      { id: 'pipelines', to: '/pipelines' },
-      { id: 'buildServer', to: '/pipelines/build-server' },
-      { id: 'approvals', to: '/approvals' },
+      { id: 'pipelines', to: at('pipelines') },
+      { id: 'buildServer', to: at('build-server') },
+      { id: 'approvals', to: at('approvals') },
     ],
   },
   {
     id: 'storage',
     tabs: [
-      { id: 'storage', to: '/storage' },
-      { id: 'assets', to: '/assets' },
-      { id: 'networkShares', to: '/settings/network-shares' },
-      { id: 'nas', to: '/storage/nas' },
+      { id: 'storage', to: at('storage') },
+      { id: 'assets', to: at('assets') },
+      { id: 'networkShares', to: at('network-shares') },
+      { id: 'nas', to: at('nas') },
     ],
   },
   {
     id: 'domains',
     tabs: [
-      { id: 'domains', to: '/domains' },
-      { id: 'dns', to: '/dns', requiresRoute: true },
-      { id: 'certificates', to: '/domains/certificates' },
+      { id: 'domains', to: at('domains') },
+      { id: 'dns', to: at('dns'), requiresRoute: true },
+      { id: 'certificates', to: at('settings-certificates') },
     ],
   },
   {
     id: 'traffic',
     tabs: [
-      { id: 'proxy', to: '/network/proxy' },
-      { id: 'privateNetworks', to: '/network/private' },
-      { id: 'loadBalancers', to: '/loadbalancers', feature: 'load-balancer' },
-      { id: 'cdn', to: '/cdn' },
-      { id: 'topology', to: '/network' },
+      { id: 'proxy', to: at('proxy') },
+      { id: 'privateNetworks', to: at('private-networks') },
+      {
+        id: 'loadBalancers',
+        to: at('loadbalancers'),
+        feature: 'load-balancer',
+      },
+      { id: 'cdn', to: at('cdn') },
+      { id: 'topology', to: at('network') },
     ],
   },
   {
     id: 'alerts',
     tabs: [
-      { id: 'alerts', to: '/alerts' },
-      { id: 'incidents', to: '/incidents' },
-      { id: 'recover', to: '/recover' },
-      { id: 'status', to: '/status' },
-      { id: 'channels', to: '/settings/notification-channels' },
+      { id: 'alerts', to: at('alerts') },
+      { id: 'incidents', to: at('incidents') },
+      { id: 'recover', to: at('recover') },
+      { id: 'status', to: at('status') },
+      { id: 'channels', to: at('settings-notification-channels') },
     ],
   },
   {
     id: 'servers',
     tabs: [
-      { id: 'nodes', to: '/nodes' },
-      { id: 'homelab', to: '/homelab' },
-      { id: 'serverLinks', to: '/server-links' },
-      { id: 'clusters', to: '/clusters' },
-      { id: 'providers', to: '/settings/node-providers' },
+      { id: 'nodes', to: at('nodes') },
+      { id: 'homelab', to: at('homelab') },
+      { id: 'serverLinks', to: at('server-links') },
+      { id: 'clusters', to: at('clusters') },
+      { id: 'providers', to: at('node-providers') },
       { id: 'bootstrapScripts', to: '/nodes/bootstrap-scripts' },
-      { id: 'updates', to: '/update-center' },
+      { id: 'updates', to: at('update-center') },
     ],
   },
   {
     id: 'registry',
     tabs: [
       { id: 'images', to: '/images' },
-      { id: 'registry', to: '/settings/registry' },
-      { id: 'credentials', to: '/settings/registry-credentials' },
+      { id: 'registry', to: at('registry') },
+      { id: 'credentials', to: at('registry-credentials') },
     ],
   },
   {
     id: 'cost',
     inPagePaths: ['/usage', '/costs'],
     tabs: [
-      { id: 'usage', to: '/usage' },
+      { id: 'usage', to: at('usage') },
       { id: 'costs', to: '/costs' },
-      { id: 'advisor', to: '/resource-advisor', feature: 'resource-advisor' },
-      { id: 'resources', to: '/resources' },
+      {
+        id: 'advisor',
+        to: at('resource-advisor'),
+        feature: 'resource-advisor',
+      },
+      { id: 'resources', to: at('resources') },
     ],
   },
   {
     id: 'security',
     tabs: [
-      { id: 'security', to: '/security' },
-      { id: 'keys', to: '/settings/tokens' },
-      { id: 'team', to: '/settings/users' },
-      { id: 'auditLog', to: '/settings/audit-log' },
+      { id: 'security', to: at('security') },
+      { id: 'keys', to: at('settings-tokens') },
+      { id: 'team', to: at('settings-users') },
+      { id: 'auditLog', to: at('settings-audit-log') },
       { id: 'imageScanning', to: '/security/image-scanning' },
-      { id: 'iam', to: '/settings/iam-policies' },
+      { id: 'iam', to: at('iam-policies') },
     ],
   },
 ]

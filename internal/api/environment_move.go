@@ -70,6 +70,16 @@ func (rt *Router) moveToEnvironment(w http.ResponseWriter, r *http.Request, m en
 			return
 		}
 	}
+	if m.kind == environmentMoveApp {
+		mounts, err := rt.bindMountsOf(ctx, m.name)
+		if err != nil {
+			rt.internalError(w, "api: move to environment: check host mounts failed", err, slog.String("name", m.name))
+			return
+		}
+		if rt.refuseBindMountJoin(w, r, mounts, "", m.targetID) {
+			return
+		}
+	}
 	note, ok := rt.freezeGate(w, r, m.name, m.freeze)
 	if !ok {
 		return
@@ -205,6 +215,12 @@ func (rt *Router) applyMoveApproval(ctx context.Context, a store.DeployApproval)
 	if _, err := rt.approvalFreezeNote(ctx, a); err != nil {
 		return deployApprovalDecisionResponse{}, err
 	}
+	if kind == environmentMoveApp {
+		// The tier may have gained such keys since the request, so the requester is checked again.
+		if err := rt.checkMoveApprovalMounts(ctx, a); err != nil {
+			return deployApprovalDecisionResponse{}, err
+		}
+	}
 	if err := rt.applyEnvironmentMove(ctx, kind, a.ServiceName, a.Image); err != nil {
 		if errors.Is(err, errBranchBusy) {
 			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, msgDatabaseBusy}
@@ -221,6 +237,25 @@ func (rt *Router) applyMoveApproval(ctx context.Context, a store.DeployApproval)
 		}
 	}
 	return resp, nil
+}
+
+func (rt *Router) checkMoveApprovalMounts(ctx context.Context, a store.DeployApproval) error {
+	holds, err := rt.tiersHoldRunKeys(ctx, envTier{sharedKindEnvironment, a.Image})
+	if err != nil || !holds {
+		return err
+	}
+	mounts, err := rt.bindMountsOf(ctx, a.ServiceName)
+	if err != nil {
+		return err
+	}
+	msg, err := rt.bindMountRequesterRefusal(ctx, mounts, a.ServiceName, a.RequestedByType, a.RequestedBy)
+	if err != nil {
+		return err
+	}
+	if msg != "" {
+		return &deployApprovalDecisionError{http.StatusConflict, msg}
+	}
+	return nil
 }
 
 type setDatabaseEnvironmentRequest struct {

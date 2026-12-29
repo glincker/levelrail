@@ -32,7 +32,7 @@ func monitorsUsage(prog string) string {
 	return fmt.Sprintf(`Usage (turn monitors on with: settings runtime set monitors.enabled true):
   %[1]s monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m] [--location cp|NODE_ID]...
   %[1]s monitors create --name N --kind tcp --host HOST --port PORT [--interval 60s] [--timeout 5s] [--status-link]
-  %[1]s monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--status-link]
+  %[1]s monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--sdk-check-ins] [--status-link]
   %[1]s monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   %[1]s monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
   %[1]s monitors cover [--dry-run] [--yes] [--interval 60s] [--timeout 5s] [--status-link]
@@ -66,7 +66,8 @@ override the APP_MONITOR_LINK_* defaults for this monitor.
 A heartbeat monitor prints a secret ping path once, at create and at rotate-token. A cron job
 calls it with curl: success is the plain URL, then /start before and /fail on error. The monitor
 goes down when no ping arrives within --interval plus --grace (default from APP_MONITOR_HEARTBEAT_GRACE)
-and up on the next ping. A tls monitor reports days left on the certificate: degraded under
+and up on the next ping. --sdk-check-ins lets cron check-ins sent with the app's DSN key update it;
+they are ignored while it is off. A tls monitor reports days left on the certificate: degraded under
 --warn-days and down under --crit-days (defaults APP_MONITOR_TLS_WARN_DAYS and APP_MONITOR_TLS_CRIT_DAYS);
 an invalid chain is reported as a failure. rotate-token replaces the heartbeat URL at once.
 
@@ -122,7 +123,7 @@ func parseHeaders(in []string) (map[string]string, error) {
 type monitorFlags struct {
 	name, url, method, expect, contains, host, nodeID string
 	port, linkConfirm, warnDays, critDays             int
-	follow, statusLink                                bool
+	follow, statusLink, sdkCheckIns                   bool
 	interval, timeout, linkRecovery, grace            time.Duration
 	headers, locations                                headerFlags
 }
@@ -145,6 +146,7 @@ func (f *monitorFlags) bind(fs *flag.FlagSet) {
 	fs.IntVar(&f.linkConfirm, "link-confirm", 0, "failed checks before the incident opens (0 uses the server default)")
 	fs.DurationVar(&f.linkRecovery, "link-recovery", 0, "time the monitor must stay up before the incident resolves (0 uses the server default)")
 	fs.DurationVar(&f.grace, "grace", 0, "heartbeat kind: extra wait after the interval before down (0 uses the server default)")
+	fs.BoolVar(&f.sdkCheckIns, "sdk-check-ins", false, "heartbeat kind: accept Sentry SDK check-ins sent with the app's DSN key")
 	fs.IntVar(&f.warnDays, "warn-days", 0, "tls kind: degraded under this many days left (0 uses the server default)")
 	fs.IntVar(&f.critDays, "crit-days", 0, "tls kind: down under this many days left (0 uses the server default)")
 }
@@ -172,7 +174,7 @@ func monitorsCreateCommand() apiCmd {
 			m := apiclient.Monitor{Name: f.name, Kind: kind, IntervalSeconds: int(f.interval / time.Second), TimeoutMS: int(f.timeout / time.Millisecond),
 				URL: f.url, Method: f.method, Headers: hdr, Expect: ranges, Contains: f.contains, FollowRedirects: f.follow, Host: f.host, Port: f.port,
 				StatusLink: f.statusLink, LinkConfirmFailures: f.linkConfirm, LinkRecoverySeconds: int(f.linkRecovery / time.Second),
-				GraceSeconds: int(f.grace / time.Second), WarnDays: f.warnDays, CritDays: f.critDays, NodeID: f.nodeID, Locations: f.locations}
+				GraceSeconds: int(f.grace / time.Second), SDKCheckIns: f.sdkCheckIns, WarnDays: f.warnDays, CritDays: f.critDays, NodeID: f.nodeID, Locations: f.locations}
 			created, err := c.CreateMonitor(ctx, m)
 			return created, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "monitor %s created: %s (%s every %ds)\n", created.ID, created.Name, created.Kind, created.IntervalSeconds)
@@ -320,6 +322,7 @@ func (f *monitorFlags) patch(set map[string]bool, clearHeaders bool) (apiclient.
 		Host: ifSet(set, "host", f.host), Port: ifSet(set, "port", f.port), NodeID: ifSet(set, "node", f.nodeID),
 		Locations:       ifSet(set, "location", []string(f.locations)),
 		IntervalSeconds: ifSet(set, "interval", int(f.interval/time.Second)), TimeoutMS: ifSet(set, "timeout", int(f.timeout/time.Millisecond)),
+		SDKCheckIns:  ifSet(set, "sdk-check-ins", f.sdkCheckIns),
 		GraceSeconds: ifSet(set, "grace", int(f.grace/time.Second)), WarnDays: ifSet(set, "warn-days", f.warnDays), CritDays: ifSet(set, "crit-days", f.critDays),
 	}
 	ranges, err := parseExpect(f.expect)

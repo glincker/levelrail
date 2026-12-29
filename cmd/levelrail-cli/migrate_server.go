@@ -120,6 +120,7 @@ func waitForSession(ctx context.Context, client *Client, sess apiclient.HubSessi
 	if !quiet {
 		_, _ = fmt.Fprintf(stderr, "Copying %d database(s), session %s. Ctrl-C stops waiting, the copy keeps running.\n", sess.Summary.Selected, sess.ID)
 	}
+	guard := newPollGuard()
 	for sess.Running {
 		select {
 		case <-ctx.Done():
@@ -128,8 +129,12 @@ func waitForSession(ctx context.Context, client *Client, sess apiclient.HubSessi
 		}
 		next, err := client.GetMigrationSession(ctx, sess.ID)
 		if err != nil {
-			return sess, fmt.Errorf("read session %s: %w", sess.ID, err)
+			if stop := guard.failed(err); stop != nil {
+				return sess, withResume(fmt.Errorf("read session %s: %w", sess.ID, stop), "migrate server --session "+sess.ID+" --list")
+			}
+			continue
 		}
+		guard.ok()
 		sess = next
 	}
 	return sess, nil

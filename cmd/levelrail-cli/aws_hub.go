@@ -10,7 +10,7 @@ import (
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
-	"github.com/glincker/levelrail/internal/awshub"
+	"github.com/glincker/levelrail/internal/awshub/awsconsole"
 )
 
 func runAWS(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -29,7 +29,7 @@ func awsUsage(prog string) string {
 --keys-file holds the access key id on line 1, the secret access key on line 2 and an optional session token on line 3.
 Without --keys-file the server's own credential chain is used, optionally assuming --role-arn.
 Reading needs the ReadOnlyAccess policy or less. Create a user in the IAM console: %[2]s
-`, prog, awshub.ConsoleURL)
+`, prog, awsconsole.UsersURL)
 }
 
 func awsCommands() map[string]apiCmd {

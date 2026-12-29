@@ -304,3 +304,22 @@ func (rt *Router) validateProjectID(ctx context.Context, projectID string) error
 	}
 	return rt.authorizeProjectAssignment(ctx, projectID)
 }
+
+// authorizeProjectRef is validateProjectID plus IAM Deny and environment
+// visibility for a project a request names; a refusal reads as unknown.
+func (rt *Router) authorizeProjectRef(r *http.Request, ability, projectID string) error {
+	if err := rt.validateProjectID(r.Context(), projectID); err != nil {
+		return err
+	}
+	if systemDeployFrom(r.Context()) {
+		return nil
+	}
+	denied, err := rt.firstDeniedRef(r, ability, []resourceRef{projectRef(projectID)})
+	if err != nil {
+		return err
+	}
+	if denied != nil {
+		return store.ErrProjectNotFound
+	}
+	return nil
+}

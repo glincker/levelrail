@@ -57,11 +57,7 @@ func runNodesSSHProvisionsList(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list ssh node provisions: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, provisions, func() { printSSHNodeProvisionsTable(stdout, provisions) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, provisions, func() { printSSHNodeProvisionsTable(stdout, provisions) })
 }
 
 func nodesSSHProvisionsListUsage(prog string) string {
@@ -121,11 +117,7 @@ func runNodesSSHProvisionsShow(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get ssh node provision %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, p, func() { printSSHNodeProvisionHuman(stdout, p) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, p, func() { printSSHNodeProvisionHuman(stdout, p) })
 }
 
 func nodesSSHProvisionsShowUsage(prog string) string {

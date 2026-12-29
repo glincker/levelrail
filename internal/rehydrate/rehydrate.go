@@ -39,9 +39,13 @@ const (
 
 // Reasons an item is skipped or blocked.
 const (
-	ReasonNoBackup        = "no_backup"
-	ReasonBackupTooOld    = "backup_too_old"
-	ReasonNoBackupsEngine = "engine_keeps_no_data"
+	ReasonNoBackup = "no_backup"
+	// ReasonBackupEmpty means no backup ever held a file.
+	ReasonBackupEmpty = "backup_empty"
+	// ReasonNewestBackupEmpty leaves the choice of an older backup to a person.
+	ReasonNewestBackupEmpty = "newest_backup_empty"
+	ReasonBackupTooOld      = "backup_too_old"
+	ReasonNoBackupsEngine   = "engine_keeps_no_data"
 	// A retry run leaves these alone so it never overwrites data that already came back.
 	ReasonAlreadyRestored = "already_restored"
 	ReasonNotRetried      = "not_retried"
@@ -50,6 +54,8 @@ const (
 	ReasonHasData  = "volume_has_data"
 	ReasonLowDisk  = "low_disk"
 	ReasonCanceled = "canceled"
+	// ReasonNotCovered is a volume a recovery cannot restore safely, so it is listed and left alone.
+	ReasonNotCovered = "not_covered"
 )
 
 // OverwriteAll in PlanOptions.Overwrite names every volume.
@@ -118,6 +124,8 @@ type Database struct {
 type Volume struct {
 	App  string
 	Name string
+	// NotCovered marks a shared or externally named volume that no run restores.
+	NotCovered bool
 }
 
 // Backup is one backup attempt, reduced to what planning needs.
@@ -130,6 +138,10 @@ type Backup struct {
 	Succeeded  bool
 	FinishedAt time.Time
 	SizeBytes  int64
+	// Empty marks a backup that held no files.
+	Empty bool
+	// olderData is set on an empty newest backup when an earlier one held files.
+	olderData bool
 }
 
 // Inventory reads what the restored control plane believes should exist.
@@ -201,6 +213,8 @@ type Report struct {
 	Summary             Summary    `json:"summary"`
 	// Held lists the apps a run keeps stopped until their data is in.
 	Held []HeldApp `json:"held_apps,omitempty"`
+	// Outcome is what came back and what did not. Set on reports of a run only.
+	Outcome *Outcome `json:"outcome,omitempty"`
 }
 
 // PlanOptions tunes planning.
@@ -240,6 +254,7 @@ func BuildPlan(ctx context.Context, inv Inventory, cfg Config, opts PlanOptions,
 	}
 
 	newest := map[string]Backup{}
+	hasData := map[string]bool{}
 	for _, b := range backups {
 		if !b.Succeeded {
 			continue
@@ -249,6 +264,9 @@ func BuildPlan(ctx context.Context, inv Inventory, cfg Config, opts PlanOptions,
 		if b.Kind == KindDatabase && !opts.emptiedAt.IsZero() && b.FinishedAt.After(opts.emptiedAt) && !opts.restored[k] {
 			continue
 		}
+		if !b.Empty {
+			hasData[k] = true
+		}
 		if cur, ok := newest[k]; !ok || b.FinishedAt.After(cur.FinishedAt) {
 			newest[k] = b
 		}
@@ -256,6 +274,13 @@ func BuildPlan(ctx context.Context, inv Inventory, cfg Config, opts PlanOptions,
 	// A dump taken after the first run may hold the emptied or half restored data.
 	for _, b := range backups {
 		if k := backupKey(b); b.Succeeded && opts.pinned[k] == b.ID {
+			newest[k] = b
+		}
+	}
+
+	for k, b := range newest {
+		if b.Empty && hasData[k] {
+			b.olderData = true
 			newest[k] = b
 		}
 	}
@@ -281,7 +306,11 @@ func BuildPlan(ctx context.Context, inv Inventory, cfg Config, opts PlanOptions,
 	}
 	for _, v := range vols {
 		it := Item{ID: "volume/" + v.App + "/" + v.Name, Kind: KindVolume, App: v.App, Volume: v.Name}
-		classify(&it, newest[it.ID], cfg, opts, now)
+		if v.NotCovered {
+			it.Status, it.Reason = StatusSkipped, ReasonNotCovered
+		} else {
+			classify(&it, newest[it.ID], cfg, opts, now)
+		}
 		rep.Items = append(rep.Items, it)
 	}
 	rep.Summary = summarize(rep.Items)
@@ -299,6 +328,13 @@ func backupKey(b Backup) string {
 func classify(it *Item, b Backup, cfg Config, opts PlanOptions, now time.Time) {
 	if b.ID == "" {
 		it.Status, it.Reason = StatusBlocked, ReasonNoBackup
+		return
+	}
+	if b.Empty {
+		it.Status, it.Reason = StatusBlocked, ReasonBackupEmpty
+		if b.olderData {
+			it.Reason = ReasonNewestBackupEmpty
+		}
 		return
 	}
 	age := now.Sub(b.FinishedAt)
@@ -367,6 +403,10 @@ func keepOnlyFailed(rep *Report, prev Report) {
 			continue
 		}
 		it.Status, it.Reason, it.Backup, it.EstimateSeconds = StatusSkipped, reason, nil, 0
+		if reason == ReasonAlreadyRestored {
+			// Kept so the report can still say how old the restored data is.
+			it.Backup = old.Backup
+		}
 	}
 }
 
@@ -384,7 +424,7 @@ func markInterrupted(rep *Report) {
 	for i := range rep.Items {
 		it := &rep.Items[i]
 		if it.Status == StatusPlanned || it.Status == StatusRunning {
-			it.Status, it.Error = StatusFailed, "interrupted by a restart"
+			it.Status, it.Error = StatusFailed, errInterrupted
 		}
 	}
 	rep.Summary = summarize(rep.Items)

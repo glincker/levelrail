@@ -22,10 +22,11 @@ const incidentPath = (id: string) =>
 export function useErrorIssueLinks(app: string) {
   return useQuery({
     queryKey: ['repo-issues', 'error', app] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ issues?: RepoIssue[] }>(`${appPath(app)}/issues`, {
         method: 'GET',
         fallbackMessage: 'list issues failed',
+        signal,
       }),
   })
 }
@@ -44,10 +45,10 @@ export function useOpenErrorIssue(app: string) {
 export function useActionItemIssues(incidentId: string, app: string) {
   return useQuery({
     queryKey: ['repo-issues', 'action', incidentId, app] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ issues?: ActionItemIssue[] }>(
         `${incidentPath(incidentId)}?app=${encodeURIComponent(app)}`,
-        { method: 'GET', fallbackMessage: 'list issues failed' },
+        { method: 'GET', fallbackMessage: 'list issues failed', signal },
       ),
     enabled: app !== '',
   })

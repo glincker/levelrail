@@ -41,7 +41,7 @@ The dashboard reminder and one inbox entry per admin (no email is sent) are cont
 
 | Command | Use |
 | --- | --- |
-| `levelrail recover-admin --username <email> [--password <new>] [--reset-2fa]` | Reset a password and optionally remove two-factor. |
+| `levelrail recover-admin --username <email> [--password <new>] [--reset-2fa] [--revoke-access]` | Reset a password, optionally remove two-factor and everything else that signs in without the password. |
 | `levelrail approve-signin <request-id> --match <number>` | Approve a new browser. |
 | `levelrail login-link [--user <email>] [--ttl 5m]` | Print a one-time dashboard sign-in link. |
 | `levelrail access-policy-reset --yes` | Remove every session policy (IP allowlists, required MFA). |

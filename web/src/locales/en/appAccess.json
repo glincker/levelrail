@@ -83,7 +83,9 @@
     "unknown": "Not checked yet"
   },
   "others": {
-    "title": "Other ways in"
+    "title": "Other ways in",
+    "backup": "The automatic address {{address}} stays on as a backup.",
+    "domainDown": "Your domain did not answer, so the automatic address is shown first."
   },
   "advanced": {
     "title": "Advanced: addresses for other apps and this server",

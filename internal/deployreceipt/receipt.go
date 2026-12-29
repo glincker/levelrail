@@ -66,6 +66,7 @@ type Inputs struct {
 	Gate      []store.DeployGateEvent
 	// Provenance is the attested build identity, nil when none was found.
 	Provenance *Provenance
+	ImageSize  *ImageSize
 	// ApprovalMatchedBy says how Approval was linked to the attempt.
 	ApprovalMatchedBy string
 	LookupErrors      []string
@@ -109,6 +110,7 @@ func Assemble(in Inputs) Receipt {
 	}
 	r.SBOM = sbomOf(in.SBOM)
 	r.Provenance = in.Provenance
+	r.ImageSize = in.ImageSize
 	if len(in.LookupErrors) > 0 {
 		r.Incomplete, r.LookupErrors = true, in.LookupErrors
 	}
@@ -165,6 +167,13 @@ func Markdown(r Receipt) string {
 	}
 	fmt.Fprintf(&b, "\n## Commit\n\n- SHA: %s\n- Branch: %s\n- Author: %s\n", orNone(r.Commit.SHA), orNone(r.Commit.Branch), orNone(r.Commit.Author))
 	fmt.Fprintf(&b, "\n## Image\n\n- Tag: %s\n- Digest: %s\n- Digest source: %s\n", r.Image.Tag, r.Image.Digest, r.Image.DigestSource)
+	if s := r.ImageSize; s != nil {
+		fmt.Fprintf(&b, "- Size (unsigned display): %s", s.Summary)
+		if s.Grew {
+			fmt.Fprintf(&b, " (over the %d%% warning)", s.WarnPercent)
+		}
+		b.WriteString("\n")
+	}
 	b.WriteString("\n## People\n\n")
 	if r.Requester != nil {
 		fmt.Fprintf(&b, "- Requested by: %s\n", personLine(*r.Requester))
@@ -252,6 +261,11 @@ func sanitized(r Receipt) Receipt {
 		p := *r.Provenance
 		p.Builder, p.SourceURI, p.Commit = clean(p.Builder), clean(p.SourceURI), clean(p.Commit)
 		r.Provenance = &p
+	}
+	if r.ImageSize != nil {
+		s := *r.ImageSize
+		s.State, s.PreviousDeployID, s.Summary = clean(s.State), clean(s.PreviousDeployID), clean(s.Summary)
+		r.ImageSize = &s
 	}
 	if r.Requester != nil {
 		p := cleanPerson(*r.Requester)

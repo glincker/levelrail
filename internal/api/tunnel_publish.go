@@ -473,9 +473,17 @@ func (rt *Router) planPublish(w http.ResponseWriter, r *http.Request, tc *cloudf
 	// A domain the app already had may hold a public certificate, which is verified instead of replaced.
 	p.entry = store.TunnelPublished{Hostname: req.Hostname, AppID: req.AppID, ZoneID: zone.ID, Service: p.out.Service,
 		InternalCert: !p.domain || !settings.ACMEEnabled}
-	// The ingress issues an internal one for a tunneled site or proxied domain with no public certificate.
-	if p.domain && !held.service {
-		p.entry.InternalCert = !rt.publicCertSet(ctx)[strings.ToLower(req.Hostname)]
+	// Without a public certificate a held domain cannot be verified, and one behind a tunnel may never get one.
+	if p.domain {
+		public, err := rt.hasPublicCert(ctx, req.Hostname)
+		if err != nil {
+			return fail("api: publish: read certificates", err)
+		}
+		if !public {
+			p.entry.InternalCert = true
+		} else if !held.service {
+			p.entry.InternalCert = false
+		}
 	}
 	if p.prev, err = rt.publishedEntry(ctx, req.Hostname); err != nil {
 		return fail("api: publish: read published", err)

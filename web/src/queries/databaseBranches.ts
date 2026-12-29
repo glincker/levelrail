@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { databaseKeys } from './databases'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 // Wire shapes of internal/api/database_branches_api.go.
 export interface BranchResource {
@@ -58,7 +59,10 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
 export function useDatabaseBranches(name: string) {
   return useQuery({
     queryKey: branchKey(name),
-    queryFn: () => call<BranchList>(`${base(name)}/branches`),
+    queryFn: ({ signal }) =>
+      call<BranchList>(`${base(name)}/branches`, {
+        signal: readSignal(signal),
+      }),
     refetchInterval: (q) =>
       q.state.data?.branches.some((b) => !SETTLED.has(b.state))
         ? POLL_MS
@@ -70,7 +74,10 @@ export function useDatabaseBranches(name: string) {
 export function useBranchCapabilities(name: string) {
   return useQuery({
     queryKey: [...branchKey(name), 'capabilities'] as const,
-    queryFn: () => call<BranchCapability>(`${base(name)}/branch-capabilities`),
+    queryFn: ({ signal }) =>
+      call<BranchCapability>(`${base(name)}/branch-capabilities`, {
+        signal: readSignal(signal),
+      }),
     staleTime: 5 * 60_000,
   })
 }
@@ -153,9 +160,10 @@ export interface BranchRefresh {
 export function useBranchRefresh(name: string, branch: string) {
   return useQuery({
     queryKey: [...branchKey(name), 'refresh', branch] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       call<BranchRefresh>(
         `${base(name)}/branches/${encodeURIComponent(branch)}/refresh`,
+        { signal: readSignal(signal) },
       ),
     refetchInterval: (q) =>
       q.state.data?.runs.some((r) => r.status === 'running') ? POLL_MS : false,
@@ -230,9 +238,10 @@ export function useBranchSchemaDiff(
   const q = against ? `?against=${encodeURIComponent(against)}` : ''
   return useQuery({
     queryKey: [...branchKey(name), 'schema-diff', branch, against] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       call<SchemaDiff>(
         `${base(name)}/branches/${encodeURIComponent(branch)}/schema-diff${q}`,
+        { signal: readSignal(signal) },
       ),
     enabled,
     retry: false,

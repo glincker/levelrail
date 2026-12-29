@@ -20,10 +20,7 @@ func runAppsProjectsExport(prog string, args []string, stdout, stderr io.Writer,
 	fs.StringVar(&out, "o", "", "directory to write the files into, or - for a tar stream on stdout (default ./<name>-export)")
 	fs.BoolVar(&includeSecrets, "include-secrets", false, "also write a .env with stored secret values (needs write:sensitive, audited)")
 	fs.BoolVar(&force, "force", false, "replace an existing .env in the output directory")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps projects export <name> [-o DIR|-] [--include-secrets] [--force] [flags]\n\nWrites docker-compose.yml, .env.example, volumes.json and README.md. Secrets are\nplaceholders unless --include-secrets is set; anything not exportable is listed at\nthe top of docker-compose.yml. See docs/leave-anytime.md.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps projects export <name> [-o DIR|-] [--include-secrets] [--force] [flags]\n\nWrites docker-compose.yml, .env.example, volumes.json and README.md. Secrets are\nplaceholders unless --include-secrets is set; anything not exportable is listed at\nthe top of docker-compose.yml. See docs/leave-anytime.md.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -58,16 +55,12 @@ func runAppsProjectsExport(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write export: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, written, func() {
+	return writeResult(stdout, stderr, of, written, func() {
 		for _, f := range written {
 			_, _ = fmt.Fprintln(stdout, f)
 		}
 		_, _ = fmt.Fprintf(stdout, "next: cd %s && cp .env.example .env && docker compose up -d\n", out)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // resolveProjectID maps a unique project name to its ID, and passes anything

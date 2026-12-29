@@ -68,10 +68,7 @@ Run "%[1]s apps health <subcommand> -h" for a subcommand's own flags.
 
 func runAppsHealthGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps health get", "print the health config as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health get <name> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps health get <name> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps health get", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -80,7 +77,7 @@ func runAppsHealthGet(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get health for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printHealthHuman(stdout, result.Health) })
+	return writeResult(stdout, stderr, of, result, func() { printHealthHuman(stdout, result.Health) })
 }
 
 // probeFlags holds "apps health set"'s probe flags as typed.
@@ -166,10 +163,7 @@ func runAppsHealthSet(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps health set", "print the resulting health config as JSON to stdout and nothing else", stderr)
 	var pf probeFlags
 	pf.register(fs)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health set <name> --probe readiness|liveness|startup (--path PATH | --exec CMD | --tcp) [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps health set <name> --probe readiness|liveness|startup (--path PATH | --exec CMD | --tcp) [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -216,17 +210,14 @@ func runAppsHealthSet(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set health for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printHealthHuman(stdout, result.Health) })
+	return writeResult(stdout, stderr, of, result, func() { printHealthHuman(stdout, result.Health) })
 }
 
 func runAppsHealthClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps health clear", "print the resulting health config as JSON to stdout and nothing else", stderr)
 	var which string
 	fs.StringVar(&which, "probe", "", "readiness, liveness or startup; omit to clear all")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health clear <name> [--probe readiness|liveness|startup] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps health clear <name> [--probe readiness|liveness|startup] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -244,7 +235,7 @@ func runAppsHealthClear(prog string, args []string, stdout, stderr io.Writer, lo
 		if err := client.ClearAppHealth(context.Background(), name); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear health for app %q: %w", name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, appHealthResource{Name: name}, func() { printHealthHuman(stdout, nil) })
+		return writeResult(stdout, stderr, of, appHealthResource{Name: name}, func() { printHealthHuman(stdout, nil) })
 	}
 	current, err := client.GetAppHealth(context.Background(), name)
 	if err != nil {
@@ -268,16 +259,13 @@ func runAppsHealthClear(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear %s for app %q: %w", which, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printHealthHuman(stdout, result.Health) })
+	return writeResult(stdout, stderr, of, result, func() { printHealthHuman(stdout, result.Health) })
 }
 
 // Reports only probes that were actually run, never a guessed result.
 func runAppsHealthDiscover(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps health discover", "print the probe attempts as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health discover <name> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps health discover <name> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps health discover", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -286,7 +274,7 @@ func runAppsHealthDiscover(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("discover health for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printHealthDiscoveryTable(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printHealthDiscoveryTable(stdout, result) })
 }
 
 // printHealthDiscoveryTable renders every attempted path and its real

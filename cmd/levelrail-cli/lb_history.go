@@ -12,10 +12,7 @@ import (
 
 func runLBCheck(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb check", "print the results as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb check <app> [flags]\n\nProbes every upstream once, right now, and records the results.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb check <app> [flags]\n\nProbes every upstream once, right now, and records the results.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "lb check", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -24,7 +21,7 @@ func runLBCheck(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("check load balancer for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, r := range res.Results {
 			verdict := "ok"
 			if !r.OK {
@@ -45,10 +42,7 @@ func runLBCheck(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 func runLBHistory(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb history", "print the history as JSON to stdout and nothing else", stderr)
 	limit := fs.Int("limit", 60, "most recent checks to show per upstream")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb history <app> [--limit N] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb history <app> [--limit N] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -58,15 +52,14 @@ func runLBHistory(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return exitUsage
 	}
 	if *limit < 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: --limit must be at least 1\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--limit must be at least 1")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	res, err := client.GetLoadBalancerHistory(context.Background(), name, *limit)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get load balancer history for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printLBHistory(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printLBHistory(stdout, res) })
 }
 
 func printLBHistory(out io.Writer, res apiclient.LoadBalancerHistory) {
@@ -91,10 +84,7 @@ func printLBHistory(out io.Writer, res apiclient.LoadBalancerHistory) {
 func runLBUpstream(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb upstream", "print the updated upstream as JSON to stdout and nothing else", stderr)
 	state := fs.String("state", "", "active, draining (no new connections) or disabled (out of the pool) (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s lb upstream <app> <id> --state active|draining|disabled [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s lb upstream <app> <id> --state active|draining|disabled [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -114,7 +104,7 @@ func runLBUpstream(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set upstream %q of app %q to %s: %w", id, name, *state, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		line := fmt.Sprintf("%s (%s): admin_state=%s state=%s", res.ID, res.Dial, res.AdminState, res.State)
 		if res.Reason != "" {
 			line += " " + strings.TrimSpace(res.Reason)

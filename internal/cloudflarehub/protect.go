@@ -95,9 +95,8 @@ type ProtectFacts struct {
 	Hostname    string
 	PublicPorts []int
 	TLS         string
-	// TunnelConnector is true when the stored cloudflared connector is enabled; Tunnels counts cached tunnels.
+	// TunnelConnector is true when the stored cloudflared connector is enabled.
 	TunnelConnector bool
-	Tunnels         int
 	DNS             []DNSFact
 	// AccessChecked is false when no Access inventory exists, so absence of an app proves nothing.
 	AccessChecked bool
@@ -293,19 +292,21 @@ func BuildProtectPlan(id string, in ProtectPlanInput, f ProtectFacts, bypass []s
 	add := func(kind, title, detail string, critical bool, before, after any) {
 		p.Steps = append(p.Steps, ProtectStep{ID: kind, Kind: kind, Title: title, Detail: detail, Critical: critical, Before: before, After: after})
 	}
-	if f.Tunnels == 0 && !f.TunnelConnector {
-		add(StepTunnel, "Create a tunnel", "Create a Cloudflare tunnel and start its connector so traffic reaches this host without an open port.", false, "none", "tunnel")
-	}
-	if !f.tunnelCNAME() {
-		add(StepDNS, "Point "+host+" at the tunnel", "Create a proxied CNAME for "+host+" in zone "+in.Zone+" that targets the tunnel.", false, "no tunnel record", "CNAME to tunnel")
-	}
+	// The sign-in exists before anything makes the hostname reachable.
 	if !f.accessApp() {
 		add(StepAccessApp, "Create an Access application", "Put "+host+" behind Cloudflare Access so nobody reaches it without signing in.", false, "no application", host)
 	}
 	add(StepAccessPolicy, "Allow your sign-ins", "Allow "+describeAccess(in.Access)+" and deny everyone else.", false, nil, in.Access)
-	add(StepServiceToken, "Create a service token", "A token named "+p.ServiceToken.Name+" lets the CLI and agents pass Access. It is shown once and stored encrypted.", false, nil, p.ServiceToken.Name)
+	add(StepServiceToken, "Create a service token", "A token named "+p.ServiceToken.Name+" lets the CLI and agents pass Access. Its secret is shown only once, so copy it then.", false, nil, p.ServiceToken.Name)
 	if len(p.BypassPaths) > 0 {
 		add(StepBypass, "Keep machine paths reachable", "Skip the sign-in for "+strings.Join(p.BypassPaths, ", ")+" so health checks and webhooks keep working. Each has its own token or signature check.", false, nil, p.BypassPaths)
+	}
+	// Other tunnels on the account do not serve this host, so they never count.
+	if !f.TunnelConnector && !f.tunnelCNAME() {
+		add(StepTunnel, "Create a tunnel", "Create a Cloudflare tunnel and start its connector so traffic reaches this host without an open port.", false, "none", "tunnel")
+	}
+	if !f.tunnelCNAME() {
+		add(StepDNS, "Point "+host+" at the tunnel", "Create a proxied CNAME for "+host+" in zone "+in.Zone+" that targets the tunnel.", false, "no tunnel record", "CNAME to tunnel")
 	}
 	add(StepVerify, "Check through "+host, "Request "+host+" through Cloudflare and confirm it answers behind Access before anything is closed.", false, nil, nil)
 	if len(f.PublicPorts) > 0 {

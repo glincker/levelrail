@@ -217,7 +217,7 @@ func (db *DB) RecordGateEvent(ctx context.Context, e DeployGateEvent) error {
 const gateEventColumns = "id, deploy_attempt_id, service_name, phase, status, reason, message, container, container_id, at"
 
 func (db *DB) queryGateEvents(ctx context.Context, what, where string, args ...any) ([]DeployGateEvent, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+gateEventColumns+` FROM deploy_gate_events WHERE `+where, args...)
+	rows, err := db.reader().QueryContext(ctx, `SELECT `+gateEventColumns+` FROM deploy_gate_events WHERE `+where, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: %s: %w", what, err)
 	}

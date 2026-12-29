@@ -41,10 +41,7 @@ func runEmailTest(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "email test", "print the result as JSON to stdout and nothing else", stderr)
 	var to string
 	fs.StringVar(&to, "to", "", "recipient address (default: the signed-in user's own address)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s email test [--to ADDRESS]\n\nSends one real email through the same path alerts and password resets use.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s email test [--to ADDRESS]\n\nSends one real email through the same path alerts and password resets use.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -61,7 +58,7 @@ func runEmailTest(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		}
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("send test email: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "sent to %s via %s (attempts: %d)\n", res.To, res.Provider, res.Attempts)
 		if res.MessageID != "" {
 			_, _ = fmt.Fprintf(stdout, "provider message id: %s\n", res.MessageID)
@@ -73,10 +70,7 @@ func runEmailCheckDomain(prog string, args []string, stdout, stderr io.Writer, l
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "email check-domain", "print the checks as JSON to stdout and nothing else", stderr)
 	var domain string
 	fs.StringVar(&domain, "domain", "", "domain to check (default: the from address's domain)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s email check-domain [--domain DOMAIN]\n\nLooks up SPF, DKIM and DMARC through the control plane's own resolver.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s email check-domain [--domain DOMAIN]\n\nLooks up SPF, DKIM and DMARC through the control plane's own resolver.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -87,7 +81,7 @@ func runEmailCheckDomain(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("check email domain: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "domain: %s (provider: %s)\n", res.Domain, res.Provider)
 		for _, r := range res.Records {
 			_, _ = fmt.Fprintf(stdout, "%-5s %-5s %s\n", strings.ToUpper(r.Type), r.Status, r.Message)
@@ -106,10 +100,7 @@ func runEmailLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&q.Kind, "kind", "", "only deliveries of this kind")
 	fs.StringVar(&q.Query, "q", "", "search recipient, message id or error text")
 	fs.IntVar(&q.Limit, "limit", 50, "how many deliveries to list (max 200)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s email log [--status failed] [--provider P] [--kind K] [--q TEXT] [--limit N]\n\nLists recent email deliveries, newest first.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s email log [--status failed] [--provider P] [--kind K] [--q TEXT] [--limit N]\n\nLists recent email deliveries, newest first.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -120,7 +111,7 @@ func runEmailLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list email deliveries: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res.Deliveries, func() {
+	return writeResult(stdout, stderr, of, res.Deliveries, func() {
 		if len(res.Deliveries) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no deliveries")
 			return
@@ -144,10 +135,7 @@ func runEmailLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 func runEmailLogGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	const label = "email log get"
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the delivery as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <delivery-id> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <delivery-id> [flags]\n\nFlags:\n", prog, label))
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "delivery id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -156,7 +144,7 @@ func runEmailLogGet(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get email delivery %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, d, func() {
+	return writeResult(stdout, stderr, of, d, func() {
 		_, _ = fmt.Fprintf(stdout, "id:        %s\ntime:      %s\nstatus:    %s\nprovider:  %s\nto:        %s\nkind:      %s\nattempts:  %d\n",
 			safeTerminalText(d.ID), d.CreatedAt.Local().Format("2006-01-02 15:04:05"), safeTerminalText(d.Status), safeTerminalText(d.Provider), safeTerminalText(d.To), safeTerminalText(d.Kind), d.Attempts)
 		if d.MessageID != "" {

@@ -4,7 +4,8 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { domainCutoverKeys } from './domainCutover'
 
 export type WwwMode = 'both' | 'apex_only' | 'www_only'
@@ -94,19 +95,15 @@ export function domainWwwPlanQueryOptions(
 ) {
   return queryOptions({
     queryKey: domainWwwKeys.plan(app, domain, choice),
-    queryFn: async (): Promise<WwwPlan> => {
+    queryFn: async ({ signal }): Promise<WwwPlan> => {
       const qs = new URLSearchParams({
         mode: choice.mode,
         canonical: choice.canonical,
       })
-      const res = await fetch(`${base(app, domain)}/plan?${qs.toString()}`)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `www plan failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as WwwPlan
+      return apiRequest<WwwPlan>(`${base(app, domain)}/plan?${qs.toString()}`, {
+        fallbackMessage: 'www plan failed',
+        signal,
+      })
     },
     retry: false,
   })
@@ -124,18 +121,11 @@ export function useApplyDomainWww(app: string, domain: string) {
   const queryClient = useQueryClient()
   return useMutation<WwwApplyResult, ApiError, WwwApplyInput>({
     mutationFn: async (input) => {
-      const res = await fetch(`${base(app, domain)}/apply`, {
+      return apiRequest<WwwApplyResult>(`${base(app, domain)}/apply`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...input, confirm: true }),
+        body: { ...input, confirm: true },
+        fallbackMessage: 'www apply failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `www apply failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as WwwApplyResult
     },
     onSettled: () => {
       void queryClient.invalidateQueries({

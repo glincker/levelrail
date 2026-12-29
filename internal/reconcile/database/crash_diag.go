@@ -2,6 +2,7 @@ package database
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -100,6 +101,54 @@ func (c *Controller) crashLoopResult(ctx context.Context, target string) (reconc
 		err = fmt.Errorf("%w. Last output: %s", err, line)
 	}
 	return notReady(dbprovision.ReasonCrashLoop, err), true
+}
+
+// unstableResult withholds Ready from a container the daemon restarted moments ago, for passes with no port probe.
+func (c *Controller) unstableResult(ctx context.Context, target string) (reconcile.Result, bool) {
+	insp, ok := c.runtime.(docker.ExitStateInspector)
+	if !ok {
+		return reconcile.Result{}, false
+	}
+	st, err := insp.InspectExitState(ctx, target)
+	if err != nil || st == nil {
+		return reconcile.Result{}, false
+	}
+	now, window := c.clock(), c.crashLoopWindow()
+	recent := c.shared.restartsWithin(c.dbName, st.RestartCount, now, window)
+	if st.RestartCount == 0 || st.StartedAt.IsZero() || now.Sub(st.StartedAt) >= window {
+		return reconcile.Result{}, false
+	}
+	res := notReady("Starting", errors.New("the database container just restarted and has not stayed up yet"))
+	if recent >= c.crashLoopThreshold() {
+		msg := fmt.Errorf("the database container restarted %d times within %s", recent, window)
+		if line := c.crashOutput(ctx, target); line != "" {
+			msg = fmt.Errorf("%w. Last output: %s", msg, line)
+		}
+		res = notReady(dbprovision.ReasonCrashLoop, msg)
+	}
+	res.RequeueAfter = durationFromEnv(EnvReadyProbeInterval, defaultReadyProbe)
+	return res, true
+}
+
+type restartSample struct {
+	at    time.Time
+	total int
+}
+
+// restartsWithin returns how many of the daemon's total restarts were seen inside the window, at least one.
+func (s *SharedState) restartsWithin(name string, total int, now time.Time, window time.Duration) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	kept := s.restarts[name][:0]
+	for _, r := range s.restarts[name] {
+		// A lower total means a new container, so older counts no longer compare.
+		if now.Sub(r.at) < window && r.total <= total {
+			kept = append(kept, r)
+		}
+	}
+	kept = append(kept, restartSample{at: now, total: total})
+	s.restarts[name] = kept
+	return max(1, total-kept[0].total)
 }
 
 // EnvCrashLoopWindow is how long quick crashes are counted, in seconds.

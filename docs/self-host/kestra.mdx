@@ -1,22 +1,22 @@
 ---
 title: "Self-host Kestra with Docker"
 sidebarTitle: "Kestra"
-description: "An event driven workflow orchestrator where flows are defined in YAML."
+description: "A workflow orchestrator with flows written in YAML, schedules, triggers and a web editor, backed by Postgres. The Docker socket is not mounted, so tasks that start their own containers do not work here."
 "og:url": "https://docs.levelrail.com/self-host/kestra"
 ---
 
-An event driven workflow orchestrator where flows are defined in YAML.
+A workflow orchestrator with flows written in YAML, schedules, triggers and a web editor, backed by Postgres. The Docker socket is not mounted, so tasks that start their own containers do not work here.
 
 This page describes the Levelrail template for Kestra (Automation). It deploys the services below as one Docker Compose app on your own server. Project site: https://kestra.io/docs.
 
-Recommended memory: about 1536 MiB.
+Recommended memory: about 4096 MiB.
 
 ## Services, ports and volumes
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `db` | `postgres:16-alpine` | none | `db_data -&#62; /var/lib/postgresql/data` |
-| `kestra` | `kestra/kestra:v2.0.10` | 8080 | `kestra_data -&#62; /app/storage` |
+| `db` | `postgres:16-alpine` | none | `pgdata -&#62; /var/lib/postgresql/data` |
+| `kestra` | `kestra/kestra:v1.3.53` | 8080 | `data -&#62; /app/storage` |
 
 ## Environment variables
 
@@ -25,6 +25,8 @@ Recommended memory: about 1536 MiB.
 | `db` | `POSTGRES_DB` | Preset in the template |
 | `db` | `POSTGRES_PASSWORD` | Generated at deploy |
 | `db` | `POSTGRES_USER` | Preset in the template |
+| `kestra` | `ADMIN_EMAIL` | Preset in the template |
+| `kestra` | `ADMIN_PASSWORD` | Generated at deploy |
 | `kestra` | `KESTRA_CONFIGURATION` | Generated at deploy |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
@@ -35,8 +37,8 @@ Level: **Standard**.
 
 What this template needs:
 
-- Passwords and keys are generated at deploy time (`db`, `kestra`): KESTRA_CONFIGURATION, POSTGRES_PASSWORD.
-- Stores data in named volumes (`db`, `kestra`): db_data, kestra_data.
+- Passwords and keys are generated at deploy time (`db`, `kestra`): ADMIN_PASSWORD, KESTRA_CONFIGURATION, POSTGRES_PASSWORD.
+- Stores data in named volumes (`db`, `kestra`): data, pgdata.
 
 What Levelrail adds around it:
 

@@ -75,10 +75,7 @@ func runModelsEndpointAdd(prog string, args []string, stdout, stderr io.Writer, 
 	fs.StringVar(&ext.FallbackModel, "fallback", "", "another model to use when this endpoint is down or over its latency budget (default: off)")
 	fs.StringVar(&ext.FallbackModelRef, "fallback-model-id", "", "model id to send to the fallback (default: the fallback model's own id)")
 	fs.DurationVar(&budget, "latency-budget", 0, "with --fallback: time to first byte before falling back, for example 3s (default: no budget)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models endpoint add --name N --url URL [--api ollama] [--credential-from-env VAR] [--domain HOST] [--fallback MODEL] [--fallback-model-id ID] [--latency-budget 3s]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models endpoint add --name N --url URL [--api ollama] [--credential-from-env VAR] [--domain HOST] [--fallback MODEL] [--fallback-model-id ID] [--latency-budget 3s]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -97,7 +94,7 @@ func runModelsEndpointAdd(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("register endpoint %q: %w", req.Name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "endpoint %q registered\n", created.Name)
 		printEndpointHealth(stdout, created.External)
 		if created.EndpointURL != "" {
@@ -127,10 +124,7 @@ func runModelsEndpointTest(prog string, args []string, stdout, stderr io.Writer,
 	fs.StringVar(&rawURL, "url", "", "probe this base URL before registering it (instead of a registered name)")
 	fs.StringVar(&apiType, "api", "openai", "with --url: openai or ollama")
 	fs.StringVar(&credEnv, "credential-from-env", "", "with --url: environment variable holding the API key")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models endpoint test <name>\n  %s models endpoint test --url URL [--api ollama] [--credential-from-env VAR]\n\nCalls the server's list-models route and reports health, latency and the models found.\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models endpoint test <name>\n  %s models endpoint test --url URL [--api ollama] [--credential-from-env VAR]\n\nCalls the server's list-models route and reports health, latency and the models found.\n\nFlags:\n", prog, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -154,7 +148,7 @@ func runModelsEndpointTest(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test endpoint: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "state:   %s (%d ms)\n", res.State, res.LatencyMS)
 		if d := res.Diagnosis; d != nil {
 			_, _ = fmt.Fprintf(stdout, "problem: %s (%s)\n", d.Message, d.Code)
@@ -173,10 +167,7 @@ func runModelsEndpointRouting(prog string, args []string, stdout, stderr io.Writ
 	fs.StringVar(&fallback, "fallback", "", "model to use when the endpoint is down or over its latency budget")
 	fs.StringVar(&ref, "fallback-model-id", "", "model id to send to the fallback (default: the fallback model's own id)")
 	fs.DurationVar(&budget, "latency-budget", 0, "time to first byte before falling back, for example 3s")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models endpoint routing <name> --fallback MODEL [--fallback-model-id ID] [--latency-budget 3s]\n  %s models endpoint routing <name> --off\n\nThe policy is off until you set it.\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models endpoint routing <name> --fallback MODEL [--fallback-model-id ID] [--latency-budget 3s]\n  %s models endpoint routing <name> --off\n\nThe policy is off until you set it.\n\nFlags:\n", prog, prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models endpoint routing", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -190,7 +181,7 @@ func runModelsEndpointRouting(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set routing of endpoint %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	return writeResult(stdout, stderr, of, out, func() {
 		if fallback == "" {
 			_, _ = fmt.Fprintf(stdout, "endpoint %q has no fallback\n", name)
 			return
@@ -204,10 +195,7 @@ func runModelsEndpointCredential(prog string, args []string, stdout, stderr io.W
 	var credEnv string
 	clearCred := fs.Bool("clear", false, "remove the stored credential")
 	fs.StringVar(&credEnv, "from-env", "", "environment variable holding the new API key")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models endpoint credential <name> --from-env VAR\n  %s models endpoint credential <name> --clear\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models endpoint credential <name> --from-env VAR\n  %s models endpoint credential <name> --clear\n\nFlags:\n", prog, prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models endpoint credential", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -223,7 +211,7 @@ func runModelsEndpointCredential(prog string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set credential of endpoint %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	return writeResult(stdout, stderr, of, out, func() {
 		_, _ = fmt.Fprintf(stdout, "endpoint %q credential updated\n", name)
 		printEndpointHealth(stdout, out.External)
 	})

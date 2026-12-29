@@ -7,6 +7,7 @@
 
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type DomainCheckStatus =
   | 'connected'
@@ -136,12 +137,15 @@ export async function fetchDomainCheck(
   domain: string,
   // Only a button press skips the server's cached answer: a page load never does.
   refresh = false,
+  signal?: AbortSignal,
 ): Promise<DomainCheckResult> {
   // A row with no app uses the app independent read, never an empty segment.
   const url = appName
     ? `/api/v1/apps/${encodeURIComponent(appName)}/domains/${encodeURIComponent(domain)}/check`
     : `/api/v1/domains/${encodeURIComponent(domain)}/dns-check`
-  const res = await fetch(refresh ? `${url}?refresh=true` : url)
+  const res = await fetch(refresh ? `${url}?refresh=true` : url, {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -176,7 +180,8 @@ export function pollIntervalMs(updateCount: number): number {
 export function domainCheckQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainCheckKeys.detail(appName, domain),
-    queryFn: () => fetchDomainCheck(appName, domain),
+    queryFn: ({ signal }) =>
+      fetchDomainCheck(appName, domain, undefined, signal),
     enabled: domain.length > 0,
   })
 }
@@ -190,7 +195,7 @@ export async function recheckDomain(
 ): Promise<void> {
   await client.prefetchQuery({
     queryKey: domainCheckKeys.detail(appName, domain),
-    queryFn: () => fetchDomainCheck(appName, domain, true),
+    queryFn: ({ signal }) => fetchDomainCheck(appName, domain, true, signal),
     staleTime: 0,
   })
 }

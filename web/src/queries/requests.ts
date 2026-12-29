@@ -6,6 +6,7 @@ import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import type { RequestSeries } from '../types/requests'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const requestKeys = {
   series: (
@@ -40,6 +41,7 @@ export interface RequestRangeParams {
 export async function fetchRequestSeries(
   appName: string,
   range: RequestRangeParams,
+  signal?: AbortSignal,
 ): Promise<RequestSeries> {
   const params = new URLSearchParams({
     from: range.from.toISOString(),
@@ -56,6 +58,7 @@ export async function fetchRequestSeries(
   }
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/requests?${params.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -82,7 +85,7 @@ export function requestSeriesQueryOptions(
       range.maxPoints,
       range.compare,
     ),
-    queryFn: () => fetchRequestSeries(appName, range),
+    queryFn: ({ signal }) => fetchRequestSeries(appName, range, signal),
     placeholderData: range.live ? keepPreviousData : undefined,
   })
 }

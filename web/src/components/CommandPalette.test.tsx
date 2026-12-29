@@ -452,6 +452,25 @@ describe('CommandPalette', () => {
     ).toHaveTextContent(/Locked beta feature/)
   })
 
+  it.each([
+    ['releases', 'Releases'],
+    ['calendar', 'Deploy calendar'],
+    ['open ports', 'Open ports'],
+    ['firewall rules', 'Firewall rules'],
+    ['firewall traffic', 'Firewall traffic'],
+    ['firewall audit', 'Firewall audit'],
+    ['redirects', 'CDN redirects'],
+    ['cache', 'CDN caches'],
+    ['cdn routing', 'CDN routing'],
+  ])('offers a page for %s', async (query, label) => {
+    const user = userEvent.setup()
+    renderPalette()
+    await user.type(screen.getByRole('combobox'), query)
+    expect(
+      await screen.findByRole('option', { name: new RegExp(label) }),
+    ).toBeInTheDocument()
+  })
+
   it('searches the server once, debounced, and shows grouped hits', async () => {
     searchHits = [
       hit({ kind: 'app', title: 'api', ref: 'app:api' }),

@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -162,8 +161,7 @@ func (rt *Router) handlePutFunctionWebhook(w http.ResponseWriter, r *http.Reques
 	}
 	var req functionWebhookRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPolicyBody)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, maxPolicyBody) {
 			return
 		}
 	}
@@ -271,9 +269,8 @@ func (rt *Router) handleEnqueueFunctionInvocation(w http.ResponseWriter, r *http
 	if !ok {
 		return
 	}
-	var req enqueueFunctionRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.functionCfg.MaxBodyBytes+maxPolicyBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[enqueueFunctionRequest](w, r, rt.functionCfg.MaxBodyBytes+maxPolicyBody)
+	if !ok {
 		return
 	}
 	method := strings.ToUpper(req.Method)
@@ -445,9 +442,22 @@ func (rt *Router) invocationForCaller(w http.ResponseWriter, r *http.Request) (s
 	return inv, true
 }
 
+// invocationForDeployer also needs deploy on the function itself, not only the route's global ability.
+func (rt *Router) invocationForDeployer(w http.ResponseWriter, r *http.Request) (store.FunctionInvocation, bool) {
+	inv, ok := rt.invocationForCaller(w, r)
+	if !ok {
+		return inv, false
+	}
+	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusNotFound, "invocation not found"), appRef(inv.Function)) ||
+		!rt.authorizeAgentTargets(w, r, refKindApp, AbilityDeploy, inv.Function) {
+		return inv, false
+	}
+	return inv, true
+}
+
 // handleRetryFunctionInvocation handles POST /api/v1/function-invocations/{id}/retry for a dead-lettered call.
 func (rt *Router) handleRetryFunctionInvocation(w http.ResponseWriter, r *http.Request) {
-	inv, ok := rt.invocationForCaller(w, r)
+	inv, ok := rt.invocationForDeployer(w, r)
 	if !ok {
 		return
 	}
@@ -467,7 +477,7 @@ func (rt *Router) handleRetryFunctionInvocation(w http.ResponseWriter, r *http.R
 
 // handleDeleteFunctionInvocation handles DELETE /api/v1/function-invocations/{id}: discard a dead letter.
 func (rt *Router) handleDeleteFunctionInvocation(w http.ResponseWriter, r *http.Request) {
-	inv, ok := rt.invocationForCaller(w, r)
+	inv, ok := rt.invocationForDeployer(w, r)
 	if !ok {
 		return
 	}

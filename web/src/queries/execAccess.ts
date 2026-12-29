@@ -12,7 +12,8 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface ExecAccessSetting {
   enabled: boolean
@@ -23,26 +24,20 @@ export const execAccessKeys = {
     [...appKeys.detail(appName), 'exec-access'] as const,
 }
 
-async function fetchExecAccess(appName: string): Promise<ExecAccessSetting> {
-  const res = await fetch(
+async function fetchExecAccess(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<ExecAccessSetting> {
+  return apiRequest<ExecAccessSetting>(
     `/api/v1/apps/${encodeURIComponent(appName)}/exec-access`,
+    { fallbackMessage: 'fetch exec access setting failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch exec access setting failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ExecAccessSetting
 }
 
 export function execAccessQueryOptions(appName: string) {
   return queryOptions({
     queryKey: execAccessKeys.detail(appName),
-    queryFn: () => fetchExecAccess(appName),
+    queryFn: ({ signal }) => fetchExecAccess(appName, signal),
   })
 }
 
@@ -54,24 +49,14 @@ async function putExecAccess(
   appName: string,
   enabled: boolean,
 ): Promise<ExecAccessSetting> {
-  const res = await fetch(
+  return apiRequest<ExecAccessSetting>(
     `/api/v1/apps/${encodeURIComponent(appName)}/exec-access`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ enabled }),
+      body: { enabled },
+      fallbackMessage: 'set exec access setting failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set exec access setting failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ExecAccessSetting
 }
 
 export function useSetExecAccess(appName: string) {

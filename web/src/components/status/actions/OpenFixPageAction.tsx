@@ -11,13 +11,17 @@ const LABEL_KEY: Record<string, string> = {
   offline_drive_stale: 'drive',
   lan_address_moved: 'address',
   disk_unused_space: 'disk',
+  wal_ship_failing: 'drive',
+  forge_status_failing: 'repo',
+  autoscale_stuck: 'scale',
 }
 
 // These need a human judgment, so the button goes to the page where it is made.
 export function OpenFixPageAction({ feed }: FixActionProps) {
   const { t } = useTranslation('wireActions')
   const router = useRouter()
-  const key = LABEL_KEY[feed.kind]
+  // A reboot of this server is scheduled on the security page, not its own.
+  const key = feed.link === '/security' ? 'security' : LABEL_KEY[feed.kind]
   if (!key || !feed.link) return null
   return (
     <Button

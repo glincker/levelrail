@@ -9,7 +9,12 @@
   "risk": {
     "safe": "Seguro",
     "restarts": "Reinicia um serviço",
-    "exposes": "Abre acesso"
+    "exposes": "Abre acesso",
+    "deletes": "Exclui dados"
+  },
+  "confirmDelete": {
+    "title": "Excluir dados sem uso?",
+    "body": "Isso pode remover contêineres parados que nenhum app gerencia, volumes anônimos e dados órfãos do Docker. Não é possível desfazer."
   },
   "kind": {
     "auto": "Um clique",

@@ -75,6 +75,7 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
         path: readiness.path,
         https: readiness.https,
         host: readiness.host,
+        headers: readiness.headers,
         tlsSkipVerify: readiness.tlsSkipVerify,
         followRedirects: readiness.followRedirects,
         expectedStatus: readiness.expectedStatus,
@@ -91,7 +92,7 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
     const submitted = getValues()
     updateApp.mutate(
       {
-        ...app,
+        name: app.name,
         health: {
           ...app.health,
           readiness: toProbe(values.readiness, app.health?.readiness),

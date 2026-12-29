@@ -101,12 +101,17 @@ func (rt *Router) handleDeploymentsStream(w http.ResponseWriter, r *http.Request
 			_, _ = fmt.Fprint(w, ": ping\n\n")
 			flusher.Flush()
 		case ev := <-events:
-			canRead, _, verr := rt.callerAppVisibility(r)
-			if verr != nil {
+			d, found := rt.fetchDeployment(r.Context(), ds, ev.AttemptID, ev.Kind == deploylog.StateFinished)
+			if !found {
 				continue
 			}
-			d, found := rt.fetchDeployment(r.Context(), ds, ev.AttemptID, ev.Kind == deploylog.StateFinished)
-			if !found || !rt.canReadDeploymentApp(r.Context(), canRead, d.Attempt.ServiceName) {
+			// Resolved after the row is read, so the app's current owner decides.
+			canRead, _, verr := rt.callerAppVisibility(freshCaller(r))
+			if verr != nil {
+				rt.logger.Warn("api: deployment stream: resolve caller failed, closing the stream", slog.String("error", verr.Error()))
+				return
+			}
+			if !rt.canReadDeploymentApp(r.Context(), canRead, d.Attempt.ServiceName) {
 				continue
 			}
 			out := deploymentEvent{Type: deploymentEventType(ev.Kind), Deployment: rt.toDeploymentResource(d)}

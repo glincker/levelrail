@@ -44,7 +44,14 @@
       "swapNeedsMemory": "Swap setzt auch ein Speicherlimit voraus",
       "swapWhole": "Swap muss eine ganze Zahl in MiB sein",
       "swapBelowMemory": "Swap zählt Speicher und Swap zusammen und muss daher mindestens dem Speicherlimit entsprechen",
-      "cpuList": "Gib eine CPU-Liste oder einen Bereich ein, z. B. \"0-3\" oder \"0,2\""
+      "cpuList": "Gib eine CPU-Liste oder einen Bereich ein, z. B. \"0-3\" oder \"0,2\"",
+      "readOnlyRoot": "Schreibgeschütztes Root",
+      "readOnlyRootHint": "Die App kann dann nur in Volumes und temporäre Mounts schreiben. Eine Änderung erstellt den Container neu.",
+      "readOnlyRootMode": {
+        "inherit": "Servervorgabe",
+        "on": "Ein",
+        "off": "Aus"
+      }
     },
     "gpu": {
       "label": "Grafikkarte",

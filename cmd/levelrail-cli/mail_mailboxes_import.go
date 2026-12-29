@@ -718,8 +718,7 @@ func runMailMailboxesImport(prog string, args []string, stdin io.Reader, stdout,
 		return code
 	}
 	if o.file == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: mail mailboxes import: needs --file\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "mail mailboxes import: needs --file")
 	}
 	if o.file == "-" && !o.yes && !o.dry {
 		return c.fail(newValidationError("reading the list from stdin leaves no way to ask: pass --yes or --dry-run"))

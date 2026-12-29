@@ -151,6 +151,7 @@ func (s *DokploySource) Discover(ctx context.Context) (*Discovery, error) {
 			s.collect(ctx, d, p.Name, res)
 		}
 	}
+	s.collectSchedules(ctx, d)
 	s.collectDestinations(ctx, d)
 	s.collectNotifications(ctx, d)
 	return d, nil
@@ -314,7 +315,9 @@ func healthPathFromTest(test []string) string {
 // parseEnvBlob parses "KEY=VALUE" lines, skipping blanks and comments.
 func parseEnvBlob(blob string) []Env {
 	var out []Env
-	for _, line := range strings.Split(blob, "\n") {
+	lines := strings.Split(blob, "\n")
+	for i := 0; i < len(lines); i++ {
+		line := lines[i]
 		line = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "export "))
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
@@ -324,11 +327,48 @@ func parseEnvBlob(blob string) []Env {
 		if !ok || k == "" {
 			continue
 		}
-		v = strings.TrimSpace(v)
-		if len(v) >= 2 && (v[0] == '"' && v[len(v)-1] == '"' || v[0] == '\'' && v[len(v)-1] == '\'') {
+		v = strings.TrimSpace(stripCommentOnly(v))
+		if quoted, used, ok := quotedEnvValue(v, lines[i+1:]); ok {
+			v = quoted
+			i += used
+		} else if len(v) >= 2 && (v[0] == '"' && v[len(v)-1] == '"' || v[0] == '\'' && v[len(v)-1] == '\'') {
 			v = v[1 : len(v)-1]
 		}
 		out = append(out, Env{Key: k, Value: v, Secret: LooksSecret(k) || ValueLooksSecret(v)})
 	}
 	return out
+}
+
+// quotedEnvValue reads a quoted value that may run over several lines, such as
+// a PEM key. It reports how many following lines it used, and false when the
+// quote is not closed at the end of a line.
+func quotedEnvValue(v string, rest []string) (string, int, bool) {
+	if v == "" || (v[0] != '"' && v[0] != '\'') {
+		return "", 0, false
+	}
+	quote, body := v[0], v[1:]
+	for used := 0; ; used++ {
+		for j := 0; j < len(body); j++ {
+			if body[j] != quote || (j > 0 && body[j-1] == '\\') {
+				continue
+			}
+			tail := strings.TrimSpace(body[j+1:])
+			if tail != "" && !strings.HasPrefix(tail, "#") {
+				return "", 0, false
+			}
+			return body[:j], used, true
+		}
+		if used >= len(rest) {
+			return "", 0, false
+		}
+		body += "\n" + strings.TrimRight(rest[used], "\r")
+	}
+}
+
+// stripCommentOnly mirrors envrules.StripCommentOnly, which would pull the whole rules package in here.
+func stripCommentOnly(raw string) string {
+	if raw != "" && (raw[0] == ' ' || raw[0] == '\t') && strings.HasPrefix(strings.TrimSpace(raw), "#") {
+		return ""
+	}
+	return raw
 }

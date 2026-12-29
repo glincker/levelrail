@@ -59,6 +59,10 @@ func (rt *Router) repointStatic(ctx context.Context, target store.DeployAttempt,
 	if target.Status != store.DeployAttemptStatusSucceeded || target.ImageDigest == "" {
 		return http.StatusConflict, "only a succeeded static deploy with a recorded content digest can be rolled back to", ""
 	}
+	// Published files and the site row are written outside the guarded store writes, so check here.
+	if err := store.SpendWriteGuard(ctx); err != nil {
+		return http.StatusConflict, err.Error(), ""
+	}
 	rel := target.ServiceName
 	if target.CommitSHA != "" && filepath.IsLocal(target.CommitSHA) {
 		rel = filepath.Join(target.ServiceName, target.CommitSHA)

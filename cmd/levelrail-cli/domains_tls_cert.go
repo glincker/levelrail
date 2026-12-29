@@ -71,10 +71,7 @@ func runDomainsTLSCertRenew(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&reason, "reason", "", "why you are forcing the renewal (logged, max 200 characters)")
 	fs.BoolVar(&wait, "wait", false, "wait for the new certificate and print the CA error if it fails")
 	fs.DurationVar(&timeout, "timeout", certDefaultWait, "how long --wait waits")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains tls-cert renew <app> <domain> [--reason TEXT] [--wait] [flags]\n\nForces re-issuance of <domain>'s automatically-managed certificate (ACME\nor internal) by clearing its stored state and nudging the reconcile loop.\n--wait shows the CA's error when the new attempt fails. Fails with a conflict if <domain> currently has an operator-uploaded\ncertificate (\"%[1]s domains tls-cert clear\" it first).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains tls-cert renew <app> <domain> [--reason TEXT] [--wait] [flags]\n\nForces re-issuance of <domain>'s automatically-managed certificate (ACME\nor internal) by clearing its stored state and nudging the reconcile loop.\n--wait shows the CA's error when the new attempt fails. Fails with a conflict if <domain> currently has an operator-uploaded\ncertificate (\"%[1]s domains tls-cert clear\" it first).\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -103,7 +100,7 @@ func runDomainsTLSCertRenew(prog string, args []string, stdout, stderr io.Writer
 		out.Certificate = &st
 	}
 
-	code := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	code := writeResult(stdout, stderr, of, out, func() {
 		_, _ = fmt.Fprintf(stdout, "certificate renewal requested for domain %q (had a stored certificate: %t)\n", result.Domain, result.HadStoredCertificate)
 		if result.DroppedFallback {
 			_, _ = fmt.Fprintln(stdout, "dropped the untrusted local-issuer fallback certificate; a public certificate is requested now")
@@ -141,10 +138,7 @@ func printRenewOutcome(out io.Writer, st apiclient.DomainCertStatus) {
 
 func runDomainsTLSCertGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains tls-cert get", domainsTLSCertJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains tls-cert get <app> <domain> [flags]\n\nShows a domain's currently uploaded BYO certificate state (never the certificate or key material itself).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains tls-cert get <app> <domain> [flags]\n\nShows a domain's currently uploaded BYO certificate state (never the certificate or key material itself).\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -164,7 +158,7 @@ func runDomainsTLSCertGet(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get tls cert for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, cert, func() { printDomainTLSCertHuman(stdout, cert) })
+	return writeResult(stdout, stderr, of, cert, func() { printDomainTLSCertHuman(stdout, cert) })
 }
 
 func runDomainsTLSCertSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -172,10 +166,7 @@ func runDomainsTLSCertSet(prog string, args []string, stdout, stderr io.Writer, 
 	var certFileFlag, keyFileFlag string
 	fs.StringVar(&certFileFlag, "cert-file", "", "path to the certificate PEM file (required)")
 	fs.StringVar(&keyFileFlag, "key-file", "", "path to the private key PEM file (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains tls-cert set <app> <domain> --cert-file FILE --key-file FILE [flags]\n\nUploads a certificate/key pair for <domain>, read from local PEM files.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains tls-cert set <app> <domain> --cert-file FILE --key-file FILE [flags]\n\nUploads a certificate/key pair for <domain>, read from local PEM files.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -212,15 +203,12 @@ func runDomainsTLSCertSet(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set tls cert for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, cert, func() { printDomainTLSCertHuman(stdout, cert) })
+	return writeResult(stdout, stderr, of, cert, func() { printDomainTLSCertHuman(stdout, cert) })
 }
 
 func runDomainsTLSCertClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains tls-cert clear", domainsTLSCertJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains tls-cert clear <app> <domain> [flags]\n\nRemoves <domain>'s BYO certificate, reverting it to automatic ACME/internal issuance.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains tls-cert clear <app> <domain> [flags]\n\nRemoves <domain>'s BYO certificate, reverting it to automatic ACME/internal issuance.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -240,7 +228,7 @@ func runDomainsTLSCertClear(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear tls cert for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, cert, func() {
+	return writeResult(stdout, stderr, of, cert, func() {
 		_, _ = fmt.Fprintf(stdout, "tls certificate removed for domain %q, reverting to automatic issuance\n", domain)
 	})
 }

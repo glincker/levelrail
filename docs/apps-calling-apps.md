@@ -29,8 +29,9 @@ Only the variable name, host and port are shown. User, password, path and query
 are never returned. Secret variables, and variables marked sensitive by you or by
 their name, are not read. They show as "not checked".
 
-`--check` connects from the calling container. It needs the same right as exec,
-and exec must be enabled for the app. An image without `nc` or `bash` shows
+Listing needs read access. `--check` connects from the calling container, so it
+needs more: root, the same right as exec. A paired device or a normal token gets
+`403`; leave out `--check`, or use a root token. Exec must be enabled for the app. An image without `nc` or `bash` shows
 "not checked". One check has a time limit for all addresses together (setting
 `network.address_check_budget`), and those not reached show "not checked" too.
 Only findings a check has confirmed appear in the attention list,

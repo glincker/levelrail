@@ -29,11 +29,7 @@ func runBackupTargetsGet(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get backup target %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, target, func() { printBackupTargetHuman(stdout, target) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, target, func() { printBackupTargetHuman(stdout, target) })
 }
 
 func printBackupTargetHuman(out io.Writer, t backupTargetResource) {

@@ -255,17 +255,18 @@ func (p *parsedCredentialsFile) setKeyValueLine(section, line string) {
 
 	p.ensureSection(section)
 	creds := p.sections[section]
+	// The server chose its identity values and they are printed, also those saved before they were checked.
 	switch key {
 	case EnvAPIURL:
 		creds.APIURL = value
 	case EnvAPIToken:
 		creds.Token = value
 	case keyInstanceID:
-		creds.InstanceID = value
+		creds.InstanceID = printable(value)
 	case keyFingerprint:
-		creds.Fingerprint = value
+		creds.Fingerprint = printable(value)
 	case keyServerName:
-		creds.ServerName = value
+		creds.ServerName = printable(value)
 	case keyTrustedDev:
 		creds.TrustedDevice = value
 	case keyTokenExpiry:

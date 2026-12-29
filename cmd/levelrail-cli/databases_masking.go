@@ -129,7 +129,7 @@ func runDatabasesMaskingVerb(prog, verb string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", cmd, rest[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Supported {
 			_, _ = fmt.Fprintf(stdout, "masking is not available for %s databases\n", res.Engine)
 			return
@@ -138,9 +138,5 @@ func runDatabasesMaskingVerb(prog, verb string, args []string, stdout, stderr io
 		for _, r := range res.Rules {
 			_, _ = fmt.Fprintf(stdout, "  %s.%s.%s  %s\n", r.Schema, r.Table, r.Column, r.Transform)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

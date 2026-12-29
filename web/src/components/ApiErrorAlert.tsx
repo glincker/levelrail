@@ -11,11 +11,12 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ApiError, isDemoFinalError } from '../lib/apiError'
 import { errorReport } from '../lib/errorReport'
 import { useErrorText } from '../lib/errorText'
 import { RUNNABLE_FIX_IDS } from '../lib/errorCatalog'
-import { useApplyFix } from '../queries/fixit'
+import { DATA_DELETING_FIX_IDS, useApplyFix } from '../queries/fixit'
 import { dockerIntegrationKeys } from '../queries/dockerIntegration'
 
 const DOCKER_CODE = 'docker_unavailable'
@@ -29,16 +30,17 @@ export function ApiErrorAlert({
   error: unknown
   onFixed?: () => void
 }) {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'fixit'])
   const qc = useQueryClient()
   const apply = useApplyFix()
   const [copied, setCopied] = useState(false)
   const [detailsCopied, setDetailsCopied] = useState(false)
+  const [confirmFix, setConfirmFix] = useState(false)
   const api = error instanceof ApiError ? error : undefined
   const { message, action, raw } = useErrorText()(error)
 
-  async function runFix(id: string) {
-    await apply.mutateAsync({ id })
+  async function runFix(id: string, confirm?: boolean) {
+    await apply.mutateAsync(confirm ? { id, confirm } : { id })
     onFixed?.()
   }
 
@@ -78,6 +80,14 @@ export function ApiErrorAlert({
             {raw}
           </p>
         ) : null}
+        {api?.fix?.command ? (
+          <code
+            data-testid="api-error-command"
+            className="block select-all break-all font-mono text-xs"
+          >
+            {api.fix.command}
+          </code>
+        ) : null}
         <QuotaReachedHint error={error} />
         <div className="flex flex-wrap items-center gap-2">
           {api?.fix && RUNNABLE_FIX_IDS.has(api.fix.id) ? (
@@ -87,7 +97,9 @@ export function ApiErrorAlert({
               variant="outline"
               disabled={apply.isPending}
               onClick={() => {
-                void runFix(api.fix?.id ?? '')
+                const id = api.fix?.id ?? ''
+                if (DATA_DELETING_FIX_IDS.has(id)) setConfirmFix(true)
+                else void runFix(id)
               }}
             >
               {apply.isPending ? t('apiError.fixing') : api.fix.label}
@@ -124,6 +136,18 @@ export function ApiErrorAlert({
           </Button>
         </div>
         {apply.isError ? <p>{t('apiError.fixFailed')}</p> : null}
+        <ConfirmDialog
+          open={confirmFix}
+          onOpenChange={setConfirmFix}
+          tone="destructive"
+          title={t('confirmDelete.title', { ns: 'fixit' })}
+          description={t('confirmDelete.body', { ns: 'fixit' })}
+          confirmLabel={t('apply', { ns: 'fixit' })}
+          onConfirm={() => {
+            setConfirmFix(false)
+            void runFix(api?.fix?.id ?? '', true)
+          }}
+        />
       </AlertDescription>
     </Alert>
   )

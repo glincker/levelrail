@@ -8,6 +8,7 @@ import {
   type PolicyApiError,
 } from './domainPolicies'
 import type { ShieldBotList } from './domainPolicyTypes'
+import { readSignal } from '../lib/apiRequest'
 
 export const shieldKeys = {
   bots: ['system', 'shield', 'bots'] as const,
@@ -16,10 +17,10 @@ export const shieldKeys = {
 export function useShieldBots() {
   return useQuery({
     queryKey: shieldKeys.bots,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ShieldBotList>(
         '/api/v1/system/shield/bots',
-        undefined,
+        { signal: readSignal(signal) },
         'load bot list failed',
       ),
     staleTime: 300_000,

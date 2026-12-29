@@ -18,9 +18,9 @@ Levelrail is a GLINCKER project. The source, issues and discussions live at gith
 
 Apache 2.0, one edition, no paywalled features. See Pricing for what that means in practice.
 
-## Honest status
+## Status
 
-Levelrail is v1.x. Single-server is production ready. The roadmap and feature status pages label each feature stable, beta or experimental, and the changelog lists every release.
+Levelrail is v2.x. Single-server is production ready. The roadmap and feature status pages label each feature stable, beta or experimental, and the changelog lists every release.
 
 ## Related
 

@@ -205,16 +205,23 @@ function Preview({
         {fields.map((f, i) =>
           f.type === 'hidden' ? null : (
             <div key={i} className="space-y-1">
-              <Label className={f.type === 'checkbox' ? 'font-normal' : ''}>
-                {f.type === 'checkbox' && <Checkbox />}
+              <Label
+                htmlFor={`preview-${i}`}
+                className={f.type === 'checkbox' ? 'font-normal' : ''}
+              >
+                {f.type === 'checkbox' && <Checkbox id={`preview-${i}`} />}
                 {f.label || f.name}
                 {f.required && <span aria-hidden> *</span>}
               </Label>
               {f.type === 'textarea' && (
-                <Textarea rows={3} placeholder={f.placeholder} />
+                <Textarea
+                  id={`preview-${i}`}
+                  rows={3}
+                  placeholder={f.placeholder}
+                />
               )}
               {f.type === 'select' && (
-                <NativeSelect className="w-full">
+                <NativeSelect id={`preview-${i}`} className="w-full">
                   {(f.options ?? []).filter(Boolean).map((o) => (
                     <option key={o}>{o}</option>
                   ))}
@@ -223,7 +230,11 @@ function Preview({
               {f.type !== 'textarea' &&
                 f.type !== 'select' &&
                 f.type !== 'checkbox' && (
-                  <Input type={f.type} placeholder={f.placeholder} />
+                  <Input
+                    id={`preview-${i}`}
+                    type={f.type}
+                    placeholder={f.placeholder}
+                  />
                 )}
             </div>
           ),

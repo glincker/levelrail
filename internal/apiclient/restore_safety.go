@@ -19,3 +19,12 @@ func (c *Client) TriggerRestoreWithSafetyBackup(ctx context.Context, name, backu
 	}
 	return out, nil
 }
+
+// TriggerRestoreWith is TriggerRestore with every option of the request.
+func (c *Client) TriggerRestoreWith(ctx context.Context, name string, req TriggerRestoreRequest) (RestoreHistoryResource, error) {
+	var out RestoreHistoryResource
+	if err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(name)+"/restore", req, &out); err != nil {
+		return RestoreHistoryResource{}, fmt.Errorf("trigger restore: %w", err)
+	}
+	return out, nil
+}

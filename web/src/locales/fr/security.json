@@ -62,6 +62,8 @@
     "error": "Impossible de mettre à jour la politique d'échec d'analyse."
   },
   "exceptions": {
+    "downloadVex": "Télécharger le VEX",
+    "vexError": "Impossible de télécharger le document VEX",
     "title": "Exceptions CVE",
     "hint": "Laisse passer un constat sur la barrière pour cette app. Chacune exige un responsable, un motif et une expiration de {{max}} jours au plus.",
     "loading": "Chargement des exceptions",

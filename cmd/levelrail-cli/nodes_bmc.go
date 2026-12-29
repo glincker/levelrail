@@ -22,10 +22,7 @@ func runNodesBMC(prog string, args []string, stdin io.Reader, stdout, stderr io.
 	power := fs.String("power", "", "on or cycle; needs --confirm")
 	confirm := fs.String("confirm", "", "node name, to confirm --power")
 	otp := fs.String("otp", "", "authenticator code, needed by --power")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes bmc <node> [flags]\n\nShows the management controller of a node over Redfish.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes bmc <node> [flags]\n\nShows the management controller of a node over Redfish.\n\nFlags:\n", prog))
 	node := ""
 	if len(args) > 0 && args[0] != "" && args[0][0] != '-' {
 		node, args = args[0], args[1:]
@@ -42,7 +39,7 @@ func runNodesBMC(prog string, args []string, stdin io.Reader, stdout, stderr io.
 	ctx := context.Background()
 	fail := func(err error) int { return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err)) }
 	done := func(msg string) int {
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"result": msg}, func() { _, _ = fmt.Fprintln(stdout, msg) })
+		return writeResult(stdout, stderr, of, map[string]string{"result": msg}, func() { _, _ = fmt.Fprintln(stdout, msg) })
 	}
 	switch {
 	case *disconnect:
@@ -69,7 +66,7 @@ func runNodesBMC(prog string, args []string, stdin io.Reader, stdout, stderr io.
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Status == nil {
 			_, _ = fmt.Fprintln(stdout, "no management controller connected")
 			return

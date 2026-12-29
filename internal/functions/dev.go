@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/envrules"
 )
 
 // DevMountPath is where the handler directory is mounted in the dev container.
@@ -68,7 +70,7 @@ func ParseEnvFile(data []byte) map[string]string {
 		if !ok || k == "" {
 			continue
 		}
-		env[k] = strings.Trim(strings.TrimSpace(v), `"'`)
+		env[k] = strings.Trim(strings.TrimSpace(envrules.StripCommentOnly(v)), `"'`)
 	}
 	return env
 }

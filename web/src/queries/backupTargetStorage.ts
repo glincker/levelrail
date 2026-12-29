@@ -102,10 +102,11 @@ const storageKey = (id: string) => ['backup-targets', 'storage', id] as const
 export function useStorageCheck(id: string) {
   return useQuery({
     queryKey: storageKey(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<StorageCheck>(`${base(id)}/storage-check`, {
         method: 'GET',
         fallbackMessage: 'read storage check failed',
+        signal,
       }),
     refetchInterval: (q) =>
       q.state.data?.state === 'running' ? POLL_MS : false,

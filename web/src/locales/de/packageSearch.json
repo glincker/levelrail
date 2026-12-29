@@ -28,5 +28,25 @@
   },
   "count": "Treffer: {{total}}",
   "moreIds": "Weitere Advisory-IDs anzeigen: {{total}}",
-  "fewerIds": "Weniger anzeigen"
+  "fewerIds": "Weniger anzeigen",
+  "rebuild": {
+    "open": "Betroffene Apps neu bauen: {{total}}",
+    "title": "Betroffene Apps neu bauen",
+    "subtitle": "Derselbe Commit, gebaut auf dem neuesten Basis-Image.",
+    "checking": "Wird geprüft",
+    "ready": "Bereit zum Neubauen",
+    "queued": "Neubau eingereiht, App öffnen",
+    "running": "Wird eingereiht",
+    "confirm": "Jetzt neu bauen: {{total}}",
+    "after": "Ein neueres Basis-Image enthält die Korrektur vielleicht nicht. Suchen Sie nach dem Neubau erneut, um das zu prüfen.",
+    "reasons": {
+      "no_update": "Kein neueres Basis-Image bekannt",
+      "no_builder": "Builds sind nicht eingerichtet",
+      "no_git_source": "Keine einzelne Git-Quelle, stattdessen neu bereitstellen",
+      "unsupported_source": "Nicht aus der Git-Quelle gebaut, stattdessen neu bereitstellen",
+      "no_commit": "Commit nicht erfasst, stattdessen neu bereitstellen",
+      "deploy_pending": "Eine Bereitstellung läuft bereits oder wartet",
+      "protected": "Freigabe nötig, in den Branch pushen"
+    }
+  }
 }

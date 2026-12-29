@@ -185,6 +185,7 @@ func summaryGroup() pathGroup {
 		"slo":                   {mGet, "/api/v1/slo/summary", "", 0, "service level objectives and their budgets", false},
 		"pipelines":             {mGet, "/api/v1/pipelines/summary", "", 0, "pipeline run counts and recent failures", false},
 		"cloud":                 {mGet, "/api/v1/cloud/summary", "", 0, "connected cloud accounts and spend", false},
+		"cloud-access":          {mGet, "/api/v1/me/cloud-access", "", 0, "the cloud actions you hold on each account", false},
 		"cloud-resources":       {mGet, "/api/v1/cloud/resources", "", 0, "resources found in connected clouds", false},
 		"overview":              {mGet, "/api/v1/overview", "", 0, "the client home: apps, alerts and attention in one call", false},
 		"client-capabilities":   {mGet, "/api/v1/client-capabilities", "", 0, "what this server offers a native client", false},

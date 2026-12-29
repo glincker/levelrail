@@ -3,6 +3,7 @@ package janitor
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -259,6 +260,16 @@ func (e *Engine) volumes(ctx context.Context, p Policy, dry, pressure bool, now 
 			res.Items = append(res.Items, Item{Name: v.Name, Detail: why, SizeBytes: size, Action: ActionKept})
 			continue
 		}
+		if p.volumeKept(v.Name) {
+			// Forgetting the hold restarts the grace period if the pattern is later removed.
+			if !dry {
+				if err := e.Store.DeleteJanitorQuarantine(ctx, volumeKind, v.Name); err != nil {
+					return failed(StageVolumes, err)
+				}
+			}
+			res.Items = append(res.Items, Item{Name: v.Name, Detail: "matches keep_volumes", SizeBytes: size, Action: ActionKept})
+			continue
+		}
 		first, quarantined := since[v.Name]
 		switch {
 		case !quarantined:
@@ -315,8 +326,14 @@ func (e *Engine) volumes(ctx context.Context, p Policy, dry, pressure bool, now 
 			item := Item{Name: fmt.Sprintf("%d anonymous volumes", len(dangling)), SizeBytes: total, Action: ActionKept,
 				Detail: "unused volumes from image VOLUME directives; deletion is off"}
 			switch {
+			case p.DeleteOrphanVolumes && e.anonymousKept(ctx, p):
+				item.Detail = "a volume matches keep_volumes, so none is pruned"
 			case dry && p.DeleteOrphanVolumes:
-				item.Action, item.Detail = ActionWouldRemove, "unused volumes from image VOLUME directives"
+				names := make([]string, len(dangling))
+				for i, v := range dangling {
+					names[i] = shortID(v.Name)
+				}
+				item.Action, item.Detail = ActionWouldRemove, "unused volumes from image VOLUME directives: "+strings.Join(names, ", ")
 			case dry:
 				// Same outcome as a real run: with deletion off nothing is removed, so nothing is promised.
 			case p.DeleteOrphanVolumes:
@@ -346,7 +363,7 @@ func (e *Engine) volumes(ctx context.Context, p Policy, dry, pressure bool, now 
 		res.Items = append(res.Items, Item{Name: "anonymous volumes", Action: ActionKept,
 			Detail: "skipped: volume deletion is off in the janitor policy"})
 	}
-	if pressure && !dry && p.DeleteOrphanVolumes {
+	if pressure && !dry && p.DeleteOrphanVolumes && !e.anonymousKept(ctx, p) {
 		pr, err := e.Docker.PruneAnonymousVolumes(ctx)
 		if err != nil {
 			res.Status, res.Error = StatusFailed, err.Error()
@@ -448,4 +465,21 @@ type anonymousVolumeLister interface {
 // unownedVolumeLister lists the unused volumes cleanup will not claim.
 type unownedVolumeLister interface {
 	ListUnownedAnonymousVolumes(ctx context.Context) ([]docker.AnonymousVolume, error)
+}
+
+// anonymousKept reports that the bulk anonymous prune could take a kept volume. It cannot
+// skip single volumes, so it holds back when one matches or the names cannot be listed.
+func (e *Engine) anonymousKept(ctx context.Context, p Policy) bool {
+	if len(p.KeepVolumes) == 0 {
+		return false
+	}
+	lister, ok := e.Docker.(anonymousVolumeLister)
+	if !ok {
+		return true
+	}
+	dangling, err := lister.ListDanglingAnonymousVolumes(ctx)
+	if err != nil {
+		return true
+	}
+	return slices.ContainsFunc(dangling, func(v docker.AnonymousVolume) bool { return p.volumeKept(v.Name) })
 }

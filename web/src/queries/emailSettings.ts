@@ -11,7 +11,8 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const emailSettingsKeys = {
   all: ['email-settings'] as const,
@@ -73,21 +74,19 @@ export interface EmailSettings {
   ses_regions?: string[]
 }
 
-export async function fetchEmailSettings(): Promise<EmailSettings> {
-  const res = await fetch('/api/v1/settings/email')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch email settings failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EmailSettings
+export async function fetchEmailSettings(
+  signal?: AbortSignal,
+): Promise<EmailSettings> {
+  return apiRequest<EmailSettings>('/api/v1/settings/email', {
+    fallbackMessage: 'fetch email settings failed',
+    signal,
+  })
 }
 
 export function emailSettingsQueryOptions() {
   return queryOptions({
     queryKey: emailSettingsKeys.all,
-    queryFn: fetchEmailSettings,
+    queryFn: ({ signal }) => fetchEmailSettings(signal),
     staleTime: 60_000,
   })
 }
@@ -99,21 +98,11 @@ export function useEmailSettings() {
 export async function updateEmailSettings(
   settings: EmailSettings,
 ): Promise<EmailSettings> {
-  const res = await fetch('/api/v1/settings/email', {
+  return apiRequest<EmailSettings>('/api/v1/settings/email', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(settings),
+    body: settings,
+    fallbackMessage: 'update email settings failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `update email settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as EmailSettings
 }
 
 export function useUpdateEmailSettings() {
@@ -143,15 +132,11 @@ export interface EmailStatus {
 export function emailStatusQueryOptions() {
   return queryOptions({
     queryKey: emailSettingsKeys.status,
-    queryFn: async (): Promise<EmailStatus> => {
-      const res = await fetch('/api/v1/settings/email/status')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `email status failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as EmailStatus
+    queryFn: async ({ signal }): Promise<EmailStatus> => {
+      return apiRequest<EmailStatus>('/api/v1/settings/email/status', {
+        fallbackMessage: 'email status failed',
+        signal,
+      })
     },
     staleTime: 15_000,
   })
@@ -256,14 +241,10 @@ export async function fetchEmailDomainCheck(
   providerId?: string,
 ): Promise<EmailDomainCheck> {
   const query = providerId ? `?provider=${encodeURIComponent(providerId)}` : ''
-  const res = await fetch(`/api/v1/settings/email/domain-check${query}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `domain check failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EmailDomainCheck
+  return apiRequest<EmailDomainCheck>(
+    `/api/v1/settings/email/domain-check${query}`,
+    { fallbackMessage: 'domain check failed' },
+  )
 }
 
 export function useEmailDomainCheck() {
@@ -303,22 +284,16 @@ export function emailDeliveriesOptions(f: EmailDeliveryFilters) {
   return infiniteQueryOptions({
     queryKey: emailSettingsKeys.deliveries(f),
     initialPageParam: '',
-    queryFn: async ({ pageParam }): Promise<EmailDeliveryPage> => {
+    queryFn: async ({ signal, pageParam }): Promise<EmailDeliveryPage> => {
       const params = new URLSearchParams({ limit: String(DELIVERY_PAGE) })
       if (f.status) params.set('status', f.status)
       if (f.provider) params.set('provider', f.provider)
       if (f.q) params.set('q', f.q)
       if (pageParam) params.set('before', pageParam)
-      const res = await fetch(
+      return apiRequest<EmailDeliveryPage>(
         `/api/v1/settings/email/deliveries?${params.toString()}`,
+        { fallbackMessage: 'email log failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `email log failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as EmailDeliveryPage
     },
     getNextPageParam: (last) => last.next_before || undefined,
   })

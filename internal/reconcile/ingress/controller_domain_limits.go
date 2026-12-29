@@ -16,7 +16,8 @@ type DomainLimitsStore interface {
 
 // applyDomainLimits copies each domain's own body cap and upstream timeouts
 // onto its route. A domain cap beats the app cap; zero fields change nothing.
-func (c *Controller) applyDomainLimits(ctx context.Context, routes []ingress.ProxyRoute) ([]ingress.ProxyRoute, error) {
+// besideOf maps an automatic host to the domains whose limits it takes over.
+func (c *Controller) applyDomainLimits(ctx context.Context, routes []ingress.ProxyRoute, besideOf map[string][]string) ([]ingress.ProxyRoute, error) {
 	ls, ok := c.store.(DomainLimitsStore)
 	if !ok {
 		return routes, nil
@@ -33,7 +34,36 @@ func (c *Controller) applyDomainLimits(ctx context.Context, routes []ingress.Pro
 	if c.domainLimitCeilings != nil {
 		bodyCeil, timeoutCeil = c.domainLimitCeilings(ctx)
 	}
-	return attachDomainLimits(routes, clampDomainLimits(rows, bodyCeil, timeoutCeil)), nil
+	return attachDomainLimits(routes, withBesideLimits(clampDomainLimits(rows, bodyCeil, timeoutCeil), besideOf)), nil
+}
+
+// withBesideLimits gives each automatic host the strictest limits of the domains it stays beside.
+func withBesideLimits(rows []store.DomainLimits, besideOf map[string][]string) []store.DomainLimits {
+	byDomain := make(map[string]store.DomainLimits, len(rows))
+	for _, l := range rows {
+		byDomain[l.Domain] = l
+	}
+	for host, domains := range besideOf {
+		own := store.DomainLimits{Domain: host}
+		for _, d := range domains {
+			l := byDomain[d]
+			own.MaxBodyBytes = strictest(own.MaxBodyBytes, l.MaxBodyBytes)
+			own.ReadTimeoutSeconds = strictest(own.ReadTimeoutSeconds, l.ReadTimeoutSeconds)
+			own.WriteTimeoutSeconds = strictest(own.WriteTimeoutSeconds, l.WriteTimeoutSeconds)
+		}
+		if own.MaxBodyBytes > 0 || own.ReadTimeoutSeconds > 0 || own.WriteTimeoutSeconds > 0 {
+			rows = append(rows, own)
+		}
+	}
+	return rows
+}
+
+// strictest is the smaller limit, where 0 means none.
+func strictest[T int | int64](a, b T) T {
+	if a == 0 || (b > 0 && b < a) {
+		return b
+	}
+	return a
 }
 
 // WithDomainLimitCeilings makes a lowered ceiling tighten limits already stored.

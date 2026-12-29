@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import { appKeys } from './apps'
 import { secretKeys } from './secrets'
+import { readSignal } from '../lib/apiRequest'
 
 export type StepUpAction = 'reveal' | 'export' | 'manage' | 'hub_critical'
 
@@ -76,8 +77,10 @@ export interface BoundEnvEntry {
 export function useBoundEnv(app: string) {
   return useQuery({
     queryKey: envProtectionKeys.bound(app),
-    queryFn: async (): Promise<BoundEnvEntry[]> => {
-      const res = await fetch(`${appPath(app)}/env/bound`)
+    queryFn: async ({ signal }): Promise<BoundEnvEntry[]> => {
+      const res = await fetch(`${appPath(app)}/env/bound`, {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         return throwEnvError(
           res,
@@ -92,8 +95,10 @@ export function useBoundEnv(app: string) {
 export function useEnvSettings(app: string) {
   return useQuery({
     queryKey: envProtectionKeys.settings(app),
-    queryFn: async (): Promise<EnvSettings> => {
-      const res = await fetch(`${appPath(app)}/env/settings`)
+    queryFn: async ({ signal }): Promise<EnvSettings> => {
+      const res = await fetch(`${appPath(app)}/env/settings`, {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         return throwEnvError(
           res,
@@ -117,8 +122,10 @@ export function useStepUpOptions(enabled: boolean) {
   return useQuery({
     queryKey: envProtectionKeys.stepUpOptions,
     enabled,
-    queryFn: async (): Promise<StepUpOptions> => {
-      const res = await fetch('/api/v1/auth/step-up')
+    queryFn: async ({ signal }): Promise<StepUpOptions> => {
+      const res = await fetch('/api/v1/auth/step-up', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         return throwEnvError(
           res,
@@ -133,6 +140,11 @@ export function useStepUpOptions(enabled: boolean) {
 export interface StepUpScope {
   action: StepUpAction
   app: string
+}
+
+export const LINKED_ACCOUNTS_STEP_UP: StepUpScope = {
+  action: 'manage',
+  app: 'linked-accounts',
 }
 
 export function stepUpWithPassword(

@@ -28,6 +28,9 @@ func (f *fakeBackupSecretsSetter) SetValue(_ context.Context, serviceName, envKe
 	return f.err
 }
 
+// DeleteValue mirrors secrets.Manager, which drops a borrowed reference without writing a value.
+func (f *fakeBackupSecretsSetter) DeleteValue(context.Context, string, string) error { return f.err }
+
 func newTestRouterWithBackupSecrets(t *testing.T, secrets BackupSecretsSetter) (*Router, *store.DB) {
 	t.Helper()
 	db := openTestDB(t)

@@ -61,6 +61,8 @@ export interface DeploymentListProps {
   openId: string
   focusId: string
   onOpen: (id: string) => void
+  // Opens the deploy details, where the note is edited.
+  onNote?: (id: string) => void
   scrollRef: RefObject<HTMLDivElement | null>
 }
 
@@ -109,6 +111,7 @@ export function DeploymentList({
   openId,
   focusId,
   onOpen,
+  onNote,
   scrollRef,
 }: DeploymentListProps) {
   const { t } = useTranslation('deploys')
@@ -218,8 +221,28 @@ export function DeploymentList({
           </span>
         ),
       },
+      ...(onNote
+        ? [
+            {
+              id: 'note',
+              header: t('note.label'),
+              width: 'w-28',
+              cell: (d: Deployment) => (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => {
+                    onNote(d.id)
+                  }}
+                >
+                  {d.note ? t('note.edit') : t('note.add')}
+                </Button>
+              ),
+            },
+          ]
+        : []),
     ],
-    [t, now, maxMs],
+    [t, now, maxMs, onNote],
   )
   // Columns with no value on any row are dropped so the headline gets the space.
   const visibleColumns = useMemo(() => {

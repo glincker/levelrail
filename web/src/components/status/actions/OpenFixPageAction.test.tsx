@@ -22,6 +22,22 @@ describe('OpenFixPageAction', () => {
     expect(FIX_ACTIONS[kind]).toBe(OpenFixPageAction)
   })
 
+  it('names the security page when the reboot is scheduled there', async () => {
+    const props = {
+      item: {},
+      feed: {
+        kind: 'node_reboot_pending',
+        subject: 'local',
+        link: '/security',
+      },
+    } as unknown as FixActionProps
+    renderWithQueryI18n(<OpenFixPageAction {...props} />)
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Open security: local' }),
+    )
+    expect(push).toHaveBeenCalledWith('/security')
+  })
+
   it('opens the fixing page, keeping its query', async () => {
     const props = {
       item: {},

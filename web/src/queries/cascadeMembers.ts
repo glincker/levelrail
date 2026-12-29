@@ -16,12 +16,12 @@ export interface CascadeScope {
 export function useCascadeMembers(scope: CascadeScope, enabled: boolean) {
   const apps = useQuery({
     queryKey: appKeys.list(),
-    queryFn: () => fetchApps(),
+    queryFn: ({ signal }) => fetchApps(undefined, undefined, signal),
     enabled,
   })
   const databases = useQuery({
     queryKey: databaseKeys.list(),
-    queryFn: () => fetchDatabases(),
+    queryFn: ({ signal }) => fetchDatabases(undefined, undefined, signal),
     enabled,
   })
   const field = scope.kind === 'project' ? 'project_id' : 'environment_id'

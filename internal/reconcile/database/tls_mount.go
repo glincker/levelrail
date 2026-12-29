@@ -32,6 +32,8 @@ const (
 	// step inside the database image itself.
 	dbTLSUID = 999
 	dbTLSGID = 999
+	// postgresAlpineUID is the postgres user and group of the alpine based images.
+	postgresAlpineUID = 70
 )
 
 // certsHelperImage mirrors internal/backup's volumeHelperImage: a small,
@@ -62,7 +64,7 @@ func certsVolumeName(dbName string) string { return "db-" + dbName + "-certs" }
 // container create (reconcileEngine's own doc comment on why): the
 // volume is stable across replacements, so nothing here ever needs to
 // run again for the same database.
-func (c *Controller) provisionCerts(ctx context.Context, dbName, engine string, material *TLSMaterial) error {
+func (c *Controller) provisionCerts(ctx context.Context, dbName, engine, version string, material *TLSMaterial) error {
 	volName := certsVolumeName(dbName)
 	id, err := createCertsHelper(ctx, c.runtime, volName, []string{"sleep", "300"})
 	if err != nil {
@@ -72,7 +74,7 @@ func (c *Controller) provisionCerts(ctx context.Context, dbName, engine string, 
 		_ = c.runtime.Remove(context.Background(), id, true)
 	}()
 
-	archive, err := tlsTarArchive(material, tlsOwner(engine))
+	archive, err := tlsTarArchive(material, tlsOwner(engine, version))
 	if err != nil {
 		return fmt.Errorf("database/%s: provision tls certs: %w", dbName, err)
 	}

@@ -58,5 +58,113 @@
   "sqlSchedule": {
     "button": "再開",
     "label": "{{name}} の一時停止中の SQL スケジュールを再開"
+  },
+  "statusWebhook": {
+    "button": "再開",
+    "label": "ステータス Webhook {{name}} を再開"
+  },
+  "patches": {
+    "button": "パッチを適用",
+    "confirmTitle": "データベースのセキュリティパッチを適用しますか？",
+    "confirmBody": "新しいバージョンがある各データベースは、バックアップ後にアップグレードされ再起動します。",
+    "reading": "{{name}}: バージョンを読み込み中",
+    "unreadable": "{{name}}: スキップ、アップグレードを読み込めません: {{error}}",
+    "line": "{{name}}: {{from}} から {{to}}",
+    "skip": {
+      "active": "{{name}}: スキップ、アップグレードを実行中です",
+      "blocked": "{{name}}: スキップ、ブロック中: {{detail}}",
+      "none": "{{name}}: スキップ、現在のメジャーバージョンにセキュリティパッチがありません"
+    },
+    "failed": "開始したアップグレード: {{started}}。未開始: {{names}}",
+    "started_one": "{{count}} 件のアップグレードを開始しました",
+    "started_other": "{{count}} 件のアップグレードを開始しました"
+  },
+  "address": {
+    "button": "アドレスを修正",
+    "label": "{{name}} のアドレスを修正"
+  },
+  "drain": {
+    "uncordon": "隔離を解除",
+    "uncordonLabel": "{{name}} の隔離を解除",
+    "again": "再度ドレイン",
+    "againLabel": "{{name}} を再度ドレイン",
+    "confirmTitle": "{{name}} の隔離を解除しますか？",
+    "confirmBody": "サーバーは再びアプリとデータベースを受け入れます。移動済みのものはそのままです。"
+  },
+  "upgrade": {
+    "button": "再試行",
+    "label": "{{version}} へのアップグレードを再試行",
+    "confirmTitle": "{{version}} へのアップグレードを再試行しますか？",
+    "confirmBody": "コントロールプレーンがアップグレードを再実行し、再起動します。",
+    "started": "アップグレードを開始しました",
+    "openUpdates": "アップデートを開く"
+  },
+  "indexes": {
+    "button": "索引を再構築",
+    "label": "{{name}} の索引を再構築"
+  },
+  "copy": {
+    "button": "コピーを再作成",
+    "label": "{{name}} の読み取りコピーを再作成",
+    "working": "コピーを再作成中",
+    "confirmTitle": "{{name}} の読み取りコピーを再作成しますか？",
+    "confirmBody": "コピーを削除し、同じサーバーに追加し直します。新しいコピーが追いつくまで冗長性はありません。",
+    "started": "{{name}} の読み取りコピーを追加しています",
+    "notRemoved": "コピーは削除されませんでした"
+  },
+  "tokens": {
+    "button": "期限切れを削除",
+    "confirmTitle": "期限切れの API トークンを削除しますか？",
+    "confirmBody": "これらのトークンは失効します。これらを使うリクエストはすでに拒否されています。",
+    "failed": "削除: {{removed}}。未削除: {{names}}",
+    "removed_one": "{{count}} 件のトークンを削除しました",
+    "removed_other": "{{count}} 件のトークンを削除しました"
+  },
+  "retryCert": {
+    "button": "再リクエスト",
+    "pending": "リクエスト中...",
+    "requested": "証明書をリクエストしました。"
+  },
+  "restoreTests": {
+    "button": "復元テストを実行",
+    "started": "復元テストを開始しました",
+    "running": "復元テストはすでに実行中です",
+    "skipped": "このサーバーに保存されているためテストできません: {{names}}",
+    "partial": "{{total}} 件中 {{started}} 件を開始しました。{{error}}"
+  },
+  "securityTxt": {
+    "button": "1 年延長",
+    "title": "{{domain}} の security.txt を延長しますか？",
+    "description": "Expires 行が {{date}} に変わります。ファイルの他の部分は変わりません。",
+    "confirm": "新しい日付を保存",
+    "signed": "このファイルは PGP 署名されているため、編集すると署名が壊れます。新しいコピーに署名し、ドメインのページで保存してください。",
+    "open": "ドメインを開く"
+  },
+  "stackSync": {
+    "button": "Git を再確認",
+    "label": "スタック {{name}} の Git を再確認",
+    "confirmTitle": "スタック {{name}} を確認して適用しますか?",
+    "confirmBody": "適用が有効になっているため、Git を確認すると最新のコミットもスタックに適用されます。",
+    "confirm": "確認して適用"
+  },
+  "pluginSource": {
+    "button": "ソースを再確認",
+    "label": "プラグインソース {{name}} を再確認"
+  },
+  "rollback": {
+    "button": "ロールバック",
+    "label": "{{name}} をロールバック",
+    "confirmTitle": "{{name}} を {{release}} にロールバックしますか?",
+    "confirmBody": "アプリは {{image}}({{date}} に初回デプロイ)で再デプロイされます。イメージだけでなく、保存された設定も復元されます。",
+    "started": "ロールバックを開始しました",
+    "pending": "承認待ちです"
+  },
+  "rotateWebhook": {
+    "button": "シークレットを再発行",
+    "label": "{{name}} の Webhook シークレットを再発行"
+  },
+  "capacity": {
+    "open": "サーバーを開く",
+    "label": "サーバー {{name}} を開く"
   }
 }

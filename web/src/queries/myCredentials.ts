@@ -6,6 +6,7 @@ import {
 } from '../lib/cliConnection'
 import { ApiError } from '../lib/apiError'
 import type { TokenResource } from '../types/token'
+import { readSignal } from '../lib/apiRequest'
 
 // GET /api/v1/auth/my-credentials (internal/api/account_credentials.go):
 // the caller's own live sessions and active tokens, never a secret.
@@ -18,8 +19,13 @@ export const myCredentialsKey = ['account', 'my-credentials'] as const
 
 const REFETCH_MS = Number(import.meta.env.VITE_CLI_STATUS_REFETCH_MS ?? 30000)
 
-export async function fetchMyCredentials(): Promise<MyCredentials> {
-  const res = await fetch('/api/v1/auth/my-credentials', { cache: 'no-store' })
+export async function fetchMyCredentials(
+  signal?: AbortSignal,
+): Promise<MyCredentials> {
+  const res = await fetch('/api/v1/auth/my-credentials', {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(res.status, `my credentials failed: ${res.status}`)
   }
@@ -30,7 +36,7 @@ export async function fetchMyCredentials(): Promise<MyCredentials> {
 export function myCredentialsQueryOptions() {
   return queryOptions({
     queryKey: myCredentialsKey,
-    queryFn: fetchMyCredentials,
+    queryFn: ({ signal }) => fetchMyCredentials(signal),
     retry: false,
     staleTime: REFETCH_MS,
     refetchInterval: REFETCH_MS,

@@ -104,13 +104,26 @@ type masker struct {
 }
 
 func (m *masker) add(v string) {
+	if m.keep(v) {
+		secretmask.Add(v)
+	}
+}
+
+// addMinted is add for a token minted per run, held under owner so old ones are evicted.
+func (m *masker) addMinted(owner, v string) {
+	if m.keep(v) {
+		secretmask.AddOwned("pipeline-token:"+owner, v)
+	}
+}
+
+func (m *masker) keep(v string) bool {
 	if len(v) < 3 {
-		return
+		return false
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.vals = append(m.vals, v)
-	secretmask.Add(v)
+	return true
 }
 
 func (m *masker) mask(s string) string {

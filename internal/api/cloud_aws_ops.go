@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/awsx/ec2snap"
 	"github.com/glincker/levelrail/internal/awsx/rds"
 	"github.com/glincker/levelrail/internal/cloudguard"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -23,8 +23,8 @@ import (
 var awsMetricsCache = cloudwatch.NewCache(time.Duration(envIntDefault("APP_CLOUDWATCH_CACHE_TTL_SECONDS", 300)) * time.Second)
 
 var (
-	awsIDPattern     = regexp.MustCompile(`^[A-Za-z0-9._:/-]{1,128}$`)
-	awsMetricPattern = regexp.MustCompile(`^[A-Za-z0-9_]{1,64}$`)
+	awsIDPattern     = lazyre.New(`^[A-Za-z0-9._:/-]{1,128}$`)
+	awsMetricPattern = lazyre.New(`^[A-Za-z0-9_]{1,64}$`)
 )
 
 const awsMetricMaxNames = 10

@@ -26,7 +26,7 @@ export function EmailProviderPicker({ onPick, onCancel }: Readonly<Props>) {
   const mail = useQuery({
     enabled: experimental.includes('mail'),
     queryKey: ['mail', 'status'],
-    queryFn: fetchMailStatus,
+    queryFn: ({ signal }) => fetchMailStatus(signal),
     retry: false,
     staleTime: 60_000,
   }).data

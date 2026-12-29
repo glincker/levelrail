@@ -13,6 +13,10 @@ import (
 // ErrComposeRestoreBusy means a restore lock for the service is still live.
 var ErrComposeRestoreBusy = errors.New("a restore is already running for this service")
 
+// ComposeBusyName is a compose service's name for TryMarkRestore and TryClaimBackup.
+// A managed database name cannot hold ":", so the two never collide.
+func ComposeBusyName(app, service string) string { return "compose:" + app + "/" + service }
+
 const defaultComposeRestoreTimeout = 2 * time.Hour
 
 // ComposeRestoreTimeout is the fallback deadline for one in-place restore. The live value comes

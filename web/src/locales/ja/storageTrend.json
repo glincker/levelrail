@@ -16,6 +16,9 @@
     "buildCache": "ビルドキャッシュ"
   },
   "forecast": {
+    "record_other": "過去の{{days}}日予測{{count}}件中{{within}}件が的中しました。",
+    "range_other": "現在のペースでは{{soonest}}から{{count}}日で満杯になります",
+    "atLeast_other": "現在のペースでは満杯まで{{count}}日以上です",
     "full_other": "現在のペースでは約{{count}}日で満杯になります",
     "needsDays": "{{count}}日分のデータがたまると満杯になる日が表示されます。",
     "flat": "使用量は横ばいまたは減少中のため、満杯になる日はありません。",

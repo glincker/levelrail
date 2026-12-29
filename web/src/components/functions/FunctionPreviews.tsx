@@ -1,12 +1,26 @@
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { ApiError } from '../../lib/apiError'
+import { LoadError } from '../LoadError'
 import { useFunctionPreviews } from '../../queries/functionPreviews'
 
 // FunctionPreviews lists the pull request previews of one function.
 export function FunctionPreviews({ name }: Readonly<{ name: string }>) {
   const t = useUntypedNamespaceT('functions')
-  const { data } = useFunctionPreviews(name)
+  const { data, error, refetch } = useFunctionPreviews(name)
+  if (!data && error) {
+    if (error instanceof ApiError && [403, 501].includes(error.status)) {
+      return null
+    }
+    return (
+      <LoadError
+        title={t('prPreviews.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (!Array.isArray(data) || data.length === 0) return null
 
   return (

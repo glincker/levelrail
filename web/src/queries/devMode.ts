@@ -5,7 +5,7 @@
 // as brand.ts's fetchBrand.
 
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const devModeKeys = {
   all: ['dev-mode'] as const,
@@ -16,18 +16,13 @@ interface DevModeStatus {
   experimental: string[]
 }
 
-export async function fetchDevMode(): Promise<DevModeStatus> {
-  const res = await fetch('/api/v1/dev-mode')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch dev mode status failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DevModeStatus
+export async function fetchDevMode(
+  signal?: AbortSignal,
+): Promise<DevModeStatus> {
+  return apiRequest<DevModeStatus>('/api/v1/dev-mode', {
+    fallbackMessage: 'fetch dev mode status failed',
+    signal,
+  })
 }
 
 // staleTime: Infinity, same reasoning as brandQueryOptions: whether
@@ -36,7 +31,7 @@ export async function fetchDevMode(): Promise<DevModeStatus> {
 export function devModeQueryOptions() {
   return queryOptions({
     queryKey: devModeKeys.all,
-    queryFn: fetchDevMode,
+    queryFn: ({ signal }) => fetchDevMode(signal),
     staleTime: Infinity,
   })
 }

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface EnvDiff {
   app: string
@@ -15,23 +15,18 @@ export interface EnvDiff {
 export async function fetchEnvDiff(
   app: string,
   against: string,
+  signal?: AbortSignal,
 ): Promise<EnvDiff> {
-  const res = await fetch(
+  return apiRequest<EnvDiff>(
     `/api/v1/apps/${encodeURIComponent(app)}/env-diff?against=${encodeURIComponent(against)}`,
+    { fallbackMessage: 'env diff failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `env diff failed: ${res.status}`),
-    )
-  }
-  return res.json() as Promise<EnvDiff>
 }
 
 export function useEnvDiff(app: string, against: string) {
   return useQuery({
     queryKey: ['env-diff', app, against] as const,
-    queryFn: () => fetchEnvDiff(app, against),
+    queryFn: ({ signal }) => fetchEnvDiff(app, against, signal),
     enabled: against !== '',
   })
 }

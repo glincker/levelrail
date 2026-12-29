@@ -112,6 +112,9 @@ func (rt *Router) handlePutArchiveSource(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
+	if rt.refuseBindMountApps(w, r, r.PathValue("name")) {
+		return
+	}
 	req, ok := decodeJSON[archiveSourceRequest](w, r, 1<<12)
 	if !ok {
 		return
@@ -158,6 +161,9 @@ func (rt *Router) handleDeployArchiveSource(w http.ResponseWriter, r *http.Reque
 	}
 	if src == nil {
 		writeError(w, http.StatusNotFound, "this app has no archive source")
+		return
+	}
+	if rt.refuseBindMountApps(w, r, src.AppName) {
 		return
 	}
 	actorType, actorID, _, ok := rt.currentActor(r)
@@ -281,6 +287,11 @@ func (rt *Router) deployArchive(ctx context.Context, src store.AppArchiveSource)
 		return fail(http.StatusInternalServerError, "could not check deploy access")
 	} else if !allowed {
 		return fail(http.StatusForbidden, requesterLostDeployReason)
+	}
+	if msg, err := rt.bindMountRequesterRefusal(withAgentRoute(ctx, deployRoutePattern), existing.BindMounts, name, src.EnabledByType, src.EnabledByID); err != nil {
+		return fail(http.StatusInternalServerError, "could not check deploy access")
+	} else if msg != "" {
+		return fail(http.StatusForbidden, msg)
 	}
 	if _, protected, err := rt.scheduledDeployEnvironment(ctx, *existing); err != nil {
 		return fail(http.StatusInternalServerError, "could not read the app's environment")

@@ -96,7 +96,7 @@ func tokenRequiresConfirm(ctx context.Context, client *apiclient.Client) (bool, 
 func confirmMessage(p *mcp.CallToolParamsRaw) string {
 	limits := untrusted.LimitsFromEnv()
 	args := untrusted.Sanitize(secretmask.RedactText(secretmask.Mask(string(p.Arguments))), limits.Field)
-	return fmt.Sprintf("The agent wants to run %s, which can delete or overwrite data.\nArguments: %s", p.Name, args)
+	return fmt.Sprintf("The agent wants to run %s, which can delete or overwrite data or take services offline.\nArguments: %s", p.Name, args)
 }
 
 func refusal(tool, reason string) *mcp.CallToolResult {

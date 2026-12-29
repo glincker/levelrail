@@ -46,6 +46,27 @@
   "noLimit": "Sin límite",
   "usage": "{{used}} de {{limit}}",
   "changes": {
+    "lockdown": {
+      "apply": "Aplicar",
+      "confirmTitle": "¿Poner la raíz en solo lectura?",
+      "confirmBody": "El sistema de archivos raíz pasa a solo lectura y el contenedor se vuelve a crear.",
+      "confirmTmpfs": "tmpfs añadidos: {{paths}}",
+      "confirmVolumes": "Sin montar, las escrituras fallarán: {{paths}}",
+      "confirmAction": "Aplicar y recrear",
+      "applying": "Aplicando",
+      "applied": "Raíz de solo lectura aplicada.",
+      "undo": "Deshacer",
+      "undone": "Bloqueo deshecho.",
+      "cannotApply": "Corrige las rutas que lo impiden o espera una sugerencia completa antes de aplicar.",
+      "title": "Sugerencia de endurecimiento",
+      "body": "Rutas que deben seguir siendo escribibles si el sistema de archivos raíz es de solo lectura.",
+      "none": "No se vieron escrituras fuera de las rutas montadas.",
+      "tooYoung": "Aún no hay sugerencia: los contenedores deben ejecutarse {{minutes}} min primero.",
+      "ageUnknown": "Sin sugerencia: se desconoce la antigüedad del contenedor.",
+      "tmpfs": "tmpfs",
+      "volumes": "Necesita un volumen",
+      "blocked": "Impide una raíz de solo lectura"
+    },
     "title": "Archivos modificados",
     "description": "Compara los contenedores en ejecución con su imagen. Solo rutas, nunca contenidos.",
     "check": "Buscar archivos modificados",
@@ -135,5 +156,13 @@
     }
   },
   "logs": "Registros",
-  "logsFor": "Registros de {{container}}"
+  "logsFor": "Registros de {{container}}",
+  "restart": {
+    "action": "Reiniciar",
+    "actionFor": "Reiniciar {{container}}",
+    "title": "¿Reiniciar esta instancia?",
+    "body": "{{container}} se detiene y vuelve a arrancar. Las demás instancias siguen en marcha.",
+    "pending": "Reiniciando",
+    "done": "{{container}} reiniciado"
+  }
 }

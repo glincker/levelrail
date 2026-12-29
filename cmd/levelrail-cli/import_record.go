@@ -49,12 +49,10 @@ func runImportRecord(prog string, args []string, stdin io.Reader, stdout, stderr
 		return exitUsage
 	}
 	if out == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --out is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--out is required")
 	}
 	if f.url == "" && platform != "heroku" && platform != "vercel" && platform != "render" {
-		_, _ = fmt.Fprintf(stderr, "%s: --url is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--url is required")
 	}
 	if f.url == "" && platform == "vercel" {
 		f.url = platformimport.DefaultVercelURL
@@ -131,11 +129,9 @@ func runImportGap(prog string, args []string, stdout, stderr io.Writer) int {
 		case dir == "" && !strings.HasPrefix(a, "-"):
 			dir = a
 		case strings.HasPrefix(a, "-"):
-			_, _ = fmt.Fprintf(stderr, "%s: flag provided but not defined: -%s\n", prog, strings.TrimLeft(a, "-"))
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("flag provided but not defined: -%s", strings.TrimLeft(a, "-")))
 		default:
-			_, _ = fmt.Fprintf(stderr, "%s: unexpected argument %q\n", prog, a)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("unexpected argument %q", a))
 		}
 	}
 	usage := fmt.Sprintf("Usage:\n  %s import gap DIR [--json]\n\nCompares the fixtures written by \"import record\" with what the importer reads:\nfields ignored, missing or of an unexpected type. Offline.\n", prog)

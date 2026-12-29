@@ -29,6 +29,7 @@ import {
   DataRecoveryRows,
   type RowChoices,
 } from '../../components/recovery/DataRecoveryRows'
+import { RecoveryOutcome } from '../../components/recovery/RecoveryOutcome'
 
 export const Route = createFileRoute('/settings/dr-report')({
   component: DrReportPage,
@@ -300,6 +301,7 @@ function ReportCard({
       }`}
     >
       <div className="p-4">
+        {report.outcome ? <RecoveryOutcome outcome={report.outcome} /> : null}
         {report.items.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('rehydrate.noItems')}

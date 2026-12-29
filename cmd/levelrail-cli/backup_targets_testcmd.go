@@ -26,13 +26,9 @@ func runBackupTargetsTest(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test backup target %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"ok": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "backup target %q connected successfully\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func backupTargetsTestUsage(prog string) string {

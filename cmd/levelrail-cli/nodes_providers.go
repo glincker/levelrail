@@ -97,11 +97,7 @@ func runNodesProvidersList(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list node providers: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, providers, func() { printNodeProvidersTable(stdout, providers) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, providers, func() { printNodeProvidersTable(stdout, providers) })
 }
 
 func nodesProvidersListUsage(prog string) string {
@@ -266,13 +262,9 @@ func runNodesProvidersSetCredential(prog string, args []string, stdout, stderr i
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set credential for provider %q: %w", provider, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "provider %q connected\n", updated.Provider)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodesProvidersSetCredentialUsage(prog string) string {
@@ -420,13 +412,9 @@ func runNodesProvidersDisconnect(prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disconnect provider %q: %w", provider, err))
 	}
 	result := map[string]string{"provider": provider, "status": "disconnected"}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "provider %q disconnected\n", provider)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runNodesProvidersCapabilities(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -447,11 +435,7 @@ func runNodesProvidersCapabilities(prog string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("provider %q capabilities: %w", provider, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printProviderCapabilities(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printProviderCapabilities(stdout, res) })
 }
 
 // printProviderCapabilities groups by state so the scopes to add come first.

@@ -29,10 +29,7 @@ func runAppsStops(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runAppsStopsFix(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps stops", "print the stop report as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps stops [name] [flags]\n  %s apps stops fix <name>|--all [--dry-run] [--yes]\n\nShows which apps are killed when they are stopped, and why.\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps stops [name] [flags]\n  %s apps stops fix <name>|--all [--dry-run] [--yes]\n\nShows which apps are killed when they are stopped, and why.\n\nFlags:\n", prog, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -44,13 +41,13 @@ func runAppsStops(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get stops of app %q: %w", fs.Arg(0), err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, st, func() { printAppStops(stdout, st) })
+		return writeResult(stdout, stderr, of, st, func() { printAppStops(stdout, st) })
 	}
 	items, err := client.ListStops(ctx)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list stops: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, items, func() {
+	return writeResult(stdout, stderr, of, items, func() {
 		for _, st := range items {
 			_, _ = fmt.Fprintf(stdout, "%s: %s\n", st.App, stopsLine(st))
 		}
@@ -92,10 +89,7 @@ func runAppsStopsFix(prog string, args []string, stdout, stderr io.Writer, looku
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps stops fix", "print the results as a JSON array to stdout and nothing else", stderr)
 	all := fs.Bool("all", false, "fix every app that is killed on its stops, one at a time")
 	yes := fs.Bool("yes", false, "do not ask before changing the app")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps stops fix <name>|--all [--dry-run] [--yes]\n\nChanges one runtime option, restarts and measures the stop. The old value comes back if it did not help.\n"+stopsFixImpact+"\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps stops fix <name>|--all [--dry-run] [--yes]\n\nChanges one runtime option, restarts and measures the stop. The old value comes back if it did not help.\n"+stopsFixImpact+"\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -139,7 +133,7 @@ func runAppsStopsFix(prog string, args []string, stdout, stderr io.Writer, looku
 			results = append(results, st)
 		}
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, results, func() {
+	code := writeResult(stdout, stderr, of, results, func() {
 		for _, st := range results {
 			printAppStops(stdout, st)
 		}

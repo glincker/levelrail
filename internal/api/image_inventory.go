@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imagelife"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const (
@@ -106,6 +107,28 @@ func (rt *Router) imageSignatureMode() string {
 	return ImageVerifyOff
 }
 
+// imageAttempts reads all named apps' deploys in one query where the store can.
+func (rt *Router) imageAttempts(ctx context.Context, names []string) (map[string][]store.DeployAttempt, error) {
+	if batch, ok := rt.deployAttempts.(interface {
+		ListDeployAttemptsLightByService(ctx context.Context, names []string) (map[string][]store.DeployAttempt, error)
+	}); ok {
+		got, err := batch.ListDeployAttemptsLightByService(ctx, names)
+		if err != nil {
+			return nil, fmt.Errorf("list deploys: %w", err)
+		}
+		return got, nil
+	}
+	out := make(map[string][]store.DeployAttempt, len(names))
+	for _, name := range names {
+		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+		if err != nil {
+			return nil, fmt.Errorf("list deploys of %s: %w", name, err)
+		}
+		out[name] = attempts
+	}
+	return out, nil
+}
+
 func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife.AppState, error) {
 	services, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
@@ -121,15 +144,22 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 			sleeping[r.ServiceName] = r.Sleeping
 		}
 	}
-	out := make([]imagelife.AppState, 0, len(services))
+	names := make([]string, 0, len(services))
+	for _, svc := range services {
+		if svc.NodeID == nodeID {
+			names = append(names, svc.Name)
+		}
+	}
+	attemptsOf, err := rt.imageAttempts(ctx, names)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]imagelife.AppState, 0, len(names))
 	for _, svc := range services {
 		if svc.NodeID != nodeID {
 			continue
 		}
-		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
-		if err != nil {
-			return nil, fmt.Errorf("list deploys of %s: %w", svc.Name, err)
-		}
+		attempts := attemptsOf[svc.Name]
 		state := imagelife.AppState{Name: svc.Name, LiveImage: svc.Image, LiveImageID: svc.LocalImageID(), Sleeping: sleeping[svc.Name]}
 		pinned, err := rt.readPinnedDeploys(ctx, svc.Name)
 		if err != nil {

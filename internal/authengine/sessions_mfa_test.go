@@ -44,7 +44,7 @@ func TestSessionsLoginWithEnrolledTOTPAsksForSecondFactor(t *testing.T) {
 	if err := db.CreateUser(ctx, u); err != nil {
 		t.Fatalf("CreateUser: %v", err)
 	}
-	if _, err := eng.Sessions().SyncUser(ctx, authengine.LegacyUser{ID: u.ID, Email: u.Email, DisplayName: u.DisplayName, PasswordHash: h, CreatedAt: u.CreatedAt}); err != nil {
+	if _, err := eng.Sessions().SyncUser(ctx, authengine.LegacyUser{ID: u.ID, Email: u.Email, DisplayName: u.DisplayName, CreatedAt: u.CreatedAt}); err != nil {
 		t.Fatalf("SyncUser: %v", err)
 	}
 	m, err := authengine.NewMFA(eng, db.DB)

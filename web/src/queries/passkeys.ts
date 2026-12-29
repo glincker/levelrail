@@ -17,14 +17,15 @@ import {
 } from '@tanstack/react-query'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { setStoredUsername } from '../lib/authStore'
 import { stepUpWithPasskey } from './envProtection'
 import {
   goAfterLogin,
   isApprovalRequired,
+  recordSignIn,
   type ApprovalRequiredResponse,
   type AuthUser,
 } from './auth'
+import { readSignal } from '../lib/apiRequest'
 
 export interface PasskeyResource {
   id: string
@@ -101,8 +102,12 @@ async function throwPasskeyError(
 }
 
 // GET /api/v1/auth/passkeys (handleListPasskeys).
-export async function fetchPasskeys(): Promise<PasskeyResource[]> {
-  const res = await fetch('/api/v1/auth/passkeys')
+export async function fetchPasskeys(
+  signal?: AbortSignal,
+): Promise<PasskeyResource[]> {
+  const res = await fetch('/api/v1/auth/passkeys', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     await throwPasskeyError(res, `fetch passkeys failed: ${res.status}`)
   }
@@ -110,7 +115,10 @@ export async function fetchPasskeys(): Promise<PasskeyResource[]> {
 }
 
 export function passkeysQueryOptions() {
-  return queryOptions({ queryKey: passkeyKeys.list(), queryFn: fetchPasskeys })
+  return queryOptions({
+    queryKey: passkeyKeys.list(),
+    queryFn: ({ signal }) => fetchPasskeys(signal),
+  })
 }
 
 export function usePasskeys() {
@@ -367,7 +375,7 @@ export function useDiscoverablePasskeyLogin() {
       if (isApprovalRequired(user)) {
         return
       }
-      setStoredUsername(user.username)
+      recordSignIn(user)
       goAfterLogin(navigate, router)
     },
   })

@@ -70,7 +70,9 @@ export function DomainHostForm({
         />
         {save.isError ? (
           <div id="sp-domain-error" role="alert" className="space-y-1">
-            <p className="text-sm text-destructive">{save.error.message}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {save.error.message}
+            </p>
             {status === 400 || status === 409 || status === 403 ? (
               <p className="text-xs text-muted-foreground">
                 {status === 403

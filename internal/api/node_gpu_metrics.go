@@ -5,19 +5,19 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/gpu"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
-var cgroupContainerID = regexp.MustCompile(`[0-9a-f]{64}`)
+var cgroupContainerID = lazyre.New(`[0-9a-f]{64}`)
 
 // WithGPUMetrics adds the live per container GPU memory view of this host.
 func WithGPUMetrics(runner gpu.Runner, containerNames ContainerNamer) Option {

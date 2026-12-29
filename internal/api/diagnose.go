@@ -14,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/failure"
+	"github.com/glincker/levelrail/internal/lognorm"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -106,7 +107,7 @@ func (rt *Router) handleDiagnoseApp(w http.ResponseWriter, r *http.Request) {
 		attemptID = attempt.ID
 	}
 	res, missingMount := diagnose.ApplyMissingMount(core.Diagnose(ctx, in), in, mountTargets(svc))
-	res = diagnose.ApplyAppAddress(res, in)
+	res = diagnose.Annotate(diagnose.ApplyAppAddress(res, in), in, lognorm.Scrub)
 	resp := toDiagnosisResource(res, attemptID)
 	resp.Failure = rt.diagnoseFailure(attempt, conditions, in)
 	if missingMount && resp.Failure != nil {
@@ -145,10 +146,11 @@ func (rt *Router) diagnosisInput(ctx context.Context, svc *store.DesiredService,
 	// error text (npm/pip/compiler output) lives in the persisted build
 	// log instead.
 	var recentLogs []string
+	var logTimes []time.Time
 	if attemptFailedDuringBuild(attempt) {
-		recentLogs = rt.diagnoseBuildLogs(ctx, name, attempt.ID)
+		recentLogs, logTimes = rt.diagnoseBuildLogEntries(ctx, name, attempt.ID)
 	} else {
-		recentLogs = rt.diagnoseRecentLogs(ctx, name)
+		recentLogs, logTimes = rt.diagnoseRecentLogEntries(ctx, name)
 		if len(recentLogs) == 0 {
 			recentLogs = rt.containerLogTail(ctx, svc)
 		}
@@ -160,6 +162,8 @@ func (rt *Router) diagnosisInput(ctx context.Context, svc *store.DesiredService,
 		Conditions:     toConditionSignals(conditions),
 		Crashloop:      rt.diagnoseCrashloop(ctx, name),
 		RecentLogLines: recentLogs,
+		LogTimes:       logTimes,
+		CollectedAt:    time.Now().UTC(),
 		Facts:          rt.diagnoseFacts(ctx, svc, attemptFailedDuringBuild(attempt)),
 	}
 	if attempt != nil && attempt.Status == store.DeployAttemptStatusFailed {
@@ -211,13 +215,17 @@ func toAttemptSignal(attempt *store.DeployAttempt) *diagnose.AttemptInput {
 	if attempt == nil {
 		return nil
 	}
-	return &diagnose.AttemptInput{Status: attempt.Status, Error: attempt.Error}
+	at := attempt.StartedAt
+	if attempt.FinishedAt != nil {
+		at = *attempt.FinishedAt
+	}
+	return &diagnose.AttemptInput{Status: attempt.Status, Error: attempt.Error, At: at}
 }
 
 func toConditionSignals(conditions []reconcile.Condition) []diagnose.ConditionInput {
 	out := make([]diagnose.ConditionInput, 0, len(conditions))
 	for _, c := range conditions {
-		out = append(out, diagnose.ConditionInput{Type: c.Type, Status: string(c.Status), Reason: c.Reason, Message: c.Message})
+		out = append(out, diagnose.ConditionInput{Type: c.Type, Status: string(c.Status), Reason: c.Reason, Message: c.Message, At: c.LastTransitionTime})
 	}
 	return out
 }
@@ -257,23 +265,31 @@ func (rt *Router) diagnoseCrashloop(ctx context.Context, name string) *diagnose.
 // no telemetry configured or a query failure just means the log-based
 // signatures (OOM, dependency failures) have nothing to match against.
 func (rt *Router) diagnoseRecentLogs(ctx context.Context, name string) []string {
+	lines, _ := rt.diagnoseRecentLogEntries(ctx, name)
+	return lines
+}
+
+// diagnoseRecentLogEntries is diagnoseRecentLogs with the time of each line.
+func (rt *Router) diagnoseRecentLogEntries(ctx context.Context, name string) ([]string, []time.Time) {
 	if rt.telemetry == nil {
-		return nil
+		return nil, nil
 	}
 	now := time.Now()
 	entries, err := rt.telemetry.QueryLogs(ctx, resourceIDForApp(name), now.Add(-diagnosticLogWindow), now, "")
 	if err != nil {
 		rt.logger.Warn("api: diagnose app: query logs failed", slog.String("error", err.Error()), slog.String("name", name))
-		return nil
+		return nil, nil
 	}
 	if len(entries) > diagnosticLogLines {
 		entries = entries[len(entries)-diagnosticLogLines:]
 	}
 	lines := make([]string, 0, len(entries))
+	times := make([]time.Time, 0, len(entries))
 	for _, e := range entries {
 		lines = append(lines, e.Message)
+		times = append(times, e.Timestamp)
 	}
-	return lines
+	return lines, times
 }
 
 // buildStepErrorMarker is the literal substring internal/deploy.Pipeline
@@ -294,20 +310,28 @@ func attemptFailedDuringBuild(attempt *store.DeployAttempt) bool {
 // unwindowed, so the same line cap diagnosticLogLines applies to runtime
 // logs is applied here too.
 func (rt *Router) diagnoseBuildLogs(ctx context.Context, name, attemptID string) []string {
+	lines, _ := rt.diagnoseBuildLogEntries(ctx, name, attemptID)
+	return lines
+}
+
+// diagnoseBuildLogEntries is diagnoseBuildLogs with the time of each line.
+func (rt *Router) diagnoseBuildLogEntries(ctx context.Context, name, attemptID string) ([]string, []time.Time) {
 	if rt.deployLogStore == nil {
-		return nil
+		return nil, nil
 	}
 	entries, err := rt.deployLogStore.QueryDeployLog(ctx, attemptID)
 	if err != nil {
 		rt.logger.Warn("api: diagnose app: query build log failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("deploy_attempt_id", attemptID))
-		return nil
+		return nil, nil
 	}
 	if len(entries) > diagnosticLogLines {
 		entries = entries[len(entries)-diagnosticLogLines:]
 	}
 	lines := make([]string, 0, len(entries))
+	times := make([]time.Time, 0, len(entries))
 	for _, e := range entries {
 		lines = append(lines, e.Message)
+		times = append(times, e.Timestamp)
 	}
-	return lines
+	return lines, times
 }

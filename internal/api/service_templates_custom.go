@@ -9,12 +9,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -282,8 +282,8 @@ func newCustomTemplateID() (string, error) {
 const maxCustomTemplateImportBytes = 256 << 10
 
 var (
-	customTemplateImportIDRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,62}$`)
-	customTemplateVarRe      = regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,63}$`)
+	customTemplateImportIDRe = lazyre.New(`^[a-z0-9][a-z0-9-]{1,62}$`)
+	customTemplateVarRe      = lazyre.New(`^[A-Z][A-Z0-9_]{0,63}$`)
 )
 
 // importCustomTemplateRequest is POST /api/v1/templates/custom's body.
@@ -313,9 +313,8 @@ type importCustomTemplateResponse struct {
 // operator-written compose file as a custom template, with the same compose
 // parse the install and deploy paths use.
 func (rt *Router) handleImportCustomTemplate(w http.ResponseWriter, r *http.Request) {
-	var req importCustomTemplateRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxCustomTemplateImportBytes)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[importCustomTemplateRequest](w, r, maxCustomTemplateImportBytes)
+	if !ok {
 		return
 	}
 	req.ID, req.Name = strings.TrimSpace(req.ID), strings.TrimSpace(req.Name)

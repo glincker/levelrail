@@ -96,6 +96,7 @@ func TestAgentDeployCapCountsOnlyRequestsThatDeploy(t *testing.T) {
 		capped                   bool
 	}{
 		{"new image", "PUT", "/api/v1/apps/devapp", `{"image":"img:v2","port":3000}`, true},
+		{"edit a scheduled deploy", "PATCH", "/api/v1/apps/devapp/scheduled-deploys/sdep_1", `{"image":"img:v2"}`, true},
 		{"image key in another case", "PUT", "/api/v1/apps/devapp", `{"IMAGE":"img:v2","port":3000}`, true},
 		{"image then null", "PUT", "/api/v1/apps/devapp", `{"image":"img:v2","image":null}`, true},
 		{"image with trailing data", "PUT", "/api/v1/apps/devapp", `{"image":"img:v2"} x`, true},
@@ -124,6 +125,8 @@ func TestAgentDeployCapCountsOnlyRequestsThatDeploy(t *testing.T) {
 		{"repo import deploy", "POST", "/api/v1/imports/repo/apply", `{"packages":[{"name":"a"},{"name":"b","deploy":true}]}`, true},
 		{"static site", "POST", "/api/v1/static-sites", `{"name":"docs"}`, false},
 		{"static site deploy", "POST", "/api/v1/static-sites", `{"name":"docs2","deploy":true}`, true},
+		{"preview from an image", "POST", "/api/v1/apps/devapp/previews", `{"pr_number":7,"image":"img:v2"}`, true},
+		{"preview redeploy", "POST", "/api/v1/apps/devapp/previews/7/redeploy", ``, true},
 		{"bundle import deploy", "POST", "/api/v1/apps/import-bundle?deploy=true", ``, true},
 	}
 	for _, tc := range tests {

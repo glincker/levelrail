@@ -53,6 +53,32 @@ type FailureSimulation struct {
 	Placed   []SimulatedPlacement `json:"placed"`
 	Unplaced int                  `json:"unplaced"`
 	Zones    []ZoneSummary        `json:"zones"`
+	// ControlPlaneLost is true when Levelrail itself runs on a lost server.
+	ControlPlaneLost bool           `json:"control_plane_lost"`
+	Data             ServerLossData `json:"data"`
+}
+
+// ServerLossItem is one piece of data stored on a lost server.
+type ServerLossItem struct {
+	// Kind is volume, database or host_path.
+	Kind string `json:"kind"`
+	App  string `json:"app,omitempty"`
+	Name string `json:"name"`
+	// Status is proven, stale, failing, never, local_only, no_backup or unknown.
+	Status           string `json:"status"`
+	BackupAgeSeconds int64  `json:"backup_age_seconds,omitempty"`
+	LastProvenAt     string `json:"last_proven_at,omitempty"`
+}
+
+// ServerLossData counts the data on lost servers by what is known about restoring it.
+type ServerLossData struct {
+	Items    []ServerLossItem `json:"items"`
+	Proven   int              `json:"proven"`
+	Unproven int              `json:"unproven"`
+	NoBackup int              `json:"no_backup"`
+	Unknown  int              `json:"unknown"`
+	// OldestProvenBackupAgeSeconds covers proven items only.
+	OldestProvenBackupAgeSeconds int64 `json:"oldest_proven_backup_age_seconds,omitempty"`
 }
 
 // SimulatePlacement asks where count apps asking for cpuMilli and memoryMiB would land.

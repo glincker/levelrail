@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export interface NodeCertFleetRow {
@@ -36,20 +36,14 @@ export const nodeCertFleetKeys = {
   all: ['node-cert-fleet'] as const,
 }
 
-async function fail(res: Response, what: string): Promise<never> {
-  throw new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${res.status}`),
-  )
-}
-
 export function useNodeCertFleet() {
   return useQuery({
     queryKey: nodeCertFleetKeys.all,
-    queryFn: async (): Promise<NodeCertFleet> => {
-      const res = await fetch('/api/v1/nodes/certificates')
-      if (!res.ok) return fail(res, 'list node certificates')
-      return (await res.json()) as NodeCertFleet
+    queryFn: async ({ signal }): Promise<NodeCertFleet> => {
+      return apiRequest<NodeCertFleet>('/api/v1/nodes/certificates', {
+        fallbackMessage: 'list node certificates failed',
+        signal,
+      })
     },
   })
 }
@@ -57,13 +51,11 @@ export function useNodeCertFleet() {
 export function useBulkRenewNodeCerts() {
   return useApiMutation({
     fn: async (dryRun: boolean): Promise<NodeCertBulkRenew> => {
-      const res = await fetch('/api/v1/nodes/certificates/renew', {
+      return apiRequest<NodeCertBulkRenew>('/api/v1/nodes/certificates/renew', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dry_run: dryRun }),
+        body: { dry_run: dryRun },
+        fallbackMessage: 'renew node certificates failed',
       })
-      if (!res.ok) return fail(res, 'renew node certificates')
-      return (await res.json()) as NodeCertBulkRenew
     },
     invalidate: [nodeCertFleetKeys.all],
   })

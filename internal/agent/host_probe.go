@@ -17,6 +17,9 @@ import (
 // dial the node's published ports.
 const CapHostProbe = "host_probe"
 
+// CapProbeHeaders means the agent sends a probe's request headers.
+const CapProbeHeaders = "probe_headers"
+
 // maxProbeTimeoutFactor caps a requested timeout at this multiple of the probe default.
 const maxProbeTimeoutFactor = 10
 
@@ -52,6 +55,11 @@ func executeProbe(ctx context.Context, req *agentpb.ProbeRequest) (*agentpb.Prob
 	if err := cfg.Validate(); err != nil {
 		return nil, fmt.Errorf("agent: host probe config: %w", err)
 	}
+	// Set after Validate: the size limits belong to the control plane, whose settings may be larger.
+	if err := probe.CheckHeaders(req.GetHeaders()); err != nil {
+		return nil, fmt.Errorf("agent: host probe config: %w", err)
+	}
+	cfg.Headers = req.GetHeaders()
 	out := &agentpb.ProbeResponse{}
 	start := time.Now()
 	perr := probe.New(nil, nil, probe.Limits{MaxRedirects: int(req.GetMaxRedirects()), DefaultTimeout: timeout}, probe.WithLoopbackOnly()).Check(ctx, probe.Target{Addr: req.GetAddr()}, cfg)
@@ -91,8 +99,12 @@ func (t *GRPCTransport) CheckRemote(ctx context.Context, addr string, cfg probe.
 	if !t.ProbesOnHost() {
 		return fmt.Errorf("%w: %w", probe.ErrRemoteUnsupported, ErrAgentLacksCapability)
 	}
+	if len(cfg.Headers) > 0 && !t.caps.has(CapProbeHeaders) {
+		// Not ErrRemoteUnsupported: a probe without its headers would report a misleading result.
+		return fmt.Errorf("this server's agent is too old to send health check headers, upgrade it or remove them: %w", ErrAgentLacksCapability)
+	}
 	req := &agentpb.ProbeRequest{
-		Addr: addr, Tcp: cfg.TCP, Path: cfg.Path, Scheme: cfg.Scheme, Host: cfg.Host,
+		Addr: addr, Tcp: cfg.TCP, Path: cfg.Path, Scheme: cfg.Scheme, Host: cfg.Host, Headers: cfg.Headers,
 		TlsSkipVerify: cfg.TLSSkipVerify, ExpectedStatus: cfg.ExpectedStatus, TimeoutNs: int64(cfg.Timeout),
 		MaxRedirects: int32(cfg.MaxRedirects), //nolint:gosec // bounded by the operator's redirect limit
 	}

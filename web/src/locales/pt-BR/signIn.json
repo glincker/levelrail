@@ -54,7 +54,13 @@
     "back": "Voltar ao login",
     "useAuthenticator": "Usar código do autenticador",
     "useRecovery": "Usar um código de recuperação",
-    "lockedHelp": "Aguarde, use um código de recuperação ou peça a um administrador para redefinir sua verificação em duas etapas."
+    "lockedHelp": "Aguarde, use um código de recuperação ou peça a um administrador para redefinir sua verificação em duas etapas.",
+    "on": "A autenticação de dois fatores está ativada nesta conta: digite um código do seu app autenticador.",
+    "onSince": "A autenticação de dois fatores está ativada nesta conta: app autenticador, configurado em {{date}}.",
+    "cannot": "Não consegue obter um código?",
+    "helpRecovery": "Use um dos códigos de recuperação salvos quando os dois fatores foram configurados.",
+    "helpAdmin": "Peça a outro administrador para remover a autenticação de dois fatores da sua conta.",
+    "helpServer": "Com acesso ao servidor, um comando remove a autenticação de dois fatores. As chaves de acesso são mantidas."
   },
   "requests": {
     "bannerTitle": "Alguém está entrando na sua conta",
@@ -104,7 +110,9 @@
     "discoverable": "Entrar com uma passkey",
     "cancelled": "A solicitação de passkey foi fechada.",
     "timeout": "A solicitação de passkey expirou.",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "noneHere": "Se nenhuma chave de acesso foi oferecida, não há nenhuma salva neste dispositivo para {{host}}. Use sua senha.",
+    "rejectedHint": "Ela pode ter sido removida da conta ou criada para outro servidor. Use sua senha."
   },
   "approvalCard": {
     "title": "Aprovar este acesso?",
@@ -311,7 +319,7 @@
     "unavailable": "A redefinição de senha por e-mail não está disponível neste servidor.",
     "otherWaysAdmin": "Peça a um administrador deste servidor para ajudar você a voltar a entrar.",
     "otherWaysHost": "Se você executa o servidor, defina uma nova senha no host:",
-    "resetTwoFactor": "Adicione --reset-2fa se você também perdeu o segundo fator.",
+    "resetTwoFactor": "A redefinição mantém a autenticação de dois fatores. Adicione --reset-2fa se você também perdeu o segundo fator.",
     "checking": "Verificando...",
     "send": "Enviar link de redefinição",
     "sending": "Enviando...",
@@ -328,7 +336,7 @@
     "submit": "Redefinir senha",
     "submitting": "Redefinindo...",
     "doneTitle": "Senha redefinida",
-    "done": "Sua senha foi alterada. Todas as outras sessões foram encerradas.",
+    "done": "Sua senha foi alterada. Todas as outras sessões foram encerradas. Se a autenticação de dois fatores estiver ativada nesta conta, o login continuará pedindo um código.",
     "goToSignIn": "Ir para o login",
     "back": "Voltar ao login",
     "missingToken": "Este link está sem o token de redefinição.",
@@ -448,5 +456,28 @@
     "title": "Boas-vindas ao {{name}}",
     "line": "Seu servidor está pronto. Vamos colocar algo seu nele.",
     "start": "Começar"
+  },
+  "setPassword": {
+    "title": "Defina uma nova senha",
+    "description": "Você entrou com uma senha temporária. Escolha a sua antes que qualquer outra coisa seja aberta. A proteção extra vem depois e é opcional.",
+    "submit": "Definir senha",
+    "saving": "Salvando...",
+    "signOut": "Sair",
+    "doneTitle": "Senha definida",
+    "doneBody": "Suas outras sessões foram encerradas. Você pode adicionar mais proteção agora ou pular.",
+    "passkeyReview": {
+      "title": "Confira suas chaves de acesso",
+      "hint": "Elas ainda entram sem a senha. Remova as que você não reconhece."
+    },
+    "twoFactor": {
+      "title": "Adicione a autenticação de dois fatores",
+      "hint": "O login também pedirá um código de um aplicativo no seu celular."
+    },
+    "passkey": {
+      "title": "Adicione uma chave de acesso",
+      "hint": "Entre com a digital, o rosto ou o PIN do dispositivo em vez de digitar uma senha."
+    },
+    "continue": "Continuar",
+    "skip": "Pular por enquanto"
   }
 }

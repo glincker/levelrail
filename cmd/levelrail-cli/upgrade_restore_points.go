@@ -36,10 +36,7 @@ func runRestorePoints(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "updates restore-points", "print the result as JSON to stdout and nothing else", stderr)
 	yes := fs.Bool("yes", false, "with restore: confirm putting the restore point back")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s updates restore-points list\n  %s updates restore-points restore <id> --yes\n\nRestore points are taken automatically before each upgrade. Restoring puts back the binary and unit file,\nand the database only if it was migrated past the restore point; the result states how many minutes of\nchanges that discards. It refuses while an upgrade is running.\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s updates restore-points list\n  %s updates restore-points restore <id> --yes\n\nRestore points are taken automatically before each upgrade. Restoring puts back the binary and unit file,\nand the database only if it was migrated past the restore point; the result states how many minutes of\nchanges that discards. It refuses while an upgrade is running.\n\nFlags:\n", prog, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode

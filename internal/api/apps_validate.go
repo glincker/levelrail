@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 
 	"github.com/glincker/levelrail/internal/bindaddr"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
@@ -14,7 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-var appIconName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+var appIconName = lazyre.New(`^[a-z0-9][a-z0-9-]*$`)
 
 // validAppIcon accepts empty (no icon) or a slug; the dashboard maps the slug to its catalog.
 func validAppIcon(icon string) bool {
@@ -63,6 +63,9 @@ func validateAppResourceWith(a appResource, storedPortless bool, stored *store.S
 	}
 	if a.Image == "" {
 		return errors.New("image is required")
+	}
+	if len(a.Entrypoint) > 0 && a.Entrypoint[0] == "" {
+		return errors.New("entrypoint: the program name is empty")
 	}
 	if err := validateAppPort(a, storedPortless); err != nil {
 		return err

@@ -40,9 +40,10 @@ func resolveRestoreConfirmation(databaseName, confirmFlag string, stdin io.Reade
 func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backups restore", "print the started restore attempt as JSON to stdout and nothing else", stderr)
 	var backupID, confirm string
-	var latest, safety bool
+	var latest, safety, pauseApps bool
 	var databases stringList
 	fs.Var(&databases, "database", "restore only this database of the backup (repeatable; default all)")
+	fs.BoolVar(&pauseApps, "pause-apps", false, "stop the apps that use this database while restoring, then start them again")
 	fs.BoolVar(&safety, "safety-backup", false, "back up the current data first, and restore nothing if that fails")
 	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required unless --latest or picked on a terminal)")
 	fs.BoolVar(&latest, "latest", false, "restore from the newest succeeded backup instead of naming one")
@@ -118,9 +119,18 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 			return client.TriggerRestoreDatabases(ctx, name, backupID, safety, databases)
 		}
 	}
+	if pauseApps {
+		trigger = func(ctx context.Context, name, backupID string) (apiclient.RestoreHistoryResource, error) {
+			return client.TriggerRestoreWith(ctx, name, apiclient.TriggerRestoreRequest{BackupID: backupID, SafetyBackup: safety, Databases: databases, PauseApps: true})
+		}
+	}
 	started, err := trigger(context.Background(), name, backupID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore database %q: %w", name, err))
+	}
+
+	if len(started.PausedApps) > 0 {
+		_, _ = fmt.Fprintf(stderr, "apps paused while restoring, started again when it ends: %s\n", strings.Join(started.PausedApps, ", "))
 	}
 
 	if *waitP {
@@ -143,6 +153,7 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 		}
 		if err := renderResult(stdout, of.Format, of.Query, final, func() {
 			_, _ = fmt.Fprintf(stdout, "restore %q of database %q from backup %q: %s\n", final.ID, name, backupID, waitedStatus(final.Status, code))
+			printWaitError(stdout, final.Error)
 		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
@@ -150,13 +161,9 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 		return code
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "restore %q of database %q from backup %q started; check \"%s backups restores %s\" for status\n", started.ID, name, backupID, prog, name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // restorePickIsTTY is a variable so tests can feed a pick without a terminal.
@@ -193,12 +200,12 @@ func pickRestoreBackup(ctx context.Context, client *apiclient.Client, prog, name
 const preRestoreBackupLabel = "Before restore"
 
 // newestSucceededBackup picks the succeeded backup that started last; started_at is RFC 3339 so it sorts as text.
-// Pre-restore backups hold the data a restore replaced, so only --backup picks them.
+// Pre-restore backups hold replaced data and empty ones hold none, so only --backup picks them.
 func newestSucceededBackup(history []apiclient.BackupHistoryResource) (string, bool) {
 	var best *apiclient.BackupHistoryResource
 	for i := range history {
 		h := &history[i]
-		if h.Status == "succeeded" && h.Label != preRestoreBackupLabel && (best == nil || h.StartedAt > best.StartedAt) {
+		if h.Status == "succeeded" && !h.Empty && h.Label != preRestoreBackupLabel && (best == nil || h.StartedAt > best.StartedAt) {
 			best = h
 		}
 	}
@@ -226,6 +233,7 @@ Flags:
   --latest                   restore from the newest succeeded backup instead of naming one
   --confirm string        must exactly equal <database> to skip the interactive prompt
   --database string        restore only this database of the backup (repeatable; default all)
+  --pause-apps             stop the apps that use this database while restoring, then start them again
   --safety-backup          back up the current data first, and restore nothing if that fails
   --wait                   block until the restore finishes; exit 0 succeeded, 5 failed, 6 timed out
   --timeout string         with --wait, give up and exit 6 after this long (default 5m)

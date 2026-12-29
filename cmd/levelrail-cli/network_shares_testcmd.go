@@ -27,17 +27,13 @@ func runNetworkSharesTest(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test network share %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"ok": true, "mounted": mounted}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"ok": true, "mounted": mounted}, func() {
 		if mounted {
 			_, _ = fmt.Fprintf(stdout, "network share %q mounted\n", id)
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "network share %q is reachable, the path and sign in were not checked\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func networkSharesTestUsage(prog string) string {

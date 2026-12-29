@@ -19,8 +19,7 @@ func runNodesWake(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	poll := fs.Duration("poll-interval", opWaitPollInterval, "with --wait, how often to check the node")
 	clearTarget := fs.Bool("clear", false, "remove the saved wake target")
 	status := fs.Bool("status", false, "show the wake target and when the node last came up")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, `Usage:
+	setUsage(fs, stderr, fmt.Sprintf(`Usage:
   %[1]s nodes wake <id> --set-mac aa:bb:cc:dd:ee:ff [--broadcast 192.168.1.255]
   %[1]s nodes wake <id> [--wait] [--timeout 5m]
   %[1]s nodes wake <id> --status
@@ -28,9 +27,7 @@ func runNodesWake(prog string, args []string, stdout, stderr io.Writer, lookupEn
 
 Sends a Wake on LAN packet from the control plane. The control plane must be on the same network as the node.
 
-`, prog)
-		fs.PrintDefaults()
-	}
+`, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

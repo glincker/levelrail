@@ -797,7 +797,10 @@
         "unsupported": "Nicht unterstützt"
       },
       "undoConfirmTitle": "Diesen Import rückgängig machen?",
-      "undoConfirmDescription": "Diese vom Import erstellten Elemente werden entfernt."
+      "undoConfirmDescription": "Diese vom Import erstellten Elemente werden entfernt.",
+      "scheduleTarget": "Backup-Ziel für importierte Zeitpläne",
+      "scheduleTargetNone": "Ziele der Quelle beibehalten",
+      "scheduleTargetHint": "Jede importierte Datenbank erhält ihren Zeitplan auf diesem Ziel, pausiert, sofern Sie die Zeitpläne nicht weiterlaufen lassen."
     },
     "switchCost": {
       "label": "Switch cost",

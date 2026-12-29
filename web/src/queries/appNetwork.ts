@@ -5,7 +5,7 @@
 // reaches this app right now, not just what was declared.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollUnlessMissing } from '../lib/pollUnlessMissing'
 
 // Mirrors internal/api/network.go's networkResource wire shape exactly.
@@ -29,15 +29,14 @@ export const appNetworkKeys = {
   detail: (appName: string) => ['apps', appName, 'network'] as const,
 }
 
-export async function fetchAppNetwork(appName: string): Promise<AppNetwork> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/network`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch app network failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppNetwork
+export async function fetchAppNetwork(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<AppNetwork> {
+  return apiRequest<AppNetwork>(
+    `/api/v1/apps/${encodeURIComponent(appName)}/network`,
+    { fallbackMessage: 'fetch app network failed', signal },
+  )
 }
 
 // 10s, live-status pace: this is observed state that changes on every
@@ -49,7 +48,7 @@ const APP_NETWORK_POLL_INTERVAL_MS = 10_000
 export function appNetworkQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appNetworkKeys.detail(appName),
-    queryFn: () => fetchAppNetwork(appName),
+    queryFn: ({ signal }) => fetchAppNetwork(appName, signal),
   })
 }
 

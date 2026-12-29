@@ -1111,7 +1111,14 @@
   "description": "A minimalist, fast RSS/Atom feed reader with no bloat and a keyboard-driven UI. Runs 2 containers (db, miniflux), with miniflux listening on port 8080; data is kept in named volumes."
  },
  "minio": {
-  "description": "S3-compatible object storage you run yourself, with a built-in web console. Runs as a single container from the minio image, listening on port 9000 and keeps its data in named volumes."
+  "source_repo": "https://github.com/minio/minio",
+  "license": "LicenseRef-MinIO-AIStor",
+  "license_class": "proprietary",
+  "license_url": "https://www.min.io/legal/aistor-free-agreement",
+  "description": "S3-compatible object storage with a web console, from the proprietary MinIO AIStor image. It needs a licence key from MinIO (a free single node licence exists): without one it starts but refuses S3 requests. Runs as a single container from the minio image, listening on port 9000 and keeps its data in named volumes.",
+  "status": "deprecated",
+  "status_reason": "the image is proprietary MinIO AIStor and refuses S3 requests until a licence key is installed; garage, seaweedfs and rustfs are alternatives",
+  "replaced_by": "garage"
  },
  "mlflow": {
   "source_repo": "https://github.com/mlflow/mlflow",

@@ -45,6 +45,8 @@ func runDeployApprovals(prog string, args []string, stdout, stderr io.Writer, lo
 		return runDeployApprovalsGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "approve":
 		return runDeployApprovalsApprove(prog, args[1:], stdout, stderr, lookupEnv)
+	case "wait":
+		return runDeployApprovalsWait(prog, args[1:], stdout, stderr, lookupEnv)
 	case "reject":
 		return runDeployApprovalsReject(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -59,6 +61,7 @@ func deployApprovalsUsage(prog string) string {
   %[1]s deploy-approvals list [--status STATUS] [--service NAME] [flags]   list pending (default) or decided approvals
   %[1]s deploy-approvals get <id> [flags]                                    show one approval
   %[1]s deploy-approvals approve <id> [flags]                                approve: the gated deploy/promote runs now
+  %[1]s deploy-approvals wait <id> [--timeout D] [flags]                     block until approved, rejected or expired
   %[1]s deploy-approvals reject <id> [--reason TEXT] [flags]                 reject: the app's desired state is left untouched
 
 A deploy or promote into an environment tagged "protected" does not
@@ -90,11 +93,7 @@ func runDeployApprovalsList(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list deploy approvals: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, approvals, func() { printDeployApprovalsTable(stdout, approvals) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, approvals, func() { printDeployApprovalsTable(stdout, approvals) })
 }
 
 func printDeployApprovalsTable(out io.Writer, approvals []deployApprovalResource) {
@@ -159,11 +158,7 @@ func runDeployApprovalsGet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get deploy approval %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, a, func() { printDeployApprovalHuman(stdout, a) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, a, func() { printDeployApprovalHuman(stdout, a) })
 }
 
 func deployApprovalsGetUsage(prog string) string {
@@ -185,6 +180,8 @@ func runDeployApprovalsApprove(prog string, args []string, stdout, stderr io.Wri
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "deploy-approvals approve", "print the decision result as JSON to stdout and nothing else", stderr)
 	var stepUp bool
 	fs.BoolVar(&stepUp, "step-up", false, stepUpFlagHelp)
+	var stateDigest string
+	fs.StringVar(&stateDigest, "state-digest", "", "the current state from get, required for a held agent action")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, deployApprovalsApproveUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -202,10 +199,10 @@ func runDeployApprovalsApprove(prog string, args []string, stdout, stderr io.Wri
 	var err error
 	if stepUp {
 		result, err = withStepUp(stderr, func(p *apiclient.StepUpProof) (apiclient.DeployApprovalDecisionResult, error) {
-			return client.ApproveDeployApprovalWithProof(context.Background(), id, p)
+			return client.ApproveDeployApprovalWithState(context.Background(), id, stateDigest, p)
 		})
 	} else {
-		result, err = client.ApproveDeployApproval(context.Background(), id)
+		result, err = client.ApproveDeployApprovalWithState(context.Background(), id, stateDigest, nil)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("approve deploy approval %q: %w", id, approvalStepUpHint(err)))
@@ -242,6 +239,7 @@ user or token that requested it, or 409 if it is no longer pending.
 
 Flags:
   --step-up                ask for your password (no echo) for protected approvals
+  --state-digest string    the "current state" shown by get, required for a held agent action
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -284,14 +282,10 @@ func runDeployApprovalsReject(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("reject deploy approval %q: %w", id, approvalStepUpHint(err)))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, a, func() {
+	return writeResult(stdout, stderr, of, a, func() {
 		_, _ = fmt.Fprintf(stdout, "approval %q rejected\n", id)
 		printDeployApprovalHuman(stdout, a)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func deployApprovalsRejectUsage(prog string) string {
@@ -345,6 +339,12 @@ func printDeployApprovalHuman(out io.Writer, a deployApprovalResource) {
 		_, _ = fmt.Fprintf(out, "also removes:  %s (data volumes are kept)\n", removes)
 	}
 	_, _ = fmt.Fprintf(out, "requested by:  %s\n", a.RequestedByName)
+	if a.StateDigest != "" {
+		_, _ = fmt.Fprintf(out, "covers state:  %s\n", a.StateDigest)
+	}
+	if a.CurrentStateDigest != "" {
+		_, _ = fmt.Fprintf(out, "current state: %s\n", a.CurrentStateDigest)
+	}
 	_, _ = fmt.Fprintf(out, "created:       %s\n", a.CreatedAt)
 	_, _ = fmt.Fprintf(out, "expires:       %s\n", a.ExpiresAt)
 	if a.DecidedAt != "" {

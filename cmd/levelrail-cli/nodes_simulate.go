@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -43,6 +44,25 @@ func strandedRows(stdout io.Writer, nodes []apiclient.NodeReservation) {
 	_ = tw.Flush()
 }
 
+// lossRows prints the data on lost servers. Only "proven" means a restore has worked.
+func lossRows(stdout io.Writer, d apiclient.ServerLossData) {
+	if len(d.Items) == 0 {
+		_, _ = fmt.Fprintln(stdout, "No app volumes, host paths or databases are stored there.")
+		return
+	}
+	tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "DATA\tAPP\tKIND\tRESTORE\tNEWEST BACKUP")
+	for _, it := range d.Items {
+		age := "-"
+		if it.BackupAgeSeconds > 0 {
+			age = (time.Duration(it.BackupAgeSeconds) * time.Second).Round(time.Minute).String() + " old"
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", it.Name, orDash(it.App), it.Kind, it.Status, age)
+	}
+	_ = tw.Flush()
+	_, _ = fmt.Fprintf(stdout, "%d proven by a restore, %d not proven, %d without a backup, %d unknown\n", d.Proven, d.Unproven, d.NoBackup, d.Unknown)
+}
+
 // runNodesSimulate implements "nodes simulate": a dry run of adding apps.
 func runNodesSimulate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes simulate", "print the simulation as JSON", stderr)
@@ -62,18 +82,14 @@ func runNodesSimulate(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("simulate placement: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		simulatedRows(stdout, res.Placed)
 		_, _ = fmt.Fprintf(stdout, "%d placed, %d refused\n", len(res.Placed)-res.Unplaced, res.Unplaced)
 		if len(res.Nodes) > 0 {
 			_, _ = fmt.Fprintln(stdout)
 			strandedRows(stdout, res.Nodes)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runNodesFailure implements "nodes failure": what losing a zone or node does.
@@ -82,7 +98,7 @@ func runNodesFailure(prog string, args []string, stdout, stderr io.Writer, looku
 	zone := fs.String("zone", "", "zone to take down")
 	node := fs.String("node", "", "node id to take down")
 	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "failure --zone Z | --node ID", "Shows where every workload on the lost nodes would be rescheduled, and which would have nowhere to go. Nothing is moved."))
+		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "failure --zone Z | --node ID", "Shows where every workload on the lost nodes would fit, which would have nowhere to go, and what is known about restoring their data. Nothing is moved."))
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -97,14 +113,15 @@ func runNodesFailure(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("simulate failure: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%d node(s) lost, %d workload(s) displaced, %d with nowhere to go\n", len(res.Lost), res.Count, res.Unplaced)
 		if res.Count > 0 {
 			simulatedRows(stdout, res.Placed)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+		if res.ControlPlaneLost {
+			_, _ = fmt.Fprintln(stdout, "Levelrail itself runs on a lost server: nothing moves until the control plane is restored.")
+		}
+		_, _ = fmt.Fprintln(stdout)
+		lossRows(stdout, res.Data)
+	})
 }

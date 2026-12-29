@@ -8,7 +8,8 @@ import type {
   ExternalProbeResult,
   ExternalProvider,
 } from '../types/externalDatabase'
-import { databaseKeys } from './databases'
+import { databaseKeys, invalidateOneDatabase } from './databases'
+import { methodSignal } from '../lib/apiRequest'
 
 const BASE = '/api/v1/external-databases'
 
@@ -17,12 +18,14 @@ async function send<T>(
   path: string,
   body: unknown,
   failure: string,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -45,12 +48,13 @@ export const externalDatabaseKeys = {
 export function useExternalCandidates(nodeId: string, enabled: boolean) {
   return useQuery({
     queryKey: externalDatabaseKeys.candidates(nodeId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<ExternalCandidate[]>(
         'GET',
         `${BASE}/candidates?node_id=${encodeURIComponent(nodeId)}`,
         undefined,
         'list adoptable containers failed',
+        signal,
       ),
     enabled,
     retry: false,
@@ -97,8 +101,8 @@ export function useUpdateExternalDatabase() {
         v.request,
         'update database failed',
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: databaseKeys.all })
+    onSuccess: (_data, v) => {
+      void invalidateOneDatabase(queryClient, v.name)
     },
   })
 }
@@ -151,12 +155,13 @@ export function useRevealExternalPassword() {
 export function useExternalProviders(enabled: boolean) {
   return useQuery({
     queryKey: externalDatabaseKeys.providers(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<ExternalProvider[]>(
         'GET',
         `${BASE}/providers`,
         undefined,
         'list hosted providers failed',
+        signal,
       ),
     enabled,
     staleTime: Infinity,
@@ -216,7 +221,7 @@ export function useConnectHostedDatabase() {
       return (await res.json()) as ExternalDatabase
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: databaseKeys.all })
+      void invalidateOneDatabase(queryClient)
     },
   })
 }

@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { nodeKeys } from './nodes'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface NodeThresholdValues {
   cpu_percent: number | null
@@ -36,14 +37,19 @@ async function readThresholds(res: Response): Promise<NodeThresholds> {
   return (await res.json()) as NodeThresholds
 }
 
-export async function fetchNodeThresholds(nodeId: string) {
-  return readThresholds(await fetch(thresholdsPath(nodeId)))
+export async function fetchNodeThresholds(
+  nodeId: string,
+  signal?: AbortSignal,
+) {
+  return readThresholds(
+    await fetch(thresholdsPath(nodeId), { signal: readSignal(signal) }),
+  )
 }
 
 export function useNodeThresholds(nodeId: string) {
   return useQuery({
     queryKey: nodeThresholdKeys.detail(nodeId),
-    queryFn: () => fetchNodeThresholds(nodeId),
+    queryFn: ({ signal }) => fetchNodeThresholds(nodeId, signal),
     retry: false,
   })
 }

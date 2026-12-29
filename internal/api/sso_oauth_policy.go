@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"time"
 
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/store"
@@ -234,6 +235,12 @@ func (rt *Router) finishOAuthSignIn(w http.ResponseWriter, r *http.Request, prov
 	case hold != nil:
 		http.Redirect(w, r, approvalWaitURL(hold.approval.ID, s.back), http.StatusFound)
 		return
+	}
+	// Recorded so a provider-only account can prove a recent sign-in when linking.
+	if sid, ok := rt.libSessions.SessionIDFor(ctx, s.session); ok && rt.accessPolicy != nil {
+		if err := rt.accessPolicy.SetSessionMethod(ctx, sid, s.user.ID, signInMethodOAuth, time.Now()); err != nil {
+			rt.logger.Warn("api: oauth: record session method failed", slog.String("user_id", s.user.ID), slog.String("error", err.Error()))
+		}
 	}
 	rt.finishLibSession(w, r, s.user, s.session)
 	rt.auditOAuth(r, s.user, auditActionOIDCSignedIn, provider, nil)

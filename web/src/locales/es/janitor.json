@@ -3,6 +3,10 @@
   "description": "Libera disco en este nodo con una programación: contenedores e imágenes sin usar, caché de compilación por encima del presupuesto, volúmenes huérfanos (retenidos antes en cuarentena) e intentos de despliegue fallidos antiguos. Nunca se eliminan los destinos de rollback ni los volúmenes usados por apps en ejecución.",
   "loadError": "No se pudo cargar el estado de la limpieza.",
   "notConfigured": "La limpieza no está disponible en este plano de control.",
+  "autoReclaimInactive": {
+    "title": "La recuperación automática no hará nada",
+    "body": "La recuperación automática está activada, pero la política de limpieza está desactivada, así que no se libera nada. Active la política de limpieza."
+  },
   "mode": {
     "off": "Desactivada",
     "preview": "Solo vista previa",
@@ -16,12 +20,19 @@
     "reclaimed": "Recuperado hasta ahora: {{size}}",
     "lastPass": "Última pasada {{when}} ({{trigger}}, {{size}})",
     "noPass": "Aún no se ha ejecutado ninguna limpieza.",
+    "forecastRange_one": "Al ritmo actual de crecimiento, el disco se llenará en {{soonest}} a {{count}} día.",
+    "forecastRange_other": "Al ritmo actual de crecimiento, el disco se llenará en {{soonest}} a {{count}} días.",
+    "forecastAtLeast_one": "Al ritmo actual de crecimiento, el disco se llenará en {{count}} día o más.",
+    "forecastAtLeast_other": "Al ritmo actual de crecimiento, el disco se llenará en {{count}} días o más.",
     "forecast_one": "Al ritmo actual de crecimiento, el disco se llenará en aproximadamente {{count}} día.",
     "forecast_other": "Al ritmo actual de crecimiento, el disco se llenará en aproximadamente {{count}} días.",
     "trigger": {
       "scheduled": "programada",
       "manual": "manual",
-      "disk_fix": "arreglo de disco"
+      "disk_fix": "arreglo de disco",
+      "auto_reclaim": "recuperación automática",
+      "autopilot": "piloto automático",
+      "node_guardrail": "protección del nodo"
     }
   },
   "pressure": {
@@ -107,6 +118,10 @@
     "deleteVolumesHelp": "Desactivado, los volúmenes huérfanos se quedan en la lista para siempre. Los volúmenes de bases de datos nunca se eliminan.",
     "attemptDays": "Retención de intentos de despliegue (días)",
     "attemptKeep": "Intentos más recientes que se conservan por app",
+    "keepImages": "Imágenes que conservar",
+    "keepImagesHelp": "Un patrón por línea, por ejemplo ghcr.io/acme/*. La limpieza nunca elimina una imagen que coincida.",
+    "keepVolumes": "Volúmenes que conservar",
+    "keepVolumesHelp": "Un patrón por línea, por ejemplo media-*. La limpieza nunca elimina un volumen que coincida.",
     "stages": "Etapas",
     "save": "Guardar la política",
     "rootOnly": "Solo una cuenta root puede cambiar la política.",

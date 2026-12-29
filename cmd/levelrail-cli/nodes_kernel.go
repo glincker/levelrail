@@ -13,10 +13,7 @@ func runNodesKernelEvents(prog string, args []string, stdout, stderr io.Writer, 
 	// ref: b20410d31de0
 	const label = "nodes kernel-events"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes kernel-events [node-id] [flags]\n\nShows OOM kills, disk errors and read-only remounts from the kernel log.\nWithout a node id it reads the control plane server.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes kernel-events [node-id] [flags]\n\nShows OOM kills, disk errors and read-only remounts from the kernel log.\nWithout a node id it reads the control plane server.\n\nFlags:\n", prog))
 	var nodeID string
 	if len(args) > 0 && args[0] != "" && args[0][0] != '-' {
 		nodeID, args = args[0], args[1:]
@@ -30,7 +27,7 @@ func runNodesKernelEvents(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Available {
 			_, _ = fmt.Fprintln(stdout, res.Reason)
 			return
@@ -51,9 +48,5 @@ func runNodesKernelEvents(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\n", e.At.Format(time.RFC3339), e.Kind, affected, e.Count)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

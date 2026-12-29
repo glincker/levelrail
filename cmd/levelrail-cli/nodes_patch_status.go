@@ -30,13 +30,9 @@ func runNodesPatchStatus(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get patch status for node %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, status, func() {
+	return writeResult(stdout, stderr, of, status, func() {
 		_, _ = fmt.Fprintln(stdout, formatPatchStatusHuman(status))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // Unchecked and up to date are distinct: a never-sampled node is not the same as zero updates.

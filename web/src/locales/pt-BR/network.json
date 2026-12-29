@@ -94,6 +94,7 @@
     "disableConsequence1": "Apps e bancos de dados em outros servidores perdem seus endereços internos entre servidores.",
     "disableConsequence2": "Tudo neste servidor continua funcionando localmente.",
     "agentHost": "Endereço ao qual os agentes se conectam",
+    "agentHostRule": "Digite apenas um nome de host ou endereço IP, sem esquema nem porta.",
     "agentHostSave": "Salvar endereço",
     "agentHostHint": "Nome de host ou IP público deste servidor, sem porta. Vale imediatamente. Deixe em branco para usar o padrão."
   },

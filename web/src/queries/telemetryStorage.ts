@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type TelemetrySourceId =
   | 'metrics'
@@ -69,8 +70,11 @@ async function json<T>(res: Response, what: string): Promise<T> {
 export function useTelemetryStorage() {
   return useQuery({
     queryKey: telemetryStorageKey,
-    queryFn: async () =>
-      json<TelemetryStorage>(await fetch(BASE), 'load telemetry storage'),
+    queryFn: async ({ signal }) =>
+      json<TelemetryStorage>(
+        await fetch(BASE, { signal: readSignal(signal) }),
+        'load telemetry storage',
+      ),
     staleTime: 30_000,
   })
 }

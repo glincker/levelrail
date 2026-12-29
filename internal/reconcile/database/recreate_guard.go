@@ -84,6 +84,12 @@ func (g *recreateGuard) allow(now time.Time) error {
 	return nil
 }
 
+// certsError marks a replace stopped because the key could not be written.
+type certsError struct{ err error }
+
+func (e *certsError) Error() string { return e.err.Error() }
+func (e *certsError) Unwrap() error { return e.err }
+
 // replaceFailure maps a replace error to the condition result; a loop guard
 // hold is a distinct reason with a requeue instead of a generic failure.
 func replaceFailure(dbName string, err error) (reconcile.Result, error) {
@@ -96,6 +102,10 @@ func replaceFailure(dbName string, err error) (reconcile.Result, error) {
 	var missing *dataVolumeMissingError
 	if errors.As(err, &missing) {
 		return notReady(reasonDataVolumeMissing, err), fmt.Errorf("database/%s: %w", dbName, err)
+	}
+	var certs *certsError
+	if errors.As(err, &certs) {
+		return notReady("TLSProvisionFailed", err), fmt.Errorf("database/%s: %w", dbName, err)
 	}
 	return notReady("ReplaceFailed", err), fmt.Errorf("database/%s: %w", dbName, err)
 }

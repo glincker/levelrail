@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
 
@@ -79,15 +80,12 @@ export interface AgentRollout {
   reason?: string
 }
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: `${what} failed`, signal })
 }
 
 export const nodeInsightKeys = {
@@ -101,10 +99,11 @@ export const nodeInsightKeys = {
 export function useNodeTimeline(id: string, window: TimelineWindow) {
   return useQuery({
     queryKey: nodeInsightKeys.timeline(id, window),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<NodeTimeline>(
         `/api/v1/nodes/${encodeURIComponent(id)}/timeline?window=${window}`,
         'fetch node timeline',
+        signal,
       ),
     retry: false,
     refetchInterval: pollMs('steady'),
@@ -114,10 +113,11 @@ export function useNodeTimeline(id: string, window: TimelineWindow) {
 export function useNodeDoctor(id: string, enabled: boolean) {
   return useQuery({
     queryKey: nodeInsightKeys.doctor(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<NodeDoctor>(
         `/api/v1/nodes/${encodeURIComponent(id)}/doctor`,
         'fetch node doctor',
+        signal,
       ),
     enabled,
     retry: false,
@@ -138,10 +138,11 @@ export interface NodeHardware {
 export function useNodeHardware(id: string) {
   return useQuery({
     queryKey: nodeInsightKeys.hardware(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<NodeHardware>(
         `/api/v1/nodes/${encodeURIComponent(id)}/hardware`,
         'fetch node hardware',
+        signal,
       ),
     retry: false,
     refetchInterval: pollMs('steady'),
@@ -151,10 +152,11 @@ export function useNodeHardware(id: string) {
 export function useNodeVersionSkew() {
   return useQuery({
     queryKey: nodeInsightKeys.skew(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<NodeVersionSkew>(
         '/api/v1/nodes/version-skew',
         'fetch node version skew',
+        signal,
       ),
     retry: false,
     refetchInterval: pollMs('steady'),

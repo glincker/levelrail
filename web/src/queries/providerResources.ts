@@ -10,6 +10,7 @@ import type {
   ProviderSpend,
 } from '../types/providerResources'
 import { RateLimitedError } from './providerCapabilities'
+import { readSignal } from '../lib/apiRequest'
 
 export const providerResourcesKey = (provider: string) =>
   ['node-providers', provider, 'resources'] as const
@@ -20,9 +21,11 @@ async function fetchProviderRead<T>(
   provider: string,
   path: 'resources' | 'spend',
   refresh: boolean,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(
     `/api/v1/node-providers/${encodeURIComponent(provider)}/${path}${refresh ? '?refresh=1' : ''}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 429) {
     const wait = Number(res.headers.get('Retry-After'))
@@ -44,8 +47,13 @@ export function useProviderResources(provider: string, enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: providerResourcesKey(provider),
-      queryFn: () =>
-        fetchProviderRead<ProviderResources>(provider, 'resources', false),
+      queryFn: ({ signal }) =>
+        fetchProviderRead<ProviderResources>(
+          provider,
+          'resources',
+          false,
+          signal,
+        ),
       enabled,
       retry: false,
     }),
@@ -68,7 +76,8 @@ export function useProviderSpend(provider: string, enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: providerSpendKey(provider),
-      queryFn: () => fetchProviderRead<ProviderSpend>(provider, 'spend', false),
+      queryFn: ({ signal }) =>
+        fetchProviderRead<ProviderSpend>(provider, 'spend', false, signal),
       enabled,
       retry: false,
     }),

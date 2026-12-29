@@ -147,7 +147,18 @@ func TestSessionLink_PinnedSessionFollowsTokenRevocation(t *testing.T) {
 
 func approveDevice(t *testing.T, rt *Router, cookie *http.Cookie, client string) deviceStartResponse {
 	t.Helper()
-	started := startDeviceAuth(t, rt, client)
+	return approveDeviceProfile(t, rt, cookie, client, "")
+}
+
+func approveDeviceProfile(t *testing.T, rt *Router, cookie *http.Cookie, client, profile string) deviceStartResponse {
+	t.Helper()
+	startRec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(startRec, httptest.NewRequest(http.MethodPost, "/api/v1/auth/device/start",
+		strings.NewReader(`{"client_name":"`+client+`","profile":"`+profile+`"}`)))
+	var started deviceStartResponse
+	if err := json.Unmarshal(startRec.Body.Bytes(), &started); err != nil || startRec.Code != http.StatusCreated {
+		t.Fatalf("start: status = %d, body = %s", startRec.Code, startRec.Body.String())
+	}
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/auth/device/"+started.UserCode+"/approve", ""))
 	if rec.Code != http.StatusNoContent {
@@ -204,10 +215,12 @@ func TestDeviceAuth_TokenExpiresOwnedAndNotSilentlyRoot(t *testing.T) {
 	tests := []struct {
 		name      string
 		allowRoot string
+		profile   string
 		wantRoot  bool
 	}{
-		{"default caps root", "", false},
-		{"explicit opt-in keeps root", "true", true},
+		{"default caps root", "", "", false},
+		{"opt-in alone keeps the cap", "true", "", false},
+		{"explicit opt-in and request keeps root", "true", "root", true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -215,7 +228,7 @@ func TestDeviceAuth_TokenExpiresOwnedAndNotSilentlyRoot(t *testing.T) {
 			t.Setenv(envDeviceTokenTTLDays, "7")
 			rt, db := newTestRouter(t)
 			cookie := loginTestSession(t, rt, db)
-			started := approveDevice(t, rt, cookie, "laptop")
+			started := approveDeviceProfile(t, rt, cookie, "laptop", tc.profile)
 
 			rec := pollDeviceToken(t, rt, started.DeviceCode)
 			if rec.Code != http.StatusOK {

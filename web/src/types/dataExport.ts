@@ -86,6 +86,7 @@ export interface CreateDataExportDestinationRequest {
 
 export interface UpdateDataExportDestinationRequest {
   enabled?: boolean
+  apps?: string[]
   options?: DataExportOptions
   headers?: Record<string, string>
   hmac_key?: string

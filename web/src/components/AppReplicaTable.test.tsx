@@ -33,6 +33,10 @@ vi.mock('../queries/appLoadBalancer', () => ({
     },
   }),
 }))
+vi.mock('../queries/appContainers', () => ({
+  useAppContainers: () => ({ data: [] }),
+  replicaIndexOf: () => 0,
+}))
 vi.mock('../queries/nodes', () => ({
   useNodeListOptional: () => ({ data: [{ id: 'n2', name: 'box-2' }] }),
 }))

@@ -15,10 +15,7 @@ func runReleases(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	history := args[0] == "history"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "releases "+args[0], "print the releases as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s releases list <app> [flags]\n\nLists the app's release snapshots, newest first. The list is empty\nunless APP_RELEASE_BINDINGS is shadow or on.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s releases list <app> [flags]\n\nLists the app's release snapshots, newest first. The list is empty\nunless APP_RELEASE_BINDINGS is shadow or on.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "releases " + args[0], "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -27,7 +24,7 @@ func runReleases(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list releases for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if history {
 			if len(res.Bindings) == 0 {
 				_, _ = fmt.Fprintf(stdout, "no binding history recorded for %s\n", name)

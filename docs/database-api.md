@@ -61,7 +61,7 @@ Use these to script database work.
 | `GET` | `/api/v1/databases/upgrade-summary` | `read` |
 | `PUT` | `/api/v1/apps/{name}/database` | `write` |
 | `DELETE` | `/api/v1/apps/{name}/database` | `write` |
-| `GET`/`POST`/`PUT`/`DELETE` | `/api/v1/backup-targets` (+ `/{id}`, `/{id}/test`) | `read` (GET), `write:sensitive` (everything else) |
+| `GET`/`POST` | `/api/v1/backup-targets` (+ `GET`/`PUT`/`DELETE` on `/{id}`, `POST` on `/{id}/test`) | `read` (GET), `write:sensitive` (everything else) |
 
 ### CLI
 
@@ -71,7 +71,7 @@ levelrail-cli databases create --interactive
 levelrail-cli databases list
 levelrail-cli databases get <name>
 levelrail-cli databases status <name>
-levelrail-cli databases delete <name> [--force] [--delete-data --confirm NAME]
+levelrail-cli databases delete <name> [--force [--restart]] [--delete-data --confirm NAME]
 levelrail-cli databases stop <name>
 levelrail-cli databases start <name>
 levelrail-cli databases set-version <name> <version>

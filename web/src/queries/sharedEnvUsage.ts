@@ -2,7 +2,8 @@
 // (internal/api/shared_env_usage.go).
 
 import { useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { scopePath, sharedEnvKeys, type SharedEnvScope } from './sharedEnv'
 import { useApiMutation } from './useApiMutation'
 
@@ -28,15 +29,12 @@ export const sharedEnvUsageKey = (scope: SharedEnvScope, id: string) =>
 export async function fetchSharedEnvUsage(
   scope: SharedEnvScope,
   id: string,
+  signal?: AbortSignal,
 ): Promise<SharedKeyUsage[]> {
-  const res = await fetch(`${scopePath(scope, id)}/env/usage`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `shared env usage failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as SharedKeyUsage[]
+  return apiRequest<SharedKeyUsage[]>(`${scopePath(scope, id)}/env/usage`, {
+    fallbackMessage: 'shared env usage failed',
+    signal,
+  })
 }
 
 export function useSharedEnvUsage(
@@ -46,7 +44,7 @@ export function useSharedEnvUsage(
 ) {
   return useQuery({
     queryKey: sharedEnvUsageKey(scope, id),
-    queryFn: () => fetchSharedEnvUsage(scope, id),
+    queryFn: ({ signal }) => fetchSharedEnvUsage(scope, id, signal),
     enabled: enabled && Boolean(id),
     staleTime: 0,
   })
@@ -62,18 +60,10 @@ export function useForceSetSharedEnv(
   return useApiMutation<Record<string, string>, Record<string, string>>({
     meta: { errorToast: false },
     fn: async (vars) => {
-      const res = await fetch(`${scopePath(scope, id)}/env?force=true`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(vars),
-      })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `set shared env failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as Record<string, string>
+      return apiRequest<Record<string, string>>(
+        `${scopePath(scope, id)}/env?force=true`,
+        { method: 'PUT', body: vars, fallbackMessage: 'set shared env failed' },
+      )
     },
     invalidate: [sharedEnvKeys.all],
     onSuccess: (updated) => {

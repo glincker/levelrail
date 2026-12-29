@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -147,11 +148,15 @@ type Applier struct {
 	C         *Console
 	AccountID string
 	// Origin is the URL the tunnel forwards the hostname to, as seen from the connector.
-	Origin      string
+	Origin string
+	// OriginTLS says how the connector reaches an HTTPS origin for a hostname; nil for plain HTTP.
+	OriginTLS   func(ctx context.Context, hostname string) *OriginSettings
 	ResolveZone func(ctx context.Context, zone string) (string, error)
 	// StartConnector stores the connector token and switches the local connector on; the token is never returned or logged.
 	StartConnector func(ctx context.Context, token string) error
 	StopConnector  func(ctx context.Context) error
+	// ConnectorTunnelID names the tunnel the local connector already runs.
+	ConnectorTunnelID func(ctx context.Context) (string, error)
 }
 
 // IDResult is the id, and audience tag where it has one, of a Cloudflare object.
@@ -205,16 +210,22 @@ func (a *Applier) applyStep(ctx context.Context, in ApplyInput, st *RolloutState
 	return "", fmt.Errorf("unknown protect step %q", step.ID)
 }
 
+// originRule is the ingress rule that sends the hostname to this server.
+func (a *Applier) originRule(ctx context.Context, hostname string) cfIngressRule {
+	r := cfIngressRule{Hostname: hostname, Service: a.Origin}
+	if a.OriginTLS != nil {
+		r.Origin = a.OriginTLS(ctx, hostname)
+	}
+	return r
+}
+
 func (a *Applier) createTunnel(ctx context.Context, in ApplyInput, st *RolloutState, step *StoredStep) error {
 	var t IDResult
 	if err := a.C.Do(ctx, http.MethodPost, a.acct("/cfd_tunnel"), nil, map[string]any{"name": "levelrail-" + in.Hostname, "config_src": "cloudflare"}, &t); err != nil {
 		return err
 	}
 	step.Refs["tunnel_id"], st.TunnelID = t.ID, t.ID
-	cfg := map[string]any{"config": map[string]any{"ingress": []map[string]any{
-		{"hostname": in.Hostname, "service": a.Origin},
-		{"service": "http_status:404"},
-	}}}
+	cfg := map[string]any{"config": map[string]any{"ingress": mergeIngress(nil, []cfIngressRule{a.originRule(ctx, in.Hostname)})}}
 	if err := a.C.Do(ctx, http.MethodPut, a.acct("/cfd_tunnel/"+url.PathEscape(t.ID)+"/configurations"), nil, cfg, nil); err != nil {
 		return err
 	}
@@ -232,25 +243,58 @@ func (a *Applier) createTunnel(ctx context.Context, in ApplyInput, st *RolloutSt
 	return nil
 }
 
-// tunnelID finds the tunnel a DNS record should point at when no tunnel step ran.
-func (a *Applier) tunnelID(ctx context.Context, st *RolloutState) (string, error) {
-	if st.TunnelID != "" {
-		return st.TunnelID, nil
+// routeConnector points the running connector's tunnel at this server for the hostname.
+func (a *Applier) routeConnector(ctx context.Context, in ApplyInput, step *StoredStep) (string, error) {
+	if a.ConnectorTunnelID == nil {
+		return "", errors.New("this server runs no tunnel to point the hostname at")
 	}
-	list, err := ListAll[IDResult](ctx, a.C, a.acct("/cfd_tunnel"), url.Values{"is_deleted": {"false"}})
+	id, err := a.ConnectorTunnelID(ctx)
 	if err != nil {
 		return "", err
 	}
-	if len(list) == 0 {
-		return "", errors.New("no tunnel exists to point the hostname at")
+	t := &TunnelClient{C: a.C, AccountID: a.AccountID}
+	rules, err := t.ingress(ctx, id)
+	if err != nil {
+		return "", err
 	}
-	return list[0].ID, nil
+	if slices.ContainsFunc(rules, func(r cfIngressRule) bool { return strings.EqualFold(r.Hostname, in.Hostname) }) {
+		return id, nil
+	}
+	if err := t.putIngress(ctx, id, append(rules, a.originRule(ctx, in.Hostname))); err != nil {
+		return "", err
+	}
+	step.Refs["route_tunnel_id"], step.Refs["route_hostname"], step.Refs["route_service"] = id, in.Hostname, a.Origin
+	return id, nil
+}
+
+// unroute removes the ingress rule routeConnector added. A rule repointed since then is someone else's.
+func (a *Applier) unroute(ctx context.Context, id, hostname, service string) error {
+	if service == "" {
+		service = a.Origin
+	}
+	t := &TunnelClient{C: a.C, AccountID: a.AccountID}
+	rules, err := t.ingress(ctx, id)
+	if errors.Is(err, ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	n := len(rules)
+	rules = slices.DeleteFunc(rules, func(r cfIngressRule) bool { return strings.EqualFold(r.Hostname, hostname) && r.Service == service })
+	if len(rules) == n {
+		return nil
+	}
+	return t.putIngress(ctx, id, rules)
 }
 
 func (a *Applier) createDNS(ctx context.Context, in ApplyInput, st *RolloutState, step *StoredStep) error {
-	tid, err := a.tunnelID(ctx, st)
-	if err != nil {
-		return err
+	tid := st.TunnelID
+	if tid == "" {
+		var err error
+		if tid, err = a.routeConnector(ctx, in, step); err != nil {
+			return err
+		}
 	}
 	zid, err := a.ResolveZone(ctx, in.Zone)
 	if err != nil {
@@ -366,21 +410,35 @@ func (a *Applier) del(ctx context.Context, path string) error {
 	return err
 }
 
-// Revert undoes the applied and half-applied steps in reverse order and keeps going past failures.
-// It returns how many steps could not be undone.
+// errAccessKept marks a sign-in left in place because the hostname may still be reachable.
+var errAccessKept = errors.New("kept: the DNS record or route could not be removed, so the sign-in stays in front of the hostname")
+
+func isAccessStep(id string) bool {
+	return id == StepAccessApp || id == StepAccessPolicy || id == StepServiceToken
+}
+
+// Revert undoes the applied and half-applied steps and keeps going past failures. The hostname is taken
+// down first, and the sign-in in front of it only once that worked. It returns how many steps remain.
 func (a *Applier) Revert(ctx context.Context, st *RolloutState) int {
-	failed := 0
-	for i := len(st.Steps) - 1; i >= 0; i-- {
-		step := &st.Steps[i]
-		if step.Status != StepStatusApplied && (step.Status != StepStatusFailed || len(step.Refs) == 0) {
-			continue
+	failed, exposed := 0, false
+	for _, access := range []bool{false, true} {
+		for i := len(st.Steps) - 1; i >= 0; i-- {
+			step := &st.Steps[i]
+			if isAccessStep(step.ID) != access || (step.Status != StepStatusApplied && (step.Status != StepStatusFailed || len(step.Refs) == 0)) {
+				continue
+			}
+			err := errAccessKept
+			if !access || !exposed {
+				err = a.revertStep(ctx, st, step)
+			}
+			if err != nil {
+				step.Status, step.Error = StepStatusFailed, err.Error()
+				exposed = exposed || step.ID == StepDNS
+				failed++
+				continue
+			}
+			step.Status, step.Error = StepStatusReverted, ""
 		}
-		if err := a.revertStep(ctx, st, step); err != nil {
-			step.Status, step.Error = StepStatusFailed, err.Error()
-			failed++
-			continue
-		}
-		step.Status, step.Error = StepStatusReverted, ""
 	}
 	return failed
 }
@@ -416,7 +474,12 @@ func (a *Applier) revertStep(ctx context.Context, st *RolloutState, step *Stored
 		}
 	case StepDNS:
 		if r["record_id"] != "" && st.ZoneID != "" {
-			return a.del(ctx, "/zones/"+url.PathEscape(st.ZoneID)+"/dns_records/"+url.PathEscape(r["record_id"]))
+			if err := a.del(ctx, "/zones/"+url.PathEscape(st.ZoneID)+"/dns_records/"+url.PathEscape(r["record_id"])); err != nil {
+				return err
+			}
+		}
+		if r["route_tunnel_id"] != "" {
+			return a.unroute(ctx, r["route_tunnel_id"], r["route_hostname"], r["route_service"])
 		}
 	case StepTunnel:
 		if st.ConnectorStarted && a.StopConnector != nil {

@@ -41,11 +41,11 @@ function page(records: unknown[]) {
   )
 }
 
-function renderPanel() {
+function renderPanel(appName?: string) {
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
       <I18nextProvider i18n={testI18n}>
-        <AccessLogSearchPanel appName="web" />
+        <AccessLogSearchPanel appName={appName} />
       </I18nextProvider>
     </QueryClientProvider>,
   )
@@ -77,7 +77,7 @@ describe('AccessLogSearchPanel', () => {
         ),
       ),
     )
-    renderPanel()
+    renderPanel('web')
     expect(
       await screen.findByText('a.example.com/<b>x</b>'),
     ).toBeInTheDocument()
@@ -92,7 +92,7 @@ describe('AccessLogSearchPanel', () => {
       Promise.resolve(page([])),
     )
     vi.stubGlobal('fetch', fetchMock)
-    renderPanel()
+    renderPanel('web')
     expect(
       await screen.findByText(observabilityEn.accessSearch.empty),
     ).toBeInTheDocument()
@@ -113,5 +113,62 @@ describe('AccessLogSearchPanel', () => {
       expect(url).toContain('status=5xx')
       expect(url).toContain('path=%2Fapi%2F')
     })
+  })
+
+  it('searches every app and names the app on each row', async () => {
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(() =>
+      Promise.resolve(
+        page([
+          {
+            app: 'shop',
+            time: '2026-11-09T10:30:00Z',
+            host: 'shop.example.com',
+            method: 'GET',
+            path: '/cart',
+            status: 500,
+            duration_ms: 12,
+            bytes_in: 0,
+            bytes_out: 0,
+            request_id: 'r2',
+          },
+        ]),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderPanel()
+    expect(
+      await screen.findByRole('link', { name: 'shop' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('columnheader', {
+        name: observabilityEn.accessSearch.colApp,
+      }),
+    ).toBeInTheDocument()
+    await userEvent.selectOptions(
+      screen.getByLabelText(observabilityEn.accessSearch.status),
+      '5xx',
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: observabilityEn.accessSearch.search }),
+    )
+    await waitFor(() => {
+      const url = fetchMock.mock.calls.at(-1)?.[0] ?? ''
+      expect(url).toContain('/api/v1/logs/access?')
+      expect(url).toContain('status=5xx')
+    })
+  })
+
+  it('puts the applied filters in the download links', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(page([])))
+    renderPanel('shop')
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText('Path prefix'), '/api/')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    const href = screen
+      .getByRole('link', { name: 'Download CSV' })
+      .getAttribute('href')
+    expect(href).toBe(
+      '/api/v1/apps/shop/access/search?path=%2Fapi%2F&since=1h&format=csv',
+    )
   })
 })

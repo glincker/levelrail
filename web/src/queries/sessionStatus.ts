@@ -35,7 +35,13 @@ export function nextStatusRead(s: SessionStatus): number {
 export function sessionStatusQueryOptions() {
   return queryOptions({
     queryKey: KEY,
-    queryFn: () => ssoRequest<SessionStatus>('/api/v1/auth/session/status'),
+    queryFn: ({ signal }) =>
+      ssoRequest<SessionStatus>(
+        '/api/v1/auth/session/status',
+        undefined,
+        undefined,
+        signal,
+      ),
     // A token session or an older server has no clock to show, so one refusal is enough.
     retry: false,
     refetchInterval: ({ state }) => {

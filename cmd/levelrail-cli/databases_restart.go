@@ -12,10 +12,7 @@ func runDatabasesRestart(prog string, args []string, stdout, stderr io.Writer, l
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases restart", "print the database as JSON to stdout and nothing else", stderr)
 	action := databaseAction{prog: prog, verb: "restart"}
 	action.wait, action.timeout = opWaitFlags(fs, "restart")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases restart <name> [flags]\n\nRemoves the database's container and lets the reconciler build a new one on\nthe same data volume. Connections drop while it comes back.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases restart <name> [flags]\n\nRemoves the database's container and lets the reconciler build a new one on\nthe same data volume. Connections drop while it comes back.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "databases restart", "database name"}, lookupEnv)
 	if !ok {

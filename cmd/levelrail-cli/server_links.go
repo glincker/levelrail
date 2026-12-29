@@ -81,7 +81,7 @@ func (c *serverLinkCmd) finish(value any, err error, human func()) int {
 	if err != nil {
 		return reportError(c.stdout, c.stderr, c.jsonOut, fmt.Errorf("server-links %s: %w", c.verb, err))
 	}
-	return writeScheduledTaskResult(c.stdout, c.stderr, c.of, value, human)
+	return writeResult(c.stdout, c.stderr, c.of, value, human)
 }
 
 func (c *serverLinkCmd) say(format string, a ...any) { _, _ = fmt.Fprintf(c.stdout, format, a...) }

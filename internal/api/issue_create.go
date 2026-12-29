@@ -8,13 +8,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/failsummary"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitprovider"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -64,7 +64,7 @@ type actionItemIssue struct {
 var errIssueForge = errors.New("issues can be opened on GitHub, Gitea and Forgejo repositories connected to this app")
 
 // Every spelling a forge renders as "@", so none of them notifies anyone.
-var mentionSign = regexp.MustCompile(`(?i)@|&#0*64;|&#x0*40;|&commat;`)
+var mentionSign = lazyre.New(`(?i)@|&#0*64;|&#x0*40;|&commat;`)
 
 // A zero-width space after the sign keeps the text readable and breaks the mention.
 func defuseMentions(s string) string { return mentionSign.ReplaceAllString(s, "${0}\u200b") }
@@ -274,7 +274,7 @@ func (rt *Router) handleCreateActionItemIssue(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) {
+	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) || !rt.authorizeAgentRefs(w, r, appRef(req.App)) {
 		return
 	}
 	p, err := pm.GetIncidentPostmortem(r.Context(), inc.ID)

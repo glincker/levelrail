@@ -371,6 +371,8 @@ levelrail-cli nodes drains <id>
 
 Uncordon also undoes a drain: the node takes new apps again in one step. Apps that the drain moved away do not move back by themselves. Bring them back with `levelrail-cli nodes undrain <id> --bring-back`. Uncordon is refused with `409` while the cloud server of the node is being deleted. See [Server states](/node-provisioning#server-states).
 
+In the dashboard, the server's drain history has a **Bring back** button (root ability). It first lists what will move, what has to stop and copy its data, and what is skipped because it was deleted, is already back or has moved again. It then reopens the server and moves one item at a time, databases first, and stops at the first failure.
+
 ### Drain
 
 `POST /api/v1/nodes/{id}/drain?target_node_id=` starts a drain job and returns `202` with a `NodeDrain`. The node is cordoned immediately, and a second drain on a node that is already draining returns `409`.
@@ -398,6 +400,7 @@ A `NodeDrain` carries `status` (`running`, `succeeded`, `failed`), an `error`, t
 `DELETE /api/v1/nodes/{id}` (CLI: `nodes delete <id>`)
 
 - Refused with `409` while the node still has anything placed on it. Drain first.
+- Also refused with `409` while the node holds a database copy or a model, `?force=true` included. Remove it first.
 - Otherwise idempotent: deleting an already-deleted node ID succeeds.
 - Closes the node's live agent session, so a deleted node's agent is disconnected.
 

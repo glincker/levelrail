@@ -32,8 +32,7 @@ func runPipelinesTests(prog string, args []string, stdout, stderr io.Writer, loo
 		return code
 	}
 	if *flaky && *newFailures {
-		_, _ = fmt.Fprintf(stderr, "%s: --flaky and --new-failures are exclusive\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--flaky and --new-failures are exclusive")
 	}
 	if *flaky {
 		q.Filter = "flaky"
@@ -42,8 +41,7 @@ func runPipelinesTests(prog string, args []string, stdout, stderr io.Writer, loo
 		q.Filter = "new_failures"
 	}
 	if *mute && (*test <= 0 || strings.TrimSpace(*reason) == "" || *days <= 0 || *unmute != 0) {
-		_, _ = fmt.Fprintf(stderr, "%s: --mute needs --test, --reason and --days, and cannot be used with --unmute\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--mute needs --test, --reason and --days, and cannot be used with --unmute")
 	}
 	if *unmute > 0 {
 		if err := client.UnmutePipelineTest(context.Background(), pos[0], pos[1], *unmute); err != nil {

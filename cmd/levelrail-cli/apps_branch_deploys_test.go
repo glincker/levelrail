@@ -67,3 +67,16 @@ func TestRun_AppsBranchDeploysListEmptyShowsNextCommand(t *testing.T) {
 		t.Errorf("json = %q", stdout)
 	}
 }
+
+func TestRun_AppsBranchDeploysListFailedShowsReasonAndLogCommand(t *testing.T) {
+	srv, _ := newRecordingServer(t, `{"settings":{"mode":"all"},"deploys":[{"branch":"qa","slug":"qa","deploy_app_id":"web-br-qa","status":"failed","status_reason":"build broke"},{"branch":"dev","slug":"dev","deploy_app_id":"web-br-dev","status":"active"}]}`)
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "branch-deploys", "list", "web", "--api-url", srv.URL})
+	for _, want := range []string{"qa failed: build broke", "apps deploys list web-br-qa", "apps deploys logs web-br-qa <deploy-id>"} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("stdout = %q, want it to contain %q", stdout, want)
+		}
+	}
+	if strings.Contains(stdout, "dev failed") || strings.Contains(stdout, "apps deploys list web-br-dev") {
+		t.Errorf("stdout = %q, want no failure lines for a healthy branch", stdout)
+	}
+}

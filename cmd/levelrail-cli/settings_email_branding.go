@@ -78,10 +78,7 @@ func runSettingsEmailBrandingWrite(prog, verb string, args []string, stdout, std
 	fs.Var(&links, "footer-link", "footer link as \"Label|https://url\" (repeatable)")
 	fs.BoolVar(&clearLinks, "clear-footer-links", false, "remove every footer link")
 	fs.BoolVar(&poweredBy, "powered-by", false, "show the \"Powered by\" line")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, settingsEmailBrandingUsage(prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, settingsEmailBrandingUsage(prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -128,13 +125,13 @@ func runSettingsEmailBrandingWrite(prog, verb string, args []string, stdout, std
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview email branding: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, prev, func() { _, _ = fmt.Fprintln(stdout, prev.HTML) })
+		return writeResult(stdout, stderr, of, prev, func() { _, _ = fmt.Fprintln(stdout, prev.HTML) })
 	}
 	saved, err := client.UpdateEmailBranding(context.Background(), cur)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set email branding: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved, func() { printEmailBrandingHuman(stdout, saved) })
+	return writeResult(stdout, stderr, of, saved, func() { printEmailBrandingHuman(stdout, saved) })
 }
 
 func printEmailBrandingHuman(out io.Writer, b apiclient.EmailBranding) {

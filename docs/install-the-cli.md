@@ -94,7 +94,7 @@ export APP_API_URL=https://your-dashboard-domain
 levelrail-cli login --api-url https://your-dashboard-domain --code ABCD-EF23
 ```
 
-Open the dashboard home, press **Show my command** on the **Connect your CLI** card, and paste the line it prints. The code is single use, expires in minutes, and is issued only to a signed-in dashboard session, so it needs no password and no new-device approval. It works over plain HTTP.
+In the dashboard header, select **Connect CLI**, press **Show my command**, and paste the line it prints. The code is single use, expires in minutes, and is issued only to a signed-in dashboard session, so it needs no password and no new-device approval. It works over plain HTTP.
 
 A password sign-in from a new device (`levelrail-cli login --api-url ...`) prints the dashboard page to approve it on and a two digit number to type there. It opens that page when a desktop browser is available.
 </Tab>

@@ -5,13 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/awsx/rds"
 	"github.com/glincker/levelrail/internal/cloudspend"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -246,7 +246,7 @@ func (rt *Router) handleRDSAction(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusAccepted, map[string]any{"id": id, "action": body.Action, "snapshot_id": snap})
 }
 
-var rdsNameClean = regexp.MustCompile(`[^a-z0-9-]+`)
+var rdsNameClean = lazyre.New(`[^a-z0-9-]+`)
 
 func rdsSnapshotName(id string) string {
 	return "lr-" + rdsNameClean.ReplaceAllString(strings.ToLower(id), "-") + "-" + time.Now().UTC().Format("20060102-150405")

@@ -82,10 +82,13 @@ function UsersSettingsPage() {
       description={t('usersPage.description')}
       helpPath="/teams-and-roles"
       helpLabel={t('usersPage.help')}
+      // The server lists only your own account unless you are root.
       status={
-        <Badge variant="muted">
-          {t('usersPage.count', { count: users.length })}
-        </Badge>
+        isRoot ? (
+          <Badge variant="muted">
+            {t('usersPage.count', { count: users.length })}
+          </Badge>
+        ) : null
       }
       actions={
         canInvite ? (

@@ -31,6 +31,12 @@ The preview is removed when the pull request closes or merges.
 </Card>
 </CardGroup>
 
+## Quick start
+
+1. Connect your app to a git repository ([git integrations](/git-integrations)).
+2. Run `levelrail-cli apps previews enable web`.
+3. Open a pull request, then run `levelrail-cli apps previews list web` to get the preview URL.
+
 ## Turn it on
 
 Connect the app to a git repository first (see [git integrations](/git-integrations)). Then:
@@ -85,6 +91,10 @@ levelrail-cli apps previews limits                               # platform-wide
 ```
 
 A preview that the cap rejects is recorded with the status `limit_reached` and the reason.
+
+## Search engines
+
+Preview and branch deploy hosts answer with `X-Robots-Tag: noindex` and serve a `robots.txt` that disallows everything. The parent app is not affected. Turn this off with the setting `deploy.preview_noindex` (on by default). Static site previews are not covered yet.
 
 ## Compose apps from git
 
@@ -367,3 +377,8 @@ In the dashboard, the same setting is the "Required label" field on the app's Pr
 `apps previews create --wait [--timeout 5m]` blocks until the preview is healthy and prints its URL (`--json` includes `url`); exit 0 healthy, 5 failed or held, 6 timed out.
 
 For short-lived copies of an environment or app on any git ref, with an owner and an expiry, see [Sandboxes](sandboxes.md).
+
+## Next steps
+
+- [Preview defaults and safety](/previews): data, secrets and passwords.
+- [Deploy safety](/deploy-safety): approvals and freeze windows for production.

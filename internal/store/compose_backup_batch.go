@@ -16,6 +16,7 @@ func (db *DB) ListRecentScheduledComposeBackupRuns(ctx context.Context, perServi
 			FROM compose_service_backup_runs r
 			JOIN compose_service_backups s ON s.app = r.app AND s.service = r.service
 			WHERE s.backup_schedule != '' AND s.backup_target_id IS NOT NULL AND s.enabled = 1 AND s.backup_paused = 0
+			AND r.instance_id = `+composeInstanceSQL("r.app", "r.service")+`
 		) WHERE n <= ? ORDER BY app, service, n`, perService)
 	if err != nil {
 		return nil, fmt.Errorf("store: list recent compose backup runs: %w", err)

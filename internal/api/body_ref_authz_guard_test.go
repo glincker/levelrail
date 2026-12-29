@@ -55,6 +55,8 @@ var bodyRefAuthzAllowlist = map[string]string{ //nolint:gosec // reasons, not cr
 	"handleSetPatchWindow":      "the node comes from {id}, no body reference",
 	"handleTriggerRestore":      "databases names logical databases inside the backup of the authorized {name}; restoreSelection refuses any name that backup does not hold",
 	"handleUndoSqliteMove":      "only confirm is read from the body",
+	"agentRunsSavedCommand":     "only decides whether an agent's rehearsal is held; it grants nothing and the route authorizes {name}",
+	"currentHeldState":          "decodes the hold state this server saved, no request input is read",
 }
 
 func TestBodyResourceRefsAreAuthorized(t *testing.T) {

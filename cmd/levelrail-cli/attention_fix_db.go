@@ -8,8 +8,10 @@ import (
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/attention"
-	"github.com/glincker/levelrail/internal/dbupgrade"
 )
+
+// Mirrors upgradeKindMajor; importing it would link backup and alerting into the CLI.
+const upgradeKindMajor = "major"
 
 type dbPatch struct {
 	name, to string
@@ -25,7 +27,7 @@ func securityTarget(u apiclient.DBUpgradesResource) (apiclient.DBUpgradeTarget, 
 		return apiclient.DBUpgradeTarget{}, "blocked: " + strings.Join(u.Blockers, "; ")
 	}
 	for _, t := range u.Advice.Targets {
-		if t.Security && t.Kind != dbupgrade.KindMajor {
+		if t.Security && t.Kind != upgradeKindMajor {
 			return t, ""
 		}
 	}

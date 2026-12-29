@@ -1525,6 +1525,8 @@
     "tagOption": "#{{tag}}"
   },
   "bulk": {
+    "addTag": "Tag hinzufügen",
+    "removeTag": "Tag entfernen",
     "region": "Sammelaktionen",
     "selected_one": "{{count}} ausgewählt",
     "selected_other": "{{count}} ausgewählt",
@@ -1788,6 +1790,10 @@
       "upgrade_running": "Ein Versionsupgrade läuft.",
       "backup_running": "Ein Backup läuft."
     }
+  },
+  "pitrUnavailable": {
+    "button": "Wiederherstellen",
+    "reason": "Wiederherstellung nicht verfügbar: Diese Datenbank läuft auf einem anderen Knoten, und die Point-in-Time-Wiederherstellung funktioniert nur auf dem Knoten der Control Plane. Stellen Sie ein normales Backup wieder her oder verschieben Sie die Datenbank auf den Knoten der Control Plane."
   },
   "pitrDisable": {
     "title": "Point-in-Time-Wiederherstellung für {{name}} ausschalten?",

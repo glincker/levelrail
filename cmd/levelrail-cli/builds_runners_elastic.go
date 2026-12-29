@@ -38,7 +38,7 @@ func runBuildsRunnersElastic(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds runners elastic preview: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, p, func() { printElasticPreview(stdout, p) })
+	return writeResult(stdout, stderr, c.of, p, func() { printElasticPreview(stdout, p) })
 }
 
 func printElasticPreview(stdout io.Writer, p apiclient.ElasticPreview) {

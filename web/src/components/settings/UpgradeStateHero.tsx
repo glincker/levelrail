@@ -2,6 +2,7 @@ import { BriefText } from '@/components/ui/brief-text'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui/button'
 import { ROLLBACK_SECTION_ID } from '../../lib/updatesAnchors'
+import { isDevelopmentVersion } from '../../lib/versionLabel'
 import type { UpdatePreflight } from '../../queries/updates'
 
 interface HeroProps {
@@ -18,14 +19,30 @@ export function UpgradeStateHero({ pre, checking, onCheckAgain }: HeroProps) {
   const schema = pre.db_schema
   const rollback = pre.rollback_version
   const protects = pre.checks.find((c) => c.code === 'schema_compat')?.protects
+  const current = pre.current_version
+  const dev = isDevelopmentVersion(current)
   return (
     <div className="space-y-3" data-state="ahead_of_releases">
-      <p className="text-sm font-medium">{t('upgradeNow.hero.aheadTitle')}</p>
+      <p className="text-sm font-medium">
+        {dev
+          ? t('upgradeNow.hero.aheadTitle')
+          : t('upgradeNow.hero.aheadReleaseTitle')}
+      </p>
       <BriefText
         text={
           typeof schema === 'number'
-            ? t('upgradeNow.hero.aheadBody', { schema, latest })
-            : t('upgradeNow.hero.aheadBodyNoSchema', { latest })
+            ? t(
+                dev
+                  ? 'upgradeNow.hero.aheadBody'
+                  : 'upgradeNow.hero.aheadReleaseBody',
+                { schema, latest, current },
+              )
+            : t(
+                dev
+                  ? 'upgradeNow.hero.aheadBodyNoSchema'
+                  : 'upgradeNow.hero.aheadReleaseBodyNoSchema',
+                { latest, current },
+              )
         }
       />
       {protects ? (

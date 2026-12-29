@@ -234,6 +234,7 @@ type Store interface {
 	DomainAuthGateStore
 	DomainRedirectStore
 	DomainErrorPagesStore
+	DomainWellKnownStore
 	DomainSearchVisibilityStore
 	DomainLimitsStore
 	DomainTuningStore

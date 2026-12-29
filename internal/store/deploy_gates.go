@@ -43,7 +43,7 @@ func (db *DB) SaveDeployGate(ctx context.Context, g DeployGate) error {
 // GetDeployGate returns nil when the app has no gate.
 func (db *DB) GetDeployGate(ctx context.Context, app string) (*DeployGate, error) {
 	g := DeployGate{AppName: app}
-	err := db.QueryRowContext(ctx, `SELECT url, timeout_seconds, on_timeout FROM deploy_gates WHERE app_name = ?`, app).
+	err := db.reader().QueryRowContext(ctx, `SELECT url, timeout_seconds, on_timeout FROM deploy_gates WHERE app_name = ?`, app).
 		Scan(&g.URL, &g.TimeoutSeconds, &g.OnTimeout)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil

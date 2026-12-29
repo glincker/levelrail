@@ -10,7 +10,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { organizationKeys } from './organizations'
 
 export function organizationEnvQueryKey(id: string) {
@@ -19,24 +19,18 @@ export function organizationEnvQueryKey(id: string) {
 
 export async function fetchOrganizationEnv(
   id: string,
+  signal?: AbortSignal,
 ): Promise<Record<string, string>> {
-  const res = await fetch(`/api/v1/organizations/${encodeURIComponent(id)}/env`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch organization env failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as Record<string, string>
+  return apiRequest<Record<string, string>>(
+    `/api/v1/organizations/${encodeURIComponent(id)}/env`,
+    { fallbackMessage: 'fetch organization env failed', signal },
+  )
 }
 
 export function organizationEnvQueryOptions(id: string) {
   return queryOptions({
     queryKey: organizationEnvQueryKey(id),
-    queryFn: () => fetchOrganizationEnv(id),
+    queryFn: ({ signal }) => fetchOrganizationEnv(id, signal),
   })
 }
 
@@ -48,21 +42,14 @@ export async function setOrganizationEnv(
   id: string,
   vars: Record<string, string>,
 ): Promise<Record<string, string>> {
-  const res = await fetch(
+  return apiRequest<Record<string, string>>(
     `/api/v1/organizations/${encodeURIComponent(id)}/env`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(vars),
+      body: vars,
+      fallbackMessage: 'set organization env failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set organization env failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as Record<string, string>
 }
 
 export function useSetOrganizationEnv(id: string) {

@@ -135,7 +135,7 @@ func (rt *Router) requireAssetBucket(required string, next http.HandlerFunc) htt
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		decide := func(ctx context.Context, principalType, principalID string, abilities []string) (bool, error) {
-			policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
+			policies, err := rt.principalPolicies(ctx, principalType, principalID)
 			if err != nil {
 				return false, err
 			}

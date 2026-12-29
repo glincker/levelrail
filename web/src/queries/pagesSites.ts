@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { staticSitesKeys, type StaticSite } from './staticSites'
 
 export interface PagesSite extends StaticSite {
@@ -20,21 +21,21 @@ export const pagesSitesKeys = {
   list: [...staticSitesKeys.all, 'pages'] as const,
 }
 
-export async function fetchPagesSites(): Promise<PagesSite[]> {
-  const res = await fetch('/api/v1/static-sites')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch static sites failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as PagesSite[] | null) ?? []
+export async function fetchPagesSites(
+  signal?: AbortSignal,
+): Promise<PagesSite[]> {
+  return (
+    (await apiRequest<PagesSite[] | null>('/api/v1/static-sites', {
+      fallbackMessage: 'fetch static sites failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function pagesSitesQueryOptions() {
   return queryOptions({
     queryKey: pagesSitesKeys.list,
-    queryFn: fetchPagesSites,
+    queryFn: ({ signal }) => fetchPagesSites(signal),
     staleTime: 30_000,
   })
 }
@@ -128,18 +129,14 @@ export async function removeSiteDomain(
   name: string,
   domain: string,
 ): Promise<SiteDomainDnsResult[]> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/domains`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ remove: [domain], remove_dns: true }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `remove domain failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { dns_results?: SiteDomainDnsResult[] }
+  const body = await apiRequest<{ dns_results?: SiteDomainDnsResult[] }>(
+    `/api/v1/apps/${encodeURIComponent(name)}/domains`,
+    {
+      method: 'PATCH',
+      body: { remove: [domain], remove_dns: true },
+      fallbackMessage: 'remove domain failed',
+    },
+  )
   return (body.dns_results ?? []).filter((r) => DNS_LEFT_BEHIND.has(r.dns))
 }
 
@@ -189,8 +186,11 @@ async function readJson<T>(res: Response, what: string): Promise<T> {
 export function pagesSiteDetailQueryOptions(name: string) {
   return queryOptions({
     queryKey: [...staticSitesKeys.all, 'pages-detail', name] as const,
-    queryFn: async () =>
-      readJson<PagesSiteDetail>(await fetch(siteRoot(name)), 'site detail'),
+    queryFn: async ({ signal }) =>
+      readJson<PagesSiteDetail>(
+        await fetch(siteRoot(name), { signal: readSignal(signal) }),
+        'site detail',
+      ),
     staleTime: 30_000,
     retry: false,
   })
@@ -227,9 +227,9 @@ export const siteChecksKey = (name: string) =>
 export function siteChecksQueryOptions(name: string) {
   return queryOptions({
     queryKey: siteChecksKey(name),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJson<SiteChecksReport>(
-        await fetch(`${siteRoot(name)}/checks`),
+        await fetch(`${siteRoot(name)}/checks`, { signal: readSignal(signal) }),
         'site checks',
       ),
     staleTime: 60_000,
@@ -278,8 +278,10 @@ export interface SiteTraffic {
 export function siteTrafficQueryOptions(name: string, window: TrafficWindow) {
   return queryOptions({
     queryKey: [...staticSitesKeys.all, 'traffic', name, window] as const,
-    queryFn: async (): Promise<SiteTraffic | null> => {
-      const res = await fetch(`${siteRoot(name)}/traffic?window=${window}`)
+    queryFn: async ({ signal }): Promise<SiteTraffic | null> => {
+      const res = await fetch(`${siteRoot(name)}/traffic?window=${window}`, {
+        signal: readSignal(signal),
+      })
       if (res.status === 501) return null
       return readJson<SiteTraffic>(res, 'site traffic')
     },
@@ -332,9 +334,11 @@ export const siteSettingsKey = (name: string) =>
 export function siteSettingsQueryOptions(name: string) {
   return queryOptions({
     queryKey: siteSettingsKey(name),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJson<SiteSettings>(
-        await fetch(`${siteRoot(name)}/settings`),
+        await fetch(`${siteRoot(name)}/settings`, {
+          signal: readSignal(signal),
+        }),
         'site settings',
       ),
     staleTime: 30_000,
@@ -437,8 +441,11 @@ export const siteRulesKey = (name: string) =>
 export function siteRulesQueryOptions(name: string) {
   return queryOptions({
     queryKey: siteRulesKey(name),
-    queryFn: async () =>
-      readJson<SiteRules>(await fetch(`${siteRoot(name)}/rules`), 'site rules'),
+    queryFn: async ({ signal }) =>
+      readJson<SiteRules>(
+        await fetch(`${siteRoot(name)}/rules`, { signal: readSignal(signal) }),
+        'site rules',
+      ),
     staleTime: 15_000,
     retry: false,
   })

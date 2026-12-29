@@ -15,6 +15,7 @@ import type {
   TriggerCloneRestoreRequest,
 } from '../types/cloneRestore'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { databaseKeys } from './databases'
 
 export const cloneRestoreKeys = {
@@ -35,27 +36,19 @@ const RUNNING_POLL_INTERVAL_MS = 3_000
 // doc comment.
 export async function fetchCloneRestores(
   sourceDatabaseName: string,
+  signal?: AbortSignal,
 ): Promise<CloneRestoreRecord[]> {
-  const res = await fetch(
+  const body = await apiRequest<CloneRestoreRecord[] | null>(
     `/api/v1/databases/${encodeURIComponent(sourceDatabaseName)}/clone-restores`,
+    { fallbackMessage: 'fetch clone restore history failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch clone restore history failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as CloneRestoreRecord[] | null
   return body ?? []
 }
 
 export function cloneRestoreListQueryOptions(sourceDatabaseName: string) {
   return queryOptions({
     queryKey: cloneRestoreKeys.list(sourceDatabaseName),
-    queryFn: () => fetchCloneRestores(sourceDatabaseName),
+    queryFn: ({ signal }) => fetchCloneRestores(sourceDatabaseName, signal),
   })
 }
 

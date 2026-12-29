@@ -1,0 +1,45 @@
+id: casdoor
+name: Casdoor
+description: A single sign-on and identity server with OAuth 2.0, OIDC and SAML, user management and a web console, backed by Postgres.
+icon: shield-check
+category: Security
+tags: [sso, identity, oauth]
+documentation_url: https://casdoor.org/docs/overview
+source_repo: https://github.com/casdoor/casdoor
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/casdoor/casdoor/blob/master/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Sign in as admin with the generated password, then add your own organization and application.
+env:
+  - key: ADMIN_PASSWORD
+    label: Admin password
+    description: Password of the built-in admin account. It only applies on the first start.
+    generate: password
+    length: 24
+    secret: true
+  - key: DB_PASSWORD
+    label: Database password
+    description: Password for the bundled Postgres database.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: casdoor
+    port: 8000
+    description: Public address of Casdoor.
+healthcheck:
+  service: casdoor
+  port: 8000
+  path: /api/health
+access:
+  kind: generated
+  service: casdoor
+  username: admin
+  password_env: initAdminPassword
+  source: https://casdoor.ai/docs/basic/server-installation/

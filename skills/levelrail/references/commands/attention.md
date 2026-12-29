@@ -28,8 +28,8 @@ deploy, starts an overdue backup, runs a failing scheduled task once (with
 --yes) or applies a safe automatic fix; for anything
 else it prints the next command. IDs are in the JSON output. "attention fix
 --all" prints one plan and its hash. With --yes --plan HASH it runs exactly that
-plan; with --yes alone it asks first. Restore drills, base image rebuilds and
-ending maintenance are left for their own id. A source that cannot be read is
+plan; with --yes alone it asks first. Restore drills, base image rebuilds,
+ending maintenance and cleanups that delete data are left for their own id. A source that cannot be read is
 reported and the exit code is not 0.
 
 Flags:

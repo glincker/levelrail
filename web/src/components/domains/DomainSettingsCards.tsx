@@ -13,6 +13,7 @@ import { DomainErrorPagesControl } from '../DomainErrorPagesControl'
 import { DomainMaintenanceControl } from '../DomainMaintenanceControl'
 import { DomainSearchVisibilityControl } from '../DomainSearchVisibilityControl'
 import { DomainWafControl } from '../DomainWafControl'
+import { DomainWellKnownControl } from '../DomainWellKnownControl'
 import { DomainTrafficLimitsControl } from './DomainTrafficLimitsControl'
 import { CompactSettingsProvider } from './compactSettings'
 
@@ -135,6 +136,9 @@ export function DeliveryCard({
               </SettingRow>
               <SettingRow label={t('moreOptions.chip.errorPages')}>
                 <DomainErrorPagesControl appName={appName} domain={domain} />
+              </SettingRow>
+              <SettingRow label={t('wellKnown.row')}>
+                <DomainWellKnownControl appName={appName} domain={domain} />
               </SettingRow>
               <SettingRow label={t('moreOptions.chip.hidden')}>
                 <DomainSearchVisibilityControl

@@ -165,7 +165,7 @@ func (db *DB) GetPreviewEphemeralDatabaseByPreviewAndKey(ctx context.Context, pr
 // surface and for teardown to find everything it owns.
 func (db *DB) ListPreviewEphemeralDatabasesByPreview(ctx context.Context, previewEnvironmentID string) ([]PreviewEphemeralDatabase, error) {
 	table, owner, extra := ephemeralDatabaseTable(previewEnvironmentID)
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, `+owner+previewEphemeralDatabaseColumns+extra+`
 		FROM `+table+` WHERE `+owner+` = ? ORDER BY source_key ASC
 	`, previewEnvironmentID)
@@ -193,7 +193,7 @@ func (db *DB) ListPreviewEphemeralDatabasesByPreview(ctx context.Context, previe
 // ListOwnedEphemeralDatabaseNames returns, in one query, the database names owned by any
 // existing preview environment or branch deploy.
 func (db *DB) ListOwnedEphemeralDatabaseNames(ctx context.Context) ([]string, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT database_name FROM preview_ephemeral_databases
 		WHERE preview_environment_id IN (SELECT id FROM preview_environments)
 		UNION

@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { ComposeProfiles, GitRemoteResource } from '../types/gitRemote'
+import { readSignal } from '../lib/apiRequest'
 
 export const gitRemoteKeys = {
   detail: (name: string) => ['git-remote', name] as const,
@@ -37,8 +38,12 @@ async function request<T>(
 export function gitRemoteQueryOptions(name: string) {
   return queryOptions({
     queryKey: gitRemoteKeys.detail(name),
-    queryFn: () =>
-      request<GitRemoteResource>(path(name), undefined, 'load git remote'),
+    queryFn: ({ signal }) =>
+      request<GitRemoteResource>(
+        path(name),
+        { signal: readSignal(signal) },
+        'load git remote',
+      ),
   })
 }
 
@@ -91,10 +96,10 @@ function profilesPath(name: string): string {
 export function useComposeProfiles(name: string) {
   return useQuery({
     queryKey: ['compose-profiles', name],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ComposeProfiles>(
         profilesPath(name),
-        undefined,
+        { signal: readSignal(signal) },
         'load compose profiles',
       ),
   })

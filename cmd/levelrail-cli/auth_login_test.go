@@ -179,7 +179,7 @@ func TestRun_AuthLogin_MissingUsername(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	// An empty stdin must surface as an error, not a hang or a blank-username login attempt.
-	got := runAuthLogin("levelrail-cli-test-auth-login-nouser", []string{"--password", "x"}, &stdout, &stderr, envMap(), strings.NewReader(""))
+	got := runAuthLogin("levelrail-cli-test-auth-login-nouser", []string{"--password", "x", "--api-url", "http://127.0.0.1:1"}, &stdout, &stderr, envMap(), strings.NewReader(""))
 	if got == exitOK {
 		t.Fatalf("exit = %d, want a failure (stdout=%q stderr=%q)", got, stdout.String(), stderr.String())
 	}
@@ -266,5 +266,44 @@ func TestCappedLoginAbilities(t *testing.T) {
 				t.Errorf("cappedLoginAbilities(%v) = %q, want %q", tt.held, got, tt.want)
 			}
 		})
+	}
+}
+
+func TestNormalizeServerURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"deploy.example.com":       "https://deploy.example.com",
+		"deploy.example.com:8443/": "https://deploy.example.com:8443",
+		"http://127.0.0.1:8080":    "http://127.0.0.1:8080",
+	} {
+		if got, err := normalizeServerURL(in); err != nil || got != want {
+			t.Errorf("normalizeServerURL(%q) = %q, %v, want %q", in, got, err, want)
+		}
+	}
+	if _, err := normalizeServerURL("ftp://x"); err == nil {
+		t.Error("ftp URL accepted")
+	}
+}
+
+func TestRun_AuthLogin_PositionalURLMustBeLevelrail(t *testing.T) {
+	setTestHome(t, t.TempDir())
+	srv := fakeControlPlane(t, nil) // serves no /api/v1/instance
+
+	var stdout, stderr bytes.Buffer
+	got := runAuthLogin("levelrail-cli-test-login-arg", []string{srv.URL, "--username", "admin", "--password", "correct-horse"}, &stdout, &stderr, envMap(), strings.NewReader(""))
+	if got == exitOK || !strings.Contains(stderr.String(), "does not answer as a Levelrail server") {
+		t.Fatalf("exit = %d, stderr = %q", got, stderr.String())
+	}
+}
+
+func TestRun_AuthLogin_NoURLNeverGuesses(t *testing.T) {
+	setTestHome(t, t.TempDir())
+
+	dataDir := t.TempDir()
+	env := func(k string) (string, bool) { return dataDir, k == envDataDir }
+
+	var stdout, stderr bytes.Buffer
+	got := runAuthLogin("levelrail-cli-test-login-nourl", nil, &stdout, &stderr, env, strings.NewReader("\n"))
+	if got == exitOK || !strings.Contains(stderr.String(), "next: levelrail-cli-test-login-nourl login https://") {
+		t.Fatalf("exit = %d, stderr = %q", got, stderr.String())
 	}
 }

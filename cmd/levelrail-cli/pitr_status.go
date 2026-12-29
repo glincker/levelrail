@@ -30,7 +30,7 @@ func runPITRStatus(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get pitr status for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, status, func() {
+	return writeResult(stdout, stderr, of, status, func() {
 		if !status.Enabled {
 			_, _ = fmt.Fprintf(stdout, "point-in-time restore is not enabled for database %q\n", name)
 			return
@@ -40,6 +40,9 @@ func runPITRStatus(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintln(stdout, "restores create a new database: pass --restore-as to \"pitr restore\"")
 		}
 		switch {
+		// A nil list is an older server that does not report modes.
+		case status.RestoreModes != nil && len(status.RestoreModes) == 0:
+			_, _ = fmt.Fprintln(stdout, "restore unavailable: this database runs on another node and point-in-time restore only works on the control plane's own node; use an ordinary backup restore, or move the database to the control plane node")
 		case status.WindowError != "":
 			_, _ = fmt.Fprintf(stdout, "recoverable window unavailable right now: %s\n", status.WindowError)
 		case status.HasBaseBackup:

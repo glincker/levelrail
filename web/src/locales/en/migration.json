@@ -797,7 +797,10 @@
         "unsupported": "Not supported"
       },
       "undoConfirmTitle": "Undo this import?",
-      "undoConfirmDescription": "These items created by the import will be removed."
+      "undoConfirmDescription": "These items created by the import will be removed.",
+      "scheduleTarget": "Backup target for imported schedules",
+      "scheduleTargetNone": "Keep the source destinations",
+      "scheduleTargetHint": "Every imported database gets its schedule on this target, paused unless you keep schedules running."
     },
     "switchCost": {
       "label": "Switch cost",

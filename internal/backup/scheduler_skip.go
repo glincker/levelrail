@@ -24,18 +24,26 @@ const SkipReasonServiceStopped = "service is stopped, backups resume once it is 
 const SkipReasonVolumeRestore = "not backed up: a restore of this volume was cut off and waits for a decision, so its files may be incomplete"
 
 // errVolumeRestoreRuns makes the scheduler try the volume again on its next pass.
-var errVolumeRestoreRuns = errors.New("backup: a restore of this volume is running")
+var errVolumeRestoreRuns = errors.New("backup: a restore or import of this volume is running")
 
 type volumeNotRunRecorder interface {
 	RecordVolumeNotRun(ctx context.Context, historyID, service, volume, targetID, reason string) error
 }
 
+// waitForImport holds v's run while its app imports, so it is not recorded as failed and dropped.
+func waitForImport(app string) (bool, error) {
+	if CheckNoImport(app) != nil {
+		return true, errVolumeRestoreRuns
+	}
+	return false, nil
+}
+
 // skipRestoring reports whether a restore of v waits, which is a failed row because somebody has to act. While one
-// merely runs the answer is errVolumeRestoreRuns and nothing is recorded.
+// or an import merely runs the answer is errVolumeRestoreRuns and nothing is recorded.
 func (s *Scheduler) skipRestoring(ctx context.Context, v store.ServiceVolumeBackupConfig) (bool, error) {
 	st, ok := s.Store.(UnfinishedRestoreLister)
 	if !ok {
-		return false, nil
+		return waitForImport(v.ServiceName)
 	}
 	open, err := st.ListUnfinishedVolumeRestores(ctx)
 	if err != nil {
@@ -45,7 +53,7 @@ func (s *Scheduler) skipRestoring(ctx context.Context, v store.ServiceVolumeBack
 		return u.App == v.ServiceName && u.VolumeName == v.VolumeName
 	})
 	if i < 0 {
-		return false, nil
+		return waitForImport(v.ServiceName)
 	}
 	if !open[i].Waiting {
 		return true, errVolumeRestoreRuns

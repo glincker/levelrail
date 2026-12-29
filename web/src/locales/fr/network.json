@@ -94,6 +94,7 @@
     "disableConsequence1": "Les apps et bases de données des autres serveurs perdent leurs adresses internes inter-serveurs.",
     "disableConsequence2": "Tout ce qui se trouve sur ce serveur continue de fonctionner localement.",
     "agentHost": "Adresse de connexion des agents",
+    "agentHostRule": "Saisissez uniquement un nom d'hôte ou une adresse IP, sans protocole ni port.",
     "agentHostSave": "Enregistrer l’adresse",
     "agentHostHint": "Nom d’hôte ou IP publique de ce serveur, sans port. Appliqué immédiatement. Laissez vide pour utiliser la valeur par défaut."
   },

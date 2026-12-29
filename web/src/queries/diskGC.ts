@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DiskGCCategory {
   category: string
@@ -25,18 +25,11 @@ export function useDiskGC() {
   const qc = useQueryClient()
   return useApiMutation({
     fn: async (apply: boolean): Promise<DiskGCResult> => {
-      const res = await fetch('/api/v1/system/disk/gc', {
+      return apiRequest<DiskGCResult>('/api/v1/system/disk/gc', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apply, if_needed: apply }),
+        body: { apply, if_needed: apply },
+        fallbackMessage: 'disk cleanup failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `disk cleanup failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DiskGCResult
     },
     invalidate: [],
     onSuccess: (data) => {

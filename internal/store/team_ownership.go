@@ -18,7 +18,7 @@ const ownerColumns = `COALESCE(p.org_id, '` + DefaultTeamID + `'), COALESCE(r.pr
 
 func (db *DB) ownerOf(ctx context.Context, table, name string) (*ResourceOwner, error) {
 	var o ResourceOwner
-	err := db.QueryRowContext(ctx, `SELECT `+ownerColumns+` FROM `+table+` r LEFT JOIN projects p ON p.id = r.project_id WHERE r.name = ?`, name).
+	err := db.reader().QueryRowContext(ctx, `SELECT `+ownerColumns+` FROM `+table+` r LEFT JOIN projects p ON p.id = r.project_id WHERE r.name = ?`, name).
 		Scan(&o.TeamID, &o.ProjectID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -30,7 +30,7 @@ func (db *DB) ownerOf(ctx context.Context, table, name string) (*ResourceOwner, 
 }
 
 func (db *DB) ownerMap(ctx context.Context, table string) (map[string]*ResourceOwner, error) {
-	rows, err := db.QueryContext(ctx, `SELECT r.name, `+ownerColumns+` FROM `+table+` r LEFT JOIN projects p ON p.id = r.project_id`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT r.name, `+ownerColumns+` FROM `+table+` r LEFT JOIN projects p ON p.id = r.project_id`)
 	if err != nil {
 		return nil, fmt.Errorf("store: owners of %s: %w", table, err)
 	}
@@ -70,7 +70,7 @@ func (db *DB) OwnersOfDatabases(ctx context.Context) (map[string]*ResourceOwner,
 // TeamOfProject returns the team owning a project, or ErrProjectNotFound.
 func (db *DB) TeamOfProject(ctx context.Context, projectID string) (string, error) {
 	var team string
-	err := db.QueryRowContext(ctx, `SELECT COALESCE(org_id, '`+DefaultTeamID+`') FROM projects WHERE id = ?`, projectID).Scan(&team)
+	err := db.reader().QueryRowContext(ctx, `SELECT COALESCE(org_id, '`+DefaultTeamID+`') FROM projects WHERE id = ?`, projectID).Scan(&team)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", ErrProjectNotFound
 	}
@@ -83,7 +83,7 @@ func (db *DB) TeamOfProject(ctx context.Context, projectID string) (string, erro
 // TeamOfEnvironment returns the team and project owning an environment.
 func (db *DB) TeamOfEnvironment(ctx context.Context, environmentID string) (ResourceOwner, error) {
 	var o ResourceOwner
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT COALESCE(p.org_id, '`+DefaultTeamID+`'), e.project_id
 		FROM environments e JOIN projects p ON p.id = e.project_id WHERE e.id = ?`, environmentID).Scan(&o.TeamID, &o.ProjectID)
 	if errors.Is(err, sql.ErrNoRows) {

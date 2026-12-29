@@ -50,5 +50,8 @@
   "backupFailed": {
     "title": "La copia previa falló, así que no se cambió nada",
     "next": "Libera espacio en disco o comprueba que el directorio de copias es escribible y pulsa Actualizar de nuevo. También puedes omitir la copia en Avanzado."
+  },
+  "rollback": {
+    "unverified": "Aún sin verificar: {{name}}. Su integridad se comprueba al aplicar la restauración, y una copia dañada no reemplaza nada."
   }
 }

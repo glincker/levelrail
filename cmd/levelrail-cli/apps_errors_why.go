@@ -22,8 +22,7 @@ func runErrorsWhy(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return code
 	}
 	if c.fs.NArg() != 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: %s needs an app name and a fingerprint\n", prog, label)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s needs an app name and a fingerprint", label))
 	}
 	app, fp := c.fs.Arg(0), c.fs.Arg(1)
 	s, err := c.client.GetErrorSuspects(context.Background(), app, fp)

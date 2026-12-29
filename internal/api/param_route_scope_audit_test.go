@@ -94,6 +94,8 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"POST /api/v1/sso/saml/connections/{id}/metadata":                                       "root only; an instance sign-in connection, not owned by a team",
+	"POST /api/v1/storage/buckets/{id}/copy":                                                "agents refused; handler checks read:sensitive on the source and write on the target",
 	"POST /api/v1/auth/sign-in-requests/codes/{id}/deny":                                    "requireAbilityDecided wrapper, handler checks scope: handleDenyLoginCode only finds the signInOwner user's codes",
 	"POST /api/v1/backup-targets/{id}/move":                                                 "root only; moves every app backup between two instance backup storages",
 	"POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry":                   "requireAbility, instance-level channel; the team gate refuses team callers",
@@ -178,6 +180,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"DELETE /api/v1/cloudflare/r2/buckets/{name}":                                           "root or a team grant gate on account/area:r2, the param names a Cloudflare bucket reached through the hub token, not a Levelrail resource",
 	"PUT /api/v1/cloudflare/r2/buckets/{name}/public":                                       "root or a team grant gate on account/area:r2, the param names a Cloudflare bucket reached through the hub token, not a Levelrail resource",
 	"POST /api/v1/cloudflare/r2/buckets/{name}/backup-target":                               "root or a team grant gate on account/area:r2, the param names a Cloudflare bucket reached through the hub token, not a Levelrail resource",
+	"POST /api/v1/cloudflare/r2/buckets/{name}/storage-destination":                         "root or a team grant gate on account/area:r2, the param names a Cloudflare bucket reached through the hub token, not a Levelrail resource",
 	"GET /api/v1/cloudflare/workers/{name}/deployments":                                     "root or a team grant gate on account/area:workers, the param names a Cloudflare script or project reached through the hub token, not a Levelrail resource",
 	"POST /api/v1/cloudflare/workers/{name}/rollback":                                       "root or a team grant gate on account/area:workers, the param names a Cloudflare script or project reached through the hub token, not a Levelrail resource",
 	"GET /api/v1/cloudflare/pages/{project}/deployments":                                    "root or a team grant gate on account/area:workers, the param names a Cloudflare script or project reached through the hub token, not a Levelrail resource",
@@ -404,6 +407,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"DELETE /api/v1/auth/passkeys/{id}":                                                     "caller-owned or auth-only resource",
 	"GET /api/v1/agents/{id}":                                                               "caller-owned or auth-only resource: handleGetAgent",
 	"GET /api/v1/agents/{id}/budget":                                                        "root or owner session only: handleGetAgentBudget",
+	"GET /api/v1/agents/{id}/session-plan":                                                  "root or owner session only: handleGetAgentSessionPlan",
 	"GET /api/v1/agents/{id}/timeline":                                                      "root or owner session only: handleGetAgentTimeline",
 	"PUT /api/v1/agents/{id}/budget":                                                        "root or owner session only: handlePutAgentBudget",
 	"POST /api/v1/agents/{id}/production":                                                   "caller-owned or auth-only resource: handleAgentProduction",
@@ -552,6 +556,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"GET /api/v1/auth/export/{id}/download":                                                 "requireAbilityDecided wrapper, handler checks scope: handleDownloadExport",
 	"GET /api/v1/auth/oauth/{provider}/callback":                                            "public or token-authenticated: handleOAuthCallback",
 	"GET /api/v1/auth/oauth/{provider}/link/start":                                          "caller-owned or auth-only resource: handleOAuthLinkStart",
+	"POST /api/v1/auth/oauth/{provider}/link/start":                                         "caller-owned or auth-only resource: handleOAuthLinkBegin",
 	"GET /api/v1/auth/oauth/{provider}/start":                                               "public or token-authenticated: handleOAuthStart",
 	"GET /api/v1/auth/saml/{id}/login":                                                      "public or token-authenticated: handleSAMLLogin",
 	"GET /api/v1/auth/saml/{id}/metadata":                                                   "public or token-authenticated: handleSAMLMetadata",
@@ -933,7 +938,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/settings/secret-providers/{name}/test":                                    "requireAbility, handler checks scope: handleTestSecretProvider",
 	"POST /api/v1/settings/traffic-export/sinks/{id}/test":                                  "requireAbility, handler checks scope: handleTestTrafficExportSink",
 	"POST /api/v1/sso/oidc/{provider}/evaluate":                                             "requireAbility, handler checks scope: handleEvaluateOAuthSSO",
-	"POST /api/v1/sso/saml/connections/{id}/metadata":                                       "requireAbility, handler checks scope: handleImportSAMLMetadata",
+	"POST /api/v1/sso/saml/connections/{id}/identities":                                     "requireAbility, handler checks scope: handleBindSAMLIdentity",
 	"POST /api/v1/sso/scim/tokens/{id}/rotate":                                              "requireAbility, handler checks scope: handleRotateSCIMToken",
 	"POST /api/v1/stack-templates/{id}/render":                                              "requireAbility, handler checks scope: handleRenderStackTemplate",
 	"POST /api/v1/storage/buckets/{id}/lifecycle/run":                                       "requireAbility, handler checks scope: handleSweepStorageBucket",
@@ -1115,6 +1120,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"GET /api/v1/device-configs/{id}/versions":                                              "instance device backup, username and last error are blanked without root",
 	"GET /api/v1/device-configs/{id}/versions/{version}":                                    "instance device backup, username and last error are blanked without root",
 	"GET /api/v1/device-configs/{id}/versions/{version}/diff":                               "instance device backup, username and last error are blanked without root",
+	"POST /ofrep/v1/evaluate/flags/{key}":                                                   "requireAbility, handler checks scope: handleOFREPEvaluate",
 	"GET /public/secret-requests/{token}":                                                   "public, the hashed single use token is the credential",
 	"POST /public/secret-requests/{token}":                                                  "public, the hashed single use token is the credential",
 }

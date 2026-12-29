@@ -171,7 +171,8 @@
     "readOnly": "Seuls les admins et propriétaires de l'équipe peuvent modifier ces limites.",
     "live": "En cours d’utilisation : {{live}} sur {{reserved}} réservés ({{sampled}} applications sur {{total}} remontent des données)",
     "liveOfReserved": "{{percent}} % du réservé",
-    "liveLabel": "{{resource}} en cours d’utilisation"
+    "liveLabel": "{{resource}} en cours d’utilisation",
+    "environmentHint": "Limites pour tout ce qui est classé dans cet environnement, en plus des limites du projet et de l'équipe. Le plafond le plus bas s'applique."
   },
   "abilitiesDialog": {
     "chooseOne": "Choisissez au moins une permission pour enregistrer. Pour retirer tout accès, supprimez l'utilisateur."
@@ -206,5 +207,19 @@
     "deleteTitle": "Supprimer l'équipe {{name}} ?",
     "deleteBody": "Les membres perdent l'accès accordé par cette équipe. Déplacez ou supprimez d'abord ses projets. Action irréversible.",
     "deleted": "Équipe supprimée"
+  },
+  "envDefaults": {
+    "title": "Valeurs par défaut des nouvelles applications",
+    "hint": "Les applications créées ici sans ressources propres héritent de ces limites et réservations. Les valeurs de l'application priment toujours et le plafond de quota le plus bas s'applique. 0 signifie aucune valeur par défaut.",
+    "fields": {
+      "memory_mb": "Limite de mémoire (Mo)",
+      "cpu": "Limite CPU (cœurs)",
+      "request_memory_mb": "Mémoire réservée (Mo)",
+      "request_cpu": "CPU réservé (cœurs)"
+    },
+    "save": "Enregistrer les valeurs",
+    "clear": "Effacer les valeurs",
+    "saved": "Valeurs par défaut de l'environnement enregistrées",
+    "cleared": "Valeurs par défaut de l'environnement effacées"
   }
 }

@@ -46,6 +46,27 @@
   "noLimit": "Kein Limit",
   "usage": "{{used}} von {{limit}}",
   "changes": {
+    "lockdown": {
+      "apply": "Anwenden",
+      "confirmTitle": "Root-Dateisystem schreibschützen?",
+      "confirmBody": "Das Root-Dateisystem wird schreibgeschützt und der Container neu erstellt.",
+      "confirmTmpfs": "Hinzugefügte tmpfs: {{paths}}",
+      "confirmVolumes": "Nicht eingebunden, Schreibzugriffe schlagen fehl: {{paths}}",
+      "confirmAction": "Anwenden und neu erstellen",
+      "applying": "Wird angewendet",
+      "applied": "Schreibgeschütztes Root angewendet.",
+      "undo": "Rückgängig",
+      "undone": "Absicherung rückgängig gemacht.",
+      "cannotApply": "Vor dem Anwenden die blockierenden Pfade beheben oder auf einen vollständigen Vorschlag warten.",
+      "title": "Vorschlag zur Absicherung",
+      "body": "Pfade, die bei schreibgeschütztem Root-Dateisystem beschreibbar bleiben müssen.",
+      "none": "Keine Schreibzugriffe außerhalb eingebundener Pfade gefunden.",
+      "tooYoung": "Noch kein Vorschlag: Container müssen zuerst {{minutes}} Min. laufen.",
+      "ageUnknown": "Kein Vorschlag: Das Alter des Containers ist unbekannt.",
+      "tmpfs": "tmpfs",
+      "volumes": "Braucht ein Volume",
+      "blocked": "Verhindert schreibgeschütztes Root"
+    },
     "title": "Geänderte Dateien",
     "description": "Vergleicht laufende Container mit ihrem Image. Nur Pfade, nie Inhalte.",
     "check": "Auf geänderte Dateien prüfen",
@@ -135,5 +156,13 @@
     }
   },
   "logs": "Logs",
-  "logsFor": "Logs von {{container}}"
+  "logsFor": "Logs von {{container}}",
+  "restart": {
+    "action": "Neu starten",
+    "actionFor": "{{container}} neu starten",
+    "title": "Diese Instanz neu starten?",
+    "body": "{{container}} wird gestoppt und wieder gestartet. Die anderen Instanzen laufen weiter.",
+    "pending": "Wird neu gestartet",
+    "done": "{{container}} neu gestartet"
+  }
 }

@@ -48,9 +48,13 @@ func deployTemplateVars(ev DeployOutcome) map[string]string {
 	if ev.Succeeded {
 		status = "succeeded"
 	}
+	url := ev.URL
+	if url == "" {
+		url = ev.DashboardURL
+	}
 	return map[string]string{
 		"app": ev.AppName, "status": status, "image": ev.Image, "error": ev.Error,
-		"author": ev.Author, "commit": ev.Commit, "url": ev.URL,
+		"author": ev.Author, "commit": ev.Commit, "url": url,
 		"rule": "", "resource": "service:" + ev.AppName, "value": "",
 	}
 }

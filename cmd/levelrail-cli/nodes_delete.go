@@ -44,13 +44,9 @@ func runNodesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	warnServerStillRuns(stderr, prog, id, provisions, listErr, goBackFlags(apiURLFlag, profileFlag))
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "node %q deleted\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // printPlacedBeforeDelete names what was on the node; a failed read only warns, the delete still goes ahead.

@@ -1,8 +1,10 @@
 // GET /api/v1/databases/{name}/provision and POST .../provision/retry (internal/api/database_provision.go).
 
+import { invalidateOneDatabase } from './databases'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type ProvisionStatus =
   'pending' | 'started' | 'done' | 'failed' | 'skipped'
@@ -24,6 +26,11 @@ export interface ProvisionFix {
     | 'reuse_existing_volume'
     | 'choose_another_name'
     | 'free_disk'
+    | 'raise_memory'
+    | 'free_port'
+    | 'review_config'
+    | 'grant_capabilities'
+    | 'reset_volume'
   label: string
   confirm?: boolean
 }
@@ -107,9 +114,10 @@ export function useDatabaseProvision(name: string) {
 function useProvisionQuery(name: string, live: boolean) {
   return useQuery({
     queryKey: provisionKeys.one(name),
-    queryFn: async (): Promise<ProvisionAttempt | null> => {
+    queryFn: async ({ signal }): Promise<ProvisionAttempt | null> => {
       const res = await fetch(
         `/api/v1/databases/${encodeURIComponent(name)}/provision`,
+        { signal: readSignal(signal) },
       )
       if (res.status === 404) return null
       if (!res.ok) {
@@ -166,7 +174,7 @@ export function useUpdatePendingSettings(name: string) {
     mutationFn: (settings: PendingSettings) =>
       sendProvisionAction(name, 'PUT', 'pending-settings', settings),
     onSettled: () => {
-      void qc.invalidateQueries({ queryKey: ['databases'] })
+      void invalidateOneDatabase(qc, name)
     },
   })
 }
@@ -178,7 +186,7 @@ export function useDiscardPending(name: string) {
     mutationFn: () =>
       sendProvisionAction(name, 'POST', 'provision/discard', { confirm: true }),
     onSettled: () => {
-      void qc.invalidateQueries({ queryKey: ['databases'] })
+      void invalidateOneDatabase(qc, name)
     },
   })
 }

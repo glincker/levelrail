@@ -18,10 +18,7 @@ func runAppsPin(prog string, pin bool, args []string, stdout, stderr io.Writer, 
 		verb = "apps unpin"
 	}
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, verb, "print the result as JSON", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [flags]\n\nPinned apps lead the apps list and the command palette, for your account only.\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <name> [flags]\n\nPinned apps lead the apps list and the command palette, for your account only.\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -54,7 +51,7 @@ func runAppsPin(prog string, pin bool, args []string, stdout, stderr io.Writer, 
 		}
 	}
 	result := map[string]any{"app": name, "pinned": pin, "changed": changed}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		state := "pinned"
 		if !pin {
 			state = "unpinned"

@@ -27,7 +27,7 @@ import type { NodeWait } from '../types/deployAttempt'
 import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { deployApprovalKeys } from './deployApprovals'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const deployKeys = {
   status: (appName: string) => [...appKeys.detail(appName), 'deploys'] as const,
@@ -35,22 +35,19 @@ export const deployKeys = {
 
 export async function fetchDeployStatus(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<ReconcileCondition[]> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/deploys`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch deploy status failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as ReconcileCondition[] | null
+  const body = await apiRequest<ReconcileCondition[] | null>(
+    `/api/v1/apps/${encodeURIComponent(appName)}/deploys`,
+    { fallbackMessage: 'fetch deploy status failed', signal },
+  )
   return body ?? []
 }
 
 export function deployStatusQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deployKeys.status(appName),
-    queryFn: () => fetchDeployStatus(appName),
+    queryFn: ({ signal }) => fetchDeployStatus(appName, signal),
   })
 }
 
@@ -135,12 +132,11 @@ export async function triggerDeploy(
   appName: string,
   input: TriggerDeployInput,
 ): Promise<TriggerDeployResult> {
-  const res = await fetch(
+  return apiRequest<TriggerDeployResult>(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploys`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         image: input.image,
         confirm: input.confirm ?? false,
         pull: input.pull ?? false,
@@ -155,16 +151,10 @@ export async function triggerDeploy(
           : {}),
         ...(input.rerunOf ? { rerun_of: input.rerunOf } : {}),
         ...(input.queueWhileOffline ? { queue_while_offline: true } : {}),
-      }),
+      },
+      fallbackMessage: 'trigger deploy failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `trigger deploy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as TriggerDeployResult
 }
 
 // On success, updates both the app detail cache (the response is the

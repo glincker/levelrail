@@ -83,7 +83,7 @@ func runAppsRestartSchedule(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Schedule == nil {
 			_, _ = fmt.Fprintf(stdout, "app %q has no restart schedule (minimum interval %s)\n", name, res.MinInterval)
 			return
@@ -97,9 +97,5 @@ func runAppsRestartSchedule(prog string, args []string, stdout, stderr io.Writer
 			}
 			_, _ = fmt.Fprintln(stdout, line)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

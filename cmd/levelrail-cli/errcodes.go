@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -83,6 +84,10 @@ func newJSONError(err error) jsonError {
 		out.Code, out.Hint = errorCodeFor(apiErr.StatusCode)
 		if apiErr.Firewall != nil {
 			out.Hint = "the instance's ingress firewall blocked the request, not the token: see firewall ingress bots show"
+		}
+		// A command with a placeholder is not runnable argv, so it stays out.
+		if apiErr.FixCommand != "" && !strings.Contains(apiErr.FixCommand, "<") {
+			out.FixCommand = strings.Fields(invokedName(apiErr.FixCommand))
 		}
 		if apiErr.StatusCode == http.StatusUnauthorized {
 			out.FixCommand = pendingSignInFix

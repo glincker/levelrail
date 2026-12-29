@@ -52,11 +52,12 @@ const base = (app: string) => `/api/v1/apps/${encodeURIComponent(app)}`
 export function useAppStateAt(app: string, t: string) {
   return useQuery({
     queryKey: timeTravelKeys.at(app, t),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<TimeTravelState>(
         `${base(app)}/at?t=${encodeURIComponent(t)}`,
         {
           fallbackMessage: 'fetch app state failed',
+          signal,
         },
       ),
     placeholderData: keepPreviousData,
@@ -67,10 +68,10 @@ export function useAppStateAt(app: string, t: string) {
 export function useAppDiff(app: string, from: string, to: string) {
   return useQuery({
     queryKey: timeTravelKeys.diff(app, from, to),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<TimeTravelDiff>(
         `${base(app)}/diff?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
-        { fallbackMessage: 'fetch app diff failed' },
+        { fallbackMessage: 'fetch app diff failed', signal },
       ),
     placeholderData: keepPreviousData,
     retry: false,

@@ -5,7 +5,7 @@
 // session, not just root.
 
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // NetworkProxyDomain mirrors internal/api/network_proxy.go's
 // networkProxyDomainResource wire shape exactly.
@@ -32,21 +32,19 @@ export const networkProxyKeys = {
   all: ['network-proxy'] as const,
 }
 
-export async function fetchNetworkProxy(): Promise<NetworkProxyResponse> {
-  const res = await fetch('/api/v1/network/proxy')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch network proxy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as NetworkProxyResponse
+export async function fetchNetworkProxy(
+  signal?: AbortSignal,
+): Promise<NetworkProxyResponse> {
+  return apiRequest<NetworkProxyResponse>('/api/v1/network/proxy', {
+    fallbackMessage: 'fetch network proxy failed',
+    signal,
+  })
 }
 
 export function networkProxyQueryOptions() {
   return queryOptions({
     queryKey: networkProxyKeys.all,
-    queryFn: fetchNetworkProxy,
+    queryFn: ({ signal }) => fetchNetworkProxy(signal),
   })
 }
 

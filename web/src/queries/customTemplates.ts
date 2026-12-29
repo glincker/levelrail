@@ -11,6 +11,7 @@ import {
   queryOptions,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { serviceTemplateKeys } from './serviceTemplates'
 
 export const customTemplateKeys = {
@@ -42,65 +43,43 @@ export interface SaveAppAsTemplateRequest {
   description?: string
 }
 
-export async function fetchCustomTemplates(): Promise<
-  CustomTemplateListItem[]
-> {
-  const res = await fetch('/api/v1/templates/custom')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch custom templates failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as CustomTemplateListItem[] | null) ?? []
+export async function fetchCustomTemplates(
+  signal?: AbortSignal,
+): Promise<CustomTemplateListItem[]> {
+  return (
+    (await apiRequest<CustomTemplateListItem[] | null>(
+      '/api/v1/templates/custom',
+      { fallbackMessage: 'fetch custom templates failed', signal },
+    )) ?? []
+  )
 }
 
 export async function saveAppAsTemplate(
   appName: string,
   req: SaveAppAsTemplateRequest,
 ): Promise<CustomTemplateDetail> {
-  const res = await fetch(
+  return apiRequest<CustomTemplateDetail>(
     `/api/v1/apps/${encodeURIComponent(appName)}/save-as-template`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
+      body: req,
+      fallbackMessage: 'save app as template failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `save app as template failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as CustomTemplateDetail
 }
 
 export async function saveProjectAsTemplate(
   projectId: string,
   req: SaveAppAsTemplateRequest,
 ): Promise<CustomTemplateDetail> {
-  const res = await fetch(
+  return apiRequest<CustomTemplateDetail>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/save-as-template`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
+      body: req,
+      fallbackMessage: 'save project as template failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `save project as template failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as CustomTemplateDetail
 }
 
 export interface ImportCustomTemplateRequest {
@@ -124,18 +103,11 @@ export interface ImportedCustomTemplate {
 export async function importCustomTemplate(
   req: ImportCustomTemplateRequest,
 ): Promise<ImportedCustomTemplate> {
-  const res = await fetch('/api/v1/templates/custom', {
+  return apiRequest<ImportedCustomTemplate>('/api/v1/templates/custom', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'import template failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `import template failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ImportedCustomTemplate
 }
 
 export async function deleteCustomTemplate(id: string): Promise<void> {
@@ -157,7 +129,7 @@ export async function deleteCustomTemplate(id: string): Promise<void> {
 export function customTemplatesQueryOptions() {
   return queryOptions({
     queryKey: customTemplateKeys.list(),
-    queryFn: fetchCustomTemplates,
+    queryFn: ({ signal }) => fetchCustomTemplates(signal),
     staleTime: 30_000,
   })
 }

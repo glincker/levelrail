@@ -8,6 +8,7 @@ import {
   useSaveAttentionDelivery,
 } from '@/queries/attentionDelivery'
 import { notificationChannelListQueryOptions } from '@/queries/notificationChannels'
+import { NoChannelsLink } from '../NoChannelsLink'
 
 const LEVELS = ['critical', 'warning', 'info'] as const
 
@@ -78,7 +79,9 @@ export function DeliveryCard() {
         <fieldset className="space-y-1">
           <legend>{t('delivery.channels')}</legend>
           {serverWide.length === 0 ? (
-            <p className="text-muted-foreground">{t('delivery.noChannels')}</p>
+            <p className="text-muted-foreground">
+              {t('delivery.noChannels')} <NoChannelsLink />
+            </p>
           ) : (
             serverWide.map((c) => (
               <label key={c.id} className="flex items-center gap-2">
@@ -93,6 +96,11 @@ export function DeliveryCard() {
             ))
           )}
         </fieldset>
+        {data.unrouted_channel_ids?.length ? (
+          <p role="status" className="text-tone-warning">
+            {t('delivery.unrouted')}
+          </p>
+        ) : null}
         {save.error ? (
           <p role="alert" className="text-destructive">
             {save.error.message}

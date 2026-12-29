@@ -46,10 +46,7 @@ Completing a step needs write:sensitive.
 
 func runChecklistShow(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "migrate checklist "+verb, "print the checklists as JSON", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, migrateChecklistUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, migrateChecklistUsage(prog)+"\nFlags:\n")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -69,7 +66,7 @@ func runChecklistShow(prog, verb string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("checklist of %q: %w", rest[0], err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, c, func() { printMigrationChecklist(stdout, c, true) })
+		return writeResult(stdout, stderr, of, c, func() { printMigrationChecklist(stdout, c, true) })
 	}
 	list, err := client.ListMigrationChecklists(ctx)
 	if err != nil {
@@ -78,7 +75,7 @@ func runChecklistShow(prog, verb string, args []string, stdout, stderr io.Writer
 	if list == nil {
 		list = []apiclient.MigrationChecklist{}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "No imported app to track.")
 		}
@@ -116,10 +113,7 @@ func runChecklistStep(prog string, args []string, stdout, stderr io.Writer, look
 	fs.BoolVar(&req.Confirm, "confirm", false, "confirm a step the control plane cannot observe (old_stopped), or accept a failed DNS check")
 	fs.Var(&dbs, "database", "data_verified: a migrated database to check, repeatable")
 	fs.Var(&vols, "volume", "data_verified: NAME=SRC_FILES:SRC_BYTES:DST_FILES:DST_BYTES, repeatable")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, migrateChecklistUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, migrateChecklistUsage(prog)+"\nFlags:\n")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -148,5 +142,5 @@ func runChecklistStep(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("step %s of %q: %w", rest[1], rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, c, func() { printMigrationChecklist(stdout, c, false) })
+	return writeResult(stdout, stderr, of, c, func() { printMigrationChecklist(stdout, c, false) })
 }

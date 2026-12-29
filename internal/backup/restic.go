@@ -89,6 +89,8 @@ type ResticSource struct {
 type ResticSnapshot struct {
 	SnapshotID string
 	Bytes      int64
+	// Empty is true when restic processed no files.
+	Empty bool
 }
 
 type resticConfig struct {
@@ -360,6 +362,7 @@ type resticSummary struct {
 	MessageType         string `json:"message_type"`
 	SnapshotID          string `json:"snapshot_id"`
 	TotalBytesProcessed int64  `json:"total_bytes_processed"`
+	TotalFilesProcessed *int64 `json:"total_files_processed"`
 }
 
 func (s *resticSession) backup(ctx context.Context, args []string) (resticSummary, error) {
@@ -444,7 +447,8 @@ func (s *Restic) Backup(ctx context.Context, rt docker.Runtime, d Destination, s
 		}
 		return ResticSnapshot{}, err
 	}
-	return ResticSnapshot{SnapshotID: sum.SnapshotID, Bytes: sum.TotalBytesProcessed}, nil
+	empty := sum.TotalFilesProcessed != nil && *sum.TotalFilesProcessed == 0
+	return ResticSnapshot{SnapshotID: sum.SnapshotID, Bytes: sum.TotalBytesProcessed, Empty: empty}, nil
 }
 
 type resticDump struct {

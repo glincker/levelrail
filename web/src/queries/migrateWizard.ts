@@ -4,6 +4,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type MigrateVerdict =
   | 'will_import'
@@ -165,18 +166,11 @@ export class StepBlockedError extends Error {
 }
 
 async function post<T>(url: string, body: unknown, what: string): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: `${what} failed`,
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function usePlanMigration() {

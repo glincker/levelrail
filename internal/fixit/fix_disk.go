@@ -12,6 +12,27 @@ type DiskReclaim struct {
 	VolumesBytes    int64
 	BuildCacheBytes int64
 	OrphanNetworks  []string
+	// Planned means Items names each removal and replaces the byte totals above.
+	Planned bool
+	Items   []Change
+}
+
+// reclaimChanges is what a cleanup preview lists before the networks.
+func reclaimChanges(r DiskReclaim) []Change {
+	out := []Change{}
+	if r.Planned {
+		return append(out, r.Items...)
+	}
+	add := func(label string, b int64) {
+		if b > 0 {
+			out = append(out, Change{Label: label, Bytes: b})
+		}
+	}
+	add("Stopped containers not managed by an app", r.ContainersBytes)
+	add("Dangling images (rollback targets are kept)", r.ImagesBytes)
+	add("Anonymous volumes", r.VolumesBytes)
+	add("Build cache", r.BuildCacheBytes)
+	return out
 }
 
 // DiskDeps are the facts and the pruner the disk fix uses.
@@ -28,8 +49,8 @@ func DiskFix(d DiskDeps) Fix {
 	return Fix{
 		ID: "disk.reclaim", CheckID: "disk_space", Subject: "disk", Kind: KindAuto,
 		Title: "Clean up unused Docker data",
-		Why:   "Builds and deploys fail when the data volume fills. Unreferenced images, build cache and stopped containers can be removed safely.",
-		Risk:  RiskSafe, Reversible: false, Needs: "root",
+		Why:   "Builds and deploys fail when the data volume fills. Cleanup removes unused images and build cache, and can remove stopped containers and unused volumes Levelrail created.",
+		Risk:  RiskDeletes, Reversible: false, Needs: "root",
 		Detect: func(ctx context.Context) (Applicability, error) {
 			free, total, err := d.Free(ctx)
 			if err != nil {
@@ -49,17 +70,9 @@ func DiskFix(d DiskDeps) Fix {
 			if err != nil {
 				return Applicability{}, err
 			}
-			add := func(label string, b int64) {
-				if b > 0 {
-					a.Changes = append(a.Changes, Change{Label: label, Bytes: b})
-				}
-			}
-			add("Stopped containers not managed by an app", r.ContainersBytes)
-			add("Dangling images (rollback targets are kept)", r.ImagesBytes)
-			add("Anonymous volumes", r.VolumesBytes)
-			add("Build cache", r.BuildCacheBytes)
+			a.Changes = reclaimChanges(r)
 			if n := len(r.OrphanNetworks); n > 0 {
-				a.Changes = append(a.Changes, Change{Label: "Orphaned networks", Detail: fmt.Sprintf("%d network(s)", n)})
+				a.Changes = append(a.Changes, Change{Label: "Orphaned networks", Detail: fmt.Sprintf("%d network(s): %v", n, r.OrphanNetworks)})
 				a.Targets = len(a.Changes) - 1 + n
 			}
 			if len(a.Changes) == 0 {

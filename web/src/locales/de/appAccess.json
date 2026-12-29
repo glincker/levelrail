@@ -83,7 +83,9 @@
     "unknown": "Noch nicht geprüft"
   },
   "others": {
-    "title": "Weitere Zugänge"
+    "title": "Weitere Zugänge",
+    "backup": "Die automatische Adresse {{address}} bleibt als Reserve erreichbar.",
+    "domainDown": "Ihre Domain hat nicht geantwortet, deshalb steht die automatische Adresse oben."
   },
   "advanced": {
     "title": "Erweitert: Adressen für andere Apps und diesen Server",

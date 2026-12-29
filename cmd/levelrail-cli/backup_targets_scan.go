@@ -26,11 +26,7 @@ func runBackupTargetsScanHostKey(prog string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("scan host key of %q: %w", endpoint, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, scan, func() {
+	return writeResult(stdout, stderr, of, scan, func() {
 		_, _ = fmt.Fprintf(stdout, "%s\n", scan.HostKey)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

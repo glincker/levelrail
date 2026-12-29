@@ -25,10 +25,7 @@ Flags:
 // runDiagnose implements "diagnose <kind> <name>".
 func runDiagnose(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "diagnose", "print the diagnosis as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, diagnoseUsageText, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf(diagnoseUsageText, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -43,7 +40,7 @@ func runDiagnose(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("diagnose %s %q: %w", kind, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printStuckReport(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printStuckReport(stdout, rep) })
 }
 
 func printStuckReport(out io.Writer, r apiclient.StuckReport) {

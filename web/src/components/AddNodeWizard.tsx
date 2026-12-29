@@ -512,7 +512,10 @@ function WizardBody({
             </Alert>
           ) : (
             <Select value={region} onValueChange={(v) => setRegion(v ?? '')}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger
+                className="w-full"
+                aria-label={t('wizard.cloud.chooseRegion')}
+              >
                 <SelectValue placeholder={t('wizard.cloud.selectRegion')} />
               </SelectTrigger>
               <SelectContent>

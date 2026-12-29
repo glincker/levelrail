@@ -12,10 +12,10 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -31,8 +31,8 @@ const (
 )
 
 var (
-	pipelineRefRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/@+-]*$`)
-	pipelineSHARe = regexp.MustCompile(`^[0-9a-fA-F]{7,64}$`)
+	pipelineRefRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._/@+-]*$`)
+	pipelineSHARe = lazyre.New(`^[0-9a-fA-F]{7,64}$`)
 )
 
 // validatePipelineRefSHA keeps hostile ref and sha values out of the OIDC
@@ -410,6 +410,17 @@ func (rt *Router) handlePipelineWebhook(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ignored", "reason": fd.Ignored})
 		return
 	}
+	if t.HMAC {
+		if signed := signedBodyPush(body); signed != nil {
+			// Only the body is signed: the query and the event and delivery headers are not.
+			d.Query, fd.Push = "", signed
+			if firstHeader(r, pipelineSignatureHeader, "X-Gitea-Signature") != "" {
+				sum := sha256.Sum256(body)
+				d.IdempotencyKey = "signed:" + hex.EncodeToString(sum[:])
+			}
+			signed.Forge = fd.Forge
+		}
+	}
 	if fd.Push != nil {
 		var err error
 		if d.Query, err = withPushRef(d.Query, *fd.Push); err != nil {
@@ -418,6 +429,16 @@ func (rt *Router) handlePipelineWebhook(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 	rt.acceptPipelineDelivery(w, r, d, fd.Push)
+}
+
+// signedBodyPush reads body as a forge push, whatever the headers claim.
+func signedBodyPush(body []byte) *pipeline.PushRef {
+	return pipeline.ParseForgeDelivery(func(name string) string {
+		if name == "X-GitHub-Event" {
+			return "push"
+		}
+		return ""
+	}, body).Push
 }
 
 func firstHeader(r *http.Request, names ...string) string {

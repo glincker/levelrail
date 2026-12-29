@@ -247,6 +247,8 @@ It returns an excerpt of the newest matching lines, never a full dump: at most `
 
 ## One log drain for many apps
 
+In the dashboard, an app's log drain card can send the app to a destination you already use, and **Use it on other apps** applies the same drain to the apps you select. It replaces any drain those apps already have.
+
 `levelrail-cli apps log-drain set` also takes `--all`, `--project ID` or repeated `--app NAME` in place of one app name. Logs leave the server and can hold personal data. The plan names the destination host only, never the full address, token or header value.
 
 ```bash

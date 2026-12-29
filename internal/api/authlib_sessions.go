@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/mailtemplates"
 	"github.com/glincker/levelrail/internal/store"
@@ -48,6 +50,7 @@ func (rt *Router) attachAuthEngine(s Store) {
 	eng := rt.authEngine
 	rt.libSessions = eng.Sessions()
 	rt.authLib = authLibState{tokens: eng, device: eng}
+	eng.SetRedeemGate(rt.agentSignIn.redeemMu.RLocker())
 	if eng.OAuthEnabled() {
 		rt.authLibOAuth = eng
 	}
@@ -64,11 +67,7 @@ func (rt *Router) attachAuthEngine(s Store) {
 }
 
 func toLibUser(u store.User) authengine.LegacyUser {
-	lu := authengine.LegacyUser{ID: u.ID, Email: u.Email, DisplayName: u.DisplayName, CreatedAt: u.CreatedAt}
-	if u.PasswordHash != nil {
-		lu.PasswordHash = *u.PasswordHash
-	}
-	return lu
+	return authengine.LegacyUser{ID: u.ID, Email: u.Email, DisplayName: u.DisplayName, CreatedAt: u.CreatedAt}
 }
 
 // writeLibAuthError maps a library failure onto the legacy status and body.
@@ -125,7 +124,13 @@ func (rt *Router) handleLibLogin(w http.ResponseWriter, r *http.Request) {
 			rt.internalError(w, "api: login: create mfa pending token failed", perr, slog.String("user_id", userID))
 			return
 		}
-		writeJSON(w, http.StatusOK, loginResponse{MFARequired: true, MFAToken: pending})
+		resp := loginResponse{MFARequired: true, MFAToken: pending}
+		if since, serr := rt.libSessions.AuthenticatorSince(r.Context(), userID); serr != nil {
+			rt.logger.Warn("api: login: read two-factor date failed", slog.String("user_id", userID), slog.Any("error", serr))
+		} else if !since.IsZero() {
+			resp.MFAEnabledAt = &since
+		}
+		writeJSON(w, http.StatusOK, resp)
 		return
 	}
 	if err != nil {
@@ -145,8 +150,9 @@ func (rt *Router) handleLibLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.finishLibSession(w, r, *user, token)
-	offer := rt.newDeviceApproval && rt.approvalRequiredFor(r.Context(), user.ID, signInMethodPasskey)
-	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName, PasskeyOffer: offer})
+	out := signedInResponse(*user)
+	out.PasskeyOffer = !user.PasswordChangeDue && rt.newDeviceApproval && rt.approvalRequiredFor(r.Context(), user.ID, signInMethodPasskey)
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (rt *Router) finishLibSession(w http.ResponseWriter, r *http.Request, user store.User, token string) {
@@ -305,7 +311,7 @@ func (rt *Router) sendLibMail(ctx context.Context, to, _, body string) error {
 
 // resetLibPassword is handleResetPassword's library-backed body.
 func (rt *Router) resetLibPassword(w http.ResponseWriter, r *http.Request, req resetPasswordRequest) {
-	owner, err := rt.libSessions.ResetPassword(r.Context(), req.Token, req.NewPassword, clientIP(r))
+	owner, before, err := rt.libSessions.ResetPassword(r.Context(), req.Token, req.NewPassword, clientIP(r))
 	if err != nil {
 		var le *authengine.Error
 		switch {
@@ -322,19 +328,56 @@ func (rt *Router) resetLibPassword(w http.ResponseWriter, r *http.Request, req r
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
+	// The link is spent, so a dropped connection must not stop the rest.
+	ctx := context.WithoutCancel(r.Context())
+	// Sessions end first, so a failure here keeps a forced change due.
+	if err := rt.sessions.revokeAll(owner); err != nil {
+		rt.internalError(w, "api: reset password: end sessions failed", err)
+		return
+	}
 	hash, err := hashPassword(req.NewPassword)
 	if err != nil {
 		rt.internalError(w, "api: reset password: hash new password failed", err)
 		return
 	}
-	hashStr := string(hash)
-	if err := rt.auth.UpdateUserPasswordHash(withoutLibSync(r.Context()), owner, &hashStr); err != nil {
-		rt.internalError(w, "api: reset password: save failed", err)
+	user, err := rt.auth.GetUserByID(ctx, owner)
+	if err != nil {
+		rt.internalError(w, "api: reset password: load user failed", err)
 		return
 	}
-	rt.sessions.revokeAll(owner)
-	rt.resetSignInTrust(r.Context(), r, owner, "password_reset")
+	// Choosing the temporary password again is no change, so the account still owes one.
+	if !user.PasswordChangeDue || user.PasswordHash == nil || bcrypt.CompareHashAndPassword([]byte(*user.PasswordHash), []byte(req.NewPassword)) != nil {
+		err := rt.auth.ReplaceUserPassword(withoutLibSync(ctx), owner, before, string(hash))
+		if errors.Is(err, store.ErrUserPasswordChanged) {
+			rt.undoLibReset(ctx, w, owner)
+			return
+		}
+		if err != nil {
+			rt.internalError(w, "api: reset password: save failed", err)
+			return
+		}
+	}
+	rt.resetSignInTrust(ctx, r, owner, "password_reset")
+	// Last, for a session the old password, a code or a link opened since the first time.
+	if err := rt.sessions.revokeAll(owner); err != nil {
+		rt.logger.Error("api: reset password: end late sessions failed", slog.String("user_id", owner), slog.String("error", err.Error()))
+	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// undoLibReset answers a reset that lost to a newer password change, such as a recovery on the server:
+// the library already took the reset's password, so the newer one is put back and what the lost one
+// opened is ended.
+func (rt *Router) undoLibReset(ctx context.Context, w http.ResponseWriter, owner string) {
+	if _, err := rt.libSessions.SyncPassword(ctx, owner); err != nil {
+		rt.internalError(w, "api: reset password: restore newer password failed", err)
+		return
+	}
+	if err := rt.sessions.revokeAll(owner); err != nil {
+		rt.internalError(w, "api: reset password: end sessions failed", err)
+		return
+	}
+	writeError(w, http.StatusConflict, msgPasswordChangedMeanwhile)
 }
 
 // mintLibSessionLink mints a library session link for a user principal.
@@ -370,7 +413,7 @@ func (rt *Router) consumeLibSessionLink(w http.ResponseWriter, r *http.Request, 
 		return false
 	}
 	rt.finishLibSession(w, withoutRemember(withSignInNoticeSuppressed(r)), *user, token)
-	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
+	writeJSON(w, http.StatusOK, signedInResponse(*user))
 	return true
 }
 

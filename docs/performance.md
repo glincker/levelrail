@@ -4,7 +4,11 @@ description: Measured idle footprint of the control plane at 0, 100, and 500 app
 "og:url": "https://docs.levelrail.com/performance"
 ---
 
-## Idle footprint on a 1 vCPU Ampere A1 VM
+## Current idle footprint
+
+The control plane idles at 348 MiB RSS (v2.1.4 pre-release build, 2 vCPU x86 VPS with 8 GB RAM, Ubuntu 26.04, 2026-12-28; one run, mesh on, no app containers). 206 MiB of that is file-backed pages of the binary, which the kernel can reclaim. Every published value is in [facts.json](https://docs.levelrail.com/public/facts.json).
+
+## Earlier run: v1.5.3 on a 1 vCPU Ampere A1 VM
 
 Control plane idle RSS on a 1 vCPU Ampere A1 VM (Ubuntu 24.04, 5.8 GB RAM, v1.5.3, 4 test containers running) is 223 MB, measured 2026-11-18 (one run, 6 samples 30 seconds apart, range 212 to 223 MB, about 0.4 percent of one vCPU). The raw record is in [benchmark-results/2026-11-18-oracle-arm-1vcpu.md](benchmark-results/2026-11-18-oracle-arm-1vcpu.md).
 
@@ -279,7 +283,7 @@ Signed in, the shell (`web/src/routes/__root.tsx` and the components it mounts) 
 
 The control plane keeps a pool of read-only SQLite connections beside the single writer. Size it with the runtime setting `store.read_connections` (1 to 32, default 4; `APP_DB_READ_CONNS` only seeds it). A saved change resizes the pool on the next WAL maintenance tick, with no restart. Setting `APP_DB_READ_CONNS=0` at boot sends reads to the writer and stays boot-only.
 
-SQLite connection tuning is also a runtime setting, applied to the writer and read connections on the same tick: `store.cache_size_mb` (0 to 4096, `APP_DB_CACHE_SIZE_MB`), `store.mmap_size_mb` (0 to 16384, `APP_DB_MMAP_SIZE_MB`), `store.temp_store` (`default`, `file`, `memory`, `APP_DB_TEMP_STORE`) and `store.synchronous` (`default`, `normal`, `full`, `APP_DB_SYNCHRONOUS`). The default value of each keeps the SQLite built-in. Env only seeds the defaults.
+SQLite connection tuning is also a runtime setting, applied to the writer and read connections on the same tick: `store.cache_size_mb` (0 to 4096, `APP_DB_CACHE_SIZE_MB`), `store.mmap_size_mb` (0 to 16384, `APP_DB_MMAP_SIZE_MB`), `store.temp_store` (`default`, `file`, `memory`, `APP_DB_TEMP_STORE`) and `store.synchronous` (`default`, `normal`, `full`, `APP_DB_SYNCHRONOUS`). The default of `temp_store` and `synchronous` keeps the SQLite built-in. A cache or mmap size of 0 is sized from container or host memory: the cache budget is `APP_DB_CACHE_AUTO_PERCENT` (default 2) of memory shared by all connections (2 to 64 MB each), and mmap is `APP_DB_MMAP_AUTO_PERCENT` (default 6) of memory, at most 256 MB. Set either percent to 0 to keep the SQLite built-in. Hosts under 1 GB, or whose memory cannot be read, keep the built-in. Env only seeds the runtime setting defaults.
 
 ## Statement timing
 
@@ -289,7 +293,7 @@ Overhead, measured with `go test -bench StatementTiming ./internal/store` on a p
 
 ## Goroutine attribution
 
-`GET /api/v1/system/cp-health` lists `goroutines_by_subsystem` under `footprint`: live counts for each background loop (`loop:<name>`) and for long lived streams (`live-logs`, `terminal`, `deployments-stream`). Goroutines started through `footprint.Run` also carry a pprof `subsystem` label, so a goroutine profile groups them by owner.
+`GET /api/v1/system/control-plane-health` lists `goroutines_by_subsystem` under `footprint`: live counts for each background loop (`loop:<name>`) and for long lived streams (`live-logs`, `terminal`, `deployments-stream`). Goroutines started through `footprint.Run` also carry a pprof `subsystem` label, so a goroutine profile groups them by owner.
 
 ## Image pulls
 
@@ -307,3 +311,11 @@ layer progress of its own.
 `build.cache_app_quota_gb` caps the builder cache mounts of one app (0, the default, turns it off). After each build of an app over its quota, from the API or a push webhook, its least recently used cache mounts are removed until it fits, at most `build.cache_reclaim_max_records` records per run and within `build.cache_reclaim_timeout` (default 2m). Only that app's own cache mounts are touched, never another app's cache, images or volumes. Cache held by a running build, or used while the reclaim scans, is skipped and reported. No reclaim starts while a build of that app runs or waits in the queue, and only one disk usage scan runs at a time.
 
 The build center shows the quota and the recent reclaims of the apps you can read; `levelrail-cli builds cache quota` shows the same and changes the quota (root or admin). `--reclaim APP` trims one app now. Every reclaim that removed something writes an audit row with the app name and bytes freed, also when it stopped early.
+
+## Dashboard web vitals
+
+Each dashboard page load records LCP, INP and long tasks with `PerformanceObserver`. The last 20 samples (`VITE_PERF_SAMPLES`) stay in the browser's local storage under `levelrail.perf` and are never sent anywhere. Read them in the browser console with `localStorage.getItem('levelrail.perf')`.
+
+## Goroutine leaks
+
+With `APP_PPROF_ADDR` set, `/debug/pprof/goroutineleak` lists goroutines blocked on something nothing can reach any more. Lifecycle tests use the same profile through `internal/testutil/leakcheck`.

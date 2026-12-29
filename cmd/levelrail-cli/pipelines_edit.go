@@ -19,14 +19,12 @@ func runPipelinesEdit(prog string, args []string, stdout, stderr io.Writer, look
 		return code
 	}
 	if *file == "" || len(raw) == 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: pipelines edit requires --file and at least one --op\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pipelines edit requires --file and at least one --op")
 	}
 	ops := make([]json.RawMessage, 0, len(raw))
 	for _, op := range raw {
 		if !json.Valid([]byte(op)) {
-			_, _ = fmt.Fprintf(stderr, "%s: --op is not valid JSON: %s\n", prog, op)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("--op is not valid JSON: %s", op))
 		}
 		ops = append(ops, json.RawMessage(op))
 	}

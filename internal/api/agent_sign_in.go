@@ -354,7 +354,7 @@ func (rt *Router) redeemAgentSignIn(w http.ResponseWriter, r *http.Request, req 
 		rt.internalError(w, "api: agent sign-in: load approver failed", err)
 		return
 	}
-	if rt.accountDisabled(ctx, approver.ID) || !rt.agentApproverAllowed(ctx, approver) {
+	if approver.PasswordChangeDue || rt.accountDisabled(ctx, approver.ID) || !rt.agentApproverAllowed(ctx, approver) {
 		writeError(w, http.StatusBadRequest, msgAgentSignInDenied)
 		return
 	}

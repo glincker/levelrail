@@ -2,204 +2,22 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
+	"flag"
 	"fmt"
 	"io"
 	"os"
-	"path"
-	"regexp"
 	"slices"
 	"strings"
 	"text/tabwriter"
 	"time"
 
-	"github.com/glincker/levelrail/internal/apiclient"
-	"github.com/glincker/levelrail/kit/cronexpr"
+	"github.com/glincker/levelrail/internal/cronimport"
 )
 
-// crontabEntry is one line that translates exactly into a job.
-type crontabEntry struct {
-	line              int
-	schedule, command string
-	afterCronTZ       int
-}
-
-// crontabSkip says why a line is not imported; it never quotes the line, which may hold a password.
-type crontabSkip struct {
-	Line   int    `json:"line"`
-	Reason string `json:"reason"`
-}
-
-type crontabFile struct {
-	entries []crontabEntry
-	envs    []string
-	skipped []crontabSkip
-}
-
-var (
-	crontabEnvLine    = regexp.MustCompile(`^["']?([A-Za-z_][A-Za-z0-9_]*)["']?\s*=`)
-	crontabName       = regexp.MustCompile(`[A-Za-z]+`)
-	crontabProgram    = regexp.MustCompile(`^[A-Za-z0-9_./-]+$`)
-	crontabCdPrefix   = regexp.MustCompile(`^cd\s+[A-Za-z0-9_./-]+\s*&&\s*`)
-	crontabAbsPath    = regexp.MustCompile("(?:^|[\\s=<>'\"(;|&`])(/[A-Za-z0-9_.-][A-Za-z0-9_./-]*)")
-	crontabNameUnsafe = regexp.MustCompile(`[^a-z0-9_-]+`)
-
-	crontabMonths = map[string]string{"jan": "1", "feb": "2", "mar": "3", "apr": "4", "may": "5", "jun": "6", "jul": "7", "aug": "8", "sep": "9", "oct": "10", "nov": "11", "dec": "12"}
-	crontabDays   = map[string]string{"sun": "0", "mon": "1", "tue": "2", "wed": "3", "thu": "4", "fri": "5", "sat": "6"}
+type (
+	crontabSkip    = cronimport.Skip
+	crontabPlanJob = cronimport.Job
 )
-
-// parseCrontab reads a user crontab, or with system the /etc/crontab format with its user column.
-func parseCrontab(data string, system bool) crontabFile {
-	// ref: ec0eb77f7840
-	var out crontabFile
-	cronTZ := 0
-	for i, raw := range strings.Split(data, "\n") {
-		n := i + 1
-		line := strings.TrimSpace(sanitizeServerText(raw))
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		if m := crontabEnvLine.FindStringSubmatch(line); m != nil {
-			if !slices.Contains(out.envs, m[1]) {
-				out.envs = append(out.envs, m[1])
-			}
-			if m[1] == "CRON_TZ" {
-				cronTZ = n
-			}
-			continue
-		}
-		schedule, command, reason := parseCrontabLine(line, system)
-		if reason != "" {
-			out.skipped = append(out.skipped, crontabSkip{Line: n, Reason: reason})
-			continue
-		}
-		out.entries = append(out.entries, crontabEntry{line: n, schedule: schedule, command: command, afterCronTZ: cronTZ})
-	}
-	return out
-}
-
-func cutCrontabField(s string) (field, rest string) {
-	i := strings.IndexByte(s, ' ')
-	if i < 0 {
-		return s, ""
-	}
-	return s[:i], strings.TrimSpace(s[i:])
-}
-
-// parseCrontabLine returns the schedule and shell command, or the reason the line cannot be translated.
-func parseCrontabLine(line string, system bool) (schedule, command, reason string) {
-	var rest string
-	if strings.HasPrefix(line, "@") {
-		schedule, rest = cutCrontabField(line)
-		if strings.EqualFold(schedule, "@reboot") {
-			return "", "", "@reboot has no counterpart: jobs run on a schedule only"
-		}
-	} else {
-		var fields [5]string
-		rest = line
-		for i := range fields {
-			fields[i], rest = cutCrontabField(rest)
-		}
-		fields[3] = replaceCrontabNames(fields[3], crontabMonths)
-		fields[4] = replaceCrontabNames(fields[4], crontabDays)
-		if crontabStepDayMismatch(fields[2], fields[4]) {
-			return "", "", "a */step day field combined with another day field means something else in jobs"
-		}
-		schedule = strings.TrimSpace(strings.Join(fields[:], " "))
-	}
-	if _, err := cronexpr.Parse(schedule); err != nil {
-		return "", "", "the schedule is not supported"
-	}
-	if system {
-		_, rest = cutCrontabField(rest)
-	} else if first, _ := cutCrontabField(rest); first == "root" {
-		return "", "", "the command starts with a user column: pass --system"
-	}
-	if rest == "" {
-		return "", "", "no command found"
-	}
-	command, ok := unescapeCrontabPercent(rest)
-	if !ok {
-		return "", "", "an unescaped % feeds input to the command, which jobs cannot do"
-	}
-	return schedule, command, ""
-}
-
-func replaceCrontabNames(field string, names map[string]string) string {
-	return crontabName.ReplaceAllStringFunc(field, func(w string) string {
-		if v, ok := names[strings.ToLower(w)]; ok {
-			return v
-		}
-		return w
-	})
-}
-
-// cron ANDs the two day fields when either starts with "*"; the job scheduler only does for a bare "*".
-func crontabStepDayMismatch(dom, dow string) bool {
-	if dom == "*" || dow == "*" {
-		return false
-	}
-	return strings.HasPrefix(dom, "*") || strings.HasPrefix(dow, "*")
-}
-
-func unescapeCrontabPercent(s string) (string, bool) {
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		switch {
-		case s[i] == '\\' && i+1 < len(s) && s[i+1] == '%':
-			i++
-		case s[i] == '%':
-			return "", false
-		}
-		b.WriteByte(s[i])
-	}
-	return b.String(), true
-}
-
-// crontabJobName is stable across runs and takes only the program name, so arguments never reach it.
-func crontabJobName(schedule, command string) string {
-	first, _ := cutCrontabField(crontabCdPrefix.ReplaceAllString(command, ""))
-	program := "cron"
-	if crontabProgram.MatchString(first) {
-		program = strings.Trim(crontabNameUnsafe.ReplaceAllString(strings.ToLower(path.Base(first)), "-"), "-_")
-	}
-	if program == "" {
-		program = "cron"
-	}
-	sum := sha256.Sum256([]byte(schedule + "\x00" + command))
-	suffix := "-" + hex.EncodeToString(sum[:4])
-	const maxName = 63
-	return program[:min(len(program), maxName-len(suffix))] + suffix
-}
-
-// crontabPathOutside reports an absolute path the container is unlikely to have.
-func crontabPathOutside(command string, volumes []apiclient.AppVolumeResource) bool {
-	for _, m := range crontabAbsPath.FindAllStringSubmatch(command, -1) {
-		p := path.Clean(m[1])
-		if strings.HasPrefix(p, "/dev/") {
-			continue
-		}
-		inside := slices.ContainsFunc(volumes, func(v apiclient.AppVolumeResource) bool {
-			root := path.Clean(v.ContainerPath)
-			return p == root || strings.HasPrefix(p, strings.TrimSuffix(root, "/")+"/")
-		})
-		if !inside {
-			return true
-		}
-	}
-	return false
-}
-
-type crontabPlanJob struct {
-	Line      int    `json:"line"`
-	Name      string `json:"name"`
-	Schedule  string `json:"schedule"`
-	NextRun   string `json:"next_run"`
-	Command   string `json:"command"`
-	CheckPath bool   `json:"check_path,omitempty"`
-	Exists    bool   `json:"exists,omitempty"`
-}
 
 type crontabImportResult struct {
 	App      string           `json:"app"`
@@ -217,43 +35,8 @@ type crontabImportOpts struct {
 	system, enable, dryRun, yes bool
 }
 
-// buildCrontabPlan turns parsed lines into named jobs, marking existing ones and reporting the rest.
-func buildCrontabPlan(parsed crontabFile, o crontabImportOpts, loc *time.Location, now time.Time, volumes []apiclient.AppVolumeResource, existing []scheduledTaskResource) ([]crontabPlanJob, []crontabSkip) {
-	jobs, skipped := []crontabPlanJob{}, append([]crontabSkip{}, parsed.skipped...)
-	seen := map[string]int{}
-	for _, e := range parsed.entries {
-		skip := func(reason string) { skipped = append(skipped, crontabSkip{Line: e.line, Reason: reason}) }
-		if e.afterCronTZ > 0 && o.timezone == "" {
-			skip(fmt.Sprintf("CRON_TZ is set on line %d: pass --timezone with that zone", e.afterCronTZ))
-			continue
-		}
-		sched, err := cronexpr.Parse(e.schedule)
-		if err != nil {
-			skip("the schedule is not supported")
-			continue
-		}
-		next := cronexpr.NextInLocation(sched, now, loc)
-		if next.IsZero() {
-			skip("the schedule never runs")
-			continue
-		}
-		name := crontabJobName(e.schedule, e.command)
-		if first, ok := seen[name]; ok {
-			skip(fmt.Sprintf("same schedule and command as line %d", first))
-			continue
-		}
-		seen[name] = e.line
-		jobs = append(jobs, crontabPlanJob{
-			Line: e.line, Name: name, Schedule: e.schedule, NextRun: next.Format(time.RFC3339), Command: e.command,
-			CheckPath: crontabPathOutside(e.command, volumes),
-			Exists:    slices.ContainsFunc(existing, func(j scheduledTaskResource) bool { return j.Name == name }),
-		})
-	}
-	slices.SortFunc(skipped, func(a, b crontabSkip) int { return a.Line - b.Line })
-	return jobs, skipped
-}
-
 func printCrontabPlan(w io.Writer, res crontabImportResult) {
+	// ref: ec0eb77f7840
 	state := "disabled"
 	if res.Enabled {
 		state = "enabled"
@@ -269,6 +52,9 @@ func printCrontabPlan(w io.Writer, res crontabImportResult) {
 			}
 			if j.CheckPath {
 				notes = append(notes, "check this path")
+			}
+			if j.User != "" {
+				notes = append(notes, "ran as "+j.User)
 			}
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", j.Name, j.Schedule, j.NextRun, orStr(strings.Join(notes, ", "), "-"), j.Command)
 		}
@@ -354,7 +140,7 @@ func runJobsImportCrontab(prog string, args []string, stdin io.Reader, stdout, s
 	if err != nil {
 		return fail(err)
 	}
-	parsed := parseCrontab(data, o.system)
+	parsed := cronimport.Parse(data, o.system)
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -382,8 +168,8 @@ func runJobsImportCrontab(prog string, args []string, stdin io.Reader, stdout, s
 	return writeCrontabResult(stdout, stderr, of, jsonOut, res, err, func() { printCrontabOutcome(stdout, prog, res, o) })
 }
 
-func crontabPlan(ctx context.Context, client *Client, app string, parsed crontabFile, o crontabImportOpts, loc *time.Location) (crontabImportResult, error) {
-	res := crontabImportResult{App: app, Timezone: loc.String(), Enabled: o.enable, EnvNames: append([]string{}, parsed.envs...), Created: []string{}}
+func crontabPlan(ctx context.Context, client *Client, app string, parsed cronimport.File, o crontabImportOpts, loc *time.Location) (crontabImportResult, error) {
+	res := crontabImportResult{App: app, Timezone: loc.String(), Enabled: o.enable, EnvNames: append([]string{}, parsed.Envs...), Created: []string{}}
 	info, err := client.GetApp(ctx, app)
 	if err != nil {
 		return res, &crontabServerError{fmt.Sprintf("get app %q", app), err}
@@ -392,7 +178,14 @@ func crontabPlan(ctx context.Context, client *Client, app string, parsed crontab
 	if err != nil {
 		return res, &crontabServerError{fmt.Sprintf("list jobs for %q", app), err}
 	}
-	res.Jobs, res.Skipped = buildCrontabPlan(parsed, o, loc, time.Now(), info.Volumes, existing)
+	plan := cronimport.Options{Timezone: o.timezone, Location: loc, Now: time.Now()}
+	for _, v := range info.Volumes {
+		plan.Mounts = append(plan.Mounts, v.ContainerPath)
+	}
+	for _, j := range existing {
+		plan.Existing = append(plan.Existing, j.Name)
+	}
+	res.Jobs, res.Skipped = cronimport.Plan(parsed, plan)
 	return res, nil
 }
 
@@ -416,7 +209,7 @@ func writeCrontabResult(stdout, stderr io.Writer, of outputFlags, jsonOut bool, 
 	if runErr != nil {
 		res.Error = runErr.Error()
 	}
-	if code := writeScheduledTaskResult(stdout, stderr, of, res, plain); code != exitOK {
+	if code := writeResult(stdout, stderr, of, res, plain); code != exitOK {
 		return code
 	}
 	switch {
@@ -445,4 +238,43 @@ func printCrontabOutcome(w io.Writer, prog string, res crontabImportResult, o cr
 	for _, name := range res.Created {
 		_, _ = fmt.Fprintf(w, "  %s jobs enable %s %s\n", prog, sanitizeServerText(res.App), name)
 	}
+}
+
+// runJobsPreviewCrontab prints the server's own reading of a crontab, the one the dashboard shows.
+func runJobsPreviewCrontab(prog string, args []string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var file, timezone string
+	var system bool
+	c, code, ok := parseCLICall(prog, "jobs preview-crontab", fmt.Sprintf(jobsUsage, prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.StringVar(&file, "file", "", "crontab file to read, or - for stdin")
+		fs.StringVar(&timezone, "timezone", "", "IANA time zone of the old server (default UTC)")
+		fs.BoolVar(&system, "system", false, "the file is in /etc/crontab format, with a user column")
+	})
+	if !ok {
+		return code
+	}
+	if len(c.fs.Args()) != 1 || file == "" {
+		return c.invalid("jobs preview-crontab needs <app> and --file")
+	}
+	app := c.fs.Args()[0]
+	data, err := readCrontab(file, stdin)
+	if err != nil {
+		return c.fail(err)
+	}
+	res, err := c.client.PreviewCrontabImport(context.Background(), app, data, timezone, system)
+	if err != nil {
+		return c.fail(fmt.Errorf("preview crontab for %q: %w", app, err))
+	}
+	return c.render(res, func() {
+		for _, j := range res.Jobs {
+			state := ""
+			if j.Exists {
+				state = "  (exists)"
+			}
+			_, _ = fmt.Fprintf(stdout, "line %-4d %-20s %s  %s%s\n", j.Line, sanitizeServerText(j.Name), sanitizeServerText(j.Schedule), sanitizeServerText(j.Command), state)
+		}
+		for _, s := range res.Skipped {
+			_, _ = fmt.Fprintf(stdout, "line %-4d skipped: %s\n", s.Line, sanitizeServerText(s.Code))
+		}
+		_, _ = fmt.Fprintf(stdout, "%d jobs, %d lines skipped (%s). Nothing was created.\n", len(res.Jobs), len(res.Skipped), sanitizeServerText(res.Timezone))
+	})
 }

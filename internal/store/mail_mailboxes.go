@@ -74,7 +74,7 @@ func (db *DB) GetMailDomain(ctx context.Context, domain string) (MailDomain, err
 
 // ListMailDomains returns every owned domain; callers filter by team.
 func (db *DB) ListMailDomains(ctx context.Context) ([]MailDomain, error) {
-	rows, err := db.QueryContext(ctx, `SELECT domain, service, team_id, created_by, created_at FROM mail_domains ORDER BY domain`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT domain, service, team_id, created_by, created_at FROM mail_domains ORDER BY domain`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list mail domains: %w", err)
 	}

@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
+import { Link } from '@tanstack/react-router'
+import { LoadError } from '@/components/LoadError'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
+  accessExportUrl,
   useAccessSearch,
   type AccessSearchFilters,
 } from '../../queries/accessLogSearch'
@@ -27,14 +30,14 @@ function statusTone(code: number): string {
   return 'text-muted-foreground'
 }
 
-// Recent edge requests for one app. Paths carry no query string because the
-// edge never records one, and client IPs are never part of the response.
+// Recent edge requests for one app, or for every readable app without appName.
+// Paths carry no query string and client IPs are never part of the response.
 export default function AccessLogSearchPanel({
   appName,
   initial,
   onFiltersChange,
 }: {
-  appName: string
+  appName?: string
   initial?: Partial<AccessSearchFilters>
   onFiltersChange?: (filters: AccessSearchFilters) => void
 }) {
@@ -50,7 +53,14 @@ export default function AccessLogSearchPanel({
   const [draft, setDraft] = useState<AccessSearchFilters>(start)
   const [applied, setApplied] = useState<AccessSearchFilters>(start)
   const [cursors, setCursors] = useState<string[]>([])
-  const { data, error, isPending } = useAccessSearch(appName, applied)
+  const { data, error, isPending, refetch } = useAccessSearch(appName, applied)
+  const allApps = appName === undefined
+  const upstreamRow = data?.records.find(
+    (r) => r.status === 502 || r.status === 504,
+  )
+  const refusedRow = data?.records.find((r) => isRefused(r.status))
+  const upstreamApp = upstreamRow ? (appName ?? upstreamRow.app) : undefined
+  const refusedApp = refusedRow ? (appName ?? refusedRow.app) : undefined
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -124,14 +134,26 @@ export default function AccessLogSearchPanel({
         <Button type="submit" size="sm">
           {t('accessSearch.search')}
         </Button>
+        {(['csv', 'ndjson'] as const).map((format) => (
+          <a
+            key={format}
+            href={accessExportUrl(appName, applied, format)}
+            download
+            className={buttonVariants({ size: 'sm', variant: 'outline' })}
+          >
+            {t(
+              format === 'csv'
+                ? 'accessSearch.downloadCsv'
+                : 'accessSearch.downloadNdjson',
+            )}
+          </a>
+        ))}
       </form>
       <p className="text-xs text-muted-foreground">
         {t('accessSearch.privacyNote')}
       </p>
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error.message}
-        </p>
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : null}
       {isPending ? (
         <p className="text-sm text-muted-foreground">
@@ -143,12 +165,8 @@ export default function AccessLogSearchPanel({
           {t('accessSearch.empty')}
         </p>
       ) : null}
-      {data?.records.some((r) => r.status === 502 || r.status === 504) ? (
-        <UpstreamErrorNote app={appName} />
-      ) : null}
-      {data?.records.some((r) => isRefused(r.status)) ? (
-        <RefusedNote app={appName} />
-      ) : null}
+      {upstreamApp ? <UpstreamErrorNote app={upstreamApp} /> : null}
+      {refusedApp ? <RefusedNote app={refusedApp} /> : null}
       {data && data.records.length > 0 ? (
         <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-sm">
@@ -157,6 +175,11 @@ export default function AccessLogSearchPanel({
                 <th className="px-3 py-2 font-medium">
                   {t('accessSearch.colTime')}
                 </th>
+                {allApps ? (
+                  <th className="px-3 py-2 font-medium">
+                    {t('accessSearch.colApp')}
+                  </th>
+                ) : null}
                 <th className="px-3 py-2 font-medium">
                   {t('accessSearch.colStatus')}
                 </th>
@@ -180,6 +203,20 @@ export default function AccessLogSearchPanel({
                   <td className="whitespace-nowrap px-3 py-1.5 tabular-nums">
                     {formatTime(new Date(r.time))}
                   </td>
+                  {allApps ? (
+                    <td className="px-3 py-1.5">
+                      {r.app ? (
+                        <Link
+                          to="/apps/$name/logs"
+                          params={{ name: r.app }}
+                          search={{ tab: 'requests' }}
+                          className="underline underline-offset-4"
+                        >
+                          {r.app}
+                        </Link>
+                      ) : null}
+                    </td>
+                  ) : null}
                   <td
                     className={`px-3 py-1.5 tabular-nums ${statusTone(r.status)}`}
                   >

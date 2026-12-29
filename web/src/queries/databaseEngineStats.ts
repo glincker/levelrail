@@ -3,7 +3,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { databaseKeys } from './databases'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface EngineStatObject {
   name: string
@@ -34,17 +34,12 @@ export const databaseEngineStatsKeys = {
 
 export async function fetchDatabaseEngineStats(
   name: string,
+  signal?: AbortSignal,
 ): Promise<DatabaseEngineStats> {
-  const res = await fetch(
+  return apiRequest<DatabaseEngineStats>(
     `/api/v1/databases/${encodeURIComponent(name)}/engine-stats`,
+    { fallbackMessage: 'fetch engine stats failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch engine stats failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseEngineStats
 }
 
 const STATS_REFRESH_MS = 15_000
@@ -52,7 +47,7 @@ const STATS_REFRESH_MS = 15_000
 export function databaseEngineStatsQueryOptions(name: string) {
   return queryOptions({
     queryKey: databaseEngineStatsKeys.stats(name),
-    queryFn: () => fetchDatabaseEngineStats(name),
+    queryFn: ({ signal }) => fetchDatabaseEngineStats(name, signal),
     refetchInterval: STATS_REFRESH_MS,
   })
 }

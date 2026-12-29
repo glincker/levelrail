@@ -1,5 +1,4 @@
 {
-  "narrowerConfirm": "Всё равно заменить",
   "title": "Cloudflare",
   "freshness": {
     "updated": "Обновлено {{when}}",
@@ -25,6 +24,7 @@
   "connect": "Подключить",
   "connecting": "Проверка...",
   "replace": "Заменить",
+  "narrowerConfirm": "Всё равно заменить",
   "cancel": "Отмена",
   "createHint": "Нужен токен?",
   "createLink": "Создать в Cloudflare",
@@ -168,7 +168,10 @@
       "aggressive": "Агрессивный",
       "basic": "Базовый",
       "simplified": "Упрощённый"
-    }
+    },
+    "weakSsl": "SSL {{mode}}: риск цикла перенаправлений",
+    "devOn": "Режим разработки включён",
+    "pending": "Укажите эти серверы имён у регистратора, чтобы активировать зону: {{servers}}"
   },
   "sync": {
     "last": "Последняя синхронизация {{when}}",
@@ -1370,5 +1373,107 @@
     "saving": "Сохранение...",
     "removeTitle": "Удалить {{name}}?",
     "removeConsequence": "Levelrail забудет этот токен и перестанет управлять доменами этого аккаунта."
+  },
+  "next": {
+    "title": "Что делать дальше",
+    "clear": "В этом аккаунте ничего не требует внимания.",
+    "tone": {
+      "danger": "Сбой",
+      "warning": "Исправить",
+      "neutral": "Заметка",
+      "success": "Готово"
+    },
+    "item": {
+      "permissions_one": "Токену не хватает разрешения {{name}}.",
+      "permissions_few": "Токену не хватает {{count}} разрешения, начиная с {{name}}.",
+      "permissions_many": "Токену не хватает {{count}} разрешений, начиная с {{name}}.",
+      "permissions_other": "Токену не хватает {{count}} разрешения, начиная с {{name}}.",
+      "unmapped_one": "У {{name}} нет рабочей DNS-записи.",
+      "unmapped_few": "У {{count}} доменов приложений нет рабочей DNS-записи, начиная с {{name}}.",
+      "unmapped_many": "У {{count}} доменов приложений нет рабочей DNS-записи, начиная с {{name}}.",
+      "unmapped_other": "У {{count}} домена приложений нет рабочей DNS-записи, начиная с {{name}}.",
+      "tunnelDown_one": "Туннель {{name}} работает неправильно.",
+      "tunnelDown_few": "{{count}} туннеля работают неправильно, начиная с {{name}}.",
+      "tunnelDown_many": "{{count}} туннелей работают неправильно, начиная с {{name}}.",
+      "tunnelDown_other": "{{count}} туннеля работают неправильно, начиная с {{name}}.",
+      "tunnelNoRoute_one": "Туннель {{name}} подключён, но не обслуживает ни одного имени хоста.",
+      "tunnelNoRoute_few": "{{count}} подключённых туннеля не обслуживают имена хостов, начиная с {{name}}.",
+      "tunnelNoRoute_many": "{{count}} подключённых туннелей не обслуживают имена хостов, начиная с {{name}}.",
+      "tunnelNoRoute_other": "{{count}} подключённых туннеля не обслуживают имена хостов, начиная с {{name}}.",
+      "cnameMissing_one": "{{name}} маршрутизируется, но его DNS-запись отсутствует.",
+      "cnameMissing_few": "У {{count}} имени хоста туннеля нет DNS-записи, начиная с {{name}}.",
+      "cnameMissing_many": "У {{count}} имён хостов туннелей нет DNS-записей, начиная с {{name}}.",
+      "cnameMissing_other": "У {{count}} имени хоста туннеля нет DNS-записи, начиная с {{name}}.",
+      "zonePending_one": "{{name}} ещё не активна. Проверьте серверы имён.",
+      "zonePending_few": "{{count}} зоны ещё не активны, начиная с {{name}}.",
+      "zonePending_many": "{{count}} зон ещё не активны, начиная с {{name}}.",
+      "zonePending_other": "{{count}} зоны ещё не активны, начиная с {{name}}.",
+      "sslWeak_one": "{{name}} использует шифрование Flexible или Off, что может вызвать циклы перенаправлений.",
+      "sslWeak_few": "{{count}} зоны используют шифрование Flexible или Off, начиная с {{name}}.",
+      "sslWeak_many": "{{count}} зон используют шифрование Flexible или Off, начиная с {{name}}.",
+      "sslWeak_other": "{{count}} зоны используют шифрование Flexible или Off, начиная с {{name}}.",
+      "devMode_one": "Режим разработки включён для {{name}}, поэтому ничего не кешируется.",
+      "devMode_few": "Режим разработки включён в {{count}} зонах, начиная с {{name}}.",
+      "devMode_many": "Режим разработки включён в {{count}} зонах, начиная с {{name}}.",
+      "devMode_other": "Режим разработки включён в {{count}} зонах, начиная с {{name}}.",
+      "certs_one": "Срок действия сертификата {{name}} скоро истекает.",
+      "certs_few": "{{count}} сертификата скоро истекут, начиная с {{name}}.",
+      "certs_many": "{{count}} сертификатов скоро истекут, начиная с {{name}}.",
+      "certs_other": "{{count}} сертификата скоро истекут, начиная с {{name}}.",
+      "drift_one": "{{count}} изменение было сделано вне Levelrail.",
+      "drift_few": "{{count}} изменения были сделаны вне Levelrail.",
+      "drift_many": "{{count}} изменений были сделаны вне Levelrail.",
+      "drift_other": "{{count}} изменения были сделаны вне Levelrail."
+    },
+    "action": {
+      "permissions": "Проверить токен",
+      "unmapped": "Привязать",
+      "tunnelDown": "Открыть туннель",
+      "tunnelNoRoute": "Добавить имя хоста",
+      "cnameMissing": "Исправить маршруты",
+      "zonePending": "Открыть зоны",
+      "sslWeak": "Изменить SSL",
+      "devMode": "Открыть зоны",
+      "certs": "Открыть сертификаты",
+      "drift": "Проверить изменения"
+    }
+  },
+  "map": {
+    "title": "Ваши домены в Cloudflare",
+    "empty": "Ни один домен приложения пока не использует {{zones}}. Добавьте домен приложению и привяжите его здесь.",
+    "standalone": "Домен через прокси",
+    "map": "Привязать",
+    "mapOne": "Привязать {{domain}}",
+    "mapAll_one": "Привязать {{count}} домен",
+    "mapAll_few": "Привязать {{count}} домена",
+    "mapAll_many": "Привязать {{count}} доменов",
+    "mapAll_other": "Привязать {{count}} домена",
+    "records": "Записи",
+    "more_one": "Показать ещё {{count}}",
+    "more_few": "Показать ещё {{count}}",
+    "more_many": "Показать ещё {{count}}",
+    "more_other": "Показать ещё {{count}}",
+    "less": "Показать меньше",
+    "addDomain": "Управлять доменами",
+    "state": {
+      "tunnel": "Через туннель",
+      "proxied": "Через прокси",
+      "dnsOnly": "Только DNS",
+      "wildcard": "Запись с подстановкой",
+      "missing": "Нет записи",
+      "conflict": "Указывает в другое место",
+      "unknown": "Не читается"
+    }
+  },
+  "check": {
+    "run": "Проверить",
+    "running": "Проверка...",
+    "label": "Проверить HTTPS для {{hostname}}",
+    "fix": "Откройте домен, чтобы исправить",
+    "status": {
+      "ok": "Доступно по HTTPS",
+      "warn": "Работает с предупреждениями",
+      "error": "Не работает"
+    }
   }
 }

@@ -11,6 +11,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { topicPollMs } from '../lib/pollTier'
 import { deploymentKeys } from './deployments'
 import type { StepUpScope } from './envProtection'
+import { methodSignal } from '../lib/apiRequest'
 
 export type BuildQueueState = 'running' | 'paused' | 'draining'
 export type BuildPhase = 'preparing' | 'held' | 'waiting' | 'building'
@@ -83,12 +84,17 @@ export const buildQueueKeys = {
   all: ['build-queue'] as const,
 }
 
-async function send<T>(url: string, body?: unknown): Promise<T> {
+async function send<T>(
+  url: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(url, {
     method: body === undefined ? 'GET' : 'POST',
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(body === undefined ? 'GET' : 'POST', signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -102,8 +108,12 @@ async function send<T>(url: string, body?: unknown): Promise<T> {
 export function buildQueueOptions() {
   return queryOptions({
     queryKey: buildQueueKeys.all,
-    queryFn: async () => {
-      const view = await send<BuildQueue>('/api/v1/builds/queue')
+    queryFn: async ({ signal }) => {
+      const view = await send<BuildQueue>(
+        '/api/v1/builds/queue',
+        undefined,
+        signal,
+      )
       // A proxy page or older server must not render as a broken queue.
       if (!view || !view.slots || !Array.isArray(view.running)) {
         throw new ApiError(502, 'unexpected build queue response')

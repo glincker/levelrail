@@ -17,7 +17,7 @@ func TestPasswordLogin_DoesNotFollowARedirectElsewhere(t *testing.T) {
 	}))
 	defer other.Close()
 	front := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, other.URL+r.URL.Path, http.StatusTemporaryRedirect) //nolint:gosec // test server redirecting to another test server
+		http.Redirect(w, r, other.URL+r.URL.Path, http.StatusTemporaryRedirect) //nolint:gosec // test server, fixed target
 	}))
 	defer front.Close()
 	c, err := newAuthSessionClient(front.URL)
@@ -39,7 +39,7 @@ func TestLogin_StopsBeforeThePasswordWhenTheIdentityIsUnusable(t *testing.T) {
 			_, _ = w.Write([]byte(`{"instance_id":"inst-1","name":"a\n[work]\nAPP_API_URL=http://b","fingerprint":"fp-1"}`))
 		},
 		"redirect elsewhere": func(w http.ResponseWriter, r *http.Request) {
-			http.Redirect(w, r, other.srv.URL+r.URL.Path, http.StatusFound) //nolint:gosec // test server redirecting to another test server
+			http.Redirect(w, r, other.srv.URL+r.URL.Path, http.StatusFound) //nolint:gosec // test server, fixed target
 		},
 	}
 	for name, identity := range identities {
@@ -65,8 +65,8 @@ func TestLogin_StopsBeforeThePasswordWhenTheIdentityIsUnusable(t *testing.T) {
 }
 
 func TestLogin_EnvTokenIsNotReusedForATypedAddress(t *testing.T) {
-	for _, name := range []string{envAPIToken, envLevelrailToken} {
-		t.Run(name, func(t *testing.T) {
+	for _, c := range []struct{ name, flag string }{{envAPIToken, "--api-url"}, {envLevelrailToken, "--api-url"}, {envAPIToken, ""}} {
+		t.Run(c.name+" "+c.flag, func(t *testing.T) {
 			setTestHome(t, t.TempDir())
 			var withEnvToken atomic.Int32
 			rs := newReuseServer(t, "fresh-token")
@@ -77,9 +77,13 @@ func TestLogin_EnvTokenIsNotReusedForATypedAddress(t *testing.T) {
 				}
 				inner.ServeHTTP(w, r)
 			})
-			args := []string{"auth", "login", "--username", "admin", "--password", "pw", "--api-url", rs.srv.URL}
+			args := []string{"auth", "login", "--username", "admin", "--password", "pw"}
+			if c.flag != "" {
+				args = append(args, c.flag)
+			}
+			args = append(args, rs.srv.URL)
 			var out, errb strings.Builder
-			if code := run("lr-test-env-typed", args, &out, &errb, envOf(map[string]string{name: "env-token"})); code != exitOK {
+			if code := run("lr-test-env-typed", args, &out, &errb, envOf(map[string]string{c.name: "env-token"})); code != exitOK {
 				t.Fatalf("exit %d: %s", code, errb.String())
 			}
 			if withEnvToken.Load() != 0 || rs.logins.Load() != 1 {

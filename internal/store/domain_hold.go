@@ -161,7 +161,7 @@ func instanceDomainsTx(ctx context.Context, tx *sql.Tx) ([]string, error) {
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("read ingress settings: %w", err)
 	}
-	return []string{strings.ToLower(primary.String), strings.ToLower(base.String)}, nil
+	return []string{CanonicalDomain(primary.String), CanonicalDomain(base.String)}, nil
 }
 
 func underDomain(name, parent string) bool {
@@ -176,13 +176,16 @@ func checkNewServiceDomain(ctx context.Context, tx *sql.Tx, domain, team string,
 	if err != nil {
 		return fmt.Errorf("check platform hosts for %q: %w", domain, err)
 	}
-	if instance[0] != "" && strings.EqualFold(domain, instance[0]) {
+	name := CanonicalDomain(domain)
+	if instance[0] != "" && name == instance[0] {
 		return &ErrDomainTaken{Domain: domain, Owner: "the dashboard (primary domain)", Reason: DomainTakenByPlatform}
 	}
-	if owner, ok := platform[strings.TrimSuffix(strings.ToLower(domain), ".")]; ok {
-		return &ErrDomainTaken{Domain: domain, Owner: owner, Reason: DomainTakenByPlatform}
+	for host, owner := range platform {
+		if CanonicalDomain(host) == name {
+			return &ErrDomainTaken{Domain: domain, Owner: owner, Reason: DomainTakenByPlatform}
+		}
 	}
-	if strings.HasPrefix(domain, "*.") && !claimMayAddWildcard(ctx) {
+	if strings.HasPrefix(name, "*.") && !claimMayAddWildcard(ctx) {
 		return &ErrWildcardNeedsRoot{Domain: domain}
 	}
 	return checkDomainTeam(ctx, tx, domain, team)
@@ -192,10 +195,14 @@ func checkNewServiceDomain(ctx context.Context, tx *sql.Tx, domain, team string,
 // wildcard it claimed above the name, or a name it released inside the hold
 // window (root may hand a held name over). Rows without a team never refuse.
 func checkDomainTeam(ctx context.Context, tx *sql.Tx, domain, team string) error {
-	name := strings.ToLower(domain)
+	name := CanonicalDomain(domain)
 	instance, err := instanceDomainsTx(ctx, tx)
 	if err != nil {
 		return fmt.Errorf("check domain %q: %w", domain, err)
+	}
+	wildcards, err := wildcardTeamsTx(ctx, tx)
+	if err != nil {
+		return fmt.Errorf("check wildcards above %q: %w", domain, err)
 	}
 	labels := strings.Split(name, ".")
 	for i := 1; i+2 <= len(labels); i++ {
@@ -204,13 +211,10 @@ func checkDomainTeam(ctx context.Context, tx *sql.Tx, domain, team string) error
 		if wild == name || underDomain(parent, instance[0]) || underDomain(parent, instance[1]) {
 			continue
 		}
-		var owner sql.NullString
-		err := tx.QueryRowContext(ctx, `SELECT team_id FROM service_domains WHERE domain = ?`, wild).Scan(&owner)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return fmt.Errorf("check wildcard %q above %q: %w", wild, domain, err)
-		}
-		if owner.Valid && owner.String != team {
-			return &ErrDomainTaken{Domain: domain, Owner: otherTeamOwner, Reason: DomainTakenByTeam}
+		for _, owner := range wildcards[wild] {
+			if owner != team {
+				return &ErrDomainTaken{Domain: domain, Owner: otherTeamOwner, Reason: DomainTakenByTeam}
+			}
 		}
 	}
 
@@ -218,17 +222,71 @@ func checkDomainTeam(ctx context.Context, tx *sql.Tx, domain, team string) error
 	if hold <= 0 || claimOverridesHold(ctx) {
 		return nil
 	}
-	var holder string
-	var releasedAt int64
-	err = tx.QueryRowContext(ctx, `SELECT team_id, released_at FROM released_domains WHERE domain = ?`, domain).Scan(&holder, &releasedAt)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil
-	}
+	releases, err := releasedSpellingsTx(ctx, tx, name)
 	if err != nil {
 		return fmt.Errorf("check release hold of %q: %w", domain, err)
 	}
-	if holder != team && time.Since(time.Unix(releasedAt, 0)) < hold {
-		return &ErrDomainTaken{Domain: domain, Owner: otherTeamOwner, Reason: DomainTakenHeld}
+	for _, r := range releases {
+		if r.team != team && time.Since(time.Unix(r.at, 0)) < hold {
+			return &ErrDomainTaken{Domain: domain, Owner: otherTeamOwner, Reason: DomainTakenHeld}
+		}
+	}
+	return nil
+}
+
+// wildcardTeamsTx maps each claimed wildcard, in canonical form, to its teams.
+func wildcardTeamsTx(ctx context.Context, tx *sql.Tx) (map[string][]string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT domain, team_id FROM service_domains WHERE domain LIKE '*.%' AND team_id IS NOT NULL`)
+	if err != nil {
+		return nil, fmt.Errorf("list wildcard claims: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string][]string{}
+	for rows.Next() {
+		var domain, team string
+		if err := rows.Scan(&domain, &team); err != nil {
+			return nil, fmt.Errorf("scan wildcard claim: %w", err)
+		}
+		out[CanonicalDomain(domain)] = append(out[CanonicalDomain(domain)], team)
+	}
+	return out, rows.Err()
+}
+
+type releasedSpelling struct {
+	domain, team string
+	at           int64
+}
+
+// releasedSpellingsTx returns the release holds whose canonical form is name.
+func releasedSpellingsTx(ctx context.Context, tx *sql.Tx, name string) ([]releasedSpelling, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT domain, team_id, released_at FROM released_domains`)
+	if err != nil {
+		return nil, fmt.Errorf("list released domains: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []releasedSpelling
+	for rows.Next() {
+		var r releasedSpelling
+		if err := rows.Scan(&r.domain, &r.team, &r.at); err != nil {
+			return nil, fmt.Errorf("scan released domain: %w", err)
+		}
+		if CanonicalDomain(r.domain) == name {
+			out = append(out, r)
+		}
+	}
+	return out, rows.Err()
+}
+
+// clearReleaseHoldTx drops every spelling of a claimed name's release hold.
+func clearReleaseHoldTx(ctx context.Context, tx *sql.Tx, domain string) error {
+	releases, err := releasedSpellingsTx(ctx, tx, CanonicalDomain(domain))
+	if err != nil {
+		return err
+	}
+	for _, r := range releases {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM released_domains WHERE domain = ?`, r.domain); err != nil {
+			return fmt.Errorf("delete release hold: %w", err)
+		}
 	}
 	return nil
 }

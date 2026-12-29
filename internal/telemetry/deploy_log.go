@@ -3,6 +3,7 @@ package telemetry
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretmask"
@@ -125,4 +126,63 @@ func (db *DB) RetainDeployLogs(ctx context.Context, cutoff time.Time) (deleted i
 		return 0, fmt.Errorf("telemetry: deploy log retention sweep rows affected: %w", err)
 	}
 	return n, nil
+}
+
+const deployLogOrphanBatch = 500
+
+// PruneOrphanDeployLogs removes the logs of attempts that known no longer reports. Only attempts whose
+// newest line is older than before are considered, since a running build may not have its row yet.
+func (db *DB) PruneOrphanDeployLogs(ctx context.Context, before time.Time, known func(context.Context, []string) (map[string]bool, error)) (int64, error) {
+	var deleted int64
+	after := ""
+	for {
+		ids, err := db.staleDeployLogAttempts(ctx, after, before)
+		if err != nil || len(ids) == 0 {
+			return deleted, err
+		}
+		after = ids[len(ids)-1]
+		keep, err := known(ctx, ids)
+		if err != nil {
+			return deleted, fmt.Errorf("telemetry: check deploy log attempts: %w", err)
+		}
+		var gone []any
+		for _, id := range ids {
+			if !keep[id] {
+				gone = append(gone, id)
+			}
+		}
+		if len(gone) == 0 {
+			continue
+		}
+		res, err := db.ExecContext(ctx, `DELETE FROM deploy_logs WHERE attempt_id IN (?`+strings.Repeat(",?", len(gone)-1)+`)`, gone...)
+		if err != nil {
+			return deleted, fmt.Errorf("telemetry: delete orphaned deploy logs: %w", err)
+		}
+		n, err := res.RowsAffected()
+		if err != nil {
+			return deleted, fmt.Errorf("telemetry: orphaned deploy logs rows affected: %w", err)
+		}
+		deleted += n
+	}
+}
+
+func (db *DB) staleDeployLogAttempts(ctx context.Context, after string, before time.Time) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `SELECT attempt_id FROM deploy_logs WHERE attempt_id > ?
+		GROUP BY attempt_id HAVING MAX(ts) < ? ORDER BY attempt_id LIMIT ?`, after, before.UnixNano(), deployLogOrphanBatch)
+	if err != nil {
+		return nil, fmt.Errorf("telemetry: list deploy log attempts: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("telemetry: scan deploy log attempt: %w", err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("telemetry: iterate deploy log attempts: %w", err)
+	}
+	return ids, nil
 }

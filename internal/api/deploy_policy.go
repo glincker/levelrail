@@ -164,6 +164,7 @@ func (rt *Router) policyBlocking(ctx context.Context, svc store.DesiredService, 
 		record(store.AppEvent{AppName: svc.Name, Kind: appEventPolicyProvenance, Title: "Image provenance checked", Detail: subj.Provenance.Note()})
 	}
 	subj.Backup = rt.backupState(ctx, set, svc)
+	subj.Budget = rt.errorBudgetState(ctx, set, svc.Name, time.Now())
 	vs := policy.Evaluate(set, subj)
 	for _, v := range vs {
 		if !v.Blocks() {
@@ -243,7 +244,9 @@ func (rt *Router) iacAppPolicy(r *http.Request) iac.AppPolicyFunc {
 		}
 		var out []iac.PolicyFinding
 		for _, v := range policy.Evaluate(set, subj) {
-			out = append(out, iac.PolicyFinding{Code: v.Code, Message: v.Message, NextAction: v.NextAction, Blocking: v.Blocks()})
+			// A plan has no app to look up rehearsals for; the apply gate judges it.
+			blocking := v.Blocks() && v.Rule != policy.RuleRequireRehearsal
+			out = append(out, iac.PolicyFinding{Code: v.Code, Message: v.Message, NextAction: v.NextAction, Blocking: blocking})
 		}
 		if in.Image == "" {
 			out = append(out, uncheckedImageRules(set)...)
@@ -369,6 +372,8 @@ type policyCheckBody struct {
 	Scope   string     `json:"scope,omitempty"`
 	ScopeID string     `json:"scope_id,omitempty"`
 	Rules   policy.Set `json:"rules,omitempty"`
+	// HistoryDays also judges the successful deploys of that many past days.
+	HistoryDays int `json:"history_days,omitempty"`
 }
 
 type policyCheckApp struct {
@@ -384,6 +389,7 @@ type policyCheckResult struct {
 	Failing int              `json:"failing"`
 	Warning int              `json:"warning"`
 	Apps    []policyCheckApp `json:"apps"`
+	History *policyHistory   `json:"history,omitempty"`
 }
 
 // handleCheckDeployPolicy handles POST /api/v1/deploy-policies/check: a
@@ -443,14 +449,19 @@ func (rt *Router) handleCheckDeployPolicy(w http.ResponseWriter, r *http.Request
 		byScope[body.Scope+"/"+body.ScopeID] = body.Rules
 	}
 	res := policyCheckResult{Apps: []policyCheckApp{}}
+	past := map[string]policy.Set{}
 	for _, svc := range svcs {
 		if body.App != "" && svc.Name != body.App || !canRead(svc.Name) {
 			continue
 		}
 		res.Checked++
 		set := policy.Merge(byScope[policy.ScopeOrg+"/"+policy.OrgScopeID], byScope[policy.ScopeProject+"/"+svc.ProjectID], byScope[policy.ScopeEnvironment+"/"+svc.EnvironmentID])
+		if image := imageRulesOn(set); body.HistoryDays > 0 && len(image) > 0 {
+			past[svc.Name] = image
+		}
 		subj := deployPolicySubject(svc)
 		subj.Backup = rt.backupState(r.Context(), set, svc)
+		subj.Budget = rt.errorBudgetState(r.Context(), set, svc.Name, time.Now())
 		vs := policy.Evaluate(set, subj)
 		if len(vs) == 0 {
 			continue
@@ -462,6 +473,10 @@ func (rt *Router) handleCheckDeployPolicy(w http.ResponseWriter, r *http.Request
 			res.Warning++
 		}
 		res.Apps = append(res.Apps, policyCheckApp{App: svc.Name, ProjectID: svc.ProjectID, Environment: svc.EnvironmentID, Violations: vs, WouldFail: blocked})
+	}
+	if res.History, err = rt.policyHistoryFor(r.Context(), past, body.HistoryDays, time.Now()); err != nil {
+		rt.internalError(w, "api: deploy policy: deploy history", err)
+		return
 	}
 	writeJSON(w, http.StatusOK, res)
 }

@@ -27,7 +27,7 @@ func runAppsIncident(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, pos[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Entries) == 0 {
 			_, _ = fmt.Fprintf(stdout, "nothing recorded for %q in this window\n", pos[0])
 			return
@@ -38,9 +38,5 @@ func runAppsIncident(prog string, args []string, stdout, stderr io.Writer, looku
 		for _, e := range res.Entries {
 			_, _ = fmt.Fprintf(stdout, "%s  %-6s %s  %s\n", e.At.Format(time.RFC3339), e.Source, e.Title, e.Detail)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

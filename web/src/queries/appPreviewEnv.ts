@@ -9,6 +9,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { AppDetail } from '../types/appDetail'
 
 export interface EnvWarning {
@@ -34,24 +35,14 @@ export async function setAppPreviewEnvOverride(
   appName: string,
   input: SetAppPreviewEnvOverrideInput,
 ): Promise<SavedPreviewEnvOverride> {
-  const res = await fetch(
+  return apiRequest<SavedPreviewEnvOverride>(
     `/api/v1/apps/${encodeURIComponent(appName)}/preview-env/${encodeURIComponent(input.key)}`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ value: input.value }),
+      body: { value: input.value },
+      fallbackMessage: 'set preview env override failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set preview env override failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as SavedPreviewEnvOverride
 }
 
 // Updates the cached AppDetail's preview_env_overrides map directly
@@ -124,20 +115,13 @@ const excludeKey = (appName: string) =>
 export function usePreviewEnvExcludes(appName: string) {
   return useQuery({
     queryKey: excludeKey(appName),
-    queryFn: async () => {
-      const res = await fetch(
-        `/api/v1/apps/${encodeURIComponent(appName)}/preview-env-exclude`,
-      )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `list preview env excludes failed: ${res.status}`,
-          ),
+    queryFn: async ({ signal }) => {
+      return (
+        await apiRequest<{ keys: string[] }>(
+          `/api/v1/apps/${encodeURIComponent(appName)}/preview-env-exclude`,
+          { fallbackMessage: 'list preview env excludes failed', signal },
         )
-      }
-      return ((await res.json()) as { keys: string[] }).keys
+      ).keys
     },
   })
 }

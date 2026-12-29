@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/datamigrate"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/mongoauth"
 	"github.com/glincker/levelrail/internal/reconcile/database"
@@ -188,9 +189,19 @@ func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName s
 		dump.src = rest
 	}
 
+	if ctx.Value(emptyTargetKey{}) != nil {
+		cmd = mysqlRequireEmpty(engine, cmd)
+		if engine == store.EngineMongoDB {
+			cmd = mongoRequireEmpty
+		}
+	}
+
 	if engine == store.EnginePostgres {
 		// COMMIT is only sent after a clean end of the dump, so a cut off stream rolls back.
 		dump.prelude, dump.suffix = postgresRestoreBegin, "\nCOMMIT;\n"
+		if ctx.Value(emptyTargetKey{}) != nil {
+			dump.prelude = postgresRequireEmpty + postgresRestoreBegin
+		}
 		if ctx.Value(restoreSourceKey{}) != nil {
 			dump.prelude += postgresReplaceExtras
 		}
@@ -394,6 +405,47 @@ func (r *ContainerRestorer) drainExec(ctx context.Context, containerName string,
 var postgresRestoreCmd = []string{"sh", "-c", `exec psql --no-password -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_USER"`}
 
 const postgresRestoreBegin = "BEGIN;\nDROP SCHEMA public CASCADE;\nCREATE SCHEMA public;\n"
+
+// TargetNotEmptyMarker is in the engine error of a restore refused by RequireEmptyTarget.
+const TargetNotEmptyMarker = "levelrail: target not empty"
+
+type emptyTargetKey struct{}
+
+// RequireEmptyTarget makes a postgres, mysql, mariadb or mongodb restore fail, changing nothing, if the target holds anything.
+func RequireEmptyTarget(ctx context.Context) context.Context {
+	return context.WithValue(ctx, emptyTargetKey{}, true)
+}
+
+// postgresRequireEmpty opens the restore transaction itself so the check and the drop commit together.
+// The BEGIN that follows it only draws a warning.
+const postgresRequireEmpty = "BEGIN;\nDO $lr_guard$ BEGIN IF EXISTS (" + datamigrate.PostgresUserObjectsQuery +
+	") THEN RAISE EXCEPTION '" + TargetNotEmptyMarker + "'; END IF; END $lr_guard$;\n"
+
+// mysqlRequireEmpty checks and then loads into the database as it is: nothing is dropped, so data
+// that arrives after the check survives unless the dump itself replaces that table.
+func mysqlRequireEmpty(engine string, cmd []string) []string {
+	var client, password, database string
+	switch engine {
+	case store.EngineMySQL:
+		client, password, database = "mysql", "$MYSQL_ROOT_PASSWORD", "$MYSQL_DATABASE" //nolint:gosec // shell variable names, not credentials
+	case store.EngineMariaDB:
+		client, password, database = "mariadb", "$MARIADB_ROOT_PASSWORD", "$MARIADB_DATABASE" //nolint:gosec // shell variable names, not credentials
+	default:
+		return cmd
+	}
+	script := `export MYSQL_PWD="` + password + `"; found=$(` + client + ` -uroot -N -B -e "` + datamigrate.MySQLUserObjectsQuery + `" "` + database + `") || exit 1; ` +
+		`if [ -n "$found" ]; then ` + refuseNotEmpty + `; fi; exec ` + client + ` -uroot "` + database + `"`
+	return []string{cmd[0], cmd[1], script}
+}
+
+// refuseNotEmpty drains the dump first, so the exit status is read instead of a broken pipe.
+const refuseNotEmpty = `cat >/dev/null; echo '` + TargetNotEmptyMarker + `' >&2; exit 1`
+
+const mongoHasDataJS = mongoAuthJS + `db.getMongo().getDBNames().forEach(function(n){if(n!=="admin"&&n!=="local"&&n!=="config"&&db.getSiblingDB(n).getCollectionNames().length>0){print("data")}})`
+
+// mongoRequireEmpty loads with no drop step at all, after refusing a target that holds a collection.
+var mongoRequireEmpty = []string{"sh", "-c", mongoauth.RootConfig() + `found=$(mongosh --quiet --eval '` + mongoHasDataJS + `') || exit 1; ` +
+	`if [ -n "$found" ]; then ` + refuseNotEmpty + `; fi; exec mongorestore --archive --nsExclude "admin.*" --nsExclude "config.*" --nsExclude "local.*" ` + mongoauth.RootFlags}
 
 // postgresReplaceExtras removes what a full backup recreates outside public: other user
 // schemas and large objects. Not for imports, which must keep what they did not bring.

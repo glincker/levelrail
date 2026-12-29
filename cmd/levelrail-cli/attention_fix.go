@@ -36,6 +36,8 @@ func askOrRefuse(ask bool, stderr io.Writer, question string, refusal error) err
 	return askApply(stdinSource, stderr, question, false, "--yes")
 }
 
+func oneStepRisk(risk string) bool { return risk == "safe" || risk == attention.RiskDeletes }
+
 // diskCheckID is the doctor check behind the data directory disk item.
 const diskCheckID = "disk_space"
 
@@ -44,6 +46,8 @@ type attentionFixFlags struct {
 	// ask allows a y/N prompt in place of the --yes refusal.
 	ask    bool
 	target string
+	// noDelete is set by --all: a fix that deletes data needs its own id.
+	noDelete bool
 	// expect is what the shown plan said for this item; a run that differs is refused.
 	expect string
 }
@@ -114,8 +118,30 @@ func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return attentionRenewCert(ctx, c, prog, stderr, it, f)
 	case attention.KindDBSecurityUpdates:
 		return attentionDBPatches(ctx, c, prog, stderr, it, f)
+	case attention.KindAppAddressBroken:
+		return attentionFixAddress(ctx, c, prog, stderr, it, f)
+	case attention.KindNodeDrainStopped:
+		return attentionUncordon(ctx, c, prog, stderr, it, f)
+	case kindDomainCertFailed:
+		return attentionDomainCert(ctx, c, prog, stderr, it, f)
+	case kindBackupUnprotected:
+		return attentionProtect(ctx, c, prog, stderr, it, f)
+	case kindRestoreUnproven:
+		return attentionRestoreTests(ctx, c, prog, stderr, it, f)
 	case "node_agent":
 		return attentionAgentUpdate(ctx, c, prog, it)
+	case attention.KindBuildQueuePaused:
+		return attentionResumeQueue(ctx, c, prog, stderr, it, f)
+	case attention.KindSQLSchedulePaused:
+		return attentionResumeSQLSchedule(ctx, c, prog, stderr, it, f)
+	case attention.KindPluginDown:
+		return attentionRestartPlugin(ctx, c, prog, stderr, it, f)
+	case attention.KindStatusWebhookPaused:
+		return attentionResumeStatusWebhook(ctx, c, prog, stderr, it, f)
+	case attention.KindNotificationChannelFailing:
+		return attentionTestChannel(ctx, c, prog, stderr, it, f)
+	case attention.KindExternalAppDown:
+		return attentionStartExternalApp(ctx, c, prog, stderr, it, f)
 	}
 	return noAttentionFix(it, it.Command)
 }
@@ -219,42 +245,50 @@ func attentionRunTask(ctx context.Context, c *Client, prog string, stderr io.Wri
 		Next: prog + " jobs logs " + attention.ShellArg(app) + " " + attention.ShellArg(id)})
 }
 
-// attentionDoctorFix applies the one safe automatic fix for a check, after showing its plan.
+// attentionDoctorFix applies the one automatic fix for a check, after showing its plan.
 func attentionDoctorFix(ctx context.Context, c *Client, prog string, stderr io.Writer, it attention.Item, check string, f attentionFixFlags) (any, func(io.Writer), error) {
 	fixes, err := c.ListFixes(ctx, "", false)
 	if err != nil {
 		return nil, nil, fmt.Errorf("list fixes: %w", err)
 	}
-	var matches []apiclient.Fix
-	for _, x := range fixes {
-		if check != "" && x.CheckID == check && x.Kind == "auto" && x.Risk == "safe" && x.Param == nil && x.Blocked == "" {
-			matches = append(matches, x)
-		}
-	}
-	if len(matches) != 1 {
+	match, ok := attention.OneStepFix(fixes, check)
+	if !ok {
 		return noAttentionFix(it, prog+" fixes list")
 	}
-	plan, err := c.PreviewFix(ctx, matches[0].ID)
+	plan, err := c.PreviewFix(ctx, match.ID)
 	if err != nil {
 		return nil, nil, fmt.Errorf("preview fix: %w", err)
 	}
 	printFixDetail(stderr, plan)
 	// The preview can find the fix no longer safe to run on its own.
-	if plan.Kind != "auto" || plan.Risk != "safe" || plan.Blocked != "" {
+	if plan.Kind != "auto" || !oneStepRisk(plan.Risk) || plan.Blocked != "" {
 		return noAttentionFix(it, prog+" fixes preview "+attention.ShellArg(plan.ID))
+	}
+	deletes := plan.Risk == attention.RiskDeletes
+	if deletes && f.noDelete {
+		return actionOutput(actionResult{ID: it.ID, Status: actionNone, Detail: "not part of --all: it deletes data",
+			Next: prog + " attention fix " + attention.ShellArg(it.ID)})
 	}
 	if f.dryRun {
 		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed", plan: plan.ID})
 	}
 	if !f.yes {
-		if err := askOrRefuse(f.ask, stderr, "Apply the plan above", newValidationError("re-run with --yes to apply the plan above")); err != nil {
+		question, refusal := "Apply the plan above", "re-run with --yes to apply the plan above"
+		if deletes {
+			question, refusal = "This deletes data for good. Apply the plan above", "this deletes data, re-run with --yes to apply the plan above"
+		}
+		if err := askOrRefuse(f.ask, stderr, question, newValidationError("%s", refusal)); err != nil {
 			return nil, nil, err
 		}
 	}
 	if err := checkPlanned(f.expect, plan.ID); err != nil {
 		return nil, nil, err
 	}
-	res, err := c.ApplyFix(ctx, plan.ID, nil)
+	apply := c.ApplyFix
+	if deletes {
+		apply = c.ApplyFixConfirmed
+	}
+	res, err := apply(ctx, plan.ID, nil)
 	if err != nil {
 		return nil, nil, fmt.Errorf("apply fix: %w", err)
 	}

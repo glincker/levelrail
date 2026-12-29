@@ -52,16 +52,20 @@ export const appUrlsKeys = {
   detail: (app: string) => ['apps', app, 'urls'] as const,
 }
 
-export function fetchAppUrls(app: string): Promise<AppUrls> {
+export function fetchAppUrls(
+  app: string,
+  signal?: AbortSignal,
+): Promise<AppUrls> {
   return apiRequest<AppUrls>(`/api/v1/apps/${encodeURIComponent(app)}/urls`, {
     fallbackMessage: 'fetch app urls failed',
+    signal,
   })
 }
 
 export function appUrlsQueryOptions(app: string) {
   return queryOptions({
     queryKey: appUrlsKeys.detail(app),
-    queryFn: () => fetchAppUrls(app),
+    queryFn: ({ signal }) => fetchAppUrls(app, signal),
   })
 }
 

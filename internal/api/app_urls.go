@@ -1,13 +1,17 @@
 package api
 
 import (
+	"context"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/ingress"
@@ -192,14 +196,14 @@ func (rt *Router) handleGetAppURLs(w http.ResponseWriter, r *http.Request) {
 		u := rt.ingressHTTPSURL(ing, d)
 		res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindDomain, Host: d, URL: u, ReachableHint: hintUnknown, Via: domainVia(d, ing.AppsBaseDomain, lanDomain)})
 	}
-	if len(svc.Domains) == 0 && !ing.FallbackDomainsDisabled && ingress.ServesHTTP(*svc) {
-		if fb, ok := rt.autoHost(ctx, svc.Name); ok {
-			u := rt.ingressHTTPSURL(ing, fb)
-			via := viaAutoDNS
-			if domainVia(fb, "", "") == viaLocalhost {
-				via = viaLocalhost
-			}
-			res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindDomain, Host: hostOfURL(u, fb), URL: u, ReachableHint: hintUnknown, Via: via})
+	if fb, ok := rt.servedAutoHost(ctx, ing, *svc); ok {
+		u := rt.ingressHTTPSURL(ing, fb)
+		via := viaAutoDNS
+		if domainVia(fb, "", "") == viaLocalhost {
+			via = viaLocalhost
+		}
+		res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindDomain, Host: hostOfURL(u, fb), URL: u, ReachableHint: hintUnknown, Via: via})
+		if len(svc.Domains) == 0 {
 			res.HTTPFallbackURL = rt.plainHTTPFallbackURL(ing, fb, u)
 		}
 	}
@@ -216,6 +220,61 @@ func (rt *Router) handleGetAppURLs(w http.ResponseWriter, r *http.Request) {
 			lanDomain != "" && hostHasPublicIPv4(),
 	})
 	writeJSON(w, http.StatusOK, res)
+}
+
+// servedAutoHost is the automatic hostname the ingress routes svc on, alone or beside its own domains.
+// A failed read withholds it, so no caller shows an address that may not answer.
+func (rt *Router) servedAutoHost(ctx context.Context, ing store.IngressSettings, svc store.DesiredService) (string, bool) {
+	if ing.FallbackDomainsDisabled || !ingress.ServesHTTP(svc) {
+		return "", false
+	}
+	host, ok := rt.autoHost(ctx, svc.Name)
+	if !ok {
+		return "", false
+	}
+	return host, rt.servesAutoHost(ctx, ing, svc, host)
+}
+
+// servesAutoHost is the routing half of servedAutoHost, for a caller that already named host.
+func (rt *Router) servesAutoHost(ctx context.Context, ing store.IngressSettings, svc store.DesiredService, host string) bool {
+	if ing.FallbackDomainsDisabled {
+		return false
+	}
+	served, err := rt.autoHostRouted(ctx, ing, svc, host)
+	if err != nil {
+		rt.logger.Warn("api: automatic address withheld", slog.String("app", svc.Name), slog.String("error", err.Error()))
+		return false
+	}
+	return served
+}
+
+// autoHostRouted reports whether the ingress gives host to svc and not to another owner.
+func (rt *Router) autoHostRouted(ctx context.Context, ing store.IngressSettings, svc store.DesiredService, host string) (bool, error) {
+	if lookup, ok := rt.apps.(domainOwnerLookup); ok {
+		if _, taken, err := lookup.DomainOwnerOf(ctx, host); err != nil || taken {
+			return false, err
+		}
+	}
+	routed := svc.Domains
+	if st, ok := rt.apps.(allEnvironmentDomainStore); ok {
+		sets, err := st.ListAllServiceEnvironmentDomains(ctx)
+		if err != nil {
+			return false, err
+		}
+		routed = store.EffectiveServiceDomains(svc.Domains, svc.EnvironmentID, sets[svc.Name])
+	}
+	if len(routed) == 0 {
+		return true, nil
+	}
+	gated, err := rt.PreviewGateRequiredServices(ctx)
+	if err != nil {
+		return false, err
+	}
+	rules, err := ingress.LoadAutoBesideRules(ctx, rt.ingressSettings, time.Now())
+	if err != nil {
+		return false, err
+	}
+	return rules.ServesBeside(svc, routed, ing, slices.Contains(gated, svc.Name)), nil
 }
 
 // plainHTTPFallbackURL is the http link for host, or "" when the ingress

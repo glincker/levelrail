@@ -96,4 +96,34 @@ describe('NodeDrainsCard', () => {
     expect(screen.getByText(/needs a GPU node/)).toBeVisible()
     expect(screen.getByRole('button', { name: 'Drain again' })).toBeVisible()
   })
+
+  it('offers to bring back what a finished drain moved', async () => {
+    respond([
+      {
+        id: 'drn_2',
+        node_id: 'node-1',
+        status: 'succeeded',
+        blocked: [],
+        moves: [
+          {
+            id: 'mv_2',
+            kind: 'app',
+            resource: 'web',
+            from_node_id: 'node-1',
+            to_node_id: 'node-2',
+            status: 'succeeded',
+            phase: 'done',
+            stateful: false,
+            volumes: [],
+            steps: [],
+          },
+        ],
+        started_at: '2026-12-28T10:00:00Z',
+      },
+    ])
+    renderCard()
+    expect(
+      await screen.findByRole('button', { name: 'Bring back' }),
+    ).toBeVisible()
+  })
 })

@@ -181,12 +181,36 @@ func (db *DB) ComposeAppExists(ctx context.Context, app string) (bool, error) {
 	return len(svcs) > 0, nil
 }
 
+// composeMemberSQL picks the member service of a compose app; app and service are spliced in as SQL operands.
+func composeMemberSQL(app, service string) string {
+	return `FROM desired_services s LEFT JOIN service_instances i ON i.name = s.name
+		WHERE s.app_id = ` + app + ` AND (s.name = ` + app + ` || '-' || ` + service + ` OR s.name = ` + service + `)
+		ORDER BY s.name = ` + app + ` || '-' || ` + service + ` DESC LIMIT 1`
+}
+
+// composeInstanceSQL is the instance a run must carry to belong to the current app. A missing member, or one
+// that never got an instance, gives a dash so no run matches.
+func composeInstanceSQL(app, service string) string {
+	return `COALESCE((SELECT i.instance_id ` + composeMemberSQL(app, service) + `), '-')`
+}
+
 // StartComposeServiceBackupRun records a running attempt.
 func (db *DB) StartComposeServiceBackupRun(ctx context.Context, r ComposeServiceBackupRun) error {
 	defer db.noteChange(ChangeBackups)
-	_, err := db.ExecContext(ctx, `
-		INSERT INTO compose_service_backup_runs (id, app, service, target_id, status, object_key, started_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
+	var member string
+	err := db.QueryRowContext(ctx, `SELECT s.name `+composeMemberSQL("?1", "?2"), r.App, r.Service).Scan(&member)
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+	case err != nil:
+		return fmt.Errorf("store: start compose service backup run %q: %w", r.ID, err)
+	default:
+		if _, err := db.ServiceInstanceID(ctx, member); err != nil {
+			return fmt.Errorf("store: start compose service backup run %q: %w", r.ID, err)
+		}
+	}
+	_, err = db.ExecContext(ctx, `
+		INSERT INTO compose_service_backup_runs (id, app, service, target_id, status, object_key, started_at, instance_id)
+		VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, COALESCE((SELECT i.instance_id `+composeMemberSQL("?2", "?3")+`), ''))
 	`, r.ID, r.App, r.Service, r.TargetID, BackupStatusRunning, r.ObjectKey, r.StartedAt)
 	if err != nil {
 		return fmt.Errorf("store: start compose service backup run %q: %w", r.ID, err)
@@ -214,9 +238,10 @@ func (db *DB) ListComposeServiceBackupRuns(ctx context.Context, app, service str
 	}
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, app, service, target_id, status, object_key, size_bytes, checksum, error, started_at, finished_at
-		FROM compose_service_backup_runs WHERE app = ? AND service = ?
-		ORDER BY started_at DESC, id DESC LIMIT ?
-	`, app, service, limit)
+		FROM compose_service_backup_runs WHERE app = ?1 AND service = ?2
+		AND (instance_id = `+composeInstanceSQL("?1", "?2")+` OR (?4 AND instance_id = ''))
+		ORDER BY started_at DESC, id DESC LIMIT ?3
+	`, app, service, limit, legacyBackupsAllowed(ctx))
 	if err != nil {
 		return nil, fmt.Errorf("store: list compose service backup runs: %w", err)
 	}
@@ -244,19 +269,20 @@ func (db *DB) PruneComposeServiceBackupRuns(ctx context.Context, app, service st
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	//nolint:gosec // only fixed placeholders are concatenated, values are bound
 	rows, err := tx.QueryContext(ctx, `
 		SELECT id, target_id, object_key FROM compose_service_backup_runs
-		WHERE app = ? AND service = ? AND status = ?
+		WHERE app = ?1 AND service = ?2 AND status = ?3 AND instance_id = `+composeInstanceSQL("?1", "?2")+`
 		AND (
-			(? AND id NOT IN (
+			(?4 AND id NOT IN (
 				SELECT id FROM compose_service_backup_runs
-				WHERE app = ? AND service = ? AND status = ?
-				ORDER BY started_at DESC LIMIT ?
+				WHERE app = ?1 AND service = ?2 AND status = ?3 AND instance_id = `+composeInstanceSQL("?1", "?2")+`
+				ORDER BY started_at DESC LIMIT ?5
 			))
-			OR (? AND started_at < ?)
+			OR (?6 AND started_at < ?7)
 		)
 	`, app, service, BackupStatusSucceeded,
-		keep > 0, app, service, BackupStatusSucceeded, keep,
+		keep > 0, keep,
 		!olderThan.IsZero(), olderThan.UTC().Format(time.RFC3339))
 	if err != nil {
 		return nil, fmt.Errorf("store: prune compose service backup runs %q/%q: select: %w", app, service, err)
@@ -302,7 +328,7 @@ func (db *DB) CountScheduledComposeServiceBackups(ctx context.Context) (int, err
 // LastComposeServiceBackupStart is when a compose service's newest backup attempt started; false if it never ran.
 func (db *DB) LastComposeServiceBackupStart(ctx context.Context, app, service string) (time.Time, bool, error) {
 	var at sql.NullString
-	err := db.QueryRowContext(ctx, `SELECT MAX(started_at) FROM compose_service_backup_runs WHERE app = ? AND service = ?`, app, service).Scan(&at)
+	err := db.QueryRowContext(ctx, `SELECT MAX(started_at) FROM compose_service_backup_runs WHERE app = ?1 AND service = ?2 AND instance_id = `+composeInstanceSQL("?1", "?2"), app, service).Scan(&at)
 	if err != nil {
 		return time.Time{}, false, fmt.Errorf("store: last backup of compose service %q/%q: %w", app, service, err)
 	}

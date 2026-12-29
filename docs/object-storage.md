@@ -215,6 +215,16 @@ A bucket is a private folder (a key prefix) inside a connected destination, boun
 Prefix scoping is not a security boundary. The injected credentials are the destination's own, so an app can read, write and delete every object in the whole provider bucket, including other apps' prefixes. The prefix only scopes where this feature's console, CLI, quota, lifecycle and public route read and write. There is no embedded S3 gateway that issues per-bucket keys. For apps you do not fully trust, create a dedicated destination (its own provider bucket and its own scoped key) and bind only that.
 </Warning>
 
+### Copy one bucket into another
+
+```bash
+levelrail-cli storage buckets copy --from <id> --to <id> --dry-run
+levelrail-cli storage buckets copy --from <id> --to <id> --yes
+levelrail-cli storage buckets copy --from <id> --to <id> --server-side --yes  # objects never pass through your machine
+```
+
+The copy goes through the control plane, so no storage credential reaches your machine, and each copied object is read back and compared by checksum. Keys that exist only in the target are left alone, and objects already there with different content are reported, not replaced, unless you pass `--overwrite`. `--size-only` skips reading equal sized objects, and `--prefix` limits the copy. Only object contents are copied, not content types or other metadata. The command warns when the target is public and the source is not. It exits non-zero when anything is missing or different, and running it again resumes. Uploads follow the same size limit and quota as other uploads through the control plane. A dashboard copy moves several objects at once (`bucket_copy.workers`, default 4).
+
 ## Node directory destinations
 
 A destination can be a confined directory on an enrolled node instead of a bucket. Backups and dumps stream to it over the node's existing agent connection: no SSH, no shell, no credentials, nothing new listening on the node.

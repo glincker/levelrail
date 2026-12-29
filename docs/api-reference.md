@@ -182,6 +182,7 @@ System endpoints for:
 | POST | `/api/v1/system/volumes/{name}/fs-snapshots/{snapshot}/rollback` | AbilityRoot | handleVolumeRollback |
 | GET | `/api/v1/system/volumes/{name}/fs-snapshots/prune` | AbilityRoot | handlePreviewVolumePrune |
 | POST | `/api/v1/system/volumes/{name}/fs-snapshots/prune` | AbilityRoot | handleVolumePrune |
+| GET | `/api/v1/system/prune/plan` | AbilityRoot | handleSystemPrunePlan |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -449,6 +450,8 @@ Endpoints for:
 | POST | `/api/v1/auth/sign-in-requests/codes/{id}/deny` | Public | handleDenyLoginCode |
 | PUT | `/api/v1/auth/tokens/{id}/confirm` | Session | handleSetTokenConfirm |
 | DELETE | `/api/v1/settings/push-subscriptions` | Session | handleDeletePushSubscriptionByEndpoint |
+| POST | `/api/v1/auth/oauth/{provider}/link/start` | Session | handleOAuthLinkBegin |
+| GET | `/api/v1/auth/linked-accounts` | Public | handleListLinkedAccounts |
 | GET | `/api/v1/auth/2fa` | Session |  |
 | POST | `/api/v1/auth/2fa/setup` | Session |  |
 | POST | `/api/v1/auth/2fa/confirm` | Session |  |
@@ -1185,6 +1188,15 @@ Endpoints for:
 | GET | `/api/v1/service-templates/{id}/existing-databases` | AbilityRoot | handleListExistingDatabases |
 | GET | `/api/v1/apps/{name}/template-reconfigure` | AbilityRead | handleGetTemplateReconfigure |
 | POST | `/api/v1/apps/{name}/template-reconfigure` | AbilityDeploy | handleApplyTemplateReconfigure |
+| GET | `/api/v1/apps/{name}/deploy-budget` | AbilityRead | handleGetDeployBudget |
+| PUT | `/api/v1/apps/{name}/deploy-budget` | AbilityWrite | handlePutDeployBudget |
+| PATCH | `/api/v1/apps/{name}/scheduled-deploys/{id}` | AbilityDeploy | handleUpdateScheduledDeploy |
+| POST | `/api/v1/apps/{name}/scrape-target/detect` | AbilityWrite | handleDetectScrapeTarget |
+| PUT | `/api/v1/apps/{name}/deploys/{deployId}/note` | AbilityDeploy | handlePutDeployNote |
+| POST | `/api/v1/apps/{name}/jobs/import-preview` | AbilityRoot | handlePreviewCrontabImport |
+| POST | `/api/v1/apps/{name}/containers/{id}/restart` | AbilityDeploy | handleRestartAppContainer |
+| POST | `/api/v1/apps/{name}/lockdown` | AbilityWriteSensitive | handleApplyAppLockdown |
+| GET | `/api/v1/apps/{name}/supply-chain/vex` | AbilityRead | handleScanExceptionsVEX |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
@@ -1826,6 +1838,8 @@ Endpoints for:
 | POST | `/api/v1/nodes/{id}/threats/actions` | AbilityRoot | handleNodeThreatAction |
 | GET | `/api/v1/nodes/{id}/transfer` | AbilityRoot | handleGetNodeTransfer |
 | PUT | `/api/v1/nodes/{id}/transfer` | AbilityRoot | handleSetNodeTransfer |
+| GET | `/api/v1/nodes/{id}/baseline` | AbilityRoot | handleGetNodeBaseline |
+| POST | `/api/v1/nodes/{id}/baseline/accept` | AbilityRoot | handleAcceptNodeBaseline |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -1980,6 +1994,9 @@ Endpoints for:
 | DELETE | `/api/v1/settings/ingress/lan` | AbilityRoot | handleDisableLANDomain |
 | POST | `/api/v1/settings/cloudflare-tunnel/check` | AbilityRoot | handleCheckCloudflareTunnelHostname |
 | GET | `/api/v1/settings/cloudflare-tunnel/routes` | AbilityRoot | handleCloudflareTunnelRoutes |
+| GET | `/api/v1/apps/{name}/domains/{domain}/well-known` | AbilityRead | handleGetDomainWellKnown |
+| PUT | `/api/v1/apps/{name}/domains/{domain}/well-known/{kind}` | AbilityWriteSensitive | handleSetDomainWellKnown |
+| DELETE | `/api/v1/apps/{name}/domains/{domain}/well-known/{kind}` | AbilityWriteSensitive | handleDeleteDomainWellKnown |
 
 </Accordion>
 
@@ -2316,7 +2333,7 @@ Endpoints for:
 | POST | `/api/v1/apps/{name}/log-drain/resend` | AbilityWriteSensitive | handleStartLogResend |
 | DELETE | `/api/v1/apps/{name}/log-drain/resend` | AbilityWriteSensitive | handleStopLogResend |
 
-`GET /api/v1/audit-log` accepts optional query params: `limit`, `before` (RFC3339 cursor), `path`, `method`, `client_kind` (exact match), `q` (case-insensitive substring across actor name, ability, method, path and remote address), `status=failed` (only `status_code >= 400`), and `format=csv`. All filters combine with AND and the CSV export honors them.
+`GET /api/v1/audit-log` accepts optional query params: `limit`, `before` (RFC3339 cursor), `path`, `method`, `client_kind` (exact match), `path_under` (that path and every path below it), `q` (case-insensitive substring across actor name, ability, method, path and remote address), `status=failed` (only `status_code >= 400`), and `format=csv`. All filters combine with AND and the CSV export honors them.
 
 ## AI Models / GPUs
 
@@ -3521,6 +3538,7 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/migration/adopt/folders` | AbilityRoot | handleAdoptFolderScan |
 | POST | `/api/v1/migration/adopt/folders/apply` | AbilityRoot | handleAdoptFolderApply |
 | GET | `/api/v1/agent-activity` | AbilityRoot | handleListAgentActivity |
+| GET | `/api/v1/agent-report` | AbilityRoot | handleGetAgentReport |
 | GET | `/api/v1/logs/search` | AbilityRead | handleSearchAllLogs |
 | GET | `/api/v1/agents/{id}/budget` | Session | handleGetAgentBudget |
 | PUT | `/api/v1/agents/{id}/budget` | Session | handlePutAgentBudget |
@@ -3989,6 +4007,14 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/attention/delivery` | AbilityRoot | handleGetAttentionDelivery |
 | PUT | `/api/v1/attention/delivery` | AbilityRoot | handlePutAttentionDelivery |
 | POST | `/api/v1/control-plane/rehydrate/cancel` | AbilityRoot | handleRehydrateCancel |
+| GET | `/api/v1/server-context` | AbilityRead | handleGetServerContext |
+| POST | `/api/v1/cloudflare/r2/buckets/{name}/storage-destination` | Public | handleCreateCloudflareR2StorageDestination |
+| GET | `/api/v1/agents/{id}/session-plan` | Session | handleGetAgentSessionPlan |
+| GET | `/api/v1/incidents/{id}/case` | AbilityReadSensitive | handleGetIncidentCase |
+| POST | `/ofrep/v1/evaluate/flags/{key}` | AbilityRead | handleOFREPEvaluate |
+| POST | `/ofrep/v1/evaluate/flags` | AbilityRead | handleOFREPEvaluateAll |
+| POST | `/api/v1/sso/saml/connections/{id}/identities` | AbilityRoot | handleBindSAMLIdentity |
+| POST | `/api/v1/storage/buckets/{id}/copy` | AbilityWriteSensitive | handleCopyStorageBucket |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |

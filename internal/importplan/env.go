@@ -73,7 +73,7 @@ func ParseEnvFileReport(text, source string) ([]EnvVar, envrules.Report) {
 			bad = append(bad, envrules.Rejection{Key: k, Code: "not_assignment", Reason: "line is not KEY=VALUE"})
 			continue
 		}
-		val := unquoteEnv(v)
+		val := unquoteEnv(envrules.StripCommentOnly(v))
 		set[k] = val
 		vars = append(vars, newEnvVar(k, val, source))
 	}

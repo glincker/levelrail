@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/main.tsx", "scripts/**/*.{js,mjs}"],
+  "project": [
+    "src/**/*.{ts,tsx,css}",
+    "scripts/**/*.{js,mjs}",
+    "vite-plugins/**/*.ts"
+  ],
+  "ignore": ["src/types/openapi.gen.ts"]
+}

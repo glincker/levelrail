@@ -67,3 +67,19 @@ func (c *Client) QueryAppScrapedMetrics(ctx context.Context, name, metric string
 	}
 	return getJSON[AppScrapedMetricsResource](ctx, c, path)
 }
+
+// AppScrapeDetection is POST /api/v1/apps/{name}/scrape-target/detect.
+type AppScrapeDetection struct {
+	Found  bool   `json:"found"`
+	Port   int    `json:"port,omitempty"`
+	Path   string `json:"path,omitempty"`
+	Reason string `json:"reason,omitempty"`
+	Tried  []int  `json:"tried"`
+}
+
+// DetectAppScrapeTarget probes the app's container for /metrics and saves the first that parses.
+func (c *Client) DetectAppScrapeTarget(ctx context.Context, name string) (AppScrapeDetection, error) {
+	var out AppScrapeDetection
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/scrape-target/detect", nil, &out)
+	return out, err
+}

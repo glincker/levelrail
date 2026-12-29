@@ -4,7 +4,7 @@ TypeScript SDK for Levelrail, an open source self-hosted PaaS: a typed API clien
 
 [Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com) &middot; [API reference](https://docs.levelrail.com/api-reference)
 
-Typed client for the Levelrail control plane API. No runtime dependencies, uses the built-in `fetch` (Node 20 or newer, Deno, Bun, browsers). The operation list and the namespaced methods are generated from `docs/public/openapi.json` by `scripts/gen-ts-sdk.mjs`. Request and response bodies are typed only where the OpenAPI file describes them, so most responses are `unknown` for now.
+Typed client for the Levelrail control plane API. No runtime dependencies, uses the built-in `fetch` (Node 20 or newer, Deno, Bun, browsers). The operation list and the namespaced methods are generated from `docs/public/openapi.json` by `scripts/gen-ts-sdk.mjs`. Request and response bodies are typed where the OpenAPI file describes them, and are `unknown` elsewhere.
 
 The package name `{{PACKAGE}}` is a placeholder until the npm scope is chosen. The package is marked private and is not published.
 

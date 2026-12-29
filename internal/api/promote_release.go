@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/eventhook"
 	"github.com/glincker/levelrail/internal/release"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -38,13 +39,22 @@ func (rt *Router) promotionRelease(ctx context.Context, source store.DesiredServ
 	return release.PromotionRelease(ctx, b, source.Name, rt.logger)
 }
 
-// retargetBinding is release.Retarget with the router's audit log.
+// releaseAudit writes the audit row and also sends the move to event webhooks.
+// The detail holds only app, release and approval ids and the actor.
+func (rt *Router) releaseAudit(ctx context.Context, actor, action, detail string) {
+	rt.auditSystemEvent(ctx, actor, action, detail)
+	if rt.eventWebhooks != nil {
+		rt.eventWebhooks.Emit(eventhook.Event{Type: action, Data: map[string]any{"actor_type": "system", "actor_name": actor, "detail": detail}})
+	}
+}
+
+// retargetBinding is release.Retarget with the router's audit log and webhooks.
 func (rt *Router) retargetBinding(ctx context.Context, target store.DesiredService, releaseID, reason, by, approvalID string) (func(), error) {
 	b := rt.authoritativeBinder()
 	if b == nil {
 		return func() {}, nil
 	}
-	return release.Retarget(ctx, b, rt.auditSystemEvent, rt.logger, target, releaseID, reason, by, approvalID)
+	return release.Retarget(ctx, b, rt.releaseAudit, rt.logger, target, releaseID, reason, by, approvalID)
 }
 
 // rollbackReleaseID finds the release a past attempt ran.

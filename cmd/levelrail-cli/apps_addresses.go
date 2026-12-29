@@ -22,7 +22,8 @@ func appsAddressesUsage(prog string) string {
 Lists variables that call another app at a wrong address. Values are never
 shown, only the variable name, host and port. Secret variables are not read.
 
---check connects from each calling container (needs the same right as exec).
+--check connects from each calling container, so it needs root (the same right
+as exec). Listing without it needs only read access.
 --fix shows the plan: the old and new address and any allow rule. Add --yes to
 apply it. Adding a rule needs root; without it that finding is left unchanged.
 A localhost address or a port is changed only after a check failed, so use
@@ -66,8 +67,7 @@ func runAppsAddresses(prog string, args []string, stdout, stderr io.Writer, look
 		return exitCode
 	}
 	if fs.NArg() > 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps addresses takes at most one app name\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps addresses takes at most one app name")
 	}
 	app := fs.Arg(0)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)

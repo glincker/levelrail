@@ -64,7 +64,7 @@ func runAppsWatchVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printAppWatch(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printAppWatch(stdout, res) })
 }
 
 func setAppWatch(ctx context.Context, client *Client, name string, fs *flag.FlagSet, sf *safetyFlags) (apiclient.AppWatchResource, error) {

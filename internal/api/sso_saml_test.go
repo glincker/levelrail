@@ -217,24 +217,25 @@ func (h *samlHarness) libID() string {
 	return c.LibraryID
 }
 
-func TestSAMLLinksExistingAccountAndRefusesDisabled(t *testing.T) {
-	h := newSAMLHarness(t, map[string]any{"jit_provisioning": false})
-	existing := storeUserForTest(t, h.db, "known@example.com")
-	id, flow := h.start()
-	wantSAMLSession(t, h, h.post(flow, h.respond(id, "nid-known", "known@example.com")))
+func TestSAMLNeverLinksByEmailAndRefusesDisabled(t *testing.T) {
+	h := newSAMLHarness(t, nil)
 	ctx := context.Background()
-	lib, err := h.rt.authEngine.SAMLIdentityUser(ctx, h.libID(), "nid-known")
+	storeUserForTest(t, h.db, "known@example.com")
+	id, flow := h.start()
+	wantSAMLError(t, h.post(flow, h.respond(id, "nid-known", "known@example.com")), samlErrEmailInUse)
+	h.wantNoIdentity("nid-known")
+
+	id, flow = h.start()
+	wantSAMLSession(t, h, h.post(flow, h.respond(id, "nid-new", "new@example.com")))
+	user, err := h.db.GetUserByEmail(ctx, "new@example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if legacy, _ := h.rt.authEngine.LegacyUserFor(ctx, lib); legacy != existing.ID {
-		t.Fatalf("identity links %q, want %q", legacy, existing.ID)
-	}
-	if err := h.rt.authEngine.DisableUser(ctx, existing.ID); err != nil {
+	if err := h.rt.authEngine.DisableUser(ctx, user.ID); err != nil {
 		t.Fatal(err)
 	}
 	id, flow = h.start()
-	wantSAMLError(t, h.post(flow, h.respond(id, "nid-known", "known@example.com")), samlErrDisabled)
+	wantSAMLError(t, h.post(flow, h.respond(id, "nid-new", "new@example.com")), samlErrDisabled)
 }
 
 func TestSAMLConnectionValidation(t *testing.T) {
@@ -325,7 +326,7 @@ func TestSAMLNeverLinksRootByEmail(t *testing.T) {
 }
 
 func TestSAMLConnectionWithoutDomainsStillSignsInNonRoot(t *testing.T) {
-	h := newSAMLHarness(t, map[string]any{"jit_provisioning": false})
+	h := newSAMLHarness(t, nil)
 	c, err := h.db.GetSSOConnection(context.Background(), h.connID)
 	if err != nil {
 		t.Fatal(err)
@@ -334,7 +335,6 @@ func TestSAMLConnectionWithoutDomainsStillSignsInNonRoot(t *testing.T) {
 	if err := h.db.SaveSSOConnection(context.Background(), c, false, time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	storeUserForTest(t, h.db, "plain@example.com")
 	id, flow := h.start()
 	wantSAMLSession(t, h, h.post(flow, h.respond(id, "nid-plain", "plain@example.com")))
 }

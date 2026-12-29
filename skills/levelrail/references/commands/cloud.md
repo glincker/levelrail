@@ -769,7 +769,18 @@ Subcommands: events, list, reboot, resize, rm, show, soft-reboot, soft-stop, sta
 Usage:
   levelrail-cli cloud instances <subcommand> [flags]
 
-Subcommands: events, list, reboot, resize, rm, show, soft-reboot, soft-stop, start, stop, tag
+Subcommands:
+  events
+  list
+  reboot
+  resize
+  rm
+  show
+  soft-reboot
+  soft-stop
+  start
+  stop
+  tag
 
 Run "levelrail-cli cloud instances <subcommand> --help" for its flags.
 ```

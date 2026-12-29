@@ -152,7 +152,7 @@ func (db *DB) RecordResourceChangeIf(ctx context.Context, c ResourceChange, expe
 // CurrentResourceVersion is the last version ever allocated, 0 before any change.
 func (db *DB) CurrentResourceVersion(ctx context.Context) (int64, error) {
 	var v int64
-	err := db.QueryRowContext(ctx, `SELECT seq FROM sqlite_sequence WHERE name = 'resource_changes'`).Scan(&v)
+	err := db.reader().QueryRowContext(ctx, `SELECT seq FROM sqlite_sequence WHERE name = 'resource_changes'`).Scan(&v)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, nil
 	}
@@ -164,10 +164,12 @@ func (db *DB) CurrentResourceVersion(ctx context.Context) (int64, error) {
 
 // ResourceCompactedThrough is the watermark at or below which history may be missing.
 func (db *DB) ResourceCompactedThrough(ctx context.Context) (int64, error) {
-	return compactedThrough(ctx, db)
+	return compactedThrough(ctx, db.reader())
 }
 
-func compactedThrough(ctx context.Context, q resourceQuerier) (int64, error) {
+func compactedThrough(ctx context.Context, q interface {
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}) (int64, error) {
 	var v int64
 	if err := q.QueryRowContext(ctx, `SELECT compacted_through FROM resource_compaction WHERE id = 1`).Scan(&v); err != nil {
 		return 0, fmt.Errorf("store: resource compaction watermark: %w", err)
@@ -178,7 +180,7 @@ func compactedThrough(ctx context.Context, q resourceQuerier) (int64, error) {
 // ResourceChangesSince returns up to limit changes of kind after version, oldest first.
 // It returns ErrResourceVersionCompacted when after predates retained history.
 func (db *DB) ResourceChangesSince(ctx context.Context, kind string, after int64, limit int) ([]ResourceChange, error) {
-	mark, err := compactedThrough(ctx, db)
+	mark, err := compactedThrough(ctx, db.reader())
 	if err != nil {
 		return nil, err
 	}
@@ -188,7 +190,7 @@ func (db *DB) ResourceChangesSince(ctx context.Context, kind string, after int64
 	if limit <= 0 {
 		limit = -1
 	}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT version, kind, namespace, name, op, object, at FROM resource_changes
 		WHERE kind = ? AND version > ? ORDER BY version LIMIT ?
 	`, kind, after, limit)
@@ -217,7 +219,7 @@ func (db *DB) ResourceChangesSince(ctx context.Context, kind string, after int64
 
 // LatestResourceVersions maps each name of kind to its newest change version.
 func (db *DB) LatestResourceVersions(ctx context.Context, kind string) (map[string]int64, error) {
-	rows, err := db.QueryContext(ctx, `SELECT name, MAX(version) FROM resource_changes WHERE kind = ? GROUP BY name`, kind)
+	rows, err := db.reader().QueryContext(ctx, `SELECT name, MAX(version) FROM resource_changes WHERE kind = ? GROUP BY name`, kind)
 	if err != nil {
 		return nil, fmt.Errorf("store: latest %s versions: %w", kind, err)
 	}

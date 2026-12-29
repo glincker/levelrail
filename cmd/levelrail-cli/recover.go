@@ -154,7 +154,7 @@ func runRecover(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		}
 		r.apply(ctx, res)
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { recoverPrint(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { recoverPrint(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	return recoverExit(res)

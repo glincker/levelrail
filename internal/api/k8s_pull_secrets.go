@@ -6,12 +6,12 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/k8sconn"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/secretmask"
 	secretsvc "github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
@@ -22,7 +22,7 @@ const (
 	auditK8sPullSecretRemoved = "k8s_pull_secret.removed" //nolint:gosec // audit action name
 )
 
-var k8sPullSecretNameRe = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
+var k8sPullSecretNameRe = lazyre.New(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
 
 // k8sPullSecretStore adds listing and single-value delete to the cluster secrets surface.
 type k8sPullSecretStore interface {

@@ -96,11 +96,13 @@ export function OnboardingShell({
         className="onboarding-step min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-7 sm:py-5"
       >
         <div
-          className={
+          className={cn(
             full
               ? 'flex min-h-full flex-col items-center justify-end gap-5 text-center'
-              : 'space-y-5'
-          }
+              : 'space-y-5',
+            // Keeps the centred words clear of the card floated on the right.
+            full && aside && 'xl:pr-80',
+          )}
         >
           <div className={full ? 'space-y-2' : 'space-y-1'}>
             {confirmed ? (
@@ -116,7 +118,7 @@ export function OnboardingShell({
               ref={headingRef}
               tabIndex={-1}
               className={cn(
-                'font-semibold tracking-tight text-balance outline-none',
+                'max-w-full font-semibold tracking-tight text-balance wrap-anywhere outline-none',
                 full ? 'text-4xl sm:text-5xl' : 'text-2xl',
               )}
             >

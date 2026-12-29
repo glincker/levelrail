@@ -13,7 +13,7 @@ var ErrUserPreferenceTooLarge = errors.New("store: user preference is too large"
 
 // GetUserPreference returns one preference of the user; found is false when unset.
 func (db *DB) GetUserPreference(ctx context.Context, userID, key string) (value string, found bool, err error) {
-	err = db.QueryRowContext(ctx, `SELECT value FROM user_preference_docs WHERE user_id = ? AND key = ?`, userID, key).Scan(&value)
+	err = db.reader().QueryRowContext(ctx, `SELECT value FROM user_preference_docs WHERE user_id = ? AND key = ?`, userID, key).Scan(&value)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", false, nil
 	}

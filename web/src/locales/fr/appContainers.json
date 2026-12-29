@@ -48,6 +48,27 @@
   "noLimit": "Aucune limite",
   "usage": "{{used}} sur {{limit}}",
   "changes": {
+    "lockdown": {
+      "apply": "Appliquer",
+      "confirmTitle": "Passer la racine en lecture seule ?",
+      "confirmBody": "Le système de fichiers racine passe en lecture seule et le conteneur est recréé.",
+      "confirmTmpfs": "tmpfs ajoutés : {{paths}}",
+      "confirmVolumes": "Non montés, les écritures échoueront : {{paths}}",
+      "confirmAction": "Appliquer et recréer",
+      "applying": "Application en cours",
+      "applied": "Racine en lecture seule appliquée.",
+      "undo": "Annuler la modification",
+      "undone": "Verrouillage annulé.",
+      "cannotApply": "Corrigez les chemins bloquants ou attendez une suggestion complète avant d'appliquer.",
+      "title": "Suggestion de verrouillage",
+      "body": "Chemins qui doivent rester inscriptibles si le système de fichiers racine est en lecture seule.",
+      "none": "Aucune écriture hors des chemins montés.",
+      "tooYoung": "Pas encore de suggestion : les conteneurs doivent d’abord tourner {{minutes}} min.",
+      "ageUnknown": "Pas de suggestion : l’âge du conteneur est inconnu.",
+      "tmpfs": "tmpfs",
+      "volumes": "Nécessite un volume",
+      "blocked": "Empêche une racine en lecture seule"
+    },
     "title": "Fichiers modifiés",
     "description": "Compare les conteneurs en cours à leur image. Chemins uniquement, jamais le contenu.",
     "check": "Rechercher les fichiers modifiés",
@@ -143,5 +164,13 @@
     }
   },
   "logs": "Journaux",
-  "logsFor": "Journaux de {{container}}"
+  "logsFor": "Journaux de {{container}}",
+  "restart": {
+    "action": "Redémarrer",
+    "actionFor": "Redémarrer {{container}}",
+    "title": "Redémarrer cette instance ?",
+    "body": "{{container}} s'arrête puis redémarre. Les autres instances continuent de fonctionner.",
+    "pending": "Redémarrage",
+    "done": "{{container}} redémarré"
+  }
 }

@@ -41,7 +41,7 @@ func runAppsDeploysFailed(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list failed deploys: %w", err))
 	}
 	if !retry.retry {
-		return writeScheduledTaskResult(stdout, stderr, of, failed, func() {
+		return writeResult(stdout, stderr, of, failed, func() {
 			printFailedDeploysTable(stdout, failed)
 			if hint := retryHint(prog, failed); hint != "" {
 				_, _ = fmt.Fprintln(stdout, hint)
@@ -53,7 +53,7 @@ func runAppsDeploysFailed(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	// Per app lines already went to stderr while each one ran.
-	if code := writeScheduledTaskResult(stdout, stderr, of, results, func() { printRetrySummary(stdout, results) }); code != exitOK {
+	if code := writeResult(stdout, stderr, of, results, func() { printRetrySummary(stdout, results) }); code != exitOK {
 		return code
 	}
 	return redeployExitCode(results)

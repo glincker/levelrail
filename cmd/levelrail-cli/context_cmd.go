@@ -31,7 +31,7 @@ func contextUsage(prog string) string {
   %[1]s context use <name> [flags]           switch the saved current context
   %[1]s context set <name> [--protect] [--api-url U] [--team T] [--project P]
                                              create or update a context, optionally mark it production
-  %[1]s context unprotect <name>             remove the production mark
+  %[1]s context unprotect <name> [--yes]     remove the production mark (asks first)
 
 A context is a credentials profile. A protected context makes destructive verbs
 (deploy, rollback, restart, rm, delete, restore, env set, unset and push) ask you to
@@ -244,7 +244,10 @@ func runContextSet(prog string, args []string, stdout, stderr io.Writer, lookupE
 }
 
 func runContextUnprotect(prog string, args []string, stdout, stderr io.Writer) int {
-	fs, jsonOut, of, code, ok := parseContextFlags(prog, "unprotect", args, stderr, nil)
+	var yes *bool
+	fs, jsonOut, of, code, ok := parseContextFlags(prog, "unprotect", args, stderr, func(fs *flag.FlagSet) {
+		yes = fs.Bool("yes", false, "remove the mark without asking")
+	})
 	if !ok {
 		return code
 	}
@@ -253,6 +256,16 @@ func runContextUnprotect(prog string, args []string, stdout, stderr io.Writer) i
 		return exitUsage
 	}
 	name := fs.Arg(0)
+	sc, err := apiclient.ReadContext(prog, name)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	// Without a terminal this fails, so a script cannot drop the mark by accident.
+	if sc.Protected {
+		if err := confirmAction(stdinSource, stderr, fmt.Sprintf("Remove the production mark from %q", name), *yes, "--yes"); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+	}
 	if err := setContextProtected(prog, name, false); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}

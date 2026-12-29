@@ -45,7 +45,7 @@ func (db *DB) SavePinnedSession(ctx context.Context, s PinnedSession) error {
 func (db *DB) GetPinnedSession(ctx context.Context, tokenHash string) (PinnedSession, error) {
 	var s PinnedSession
 	var abilities, created, expires string
-	err := db.QueryRowContext(ctx,
+	err := db.reader().QueryRowContext(ctx,
 		`SELECT principal_id, abilities, display_name, created_at, expires_at FROM pinned_sessions WHERE token_hash = ?`, tokenHash).
 		Scan(&s.PrincipalID, &abilities, &s.DisplayName, &created, &expires)
 	if errors.Is(err, sql.ErrNoRows) {

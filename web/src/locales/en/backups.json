@@ -15,6 +15,10 @@
     "localWindow": "Newest local backup: {{window}} old",
     "copyLag": "Off-server copy behind: {{window}}"
   },
+  "emptyBackup": {
+    "badge": "Empty, no files",
+    "hint": "The volume held no files when this backup ran, so there is nothing to restore from it."
+  },
   "sizeDrop": {
     "badge": "{{percent}}% smaller than usual",
     "hint": "Much smaller than the earlier backups. Check that the data is still there before old backups are removed."
@@ -95,7 +99,7 @@
     "node": "Node",
     "sameNode": "Same node as the app",
     "newName": "Volume name",
-    "newNameHint": "Keep the {{prefix}} prefix so the app can use the volume. Empty generates a name the app cannot mount.",
+    "newNameHint": "The name must start with {{prefix}} or the restore is refused. Empty generates a name the app cannot mount.",
     "summary": "Restore backup {{backup}} into a new volume {{name}} on {{node}}.",
     "generatedName": "a generated name",
     "next": "Next",
@@ -403,7 +407,11 @@
     "done_one": "{{count}} resource scheduled",
     "done_other": "{{count}} resources scheduled",
     "someFailed_one": "{{count}} could not be scheduled.",
-    "someFailed_other": "{{count}} could not be scheduled."
+    "someFailed_other": "{{count}} could not be scheduled.",
+    "controlPlane": {
+      "off": "Levelrail itself: off-box copy is off",
+      "setUp": "Set up"
+    }
   },
   "sameDisk": {
     "title": "If this server dies, backups die too.",
@@ -1137,5 +1145,9 @@
     "scheduleLoadError": "Could not load the backup schedule: {{error}}",
     "retry": "Try again",
     "nextRun": "Next run {{when}}."
+  },
+  "createdTest": {
+    "ok": "\"{{name}}\" passed the connection test.",
+    "failed": "Saved \"{{name}}\", but the connection test failed: {{error}}. Use Test on the target to try again."
   }
 }

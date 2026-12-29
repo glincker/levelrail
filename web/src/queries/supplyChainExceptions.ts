@@ -9,6 +9,8 @@ import type {
 } from '../types/supplyChain'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { saveBlobAs } from '../lib/visitorsExport'
+import { readSignal } from '../lib/apiRequest'
 
 export const scanExceptionKeys = {
   list: (appName: string) =>
@@ -33,9 +35,12 @@ async function ok(res: Response, what: string): Promise<Response> {
 export function scanExceptionsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: scanExceptionKeys.list(appName),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await (
-        await ok(await fetch(url(appName)), 'fetch scan exceptions')
+        await ok(
+          await fetch(url(appName), { signal: readSignal(signal) }),
+          'fetch scan exceptions',
+        )
       ).json()) as ScanExceptionList,
     retry: false,
   })
@@ -73,5 +78,22 @@ export function useRemoveScanException(appName: string) {
       )
     },
     invalidate: [scanExceptionKeys.list(appName)],
+  })
+}
+
+// Saves the OpenVEX document of the accepted (still affected) findings.
+export function useDownloadScanVex(appName: string) {
+  return useApiMutation<void, void>({
+    meta: { errorToast: false },
+    fn: async () => {
+      const res = await ok(
+        await fetch(
+          `/api/v1/apps/${encodeURIComponent(appName)}/supply-chain/vex`,
+        ),
+        'export VEX document',
+      )
+      saveBlobAs(await res.blob(), `${appName}.openvex.json`)
+    },
+    invalidate: [],
   })
 }

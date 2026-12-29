@@ -85,6 +85,11 @@ that look sensitive (*_KEY, *_SECRET, *_TOKEN, *PASSWORD*, DATABASE_URL and
 similar) to the secret store and the rest to plain env. A key that is already
 a secret is skipped, and a masked value in the file keeps the stored one.
 
+Examples:
+  %[1]s apps env list web
+  %[1]s apps env import web --file .env --dry-run
+  %[1]s apps env get web LOG_LEVEL
+
 Run "%[1]s apps env <subcommand> -h" for a subcommand's own flags.
 `, prog)
 }
@@ -142,10 +147,7 @@ func runAppsEnvImport(prog string, args []string, stdout, stderr io.Writer, look
 	fs.BoolVar(&dryRun, "dry-run", false, "show what would change without saving")
 	fs.BoolVar(&keepExisting, "keep-existing", false, "leave keys that already exist with a different value untouched")
 	retry := bindEnvRetryFlags(fs, lookupEnv)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env import <name> --file .env [flags]\n\nMerges a .env file into the app. Keys that look sensitive go to the secret\nstore and the rest to plain env; --all-secrets and --all-plain override that, and --secret-pattern GLOBS adds key globs to the secret store.\nKeys already set as secrets are skipped. Only key names are printed. Env changes take effect on the next restart,\nor now with --apply.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps env import <name> --file .env [flags]\n\nMerges a .env file into the app. Keys that look sensitive go to the secret\nstore and the rest to plain env; --all-secrets and --all-plain override that, and --secret-pattern GLOBS adds key globs to the secret store.\nKeys already set as secrets are skipped. Only key names are printed. Env changes take effect on the next restart,\nor now with --apply.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -198,7 +200,7 @@ func runAppsEnvImport(prog string, args []string, stdout, stderr io.Writer, look
 	scanned, report := scanEnvFile(data)
 	if len(report.Accepted) == 0 && len(report.Rejected) > 0 || strict && len(report.Rejected) > 0 {
 		failed := envImportResult{App: name, DryRun: dryRun, EnvReport: &report}
-		_ = writeScheduledTaskResult(stdout, stderr, of, failed, func() { printEnvImportReport(stdout, report) })
+		_ = writeResult(stdout, stderr, of, failed, func() { printEnvImportReport(stdout, report) })
 		_, _ = fmt.Fprintf(stderr, "%s: nothing was imported, %d line(s) or key(s) were rejected (see the report above)\n", prog, len(report.Rejected))
 		return exitValidation
 	}
@@ -242,7 +244,7 @@ func runAppsEnvImport(prog string, args []string, stdout, stderr io.Writer, look
 		result.SecretsSet = len(secretEntries) - len(failed)
 	}
 
-	code := writeScheduledTaskResult(stdout, stderr, of, result, func() { printEnvImportHuman(stdout, name, result) })
+	code := writeResult(stdout, stderr, of, result, func() { printEnvImportHuman(stdout, name, result) })
 	if result.Applied {
 		hintOut := stdout
 		if of.Format == outputJSON || of.Query != "" {
@@ -324,10 +326,7 @@ func runAppsEnvExport(prog string, args []string, stdout, stderr io.Writer, look
 	fs.BoolVar(&reveal, "reveal", false, "include sensitive and secret values; asks for your password (and authenticator code) interactively")
 	fs.StringVar(&format, "format", "dotenv", "dotenv or json (json needs --reveal)")
 	fs.BoolVar(&maskAll, "mask-all", false, "write every value empty, plain ones included")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env export <name> [--out FILE] [--reveal] [--format dotenv|json] [flags]\n\nWrites an app's env vars as .env text. Without --reveal, sensitive and\nsecret keys are written empty with a comment.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps env export <name> [--out FILE] [--reveal] [--format dotenv|json] [flags]\n\nWrites an app's env vars as .env text. Without --reveal, sensitive and\nsecret keys are written empty with a comment.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, _, _, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

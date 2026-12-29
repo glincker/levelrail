@@ -15,6 +15,10 @@
     "localWindow": "最新本地备份：{{window}}前",
     "copyLag": "异地副本落后：{{window}}"
   },
+  "emptyBackup": {
+    "badge": "空备份，无文件",
+    "hint": "执行此备份时卷中没有文件，因此无法从中恢复任何内容。"
+  },
   "sizeDrop": {
     "badge": "比平常小 {{percent}}%",
     "hint": "比之前的备份小很多。请在旧备份被删除前确认数据仍然存在。"
@@ -95,7 +99,7 @@
     "node": "节点",
     "sameNode": "与应用在同一节点",
     "newName": "卷名称",
-    "newNameHint": "请保留前缀 {{prefix}}，应用才能使用该卷。留空会生成应用无法挂载的名称。",
+    "newNameHint": "名称必须以 {{prefix}} 开头，否则恢复会被拒绝。留空会生成应用无法挂载的名称。",
     "summary": "将备份 {{backup}} 恢复到 {{node}} 上的新卷 {{name}}。",
     "generatedName": "一个自动生成的名称",
     "next": "下一步",
@@ -403,7 +407,11 @@
     "done_one": "已为 {{count}} 个资源设置计划",
     "done_other": "已为 {{count}} 个资源设置计划",
     "someFailed_one": "有 {{count}} 个无法设置计划。",
-    "someFailed_other": "有 {{count}} 个无法设置计划。"
+    "someFailed_other": "有 {{count}} 个无法设置计划。",
+    "controlPlane": {
+      "off": "Levelrail 本身：异机副本未开启",
+      "setUp": "去设置"
+    }
   },
   "safety": {
     "title": "加密与存储桶安全",
@@ -1137,5 +1145,9 @@
     "scheduleLoadError": "无法加载备份计划: {{error}}",
     "retry": "重试",
     "nextRun": "下次运行: {{when}}。"
+  },
+  "createdTest": {
+    "ok": "“{{name}}”通过了连接测试。",
+    "failed": "已保存“{{name}}”，但连接测试失败：{{error}}。可在该目标上点击测试重试。"
   }
 }

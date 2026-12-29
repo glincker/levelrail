@@ -16,6 +16,7 @@ import type {
   TrafficExportTestResult,
 } from '../types/trafficExport'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const trafficExportKeys = {
   all: ['traffic-export'] as const,
@@ -58,10 +59,10 @@ export function useTrafficExportSinks() {
   return useQuery(
     queryOptions({
       queryKey: trafficExportKeys.sinks(),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         request<TrafficExportSinkList>(
           `${base}/sinks`,
-          undefined,
+          { signal: readSignal(signal) },
           'fetch traffic export sinks',
         ),
       retry: false,
@@ -73,10 +74,10 @@ export function useTrafficExportStatus() {
   return useQuery(
     queryOptions({
       queryKey: trafficExportKeys.status(),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         request<TrafficExportStatus>(
           `${base}/status`,
-          undefined,
+          { signal: readSignal(signal) },
           'fetch traffic export status',
         ),
       refetchInterval: STATUS_REFETCH_MS,

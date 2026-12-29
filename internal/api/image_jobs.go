@@ -66,6 +66,8 @@ type imageJobResource struct {
 	// ImageRef is what ran, pinned to the digest the image had at the start.
 	ImageRef string `json:"image_ref"`
 	Command  string `json:"command,omitempty"`
+	// CommandWithheld is set when the caller may not read the command without read_sensitive.
+	CommandWithheld bool `json:"command_withheld,omitempty"`
 	// EnvNames are the variable names the job got, never their values.
 	EnvNames       []string `json:"env_names"`
 	MemoryLimitMB  int      `json:"memory_limit_mb"`
@@ -203,8 +205,13 @@ func (rt *Router) handleListImageJobs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := make([]imageJobResource, 0, len(rows))
+	allowed := len(rows) == 0 || rt.imageJobOutputAllowed(r, r.PathValue("id"))
 	for i := range rows {
-		out = append(out, toImageJobResource(rows[i]))
+		res := toImageJobResource(rows[i])
+		if !allowed {
+			withholdImageJobCommand(&res)
+		}
+		out = append(out, res)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -221,11 +228,18 @@ func (rt *Router) handleGetImageJob(w http.ResponseWriter, r *http.Request) {
 		res.Output, res.OutputStart = row.Output, row.OutputStart
 	} else {
 		res.OutputWithheld = row.Output != ""
+		withholdImageJobCommand(&res)
 	}
 	writeJSON(w, http.StatusOK, res)
 }
 
-// imageJobOutputAllowed needs read_sensitive on this project: a caller can hold it through one team and
+func withholdImageJobCommand(res *imageJobResource) {
+	if res.Command != "" {
+		res.Command, res.CommandWithheld = "", true
+	}
+}
+
+// imageJobOutputAllowed guards the command and the output. It needs read_sensitive on this project: a caller can hold it through one team and
 // be a viewer in the team that owns the job. A failed check withholds the output.
 func (rt *Router) imageJobOutputAllowed(r *http.Request, projectID string) bool {
 	if !rt.callerHasAbility(r, AbilityReadSensitive) {
@@ -250,7 +264,11 @@ func (rt *Router) handleCancelImageJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.auditImageJob(r.Context(), r, auditActionImageJobCancel, row, http.StatusAccepted)
-	writeJSON(w, http.StatusAccepted, toImageJobResource(row))
+	res := toImageJobResource(row)
+	if !rt.imageJobOutputAllowed(r, row.ProjectID) {
+		withholdImageJobCommand(&res)
+	}
+	writeJSON(w, http.StatusAccepted, res)
 }
 
 // loadImageJob reads the job through its project, so a job id of another project answers 404.

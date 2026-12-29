@@ -44,7 +44,14 @@
       "swapNeedsMemory": "Swap requires a memory limit to also be set",
       "swapWhole": "Swap must be a whole number of MiB",
       "swapBelowMemory": "Swap is memory+swap combined, so it must be at least the memory limit",
-      "cpuList": "Enter a CPU list/range, e.g. \"0-3\" or \"0,2\""
+      "cpuList": "Enter a CPU list/range, e.g. \"0-3\" or \"0,2\"",
+      "readOnlyRoot": "Read-only root",
+      "readOnlyRootHint": "The app can then write only to volumes and temporary mounts. Changing this recreates the container.",
+      "readOnlyRootMode": {
+        "inherit": "Server default",
+        "on": "On",
+        "off": "Off"
+      }
     },
     "gpu": {
       "label": "Graphics card",

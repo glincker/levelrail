@@ -2,7 +2,7 @@
 // tags with size and update time plus the pull limit left, for the new app image field.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { DockerHubLimits } from '../types/dockerHubAccount'
 
 export interface DockerHubTagEntry {
@@ -30,17 +30,14 @@ export const dockerHubTagBrowseKeys = {
 export async function fetchDockerHubTagBrowse(
   image: string,
   prefix: string,
+  signal?: AbortSignal,
 ): Promise<DockerHubTagBrowse> {
   const params = new URLSearchParams({ image })
   if (prefix) params.set('q', prefix)
-  const res = await fetch(`/api/v1/registries/dockerhub/tags?${params}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `docker hub tags failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DockerHubTagBrowse
+  return apiRequest<DockerHubTagBrowse>(
+    `/api/v1/registries/dockerhub/tags?${params}`,
+    { fallbackMessage: 'docker hub tags failed', signal },
+  )
 }
 
 export function useDockerHubTagBrowse(
@@ -51,7 +48,7 @@ export function useDockerHubTagBrowse(
   return useQuery(
     queryOptions({
       queryKey: dockerHubTagBrowseKeys.browse(image, prefix),
-      queryFn: () => fetchDockerHubTagBrowse(image, prefix),
+      queryFn: ({ signal }) => fetchDockerHubTagBrowse(image, prefix, signal),
       enabled: enabled && image !== '',
       retry: false,
       staleTime: 60_000,

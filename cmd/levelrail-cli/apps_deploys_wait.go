@@ -90,7 +90,7 @@ func waitAndReport(prog string, client *Client, t deployWaitTarget, stdout, stde
 		out.Status = "blocked"
 		_, _ = fmt.Fprintf(stderr, "%s: deploys of %q are frozen (%s), so a deploy you just requested was likely refused; %s is the previous deploy, not a new one. Pass its id to wait on it anyway.\n", prog, name, frozenReason, res.Deploy.ID)
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, out, func() { printDeploysWaitHuman(stdout, out, timeout.String()) })
+	code := writeResult(stdout, stderr, of, out, func() { printDeploysWaitHuman(stdout, out, timeout.String()) })
 	if code != exitOK {
 		return code
 	}
@@ -181,7 +181,7 @@ func (w *deployWaiter) waitNewer(priorID string) int {
 // accepted prints the trigger result of a source build, then waits on it when asked.
 func accepted(w *deployWaiter, stdout, stderr io.Writer, of outputFlags, value any, deployID string, plain func()) int {
 	if w == nil {
-		return writeScheduledTaskResult(stdout, stderr, of, value, plain)
+		return writeResult(stdout, stderr, of, value, plain)
 	}
 	if w.human() {
 		plain()

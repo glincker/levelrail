@@ -13,6 +13,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Mirrors internal/api's domainBasicAuthResource wire shape exactly.
 export interface DomainBasicAuth {
@@ -40,8 +41,11 @@ function authPath(appName: string, domain: string): string {
 export async function fetchDomainBasicAuth(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainBasicAuth> {
-  const res = await fetch(authPath(appName, domain))
+  const res = await fetch(authPath(appName, domain), {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -57,7 +61,7 @@ export async function fetchDomainBasicAuth(
 export function domainBasicAuthQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainBasicAuthKeys.detail(appName, domain),
-    queryFn: () => fetchDomainBasicAuth(appName, domain),
+    queryFn: ({ signal }) => fetchDomainBasicAuth(appName, domain, signal),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })

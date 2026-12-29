@@ -20,10 +20,7 @@ func runAppsProjectsClone(prog string, args []string, stdout, stderr io.Writer, 
 	fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
 	fs.BoolVar(&noEnvVars, "no-env-vars", false, "do not copy plain env vars (secret keys are still listed)")
 	fs.BoolVar(&noSettings, "no-settings", false, "copy image and port only")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps projects clone <name> --to <new> [--env ENV] [--dry-run] [flags]\n\nCopies app definitions, plain env vars and settings into a new project. Secret\nvalues, volume data, database data and live domains are never copied; secret keys\nare created empty. Cloned apps are created stopped.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps projects clone <name> --to <new> [--env ENV] [--dry-run] [flags]\n\nCopies app definitions, plain env vars and settings into a new project. Secret\nvalues, volume data, database data and live domains are never copied; secret keys\nare created empty. Cloned apps are created stopped.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -44,11 +41,7 @@ func runAppsProjectsClone(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clone project %q: %w", rest[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, plan, func() { printCloneSummary(stdout, plan) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, plan, func() { printCloneSummary(stdout, plan) })
 }
 
 func printCloneSummary(w io.Writer, p apiclient.ProjectClonePlan) {

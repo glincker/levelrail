@@ -29,10 +29,7 @@ func runAppsAuditFix(prog string, args []string, stdout, stderr io.Writer, looku
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the plan and results as JSON to stdout and nothing else", stderr)
 	names := fs.String("names", "", "comma separated app names (default: every app with a suggested value)")
 	yes := fs.Bool("yes", false, "set the limits; without it only the list is shown")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps audit fix memory [--names a,b] [--yes] [flags]\n\nSuggests a memory limit for every app without one, from its own usage. A running container takes the limit at once, nothing restarts.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps audit fix memory [--names a,b] [--yes] [flags]\n\nSuggests a memory limit for every app without one, from its own usage. A running container takes the limit at once, nothing restarts.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -64,7 +61,7 @@ func runAppsAuditFix(prog string, args []string, stdout, stderr io.Writer, looku
 		out.Applied, out.Result = res.Counts[memoryLimitStatusApplied] > 0, &res
 		failed = res.Counts[memoryLimitStatusApplied] < len(res.Results)
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, out, func() { printMemoryFix(stdout, prog, out) })
+	code := writeResult(stdout, stderr, of, out, func() { printMemoryFix(stdout, prog, out) })
 	if code == exitOK && failed {
 		return exitAPIError
 	}

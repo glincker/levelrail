@@ -42,6 +42,9 @@ func printRegistryCredentialHuman(out io.Writer, c registryCredentialResource) {
 	_, _ = fmt.Fprintf(out, "registry host:  %s\n", c.RegistryHost)
 	_, _ = fmt.Fprintf(out, "username:       %s\n", c.Username)
 	_, _ = fmt.Fprintf(out, "created:        %s\n", c.CreatedAt)
+	if c.LastRefreshError != "" {
+		_, _ = fmt.Fprintf(out, "refresh error:  %s\n", c.LastRefreshError)
+	}
 }
 
 func registryCredentialsGetUsage(prog string) string {

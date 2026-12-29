@@ -161,3 +161,35 @@ func TestDeleteDesiredService_ReleasesItsDomains(t *testing.T) {
 		t.Errorf("SaveDesiredService(web2) after deleting the prior owner error = %v, want nil", err)
 	}
 }
+
+func TestSaveDesiredService_DomainTaken_IgnoresCaseAndTrailingDot(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{
+		Name: "web", Image: "img:v1", Port: 80, Domains: []string{"app.example.com"},
+	}); err != nil {
+		t.Fatalf("SaveDesiredService(web) error = %v", err)
+	}
+	for _, spelling := range []string{"App.Example.com", "app.example.com.", "APP.example.com."} {
+		err := db.SaveDesiredService(ctx, DesiredService{Name: "web2", Image: "img:v1", Port: 80, Domains: []string{spelling}})
+		var taken *ErrDomainTaken
+		if !errors.As(err, &taken) || taken.Owner != "web" {
+			t.Errorf("SaveDesiredService(%q) error = %v, want taken by web", spelling, err)
+		}
+	}
+}
+
+func TestSaveDesiredService_DomainTaken_IDNSpellings(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{
+		Name: "web", Image: "img:v1", Port: 80, Domains: []string{"b\u00fccher.example.com"},
+	}); err != nil {
+		t.Fatalf("SaveDesiredService(web) error = %v", err)
+	}
+	err := db.SaveDesiredService(ctx, DesiredService{Name: "web2", Image: "img:v1", Port: 80, Domains: []string{"xn--bcher-kva.example.com"}})
+	var taken *ErrDomainTaken
+	if !errors.As(err, &taken) || taken.Owner != "web" {
+		t.Errorf("SaveDesiredService(web2) error = %v, want taken by web", err)
+	}
+}

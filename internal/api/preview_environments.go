@@ -110,11 +110,17 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 
 	// Before the branch filters: a retarget or a filter change must not leave a closed PR's preview running.
 	if ev.Action == webhook.PullRequestClosed {
+		rt.notePreviewClosed(previewAppName(appName, ev.Number), ev.UpdatedAt)
 		status, message := rt.teardownPullRequestPreview(ctx, appName, ev.Number)
 		if status < http.StatusBadRequest {
 			rt.deactivateForgeDeployments(ctx, appName, gs, previewScope(ev.Number))
 		}
 		return status, message
+	}
+
+	// Editing or labeling a closed pull request must not bring its preview back.
+	if ev.Ended {
+		return http.StatusOK, fmt.Sprintf("ignored: pull request #%d is closed, no preview is built\n", ev.Number)
 	}
 
 	if msg := previewBranchFilterMessage(settings, targetBranch, ev); msg != "" {

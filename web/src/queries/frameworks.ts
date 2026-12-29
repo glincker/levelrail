@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { BrandIconName } from '../components/BrandIcon'
 
 export interface FrameworkEnvHint {
@@ -39,22 +39,20 @@ export const frameworkKeys = {
   all: ['frameworks'] as const,
 }
 
-async function fetchFrameworks(): Promise<FrameworkPreset[]> {
-  const res = await fetch('/api/v1/frameworks')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list frameworks failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { frameworks: FrameworkPreset[] }
+async function fetchFrameworks(
+  signal?: AbortSignal,
+): Promise<FrameworkPreset[]> {
+  const body = await apiRequest<{ frameworks: FrameworkPreset[] }>(
+    '/api/v1/frameworks',
+    { fallbackMessage: 'list frameworks failed', signal },
+  )
   return body.frameworks
 }
 
 export function frameworksQueryOptions() {
   return queryOptions({
     queryKey: frameworkKeys.all,
-    queryFn: fetchFrameworks,
+    queryFn: ({ signal }) => fetchFrameworks(signal),
     staleTime: 5 * 60 * 1000,
   })
 }
@@ -64,15 +62,9 @@ export function useFrameworks() {
 }
 
 export async function fetchFrameworkDockerfile(id: string): Promise<string> {
-  const res = await fetch(
+  const body = await apiRequest<{ dockerfile: string }>(
     `/api/v1/frameworks/${encodeURIComponent(id)}/dockerfile`,
+    { fallbackMessage: 'get dockerfile failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `get dockerfile failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { dockerfile: string }
   return body.dockerfile
 }

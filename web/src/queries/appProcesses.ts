@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AppProcess {
   name: string
@@ -38,9 +39,9 @@ async function ensureOk(res: Response, fallback: string): Promise<Response> {
 export function useAppProcesses(app: string) {
   return useQuery({
     queryKey: appProcessKeys.list(app),
-    queryFn: async (): Promise<AppProcesses> => {
+    queryFn: async ({ signal }): Promise<AppProcesses> => {
       const res = await ensureOk(
-        await fetch(base(app)),
+        await fetch(base(app), { signal: readSignal(signal) }),
         'load processes failed',
       )
       return (await res.json()) as AppProcesses

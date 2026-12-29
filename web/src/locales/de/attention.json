@@ -5,6 +5,10 @@
     "codeLabel": "Code",
     "serverLabel": "Server",
     "fingerprintLabel": "Fingerabdruck",
+    "accessLabel": "Zugriff",
+    "accessAsked": "Wie angefordert",
+    "accessDeploy": "Lesen und Deployen",
+    "accessRead": "Nur lesen",
     "abilitiesLabel": "Wird gewährt",
     "fingerprintHint": "Das Terminal gibt denselben Server-Fingerabdruck aus. Weicht er ab, lehnen Sie ab: Die CLI spricht mit einem anderen Server.",
     "from": "Von {{ip}}",
@@ -286,6 +290,24 @@
       "info": "Info"
     },
     "channels": "Kanäle",
-    "noChannels": "Noch kein serverweiter Kanal."
+    "noChannels": "Noch kein serverweiter Kanal.",
+    "connectSwitch": "Serverwarnungen an diesen Kanal senden",
+    "connectFailed": "Kanal verbunden, aber Serverwarnungen wurden nicht auf ihn gesendet",
+    "unrouted": "Kein ausgewählter Kanal kann Serverwarnungen empfangen. Wählen Sie oben einen aus."
+  },
+  "cliApproval": {
+    "returnCli": "Melde dich an, um die Anmeldung der Befehlszeile zu genehmigen.",
+    "returnCliCode": "Melde dich an, um die Anmeldung der Befehlszeile {{code}} zu genehmigen.",
+    "returnAgent": "Melde dich an, um die Agent-Anmeldung fortzusetzen.",
+    "returnApprove": "Melde dich an, um die Anmeldeanfrage zu genehmigen.",
+    "waitingTitle": "Eine Anmeldung der Befehlszeile wartet",
+    "waitingBody": "Vergleiche diesen Code mit dem in deinem Terminal und prüfe ihn dann.",
+    "review": "Prüfen",
+    "goneTitle": "Dieser Code wartet nicht auf Genehmigung",
+    "goneBody": "{{code}} ist abgelaufen, wurde bereits verwendet oder abgelehnt, oder gehört zu einem anderen Server. Führe den Befehl erneut aus:",
+    "approvedTitle": "Anmeldung genehmigt",
+    "approvedBody": "Kehre zu deinem Terminal zurück.",
+    "deniedTitle": "Anmeldung abgelehnt",
+    "deniedBody": "Die Befehlszeile wurde nicht angemeldet."
   }
 }

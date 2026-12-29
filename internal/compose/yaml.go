@@ -47,6 +47,7 @@ type rawService struct {
 	WorkingDir  string            `yaml:"working_dir"`
 	PullPolicy  string            `yaml:"pull_policy"`
 	Deploy      *Deploy           `yaml:"deploy"`
+	Scale       yamlScalarString  `yaml:"scale"`
 	Secrets     []any             `yaml:"secrets"`
 	Configs     []any             `yaml:"configs"`
 	Files       []spec.File       `yaml:"-"`

@@ -97,8 +97,8 @@ type appWithRequests struct {
 	// PreviousReleaseHeldUntil is when the kept previous release, an instant
 	// rollback target, is removed. Omitted when none is held.
 	PreviousReleaseHeldUntil *time.Time `json:"previous_release_held_until,omitempty"`
-	// FallbackURL is the automatic sslip.io URL an app with no domain is
-	// routed under. Omitted when it has a domain or none can be built.
+	// FallbackURL is the automatic sslip.io URL the app is routed under, also
+	// beside its own domains. Omitted when none is routed.
 	FallbackURL string `json:"fallback_url,omitempty"`
 	// StrategyReason is why a template pinned the current strategy, shown only while the strategy still matches.
 	StrategyReason string `json:"strategy_reason,omitempty"`
@@ -201,20 +201,22 @@ func startSeconds(trace []store.DeployTraceStep) int {
 	return int((to.Sub(from) + time.Second - 1) / time.Second)
 }
 
-// fallbackURLFor returns the automatic https URL for svc, or "" when it has
-// a configured domain, the toggle is off, or no public IP is known.
+// fallbackURLFor returns the automatic https URL svc answers on, or "" when
+// the ingress routes none (see servedAutoHost).
 func (rt *Router) fallbackURLFor(ctx context.Context, svc store.DesiredService) string {
-	if len(svc.Domains) > 0 || !ingress.ServesHTTP(svc) {
+	if !ingress.ServesHTTP(svc) {
+		return ""
+	}
+	// The name first: an app that can have none costs no further reads.
+	host, ok := rt.autoHost(ctx, svc.Name)
+	if !ok {
 		return ""
 	}
 	s, err := rt.ingressSettings.GetIngressSettings(ctx)
-	if err != nil || s.FallbackDomainsDisabled {
+	if err != nil || !rt.servesAutoHost(ctx, s, svc, host) {
 		return ""
 	}
-	if d, ok := rt.autoHost(ctx, svc.Name); ok {
-		return rt.ingressHTTPSURL(s, d)
-	}
-	return ""
+	return rt.ingressHTTPSURL(s, host)
 }
 
 // ingressHTTPSURL is "https://host" with the port clients actually use: the

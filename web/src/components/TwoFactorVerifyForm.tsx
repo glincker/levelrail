@@ -12,6 +12,7 @@ import {
 } from '@thesvg/ui-react'
 import { RateLimitError, useVerifyTwoFactor } from '../queries/auth'
 import { formatWait } from '../lib/formatWait'
+import { formatDay } from '../lib/dateFormat'
 import { LockedOutDialog } from './LockedOutDialog'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { Button } from './ui/button'
@@ -25,6 +26,9 @@ interface TwoFactorVerifyFormProps {
   onBack: () => void
   // False for a code sign-in, which never remembers the browser.
   canRemember?: boolean
+  username?: string
+  // When the authenticator was set up, known only after a password.
+  enabledAt?: string
 }
 
 // Step two of login for an account with TOTP on. The browser is remembered
@@ -33,6 +37,8 @@ export function TwoFactorVerifyForm({
   mfaToken,
   onBack,
   canRemember = true,
+  username,
+  enabledAt,
 }: TwoFactorVerifyFormProps) {
   const { t } = useTranslation('signIn')
   const verify = useVerifyTwoFactor()
@@ -101,6 +107,11 @@ export function TwoFactorVerifyForm({
       }}
       className="mt-4 space-y-4"
     >
+      <p className="text-sm text-muted-foreground">
+        {enabledAt
+          ? t('twoFactor.onSince', { date: formatDay(enabledAt) })
+          : t('twoFactor.on')}
+      </p>
       <FieldGroup>
         <Field data-invalid={formState.errors.code ? true : undefined}>
           <FieldLabel htmlFor="mfa-code">
@@ -192,6 +203,18 @@ export function TwoFactorVerifyForm({
             : t('twoFactor.useRecovery')}
         </button>
       </div>
+
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer rounded py-1 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+          {t('twoFactor.cannot')}
+        </summary>
+        <ul className="mt-2 list-disc space-y-1 ps-4">
+          <li>{t('twoFactor.helpRecovery')}</li>
+          <li>{t('twoFactor.helpAdmin')}</li>
+          <li>{t('twoFactor.helpServer')}</li>
+        </ul>
+        <LockedOutDialog username={username} />
+      </details>
     </form>
   )
 }

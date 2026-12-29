@@ -2,11 +2,13 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/janitor"
 	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -64,7 +66,7 @@ func (rt *Router) handleSystemPrune(w http.ResponseWriter, r *http.Request) {
 
 	result, err := rt.pruneDocker(r.Context(), keep)
 	if err != nil {
-		rt.internalError(w, "api: system prune: list protected images failed", err)
+		rt.internalError(w, "api: system prune: read what to keep failed", err)
 		return
 	}
 	if len(result.Errors) > 0 {
@@ -76,7 +78,47 @@ func (rt *Router) handleSystemPrune(w http.ResponseWriter, r *http.Request) {
 		)
 	}
 
-	writeJSON(w, http.StatusOK, systemPruneResponse{
+	writeJSON(w, http.StatusOK, systemPruneResponseFor(result))
+}
+
+// handleSystemPrunePlan handles GET /api/v1/system/prune/plan: the response of
+// POST /system/prune listing what it would remove, with nothing removed.
+func (rt *Router) handleSystemPrunePlan(w http.ResponseWriter, r *http.Request) {
+	planner, ok := rt.dockerPruner.(prunePlanner)
+	if !ok {
+		writeError(w, http.StatusNotImplemented, "docker pruning cannot be previewed on this control plane")
+		return
+	}
+	if why := rt.orphanReaper.AskNow(r.Context()).Held; why != "" {
+		writeError(w, http.StatusConflict, why)
+		return
+	}
+	keep, err := rt.pruneKeepNames(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: system prune plan: compute desired container names failed", err)
+		return
+	}
+	spare, err := rt.pruneSpare(r.Context(), keep)
+	if err != nil {
+		rt.internalError(w, "api: system prune plan: read what to keep failed", err)
+		return
+	}
+	plan, err := planner.PlanPrune(r.Context(), spare)
+	if err != nil {
+		rt.internalError(w, "api: system prune plan failed", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, systemPruneResponseFor(plan))
+}
+
+type prunePlanner interface {
+	PlanPrune(ctx context.Context, keep docker.PruneKeep) (docker.PruneResult, error)
+}
+
+var _ prunePlanner = (*docker.Client)(nil)
+
+func systemPruneResponseFor(result docker.PruneResult) systemPruneResponse {
+	return systemPruneResponse{
 		ContainersRemoved:        orEmpty(result.ContainersRemoved),
 		ContainersReclaimedBytes: result.ContainersReclaimedBytes,
 		ImagesRemoved:            orEmpty(result.ImagesRemoved),
@@ -85,7 +127,25 @@ func (rt *Router) handleSystemPrune(w http.ResponseWriter, r *http.Request) {
 		VolumesReclaimedBytes:    result.VolumesReclaimedBytes,
 		BuildCacheReclaimedBytes: result.BuildCacheReclaimedBytes,
 		Errors:                   result.Errors,
-	})
+	}
+}
+
+// pruneSpare is what the manual prune and its plan leave alone besides desired containers.
+func (rt *Router) pruneSpare(ctx context.Context, keep []string) (docker.PruneKeep, error) {
+	var policy janitor.Policy
+	if rt.janitorStore != nil {
+		var err error
+		if policy, err = janitor.LoadPolicy(ctx, rt.janitorStore); err != nil {
+			return docker.PruneKeep{}, err
+		}
+	}
+	protected, err := rt.stoppedAppImages(ctx)
+	if err != nil {
+		return docker.PruneKeep{}, err
+	}
+	return docker.PruneKeep{
+		Containers: keep, Images: protected, ImageKept: policy.KeepsImage, VolumeKept: policy.KeepsVolume,
+	}, nil
 }
 
 // stoppedAppImages is the image and content ID of every stopped app, sleeping ones included.
@@ -107,19 +167,30 @@ func (rt *Router) stoppedAppImages(ctx context.Context) ([]string, error) {
 	return out, nil
 }
 
-// pruneDocker runs the manual prune, sparing stopped apps' images.
+// pruneDocker runs the manual prune, sparing stopped apps' images and what the cleanup policy keeps.
+// Nothing is removed when the policy cannot be read or this pruner cannot follow it.
 func (rt *Router) pruneDocker(ctx context.Context, keep []string) (docker.PruneResult, error) {
+	var policy janitor.Policy
+	if rt.janitorStore != nil {
+		var err error
+		if policy, err = janitor.LoadPolicy(ctx, rt.janitorStore); err != nil {
+			return docker.PruneResult{}, err
+		}
+	}
 	p, ok := rt.dockerPruner.(interface {
-		PruneKeepingImages(ctx context.Context, keep, protected []string) docker.PruneResult
+		PruneKeeping(ctx context.Context, keep docker.PruneKeep) docker.PruneResult
 	})
 	if !ok {
+		if len(policy.KeepImages) > 0 || len(policy.KeepVolumes) > 0 {
+			return docker.PruneResult{}, errors.New("this runtime cannot follow the cleanup keep lists")
+		}
 		return rt.dockerPruner.Prune(ctx, keep), nil
 	}
-	protected, err := rt.stoppedAppImages(ctx)
+	spare, err := rt.pruneSpare(ctx, keep)
 	if err != nil {
 		return docker.PruneResult{}, err
 	}
-	return p.PruneKeepingImages(ctx, keep, protected), nil
+	return p.PruneKeeping(ctx, spare), nil
 }
 
 // orEmpty turns a nil slice into an empty one so the JSON wire shape is
@@ -132,11 +203,24 @@ func orEmpty(s []string) []string {
 	return s
 }
 
-// pruneKeepNames is what no prune may remove: every desired container and every one somebody kept after a restore.
+// releasedContainerStore names the containers a deploy stopped and may have to start again.
+type releasedContainerStore interface {
+	ReleasedContainerNames(ctx context.Context) ([]string, error)
+}
+
+// pruneKeepNames is what no prune may remove: every desired container, every one a deploy stopped and may
+// start again, and every one somebody kept after a restore.
 func (rt *Router) pruneKeepNames(ctx context.Context) ([]string, error) {
 	names, err := rt.desiredContainerNames(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if rs, ok := rt.apps.(releasedContainerStore); ok {
+		released, err := rs.ReleasedContainerNames(ctx)
+		if err != nil {
+			return nil, err
+		}
+		names = append(names, released...)
 	}
 	return append(names, rt.orphanReaper.Ask().Kept(orphans.KindContainer)...), nil
 }

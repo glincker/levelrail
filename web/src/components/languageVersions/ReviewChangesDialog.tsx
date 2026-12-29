@@ -143,7 +143,9 @@ export default function ReviewChangesDialog({
               {query?.isPending ? (
                 <p className="text-muted-foreground">{t('dialog.reading')}</p>
               ) : query?.isError ? (
-                <p className="text-destructive">{query.error.message}</p>
+                <p role="alert" className="text-destructive">
+                  {query.error.message}
+                </p>
               ) : change ? (
                 <ChangeView change={change} />
               ) : (

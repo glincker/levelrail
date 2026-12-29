@@ -12,6 +12,7 @@ const (
 	KeyPreviewMaxPerApp    = "preview.env_max_per_app"
 	KeyPreviewMaxTotal     = "preview.env_max_total"
 	KeyPreviewSizeProfile  = "preview.size_profile"
+	KeyPreviewNoindex      = "deploy.preview_noindex"
 )
 
 // Preview trigger modes and size profiles accepted by the settings.
@@ -64,5 +65,10 @@ func init() {
 		CheckValue:  oneOfCheck(PreviewSizeSmall, PreviewSizeStandard, PreviewSizeLarge, PreviewSizeXLarge),
 		Title:       "Previews: size profile",
 		Description: "Memory and CPU ceiling for preview containers: small (128Mi, 0.1 CPU), standard (256Mi, 0.25 CPU), large (512Mi, 0.5 CPU) or xlarge (1Gi, 1 CPU). An app's own limits win. Applies to the next preview deploy.",
+	})
+	Register(Definition{
+		Key: KeyPreviewNoindex, Category: CategoryDeploys, Kind: KindBool, Default: "true", Apply: ApplyLive,
+		Title:       "Hide previews from search engines",
+		Description: "When on, every pull request preview and branch deploy of an app answers with X-Robots-Tag: noindex and a deny-all robots.txt. The parent app is not affected. On by default. Applies on the next routing pass.",
 	})
 }

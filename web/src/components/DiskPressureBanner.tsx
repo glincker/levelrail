@@ -30,7 +30,7 @@ function DiskForecastLine({ canLink }: { canLink: boolean }) {
   const forecast = useDiskHistory(30).data?.forecast
   const days =
     forecast && forecast.basis_days >= MIN_FORECAST_DAYS
-      ? forecast.days_until_full
+      ? (forecast.days_until_full_min ?? forecast.days_until_full)
       : null
   if (days === null) return null
   return (

@@ -16,6 +16,8 @@ type AttentionDelivery struct {
 	Push        bool     `json:"push"`
 	HoldMinutes int      `json:"hold_minutes"`
 	HourlyCap   int      `json:"hourly_cap"`
+	// Server wide channels that get nothing because no chosen channel can receive.
+	UnroutedChannelIDs []string `json:"unrouted_channel_ids"`
 }
 
 // UpdateAttentionDelivery changes only the fields that are set.

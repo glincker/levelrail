@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface AppCommand {
   name: string
@@ -28,11 +29,13 @@ async function call<T>(
   url: string,
   method = 'GET',
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -46,14 +49,21 @@ async function call<T>(
 export function appCommandsQueryOptions(app: string) {
   return queryOptions({
     queryKey: ['apps', app, 'commands'] as const,
-    queryFn: () => call<AppCommand[]>(path(app)),
+    queryFn: ({ signal }) =>
+      call<AppCommand[]>(path(app), undefined, undefined, signal),
   })
 }
 
 export function appCommandRunsQueryOptions(app: string, name: string) {
   return queryOptions({
     queryKey: ['apps', app, 'commands', name, 'runs'] as const,
-    queryFn: () => call<AppCommandRun[]>(`${path(app, name)}/runs`),
+    queryFn: ({ signal }) =>
+      call<AppCommandRun[]>(
+        `${path(app, name)}/runs`,
+        undefined,
+        undefined,
+        signal,
+      ),
   })
 }
 

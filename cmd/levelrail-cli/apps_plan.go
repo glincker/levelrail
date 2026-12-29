@@ -15,10 +15,7 @@ func runAppsPlan(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	var ref, dir string
 	fs.StringVar(&ref, "ref", "", "branch, tag or commit to inspect (default: the repository default branch)")
 	fs.StringVar(&dir, "dir", "", "app directory inside the repository, for a monorepo")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps plan <git-url> [--ref R] [--dir D] [flags]\n\nShows the detected stack, a draft spec, env variable names (never values),\nports and warnings for a repository. Nothing is created. Works with GitHub,\nGitLab, Gitea, Forgejo, Bitbucket and Azure DevOps.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps plan <git-url> [--ref R] [--dir D] [flags]\n\nShows the detected stack, a draft spec, env variable names (never values),\nports and warnings for a repository. Nothing is created. Works with GitHub,\nGitLab, Gitea, Forgejo, Bitbucket and Azure DevOps.\n\nFlags:\n", prog))
 	client, repo, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps plan", "git URL"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -27,11 +24,7 @@ func runAppsPlan(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan repository: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printRepoPlanView(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printRepoPlanView(stdout, res) })
 }
 
 func printRepoPlanView(out io.Writer, p apiclient.RepoPlanView) {

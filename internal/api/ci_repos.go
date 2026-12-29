@@ -70,21 +70,26 @@ func (rt *Router) handleListCIRepos(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: list ci repos failed", err)
 		return
 	}
+	// One read for every source: the list must not cost a query per repository.
+	sources := map[string]store.GitSourceSummary{}
+	if rt.gitSources != nil && len(repos) > 0 {
+		all, err := rt.gitSources.ListGitSources(r.Context())
+		if err != nil {
+			rt.internalError(w, "api: list ci repos: load git sources failed", err)
+			return
+		}
+		for _, gs := range all {
+			sources[gs.ServiceName] = gs
+		}
+	}
 	out := []ciRepoResource{}
 	for _, s := range repos {
 		if !canRead(s.Name) {
 			continue
 		}
 		res := ciRepoResource{Name: s.Name, Kind: s.Kind}
-		if rt.gitSources != nil {
-			gs, err := rt.gitSources.GetGitSource(r.Context(), s.Name)
-			if err != nil && !errors.Is(err, store.ErrGitSourceNotFound) {
-				rt.internalError(w, "api: list ci repos: load git source failed", err, slog.String("name", s.Name))
-				return
-			}
-			if gs != nil {
-				res.RepoURL, res.Branch = repoIdentity(gs.RepoURL), gs.Branch
-			}
+		if gs, found := sources[s.Name]; found {
+			res.RepoURL, res.Branch = repoIdentity(gs.RepoURL), gs.Branch
 		}
 		out = append(out, res)
 	}

@@ -130,13 +130,11 @@ func runServiceTemplatesValidate(prog string, args []string, stdout, stderr io.W
 		return code
 	}
 	if file == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: templates service validate requires -f\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "templates service validate requires -f")
 	}
 	tpl, compose, err := readSubmissionFiles(file)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	res, err := cmd.client.ValidateServiceTemplate(context.Background(), apiclient.ValidateTemplateRequest{TemplateYAML: string(tpl), ComposeYAML: string(compose)})
 	if err != nil {

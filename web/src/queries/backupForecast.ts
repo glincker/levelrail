@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface BackupForecast {
   bytes: number
@@ -20,21 +20,15 @@ export function useBackupForecast(
     queryKey: ['backup-forecast', id, keep, capacityGB],
     enabled: id !== '',
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const params = new URLSearchParams()
       if (keep > 0) params.set('keep', String(keep))
       if (capacityGB > 0) params.set('capacity_gb', String(capacityGB))
       const query = params.size > 0 ? `?${params.toString()}` : ''
-      const res = await fetch(
+      return apiRequest<BackupForecast>(
         `/api/v1/backup-targets/${encodeURIComponent(id)}/forecast${query}`,
+        { fallbackMessage: 'forecast failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `forecast failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as BackupForecast
     },
   })
 }

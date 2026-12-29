@@ -63,6 +63,8 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	// gate handleDrainNode uses for its own fleet-wide, no-undo action,
 	// not AbilityWrite (which a narrower, single-app token could hold).
 	mux.HandleFunc("POST /api/v1/system/prune", rt.requireAbility(AbilityRoot, rt.handleSystemPrune))
+	// Lists by name what POST /system/prune would remove. Same tier: it names every unused resource.
+	mux.HandleFunc("GET /api/v1/system/prune/plan", rt.requireAbility(AbilityRoot, rt.handleSystemPrunePlan))
 	// Control plane self-backups hold every stored secret ciphertext and
 	// token hash, so every verb is AbilityRoot, including the read ones.
 	mux.HandleFunc("POST /api/v1/system/backups", rt.requireAbility(AbilityRoot, rt.handleCreateControlPlaneBackup))

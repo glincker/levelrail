@@ -98,7 +98,8 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			}
 		}
 	}
-	res, err := client.ApplyFix(ctx, rest[0], params)
+	// Reaching here means --yes or an answered prompt.
+	res, err := client.ApplyFixConfirmed(ctx, rest[0], params)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply fix: %w", err))
 	}

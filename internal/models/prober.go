@@ -266,6 +266,11 @@ func (p *HTTPProber) runPull(dial, ref string, st *pullState) {
 		return
 	}
 	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+		fail(fmt.Sprintf("Ollama answered HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(msg))))
+		return
+	}
 	sc := bufio.NewScanner(resp.Body)
 	sc.Buffer(make([]byte, 0, 64*1024), 1<<20)
 	for sc.Scan() {

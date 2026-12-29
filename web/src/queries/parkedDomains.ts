@@ -14,6 +14,7 @@ import {
   moveRequestBody,
   parkRequestBody,
 } from '../lib/domainLifecycle'
+import { methodSignal } from '../lib/apiRequest'
 
 // What a domain points at: an app (default) or a static site.
 export type TargetKind = 'app' | 'static_site'
@@ -104,12 +105,14 @@ async function send<T>(
   method: string,
   body: unknown,
   what: string,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   // A 409 with requires_confirmation is a normal answer to a move, not a failure.
   if (res.status === 409) {
@@ -132,12 +135,13 @@ async function send<T>(
 export function parkedDomainsQueryOptions() {
   return queryOptions({
     queryKey: parkedDomainKeys.all,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<ParkedDomain[]>(
         `${BASE}/parked`,
         'GET',
         undefined,
         'list parked domains',
+        signal,
       ),
     staleTime: 30_000,
   })

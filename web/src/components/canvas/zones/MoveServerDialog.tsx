@@ -87,7 +87,7 @@ export function MoveServerDialog({
                   {t('zones.move.checking')}
                 </p>
               ) : preview.isError ? (
-                <p className="text-destructive">
+                <p role="alert" className="text-destructive">
                   {t('zones.move.noCheck', { reason: preview.error.message })}
                 </p>
               ) : preview.data ? (

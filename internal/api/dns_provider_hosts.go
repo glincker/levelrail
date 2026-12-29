@@ -22,7 +22,7 @@ func (rt *Router) fallbackResolver(ctx context.Context) ingress.FallbackResolver
 
 // autoHost is the automatic hostname of one app under its effective DNS provider.
 func (rt *Router) autoHost(ctx context.Context, app string) (string, bool) {
-	return rt.fallbackResolver(ctx).Domain(app)
+	return ingress.LoadAppFallbackResolver(ctx, rt.ingressSettings, rt.autoHostAddress(ctx), app).Domain(app)
 }
 
 const (

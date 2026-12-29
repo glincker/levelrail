@@ -4,7 +4,8 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DomainChange {
   run_id: string
@@ -35,17 +36,11 @@ export const domainChangesKeys = {
 export function domainChangesQueryOptions(domain: string) {
   return queryOptions({
     queryKey: domainChangesKeys.list(domain),
-    queryFn: async (): Promise<DomainChange[]> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<DomainChange[]> => {
+      const body = await apiRequest<{ changes?: DomainChange[] }>(
         `/api/v1/domains/${encodeURIComponent(domain)}/changes`,
+        { fallbackMessage: 'changes failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `changes failed: ${res.status}`),
-        )
-      }
-      const body = (await res.json()) as { changes?: DomainChange[] }
       return body.changes ?? []
     },
   })
@@ -55,17 +50,10 @@ export function useRollbackDomainChange(domain: string) {
   const queryClient = useQueryClient()
   return useMutation<RollbackResult, ApiError, string>({
     mutationFn: async (runId) => {
-      const res = await fetch(
+      return apiRequest<RollbackResult>(
         `/api/v1/domains/${encodeURIComponent(domain)}/changes/${encodeURIComponent(runId)}/rollback`,
-        { method: 'POST' },
+        { method: 'POST', fallbackMessage: 'rollback failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `rollback failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as RollbackResult
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

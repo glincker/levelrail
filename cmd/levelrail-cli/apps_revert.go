@@ -81,10 +81,7 @@ func runAppsRevert(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs.BoolVar(&apply, "apply", false, "restart the app after reverting")
 	fs.IntVar(&to, "to", 0, "revision number to return to (default: the one before the latest)")
 	fs.BoolVar(&yes, "yes", false, "skip the confirmation prompt")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps revert <name> [--to N] [--yes] [--apply] [flags]\n\nApplies the env, scale, resources, domains and health of an earlier revision\nas a new revision. Database data, volumes and the image are not touched, and\nsecret values are not restored from history. Env changes apply on the next\nrestart or deploy. See \"apps changes\" for revision numbers.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps revert <name> [--to N] [--yes] [--apply] [flags]\n\nApplies the env, scale, resources, domains and health of an earlier revision\nas a new revision. Database data, volumes and the image are not touched, and\nsecret values are not restored from history. Env changes apply on the next\nrestart or deploy. See \"apps changes\" for revision numbers.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps revert", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -105,7 +102,7 @@ func runAppsRevert(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revert app %q: %w", name, err))
 	}
 	if len(preview.Changes) == 0 {
-		return writeScheduledTaskResult(stdout, stderr, of, revertOutput{RevertResult: preview}, func() { _, _ = fmt.Fprintf(stdout, "%s already matches revision %d\n", name, to) })
+		return writeResult(stdout, stderr, of, revertOutput{RevertResult: preview}, func() { _, _ = fmt.Fprintf(stdout, "%s already matches revision %d\n", name, to) })
 	}
 	if !yes {
 		if !jsonOut {
@@ -126,7 +123,7 @@ func runAppsRevert(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if apply {
 		msg, out.Applied, code = restartAfterWrite(ctx, client, prog, name, "", stderr)
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	if rc := writeResult(stdout, stderr, of, out, func() {
 		_, _ = fmt.Fprintf(stdout, "reverted %s to revision %d (new revision %d)\n", name, to, res.Revision)
 		printRevertFollowUp(ctx, stdout, client, prog, name, "--apply", msg, apply, out)
 		if len(res.Skipped) > 0 {

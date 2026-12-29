@@ -224,6 +224,29 @@ Consoles, staging sites and internal tools should not show up in search results.
 This is a request that well-behaved crawlers honour. It is not access control: use basic auth or an [auth gate](#auth-gate-forward-auth) to keep people out. It takes effect on the next ingress reconcile pass, and a crawler that already indexed the page drops it on its next visit. Domains are open to search engines by default.
 </Note>
 
+## Public files: security.txt and app links
+
+The ingress can serve these files on a domain, so the app needs no code for them:
+
+| File | Served at |
+| --- | --- |
+| `security.txt` | `/.well-known/security.txt` and `/security.txt` |
+| `apple-app-site-association` | `/.well-known/apple-app-site-association` and `/apple-app-site-association` |
+| `assetlinks.json` | `/.well-known/assetlinks.json` |
+
+The files are public, even when the domain has sign-in or maintenance on. In the dashboard, open the domain's **Public files** row. From the CLI:
+
+```
+levelrail-cli domains well-known get web app.example.com
+levelrail-cli domains well-known set web app.example.com security.txt --contact security@example.com
+levelrail-cli domains well-known set web app.example.com assetlinks.json --file ./assetlinks.json
+levelrail-cli domains well-known clear web app.example.com security.txt
+```
+
+With `--contact` (repeatable, an email or https URL) the `security.txt` is written for you. It expires in 180 days unless you set `--expires-days` or `--expires`, and `--policy` adds a policy URL. An attention item appears before it expires (`LEVELRAIL_SECURITY_TXT_WARN_DAYS`, default 30 days). The largest accepted file is the `ingress.wellknown_max_bytes` [runtime setting](/runtime-settings) (default 131072 bytes).
+
+API: `GET /api/v1/apps/{name}/domains/{domain}/well-known` needs `read`. `PUT` and `DELETE` on `.../well-known/{file}` need `write:sensitive`.
+
 ## Auth gate (forward auth)
 
 An auth gate puts your own auth service (Authelia, oauth2-proxy, a small app of your own) in front of a domain. Before a request reaches your app, the ingress sends a `GET` to the auth service with the original request's `Cookie` and `Authorization` headers plus `X-Forwarded-Method`, `X-Forwarded-Uri`, `X-Forwarded-Host`, `X-Forwarded-Proto` and `X-Forwarded-For`. The request body is never sent.

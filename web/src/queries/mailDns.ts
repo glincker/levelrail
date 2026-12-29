@@ -3,6 +3,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type MailPlanAction = 'add' | 'unchanged' | 'replace' | 'refused'
 export type MailCheckStatus = 'pass' | 'warn' | 'fail' | 'not_tested'
@@ -124,9 +125,10 @@ export const mailDnsAppliedKey = ['mail-dns-applied'] as const
 export function useMailDnsApplied(domain: string) {
   return useQuery({
     queryKey: [...mailDnsAppliedKey, domain],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<MailDnsApplied>(
         `/api/v1/mail/dns/applied?domain=${encodeURIComponent(domain)}`,
+        { signal: readSignal(signal) },
       ),
     enabled: domain !== '',
     retry: false,

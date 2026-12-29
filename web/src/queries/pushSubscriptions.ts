@@ -13,6 +13,7 @@ import type {
   PushVAPIDPublicKeyResponse,
 } from '../types/pushSubscription'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import {
   currentBrowserPushEndpoint,
   unsubscribeBrowserPush,
@@ -25,20 +26,13 @@ export const pushSubscriptionKeys = {
     [...pushSubscriptionKeys.all, 'vapid-public-key'] as const,
 }
 
-export async function fetchPushVAPIDPublicKey(): Promise<string> {
-  const res = await fetch(
+export async function fetchPushVAPIDPublicKey(
+  signal?: AbortSignal,
+): Promise<string> {
+  const body = await apiRequest<PushVAPIDPublicKeyResponse>(
     '/api/v1/settings/push-subscriptions/vapid-public-key',
+    { fallbackMessage: 'fetch push vapid public key failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch push vapid public key failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as PushVAPIDPublicKeyResponse
   return body.public_key
 }
 
@@ -48,29 +42,26 @@ export async function fetchPushVAPIDPublicKey(): Promise<string> {
 export function usePushVAPIDPublicKey() {
   return useQuery({
     queryKey: pushSubscriptionKeys.vapidPublicKey(),
-    queryFn: fetchPushVAPIDPublicKey,
+    queryFn: ({ signal }) => fetchPushVAPIDPublicKey(signal),
     retry: false,
   })
 }
 
-export async function fetchPushSubscriptions(): Promise<PushSubscription[]> {
-  const res = await fetch('/api/v1/settings/push-subscriptions')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch push subscriptions failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as PushSubscription[] | null) ?? []
+export async function fetchPushSubscriptions(
+  signal?: AbortSignal,
+): Promise<PushSubscription[]> {
+  return (
+    (await apiRequest<PushSubscription[] | null>(
+      '/api/v1/settings/push-subscriptions',
+      { fallbackMessage: 'fetch push subscriptions failed', signal },
+    )) ?? []
+  )
 }
 
 export function pushSubscriptionListQueryOptions() {
   return queryOptions({
     queryKey: pushSubscriptionKeys.list(),
-    queryFn: fetchPushSubscriptions,
+    queryFn: ({ signal }) => fetchPushSubscriptions(signal),
   })
 }
 
@@ -85,21 +76,11 @@ export function usePushSubscriptions(enabled = true) {
 export async function createPushSubscription(
   req: CreatePushSubscriptionRequest,
 ): Promise<PushSubscription> {
-  const res = await fetch('/api/v1/settings/push-subscriptions', {
+  return apiRequest<PushSubscription>('/api/v1/settings/push-subscriptions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'register push subscription failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `register push subscription failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as PushSubscription
 }
 
 export function useCreatePushSubscription() {

@@ -44,6 +44,27 @@
   "noLimit": "制限なし",
   "usage": "{{limit}}中{{used}}",
   "changes": {
+    "lockdown": {
+      "apply": "適用",
+      "confirmTitle": "ルートを読み取り専用にしますか?",
+      "confirmBody": "ルートファイルシステムが読み取り専用になり、コンテナが再作成されます。",
+      "confirmTmpfs": "追加される tmpfs: {{paths}}",
+      "confirmVolumes": "マウントされないため書き込みは失敗します: {{paths}}",
+      "confirmAction": "適用して再作成",
+      "applying": "適用中",
+      "applied": "読み取り専用ルートを適用しました。",
+      "undo": "元に戻す",
+      "undone": "ロックダウンを元に戻しました。",
+      "cannotApply": "適用する前に、妨げになるパスを解消するか、完全な提案が出るまで待ってください。",
+      "title": "ロックダウンの提案",
+      "body": "ルートファイルシステムを読み取り専用にする場合に書き込み可能にしておく必要があるパスです。",
+      "none": "マウント済みパス以外への書き込みは見つかりませんでした。",
+      "tooYoung": "まだ提案できません。コンテナが {{minutes}} 分以上稼働する必要があります。",
+      "ageUnknown": "提案できません。コンテナの稼働時間が不明です。",
+      "tmpfs": "tmpfs",
+      "volumes": "ボリュームが必要",
+      "blocked": "読み取り専用ルートの妨げ"
+    },
     "title": "変更されたファイル",
     "description": "実行中のコンテナをイメージと比較します。パスのみで、内容は読みません。",
     "check": "変更されたファイルを確認",
@@ -127,5 +148,13 @@
     }
   },
   "logs": "ログ",
-  "logsFor": "{{container}} のログ"
+  "logsFor": "{{container}} のログ",
+  "restart": {
+    "action": "再起動",
+    "actionFor": "{{container}} を再起動",
+    "title": "このインスタンスを再起動しますか？",
+    "body": "{{container}} を停止して再び起動します。他のインスタンスは動き続けます。",
+    "pending": "再起動中",
+    "done": "{{container}} を再起動しました"
+  }
 }

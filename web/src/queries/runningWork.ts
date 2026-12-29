@@ -3,6 +3,7 @@
 
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { updatesKeys, type UpdatePreflight } from './updates'
 import { useApiMutation } from './useApiMutation'
 
@@ -42,15 +43,11 @@ export function isHeldByRunningWork(pre: UpdatePreflight | undefined): boolean {
 export function runningWorkQueryOptions() {
   return queryOptions({
     queryKey: [...updatesKeys.all, 'running-work'] as const,
-    queryFn: async (): Promise<RunningWork> => {
-      const res = await fetch('/api/v1/updates/running-work')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch running work: ${res.status}`),
-        )
-      }
-      return (await res.json()) as RunningWork
+    queryFn: async ({ signal }): Promise<RunningWork> => {
+      return apiRequest<RunningWork>('/api/v1/updates/running-work', {
+        fallbackMessage: 'fetch running work',
+        signal,
+      })
     },
     refetchInterval: RUNNING_WORK_POLL_MS,
     staleTime: 5_000,

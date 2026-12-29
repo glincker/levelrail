@@ -119,3 +119,13 @@ func TestImportPlatformTeamFlag(t *testing.T) {
 		}
 	}
 }
+
+func TestImportPlatformBackupTarget(t *testing.T) {
+	srv, _, got := newImportAPI(t, map[string]int{})
+	var out, errb bytes.Buffer
+	code := runImportPlatform("cli", []string{"coolify", "--url", "https://c.example.com", "--backup-target", "bkt_1", "--api-url", srv.URL},
+		strings.NewReader(""), &out, &errb, importEnv(map[string]string{envImportSourceToken: "tok-env", "APP_API_TOKEN": "cp-token"}))
+	if code != exitOK || got.BackupScheduleTargetID != "bkt_1" {
+		t.Fatalf("exit %d, request %+v: %s", code, got, errb.String())
+	}
+}

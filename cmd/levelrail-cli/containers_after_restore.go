@@ -64,10 +64,7 @@ type afterRestoreCmd struct {
 
 func (c afterRestoreCmd) flags(label string) (*flag.FlagSet, apiFlagPtrs) {
 	fs, token, apiURL, profile, jsonOut, output, query := apiFlagSet(c.prog, "containers after-restore "+label, "print the result as JSON to stdout and nothing else", c.stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(c.stderr, containersAfterRestoreUsage(c.prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, c.stderr, containersAfterRestoreUsage(c.prog)+"\nFlags:\n")
 	return fs, apiFlagPtrs{token, apiURL, profile, jsonOut, output, query}
 }
 

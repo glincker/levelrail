@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { LogPipeline, LogRule, PreviewResult } from '../types/logPipeline'
+import { readSignal } from '../lib/apiRequest'
 
 export const logPipelineKeys = {
   detail: (app: string) => ['log-pipeline', app] as const,
@@ -26,8 +27,8 @@ async function ensureOk(res: Response, fallback: string): Promise<void> {
 export function logPipelineQueryOptions(app: string) {
   return queryOptions({
     queryKey: logPipelineKeys.detail(app),
-    queryFn: async () => {
-      const res = await fetch(base(app))
+    queryFn: async ({ signal }) => {
+      const res = await fetch(base(app), { signal: readSignal(signal) })
       await ensureOk(res, `load pipeline failed: ${res.status}`)
       return (await res.json()) as LogPipeline
     },

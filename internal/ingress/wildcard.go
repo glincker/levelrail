@@ -46,18 +46,35 @@ func splitWildcardHosts(hosts []string) (wildcard, regular []string) {
 	return wildcard, regular
 }
 
-// exactHostsFirst moves routes matching any wildcard host behind the exact
-// ones, keeping relative order. Caddy runs routes in order, so without this
-// a "*.example.com" route could answer for an app that owns api.example.com.
+// exactHostsFirst moves wildcard hosts behind the exact ones, keeping relative
+// order. Caddy takes the first match, so a route holding both is split in two,
+// or its exact hosts would rank behind another route's "*.example.com".
 func exactHostsFirst(routes []Route) []Route {
 	exact := make([]Route, 0, len(routes))
 	var wild []Route
 	for _, r := range routes {
-		if routeHasWildcard(r) {
-			wild = append(wild, r)
-		} else {
+		if !routeHasWildcard(r) {
 			exact = append(exact, r)
+			continue
 		}
+		var exactMatch, wildMatch []Matcher
+		for _, m := range r.Match {
+			w, e := splitWildcardHosts(m.Host)
+			if len(e) > 0 {
+				em := m
+				em.Host = e
+				exactMatch = append(exactMatch, em)
+			}
+			if len(w) > 0 {
+				wm := m
+				wm.Host = w
+				wildMatch = append(wildMatch, wm)
+			}
+		}
+		if len(exactMatch) > 0 {
+			exact = append(exact, Route{Match: exactMatch, Handle: r.Handle})
+		}
+		wild = append(wild, Route{Match: wildMatch, Handle: r.Handle})
 	}
 	return append(exact, wild...)
 }

@@ -137,7 +137,7 @@ func runPluginsList(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list plugins: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, plugins, func() { printPlugins(stdout, plugins) })
+	return writeResult(stdout, stderr, of, plugins, func() { printPlugins(stdout, plugins) })
 }
 
 func printPlugins(out io.Writer, plugins []apiclient.Plugin) {
@@ -220,7 +220,7 @@ func runPluginsNamed(prog, verb string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plugins %s %q: %w", verb, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() { printPlugin(stdout, p) })
+	return writeResult(stdout, stderr, of, p, func() { printPlugin(stdout, p) })
 }
 
 func readTrimmed(path string) (string, error) {
@@ -252,7 +252,7 @@ func runPluginsApprove(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("approve plugin %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() { printPlugin(stdout, p) })
+	return writeResult(stdout, stderr, of, p, func() { printPlugin(stdout, p) })
 }
 
 func runPluginsTrust(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -296,7 +296,7 @@ func runPluginsTrustAdd(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("trust key: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, k, func() {
+	return writeResult(stdout, stderr, of, k, func() {
 		_, _ = fmt.Fprintf(stdout, "trusted %s (%s)\n", k.KeyID, k.Name)
 	})
 }
@@ -313,7 +313,7 @@ func runPluginsTrustList(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list trusted keys: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, keys, func() {
+	return writeResult(stdout, stderr, of, keys, func() {
 		if len(keys) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no trusted keys, so no third-party plugin can be installed")
 			return

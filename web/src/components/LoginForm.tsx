@@ -89,6 +89,7 @@ export function LoginForm({
   )
   const login = useLogin()
   const [mfaToken, setMfaToken] = useState<string | null>(null)
+  const [mfaSince, setMfaSince] = useState<string | undefined>()
   const [approval, setApproval] = useState<ApprovalRequiredResponse | null>(
     null,
   )
@@ -129,6 +130,7 @@ export function LoginForm({
         onSuccess: (result) => {
           if ('mfa_required' in result && result.mfa_required) {
             setMfaToken(result.mfa_token)
+            setMfaSince(result.mfa_enabled_at)
           } else if (isApprovalRequired(result)) {
             if (onApproval) {
               onApproval(result)
@@ -167,6 +169,8 @@ export function LoginForm({
     return (
       <TwoFactorVerifyForm
         mfaToken={mfaToken}
+        username={username}
+        enabledAt={mfaSince}
         onBack={() => {
           setMfaToken(null)
         }}

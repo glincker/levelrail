@@ -35,7 +35,7 @@ sudo sh install.sh
 
 ## Dokku and Levelrail, side by side
 
-Dokku has almost no idle footprint and is hard to beat for simplicity on one server. These are the design differences.
+These are the design differences.
 
 | | Dokku | Levelrail |
 | --- | --- | --- |

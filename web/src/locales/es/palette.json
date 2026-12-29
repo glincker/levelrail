@@ -71,7 +71,12 @@
     "alert-rule": "Reglas de alerta",
     "incident": "Incidentes",
     "token": "Tokens",
-    "approval": "Aprobaciones"
+    "approval": "Aprobaciones",
+    "bucket": "Buckets de almacenamiento",
+    "channel": "Canales de notificación",
+    "registry-login": "Accesos a registros",
+    "git-connection": "Conexiones Git",
+    "model": "Modelos"
   },
   "showAll": "Mostrar los {{count}}",
   "loading": "Buscando...",

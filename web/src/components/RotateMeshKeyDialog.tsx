@@ -69,7 +69,9 @@ export function RotateMeshKeyDialog({
       >
         <div className="grid gap-4">
           {rotate.isError ? (
-            <p className="text-sm text-destructive">{rotate.error.message}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {rotate.error.message}
+            </p>
           ) : null}
           <ModalFooter>
             <Button

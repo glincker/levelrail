@@ -18,7 +18,7 @@ func OrphansFix(d OrphansDeps) Fix {
 		ID: "docker.orphans.prune", CheckID: "docker_orphans", Subject: "docker", Kind: KindAuto,
 		Title: "Remove orphaned Docker data",
 		Why:   "Unreferenced containers, images, volumes, build cache and networks use disk and slow builds. Rollback targets and volumes in use are kept.",
-		Risk:  RiskSafe, Reversible: false, Needs: "root",
+		Risk:  RiskDeletes, Reversible: false, Needs: "root",
 		Detect: func(ctx context.Context) (Applicability, error) {
 			c, err := d.Check(ctx)
 			if err != nil {
@@ -32,15 +32,7 @@ func OrphansFix(d OrphansDeps) Fix {
 			if err != nil {
 				return Applicability{}, err
 			}
-			add := func(label string, b int64) {
-				if b > 0 {
-					a.Changes = append(a.Changes, Change{Label: label, Bytes: b})
-				}
-			}
-			add("Stopped containers not managed by an app", r.ContainersBytes)
-			add("Dangling images (rollback targets are kept)", r.ImagesBytes)
-			add("Anonymous volumes", r.VolumesBytes)
-			add("Build cache", r.BuildCacheBytes)
+			a.Changes = reclaimChanges(r)
 			if n := len(r.OrphanNetworks); n > 0 {
 				a.Changes = append(a.Changes, Change{Label: "Orphaned networks", Detail: fmt.Sprintf("%d network(s): %v", n, r.OrphanNetworks)})
 				a.Targets = len(a.Changes) - 1 + n

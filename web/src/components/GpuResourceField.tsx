@@ -32,7 +32,7 @@ export function GpuResourceField({
   const { t } = useTranslation('appPages')
   const nodes = useQuery({
     queryKey: ['gpu-nodes'],
-    queryFn: fetchGpuNodes,
+    queryFn: ({ signal }) => fetchGpuNodes(signal),
     staleTime: 30_000,
   })
   const node = nodes.data?.find((n) =>

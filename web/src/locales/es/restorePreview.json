@@ -22,6 +22,12 @@
     "label": "Hacer antes una copia de los datos actuales",
     "hint": "Si esa copia falla, no se restaura nada."
   },
+  "pauseApps": {
+    "label_one": "Pausar la {{count}} app que usa esta base de datos durante la restauración",
+    "label_many": "Pausar las {{count}} apps que usan esta base de datos durante la restauración",
+    "label_other": "Pausar las {{count}} apps que usan esta base de datos durante la restauración",
+    "hint": "{{apps}}. Las apps ya detenidas siguen detenidas. Las apps pausadas vuelven a iniciarse al terminar la restauración."
+  },
   "dialog": {
     "trigger": "Restaurar",
     "title": "¿Restaurar «{{target}}»?",

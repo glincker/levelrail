@@ -15,6 +15,7 @@ export { SUPPORTED_LANGUAGES }
 // New namespace: add here only. lazyBackend loads it on first useTranslation(ns) call.
 export const NAMESPACES = [
   'common',
+  'cleanUpDocker',
   'gitRepos',
   'gitWriteback',
   'deploys',
@@ -68,6 +69,7 @@ export const NAMESPACES = [
   'liftReach',
   'nodePatch',
   'nodeFailures',
+  'serverLoss',
   'access',
   'logPipeline',
   'logBudgets',
@@ -322,6 +324,7 @@ export const NAMESPACES = [
   'badRelease',
   'maintenance',
   'appBuildCache',
+  'cronImport',
   'appShares',
   'buildPerformance',
   'buildMemory',

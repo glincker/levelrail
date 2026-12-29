@@ -18,12 +18,13 @@ const (
 	// Off switch for the background refresh only; cached answers keep working.
 	envNoCompletionRefresh = "LEVELRAIL_NO_COMPLETION_REFRESH"
 
-	kindApps     = "apps"
-	kindProjects = "projects"
-	kindEnvs     = "environments"
-	kindNodes    = "nodes"
-	kindDomains  = "domains"
-	kindProfiles = "profiles"
+	kindApps      = "apps"
+	kindProjects  = "projects"
+	kindEnvs      = "environments"
+	kindNodes     = "nodes"
+	kindDomains   = "domains"
+	kindDatabases = "databases"
+	kindProfiles  = "profiles"
 	// kindEnum is followed by the flag whose fixed values are offered.
 	kindEnum = "enum:"
 )
@@ -59,6 +60,12 @@ var completeVerbKinds = buildVerbKinds(map[string][]string{
 	kindDomains: {
 		"domains check", "domains diagnose", "domains doctor", "domains summary", "domains activity",
 		"domains connectivity", "domains certificates", "domains cert", "domains rollback",
+	},
+	kindDatabases: {
+		"databases get", "databases delete", "databases status", "databases stop", "databases start", "databases sleep", "databases wake",
+		"databases logs", "databases metrics", "databases slow-queries", "databases growth", "databases resource-recommendation",
+		"databases query", "databases schema", "databases tunnel", "databases connection-string", "databases rotate-password",
+		"databases set-project", "databases clear-project", "databases set-node", "databases clear-node",
 	},
 	kindEnvs: {
 		"environments update", "environments delete", "environments set-default",
@@ -261,6 +268,14 @@ func fetchNames(prog, profile, kind string, lookupEnv func(string) (string, bool
 		}
 		for _, p := range ps {
 			names = append(names, p.Name)
+		}
+	case kindDatabases:
+		dbs, err := client.ListDatabases(ctx)
+		if err != nil {
+			return nil
+		}
+		for _, d := range dbs {
+			names = append(names, d.Name)
 		}
 	case kindNodes:
 		ns, err := client.ListNodes(ctx)

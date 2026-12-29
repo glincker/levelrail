@@ -5,12 +5,11 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -36,15 +35,9 @@ type networkResource struct {
 	// RolloutInProgress is true when HostPort and Running describe an older
 	// container still serving while the desired release is not live yet.
 	RolloutInProgress bool `json:"rollout_in_progress,omitempty"`
-	// FallbackURL is the zero-config sslip.io URL this app is reachable
-	// at when it has no operator-configured domain (svc.Domains empty)
-	// and this control plane's own APP_PUBLIC_HOST is a real, publicly
-	// routable IP: the same host internal/reconcile/ingress's own
-	// Reconcile pass routes it under, see ingress.FallbackDomain's own
-	// doc comment for exactly when this is empty instead. Omitted
-	// entirely (not just empty) when the app has a real domain or no
-	// fallback is available, so the frontend can render this field's
-	// mere presence as "show a copyable public URL."
+	// FallbackURL is the zero-config sslip.io URL the ingress routes this
+	// app under, alone or beside its own domains. Omitted when none is
+	// routed, so its mere presence means "show a copyable public URL."
 	FallbackURL string `json:"fallback_url,omitempty"`
 	// FallbackEnabled reports the platform-wide automatic hostname toggle,
 	// so the UI can offer to turn it back on when FallbackURL is absent.
@@ -76,10 +69,8 @@ func (rt *Router) handleGetAppNetwork(w http.ResponseWriter, r *http.Request) {
 	if ierr == nil {
 		resp.FallbackEnabled = !ing.FallbackDomainsDisabled
 	}
-	if len(svc.Domains) == 0 && resp.FallbackEnabled && ingress.ServesHTTP(*svc) {
-		if fallback, ok := rt.autoHost(r.Context(), svc.Name); ok {
-			resp.FallbackURL = rt.ingressHTTPSURL(ing, fallback)
-		}
+	if fallback, ok := rt.servedAutoHost(r.Context(), ing, *svc); ok {
+		resp.FallbackURL = rt.ingressHTTPSURL(ing, fallback)
 	}
 
 	if rt.execRuntime == nil {
@@ -133,7 +124,7 @@ func (rt *Router) handleGetAppNetwork(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, resp)
 }
 
-var extraReplicaName = regexp.MustCompile(`-r[0-9]+$`)
+var extraReplicaName = lazyre.New(`-r[0-9]+$`)
 
 // candidateUnconfirmed reports a desired container the controller has not
 // confirmed serving: its attempt is not yet marked serving, or Ready is False.

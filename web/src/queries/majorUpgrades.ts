@@ -3,6 +3,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface MajorUpgrade {
   id: string
@@ -45,12 +46,14 @@ async function send<T>(
   method: string,
   body: unknown,
   context: string,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -66,12 +69,13 @@ export function useMajorUpgradeCheck(name: string, version: string) {
   return useQuery({
     queryKey: [...majorUpgradeKeys.list(name), 'check', version] as const,
     enabled: version !== '',
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<MajorUpgradeCheck>(
         `${base(name)}/major-upgrade/check?version=${encodeURIComponent(version)}`,
         'GET',
         undefined,
         'check major upgrade',
+        signal,
       ),
   })
 }
@@ -85,12 +89,13 @@ export function formatRestorePointAge(seconds: number): string {
 export function useMajorUpgrades(name: string) {
   return useQuery({
     queryKey: majorUpgradeKeys.list(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<MajorUpgrade[]>(
         `${base(name)}/major-upgrades`,
         'GET',
         undefined,
         'list major upgrades',
+        signal,
       ),
     refetchInterval: (query) =>
       query.state.data?.some((u) => u.status === 'running') ? POLL_MS : false,

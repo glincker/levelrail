@@ -45,16 +45,21 @@ func (rt *Router) appK8sTargetOf(ctx context.Context, name string) (store.AppK8s
 }
 
 func (rt *Router) appK8sTargets(ctx context.Context) map[string]store.AppK8sTarget {
+	m, _ := rt.appK8sTargetsStrict(ctx)
+	return m
+}
+
+func (rt *Router) appK8sTargetsStrict(ctx context.Context) (map[string]store.AppK8sTarget, error) {
 	rows := rt.appK8sTargetRows()
 	if rows == nil {
-		return nil
+		return nil, nil
 	}
 	m, err := rows.ListAppK8sTargets(ctx)
 	if err != nil {
 		rt.logger.Warn("api: list app k8s targets failed", slog.String("error", err.Error()))
-		return nil
+		return nil, err
 	}
-	return m
+	return m, nil
 }
 
 func targetResource(m map[string]store.AppK8sTarget, name string) *appTarget {
@@ -180,7 +185,7 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 		return
 	}
 	req.ProjectID = defaultProjectFor(r, req.ProjectID)
-	if err := rt.validateProjectID(ctx, req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, AbilityWrite, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return

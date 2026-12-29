@@ -25,10 +25,7 @@ func runFunctionsDev(prog string, args []string, stdout, stderr io.Writer) int {
 	port := fs.Int("port", functions.DefaultPort, "port the handler serves on, also set as PORT")
 	envFile := fs.String("env-file", ".env.local", "file of KEY=VALUE lines passed to the handler, skipped when missing")
 	image := fs.String("image", "", "container image to run the handler in, default per runtime")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s functions dev <dir> [--port N] [--env-file FILE] [--image REF]\n\nRuns the handler in its runtime container (Docker Engine API) with PORT and the env file set.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s functions dev <dir> [--port N] [--env-file FILE] [--image REF]\n\nRuns the handler in its runtime container (Docker Engine API) with PORT and the env file set.\n\nFlags:\n", prog))
 	if err := fs.Parse(args); err != nil {
 		return exitUsage
 	}
@@ -38,20 +35,17 @@ func runFunctionsDev(prog string, args []string, stdout, stderr io.Writer) int {
 	}
 	abs, err := filepath.Abs(fs.Arg(0))
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: resolve %s: %v\n", prog, fs.Arg(0), err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("resolve %s: %v", fs.Arg(0), err))
 	}
 	spec, err := functions.DetectDevSpec(abs, *image)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	env := map[string]string{}
 	if data, readErr := os.ReadFile(*envFile); readErr == nil {
 		env = functions.ParseEnvFile(data)
 	} else if !errors.Is(readErr, os.ErrNotExist) {
-		_, _ = fmt.Fprintf(stderr, "%s: read %s: %v\n", prog, *envFile, readErr)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("read %s: %v", *envFile, readErr))
 	}
 	env["PORT"] = strconv.Itoa(*port)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

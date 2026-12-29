@@ -72,10 +72,7 @@ func printGitHubQuickStatus(out io.Writer, s apiclient.GitHubConnectStatus) {
 func runGitHubAppQuickStart(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "github-app quick start", "print the code (or with --wait the result) as JSON to stdout", stderr)
 	wait := fs.Bool("wait", false, "wait until the code is entered on GitHub")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s github-app quick start [--wait] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s github-app quick start [--wait] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -87,7 +84,7 @@ func runGitHubAppQuickStart(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start github sign in: %w", err))
 	}
 	if !*wait {
-		return writeScheduledTaskResult(stdout, stderr, of, start, func() {
+		return writeResult(stdout, stderr, of, start, func() {
 			_, _ = fmt.Fprintf(stdout, "open %s and enter %s\nthen run: %s github-app quick poll %s\n", start.VerificationURI, start.UserCode, prog, start.FlowID)
 		})
 	}
@@ -104,7 +101,7 @@ func runGitHubAppQuickStart(prog string, args []string, stdout, stderr io.Writer
 			interval = res.Interval
 			continue
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { printGitHubQuickPoll(stdout, res) })
+		return writeResult(stdout, stderr, of, res, func() { printGitHubQuickPoll(stdout, res) })
 	}
 }
 

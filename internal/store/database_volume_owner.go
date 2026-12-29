@@ -19,7 +19,7 @@ type DatabaseVolumeOwner struct {
 // GetDatabaseVolumeOwner returns the recorded owner, or nil when none was recorded.
 func (db *DB) GetDatabaseVolumeOwner(ctx context.Context, name string) (*DatabaseVolumeOwner, error) {
 	o := DatabaseVolumeOwner{Name: name}
-	err := db.QueryRowContext(ctx, `SELECT team_id, project_id FROM database_volume_owners WHERE name = ?`, name).Scan(&o.TeamID, &o.ProjectID)
+	err := db.reader().QueryRowContext(ctx, `SELECT team_id, project_id FROM database_volume_owners WHERE name = ?`, name).Scan(&o.TeamID, &o.ProjectID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

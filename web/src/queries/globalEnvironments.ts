@@ -7,10 +7,11 @@ import {
 import type { EnvironmentKind, GlobalEnvironment } from '../types/environment'
 import type { DeployApprovalResource } from '../types/deployApproval'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { appKeys } from './apps'
-import { databaseKeys } from './databases'
+import { appKeys, invalidateOneApp } from './apps'
+import { databaseKeys, invalidateOneDatabase } from './databases'
 import { deployApprovalKeys } from './deployApprovals'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export const globalEnvironmentKeys = {
   all: ['global-environments'] as const,
@@ -42,10 +43,10 @@ function json(method: string, body: unknown): RequestInit {
 export function globalEnvironmentsQueryOptions() {
   return queryOptions({
     queryKey: globalEnvironmentKeys.all,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<GlobalEnvironment[]>(
         '/api/v1/environments',
-        undefined,
+        { signal: readSignal(signal) },
         'list environments',
       ),
   })
@@ -133,10 +134,11 @@ export function useMoveEnvironment(kind: MoveTarget) {
         json('PUT', { environment_id: environmentId, confirm }),
         'move environment',
       ),
-    onSuccess: () =>
+    onSuccess: (_data, { name }) =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: appKeys.all }),
-        queryClient.invalidateQueries({ queryKey: databaseKeys.all }),
+        kind === 'apps'
+          ? invalidateOneApp(queryClient, name)
+          : invalidateOneDatabase(queryClient, name),
         queryClient.invalidateQueries({ queryKey: deployApprovalKeys.all }),
         queryClient.invalidateQueries({ queryKey: globalEnvironmentKeys.all }),
       ]),

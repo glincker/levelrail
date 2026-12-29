@@ -2,10 +2,10 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -183,9 +183,8 @@ func (rt *Router) handlePromoteIncident(w http.ResponseWriter, r *http.Request) 
 	if !rt.incidentsReady(w) {
 		return
 	}
-	var req promoteIncidentRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[promoteIncidentRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	req.Title = strings.TrimSpace(req.Title)
@@ -321,14 +320,13 @@ func (rt *Router) handleAddIncidentNote(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	var req incidentNoteRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, int64(rt.incidentBodyMax)+4096)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[incidentNoteRequest](w, r, int64(rt.incidentBodyMax)+4096)
+	if !ok {
 		return
 	}
 	req.Body = strings.TrimSpace(req.Body)
 	if req.Body == "" || len(req.Body) > rt.incidentBodyMax {
-		writeError(w, http.StatusBadRequest, "body is required and must fit APP_INCIDENT_UPDATE_BODY_MAX")
+		writeError(w, http.StatusBadRequest, "body is required and must be at most "+strconv.Itoa(rt.incidentBodyMax)+" bytes")
 		return
 	}
 	id, err := store.NewStatusID("su_")

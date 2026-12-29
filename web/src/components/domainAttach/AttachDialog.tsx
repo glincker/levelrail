@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
+import { LoadError } from '@/components/LoadError'
 import { useCloudflareTunnelStatus } from '../../queries/cloudflareTunnel'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,6 +22,7 @@ import {
   type AttachTarget,
 } from '../../queries/domainAttach'
 import { RecordList, StepsStrip } from './PlanParts'
+import { SmartHostname } from './SmartHostname'
 import { proxyCertTrusted } from '../../lib/dnsPill'
 import { findProxyDomain } from '../../lib/proxyIntegration'
 import { useStoredCertTrusted } from '../../queries/certificates'
@@ -175,6 +177,11 @@ export function AttachDialog({
               autoComplete="off"
               onChange={(e) => edit(setHostname)(e.target.value)}
             />
+            <SmartHostname
+              label={app}
+              value={hostname}
+              onPick={edit(setHostname)}
+            />
           </div>
           <div className="grid gap-1">
             <Label htmlFor="da-app">{t('app')}</Label>
@@ -263,6 +270,13 @@ export function AttachDialog({
             </Label>
           </div>
         </div>
+        {apps.isError && !applied ? (
+          <LoadError
+            title={t('app')}
+            error={apps.error}
+            onRetry={() => void apps.refetch()}
+          />
+        ) : null}
         {noGrant ? (
           <p role="alert" className="text-sm text-muted-foreground">
             {t('noGrant')}

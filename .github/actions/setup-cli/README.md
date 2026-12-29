@@ -5,7 +5,7 @@ Installs `levelrail-cli` on a Linux or macOS runner and adds it to `PATH`. The r
 ```yaml
 - uses: glincker/levelrail/.github/actions/setup-cli@main
   with:
-    version: v0.2.0-beta.15   # optional, defaults to the newest release
+    version: v2.1.3   # optional, defaults to the newest release
 - run: levelrail-cli apps status my-app
   env:
     APP_API_URL: ${{ secrets.LEVELRAIL_API_URL }}

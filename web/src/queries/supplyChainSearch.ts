@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface SupplyChainSearchMatch {
   app: string
@@ -44,17 +44,13 @@ export function supplyChainSearchQueryOptions(
   return queryOptions({
     queryKey: ['supply-chain', 'search', term] as const,
     enabled: term !== null,
-    queryFn: async (): Promise<SupplyChainSearchResult> => {
+    queryFn: async ({ signal }): Promise<SupplyChainSearchResult> => {
       const params = new URLSearchParams({ q: term?.q ?? '' })
       if (term?.version) params.set('version', term.version)
-      const res = await fetch(`/api/v1/supply-chain/search?${params}`)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `package search failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as SupplyChainSearchResult
+      return apiRequest<SupplyChainSearchResult>(
+        `/api/v1/supply-chain/search?${params}`,
+        { fallbackMessage: 'package search failed', signal },
+      )
     },
   })
 }

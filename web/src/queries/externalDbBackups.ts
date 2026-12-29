@@ -30,11 +30,17 @@ export interface ExternalBackups {
 const base = (name: string) =>
   `/api/v1/external-databases/${encodeURIComponent(name)}`
 
-function send<T>(method: string, path: string, body?: unknown): Promise<T> {
+function send<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   return apiRequest<T>(path, {
     method,
     body,
     fallbackMessage: 'external database backup request failed',
+    signal,
   })
 }
 
@@ -43,7 +49,8 @@ const key = (name: string) => ['external-db-backups', name] as const
 export function useExternalBackups(name: string) {
   return useQuery({
     queryKey: key(name),
-    queryFn: () => send<ExternalBackups>('GET', `${base(name)}/backups`),
+    queryFn: ({ signal }) =>
+      send<ExternalBackups>('GET', `${base(name)}/backups`, undefined, signal),
     retry: false,
     // Poll only while a run or a restore test is in flight.
     refetchInterval: (q) =>

@@ -21,6 +21,7 @@ import type {
   UpdateAssetBucketInput,
 } from '../types/assets'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export const assetKeys = {
   all: ['assets'] as const,
@@ -60,14 +61,24 @@ function json(method: string, body: unknown): RequestInit {
 export function assetBucketsQueryOptions() {
   return queryOptions({
     queryKey: assetKeys.buckets(),
-    queryFn: () => request<AssetBucket[]>(root, undefined, 'list buckets'),
+    queryFn: ({ signal }) =>
+      request<AssetBucket[]>(
+        root,
+        { signal: readSignal(signal) },
+        'list buckets',
+      ),
   })
 }
 
 export function assetBucketQueryOptions(id: string) {
   return queryOptions({
     queryKey: assetKeys.bucket(id),
-    queryFn: () => request<AssetBucket>(base(id), undefined, 'load bucket'),
+    queryFn: ({ signal }) =>
+      request<AssetBucket>(
+        base(id),
+        { signal: readSignal(signal) },
+        'load bucket',
+      ),
   })
 }
 
@@ -78,13 +89,13 @@ export function assetListQueryOptions(id: string, prefix: string) {
   return infiniteQueryOptions({
     queryKey: [...assetKeys.list(id), prefix] as const,
     initialPageParam: '',
-    queryFn: ({ pageParam }) => {
+    queryFn: ({ signal, pageParam }) => {
       const params = new URLSearchParams({ limit: String(LIST_PAGE_SIZE) })
       if (prefix) params.set('prefix', prefix)
       if (pageParam) params.set('cursor', pageParam)
       return request<AssetList>(
         `${base(id)}/assets?${params.toString()}`,
-        undefined,
+        { signal: readSignal(signal) },
         'list',
       )
     },
@@ -95,10 +106,10 @@ export function assetListQueryOptions(id: string, prefix: string) {
 export function assetUsageQueryOptions(id: string, egressGb: number) {
   return queryOptions({
     queryKey: assetKeys.usage(id, egressGb),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<AssetUsage>(
         `${base(id)}/usage?egress_gb=${String(egressGb)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'load usage',
       ),
   })
@@ -123,10 +134,14 @@ export function useAssetUsage(id: string, egressGb: number) {
   })
 }
 
-export function fetchAssetUrls(id: string, key: string): Promise<AssetUrls> {
+export function fetchAssetUrls(
+  id: string,
+  key: string,
+  signal?: AbortSignal,
+): Promise<AssetUrls> {
   return request<AssetUrls>(
     `${base(id)}/urls?key=${encodeURIComponent(key)}`,
-    undefined,
+    { signal: readSignal(signal) },
     'load urls',
   )
 }
@@ -136,7 +151,7 @@ const URLS_STALE_MS = 5 * 60 * 1000
 export function assetUrlsQueryOptions(id: string, key: string) {
   return queryOptions({
     queryKey: [...assetKeys.all, 'urls', id, key] as const,
-    queryFn: () => fetchAssetUrls(id, key),
+    queryFn: ({ signal }) => fetchAssetUrls(id, key, signal),
     staleTime: URLS_STALE_MS,
   })
 }

@@ -140,5 +140,14 @@
       "cacheHit": "succès du cache sous {{value}}%",
       "longQueries": "{{value}} requêtes longues ou plus"
     }
+  },
+  "growth": {
+    "title": "Croissance des tables et des index",
+    "range": "Période de l'historique de croissance",
+    "days": "{{count}} j",
+    "chart": "Taille des tables et des index",
+    "tables": "Tables",
+    "indexes": "Index",
+    "empty": "Pas encore d'historique de taille. Les tailles sont relevées toutes les {{minutes}} minutes."
   }
 }

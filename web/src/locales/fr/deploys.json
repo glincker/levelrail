@@ -1274,7 +1274,19 @@
     "hostHeader": "En-tête Host",
     "interval": "Intervalle (secondes)",
     "timeout": "Délai (secondes)",
-    "failures": "Seuil d’échec"
+    "failures": "Seuil d’échec",
+    "headers": "En-têtes de la requête",
+    "headersHelp": "Envoyés avec la vérification, par exemple X-Forwarded-Proto: https. Enregistrés en clair, donc aucun identifiant.",
+    "headerName": "Nom de l'en-tête",
+    "headerValue": "Valeur de l'en-tête",
+    "addHeader": "Ajouter un en-tête",
+    "removeHeader": "Supprimer l'en-tête {{n}}",
+    "headerError": {
+      "name": "Utilisez des lettres, des chiffres et des tirets dans le nom.",
+      "refused": "Cet en-tête n'est pas autorisé : les identifiants seraient enregistrés en clair, et Host a son propre champ.",
+      "duplicate": "Cet en-tête est déjà dans la liste.",
+      "value": "La valeur ne peut pas contenir de sauts de ligne ni de caractères de contrôle."
+    }
   },
   "probeDetect": {
     "run": "Détection auto",
@@ -1301,5 +1313,13 @@
     "changed": "Versions modifiées",
     "removed": "Supprimés",
     "truncated": "La liste a été coupée à la limite du serveur."
+  },
+  "note": {
+    "add": "Ajouter une note",
+    "edit": "Modifier la note",
+    "label": "Note du déploiement",
+    "placeholder": "Ajoutez une courte note, p. ex. ne pas revenir à cette version",
+    "save": "Enregistrer la note",
+    "failed": "Impossible d’enregistrer la note."
   }
 }

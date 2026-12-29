@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type {
   BranchDeploys,
   BranchDeploySettingsUpdate,
@@ -33,16 +34,18 @@ export async function branchDeployFailure(
 
 export async function fetchBranchDeploys(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<BranchDeploys> {
-  const res = await fetch(branchDeploysUrl(appName))
-  if (!res.ok) throw await branchDeployFailure(res, 'fetch branch deploys')
-  return (await res.json()) as BranchDeploys
+  return apiRequest<BranchDeploys>(branchDeploysUrl(appName), {
+    fallbackMessage: 'fetch branch deploys failed',
+    signal,
+  })
 }
 
 export function branchDeploysQueryOptions(appName: string) {
   return queryOptions({
     queryKey: branchDeployKeys.detail(appName),
-    queryFn: () => fetchBranchDeploys(appName),
+    queryFn: ({ signal }) => fetchBranchDeploys(appName, signal),
     refetchInterval: (query) =>
       query.state.data?.deploys.some((d) => d.status === 'deploying')
         ? DEPLOYING_POLL_INTERVAL_MS
@@ -58,15 +61,11 @@ export function useSetBranchDeploySettings(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<BranchDeploys, ApiError, BranchDeploySettingsUpdate>({
     mutationFn: async (update) => {
-      const res = await fetch(branchDeploysUrl(appName), {
+      return apiRequest<BranchDeploys>(branchDeploysUrl(appName), {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(update),
+        body: update,
+        fallbackMessage: 'save branch deploy settings failed',
       })
-      if (!res.ok) {
-        throw await branchDeployFailure(res, 'save branch deploy settings')
-      }
-      return (await res.json()) as BranchDeploys
     },
     onSuccess: (data) => {
       queryClient.setQueryData(branchDeployKeys.detail(appName), data)

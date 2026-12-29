@@ -79,5 +79,11 @@
     "apply": "tailnet アドレスを使う",
     "saving": "保存中",
     "back": "公開アクセスに戻る"
+  },
+  "smart": {
+    "suggested": "おすすめ",
+    "zone": "ゾーン",
+    "use": "{{host}} を使う",
+    "available": "利用可能"
   }
 }

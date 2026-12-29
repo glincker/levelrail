@@ -36,7 +36,7 @@ func runRepoFix(ctx context.Context, prog string, client *apiclient.Client, name
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("open pull request for %q: %w", name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, pr, func() {
+		return writeResult(stdout, stderr, of, pr, func() {
 			_, _ = fmt.Fprintf(stdout, "%s #%d opened: %s\n", repoFixRequestName(pr.Provider), pr.PullRequest.Number, pr.PullRequest.URL)
 			if pr.SwitchBuildType != "" {
 				_, _ = fmt.Fprintf(stdout, "after merging, set the build method to %s\n", pr.SwitchBuildType)
@@ -47,7 +47,7 @@ func runRepoFix(ctx context.Context, prog string, client *apiclient.Client, name
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("repository fix for %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		if len(p.Fixes) == 0 {
 			why := repoFixReasons[p.Reason]
 			if why == "" {

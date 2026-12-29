@@ -19,6 +19,7 @@ const KNOWN_CODES = [
   'sso_not_provisioned',
   'sso_no_role',
   'sso_no_email',
+  'sso_email_in_use',
   'account_disabled',
 ] as const
 

@@ -405,3 +405,56 @@ func TestTimelineActorFromAudit(t *testing.T) {
 		t.Fatalf("git push should not borrow an audit actor, got %q", actor)
 	}
 }
+
+func TestDeployTimeline_StreamEndsWhenItsAppIsDenied(t *testing.T) {
+	setTimelineEnv(t)
+	shortenStreamRecheck(t)
+	h := newTimelineHarness(t)
+	ctx := context.Background()
+	if err := h.db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "img:1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: "dep_open", ServiceName: "web", Image: "img:1", Source: store.DeployAttemptSourceManual, Status: store.DeployAttemptStatusRunning, StartedAt: time.Now().UTC()}); err != nil {
+		t.Fatal(err)
+	}
+	u := storeUserWithAbilitiesForTest(t, h.db, "ops@example.com", []string{AbilityRoot})
+	ended := openTestStream(t, h.rt, "/api/v1/deployments/dep_open/timeline/stream", http.Header{"Cookie": {sessionCookieForTest(t, h.rt, u.ID).String()}})
+	stillOpen(t, ended, "deploy timeline")
+	attachTestPolicy(t, h.db, "deny-web", "Deny", "*", "app:web", store.PrincipalTypeUser, u.ID)
+	waitClosed(t, ended, "deploy timeline")
+}
+
+// endingAttempts ends the request while the stream loads its deploy.
+type endingAttempts struct {
+	*store.DB
+	reads int
+	end   context.CancelFunc
+}
+
+func (s *endingAttempts) GetDeployAttempt(ctx context.Context, id string) (*store.DeployAttempt, error) {
+	a, err := s.DB.GetDeployAttempt(ctx, id)
+	if s.reads++; s.reads == 2 {
+		s.end()
+	}
+	return a, err
+}
+
+func TestDeployTimeline_EndedStreamFreezesNothing(t *testing.T) {
+	setTimelineEnv(t)
+	h := newTimelineHarness(t)
+	h.seedStory(t, "dep_cut", time.Now().UTC().Add(-time.Hour))
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	attempts := &endingAttempts{DB: h.db, end: cancel}
+	h.rt.deployAttempts = attempts
+	rec := serve(h.rt, authedRequest(t, h.cookie, http.MethodGet, "/api/v1/deployments/dep_cut/timeline/stream", "").WithContext(ctx))
+	if attempts.reads < 2 {
+		t.Fatalf("the stream never loaded its deploy: %d %s", rec.Code, rec.Body.String())
+	}
+	if strings.Contains(rec.Body.String(), "data: ") {
+		t.Fatalf("sent a partial timeline: %s", rec.Body.String())
+	}
+	if _, err := h.db.GetDeployTimeline(context.Background(), "dep_cut"); err == nil {
+		t.Fatal("a partial timeline was frozen")
+	}
+}

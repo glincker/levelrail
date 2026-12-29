@@ -9,6 +9,7 @@ import type {
 } from '../types/storageBuckets'
 import { bucketKeys } from './storageBuckets'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const SETTINGS_URL = '/api/v1/settings/object-storage'
 
@@ -30,7 +31,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export function useObjectStorageSettings() {
   return useQuery({
     queryKey: objectStorageKeys.settings,
-    queryFn: () => request<ObjectStorageSettings>(SETTINGS_URL),
+    queryFn: ({ signal }) =>
+      request<ObjectStorageSettings>(SETTINGS_URL, {
+        signal: readSignal(signal),
+      }),
     retry: false,
     refetchInterval: (query) =>
       query.state.data?.enabled && query.state.data.status !== 'running'

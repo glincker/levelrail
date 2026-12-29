@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -36,9 +36,9 @@ func unknownNodeProviderMessage() string {
 // convention: lowercase alphanumeric and hyphens, since this name also
 // becomes the provider's own server hostname and the enrolling agent's
 // APP_NODE_NAME.
-var nodeProvisionNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+var nodeProvisionNameRe = lazyre.New(`^[a-z][a-z0-9-]*$`)
 
-var controlPlaneAddrRe = regexp.MustCompile(`^[A-Za-z0-9.\-]+:[0-9]{1,5}$|^\[[0-9A-Fa-f:]+\]:[0-9]{1,5}$`)
+var controlPlaneAddrRe = lazyre.New(`^[A-Za-z0-9.\-]+:[0-9]{1,5}$|^\[[0-9A-Fa-f:]+\]:[0-9]{1,5}$`)
 
 // nodeProvisionCatalogTTL bounds how long a provider's region/size list
 // is cached before the next request re-fetches it live: a technical

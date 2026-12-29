@@ -155,10 +155,11 @@ function request(
   method: string,
   suffix: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<AppSleep> {
   return apiRequest<AppSleep>(
     `/api/v1/apps/${encodeURIComponent(appName)}/sleep${suffix}`,
-    { method, body, fallbackMessage: 'sleep request failed' },
+    { method, body, fallbackMessage: 'sleep request failed', signal },
   )
 }
 
@@ -195,7 +196,7 @@ async function send(
 export function appSleepQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appSleepKeys.detail(appName),
-    queryFn: () => request(appName, 'GET', ''),
+    queryFn: ({ signal }) => request(appName, 'GET', '', undefined, signal),
   })
 }
 
@@ -205,7 +206,8 @@ const SUGGESTION_STALE_MS = 5 * 60_000
 export function useSleepSuggestion(appName: string): SleepSuggestion | null {
   const { data } = useQuery({
     queryKey: [...appSleepKeys.detail(appName), 'suggestion'],
-    queryFn: () => request(appName, 'GET', '?include=suggestion'),
+    queryFn: ({ signal }) =>
+      request(appName, 'GET', '?include=suggestion', undefined, signal),
     staleTime: SUGGESTION_STALE_MS,
     retry: false,
   })

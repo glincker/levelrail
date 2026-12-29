@@ -8,6 +8,7 @@ import (
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/humanfmt"
 )
 
 // runModelsPreflight implements "models preflight": POST /api/v1/models/preflight.
@@ -43,18 +44,7 @@ func runModelsPreflight(prog string, args []string, stdout, stderr io.Writer, lo
 	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printModelPreflightHuman(stdout, res) })
 }
 
-func humanBytes(b int64) string {
-	const unit = 1024
-	if b < unit {
-		return fmt.Sprintf("%d B", b)
-	}
-	div, exp := int64(unit), 0
-	for n := b / unit; n >= unit; n /= unit {
-		div *= unit
-		exp++
-	}
-	return fmt.Sprintf("%.1f %ciB", float64(b)/float64(div), "KMGTPE"[exp])
-}
+func humanBytes(b int64) string { return humanfmt.Bytes(b) }
 
 func optBytes(b *int64) string {
 	if b == nil {

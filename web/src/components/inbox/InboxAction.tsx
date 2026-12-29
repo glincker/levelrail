@@ -1,4 +1,5 @@
 import { ApprovalRemoves } from '../apps/ApprovalRemoves'
+import { HeldStateNote } from '../deploy/HeldStateNote'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -50,8 +51,13 @@ function ApprovalAction({ id, onDone }: { id: string; onDone: () => void }) {
   const approve = useApproveDeployApproval()
   const reject = useRejectDeployApproval()
   const busy = approve.isPending || reject.isPending
-  const gate = useStepUpGate(() => {
-    toast.add({ title: t('page.actionError'), type: 'error' })
+  const gate = useStepUpGate((err) => {
+    toast.add({
+      title: t('page.actionError'),
+      // The server says why, such as what moved on a stale hold.
+      description: err instanceof Error ? err.message : undefined,
+      type: 'error',
+    })
   })
   // The server asks for a fresh step-up scoped to the approval's app.
   const decide = (run: () => Promise<unknown>) => {
@@ -65,11 +71,12 @@ function ApprovalAction({ id, onDone }: { id: string; onDone: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <ApprovalRemoves approval={approval.data} named />
+      {approval.data ? <HeldStateNote approval={approval.data} /> : null}
       <Button
         size="sm"
         disabled={busy || !approval.data}
         onClick={() => {
-          decide(() => approve.mutateAsync(id))
+          decide(() => approve.mutateAsync(approval.data ?? { id }))
         }}
       >
         {t('page.approve')}

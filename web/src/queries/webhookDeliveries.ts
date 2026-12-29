@@ -15,7 +15,8 @@ import type {
   WebhookDelivery,
 } from '../types/webhookDelivery'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const webhookDeliveryKeys = {
   list: (appName: string) =>
@@ -29,21 +30,13 @@ export const DELIVERY_MAX = 200
 export async function fetchWebhookDeliveries(
   appName: string,
   limit: number = DELIVERY_PAGE,
+  signal?: AbortSignal,
 ): Promise<WebhookDelivery[]> {
   const query = limit === DELIVERY_PAGE ? '' : `?limit=${limit}`
-  const res = await fetch(
+  const body = await apiRequest<WebhookDelivery[] | null>(
     `/api/v1/apps/${encodeURIComponent(appName)}/webhook-deliveries${query}`,
+    { fallbackMessage: 'fetch webhook deliveries failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch webhook deliveries failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as WebhookDelivery[] | null
   return body ?? []
 }
 
@@ -54,7 +47,7 @@ export function useWebhookDeliveries(
   const base = webhookDeliveryKeys.list(appName)
   return useQuery({
     queryKey: limit === DELIVERY_PAGE ? base : [...base, limit],
-    queryFn: () => fetchWebhookDeliveries(appName, limit),
+    queryFn: ({ signal }) => fetchWebhookDeliveries(appName, limit, signal),
     placeholderData: keepPreviousData,
   })
 }
@@ -63,20 +56,10 @@ export async function replayWebhookDelivery(
   appName: string,
   deliveryId: string,
 ): Promise<ReplayWebhookDeliveryResult> {
-  const res = await fetch(
+  return apiRequest<ReplayWebhookDeliveryResult>(
     `/api/v1/apps/${encodeURIComponent(appName)}/webhook-deliveries/${encodeURIComponent(deliveryId)}/replay`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'replay webhook delivery failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `replay webhook delivery failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ReplayWebhookDeliveryResult
 }
 
 export function useReplayWebhookDelivery(appName: string) {

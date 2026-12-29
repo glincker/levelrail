@@ -82,7 +82,7 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
 
   const onSubmit = handleSubmit((values) => {
     updateApp.mutate(
-      { ...app, strategy: values.strategy, replicas: values.replicas },
+      { name: app.name, strategy: values.strategy, replicas: values.replicas },
       {
         onSuccess: () => {
           reset(values)

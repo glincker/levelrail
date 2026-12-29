@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type EngineState =
   | 'builtin'
@@ -31,24 +31,19 @@ export interface CoreStatus {
 
 const CORE_STATUS_POLL_MS = 30_000
 
-export async function fetchCoreStatus(): Promise<CoreStatus> {
-  const res = await fetch('/api/v1/system/core')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch decision engine status failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as CoreStatus
+export async function fetchCoreStatus(
+  signal?: AbortSignal,
+): Promise<CoreStatus> {
+  return apiRequest<CoreStatus>('/api/v1/system/core', {
+    fallbackMessage: 'fetch decision engine status failed',
+    signal,
+  })
 }
 
 export function coreStatusQueryOptions() {
   return queryOptions({
     queryKey: ['core-status'] as const,
-    queryFn: fetchCoreStatus,
+    queryFn: ({ signal }) => fetchCoreStatus(signal),
     staleTime: 15_000,
   })
 }

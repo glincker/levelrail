@@ -18,10 +18,7 @@ func runTemplatesReconfigure(prog string, args []string, stdout, stderr io.Write
 	fs.Var(&envs, "env", "KEY=VALUE setting to change, repeatable")
 	fs.Var(&domains, "domain", "SERVICE=HOST domain to change, empty HOST removes it, repeatable")
 	fs.BoolVar(&dryRun, "dry-run", false, "print the diff and change nothing")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates reconfigure <app> [--env K=V] [--domain SVC=HOST] [--dry-run]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates reconfigure <app> [--env K=V] [--domain SVC=HOST] [--dry-run]\n\nFlags:\n", prog))
 	// The app name comes first, so flags after it are still parsed.
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		if fs.Parse(args) == nil {

@@ -243,7 +243,7 @@ func (db *DB) SetUserRole(ctx context.Context, userID, roleID string) error {
 
 // ListUserEnvironmentGrants returns the environment IDs granted to a user.
 func (db *DB) ListUserEnvironmentGrants(ctx context.Context, userID string) ([]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT environment_id FROM user_environment_grants WHERE user_id = ? ORDER BY environment_id`, userID)
+	rows, err := db.reader().QueryContext(ctx, `SELECT environment_id FROM user_environment_grants WHERE user_id = ? ORDER BY environment_id`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list grants: %w", err)
 	}
@@ -288,7 +288,7 @@ type Visibility struct {
 // A user with no role, or a role that sees everything, is unrestricted.
 func (db *DB) UserVisibility(ctx context.Context, userID string) (Visibility, error) {
 	var vis sql.NullString
-	err := db.QueryRowContext(ctx, `SELECT r.visibility FROM users u LEFT JOIN roles r ON r.id = u.role_id WHERE u.id = ?`, userID).Scan(&vis)
+	err := db.reader().QueryRowContext(ctx, `SELECT r.visibility FROM users u LEFT JOIN roles r ON r.id = u.role_id WHERE u.id = ?`, userID).Scan(&vis)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Visibility{}, ErrUserNotFound
 	}

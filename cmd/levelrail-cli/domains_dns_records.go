@@ -88,10 +88,7 @@ func domainsDNSResolveArgs(
 
 func runDomainsDNSList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains dns list", domainsDNSJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains dns list <app> <domain> [flags]\n\nLists every record in the domain's best-effort zone.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains dns list <app> <domain> [flags]\n\nLists every record in the domain's best-effort zone.\n\nFlags:\n", prog))
 
 	client, appName, domain, jsonOut, of, exitCode, ok := domainsDNSResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains dns list", stderr, lookupEnv)
 	if !ok {
@@ -103,7 +100,7 @@ func runDomainsDNSList(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list dns records for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printDNSRecordsHuman(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printDNSRecordsHuman(stdout, result) })
 }
 
 // dnsRecordFlags registers the --type/--name/--value/--ttl flags shared
@@ -120,18 +117,14 @@ func dnsRecordFlags(fs *flag.FlagSet) (typ, name, value *string, ttl *int) {
 func runDomainsDNSAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains dns add", domainsDNSJSONUsage, stderr)
 	typeFlag, nameFlag, valueFlag, ttlFlag := dnsRecordFlags(fs)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains dns add <app> <domain> --type T --name N --value V [flags]\n\nAppends a new record to the domain's zone, leaving any existing record with the same name and type untouched.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains dns add <app> <domain> --type T --name N --value V [flags]\n\nAppends a new record to the domain's zone, leaving any existing record with the same name and type untouched.\n\nFlags:\n", prog))
 
 	client, appName, domain, jsonOut, of, exitCode, ok := domainsDNSResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains dns add", stderr, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 	if *typeFlag == "" || *valueFlag == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: domains dns add: --type and --value are required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "domains dns add: --type and --value are required")
 	}
 
 	result, err := client.CreateDNSRecord(context.Background(), appName, domain, apiclient.DNSRecordResource{
@@ -141,25 +134,21 @@ func runDomainsDNSAdd(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("add dns record to domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printDNSRecordsHuman(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printDNSRecordsHuman(stdout, result) })
 }
 
 func runDomainsDNSRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains dns remove", domainsDNSJSONUsage, stderr)
 	typeFlag, nameFlag, valueFlag, ttlFlag := dnsRecordFlags(fs)
 	yes := fs.Bool("yes", false, "delete without asking for confirmation")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains dns remove <app> <domain> --type T --name N --value V [flags]\n\nDeletes one exact record: --type, --name, and --value must all match an existing record. Idempotent.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains dns remove <app> <domain> --type T --name N --value V [flags]\n\nDeletes one exact record: --type, --name, and --value must all match an existing record. Idempotent.\n\nFlags:\n", prog))
 
 	client, appName, domain, jsonOut, of, exitCode, ok := domainsDNSResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains dns remove", stderr, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 	if *typeFlag == "" || *valueFlag == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: domains dns remove: --type and --value are required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "domains dns remove: --type and --value are required")
 	}
 
 	question := fmt.Sprintf("Delete %s record %q with value %q from %s", *typeFlag, *nameFlag, *valueFlag, domain)
@@ -174,7 +163,7 @@ func runDomainsDNSRemove(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove dns record from domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printDNSRecordsHuman(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printDNSRecordsHuman(stdout, result) })
 }
 
 func printDNSRecordsHuman(out io.Writer, r apiclient.DNSRecordsResponse) {

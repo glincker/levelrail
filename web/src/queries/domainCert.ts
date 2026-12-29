@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { certificatesKeys } from './certificates'
 import type { CertKind } from './certificates'
 
@@ -78,14 +79,15 @@ export function certPreflightQueryOptions(
 ) {
   return queryOptions({
     queryKey: domainCertKeys.preflight(domain, email, staging),
-    queryFn: async (): Promise<CertPreflight> => {
+    queryFn: async ({ signal }): Promise<CertPreflight> => {
       const q = new URLSearchParams()
       if (email) q.set('email', email)
       if (staging) q.set('staging', 'true')
       const qs = q.size > 0 ? `?${q.toString()}` : ''
-      const res = await fetch(path(domain, `/preflight${qs}`))
-      if (!res.ok) throw await failure(res, 'certificate preflight')
-      return (await res.json()) as CertPreflight
+      return apiRequest<CertPreflight>(path(domain, `/preflight${qs}`), {
+        fallbackMessage: 'certificate preflight failed',
+        signal,
+      })
     },
     staleTime: 0,
     gcTime: 0,
@@ -95,10 +97,11 @@ export function certPreflightQueryOptions(
 export function certStatusQueryOptions(domain: string, enabled: boolean) {
   return queryOptions({
     queryKey: domainCertKeys.status(domain),
-    queryFn: async (): Promise<DomainCertStatus> => {
-      const res = await fetch(path(domain, '/status'))
-      if (!res.ok) throw await failure(res, 'certificate status')
-      return (await res.json()) as DomainCertStatus
+    queryFn: async ({ signal }): Promise<DomainCertStatus> => {
+      return apiRequest<DomainCertStatus>(path(domain, '/status'), {
+        fallbackMessage: 'certificate status failed',
+        signal,
+      })
     },
     enabled,
     refetchInterval: (query) =>
@@ -110,13 +113,11 @@ export async function requestCertificate(
   domain: string,
   req: GetCertRequest,
 ): Promise<DomainCertStatus> {
-  const res = await fetch(path(domain, ''), {
+  return apiRequest<DomainCertStatus>(path(domain, ''), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'get certificate failed',
   })
-  if (!res.ok) throw await failure(res, 'get certificate')
-  return (await res.json()) as DomainCertStatus
 }
 
 export function useGetCertificate(domain: string) {

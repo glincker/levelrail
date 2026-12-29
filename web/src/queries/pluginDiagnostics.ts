@@ -3,6 +3,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pluginKeys } from './plugins'
 import { attentionFeedKeys } from './attentionFeed'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface PluginDiagnostics {
   name: string
@@ -25,8 +26,12 @@ export interface PluginKeyUses {
   fingerprint: string
 }
 
-async function request(url: string, method = 'GET'): Promise<Response> {
-  const res = await fetch(url, { method })
+async function request(
+  url: string,
+  method = 'GET',
+  signal?: AbortSignal,
+): Promise<Response> {
+  const res = await fetch(url, { method, signal: methodSignal(method, signal) })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -41,9 +46,11 @@ const keyPath = (id: string) => `/api/v1/plugin-keys/${encodeURIComponent(id)}`
 export function usePluginDiagnostics(name: string | null) {
   return useQuery({
     queryKey: ['plugin-diagnostics', name],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await request(
         `/api/v1/plugin-diagnostics/${encodeURIComponent(name ?? '')}`,
+        undefined,
+        signal,
       )
       return (await res.json()) as PluginDiagnostics
     },
@@ -55,8 +62,12 @@ export function usePluginDiagnostics(name: string | null) {
 export function usePluginKeyUses(keyId: string | null) {
   return useQuery({
     queryKey: ['plugin-key-uses', keyId],
-    queryFn: async () => {
-      const res = await request(`${keyPath(keyId ?? '')}/uses`)
+    queryFn: async ({ signal }) => {
+      const res = await request(
+        `${keyPath(keyId ?? '')}/uses`,
+        undefined,
+        signal,
+      )
       return (await res.json()) as PluginKeyUses
     },
     enabled: keyId !== null,

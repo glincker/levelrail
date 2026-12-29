@@ -7,12 +7,41 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
+vi.mock('./RehearseNow', () => ({
+  RehearseNow: ({ appName }: { appName: string }) => (
+    <button type="button">rehearse {appName}</button>
+  ),
+}))
+
 describe('PolicyOverrideNotice', () => {
+  it('offers a rehearsal when the refusal asks for one', async () => {
+    render(
+      <PolicyOverrideNotice
+        actions={{
+          appName: 'web',
+          policyBlock: {
+            message: 'no rehearsal',
+            violations: [
+              { code: 'policy_rehearsal_required', message: 'not rehearsed' },
+            ],
+          },
+          overridePolicy: vi.fn(),
+          imagePending: false,
+          imageError: null,
+        }}
+      />,
+    )
+    expect(
+      await screen.findByRole('button', { name: 'rehearse web' }),
+    ).toBeVisible()
+  })
+
   it('requires a reason before overriding', async () => {
     const overridePolicy = vi.fn()
     render(
       <PolicyOverrideNotice
         actions={{
+          appName: 'web',
           policyBlock: {
             message: 'no latest tag',
             violations: [

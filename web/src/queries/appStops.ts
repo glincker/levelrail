@@ -1,7 +1,8 @@
 // GET /api/v1/apps/{name}/stops and POST .../stops/fix (internal/api/app_stops.go).
 
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export interface AppStopFix {
@@ -46,15 +47,11 @@ function path(app: string): string {
 export function appStopsQueryOptions(app: string) {
   return queryOptions({
     queryKey: appStopsKey(app),
-    queryFn: async (): Promise<AppStops> => {
-      const res = await fetch(path(app))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `load stops failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as AppStops
+    queryFn: async ({ signal }): Promise<AppStops> => {
+      return apiRequest<AppStops>(path(app), {
+        fallbackMessage: 'load stops failed',
+        signal,
+      })
     },
     refetchInterval: (query) =>
       query.state.data?.check?.status === 'checking' ? CHECK_REFRESH_MS : false,
@@ -68,37 +65,30 @@ export type AppStopsRow = Pick<
 
 export const allAppStopsQueryOptions = queryOptions({
   queryKey: ['app-stops-all'] as const,
-  queryFn: async (): Promise<AppStopsRow[]> => {
-    const res = await fetch('/api/v1/stops')
-    if (!res.ok) {
-      throw new ApiError(
-        res.status,
-        await readErrorMessage(res, `load stops failed: ${res.status}`),
-      )
-    }
-    return ((await res.json()) as { items: AppStopsRow[] | null }).items ?? []
+  queryFn: async ({ signal }): Promise<AppStopsRow[]> => {
+    return (
+      (
+        await apiRequest<{ items: AppStopsRow[] | null }>('/api/v1/stops', {
+          fallbackMessage: 'load stops failed',
+          signal,
+        })
+      ).items ?? []
+    )
   },
 })
 
 export function useFixAppStops(app: string) {
   return useApiMutation<AppStops, AppStops, ApiError>({
     fn: async (plan) => {
-      const res = await fetch(`${path(app)}/fix`, {
+      return apiRequest<AppStops>(`${path(app)}/fix`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           revision: plan.revision,
           field: plan.fix?.field,
           to: plan.fix?.to,
-        }),
+        },
+        fallbackMessage: 'fix failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fix failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as AppStops
     },
     // Success and a stale plan both mean the cached copies are old.
     invalidate: [appStopsKey(app), ['runtime-options', app]],

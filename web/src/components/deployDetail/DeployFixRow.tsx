@@ -24,6 +24,7 @@ export function DeployFixRow({
 }) {
   const { t } = useDeployDetailT()
   const links = deployFixLinks(stage, causeId, fixes)
+  if (links.length === 0) return null
   return (
     <div className="space-y-1.5" data-testid="deploy-fix-row">
       <p className="flex items-center gap-1 text-[13px] font-medium text-muted-foreground">

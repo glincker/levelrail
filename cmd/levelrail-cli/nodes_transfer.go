@@ -16,10 +16,7 @@ func runNodesTransfer(prog string, args []string, stdout, stderr io.Writer, look
 	allowance := fs.Int64("allowance-gb", -1, "set the monthly allowance in GB, 0 removes it")
 	billingDay := fs.Int("billing-day", 1, "day of month the allowance resets, 1 to 28")
 	direction := fs.String("direction", "outbound", "what the provider counts: outbound or total")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes transfer <node-id> [flags]\n\nShows the bytes moved this billing period and sets the monthly allowance.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes transfer <node-id> [flags]\n\nShows the bytes moved this billing period and sets the monthly allowance.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		fs.Usage()
 		return exitUsage
@@ -40,7 +37,7 @@ func runNodesTransfer(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "period:    %s to %s\n", res.PeriodStart.Format("2006-01-02"), res.PeriodEnd.Format("2006-01-02"))
 		if !res.Tracked {
 			_, _ = fmt.Fprintln(stdout, "no network readings for this server yet")
@@ -57,9 +54,5 @@ func runNodesTransfer(prog string, args []string, stdout, stderr io.Writer, look
 		if res.Warn {
 			_, _ = fmt.Fprintln(stdout, "warning: near or forecast over the allowance")
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

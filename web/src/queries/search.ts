@@ -31,6 +31,11 @@ export type SearchKind =
   | 'incident'
   | 'token'
   | 'approval'
+  | 'bucket'
+  | 'channel'
+  | 'registry-login'
+  | 'git-connection'
+  | 'model'
 
 // Matches internal/search's ActionInfo.
 export interface SearchActionInfo {

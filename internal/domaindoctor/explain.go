@@ -154,6 +154,11 @@ var explainTable = map[string]entry{
 		steps: stepsOf("Open the firewall page of your hosting provider (the security group or firewall for this server).", "Allow incoming traffic on port 80 from anywhere.",
 			"If the server has its own firewall, allow port 80 there as well, then press Re-check."),
 	},
+	IDPostQuantum: {
+		warn:  "The secure connection uses a classic key exchange, not a post-quantum one. Visitors are not affected today.",
+		label: "Offer post-quantum key exchange",
+		steps: stepsOf("If a proxy, CDN or load balancer sits in front of this domain, turn on its post-quantum (X25519MLKEM768) option or update it.", "Then press Re-check."),
+	},
 	IDTLS: {
 		fail:  "The secure connection to the domain does not present a certificate that matches it, so browsers show a warning or refuse to connect.",
 		warn:  "The certificate is close to expiring or is not fully trusted by browsers.",

@@ -5,6 +5,10 @@
     "codeLabel": "Código",
     "serverLabel": "Servidor",
     "fingerprintLabel": "Impressão digital",
+    "accessLabel": "Acesso",
+    "accessAsked": "Conforme solicitado",
+    "accessDeploy": "Leitura e deploy",
+    "accessRead": "Somente leitura",
     "abilitiesLabel": "Será concedido",
     "fingerprintHint": "O terminal exibe a mesma impressão digital do servidor. Se for diferente, negue: a CLI está falando com outro servidor.",
     "from": "De {{ip}}",
@@ -298,6 +302,24 @@
       "info": "Informação"
     },
     "channels": "Canais",
-    "noChannels": "Ainda não há canal para todo o servidor."
+    "noChannels": "Ainda não há canal para todo o servidor.",
+    "connectSwitch": "Enviar avisos do servidor para este canal",
+    "connectFailed": "Canal conectado, mas os avisos do servidor não foram direcionados a ele",
+    "unrouted": "Nenhum canal escolhido pode receber avisos do servidor. Selecione um acima."
+  },
+  "cliApproval": {
+    "returnCli": "Entre para aprovar o login da linha de comando.",
+    "returnCliCode": "Entre para aprovar o login da linha de comando {{code}}.",
+    "returnAgent": "Entre para continuar o login do agente.",
+    "returnApprove": "Entre para aprovar a solicitação de login.",
+    "waitingTitle": "Um login da linha de comando está aguardando",
+    "waitingBody": "Compare este código com o do seu terminal e depois revise.",
+    "review": "Revisar",
+    "goneTitle": "Este código não está aguardando aprovação",
+    "goneBody": "{{code}} expirou, já foi usado ou negado, ou pertence a outro servidor. Execute o comando novamente:",
+    "approvedTitle": "Login aprovado",
+    "approvedBody": "Volte ao terminal para continuar.",
+    "deniedTitle": "Login negado",
+    "deniedBody": "A linha de comando não foi conectada."
   }
 }

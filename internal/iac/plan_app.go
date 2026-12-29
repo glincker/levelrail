@@ -172,7 +172,7 @@ func (p *planner) planApp(r *Resource) {
 		}
 	}
 	keptVault := keepLiveVaultRefs(liveMap, f)
-	for _, k := range []string{"project", "environment", "volumes", "publishedPorts", "restart"} {
+	for _, k := range []string{"project", "environment", "volumes", "publishedPorts", "restart", "entrypoint"} {
 		if _, want := f[k]; !want {
 			delete(liveMap, k)
 		}

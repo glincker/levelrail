@@ -12,6 +12,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { DnsTokenVerification } from './dnsVerification'
 
 export const cloudflareDnsKeys = {
@@ -35,17 +36,9 @@ export interface UpdateCloudflareDnsRequest {
 }
 
 export async function fetchCloudflareDnsSettings(): Promise<CloudflareDnsSettings> {
-  const res = await fetch('/api/v1/settings/cloudflare-dns')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch cloudflare dns settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as CloudflareDnsSettings
+  return apiRequest<CloudflareDnsSettings>('/api/v1/settings/cloudflare-dns', {
+    fallbackMessage: 'fetch cloudflare dns settings failed',
+  })
 }
 
 export function cloudflareDnsSettingsQueryOptions() {

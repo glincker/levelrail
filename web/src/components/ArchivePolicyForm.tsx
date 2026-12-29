@@ -89,7 +89,9 @@ export function ArchivePolicyForm({ policy }: { policy: ArchivePolicy }) {
         </p>
       ) : null}
       {save.isError ? (
-        <p className="text-sm text-destructive">{save.error.message}</p>
+        <p role="alert" className="text-sm text-destructive">
+          {save.error.message}
+        </p>
       ) : null}
       <Button
         disabled={save.isPending}

@@ -6,6 +6,10 @@ const DEFAULT_MAX_WAIT_MS = 1500
 const DEFAULT_STAGGER_MS = 40
 const DEFAULT_CONCURRENCY = 4
 const SAMPLE_LIMIT_MAX = 20
+// A rate limited read is sent again this many times, never waiting longer than the cap.
+const DEFAULT_RATE_LIMIT_RETRIES = 2
+const DEFAULT_RATE_LIMIT_MAX_WAIT_MS = 10_000
+const DEFAULT_RETRY_AFTER_MS = 1000
 
 function envNumber(raw: unknown, fallback: number): number {
   const n = Number(raw)
@@ -82,6 +86,41 @@ export function isCriticalApiCall(
   return page ? page(u) : true
 }
 
+function pause(ms: number, signal?: AbortSignal | null): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', done)
+      resolve()
+    }
+    const timer = setTimeout(done, ms)
+    signal?.addEventListener('abort', done)
+  })
+}
+
+/** Sends a read again after a 429 once Retry-After has passed. A longer wait is left to the caller. */
+function retryRateLimited(
+  base: typeof fetch,
+  input: Parameters<typeof fetch>[0],
+  init: RequestInit | undefined,
+  retries: number,
+  maxWaitMs: number,
+): Promise<Response> {
+  const signal =
+    init?.signal ?? (input instanceof Request ? input.signal : undefined)
+  const check = async (res: Response, left: number): Promise<Response> => {
+    if (res.status !== 429 || left <= 0 || signal?.aborted) return res
+    const secs = Number(res.headers.get('Retry-After'))
+    const wait = secs > 0 ? secs * 1000 : DEFAULT_RETRY_AFTER_MS
+    if (wait > maxWaitMs) return res
+    await pause(wait, signal)
+    if (signal?.aborted) return res
+    return check(await base(input, init), left - 1)
+  }
+  // The first send stays synchronous so callers keep their request order.
+  return base(input, init).then((res) => check(res, retries))
+}
+
 export interface ApiGate {
   fetch: typeof fetch
   firstPaint: () => void
@@ -95,6 +134,8 @@ interface GateOptions {
   concurrency?: number
   engaged?: boolean
   pathname?: string
+  rateLimitRetries?: number
+  rateLimitMaxWaitMs?: number
 }
 
 export function createApiGate(opts: GateOptions): ApiGate {
@@ -102,6 +143,10 @@ export function createApiGate(opts: GateOptions): ApiGate {
   const pathname = opts.pathname ?? '/'
   const stagger = opts.staggerMs ?? DEFAULT_STAGGER_MS
   const concurrency = opts.concurrency ?? DEFAULT_CONCURRENCY
+  const retries = opts.rateLimitRetries ?? DEFAULT_RATE_LIMIT_RETRIES
+  const retryMaxWait = opts.rateLimitMaxWaitMs ?? DEFAULT_RATE_LIMIT_MAX_WAIT_MS
+  const read: typeof fetch = (input, init) =>
+    retryRateLimited(opts.base, input, init, retries, retryMaxWait)
   let open = opts.engaged === false
   let painted = open
   let issued = 0
@@ -135,19 +180,12 @@ export function createApiGate(opts: GateOptions): ApiGate {
     ).toUpperCase()
     const isApi = url.includes('/api/v1/')
     if (isApi && !painted) issued++
-    if (
-      !isApi ||
-      method !== 'GET' ||
-      open ||
-      isCriticalApiCall(url, pathname)
-    ) {
-      return opts.base(input, init)
-    }
+    if (!isApi || method !== 'GET') return opts.base(input, init)
+    if (open || isCriticalApiCall(url, pathname)) return read(input, init)
     return new Promise<Response>((resolve, reject) => {
       queue.push(() => {
         // Deferred means non-essential: it also yields to the page's own calls on the wire.
-        opts
-          .base(input, { priority: 'low', ...init })
+        read(input, { priority: 'low', ...init })
           .then(resolve, reject)
           .finally(() => {
             active--
@@ -185,6 +223,14 @@ export function installApiGate(): ApiGate {
     concurrency: envNumber(
       import.meta.env.VITE_API_DEFER_CONCURRENCY,
       DEFAULT_CONCURRENCY,
+    ),
+    rateLimitRetries: envNumber(
+      import.meta.env.VITE_API_RATE_LIMIT_RETRIES,
+      DEFAULT_RATE_LIMIT_RETRIES,
+    ),
+    rateLimitMaxWaitMs: envNumber(
+      import.meta.env.VITE_API_RATE_LIMIT_MAX_WAIT_MS,
+      DEFAULT_RATE_LIMIT_MAX_WAIT_MS,
     ),
     engaged: routeCriticalCheck(window.location.pathname) !== null,
     pathname: window.location.pathname,

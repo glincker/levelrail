@@ -28,5 +28,25 @@
   },
   "count": "Matches: {{total}}",
   "moreIds": "Show {{total}} more advisory ids",
-  "fewerIds": "Show fewer"
+  "fewerIds": "Show fewer",
+  "rebuild": {
+    "open": "Rebuild affected apps: {{total}}",
+    "title": "Rebuild affected apps",
+    "subtitle": "The same commit, built on the newest base image.",
+    "checking": "Checking",
+    "ready": "Ready to rebuild",
+    "queued": "Rebuild queued, open app",
+    "running": "Queuing",
+    "confirm": "Rebuild now: {{total}}",
+    "after": "A newer base image may not contain the fix. Search again after the rebuild to check.",
+    "reasons": {
+      "no_update": "No newer base image is known",
+      "no_builder": "Builds are not set up",
+      "no_git_source": "No single git source, redeploy it instead",
+      "unsupported_source": "Not built from its git source, redeploy it instead",
+      "no_commit": "Commit not recorded, redeploy it instead",
+      "deploy_pending": "A deploy is already running or queued",
+      "protected": "Needs approval, push to the branch"
+    }
+  }
 }

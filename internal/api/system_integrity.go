@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -66,8 +65,7 @@ func (rt *Router) handleIntegrityCheck(w http.ResponseWriter, r *http.Request) {
 	}
 	var req integrityCheckRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, 1<<10) {
 			return
 		}
 	}
@@ -86,8 +84,7 @@ func (rt *Router) handleIntegrityRestore(w http.ResponseWriter, r *http.Request)
 	}
 	var req integrityRestoreRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, 1<<10) {
 			return
 		}
 	}

@@ -51,11 +51,7 @@ func runIAMSimulate(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("simulate %s on %s: %w", action, resource, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, sim, func() { printSimulation(stdout, sim) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, sim, func() { printSimulation(stdout, sim) })
 }
 
 func printSimulation(out io.Writer, s apiclient.IAMSimulation) {
@@ -95,11 +91,7 @@ func runIAMEffective(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("effective permissions for %s: %w", principal, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, eff, func() { printEffective(stdout, eff) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, eff, func() { printEffective(stdout, eff) })
 }
 
 func printEffective(out io.Writer, e apiclient.IAMEffective) {
@@ -133,11 +125,7 @@ func runIAMAnalyze(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("analyze iam: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printAnalysis(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printAnalysis(stdout, res) })
 }
 
 func printAnalysis(out io.Writer, a apiclient.IAMAnalysis) {

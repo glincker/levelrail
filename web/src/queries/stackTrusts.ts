@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { CIProvider } from '../lib/ciProviders'
+import { readSignal } from '../lib/apiRequest'
 
 export interface StackTrust {
   id: string
@@ -54,8 +55,12 @@ async function send(
 export function stackTrustsQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackTrustKeys.list(name),
-    queryFn: async () => {
-      const res = await send(base(name), undefined, 'list stack trusts')
+    queryFn: async ({ signal }) => {
+      const res = await send(
+        base(name),
+        { signal: readSignal(signal) },
+        'list stack trusts',
+      )
       const body = (await res.json()) as { trusts?: StackTrust[] | null }
       return body.trusts ?? []
     },

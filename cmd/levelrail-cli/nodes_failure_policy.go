@@ -1,15 +1,9 @@
 package main
 
 import (
-	"bufio"
 	"context"
-	"errors"
 	"fmt"
 	"io"
-	"os"
-	"strings"
-
-	"golang.org/x/term"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -61,11 +55,7 @@ func runNodesFailurePolicy(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("failure policy of node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printFailureStatus(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, st, func() { printFailureStatus(stdout, st) })
 }
 
 // runNodesLost implements "nodes lost <id> [--dry-run] [--yes]".
@@ -92,14 +82,10 @@ func runNodesLost(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan for lost node %q: %w", id, err))
 	}
 	if dryRun {
-		if err := renderResult(stdout, of.Format, of.Query, plan, func() {
+		return writeResult(stdout, stderr, of, plan, func() {
 			_, _ = fmt.Fprintln(stdout, "dry run: nothing changed")
 			printFailureStatus(stdout, plan)
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	}
 	if !yes {
 		printFailureStatus(stderr, plan)
@@ -111,11 +97,7 @@ func runNodesLost(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("mark node %q lost: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printFailureStatus(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, st, func() { printFailureStatus(stdout, st) })
 }
 
 // runNodesFailureResolve implements "nodes failure-resolve <id> <app|database> <name> --wait|--restore [--target ID]".
@@ -149,11 +131,7 @@ func runNodesFailureResolve(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("resolve %s %s on node %q: %w", rest[1], rest[2], rest[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printFailureStatus(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, st, func() { printFailureStatus(stdout, st) })
 }
 
 func printFailureStatus(out io.Writer, st apiclient.NodeFailureStatus) {
@@ -178,15 +156,7 @@ func printFailureStatus(out io.Writer, st apiclient.NodeFailureStatus) {
 }
 
 func confirmNodeLost(stderr io.Writer, id string) error {
-	if f, ok := stdinSource.(*os.File); !ok || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
-		return errors.New("not a terminal: pass --yes to mark the node lost without confirmation")
-	}
-	_, _ = fmt.Fprintf(stderr, "Mark node %s lost and apply this plan? [y/N] ", id)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
-	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
-		return errors.New("cancelled")
-	}
-	return nil
+	return confirmAction(stdinSource, stderr, fmt.Sprintf("Mark node %s lost and apply this plan", id), false, "--yes")
 }
 
 func nodesFailurePolicyUsage(prog string) string {

@@ -14,8 +14,12 @@ const consumerBackupTarget = "backup_target"
 func (rt *Router) handleCompatibleConnections(w http.ResponseWriter, r *http.Request) {
 	// ref: 927c89d80a4b
 	q := r.URL.Query()
+	if q.Get("consumer") == consumerRegistry {
+		rt.writeRegistryGitSources(w, r, q.Get("provider"))
+		return
+	}
 	if q.Get("consumer") != consumerBackupTarget {
-		writeError(w, http.StatusBadRequest, "consumer must be backup_target")
+		writeError(w, http.StatusBadRequest, "consumer must be backup_target or registry")
 		return
 	}
 	provider := q.Get("provider")

@@ -100,6 +100,19 @@
     "saved": "Mappings saved"
   },
   "enforce": {
+    "locked": {
+      "title": "Single sign-on was not turned on",
+      "next": "These accounts have no linked identity and would be locked out. Each one signs in and links a provider under Account settings, or, if it has no other way to sign in, you bind its NameID here. You can also disable it.",
+      "done": "Every listed account is now bound. Turn the switch on again.",
+      "bind": "Bind NameID",
+      "bindLabel": "Bind NameID for {{email}}",
+      "bound": "NameID bound for {{email}}",
+      "modalTitle": "Bind SAML NameID",
+      "connection": "SAML connection",
+      "nameId": "NameID",
+      "nameIdHelp": "Exactly as your identity provider sends it. Only accounts with no other way to sign in can be bound.",
+      "cancel": "Cancel"
+    },
     "title": "Require single sign-on",
     "description": "Refuse password, passkey and email code sign-in for everyone except root users.",
     "label": "Require SSO for non-root users",
@@ -332,6 +345,7 @@
         "not_provisioned": "none, and account creation is off"
       },
       "issue": {
+        "email_in_use": "An account with this email already exists. Sign-in never connects to it by email: the person signs in the usual way and links this provider in their account settings.",
         "no_groups_claim": "The ID token has no \"{{claim}}\" claim, so everyone gets the default role. Add a groups claim to the ID token at your identity provider.",
         "wrong_claim_name": "The ID token has no \"{{claim}}\" claim, but it carries a list called \"{{value}}\".",
         "email_unverified": "The provider did not mark this email as verified, so sign-in is refused. Verify the address at the provider.",
@@ -364,6 +378,7 @@
       "fixManual": "Fix at the identity provider",
       "failureCode": "Code: {{code}}",
       "issue": {
+        "email_in_use": "An account with this email already exists. SAML sign-in never connects to it by email: the person links it in their account settings, or an administrator binds the NameID for an account with no other way to sign in.",
         "no_groups_claim": "The response carries no \"{{attribute}}\" attribute, so everyone gets the default role. Add a group attribute statement at your identity provider and set its name as the groups attribute.",
         "domain_not_allowed": "This email domain is not claimed by the connection.",
         "not_provisioned": "No account exists for this person and account creation is off.",

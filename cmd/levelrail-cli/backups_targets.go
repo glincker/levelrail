@@ -19,7 +19,6 @@ func runBackupsTargets(prog string, args []string, stdout, stderr io.Writer, loo
 	case "delete":
 		return runBackupTargetsDelete(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown backups targets subcommand %q\n", prog, args[0])
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown backups targets subcommand %q", args[0]))
 	}
 }

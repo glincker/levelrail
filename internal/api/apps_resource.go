@@ -236,6 +236,8 @@ type appResource struct {
 	// Image, in addition to app.yaml's command: field or a compose
 	// import (internal/deploy/translate.go, internal/compose/translate.go).
 	Command []string `json:"command,omitempty"`
+	// Entrypoint overrides the image's ENTRYPOINT; omitted on PUT keeps the stored one, [] clears it.
+	Entrypoint []string `json:"entrypoint,omitempty"`
 	// PullPolicy is store.PullPolicyAlways to force a fresh image pull on
 	// every deploy, or empty for the default pull-if-absent behavior.
 	// Response-only, same reason Command above is: set through a compose
@@ -347,6 +349,7 @@ func toAppResourceRaw(svc store.DesiredService) appResource {
 		Volumes:             toAppVolumeResources(svc),
 		BindMounts:          toAppBindMountResources(svc),
 		Command:             svc.Command,
+		Entrypoint:          svc.Entrypoint,
 		PullPolicy:          svc.PullPolicy,
 		DependsOn:           svc.DependsOn,
 	}
@@ -371,6 +374,7 @@ func (a appResource) toDesiredService() store.DesiredService {
 		NextImageCache:   a.NextImageCache,
 		Labels:           a.Labels,
 		Command:          a.Command,
+		Entrypoint:       a.Entrypoint,
 		PublishedPorts:   a.PublishedPorts,
 		Tolerations:      tj,
 		Affinity:         aj,

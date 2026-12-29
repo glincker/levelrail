@@ -49,7 +49,7 @@ func runDatabasesVersions(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("versions of %q: %w", engine, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDBVersions(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDBVersions(stdout, res) })
 }
 
 func printDBVersions(out io.Writer, r apiclient.DBVersions) {
@@ -103,13 +103,12 @@ func runDatabasesCatalog(prog string, args []string, stdout, stderr io.Writer, l
 		}
 		st, err = client.SetDatabaseCatalogRemote(context.Background(), *remote == "on")
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown databases catalog subcommand %q\n", prog, sub)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown databases catalog subcommand %q", sub))
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("database catalog %s: %w", sub, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, st, func() { printDBCatalogStatus(stdout, st) })
+	return writeResult(stdout, stderr, of, st, func() { printDBCatalogStatus(stdout, st) })
 }
 
 func printDBCatalogStatus(out io.Writer, s apiclient.DBCatalogStatus) {

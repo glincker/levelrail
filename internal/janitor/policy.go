@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 // Stage names one cleanup category.
@@ -49,15 +51,32 @@ type Policy struct {
 	// KeepImages are glob patterns (path.Match) over an image's tags, repo
 	// digests and id. A matching image is never removed by a pass.
 	KeepImages []string `json:"keep_images"`
+	// KeepVolumes are glob patterns over volume names. A matching volume is never removed by a pass.
+	KeepVolumes []string `json:"keep_volumes"`
 
 	// strictCacheAge pins the build cache age limit for one pass; never persisted.
 	strictCacheAge bool
 }
 
 const (
-	maxKeepImages     = 100
-	maxKeepImageGlobL = 200
+	maxKeepPatterns = 100
+	maxKeepGlobLen  = 200
 )
+
+func validateKeep(field string, globs []string) error {
+	if len(globs) > maxKeepPatterns {
+		return fmt.Errorf("%s allows at most %d patterns", field, maxKeepPatterns)
+	}
+	for _, g := range globs {
+		if g == "" || len(g) > maxKeepGlobLen {
+			return fmt.Errorf("%s patterns must be 1 to %d characters", field, maxKeepGlobLen)
+		}
+		if _, err := path.Match(g, ""); err != nil {
+			return fmt.Errorf("%s pattern %q is not valid: %w", field, g, err)
+		}
+	}
+	return nil
+}
 
 // DefaultPolicy removes only unused data on its safe stages. Orphaned volumes
 // are never deleted until an operator turns DeleteOrphanVolumes on.
@@ -66,7 +85,7 @@ func DefaultPolicy() Policy {
 		Enabled: true, DryRun: false, IntervalMinutes: 60,
 		DiskFreeBudgetPercent: 15, BuildCacheBudgetMB: 10240, BuildCacheMaxAgeHours: 168,
 		VolumeQuarantineDays: 14, AttemptRetentionDays: 30, AttemptKeepPerApp: 20,
-		DisabledStages: []Stage{}, KeepImages: []string{},
+		DisabledStages: []Stage{}, KeepImages: []string{}, KeepVolumes: []string{},
 	}
 }
 
@@ -88,16 +107,11 @@ func (p Policy) Validate() error {
 	case p.AttemptKeepPerApp < 1:
 		return fmt.Errorf("attempt_keep_per_app must be at least 1")
 	}
-	if len(p.KeepImages) > maxKeepImages {
-		return fmt.Errorf("keep_images allows at most %d patterns", maxKeepImages)
+	if err := validateKeep("keep_images", p.KeepImages); err != nil {
+		return err
 	}
-	for _, g := range p.KeepImages {
-		if g == "" || len(g) > maxKeepImageGlobL {
-			return fmt.Errorf("keep_images patterns must be 1 to %d characters", maxKeepImageGlobL)
-		}
-		if _, err := path.Match(g, ""); err != nil {
-			return fmt.Errorf("keep_images pattern %q is not valid: %w", g, err)
-		}
+	if err := validateKeep("keep_volumes", p.KeepVolumes); err != nil {
+		return err
 	}
 	for _, s := range p.DisabledStages {
 		if !validStage(s) {
@@ -131,10 +145,24 @@ func (p Policy) imageKept(tags, digests []string, id string) bool {
 	if len(p.KeepImages) == 0 {
 		return false
 	}
-	names := append(append([]string{id, shortID(id)}, tags...), digests...)
-	for _, g := range p.KeepImages {
+	return keepMatches(p.KeepImages, append(append([]string{id, shortID(id)}, tags...), digests...)...)
+}
+
+func (p Policy) volumeKept(name string) bool { return keepMatches(p.KeepVolumes, name) }
+
+// KeepsImage reports whether keep_images covers r, for removals outside a janitor pass.
+func (p Policy) KeepsImage(r docker.ImageRecord) bool {
+	return p.imageKept(r.Tags, r.RepoDigests, r.ID)
+}
+
+// KeepsVolume reports whether keep_volumes covers name, for removals outside a janitor pass.
+func (p Policy) KeepsVolume(name string) bool { return p.volumeKept(name) }
+
+// keepMatches keeps on a pattern it cannot read: a bad one must never lead to a removal.
+func keepMatches(globs []string, names ...string) bool {
+	for _, g := range globs {
 		for _, n := range names {
-			if ok, err := path.Match(g, n); err == nil && ok {
+			if ok, err := path.Match(g, n); err != nil || ok {
 				return true
 			}
 		}
@@ -169,6 +197,9 @@ func LoadPolicy(ctx context.Context, s PolicyStore) (Policy, error) {
 	}
 	if p.KeepImages == nil {
 		p.KeepImages = []string{}
+	}
+	if p.KeepVolumes == nil {
+		p.KeepVolumes = []string{}
 	}
 	return p, nil
 }

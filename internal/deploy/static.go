@@ -15,6 +15,8 @@ package deploy
 import (
 	"cmp"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -121,6 +123,9 @@ func (p *Pipeline) deployStatic(ctx context.Context, req Request, progress func(
 	if err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
+	if destRel, err = p.heldSafeRel(ctx, req, destRel); err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
 	if err := os.MkdirAll(p.staticRootDir, 0o750); err != nil {
 		return "", fmt.Errorf("deploy: service %q: create static root %q: %w", req.ServiceName, p.staticRootDir, err)
 	}
@@ -134,12 +139,13 @@ func (p *Pipeline) deployStatic(ctx context.Context, req Request, progress func(
 	emitStatic(progress, stepStaticFetch, "source checked out at "+req.CommitSHA+", serving "+filepath.ToSlash(srcRel), true)
 	emitStatic(progress, stepStaticPublish, "publishing to the embedded file server", false)
 	start := time.Now()
-	if err := copyStaticDir(checkoutRoot, srcRel, staticRoot, destRel); err != nil {
+	if err := p.copyStaticRelease(checkoutRoot, srcRel, staticRoot, destRel); err != nil {
 		return "", fmt.Errorf("deploy: service %q: copy static files: %w", req.ServiceName, err)
 	}
 	if err := p.prepareStaticRouting(ctx, req, destDir, progress); err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
+	precompressStaticTree(ctx, destDir, p.logger)
 	duration := time.Since(start)
 	stats, err := HashStaticTree(destDir)
 	if err != nil {
@@ -179,6 +185,21 @@ func (p *Pipeline) deployStatic(ctx context.Context, req Request, progress func(
 	}
 
 	return destDir, nil
+}
+
+// copyStaticRelease copies beside destRel and then swaps, so a failed copy leaves a served release intact.
+func (p *Pipeline) copyStaticRelease(srcRoot *os.Root, srcRel string, destRoot *os.Root, destRel string) error {
+	var token [8]byte
+	if _, err := rand.Read(token[:]); err != nil {
+		return err
+	}
+	stagingRel := filepath.Join(staticStagingDir, hex.EncodeToString(token[:]))
+	staging := filepath.Join(p.staticRootDir, stagingRel)
+	defer os.RemoveAll(staging) //nolint:errcheck // gone already after a successful swap
+	if err := copyStaticDir(srcRoot, srcRel, destRoot, stagingRel); err != nil {
+		return err
+	}
+	return swapIntoPlace(staging, filepath.Join(p.staticRootDir, destRel))
 }
 
 // openContained opens the symlink-resolved checkout as an os.Root and returns

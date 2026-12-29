@@ -40,15 +40,23 @@ func (p placementResolver) resolve(nodeID string) (name string, isLocal bool) {
 }
 
 func (rt *Router) placementResolver(ctx context.Context) placementResolver {
-	var nodes []store.Node
+	p, _ := rt.placementResolverStrict(ctx)
+	return p
+}
+
+// placementResolverStrict also reports a failed node read, so it is not cached; the resolver stays usable.
+func (rt *Router) placementResolverStrict(ctx context.Context) (placementResolver, error) {
+	var (
+		nodes []store.Node
+		err   error
+	)
 	if rt.nodes != nil {
-		var err error
 		nodes, err = rt.nodes.ListNodes(ctx)
 		if err != nil {
 			rt.logger.Warn("api: placement resolver: list nodes failed", slog.String("error", err.Error()))
 		}
 	}
-	return newPlacementResolver(nodes, rt.localNodeID, rt.hostname())
+	return newPlacementResolver(nodes, rt.localNodeID, rt.hostname()), err
 }
 
 func (p placementResolver) stampApp(res *appResource) {

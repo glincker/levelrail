@@ -7,8 +7,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // newChannelCreateEchoServer starts a test server that decodes a create-channel
@@ -17,6 +20,10 @@ import (
 func newChannelCreateEchoServer(t *testing.T, id string, gotBody *createNotificationChannelRequest, gotPath *string) *httptest.Server {
 	t.Helper()
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/attention/delivery" {
+			http.NotFound(w, r)
+			return
+		}
 		if gotPath != nil {
 			*gotPath = r.URL.Path
 		}
@@ -451,5 +458,39 @@ func TestRun_Channels_Help(t *testing.T) {
 	}
 	if !strings.Contains(stdout.String(), "channels list") || !strings.Contains(stdout.String(), "pushover") {
 		t.Errorf("stdout = %q, want usage text mentioning pushover", stdout.String())
+	}
+}
+
+func TestRun_ChannelsCreate_ServerWarnings(t *testing.T) {
+	var put apiclient.UpdateAttentionDelivery
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.URL.Path == "/api/v1/attention/delivery" && r.Method == http.MethodPut:
+			_ = json.NewDecoder(r.Body).Decode(&put)
+			_, _ = io.WriteString(w, `{}`)
+		case r.URL.Path == "/api/v1/attention/delivery":
+			_, _ = io.WriteString(w, `{"channel_ids":["chn_gone"],"unrouted_channel_ids":["chn_new"]}`)
+		case r.Method == http.MethodGet:
+			_, _ = io.WriteString(w, `[{"id":"chn_new"}]`)
+		default:
+			w.WriteHeader(http.StatusCreated)
+			_, _ = io.WriteString(w, `{"id":"chn_new","name":"Ops","kind":"slack","enabled":true}`)
+		}
+	}))
+	defer srv.Close()
+	args := []string{"channels", "create", "--name", "Ops", "--kind", "slack", "--notify-url", "https://hooks.slack.com/x", "--api-url", srv.URL}
+
+	stdout, _ := runCLIExpectOK(t, args)
+	if !strings.Contains(stdout, "attention notify set --enabled=true --channel chn_new") {
+		t.Errorf("stdout = %q, want the next command", stdout)
+	}
+	if put.ChannelIDs != nil {
+		t.Errorf("changed delivery without --server-warnings: %v", *put.ChannelIDs)
+	}
+
+	stdout, _ = runCLIExpectOK(t, append(args, "--server-warnings", "--json"))
+	if !strings.Contains(stdout, `"sending"`) || put.ChannelIDs == nil || !slices.Equal(*put.ChannelIDs, []string{"chn_new"}) {
+		t.Errorf("stdout = %q, put = %+v", stdout, put)
 	}
 }

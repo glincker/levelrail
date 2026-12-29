@@ -2,9 +2,14 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestReportErrorShowsRequestIDAndFix(t *testing.T) {
@@ -58,5 +63,40 @@ func TestReportErrorTextPrintsNextAndRequestIDOn5xx(t *testing.T) {
 	out := stderr.String()
 	if !strings.Contains(out, "next: Start Docker, then re-check\n") || !strings.Contains(out, "request id: req_5xx\n") {
 		t.Fatalf("stderr = %q", out)
+	}
+}
+
+func TestReportErrorPrintsServerFixCommand(t *testing.T) {
+	setTestHome(t, t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	prevProg, prevJSON := cliProg, errorsAsJSON
+	t.Cleanup(func() { cliProg, errorsAsJSON = prevProg, prevJSON })
+	errorsAsJSON = false
+
+	for _, tc := range []struct {
+		name, fix, want string
+		argv            bool
+	}{
+		{"object", `{"id":"apps.list","label":"List your apps.","command":"levelrail-cli apps list"}`, "next: List your apps.\nnext:  lrail apps list\n", true},
+		{"string", `"List your apps."`, "next: List your apps.\n", false},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"error":"app not found","fix":` + tc.fix + `}`))
+		}))
+		_, err := apiclient.NewClient(srv.URL, "tok").ListSandboxes(context.Background())
+		srv.Close()
+		cliProg = "lrail"
+
+		var stdout, stderr bytes.Buffer
+		reportError(&stdout, &stderr, false, err)
+		out := stderr.String()
+		if !strings.Contains(out, tc.want) || strings.Contains(out, "next:  lrail") != tc.argv {
+			t.Errorf("%s: stderr = %q", tc.name, out)
+		}
+		got := newJSONError(err)
+		if got.Fix != "List your apps." || (strings.Join(got.FixCommand, " ") == "lrail apps list") != tc.argv {
+			t.Errorf("%s: json = %+v", tc.name, got)
+		}
 	}
 }

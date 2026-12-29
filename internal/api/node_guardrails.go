@@ -289,9 +289,8 @@ func (rt *Router) handlePutNodeGuardrails(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
-	var req nodeGuardrailSettings
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[nodeGuardrailSettings](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	g := store.NodeGuardrails{NodeID: id, DiskWarnFreePct: req.DiskWarnFreePct, DiskCritFreePct: req.DiskCritFreePct,
@@ -349,9 +348,8 @@ func (rt *Router) handleNodeCleanup(w http.ResponseWriter, r *http.Request) {
 		writeCodedError(w, http.StatusNotImplemented, "cleanup_unsupported", cleanupRemoteReason)
 		return
 	}
-	var req nodeCleanupRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[nodeCleanupRequest](w, r, 1<<12)
+	if !ok {
 		return
 	}
 	if req.DryRun && !local {
@@ -363,7 +361,7 @@ func (rt *Router) handleNodeCleanup(w http.ResponseWriter, r *http.Request) {
 			images, err = rt.stoppedAppImages(r.Context())
 		}
 		if err == nil {
-			prev, plan, err = previewNodeBudget(r.Context(), rt.remoteCleaner(id), rt.summaryInstanceID(r.Context()), keep, images, rt.nodeBudgetBytes(r.Context(), id))
+			prev, plan, err = previewNodeBudget(r.Context(), rt.remoteCleaner(id), rt.nodeImageInstance(r.Context()), keep, images, rt.nodeBudgetBytes(r.Context(), id))
 		}
 		if err != nil {
 			rt.internalError(w, "api: node cleanup preview failed", err, slog.String("node_id", id))
@@ -432,7 +430,7 @@ func (rt *Router) runNodeCleanup(ctx context.Context, nodeID, trigger, actor str
 		}
 		if err == nil {
 			// Node scope: a persisted per-node counter, so an older cleanup with a staler keep list is refused.
-			res, err = c.NodeCleanup(docker.WithImageInstance(rt.nodeCleanupFence(ctx, nodeID), rt.summaryInstanceID(ctx)), false, keep, images)
+			res, err = c.NodeCleanup(docker.WithImageInstance(rt.nodeCleanupFence(ctx, nodeID), rt.nodeImageInstance(ctx)), false, keep, images)
 		}
 	} else {
 		err = errors.New("cleanup is not available on this node")
@@ -540,14 +538,28 @@ func (rt *Router) nodeCapacityAttentionItems(r *http.Request, abilities []string
 		if st.Blocking() {
 			sev = attention.Critical
 		}
-		name := rt.nodeDisplayName(r.Context(), id)
+		// The subject is what commands take, so the control plane goes by its id.
+		name := NodeGuardrailLocalID
+		if !rt.isLocalGuardNode(id) {
+			name = rt.nodeDisplayName(r.Context(), id)
+		}
 		detail := st.Reason
 		if st.Blocking() {
 			detail += ": new builds and deploys are blocked, the running version keeps serving"
 		}
-		items = append(items, feedItem(sev, attention.KindNodeCapacity, name, detail, map[string]string{"node_id": id, "level": string(st.Worst)}))
+		items = append(items, feedItem(sev, attention.KindNodeCapacity, name, detail, map[string]string{"node_id": id, "level": string(st.Worst), "cause": capacityCause(st)}))
 	}
 	return items
+}
+
+// capacityCause is the metric behind the worst level, so the row can offer the matching fix.
+func capacityCause(st nodecapacity.Status) string {
+	for _, m := range st.Metrics {
+		if m.Level == st.Worst {
+			return m.Name
+		}
+	}
+	return ""
 }
 
 // RunNodeGuardrailWatcher notifies on level changes and runs opted-in auto-clean until ctx ends. It schedules ticks on a timer and returns at once.

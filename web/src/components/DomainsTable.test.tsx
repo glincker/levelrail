@@ -110,6 +110,21 @@ describe('DomainsTable', () => {
     expect(onAdd).toHaveBeenCalledTimes(1)
   })
 
+  it('drops ticks when the filter changes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    )
+    const user = userEvent.setup()
+    renderTable({ domains: [makeDomain()], appCount: 1 })
+    const box = () =>
+      screen.getAllByRole('checkbox', { name: /app\.example\.com/ })[0]!
+    await user.click(box())
+    expect(box()).toBeChecked()
+    await user.type(screen.getByLabelText('Filter domains'), 'app')
+    expect(box()).not.toBeChecked()
+  })
+
   it('shows a filter empty state with a way back', async () => {
     vi.stubGlobal(
       'fetch',

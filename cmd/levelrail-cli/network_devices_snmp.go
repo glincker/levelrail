@@ -20,10 +20,7 @@ func runNetworkDeviceSNMP(prog string, args []string, stdout, stderr io.Writer, 
 	fs.StringVar(&req.AuthProtocol, "auth-protocol", "SHA256", "version 3: SHA, SHA256 or SHA512")
 	fs.StringVar(&req.PrivProtocol, "priv-protocol", "AES", "version 3: AES or AES256")
 	remove := fs.Bool("remove", false, "remove the device's SNMP settings")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s network-devices snmp <id> [flags]\n\nReads a device over SNMP.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s network-devices snmp <id> [flags]\n\nReads a device over SNMP.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		fs.Usage()
 		return exitUsage
@@ -51,7 +48,7 @@ func runNetworkDeviceSNMP(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		switch {
 		case !res.Configured:
 			_, _ = fmt.Fprintln(stdout, "SNMP is not set up for this device")
@@ -69,9 +66,5 @@ func runNetworkDeviceSNMP(prog string, args []string, stdout, stderr io.Writer, 
 				_, _ = fmt.Fprintf(stdout, "  %d C\n", t.Celsius)
 			}
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

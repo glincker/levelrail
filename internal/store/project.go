@@ -146,7 +146,7 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 	if id == GlobalProjectID {
 		return ErrReservedProject
 	}
-	tx, err := db.BeginTx(ctx, nil)
+	tx, passed, err := db.beginGuarded(ctx)
 	if err != nil {
 		return fmt.Errorf("store: delete project %q: %w", id, err)
 	}
@@ -169,5 +169,6 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete project %q: %w", id, err)
 	}
+	passed()
 	return nil
 }

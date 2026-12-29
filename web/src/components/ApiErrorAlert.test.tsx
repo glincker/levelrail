@@ -5,7 +5,8 @@ import { ApiError } from '../lib/apiError'
 import { ApiErrorAlert } from './ApiErrorAlert'
 
 const mutateAsync = vi.fn().mockResolvedValue({})
-vi.mock('../queries/fixit', () => ({
+vi.mock('../queries/fixit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../queries/fixit')>()),
   useApplyFix: () => ({ mutateAsync, isPending: false, isError: false }),
 }))
 vi.mock('@tanstack/react-query', () => ({
@@ -32,7 +33,12 @@ describe('ApiErrorAlert', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Free up disk space' }),
     )
-    expect(mutateAsync).toHaveBeenCalledWith({ id: 'disk.reclaim' })
+    expect(mutateAsync).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'apply' }))
+    expect(mutateAsync).toHaveBeenCalledWith({
+      id: 'disk.reclaim',
+      confirm: true,
+    })
   })
 
   it('shows a request id and never the bare internal error text', () => {
@@ -54,6 +60,19 @@ describe('ApiErrorAlert', () => {
     expect(
       screen.queryByRole('button', { name: 'List your apps, then retry.' }),
     ).toBeNull()
+  })
+
+  it('shows the command that fixes a refusal', () => {
+    const err = new ApiError(501, 'alerting is not configured', {
+      code: 'internal_error',
+      fix: {
+        id: 'features.enable',
+        label: 'Turn the feature on, then retry.',
+        command: 'levelrail-cli doctor',
+      },
+    })
+    render(<ApiErrorAlert error={err} />)
+    expect(screen.getByText('levelrail-cli doctor')).toBeTruthy()
   })
 
   it('offers a Docker re-check for docker_unavailable', () => {

@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -189,11 +188,8 @@ func (rt *Router) handleSetDomainTuning(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	var req setDomainTuningRequest
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[setDomainTuningRequest](w, r, 1<<16, decodeStrict())
+	if !ok {
 		return
 	}
 	ctx := r.Context()

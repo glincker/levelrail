@@ -11,6 +11,7 @@ import { ApiError } from '../lib/apiError'
 import { runUrl, type RunTarget } from '../lib/pipelineScope'
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 interface PipelineJobsResult {
   status: string
@@ -76,10 +77,11 @@ export function useRerunFailedJobs(app: string, runId: string) {
 export function usePipelineStepCache(app: string) {
   return useQuery({
     queryKey: pipelineCacheKey(app),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineStepCache>(
         `${base(app)}/pipeline-cache`,
         'fetch pipeline cache',
+        { signal: readSignal(signal) },
       ),
     retry: (count, err) =>
       !(

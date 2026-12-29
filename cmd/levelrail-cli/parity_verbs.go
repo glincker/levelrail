@@ -37,10 +37,7 @@ func runParityVerb(prog string, v parityVerb, args []string, stdout, stderr io.W
 	if v.flags != nil {
 		v.flags(fs)
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s %s [flags]\n\nFlags:\n", prog, v.label, v.args)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s %s [flags]\n\nFlags:\n", prog, v.label, v.args))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -54,7 +51,7 @@ func runParityVerb(prog string, v parityVerb, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %v: %w", v.label, pos, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { v.human(stdout, res, pos) })
+	return writeResult(stdout, stderr, of, res, func() { v.human(stdout, res, pos) })
 }
 
 func runParityGroup(prog, group string, verbs map[string]parityVerb, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -72,8 +69,7 @@ func runParityGroup(prog, group string, verbs map[string]parityVerb, args []stri
 	}
 	v, found := verbs[args[0]]
 	if !found {
-		_, _ = fmt.Fprintf(stderr, "%s: unknown %s subcommand %q\n", prog, group, args[0])
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown %s subcommand %q", group, args[0]))
 	}
 	return runParityVerb(prog, v, args[1:], stdout, stderr, lookupEnv)
 }

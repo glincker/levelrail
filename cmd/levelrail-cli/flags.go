@@ -12,7 +12,7 @@ import (
 	"text/tabwriter"
 )
 
-// Flag values are read live by the app, never baked into a container. Every verb but create takes <app> first.
+// Flag values are read live by the app. Every verb but create and evaluate takes <app> first.
 func runFlags(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, flagsUsage(prog))
@@ -33,6 +33,8 @@ func runFlags(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runFlagsSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runFlagsDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "evaluate":
+		return runFlagsEvaluate(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown flags subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, flagsUsage(prog))
@@ -49,6 +51,7 @@ func flagsUsage(prog string) string {
   %[1]s flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [flags]
   %[1]s flags set <app> <id> [--env NAME=on|off|inherit] [--rule RULE] [--clear-rules] [flags]
   %[1]s flags delete <app> <id> [flags]
+  %[1]s flags evaluate [key] [--targeting-key ID] [--environment NAME] [--attr NAME=VALUE] [flags]
 
 Manage feature flags: a boolean (plus an optional gradual rollout
 percentage) an app's own running code reads live via GET
@@ -532,9 +535,56 @@ Flags:
 
 // Same success output shape as writeScheduledTaskResult.
 func writeFeatureFlagResult(stdout, stderr io.Writer, of outputFlags, value any, plainOut func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, value, func() { plainOut() }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
+	return writeResult(stdout, stderr, of, value, func() { plainOut() })
+}
+
+// runFlagsEvaluate asks the OpenFeature endpoints what an SDK would be told.
+func runFlagsEvaluate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var targetingKey, environment string
+	var attrs repeatedFlag
+	c, code, ok := parseCLICall(prog, "flags evaluate", flagsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.StringVar(&targetingKey, "targeting-key", "", "who is asking, decides the rollout bucket")
+		fs.StringVar(&environment, "environment", "", "environment to evaluate in")
+		fs.Var(&attrs, "attr", "attribute as NAME=VALUE (repeatable)")
+	})
+	if !ok {
+		return code
 	}
-	return exitOK
+	if len(c.fs.Args()) > 1 {
+		return c.invalid("flags evaluate takes at most one key")
+	}
+	evalContext := map[string]string{}
+	for _, a := range attrs {
+		name, value, found := strings.Cut(a, "=")
+		if !found || name == "" {
+			return c.invalid("--attr %q must be NAME=VALUE", a)
+		}
+		evalContext[name] = value
+	}
+	if targetingKey != "" {
+		evalContext["targetingKey"] = targetingKey
+	}
+	if environment != "" {
+		evalContext["environment"] = environment
+	}
+	printOne := func(key, reason string, on bool) {
+		_, _ = fmt.Fprintf(stdout, "%s  %s  (%s)\n", sanitizeServerText(key), featureFlagState(on), sanitizeServerText(reason))
+	}
+	if len(c.fs.Args()) == 1 {
+		key := c.fs.Args()[0]
+		res, err := c.client.EvaluateFlag(context.Background(), key, evalContext)
+		if err != nil {
+			return c.fail(fmt.Errorf("evaluate flag %q: %w", key, err))
+		}
+		return c.render(res, func() { printOne(res.Key, res.Reason, res.Value) })
+	}
+	res, err := c.client.EvaluateFlags(context.Background(), evalContext)
+	if err != nil {
+		return c.fail(fmt.Errorf("evaluate flags: %w", err))
+	}
+	return c.render(res, func() {
+		for _, f := range res.Flags {
+			printOne(f.Key, f.Reason, f.Value)
+		}
+	})
 }

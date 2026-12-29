@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -112,7 +113,7 @@ func (rt *Router) handleSpendCapResume(w http.ResponseWriter, r *http.Request) {
 	}
 	reason := strings.TrimSpace(req.Reason)
 	if reason == "" || len(reason) > spendcap.MaxReasonLen {
-		writeError(w, http.StatusBadRequest, "a reason is required and must be short")
+		writeError(w, http.StatusBadRequest, "a reason is required and must be at most "+strconv.Itoa(spendcap.MaxReasonLen)+" bytes")
 		return
 	}
 	err := c.ResumeNow(r.Context(), name, rt.eventActor(r), reason)

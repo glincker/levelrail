@@ -136,7 +136,7 @@ cron deploy.
 
 In **Deploy**, choose an image, tick **Schedule for later**, and pick a date and
 time (shown in your browser timezone). The **Scheduled deploys** card on the
-app's **Deploys** tab lists pending and recent ones and cancels a pending one.
+app's **Deploys** tab lists pending and recent ones, and edits or cancels a pending one.
 The run itself appears in deploy history with the trigger "a schedule".
 
 </Tab>
@@ -146,6 +146,8 @@ The run itself appears in deploy history with the trigger "a schedule".
 levelrail-cli apps deploy web --image registry.example.com/web:v2 --at "in 2h"
 levelrail-cli apps deploy web --latest --branch release --at 2026-12-01T03:00:00Z --json
 levelrail-cli apps schedule list web --status pending
+levelrail-cli apps schedule edit web sdep_0123456789abcdef --at "in 4h"
+levelrail-cli apps schedule edit web sdep_0123456789abcdef --image registry.example.com/web:v3
 levelrail-cli apps schedule cancel web sdep_0123456789abcdef
 ```
 
@@ -159,14 +161,34 @@ creates one schedule.
 `POST /api/v1/apps/{name}/scheduled-deploys` with `{run_at, image}` or
 `{run_at, ref}` (exactly one of `image` or `ref`; `ref` needs a connected git
 source). `GET` lists (`?status=pending,fired`), `GET .../{id}` reads one, and
-`DELETE .../{id}` cancels a pending one (409 once it has started).
+`PATCH .../{id}` with any of `{run_at, image, ref}` edits a pending one, and
+`DELETE .../{id}` cancels it (409 once it has started).
 
 </Tab>
 </Tabs>
 
 `run_at` follows the same minimum lead and horizon as a one-time schedule
-(`APP_SCHEDULE_RUN_AT_MIN_LEAD`, `APP_SCHEDULE_RUN_AT_MAX_HORIZON`). Creating
-and canceling need the `deploy` ability, reading needs `read`.
+(`APP_SCHEDULE_RUN_AT_MIN_LEAD`, `APP_SCHEDULE_RUN_AT_MAX_HORIZON`). Creating,
+editing and canceling need the `deploy` ability, reading needs `read`.
+
+### Edit a pending deploy
+
+Change the time, the image or the git ref without canceling. Omitted values are
+kept, and the same checks as creating apply. Setting `image` on a ref deploy (or
+`ref` on an image deploy) switches its kind.
+
+- Only a pending deploy that is not yet due can be edited. Anything else answers 409.
+- A scheduled promotion cannot be edited. Cancel it and schedule it again.
+- Whoever edits becomes the requester: the deploy runs with their access, and any
+  approval is filed under their name.
+- To change only the time of a deploy someone else scheduled, send its image or ref
+  too (`--at` with `--image` or `--ref`). In the dashboard, save a second time to confirm.
+- Where deploys need two-person approval (a protected environment), the image or
+  ref cannot be changed and nobody else can take the deploy over. Only the person
+  who scheduled it can change the time. Anything else answers 409: cancel it and
+  schedule it again.
+- `PATCH` accepts the `updated_at` you read. If the deploy changed since then, the
+  edit answers 409 and nothing changes.
 
 ### How it runs
 

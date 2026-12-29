@@ -74,6 +74,15 @@ function CheckRow({ check }: { check: MeshCheck }) {
   )
 }
 
+// Matches agentaddr.Canonical: a hostname or a bare IP, IPv6 having two or more colons.
+const HOST_NAME =
+  /^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?(\.[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?)*$/
+const IPV6 = /^[0-9A-Fa-f.]*:[0-9A-Fa-f.]*:[0-9A-Fa-f:.]*$/
+
+function isAgentHost(host: string) {
+  return (host.length <= 253 && HOST_NAME.test(host)) || IPV6.test(host)
+}
+
 export function AgentAddressForm({
   settings,
   embedded = false,
@@ -88,11 +97,13 @@ export function AgentAddressForm({
     () =>
       settings.agent_addr?.replace(/:\d+$/, '').replace(/^\[|\]$/g, '') ?? '',
   )
+  const hostInvalid = host.trim() !== '' && !isAgentHost(host.trim())
   return (
     <form
       className="space-y-1"
       onSubmit={(e) => {
         e.preventDefault()
+        if (hostInvalid) return
         update.mutate(
           { agent_host: host.trim() },
           {
@@ -113,12 +124,22 @@ export function AgentAddressForm({
           id="mesh-agent-host"
           className="max-w-xs"
           value={host}
+          aria-invalid={hostInvalid}
           onChange={(e) => setHost(e.target.value)}
         />
-        <Button type="submit" variant="outline" disabled={update.isPending}>
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={update.isPending || hostInvalid}
+        >
           {t('mesh.agentHostSave')}
         </Button>
       </div>
+      {hostInvalid ? (
+        <p className="text-sm text-destructive" role="alert">
+          {t('mesh.agentHostRule')}
+        </p>
+      ) : null}
       {embedded ? null : (
         <p className="text-sm text-muted-foreground">
           {t('mesh.agentHostHint')}

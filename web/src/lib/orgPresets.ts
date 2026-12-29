@@ -1,5 +1,7 @@
+import '@/styles/orgBanner.css'
+
 // Banner and accent ids mirror the server allowlists (store.OrgBannerPresets,
-// store.OrgAccentPresets); the art lives in index.css under data-org-banner
+// store.OrgAccentPresets); the art lives in styles/orgBanner.css under data-org-banner
 // and data-org-accent, so adding a preset is one id here plus one CSS block.
 export const ORG_BANNER_IDS = [
   'default',

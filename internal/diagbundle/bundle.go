@@ -20,6 +20,8 @@ type File struct {
 	Name string
 	Data any
 	Text string
+	// Raw is written as is, unredacted: binary content the caller has already access gated.
+	Raw []byte
 }
 
 // Options describes one bundle.
@@ -72,6 +74,9 @@ func Write(w io.Writer, o Options) error {
 }
 
 func render(f File, token string) ([]byte, error) {
+	if f.Raw != nil {
+		return f.Raw, nil
+	}
 	if f.Text != "" {
 		t := f.Text
 		if token != "" {

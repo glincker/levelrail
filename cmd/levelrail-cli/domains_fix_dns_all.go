@@ -486,7 +486,7 @@ func runFixDNSAll(f *fixAllRun) int {
 			rep.Open++
 		}
 	}
-	code := writeScheduledTaskResult(f.stdout, f.stderr, f.of, rep, func() {
+	code := writeResult(f.stdout, f.stderr, f.of, rep, func() {
 		if rep.Stopped != "" {
 			_, _ = fmt.Fprintf(f.stdout, "stopped: %s\n", rep.Stopped)
 		}

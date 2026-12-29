@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"net"
 	"net/http"
@@ -225,9 +224,8 @@ func (rt *Router) handleSetServerAddress(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusNotImplemented, "server address override is not supported by this store")
 		return
 	}
-	var req serverAddressRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, standaloneBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[serverAddressRequest](w, r, standaloneBodyLimit)
+	if !ok {
 		return
 	}
 	o := store.ServerAddressOverride{IPv4: strings.TrimSpace(req.IPv4), IPv6: strings.TrimSpace(req.IPv6)}

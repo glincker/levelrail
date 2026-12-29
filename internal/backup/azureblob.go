@@ -122,6 +122,9 @@ func azureDialControl(_, address string, _ syscall.RawConn) error {
 	if !azureSettings().AllowPrivate && netguard.IsBlocked(ip) {
 		return fmt.Errorf("%w: %s (enable the Azure Blob private network setting to allow it)", netguard.ErrBlockedAddress, ip)
 	}
+	if !azureSettings().AllowPrivate && netguard.OwnAddressRefused(address) {
+		return fmt.Errorf("%w: %s is this server (set %s=true to allow)", netguard.ErrBlockedAddress, ip, netguard.AllowServerAddressEnv)
+	}
 	return nil
 }
 

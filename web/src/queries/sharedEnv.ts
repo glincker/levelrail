@@ -9,6 +9,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { SecretsNotConfiguredError } from './secrets'
 
 export type SharedEnvScope = 'project' | 'organization' | 'environment'
@@ -54,15 +55,12 @@ export const sharedEnvKeys = {
 export async function fetchSharedEnvAll(
   scope: SharedEnvScope,
   id: string,
+  signal?: AbortSignal,
 ): Promise<SharedEnvVar[]> {
-  const res = await fetch(`${scopePath(scope, id)}/env/all`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list shared env vars failed: ${res.status}`),
-    )
-  }
-  const resources = (await res.json()) as SharedEnvVarResource[]
+  const resources = await apiRequest<SharedEnvVarResource[]>(
+    `${scopePath(scope, id)}/env/all`,
+    { fallbackMessage: 'list shared env vars failed', signal },
+  )
   return resources.map((r) => ({
     key: r.key,
     value: r.value,
@@ -75,7 +73,7 @@ export async function fetchSharedEnvAll(
 export function useSharedEnvAll(scope: SharedEnvScope, id: string) {
   return useQuery({
     queryKey: sharedEnvKeys.list(scope, id),
-    queryFn: () => fetchSharedEnvAll(scope, id),
+    queryFn: ({ signal }) => fetchSharedEnvAll(scope, id, signal),
     enabled: Boolean(id),
   })
 }

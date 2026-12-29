@@ -12,11 +12,7 @@ func runUpgradeList(ctx context.Context, client *Client, channel string, jsonOut
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("release history: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, h, func() { printReleaseList(stdout, h) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, h, func() { printReleaseList(stdout, h) })
 }
 
 func printReleaseList(out io.Writer, h releaseHistory) {
@@ -81,6 +77,12 @@ func printRollbackPlan(out io.Writer, p rollbackPlan) {
 		_, _ = fmt.Fprintln(out, "Restoring a backup works but permanently loses everything written after it:")
 		for _, b := range p.Backups {
 			_, _ = fmt.Fprintf(out, "  %s  taken %s  schema %d  compatible=%v\n", b.Name, b.CreatedAt, b.SchemaVersion, b.Compatible)
+		}
+		for _, b := range p.Backups {
+			if b.Compatible {
+				_, _ = fmt.Fprintf(out, "\nNot yet verified: %s. Its integrity check runs when the restore is applied, and a damaged backup replaces nothing.\n", b.Name)
+				break
+			}
 		}
 		if p.RestoreCommand != "" {
 			_, _ = fmt.Fprintf(out, "\nRestore and roll back (on the host):\n  %s\n", p.RestoreCommand)

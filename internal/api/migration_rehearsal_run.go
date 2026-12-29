@@ -50,6 +50,9 @@ type rehearsalJob struct {
 	timeout  time.Duration
 	// total bounds everything before the cleanup, such as an image pull that hangs.
 	total time.Duration
+	// copyHost names a copy that is not a database branch, and body replaces execute for such a run.
+	copyHost string
+	body     func(context.Context) error
 
 	containerID   string
 	containerName string
@@ -76,7 +79,11 @@ func (j *rehearsalJob) run(ctx context.Context) {
 	}()
 	runCtx, cancel := context.WithTimeout(ctx, j.total)
 	defer cancel()
-	err := j.execute(runCtx)
+	body := j.body
+	if body == nil {
+		body = j.execute
+	}
+	err := body(runCtx)
 	if err != nil && errors.Is(runCtx.Err(), context.DeadlineExceeded) {
 		err = rehearsalRefusal("the rehearsal did not finish within %s", j.total)
 	}
@@ -126,25 +133,31 @@ func (j *rehearsalJob) execute(ctx context.Context) error {
 	if err := j.checkIsolation(ctx); err != nil {
 		return err
 	}
+	j.addSchemaDiff(ctx, copyDB.ID, before, postgres)
+	return nil
+}
+
+// addSchemaDiff records what changed in the copy, or says that it could not be read.
+func (j *rehearsalJob) addSchemaDiff(ctx context.Context, containerID string, before *dbschema.Snapshot, postgres bool) {
 	if !postgres {
-		return nil
+		return
 	}
 	var after *dbschema.Snapshot
 	if before != nil {
-		after, _ = j.schema(ctx, copyDB.ID)
+		after, _ = j.schema(ctx, containerID)
 	}
 	if after == nil {
 		if j.row.Reason == "" {
 			j.row.Reason = "the schema of the copy could not be read, so the schema changes are not known"
 		}
-		return nil
+		return
 	}
 	body, err := json.Marshal(dbschema.Diff(*before, *after))
 	if err != nil {
-		return fmt.Errorf("encode schema diff: %w", err)
+		j.rt.logger.Warn("api: migration rehearsal: encode schema diff failed", slog.String("error", err.Error()), slog.String("id", j.row.ID))
+		return
 	}
 	j.row.SchemaDiff = string(body)
-	return nil
 }
 
 // waitForCopy returns once the branch worker finished. A masked copy is ready only after its rules ran.
@@ -177,7 +190,11 @@ func (j *rehearsalJob) waitForCopy(ctx context.Context) error {
 
 // schema reads the PostgreSQL catalog of the copy; postgres is false for engines without a schema report.
 func (j *rehearsalJob) schema(ctx context.Context, containerID string) (snapshot *dbschema.Snapshot, postgres bool) {
-	d, err := j.rt.databases.GetDesiredDatabase(ctx, j.row.BranchName)
+	name := j.row.BranchName
+	if name == "" {
+		name = j.row.DatabaseName
+	}
+	d, err := j.rt.databases.GetDesiredDatabase(ctx, name)
 	if err != nil || d.Engine != store.EnginePostgres {
 		return nil, false
 	}
@@ -274,7 +291,7 @@ func (j *rehearsalJob) startContainer(ctx context.Context, copyDB *docker.Contai
 func (j *rehearsalJob) checkIsolation(ctx context.Context) error {
 	network := rehearsalNetwork(j.builder, j.row.ID)
 	for _, c := range []struct{ name, what string }{
-		{j.containerName, "the container"}, {databaseContainerName(j.row.BranchName), "the copy of the database"},
+		{j.containerName, "the container"}, {j.copyContainer(), "the copy of the database"},
 	} {
 		state, err := j.runtime.InspectByName(ctx, c.name)
 		if err != nil {
@@ -285,6 +302,13 @@ func (j *rehearsalJob) checkIsolation(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+func (j *rehearsalJob) copyContainer() string {
+	if j.copyHost != "" {
+		return j.copyHost
+	}
+	return databaseContainerName(j.row.BranchName)
 }
 
 func (j *rehearsalJob) connectCopy(ctx context.Context, network, copyContainer string) error {

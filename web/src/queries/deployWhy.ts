@@ -1,13 +1,19 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { DeployWhy } from '../types/deployWhy'
+import { readSignal } from '../lib/apiRequest'
 
 export const deployWhyKeys = {
   one: (id: string) => ['deploy-why', id] as const,
 }
 
-async function fetchDeployWhy(id: string): Promise<DeployWhy> {
-  const res = await fetch(`/api/v1/deploys/${encodeURIComponent(id)}/why`)
+async function fetchDeployWhy(
+  id: string,
+  signal?: AbortSignal,
+): Promise<DeployWhy> {
+  const res = await fetch(`/api/v1/deploys/${encodeURIComponent(id)}/why`, {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -20,7 +26,7 @@ async function fetchDeployWhy(id: string): Promise<DeployWhy> {
 export function deployWhyOptions(id: string) {
   return queryOptions({
     queryKey: deployWhyKeys.one(id),
-    queryFn: () => fetchDeployWhy(id),
+    queryFn: ({ signal }) => fetchDeployWhy(id, signal),
     staleTime: 60_000,
   })
 }

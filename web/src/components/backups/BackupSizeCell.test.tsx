@@ -27,6 +27,11 @@ describe('BackupSizeCell', () => {
     expect(await screen.findByText(/80% smaller/)).toBeInTheDocument()
   })
 
+  it('labels a backup that held no files', async () => {
+    view({ ...record, resource_kind: 'volume', empty: true })
+    expect(await screen.findByText('Empty, no files')).toBeInTheDocument()
+  })
+
   it('shows no warning for a normal backup', () => {
     view(record)
     expect(screen.queryByText(/smaller/)).not.toBeInTheDocument()

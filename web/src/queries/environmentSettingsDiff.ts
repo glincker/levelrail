@@ -3,6 +3,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export interface SettingsDiffItem {
@@ -47,18 +48,12 @@ const settingsDiffKey = (projectId: string, a: string, b: string) =>
 export function useSettingsDiff(projectId: string, a: string, b: string) {
   return useQuery({
     queryKey: settingsDiffKey(projectId, a, b),
-    queryFn: async (): Promise<SettingsDiff> => {
+    queryFn: async ({ signal }): Promise<SettingsDiff> => {
       const params = new URLSearchParams({ a, b })
-      const res = await fetch(
+      return apiRequest<SettingsDiff>(
         `/api/v1/projects/${encodeURIComponent(projectId)}/environments/settings-diff?${params.toString()}`,
+        { fallbackMessage: 'compare settings failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `compare settings failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as SettingsDiff
     },
   })
 }

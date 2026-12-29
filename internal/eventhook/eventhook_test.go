@@ -73,6 +73,7 @@ func TestTypeForRequest(t *testing.T) {
 	tests := []struct{ method, path, action, want string }{
 		{"POST", "/api/v1/apps", "", "apps.create"},
 		{"DELETE", "/api/v1/apps/web", "", "apps.delete"},
+		{"DELETE", "/api/v1/apps/web/protection", "", "apps.update"},
 		{"PATCH", "/api/v1/apps/web", "", "apps.update"},
 		{"POST", "/api/v1/apps/web/deploy", "", "apps.deploy"},
 		{"GET", "/api/v1/apps", "", ""},

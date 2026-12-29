@@ -53,10 +53,7 @@ func runAppsSharesVerb(prog, verb string, args []string, stdout, stderr io.Write
 	if verb == "attach" {
 		attachShareFlags(fs, &req, &force)
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -76,7 +73,7 @@ func runAppsSharesVerb(prog, verb string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s on app %q: %w", label, app, err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() { printAppShares(stdout, res.Mounts) })
+	code := writeResult(stdout, stderr, of, res, func() { printAppShares(stdout, res.Mounts) })
 	if code == exitOK && verb == "check" && slices.ContainsFunc(res.Mounts, func(m apiclient.AppShareResource) bool { return m.Status == "error" }) {
 		return exitCheckFailed
 	}

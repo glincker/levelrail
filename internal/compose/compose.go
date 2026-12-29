@@ -6,6 +6,7 @@ package compose
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -56,6 +57,8 @@ type File struct {
 	// values an operator would reasonably expect to reach a container.
 	HasSecrets bool
 	HasConfigs bool
+	// ModelUses lists each service's models: references.
+	ModelUses []ModelUse
 	// Sourced lists files whose content FillSourced supplies from variables.
 	Sourced []SourcedFile
 	// Unsupported lists keys that parsed but are not read, so Notices can
@@ -113,6 +116,8 @@ type Service struct {
 	// Deploy carries the GPU device reservation and replicas count
 	// (gpu.go).
 	Deploy *Deploy
+	// Scale is scale:, the short form of deploy.replicas.
+	Scale yamlScalarString
 	// Secrets/Configs are this service's own secrets:/configs: references
 	// (short string form or long {source, target,...} map form, either
 	// decodes fine into []any since only their presence matters here),
@@ -249,6 +254,13 @@ func Parse(data []byte) (*File, error) {
 		SharedVolumes: sharedFromRaw(raw.Volumes),
 		HasConfigs:    len(raw.Configs) > 0,
 		Unsupported:   findUnsupported(data),
+	}
+	if f.ModelUses, err = parseModelUses(data); err != nil {
+		return nil, err
+	}
+	// models: is read when a service lists it, so it is not an ignored key.
+	if len(f.ModelUses) > 0 {
+		f.Unsupported = slices.DeleteFunc(f.Unsupported, func(u UnsupportedKey) bool { return u.Key == "models" })
 	}
 	healthy, completed, err := parseDependsOnConditions(data)
 	if err != nil {

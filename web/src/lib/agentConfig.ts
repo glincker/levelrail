@@ -4,7 +4,12 @@ import modeCounts from './agentModes.gen.json'
 export const AGENT_TOKEN_ENV = 'APP_API_TOKEN'
 export const AGENT_URL_ENV = 'APP_API_URL'
 
-export type AgentModeId = 'agent-core' | 'read-only' | 'standard' | 'full'
+// Tool profiles are allowlists, passed as --tool-profile instead of --mode.
+const PROFILE_MODES = ['agent-core', 'coding', 'incident', 'review'] as const
+const CLASS_MODES = ['read-only', 'standard', 'full'] as const
+
+export type AgentModeId =
+  (typeof PROFILE_MODES)[number] | (typeof CLASS_MODES)[number]
 
 export interface AgentMode {
   id: AgentModeId
@@ -16,9 +21,10 @@ export interface AgentMode {
 
 // Counts are generated from the MCP server (internal/mcptools/agent_modes_test.go).
 // Labels and hints are in locales under agentIdentities:modes.
-export const AGENT_MODES: readonly AgentMode[] = (
-  ['agent-core', 'read-only', 'standard', 'full'] as const
-).map((id) => ({ id, ...modeCounts[id] }))
+export const AGENT_MODES: readonly AgentMode[] = [
+  ...PROFILE_MODES,
+  ...CLASS_MODES,
+].map((id) => ({ id, ...modeCounts[id] }))
 
 export interface AgentPreset {
   id: 'observer' | 'deployer' | 'operator'
@@ -45,10 +51,8 @@ export interface McpConfigInput {
 // Mirrors internal/agentinit.MCPJSON: the token is an env var reference,
 // never a value.
 export function buildMcpConfig(input: McpConfigInput): string {
-  const args =
-    input.mode === 'agent-core'
-      ? ['--tool-profile', 'agent-core']
-      : ['--mode', input.mode]
+  const isProfile = (PROFILE_MODES as readonly string[]).includes(input.mode)
+  const args = [isProfile ? '--tool-profile' : '--mode', input.mode]
   const env: Record<string, string> = {
     [AGENT_TOKEN_ENV]: `\${${AGENT_TOKEN_ENV}}`,
   }

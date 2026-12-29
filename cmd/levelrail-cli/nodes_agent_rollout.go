@@ -40,7 +40,7 @@ func runNodesAgentRollout(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("agent update rollout %s: %w", action, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, r, func() {
+	return writeResult(stdout, stderr, of, r, func() {
 		if r.State == "" {
 			_, _ = fmt.Fprintln(stdout, "staged rollout is off (set nodes.agent_update_wave_size or nodes.agent_update_wave_percent)")
 			return
@@ -49,9 +49,5 @@ func runNodesAgentRollout(prog string, args []string, stdout, stderr io.Writer, 
 		if r.Reason != "" {
 			_, _ = fmt.Fprintf(stdout, "reason: %s\n", r.Reason)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

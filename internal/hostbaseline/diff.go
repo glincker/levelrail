@@ -13,10 +13,19 @@ import (
 type SectionDiff struct {
 	Section string `json:"section"`
 	// Unknown means either side could not be read, so nothing is claimed about changes.
-	Unknown bool     `json:"unknown,omitempty"`
-	Added   []string `json:"added,omitempty"`
-	Removed []string `json:"removed,omitempty"`
-	Changed []string `json:"changed,omitempty"`
+	Unknown bool         `json:"unknown,omitempty"`
+	Added   []string     `json:"added,omitempty"`
+	Removed []string     `json:"removed,omitempty"`
+	Changed []string     `json:"changed,omitempty"`
+	Details []ItemDetail `json:"details,omitempty"`
+}
+
+// ItemDetail says how a changed entry moved. Old and New are uid:gid for users and gid:members for groups.
+type ItemDetail struct {
+	Item           string `json:"item"`
+	Old            string `json:"old,omitempty"`
+	New            string `json:"new,omitempty"`
+	OptionsChanged bool   `json:"options_changed,omitempty"`
 }
 
 // sectionData is the union of the collectors' shapes. Users is a list for accounts and a map for ssh keys.
@@ -51,6 +60,9 @@ func Diff(accepted, latest store.NodeSnapshot) []SectionDiff {
 				d.Added = append(d.Added, item)
 			case old != after[item]:
 				d.Changed = append(d.Changed, item)
+				if detail, ok := itemDetail(item, old, after[item]); ok {
+					d.Details = append(d.Details, detail)
+				}
 			}
 		}
 		for _, item := range slices.Sorted(maps.Keys(before)) {
@@ -62,6 +74,27 @@ func Diff(accepted, latest store.NodeSnapshot) []SectionDiff {
 			out = append(out, d)
 		}
 	}
+	return out
+}
+
+// itemDetail never returns file or key content: files and key options are only known as hashes.
+func itemDetail(item, before, after string) (ItemDetail, bool) {
+	switch {
+	case strings.HasPrefix(item, "user:"), strings.HasPrefix(item, "group:"):
+		return ItemDetail{Item: item, Old: before, New: after}, true
+	case strings.HasPrefix(item, "key:") && !slices.Equal(keyOptions(before), keyOptions(after)):
+		return ItemDetail{Item: item, OptionsChanged: true}, true
+	}
+	return ItemDetail{}, false
+}
+
+// keyOptions is the options hash that ends each line of a key item.
+func keyOptions(value string) []string {
+	var out []string
+	for _, line := range strings.Split(strings.TrimSuffix(value, "\n"), "\n") {
+		out = append(out, line[strings.LastIndexByte(line, ' ')+1:])
+	}
+	slices.Sort(out)
 	return out
 }
 

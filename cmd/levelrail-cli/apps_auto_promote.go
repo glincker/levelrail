@@ -22,10 +22,7 @@ func runAppsAutoPromote(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps auto-promote", "print the auto-promote state as JSON to stdout and nothing else", stderr)
 	target := fs.String("target", "", "app in the next environment to promote to, needed when more than one is tagged with it (with on)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps auto-promote <app> [on|off|status] [flags]\n\nPromotes each new release to the next environment once it has stayed healthy for the soak time. A protected target gets an approval request instead of a deploy.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps auto-promote <app> [on|off|status] [flags]\n\nPromotes each new release to the next environment once it has stayed healthy for the soak time. A protected target gets an approval request instead of a deploy.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, rest, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps auto-promote", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -40,7 +37,7 @@ func runAppsAutoPromote(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("auto-promote for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printAutoPromote(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printAutoPromote(stdout, res) })
 }
 
 func printAutoPromote(w io.Writer, r apiclient.AutoPromoteResource) {

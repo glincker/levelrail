@@ -2,7 +2,7 @@
 
 Stable, powerful, lightweight, self-hosted deployment platform. Star it on GitHub: https://github.com/glincker/levelrail
 
-> Open source, self-hosted, lightweight deployment platform (the control plane idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026-11-18, one Go binary) and an alternative to Coolify, Dokku, Dokploy, CapRover, Kamal, Heroku, Vercel, Netlify and Railway. Push to git and get a running app with HTTPS, logs, traces, metrics, previews and one-click rollback on your own Linux servers. Single Go binary, Docker runtime, built-in observability, scale to zero. Apache 2.0.
+> Open source, self-hosted, lightweight deployment platform (the control plane idles at 348 MiB of RAM, v2.1.4 pre-release build measured 2026-12-28 on a 2 vCPU x86 VPS, starts from 1 vCPU and 1 GB RAM, one Go binary) and an alternative to Coolify, Dokku, Dokploy, CapRover, Kamal, Heroku, Vercel, Netlify and Railway. Push to git and get a running app with HTTPS, logs, traces, metrics, previews and one-click rollback on your own Linux servers. Single Go binary, Docker runtime, built-in observability, scale to zero. Apache 2.0.
 
 ## Start here
 
@@ -13,7 +13,7 @@ Stable, powerful, lightweight, self-hosted deployment platform. Star it on GitHu
 - [Feature status](https://docs.levelrail.com/feature-status): the evidence behind each feature
 - [Alerts](https://docs.levelrail.com/alerts): notification channels, rules and the alert inbox
 - [Kubernetes clusters](https://docs.levelrail.com/kubernetes-clusters): connect existing clusters as deploy targets
-- [Template catalog](https://docs.levelrail.com/template-catalog): 660+ templates in the catalog, 346 with a recorded real-engine pass, 228 previews
+- [Template catalog](https://docs.levelrail.com/template-catalog): 740+ active templates in the catalog, 345 with a recorded real-engine pass
 - [Comparison](https://docs.levelrail.com/comparison): Levelrail against Coolify, Dokploy, CapRover, Dokku and Kamal
 
 ## Identity and access
@@ -31,6 +31,7 @@ Stable, powerful, lightweight, self-hosted deployment platform. Star it on GitHu
 - [CLI reference](https://docs.levelrail.com/cli-reference)
 - CLI on npm: `npx levelrail-cli <command>` or `npm install --global levelrail-cli` ([package](https://www.npmjs.com/package/levelrail-cli)). Client only, never the server (the server uses install.sh on Linux). [Install guide](https://docs.levelrail.com/installing#use-the-cli-from-npm)
 - [App spec reference](https://docs.levelrail.com/app-spec-reference)
+- CLI discovery: `levelrail-cli commands --json` lists every command, `levelrail-cli help scripting` covers JSON errors and unattended runs
 - [Repo guide](AGENTS.md)
 
 ## Machine readable docs

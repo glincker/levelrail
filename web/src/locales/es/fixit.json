@@ -9,7 +9,12 @@
   "risk": {
     "safe": "Seguro",
     "restarts": "Reinicia un servicio",
-    "exposes": "Abre el acceso"
+    "exposes": "Abre el acceso",
+    "deletes": "Elimina datos"
+  },
+  "confirmDelete": {
+    "title": "¿Eliminar datos sin uso?",
+    "body": "Puede quitar contenedores detenidos que ninguna app gestiona, volúmenes anónimos y datos huérfanos de Docker. No se puede deshacer."
   },
   "kind": {
     "auto": "Un clic",

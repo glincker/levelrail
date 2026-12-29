@@ -50,6 +50,8 @@ type Deps struct {
 	ServedHosts func(ctx context.Context) (hosts []string, known bool, err error)
 	// KeepVolumes names platform volumes that no app or database row accounts for.
 	KeepVolumes func(ctx context.Context) ([]string, error)
+	// VolumeKept loads the operator's keep_volumes rule. An error stops the pass.
+	VolumeKept func(ctx context.Context) (func(name string) bool, error)
 	// Hold is the marker a restore leaves; nil means restores are not tracked.
 	Hold *HoldStore
 	// EnvNames lists variable names by container ID on the control plane's own server, never values.
@@ -147,6 +149,12 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 			desired.VolumeNames[name] = true
 		}
 	}
+	volumeKept := func(string) bool { return false }
+	if r.VolumeKept != nil {
+		if volumeKept, err = r.VolumeKept(ctx); err != nil {
+			return rep, fmt.Errorf("orphans: load the cleanup keep list: %w", err)
+		}
+	}
 	sightings, err := r.Store.ListOrphanSightings(ctx)
 	if err != nil {
 		return rep, fmt.Errorf("orphans: %w", err)
@@ -239,6 +247,9 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 		} else {
 			for _, v := range vols {
 				if o, isOrphan := ClassifyVolume(v, desired, "", r.Config.ReapVolumes); isOrphan {
+					if o.Reapable() && volumeKept(v.Name) {
+						o.Skip = SkipKeepList
+					}
 					add(o)
 				}
 			}

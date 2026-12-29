@@ -5,9 +5,16 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type FixKind = 'auto' | 'guided' | 'manual'
-export type FixRisk = 'safe' | 'restarts' | 'exposes'
+export type FixRisk = 'safe' | 'restarts' | 'exposes' | 'deletes'
+
+/** Fixes that remove data, so the dashboard confirms before asking the server. */
+export const DATA_DELETING_FIX_IDS: ReadonlySet<string> = new Set([
+  'disk.reclaim',
+  'docker.orphans.prune',
+])
 export type FixState = 'healthy' | 'offer' | 'demoted' | 'rate_limited'
 export type FixOutcome =
   'fixed' | 'still_failing' | 'cannot_fix_here' | 'skipped'
@@ -72,22 +79,18 @@ export const fixKeys = {
   all: ['fixes'] as const,
 }
 
-async function fetchFixes(): Promise<Fix[]> {
-  const res = await fetch('/api/v1/fixes')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch fixes failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { fixes: Fix[] }
+async function fetchFixes(signal?: AbortSignal): Promise<Fix[]> {
+  const body = await apiRequest<{ fixes: Fix[] }>('/api/v1/fixes', {
+    fallbackMessage: 'fetch fixes failed',
+    signal,
+  })
   return body.fixes
 }
 
 export function fixesQueryOptions() {
   return queryOptions({
     queryKey: fixKeys.all,
-    queryFn: fetchFixes,
+    queryFn: ({ signal }) => fetchFixes(signal),
     staleTime: 10_000,
   })
 }
@@ -95,15 +98,13 @@ export function fixesQueryOptions() {
 export function settingsFixesQueryOptions() {
   return queryOptions({
     queryKey: [...fixKeys.all, 'settings'] as const,
-    queryFn: async (): Promise<Fix[]> => {
-      const res = await fetch('/api/v1/fixes?subject=settings&all=1')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch fixes failed: ${res.status}`),
+    queryFn: async ({ signal }): Promise<Fix[]> => {
+      return (
+        await apiRequest<{ fixes: Fix[] }>(
+          '/api/v1/fixes?subject=settings&all=1',
+          { fallbackMessage: 'fetch fixes failed', signal },
         )
-      }
-      return ((await res.json()) as { fixes: Fix[] }).fixes
+      ).fixes
     },
     staleTime: 10_000,
   })
@@ -145,15 +146,15 @@ const standingKey = [...fixKeys.all, 'standing'] as const
 export function useStandingFixes() {
   return useQuery({
     queryKey: standingKey,
-    queryFn: async (): Promise<StandingFix[]> => {
-      const res = await fetch('/api/v1/fixes/standing')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch fixes failed: ${res.status}`),
-        )
-      }
-      return ((await res.json()) as { fixes?: StandingFix[] }).fixes ?? []
+    queryFn: async ({ signal }): Promise<StandingFix[]> => {
+      return (
+        (
+          await apiRequest<{ fixes?: StandingFix[] }>(
+            '/api/v1/fixes/standing',
+            { fallbackMessage: 'fetch fixes failed', signal },
+          )
+        ).fixes ?? []
+      )
     },
     staleTime: 10_000,
     retry: false,
@@ -190,22 +191,17 @@ export function useApplyFix() {
     mutationFn: async (vars: {
       id: string
       params?: Record<string, string>
+      /** The user confirmed a dialog for a fix that deletes data. */
+      confirm?: boolean
     }): Promise<FixResult> => {
-      const res = await fetch(
+      return apiRequest<FixResult>(
         `/api/v1/fixes/${encodeURIComponent(vars.id)}/apply`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ params: vars.params ?? {} }),
+          body: { params: vars.params ?? {}, confirm: vars.confirm },
+          fallbackMessage: 'apply fix failed',
         },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `apply fix failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as FixResult
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: fixKeys.all })

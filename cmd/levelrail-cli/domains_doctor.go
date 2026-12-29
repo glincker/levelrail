@@ -36,7 +36,7 @@ func runDomainsDoctor(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("doctor %q for app %q: %w", rest[1], rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() {
+	return writeResult(stdout, stderr, of, rep, func() {
 		printDoctorReport(stdout, rep)
 		if portCheckFailed(rep.Checks) {
 			// Advisory: an older server or a missing permission just omits the verdict.
@@ -151,7 +151,7 @@ func runDomainsSummary(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("traffic summary: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, sum, func() {
+	return writeResult(stdout, stderr, of, sum, func() {
 		d, c := sum.Domains, sum.Certificates
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintf(tw, "%s\t%d\n", cat.render("domains_summary_attention"), sum.Attention)
@@ -189,7 +189,7 @@ func runDomainsActivity(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("activity for %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, page, func() {
+	return writeResult(stdout, stderr, of, page, func() {
 		if len(page.Events) == 0 {
 			_, _ = fmt.Fprintln(stdout, cat.render("domains_activity_none"))
 			return

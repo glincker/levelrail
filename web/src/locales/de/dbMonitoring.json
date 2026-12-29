@@ -140,5 +140,14 @@
       "cacheHit": "Cache-Treffer unter {{value}}%",
       "longQueries": "{{value}} oder mehr lange Abfragen"
     }
+  },
+  "growth": {
+    "title": "Wachstum von Tabellen und Indizes",
+    "range": "Zeitraum des Wachstumsverlaufs",
+    "days": "{{count}} T",
+    "chart": "Größe von Tabellen und Indizes",
+    "tables": "Tabellen",
+    "indexes": "Indizes",
+    "empty": "Noch kein Größenverlauf. Größen werden alle {{minutes}} Minuten erfasst."
   }
 }

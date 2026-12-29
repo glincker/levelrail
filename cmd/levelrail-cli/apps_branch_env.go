@@ -53,10 +53,7 @@ Run "%[1]s apps branch-env <subcommand> -h" for a subcommand's own flags.
 
 func runAppsBranchEnvList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps branch-env list", "print the overrides as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps branch-env list <name> [flags]\n\nLists an app's branch-scoped env var overrides. A secret-marked entry's\nvalue is always empty.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps branch-env list <name> [flags]\n\nLists an app's branch-scoped env var overrides. A secret-marked entry's\nvalue is always empty.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps branch-env list", "app name"}, lookupEnv)
 	if !ok {
@@ -68,11 +65,7 @@ func runAppsBranchEnvList(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list branch env overrides for app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, overrides, func() { printBranchEnvOverridesHuman(stdout, overrides) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, overrides, func() { printBranchEnvOverridesHuman(stdout, overrides) })
 }
 
 func printBranchEnvOverridesHuman(stdout io.Writer, overrides []apiclient.AppBranchEnvOverride) {
@@ -99,10 +92,7 @@ func runAppsBranchEnvSet(prog string, args []string, stdout, stderr io.Writer, l
 	fs.StringVar(&branch, "branch", "", "exact branch name, or a shell glob like \"release/*\" (required)")
 	fs.StringVar(&value, "value", "", "the branch-scoped value for this env var (required)")
 	fs.BoolVar(&secret, "secret", false, "store this value envelope-encrypted; it is never returned again")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps branch-env set <name> <key> --branch PATTERN --value VALUE [--secret] [flags]\n\nDeclares <key>'s branch-scoped value on app <name>. Setting the same\n--branch and <key> again replaces the existing override in place.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps branch-env set <name> <key> --branch PATTERN --value VALUE [--secret] [flags]\n\nDeclares <key>'s branch-scoped value on app <name>. Setting the same\n--branch and <key> again replaces the existing override in place.\n\nFlags:\n", prog))
 
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps branch-env set", argsLabel: "an app name and an env var key"}
 	client, name, key, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
@@ -126,7 +116,7 @@ func runAppsBranchEnvSet(prog string, args []string, stdout, stderr io.Writer, l
 	}
 
 	printEnvWarnings(stderr, result.Warnings)
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		if result.Secret {
 			_, _ = fmt.Fprintf(stdout, "%s: id=%s branch=%s key=%s secret=true\n", name, result.ID, result.BranchPattern, result.Key)
 			return
@@ -137,10 +127,7 @@ func runAppsBranchEnvSet(prog string, args []string, stdout, stderr io.Writer, l
 
 func runAppsBranchEnvClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps branch-env clear", "print {\"cleared\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps branch-env clear <name> <id> [flags]\n\nRemoves one branch-scoped override from app <name> by its id, as shown\nby \"apps branch-env list\" or \"apps branch-env set\".\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps branch-env clear <name> <id> [flags]\n\nRemoves one branch-scoped override from app <name> by its id, as shown\nby \"apps branch-env list\" or \"apps branch-env set\".\n\nFlags:\n", prog))
 
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps branch-env clear", argsLabel: "an app name and an override id"}
 	client, name, id, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
@@ -152,7 +139,7 @@ func runAppsBranchEnvClear(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear branch env override %q for app %q: %w", id, name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "branch env override %q cleared for app %q\n", id, name)
 	})
 }

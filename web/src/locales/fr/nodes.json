@@ -1587,5 +1587,40 @@
   "remoteLimits": {
     "title": "Certaines fonctions ne s'exécutent que sur le serveur du plan de contrôle",
     "body": "Pas encore disponible sur ce serveur : analyse et actions contre les menaces, revue des connexions, journal des erreurs du noyau, pools de stockage et scrub, autotests de disque, agrandissement de disque, installation du toolkit NVIDIA et mises à jour de Docker Engine. Les options d'application signal d'arrêt, tty, journalisation, réservation mémoire et parts CPU ne sont pas appliquées ici."
+  },
+  "bringBack": {
+    "open": "Ramener",
+    "title": "Ramener les applications",
+    "description": "Ramène sur ce serveur ce que le dernier drainage a déplacé, un déplacement vérifié à la fois.",
+    "checking": "Vérification de ce qui peut être déplacé...",
+    "moved": "Ramené",
+    "willMove": "Sera déplacé",
+    "willCopy": "Arrêté puis ses données copiées",
+    "moving": "Déplacement...",
+    "confirm": "Ramener {{count}}",
+    "close": "Fermer",
+    "finished": "{{count}} ramenés.",
+    "stopped": "Arrêt sur {{name}} : {{error}}. Non déplacés : {{left}}",
+    "skip": {
+      "deleted": "N'existe plus",
+      "alreadyBack": "Déjà revenu",
+      "movedAgain": "Déplacé à nouveau depuis le drainage",
+      "refused": "Impossible à ramener"
+    }
+  },
+  "baseline": {
+    "optionsChanged": "Options modifiées",
+    "title": "Configuration de référence",
+    "accept": "Accepter comme référence",
+    "done": "Référence acceptée",
+    "acceptedBy": "Acceptée le {{when}} par {{who}}",
+    "never": "Aucune référence acceptée pour le moment, les changements sur ce serveur ne sont donc pas signalés.",
+    "snapshot": "Dernier instantané : {{when}}",
+    "added": "Ajouté",
+    "removed": "Supprimé",
+    "changed": "Modifié",
+    "unreadable": "Lecture impossible pour le moment.",
+    "keptPrevious": "Lecture impossible pour le moment. La copie acceptée est conservée.",
+    "same": "Aucune différence avec la référence."
   }
 }

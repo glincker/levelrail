@@ -15,6 +15,7 @@ import type {
   RegistryVendor,
 } from '../types/registryVendor'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const registryVendorKeys = {
   vendors: ['registry-vendors'] as const,
@@ -22,15 +23,12 @@ export const registryVendorKeys = {
   packageRegistries: ['package-registries'] as const,
 }
 
-async function getJSON<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJSON<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: `${what} failed`, signal })
 }
 
 async function sendJSON<T>(
@@ -58,8 +56,12 @@ export function useRegistryVendors() {
   return useQuery(
     queryOptions({
       queryKey: registryVendorKeys.vendors,
-      queryFn: () =>
-        getJSON<RegistryVendor[]>('/api/v1/registry-vendors', 'list vendors'),
+      queryFn: ({ signal }) =>
+        getJSON<RegistryVendor[]>(
+          '/api/v1/registry-vendors',
+          'list vendors',
+          signal,
+        ),
       staleTime: 5 * 60_000,
     }),
   )
@@ -69,10 +71,11 @@ export function useRegistryCredentialUsage(id: string) {
   return useQuery(
     queryOptions({
       queryKey: registryVendorKeys.usage(id),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         getJSON<RegistryCredentialUsage>(
           `/api/v1/registry-credentials/${encodeURIComponent(id)}/usage`,
           'registry credential usage',
+          signal,
         ),
     }),
   )
@@ -102,10 +105,11 @@ export function usePackageRegistries() {
   return useQuery(
     queryOptions({
       queryKey: registryVendorKeys.packageRegistries,
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         getJSON<PackageRegistry[]>(
           '/api/v1/package-registries',
           'list package registries',
+          signal,
         ),
     }),
   )

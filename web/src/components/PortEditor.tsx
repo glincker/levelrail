@@ -154,7 +154,7 @@ export function PortEditor({ app }: { app: AppDetail }) {
         : values.bindAddressMode
     updateApp.mutate(
       {
-        ...app,
+        name: app.name,
         port: values.port,
         host_port: values.hostPort === '' ? null : Number(values.hostPort),
         bind_address: bindAddress,

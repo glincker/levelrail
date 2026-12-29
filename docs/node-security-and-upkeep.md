@@ -220,6 +220,17 @@ levelrail-cli nodes patch-status <id>
 
 The dashboard renders this as a single status badge, not a chart, since it is one current fact.
 
+## Configuration baseline
+
+Each server records hashes of its SSH, Docker, account, key, firewall and cron configuration (every `nodes.baseline_interval`, default 1 hour). The **Configuration baseline** card on the server page shows what was added, removed or changed since the copy you accepted. Review it and choose **Accept as baseline**. Until you accept one, changes on that server are not reported. Only an instance admin can read or accept it.
+
+```bash
+levelrail-cli nodes baseline <node>
+levelrail-cli nodes baseline accept <node> --revision <revision>
+```
+
+The revision comes from the first command. If the server changes in between, the accept is refused so you can review it again.
+
 ## Next steps
 
 <CardGroup cols={2}>

@@ -5,6 +5,10 @@
     "codeLabel": "Código",
     "serverLabel": "Servidor",
     "fingerprintLabel": "Huella",
+    "accessLabel": "Acceso",
+    "accessAsked": "Según lo solicitado",
+    "accessDeploy": "Lectura y despliegue",
+    "accessRead": "Solo lectura",
     "abilitiesLabel": "Se concederá",
     "fingerprintHint": "La terminal muestra la misma huella del servidor. Si es distinta, rechaza: la CLI está hablando con otro servidor.",
     "from": "Desde {{ip}}",
@@ -286,6 +290,24 @@
       "info": "Información"
     },
     "channels": "Canales",
-    "noChannels": "Aún no hay ningún canal para todo el servidor."
+    "noChannels": "Aún no hay ningún canal para todo el servidor.",
+    "connectSwitch": "Enviar los avisos del servidor a este canal",
+    "connectFailed": "Canal conectado, pero no se le asignaron los avisos del servidor",
+    "unrouted": "Ningún canal elegido puede recibir avisos del servidor. Selecciona uno arriba."
+  },
+  "cliApproval": {
+    "returnCli": "Inicia sesión para aprobar el acceso de la línea de comandos.",
+    "returnCliCode": "Inicia sesión para aprobar el acceso de la línea de comandos {{code}}.",
+    "returnAgent": "Inicia sesión para continuar con el acceso del agente.",
+    "returnApprove": "Inicia sesión para aprobar la solicitud de acceso.",
+    "waitingTitle": "Un acceso de la línea de comandos está esperando",
+    "waitingBody": "Compara este código con el de tu terminal y revísalo.",
+    "review": "Revisar",
+    "goneTitle": "Este código no está esperando aprobación",
+    "goneBody": "{{code}} ha caducado, ya se usó o se rechazó, o pertenece a otro servidor. Ejecuta el comando de nuevo:",
+    "approvedTitle": "Acceso aprobado",
+    "approvedBody": "Vuelve a tu terminal para continuar.",
+    "deniedTitle": "Acceso rechazado",
+    "deniedBody": "La línea de comandos no ha iniciado sesión."
   }
 }

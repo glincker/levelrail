@@ -79,5 +79,11 @@
     "apply": "Tailnet-Adresse verwenden",
     "saving": "Wird gespeichert",
     "back": "Zurück zum öffentlichen Zugriff"
+  },
+  "smart": {
+    "suggested": "Vorschlag",
+    "zone": "Zone",
+    "use": "{{host}} verwenden",
+    "available": "frei"
   }
 }

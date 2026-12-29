@@ -24,6 +24,7 @@ import { OAuthErrorBanner } from './OAuthErrorBanner'
 import { SsoAutoRedirect } from './SsoAutoRedirect'
 import { SignInFlow } from './SignInFlow'
 import { SessionLinkPanel } from './SessionLinkPanel'
+import { ReturnContextNotice } from './signin/ReturnContextNotice'
 import { InsecureConnectionBanner } from './InsecureConnectionBanner'
 import { LoginShell } from './LoginShell'
 import { Display, Eyebrow, Lede } from './ui/typography'
@@ -210,6 +211,7 @@ export function LoginScreen({
     <>
       <InsecureConnectionBanner />
       <OAuthErrorBanner />
+      <ReturnContextNotice search={window.location.search} />
       <SsoAutoRedirect
         passwordMode={passwordMode}
         sessionEnded={sessionEnded}

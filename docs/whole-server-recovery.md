@@ -14,6 +14,20 @@ description: After restoring the control plane, pull every app volume and databa
 
 A run overwrites live databases and volumes. It needs a root-scoped credential of an instance admin, asks for that person's password (and authenticator code), and is audited like any other root action. Agents can read the plan and cannot run or cancel.
 
+## What the outcome means
+
+After a run, the report gives each database and volume one result.
+
+| Result | Meaning |
+| --- | --- |
+| `recovered` | The restore finished without error. The contents were not checked. Changes made after the backup are not in it. |
+| `not_recovered` | The restore failed, was canceled, had too little disk space, or the backup was older than the age limit. |
+| `no_backup` | No successful backup exists. |
+| `nothing_to_recover` | The database engine keeps no data on disk. |
+| `unknown` | It cannot be said, for example the restore is still running, was cut off by a restart, or was not attempted. Also used when the report is older than the last control plane restore. |
+
+A dry run restores nothing, so it has no outcome.
+
 ## Order and safety
 
 - Databases are restored first, then volumes.

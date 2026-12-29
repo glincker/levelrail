@@ -1,6 +1,6 @@
 ---
 title: "Experimental runtime settings"
-description: The 97 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
+description: The 95 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-experimental"
 ---
 
@@ -65,7 +65,6 @@ description: The 97 runtime settings in the Experimental area, with defaults, ra
 | `k8s.readiness_period_seconds` | `10` | Seconds between readiness probe calls on a deploy that sets a readiness path. | int; value must be between 1 and 300; seed `APP_K8S_READINESS_PERIOD_SECONDS` |
 | `k8s.request_timeout` | `15s` | How long one call to a cluster API server may take, from 1s to 5m. | duration; value must be a duration between 1s and 5m0s; seed `APP_K8S_REQUEST_TIMEOUT` |
 | `k8s.run_as_user` | `10001` | User id forced on containers so they never run as root unless a deploy sets allow_root. | int; value must be between 1 and 2147483647; seed `APP_K8S_RUN_AS_USER` |
-| `k8s.status_poll_interval` | `10s` | How often deployment status is refreshed from a cluster, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_K8S_STATUS_POLL_INTERVAL` |
 | `k8s.workloads_page_size` | `100` | Default and largest number of Deployments Levelrail did not create that one cluster workloads request lists. | int; value must be between 1 and 500; seed `APP_K8S_WORKLOADS_PAGE_SIZE` |
 
 ## onboarding
@@ -137,7 +136,6 @@ description: The 97 runtime settings in the Experimental area, with defaults, ra
 | `provision.oracle.max_a1_ocpu` | `0` | Most Ampere A1 OCPUs allowed across the tenancy, existing instances included. 0 refuses every A1 create. | int; value must be between 0 and 1000; seed `APP_PROVISION_ORACLE_MAX_A1_OCPU` |
 | `provision.oracle.max_boot_volume_gb` | `200` | Upper bound for the boot volume setting. A create is refused when the boot volume is larger, so storage stays inside the limit you chose. | int; value must be between 47 and 32768; seed `APP_PROVISION_ORACLE_MAX_BOOT_VOLUME_GB` |
 | `provision.oracle.max_e2_micro` | `0` | Most VM.Standard.E2.1.Micro instances allowed across the tenancy. 0 refuses every micro create. | int; value must be between 0 and 1000; seed `APP_PROVISION_ORACLE_MAX_E2_MICRO` |
-| `provision.oracle.vcn_cidr` | `10.0.0.0/16` | CIDR block for a network Levelrail creates when none is reused. | string; value must be a CIDR block such as 10.0.0.0/16; seed `APP_PROVISION_ORACLE_VCN_CIDR` |
 | `provision.resources.cache_ttl_seconds` | `60` | How long the list of machines in a provider account is served from memory before the provider is asked again. | int; value must be between 1 and 86400; seed `APP_PROVISION_RESOURCES_CACHE_TTL_SECONDS` |
 | `provision.resources.refresh_min_interval_seconds` | `15` | Shortest gap between two forced refreshes of one provider's machine list. A faster request gets a 429 with Retry-After. | int; value must be between 1 and 3600; seed `APP_PROVISION_RESOURCES_REFRESH_MIN_INTERVAL_SECONDS` |
 | `provision.spend.cache_ttl_seconds` | `3600` | How long a provider spend report is served from memory. Provider balances are hours behind real use, so a long cache loses little. | int; value must be between 1 and 604800; seed `APP_PROVISION_SPEND_CACHE_TTL_SECONDS` |

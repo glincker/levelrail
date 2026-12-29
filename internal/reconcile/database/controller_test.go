@@ -2356,3 +2356,56 @@ func TestController_Reconcile_TLS_LabelsAbsentAdoptsRunningContainer(t *testing.
 		})
 	}
 }
+
+func TestController_Reconcile_Postgres_Alpine_ReissuesKeyForItsUID(t *testing.T) {
+	rt := newFakeRuntime()
+	rt.seed(containerName("main"), ImageRef(store.EnginePostgres, "16-alpine"), true)
+	rt.containers[containerName("main")].Labels = map[string]string{tlsCertLabelKey: tlsCertLabelValue}
+	certPEM, keyPEM, err := GenerateSelfSignedCert("db-main")
+	if err != nil {
+		t.Fatalf("GenerateSelfSignedCert() error = %v", err)
+	}
+	desired := &store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16-alpine"}
+	c := New("main", &fakeStore{db: desired}, rt, WithTLS(&TLSMaterial{CertPEM: certPEM, KeyPEM: keyPEM}),
+		WithPostgresCredentials(&PostgresCredentials{Username: "u", Password: "p"}))
+
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatalf("Reconcile() error = %v", err)
+	}
+	tr := tar.NewReader(bytes.NewReader(rt.lastExecInput))
+	for {
+		h, err := tr.Next()
+		if err != nil {
+			t.Fatalf("no %s in the archive: %v", tlsKeyFile, err)
+		}
+		if h.Name != tlsKeyFile {
+			continue
+		}
+		if h.Mode != 0o600 || h.Uid != postgresAlpineUID || h.Gid != postgresAlpineUID {
+			t.Errorf("key header = mode %o uid %d gid %d, want 0600 %d", h.Mode, h.Uid, h.Gid, postgresAlpineUID)
+		}
+		break
+	}
+	if got := rt.lastCreateSpec.Labels[tlsCertLabelKey]; got != tlsCertLabel(store.EnginePostgres, "16-alpine") {
+		t.Errorf("label = %q", got)
+	}
+}
+
+func TestController_Reconcile_ImageChangeWithUnknownLabelsReissuesKey(t *testing.T) {
+	rt := newFakeRuntime()
+	rt.seed(containerName("main"), ImageRef(store.EnginePostgres, "16"), true)
+	rt.containers[containerName("main")].LabelsUnknown = true
+	certPEM, keyPEM, err := GenerateSelfSignedCert("db-main")
+	if err != nil {
+		t.Fatalf("GenerateSelfSignedCert() error = %v", err)
+	}
+	desired := &store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16-alpine"}
+	c := New("main", &fakeStore{db: desired}, rt, WithTLS(&TLSMaterial{CertPEM: certPEM, KeyPEM: keyPEM}),
+		WithPostgresCredentials(&PostgresCredentials{Username: "u", Password: "p"}))
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatalf("Reconcile() error = %v", err)
+	}
+	if rt.execWithInputCalls != 1 {
+		t.Errorf("execWithInputCalls = %d, want 1", rt.execWithInputCalls)
+	}
+}

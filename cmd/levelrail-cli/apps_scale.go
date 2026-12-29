@@ -17,7 +17,7 @@ import (
 func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps scale", "print the app as JSON to stdout and nothing else", stderr)
 	var replicas int
-	var strategy, memory, swap, cpuset, size, gpu string
+	var strategy, memory, swap, cpuset, size, gpu, readOnlyRoot string
 	var cpu float64
 	var tp throughputFlags
 	fs.IntVar(&replicas, "replicas", 0, "number of container replicas (at least 1; use \"apps stop\" to run none)")
@@ -30,6 +30,7 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs.StringVar(&gpu, "gpu", "", "graphics cards: off, all or a count (default: unchanged)")
 	fs.StringVar(&tp.ioRead, "io-read", "", "disk read cap per second, e.g. 50Mi (default: unchanged)")
 	fs.StringVar(&tp.ioWrite, "io-write", "", "disk write cap per second, e.g. 20Mi (default: unchanged)")
+	fs.StringVar(&readOnlyRoot, "read-only-root", "", "read-only root filesystem: on, off or inherit (default: unchanged)")
 	fs.Int64Var(&tp.netMbit, "net-mbit", 0, "network bandwidth cap in megabits per second (default: unchanged)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsScaleUsage(prog)) }
 
@@ -53,13 +54,13 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		rest = rest[:1]
 	}
 	if len(rest) > 1 {
-		if replicas != 0 || strategy != "" || memory != "" || cpu != 0 || swap != "" || cpuset != "" || size != "" || gpu != "" || tp.any() {
-			return reportError(stdout, stderr, jsonOut, newValidationError("service=count pairs cannot be combined with --replicas, --strategy, --memory, --cpu, --swap-memory or --cpuset-cpus"))
+		if replicas != 0 || strategy != "" || memory != "" || cpu != 0 || swap != "" || cpuset != "" || size != "" || gpu != "" || readOnlyRoot != "" || tp.any() {
+			return reportError(stdout, stderr, jsonOut, newValidationError("service=count pairs cannot be combined with --replicas, --strategy, --memory, --cpu, --swap-memory, --cpuset-cpus or --read-only-root"))
 		}
 		return scaleServices(prog, name, rest[1:], apiURLFlag, tokenFlag, profileFlag, jsonOut, of, stdout, stderr, lookupEnv)
 	}
-	if replicas < 0 || cpu < 0 || (replicas == 0 && size == "" && strategy == "" && memory == "" && cpu == 0 && swap == "" && cpuset == "" && gpu == "" && !tp.any()) {
-		return reportError(stdout, stderr, jsonOut, newValidationError("apps scale requires --replicas N (N >= 1), --strategy, --memory, --cpu, --swap-memory and/or --cpuset-cpus"))
+	if replicas < 0 || cpu < 0 || (replicas == 0 && size == "" && strategy == "" && memory == "" && cpu == 0 && swap == "" && cpuset == "" && gpu == "" && readOnlyRoot == "" && !tp.any()) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("apps scale requires --replicas N (N >= 1), --strategy, --memory, --cpu, --swap-memory, --cpuset-cpus and/or --read-only-root"))
 	}
 	memoryBytes, err := parseOptionalMemory(memory)
 	if err != nil {
@@ -78,6 +79,10 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 
 	gpuRequest, err := parseGPUFlag(gpu)
 	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+
+	if err := applyReadOnlyRoot(&serviceResources{}, readOnlyRoot); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 
@@ -116,7 +121,7 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if strategy != "" {
 		app.Strategy = strategy
 	}
-	if memoryBytes > 0 || cpu > 0 || swapBytes > 0 || cpuset != "" || gpu != "" || tp.any() {
+	if memoryBytes > 0 || cpu > 0 || swapBytes > 0 || cpuset != "" || gpu != "" || readOnlyRoot != "" || tp.any() {
 		res := serviceResources{}
 		if app.Resources != nil {
 			res = *app.Resources
@@ -145,6 +150,9 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if gpu != "" {
 			res.GPU = gpuRequest
 		}
+		if err := applyReadOnlyRoot(&res, readOnlyRoot); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 		if err := tp.apply(&res); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
@@ -155,9 +163,12 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("scale app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stderr, "app %q scaled to %d replica(s), strategy %s; reconcile is asynchronous, check \"%s apps status %s\"\n", updated.Name, updated.Replicas, updated.Strategy, prog, updated.Name)
 		printAppHuman(stdout, updated)
+		if readOnlyRoot != "" {
+			_, _ = fmt.Fprintln(stderr, "note: a changed read-only root recreates the container")
+		}
 		if tp.any() {
 			// Disk and network caps are fixed when a container is created, so they only apply to a fresh one.
 			_, _ = fmt.Fprintln(stderr, "note: the running container is recreated so the new limits apply (a single replica restarts briefly)")
@@ -165,11 +176,7 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if undo := scaleUndoArgs(updated, prevReplicas, prevStrategy); len(undo) > 0 {
 			_, _ = fmt.Fprint(stderr, undoHint(prog, append([]string{"apps", "scale", updated.Name}, undo...)...))
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // parseScaleStep reads "+1", "-1" (relative step) or "N" (absolute count); the server enforces the upper bound.
@@ -271,16 +278,12 @@ func scaleServices(prog, app string, pairArgs []string, apiURLFlag, tokenFlag, p
 		previous = append(previous, before)
 		updated = append(updated, res)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		for _, u := range updated {
 			_, _ = fmt.Fprintf(stdout, "%s scaled to %d replica(s)\n", u.Name, u.Replicas)
 		}
 		_, _ = fmt.Fprintf(stderr, "reconcile is asynchronous, check \"%s apps status %s\"\n", prog, app)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // scaleFailure restores the replica counts of services already changed, best effort, and says what it did.
@@ -308,7 +311,7 @@ func parseOptionalMemory(s string) (int64, error) {
 
 func appsScaleUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps scale <name> [--replicas N] [--strategy rolling|recreate|blue-green] [--memory 512Mi] [--cpu 0.5] [--swap-memory 1Gi] [--cpuset-cpus 0-1] [--size small] [--gpu off|all|N] [flags]
+  %[1]s apps scale <name> [--replicas N] [--strategy rolling|recreate|blue-green] [--memory 512Mi] [--cpu 0.5] [--swap-memory 1Gi] [--cpuset-cpus 0-1] [--size small] [--gpu off|all|N] [--read-only-root on|off|inherit] [flags]
   %[1]s apps scale <name> +1|-1|N [flags]
   %[1]s apps scale <name> web=2 worker=1 [flags]
 
@@ -330,6 +333,7 @@ Flags:
   --swap-memory string    memory plus swap limit, e.g. 1Gi (at least the memory limit)
   --cpuset-cpus string    CPUs the app may use, e.g. 0-1 or 0,2
   --gpu string            graphics cards: off, all or a count
+  --read-only-root string read-only root filesystem: on, off or inherit (server default)
   --io-read string        disk read cap per second, e.g. 50Mi (0 clears)
   --io-write string       disk write cap per second, e.g. 20Mi (0 clears)
   --net-mbit int          network bandwidth cap in megabits per second (recorded, see the runtime options docs)

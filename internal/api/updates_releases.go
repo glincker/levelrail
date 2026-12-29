@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/rollback"
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/version"
 	"github.com/glincker/levelrail/kit/semver"
 	"github.com/glincker/levelrail/kit/upgrade"
@@ -170,12 +171,12 @@ func (rt *Router) liveSchemaVersion(ctx context.Context) int {
 	if rt.dataDir == "" {
 		return -1
 	}
-	v, err := rollback.DBSchemaVersion(ctx, filepath.Join(rt.dataDir, liveDBFile))
+	st, err := store.ReadSchemaState(ctx, filepath.Join(rt.dataDir, liveDBFile))
 	if err != nil {
 		rt.logger.Warn("api: read database schema version failed", slog.String("error", err.Error()))
 		return -1
 	}
-	return v
+	return st.Schema
 }
 
 func optInt(v int) *int {

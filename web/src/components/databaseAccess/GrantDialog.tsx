@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
-import { Label } from '@/components/ui/label'
+import { Field, FieldLabel } from '@/components/ui/field'
 import {
   Select,
   SelectContent,
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select'
 import { CodeBlock } from '@/components/ui/code-block'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '../LoadError'
 import type { GrantResult, GrantTemplate } from '../../types/databaseAccess'
 import { useGrantAccess } from '../../queries/databaseAccess'
 import { tokenListQueryOptions } from '../../queries/tokens'
@@ -41,6 +42,7 @@ export function GrantDialog({
   const [template, setTemplate] = useState<GrantTemplate>('database-read-only')
   const [preview, setPreview] = useState<GrantResult | null>(null)
 
+  const principals = type === 'user' ? users : tokens
   const options =
     type === 'user'
       ? (users.data ?? []).map((u) => ({
@@ -90,9 +92,15 @@ export function GrantDialog({
     >
       <div className="grid gap-4">
         <div className="space-y-4">
+          {principals.isLoadingError ? (
+            <LoadError
+              error={principals.error}
+              onRetry={() => void principals.refetch()}
+            />
+          ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label>{t('grant.principalType')}</Label>
+            <Field>
+              <FieldLabel>{t('grant.principalType')}</FieldLabel>
               <Select
                 value={type}
                 onValueChange={(v) => {
@@ -109,9 +117,9 @@ export function GrantDialog({
                   <SelectItem value="token">{t('grant.token')}</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>{t('grant.principal')}</Label>
+            </Field>
+            <Field>
+              <FieldLabel>{t('grant.principal')}</FieldLabel>
               <Select
                 value={principal}
                 onValueChange={(v) => {
@@ -130,10 +138,10 @@ export function GrantDialog({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
           </div>
-          <div className="space-y-1.5">
-            <Label>{t('grant.template')}</Label>
+          <Field>
+            <FieldLabel>{t('grant.template')}</FieldLabel>
             <Select
               value={template}
               onValueChange={(v) => {
@@ -155,7 +163,7 @@ export function GrantDialog({
             <p className="text-xs text-muted-foreground">
               {t(`grant.templateHint.${template}`)}
             </p>
-          </div>
+          </Field>
           {preview ? (
             <div className="space-y-1">
               <p className="text-xs font-medium">{t('grant.previewTitle')}</p>

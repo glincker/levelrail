@@ -1,4 +1,6 @@
 {
+  "bulkSchedule": "Programar mantenimiento",
+  "bulkOverlap": "Estos servidores estarán fuera de servicio a la vez. Las apps pueden tener menos sitios a los que moverse.",
   "title": "Mantenimiento",
   "description": "Ventanas que acordonan este nodo, silencian sus alertas y pueden drenarlo antes.",
   "maxDays_one": "Una ventana puede durar hasta {{count}} día.",

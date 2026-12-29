@@ -20,6 +20,12 @@ func printDiagnosisCauses(out io.Writer, d diagnosisResource) {
 	_, _ = fmt.Fprintln(out, "\ncauses:")
 	for _, c := range d.Causes {
 		_, _ = fmt.Fprintf(out, "  %s (%s): %s\n", c.Code, c.Confidence, c.Title)
+		for _, e := range c.Evidence {
+			_, _ = fmt.Fprintf(out, "    fact [%s, %s]: %s\n", e.Source, factTime(e.At), e.Excerpt)
+		}
+		for _, m := range c.Missing {
+			_, _ = fmt.Fprintf(out, "    missing: %s\n", m)
+		}
 		for _, f := range c.Fixes {
 			_, _ = fmt.Fprintf(out, "    fix %d [%s]: %s\n", f.N, f.Kind, f.Label)
 			for _, ch := range f.Changes {
@@ -37,6 +43,13 @@ func printDiagnosisCauses(out io.Writer, d diagnosisResource) {
 			}
 		}
 	}
+}
+
+func factTime(at *time.Time) string {
+	if at == nil {
+		return "time unknown"
+	}
+	return at.Local().Format(time.DateTime)
 }
 
 // printConnectCommands prints the command for each "connect a database" fix.

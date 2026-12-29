@@ -3,7 +3,8 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { databaseKeys } from './databases'
-import { ApiError, readErrorMessage, shouldRetryQuery } from '../lib/apiError'
+import { ApiError, shouldRetryQuery } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface AdvisorFinding {
   id: string
@@ -42,23 +43,20 @@ export function advisorStatement(finding: AdvisorFinding): string {
   return ''
 }
 
-async function fetchDatabaseAdvisor(name: string): Promise<AdvisorReport> {
-  const res = await fetch(
+async function fetchDatabaseAdvisor(
+  name: string,
+  signal?: AbortSignal,
+): Promise<AdvisorReport> {
+  return apiRequest<AdvisorReport>(
     `/api/v1/databases/${encodeURIComponent(name)}/advisor`,
+    { fallbackMessage: 'fetch advisor failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch advisor failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AdvisorReport
 }
 
 export function useDatabaseAdvisor(name: string, enabled: boolean) {
   return useQuery({
     queryKey: [...databaseKeys.detail(name), 'advisor'] as const,
-    queryFn: () => fetchDatabaseAdvisor(name),
+    queryFn: ({ signal }) => fetchDatabaseAdvisor(name, signal),
     enabled,
     staleTime: 60_000,
     retry: (count, error) =>

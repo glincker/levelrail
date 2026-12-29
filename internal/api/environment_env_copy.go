@@ -139,8 +139,15 @@ func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Reques
 		switch {
 		case exists && !req.Overwrite:
 			action = envCopySkip
+		// Without the value, overwriting would only replace a working plain value with an empty secret.
+		case isSecret && dstHasPlain && !canReadSecrets:
+			action = envCopySkip
 		case exists:
 			action = envCopyOverwrite
+		}
+		// The preview must name what the real run does: only the key is declared.
+		if isSecret && !canReadSecrets && action != envCopySkip {
+			action = envCopyDeclared
 		}
 		results = append(results, environmentEnvCopyResult{Key: k, Action: action, Secret: isSecret})
 	}
@@ -193,6 +200,15 @@ func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request
 		merged[k] = v
 	}
 	plainCopied := false
+	var chosen []string
+	for _, res := range results {
+		if res.Action != envCopySkip && (res.Secret || dstPlain[res.Key] != srcPlain[res.Key]) {
+			chosen = append(chosen, res.Key)
+		}
+	}
+	if rt.refuseSharedRunKeys(w, r, sharedKindEnvironment, targetID, chosen) {
+		return nil, nil, false
+	}
 	for _, res := range results {
 		if res.Action != envCopySkip && !res.Secret {
 			if old, ok := dstPlain[res.Key]; !ok || old != srcPlain[res.Key] {
@@ -230,7 +246,6 @@ func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request
 				rt.internalError(w, "api: copy environment env: mark target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
 				return nil, changed, false
 			}
-			results[i].Action = envCopyDeclared
 			continue
 		}
 		if rt.secrets == nil {

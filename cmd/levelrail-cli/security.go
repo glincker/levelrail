@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/humanfmt"
 )
 
 // runSecurity implements "security": the security center's posture,
@@ -211,12 +212,7 @@ func classOrDash(c string) string {
 	return c
 }
 
-func ago(t time.Time) string {
-	if t.IsZero() {
-		return "-"
-	}
-	return time.Since(t).Round(time.Minute).String() + " ago"
-}
+func ago(t time.Time) string { return humanfmt.Ago(time.Now(), t) }
 
 // boundLabel shows the coarse binding and, when set, why the last request differed.
 func boundLabel(b *apiclient.SessionBinding) string {

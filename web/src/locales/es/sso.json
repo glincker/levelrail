@@ -100,6 +100,19 @@
     "saved": "Asignaciones guardadas"
   },
   "enforce": {
+    "locked": {
+      "title": "No se activó el inicio de sesión único",
+      "next": "Estas cuentas no tienen ninguna identidad vinculada y quedarían fuera. Cada una inicia sesión y vincula un proveedor en los ajustes de la cuenta o, si no tiene otra forma de entrar, asocia aquí su NameID. También puedes desactivarla.",
+      "done": "Todas las cuentas de la lista están asociadas. Activa de nuevo el interruptor.",
+      "bind": "Asociar NameID",
+      "bindLabel": "Asociar NameID a {{email}}",
+      "bound": "NameID asociado a {{email}}",
+      "modalTitle": "Asociar NameID de SAML",
+      "connection": "Conexión SAML",
+      "nameId": "NameID",
+      "nameIdHelp": "Exactamente como lo envía tu proveedor de identidad. Solo se pueden asociar cuentas sin otra forma de iniciar sesión.",
+      "cancel": "Cancelar"
+    },
     "title": "Exigir inicio de sesión único",
     "description": "Rechaza el inicio de sesión con contraseña, passkey y código por correo para todos, excepto los usuarios root.",
     "label": "Exigir SSO a los usuarios que no son root",
@@ -332,6 +345,7 @@
         "not_provisioned": "ninguna, y la creación de cuentas está desactivada"
       },
       "issue": {
+        "email_in_use": "Ya existe una cuenta con este correo. El inicio de sesión nunca se conecta a ella por correo: la persona inicia sesión como de costumbre y vincula este proveedor en los ajustes de su cuenta.",
         "no_groups_claim": "El token de ID no tiene la declaración \"{{claim}}\", así que todos reciben el rol predeterminado. Añade una declaración de grupos al token de ID en tu proveedor de identidad.",
         "wrong_claim_name": "El token de ID no tiene la declaración \"{{claim}}\", pero incluye una lista llamada \"{{value}}\".",
         "email_unverified": "El proveedor no marcó este correo como verificado, así que se rechaza el inicio de sesión. Verifica la dirección en el proveedor.",
@@ -364,6 +378,7 @@
       "fixManual": "Corregir en el proveedor de identidad",
       "failureCode": "Código: {{code}}",
       "issue": {
+        "email_in_use": "Ya existe una cuenta con este correo. El inicio de sesión SAML nunca se conecta a ella por correo: la persona la vincula en los ajustes de su cuenta, o un administrador asocia el NameID a una cuenta sin otra forma de entrar.",
         "no_groups_claim": "La respuesta no incluye el atributo \"{{attribute}}\", así que todos reciben el rol predeterminado. Añade una declaración de atributo de grupos en tu proveedor de identidad y define su nombre como atributo de grupos.",
         "domain_not_allowed": "Este dominio de correo no está reclamado por la conexión.",
         "not_provisioned": "No existe una cuenta para esta persona y la creación de cuentas está desactivada.",

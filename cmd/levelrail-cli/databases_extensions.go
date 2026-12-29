@@ -57,12 +57,10 @@ func runDatabasesExtensionsVerb(prog, verb string, args []string, stdout, stderr
 		want = 1
 	}
 	if len(rest) != want {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: expected %d argument(s), see \"%s databases extensions help\"\n", prog, cmd, want, prog)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: expected %d argument(s), see \"%s databases extensions help\"", cmd, want, prog))
 	}
 	if verb == "disable" && !*yes {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: dropping %q is destructive, pass --yes to confirm\n", prog, cmd, rest[1])
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: dropping %q is destructive, pass --yes to confirm", cmd, rest[1]))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -73,13 +71,13 @@ func runDatabasesExtensionsVerb(prog, verb string, args []string, stdout, stderr
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for database %q: %w", cmd, name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDatabaseExtensions(stdout, res) })
+		return writeResult(stdout, stderr, of, res, func() { printDatabaseExtensions(stdout, res) })
 	case "enable":
 		res, err := client.EnableDatabaseExtension(ctx, name, rest[1])
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for database %q: %w", cmd, name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "extension %s enabled on %s (version %s)\n", res.Name, name, res.InstalledVersion)
 		})
 	default:
@@ -87,7 +85,7 @@ func runDatabasesExtensionsVerb(prog, verb string, args []string, stdout, stderr
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for database %q: %w", cmd, name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "extension %s disabled on %s\n", res.Name, name)
 		})
 	}

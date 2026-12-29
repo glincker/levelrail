@@ -28,7 +28,7 @@ A project exports as one archive with a compose service for every app in it, plu
 
 Run it the same way: copy `.env.example` to `.env`, replace every `CHANGE_ME`, then `docker compose up -d`. Restore volume data using `volumes.json` as the list.
 
-The header of `docker-compose.yml` and the README list what did not carry over: the pinned host port, the bind address, registry logins, deploy hooks, labels, the liveness probe, GPU requests and some resource settings. The outbound network allowlist is not enforced by Compose, so add your own firewall rules.
+The header of `docker-compose.yml` and the README list what did not carry over: the pinned host port, the bind address, registry logins, deploy hooks, labels, the liveness probe, init containers, sidecars, extra replicas, GPU requests and some resource settings. The outbound network allowlist is not enforced by Compose, so add your own firewall rules.
 
 ### Secrets in a project export
 
@@ -40,7 +40,7 @@ It needs the write-sensitive ability and the same confirmation step as the envir
 
 | File | Content |
 | --- | --- |
-| `docker-compose.yml` | Image, command, entrypoint, ports, named volumes, bind mounts, healthcheck, `depends_on` with `service_started` or `service_healthy`, restart policy, memory and CPU limits. Domains are kept as `x-domains`, which Docker ignores, so you can map them in your own proxy. |
+| `docker-compose.yml` | Image, command, entrypoint, ports, named volumes, bind mounts, healthcheck, `depends_on` with `service_started`, `service_healthy` or `service_completed_successfully`, restart policy, memory and CPU limits. Domains are kept as `x-domains`, which Docker ignores, so you can map them in your own proxy. |
 | `.env.example` | Every env key. Plain values are written. Secrets are `CHANGE_ME` with a comment. |
 | `README.md` | The exact steps, volume restore, database dump and restore commands, and a domain note. |
 

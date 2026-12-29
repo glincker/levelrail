@@ -8,6 +8,10 @@ import { ProtectAllDialog } from './ProtectAllDialog'
 const database = { kind: 'database', name: 'pg' }
 const volume = { kind: 'volume', app_name: 'web', name: 'data' }
 
+vi.mock('./ControlPlaneProtectRow', () => ({
+  ControlPlaneProtectRow: () => <p>control plane row</p>,
+}))
+
 describe('ProtectAllDialog', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -56,6 +60,7 @@ describe('ProtectAllDialog', () => {
     )
     expect(await screen.findByText('Backup started')).toBeInTheDocument()
     expect(await screen.findByText('volume is busy')).toBeInTheDocument()
+    expect(screen.getByText('control plane row')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/databases/pg/backups',
       expect.objectContaining({ method: 'POST' }),

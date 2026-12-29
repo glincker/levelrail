@@ -2,7 +2,8 @@
 // the recorded rebuild or skip verdict of recent pushes, newest first.
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface GitPushDecision {
   commit_sha: string
@@ -19,23 +20,18 @@ export const gitPushDecisionKeys = {
 
 export async function fetchGitPushDecisions(
   name: string,
+  signal?: AbortSignal,
 ): Promise<GitPushDecision[]> {
-  const res = await fetch(
+  return apiRequest<GitPushDecision[]>(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/decisions`,
+    { fallbackMessage: 'load push decisions failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `load push decisions failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitPushDecision[]
 }
 
 export function useGitPushDecisions(name: string) {
   return useQuery<GitPushDecision[], ApiError>({
     queryKey: gitPushDecisionKeys.list(name),
-    queryFn: () => fetchGitPushDecisions(name),
+    queryFn: ({ signal }) => fetchGitPushDecisions(name, signal),
     retry: false,
   })
 }

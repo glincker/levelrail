@@ -118,7 +118,9 @@ Subcommands: get, set
 Usage:
   levelrail-cli images retention <subcommand> [flags]
 
-Subcommands: get, set
+Subcommands:
+  get
+  set
 
 Run "levelrail-cli images retention <subcommand> --help" for its flags.
 ```

@@ -46,14 +46,12 @@ func runImportVercel(prog string, args []string, stdin io.Reader, stdout, stderr
 	}
 	dir := "."
 	if rest := fs.Args(); len(rest) > 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: import vercel takes at most one directory\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "import vercel takes at most one directory")
 	} else if len(rest) == 1 {
 		dir = rest[0]
 	}
 	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
-		_, _ = fmt.Fprintf(stderr, "%s: %q is not a directory\n", prog, dir)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%q is not a directory", dir))
 	}
 	if f.name == "" {
 		f.name = dirAppName(dir)
@@ -159,7 +157,9 @@ func (g *guidedRun) stepEnv() int {
 			_, _ = fmt.Fprintf(g.errw, "%s: read env file: %v\n", g.prog, err)
 			return exitUsage
 		}
-		vals = parseEnvFile(b)
+		for _, e := range parseEnvFileBytes(b) {
+			vals[e.Key] = e.Value
+		}
 	}
 	keys := map[string]bool{}
 	for k := range vals {
@@ -333,25 +333,6 @@ func looksLikeSecretPath(p string) bool {
 		}
 	}
 	return false
-}
-
-// parseEnvFile reads KEY=VALUE lines, skipping comments and an optional export prefix.
-func parseEnvFile(b []byte) map[string]string {
-	out := map[string]string{}
-	for _, line := range strings.Split(string(b), "\n") {
-		line = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "export "))
-		k, v, ok := strings.Cut(line, "=")
-		k = strings.TrimSpace(k)
-		if !ok || k == "" || strings.HasPrefix(k, "#") {
-			continue
-		}
-		v = strings.TrimSpace(v)
-		if len(v) >= 2 && (v[0] == '"' || v[0] == '\'') && v[len(v)-1] == v[0] {
-			v = v[1 : len(v)-1]
-		}
-		out[k] = v
-	}
-	return out
 }
 
 func importVercelUsage(prog string) string {

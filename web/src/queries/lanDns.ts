@@ -3,6 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type LanDnsKind =
   'pihole' | 'adguard' | 'technitium' | 'opnsense' | 'mikrotik' | 'unifi'
@@ -96,15 +97,11 @@ export const lanDnsKeys = {
 export const lanDnsStatusQueryOptions = () =>
   queryOptions({
     queryKey: lanDnsKeys.all,
-    queryFn: async () => {
-      const res = await fetch(BASE)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `local DNS status failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as LanDnsStatus
+    queryFn: async ({ signal }) => {
+      return apiRequest<LanDnsStatus>(BASE, {
+        fallbackMessage: 'local DNS status failed',
+        signal,
+      })
     },
     staleTime: 10_000,
     retry: false,

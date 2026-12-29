@@ -15,7 +15,7 @@ func registerBackupVerificationTools(server *mcp.Server, client *apiclient.Clien
 		Name:        "list_backup_verifications",
 		Description: "A database backup's verification attempts, newest first.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in backupVerificationsInput) (*mcp.CallToolResult, []apiclient.BackupVerificationResource, error) {
-		verifications, err := client.ListBackupVerifications(ctx, in.Name, in.BackupID)
+		verifications, err := listVerifications(ctx, client, in)
 		if err != nil {
 			return nil, nil, fmt.Errorf("list verifications for backup %q of database %q: %w", in.BackupID, in.Name, err)
 		}
@@ -26,7 +26,7 @@ func registerBackupVerificationTools(server *mcp.Server, client *apiclient.Clien
 		Name:        "get_latest_backup_verification",
 		Description: "A database backup's newest verification, empty if none ran.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in backupVerificationsInput) (*mcp.CallToolResult, apiclient.BackupVerificationResource, error) {
-		verifications, err := client.ListBackupVerifications(ctx, in.Name, in.BackupID)
+		verifications, err := listVerifications(ctx, client, in)
 		if err != nil {
 			return nil, apiclient.BackupVerificationResource{}, fmt.Errorf("get latest verification for backup %q of database %q: %w", in.BackupID, in.Name, err)
 		}
@@ -35,6 +35,14 @@ func registerBackupVerificationTools(server *mcp.Server, client *apiclient.Clien
 		}
 		return nil, verifications[0], nil
 	})
+}
+
+// listVerifications reads a volume backup's attempts when volume is set, else a database backup's.
+func listVerifications(ctx context.Context, client *apiclient.Client, in backupVerificationsInput) ([]apiclient.BackupVerificationResource, error) {
+	if in.Volume != "" {
+		return client.ListVolumeBackupVerifications(ctx, in.Name, in.Volume, in.BackupID)
+	}
+	return client.ListBackupVerifications(ctx, in.Name, in.BackupID)
 }
 
 type databasePITRInput struct {
@@ -67,8 +75,9 @@ func registerDatabasePITRTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type backupVerificationsInput struct {
-	Name     string `json:"name" jsonschema:"the database's name"`
-	BackupID string `json:"backup_id" jsonschema:"id of the backup to show verification history for"`
+	Name     string `json:"name" jsonschema:"database name, or app name with volume"`
+	Volume   string `json:"volume,omitempty" jsonschema:"app volume, for a volume backup"`
+	BackupID string `json:"backup_id" jsonschema:"backup id"`
 }
 
 type databaseBackupsInput struct {

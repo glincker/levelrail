@@ -6,6 +6,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useInvalidatingMutation } from '../lib/useInvalidatingMutation'
 import { alertRuleKeys } from './alerts'
 import type { AlertRule } from '../types/alerts'
+import { readSignal } from '../lib/apiRequest'
 
 export type AlertProfile = 'web' | 'worker' | 'database'
 
@@ -43,8 +44,10 @@ export interface AlertTemplate {
 export function useAlertTemplates() {
   return useQuery({
     queryKey: ['alert-templates'] as const,
-    queryFn: async (): Promise<AlertTemplate[]> => {
-      const res = await fetch('/api/v1/alert-templates')
+    queryFn: async ({ signal }): Promise<AlertTemplate[]> => {
+      const res = await fetch('/api/v1/alert-templates', {
+        signal: readSignal(signal),
+      })
       await ensureOk(res, `load alert templates failed: ${res.status}`)
       const body: unknown = await res.json()
       if (!Array.isArray(body)) throw new Error('bad alert templates response')
@@ -79,9 +82,10 @@ export function useApplyAlertTemplate(appName: string) {
 export function useChannelQuietHours(channelId: string) {
   return useQuery({
     queryKey: quietKey(channelId),
-    queryFn: async (): Promise<QuietHours> => {
+    queryFn: async ({ signal }): Promise<QuietHours> => {
       const res = await fetch(
         `/api/v1/notification-channels/${encodeURIComponent(channelId)}/quiet-hours`,
+        { signal: readSignal(signal) },
       )
       await ensureOk(res, `load quiet hours failed: ${res.status}`)
       return (await res.json()) as QuietHours

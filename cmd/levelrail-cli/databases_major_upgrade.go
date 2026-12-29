@@ -11,7 +11,14 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"golang.org/x/term"
 )
+
+// inputDisabled is true when stdin is a real file nobody can answer on; test readers still get the prompt.
+func inputDisabled(stdin io.Reader) bool {
+	f, ok := stdin.(*os.File)
+	return ok && (ciMode || !term.IsTerminal(int(f.Fd()))) //nolint:gosec // a terminal file descriptor always fits an int
+}
 
 func confirmDatabaseName(name, flag, warning string, stdin io.Reader, stderr io.Writer) error {
 	if flag != "" {
@@ -19,6 +26,9 @@ func confirmDatabaseName(name, flag, warning string, stdin io.Reader, stderr io.
 			return newValidationError("--confirm %q does not match database name %q", flag, name)
 		}
 		return nil
+	}
+	if inputDisabled(stdin) {
+		return newValidationError("this needs confirmation but input is disabled: pass --confirm %s, or --yes where the command has it", name)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s\nType %q to confirm: ", warning, name)
 	line, err := bufio.NewReader(stdin).ReadString('\n')
@@ -62,7 +72,7 @@ func runDatabasesMajorUpgrade(prog string, args []string, stdout, stderr io.Writ
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("check major upgrade of database %q to %q: %w", name, version, err))
 		}
-		code := writeScheduledTaskResult(stdout, stderr, of, res, func() { printMajorUpgradeCheck(stdout, name, res) })
+		code := writeResult(stdout, stderr, of, res, func() { printMajorUpgradeCheck(stdout, name, res) })
 		if code == exitOK && !res.Go {
 			return exitCheckFailed
 		}
@@ -84,7 +94,7 @@ func runDatabasesMajorUpgrade(prog string, args []string, stdout, stderr io.Writ
 				return client.ListMajorUpgrades(ctx, name)
 			})
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "major upgrade %q of database %q from %s to %s started; follow it with \"%s databases major-upgrades %s\"\n", started.ID, name, started.FromVersion, started.ToVersion, prog, name)
 	})
 }
@@ -122,7 +132,7 @@ func runDatabasesMajorUpgrades(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list major upgrades for database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() { printMajorUpgrades(stdout, list) })
+	return writeResult(stdout, stderr, of, list, func() { printMajorUpgrades(stdout, list) })
 }
 
 func printMajorUpgrades(out io.Writer, list []apiclient.MajorUpgradeResource) {
@@ -167,7 +177,7 @@ func runDatabasesMajorUpgradeRollback(prog string, args []string, stdout, stderr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("roll back upgrade %q of database %q: %w", id, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "rollback of upgrade %q started; follow it with \"%s databases major-upgrades %s\"\n", id, prog, name)
 	})
 }

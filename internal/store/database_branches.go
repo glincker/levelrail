@@ -151,7 +151,7 @@ func reorderQuotaArgs(args []any, q BranchQuota, root string) []any {
 
 // GetDatabaseBranch returns the branch row of a database name.
 func (db *DB) GetDatabaseBranch(ctx context.Context, name string) (DatabaseBranch, error) {
-	b, err := scanDatabaseBranch(db.QueryRowContext(ctx, `SELECT `+databaseBranchColumns+` FROM database_branches WHERE database_name = ?`, name))
+	b, err := scanDatabaseBranch(db.reader().QueryRowContext(ctx, `SELECT `+databaseBranchColumns+` FROM database_branches WHERE database_name = ?`, name))
 	if errors.Is(err, sql.ErrNoRows) {
 		return DatabaseBranch{}, ErrDatabaseBranchNotFound
 	}

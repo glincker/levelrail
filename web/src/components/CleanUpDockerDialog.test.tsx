@@ -18,16 +18,21 @@ describe('CleanUpDockerDialog', () => {
   it('says what failed when a clean up finishes with issues', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            containers_reclaimed_bytes: 0,
-            images_reclaimed_bytes: 0,
-            volumes_reclaimed_bytes: 0,
-            build_cache_reclaimed_bytes: 0,
-            errors: ['volumes: in use'],
-          }),
-          { status: 200 },
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              containers_removed: ['old-web-1'],
+              images_removed: [],
+              volumes_removed: [],
+              containers_reclaimed_bytes: 0,
+              images_reclaimed_bytes: 0,
+              volumes_reclaimed_bytes: 0,
+              build_cache_reclaimed_bytes: 0,
+              errors: ['volumes: in use'],
+            }),
+            { status: 200 },
+          ),
         ),
       ),
     )
@@ -40,6 +45,7 @@ describe('CleanUpDockerDialog', () => {
     const buttons = await screen.findAllByRole('button', {
       name: 'Clean up now',
     })
+    expect(await screen.findByText('old-web-1')).toBeInTheDocument()
     await userEvent.click(buttons.at(-1) as HTMLElement)
     await waitFor(() => {
       expect(toast.add).toHaveBeenCalledWith(

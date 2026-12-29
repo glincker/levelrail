@@ -69,7 +69,7 @@ func runTemplatesSourcesAdd(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("add template source: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, src, func() {
+	return writeResult(stdout, stderr, of, src, func() {
 		_, _ = fmt.Fprintf(stdout, "added template source %s (run \"templates sources sync %s\" to fetch it)\n", src.Name, src.Name)
 	})
 }
@@ -87,7 +87,7 @@ func runTemplatesSourcesList(prog string, args []string, stdout, stderr io.Write
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list source templates: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, entries, func() {
+		return writeResult(stdout, stderr, of, entries, func() {
 			for _, e := range entries {
 				_, _ = fmt.Fprintf(stdout, "%s\t%s\t%s\n", e.ID, e.Name, e.Review)
 			}
@@ -100,7 +100,7 @@ func runTemplatesSourcesList(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list template sources: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rows, func() { printTemplateSourcesTable(stdout, rows) })
+	return writeResult(stdout, stderr, of, rows, func() { printTemplateSourcesTable(stdout, rows) })
 }
 
 func printTemplateSourcesTable(out io.Writer, rows []apiclient.TemplateSource) {
@@ -132,7 +132,7 @@ func runTemplatesSourcesSync(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("sync template source: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "synced %s: %d templates, status %s\n", res.Source.Name, res.Source.Templates, res.Source.Status)
 		for _, s := range res.Skipped {
 			_, _ = fmt.Fprintf(stdout, "  refused: %s\n", s)

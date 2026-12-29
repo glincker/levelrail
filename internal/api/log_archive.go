@@ -81,7 +81,7 @@ func (rt *Router) authorizeAppOrEmpty(w http.ResponseWriter, r *http.Request, ap
 	if app == "" {
 		return true
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) || !rt.authorizeAgentRefs(w, r, appRef(app)) {
 		return false
 	}
 	_, found, err := rt.lookupAppResource(r.Context(), app)
@@ -200,7 +200,7 @@ func (rt *Router) handleDeleteLogArchivePolicy(w http.ResponseWriter, r *http.Re
 		return
 	}
 	app := r.URL.Query().Get("app")
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "log archive policy not found"), appRef(app)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "log archive policy not found"), appRef(app)) || !rt.authorizeAgentRefs(w, r, appRef(app)) {
 		return
 	}
 	err := d.Archive.DeleteLogArchivePolicy(r.Context(), app)

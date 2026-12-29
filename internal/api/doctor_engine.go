@@ -64,6 +64,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 	return []doctorCheckDef{
 		one("docker", doctorGroupRuntime, rt.relabelEngine(rt.doctorCheckDocker)),
 		one("docker_version", doctorGroupRuntime, rt.doctorCheckDockerVersion),
+		many("runtime_cve", doctorGroupRuntime, rt.doctorCheckRuntimeCVE),
 		one("docker_live_restore", doctorGroupRuntime, rt.doctorCheckLiveRestore),
 		one("install_state", doctorGroupRuntime, rt.doctorCheckInstallState),
 		one("env_dual_copy", doctorGroupRuntime, rt.doctorCheckEnvDualCopy),

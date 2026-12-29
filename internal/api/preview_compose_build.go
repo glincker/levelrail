@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -16,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imagesig"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -237,7 +237,7 @@ func (rt *Router) PullRequestImageCheck() func(context.Context, string) error {
 }
 
 // shortImageIDRe matches a name Docker also resolves as the start of a local image ID.
-var shortImageIDRe = regexp.MustCompile(`^[a-f0-9]{1,64}$`)
+var shortImageIDRe = lazyre.New(`^[a-f0-9]{1,64}$`)
 
 // refuseLocalImageOfOthers stops a pull request from running or building on an image this server
 // built for another app: it can hold that app's code and build-time values. Registry images are not affected.

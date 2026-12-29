@@ -6,11 +6,12 @@ import (
 	"errors"
 	"net/http"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const (
@@ -24,7 +25,7 @@ const (
 
 var errDemoStarsStatus = errors.New("demo stars: unusable response")
 
-var demoStarsRepoPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
+var demoStarsRepoPattern = lazyre.New(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
 
 // demoStars caches the repository star count. Get never blocks: a stale value
 // is served while one background goroutine refreshes it.

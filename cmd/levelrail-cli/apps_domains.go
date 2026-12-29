@@ -58,10 +58,7 @@ func runAppsDomainsList(prog string, args []string, stdout, stderr io.Writer, lo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps domains list", "print the domains as a JSON array to stdout and nothing else", stderr)
 	var envFlag string
 	fs.StringVar(&envFlag, "env", "", "show one environment's domain set (id, name or kind), or \"all\"")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps domains list <name> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps domains list <name> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps domains list", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -77,7 +74,7 @@ func runAppsDomainsList(prog string, args []string, stdout, stderr io.Writer, lo
 	if domains == nil {
 		domains = []string{}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, domains, func() {
+	return writeResult(stdout, stderr, of, domains, func() {
 		if len(domains) == 0 {
 			_, _ = fmt.Fprintf(stdout, "app %q has no domains\n", name)
 			return
@@ -114,10 +111,7 @@ func runAppsDomainsChange(prog, verb string, args []string, stdout, stderr io.Wr
 	} else {
 		fs.BoolVar(&removeDNS, "remove-dns", false, "also delete the DNS records Levelrail created for these domains")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> <domain>... [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <name> <domain>... [flags]\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -145,7 +139,7 @@ func runAppsDomainsChange(prog, verb string, args []string, stdout, stderr io.Wr
 	}
 	next := edited.Domains
 	result := appsDomainsResult{App: name, Domains: next, Changed: edited.Changed, EnvironmentID: edited.EnvironmentID, Hints: edited.Hints}
-	code := writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	code := writeResult(stdout, stderr, of, result, func() {
 		if !result.Changed {
 			_, _ = fmt.Fprintf(stdout, "no change: app %q domains are already as requested\n", name)
 			return

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { NodeResource } from '../types/nodeDetail'
 import type { NodeDomains, NodeOnboarding } from '../types/nodeOnboarding'
+import { readSignal } from '../lib/apiRequest'
 
 const POLL_MS = 3_000
 // A failing node keeps being re-read so a fix applied on it shows up.
@@ -23,8 +24,15 @@ export const nodeOnboardingKeys = {
   domains: () => ['nodes', 'domains'] as const,
 }
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url, { cache: 'no-store' })
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await fetch(url, {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -39,10 +47,11 @@ async function getJson<T>(url: string, what: string): Promise<T> {
 export function useNodeByName(name: string, enabled: boolean) {
   return useQuery({
     queryKey: nodeOnboardingKeys.byName(name),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const rows = await getJson<NodeResource[]>(
         `/api/v1/nodes?q=${encodeURIComponent(name)}`,
         'find node',
+        signal,
       )
       return Array.isArray(rows)
         ? (rows.find((n) => n.name === name) ?? null)
@@ -58,10 +67,11 @@ export function useNodeByName(name: string, enabled: boolean) {
 export function useNodeOnboarding(id: string | undefined) {
   return useQuery({
     queryKey: nodeOnboardingKeys.one(id ?? ''),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<NodeOnboardingWithOS>(
         `/api/v1/nodes/${encodeURIComponent(id ?? '')}/onboarding`,
         'fetch node onboarding',
+        signal,
       ),
     enabled: Boolean(id),
     retry: false,
@@ -76,8 +86,12 @@ export function useNodeOnboarding(id: string | undefined) {
 export function useNodeDomains() {
   return useQuery({
     queryKey: nodeOnboardingKeys.domains(),
-    queryFn: () =>
-      getJson<NodeDomains>('/api/v1/nodes/domains', 'fetch node domains'),
+    queryFn: ({ signal }) =>
+      getJson<NodeDomains>(
+        '/api/v1/nodes/domains',
+        'fetch node domains',
+        signal,
+      ),
     retry: false,
   })
 }

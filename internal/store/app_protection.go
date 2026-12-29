@@ -22,7 +22,7 @@ type AppProtection struct {
 // counts as protected, so that every deploy, restart, stop and delete that respects a lock waits for it.
 func (db *DB) GetAppProtection(ctx context.Context, app string) (*AppProtection, error) {
 	var p AppProtection
-	err := db.QueryRowContext(ctx, `SELECT app_name, reason, protected_by, protected_at FROM app_protection WHERE app_name = ?`, app).
+	err := db.reader().QueryRowContext(ctx, `SELECT app_name, reason, protected_by, protected_at FROM app_protection WHERE app_name = ?`, app).
 		Scan(&p.AppName, &p.Reason, &p.ProtectedBy, &p.ProtectedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return db.keepFilesProtection(ctx, app)
@@ -35,7 +35,7 @@ func (db *DB) GetAppProtection(ctx context.Context, app string) (*AppProtection,
 
 func (db *DB) keepFilesProtection(ctx context.Context, app string) (*AppProtection, error) {
 	var svc DesiredService
-	err := db.QueryRowContext(ctx, `SELECT maintenance_hold FROM desired_services WHERE name = ?`, app).Scan(&svc.MaintenanceHold)
+	err := db.reader().QueryRowContext(ctx, `SELECT maintenance_hold FROM desired_services WHERE name = ?`, app).Scan(&svc.MaintenanceHold)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("store: get app protection: read hold: %w", err)
 	}

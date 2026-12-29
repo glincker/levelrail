@@ -32,7 +32,7 @@ func runSchedules(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("schedules: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Items) == 0 {
 			_, _ = fmt.Fprintf(stdout, "nothing scheduled in the next %d days\n", res.Days)
 			return

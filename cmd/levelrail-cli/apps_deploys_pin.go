@@ -38,7 +38,7 @@ func runAppsDeploysPin(prog string, unpin bool, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s deploy %q of app %q: %w", verb, deployID, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, attempt, func() {
+	return writeResult(stdout, stderr, of, attempt, func() {
 		state := "pinned"
 		if !attempt.Pinned {
 			state = "not pinned"

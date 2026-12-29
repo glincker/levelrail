@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -99,9 +98,8 @@ func (rt *Router) handleSetPipelineSync(w http.ResponseWriter, r *http.Request) 
 	if !rt.syncReady(w) || !rt.requireApp(w, r) {
 		return
 	}
-	var req pipelineSyncSettings
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[pipelineSyncSettings](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	app := r.PathValue("name")
@@ -191,9 +189,8 @@ func (rt *Router) handleDecidePipelineRunHold(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
-	var req pipelineHoldDecision
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[pipelineHoldDecision](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	if req.Decision != "approved" && req.Decision != "rejected" {

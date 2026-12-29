@@ -1573,5 +1573,40 @@
   "remoteLimits": {
     "title": "Algunas funciones solo se ejecutan en el servidor del plano de control",
     "body": "En este servidor todavía no están disponibles: análisis y acciones de amenazas, revisión de inicios de sesión, registro de fallos del kernel, grupos de almacenamiento y scrub, autopruebas de disco, ampliación de disco, instalación del toolkit de NVIDIA y actualizaciones de Docker Engine. Las opciones de la app señal de parada, tty, registros, reserva de memoria y cuotas de CPU no se aplican aquí."
+  },
+  "bringBack": {
+    "open": "Traer de vuelta",
+    "title": "Traer las apps de vuelta",
+    "description": "Devuelve a este servidor lo que movió el último drenaje, de uno en uno y verificando.",
+    "checking": "Comprobando qué se puede mover...",
+    "moved": "Devuelta",
+    "willMove": "Se moverá",
+    "willCopy": "Se detiene y se copian sus datos",
+    "moving": "Moviendo...",
+    "confirm": "Traer {{count}}",
+    "close": "Cerrar",
+    "finished": "{{count}} devueltas.",
+    "stopped": "Detenido en {{name}}: {{error}}. Sin mover: {{left}}",
+    "skip": {
+      "deleted": "Ya no existe",
+      "alreadyBack": "Ya está de vuelta",
+      "movedAgain": "Se movió otra vez tras el drenaje",
+      "refused": "No se puede devolver"
+    }
+  },
+  "baseline": {
+    "optionsChanged": "Opciones modificadas",
+    "title": "Configuración de referencia",
+    "accept": "Aceptar como referencia",
+    "done": "Referencia aceptada",
+    "acceptedBy": "Aceptada el {{when}} por {{who}}",
+    "never": "Todavía no hay una referencia aceptada, así que no se informan los cambios en este servidor.",
+    "snapshot": "Última instantánea: {{when}}",
+    "added": "Añadido",
+    "removed": "Eliminado",
+    "changed": "Modificado",
+    "unreadable": "No se puede leer ahora.",
+    "keptPrevious": "No se puede leer ahora. Se conserva la copia aceptada.",
+    "same": "Nada difiere de la referencia."
   }
 }

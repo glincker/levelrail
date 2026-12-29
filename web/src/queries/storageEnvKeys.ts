@@ -9,13 +9,18 @@
 
 import { useQuery, queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const storageEnvKeysKeys = {
   all: ['storage-env-keys'] as const,
 }
 
-export async function fetchStorageEnvKeys(): Promise<string[]> {
-  const res = await fetch('/api/v1/storage-env-keys')
+export async function fetchStorageEnvKeys(
+  signal?: AbortSignal,
+): Promise<string[]> {
+  const res = await fetch('/api/v1/storage-env-keys', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -34,7 +39,7 @@ export async function fetchStorageEnvKeys(): Promise<string[]> {
 export function storageEnvKeysQueryOptions() {
   return queryOptions({
     queryKey: storageEnvKeysKeys.all,
-    queryFn: fetchStorageEnvKeys,
+    queryFn: ({ signal }) => fetchStorageEnvKeys(signal),
     staleTime: 60_000,
   })
 }

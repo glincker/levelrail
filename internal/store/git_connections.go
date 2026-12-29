@@ -102,7 +102,7 @@ func (db *DB) CreateGitConnection(ctx context.Context, c GitConnection) error {
 
 // GetGitConnection returns one connection by id.
 func (db *DB) GetGitConnection(ctx context.Context, id string) (GitConnection, error) {
-	c, err := scanGitConnection(db.QueryRowContext(ctx, `SELECT `+gitConnColumns+` FROM git_provider_connections WHERE id = ?`, id).Scan)
+	c, err := scanGitConnection(db.reader().QueryRowContext(ctx, `SELECT `+gitConnColumns+` FROM git_provider_connections WHERE id = ?`, id).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return GitConnection{}, ErrGitConnectionNotFound
 	}
@@ -114,7 +114,7 @@ func (db *DB) GetGitConnection(ctx context.Context, id string) (GitConnection, e
 
 // ListGitConnections returns connections oldest first; an empty provider lists every provider.
 func (db *DB) ListGitConnections(ctx context.Context, provider string) ([]GitConnection, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+gitConnColumns+` FROM git_provider_connections WHERE (? = '' OR provider = ?) ORDER BY created_at, rowid`, provider, provider)
+	rows, err := db.reader().QueryContext(ctx, `SELECT `+gitConnColumns+` FROM git_provider_connections WHERE (? = '' OR provider = ?) ORDER BY created_at, rowid`, provider, provider)
 	if err != nil {
 		return nil, fmt.Errorf("store: list git connections: %w", err)
 	}

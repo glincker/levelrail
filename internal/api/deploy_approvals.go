@@ -15,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -61,6 +62,10 @@ type deployApprovalResource struct {
 	HeldAgentID string `json:"held_agent_id,omitempty"`
 	HeldMethod  string `json:"held_method,omitempty"`
 	HeldPath    string `json:"held_path,omitempty"`
+	// StateDigest identifies the app state an agent hold covers: a release after the app changed is plan_stale.
+	StateDigest string `json:"state_digest,omitempty"`
+	// CurrentStateDigest is that state now, on pending holds; approving must send it back as state_digest.
+	CurrentStateDigest string `json:"current_state_digest,omitempty"`
 	// AlsoRemoves lists what approving a parked app delete removes besides the app: webhook, alerts,
 	// status, monitors or dns. Data volumes are always kept.
 	AlsoRemoves []string `json:"also_removes,omitempty"`
@@ -74,6 +79,11 @@ type deployApprovalResource struct {
 }
 
 func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
+	// Only an agent hold asks the approver to echo the state back.
+	var seen string
+	if a.Action == store.DeployApprovalActionAgentHold {
+		seen = heldStateDigest(a.HeldState)
+	}
 	return deployApprovalResource{
 		ID: a.ID, ServiceName: a.ServiceName, SourceServiceName: a.SourceServiceName,
 		EnvironmentID: a.EnvironmentID, Action: a.Action, Image: a.Image, Status: a.Status,
@@ -82,6 +92,7 @@ func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
 		Reason: a.Reason, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, DecidedAt: a.DecidedAt,
 		FreezeOverride: a.FreezeOverride, Pull: a.Pull, IncludeEnv: a.IncludeEnv,
 		HeldAgentID: a.HeldAgentID, HeldMethod: a.HeldMethod, HeldPath: a.HeldPath,
+		StateDigest: seen,
 		AlsoRemoves: approvalAlsoRemoves(a),
 	}
 }
@@ -168,8 +179,13 @@ func (rt *Router) fileDeployApproval(ctx context.Context, actorType, actorID, ac
 	if err != nil {
 		return store.DeployApproval{}, fmt.Errorf("resolve requester: %w", err)
 	}
+	target, err := rt.approvalTarget(ctx, action, serviceName)
+	if err != nil {
+		return store.DeployApproval{}, fmt.Errorf("identify target: %w", err)
+	}
 	now := time.Now().UTC()
 	a := store.DeployApproval{
+		HeldState:       target,
 		RequesterUserID: human, RequesterRecorded: true,
 		ID: id, ServiceName: serviceName, SourceServiceName: sourceServiceName,
 		EnvironmentID: env.ID, Action: action, Image: image,
@@ -289,7 +305,7 @@ func (rt *Router) handleListDeployApprovals(w http.ResponseWriter, r *http.Reque
 				continue
 			}
 		}
-		out = append(out, rt.withApproverCounts(r.Context(), a))
+		out = append(out, rt.withCurrentState(r.Context(), a, rt.withApproverCounts(r.Context(), a)))
 	}
 	writeJSON(w, http.StatusOK, deployApprovalListResponse{Approvals: pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context()))})
 }
@@ -307,7 +323,7 @@ func (rt *Router) handleGetDeployApproval(w http.ResponseWriter, r *http.Request
 		return
 	}
 	a = rt.expireIfStale(r.Context(), a)
-	writeJSON(w, http.StatusOK, rt.withApproverCounts(r.Context(), a))
+	writeJSON(w, http.StatusOK, rt.withCurrentState(r.Context(), a, rt.withApproverCounts(r.Context(), a)))
 }
 
 type rejectDeployApprovalRequest struct {
@@ -339,6 +355,11 @@ func (e *deployApprovalDecisionError) Error() string { return e.reason }
 // loadDecidableApprovalAs/applyAndDecideApproval/rejectApproval can
 // return.
 func (rt *Router) writeApprovalDecideError(w http.ResponseWriter, context, id string, err error) {
+	var moved heldStateMovedError
+	if errors.As(err, &moved) {
+		writeCodedError(w, moved.decision.status, iac.CodePlanStale, moved.decision.reason)
+		return
+	}
 	var de *deployApprovalDecisionError
 	if errors.As(err, &de) {
 		writeError(w, de.status, de.reason)
@@ -554,13 +575,19 @@ func (rt *Router) handleApproveDeployApproval(w http.ResponseWriter, r *http.Req
 		return
 	}
 	var body struct {
-		StepUp *stepUpProof `json:"step_up,omitempty"`
+		StepUp      *stepUpProof `json:"step_up,omitempty"`
+		StateDigest string       `json:"state_digest,omitempty"`
 	}
 	if r.ContentLength != 0 {
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			writeError(w, http.StatusBadRequest, "invalid request body")
 			return
 		}
+	}
+	// Before step-up, so a refused approval does not use up a grant.
+	if err := rt.checkSeenState(r.Context(), a, body.StateDigest); err != nil {
+		rt.writeApprovalDecideError(w, "api: approve deploy approval failed", id, err)
+		return
 	}
 	if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this deploy", true) {
 		return
@@ -630,6 +657,14 @@ func (rt *Router) applyAndDecideApproval(ctx context.Context, a store.DeployAppr
 		}
 		return deployApprovalDecisionResponse{}, err
 	}
+	var moved heldStateMovedError
+	if errors.As(err, &moved) {
+		// The request it covered no longer exists, so the hold is closed rather than put back.
+		if xerr := rt.deployApprovals.ExpireMovedAgentHold(context.WithoutCancel(ctx), a.ID, store.FormatAuditTime(time.Now())); xerr != nil {
+			return deployApprovalDecisionResponse{}, xerr
+		}
+		return deployApprovalDecisionResponse{}, err
+	}
 	if err != nil {
 		rt.releaseApprovalClaim(ctx, a.ID, claimedAt, "apply failed: "+err.Error())
 		return deployApprovalDecisionResponse{}, err
@@ -665,6 +700,9 @@ func (rt *Router) releaseApprovalClaim(ctx context.Context, id, claimedAt, why s
 func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
 	if a.Action == store.DeployApprovalActionAgentHold {
 		return rt.applyHeldAgentApproval(ctx, a)
+	}
+	if err := rt.checkApprovalTarget(ctx, a); err != nil {
+		return deployApprovalDecisionResponse{}, err
 	}
 	if a.Action != store.DeployApprovalActionMoveApp && a.Action != store.DeployApprovalActionMoveDatabase &&
 		a.Action != store.DeployApprovalActionDeleteApp && a.Action != store.DeployApprovalActionRestoreApp {
@@ -1060,6 +1098,10 @@ func (rt *Router) HoldForApproval(ctx context.Context, env store.Environment, se
 	if err := rt.barFromApproval(ctx, approvalID, barred); err != nil {
 		return "", fmt.Errorf("api: hold %q for approval: %w", serviceName, err)
 	}
+	target, err := rt.approvalTarget(ctx, store.DeployApprovalActionReplay, serviceName)
+	if err != nil {
+		return "", fmt.Errorf("api: hold %q for approval: identify target: %w", serviceName, err)
+	}
 	now := time.Now().UTC()
 	if err := rt.deploySafety.SaveDeployAttempt(ctx, store.DeployAttempt{
 		ID: attemptID, ServiceName: serviceName, Image: image, CommitSHA: req.CommitSHA,
@@ -1070,7 +1112,7 @@ func (rt *Router) HoldForApproval(ctx context.Context, env store.Environment, se
 	}
 	a := store.DeployApproval{
 		ID: approvalID, ServiceName: serviceName, EnvironmentID: env.ID,
-		Action: store.DeployApprovalActionReplay, Image: image, HeldAttemptID: attemptID,
+		Action: store.DeployApprovalActionReplay, Image: image, HeldAttemptID: attemptID, HeldState: target,
 		Status:          store.DeployApprovalStatusPending,
 		RequestedByType: actor.Type, RequestedBy: actor.ID, RequestedByName: actor.Name,
 		RequesterUserID: human, RequesterRecorded: true,

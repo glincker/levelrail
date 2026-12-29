@@ -143,7 +143,7 @@ func TestCalendarFeedEndsWithTheOwnersCredentials(t *testing.T) {
 		{"password change", func() {
 			f.rt.resetSignInTrust(context.Background(), httptest.NewRequest(http.MethodPost, "/", nil), viewer.ID, "password_changed")
 		}},
-		{"all sessions revoked", func() { f.rt.sessions.revokeAll(viewer.ID) }},
+		{"all sessions revoked", func() { _ = f.rt.sessions.revokeAll(viewer.ID) }},
 	} {
 		name, end := c.name, c.end
 		if err := f.db.SaveCalendarFeed(context.Background(), store.CalendarFeed{UserID: viewer.ID, TokenHash: name, CreatedAt: time.Now()}); err != nil {

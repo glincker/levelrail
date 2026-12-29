@@ -12,10 +12,7 @@ import (
 func runSystemHealth(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "system health", "print control plane health as JSON to stdout and nothing else", stderr)
 	fix := fs.String("fix", "", "apply a fix: wal_checkpoint, db_optimize, reset_slow_log, telemetry_prune, reset_reconcile_guard, integrity_check or integrity_restore")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, systemUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, systemUsage(prog)+"\nFlags:\n")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -34,7 +31,7 @@ func runSystemHealth(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("control plane health: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, h, func() { printCPHealth(stdout, h) })
+	return writeResult(stdout, stderr, of, h, func() { printCPHealth(stdout, h) })
 }
 
 func readPoolLine(h apiclient.CPHealth) string {

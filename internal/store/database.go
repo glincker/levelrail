@@ -239,7 +239,7 @@ func (db *DB) SaveDesiredDatabase(ctx context.Context, d DesiredDatabase) error 
 		return fmt.Errorf("store: save desired database %q: %w", d.Name, err)
 	}
 
-	_, err = db.ExecContext(ctx, `
+	_, err = db.execGuarded(ctx, `
 		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, wal_root, created_at, updated_at)
 		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (name) DO UPDATE SET
@@ -303,15 +303,19 @@ func insertDatabaseRow(ctx context.Context, ex execContexter, d DesiredDatabase)
 	if err != nil {
 		return "", fmt.Errorf("store: marshal resources for database %q: %w", d.Name, err)
 	}
-	instanceID, err := newDatabaseInstanceID()
-	if err != nil {
-		return "", fmt.Errorf("store: create desired database %q: %w", d.Name, err)
+	// An undone delete passes its snapshot's identity, so the database keeps owning its backups.
+	instanceID, walRoot := d.InstanceID, d.WALRoot
+	if instanceID == "" {
+		if instanceID, err = newDatabaseInstanceID(); err != nil {
+			return "", fmt.Errorf("store: create desired database %q: %w", d.Name, err)
+		}
+		walRoot = newWALRoot(d.Name, instanceID)
 	}
 	res, err := ex.ExecContext(ctx, `
 		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, wal_root, suspended, created_at, updated_at)
-		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, ?, COALESCE(NULLIF(?, ''), strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (name) DO NOTHING
-	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID, newWALRoot(d.Name, instanceID), d.Suspended)
+	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID, walRoot, d.Suspended, d.CreatedAt)
 	if err != nil {
 		return "", fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
@@ -395,7 +399,7 @@ func (d DesiredDatabase) OwnsBackup(instanceID, startedAt string) bool {
 // UpdateServiceNode. A database with copies only moves by promotion, and one
 // being upgraded stays: its snapshot is on the server the upgrade started on.
 func (db *DB) UpdateDatabaseNode(ctx context.Context, name, nodeID string) error {
-	res, err := db.ExecContext(ctx, `
+	res, err := db.execGuarded(ctx, `
 		UPDATE desired_databases SET node_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 		WHERE name = ? AND (COALESCE(node_id, '') = ? OR (has_writer_fence = 0 AND NOT `+databaseUpgradeOpen+`))
 	`, nodeID, name, nodeID, name, name)
@@ -450,7 +454,7 @@ func (db *DB) UpdateDatabaseProject(ctx context.Context, name, projectID string)
 // can change while suspended (there is no env editor for a database the
 // way there is for an app).
 func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error {
-	tx, err := db.BeginTx(ctx, nil)
+	tx, passed, err := db.beginGuarded(ctx)
 	if err != nil {
 		return fmt.Errorf("store: update suspended for database %q: begin: %w", name, err)
 	}
@@ -477,6 +481,7 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: update suspended for database %q: commit: %w", name, err)
 	}
+	passed()
 	return nil
 }
 
@@ -562,7 +567,7 @@ var ErrDatabaseNotFound = errors.New("store: database not found")
 // GetDesiredDatabase returns the desired state for name, or
 // ErrDatabaseNotFound if no such database has been saved.
 func (db *DB) GetDesiredDatabase(ctx context.Context, name string) (*DesiredDatabase, error) {
-	row := db.QueryRowContext(ctx, `
+	row := db.reader().QueryRowContext(ctx, `
 		SELECT `+desiredDatabaseColumns+`
 		FROM desired_databases
 		WHERE name = ?
@@ -584,7 +589,7 @@ func (db *DB) GetDesiredDatabase(ctx context.Context, name string) (*DesiredData
 // database instead of a service.
 func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 	// One transaction, so a crash cannot leave copies or a fence behind for the next database of this name.
-	tx, err := db.BeginTx(ctx, nil)
+	tx, passed, err := db.beginGuarded(ctx)
 	if err != nil {
 		return fmt.Errorf("store: delete desired database %q: begin: %w", name, err)
 	}
@@ -633,6 +638,7 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete desired database %q: commit: %w", name, err)
 	}
+	passed()
 	return nil
 }
 

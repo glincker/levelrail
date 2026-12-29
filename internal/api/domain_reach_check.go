@@ -151,18 +151,31 @@ func (rt *Router) handleGetIngressForwarding(w http.ResponseWriter, r *http.Requ
 	})
 }
 
-// publicCertSet lists hosts holding a public certificate; unreadable means none.
-func (rt *Router) publicCertSet(ctx context.Context) map[string]bool {
+// readPublicCerts lists names holding a public certificate.
+func (rt *Router) readPublicCerts(ctx context.Context) (map[string]bool, error) {
 	st, ok := rt.certs.(certfallback.Store)
 	if !ok {
-		return nil
+		return nil, nil
 	}
-	hosts, err := certfallback.PublicHosts(ctx, st)
+	return certfallback.PublicHosts(ctx, st)
+}
+
+// publicCertSet is for display: unreadable means none. Anything that turns verification off uses hasPublicCert.
+func (rt *Router) publicCertSet(ctx context.Context) map[string]bool {
+	hosts, err := rt.readPublicCerts(ctx)
 	if err != nil {
 		rt.logger.WarnContext(ctx, "api: domain reach: read certificates", "error", err.Error())
-		return nil
 	}
 	return hosts
+}
+
+func (rt *Router) hasPublicCert(ctx context.Context, host string) (bool, error) {
+	hosts, err := rt.readPublicCerts(ctx)
+	if err != nil {
+		rt.logger.WarnContext(ctx, "api: read certificates", "error", err.Error())
+		return false, err
+	}
+	return certfallback.Covers(hosts, host), nil
 }
 
 // annotateDomainReach sets each owned row's reach mode, source and reason.

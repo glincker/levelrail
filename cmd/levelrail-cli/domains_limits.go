@@ -57,10 +57,7 @@ func runDomainsLimitsVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		fs.IntVar(&readT, "read-timeout", 0, "seconds to wait reading from the app, 0 for the default")
 		fs.IntVar(&writeT, "write-timeout", 0, "seconds to wait writing to the app, 0 for the default")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> <domain> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> <domain> [flags]\n\nFlags:\n", prog, label))
 	client, appName, domain, jsonOut, of, exitCode, ok := domainWAFResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, label, stderr, lookupEnv)
 	if !ok {
 		return exitCode
@@ -77,8 +74,7 @@ func runDomainsLimitsVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		given := map[string]bool{}
 		fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
 		if len(given) == 0 || (!given["max-body"] && !given["read-timeout"] && !given["write-timeout"]) {
-			_, _ = fmt.Fprintf(stderr, "%s: domains limits set needs --max-body, --read-timeout or --write-timeout\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "domains limits set needs --max-body, --read-timeout or --write-timeout")
 		}
 		// Only the flags given override; the rest keep their current value.
 		cur, getErr := client.GetDomainLimits(ctx, appName, domain)
@@ -90,8 +86,7 @@ func runDomainsLimitsVerb(prog, verb string, args []string, stdout, stderr io.Wr
 			req.MaxBodyBytes = 0
 			if maxBody != "0" {
 				if req.MaxBodyBytes, err = spendcap.ParseBytes(maxBody); err != nil {
-					_, _ = fmt.Fprintf(stderr, "%s: --max-body: %v\n", prog, err)
-					return exitUsage
+					return usageError(stderr, prog, fmt.Sprintf("--max-body: %v", err))
 				}
 			}
 		}
@@ -106,7 +101,7 @@ func runDomainsLimitsVerb(prog, verb string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for domain %q: %w", label, domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Configured {
 			_, _ = fmt.Fprintf(stdout, "%s has no own limits\n", res.Domain)
 			return

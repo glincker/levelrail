@@ -20,6 +20,8 @@ type JanitorPolicy struct {
 	AttemptRetentionDays  int      `json:"attempt_retention_days"`
 	AttemptKeepPerApp     int      `json:"attempt_keep_per_app"`
 	DisabledStages        []string `json:"disabled_stages"`
+	KeepImages            []string `json:"keep_images"`
+	KeepVolumes           []string `json:"keep_volumes"`
 }
 
 // JanitorPolicyPatch changes only the fields that are set.
@@ -35,6 +37,8 @@ type JanitorPolicyPatch struct {
 	AttemptRetentionDays  *int      `json:"attempt_retention_days,omitempty"`
 	AttemptKeepPerApp     *int      `json:"attempt_keep_per_app,omitempty"`
 	DisabledStages        *[]string `json:"disabled_stages,omitempty"`
+	KeepImages            *[]string `json:"keep_images,omitempty"`
+	KeepVolumes           *[]string `json:"keep_volumes,omitempty"`
 }
 
 // JanitorItem is one thing a stage removed, would remove, or kept.
@@ -89,6 +93,8 @@ type JanitorStatus struct {
 	LastRun        *JanitorReport       `json:"last_run,omitempty"`
 	Quarantine     []JanitorQuarantined `json:"quarantine"`
 	TotalReclaimed int64                `json:"total_reclaimed_bytes"`
+	// AutoReclaimInactive says why disk.auto_reclaim is on but will do nothing.
+	AutoReclaimInactive string `json:"auto_reclaim_inactive,omitempty"`
 }
 
 // GetJanitor calls GET /api/v1/system/janitor.

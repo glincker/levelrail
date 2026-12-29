@@ -135,7 +135,11 @@ export default function FixAddressDialog({
             {item.command}
           </code>
         ) : null}
-        {error ? <p className="text-destructive">{error.message}</p> : null}
+        {error ? (
+          <p role="alert" className="text-destructive">
+            {error.message}
+          </p>
+        ) : null}
       </div>
     </ModalShell>
   )

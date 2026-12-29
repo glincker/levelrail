@@ -37,6 +37,7 @@
     "dismiss": "Verwerfen"
   },
   "deployHistory": {
+    "note": "Notiz",
     "filters": {
       "search": "Nachricht, Commit oder Autor suchen",
       "branch": "Branch",
@@ -233,6 +234,8 @@
     "moreAvailable": "{{count}} geladen, weitere verfügbar"
   },
   "appsList": {
+    "showPreviews": "Vorschauen anzeigen ({{total}})",
+    "hidePreviews": "Vorschauen ausblenden",
     "quick": {
       "open": "{{domain}} öffnen",
       "redeploy": "{{name}} neu deployen",
@@ -411,7 +414,9 @@
     "deleting": "Wird gelöscht...",
     "deleted": "App \"{{name}}\" gelöscht.",
     "pendingTitle": "App \"{{name}}\" gelöscht, Bereinigung ausstehend.",
-    "pendingDescription": "Ihre Container wurden noch nicht entfernt ({{reason}}). Die Bereinigung wird automatisch wiederholt."
+    "pendingDescription": "Ihre Container wurden noch nicht entfernt ({{reason}}). Die Bereinigung wird automatisch wiederholt.",
+    "dependents": "Diese Apps hängen davon ab und funktionieren danach möglicherweise nicht mehr: {{apps}}",
+    "dependentsUnknown": "Es konnte nicht geprüft werden, welche Apps davon abhängen."
   },
   "cascadeDelete": {
     "label": "Auch alles darin löschen",
@@ -1035,7 +1040,8 @@
         "exchange_failed": "Die Anmeldung beim Anbieter ist fehlgeschlagen. Versuchen Sie es erneut.",
         "userinfo_failed": "Ihre Kontodaten konnten nicht vom Anbieter gelesen werden.",
         "domain_not_allowed": "Die Anmeldung ist auf bestimmte E-Mail-Domains beschränkt, und Ihr Konto passt nicht dazu.",
-        "email_in_use": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Melden Sie sich mit Ihrem Passwort an und verbinden Sie diesen Anbieter danach in den Einstellungen.",
+        "email_in_use": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Melden Sie sich wie gewohnt an und verknüpfen Sie diesen Anbieter danach in Ihren Kontoeinstellungen.",
+        "sso_email_in_use": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Melden Sie sich wie gewohnt an und verknüpfen Sie Single Sign-on in Ihren Kontoeinstellungen. Wenn Sie sich nicht anders anmelden können, wenden Sie sich an einen Administrator.",
         "already_linked": "Diese Identität ist bereits mit einem anderen Benutzer verknüpft.",
         "rate_limited": "Zu viele Anmeldeversuche. Warten Sie eine Minute und versuchen Sie es erneut.",
         "saml_unavailable": "Single Sign-on ist momentan nicht verfügbar. Bitten Sie einen Administrator, die SAML-Verbindung zu prüfen.",
@@ -1166,7 +1172,7 @@
       },
       "password": {
         "title": "Administratorpasswort zurücksetzen",
-        "body": "Gibt einmalig ein neues Passwort aus, meldet dieses Konto überall ab und hebt die Sperre auf."
+        "body": "Gibt einmalig ein temporäres Passwort aus, meldet dieses Konto überall ab und hebt die Sperre auf. Bei der nächsten Anmeldung legen Sie ein neues Passwort fest. Die Zwei-Faktor-Authentifizierung bleibt unverändert, und der Befehl sagt, ob sie aktiv ist."
       },
       "token": {
         "title": "Ein kurzlebiges Root-Token erhalten",
@@ -1174,7 +1180,7 @@
       },
       "twofactor": {
         "title": "Authenticator verloren",
-        "body": "Setzt das Passwort zurück und entfernt die Zwei-Faktor-Authentifizierung dieses Kontos."
+        "body": "Setzt das Passwort genauso zurück und entfernt zusätzlich die Zwei-Faktor-Authentifizierung dieses Kontos."
       }
     },
     "approvalNote": "Bei einer Anmeldung, die auf Freigabe wartet, zeigt der Freigabebildschirm den genauen Befehl."
@@ -2152,6 +2158,14 @@
     "pending": "Wird gelöscht...",
     "deleted": "Umgebung \"{{name}}\" gelöscht."
   },
+  "featureFlagSdk": {
+    "summary": "OpenFeature-SDK verbinden",
+    "intro": "Standard-OpenFeature-SDKs lesen diese Flags über ihren OFREP-Provider.",
+    "url": "Server-URL",
+    "header": "Header",
+    "serverOnly": "Das Token bleibt auf dem Server. Es kann weit mehr als Flags lesen, gehört also nie in einen Browser oder eine Mobil-App.",
+    "docs": "Dokumentation zu Feature-Flags"
+  },
   "featureFlagTargeting": {
     "envTitle": "Umgebungen",
     "envHelp": "Ein Wert hier ersetzt den Schalter Aktiviert, wenn ein Aufrufer diese Umgebung abfragt.",
@@ -2207,5 +2221,13 @@
       "tls": "Der TLS-Handshake ist fehlgeschlagen.",
       "unknown": "Der Test kam zu keinem Ergebnis."
     }
-  }
+  },
+  "createDatabaseBackups": {
+    "label": "Täglich sichern",
+    "hint": "Jeden Tag um 3 Uhr nach {{target}}.",
+    "none": "Noch kein Sicherungsziel, diese Datenbank wird also nicht gesichert.",
+    "addTarget": "Sicherungsziel hinzufügen",
+    "failed": "{{name}} wurde angelegt, die Sicherungen aber nicht aktiviert. Aktivieren Sie sie im Tab Sicherungen."
+  },
+  "addChannel": "Kanal hinzufügen"
 }

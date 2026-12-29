@@ -27,7 +27,12 @@ func (f *fakeOneShotStore) ListDueScheduledDeploys(_ context.Context, now, stale
 	return out, nil
 }
 
-func (f *fakeOneShotStore) ClaimScheduledDeploy(_ context.Context, id string, _ time.Time) error {
+func (f *fakeOneShotStore) ClaimScheduledDeploy(_ context.Context, id string, seen, _ time.Time) error {
+	for _, r := range f.rows {
+		if r.ID == id && !r.UpdatedAt.Equal(seen) {
+			return store.ErrScheduledDeployNotPending
+		}
+	}
 	if f.status[id] != store.ScheduledDeployPending {
 		return store.ErrScheduledDeployNotPending
 	}
@@ -91,7 +96,7 @@ func TestOneShotRunnerTick(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			st := &fakeOneShotStore{
-				rows:   []store.ScheduledDeploy{{ID: "d1", ServiceName: "web", RunAt: runAt}},
+				rows:   []store.ScheduledDeploy{{ID: "d1", ServiceName: "web", RunAt: runAt, UpdatedAt: runAt.Add(-time.Hour)}},
 				status: map[string]string{"d1": tc.initial}, reason: map[string]string{},
 			}
 			ex, nt := &fakeExec{err: tc.execErr, appr: tc.approval}, &fakeNotify{}
@@ -160,7 +165,7 @@ func TestOneShotRunnerBusyAppStaysPendingUntilGrace(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			st := &fakeOneShotStore{
-				rows:   []store.ScheduledDeploy{{ID: "d1", ServiceName: "web", RunAt: runAt}},
+				rows:   []store.ScheduledDeploy{{ID: "d1", ServiceName: "web", RunAt: runAt, UpdatedAt: runAt.Add(-time.Hour)}},
 				status: map[string]string{"d1": store.ScheduledDeployPending}, reason: map[string]string{},
 			}
 			ex, nt := &fakeExec{err: ErrBusy}, &fakeNotify{}

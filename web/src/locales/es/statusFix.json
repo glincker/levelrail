@@ -58,5 +58,113 @@
   "sqlSchedule": {
     "button": "Reanudar",
     "label": "Reanudar el SQL programado en pausa de {{name}}"
+  },
+  "statusWebhook": {
+    "button": "Reanudar",
+    "label": "Reanudar el webhook de estado {{name}}"
+  },
+  "patches": {
+    "button": "Aplicar parches",
+    "confirmTitle": "¿Aplicar los parches de seguridad de las bases de datos?",
+    "confirmBody": "Cada base de datos con versión nueva se respalda, se actualiza y se reinicia.",
+    "reading": "{{name}}: leyendo versiones",
+    "unreadable": "{{name}}: omitida, no se pudieron leer las actualizaciones: {{error}}",
+    "line": "{{name}}: {{from}} a {{to}}",
+    "skip": {
+      "active": "{{name}}: omitida, ya hay una actualización en curso",
+      "blocked": "{{name}}: omitida, bloqueada: {{detail}}",
+      "none": "{{name}}: omitida, no hay parche de seguridad en la versión mayor actual"
+    },
+    "failed": "Actualizaciones iniciadas: {{started}}. Sin iniciar: {{names}}",
+    "started_one": "{{count}} actualización iniciada",
+    "started_other": "{{count}} actualizaciones iniciadas"
+  },
+  "address": {
+    "button": "Corregir dirección",
+    "label": "Corregir la dirección de {{name}}"
+  },
+  "drain": {
+    "uncordon": "Desacordonar",
+    "uncordonLabel": "Desacordonar {{name}}",
+    "again": "Vaciar de nuevo",
+    "againLabel": "Vaciar {{name}} de nuevo",
+    "confirmTitle": "¿Desacordonar {{name}}?",
+    "confirmBody": "El servidor vuelve a aceptar aplicaciones y bases de datos. Lo que ya se movió se queda donde está."
+  },
+  "upgrade": {
+    "button": "Reintentar",
+    "label": "Reintentar la actualización a {{version}}",
+    "confirmTitle": "¿Reintentar la actualización a {{version}}?",
+    "confirmBody": "El plano de control vuelve a ejecutar la actualización y se reinicia.",
+    "started": "Actualización iniciada",
+    "openUpdates": "Abrir Actualizaciones"
+  },
+  "indexes": {
+    "button": "Reconstruir índices",
+    "label": "Reconstruir los índices de {{name}}"
+  },
+  "copy": {
+    "button": "Recrear copia",
+    "label": "Recrear la copia de lectura de {{name}}",
+    "working": "Recreando copia",
+    "confirmTitle": "¿Recrear la copia de lectura de {{name}}?",
+    "confirmBody": "La copia se elimina y se vuelve a añadir en el mismo servidor. No hay redundancia hasta que la nueva copia se ponga al día.",
+    "started": "Se está añadiendo la copia de lectura de {{name}}",
+    "notRemoved": "No se eliminó la copia"
+  },
+  "tokens": {
+    "button": "Quitar caducados",
+    "confirmTitle": "¿Quitar los tokens de API caducados?",
+    "confirmBody": "Estos tokens se revocan. Las solicitudes con ellos ya se rechazan.",
+    "failed": "Quitados: {{removed}}. Sin quitar: {{names}}",
+    "removed_one": "{{count}} token quitado",
+    "removed_other": "{{count}} tokens quitados"
+  },
+  "retryCert": {
+    "button": "Solicitar de nuevo",
+    "pending": "Solicitando...",
+    "requested": "Certificado solicitado."
+  },
+  "restoreTests": {
+    "button": "Ejecutar pruebas de restauración",
+    "started": "Pruebas de restauración iniciadas",
+    "running": "Ya hay una prueba de restauración en curso",
+    "skipped": "Guardados en este servidor, no se pueden probar: {{names}}",
+    "partial": "Iniciadas {{started}} de {{total}}. {{error}}"
+  },
+  "securityTxt": {
+    "button": "Ampliar un año",
+    "title": "¿Ampliar el security.txt de {{domain}}?",
+    "description": "La línea Expires cambia a {{date}}. No cambia nada más en el archivo.",
+    "confirm": "Guardar nueva fecha",
+    "signed": "Este archivo está firmado con PGP, así que editarlo rompería la firma. Firma una copia nueva y guárdala en la página del dominio.",
+    "open": "Abrir el dominio"
+  },
+  "stackSync": {
+    "button": "Revisar Git de nuevo",
+    "label": "Revisar Git de nuevo para el stack {{name}}",
+    "confirmTitle": "¿Comprobar y aplicar el stack {{name}}?",
+    "confirmBody": "La aplicación automática está activada, así que al comprobar Git también se aplica el último commit al stack.",
+    "confirm": "Comprobar y aplicar"
+  },
+  "pluginSource": {
+    "button": "Revisar la fuente de nuevo",
+    "label": "Revisar de nuevo la fuente de plugins {{name}}"
+  },
+  "rollback": {
+    "button": "Revertir",
+    "label": "Revertir {{name}}",
+    "confirmTitle": "¿Revertir {{name}} a {{release}}?",
+    "confirmBody": "La app se vuelve a desplegar con {{image}}, desplegada por primera vez el {{date}}. También se restaura su configuración guardada, no solo la imagen.",
+    "started": "Reversión iniciada",
+    "pending": "Esperando aprobación"
+  },
+  "rotateWebhook": {
+    "button": "Rotar secreto",
+    "label": "Rotar el secreto del webhook de {{name}}"
+  },
+  "capacity": {
+    "open": "Abrir servidor",
+    "label": "Abrir el servidor {{name}}"
   }
 }

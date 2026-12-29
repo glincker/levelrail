@@ -32,6 +32,8 @@ const PLACEHOLDER_KEYS = {
   max_replicas: 'rules.max_replicas.placeholder',
   require_recent_backup: 'rules.require_recent_backup.placeholder',
   require_proven_restore: 'rules.require_proven_restore.placeholder',
+  require_rehearsal: 'rules.require_rehearsal.placeholder',
+  require_error_budget: 'rules.require_error_budget.placeholder',
 } as const
 
 interface Props {

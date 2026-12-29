@@ -74,7 +74,7 @@ export function DeleteEnvironmentDialog({
       >
         <div className="grid gap-4">
           {deleteEnvironment.isError ? (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {deleteEnvironment.error.message}
             </p>
           ) : null}

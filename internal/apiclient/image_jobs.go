@@ -21,20 +21,22 @@ type ImageJobRequest struct {
 
 // ImageJob is one run of an image in a project, without an app.
 type ImageJob struct {
-	ID             string   `json:"id"`
-	ProjectID      string   `json:"project_id"`
-	EnvironmentID  string   `json:"environment_id,omitempty"`
-	Image          string   `json:"image"`
-	ImageRef       string   `json:"image_ref"`
-	Command        string   `json:"command,omitempty"`
-	EnvNames       []string `json:"env_names"`
-	MemoryLimitMB  int      `json:"memory_limit_mb"`
-	CPULimitMillis int      `json:"cpu_limit_millis"`
-	TimeoutSeconds int      `json:"timeout_seconds"`
-	Status         string   `json:"status"`
-	Reason         string   `json:"reason,omitempty"`
-	ExitCode       *int     `json:"exit_code,omitempty"`
-	Output         string   `json:"output,omitempty"`
+	ID            string `json:"id"`
+	ProjectID     string `json:"project_id"`
+	EnvironmentID string `json:"environment_id,omitempty"`
+	Image         string `json:"image"`
+	ImageRef      string `json:"image_ref"`
+	Command       string `json:"command,omitempty"`
+	// CommandWithheld means this token may not read the command.
+	CommandWithheld bool     `json:"command_withheld,omitempty"`
+	EnvNames        []string `json:"env_names"`
+	MemoryLimitMB   int      `json:"memory_limit_mb"`
+	CPULimitMillis  int      `json:"cpu_limit_millis"`
+	TimeoutSeconds  int      `json:"timeout_seconds"`
+	Status          string   `json:"status"`
+	Reason          string   `json:"reason,omitempty"`
+	ExitCode        *int     `json:"exit_code,omitempty"`
+	Output          string   `json:"output,omitempty"`
 	// OutputStart is how many bytes of output came before Output, because only the end is kept.
 	OutputStart int64 `json:"output_start,omitempty"`
 	// OutputWithheld means there is output this token may not read (it lacks read_sensitive).

@@ -198,6 +198,8 @@ type DeployOutcome struct {
 	Reason string
 	// DashboardURL opens the failed deploy, set by Dispatch and empty without a configured dashboard URL.
 	DashboardURL string
+	// Recovered marks the first success after a failed deploy, set by Dispatch.
+	Recovered bool
 }
 
 // deployLogExcerptLines is how many trailing lines a text channel shows.
@@ -208,9 +210,6 @@ const deployLogExcerptBytes = 1200
 
 // deployLogLines is how many lines the dispatcher attaches to a failed deploy.
 const deployLogLines = 200
-
-// deployLogLookback bounds the runtime log window used when there is no build log.
-const deployLogLookback = 15 * time.Minute
 
 func deployLogExcerpt(lines []string) string {
 	if len(lines) > deployLogExcerptLines {
@@ -228,12 +227,21 @@ func deployLogExcerpt(lines []string) string {
 // the deploy-outcome equivalent of summaryText for alert-rule events.
 func summaryDeployText(ev DeployOutcome) string {
 	if ev.Succeeded {
-		return fmt.Sprintf("[DEPLOY SUCCEEDED] %s -> %s", ev.AppName, ev.Image)
+		msg := fmt.Sprintf("[DEPLOY SUCCEEDED] %s -> %s", ev.AppName, ev.Image)
+		if ev.Recovered {
+			msg += " (recovered)"
+		}
+		msg += deployFactLines(ev)
+		if ev.DashboardURL != "" {
+			msg += "\nOpen the deploy: " + ev.DashboardURL
+		}
+		return msg
 	}
 	msg := fmt.Sprintf("[DEPLOY FAILED] %s -> %s", ev.AppName, ev.Image)
 	if ev.Error != "" {
 		msg += ": " + ev.Error
 	}
+	msg += deployFactLines(ev)
 	if d := deployDiagnosisLine(ev); d != "" {
 		msg += "\n" + d
 	}
@@ -290,6 +298,7 @@ type deployGenericPayload struct {
 	RolledBackTo string `json:"-"`
 	Reason       string `json:"-"`
 	DashboardURL string `json:"dashboard_url,omitempty"`
+	Recovered    bool   `json:"recovered,omitempty"`
 }
 
 // sendDeployOutcome sends ev to one target, dispatching on t.NotifyKind.
@@ -424,6 +433,9 @@ func sendDeployOutcome(ctx context.Context, client *http.Client, sender email.Se
 			return fmt.Errorf("alerting: notify deploy outcome: browser push is not configured on this control plane")
 		}
 		title := fmt.Sprintf("Deploy succeeded: %s", ev.AppName)
+		if ev.Recovered {
+			title = fmt.Sprintf("Deploy recovered: %s", ev.AppName)
+		}
 		if !ev.Succeeded {
 			title = fmt.Sprintf("Deploy FAILED: %s", ev.AppName)
 		}
@@ -434,7 +446,7 @@ func sendDeployOutcome(ctx context.Context, client *http.Client, sender email.Se
 		return nil
 	default: // NotifyGeneric and any unknown/typo'd kind
 		// Identical field layout, so a direct conversion is valid and preferred over a field-by-field literal.
-		return postJSON(ctx, client, t.NotifyURL, deployGenericPayload(ev))
+		return postGeneric(ctx, client, t.NotifyURL, deployGenericPayload(ev))
 	}
 }
 
@@ -458,6 +470,7 @@ type DeployDispatcher struct {
 	logger     *slog.Logger
 	runtime    LogsSource
 	buildLogs  DeployLogSource
+	containers ReleaseContainers
 	outcomes   *DeployOutcomeTracker
 	filter     DeployEventFilter
 	links      *ActionLinks
@@ -466,6 +479,7 @@ type DeployDispatcher struct {
 	observe    func(context.Context, DeployOutcome)
 	committer  *CommitterNotifier
 	followers  FollowerSource
+	facts      DeployFacts
 
 	dashboardURL func(context.Context) string
 }
@@ -485,14 +499,14 @@ func (d *DeployDispatcher) WithActionLinks(l *ActionLinks) *DeployDispatcher {
 	return d
 }
 
-// WithDashboardURL links failed deploy messages to the deploy; base returns "" when none is configured.
+// WithDashboardURL links deploy messages to the deploy; base returns "" when none is configured.
 func (d *DeployDispatcher) WithDashboardURL(base func(context.Context) string) *DeployDispatcher {
 	d.dashboardURL = base
 	return d
 }
 
 func (d *DeployDispatcher) deployLink(ctx context.Context, resourceID string, ev DeployOutcome) string {
-	if ev.Succeeded || d.dashboardURL == nil || !strings.HasPrefix(resourceID, "service:") {
+	if d.dashboardURL == nil || !strings.HasPrefix(resourceID, "service:") {
 		return ""
 	}
 	base := strings.TrimRight(strings.TrimSpace(d.dashboardURL(ctx)), "/")
@@ -568,15 +582,9 @@ func (d *DeployDispatcher) attachLogs(ctx context.Context, resourceID string, ev
 			}
 		}
 	}
-	if len(lines) == 0 && d.runtime != nil {
-		now := time.Now()
-		entries, err := d.runtime.QueryLogs(ctx, resourceID, now.Add(-deployLogLookback), now, "")
-		if err != nil {
-			d.logger.Warn("alerting: deploy notification log lookup failed",
-				slog.String("resource_id", resourceID), slog.String("error", err.Error()))
-		}
-		for _, e := range entries {
-			lines = append(lines, secretmask.Mask(e.Message))
+	if len(lines) == 0 {
+		for _, line := range d.releaseRuntimeLines(ctx, resourceID, ev.AttemptID) {
+			lines = append(lines, secretmask.Mask(line))
 		}
 	}
 	if len(lines) > deployLogLines {
@@ -601,6 +609,7 @@ func NewDeployDispatcher(db *DB, client *http.Client, sender email.Sender, pushS
 func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev DeployOutcome) {
 	ev.Error = secretmask.Mask(ev.Error)
 	ev.DashboardURL = d.deployLink(ctx, resourceID, ev)
+	d.fill(ctx, resourceID, &ev)
 	if d.observe != nil {
 		d.observe(ctx, ev)
 	}

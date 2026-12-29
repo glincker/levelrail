@@ -22,10 +22,7 @@ func runSystemNetworks(prog string, args []string, stdout, stderr io.Writer, loo
 	orphans := fs.Bool("orphans", false, "list only networks whose owner no longer exists")
 	dryRun := fs.Bool("dry-run", false, "prune: show what would be removed without removing it")
 	yes := fs.Bool("yes", false, "prune: remove the orphaned, empty networks")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s system networks [--orphans]\n  %[1]s system networks prune --dry-run|--yes\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s system networks [--orphans]\n  %[1]s system networks prune --dry-run|--yes\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

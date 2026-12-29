@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/resourceadvisor"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -297,7 +297,7 @@ func (rt *Router) advisorNode(ctx context.Context, n resourceadvisor.Node, from,
 
 // dbSecretNameRe matches secret env names that may hold a connection string
 // the advisor cannot read, which makes an app's database links unknown.
-var dbSecretNameRe = regexp.MustCompile(`(?i)(database|postgres|pg|mysql|maria|redis|mongo|db)`)
+var dbSecretNameRe = lazyre.New(`(?i)(database|postgres|pg|mysql|maria|redis|mongo|db)`)
 
 // databaseLinks counts the apps referencing each database through a managed
 // reference, an attachment or a plain env value naming its container. An

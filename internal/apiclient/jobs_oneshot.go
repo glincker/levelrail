@@ -15,6 +15,8 @@ type OneShotJobRequest struct {
 	BackoffLimit   *int      `json:"backoff_limit,omitempty"`
 	TimeoutSeconds int       `json:"timeout_seconds,omitempty"`
 	Spark          *JobSpark `json:"spark,omitempty"`
+	// Env overrides the app's variables for this job only.
+	Env map[string]string `json:"env,omitempty"`
 }
 
 // OneShotJob is a one-shot job's status.

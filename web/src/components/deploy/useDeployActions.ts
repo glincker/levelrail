@@ -150,6 +150,7 @@ export function useDeployActions({
   }
 
   return {
+    appName,
     policyBlock,
     overridePolicy,
     deployCommit,

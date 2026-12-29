@@ -27,7 +27,7 @@ type PublishLock struct {
 func (db *DB) GetPublishLock(ctx context.Context, name string) (*PublishLock, error) {
 	var l PublishLock
 	var at string
-	err := db.QueryRowContext(ctx, `SELECT service_name, reason, locked_by, locked_at, pinned_image FROM app_publish_locks WHERE service_name = ?`, name).
+	err := db.reader().QueryRowContext(ctx, `SELECT service_name, reason, locked_by, locked_at, pinned_image FROM app_publish_locks WHERE service_name = ?`, name).
 		Scan(&l.ServiceName, &l.Reason, &l.LockedBy, &at, &l.PinnedImage)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -126,7 +126,7 @@ func (db *DB) ListPublishLocks(ctx context.Context) ([]WaitingPublishLock, error
 
 // ListHeldBuildIDs returns the deploy ids of an app's unpublished held builds.
 func (db *DB) ListHeldBuildIDs(ctx context.Context, name string) (map[string]bool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT deploy_id FROM held_builds WHERE service_name = ? AND published_at IS NULL`, name)
+	rows, err := db.reader().QueryContext(ctx, `SELECT deploy_id FROM held_builds WHERE service_name = ? AND published_at IS NULL`, name)
 	if err != nil {
 		return nil, fmt.Errorf("store: list held builds %q: %w", name, err)
 	}

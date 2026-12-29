@@ -12,11 +12,7 @@ func runUpgradeHistory(ctx context.Context, client *Client, jsonOut bool, of out
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade history: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, h, func() { printUpgradeHistory(stdout, h) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, h, func() { printUpgradeHistory(stdout, h) })
 }
 
 func runUpgradeAck(ctx context.Context, client *Client, id string, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {
@@ -24,13 +20,9 @@ func runUpgradeAck(ctx context.Context, client *Client, id string, jsonOut bool,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("acknowledge upgrade %s: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, item, func() {
+	return writeResult(stdout, stderr, of, item, func() {
 		_, _ = fmt.Fprintf(stdout, "acknowledged %s -> %s (%s)\n", versionOrNone(item.FromVersion), item.ToVersion, item.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func versionOrNone(s string) string {

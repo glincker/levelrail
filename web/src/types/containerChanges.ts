@@ -28,6 +28,33 @@ export interface AppContainerChanges {
   suspicious: number
   unchecked: number
   containers: ContainerChangesReport[]
+  lockdown?: LockdownSuggestion
+}
+
+export interface LockdownState {
+  revision: string
+  read_only_rootfs: boolean | null
+  tmpfs: string[] | null
+  runtime_read_only?: boolean
+}
+
+export type LockdownRequest =
+  { tmpfs: string[]; volumes: string[] } | { undo: LockdownState }
+
+export interface LockdownResult {
+  app: string
+  previous?: LockdownState
+}
+
+export interface LockdownSuggestion {
+  available: boolean
+  reason?: 'too_young' | 'age_unknown'
+  age_seconds: number
+  min_age_seconds: number
+  tmpfs: string[]
+  volumes: string[]
+  blocked: string[]
+  truncated: boolean
 }
 
 // ref: e7f1c192a3c9

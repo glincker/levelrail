@@ -178,7 +178,7 @@ export function FirstAppStatus({
         {url ? (
           <Button
             size="sm"
-            className="max-sm:min-h-11"
+            className="h-auto min-h-8 max-w-full py-1.5 text-left wrap-anywhere whitespace-normal max-sm:min-h-11"
             render={<a href={url} target="_blank" rel="noreferrer" />}
             nativeButton={false}
           >

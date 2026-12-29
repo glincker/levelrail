@@ -14,7 +14,7 @@ import {
 } from '../../queries/domainMaintenance'
 import { isEnforced } from '../../lib/domainEnforcement'
 import { elapsedSince, formatElapsed } from '../../lib/maintenanceElapsed'
-import { pollMs } from '@/lib/pollTier'
+import { topicPollMs } from '@/lib/pollTier'
 import { formatDateTime } from '@/lib/formatDate'
 
 const TICK_MS = 30_000
@@ -129,7 +129,7 @@ function DomainRow({
 export function DomainMaintenanceBanner() {
   const { data } = useQuery({
     ...domainsQueryOptions(),
-    refetchInterval: pollMs('idle'),
+    refetchInterval: () => topicPollMs('idle', 'domains'),
   })
   const active = (data ?? []).filter((d) => d.maintenance_enabled)
   // Details only decorate rows, so with no domain in maintenance the read is skipped.

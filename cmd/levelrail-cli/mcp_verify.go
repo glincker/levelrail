@@ -332,6 +332,10 @@ func verifyMCPClient(ctx context.Context, c mcpClient, path, serverKey string, i
 		add("abilities", checkFail, "the token has no read ability", setToken)
 	}
 
+	if exp, ok := parseExpiry(who.ExpiresAt); ok && time.Until(exp) < durationEnv(in.lookupEnv, envExpiryWarnWindow, defaultExpiryWarnWindow) {
+		add("expiry", checkWarn, "the token expires on "+exp.Local().Format("2006-01-02"), fmt.Sprintf("rotate it with %s tokens rotate <id|name>, then update %s", in.prog, agentinit.TokenEnvVar))
+	}
+
 	if err := client.SyncBetaFeatures(ctx); err != nil {
 		add("features", checkWarn, "beta feature sync failed, the tool count may differ: "+err.Error(), "")
 	}

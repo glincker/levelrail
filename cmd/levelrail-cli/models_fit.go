@@ -29,10 +29,7 @@ func runModelsFit(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs.StringVar(&req.CatalogID, "catalog", "", "rate a curated local model by id (implies --compute cpu)")
 	fs.Float64Var(&req.CPUs, "cpus", 0, "cpu mode: CPU cap to rate (default min(2, half the node's CPUs))")
 	fs.IntVar(&req.MemoryMiB, "memory-mib", 0, "cpu mode: memory cap in MiB to rate (default 25% of the node's RAM)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s models fit --engine ENGINE --model MODEL [flags]\n  %[1]s models fit --name NAME\n  %[1]s models fit --compute cpu (--catalog ID | --model REPO[:QUANT]) [--cpus N --memory-mib M]\n\nEstimates whether a model fits in each node's free VRAM: weights plus KV cache plus\nengine overhead. The result is an estimate, not a guarantee.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s models fit --engine ENGINE --model MODEL [flags]\n  %[1]s models fit --name NAME\n  %[1]s models fit --compute cpu (--catalog ID | --model REPO[:QUANT]) [--cpus N --memory-mib M]\n\nEstimates whether a model fits in each node's free VRAM: weights plus KV cache plus\nengine overhead. The result is an estimate, not a guarantee.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -67,7 +64,7 @@ func runModelsFit(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("check model fit: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printModelFit(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printModelFit(stdout, rep) })
 }
 
 func printModelFit(out io.Writer, r apiclient.ModelFitReport) {

@@ -19,9 +19,18 @@ describe('domain check freshness', () => {
     await recheckDomain(client, '', 'a.example.com')
 
     expect(fetchMock.mock.calls).toEqual([
-      ['/api/v1/apps/web/domains/a.example.com/check'],
-      ['/api/v1/apps/web/domains/a.example.com/check?refresh=true'],
-      ['/api/v1/domains/a.example.com/dns-check?refresh=true'],
+      [
+        '/api/v1/apps/web/domains/a.example.com/check',
+        { signal: expect.any(AbortSignal) as AbortSignal },
+      ],
+      [
+        '/api/v1/apps/web/domains/a.example.com/check?refresh=true',
+        { signal: expect.any(AbortSignal) as AbortSignal },
+      ],
+      [
+        '/api/v1/domains/a.example.com/dns-check?refresh=true',
+        { signal: expect.any(AbortSignal) as AbortSignal },
+      ],
     ])
   })
 })

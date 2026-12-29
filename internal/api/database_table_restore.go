@@ -302,10 +302,10 @@ func (rt *Router) startTableRestore(w http.ResponseWriter, r *http.Request, runn
 		writeError(w, http.StatusConflict, "another restore of this database is already running")
 		return
 	}
-	clearBusy, free := backup.TryMarkImport(backup.DatabaseBusyKey(db.Name))
-	if !free {
+	clearBusy, busy := backup.TryMarkRestore(db.Name)
+	if busy != nil {
 		unlock()
-		writeError(w, http.StatusConflict, msgDatabaseBusy)
+		writeError(w, http.StatusConflict, restoreBusyMessage(busy))
 		return
 	}
 	row := tableRestoreResource{

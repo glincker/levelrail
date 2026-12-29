@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -181,5 +182,21 @@ func TestRun_AppsEnvExport(t *testing.T) {
 	data, err := os.ReadFile(out) //nolint:gosec // path is a t.TempDir() file
 	if err != nil || string(data) != stdout {
 		t.Errorf("file = %q err=%v, want %q", data, err, stdout)
+	}
+}
+
+func TestParseEnvFileCommentOnlyValue(t *testing.T) {
+	got := parseEnvFileBytes([]byte("A= # note\nB=#literal\nC=\t# note\n"))
+	want := []envFileEntry{{Key: "A"}, {Key: "B", Value: "#literal"}, {Key: "C"}}
+	if !slices.Equal(got, want) {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+}
+
+func TestScanEnvFileCommentOnlyValue(t *testing.T) {
+	entries, _ := scanEnvFile([]byte("KEY= # note\nB=#x\nC=v # tail\n"))
+	want := []envFileEntry{{Key: "KEY", Value: ""}, {Key: "B", Value: "#x"}, {Key: "C", Value: "v"}}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %+v, want %+v", entries, want)
 	}
 }

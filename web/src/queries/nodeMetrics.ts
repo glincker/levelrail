@@ -9,6 +9,7 @@ import type { NodeMetricName, NodeMetricSeries } from '../types/nodeMetrics'
 import type { MetricRangeParams } from './metrics'
 import { nodeKeys } from './nodes'
 import { ApiError, isDemoFinalError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const nodeMetricKeys = {
   all: (nodeId: string) => [...nodeKeys.detail(nodeId), 'metrics'] as const,
@@ -32,6 +33,7 @@ export async function fetchNodeMetricSeries(
   nodeId: string,
   metric: NodeMetricName,
   range: MetricRangeParams,
+  signal?: AbortSignal,
 ): Promise<NodeMetricSeries> {
   const params = new URLSearchParams({
     metric,
@@ -43,6 +45,7 @@ export async function fetchNodeMetricSeries(
   }
   const res = await fetch(
     `/api/v1/nodes/${encodeURIComponent(nodeId)}/metrics?${params.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -69,7 +72,8 @@ export function nodeMetricSeriesQueryOptions(
       range.to.toISOString(),
       range.step,
     ),
-    queryFn: () => fetchNodeMetricSeries(nodeId, metric, range),
+    queryFn: ({ signal }) =>
+      fetchNodeMetricSeries(nodeId, metric, range, signal),
   })
 }
 

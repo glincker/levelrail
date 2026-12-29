@@ -140,7 +140,7 @@ func planRetentionPreview(svc, vol string, pol backup.RetentionPolicy, rows []st
 		if err != nil {
 			continue
 		}
-		items = append(items, backup.RetentionItem{ID: h.ID, At: at})
+		items = append(items, backup.RetentionItem{ID: h.ID, At: at, Empty: h.Empty})
 	}
 	for _, d := range backup.PlanRetention(items, pol) {
 		it := retentionPreviewItem{ID: d.ID, At: d.At.UTC().Format(time.RFC3339), SizeBytes: byID[d.ID].SizeBytes, Action: retentionActionKeep, Reasons: d.Reasons}

@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/scheduledtask"
 	appspec "github.com/glincker/levelrail/internal/spec"
@@ -40,7 +40,7 @@ const (
 )
 
 // The g keeps the id from reading as the hex suffix of a service container.
-var debugCopyIDPattern = regexp.MustCompile(`^dbg[0-9a-f]{12}$`)
+var debugCopyIDPattern = lazyre.New(`^dbg[0-9a-f]{12}$`)
 
 // debugCopyBuilder is what *scheduledtask.Runner offers; a runner without it answers 501.
 type debugCopyBuilder interface {

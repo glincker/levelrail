@@ -3,6 +3,14 @@ import type { TFunction } from 'i18next'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { useBackupTargetsOptional } from '../queries/backupTargets'
 import type { PlatformImportReport } from '../queries/platformImport'
 import type { ExtrasToggles } from '../lib/platformImportExtras'
 
@@ -182,12 +190,62 @@ const toggleKeys = [
   },
 ] as const
 
-export function PlatformImportExtrasToggles({
+// Sources like Coolify name no destination, so one existing target takes every schedule.
+function BackupTargetPicker({
   value,
   onChange,
 }: {
+  value: string
+  onChange: (next: string) => void
+}) {
+  const { t } = useTranslation('migration')
+  const targets = useBackupTargetsOptional().data ?? []
+  if (targets.length === 0) return null
+  const items = [
+    { value: '', label: t('platformImport.extras.scheduleTargetNone') },
+    ...targets.map((x) => ({ value: x.id, label: x.name })),
+  ]
+  return (
+    <div className="space-y-1">
+      <span className="block text-sm text-foreground">
+        {t('platformImport.extras.scheduleTarget')}
+      </span>
+      <Select
+        items={items}
+        value={value}
+        onValueChange={(v) => {
+          onChange(v ?? '')
+        }}
+      >
+        <SelectTrigger
+          className="w-64"
+          aria-label={t('platformImport.extras.scheduleTarget')}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((x) => (
+            <SelectItem key={x.value} value={x.value}>
+              {x.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <span className="block text-xs text-muted-foreground">
+        {t('platformImport.extras.scheduleTargetHint')}
+      </span>
+    </div>
+  )
+}
+
+export function PlatformImportExtrasToggles({
+  value,
+  onChange,
+  showTargetPicker,
+}: {
   value: ExtrasToggles
   onChange: (next: ExtrasToggles) => void
+  showTargetPicker?: boolean
 }) {
   const { t } = useTranslation('migration')
   return (
@@ -208,6 +266,14 @@ export function PlatformImportExtrasToggles({
           </span>
         </Label>
       ))}
+      {showTargetPicker ? (
+        <BackupTargetPicker
+          value={value.backupTargetId}
+          onChange={(backupTargetId) => {
+            onChange({ ...value, backupTargetId })
+          }}
+        />
+      ) : null}
     </div>
   )
 }

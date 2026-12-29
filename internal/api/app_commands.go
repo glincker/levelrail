@@ -9,11 +9,11 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -27,7 +27,7 @@ const (
 	appCommandOutputHidden   = "output hidden: reading it needs the read:sensitive ability on this app"
 )
 
-var appCommandNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,39}$`)
+var appCommandNamePattern = lazyre.New(`^[a-z0-9][a-z0-9-]{0,39}$`)
 
 type appCommandStore interface {
 	SaveAppCommand(ctx context.Context, c store.AppCommand) error

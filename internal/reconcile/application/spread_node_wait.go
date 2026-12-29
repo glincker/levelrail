@@ -39,6 +39,7 @@ type spreadCall struct {
 	desired  string // fingerprint the call works for, empty when never observed
 	detached bool
 	stale    bool
+	shielded bool // a pre-deploy command is running, see shieldSpreadCall
 }
 
 // NewSpreadNodeState returns an empty state; ending base cancels every call still running.
@@ -82,11 +83,38 @@ func (h *SpreadNodeState) Observe(services []store.DesiredService) {
 			if !ok || (c.desired != "" && c.desired != current) {
 				c.stale = true
 			}
-			if c.stale && c.detached {
+			// Only a deleted app cuts a running pre-deploy command, which may be a migration.
+			if c.stale && c.detached && (!ok || !c.shielded) {
 				c.cancel()
 			}
 		}
 	}
+}
+
+type spreadShieldKey struct{}
+
+type spreadShield struct {
+	state *SpreadNodeState
+	call  *spreadCall
+}
+
+// shieldSpreadCall keeps the node call around ctx from being cancelled as stale until the returned
+// func runs. Teardown and shutdown still cancel it.
+func shieldSpreadCall(ctx context.Context) func() {
+	s, ok := ctx.Value(spreadShieldKey{}).(spreadShield)
+	if !ok {
+		return func() {}
+	}
+	set := func(on bool) {
+		s.state.mu.Lock()
+		defer s.state.mu.Unlock()
+		s.call.shielded = on
+		if !on && s.call.stale && s.call.detached {
+			s.call.cancel()
+		}
+	}
+	set(true)
+	return func() { set(false) }
 }
 
 // Hold cancels every call of service, waits for them to return and refuses new ones until
@@ -179,7 +207,7 @@ func (h *SpreadNodeState) detach(c *spreadCall) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	c.detached = true
-	if c.stale {
+	if c.stale && !c.shielded {
 		c.cancel()
 	}
 }
@@ -249,7 +277,8 @@ func (s *SpreadController) onNode(ctx context.Context, wait time.Duration, node 
 	runCtx := context.WithoutCancel(ctx)
 	cancelDeadline := context.CancelFunc(func() {})
 	if dl, ok := ctx.Deadline(); ok {
-		runCtx, cancelDeadline = context.WithDeadline(runCtx, dl)
+		// Extendable like the pass itself, for a pre-deploy command that needs longer.
+		runCtx, cancelDeadline = reconcile.NewRunContext(runCtx, time.Until(dl))
 	}
 	runCtx, cancel := context.WithCancel(runCtx)
 	call := state.start(s.name, node, cancel)
@@ -258,6 +287,7 @@ func (s *SpreadController) onNode(ctx context.Context, wait time.Duration, node 
 		cancelDeadline()
 		return true, nil
 	}
+	runCtx = context.WithValue(runCtx, spreadShieldKey{}, spreadShield{state: state, call: call})
 	stop := context.AfterFunc(state.base, cancel)
 
 	var mu sync.Mutex

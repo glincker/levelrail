@@ -106,6 +106,8 @@ func (rt *Router) cloudflareTunnelError(w http.ResponseWriter, msg string, err e
 		writeCloudflareTunnelError(w, http.StatusNotFound, "not_found", err.Error())
 	case errors.Is(err, cloudflarehub.ErrRateLimited):
 		writeCloudflareTunnelError(w, http.StatusTooManyRequests, "rate_limited", err.Error())
+	case errors.As(err, &apiErr) && rejectedInput(apiErr):
+		writeCloudflareTunnelError(w, http.StatusBadRequest, "invalid_request", apiErr.Error())
 	case errors.As(err, &apiErr):
 		writeCloudflareTunnelError(w, http.StatusBadGateway, "upstream_error", apiErr.Error())
 	default:

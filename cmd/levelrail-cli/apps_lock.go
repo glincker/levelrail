@@ -59,7 +59,7 @@ func runAppsLock(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("publish deploy %q of app %q: %w", rest[1], rest[0], err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "published deploy %s of %s\n", rest[1], rest[0])
 		})
 	}
@@ -80,7 +80,7 @@ func runAppsLock(prog, verb string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printPublishLockHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printPublishLockHuman(stdout, res) })
 }
 
 func printPublishLockHuman(out io.Writer, res apiclient.PublishLockResource) {

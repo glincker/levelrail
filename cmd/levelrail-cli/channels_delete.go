@@ -34,13 +34,9 @@ func runChannelsDelete(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	warnChannelUses(stderr, uses, unchecked)
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "channel %q disconnected\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // channelUses names what points at the channel, and what could not be read.

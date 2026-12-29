@@ -105,9 +105,28 @@ func generatedHelp(prog string, path []string, subs map[string]*clitree.Node) st
 			names = append(names, n)
 		}
 		sort.Strings(names)
-		fmt.Fprintf(&b, "\nSubcommands: %s\n\nRun \"%s <subcommand> --help\" for its flags.\n", strings.Join(names, ", "), name)
+		b.WriteString("\nSubcommands:\n")
+		for _, n := range names {
+			line := fmt.Sprintf("  %-22s %s", n, subSummary(prog, append(slices.Clone(path), n)))
+			b.WriteString(strings.TrimRight(line, " ") + "\n")
+		}
+		fmt.Fprintf(&b, "\nRun \"%s <subcommand> --help\" for its flags.\n", name)
 	}
 	return b.String()
+}
+
+// subSummary reads the usage list, not the command registry: building that runs every command's help and would recurse.
+func subSummary(prog string, path []string) string {
+	for _, line := range usageLinesFor(prog, path) {
+		// A shared "list|get" line describes the group, not this one command.
+		if strings.Fields(line)[len(path)] != path[len(path)-1] {
+			continue
+		}
+		if parts := usageGapRe.Split(strings.TrimSpace(line), 2); len(parts) == 2 {
+			return parts[1]
+		}
+	}
+	return ""
 }
 
 // usageLinesFor picks the lines of the full usage list that start with path,

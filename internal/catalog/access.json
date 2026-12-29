@@ -80,7 +80,7 @@
  "octoprint": {"kind": "first_visitor", "service": "octoprint", "source": "https://docs.octoprint.org/en/master/"},
  "open-webui": {"kind": "first_visitor", "service": "open-webui", "source": "https://docs.openwebui.com/getting-started/quick-start/"},
  "openobserve": {"kind": "generated", "service": "openobserve", "username_env": "ZO_ROOT_USER_EMAIL", "password_env": "ZO_ROOT_USER_PASSWORD", "source": "https://openobserve.ai/docs/environment-variables/"},
- "openproject": {"kind": "default", "service": "web", "path": "/login", "username": "admin", "password": "admin", "source": "https://www.openproject.org/docs/installation-and-operations/installation/docker/"},
+ "openproject": {"kind": "default", "service": "openproject", "path": "/login", "username": "admin", "password": "admin", "source": "https://www.openproject.org/docs/installation-and-operations/installation/docker/"},
  "otterwiki": {"kind": "first_visitor", "service": "otterwiki", "source": "https://otterwiki.com/Installation"},
  "overseerr": {"kind": "first_visitor", "service": "overseerr", "source": "https://docs.overseerr.dev"},
  "paperless-ngx": {"kind": "first_visitor", "service": "paperless", "source": "https://docs.paperless-ngx.com/setup/"},

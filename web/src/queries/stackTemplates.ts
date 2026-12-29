@@ -8,6 +8,7 @@ import type {
   StackTemplateRender,
   StackTemplateSummary,
 } from '../types/stackTemplates'
+import { readSignal } from '../lib/apiRequest'
 
 export const stackTemplateKeys = {
   all: ['stack-templates'] as const,
@@ -29,8 +30,10 @@ async function failure(res: Response, what: string): Promise<ApiError> {
 export function stackTemplatesQueryOptions() {
   return queryOptions({
     queryKey: stackTemplateKeys.list(),
-    queryFn: async (): Promise<StackTemplateSummary[]> => {
-      const res = await fetch('/api/v1/stack-templates')
+    queryFn: async ({ signal }): Promise<StackTemplateSummary[]> => {
+      const res = await fetch('/api/v1/stack-templates', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) throw await failure(res, 'list stack templates')
       const body = (await res.json()) as { templates: StackTemplateSummary[] }
       return body.templates
@@ -41,8 +44,8 @@ export function stackTemplatesQueryOptions() {
 export function stackTemplateQueryOptions(id: string) {
   return queryOptions({
     queryKey: stackTemplateKeys.detail(id),
-    queryFn: async (): Promise<StackTemplateDetail> => {
-      const res = await fetch(base(id))
+    queryFn: async ({ signal }): Promise<StackTemplateDetail> => {
+      const res = await fetch(base(id), { signal: readSignal(signal) })
       if (!res.ok) throw await failure(res, 'load stack template')
       return (await res.json()) as StackTemplateDetail
     },

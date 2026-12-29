@@ -5,6 +5,8 @@ description: "Take a first database or volume backup, set schedules, run increme
 "og:url": "https://docs.levelrail.com/backups"
 ---
 
+Back up two things: the server itself (`master.key` and the control plane database) and your data (databases and app volumes). Start below, then add a schedule and test a [restore](#restore).
+
 ## First backup in 5 minutes
 
 This path needs no bucket: a `local` target stores backups on the server itself. It proves the steps work but does not protect you if the server is lost. Finish with step 5.
@@ -284,6 +286,8 @@ A database dump and a volume archive both stream from their source to the bucket
 
 App volume backups (manual and scheduled), restores and restore-as-new run on the node the app is on, through that node's agent. If the node is not connected, the agent is too old, or the volume is not on that node, the run is recorded as failed with the reason. It never falls back to the control plane's own Docker.
 
+A scheduled database backup that falls due while an import or restore of that database is running is not skipped: it runs once, after the import or restore ends. The same applies to a scheduled volume backup while a restore of that volume or an import of its app is running. A restore that was cut off and waits for a decision is different: the run is recorded as failed with that reason.
+
 ### Cancel a run
 
 A running backup, restore or restore drill has a cancel button in its history row. From the CLI, pass the run's ID:
@@ -340,6 +344,10 @@ The API is `POST /api/v1/backup-targets/{id}/move` (root): send `{"to": "<target
 A database backup much smaller than the earlier ones is marked with a percentage. Check that the data is still there before older backups are removed.
 
 The restore drill history has an **Export CSV** button.
+
+### Empty volume backups
+
+A volume backup that held no files is marked **Empty, no files**, and there is nothing to restore from it. Restore an older backup instead.
 
 ### Volume backup commands
 
@@ -513,3 +521,9 @@ levelrail-cli app-volume-backups delete <app> <volume> <backup-id>
 ## Backups that all start at the same time
 
 Scheduled backups run one after another, so many backups set to the same minute start later than their page says, and they compete with jobs, restarts and redeploys. The **Schedules** page and `levelrail-cli schedules spread` can give each one its own time. See [spread work that starts together](/scheduled-jobs#spread-work-that-starts-together). A backup is never moved so far later that the gap would trip the missing backup warning, and its retention rules stay as they are.
+
+## Next steps
+
+- [Restore and retention](/restore-and-retention): keep the right copies and drill restores.
+- [Control plane backup](/control-plane-backup): protect the server itself.
+- [Disaster recovery](/disaster-recovery): rebuild on a new machine.

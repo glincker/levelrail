@@ -100,6 +100,19 @@
     "saved": "Zuordnungen gespeichert"
   },
   "enforce": {
+    "locked": {
+      "title": "Single Sign-on wurde nicht aktiviert",
+      "next": "Diese Konten haben keine verknüpfte Identität und würden ausgesperrt. Jedes meldet sich an und verknüpft in den Kontoeinstellungen einen Anbieter, oder Sie binden hier die NameID, wenn es keine andere Anmeldemöglichkeit hat. Sie können das Konto auch deaktivieren.",
+      "done": "Alle aufgeführten Konten sind jetzt gebunden. Schalten Sie die Option erneut ein.",
+      "bind": "NameID binden",
+      "bindLabel": "NameID für {{email}} binden",
+      "bound": "NameID für {{email}} gebunden",
+      "modalTitle": "SAML-NameID binden",
+      "connection": "SAML-Verbindung",
+      "nameId": "NameID",
+      "nameIdHelp": "Genau so, wie Ihr Identitätsanbieter sie sendet. Nur Konten ohne andere Anmeldemöglichkeit können gebunden werden.",
+      "cancel": "Abbrechen"
+    },
     "title": "Single Sign-On verlangen",
     "description": "Anmeldung per Passwort, Passkey und E-Mail-Code für alle außer Root-Benutzern verweigern.",
     "label": "SSO für Nicht-Root-Benutzer verlangen",
@@ -332,6 +345,7 @@
         "not_provisioned": "keines, und die Kontoerstellung ist aus"
       },
       "issue": {
+        "email_in_use": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Die Anmeldung verbindet sich nie über die E-Mail-Adresse damit: Die Person meldet sich wie gewohnt an und verknüpft diesen Anbieter in ihren Kontoeinstellungen.",
         "no_groups_claim": "Das ID-Token hat keinen Claim \"{{claim}}\", daher erhält jeder die Standardrolle. Fügen Sie dem ID-Token bei Ihrem Identitätsanbieter einen Gruppen-Claim hinzu.",
         "wrong_claim_name": "Das ID-Token hat keinen Claim \"{{claim}}\", enthält aber eine Liste namens \"{{value}}\".",
         "email_unverified": "Der Anbieter hat diese E-Mail nicht als verifiziert markiert, daher wird die Anmeldung abgewiesen. Verifizieren Sie die Adresse beim Anbieter.",
@@ -364,6 +378,7 @@
       "fixManual": "Beim Identitätsanbieter beheben",
       "failureCode": "Code: {{code}}",
       "issue": {
+        "email_in_use": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Die SAML-Anmeldung verbindet sich nie über die E-Mail-Adresse damit: Die Person verknüpft sie in ihren Kontoeinstellungen, oder ein Administrator bindet die NameID für ein Konto ohne andere Anmeldemöglichkeit.",
         "no_groups_claim": "Die Antwort enthält kein Attribut \"{{attribute}}\", daher erhält jeder die Standardrolle. Fügen Sie bei Ihrem Identitätsanbieter eine Gruppenattribut-Anweisung hinzu und legen Sie ihren Namen als Gruppenattribut fest.",
         "domain_not_allowed": "Diese E-Mail-Domain wird von der Verbindung nicht beansprucht.",
         "not_provisioned": "Für diese Person existiert kein Konto und die Kontoerstellung ist aus.",

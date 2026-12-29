@@ -7,6 +7,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
 import { pluginKeys } from './plugins'
+import { methodSignal } from '../lib/apiRequest'
 
 export type MarketplaceErrorKind =
   '' | 'fetch' | 'signature' | 'format' | 'replay' | 'too_large'
@@ -129,6 +130,7 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
@@ -136,6 +138,7 @@ async function send<T>(
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -150,7 +153,8 @@ async function send<T>(
 export function marketplaceQueryOptions() {
   return queryOptions({
     queryKey: marketplaceKeys.catalog,
-    queryFn: () => send<MarketplaceCatalog>('GET', base),
+    queryFn: ({ signal }) =>
+      send<MarketplaceCatalog>('GET', base, undefined, signal),
     staleTime: 60_000,
   })
 }
@@ -193,8 +197,11 @@ export function useMarketplacePreview() {
   })
 }
 
-export function fetchMarketplacePreview(v: { source_id: string; id: string }) {
-  return send<MarketplacePreview>('POST', `${base}/preview`, v)
+export function fetchMarketplacePreview(
+  v: { source_id: string; id: string },
+  signal?: AbortSignal,
+) {
+  return send<MarketplacePreview>('POST', `${base}/preview`, v, signal)
 }
 
 // The preview writes nothing, so it can be read like a query for the update list.
@@ -207,8 +214,11 @@ export function useUpdatePreview(entry: MarketplaceEntry) {
       entry.id,
       entry.version,
     ],
-    queryFn: () =>
-      fetchMarketplacePreview({ source_id: entry.source_id, id: entry.id }),
+    queryFn: ({ signal }) =>
+      fetchMarketplacePreview(
+        { source_id: entry.source_id, id: entry.id },
+        signal,
+      ),
     retry: false,
   })
 }
@@ -234,10 +244,12 @@ export function useMarketplaceJob() {
     queryKey: ['plugin-marketplace-job', jobId],
     enabled: jobId !== undefined,
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const view = await send<MarketplaceJob>(
         'GET',
         `/api/v1/plugins/install-jobs/${encodeURIComponent(jobId ?? '')}`,
+        undefined,
+        signal,
       )
       if (jobEnded(view)) {
         for (const queryKey of [

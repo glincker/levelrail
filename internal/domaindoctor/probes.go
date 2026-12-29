@@ -55,6 +55,8 @@ type PeerCert struct {
 	NotAfter    time.Time
 	Verified    bool
 	VerifyError string
+	// Group is the negotiated key exchange, zero when unknown.
+	Group tls.CurveID
 }
 
 // TLSProbe performs a handshake against addr with the given SNI.
@@ -292,12 +294,13 @@ func (NetTLS) Handshake(ctx context.Context, addr, sni string) (PeerCert, error)
 	if !ok {
 		return PeerCert{}, errors.New("tls handshake: not a TLS connection")
 	}
-	certs := tc.ConnectionState().PeerCertificates
+	state := tc.ConnectionState()
+	certs := state.PeerCertificates
 	if len(certs) == 0 {
 		return PeerCert{}, errors.New("tls handshake: no certificate presented")
 	}
 	leaf := certs[0]
-	pc := PeerCert{Subject: leaf.Subject.String(), Issuer: leaf.Issuer.String(), DNSNames: leaf.DNSNames, NotAfter: leaf.NotAfter}
+	pc := PeerCert{Subject: leaf.Subject.String(), Issuer: leaf.Issuer.String(), DNSNames: leaf.DNSNames, NotAfter: leaf.NotAfter, Group: state.CurveID}
 	inter := x509.NewCertPool()
 	for _, c := range certs[1:] {
 		inter.AddCert(c)

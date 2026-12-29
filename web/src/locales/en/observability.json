@@ -495,7 +495,16 @@
     "save": "Save target",
     "lastError": "Last scrape failed: {{error}}",
     "invalidPort": "Enter a port from 1 to 65535.",
-    "invalidPath": "Use a plain path like /metrics."
+    "invalidPath": "Use a plain path like /metrics.",
+    "find": "Find metrics",
+    "finding": "Looking...",
+    "found": "Found metrics on port {{port}} at {{path}} and saved it.",
+    "notRunning": "The app is not running.",
+    "noPorts": "There is no port to try.",
+    "notFound": "No metrics endpoint on these ports: {{ports}}.",
+    "replaceTitle": "Replace the scrape target?",
+    "replaceBody": "A found endpoint overwrites the current port and path.",
+    "replaceConfirm": "Replace target"
   },
   "replicas": {
     "title": "Per replica",
@@ -505,6 +514,8 @@
     "memory": "Memory"
   },
   "accessSearch": {
+    "downloadCsv": "Download CSV",
+    "downloadNdjson": "Download NDJSON",
     "formLabel": "Request filters",
     "status": "Status",
     "anyStatus": "Any status",
@@ -522,6 +533,7 @@
     "colTime": "Time",
     "colStatus": "Status",
     "colMethod": "Method",
+    "colApp": "App",
     "colPath": "Host and path",
     "colDuration": "ms",
     "truncated": "The search stopped at its scan limit. Narrow the filters for a complete result.",

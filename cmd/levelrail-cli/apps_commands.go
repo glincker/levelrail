@@ -37,10 +37,7 @@ func runAppsCommands(prog string, args []string, stdout, stderr io.Writer, looku
 	case "run":
 		fs.BoolVar(&yes, "yes", false, "confirm a command that asks for confirmation")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, appsCommandsUsage, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf(appsCommandsUsage, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -50,8 +47,7 @@ func runAppsCommands(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitUsage
 	}
 	if verb == "add" && command == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: --command is required\n", prog, label)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: --command is required", label))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -65,7 +61,7 @@ func runAppsCommands(prog string, args []string, stdout, stderr io.Writer, looku
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			for _, c := range res {
 				_, _ = fmt.Fprintf(stdout, "%s\t%s\t%s\n", c.Name, c.RunAbility, sanitizeServerText(c.Command))
 			}
@@ -76,18 +72,18 @@ func runAppsCommands(prog string, args []string, stdout, stderr io.Writer, looku
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "saved %s\n", res.Name) })
+		return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "saved %s\n", res.Name) })
 	case "rm":
 		if err := client.DeleteAppCommand(ctx, app, pos[1]); err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"deleted": pos[1]}, func() { _, _ = fmt.Fprintf(stdout, "removed %s\n", pos[1]) })
+		return writeResult(stdout, stderr, of, map[string]string{"deleted": pos[1]}, func() { _, _ = fmt.Fprintf(stdout, "removed %s\n", pos[1]) })
 	case "runs":
 		res, err := client.ListAppCommandRuns(ctx, app, pos[1])
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			for _, r := range res {
 				_, _ = fmt.Fprintf(stdout, "%s\texit %d\t%s\n", r.StartedAt.Format(time.RFC3339), r.ExitCode, sanitizeServerText(r.Actor))
 			}
@@ -101,7 +97,7 @@ func runAppsCommands(prog string, args []string, stdout, stderr io.Writer, looku
 		if err != nil {
 			return fail(err)
 		}
-		code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		code := writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintln(stdout, sanitizeServerText(res.Output))
 			if res.Error != "" {
 				_, _ = fmt.Fprintln(stderr, sanitizeServerText(res.Error))

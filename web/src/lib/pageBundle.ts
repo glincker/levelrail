@@ -49,7 +49,7 @@ export const APP_BUNDLE_TEMPLATES: readonly string[] = [
   '/api/v1/apps/{name}/urls',
   '/api/v1/apps/{name}/visitors?window=24h',
   '/api/v1/apps/{name}/vitals',
-  '/api/v1/audit-log?limit=50&q=%2Fapi%2Fv1%2Fapps%2F{name}',
+  '/api/v1/audit-log?limit=50&path_under=%2Fapi%2Fv1%2Fapps%2F{name}',
   '/api/v1/backups/coverage',
   '/api/v1/builds/queue',
   '/api/v1/deploy-approvals?status=pending&service={name}',

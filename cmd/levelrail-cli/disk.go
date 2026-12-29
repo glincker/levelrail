@@ -54,7 +54,7 @@ func runDiskGC(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disk gc: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printDiskGC(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printDiskGC(stdout, rep) })
 }
 
 func printDiskGC(out io.Writer, rep apiclient.DiskGCReport) {

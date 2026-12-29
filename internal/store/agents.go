@@ -108,14 +108,14 @@ func (db *DB) GetAgent(ctx context.Context, id string) (*Agent, error) {
 // for an unlinked token. A link whose agent row is missing is an error.
 func (db *DB) AgentForToken(ctx context.Context, tokenID string) (*Agent, error) {
 	var agentID string
-	err := db.QueryRowContext(ctx, `SELECT agent_id FROM agent_tokens WHERE token_id = ?`, tokenID).Scan(&agentID)
+	err := db.reader().QueryRowContext(ctx, `SELECT agent_id FROM agent_tokens WHERE token_id = ?`, tokenID).Scan(&agentID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrAgentNotFound
 	}
 	if err != nil {
 		return nil, fmt.Errorf("store: get agent link: %w", err)
 	}
-	a, err := scanAgent(db.QueryRowContext(ctx, `SELECT `+agentColumns+` FROM agents a WHERE a.id = ?`, agentID).Scan)
+	a, err := scanAgent(db.reader().QueryRowContext(ctx, `SELECT `+agentColumns+` FROM agents a WHERE a.id = ?`, agentID).Scan)
 	if err != nil {
 		return nil, fmt.Errorf("store: load linked agent %q: %w", agentID, err)
 	}

@@ -40,6 +40,39 @@ func (a *ContainerVolumeArchiver) Archive(ctx context.Context, volumeName string
 	return &removeContainerOnClose{ReadCloser: rc, runtime: a.Runtime, containerID: id}, nil
 }
 
+// ErrVolumeMissing refuses a backup of a volume Docker does not have, since mounting it would create it.
+var ErrVolumeMissing = errors.New("backup: the volume does not exist yet, deploy the app first; nothing was backed up")
+
+type volumeChecker interface {
+	CheckVolume(ctx context.Context, volumeName string) (exists, known bool, err error)
+}
+
+// CheckVolume reports whether volumeName exists, without creating it.
+func (a *ContainerVolumeArchiver) CheckVolume(ctx context.Context, volumeName string) (exists, known bool, err error) {
+	return volumeExists(ctx, a.Runtime, volumeName)
+}
+
+// requireVolume runs before any helper mounts a volume on this server.
+func (r *Runner) requireVolume(ctx context.Context, dockerVolumeName string) error {
+	checker, ok := r.VolumeArchiver.(volumeChecker)
+	if !ok {
+		return nil
+	}
+	exists, known, err := checker.CheckVolume(ctx, dockerVolumeName)
+	if err != nil {
+		return fmt.Errorf("backup: volume %q: %w", dockerVolumeName, err)
+	}
+	if known && !exists {
+		return fmt.Errorf("%w (volume %q)", ErrVolumeMissing, dockerVolumeName)
+	}
+	return nil
+}
+
+// emptyBackupMarker records that a backup held no files.
+type emptyBackupMarker interface {
+	SetBackupEmpty(ctx context.Context, id string) error
+}
+
 // ExcludingArchiver is a VolumeArchiver that can leave tar patterns out of the archive.
 type ExcludingArchiver interface {
 	ArchiveExcluding(ctx context.Context, volumeName string, excludes []string) (io.ReadCloser, error)

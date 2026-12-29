@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 )
 
@@ -23,8 +22,7 @@ type baseWildcardResponse struct {
 func (rt *Router) handleBaseDomainWildcard(w http.ResponseWriter, r *http.Request) {
 	var req baseWildcardRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, goLiveBodyLimit)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, goLiveBodyLimit) {
 			return
 		}
 	}

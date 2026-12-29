@@ -319,13 +319,9 @@ func runUsersEnable(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("enable %q: %w", sanitizeServerText(who), err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, u, func() {
+	return writeResult(stdout, stderr, of, u, func() {
 		_, _ = fmt.Fprintf(stdout, "%s can sign in again. Add them to their teams and create new tokens if they need them.\n", sanitizeServerText(u.Email))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func usersEnableUsage(prog string) string {

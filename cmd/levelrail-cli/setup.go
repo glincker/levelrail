@@ -100,7 +100,7 @@ func runSetup(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("setup %s: %w", sub, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, g, func() {
+	return writeResult(stdout, stderr, of, g, func() {
 		if sub == "next" {
 			printSetupNext(prog, stdout, g)
 			return

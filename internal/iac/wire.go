@@ -108,6 +108,7 @@ type wireApp struct {
 	Replicas           int                       `json:"replicas"`
 	Labels             map[string]string         `json:"labels,omitempty"`
 	Command            []string                  `json:"command,omitempty"`
+	Entrypoint         []string                  `json:"entrypoint,omitempty"`
 	ProjectID          string                    `json:"project_id,omitempty"`
 	EnvironmentID      string                    `json:"environment_id,omitempty"`
 	Tags               []string                  `json:"tags,omitempty"`

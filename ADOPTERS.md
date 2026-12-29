@@ -1,6 +1,6 @@
 # Adopters
 
-Organizations and teams that run Levelrail in production are welcome to list themselves here. The list is empty until someone adds an entry, and no one is listed by default.
+Organizations and teams that run Levelrail in production are welcome to list themselves here. Listing is opt in: only organizations that add themselves appear here.
 
 | Organization | Use case | Since (YYYY-MM) | Contact |
 | --- | --- | --- | --- |

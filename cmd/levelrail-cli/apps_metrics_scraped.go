@@ -27,7 +27,7 @@ func runAppsScrapedMetrics(prog string, args []string, stdout, stderr io.Writer,
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps metrics --scraped", "print the result as JSON to stdout and nothing else", stderr)
 	var metric, since, from, to, path string
 	var port int
-	var off bool
+	var off, detect bool
 	fs.StringVar(&metric, "metric", "", "scraped metric name to query (default: list stored names)")
 	fs.StringVar(&since, "since", "", "how far back to query, e.g. \"1h\" (default: 1h)")
 	fs.StringVar(&from, "from", "", "RFC3339 start of the query window (overrides --since)")
@@ -35,6 +35,7 @@ func runAppsScrapedMetrics(prog string, args []string, stdout, stderr io.Writer,
 	fs.IntVar(&port, "scrape-port", 0, "set the container port the app serves metrics on")
 	fs.StringVar(&path, "scrape-path", "/metrics", "path used with --scrape-port")
 	fs.BoolVar(&off, "scrape-off", false, "stop scraping this app")
+	fs.BoolVar(&detect, "scrape-detect", false, "probe the app for /metrics and scrape the first port that answers")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsScrapedUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -48,6 +49,18 @@ func runAppsScrapedMetrics(prog string, args []string, stdout, stderr io.Writer,
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 	switch {
+	case detect:
+		res, err := client.DetectAppScrapeTarget(ctx, name)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("detect scrape target for app %q: %w", name, err))
+		}
+		return renderScraped(stdout, stderr, of, res, func() {
+			if !res.Found {
+				_, _ = fmt.Fprintf(stdout, "No metrics endpoint found (%s), tried ports %v.\n", sanitizeServerText(res.Reason), res.Tried)
+				return
+			}
+			_, _ = fmt.Fprintf(stdout, "Scraping %s on container port %d at %s.\n", name, res.Port, sanitizeServerText(res.Path))
+		})
 	case off:
 		if err := client.DeleteAppScrapeTarget(ctx, name); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("stop scraping app %q: %w", name, err))
@@ -118,6 +131,7 @@ func appsScrapedUsage(prog string) string {
   %[1]s apps metrics <name> --scraped [--metric NAME] [--since 1h] [--from TIME] [--to TIME]
   %[1]s apps metrics <name> --scraped --scrape-port 9100 [--scrape-path /metrics]
   %[1]s apps metrics <name> --scraped --scrape-off
+  %[1]s apps metrics <name> --scraped --scrape-detect
 
 Reads series the control plane scraped from the app's own metrics endpoint.
 The target is always the app container on its own network; only the port

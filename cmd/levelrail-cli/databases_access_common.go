@@ -25,10 +25,7 @@ func parseDBAccess(prog, label, usage string, args []string, wantArgs int, argLa
 	if setup != nil {
 		setup(fs)
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s\n\nFlags:\n", prog, usage)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s\n\nFlags:\n", prog, usage))
 	token, apiURL, profile, jsonOut, of, exitCode, parsed := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !parsed {
 		return dbAccessCall{}, exitCode, false
@@ -46,5 +43,5 @@ func parseDBAccess(prog, label, usage string, args []string, wantArgs int, argLa
 func (c dbAccessCall) fail(err error) int { return reportError(c.stdout, c.stderr, c.jsonOut, err) }
 
 func (c dbAccessCall) result(value any, plain func()) int {
-	return writeScheduledTaskResult(c.stdout, c.stderr, c.of, value, plain)
+	return writeResult(c.stdout, c.stderr, c.of, value, plain)
 }

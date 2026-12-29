@@ -94,7 +94,7 @@ func (db *DB) GetNodeMaintenance(ctx context.Context, id string) (NodeMaintenanc
 
 // ListNodeMaintenance returns the windows of one node, or of every node when nodeID is empty, soonest first.
 func (db *DB) ListNodeMaintenance(ctx context.Context, nodeID string) ([]NodeMaintenance, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+nodeMaintenanceColumns+` FROM node_maintenance_windows
+	rows, err := db.reader().QueryContext(ctx, `SELECT `+nodeMaintenanceColumns+` FROM node_maintenance_windows
 		WHERE (?1 = '' OR node_id = ?1) ORDER BY starts_at, id`, nodeID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list node maintenance: %w", err)

@@ -112,7 +112,7 @@ func runSetupAccess(prog string, args []string, stdout, stderr io.Writer, lookup
 				return fail(gerr)
 			}
 			if cur.Suggestion == nil || len(cur.Suggestion.Changes) == 0 {
-				return writeScheduledTaskResult(stdout, stderr, of, cur, func() {
+				return writeResult(stdout, stderr, of, cur, func() {
 					_, _ = fmt.Fprintln(stdout, "Nothing to apply.")
 					printAccessNotes(stdout, cur)
 				})
@@ -136,7 +136,7 @@ func runSetupAccess(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, a, func() { printAccessSetup(stdout, prog, a) })
+	return writeResult(stdout, stderr, of, a, func() { printAccessSetup(stdout, prog, a) })
 }
 
 func promptLine(r *bufio.Reader, out io.Writer, question string) string {

@@ -27,7 +27,7 @@ func runPITRDisable(prog string, args []string, stdout, stderr io.Writer, lookup
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disable pitr for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"status": "disabled"}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"status": "disabled"}, func() {
 		_, _ = fmt.Fprintf(stdout, "point-in-time restore disabled for database %q; existing base backups and archived WAL are kept\n", name)
 	})
 }

@@ -113,11 +113,11 @@ export function DomainsTable({
             staleTime: 60_000,
           }))
         : [],
+    combine: (results) => results.map((q) => q.data?.status),
   })
   const notResolving = useMemo(() => {
     const out = new Set<string>()
-    dnsStates.forEach((q, i) => {
-      const st = q.data?.status
+    dnsStates.forEach((st, i) => {
       const d = domains[i]
       if (d && (st === 'not_resolving' || st === 'resolves_elsewhere')) {
         out.add(d.domain)
@@ -172,6 +172,14 @@ export function DomainsTable({
         matchesText(needle, d.domain, d.service_name, d.target ?? ''),
     )
   }, [sorted, needle, status, certByDomain, notResolving])
+
+  // A bulk action must never reach a row the search or status filter hides.
+  const selectionScope = JSON.stringify([needle, status])
+  const [selectedIn, setSelectedIn] = useState(selectionScope)
+  if (selectedIn !== selectionScope) {
+    setSelectedIn(selectionScope)
+    setSelected(new Set())
+  }
 
   const selectable = useMemo(
     () => visible.filter(canParkOrMove).map((d) => d.domain),

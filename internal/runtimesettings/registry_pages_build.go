@@ -5,11 +5,10 @@ import (
 	"time"
 )
 
-// Keys for Pages build logs and the dependency cache.
+// Keys for Pages build logs.
 const (
-	KeyPagesBuildLogMaxBytes   = "pages.build_log_max_bytes"
-	KeyPagesBuildLogRetention  = "pages.build_log_retention"
-	KeyPagesBuildCacheMaxBytes = "pages.build_cache_max_bytes"
+	KeyPagesBuildLogMaxBytes  = "pages.build_log_max_bytes"
+	KeyPagesBuildLogRetention = "pages.build_log_retention"
 )
 
 func init() {
@@ -24,12 +23,6 @@ func init() {
 		Env: "APP_PAGES_BUILD_LOG_RETENTION", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Hour, 24*365*time.Hour),
 		Title:       "Pages: build log retention",
 		Description: "How long a finished Pages deploy's build log stays readable before the logs endpoint answers 410.",
-	})
-	Register(Definition{
-		Key: KeyPagesBuildCacheMaxBytes, Category: CategoryRetention, Kind: KindInt, Default: "1073741824",
-		Env: "APP_PAGES_BUILD_CACHE_MAX_BYTES", Apply: ApplyLive, CheckValue: intRangeCheck(1<<20, 1<<40),
-		Title:       "Pages: dependency cache cap per site",
-		Description: "Largest dependency cache in bytes kept for one Pages site. The oldest lockfile cache is evicted first; caches are never shared between sites.",
 	})
 }
 

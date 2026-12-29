@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -11,6 +12,10 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+type releaseSmokeLister interface {
+	ListCurrentReleaseSmokeRuns(ctx context.Context) (map[string][]store.DeploySmokeRun, error)
+}
+
 // smokeAttentionItems raises one item per app whose running release failed its
 // smoke checks, until a manual run passes or another release ships.
 func (rt *Router) smokeAttentionItems(r *http.Request, abilities []string) []attention.Item {
@@ -19,29 +24,22 @@ func (rt *Router) smokeAttentionItems(r *http.Request, abilities []string) []att
 		return nil
 	}
 	ctx := r.Context()
-	p, ok := rt.deployAttempts.(deployAttemptPager)
+	lister, ok := rt.deployGate.(releaseSmokeLister)
 	if !ok {
+		return nil
+	}
+	byApp, err := lister.ListCurrentReleaseSmokeRuns(ctx)
+	if err != nil {
+		rt.logger.Warn("api: attention feed: list smoke runs failed", slog.String("error", err.Error()))
 		return nil
 	}
 	var items []attention.Item
 	for _, name := range rt.attentionAppNames(r) {
-		id, err := p.NewestSucceededDeployAttemptID(ctx, name)
-		if err != nil {
-			rt.logger.Warn("api: attention feed: newest deploy failed", slog.String("error", err.Error()), slog.String("name", name))
-			continue
-		}
-		if id == "" {
-			continue
-		}
-		runs, err := rt.deployGate.ListSmokeRuns(ctx, id)
-		if err != nil {
-			rt.logger.Warn("api: attention feed: list smoke runs failed", slog.String("error", err.Error()), slog.String("name", name))
-			continue
-		}
-		run, failed := failedSmokeRun(runs)
+		run, failed := failedSmokeRun(byApp[name])
 		if !failed {
 			continue
 		}
+		id := run.DeployAttemptID
 		check, detail := "", run.Message
 		for _, res := range run.Results {
 			if res.Outcome != store.SmokeFailed {

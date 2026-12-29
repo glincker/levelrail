@@ -6,18 +6,22 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
 // RepoPointerPath is the repo-relative file that names a profile and API URL, never a secret.
 const RepoPointerPath = ".levelrail/profile"
 
+// pointerProfileName is the CLI's own rule for profile names: a pointer is repo content and its values are printed in commands.
+var pointerProfileName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
 // RepoPointer is the parsed pointer file; Path is where it was found.
 type RepoPointer struct {
 	Profile string
 	APIURL  string
 	Path    string
-	// Problem says why api_url was not accepted; RejectedURL is that value.
+	// Problem says why a value was not accepted; RejectedURL is a refused api_url.
 	Problem     string
 	RejectedURL string
 }
@@ -71,11 +75,15 @@ func readRepoPointer(path string) (RepoPointer, bool) {
 		value = strings.TrimSpace(value)
 		switch strings.TrimSpace(key) {
 		case "profile":
+			if value != "" && !pointerProfileName.MatchString(value) {
+				p.Problem = "its profile name may only use letters, digits, dot, dash or underscore"
+				continue
+			}
 			p.Profile = value
 		case "api_url":
 			u, err := url.Parse(value)
 			switch {
-			case err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https"):
+			case err != nil || strings.ContainsFunc(value, breaksLine) || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https"):
 			case u.Scheme == "http" && !isLoopbackHost(u.Hostname()) && !isLocalDashboardHost(u.Hostname()):
 				p.RejectedURL = value
 				p.Problem = fmt.Sprintf("api_url %s uses plain http to another machine; only https, or http to localhost, 127.0.0.1 or ::1, is accepted", value)

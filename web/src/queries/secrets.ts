@@ -7,6 +7,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Thrown when the control plane responds 501, meaning it was started
 // without APP_MASTER_KEY set: the secrets handlers check rt.secrets ==
@@ -56,8 +57,12 @@ interface SecretKeyResource {
 // never a value. GET /api/v1/apps/{name}/secrets.
 export async function fetchSecretKeys(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<SecretKeyState[]> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/secrets`)
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(appName)}/secrets`,
+    { signal: readSignal(signal) },
+  )
   if (res.status === 501) {
     throw new SecretsNotConfiguredError()
   }
@@ -81,7 +86,7 @@ export async function fetchSecretKeys(
 export function useSecretKeys(appName: string) {
   return useQuery({
     queryKey: secretKeys.list(appName),
-    queryFn: () => fetchSecretKeys(appName),
+    queryFn: ({ signal }) => fetchSecretKeys(appName, signal),
     retry: (failureCount, error) =>
       !(error instanceof SecretsNotConfiguredError) && failureCount < 2,
   })

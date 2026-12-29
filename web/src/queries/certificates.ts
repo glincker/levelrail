@@ -7,7 +7,7 @@
 // general route's own loader.
 
 import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { storedCertTrusted } from '../lib/certTruth'
 import type { AcmeFailure, TlsOwner } from './domainCheck'
 
@@ -76,15 +76,15 @@ export interface CertificateStatus {
   ocsp_fetched_at?: string
 }
 
-export async function fetchCertificates(): Promise<CertificateStatus[]> {
-  const res = await fetch('/api/v1/certificates')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch certificates failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as CertificateStatus[] | null) ?? []
+export async function fetchCertificates(
+  signal?: AbortSignal,
+): Promise<CertificateStatus[]> {
+  return (
+    (await apiRequest<CertificateStatus[] | null>('/api/v1/certificates', {
+      fallbackMessage: 'fetch certificates failed',
+      signal,
+    })) ?? []
+  )
 }
 
 // staleTime matches systemStatusQueryOptions's own reasoning: a settings
@@ -93,7 +93,7 @@ export async function fetchCertificates(): Promise<CertificateStatus[]> {
 export function certificatesQueryOptions() {
   return queryOptions({
     queryKey: certificatesKeys.all,
-    queryFn: fetchCertificates,
+    queryFn: ({ signal }) => fetchCertificates(signal),
     staleTime: 60_000,
   })
 }

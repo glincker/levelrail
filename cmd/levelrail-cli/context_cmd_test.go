@@ -108,7 +108,11 @@ func TestContext_UnprotectedUnchanged(t *testing.T) {
 	}
 	protectProd(t)
 	var out, errb bytes.Buffer
-	if code := runContext("lrtest", []string{"unprotect", "prod"}, &out, &errb, ctxEnv); code != exitOK {
+	fakeTerminal(t, false, "")
+	if code := runContext("lrtest", []string{"unprotect", "prod"}, &out, &errb, ctxEnv); code == exitOK {
+		t.Fatal("unprotect without a terminal or --yes must fail")
+	}
+	if code := runContext("lrtest", []string{"unprotect", "prod", "--yes"}, &out, &errb, ctxEnv); code != exitOK {
 		t.Fatalf("unprotect: %d %s", code, errb.String())
 	}
 	if err := guard([]string{"deploy", "web"}, ""); err != nil {

@@ -26,6 +26,7 @@ import type { AttentionItem } from '@/lib/attention'
 import { formatAbsolute } from '@/lib/dateFormat'
 import { StatusAdvisory } from '@/components/status/StatusAdvisory'
 import { ItemFixAction } from '@/components/status/actions/ItemFixAction'
+import { WebhookSecretHost } from '@/components/status/actions/RotateWebhookAction'
 import { ResolvedLoginControls } from '@/components/attention/ResolvedLoginControls'
 import { CopyFailureDetail } from '@/components/attention/CopyFailureDetail'
 import { AttentionKindIcon } from '@/components/attention/AttentionKindIcon'
@@ -396,31 +397,33 @@ export function StatusPage() {
           </Button>
         </div>
       ) : null}
-      {isLoading ? (
-        <div
-          role="status"
-          aria-label={t('statusPage.loading', {
-            defaultValue: 'Loading status',
-          })}
-          className="h-24 animate-pulse rounded-lg bg-muted motion-reduce:animate-none"
+      <WebhookSecretHost>
+        {isLoading ? (
+          <div
+            role="status"
+            aria-label={t('statusPage.loading', {
+              defaultValue: 'Loading status',
+            })}
+            className="h-24 animate-pulse rounded-lg bg-muted motion-reduce:animate-none"
+          />
+        ) : items.length === 0 ? (
+          incomplete ? null : (
+            <p className="text-sm text-muted-foreground">
+              {t('statusPage.nothingNeedsAttention')}
+            </p>
+          )
+        ) : (
+          <ul className="space-y-2">
+            {items.map((item) => (
+              <StatusRow key={item.id} item={item} />
+            ))}
+          </ul>
+        )}
+        <StatusAdvisory
+          items={advisory}
+          renderItem={(item) => <StatusRow key={item.id} item={item} />}
         />
-      ) : items.length === 0 ? (
-        incomplete ? null : (
-          <p className="text-sm text-muted-foreground">
-            {t('statusPage.nothingNeedsAttention')}
-          </p>
-        )
-      ) : (
-        <ul className="space-y-2">
-          {items.map((item) => (
-            <StatusRow key={item.id} item={item} />
-          ))}
-        </ul>
-      )}
-      <StatusAdvisory
-        items={advisory}
-        renderItem={(item) => <StatusRow key={item.id} item={item} />}
-      />
+      </WebhookSecretHost>
       <AttentionHistory />
       <MonitorsSection />
       <IncidentsSection />

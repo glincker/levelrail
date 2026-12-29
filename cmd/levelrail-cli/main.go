@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -43,7 +44,15 @@ func run(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(st
 	// A later run in the same process must not inherit JSON errors.
 	defer func() { errorsAsJSON = false }()
 	hw := &hintWriter{dst: stderr}
-	code := runDispatch(prog, args, stdout, hw, lookupEnv)
+	// JSON callers parse stdout, so a usage error that only wrote to stderr still owes them an object.
+	var sent *usageCapture
+	var head *usageCapture
+	out := stdout
+	if wantsJSONOutput(args) {
+		sent, head = &usageCapture{dst: stdout}, &usageCapture{dst: stderr}
+		out, hw.dst = sent, head
+	}
+	code := runDispatch(prog, args, out, hw, lookupEnv)
 	if code != exitOK {
 		if bad, hint := hw.flagHint(prog, args); bad != "" {
 			why, next := splitHintLines(hint)
@@ -53,7 +62,42 @@ func run(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(st
 			_, _ = fmt.Fprint(stderr, v)
 		}
 	}
+	if code == exitUsage && sent != nil && sent.wrote == 0 {
+		writeUsageJSON(stdout, prog, args, head.first())
+	}
 	return code
+}
+
+const errCodeUsage = "usage"
+
+// usageCapture passes writes through, counting them and keeping the start of the stream.
+type usageCapture struct {
+	dst   io.Writer
+	wrote int
+	start []byte
+}
+
+func (c *usageCapture) Write(p []byte) (int, error) {
+	c.wrote += len(p)
+	if room := 512 - len(c.start); room > 0 {
+		c.start = append(c.start, p[:min(room, len(p))]...)
+	}
+	return c.dst.Write(p)
+}
+
+// first is the first line that says what went wrong, not a usage heading.
+func (c *usageCapture) first() string {
+	line, _, _ := strings.Cut(strings.TrimSpace(string(c.start)), "\n")
+	if line == "" || strings.HasPrefix(line, "Usage") {
+		return "missing or unknown command or argument"
+	}
+	return line
+}
+
+func writeUsageJSON(w io.Writer, prog string, args []string, msg string) {
+	path, _, _ := helpPath(args)
+	next := strings.Join(append(append([]string{prog}, path...), "--help"), " ")
+	_ = writeJSONValue(w, jsonError{Error: msg, Code: errCodeUsage, ExitCode: exitUsage, Next: []string{next}})
 }
 
 func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -110,11 +154,11 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	if len(args) == 0 {
 		printLogo(stderr, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
-		_, _ = fmt.Fprint(stderr, simpleUsage(prog))
+		writeSimpleHelp(prog, stderr, lookupEnv)
 		return exitUsage
 	}
 
-	args = expandUserAlias(prog, args)
+	args = expandVerbAliases(expandUserAlias(prog, args))
 	lookupEnv = localProfileLookup(prog, args, lookupEnv)
 	syncServerBetaFeatures(prog, args, lookupEnv)
 	if rejectDisabledExperimental(prog, args, stderr) {
@@ -132,10 +176,14 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	switch args[0] {
 	case "-h", "--help":
 		printLogo(stdout, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
-		_, _ = fmt.Fprint(stdout, simpleUsage(prog))
+		writeSimpleHelp(prog, stdout, lookupEnv)
 		return exitOK
 	case "help":
-		if len(args) > 1 && (args[1] == "advanced" || args[1] == "all") {
+		if len(args) == 2 && args[1] == "topics" {
+			_, _ = fmt.Fprint(stdout, helpTopicList(prog))
+		} else if len(args) == 2 && printHelpTopic(prog, args[1], stdout, lookupEnv) {
+			return exitOK
+		} else if len(args) > 1 && (args[1] == "advanced" || args[1] == "all") {
 			_, _ = fmt.Fprint(stdout, rootUsage(prog))
 		} else if len(args) > 1 && isKnownVerb(args[1]) {
 			// Verbs may print their help to stderr, so both land on stdout for help <verb>.
@@ -148,12 +196,15 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			return runCommandSearch(prog, args[1:], stdout)
 		} else {
 			printLogo(stdout, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
-			_, _ = fmt.Fprint(stdout, simpleUsage(prog))
+			writeSimpleHelp(prog, stdout, lookupEnv)
 		}
 		return exitOK
 	case "link":
 		return runLink(prog, args[1:], stdout, stderr, lookupEnv)
 	case "commands":
+		if len(args) > 1 && errorsAsJSON && strings.HasPrefix(args[1], "-") && args[1] != "-h" && args[1] != "--help" {
+			return runCommandsList(prog, stdout, stderr)
+		}
 		return runCommands(prog, args[1:], stdout, stderr, lookupEnv)
 	case "up":
 		return runUp(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
@@ -657,6 +708,8 @@ func rootUsage(prog string) string {
 Usage:
   %[1]s up [dir] [--with postgres,redis] [--domain D] [flags]   deploy a directory with one command: infer, create or update, databases, build, domain
   %[1]s login [--device] [flags]     sign in and save a token, same as auth login
+  %[1]s help topics | help <topic>    the commands of one area
+  %[1]s commands --json              every command with summary and usage, for agents and completion
   %[1]s open <app> [flags]           print an app's public URLs
   %[1]s dev [status|stop] [flags]    run a private instance on this machine, apps at <app>.localhost
   %[1]s vm init|start|stop|status|shell|set|share [flags] run Levelrail in a private macOS VM (experimental, APP_VM_EXPERIMENTAL=on)
@@ -878,7 +931,7 @@ Usage:
   %[1]s roles list|create|update|delete [flags]                stored roles, including the guest role and custom roles
   %[1]s users role set <user> <role> [flags]                   assign a stored role to a user
   %[1]s users grants get|set <user> [--environment ID ...]     the environments a guest user can see
-  %[1]s invites create|list|revoke [flags]                     invite a teammate by email, list or revoke pending invites
+  %[1]s invites create|list|resend|revoke [flags]              invite a teammate by email, list or revoke invites
   %[1]s teams list|create|show|rename|delete|use|roles|transfer|events|members|invites   teams, their members, roles and invitations
   %[1]s quota show|set|clear <team|project|environment> <id> [flags]  per-team, project and environment limits on apps, databases, memory, CPU and previews
   %[1]s orgs show|rename|set-slug|set-description|avatar <org> ...   organization profile (name, slug, description, avatar) and home summary

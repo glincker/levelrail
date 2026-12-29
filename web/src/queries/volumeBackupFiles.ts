@@ -1,6 +1,7 @@
 // Browse one backup, download a folder or copy a single file back (app_volume_backup_files.go).
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 import { volumeFileKeys, type VolumeFileListing } from './volumeFiles'
 
@@ -23,20 +24,11 @@ export function useBackupFiles(
 ) {
   return useQuery({
     queryKey: ['backup-files', app, volume, backupId, dir] as const,
-    queryFn: async () => {
-      const res = await fetch(
+    queryFn: async ({ signal }) => {
+      return apiRequest<VolumeFileListing>(
         `${base(app, volume)}/backups/${encodeURIComponent(backupId)}/files?path=${encodeURIComponent(dir)}`,
+        { fallbackMessage: 'list backup files failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `list backup files failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as VolumeFileListing
     },
     // A backup never changes and each listing reads the whole archive.
     staleTime: Infinity,

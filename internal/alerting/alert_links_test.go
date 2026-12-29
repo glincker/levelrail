@@ -44,3 +44,23 @@ func TestRenderMessageTemplate(t *testing.T) {
 		t.Fatalf("deploy render = %q", out)
 	}
 }
+
+func TestResolvedAlertDurationAndLink(t *testing.T) {
+	link := "https://d.example/apps/web/alerts"
+	e := &Engine{changesLink: func(string) string { return link }}
+	app := Event{Resolved: true, Rule: Rule{Name: "cpu", ResourceID: "service:web", resolvedAfter: 12*time.Minute + 5*time.Second}}
+	e.enrichEvent(t.Context(), &app)
+	if got := summaryText(app); !strings.Contains(got, ", after 12m") || !strings.Contains(got, "\nAlerts: "+link) {
+		t.Fatalf("app rule text = %q", got)
+	}
+	node := Event{Resolved: true, Rule: Rule{Name: "disk", ResourceID: DefaultRuleResource, resolvedAfter: 2*time.Hour + 5*time.Minute}}
+	e.enrichEvent(t.Context(), &node)
+	if got := summaryText(node); !strings.Contains(got, ", after 2h5m") || strings.Contains(got, "Alerts:") {
+		t.Fatalf("node rule text = %q", got)
+	}
+	bare := Event{Resolved: true, Rule: Rule{Name: "cpu", ResourceID: "service:web"}}
+	(&Engine{}).enrichEvent(t.Context(), &bare)
+	if got := summaryText(bare); strings.Contains(got, "after") || strings.Contains(got, "Alerts:") {
+		t.Fatalf("bare text = %q", got)
+	}
+}

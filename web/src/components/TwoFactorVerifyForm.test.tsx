@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import signInEn from '../locales/en/signIn.json'
 import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { BrandContext } from '@/lib/brandContext'
+import type { Brand } from '@/types/brand'
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
@@ -51,9 +53,11 @@ function renderForm() {
   const client = createTestQueryClient()
   return render(
     <QueryClientProvider client={client}>
-      <I18nextProvider i18n={testI18n}>
-        <TwoFactorVerifyForm mfaToken="m1" onBack={vi.fn()} />
-      </I18nextProvider>
+      <BrandContext.Provider value={{ BinaryName: 'testcli' } as Brand}>
+        <I18nextProvider i18n={testI18n}>
+          <TwoFactorVerifyForm mfaToken="m1" onBack={vi.fn()} />
+        </I18nextProvider>
+      </BrandContext.Provider>
     </QueryClientProvider>,
   )
 }

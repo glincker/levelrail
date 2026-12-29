@@ -14,10 +14,7 @@ func runAppsGitSourceHealth(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source health", "print the health report as JSON to stdout and nothing else", stderr)
 	var app string
 	fs.StringVar(&app, "app", "", "only the repository this app is connected to")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source health [flags]\n\nLists apps whose repository or branch cannot be used, grouped by repository and cause.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source health [flags]\n\nLists apps whose repository or branch cannot be used, grouped by repository and cause.\n\nFlags:\n", prog))
 	client, jsonOut, of, exitCode, ok := parseListClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr, lookupEnv)
 	if !ok {
 		return exitCode
@@ -26,11 +23,7 @@ func runAppsGitSourceHealth(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read git source health: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, health, func() { printGitSourceHealth(stdout, prog, health) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, health, func() { printGitSourceHealth(stdout, prog, health) })
 }
 
 func printGitSourceHealth(w io.Writer, prog string, health apiclient.GitSourceHealth) {
@@ -100,17 +93,13 @@ func runAppsGitSourceRepoint(prog string, args []string, stdout, stderr io.Write
 	fs.StringVar(&confirm, "confirm-unproven", "", "comma separated apps to move although their last deployed commit was not found there")
 	fs.BoolVar(&yes, "yes", false, "apply the plan")
 	fs.BoolVar(&dryRun, "dry-run", false, "only print the plan")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source repoint --from URL --to URL [--branch old=new] [--yes]\n\nPoints apps at a moved repository or renamed branch. Without --yes it only prints the plan. It never deploys.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source repoint --from URL --to URL [--branch old=new] [--yes]\n\nPoints apps at a moved repository or renamed branch. Without --yes it only prints the plan. It never deploys.\n\nFlags:\n", prog))
 	client, jsonOut, of, exitCode, ok := parseListClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 	if req.From == "" || req.To == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps git-source repoint needs --from and --to\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps git-source repoint needs --from and --to")
 	}
 	req.BranchMap, req.Apps, req.ConfirmUnproven = branches, splitNonEmpty(apps), splitNonEmpty(confirm)
 	req.DryRun = true

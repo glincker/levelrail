@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 	"strings"
 	"time"
@@ -90,9 +89,8 @@ func (rt *Router) handleAppImportProbe(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req migrationProbeRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAppImportBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[migrationProbeRequest](w, r, maxAppImportBody)
+	if !ok {
 		return
 	}
 	if req.Kind != "" && req.Kind != "dns" && req.Kind != "http" {
@@ -193,8 +191,7 @@ func (rt *Router) handleAppImportRetire(w http.ResponseWriter, r *http.Request) 
 	}
 	var req migrationRetireRequest
 	if r.Method == http.MethodPost {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAppImportBody)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, maxAppImportBody) {
 			return
 		}
 	}

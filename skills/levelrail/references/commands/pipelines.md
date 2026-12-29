@@ -26,6 +26,7 @@ Usage:
   levelrail-cli pipelines logs <app>|--instance|--project ID <run-id> [--job KEY] [--follow] [flags]
   levelrail-cli pipelines cancel <app>|--instance|--project ID <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
   levelrail-cli pipelines retry <app>|--instance|--project ID <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
+  levelrail-cli pipelines rerun <app>|--instance|--project ID <run-id> [--follow] [flags]   start a new run that repeats every job
   levelrail-cli pipelines approve <app>|--instance|--project ID <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   levelrail-cli pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
   levelrail-cli pipelines artifacts <app>|--instance|--project ID <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
@@ -53,7 +54,10 @@ Subcommands: apply, delete, list
 Usage:
   levelrail-cli pipelines project <subcommand> [flags]
 
-Subcommands: apply, delete, list
+Subcommands:
+  apply
+  delete
+  list
 
 Run "levelrail-cli pipelines project <subcommand> --help" for its flags.
 ```
@@ -84,6 +88,7 @@ Usage:
   levelrail-cli pipelines logs <app>|--instance|--project ID <run-id> [--job KEY] [--follow] [flags]
   levelrail-cli pipelines cancel <app>|--instance|--project ID <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
   levelrail-cli pipelines retry <app>|--instance|--project ID <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
+  levelrail-cli pipelines rerun <app>|--instance|--project ID <run-id> [--follow] [flags]   start a new run that repeats every job
   levelrail-cli pipelines approve <app>|--instance|--project ID <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   levelrail-cli pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
   levelrail-cli pipelines artifacts <app>|--instance|--project ID <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive

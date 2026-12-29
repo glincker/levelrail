@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 
@@ -130,11 +129,8 @@ func (rt *Router) handlePutAppCDN(w http.ResponseWriter, r *http.Request) {
 	if !rt.abuseAppExists(w, r, name) {
 		return
 	}
-	var req appCDNRequest
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAppCDNBody))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[appCDNRequest](w, r, maxAppCDNBody, decodeStrict())
+	if !ok {
 		return
 	}
 	_, _, actor, _ := rt.currentActor(r)

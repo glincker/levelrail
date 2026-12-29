@@ -6,6 +6,7 @@ import type {
   MongoFindParams,
   MongoFindResponse,
 } from '../types/databaseMongo'
+import { readSignal } from '../lib/apiRequest'
 
 const base = (name: string) =>
   `/api/v1/databases/${encodeURIComponent(name)}/mongo`
@@ -28,7 +29,10 @@ async function send<T>(url: string, init?: RequestInit): Promise<T> {
 export function useMongoCollections(name: string) {
   return useQuery({
     queryKey: keys.collections(name),
-    queryFn: () => send<MongoCollectionsResponse>(`${base(name)}/collections`),
+    queryFn: ({ signal }) =>
+      send<MongoCollectionsResponse>(`${base(name)}/collections`, {
+        signal: readSignal(signal),
+      }),
     staleTime: 0,
   })
 }

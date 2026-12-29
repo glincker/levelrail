@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/email/maildns"
 )
 
 // Check statuses.
@@ -67,9 +67,9 @@ func Check(ctx context.Context, r Resolver, domain string, exp Expect) (Report, 
 	rep := Report{Domain: domain}
 	mx, host := checkMX(ctx, r, domain, exp.MailHost)
 	rep.Items = append(rep.Items, mx)
-	rep.Items = append(rep.Items, fromEmail(email.CheckSPF(ctx, r, domain, ""), true))
+	rep.Items = append(rep.Items, fromEmail(maildns.CheckSPF(ctx, r, domain, ""), true))
 	rep.Items = append(rep.Items, checkDKIM(ctx, r, domain, exp.DKIMSelector))
-	rep.Items = append(rep.Items, fromEmail(email.CheckDMARC(ctx, r, domain), true))
+	rep.Items = append(rep.Items, fromEmail(maildns.CheckDMARC(ctx, r, domain), true))
 	rep.Items = append(rep.Items,
 		txtPresence(ctx, r, "mta_sts", "_mta-sts."+domain, "v=stsv1", "MTA-STS record found; also serve the policy file over HTTPS.", "No MTA-STS record. Optional, but it forces encrypted delivery."),
 		txtPresence(ctx, r, "tls_rpt", "_smtp._tls."+domain, "v=tlsrptv1", "TLS-RPT record found.", "No TLS-RPT record. Optional, it only adds delivery failure reports."),
@@ -106,9 +106,9 @@ func checkMX(ctx context.Context, r Resolver, domain, want string) (Item, string
 	return it, host
 }
 
-func fromEmail(rc email.RecordCheck, failOnMissing bool) Item {
-	it := Item{ID: rc.Type, Status: StatusPass, Message: rc.Message, Value: rc.Value, TooManyLookups: rc.Code == email.CodeSPFTooManyLookups}
-	if rc.Status != email.CheckPass {
+func fromEmail(rc maildns.RecordCheck, failOnMissing bool) Item {
+	it := Item{ID: rc.Type, Status: StatusPass, Message: rc.Message, Value: rc.Value, TooManyLookups: rc.Code == maildns.CodeSPFTooManyLookups}
+	if rc.Status != maildns.CheckPass {
 		it.Status = StatusWarn
 		switch rc.Code {
 		case "spf_missing", "spf_multiple", "spf_permissive", "spf_too_many_lookups", "dkim_cname_proxied", "dmarc_missing":
@@ -131,8 +131,8 @@ func checkDKIM(ctx context.Context, r Resolver, domain, sel string) Item {
 		if c, err := r.LookupCNAME(ctx, name); err == nil && trimDot(c) != name && c != "" {
 			return Item{ID: "dkim", Status: StatusPass, Message: "DKIM selector " + sel + " is delegated by CNAME.", Value: trimDot(c)}
 		}
-		if email.DKIMProxied(ctx, r, name) {
-			return fromEmail(email.RecordCheck{Type: "dkim", Status: email.CheckWarn, Code: email.CodeDKIMProxied, Message: "The DKIM record at " + name + " is proxied through Cloudflare, so receivers get Cloudflare addresses instead of the CNAME. Switch the record to DNS only (grey cloud)."}, true)
+		if maildns.DKIMProxied(ctx, r, name) {
+			return fromEmail(maildns.RecordCheck{Type: "dkim", Status: maildns.CheckWarn, Code: maildns.CodeDKIMProxied, Message: "The DKIM record at " + name + " is proxied through Cloudflare, so receivers get Cloudflare addresses instead of the CNAME. Switch the record to DNS only (grey cloud)."}, true)
 		}
 		return Item{ID: "dkim", Status: StatusFail, Message: "No DKIM record at " + name + "."}
 	}

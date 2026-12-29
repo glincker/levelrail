@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/secretmask"
@@ -24,7 +24,7 @@ import (
 const defaultLogDownloadMaxLines = 5000
 
 // terminalEscape matches CSI, OSC and single-character escape sequences.
-var terminalEscape = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b.?`)
+var terminalEscape = lazyre.New(`\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b.?`)
 
 // stripLogEscapes runs before masking, so a colour code cannot split a secret past the mask.
 func stripLogEscapes(s string) string {

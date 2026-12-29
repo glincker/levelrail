@@ -1,6 +1,7 @@
 package alerting
 
 import (
+	"fmt"
 	"net/url"
 	"strings"
 	"time"
@@ -29,10 +30,26 @@ func alertLinks(alertsLink string, res changes.Result) (logs, deploy string) {
 	return logs, deploy
 }
 
-// linksSuffix adds the "jump to" lines to a firing message.
+// elapsedDuration renders d with at most two units, such as 12m or 2h5m.
+func elapsedDuration(d time.Duration) string {
+	switch {
+	case d < time.Minute:
+		return fmt.Sprintf("%ds", int(d/time.Second))
+	case d < time.Hour:
+		return fmt.Sprintf("%dm", int(d/time.Minute))
+	case d < 24*time.Hour:
+		return fmt.Sprintf("%dh%dm", int(d/time.Hour), int(d%time.Hour/time.Minute))
+	}
+	return fmt.Sprintf("%dd%dh", int(d/(24*time.Hour)), int(d%(24*time.Hour)/time.Hour))
+}
+
+// linksSuffix adds the "jump to" lines to a message.
 func linksSuffix(ev Event) string {
 	if ev.Resolved {
-		return ""
+		if ev.AlertsLink == "" {
+			return ""
+		}
+		return "\nAlerts: " + ev.AlertsLink
 	}
 	if ev.LogsLink == "" {
 		return ev.MuteLine

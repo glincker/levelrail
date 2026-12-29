@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/k8sconn"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -19,7 +19,7 @@ type k8sClusterImportRequest struct {
 	Deployments []string `json:"deployments"`
 }
 
-var k8sObjectNameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$`)
+var k8sObjectNameRe = lazyre.New(`^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$`)
 
 // handleImportK8sCluster reads the picked Deployments, with their namespace's Services,
 // Ingresses and referenced ConfigMaps, and feeds them to the YAML import. It only
@@ -111,4 +111,4 @@ func readK8sClusterManifest(ctx context.Context, cl *k8sconn.Client, req k8sClus
 }
 
 // k8sConfigMapRefRe finds the ConfigMap names a Deployment's JSON refers to.
-var k8sConfigMapRefRe = regexp.MustCompile(`"(?:configMapRef|configMapKeyRef|configMap)":\s*\{[^{}]*?"name":\s*"([^"]+)"`)
+var k8sConfigMapRefRe = lazyre.New(`"(?:configMapRef|configMapKeyRef|configMap)":\s*\{[^{}]*?"name":\s*"([^"]+)"`)

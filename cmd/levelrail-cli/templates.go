@@ -113,10 +113,7 @@ func runTemplatesList(prog string, args []string, stdout, stderr io.Writer, look
 	fs.StringVar(&needsDomain, "needs-domain", "", "true: only templates that need a domain; false: only templates that work on a bare IP")
 	var hideDeprecated bool
 	fs.BoolVar(&hideDeprecated, "hide-deprecated", false, "leave out deprecated templates (they are listed, marked, by default)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates list [--custom] [--verified] [--license-class C] [--arch A] [--category NAME] [--tag TAG] [--hide-deprecated] [--needs-domain true|false] [flags]\n\nLists every entry in the curated service catalog, without each entry's\ncompose body (see \"templates get\"). --custom lists your own saved\ntemplates instead.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates list [--custom] [--verified] [--license-class C] [--arch A] [--category NAME] [--tag TAG] [--hide-deprecated] [--needs-domain true|false] [flags]\n\nLists every entry in the curated service catalog, without each entry's\ncompose body (see \"templates get\"). --custom lists your own saved\ntemplates instead.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -130,7 +127,7 @@ func runTemplatesList(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list custom templates: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, result, func() { printCustomTemplatesTable(stdout, result) })
+		return writeResult(stdout, stderr, of, result, func() { printCustomTemplatesTable(stdout, result) })
 	}
 
 	result, err := client.ListServiceTemplatesFiltered(context.Background(), apiclient.TemplateListFilter{LicenseClass: licenseClass, Arch: arch, HideDeprecated: hideDeprecated, NeedsDomain: needsDomain, Tag: tag})
@@ -159,7 +156,7 @@ func runTemplatesList(prog string, args []string, stdout, stderr io.Writer, look
 	if category == "" && !verifiedOnly {
 		result, sourceOf = withSourceTemplates(context.Background(), client, result)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printTemplatesTableWithSource(stdout, result, sourceOf) })
+	return writeResult(stdout, stderr, of, result, func() { printTemplatesTableWithSource(stdout, result, sourceOf) })
 }
 
 // withSourceTemplates appends approved private-source entries. It is best effort:
@@ -280,10 +277,7 @@ func formatRecommendedMemory(bytes int64) string {
 
 func runTemplatesGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates get", "print the template as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates get <id> [flags]\n\nShows one catalog entry, including its full compose.yaml body.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates get <id> [flags]\n\nShows one catalog entry, including its full compose.yaml body.\n\nFlags:\n", prog))
 
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "templates get", "template id"}, lookupEnv)
 	if !ok {
@@ -295,7 +289,7 @@ func runTemplatesGet(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get service template %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, template, func() { printTemplateDetailHuman(stdout, template) })
+	return writeResult(stdout, stderr, of, template, func() { printTemplateDetailHuman(stdout, template) })
 }
 
 func printTemplateDetailHuman(out io.Writer, t serviceTemplateDetail) {
@@ -326,10 +320,7 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 	var nameFlag string
 	fs.StringVar(&nameFlag, "name", "", "app name to deploy under (default: the template id)")
 	wf := bindStackWaitFlags(fs)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates deploy <id> [--name NAME] "+stackWaitUsage+" [flags]\n\nFetches a catalog entry's compose.yaml and deploys it as an app, one\nmember service per compose service (the same call \"apps deploy-compose\"\nmakes).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates deploy <id> [--name NAME] "+stackWaitUsage+" [flags]\n\nFetches a catalog entry's compose.yaml and deploys it as an app, one\nmember service per compose service (the same call \"apps deploy-compose\"\nmakes).\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -375,7 +366,7 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 	if *wf.on {
 		return renderStackWait(client, wf, result.Services, result, of, jsonOut, stdout, stderr, lookupEnv, human)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, human)
+	return writeResult(stdout, stderr, of, result, human)
 }
 
 func printCustomTemplatesTable(out io.Writer, templates []customTemplateListItem) {
@@ -394,10 +385,7 @@ func printCustomTemplatesTable(out io.Writer, templates []customTemplateListItem
 // Only operator-defined templates can be deleted; built-in catalog ids return 404 like unknown ids.
 func runTemplatesDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates delete", "print {\"deleted\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates delete <id> [flags]\n\nDeletes a custom template saved via \"apps save-as-template\". The app it\nwas saved from, and any apps already deployed from it, are unaffected.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates delete <id> [flags]\n\nDeletes a custom template saved via \"apps save-as-template\". The app it\nwas saved from, and any apps already deployed from it, are unaffected.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -415,13 +403,9 @@ func runTemplatesDelete(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete custom template %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "template %q deleted\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // printTemplateFacts prints the marketplace facts. A verification line says only that a smoke run passed for that tag.

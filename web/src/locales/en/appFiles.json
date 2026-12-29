@@ -104,6 +104,7 @@
       "wiping": "Wiping...",
       "wiped": "{{name}} was wiped",
       "stepUp": "Confirm your password to wipe this volume.",
+      "stopFirst": "{{app}} is running. Stop it before wiping.",
       "noLimit": "Local volumes have no size limit. For more room, check the node's free disk (growth-check) or move the data to a bigger disk.",
       "download": "Download",
       "upload": "Upload data"

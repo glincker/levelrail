@@ -60,7 +60,7 @@ func runSleepBulk(prog, action, command string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", command, err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() { printSleepPlan(stdout, res) })
+	code := writeResult(stdout, stderr, of, res, func() { printSleepPlan(stdout, res) })
 	for _, it := range res.Items {
 		if res.Applied && it.Status != "done" && it.Status != "skipped" && code == exitOK {
 			code = exitCheckFailed
@@ -137,7 +137,7 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+		return writeResult(stdout, stderr, of, list, func() {
 			for _, x := range list {
 				printSleepSchedule(stdout, x)
 			}
@@ -148,7 +148,7 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
+		return writeResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
 	}
 	id, ok := requireOneArg(fs, stderr, prog, command, "schedule id")
 	if !ok {
@@ -166,7 +166,7 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
+		return writeResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
 	case "run":
 		if runAction != "sleep" && runAction != "wake" {
 			_, _ = fmt.Fprintf(stderr, "%s: --action must be sleep or wake\n", prog)
@@ -176,7 +176,7 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return fail(err)
 		}
-		code := writeScheduledTaskResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out.Schedule); printSleepPlan(stdout, out.Plan) })
+		code := writeResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out.Schedule); printSleepPlan(stdout, out.Plan) })
 		for _, it := range out.Plan.Items {
 			if it.Status != "done" && it.Status != "skipped" && code == exitOK {
 				code = exitCheckFailed
@@ -187,7 +187,7 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 	if err := client.DeleteSleepSchedule(ctx, id); err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"deleted": id}, func() { _, _ = fmt.Fprintf(stdout, "deleted %s\n", id) })
+	return writeResult(stdout, stderr, of, map[string]string{"deleted": id}, func() { _, _ = fmt.Fprintf(stdout, "deleted %s\n", id) })
 }
 
 // runSleepScheduleEdit sends only the flags the user set, so an unset flag never overwrites a stored value.
@@ -222,7 +222,7 @@ func runSleepScheduleEdit(fs *flag.FlagSet, patch apiclient.SleepSchedulePatch, 
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
+	return writeResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
 }
 
 func printSleepSchedule(w io.Writer, s apiclient.SleepSchedule) {

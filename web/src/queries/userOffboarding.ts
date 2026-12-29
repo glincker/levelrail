@@ -1,6 +1,6 @@
 // Plan and run of offboarding a person (internal/api/users_offboarding.go).
 
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 import { userKeys, type UserResource } from './users'
 
@@ -85,34 +85,19 @@ const offboardingUrl = (id: string) =>
 export async function fetchUserOffboarding(
   id: string,
 ): Promise<UserOffboardingPlan> {
-  const res = await fetch(offboardingUrl(id))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `read offboarding plan failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as UserOffboardingPlan
+  return apiRequest<UserOffboardingPlan>(offboardingUrl(id), {
+    fallbackMessage: 'read offboarding plan failed',
+  })
 }
 
 async function offboardUser(
   req: OffboardUserRequest,
 ): Promise<OffboardUserResult> {
-  const res = await fetch(offboardingUrl(req.id), {
+  return apiRequest<OffboardUserResult>(offboardingUrl(req.id), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ plan_hash: req.planHash, keep_user: req.keepUser }),
+    body: { plan_hash: req.planHash, keep_user: req.keepUser },
+    fallbackMessage: 'offboard user failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `offboard user failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as OffboardUserResult
 }
 
 export function useOffboardUser() {
@@ -123,16 +108,10 @@ export function useOffboardUser() {
 }
 
 async function enableUser(id: string): Promise<UserResource> {
-  const res = await fetch(`/api/v1/users/${encodeURIComponent(id)}/enable`, {
-    method: 'POST',
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `enable user failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as UserResource
+  return apiRequest<UserResource>(
+    `/api/v1/users/${encodeURIComponent(id)}/enable`,
+    { method: 'POST', fallbackMessage: 'enable user failed' },
+  )
 }
 
 export function useEnableUser() {

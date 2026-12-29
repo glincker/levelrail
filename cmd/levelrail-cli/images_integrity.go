@@ -32,7 +32,7 @@ func runImagesIntegrity(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("images integrity: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() { printImageIntegrity(stdout, res, repair) })
+	return writeResult(stdout, stderr, c.of, res, func() { printImageIntegrity(stdout, res, repair) })
 }
 
 func printImageIntegrity(w io.Writer, r apiclient.ImageIntegrity, repair bool) {

@@ -55,6 +55,7 @@ import { DomainDnsStatusBadge } from './DomainDnsStatusBadge'
 import { useIsDemo } from '../hooks/useDemo'
 import { DemoSampleDnsCheck } from './demo/DemoSampleResults'
 import { GoLivePanel } from './GoLivePanel'
+import { SmartHostname } from './domainAttach/SmartHostname'
 import { DomainConnectButton } from './platform/DomainConnectButton'
 import { ServerAddressLine } from './domains/ServerAddressCard'
 import { AddDomainWizard } from './domains/AddDomainWizard'
@@ -482,6 +483,20 @@ function AddDomainsBody({
           className="min-h-28 font-mono"
           placeholder={t('page.addDialog.domainsPlaceholder')}
           {...register('domains')}
+        />
+        <SmartHostname
+          label={appName}
+          value={text}
+          onPick={(host) => {
+            setValue(
+              'domains',
+              text.trim() ? `${text.trimEnd()}\n${host}` : host,
+              {
+                shouldValidate: true,
+                shouldTouch: true,
+              },
+            )
+          }}
         />
         <FieldHint id="add-domains-hint">
           {t('page.addDialog.domainsHint')}

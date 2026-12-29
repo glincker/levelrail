@@ -1,9 +1,11 @@
 package telemetry
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -22,23 +24,74 @@ type ManyMetricsQuerier interface {
 }
 
 // QueryMany returns every sample for the resource and metric cross
-// product in [from, to] as one statement. Ranges the raw tier does not
-// serve fall back to per series Query so tier selection stays in one place.
+// product in [from, to], with one read per tier the range touches.
 func (db *DB) QueryMany(ctx context.Context, resourceIDs, metrics []string, from, to time.Time) ([]Sample, error) {
 	if len(resourceIDs) == 0 || len(metrics) == 0 {
 		return nil, nil
 	}
-	if db.pickTier(from, to) != 0 {
-		return db.queryManyTiered(ctx, resourceIDs, metrics, from, to)
+	out, err := db.queryManyAtTier(ctx, db.pickTier(from, to), resourceIDs, metrics, from, to)
+	if err != nil {
+		return nil, err
 	}
-	args := make([]any, 0, len(resourceIDs)+len(metrics)+2)
+	// Stable, so a series keeps its rollup points ahead of its finer tail.
+	slices.SortStableFunc(out, func(a, b Sample) int {
+		return cmp.Or(cmp.Compare(a.ResourceID, b.ResourceID), cmp.Compare(a.Metric, b.Metric))
+	})
+	return out, nil
+}
+
+// queryManyAtTier is queryTier for many series: one rollup read per tier, then one for the tail.
+func (db *DB) queryManyAtTier(ctx context.Context, tier int, resourceIDs, metrics []string, from, to time.Time) ([]Sample, error) {
+	if tier == 0 {
+		return db.queryManyRaw(ctx, resourceIDs, metrics, from, to)
+	}
+	done, err := db.rollupWatermark(ctx, tier)
+	if err != nil {
+		return nil, err
+	}
+	done -= done % int64(tier)
+	var out []Sample
+	head := to
+	if done > 0 && time.Unix(done, 0).Before(to) {
+		head = time.Unix(done, 0).Add(-time.Second)
+	}
+	if done > 0 && !head.Before(from) {
+		out, err = db.queryManyRollup(ctx, tier, resourceIDs, metrics, from, head)
+		if err != nil {
+			return nil, err
+		}
+	}
+	tailFrom := from
+	if done > 0 && time.Unix(done, 0).After(from) {
+		tailFrom = time.Unix(done, 0)
+	}
+	if tailFrom.After(to) {
+		return out, nil
+	}
+	finer := 0
+	if tier == tierHour {
+		finer = tierMinute
+	}
+	tail, err := db.queryManyAtTier(ctx, finer, resourceIDs, metrics, tailFrom, to)
+	if err != nil {
+		return nil, err
+	}
+	return append(out, tail...), nil
+}
+
+func seriesArgs(resourceIDs, metrics []string) []any {
+	args := make([]any, 0, len(resourceIDs)+len(metrics)+3)
 	for _, id := range resourceIDs {
 		args = append(args, id)
 	}
 	for _, m := range metrics {
 		args = append(args, m)
 	}
-	args = append(args, from.Unix(), to.Unix())
+	return args
+}
+
+func (db *DB) queryManyRaw(ctx context.Context, resourceIDs, metrics []string, from, to time.Time) ([]Sample, error) {
+	args := append(seriesArgs(resourceIDs, metrics), from.Unix(), to.Unix())
 	q := `SELECT resource_id, metric, ts, value FROM metric_samples
 		WHERE resource_id IN (` + placeholders(len(resourceIDs)) + `)
 		  AND metric IN (` + placeholders(len(metrics)) + `)
@@ -66,19 +119,35 @@ func (db *DB) QueryMany(ctx context.Context, resourceIDs, metrics []string, from
 	return out, nil
 }
 
-func (db *DB) queryManyTiered(ctx context.Context, resourceIDs, metrics []string, from, to time.Time) ([]Sample, error) {
+func (db *DB) queryManyRollup(ctx context.Context, tier int, resourceIDs, metrics []string, from, to time.Time) ([]Sample, error) {
+	width := int64(tier)
+	args := append([]any{tier}, seriesArgs(resourceIDs, metrics)...)
+	args = append(args, from.Unix()/width*width, to.Unix())
+	q := `SELECT resource_id, metric, ts, sum, min, max, count FROM metric_rollups
+		WHERE tier = ?
+		  AND resource_id IN (` + placeholders(len(resourceIDs)) + `)
+		  AND metric IN (` + placeholders(len(metrics)) + `)
+		  AND ts BETWEEN ? AND ?
+		ORDER BY resource_id, metric, ts`
+	rows, err := db.QueryContext(ctx, q, args...)
+	if err != nil {
+		return nil, fmt.Errorf("telemetry: query many rollups: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+
 	var out []Sample
-	for _, id := range resourceIDs {
-		for _, m := range metrics {
-			ss, err := db.Query(ctx, id, m, from, to)
-			if err != nil {
-				return nil, err
-			}
-			for i := range ss {
-				ss[i].ResourceID, ss[i].Metric = id, m
-			}
-			out = append(out, ss...)
+	for rows.Next() {
+		var s Sample
+		var ts int64
+		if err := rows.Scan(&s.ResourceID, &s.Metric, &ts, &s.Sum, &s.Min, &s.Max, &s.Count); err != nil {
+			return nil, fmt.Errorf("telemetry: scan query many rollup row: %w", err)
 		}
+		s.Timestamp = time.Unix(ts, 0).UTC()
+		s.Value = rollupValue(s.Metric, s.Sum, s.Max, s.Count)
+		out = append(out, s)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("telemetry: iterate query many rollup rows: %w", err)
 	}
 	return out, nil
 }

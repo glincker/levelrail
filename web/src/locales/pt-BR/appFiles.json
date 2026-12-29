@@ -104,6 +104,7 @@
       "wiping": "Apagando...",
       "wiped": "{{name}} foi apagado",
       "stepUp": "Confirme sua senha para apagar este volume.",
+      "stopFirst": "{{app}} está em execução. Pare o app antes de apagar.",
       "noLimit": "Volumes locais não têm limite de tamanho. Para mais espaço, confira o disco livre do nó (growth-check) ou mova os dados para um disco maior.",
       "download": "Baixar",
       "upload": "Enviar dados"

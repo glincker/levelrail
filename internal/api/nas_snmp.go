@@ -8,11 +8,11 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/nas/synology"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -45,7 +45,7 @@ const (
 	maxNASRetries        = 5
 )
 
-var nasHostRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9._-]{0,251}[a-z0-9])?$`)
+var nasHostRe = lazyre.New(`^[a-z0-9]([a-z0-9._-]{0,251}[a-z0-9])?$`)
 
 // effectiveNASSettings fills a host's zero settings from the live server defaults.
 func (rt *Router) effectiveNASSettings(ctx context.Context, h store.NASSNMPHost) store.NASSNMPHost {

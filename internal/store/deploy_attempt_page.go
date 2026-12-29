@@ -94,7 +94,7 @@ func (db *DB) ListRolledBackDeployAttempts(ctx context.Context, per int) (map[st
 // attempt, or "" when none has succeeded.
 func (db *DB) NewestSucceededDeployAttemptID(ctx context.Context, serviceName string) (string, error) {
 	var id string
-	err := db.QueryRowContext(ctx, `SELECT id FROM deploy_attempts WHERE service_name = ? AND status = ? ORDER BY started_at DESC, id DESC LIMIT 1`,
+	err := db.reader().QueryRowContext(ctx, `SELECT id FROM deploy_attempts WHERE service_name = ? AND status = ? ORDER BY started_at DESC, id DESC LIMIT 1`,
 		serviceName, DeployAttemptStatusSucceeded).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
@@ -117,7 +117,7 @@ func (db *DB) ListWaitingDeployAttempts(ctx context.Context, serviceName string)
 // root or an unknown id.
 func (db *DB) DeployAttemptRerunOf(ctx context.Context, id string) (string, error) {
 	var parent sql.NullString
-	err := db.QueryRowContext(ctx, `SELECT rerun_of FROM deploy_attempts WHERE id = ?`, id).Scan(&parent)
+	err := db.reader().QueryRowContext(ctx, `SELECT rerun_of FROM deploy_attempts WHERE id = ?`, id).Scan(&parent)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
@@ -130,7 +130,7 @@ func (db *DB) DeployAttemptRerunOf(ctx context.Context, id string) (string, erro
 // SucceededDeployImagesBefore returns every image a succeeded attempt older
 // than before deployed; idx_deploy_attempts_service_status_started covers it, so no row is read.
 func (db *DB) SucceededDeployImagesBefore(ctx context.Context, serviceName string, before DeployAttemptKey) (map[string]bool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT DISTINCT image FROM deploy_attempts WHERE service_name = ? AND status = ? AND (started_at < ? OR (started_at = ? AND id < ?))`,
+	rows, err := db.reader().QueryContext(ctx, `SELECT DISTINCT image FROM deploy_attempts WHERE service_name = ? AND status = ? AND (started_at < ? OR (started_at = ? AND id < ?))`,
 		serviceName, DeployAttemptStatusSucceeded, before.StartedAt, before.StartedAt, before.ID)
 	if err != nil {
 		return nil, fmt.Errorf("store: images before %s for %q: %w", before.StartedAt, serviceName, err)

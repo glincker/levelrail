@@ -112,6 +112,14 @@
     }
   },
   "findings": {
+    "dockerfile": {
+      "title": "Dockerfile-Prüfung",
+      "severity": {
+        "warn": "Warnung",
+        "info": "Hinweis"
+      },
+      "line": "Zeile {{line}}:"
+    },
     "warnings": {
       "nothing_detected": "Es wurde kein Dockerfile, keine Compose-Datei und kein bekanntes Framework gefunden. Wählen Sie den Build-Typ unter Erweitert.",
       "read_budget": "Das Limit für gelesene Dateien wurde erreicht, daher fehlen möglicherweise einige Funde.",

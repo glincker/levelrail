@@ -31,8 +31,7 @@ func runDomainsDNSProvider(prog string, args []string, stdout, stderr io.Writer,
 		return exitCode
 	}
 	if !slices.Contains(dnsTokenProviderNames, *provider) {
-		_, _ = fmt.Fprintf(stderr, "%s: --provider must be one of %s\n", prog, strings.Join(dnsTokenProviderNames, ", "))
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("--provider must be one of %s", strings.Join(dnsTokenProviderNames, ", ")))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -51,8 +50,7 @@ func runDomainsDNSProvider(prog string, args []string, stdout, stderr io.Writer,
 			s, err = client.DisconnectDNSToken(ctx, *provider)
 		default:
 			if *credFile == "" {
-				_, _ = fmt.Fprintf(stderr, "%s: domains dns-connect set requires --credential-file\n", prog)
-				return exitUsage
+				return usageError(stderr, prog, "domains dns-connect set requires --credential-file")
 			}
 			raw, rerr := os.ReadFile(*credFile) //nolint:gosec // operator-chosen path to their own credential file
 			if rerr != nil {

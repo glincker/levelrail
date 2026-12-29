@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { UpgradeSupport } from '../types/databaseUpgrades'
 import { databaseKeys } from './databases'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DatabaseUpgradeSummaryItem {
   database: string
@@ -23,8 +24,10 @@ export interface DatabaseUpgradeSummary {
 export function useDatabaseUpgradeSummary() {
   return useQuery({
     queryKey: [...databaseKeys.all, 'upgrade-summary'],
-    queryFn: async (): Promise<DatabaseUpgradeSummary> => {
-      const res = await fetch('/api/v1/databases/upgrade-summary')
+    queryFn: async ({ signal }): Promise<DatabaseUpgradeSummary> => {
+      const res = await fetch('/api/v1/databases/upgrade-summary', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         throw new ApiError(
           res.status,

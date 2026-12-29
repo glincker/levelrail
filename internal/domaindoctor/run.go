@@ -24,6 +24,7 @@ const (
 	slotPortOwners
 	slotPort80
 	slotTLS
+	slotPostQuantum
 	slotHTTP
 	slotRedirects
 	slotHSTS
@@ -97,6 +98,7 @@ func RunStream(ctx context.Context, facts Facts, probes Probes, opts Options, em
 		func() { do(slotPort80, rn.checkPort80) },
 		func() {
 			do(slotTLS, rn.checkTLS)
+			do(slotPostQuantum, rn.checkPostQuantum)
 			parallel(
 				func() { do(slotHTTP, rn.checkHTTPStatus) },
 				func() { do(slotRedirects, rn.checkRedirects) },

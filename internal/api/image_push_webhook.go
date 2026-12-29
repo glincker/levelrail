@@ -11,7 +11,6 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -20,6 +19,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -49,7 +49,7 @@ const (
 	AuditActionRegistryPushSupersede = "registry_push.supersede"
 )
 
-var pushDigestRE = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
+var pushDigestRE = lazyre.New(`^sha256:[a-f0-9]{64}$`)
 
 // registryPush is one verified-shape push event: which repository and tag moved, and to which digest when the provider says.
 type registryPush struct {

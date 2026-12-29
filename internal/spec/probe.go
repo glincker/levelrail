@@ -121,6 +121,7 @@ func (p Probe) ProbeConfig() (probe.Config, error) {
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,
+		Headers:         p.Headers,
 		TLSSkipVerify:   p.TLSSkipVerify,
 		FollowRedirects: p.FollowRedirects,
 		ExpectedStatus:  string(p.ExpectedStatus),

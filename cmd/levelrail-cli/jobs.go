@@ -31,6 +31,7 @@ const jobsUsage = `Usage:
   %[1]s jobs resume <app> <job>
   %[1]s jobs next --schedule CRON [--timezone ZONE] [--count N]
   %[1]s jobs import-crontab <app> --file FILE|- [--timezone ZONE] [--system] [--enable] [--dry-run] [--yes]
+  %[1]s jobs preview-crontab <app> --file FILE|- [--timezone ZONE] [--system]
   %[1]s jobs history <app> [<job>] [--status STATUS] [--limit N]
   %[1]s jobs logs <app> <job> [--run RUN_ID]
   %[1]s jobs enable <app> <job>
@@ -115,6 +116,8 @@ func runJobs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runRunRerun(prog, "jobs rerun", (*Client).RerunJobRun, args[1:], stdout, stderr, lookupEnv)
 	case "import-crontab":
 		return runJobsImportCrontab(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "preview-crontab":
+		return runJobsPreviewCrontab(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "health":
 		return runAPICmd(prog, jobsHealthCommand(), args[1:], stdout, stderr, lookupEnv)
 	case "tune":
@@ -285,13 +288,13 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return fail(fmt.Errorf("list jobs for %q: %w", app, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, jobs, func() { printJobsTable(stdout, jobs) })
+		return writeResult(stdout, stderr, of, jobs, func() { printJobsTable(stdout, jobs) })
 	case "get":
 		job, err := client.GetJob(ctx, app, pos[1])
 		if err != nil {
 			return fail(fmt.Errorf("get job %q: %w", pos[1], err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, job, func() { printJob(stdout, job) })
+		return writeResult(stdout, stderr, of, job, func() { printJob(stdout, job) })
 	case "create":
 		if f.schedule == "" && (f.after == nil || *f.after == "") {
 			return fail(newValidationError("--schedule or --after is required"))
@@ -311,7 +314,7 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return fail(fmt.Errorf("create job for %q: %w", app, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, job, func() {
+		return writeResult(stdout, stderr, of, job, func() {
 			_, _ = fmt.Fprintf(stdout, "job %q created for app %q (id %s)\n", jobLabelOf(job), app, job.ID)
 		})
 	case "update":
@@ -338,7 +341,7 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return fail(fmt.Errorf("update job %q: %w", pos[1], err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, job, func() { _, _ = fmt.Fprintf(stdout, "job %q updated\n", jobLabelOf(job)) })
+		return writeResult(stdout, stderr, of, job, func() { _, _ = fmt.Fprintf(stdout, "job %q updated\n", jobLabelOf(job)) })
 	case "run":
 		job, err := client.RunJob(ctx, app, pos[1])
 		if err != nil {
@@ -347,7 +350,7 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		if wait {
 			return waitForJobRun(prog, client, app, pos[1], job.RunID, poll, of, stdout, stderr, jsonOut)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, job, func() {
+		return writeResult(stdout, stderr, of, job, func() {
 			_, _ = fmt.Fprintf(stdout, "job %q started (run %s); follow it with: %s jobs logs %s %s --run %s\n",
 				jobLabelOf(job), job.RunID, prog, app, pos[1], job.RunID)
 		})
@@ -358,7 +361,7 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 			return fail(fmt.Errorf("%s job %q: %w", verb, pos[1], err))
 		}
 		done := map[string]string{"enable": "enabled", "disable": "disabled", "pause": "paused", "resume": "resumed"}[verb]
-		return writeScheduledTaskResult(stdout, stderr, of, job, func() { _, _ = fmt.Fprintf(stdout, "job %q %s\n", jobLabelOf(job), done) })
+		return writeResult(stdout, stderr, of, job, func() { _, _ = fmt.Fprintf(stdout, "job %q %s\n", jobLabelOf(job), done) })
 	case "delete":
 		if err := client.DeleteJob(ctx, app, pos[1]); err != nil {
 			return fail(fmt.Errorf("delete job %q: %w", pos[1], err))
@@ -374,7 +377,7 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return fail(fmt.Errorf("job history for %q: %w", app, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, runs, func() { printRunsTable(stdout, runs) })
+		return writeResult(stdout, stderr, of, runs, func() { printRunsTable(stdout, runs) })
 	default:
 		return jobsLogs(ctx, client, app, pos[1], f.runID, of, stdout, stderr, jsonOut)
 	}
@@ -396,7 +399,7 @@ func jobsLogs(ctx context.Context, client *Client, app, job, runID string, of ou
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get run %q: %w", runID, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, run, func() { printJobRun(run, stdout, stderr) })
+	return writeResult(stdout, stderr, of, run, func() { printJobRun(run, stdout, stderr) })
 }
 
 func jobLabelOf(j scheduledTaskResource) string {
@@ -486,6 +489,9 @@ func jobTarget(j scheduledTaskResource) string {
 			bg = " (background)"
 		}
 		return orStr(j.HTTP.Method, "POST") + " " + j.HTTP.Path + bg
+	}
+	if j.CommandWithheld {
+		return "(hidden: needs read_sensitive)"
 	}
 	return strings.Join(j.Command, " ")
 }

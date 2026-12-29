@@ -89,11 +89,7 @@ func runConnectionsList(prog string, args []string, stdout, stderr io.Writer, lo
 	if list == nil {
 		list = []apiclient.Connection{}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() { printConnectionsTable(stdout, list) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, list, func() { printConnectionsTable(stdout, list) })
 }
 
 func runConnectionsShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -114,11 +110,7 @@ func runConnectionsShow(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("show connection %q: %w", ref, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, c, func() { printConnectionDetail(stdout, c) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, c, func() { printConnectionDetail(stdout, c) })
 }
 
 func runConnectionsCatalog(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -138,11 +130,7 @@ func runConnectionsCatalog(prog string, args []string, stdout, stderr io.Writer,
 	if cat == nil {
 		cat = []apiclient.ConnectionCatalogEntry{}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, cat, func() { printConnectionCatalog(stdout, cat) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, cat, func() { printConnectionCatalog(stdout, cat) })
 }
 
 func printConnectionsTable(out io.Writer, list []apiclient.Connection) {
@@ -344,8 +332,7 @@ func runConnectionsBind(prog string, args []string, stdout, stderr io.Writer, lo
 	req := apiclient.BindConnectionRequest{Ref: ref, Role: strings.TrimSpace(*role)}
 	if r := strings.TrimSpace(*rules); r != "" {
 		if !json.Valid([]byte(r)) {
-			_, _ = fmt.Fprintf(stderr, "%s: --rules must be a JSON object\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "--rules must be a JSON object")
 		}
 		req.Rules = json.RawMessage(r)
 	}
@@ -361,13 +348,9 @@ func runConnectionsBind(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("bind %q: %w", ref, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, b, func() {
+	return writeResult(stdout, stderr, of, b, func() {
 		_, _ = fmt.Fprintf(stdout, "Bound %s to %s %s as %s (id %s)\n", b.Ref, b.TargetType, b.TargetID, b.Role, b.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runConnectionsUnbind(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -398,13 +381,9 @@ func runConnectionsUnbind(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("unbind %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]any{"id": id, "unbound": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"id": id, "unbound": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "Unbound %s\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runConnectionsBindings(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -445,11 +424,7 @@ func runConnectionsBindings(prog string, args []string, stdout, stderr io.Writer
 	if *org != "" {
 		result = res.Bindings
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printBindingsTable(stdout, res, *app != "") }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, result, func() { printBindingsTable(stdout, res, *app != "") })
 }
 
 func printBindingsTable(out io.Writer, res apiclient.AppConnectionBindings, effective bool) {

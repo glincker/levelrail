@@ -8,10 +8,10 @@ import (
 	"log/slog"
 	"net/http"
 	"net/netip"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -39,7 +39,7 @@ const (
 	buildHookUpdateMaxBody = 64 << 10
 )
 
-var buildHookNameRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._-]{0,62}$`)
+var buildHookNameRE = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9 ._-]{0,62}$`)
 
 type buildHookResource struct {
 	ID              string     `json:"id"`
@@ -160,6 +160,9 @@ func (rt *Router) handleCreateBuildHook(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "invalid branch")
 		return
 	}
+	if req.Branch != "" && rt.refuseBindMountRef(w, r, name, req.Branch) {
+		return
+	}
 	cidrs, err := rt.normalizeBuildHookCIDRs(r, req.AllowedCIDRs)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -232,11 +235,8 @@ func (rt *Router) handleUpdateBuildHook(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	var req updateBuildHookRequest
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, buildHookUpdateMaxBody))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[updateBuildHookRequest](w, r, buildHookUpdateMaxBody, decodeStrict())
+	if !ok {
 		return
 	}
 	var cidrs []string

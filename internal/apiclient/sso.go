@@ -159,3 +159,9 @@ func (c *Client) SetSSOEnforce(ctx context.Context, on bool) (SSOSettings, error
 	err := c.do(ctx, http.MethodPut, "/api/v1/sso/settings", map[string]bool{"enforce_sso": on}, &out)
 	return out, err
 }
+
+// BindSAMLIdentity calls POST /api/v1/sso/saml/connections/{id}/identities.
+func (c *Client) BindSAMLIdentity(ctx context.Context, connectionID, email, nameID string) error {
+	body := map[string]string{"email": email, "name_id": nameID}
+	return c.do(ctx, http.MethodPost, "/api/v1/sso/saml/connections/"+PathEscape(connectionID)+"/identities", body, nil)
+}

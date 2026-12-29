@@ -2,16 +2,16 @@ package api
 
 import (
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 var (
-	languagePattern    = regexp.MustCompile(`^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$`)
-	landingPagePattern = regexp.MustCompile(`^/[A-Za-z0-9/_-]{0,100}$`)
+	languagePattern    = lazyre.New(`^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$`)
+	landingPagePattern = lazyre.New(`^/[A-Za-z0-9/_-]{0,100}$`)
 )
 
 var validThemes = map[string]bool{"": true, "light": true, "dark": true, "system": true}

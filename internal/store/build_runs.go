@@ -149,7 +149,7 @@ func BuildLimitAppKey(app, key string) string { return "app/" + app + "/" + key 
 // GetBuildLimitSetting returns a stored override.
 func (db *DB) GetBuildLimitSetting(ctx context.Context, key string) (int64, bool, error) {
 	var v int64
-	err := db.QueryRowContext(ctx, `SELECT value FROM build_limit_settings WHERE key = ?`, key).Scan(&v)
+	err := db.reader().QueryRowContext(ctx, `SELECT value FROM build_limit_settings WHERE key = ?`, key).Scan(&v)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, false, nil
 	}

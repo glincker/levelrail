@@ -25,11 +25,7 @@ func runUsersRoles(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list roles: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, roles, func() { printRolesTable(stdout, roles) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, roles, func() { printRolesTable(stdout, roles) })
 }
 
 func printRolesTable(out io.Writer, roles []roleResource) {

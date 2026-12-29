@@ -51,7 +51,7 @@ func runDomainsCutover(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cutover %q: %w", domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDomainCutover(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDomainCutover(stdout, res) })
 }
 
 func printDomainCutover(out io.Writer, r domaincutover.Result) {

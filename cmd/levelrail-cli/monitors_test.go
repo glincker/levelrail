@@ -77,3 +77,13 @@ func TestMonitorsEdit_SendsOnlyGivenFlags(t *testing.T) {
 		t.Errorf("no flags: code = %d, sent %q", code, body)
 	}
 }
+
+func TestMonitorsEdit_SDKCheckInsSendsExplicitValue(t *testing.T) {
+	for flag, want := range map[string]string{"--sdk-check-ins": `{"sdk_check_ins":true}`, "--sdk-check-ins=false": `{"sdk_check_ins":false}`} {
+		srv, rec := recordingServer(t, http.StatusOK, apiclient.Monitor{ID: "mon_1", Kind: "heartbeat"})
+		runCLIExpectOK(t, []string{"monitors", "edit", "mon_1", flag, "--api-url", srv.URL})
+		if rec.method != http.MethodPatch || strings.TrimSpace(rec.body) != want {
+			t.Errorf("%s: %s %s, want %s", flag, rec.method, rec.body, want)
+		}
+	}
+}

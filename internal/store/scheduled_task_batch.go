@@ -9,7 +9,7 @@ import (
 // ListScheduledTaskGuardsForService is GetScheduledTaskGuards for every job of an app.
 func (db *DB) ListScheduledTaskGuardsForService(ctx context.Context, serviceName string) (map[string]ScheduledTaskGuards, error) {
 	// ref: b791d28a2e97
-	rows, err := db.QueryContext(ctx, `SELECT id, alert_on_failure, keep_runs, keep_days FROM scheduled_tasks WHERE service_name = ?`, serviceName)
+	rows, err := db.reader().QueryContext(ctx, `SELECT id, alert_on_failure, keep_runs, keep_days FROM scheduled_tasks WHERE service_name = ?`, serviceName)
 	if err != nil {
 		return nil, fmt.Errorf("store: list scheduled task guards for %q: %w", serviceName, err)
 	}
@@ -31,7 +31,7 @@ func (db *DB) ListScheduledTaskGuardsForService(ctx context.Context, serviceName
 // ListScheduledTaskHTTPForService maps job ID to HTTP target for an app. A row
 // whose headers do not decode is left out, as the single read refuses it.
 func (db *DB) ListScheduledTaskHTTPForService(ctx context.Context, serviceName string) (map[string]ScheduledTaskHTTP, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT h.task_id, h.method, h.path, h.body, h.background, h.headers
 		FROM scheduled_task_http h JOIN scheduled_tasks t ON t.id = h.task_id
 		WHERE t.service_name = ?`, serviceName)

@@ -31,10 +31,7 @@ func runAppsGitSourceWebhook(prog string, args []string, stdout, stderr io.Write
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source webhook", "print the webhook settings as JSON to stdout and nothing else", stderr)
 	var rotate bool
 	fs.BoolVar(&rotate, "rotate", false, "mint a fresh secret and print it once (the old one stays valid for the grace window)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source webhook <name> [--rotate] [flags]\n\nPrints the webhook URL, content type and events to paste into the git\nprovider's webhook settings. The secret is only shown with --rotate.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source webhook <name> [--rotate] [flags]\n\nPrints the webhook URL, content type and events to paste into the git\nprovider's webhook settings. The secret is only shown with --rotate.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source webhook", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -61,14 +58,10 @@ func runAppsGitSourceWebhook(prog string, args []string, stdout, stderr io.Write
 		info.Secret = gs.WebhookSecret
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, info, func() {
+	return writeResult(stdout, stderr, of, info, func() {
 		_, _ = fmt.Fprintf(stdout, "url:           %s\ncontent type:  %s\nevents:        %s\n", info.URL, info.ContentType, strings.Join(info.Events, ", "))
 		if info.Secret != "" {
 			_, _ = fmt.Fprintf(stdout, "secret:        %s (shown once, will not be shown again)\n", info.Secret)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

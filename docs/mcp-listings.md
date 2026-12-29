@@ -18,7 +18,7 @@ levelrail-cli mcp print-config codex
 | Flag | Default | Effect |
 | --- | --- | --- |
 | client | required | `claude-code`, `cursor`, `vscode` or `codex`. |
-| `--mode` | `agent-core` | `agent-core`, `read-only`, `standard` or `full`, see [MCP tools](/mcp). |
+| `--mode` | `agent-core` | `agent-core`, `read-only`, `standard`, `full`, `coding`, `incident` or `review`, see [MCP tools](/mcp). |
 | `--transport` | `both` | `stdio`, `http` or `both`. |
 | `--api-url` | `APP_API_URL`, then a placeholder | Base URL for the remote snippet. |
 | `--json` | off | `{client, mode, api_url, snippets: [{transport, file, language, content}]}`. |
@@ -51,9 +51,12 @@ The Claude Desktop bridge form, the Linux Claude Desktop path and how Claude Cod
 | Mode | Tools at session start | All tools |
 | --- | --- | --- |
 | `agent-core` | 15 | 15 |
-| `read-only` | 15 | 278 |
-| `standard` | 19 | 342 |
-| `full` | 21 | 366 |
+| `read-only` | 15 | 291 |
+| `standard` | 19 | 370 |
+| `full` | 21 | 400 |
+| `coding` | 19 | 19 |
+| `incident` | 20 | 20 |
+| `review` | 18 | 18 |
 
 These numbers are checked against the budget tests, so a listing never states a count the server does not have.
 

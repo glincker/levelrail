@@ -43,10 +43,7 @@ Run "%[1]s apps moves <subcommand> -h" for a subcommand's own flags.
 
 func runAppsMovesList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps moves list", "print moves as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps moves list <name> [flags]\n\nLists every node-to-node move attempt for <name>, newest first.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps moves list <name> [flags]\n\nLists every node-to-node move attempt for <name>, newest first.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps moves list", "app name"}, lookupEnv)
 	if !ok {
@@ -58,7 +55,7 @@ func runAppsMovesList(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list moves for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, moves, func() { printAppVolumeMovesTable(stdout, moves) })
+	return writeResult(stdout, stderr, of, moves, func() { printAppVolumeMovesTable(stdout, moves) })
 }
 
 func printAppVolumeMovesTable(out io.Writer, moves []appVolumeMoveResource) {
@@ -76,10 +73,7 @@ func printAppVolumeMovesTable(out io.Writer, moves []appVolumeMoveResource) {
 
 func runAppsMovesGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps moves get", "print the move as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps moves get <name> <id> [flags]\n\nShows one move attempt's step-by-step progress.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps moves get <name> <id> [flags]\n\nShows one move attempt's step-by-step progress.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -99,7 +93,7 @@ func runAppsMovesGet(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get move %q for app %q: %w", id, name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, move, func() { printAppVolumeMoveHuman(stdout, move) })
+	return writeResult(stdout, stderr, of, move, func() { printAppVolumeMoveHuman(stdout, move) })
 }
 
 func printAppVolumeMoveHuman(out io.Writer, m appVolumeMoveResource) {

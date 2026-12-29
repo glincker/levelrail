@@ -26,11 +26,7 @@ func runNetworkSharesDiscover(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("discover network hosts: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printNetworkDiscover(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printNetworkDiscover(stdout, res) })
 }
 
 func printNetworkDiscover(out io.Writer, res networkDiscoverResource) {

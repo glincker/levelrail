@@ -30,10 +30,7 @@ func runAppsVolumesExport(prog string, args []string, stdout, stderr io.Writer, 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps volumes export", "print the export result as JSON to stdout and nothing else", stderr)
 	var out string
 	fs.StringVar(&out, "out", "", "file to write the tar.gz to, or - for stdout (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes export <app> <volume> --out FILE.tar.gz [flags]\n\nStreams the volume through a read-only helper container. For a consistent copy of a busy app, stop it first.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes export <app> <volume> --out FILE.tar.gz [flags]\n\nStreams the volume through a read-only helper container. For a consistent copy of a busy app, stop it first.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -62,7 +59,7 @@ func runAppsVolumesExport(prog string, args []string, stdout, stderr io.Writer, 
 	if out == "-" {
 		return exitOK
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"app": rest[0], "volume": rest[1], "file": out, "bytes": n}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"app": rest[0], "volume": rest[1], "file": out, "bytes": n}, func() {
 		_, _ = fmt.Fprintf(stdout, "exported %s/%s to %s (%d bytes)\n", rest[0], rest[1], out, n)
 	})
 }
@@ -74,10 +71,7 @@ func runAppsVolumesImport(prog string, args []string, stdout, stderr io.Writer, 
 	var force bool
 	fs.StringVar(&in, "in", "", "tar.gz file to import, or - for stdin (required)")
 	fs.BoolVar(&force, "force", false, "replace files already in the volume (needs the volumes.import_overwrite setting)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes import <app> <volume> --in FILE.tar.gz [--force] [flags]\n\nThe app must be stopped. Entries with absolute paths, \"..\" or links leaving the volume are refused.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes import <app> <volume> --in FILE.tar.gz [--force] [flags]\n\nThe app must be stopped. Entries with absolute paths, \"..\" or links leaving the volume are refused.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -105,7 +99,7 @@ func runAppsVolumesImport(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("import into %s/%s: %w", rest[0], rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "imported %d entries (%d bytes) into %s/%s\n", res.Entries, res.Bytes, rest[0], rest[1])
 		if res.Warning != "" {
 			_, _ = fmt.Fprintf(stderr, "warning: %s\n", res.Warning)

@@ -16,7 +16,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Wire type for GET /api/v1/apps/{name}/images
 // (internal/api/images.go's imageResource). Newest first, matching
@@ -37,22 +37,21 @@ export const imageKeys = {
 // never been built, or the app itself has no image set yet); an empty
 // array and a request failure both mean the same thing to this hook's
 // one caller: "nothing to suggest."
-export async function fetchImageTags(appName: string): Promise<ImageTag[]> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/images`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch image tags failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as ImageTag[] | null
+export async function fetchImageTags(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<ImageTag[]> {
+  const body = await apiRequest<ImageTag[] | null>(
+    `/api/v1/apps/${encodeURIComponent(appName)}/images`,
+    { fallbackMessage: 'fetch image tags failed', signal },
+  )
   return body ?? []
 }
 
 export function imageTagsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: imageKeys.list(appName),
-    queryFn: () => fetchImageTags(appName),
+    queryFn: ({ signal }) => fetchImageTags(appName, signal),
   })
 }
 

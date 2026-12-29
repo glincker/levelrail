@@ -3,11 +3,12 @@ package api
 import (
 	"encoding/json"
 	"net/http"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
-var scimMemberFilterPath = regexp.MustCompile(`(?i)^members\[\s*value\s+eq\s+"([^"]+)"\s*\]$`)
+var scimMemberFilterPath = lazyre.New(`(?i)^members\[\s*value\s+eq\s+"([^"]+)"\s*\]$`)
 
 // rewriteSCIMMemberFilterRemoval turns Okta's remove of members[value eq "id"]
 // into a remove of members with that value, which the library accepts.

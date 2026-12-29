@@ -190,13 +190,13 @@ func runAppsAutoscaleVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set autoscale: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, st, func() { printAppAutoscale(stdout, st) })
+		return writeResult(stdout, stderr, of, st, func() { printAppAutoscale(stdout, st) })
 	case "history":
 		h, err := client.GetAppAutoscaleHistory(ctx, app)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("autoscale history: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, h, func() { printAutoscaleHistory(stdout, h) })
+		return writeResult(stdout, stderr, of, h, func() { printAutoscaleHistory(stdout, h) })
 	}
 	st, err := client.GetAppAutoscale(ctx, app)
 	var apiErr *apiclient.APIError
@@ -207,7 +207,7 @@ func runAppsAutoscaleVerb(prog, verb string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("show autoscale: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, st, func() { printAppAutoscale(stdout, st) })
+	return writeResult(stdout, stderr, of, st, func() { printAppAutoscale(stdout, st) })
 }
 
 // buildAutoscaleUpdate starts from the app's current policy so a flag changes

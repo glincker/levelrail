@@ -39,7 +39,7 @@ func runEnvironmentsSetDefault(prog, label string, args []string, stdout, stderr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set default environment of project %q: %w", projectID, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q default environment is now %s\n", projectID, p.DefaultEnvironmentID)
 	})
 }
@@ -81,7 +81,7 @@ func runAppsProjectsBackfillDefaultEnv(prog string, args []string, stdout, stder
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("backfill default environments: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		verb := "would"
 		if !res.DryRun {
 			verb = "did"

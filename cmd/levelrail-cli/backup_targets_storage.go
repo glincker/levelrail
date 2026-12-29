@@ -132,7 +132,7 @@ func runBackupTargetsStorage(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, check, func() {
+	return writeResult(stdout, stderr, of, check, func() {
 		rep := check.Report
 		_, _ = fmt.Fprintf(stdout, "%s: %d objects, %s, checked %s\n", check.TargetName, rep.Objects, humanBytes(rep.Bytes), rep.CheckedAt)
 		if line := storageCostLine(context.Background(), client, rep.Bytes, *price); line != "" {
@@ -155,11 +155,7 @@ func runBackupTargetsStorage(prog string, args []string, stdout, stderr io.Write
 			_, _ = fmt.Fprintln(stdout, "left behind:")
 			printStorageItems(stdout, rep.Items)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runBackupTargetsClean(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

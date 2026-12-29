@@ -110,18 +110,14 @@ func runDeployLink(prog string, args []string, stdout, stderr io.Writer, lookupE
 	openP := fs.Bool("open", false, "open the --repo or --template link in the browser")
 	jsonOutP := fs.Bool("json", false, "print the links as JSON to stdout and nothing else")
 	outputFlagP, queryFlagP := bindOutputQueryFlags(fs)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, deployLinkUsage(prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, deployLinkUsage(prog))
 	_, of, exitCode, ok := parseSessionFlags(fs, args, jsonOutP, outputFlagP, queryFlagP, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	if repo != "" || template != "" {
 		if p.Image != "" || envList != "" || p.Health != "" || launcher != "" {
-			_, _ = fmt.Fprintf(stderr, "%s: --repo and --template cannot be combined with --image, --env, --health or --launcher\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "--repo and --template cannot be combined with --image, --env, --health or --launcher")
 		}
 		instance := server
 		if instance == "" {
@@ -166,8 +162,7 @@ func runDeployLink(prog string, args []string, stdout, stderr io.Writer, lookupE
 		serverURL = u
 	}
 	if launcherURL == nil && serverURL == nil {
-		_, _ = fmt.Fprintf(stderr, "%s: pass --launcher URL or --server URL (or set %s)\n", prog, envBrandDocsURL)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("pass --launcher URL or --server URL (or set %s)", envBrandDocsURL))
 	}
 
 	var out deployLinkResult
@@ -178,18 +173,14 @@ func runDeployLink(prog string, args []string, stdout, stderr io.Writer, lookupE
 		out.LauncherURL = launcherURL.Scheme + "://" + launcherURL.Host + launcherURL.Path + "?" + deployLinkQuery(p, false)
 		out.Markdown = deploylink.Markdown("Deploy", out.LauncherURL, deploylink.BadgeURL)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, out, func() {
+	return writeResult(stdout, stderr, of, out, func() {
 		if out.DirectURL != "" {
 			_, _ = fmt.Fprintf(stdout, "Direct link:\n%s\n\n", out.DirectURL)
 		}
 		if out.LauncherURL != "" {
 			_, _ = fmt.Fprintf(stdout, "Launcher link:\n%s\n\nREADME Markdown:\n%s\n", out.LauncherURL, out.Markdown)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func deployLinkUsage(prog string) string {

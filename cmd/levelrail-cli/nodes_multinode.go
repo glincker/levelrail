@@ -39,8 +39,7 @@ func runNodesAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return exitCode
 	}
 	if preflight && req.NodeName == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --preflight needs --name so the new node can be found\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--preflight needs --name so the new node can be found")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	created, err := client.CreateNodeJoinTokenFor(context.Background(), req)
@@ -50,7 +49,7 @@ func runNodesAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if preflight {
 		return addWithPreflight(client, req.NodeName, req.Mesh, created, timeout, interval, of, jsonOut, stdout, stderr)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		if created.JoinCommands == nil {
 			_, _ = fmt.Fprintf(stdout, "join token (single use, shown once): %s\n", created.Token)
 			_, _ = fmt.Fprintln(stdout, "no control plane address is known: pass --control-plane host:port to get a ready command")
@@ -58,11 +57,7 @@ func runNodesAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		}
 		printJoinCommands(stdout, created, installAgentOpts{Name: req.NodeName, Mesh: req.Mesh})
 		_, _ = fmt.Fprintln(stdout, "Then watch it appear with: nodes list, or re-run with --preflight to wait and check it")
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runNodesMove implements "nodes move <app|database> <name> [--to NODE] [--wait] [--dry-run]".
@@ -238,7 +233,7 @@ func runNodesMoves(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list moves: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, moves, func() {
+	return writeResult(stdout, stderr, of, moves, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tKIND\tNAME\tFROM\tTO\tSTATUS\tPHASE\tSTARTED")
 		for _, m := range moves {
@@ -252,11 +247,7 @@ func runNodesMoves(prog string, args []string, stdout, stderr io.Writer, lookupE
 			}
 		}
 		printSafetyCopies(stdout, moves)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runNodesLabels implements "nodes labels <id> [key=value ...] [--clear]":
@@ -273,8 +264,7 @@ func runNodesLabels(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitCode
 	}
 	if fs.NArg() < 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: nodes labels needs a node id\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "nodes labels needs a node id")
 	}
 	id, pairs := fs.Arg(0), fs.Args()[1:]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -286,19 +276,14 @@ func runNodesLabels(prog string, args []string, stdout, stderr io.Writer, lookup
 	} else {
 		labels, perr := placement.ParseLabels(pairs)
 		if perr != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, perr)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", perr))
 		}
 		res, err = client.SetNodeLabels(ctx, id, labels)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node labels %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printKV(stdout, res.Labels, "no labels") }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printKV(stdout, res.Labels, "no labels") })
 }
 
 // runNodesLabel implements "nodes label <id> <label>...": it adds to a node's labels where
@@ -314,8 +299,7 @@ func runNodesLabel(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitCode
 	}
 	if fs.NArg() < 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: nodes label needs a node id and at least one label\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "nodes label needs a node id and at least one label")
 	}
 	id := fs.Arg(0)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -326,18 +310,13 @@ func runNodesLabel(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	labels, perr := mergeNodeLabels(cur.Labels, fs.Args()[1:])
 	if perr != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, perr)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", perr))
 	}
 	res, err := client.SetNodeLabels(ctx, id, labels)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node labels %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printKV(stdout, res.Labels, "no labels") }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printKV(stdout, res.Labels, "no labels") })
 }
 
 // mergeNodeLabels applies label arguments on top of the current labels without changing them.
@@ -387,8 +366,7 @@ func runNodesPlacement(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitCode
 	}
 	if fs.NArg() < 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: nodes placement needs <app|database> <name>\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "nodes placement needs <app|database> <name>")
 	}
 	kind, ok := parseMoveKind(fs.Arg(0), stderr, prog)
 	if !ok {
@@ -411,24 +389,21 @@ func runNodesPlacement(prog string, args []string, stdout, stderr io.Writer, loo
 		if len(tolerations)+len(tolerationExists) > 0 {
 			parsed, perr := parseTolerations(tolerations, tolerationExists)
 			if perr != nil {
-				_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, perr)
-				return exitUsage
+				return usageError(stderr, prog, fmt.Sprintf("%v", perr))
 			}
 			tols = &parsed
 		}
 		if affinityFile != "" {
 			var perr error
 			if aff, perr = readAffinityFile(affinityFile); perr != nil {
-				_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, perr)
-				return exitUsage
+				return usageError(stderr, prog, fmt.Sprintf("%v", perr))
 			}
 		}
 		var sel map[string]string
 		if len(pairs) > 0 || clearAll {
 			var perr error
 			if sel, perr = placement.ParseLabels(pairs); perr != nil {
-				_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, perr)
-				return exitUsage
+				return usageError(stderr, prog, fmt.Sprintf("%v", perr))
 			}
 		}
 		res, err = client.SetPlacementRules(ctx, kind, name, sel, tols, aff)
@@ -437,15 +412,14 @@ func runNodesPlacement(prog string, args []string, stdout, stderr io.Writer, loo
 	default:
 		sel, perr := placement.ParseLabels(pairs)
 		if perr != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, perr)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", perr))
 		}
 		res, err = client.SetPlacement(ctx, kind, name, sel)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("placement of %s %q: %w", kind, name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s %s runs on %s\n", res.Kind, res.Name, nodeLabel(res.NodeID))
 		_, _ = fmt.Fprintln(stdout, "node selector:")
 		printKV(stdout, res.NodeSelector, "  (none: any node)")
@@ -466,11 +440,7 @@ func runNodesPlacement(prog string, args []string, stdout, stderr io.Writer, loo
 		for _, w := range res.Warnings {
 			_, _ = fmt.Fprintf(stdout, "warning: %s\n", w)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runNodesConnectivity implements "nodes connectivity": WireGuard health of every node pair.
@@ -608,7 +578,12 @@ func printMacOSJoin(out io.Writer, command string) {
 	if b, err := brand.LoadEmbedded(); err == nil {
 		agent = b.AgentName()
 	}
-	_, _ = fmt.Fprintf(out, "On a Mac (beta, start Docker Desktop, OrbStack or Lima first):\n\n%s\n\nWhen it prints enrolled, press Ctrl-C and run: brew services start %s\n\n", command, agent)
+	next := "When it prints enrolled, press Ctrl-C and run: brew services start " + agent
+	// Older servers send a command that stays in the foreground.
+	if strings.Contains(command, "brew services") {
+		next = "Once enrolled it starts the agent at login by itself, so you can close the terminal."
+	}
+	_, _ = fmt.Fprintf(out, "On a Mac (beta, start Docker Desktop, OrbStack or Lima first):\n\n%s\n\n%s\n\n", command, next)
 }
 
 // installAgentScriptURL is where the installer lives: the control plane does not serve it.

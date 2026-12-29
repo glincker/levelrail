@@ -7,8 +7,10 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -41,6 +43,51 @@ func TestAppProcessesScaleAndRetry(t *testing.T) {
 	got, err := db.GetServiceProcesses(ctx, "shop")
 	if err != nil || got["worker"].Replicas == nil || *got["worker"].Replicas != 4 {
 		t.Fatalf("processes = %+v, %v", got, err)
+	}
+}
+
+type controllerNudges struct{ names []string }
+
+func (n *controllerNudges) Nudge()                      {}
+func (n *controllerNudges) NudgeController(name string) { n.names = append(n.names, name) }
+
+func TestRetryInterruptedPreDeployCommand(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(ctx, store.DesiredService{
+		Name: "shop", Image: "shop:v1", Port: 3000, Hooks: &store.ServiceHooks{PreDeploy: "migrate"},
+	}); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	if err := db.SavePreDeployContainerRun(ctx, store.PreDeployContainerRun{
+		ContainerID: "c1", ServiceName: "shop", ReleaseID: "shop:v1", CommandHash: "h",
+		Status: store.PreDeployInterrupted, StartedAt: time.Now(),
+	}); err != nil {
+		t.Fatalf("save run: %v", err)
+	}
+	call := func(method, path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, path, ""))
+		return rec
+	}
+	nudger := &controllerNudges{}
+	rt.reconcileNudger = nudger
+	const processes, retry = "/api/v1/apps/shop/processes", "/api/v1/apps/shop/processes/release/retry"
+	if rec := call(http.MethodGet, processes); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"status":"failed"`) {
+		t.Fatalf("processes = %d %s, want the cut off command shown as failed", rec.Code, rec.Body.String())
+	}
+	if rec := call(http.MethodPost, retry); rec.Code != http.StatusAccepted {
+		t.Fatalf("retry = %d %s, want accepted", rec.Code, rec.Body.String())
+	}
+	if len(nudger.names) != 1 || nudger.names[0] != application.ControllerName("shop") {
+		t.Fatalf("nudged = %v, want the app's controller", nudger.names)
+	}
+	if rec := call(http.MethodGet, processes); strings.Contains(rec.Body.String(), `"release"`) {
+		t.Fatalf("processes after retry = %s, want nothing waiting", rec.Body.String())
+	}
+	if rec := call(http.MethodPost, retry); rec.Code != http.StatusConflict {
+		t.Fatalf("second retry = %d, want conflict", rec.Code)
 	}
 }
 

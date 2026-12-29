@@ -83,7 +83,9 @@
     "unknown": "Pas encore contrôlé"
   },
   "others": {
-    "title": "Autres moyens d'accès"
+    "title": "Autres moyens d'accès",
+    "backup": "L'adresse automatique {{address}} reste active en secours.",
+    "domainDown": "Votre domaine n'a pas répondu, l'adresse automatique est donc affichée en premier."
   },
   "advanced": {
     "title": "Avancé : adresses pour les autres apps et ce serveur",

@@ -118,8 +118,10 @@ func TestPreviewGateGuard_MissingGatesAreCreatedOnce(t *testing.T) {
 		return out
 	}
 
-	if got := accounts(); len(got) != 1 || got["www.example.com"] != nil {
-		t.Fatalf("without secrets routed = %v, want only the production host, open", got)
+	// web has no access rule, so it also answers on its automatic address; no preview does.
+	const auto = "web.203-0-113-5.sslip.io"
+	if got := accounts(); len(got) != 2 || got["www.example.com"] != nil || got[auto] != nil {
+		t.Fatalf("without secrets routed = %v, want only the production hosts, open", got)
 	}
 
 	fallback, ok := ingress.LoadFallbackResolver(ctx, db, "203.0.113.5").Domain("web-pr-4")
@@ -129,8 +131,8 @@ func TestPreviewGateGuard_MissingGatesAreCreatedOnce(t *testing.T) {
 	var first string
 	for pass := range 2 {
 		got := accounts(WithDomainBasicAuthSecrets(mgr))
-		if len(got) != 4 || got["www.example.com"] != nil {
-			t.Fatalf("pass %d: routed = %v, want 4 hosts with production open", pass, got)
+		if len(got) != 5 || got["www.example.com"] != nil || got[auto] != nil {
+			t.Fatalf("pass %d: routed = %v, want 5 hosts with production open", pass, got)
 		}
 		password, err := mgr.Resolve(ctx, "preview-gate/web", "password")
 		if err != nil || password == "" {

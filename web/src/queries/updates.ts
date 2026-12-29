@@ -10,6 +10,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // 'edge_image' is the edge channel's pseudo-release: a commit on main
 // shipped as a container image, never a GitHub release.
@@ -151,8 +152,10 @@ export interface UpdateSettings {
 export function updateSettingsQueryOptions() {
   return queryOptions({
     queryKey: [...updatesKeys.all, 'settings'] as const,
-    queryFn: async (): Promise<UpdateSettings> => {
-      const res = await fetch('/api/v1/updates/settings')
+    queryFn: async ({ signal }): Promise<UpdateSettings> => {
+      const res = await fetch('/api/v1/updates/settings', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         throw new ApiError(
           res.status,
@@ -206,8 +209,10 @@ export function useSetUpdateSettings() {
 export function preflightQueryOptions() {
   return queryOptions({
     queryKey: [...updatesKeys.all, 'preflight'] as const,
-    queryFn: async (): Promise<UpdatePreflight> => {
-      const res = await fetch('/api/v1/updates/preflight')
+    queryFn: async ({ signal }): Promise<UpdatePreflight> => {
+      const res = await fetch('/api/v1/updates/preflight', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         throw new ApiError(
           res.status,

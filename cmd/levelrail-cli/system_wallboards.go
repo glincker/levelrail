@@ -14,10 +14,7 @@ func runSystemWallboards(prog string, args []string, stdout, stderr io.Writer, l
 	create := fs.String("create", "", "create a board link with this name")
 	days := fs.Int("days", 30, "how long a new link works, 1 to 365")
 	revoke := fs.String("revoke", "", "revoke a link by id")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system wallboards [flags]\n\nManages read-only wall board links. Open /wallboard#<token> on the screen.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system wallboards [flags]\n\nManages read-only wall board links. Open /wallboard#<token> on the screen.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

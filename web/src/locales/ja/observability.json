@@ -491,7 +491,16 @@
     "save": "ターゲットを保存",
     "lastError": "前回の収集に失敗しました: {{error}}",
     "invalidPort": "1から65535のポートを入力してください。",
-    "invalidPath": "/metrics のようなシンプルなパスを使用してください。"
+    "invalidPath": "/metrics のようなシンプルなパスを使用してください。",
+    "find": "メトリクスを検出",
+    "finding": "検索中...",
+    "found": "ポート {{port}} の {{path}} でメトリクスを検出し、保存しました。",
+    "notRunning": "アプリは実行されていません。",
+    "noPorts": "試せるポートがありません。",
+    "notFound": "次のポートにはメトリクスのエンドポイントがありません: {{ports}}。",
+    "replaceTitle": "ターゲットを置き換えますか？",
+    "replaceBody": "検出されたエンドポイントは現在のポートとパスを上書きします。",
+    "replaceConfirm": "ターゲットを置換"
   },
   "replicas": {
     "title": "レプリカ別",
@@ -501,6 +510,8 @@
     "memory": "メモリ"
   },
   "accessSearch": {
+    "downloadCsv": "CSV をダウンロード",
+    "downloadNdjson": "NDJSON をダウンロード",
     "formLabel": "リクエストフィルター",
     "status": "ステータス",
     "anyStatus": "すべてのステータス",
@@ -518,6 +529,7 @@
     "colTime": "時刻",
     "colStatus": "ステータス",
     "colMethod": "メソッド",
+    "colApp": "アプリ",
     "colPath": "ホストとパス",
     "colDuration": "ms",
     "truncated": "検索がスキャンの上限で停止しました。完全な結果を得るにはフィルターを絞り込んでください。",

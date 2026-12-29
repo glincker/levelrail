@@ -1,9 +1,22 @@
 {
+  "rollbackCompare": {
+    "failed": "Vergleich mit diesem Deployment nicht möglich",
+    "retry": "Erneut versuchen"
+  },
   "stepNav": {
     "label": "Andere Deploys",
     "older": "Älter: {{ref}}",
     "newer": "Neuer: {{ref}}",
     "target": "Zurück zu"
+  },
+  "imageSize": {
+    "grew": "Image von {{from}} auf {{to}} gewachsen",
+    "shrank": "Image von {{from}} auf {{to}} geschrumpft",
+    "same": "Imagegröße unverändert bei {{to}}",
+    "first": "Imagegröße {{to}}, kein früheres erfolgreiches Deployment zum Vergleich",
+    "previousUnknown": "Imagegröße {{to}}, vorherige Größe unbekannt",
+    "unknown": "Imagegröße unbekannt",
+    "overLimit": "(über der Warnschwelle von {{percent}} %)"
   },
   "receipt": {
     "button": "Beleg (JSON)",
@@ -394,7 +407,8 @@
     "cache": {
       "hit": "Cache-Treffer",
       "miss": "Cache-Fehlschlag",
-      "partial": "Cache {{cached}} von {{total}}"
+      "partial": "Cache {{cached}} von {{total}}",
+      "unknown": "Cache unbekannt"
     },
     "logTitle": "Log {{stage}}",
     "logLabel": "Logausgabe {{stage}}",
@@ -402,7 +416,10 @@
     "logError": "Der Stufen-Logstream ist abgebrochen. Er verbindet sich selbst neu.",
     "followOn": "Folgt",
     "followOff": "Folgen",
-    "copy": "Kopieren"
+    "copy": "Kopieren",
+    "driver": "Builder: {{driver}}",
+    "singleLabel": "Build-Ergebnis",
+    "noStageEvents": "Dieser Builder meldet keine Stufen."
   },
   "sections": {
     "summary": "Zusammenfassung",
@@ -436,7 +453,8 @@
     "redeployStarted": "Neues Deployment gestartet.",
     "redeployFailed": "Erneutes Deployen fehlgeschlagen.",
     "rollbackStarted": "Zurücksetzen ausgelöst.",
-    "rollbackFailed": "Zurücksetzen fehlgeschlagen."
+    "rollbackFailed": "Zurücksetzen fehlgeschlagen.",
+    "retryWhy": "Baut den neuesten Commit des Branchs neu, nicht den fehlgeschlagenen."
   },
   "repoFix": {
     "title": "Im Repository beheben",
@@ -587,5 +605,15 @@
     "badge": "Behalten",
     "hint": "Die Bereinigung entfernt weder dieses Release noch sein Image, ein Rollback bleibt möglich.",
     "error": "Die Einstellung für dieses Release konnte nicht geändert werden"
+  },
+  "restart": {
+    "resumed": {
+      "title": "Nach einem Neustart fortgesetzt",
+      "body": "Die Steuerungsebene wurde neu gestartet, nachdem dieses Deployment umgeschaltet hatte. Der Rollout wurde fortgesetzt, Sie müssen nichts tun."
+    },
+    "stopped": {
+      "title": "Nach einem Neustart nicht fortgesetzt",
+      "body": "Die Steuerungsebene wurde während dieses Deployments neu gestartet. Einige Änderungen sind möglicherweise bereits angewendet. Wiederholen Sie es, um erneut zu deployen."
+    }
   }
 }

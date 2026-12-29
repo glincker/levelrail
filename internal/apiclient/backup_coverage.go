@@ -26,6 +26,9 @@ type CoverageRowResource struct {
 	BackupCount     int    `json:"backup_count"`
 	Encrypted       bool   `json:"encrypted"`
 	ProtectionLevel string `json:"protection_level,omitempty"`
+	// ProofState and ProofApps drive the restore test plan; older servers send neither.
+	ProofState string   `json:"proof_state,omitempty"`
+	ProofApps  []string `json:"proof_apps,omitempty"`
 }
 
 // CoverageSummaryResource mirrors internal/api's coverageSummaryResource.

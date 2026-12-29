@@ -16,6 +16,15 @@
     "buildCache": "Cache de build"
   },
   "forecast": {
+    "record_one": "{{within}} sur {{count}} prévision passée à {{days}} jours s’est vérifiée.",
+    "record_other": "{{within}} sur {{count}} prévisions passées à {{days}} jours se sont vérifiées.",
+    "record_many": "{{within}} sur {{count}} prévisions passées à {{days}} jours se sont vérifiées.",
+    "range_one": "Plein dans {{soonest}} à {{count}} jour au rythme actuel",
+    "range_other": "Plein dans {{soonest}} à {{count}} jours au rythme actuel",
+    "range_many": "Plein dans {{soonest}} à {{count}} jours au rythme actuel",
+    "atLeast_one": "Plein dans {{count}} jour ou plus au rythme actuel",
+    "atLeast_other": "Plein dans {{count}} jours ou plus au rythme actuel",
+    "atLeast_many": "Plein dans {{count}} jours ou plus au rythme actuel",
     "full_one": "Plein dans environ {{count}} jour au rythme actuel",
     "full_other": "Plein dans environ {{count}} jours au rythme actuel",
     "full_many": "Plein dans environ {{count}} jours au rythme actuel",

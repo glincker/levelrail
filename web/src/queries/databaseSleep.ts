@@ -30,17 +30,18 @@ function request(
   name: string,
   method: string,
   suffix: string,
+  signal?: AbortSignal,
 ): Promise<DatabaseSleep> {
   return apiRequest<DatabaseSleep>(
     `/api/v1/databases/${encodeURIComponent(name)}/sleep${suffix}`,
-    { method, fallbackMessage: 'database sleep request failed' },
+    { method, fallbackMessage: 'database sleep request failed', signal },
   )
 }
 
 export function useDatabaseSleep(name: string) {
   return useQuery({
     queryKey: databaseSleepKey(name),
-    queryFn: () => request(name, 'GET', ''),
+    queryFn: ({ signal }) => request(name, 'GET', '', signal),
     refetchInterval: pollMs('steady'),
     retry: false,
   })

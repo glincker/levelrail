@@ -28,6 +28,8 @@ type PlatformProbe struct {
 	Retries      int         `yaml:"retries,omitempty" json:"retries,omitempty"`
 	StartPeriod  string      `yaml:"start_period,omitempty" json:"start_period,omitempty"`
 	ExpectStatus StatusCodes `yaml:"expect_status,omitempty" json:"expect_status,omitempty"`
+	// Headers are extra request headers of an http probe; credentials are refused.
+	Headers map[string]string `yaml:"headers,omitempty" json:"headers,omitempty"`
 }
 
 // PlatformProbeDurations are a PlatformProbe's parsed duration fields.
@@ -46,9 +48,12 @@ func (p PlatformProbe) Validate() (PlatformProbeDurations, error) {
 		if _, err := probe.ParseStatusSet(string(p.ExpectStatus)); err != nil {
 			return d, err
 		}
+		if err := probe.ValidateHeaders(p.Headers); err != nil {
+			return d, err
+		}
 	case PlatformProbeTCP:
-		if p.Path != "" || p.ExpectStatus != "" {
-			return d, errors.New("a tcp probe cannot set path or expect_status")
+		if p.Path != "" || p.ExpectStatus != "" || len(p.Headers) > 0 {
+			return d, errors.New("a tcp probe cannot set path, expect_status or headers")
 		}
 	default:
 		return d, fmt.Errorf("kind %q must be %q or %q", p.Kind, PlatformProbeHTTP, PlatformProbeTCP)

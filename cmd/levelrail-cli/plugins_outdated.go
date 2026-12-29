@@ -61,7 +61,7 @@ func runPluginsOutdated(prog string, args []string, stdout, stderr io.Writer, lo
 		return r.fail(stdout, stderr, "plugins outdated", err)
 	}
 	list := outdatedPlugins(ctx, r.client, cat.Entries)
-	rc := writeScheduledTaskResult(stdout, stderr, r.of, list, func() {
+	rc := writeResult(stdout, stderr, r.of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no plugin updates waiting")
 			return

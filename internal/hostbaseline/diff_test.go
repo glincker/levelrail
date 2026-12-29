@@ -47,3 +47,20 @@ func TestDiff(t *testing.T) {
 		t.Errorf("section missing from the baseline = %+v, want unknown", got)
 	}
 }
+
+func TestDiffDetailsOfChangedEntries(t *testing.T) {
+	section := func(uid, options string) store.NodeSnapshot {
+		return store.NodeSnapshot{"accounts": {Known: true, Data: []byte(`{"users":["a"],"ids":{"a":"` + uid + `"}}`)},
+			"keys": {Known: true, Data: []byte(`{"users":{"a":[{"type":"t","fingerprint":"f","options":"` + options + `"}]}}`)}}
+	}
+	got := Diff(section("1:1", ""), section("0:0", "abc"))
+	if len(got) != 2 || len(got[0].Details) != 1 || len(got[1].Details) != 1 {
+		t.Fatalf("diff = %+v", got)
+	}
+	if d := got[0].Details[0]; d.Old != "1:1" || d.New != "0:0" {
+		t.Errorf("user detail = %+v", d)
+	}
+	if d := got[1].Details[0]; !d.OptionsChanged || d.Old != "" || d.New != "" {
+		t.Errorf("key detail = %+v", d)
+	}
+}

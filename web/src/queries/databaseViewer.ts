@@ -30,6 +30,7 @@ import type {
   RedisSlowlog,
   RedisValue,
 } from '../types/databaseViewer'
+import { readSignal } from '../lib/apiRequest'
 
 const base = (name: string) => `/api/v1/databases/${encodeURIComponent(name)}`
 
@@ -83,10 +84,10 @@ export function useDatabaseSchema(name: string, enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: databaseViewerKeys.schema(name),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         request<DbSchemaResponse>(
           `${base(name)}/schema?detail=outline`,
-          undefined,
+          { signal: readSignal(signal) },
           'schema',
         ),
       enabled,
@@ -101,8 +102,12 @@ export function useDatabaseFullSchema(name: string, enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: [...databaseViewerKeys.schema(name), 'full'] as const,
-      queryFn: () =>
-        request<DbSchemaResponse>(`${base(name)}/schema`, undefined, 'schema'),
+      queryFn: ({ signal }) =>
+        request<DbSchemaResponse>(
+          `${base(name)}/schema`,
+          { signal: readSignal(signal) },
+          'schema',
+        ),
       enabled,
       staleTime: 60_000,
     }),
@@ -119,10 +124,10 @@ export function tableStructureQuery(
 ) {
   return queryOptions({
     queryKey: databaseViewerKeys.structure(name, schema, table),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DbStructure>(
         `${base(name)}/tables/${encodeURIComponent(schema)}/${encodeURIComponent(table)}/structure`,
-        undefined,
+        { signal: readSignal(signal) },
         'table structure',
       ),
     enabled,
@@ -142,7 +147,7 @@ export function useDatabaseTableStructure(
 export function useDatabaseTablePage(name: string, p: DbPageParams) {
   return useQuery({
     queryKey: databaseViewerKeys.page(name, p),
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       const q = new URLSearchParams({
         limit: String(p.limit),
         offset: String(p.offset),
@@ -155,7 +160,7 @@ export function useDatabaseTablePage(name: string, p: DbPageParams) {
         q.set('filters', JSON.stringify(p.filters))
       }
       const path = `${base(name)}/tables/${encodeURIComponent(p.schema)}/${encodeURIComponent(p.table)}/rows?${q.toString()}`
-      return request<DbPage>(path, undefined, 'table rows')
+      return request<DbPage>(path, { signal: readSignal(signal) }, 'table rows')
     },
     placeholderData: keepPreviousData,
     staleTime: 0,
@@ -198,10 +203,10 @@ export function useRunDatabaseQuery() {
 export function useQueryHistory(name: string) {
   return useQuery({
     queryKey: databaseViewerKeys.history(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DbQueryHistoryEntry[]>(
         `${base(name)}/query-history`,
-        undefined,
+        { signal: readSignal(signal) },
         'query history',
       ),
   })
@@ -222,10 +227,10 @@ export function useClearQueryHistory(name: string) {
 export function useSavedQueries(name: string) {
   return useQuery({
     queryKey: databaseViewerKeys.saved(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DbSavedQuery[]>(
         `${base(name)}/saved-queries`,
-        undefined,
+        { signal: readSignal(signal) },
         'saved queries',
       ),
   })
@@ -259,10 +264,10 @@ export function useDeleteSavedQuery(name: string) {
 export function useQueryWatches(name: string) {
   return useQuery({
     queryKey: databaseViewerKeys.watches(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DbQueryWatch[]>(
         `${base(name)}/query-watches`,
-        undefined,
+        { signal: readSignal(signal) },
         'query watches',
       ),
     refetchInterval: 60_000,
@@ -313,11 +318,11 @@ export function useRedisKeys(name: string, pattern: string) {
   return useInfiniteQuery({
     queryKey: databaseViewerKeys.keys(name, pattern),
     initialPageParam: SCAN_DONE_CURSOR,
-    queryFn: ({ pageParam }) => {
+    queryFn: ({ signal, pageParam }) => {
       const q = new URLSearchParams({ cursor: pageParam, pattern })
       return request<RedisScan>(
         `${base(name)}/keys?${q.toString()}`,
-        undefined,
+        { signal: readSignal(signal) },
         'keys',
       )
     },
@@ -330,10 +335,10 @@ export function useRedisKeys(name: string, pattern: string) {
 export function useRedisKey(name: string, key: string | null) {
   return useQuery({
     queryKey: databaseViewerKeys.key(name, key ?? ''),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<RedisValue>(
         `${base(name)}/key?key=${encodeURIComponent(key ?? '')}`,
-        undefined,
+        { signal: readSignal(signal) },
         'key',
       ),
     enabled: key !== null,
@@ -344,8 +349,12 @@ export function useRedisKey(name: string, key: string | null) {
 export function useRedisInfo(name: string, enabled: boolean) {
   return useQuery({
     queryKey: [...databaseViewerKeys.keys(name, ''), 'info'],
-    queryFn: () =>
-      request<RedisInfo>(`${base(name)}/redis/info`, undefined, 'info'),
+    queryFn: ({ signal }) =>
+      request<RedisInfo>(
+        `${base(name)}/redis/info`,
+        { signal: readSignal(signal) },
+        'info',
+      ),
     enabled,
     staleTime: 0,
   })
@@ -354,10 +363,10 @@ export function useRedisInfo(name: string, enabled: boolean) {
 export function useRedisSlowlog(name: string, enabled: boolean) {
   return useQuery({
     queryKey: [...databaseViewerKeys.keys(name, ''), 'slowlog'],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<RedisSlowlog>(
         `${base(name)}/redis/slowlog`,
-        undefined,
+        { signal: readSignal(signal) },
         'slowlog',
       ),
     enabled,
@@ -368,10 +377,10 @@ export function useRedisSlowlog(name: string, enabled: boolean) {
 export function useExplorerCapabilities(name: string) {
   return useQuery({
     queryKey: databaseViewerKeys.capabilities(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ExplorerCapabilities>(
         `${base(name)}/explorer/capabilities`,
-        undefined,
+        { signal: readSignal(signal) },
         'capabilities',
       ),
     staleTime: 5 * 60_000,
@@ -384,10 +393,10 @@ export function useStatementAudit(name: string, limit: number, enabled = true) {
     queryKey: databaseViewerKeys.audit(name, limit),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DbStatementAuditList>(
         `${base(name)}/audit?limit=${String(limit)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'statement audit',
       ),
   })

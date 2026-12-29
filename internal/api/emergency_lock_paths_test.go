@@ -127,3 +127,39 @@ func TestEmergencyLock_PartialFailureIsNot200AndIsAudited(t *testing.T) {
 		t.Fatalf("audit: %+v", rows)
 	}
 }
+
+type lockFailingCodes struct{ *store.DB }
+
+func (lockFailingCodes) RetireApprovedCodes(context.Context, string, time.Time) (int, error) {
+	return 0, errors.New("disk full")
+}
+
+func TestEmergencyLock_RetiresCodesOfEveryUser(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	admin := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	other := storeUserForTest(t, db, "other@example.com")
+	live := approveMCPCode(t, db, other.ID)
+	newCLIPairing(t, rt, admin)
+	lock := func() (int, emergencyLockResult) {
+		rec := serveReq(rt, authedRequest(t, admin, http.MethodPost, "/api/v1/security/emergency-lock", lockBody("LOCK", "leak")))
+		var res emergencyLockResult
+		_ = json.Unmarshal(rec.Body.Bytes(), &res)
+		return rec.Code, res
+	}
+	if code, res := lock(); code != http.StatusOK || res.SessionRevokeFailures != 0 {
+		t.Fatalf("lock: %d %+v", code, res)
+	}
+	if live() {
+		t.Error("an approved code survived the lock")
+	}
+	var pairing int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM mobile_pairing_codes WHERE used_at IS NULL`).Scan(&pairing); err != nil || pairing != 0 {
+		t.Errorf("pairing codes left: %d, %v", pairing, err)
+	}
+	rt.apps = lockFailingCodes{db}
+	if code, res := lock(); code != http.StatusMultiStatus || res.SessionRevokeFailures < 2 {
+		t.Errorf("failed clean-up: %d %+v", code, res)
+	}
+}
