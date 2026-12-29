@@ -67,7 +67,7 @@ func TestAgentsDoctor(t *testing.T) {
 	}
 	code, out = run("doctor")
 	expect(code, exitValidation, out, "is stale", "agents skills install claude-code --force")
-	if got, err := os.ReadFile(stale); err != nil || string(got) != "old" {
+	if got, err := os.ReadFile(filepath.Clean(stale)); err != nil || string(got) != "old" {
 		t.Errorf("doctor wrote a skill file: %q %v", got, err)
 	}
 }

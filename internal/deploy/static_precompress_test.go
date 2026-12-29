@@ -46,7 +46,7 @@ func TestPrecompressStaticTree(t *testing.T) {
 			t.Errorf("%s exists = %v, want %v", name, err == nil, want)
 		}
 	}
-	if raw, err := os.ReadFile(filepath.Join(dir, "own.css.gz")); err != nil || string(raw) != "shipped" {
+	if raw, err := os.ReadFile(filepath.Clean(filepath.Join(dir, "own.css.gz"))); err != nil || string(raw) != "shipped" {
 		t.Errorf("own.css.gz = %q, %v, want the file the build shipped", raw, err)
 	}
 	if got := generatedSidecars(dir); slices.Contains(got, "own.css.gz") {
@@ -65,7 +65,7 @@ func TestPrecompressBrotliSidecarDecodes(t *testing.T) {
 	t.Setenv(EnvStaticPrecompressBrotliQuality, "4")
 	dir := writeSiteForPrecompress(t)
 	precompressStaticTree(context.Background(), dir, slog.Default())
-	f, err := os.Open(filepath.Join(dir, "assets/app.js.br"))
+	f, err := os.Open(filepath.Clean(filepath.Join(dir, "assets/app.js.br")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func TestPrecompressBrotliSidecarDecodes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, err := os.ReadFile(filepath.Join(dir, "assets/app.js"))
+	want, err := os.ReadFile(filepath.Clean(filepath.Join(dir, "assets/app.js")))
 	if err != nil {
 		t.Fatal(err)
 	}

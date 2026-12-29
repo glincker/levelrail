@@ -81,6 +81,7 @@ function stubApi(extra: Fixture[]) {
       },
     ],
     [/\/api\/v1\/demo$/, { enabled: false }],
+    [/\/api\/v1\/recently-deleted$/, []],
     [/\/api\/v1\/(auth\/)?(session|me)$/, SESSION],
     [/\/api\/v1\/preferences$/, {}],
   ]

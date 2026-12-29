@@ -13,7 +13,10 @@ type gatedStats struct{ running, peak atomic.Int32 }
 func (g *gatedStats) Stats(_ context.Context, id string) (ContainerStats, error) {
 	n := g.running.Add(1)
 	defer g.running.Add(-1)
-	for p := g.peak.Load(); n > p && !g.peak.CompareAndSwap(p, n); p = g.peak.Load() {
+	for p := g.peak.Load(); n > p; p = g.peak.Load() {
+		if g.peak.CompareAndSwap(p, n) {
+			break
+		}
 	}
 	time.Sleep(5 * time.Millisecond)
 	if id == "bad" {

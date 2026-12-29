@@ -26,7 +26,7 @@ func TestPipeline_DeployStatic_FailedRedeployKeepsLiveFiles(t *testing.T) {
 	if _, err := p.Deploy(context.Background(), req, nil); err == nil {
 		t.Fatal("redeploy with an unreadable file succeeded")
 	}
-	got, err := os.ReadFile(filepath.Join(live, "index.html"))
+	got, err := os.ReadFile(filepath.Clean(filepath.Join(live, "index.html")))
 	if err != nil || string(got) != "v1" {
 		t.Errorf("live index.html = %q (%v), want v1", got, err)
 	}

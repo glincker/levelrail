@@ -28,14 +28,14 @@ func TestDropScheduledBackupItems(t *testing.T) {
 		}},
 	}
 	dropScheduledBackupItems(platformImportRequest{}, &resp)
-	if len(resp.Report.Items) != 4 {
-		t.Fatalf("without a chosen target items = %+v", resp.Report.Items)
+	if len(resp.Items) != 4 {
+		t.Fatalf("without a chosen target items = %+v", resp.Items)
 	}
 	dropScheduledBackupItems(platformImportRequest{chosenTarget: &dokployextras.ChosenTarget{ID: "t"}}, &resp)
-	if len(resp.Report.Items) != 3 || resp.Report.Counts[platformimport.StatusUnsupported] != 3 {
-		t.Fatalf("items = %+v counts = %v", resp.Report.Items, resp.Report.Counts)
+	if len(resp.Items) != 3 || resp.Counts[platformimport.StatusUnsupported] != 3 {
+		t.Fatalf("items = %+v counts = %v", resp.Items, resp.Counts)
 	}
-	for _, it := range resp.Report.Items {
+	for _, it := range resp.Items {
 		if it.SourceName == "main backup 0 3 * * *" {
 			t.Fatalf("covered schedule still listed")
 		}

@@ -68,7 +68,7 @@ func sampleContainerStats(ctx context.Context, si docker.StatsInspector, ids []s
 		if r.Err != nil {
 			continue
 		}
-		id, st := ids[i], r.Stats
+		id, st := ids[i], r.Stats //nolint:gosec // StatsMany returns one outcome per id
 		// Without system counters there is nothing to diff.
 		if st.CPURaw.SystemUsageNanos == 0 {
 			out[id] = st

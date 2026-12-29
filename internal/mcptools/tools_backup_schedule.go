@@ -74,11 +74,11 @@ func registerBackupScheduleTools(server *mcp.Server, client *apiclient.Client) {
 	})
 
 	addTool(server, &mcp.Tool{
-		Name:        "set_database_backup_paused",
+		Name:        "pause_database_backup",
 		Description: "Pause or resume scheduled backups.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in backupPausedInput) (*mcp.CallToolResult, backupScheduleOutput, error) {
 		if in.Paused && !in.Confirm {
-			return nil, backupScheduleOutput{}, errors.New("set_database_backup_paused needs confirm=true to pause: no backups run while paused")
+			return nil, backupScheduleOutput{}, errors.New("pause_database_backup needs confirm=true to pause: no backups run while paused")
 		}
 		set, err := client.PauseBackupSchedule(ctx, in.Name, in.Paused)
 		if err != nil {

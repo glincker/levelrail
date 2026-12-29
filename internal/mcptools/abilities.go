@@ -41,7 +41,7 @@ var writeSensitiveTools = map[string]struct{}{
 	"restart_database": {}, "stop_database": {}, "start_database": {},
 	"restore_database_as_new": {}, "restore_volume_as_new": {}, "run_held_preview": {},
 	"create_volume_backup": {}, "verify_backup": {},
-	"set_database_backup_schedule": {}, "set_database_backup_paused": {}, "cancel_backup_run": {},
+	"set_database_backup_schedule": {}, "pause_database_backup": {}, "cancel_backup_run": {},
 	"set_domain_wellknown_file": {}, "delete_domain_wellknown_file": {},
 }
 

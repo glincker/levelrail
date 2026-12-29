@@ -349,7 +349,7 @@ var toolTable = map[string]Meta{
 	"create_volume_backup":                  {clsM, "backups", 0},
 	"verify_backup":                         {clsM, "backups", 0},
 	"set_database_backup_schedule":          {clsM, "backups", 0},
-	"set_database_backup_paused":            {clsD, "backups", 0},
+	"pause_database_backup":                 {clsD, "backups", 0},
 	"cancel_backup_run":                     {clsD, "backups", 0},
 	"list_notification_channels":            {clsR, "notifications", sens},
 	"list_notification_deliveries":          {clsR, "notifications", unt},

@@ -118,7 +118,7 @@ func (rt *Router) handleApplyAppLockdown(w http.ResponseWriter, r *http.Request)
 	// The suggestion is computed again here: the client's copy is never trusted.
 	var add []string
 	if req.Undo == nil {
-		_, seen, ok := rt.observeContainerChanges(w, r, name)
+		seen, ok := rt.observeContainerChanges(w, r, name)
 		if !ok {
 			return
 		}

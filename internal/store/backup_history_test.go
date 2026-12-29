@@ -9,9 +9,9 @@ import (
 )
 
 // seedPruneDatabase creates the database whose backups a prune test counts.
-func seedPruneDatabase(t *testing.T, db *DB, name string) {
+func seedPruneDatabase(t *testing.T, db *DB) {
 	t.Helper()
-	if err := db.SaveDesiredDatabase(context.Background(), DesiredDatabase{Name: name, Engine: EnginePostgres, Version: "16"}); err != nil {
+	if err := db.SaveDesiredDatabase(context.Background(), DesiredDatabase{Name: "mydb", Engine: EnginePostgres, Version: "16"}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -172,7 +172,7 @@ func TestPruneBackupHistory_KeepsNewestSucceeded(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
 	target := seedBackupTarget(t, db)
-	seedPruneDatabase(t, db, "mydb")
+	seedPruneDatabase(t, db)
 
 	seedSucceeded := func(id, startedAt string) {
 		t.Helper()
@@ -218,7 +218,7 @@ func TestPruneBackupHistory_ReturnsPrunedTargetAndObjectKey(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
 	target := seedBackupTarget(t, db)
-	seedPruneDatabase(t, db, "mydb")
+	seedPruneDatabase(t, db)
 
 	seedSucceeded := func(id, objectKey, startedAt string) {
 		t.Helper()
@@ -256,7 +256,7 @@ func TestPruneBackupHistory_NeverTouchesFailedOrRunning(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
 	target := seedBackupTarget(t, db)
-	seedPruneDatabase(t, db, "mydb")
+	seedPruneDatabase(t, db)
 
 	seed := func(id, status, startedAt string) {
 		t.Helper()
@@ -307,7 +307,7 @@ func TestPruneBackupHistory_ZeroOrNegativeKeepDeletesNothing(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
 	target := seedBackupTarget(t, db)
-	seedPruneDatabase(t, db, "mydb")
+	seedPruneDatabase(t, db)
 
 	if err := db.StartBackupHistory(ctx, BackupHistory{
 		ID: "bkh_1", DatabaseName: "mydb", TargetID: target.ID,
@@ -394,7 +394,7 @@ func TestPruneBackupHistory_RetentionDimensions(t *testing.T) {
 			db := openTestDB(t)
 			ctx := context.Background()
 			target := seedBackupTarget(t, db)
-			seedPruneDatabase(t, db, "mydb")
+			seedPruneDatabase(t, db)
 
 			for i, id := range ids {
 				if err := db.StartBackupHistory(ctx, BackupHistory{
@@ -598,7 +598,7 @@ func TestPruneHandlesVerifiedAndRestoredBackups(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			db := openTestDB(t)
 			target := seedBackupTarget(t, db)
-			seedPruneDatabase(t, db, "mydb")
+			seedPruneDatabase(t, db)
 			prefix := tc.row.ObjectKey
 			for i, id := range []string{"plain", "restored", "verified", "newest"} {
 				h := tc.row
@@ -648,7 +648,7 @@ func TestPruneKeepsReferencedBackupsUntilTheReferenceEnds(t *testing.T) {
 	ctx := context.Background()
 	db := openTestDB(t)
 	target := seedBackupTarget(t, db)
-	seedPruneDatabase(t, db, "mydb")
+	seedPruneDatabase(t, db)
 	ids := []string{"point", "snapshot", "upgrade", "deleted-point", "gone-project", "gone-app", "past-upgrade", "newest"}
 	for i, id := range ids {
 		at := time.Date(2026, 8, 1+i, 0, 0, 0, 0, time.UTC).Format(time.RFC3339)

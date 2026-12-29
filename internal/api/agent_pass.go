@@ -16,7 +16,7 @@ const msgAgentOutsidePass = "this agent's task pass allows changes to its listed
 
 // envAgentPassMaxApps bounds the stored list; a wider job needs a normal agent.
 const (
-	envAgentPassMaxApps     = "APP_AGENT_PASS_MAX_APPS"
+	envAgentPassMaxApps     = "APP_AGENT_PASS_MAX_APPS" //nolint:gosec // env var name, not a credential
 	defaultAgentPassMaxApps = 20
 )
 

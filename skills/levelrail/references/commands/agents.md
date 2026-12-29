@@ -10,7 +10,7 @@ Subcommands: create, doctor, list, me, production, resume, revoke, session, show
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
-  levelrail-cli agents doctor [client] [--json]
+  levelrail-cli agents doctor [client] [--api-url URL] [--token TOKEN] [--profile NAME] [--json]
   levelrail-cli agents session <id> [--limit N] [--json]
   levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list
@@ -41,7 +41,7 @@ Subcommands: approve, remove
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
-  levelrail-cli agents doctor [client] [--json]
+  levelrail-cli agents doctor [client] [--api-url URL] [--token TOKEN] [--profile NAME] [--json]
   levelrail-cli agents session <id> [--limit N] [--json]
   levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list
@@ -72,7 +72,7 @@ Subcommands: install, list
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
-  levelrail-cli agents doctor [client] [--json]
+  levelrail-cli agents doctor [client] [--api-url URL] [--token TOKEN] [--profile NAME] [--json]
   levelrail-cli agents session <id> [--limit N] [--json]
   levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list

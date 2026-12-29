@@ -18,7 +18,7 @@ const (
 type waitForPreviewInput struct {
 	Name           string `json:"name" jsonschema:"app name"`
 	PR             int    `json:"pr_number" jsonschema:"pull request number"`
-	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"block at most this long, capped by the server limit (default 55)"`
+	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds, capped by the server limit (default 55)"`
 }
 
 type waitForPreviewOutput struct {

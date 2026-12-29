@@ -7,7 +7,7 @@ import (
 
 // Renewing means revoke then create, and the server only lets a signed-in user create, which this
 // CLI's token never is. So refuse before anything is revoked.
-func runInvitesResend(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+func runInvitesResend(prog string, args []string, stdout, stderr io.Writer, _ func(string) (string, bool)) int {
 	// ref: 25a2d4a452c8
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "invites resend", "print the error as JSON", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, invitesResendUsage(prog)) }

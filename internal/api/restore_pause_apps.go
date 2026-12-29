@@ -253,7 +253,7 @@ func (p *restorePause) stop(ctx context.Context, historyID, name string) error {
 	if running, err := p.rt.appJobRunning(ctx, *svc); err != nil {
 		return err
 	} else if running {
-		return errors.New(msgRestoreJobRunning)
+		return errors.New(msgRestoreJobRunning) //nolint:staticcheck // user-facing sentences, shown as written
 	}
 	// Also for an app that is down already: its last stop or sleep may not have reached the containers yet.
 	if err := p.rt.apps.UpdateServiceSuspended(store.WithRestorePause(ctx, historyID), name, true); err != nil {

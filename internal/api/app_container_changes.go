@@ -14,7 +14,6 @@ import (
 	"github.com/glincker/levelrail/internal/hardening"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
-	"github.com/glincker/levelrail/internal/store"
 )
 
 // Summary states. None of them says a container is clean.
@@ -50,7 +49,7 @@ type containerAnalysis struct {
 // paths each running replica changed since it was created from its image.
 func (rt *Router) handleGetAppContainerChanges(w http.ResponseWriter, r *http.Request) {
 	// ref: 9d013baf99b7
-	_, out, ok := rt.observeContainerChanges(w, r, r.PathValue("name"))
+	out, ok := rt.observeContainerChanges(w, r, r.PathValue("name"))
 	if !ok {
 		return
 	}
@@ -59,23 +58,23 @@ func (rt *Router) handleGetAppContainerChanges(w http.ResponseWriter, r *http.Re
 
 // observeContainerChanges diffs the running replicas and derives the lock-down
 // suggestion. It writes the refusal itself when it reports false.
-func (rt *Router) observeContainerChanges(w http.ResponseWriter, r *http.Request, name string) (*store.DesiredService, appContainerChangesResource, bool) {
+func (rt *Router) observeContainerChanges(w http.ResponseWriter, r *http.Request, name string) (appContainerChangesResource, bool) {
 	var none appContainerChangesResource
 	svc, ok := rt.loadExecApp(w, r, name)
 	if !ok {
-		return nil, none, false
+		return none, false
 	}
 	if rt.refuseK8sTargetLocalAction(w, r, name, "inspect") || rt.refuseStaticSiteAction(w, r, name, "inspect") {
-		return nil, none, false
+		return none, false
 	}
 	if !rt.isLocalNode(svc.NodeID) {
 		writeError(w, http.StatusNotImplemented, "container changes are not supported on remote nodes yet")
-		return nil, none, false
+		return none, false
 	}
 	differ, ok := rt.containers.(docker.ContainerDiffer)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "container changes are not available on this control plane")
-		return nil, none, false
+		return none, false
 	}
 
 	settings := rt.runtimeSettings
@@ -97,7 +96,7 @@ func (rt *Router) observeContainerChanges(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		rt.logger.Error("api: container changes: list failed", slog.String("name", name), slog.String("error", err.Error()))
 		writeError(w, http.StatusBadGateway, "could not list the app's containers")
-		return nil, none, false
+		return none, false
 	}
 	running := make([]docker.ContainerState, 0, len(states))
 	for _, s := range states {
@@ -107,7 +106,7 @@ func (rt *Router) observeContainerChanges(w http.ResponseWriter, r *http.Request
 	}
 	if len(running) == 0 {
 		writeError(w, http.StatusConflict, "app has no running container")
-		return nil, none, false
+		return none, false
 	}
 	sort.Slice(running, func(i, j int) bool { return running[i].Name < running[j].Name })
 	// Current replicas plus a previous release still draining.
@@ -131,7 +130,7 @@ func (rt *Router) observeContainerChanges(w http.ResponseWriter, r *http.Request
 		if err != nil {
 			rt.logger.Error("api: container changes: diff failed", slog.String("name", name), slog.String("error", err.Error()))
 			writeError(w, http.StatusBadGateway, "could not read the container's changes")
-			return nil, none, false
+			return none, false
 		}
 		rep := res.report
 		observed.Paths = append(observed.Paths, res.paths...)
@@ -153,7 +152,7 @@ func (rt *Router) observeContainerChanges(w http.ResponseWriter, r *http.Request
 	default:
 		out.Status = changesNothingFlagged
 	}
-	return svc, out, true
+	return out, true
 }
 
 // sharedContainerReport collapses concurrent requests for one container into one

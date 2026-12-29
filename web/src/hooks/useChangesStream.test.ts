@@ -16,6 +16,7 @@ import { projectTopologyKeys } from '../queries/projectTopology'
 import { composeKeys } from '../queries/composeStack'
 import { loadBalancerListKeys } from '../queries/loadBalancers'
 import { nodeKeys } from '../queries/nodes'
+import { fleetMaintenanceKey } from '../queries/domainMaintenance'
 import { domainKeys } from '../queries/domains'
 import { databaseKeys } from '../queries/databases'
 import { incidentKeys } from '../queries/incidents'
@@ -70,7 +71,10 @@ describe('useChangesStream', () => {
     )
     expect(CHANGE_TOPIC_KEYS.compose).toContainEqual(composeKeys.all)
     expect(CHANGE_TOPIC_KEYS.nodes).toEqual([nodeKeys.list()])
-    expect(CHANGE_TOPIC_KEYS.domains).toEqual([domainKeys.all])
+    expect(CHANGE_TOPIC_KEYS.domains).toEqual([
+      domainKeys.all,
+      fleetMaintenanceKey,
+    ])
     expect(CHANGE_TOPIC_KEYS.databases).toEqual([databaseKeys.list()])
     expect(CHANGE_TOPIC_KEYS.incidents).toEqual([incidentKeys.all])
   })

@@ -11,6 +11,7 @@ const APP = {
   port: 80,
   replicas: 1,
   domains: [],
+  status: { label: 'Running', variant: 'success' },
 }
 
 describe('apps list selection', () => {

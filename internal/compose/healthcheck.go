@@ -185,8 +185,8 @@ func headersFromArgv(argv []string) map[string]string {
 			if (argv[i] != "-H" && argv[i] != "--header") || i+1 >= len(argv) {
 				continue
 			}
+			raw = argv[i+1] //nolint:gosec // i+1 is bounds checked above
 			i++
-			raw = argv[i]
 		}
 		name, value, found := strings.Cut(raw, ":")
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)

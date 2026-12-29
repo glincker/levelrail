@@ -94,9 +94,9 @@ func dropScheduledBackupItems(req platformImportRequest, resp *platformImportRes
 			covered[s.SourceID+" "+s.Cron] = true
 		}
 	}
-	items := make([]platformimport.Item, 0, len(resp.Report.Items))
-	counts := maps.Clone(resp.Report.Counts)
-	for _, it := range resp.Report.Items {
+	items := make([]platformimport.Item, 0, len(resp.Items))
+	counts := maps.Clone(resp.Counts)
+	for _, it := range resp.Items {
 		// The item name is "<database> backup <cron>".
 		_, cron, ok := strings.Cut(it.SourceName, " backup ")
 		if it.Kind == "backup-schedule" && ok && covered[it.SourceID+" "+cron] {
@@ -105,7 +105,7 @@ func dropScheduledBackupItems(req platformImportRequest, resp *platformImportRes
 		}
 		items = append(items, it)
 	}
-	resp.Report.Items, resp.Report.Counts = items, counts
+	resp.Items, resp.Counts = items, counts
 }
 
 type destinationCredentialer interface {

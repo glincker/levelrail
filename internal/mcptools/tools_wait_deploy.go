@@ -38,7 +38,7 @@ func envSeconds(key string, def time.Duration) time.Duration {
 type waitForDeployInput struct {
 	Name           string `json:"name" jsonschema:"the app's name"`
 	DeployID       string `json:"deploy_id,omitempty" jsonschema:"deploy attempt id, or latest (default), resolved once"`
-	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"block at most this long, capped by the server limit (default 55)"`
+	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds, capped by the server limit (default 55)"`
 }
 
 type waitForDeployOutput struct {

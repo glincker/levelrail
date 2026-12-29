@@ -21,7 +21,7 @@ func TestBuildBootEnvCarriesNoLiveCredential(t *testing.T) {
 	if err != nil || refusal != "" {
 		t.Fatalf("refusal %q, err %v", refusal, err)
 	}
-	if got.env["DATABASE_URL"] != "postgres://main:pw@copy:5432/main?sslmode=disable" || got.env["APP_NAME"] != "shop" {
+	if got.env["DATABASE_URL"] != "postgres://main:pw@copy:5432/main?sslmode=disable" || got.env["APP_NAME"] != "shop" { //nolint:gosec // fake test password
 		t.Errorf("env = %v", got.env)
 	}
 	if want := []string{"API_TOKEN", "DOCS_URL", "OTHER_URL", "REPORT", "SENTRY", "SLACK_WEBHOOK_URL", "STRIPE_KEY"}; !slices.Equal(got.left, want) {

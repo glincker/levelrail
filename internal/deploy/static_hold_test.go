@@ -119,7 +119,7 @@ func TestPipeline_DeployStatic_LockedSameCommitKeepsLiveFiles(t *testing.T) {
 		t.Fatalf("held dir = %q, live dir = %q, held site = %+v", held, live, locks.sites["dpl_2"])
 	}
 	for dir, want := range map[string]string{live: "v1", held: "v2"} {
-		got, err := os.ReadFile(filepath.Join(dir, "index.html"))
+		got, err := os.ReadFile(filepath.Clean(filepath.Join(dir, "index.html")))
 		if err != nil || string(got) != want {
 			t.Errorf("%s index.html = %q (%v), want %q", dir, got, err, want)
 		}

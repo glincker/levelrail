@@ -17,7 +17,11 @@ func TestBackupScheduleTools(t *testing.T) {
 			b, _ := io.ReadAll(r.Body)
 			put = string(b)
 		}
-		_, _ = io.WriteString(w, `{"id":"bkp_1","status":"canceled","backup_target_id":"t1","backup_retain":7,"backup_schedule":"0 2 * * *","target_id":"t1","schedule":"0 3 * * *"}`)
+		body := `{"id":"bkp_1","backup_target_id":"t1","backup_retain":7,"backup_schedule":"0 2 * * *","target_id":"t1","schedule":"0 3 * * *"}`
+		if strings.HasSuffix(r.URL.Path, "/cancel") {
+			body = `{"id":"bkp_1","status":"canceled"}`
+		}
+		_, _ = io.WriteString(w, body)
 	})
 	var set backupScheduleOutput
 	decodeStructured(t, call(t, session, "set_database_backup_schedule", map[string]any{"name": "main", "schedule": "0 3 * * *"}), &set)
@@ -30,7 +34,7 @@ func TestBackupScheduleTools(t *testing.T) {
 		t.Fatalf("canceled = %+v, calls = %v", canceled, calls)
 	}
 	n := len(calls)
-	if res := call(t, session, "set_database_backup_paused", map[string]any{"name": "main", "paused": true}); !res.IsError || len(calls) != n {
+	if res := call(t, session, "pause_database_backup", map[string]any{"name": "main", "paused": true}); !res.IsError || len(calls) != n {
 		t.Fatalf("pause without confirm: error = %v, calls = %v", res.IsError, calls[n:])
 	}
 }
@@ -38,7 +42,7 @@ func TestBackupScheduleTools(t *testing.T) {
 func TestBackupScheduleTools_Surface403(t *testing.T) {
 	assertToolsSurface403(t, []toolCase{
 		{tool: "set_database_backup_schedule", args: map[string]any{"name": "main", "schedule": "0 3 * * *"}},
-		{tool: "set_database_backup_paused", args: map[string]any{"name": "main", "paused": true, "confirm": true}},
+		{tool: "pause_database_backup", args: map[string]any{"name": "main", "paused": true, "confirm": true}},
 		{tool: "cancel_backup_run", args: map[string]any{"id": "bkp_1", "confirm": true}},
 	})
 }

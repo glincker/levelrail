@@ -53,7 +53,7 @@ func TestMonitorAutoWatch_OnlyDomainsSeenAfterSwitchOn(t *testing.T) {
 		t.Fatal(err)
 	}
 	var names []string
-	list := func(context.Context) ([]domainResource, error) {
+	list := func(context.Context) ([]domainResource, error) { //nolint:unparam // must match the sweep's list signature
 		var out []domainResource
 		for _, n := range names {
 			out = append(out, domainResource{Domain: n, ReachableURL: "https://" + n, TLSOwner: "proxy"})

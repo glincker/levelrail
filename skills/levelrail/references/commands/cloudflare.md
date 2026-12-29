@@ -220,7 +220,7 @@ for example --api-url http://127.0.0.1:8080 (or set LEVELRAIL_API_URL or APP_API
 
 ## levelrail-cli cloudflare r2
 
-Subcommands: create, delete, list, public, use-for-backups
+Subcommands: create, delete, list, public, use-for-backups, use-for-storage
 
 ```
 Usage:

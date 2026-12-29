@@ -33,14 +33,27 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 
 ## Dashboard gaps
 
-7 API routes have no dashboard source that names their path. Inbound and machine endpoints (webhooks, callbacks, SCIM and the like) are not counted. Paths built through helpers the generator cannot follow are over-reported. A ratchet test fails when the count grows.
+560 API routes have no dashboard source that names their path. Inbound and machine endpoints (webhooks, callbacks, SCIM and the like) are not counted. Paths built through helpers the generator cannot follow are over-reported. A ratchet test fails when the count grows.
 
 | Method | Path | Ability |
 | --- | --- | --- |
-| DELETE | `/api/v1/databases/{name}/access/grants/{policy_id}/{principal_type}/{principal_id}` | AbilityRoot |
-| POST | `/ofrep/v1/evaluate/flags` | AbilityRead |
-| GET | `/api/v1/incidents/{id}/case` | AbilityReadSensitive |
-| OPTIONS | `/api/v1/forms/{app}/{name}` | Public |
-| POST | `/api/v1/forms/{app}/{name}` | Public |
-| POST | `/ofrep/v1/evaluate/flags/{key}` | AbilityRead |
-| POST | `/api/v1/cloudflare/r2/buckets/{name}/storage-destination` | Public |
+| GET | `/api/v1/apps/{name}/badge.svg` | Public |
+| GET | `/api/v1/apps/{name}/build-plan` | AbilityRead |
+| GET | `/api/v1/apps/{name}/guest-links` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/moves` | AbilityRead |
+| GET | `/api/v1/apps/{name}/placement` | AbilityRead |
+| GET | `/api/v1/apps/{name}/terminal` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/tunnel` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/watch` | AbilityRead |
+| POST | `/api/v1/apps/{name}/guest-links` | AbilityRoot |
+| POST | `/api/v1/apps/{name}/local-image` | AbilityDeploy |
+| POST | `/api/v1/apps/{name}/move` | AbilityRoot |
+| POST | `/api/v1/apps/{name}/move-with-volumes` | AbilityRoot |
+| PUT | `/api/v1/apps/{name}/placement` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/autoscale/history` | AbilityRead |
+| GET | `/api/v1/apps/{name}/base-image/auto-rebuild` | AbilityRead |
+| GET | `/api/v1/apps/{name}/budget/history` | AbilityRead |
+| GET | `/api/v1/apps/{name}/loadbalancer/export` | AbilityRead |
+| GET | `/api/v1/apps/{name}/loadbalancer/status` | AbilityRead |
+| GET | `/api/v1/apps/{name}/migration-rehearsals/{id}` | AbilityRoot |
+| GET | `/api/v1/apps/{name}/move/preview` | AbilityRoot |

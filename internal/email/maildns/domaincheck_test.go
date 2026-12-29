@@ -118,7 +118,7 @@ func TestDiagnoseDKIMProxied(t *testing.T) {
 		{"resolver cannot tell", txtOnlyDNS{fakeDNS{host: map[string][]string{name: {"104.21.5.9"}}}}, "dkim_not_found"},
 	}
 	for _, c := range cases {
-		if got := CheckDomain(context.Background(), c.dns, "example.com", BackendResend).Records[1].Code; got != c.code {
+		if got := CheckDomain(context.Background(), c.dns, "example.com", "resend").Records[1].Code; got != c.code {
 			t.Errorf("%s: code %s, want %s", c.name, got, c.code)
 		}
 	}

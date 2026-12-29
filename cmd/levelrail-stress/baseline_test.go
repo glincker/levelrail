@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -38,7 +40,8 @@ func TestReadDBCountersWithoutMetrics(t *testing.T) {
 
 func TestCaptureCPUProfile(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("seconds=" + r.URL.Query().Get("seconds")))
+		n, _ := strconv.Atoi(r.URL.Query().Get("seconds"))
+		_, _ = fmt.Fprintf(w, "seconds=%d", n)
 	}))
 	defer srv.Close()
 	path := filepath.Join(t.TempDir(), "cpu.pprof")

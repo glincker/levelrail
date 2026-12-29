@@ -11,7 +11,7 @@ import (
 
 type waitForApprovalInput struct {
 	ID             string `json:"id" jsonschema:"the deploy approval's ID"`
-	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"block at most this long, capped by the server limit (default 55)"`
+	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds, capped by the server limit (default 55)"`
 }
 
 type waitForApprovalOutput struct {

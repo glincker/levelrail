@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-func waitDone(t *testing.T, ctx context.Context) {
+func waitDone(ctx context.Context, t *testing.T) {
 	t.Helper()
 	select {
 	case <-ctx.Done():
@@ -22,7 +22,7 @@ func TestRunContext(t *testing.T) {
 		defer cancel()
 		child, stop := context.WithTimeout(ctx, time.Hour)
 		defer stop()
-		waitDone(t, child)
+		waitDone(child, t)
 		if !errors.Is(ctx.Err(), context.DeadlineExceeded) || !errors.Is(child.Err(), context.DeadlineExceeded) {
 			t.Fatalf("err = %v, child = %v, want deadline exceeded", ctx.Err(), child.Err())
 		}
@@ -44,7 +44,7 @@ func TestRunContext(t *testing.T) {
 		defer cancel()
 		ExtendRun(ctx, time.Hour)
 		end()
-		waitDone(t, ctx)
+		waitDone(ctx, t)
 		if !errors.Is(ctx.Err(), context.Canceled) {
 			t.Fatalf("err = %v, want canceled", ctx.Err())
 		}

@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -63,11 +69,16 @@ describe('build-locale-packs', () => {
   })
 
   it('skips namespaces baselined as missing', () => {
-    const manifest = readFileSync(
-      path.join(a, 'lang-de-1.2.3.addon.yaml'),
-      'utf8',
+    const baselineDir = tmp()
+    writeFileSync(
+      path.join(baselineDir, 'de.json'),
+      JSON.stringify({ missing: ['deployDetail:any.key'] }),
     )
-    expect(manifest).not.toContain('path: deployDetail.json')
+    const out = tmp()
+    buildPacks({ ...opts, baselineDir, outDir: out })
+    const manifest = readFileSync(path.join(out, 'lang-de-1.2.3.addon.yaml'))
+    expect(manifest.toString('utf8')).not.toContain('path: deployDetail.json')
+    expect(manifest.toString('utf8')).toContain('path: ')
   })
 
   it('is byte-identical on a second run', () => {

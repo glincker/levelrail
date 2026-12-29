@@ -47,7 +47,7 @@ func TestComposeServiceBackupRoundTrip(t *testing.T) {
 }
 
 // seedComposeMember creates the service a compose app's dump runs belong to.
-func seedComposeMember(t *testing.T, db *DB, app, service string) {
+func seedComposeMember(t *testing.T, db *DB, app, service string) { //nolint:unparam // the helper reads clearer naming its app and service
 	t.Helper()
 	ctx := context.Background()
 	if err := db.SaveApp(ctx, App{ID: app, Name: app}); err != nil {

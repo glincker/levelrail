@@ -427,9 +427,9 @@ func mysqlRequireEmpty(engine string, cmd []string) []string {
 	var client, password, database string
 	switch engine {
 	case store.EngineMySQL:
-		client, password, database = "mysql", "$MYSQL_ROOT_PASSWORD", "$MYSQL_DATABASE"
+		client, password, database = "mysql", "$MYSQL_ROOT_PASSWORD", "$MYSQL_DATABASE" //nolint:gosec // shell variable names, not credentials
 	case store.EngineMariaDB:
-		client, password, database = "mariadb", "$MARIADB_ROOT_PASSWORD", "$MARIADB_DATABASE"
+		client, password, database = "mariadb", "$MARIADB_ROOT_PASSWORD", "$MARIADB_DATABASE" //nolint:gosec // shell variable names, not credentials
 	default:
 		return cmd
 	}

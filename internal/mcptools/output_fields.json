@@ -180,6 +180,10 @@
   "dry_run",
   "results"
  ],
+ "cancel_backup_run": [
+  "id",
+  "status"
+ ],
  "cancel_deploy": [
   "author",
   "blocked_by",
@@ -479,6 +483,12 @@
   "test_status",
   "tested_at"
  ],
+ "create_preview": [
+  "domain",
+  "pr_number",
+  "status",
+  "status_reason"
+ ],
  "create_project_restore_point": [
   "created_at",
   "error",
@@ -506,9 +516,22 @@
   "state_reason",
   "target_id"
  ],
+ "create_volume_backup": [
+  "error",
+  "finished_at",
+  "id",
+  "size_bytes",
+  "started_at",
+  "status"
+ ],
  "create_volume_snapshot": [
   "at",
   "name"
+ ],
+ "delete_domain_wellknown_file": [
+  "domain",
+  "files",
+  "max_bytes"
  ],
  "delete_model": [
   "ok"
@@ -1197,6 +1220,14 @@
   "to_node_id",
   "updated_at"
  ],
+ "get_container_changes": [
+  "app",
+  "containers",
+  "lockdown",
+  "status",
+  "suspicious",
+  "unchecked"
+ ],
  "get_control_plane_dr_status": [
   "backup_running",
   "certs",
@@ -1421,20 +1452,6 @@
   "timeout_seconds",
   "url"
  ],
- "get_deploy_sbom": [
-  "available",
-  "bytes",
-  "deployment_id",
-  "download_url",
-  "format",
-  "generated_at",
-  "licenses",
-  "package_count",
-  "provenance",
-  "top_packages",
-  "types",
-  "unlicensed"
- ],
  "get_deploy_receipt": [
   "app",
   "approval",
@@ -1460,6 +1477,20 @@
   "started_at",
   "status",
   "verdict"
+ ],
+ "get_deploy_sbom": [
+  "available",
+  "bytes",
+  "deployment_id",
+  "download_url",
+  "format",
+  "generated_at",
+  "licenses",
+  "package_count",
+  "provenance",
+  "top_packages",
+  "types",
+  "unlicensed"
  ],
  "get_deploy_timeline": [
   "app",
@@ -1522,6 +1553,11 @@
   "expires_at",
   "uploaded_at",
   "warnings"
+ ],
+ "get_domain_wellknown_files": [
+  "domain",
+  "files",
+  "max_bytes"
  ],
  "get_email_settings": [
   "backend",
@@ -1956,6 +1992,9 @@
   "packages",
   "reason",
   "supported"
+ ],
+ "get_scan_exceptions_vex": [
+  "document"
  ],
  "get_scheduled_task": [
   "after_job",
@@ -3313,6 +3352,11 @@
   "status",
   "url"
  ],
+ "pause_database_backup": [
+  "paused",
+  "schedule",
+  "target_id"
+ ],
  "plan_apply": [
   "changes",
   "hash",
@@ -3642,6 +3686,10 @@
   "stopped",
   "updated_at"
  ],
+ "rehearse_migration": [
+  "id",
+  "status"
+ ],
  "reject_deploy_approval": [
   "action",
   "also_removes",
@@ -3846,7 +3894,16 @@
   "source",
   "status"
  ],
+ "resume_app": [
+  "resumed"
+ ],
  "retry_app_release": [
+  "started"
+ ],
+ "retry_build": [
+  "message"
+ ],
+ "retry_database_provision": [
   "started"
  ],
  "reverse_dns_check": [
@@ -4283,6 +4340,16 @@
   "override",
   "service"
  ],
+ "set_database_backup_schedule": [
+  "paused",
+  "schedule",
+  "target_id"
+ ],
+ "set_domain_wellknown_file": [
+  "domain",
+  "files",
+  "max_bytes"
+ ],
  "set_load_balancer_upstream_state": [
   "active_connections",
   "admin_state",
@@ -4626,6 +4693,10 @@
   "unchained",
   "unverified"
  ],
+ "verify_backup": [
+  "id",
+  "status"
+ ],
  "verify_control_plane_backup": [
   "checks",
   "name",
@@ -4638,6 +4709,11 @@
   "deploy_id",
   "diagnosis",
   "failure",
+  "poll_again",
+  "status"
+ ],
+ "wait_for_deploy_approval": [
+  "approval",
   "poll_again",
   "status"
  ],
