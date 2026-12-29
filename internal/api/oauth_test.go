@@ -98,11 +98,12 @@ func enableOAuthProviderForTest(t *testing.T, rt *Router) {
 	}
 }
 
-// startOAuthFlow posts to a /link/start route and extracts the state
+// startOAuthFlow posts to the link start route and extracts the state
 // parameter from the authorize URL, the value a real
 // provider would echo back on its own callback.
-func startOAuthFlow(t *testing.T, rt *Router, path string, cookie *http.Cookie) string {
+func startOAuthFlow(t *testing.T, rt *Router, cookie *http.Cookie) string {
 	t.Helper()
+	path := linkStartPath
 	req := httptest.NewRequest(http.MethodPost, path, nil)
 	if cookie != nil {
 		req.AddCookie(cookie)
@@ -243,7 +244,7 @@ func TestHandleOAuthCallback_LinkPurpose_AttachesIdentityToAuthenticatedUser(t *
 	user := storeUserForTest(t, db, "existing-user@example.com")
 	cookie := providerSessionForTest(t, rt, user.ID)
 
-	state := startOAuthFlow(t, rt, "/api/v1/auth/oauth/google/link/start", cookie)
+	state := startOAuthFlow(t, rt, cookie)
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, linkCallbackRequest(state, cookie))
 
@@ -283,7 +284,7 @@ func TestHandleOAuthCallback_LinkPurpose_AlreadyLinkedToAnotherUser_Rejected(t *
 	other := storeUserForTest(t, db, "other@example.com")
 	cookie := providerSessionForTest(t, rt, other.ID)
 
-	state := startOAuthFlow(t, rt, "/api/v1/auth/oauth/google/link/start", cookie)
+	state := startOAuthFlow(t, rt, cookie)
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, linkCallbackRequest(state, cookie))
 	if got := rec.Header().Get("Location"); got != "/settings/account?link_error=already_linked" {

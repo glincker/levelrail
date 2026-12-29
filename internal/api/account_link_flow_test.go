@@ -119,7 +119,7 @@ func TestLinkCallback_BoundToTheStartingSession(t *testing.T) {
 	own, second := h.userSession(), h.userSession()
 	start := func() string {
 		grantLinkStepUp(t, h, own)
-		return startOAuthFlow(t, h.rt, linkStartPath, own)
+		return startOAuthFlow(t, h.rt, own)
 	}
 	run := func(state string, session *http.Cookie) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
@@ -212,7 +212,7 @@ func TestLinkCallback_RechecksTheSessionBeforeSaving(t *testing.T) {
 			}
 			grantLinkStepUp(t, h, own)
 			rec := httptest.NewRecorder()
-			h.rt.Handler().ServeHTTP(rec, linkCallbackRequest(startOAuthFlow(t, h.rt, linkStartPath, own), own))
+			h.rt.Handler().ServeHTTP(rec, linkCallbackRequest(startOAuthFlow(t, h.rt, own), own))
 			if got := rec.Header().Get("Location"); got != "/settings/account?link_error=account_blocked" {
 				t.Fatalf("location = %q, want account_blocked", got)
 			}

@@ -269,6 +269,7 @@ func (db *DB) PruneComposeServiceBackupRuns(ctx context.Context, app, service st
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	//nolint:gosec // only fixed placeholders are concatenated, values are bound
 	rows, err := tx.QueryContext(ctx, `
 		SELECT id, target_id, object_key FROM compose_service_backup_runs
 		WHERE app = ?1 AND service = ?2 AND status = ?3 AND instance_id = `+composeInstanceSQL("?1", "?2")+`
