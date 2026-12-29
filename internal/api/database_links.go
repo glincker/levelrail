@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"sort"
 
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -174,7 +175,7 @@ func (rt *Router) replaceDatabaseLink(w http.ResponseWriter, r *http.Request, re
 		writeError(w, http.StatusConflict, "the app's link changed since it was read, so it was not replaced")
 		return
 	}
-	if rt.refuseModelOwned(w, r, req.App, req.EnvVar) {
+	if rt.refuseModelOwned(w, r, req.App, req.EnvVar) || rt.refuseBindMountRun(w, r, svc.BindMounts, envrules.RunsCode(req.EnvVar)) {
 		return
 	}
 	release, ok := rt.holdLinkedBranch(w, r, to)

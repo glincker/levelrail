@@ -68,6 +68,8 @@ type MultiRequest struct {
 	// Webhook, preview and other unattended paths leave it false, so a spec
 	// carrying a hostPath volume is refused before anything is written.
 	AllowBindMounts bool
+	// LiveRoot marks a root caller running this deploy now (see Request.LiveRoot).
+	LiveRoot bool
 	// CheckServices, when set, sees every service name about to be deployed (after Procfile
 	// detection and compose expansion) before anything is written; an error aborts the spec.
 	CheckServices func(ctx context.Context, names []string) error
@@ -299,6 +301,8 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 			PreviewParent:  req.PreviewParent,
 			CheckBaseImage: req.CheckBaseImage,
 			ProjectID:      projectID,
+			LiveRoot:       req.LiveRoot,
+			specApproved:   req.AllowBindMounts,
 		}, req.TrackService, svcProgress, link)
 		if deployErr != nil {
 			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Err: deployErr})

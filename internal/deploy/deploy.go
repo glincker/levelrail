@@ -217,6 +217,11 @@ type Request struct {
 	// returns its scope. Nil refuses every proxy rule.
 	ProxyAuthorizer ProxyAuthorizer
 
+	// LiveRoot marks a deploy a signed-in root caller is running now, never a stored approval.
+	LiveRoot bool
+
+	// specApproved marks a Service whose host mounts, and so whose own env, a root caller approved.
+	specApproved bool
 	// baseline is the stored row at deploy start, the base for merging this deploy's env edits at save time.
 	baseline *store.DesiredService
 	// nextDeploymentID is set by the Next.js build path and reaches the
@@ -279,6 +284,7 @@ type Pipeline struct {
 	names        NameAdmitter          // nil skips name admission before file secrets (tests, demo)
 	helpers      HelperImageAdmitter   // nil skips the init and sidecar image gates (tests, demo)
 	policies     PolicyAdmitter        // nil skips the deploy policy gate (tests, demo)
+	mounts       MountAdmitter         // nil skips the gained host mount check (tests, demo)
 	attempts     AttemptRecorder       // nil skips recording digests on attempts
 
 	buildSecretValues BuildSecretValues // nil: build.secrets is rejected at deploy

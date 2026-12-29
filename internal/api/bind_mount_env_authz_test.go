@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -40,6 +41,55 @@ func TestBindMountApp_SharedRunKeysNeedRoot(t *testing.T) {
 				t.Fatalf("status = %d, want 403, body = %s", rec.Code, rec.Body.String())
 			}
 		})
+	}
+}
+
+// A database link names its variable, so it is an env write like any other.
+func TestBindMountApp_DatabaseLinkRunKeysNeedRoot(t *testing.T) {
+	writer := []string{AbilityRead, AbilityWrite, AbilityWriteSensitive, AbilityDeploy}
+	for name, tc := range map[string]struct{ method, path, body string }{
+		"connection":   {http.MethodPost, "/api/v1/apps/web/connections", `{"database":"orders","env_var":"%s"}`},
+		"attachment":   {http.MethodPut, "/api/v1/apps/web/database", `{"database_name":"orders","env_var":"%s"}`},
+		"connect app":  {http.MethodPost, "/api/v1/databases/orders/links", `{"app":"web","env_var":"%s"}`},
+		"replace link": {http.MethodPost, "/api/v1/databases/orders/links", `{"app":"web","env_var":"%s","field":"url","replaces":"old"}`},
+	} {
+		for _, c := range []struct {
+			key       string
+			abilities []string
+			refused   bool
+		}{{"NODE_OPTIONS", writer, true}, {"ORDERS_URL", writer, false}, {"NODE_OPTIONS", []string{AbilityRoot}, false}} {
+			t.Run(name+" "+c.key+" "+c.abilities[0], func(t *testing.T) {
+				rt, db := newTestRouter(t)
+				ctx := context.Background()
+				token := bindMountApp(t, db, c.abilities)
+				for _, d := range []string{"orders", "old"} {
+					if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: d, Engine: "postgres", Version: "16"}); err != nil {
+						t.Fatalf("seed database: %v", err)
+					}
+				}
+				if strings.Contains(tc.body, "replaces") {
+					if err := db.SetServiceDatabaseEnvVar(ctx, "web", c.key, &store.DatabaseEnvRef{Database: "old", Field: "url"}); err != nil {
+						t.Fatalf("seed link: %v", err)
+					}
+				}
+				before, err := db.GetDesiredService(ctx, "web")
+				if err != nil {
+					t.Fatalf("load web: %v", err)
+				}
+
+				rec := serve(rt, bearerRequest(tc.method, tc.path, fmt.Sprintf(tc.body, c.key), token))
+				if c.refused != (rec.Code == http.StatusForbidden) || (!c.refused && rec.Code != http.StatusOK) {
+					t.Fatalf("status = %d, want refused %v, body = %s", rec.Code, c.refused, rec.Body.String())
+				}
+				after, err := db.GetDesiredService(ctx, "web")
+				if err != nil {
+					t.Fatalf("reload web: %v", err)
+				}
+				if c.refused && (after.DatabaseAttachment != nil || after.DatabaseEnv[c.key] != before.DatabaseEnv[c.key]) {
+					t.Fatalf("a refused link was saved: %+v, %+v", after.DatabaseEnv, after.DatabaseAttachment)
+				}
+			})
+		}
 	}
 }
 

@@ -309,6 +309,9 @@ func (rt *Router) AdmitNewServiceName(ctx context.Context, name string) error {
 	if admittedInRequest(ctx, name) {
 		return rt.checkNewServiceName(ctx, name)
 	}
+	if held, _ := ctx.Value(heldNameKey{}).(string); held == name {
+		return rt.admitNewServiceName(ctx, name)
+	}
 	// Not reentrant: the API path releases its locks before DeploySpec, so this cannot self-deadlock.
 	unlock := lockAppName(name)
 	defer unlock()
@@ -316,6 +319,9 @@ func (rt *Router) AdmitNewServiceName(ctx context.Context, name string) error {
 }
 
 type admittedNamesKey struct{}
+
+// heldNameKey carries the one name whose lock HoldMountedApp already holds.
+type heldNameKey struct{}
 
 // withAdmittedNames marks ctx with names the API already admitted and wiped under the name lock.
 func withAdmittedNames(ctx context.Context, names []string) context.Context {

@@ -543,6 +543,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		builder.SetNameAdmitter(rt)
 		builder.SetHelperImageAdmitter(rt)
 		builder.SetPolicyAdmitter(rt)
+		builder.SetMountAdmitter(rt)
 	}
 	wireBindMountSettings(rt)
 	if secretsManager != nil {

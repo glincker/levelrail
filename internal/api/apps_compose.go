@@ -17,6 +17,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/quota"
@@ -460,6 +461,18 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if !cok {
 		return composeDeployResponse{}, false
 	}
+	mountCheck, err := rt.composeMountCheck(r, name, body)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return composeDeployResponse{}, false
+	}
+	// Asked here so a refusal writes nothing; the save asks again under the lock.
+	for _, svc := range services {
+		if err := mountCheck(r.Context(), svc); err != nil {
+			rt.writeGainedMounts(w, err, svc.Name)
+			return composeDeployResponse{}, false
+		}
+	}
 	if err := pending.flush(r.Context()); err != nil {
 		rt.logger.Error("api: deploy compose: save generated secrets failed", slog.String("error", err.Error()), slog.String("name", name))
 		rt.partialFailure(w, "the app was not deployed because its generated passwords could not be stored securely. Check the control plane master key and secret storage, then try again.")
@@ -530,12 +543,22 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		if opts.suspended {
 			save = rt.appCompose.SaveSuspendedDesiredService
 		}
-		if err := rt.saveComposeService(r.Context(), save, opts.suspended, svc, previousServices); err != nil {
+		releaseMounts := func() {}
+		if len(svc.BindMounts) > 0 {
+			// Held until the project is set, so shared env writes see the mounts.
+			releaseMounts = lockRunKeys()
+			defer releaseMounts()
+		}
+		if err := rt.saveComposeService(r.Context(), save, opts.suspended, svc, previousServices, mountCheck); err != nil {
 			if !composeHadService(previousServices, svc.Name) {
 				rt.releaseImageRepoClaim(r.Context(), svc.Name)
 			}
 			if errors.Is(err, store.ErrServiceExists) {
 				writeError(w, http.StatusConflict, "an app named "+svc.Name+" already exists; rename the service in the compose file")
+				return composeDeployResponse{}, false
+			}
+			if errors.Is(err, deploy.ErrGainedMounts) {
+				rt.writeGainedMounts(w, err, svc.Name)
 				return composeDeployResponse{}, false
 			}
 			rt.internalError(w, "api: deploy compose: save service failed", err, slog.String("service", svc.Name))
@@ -550,6 +573,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 				return composeDeployResponse{}, false
 			}
 		}
+		releaseMounts()
 		if nodeID, pinned := nodePins[svc.Name]; pinned {
 			if err := rt.apps.UpdateServiceNode(r.Context(), svc.Name, nodeID); err != nil {
 				rt.internalError(w, "api: deploy compose: assign node failed", err, slog.String("service", svc.Name), slog.String("node_id", nodeID))

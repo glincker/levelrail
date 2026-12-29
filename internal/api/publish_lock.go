@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -184,6 +185,12 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	defer finishSnapshot(r.Context(), deployID)
+	// Every env write of the app holds this lock from its check to its save.
+	defer lockAppName(svc.Name)()
+	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, held)
+	if !ok {
+		return
+	}
 	// Ports were admitted at hold time; another app may have taken one since.
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, appID, []store.DesiredService{*svc}, []store.DesiredService{*held})
 	if !portsOK {
@@ -192,7 +199,19 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 	mine := *held
 	mine.Rev = svc.Rev
 	mine.ProcessAttemptID = deployID
-	_, err = store.SaveRebased(r.Context(), mine, rt.getUnmoved(svc.Image), rt.apps.SaveDesiredService, func(fresh store.DesiredService) store.DesiredService {
+	save := rt.apps.SaveDesiredService
+	if len(mine.BindMounts) > 0 && !rt.callerHasAbility(r, AbilityRoot) {
+		// The held row does not say which env root approved, so none counts.
+		save = func(ctx context.Context, next store.DesiredService) error {
+			release, err := rt.AdmitGainedMounts(ctx, next, store.DesiredService{})
+			if err != nil {
+				return err
+			}
+			defer release()
+			return rt.apps.SaveDesiredService(ctx, next)
+		}
+	}
+	_, err = store.SaveRebased(r.Context(), mine, rt.getUnmoved(svc.Image), save, func(fresh store.DesiredService) store.DesiredService {
 		return store.RebaseEnvColumns(*svc, mine, fresh)
 	})
 	portsRelease()
@@ -200,10 +219,15 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, msg)
 		return
 	}
+	if errors.Is(err, deploy.ErrGainedMounts) {
+		rt.writeGainedMounts(w, err, svc.Name)
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: publish held build failed", err, slog.String("deploy_id", deployID))
 		return
 	}
+	contractDone()
 	rt.nudgeReconciler()
 	if err := rt.publishLocks.MarkHeldBuildPublished(r.Context(), deployID, rt.eventActor(r), time.Now()); err != nil {
 		rt.logger.Warn("api: retire published held build failed", slog.String("error", err.Error()), slog.String("deploy_id", deployID))

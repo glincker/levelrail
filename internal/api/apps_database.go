@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -80,7 +81,7 @@ func (rt *Router) handleSetAppDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 
 	defer lockAppName(name)()
-	if rt.refuseModelOwned(w, r, name, envVar) {
+	if rt.refuseModelOwned(w, r, name, envVar) || (envrules.RunsCode(envVar) && rt.refuseBindMountApps(w, r, name)) {
 		return
 	}
 	release, ok := rt.holdLinkedBranch(w, r, req.DatabaseName)

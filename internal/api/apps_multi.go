@@ -298,6 +298,7 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		ProjectID:         scopeProject,
 		AuthorizeProject:  rt.authorizeProjectAssignment,
 		AllowBindMounts:   rt.callerHasAbility(r, AbilityRoot),
+		LiveRoot:          rt.callerHasAbility(r, AbilityRoot),
 		TrackService:      rt.trackSpecService,
 	}, progress)
 	if err != nil {
