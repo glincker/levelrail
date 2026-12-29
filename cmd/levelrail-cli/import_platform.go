@@ -32,7 +32,7 @@ var importDefaultURLs = map[string]string{
 
 type importPlatformFlags struct {
 	url, token, only, collision, apiURL, profile, dbVersion, team string
-	cloudAccount, file                                            string
+	cloudAccount, file, backupTarget                              string
 	tokenStdin, dryRun, jsonOut                                   bool
 	insecure, allowPrivate, allowLoopback                         bool
 }
@@ -48,14 +48,14 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 	platform := args[0]
 	_, isFile := platformimport.NewFileSource(platformimport.Platform(platform), nil)
 	if !isFile && !slices.Contains(importLivePlatforms, platform) {
-		_, _ = fmt.Fprintf(stderr, "%s: unknown platform %q, want %s (for a fly.toml or netlify.toml use: %s import fly|netlify FILE)\n", prog, platform, strings.Join(append(slices.Clone(importLivePlatforms), importFilePlatforms...), ", "), prog)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown platform %q, want %s (for a fly.toml or netlify.toml use: %s import fly|netlify FILE)", platform, strings.Join(append(slices.Clone(importLivePlatforms), importFilePlatforms...), ", "), prog))
 	}
 	var f importPlatformFlags
 	fs := flag.NewFlagSet(prog+" import platform", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, importPlatformUsage(prog)) }
 	fs.StringVar(&f.url, "url", "", "source platform base URL")
+	fs.StringVar(&f.backupTarget, "backup-target", "", "existing backup target id: schedules of the databases this run creates go there, paused")
 	fs.StringVar(&f.token, "token", "", "source platform token (prefer "+envImportSourceToken+" or --token-stdin)")
 	fs.BoolVar(&f.tokenStdin, "token-stdin", false, "read the source token from the first line of stdin")
 	fs.BoolVar(&f.dryRun, "dry-run", false, "report what would be created without creating anything")
@@ -77,14 +77,12 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 		return exitUsage
 	}
 	if f.cloudAccount != "" && (platform != "digitalocean" || f.url != "" || f.token != "" || f.tokenStdin || em.active()) {
-		_, _ = fmt.Fprintf(stderr, "%s: --cloud-account is digitalocean only and replaces --url, --token and --emit\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--cloud-account is digitalocean only and replaces --url, --token and --emit")
 	}
 	var snapshot []byte
 	if isFile {
 		if f.file == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: --file is required for %s\n", prog, platform)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("--file is required for %s", platform))
 		}
 		data, err := readBoundedFile(f.file, int64(envInt(lookupEnv, envStackFileMaxBytes, defaultComposeBytes)))
 		if err != nil {
@@ -96,8 +94,7 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 		f.url = importDefaultURLs[platform]
 	}
 	if f.url == "" && f.cloudAccount == "" && !isFile {
-		_, _ = fmt.Fprintf(stderr, "%s: --url is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--url is required")
 	}
 	token := ""
 	if f.cloudAccount == "" && !isFile {
@@ -111,17 +108,15 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 		return runImportPlatformEmit(prog, platform, f, em, token, snapshot, stdout, stderr)
 	}
 	req := apiclient.PlatformImportRequest{Platform: platform, URL: f.url, Token: token, InsecureTLS: f.insecure,
-		AllowPrivate: f.allowPrivate, AllowLoopback: f.allowLoopback, Collision: f.collision, CloudAccountID: f.cloudAccount, Snapshot: string(snapshot)}
+		AllowPrivate: f.allowPrivate, AllowLoopback: f.allowLoopback, Collision: f.collision, CloudAccountID: f.cloudAccount, Snapshot: string(snapshot), BackupScheduleTargetID: f.backupTarget}
 	dbv, err := platformimport.ParseDBVersions(f.dbVersion)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: --db-version: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("--db-version: %v", err))
 	}
 	req.DBVersions = dbv
 	if f.team != "" {
 		if req.TeamID, err = importTeam(platform, f.team); err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: --team: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("--team: %v", err))
 		}
 	}
 	for _, o := range strings.Split(f.only, ",") {
@@ -257,8 +252,22 @@ func printPlatformImportReport(w io.Writer, rep apiclient.PlatformImportReport, 
 		}
 		printImportCutover(w, it.Cutover)
 	}
+	printImportSchedules(w, rep.Backups)
 	for _, n := range rep.Notes {
 		_, _ = fmt.Fprintf(w, "\nNote: %s\n", n)
+	}
+}
+
+func printImportSchedules(w io.Writer, b *apiclient.PlatformImportBackups) {
+	if b == nil || len(b.Schedules) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(w, "\nBackup schedules:")
+	for _, s := range b.Schedules {
+		_, _ = fmt.Fprintf(w, "  %s %q to %q: %s, paused: %t\n", s.Database, s.Cron, s.Target, s.State, s.Paused)
+		if s.Detail != "" {
+			_, _ = fmt.Fprintf(w, "    - %s\n", s.Detail)
+		}
 	}
 }
 
@@ -309,6 +318,8 @@ Flags:
   --only string         comma-separated source ids or names to import
   --collision string    suffix (default) or skip when a name is taken
   --db-version string   engine version for databases the source reports none for (postgres=16,redis=7.4)
+  --backup-target ID    existing backup target that takes the schedules of the databases this
+                        run creates, created paused; no targets or channels are added
   --cloud-account ID    digitalocean only: read through a connected cloud account, no token
   --team string         Vercel team id or slug, or Fly organization slug (default personal)
   --insecure-tls        skip TLS verification of the source

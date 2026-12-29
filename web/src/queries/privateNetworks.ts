@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface PrivateNetworkMemberNames {
   app: string
@@ -84,12 +85,14 @@ async function send<T>(
   url: string,
   method: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -103,14 +106,16 @@ async function send<T>(
 export function privateNetworkListOptions() {
   return queryOptions({
     queryKey: privateNetworkKeys.list,
-    queryFn: () => send<PrivateNetworkList>(BASE, 'GET'),
+    queryFn: ({ signal }) =>
+      send<PrivateNetworkList>(BASE, 'GET', undefined, signal),
   })
 }
 
 export function privateNetworkMapOptions() {
   return queryOptions({
     queryKey: privateNetworkKeys.map,
-    queryFn: () => send<PrivateNetworkMap>(`${BASE}/map`, 'GET'),
+    queryFn: ({ signal }) =>
+      send<PrivateNetworkMap>(`${BASE}/map`, 'GET', undefined, signal),
     refetchInterval: pollMs('active'),
   })
 }

@@ -31,7 +31,9 @@
     "recovering": "Erholt sich",
     "degraded": "Eingeschränkt",
     "paused": "Pausiert",
-    "unknown": "Keine Daten"
+    "unknown": "Keine Daten",
+    "app_stopped": "App gestoppt",
+    "app_asleep": "App schläft"
   },
   "notAvailable": "k. A.",
   "never": "nie",
@@ -62,6 +64,8 @@
     "timeout": "Zeitlimit (ms)",
     "statusLink": "Vorfälle der Statusseite öffnen",
     "statusLinkHint": "Öffnet einen Vorfall an der verknüpften Statuskomponente, solange dieser Monitor ausgefallen ist, und löst ihn nach der Erholung auf. Standardmäßig aus.",
+    "sdkCheckIns": "Sentry-SDK-Check-ins annehmen",
+    "sdkCheckInsHint": "Mit dem DSN-Schlüssel der App gesendete Cron-Check-ins aktualisieren diesen Monitor. Ist die Option aus, werden Check-ins ignoriert.",
     "save": "Erstellen",
     "saving": "Wird erstellt...",
     "created": "Monitor {{name}} erstellt",
@@ -254,5 +258,14 @@
       "credentials": "URL enthält Anmeldedaten",
       "duplicate": "Name bereits vergeben"
     }
+  },
+  "protectedFix": {
+    "body": "Diese Seite verlangt ein Passwort. Die Prüfung erhält deshalb 401 und wertet das als ausgefallen.",
+    "user": "Benutzername",
+    "password": "Passwort",
+    "save": "In Prüfung speichern",
+    "addPassword": "Passwort zur Prüfung hinzufügen",
+    "accept401": "401 als erreichbar werten",
+    "accept401Note": "401 als erreichbar zu werten belegt nur, dass der Server antwortet, nicht dass die App funktioniert."
   }
 }

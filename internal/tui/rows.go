@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -60,7 +61,26 @@ func (m Model) appTable() ([]string, []Row) {
 			plain(a.Image), plain(orDash(a.Node)), plain(domainSummary(a.Domains)),
 		}})
 	}
+	sortByTone(rows)
 	return cols, rows
+}
+
+// sortByTone lifts failing rows, then warnings, keeping the given order within each.
+func sortByTone(rows []Row) {
+	slices.SortStableFunc(rows, func(a, b Row) int { return urgency(b) - urgency(a) })
+}
+
+func urgency(r Row) int {
+	u := 0
+	for _, c := range r.Cells {
+		switch c.Tone {
+		case ToneDanger:
+			return 2
+		case ToneWarning:
+			u = 1
+		}
+	}
+	return u
 }
 
 func replicas(n int) string {
@@ -139,6 +159,7 @@ func (m Model) nodeTable() ([]string, []Row) {
 			sched, plain(age(now, n.LastSeen)), plain(local),
 		}})
 	}
+	sortByTone(rows)
 	return cols, rows
 }
 
@@ -161,7 +182,7 @@ func (m Model) alertTable() ([]string, []Row) {
 		if _, ok := m.findApp(a.Subject); ok {
 			ref = a.Subject
 		}
-		rows = append(rows, Row{Key: strconv.Itoa(i) + ":" + a.Kind + ":" + a.Subject, Ref: ref, Cells: []Cell{
+		rows = append(rows, Row{Key: strconv.Itoa(i) + ":" + a.key(), ID: a.key(), Ref: ref, Cells: []Cell{
 			toned(a.Severity, severityTone(a.Severity)), plain(orDash(a.Subject)), plain(a.Title), plain(a.Detail),
 		}})
 	}
@@ -177,7 +198,7 @@ func (m Model) backupTable(name string) ([]string, []Row) {
 		if name != "" && b.Resource != name {
 			continue
 		}
-		rows = append(rows, Row{Key: strconv.Itoa(i) + ":" + b.Resource, Cells: []Cell{
+		rows = append(rows, Row{Key: strconv.Itoa(i) + ":" + b.Resource, ID: backupKey(b), Cells: []Cell{
 			plain(b.Resource), plain(orDash(b.Kind)), toned(b.Status, deployTone(b.Status)),
 			plain(humanBytes(b.SizeBytes)), plain(age(now, b.StartedAt)),
 		}})

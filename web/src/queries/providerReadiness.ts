@@ -4,14 +4,19 @@ import {
   parseCapabilities,
   type Capability,
 } from '../components/nodeProviders/capabilityParse'
+import { readSignal } from '../lib/apiRequest'
 
 export const providerReadinessKey = (provider: string) =>
   ['node-providers', provider, 'readiness'] as const
 
 // 404 (older server) and 409 (plugin declares nothing) mean not checked: an empty matrix, never an error.
-async function fetchReadiness(provider: string): Promise<Capability[]> {
+async function fetchReadiness(
+  provider: string,
+  signal?: AbortSignal,
+): Promise<Capability[]> {
   const res = await fetch(
     `/api/v1/node-providers/${encodeURIComponent(provider)}/readiness`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 404 || res.status === 409) return []
   if (!res.ok)
@@ -22,7 +27,7 @@ async function fetchReadiness(provider: string): Promise<Capability[]> {
 export function useProviderReadiness(provider: string, enabled = true) {
   return useQuery({
     queryKey: providerReadinessKey(provider),
-    queryFn: () => fetchReadiness(provider),
+    queryFn: ({ signal }) => fetchReadiness(provider, signal),
     enabled: enabled && provider !== '',
   })
 }

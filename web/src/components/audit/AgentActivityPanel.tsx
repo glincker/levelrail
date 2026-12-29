@@ -4,6 +4,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { BotGlassIcon } from '@thesvg/ui-react'
 import { LoadError } from '../LoadError'
+import { AgentReportCard } from './AgentReportCard'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { EmptyState } from '../ui/empty-state'
@@ -124,6 +125,7 @@ export default function AgentActivityPanel({
   }
   return (
     <div className="space-y-3">
+      <AgentReportCard />
       <ul
         className="divide-y divide-border"
         aria-label={t('agentActivity.label')}

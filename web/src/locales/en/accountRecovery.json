@@ -70,7 +70,12 @@
   "locked": {
     "title": "If you are locked out",
     "body": "Run these on the server itself, as the server owner.",
-    "show": "Show host commands ({{n}})"
+    "show": "Show host commands ({{n}})",
+    "temporary": "A reset gives a temporary password, and the next sign-in asks for a new one.",
+    "twoFactorOn": "Two-factor authentication is on for your account, so sign-in also asks for a code after a reset. If you lose your authenticator and recovery codes, use the command that includes --reset-2fa.",
+    "twoFactorOff": "Two-factor authentication is off for your account, so a reset asks for no code.",
+    "oneCommand": "This command gets you back in:",
+    "lostCommand": "Also lost your authenticator and recovery codes? This one removes two-factor too:"
   },
   "banner": {
     "at_risk": "You could get locked out: one recovery step is missing.",

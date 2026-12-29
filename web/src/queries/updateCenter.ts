@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const UPDATE_CLASSES = [
   'platform',
@@ -54,22 +54,20 @@ export interface UpdateCenter {
   unknown_total: number
 }
 
-export async function fetchUpdateCenter(): Promise<UpdateCenter> {
-  const res = await fetch('/api/v1/update-center')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch update center failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as UpdateCenter
+export async function fetchUpdateCenter(
+  signal?: AbortSignal,
+): Promise<UpdateCenter> {
+  return apiRequest<UpdateCenter>('/api/v1/update-center', {
+    fallbackMessage: 'fetch update center failed',
+    signal,
+  })
 }
 
 export const updateCenterKey = ['update-center'] as const
 
 export const updateCenterQueryOptions = queryOptions({
   queryKey: updateCenterKey,
-  queryFn: fetchUpdateCenter,
+  queryFn: ({ signal }) => fetchUpdateCenter(signal),
 })
 
 export function useUpdateCenter() {

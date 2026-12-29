@@ -53,8 +53,10 @@ export interface CreateStorageDestinationRequest {
   bucket: string
   account_id?: string
   path_style?: boolean
-  access_key_id: string
-  secret_access_key: string
+  access_key_id?: string
+  secret_access_key?: string
+  /** Saved connection whose key the server uses instead of typed ones. */
+  use_connection?: string
   verify: boolean
   quota_bytes?: number
 }

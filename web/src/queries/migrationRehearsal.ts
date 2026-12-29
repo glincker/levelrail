@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
+import type { BackupDrill } from '../types/backupProtection'
 import type { SchemaDiff } from './databaseBranches'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const POLL_MS = 3000
 
@@ -24,6 +26,9 @@ export interface MigrationRehearsal {
   details_hidden?: boolean
   created_at: string
   finished_at?: string
+  backup_id?: string
+  backup_started_at?: string
+  health?: string
 }
 
 export interface MigrationRehearsals {
@@ -37,6 +42,8 @@ export interface RehearsalInput {
   database?: string
   command?: string
   skip_env?: string[]
+  source?: 'backup'
+  boot?: boolean
 }
 
 const rehearsalsKey = (appName: string) =>
@@ -59,9 +66,9 @@ async function readJson<T>(res: Response, what: string): Promise<T> {
 export function useMigrationRehearsals(appName: string) {
   return useQuery({
     queryKey: rehearsalsKey(appName),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJson<MigrationRehearsals>(
-        await fetch(rehearsalsPath(appName)),
+        await fetch(rehearsalsPath(appName), { signal: readSignal(signal) }),
         'list migration rehearsals',
       ),
     retry: false,
@@ -84,5 +91,47 @@ export function useStartRehearsal(appName: string) {
         'start migration rehearsal',
       ),
     invalidate: [rehearsalsKey(appName)],
+  })
+}
+
+export interface BackupRehearsal {
+  database: string
+  backup_id: string
+  backup_started_at: string
+  drill_id: string
+}
+
+/** Restores the newest backup with no network. Nothing is run against it. */
+export function useStartBackupRehearsal(appName: string) {
+  return useApiMutation({
+    fn: async (database: string) =>
+      readJson<BackupRehearsal>(
+        await fetch(rehearsalsPath(appName), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: 'backup', database }),
+        }),
+        'start backup rehearsal',
+      ),
+    invalidate: [],
+  })
+}
+
+/** The result of a backup rehearsal is its restore drill. */
+export function useRehearsalDrill(drillId: string | undefined) {
+  return useQuery({
+    queryKey: ['backup-rehearsal-drill', drillId],
+    enabled: !!drillId,
+    queryFn: async () =>
+      readJson<BackupDrill>(
+        await fetch(
+          `/api/v1/backups/drills/${encodeURIComponent(drillId ?? '')}`,
+        ),
+        'read backup rehearsal',
+      ),
+    refetchInterval: (query) =>
+      !query.state.data || query.state.data.status === 'running'
+        ? POLL_MS
+        : false,
   })
 }

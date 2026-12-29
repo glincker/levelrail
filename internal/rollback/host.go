@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
@@ -16,8 +17,19 @@ import (
 
 const maxBackupOptions = 10
 
-// ListBackups returns the newest local control plane backups with their
-// schema versions (-1 when a file cannot be inspected).
+// backupSchemas remembers each backup's schema version by path, checksum, size
+// and modification time, so a rollback plan reads an unchanged backup only once.
+var backupSchemas sync.Map
+
+type backupKey struct {
+	path, sum string
+	size      int64
+	modTime   int64
+}
+
+// ListBackups returns the newest local control plane backups with their schema
+// versions (-1 when a file cannot be read or failed its last verification). It
+// does not check integrity: that happens before a backup is restored.
 func ListBackups(ctx context.Context, dataDir string) ([]BackupOption, error) {
 	infos, err := cpbackup.NewManager(nil, dataDir).List()
 	if err != nil {
@@ -28,13 +40,61 @@ func ListBackups(ctx context.Context, dataDir string) ([]BackupOption, error) {
 	}
 	out := make([]BackupOption, 0, len(infos))
 	for _, in := range infos {
-		v, err := store.InspectSnapshot(ctx, filepath.Join(dataDir, cpbackup.DirName, in.Name))
-		if err != nil {
-			v = -1
+		v := -1
+		if in.VerifiedOK == nil || *in.VerifiedOK {
+			v = cachedSchemaVersion(ctx, filepath.Join(dataDir, cpbackup.DirName, in.Name), in.SHA256)
 		}
 		out = append(out, BackupOption{Name: in.Name, CreatedAt: in.CreatedAt, SchemaVersion: v})
 	}
 	return out, nil
+}
+
+func cachedSchemaVersion(ctx context.Context, path, sum string) int {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return -1
+	}
+	key := backupKey{path: path, sum: sum, size: fi.Size(), modTime: fi.ModTime().UnixNano()}
+	if v, ok := backupSchemas.Load(key); ok {
+		if n, ok := v.(int); ok {
+			return n
+		}
+	}
+	n, err := readSchemaVersion(ctx, path)
+	if err != nil {
+		return -1
+	}
+	backupSchemas.Store(key, n)
+	return n
+}
+
+func readSchemaVersion(ctx context.Context, path string) (int, error) {
+	sdb, err := sql.Open("sqlite", "file:"+path+"?mode=ro")
+	if err != nil {
+		return 0, fmt.Errorf("open %s: %w", path, err)
+	}
+	defer func() { _ = sdb.Close() }()
+	var v int
+	if err := sdb.QueryRowContext(ctx, `SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&v); err != nil {
+		return 0, fmt.Errorf("read schema version of %s: %w", path, err)
+	}
+	return v, nil
+}
+
+func checkIntegrity(ctx context.Context, path string) error {
+	sdb, err := sql.Open("sqlite", "file:"+path+"?mode=ro")
+	if err != nil {
+		return fmt.Errorf("open %s: %w", path, err)
+	}
+	defer func() { _ = sdb.Close() }()
+	var result string
+	if err := sdb.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&result); err != nil {
+		return fmt.Errorf("integrity check %s: %w", path, err)
+	}
+	if result != "ok" {
+		return fmt.Errorf("integrity check %s failed: %s", path, result)
+	}
+	return nil
 }
 
 // DBSchemaVersion reads the schema version of the database file read-only.
@@ -53,11 +113,15 @@ var dbSideFiles = []string{"-wal", "-shm"}
 // ErrPrepareBackup means the copy of a backup could not be made ready. The live database was not touched.
 var ErrPrepareBackup = errors.New("prepare backup")
 
-// SwapInBackup prepares a copy of backupPath, moves the live database (and its
+// SwapInBackup checks the integrity of backupPath, prepares a copy of it, moves the live database (and its
 // WAL files) aside under a timestamped name and renames the copy into place.
 // It returns the aside path for UndoSwap.
 func SwapInBackup(dbPath, backupPath string, now time.Time) (string, error) {
 	return swapIn(dbPath, now, func(staged string) error {
+		// The plan skips this check, so it must run before a backup replaces the database.
+		if err := checkIntegrity(context.Background(), backupPath); err != nil {
+			return err
+		}
 		return store.StageRestored(context.Background(), backupPath, staged, now)
 	})
 }

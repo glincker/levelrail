@@ -143,6 +143,18 @@
     },
     "resets": "计数将在{{time}}重置。"
   },
+  "sessionPlan": {
+    "title": "撤销计划",
+    "hint": "撤销每次操作会话所需的步骤。分组仅为推测，此处不会执行任何操作。",
+    "loading": "正在加载撤销计划...",
+    "empty": "没有可撤销的更改。",
+    "truncated": "最早的会话可能缺少更早的步骤。",
+    "reversal": {
+      "exact": "精确撤销",
+      "restorePoint": "还原点",
+      "none": "无法撤销"
+    }
+  },
   "timeline": {
     "toggle": "时间线",
     "title": "{{name}}的时间线",
@@ -215,6 +227,18 @@
     "agent-core": {
       "label": "代理核心",
       "hint": "发布并调试单个应用。上下文开销最小,默认项。"
+    },
+    "coding": {
+      "label": "开发",
+      "hint": "构建、部署并预览单个应用。"
+    },
+    "incident": {
+      "label": "故障处理",
+      "hint": "查明应用失败原因，然后重启或恢复。"
+    },
+    "review": {
+      "label": "审查",
+      "hint": "只读：检查部署、扫描和审批。"
     },
     "read-only": {
       "label": "只读",

@@ -34,6 +34,17 @@ You can only grant what you hold yourself. A user with only `read` cannot create
 
 `tools/list` only offers tools the token can call, and `tools/call` refuses the same tools with a `forbidden` tool error naming the missing ability, so a hidden tool is also a refused tool. The server checks every call again on top of that.
 
+## Operating databases and servers
+
+| Tool | Token ability | Notes |
+| --- | --- | --- |
+| `restart_database`, `start_database` | `write:sensitive` | Restart is a short outage on the same data. |
+| `stop_database` | `write:sensitive` | Destructive: asks for confirmation. Data is kept. |
+| `cordon_node` (`uncordon=true` reverses it) | `root` | Running workloads stay where they are. |
+| `drain_node` | `root` | Destructive: asks for confirmation. Moves apps and databases. |
+
+Destructive tools exist only in `full` server mode. A token that requires confirmation is refused when the client cannot ask you. Since node tools need `root`, run them from the dashboard or CLI rather than handing an assistant a root token on a server you care about.
+
 ## The default policy is a setting
 
 The operator controls what an omitted `abilities` means with the runtime setting `mcp.default_token_scope`: `read_only` (the default) or `read_write`. Switching to `read_write` weakens a protection, so the CLI and API ask for confirmation.

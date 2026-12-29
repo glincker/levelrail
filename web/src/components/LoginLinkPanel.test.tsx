@@ -10,6 +10,8 @@ import loginLinksEn from '../locales/en/loginLinks.json'
 import signInEn from '../locales/en/signIn.json'
 import { LoginLinkPanel } from './LoginLinkPanel'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { BrandContext } from '@/lib/brandContext'
+import type { Brand } from '@/types/brand'
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
@@ -66,9 +68,11 @@ function renderPanel(respond: (body: string) => Response) {
   )
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
-      <I18nextProvider i18n={testI18n}>
-        <LoginLinkPanel token="tok" />
-      </I18nextProvider>
+      <BrandContext.Provider value={{ BinaryName: 'testcli' } as Brand}>
+        <I18nextProvider i18n={testI18n}>
+          <LoginLinkPanel token="tok" />
+        </I18nextProvider>
+      </BrandContext.Provider>
     </QueryClientProvider>,
   )
 }

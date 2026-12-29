@@ -169,6 +169,7 @@ func (rt *Router) finishGitRotate(ctx context.Context, c store.GitConnection, p 
 	gitAccessCacheMu.Lock()
 	delete(gitAccessCache, c.ID)
 	gitAccessCacheMu.Unlock()
+	rt.syncLentRegistryTokens(sctx, c.ID, p.token)
 	return p.newExpiry, nil
 }
 

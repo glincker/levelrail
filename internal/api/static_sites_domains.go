@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -49,9 +48,8 @@ func (rt *Router) handleAddStaticSiteDomain(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	var req staticSiteDomainRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, goLiveBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[staticSiteDomainRequest](w, r, goLiveBodyLimit)
+	if !ok {
 		return
 	}
 	domain, derr := spec.ValidateAppDomain(strings.TrimSpace(req.Domain))

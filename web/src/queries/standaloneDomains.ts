@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { domainKeys } from './domains'
+import { methodSignal } from '../lib/apiRequest'
 
 export type StandaloneTargetKind =
   'port' | 'address' | 'url' | 'app' | 'container'
@@ -97,12 +98,14 @@ async function send<T>(
   method: string,
   body: unknown,
   what: string,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (res.status === 409) {
     const data = (await res.json().catch(() => null)) as {
@@ -130,12 +133,13 @@ async function send<T>(
 export function standaloneDomainsQueryOptions() {
   return queryOptions({
     queryKey: standaloneDomainKeys.all,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<StandaloneDomain[]>(
         BASE,
         'GET',
         undefined,
         'list standalone domains',
+        signal,
       ),
     staleTime: 30_000,
   })
@@ -148,12 +152,13 @@ export function useStandaloneDomains() {
 export function standaloneCandidatesQueryOptions() {
   return queryOptions({
     queryKey: standaloneDomainKeys.candidates,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<StandaloneCandidates>(
         `${BASE}/candidates`,
         'GET',
         undefined,
         'list proxy targets',
+        signal,
       ),
     staleTime: 30_000,
   })
@@ -169,12 +174,13 @@ export function useValidateStandalone(
 ) {
   return useQuery({
     queryKey: standaloneDomainKeys.validate(input),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<StandaloneValidation>(
         `${BASE}/validate`,
         'POST',
         input,
         'check target',
+        signal,
       ),
     enabled,
     staleTime: 10_000,

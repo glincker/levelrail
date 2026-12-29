@@ -12,10 +12,7 @@ func runBackupTargetsForecast(prog string, args []string, stdout, stderr io.Writ
 	var keep, capacity int
 	fs.IntVar(&keep, "keep", 0, "preview keeping only the newest N backups of each resource")
 	fs.IntVar(&capacity, "capacity-gb", 0, "size limit of the storage, to estimate when it fills")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s backup-targets forecast <id> [--keep N] [--capacity-gb N]\n\nGrowth and estimated monthly price of a backup target.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s backup-targets forecast <id> [--keep N] [--capacity-gb N]\n\nGrowth and estimated monthly price of a backup target.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -29,7 +26,7 @@ func runBackupTargetsForecast(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("forecast backup target %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, f, func() {
+	return writeResult(stdout, stderr, of, f, func() {
 		_, _ = fmt.Fprintf(stdout, "now: %d bytes in %d backups, about $%.2f per month\n", f.Bytes, f.Objects, float64(f.MonthlyCents)/100)
 		if len(f.Projections) == 0 {
 			_, _ = fmt.Fprintf(stdout, "a forecast needs a week of samples, %d days so far\n", f.SampleDays)
@@ -43,9 +40,5 @@ func runBackupTargetsForecast(prog string, args []string, stdout, stderr io.Writ
 		if f.WhatIf != nil {
 			_, _ = fmt.Fprintf(stdout, "keeping %d would delete %d backups and free %d bytes\n", f.WhatIf.Keep, f.WhatIf.Delete, f.WhatIf.FreedBytes)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

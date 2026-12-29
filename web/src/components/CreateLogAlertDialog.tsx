@@ -341,7 +341,9 @@ export function CreateLogAlertDialog({
             }
           />
           {create.error ? (
-            <p className="text-sm text-destructive">{create.error.message}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {create.error.message}
+            </p>
           ) : null}
           {across.error ? (
             <p role="alert" className="text-sm text-destructive">

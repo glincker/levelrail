@@ -6,5 +6,8 @@
   "billingDay": "Billing day",
   "countBoth": "Count incoming too",
   "save": "Save",
+  "saved": "Saved the allowance",
+  "allowanceRule": "Enter a whole number from 0 to 1000000. 0 removes the allowance.",
+  "billingDayRule": "Enter a whole day from 1 to 28.",
   "failed": "Could not save the allowance"
 }

@@ -20,12 +20,14 @@ func alertsRoutesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s alerts routes list
   %[1]s alerts routes create --name NAME --channel ID [--app NAME | --project ID | --team ID] [--severity S] [--kind K] [--position N] [--continue] [--default]
+  %[1]s alerts routes update <route-id> [any create flag] [--enabled=BOOL]
   %[1]s alerts routes delete <route-id>
   %[1]s alerts routes preview [--app NAME] [--severity S] [--kind K] [--rule-channel ID]
 
 Routes send matching alerts to extra channels. They are checked by position and
 the first match wins unless it has --continue. The --default route applies only
-when an alert would otherwise reach no channel. preview sends nothing.
+when an alert would otherwise reach no channel. update changes only the flags
+you pass. preview sends nothing.
 `, prog)
 }
 
@@ -33,6 +35,8 @@ func alertRouteCommands() map[string]apiCmd {
 	create := apiclient.AlertRoute{Enabled: true}
 	var app, severity, kind, ruleChannel string
 	var prog string
+	var edit apiclient.AlertRoute
+	var editFlags *flag.FlagSet
 	return map[string]apiCmd{
 		"list": {label: "alerts routes list", usage: alertsRoutesUsage,
 			// The flag set is named "<prog> <label>", the only place run can learn the program name.
@@ -43,20 +47,33 @@ func alertRouteCommands() map[string]apiCmd {
 			}},
 		"create": {label: "alerts routes create", usage: alertsRoutesUsage,
 			setup: func(fs *flag.FlagSet) {
-				fs.StringVar(&create.Name, "name", "", "route name")
-				fs.StringVar(&create.ChannelID, "channel", "", "notification channel ID")
-				fs.StringVar(&create.App, "app", "", "only this app")
-				fs.StringVar(&create.ProjectID, "project", "", "only this project")
-				fs.StringVar(&create.TeamID, "team", "", "only this team")
-				fs.StringVar(&create.Severity, "severity", "", "info, warning or critical")
-				fs.StringVar(&create.Kind, "kind", "", "only this rule kind")
-				fs.IntVar(&create.Position, "position", 100, "evaluation order, lowest first")
-				fs.BoolVar(&create.Continue, "continue", false, "let later routes match too")
-				fs.BoolVar(&create.Default, "default", false, "catch alerts that would reach no channel")
+				prog = strings.TrimSuffix(fs.Name(), " alerts routes create")
+				alertRouteFlags(fs, &create, 100)
 			},
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 				out, err := c.CreateAlertRoute(ctx, create)
 				return out, func(w io.Writer) { printAlertRoutes(w, prog, []apiclient.AlertRoute{out}) }, err
+			}},
+		"update": {label: "alerts routes update", usage: alertsRoutesUsage, args: 1,
+			setup: func(fs *flag.FlagSet) {
+				prog, editFlags = strings.TrimSuffix(fs.Name(), " alerts routes update"), fs
+				alertRouteFlags(fs, &edit, 0)
+				fs.BoolVar(&edit.Enabled, "enabled", true, "false keeps the route but stops it matching")
+			},
+			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+				out, err := updateAlertRoute(ctx, c, pos[0], edit, editFlags)
+				if err != nil {
+					return nil, nil, err
+				}
+				words := []string{"alerts", "routes", "preview"}
+				if out.App != "" {
+					words = append(words, "--app", out.App)
+				}
+				next := nextCommand(prog, words...)
+				return withNext{out, next}, func(w io.Writer) {
+					printAlertRoutes(w, prog, []apiclient.AlertRoute{out})
+					printNext(w, next)
+				}, nil
 			}},
 		"delete": {label: "alerts routes delete", usage: alertsRoutesUsage, args: 1,
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
@@ -75,6 +92,69 @@ func alertRouteCommands() map[string]apiCmd {
 				return p, func(w io.Writer) { printAlertRoutePreview(w, p) }, err
 			}},
 	}
+}
+
+func alertRouteFlags(fs *flag.FlagSet, r *apiclient.AlertRoute, position int) {
+	fs.StringVar(&r.Name, "name", "", "route name")
+	fs.StringVar(&r.ChannelID, "channel", "", "notification channel ID")
+	fs.StringVar(&r.App, "app", "", "only this app")
+	fs.StringVar(&r.ProjectID, "project", "", "only this project")
+	fs.StringVar(&r.TeamID, "team", "", "only this team")
+	fs.StringVar(&r.Severity, "severity", "", "info, warning or critical")
+	fs.StringVar(&r.Kind, "kind", "", "only this rule kind")
+	fs.IntVar(&r.Position, "position", position, "evaluation order, lowest first")
+	fs.BoolVar(&r.Continue, "continue", false, "let later routes match too")
+	fs.BoolVar(&r.Default, "default", false, "catch alerts that would reach no channel")
+}
+
+// updateAlertRoute applies only the flags that were passed, because the PUT
+// replaces the whole route.
+func updateAlertRoute(ctx context.Context, c *Client, id string, edit apiclient.AlertRoute, fs *flag.FlagSet) (apiclient.AlertRoute, error) {
+	var none apiclient.AlertRoute
+	list, err := c.ListAlertRoutes(ctx)
+	if err != nil {
+		return none, err
+	}
+	for _, r := range list {
+		if r.ID != id {
+			continue
+		}
+		changed := false
+		fs.Visit(func(f *flag.Flag) {
+			switch f.Name {
+			case "name":
+				r.Name = edit.Name
+			case "channel":
+				r.ChannelID = edit.ChannelID
+			case "app":
+				r.App = edit.App
+			case "project":
+				r.ProjectID = edit.ProjectID
+			case "team":
+				r.TeamID = edit.TeamID
+			case "severity":
+				r.Severity = edit.Severity
+			case "kind":
+				r.Kind = edit.Kind
+			case "position":
+				r.Position = edit.Position
+			case "continue":
+				r.Continue = edit.Continue
+			case "default":
+				r.Default = edit.Default
+			case "enabled":
+				r.Enabled = edit.Enabled
+			default:
+				return
+			}
+			changed = true
+		})
+		if !changed {
+			return none, newValidationError("nothing to change: pass at least one of the create flags or --enabled")
+		}
+		return c.UpdateAlertRoute(ctx, id, r)
+	}
+	return none, newValidationError("alert route %q not found", id)
 }
 
 func printAlertRoutes(out io.Writer, prog string, list []apiclient.AlertRoute) {

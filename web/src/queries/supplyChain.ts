@@ -18,6 +18,7 @@ import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { deploymentKeys } from './deployments'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const supplyChainKeys = {
   settings: (appName: string) =>
@@ -73,10 +74,10 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 export function supplyChainSettingsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: supplyChainKeys.settings(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<SupplyChainSettings>(
         appUrl(appName),
-        undefined,
+        { signal: readSignal(signal) },
         'fetch supply chain settings',
       ),
     retry: false,
@@ -95,10 +96,10 @@ export function useSbom(
 ) {
   return useQuery({
     queryKey: supplyChainKeys.sbom(appName, deploymentId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<SbomSummary>(
         deploymentUrl(appName, deploymentId, 'sbom'),
-        undefined,
+        { signal: readSignal(signal) },
         'fetch sbom',
       ),
     enabled,
@@ -113,10 +114,10 @@ export function useVulnerabilities(
 ) {
   return useQuery({
     queryKey: supplyChainKeys.vulns(appName, deploymentId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<VulnReport>(
         deploymentUrl(appName, deploymentId, 'vulnerabilities'),
-        undefined,
+        { signal: readSignal(signal) },
         'fetch vulnerabilities',
       ),
     enabled,

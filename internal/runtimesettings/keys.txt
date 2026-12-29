@@ -102,6 +102,7 @@ alerts.duration_regression_baseline
 alerts.duration_regression_percent
 alerts.duration_regression_recent
 alerts.group_window_seconds
+alerts.include_previews
 alerts.mesh_link_hold
 alerts.notify_on_sleep
 alerts.renotify_interval
@@ -336,7 +337,6 @@ branches.enabled
 branches.expiry_interval
 branches.expiry_warning
 branches.failed_retention
-branches.fast_path
 branches.mask_preview_rows
 branches.max_depth
 branches.max_per_root
@@ -352,6 +352,9 @@ branches.refresh_runs_kept
 branches.size_interval
 branches.slow_path_headroom_factor
 branches.slow_path_max_bytes
+bucket_copy.max_object_bytes
+bucket_copy.max_total_bytes
+bucket_copy.workers
 bucket_lifecycle.batch_size
 bucket_lifecycle.max_rules
 bucket_lifecycle.sweep_interval_minutes
@@ -416,6 +419,7 @@ build.warm_base_images
 build.warm_base_interval
 build.warm_base_timeout
 builds.dockerfile_override_max_bytes
+builds.lint_min_release_age_days
 builds.memory_limit_mb
 builds.patch_max_bytes
 builds.patch_max_count
@@ -599,6 +603,7 @@ containers.changes_max_entries
 containers.changes_max_raw_changes
 containers.changes_max_stat_calls
 containers.changes_timeout_seconds
+containers.lockdown_min_age_minutes
 containers.log_max_files
 containers.log_max_size_mb
 containers.restart_policy
@@ -776,6 +781,7 @@ deploy.hold_requests_max
 deploy.hold_requests_seconds
 deploy.hook_timeout
 deploy.image_config_scan
+deploy.image_growth_warn_percent
 deploy.inline_source_keep
 deploy.inline_source_max_bytes
 deploy.inline_source_max_files
@@ -783,6 +789,7 @@ deploy.max_concurrent
 deploy.max_concurrent_per_project
 deploy.offline_wait_hours
 deploy.orphan_grace_seconds
+deploy.preview_noindex
 deploy.preview_skip_drafts
 deploy.previous_release_hold
 deploy.procfile_default_port
@@ -963,6 +970,7 @@ errors.sourcemap_releases
 errors.suspect_commits
 errors.suspect_history
 errors.suspect_timeout_seconds
+event_webhooks.replay_cooldown_seconds
 events.changes_buffer
 events.changes_heartbeat
 events.changes_max_streams_per_caller
@@ -1161,6 +1169,7 @@ ingress.trusted_proxies
 ingress.trusted_proxy_preset
 ingress.unmatched_mode
 ingress.unmatched_redirect_url
+ingress.wellknown_max_bytes
 janitor.node_images_budget_gb
 janitor.node_images_budget_overrides
 janitor.remote_execute
@@ -1211,7 +1220,6 @@ k8s.memory_request
 k8s.readiness_period_seconds
 k8s.request_timeout
 k8s.run_as_user
-k8s.status_poll_interval
 k8s.workloads_page_size
 kafka.view_cache_seconds
 kafka.view_max_output_bytes
@@ -1287,6 +1295,7 @@ metrics.stats_timeout
 models.hf_max_listed_files
 models.hf_max_response_bytes
 models.hf_timeout_seconds
+monitors.auto_watch
 monitors.enabled
 monitors.raw_retention
 monitors.unknown_alert_rounds
@@ -1388,6 +1397,9 @@ nodes.scale_in
 nodes.scale_in_idle_minutes
 nodes.stale_route_max_age
 nodes.wake_udp_port
+observability.flight_recorder_enabled
+observability.flight_recorder_max_mb
+observability.flight_recorder_min_interval
 observability.hardware_disk_bad_sectors_warn
 observability.hardware_disk_temp_warn_celsius
 observability.hardware_nvme_media_errors_warn
@@ -1421,11 +1433,11 @@ otlp.ingest_enabled
 otlp.ingest_max_body_bytes
 otlp.ingest_max_line_bytes
 otlp.ingest_max_records
+otlp.ingest_requests_per_min
 outage.interval
 outage.min_gap
 outage.probe_targets
 pages.analytics_retention_days
-pages.build_cache_max_bytes
 pages.build_log_max_bytes
 pages.build_log_retention
 pages.image_resize
@@ -1493,10 +1505,12 @@ plugins.install_max_concurrent
 plugins.install_pull_minutes
 plugins.orphan_min_age_hours
 policy.backup_window_hours
+policy.error_budget_min_percent
 policy.image_signature_cache_minutes
 policy.image_signature_timeout_seconds
 policy.image_trusted_signers
 policy.proven_restore_window_hours
+policy.rehearsal_window_hours
 preview.browser_cpu_millis
 preview.browser_memory_mb
 preview.compare_min_change_percent
@@ -1594,7 +1608,6 @@ provision.oracle.max_a1_memory_gb
 provision.oracle.max_a1_ocpu
 provision.oracle.max_boot_volume_gb
 provision.oracle.max_e2_micro
-provision.oracle.vcn_cidr
 provision.resources.cache_ttl_seconds
 provision.resources.refresh_min_interval_seconds
 provision.spend.cache_ttl_seconds
@@ -1707,6 +1720,8 @@ sandboxes.max_ttl_seconds
 sandboxes.sweep_interval_seconds
 scheduled_tasks.attention_failures
 scheduled_tasks.history_keep
+scheduled_tasks.import_max_bytes
+scheduled_tasks.import_max_lines
 scheduled_tasks.max_output_bytes
 schedules.overview_days
 schedules.overview_per_item
@@ -1766,6 +1781,8 @@ security.webhook_replay_protection
 security.webhook_replay_window
 security.webhook_require_signed_commits
 security.webhook_secret_grace
+server_context.max_bytes
+server_context.max_items
 sessions.binding
 sessions.expiry_notice
 sessions.idle_timeout

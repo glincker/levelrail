@@ -31,6 +31,7 @@ import type {
   GitHubAppUseRepoAsSourceResponse,
 } from '../types/githubApp'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { GitDisconnectResult } from '../types/gitProviders'
 import { gitSourceKeys } from './gitSources'
 
@@ -55,21 +56,15 @@ export const githubAppKeys = {
 // instanceURL defaults to github.com on the backend when omitted.
 export async function fetchGitHubAppManifestPreview(
   instanceURL: string,
+  signal?: AbortSignal,
 ): Promise<GitHubAppManifestPreview> {
   const params = instanceURL
     ? `?instance_url=${encodeURIComponent(instanceURL)}`
     : ''
-  const res = await fetch(`/api/v1/github-app/register/preview${params}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch github app manifest preview failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitHubAppManifestPreview
+  return apiRequest<GitHubAppManifestPreview>(
+    `/api/v1/github-app/register/preview${params}`,
+    { fallbackMessage: 'fetch github app manifest preview failed', signal },
+  )
 }
 
 export function useGitHubAppManifestPreview(
@@ -78,7 +73,7 @@ export function useGitHubAppManifestPreview(
 ) {
   return useQuery({
     queryKey: githubAppKeys.manifestPreview(instanceURL),
-    queryFn: () => fetchGitHubAppManifestPreview(instanceURL),
+    queryFn: ({ signal }) => fetchGitHubAppManifestPreview(instanceURL, signal),
     enabled,
     retry: false,
   })
@@ -89,24 +84,19 @@ export function useGitHubAppManifestPreview(
 // doc comment), so the interactive settings page this feeds is not
 // itself gated any differently than any other AbilityRoot-only page in
 // this frontend.
-export async function fetchGitHubAppStatus(): Promise<GitHubAppStatus> {
-  const res = await fetch('/api/v1/github-app')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch github app status failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitHubAppStatus
+export async function fetchGitHubAppStatus(
+  signal?: AbortSignal,
+): Promise<GitHubAppStatus> {
+  return apiRequest<GitHubAppStatus>('/api/v1/github-app', {
+    fallbackMessage: 'fetch github app status failed',
+    signal,
+  })
 }
 
 export function githubAppStatusQueryOptions() {
   return queryOptions({
     queryKey: githubAppKeys.status(),
-    queryFn: fetchGitHubAppStatus,
+    queryFn: ({ signal }) => fetchGitHubAppStatus(signal),
   })
 }
 
@@ -144,21 +134,11 @@ export function useDisconnectGitHubApp() {
 export async function connectGitHubAppManually(
   req: GitHubAppManualConnectRequest,
 ): Promise<GitHubAppStatus> {
-  const res = await fetch('/api/v1/github-app/manual', {
+  return apiRequest<GitHubAppStatus>('/api/v1/github-app/manual', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'connect github app manually failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `connect github app manually failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitHubAppStatus
 }
 
 export function useConnectGitHubAppManually() {
@@ -204,18 +184,11 @@ async function postExistingGitHubApp(
   path: string,
   req: GitHubAppExistingRequest,
 ): Promise<GitHubAppExisting> {
-  const res = await fetch(path, {
+  return apiRequest<GitHubAppExisting>(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'github app request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `github app request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitHubAppExisting
 }
 
 export function previewExistingGitHubApp(req: GitHubAppExistingRequest) {
@@ -237,48 +210,38 @@ export function connectExistingGitHubApp(req: GitHubAppExistingRequest) {
 // failure message. The response's own `errors` field (one entry per
 // installation that failed to list) is not one of those: it rides along
 // on a 200, for a per-account error badge, not a thrown ApiError.
-export async function fetchGitHubAppRepos(): Promise<GitHubAppRepoListResponse> {
-  const res = await fetch('/api/v1/github-app/repos')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch github app repos failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitHubAppRepoListResponse
+export async function fetchGitHubAppRepos(
+  signal?: AbortSignal,
+): Promise<GitHubAppRepoListResponse> {
+  return apiRequest<GitHubAppRepoListResponse>('/api/v1/github-app/repos', {
+    fallbackMessage: 'fetch github app repos failed',
+    signal,
+  })
 }
 
 export function useGitHubAppRepos(enabled: boolean) {
   return useQuery({
     queryKey: githubAppKeys.repos(),
-    queryFn: fetchGitHubAppRepos,
+    queryFn: ({ signal }) => fetchGitHubAppRepos(signal),
     enabled,
   })
 }
 
 // GET /api/v1/github-app/installations (handleListGitHubAppInstallations):
 // every connected account/org, plus the URL to connect another one.
-export async function fetchGitHubAppInstallations(): Promise<GitHubAppInstallationListResponse> {
-  const res = await fetch('/api/v1/github-app/installations')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch github app installations failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitHubAppInstallationListResponse
+export async function fetchGitHubAppInstallations(
+  signal?: AbortSignal,
+): Promise<GitHubAppInstallationListResponse> {
+  return apiRequest<GitHubAppInstallationListResponse>(
+    '/api/v1/github-app/installations',
+    { fallbackMessage: 'fetch github app installations failed', signal },
+  )
 }
 
 export function useGitHubAppInstallations(enabled: boolean) {
   return useQuery({
     queryKey: githubAppKeys.installations(),
-    queryFn: fetchGitHubAppInstallations,
+    queryFn: ({ signal }) => fetchGitHubAppInstallations(signal),
     enabled,
     // Visibility changes on github.com, so check again when the tab regains focus.
     refetchOnWindowFocus: 'always',
@@ -287,23 +250,19 @@ export function useGitHubAppInstallations(enabled: boolean) {
 
 export async function fetchGitHubAppInstallationPreview(
   installationID: number,
+  signal?: AbortSignal,
 ): Promise<GitHubAppPendingInstallation> {
-  const res = await fetch(
+  return apiRequest<GitHubAppPendingInstallation>(
     `/api/v1/github-app/installations/${installationID}/preview`,
+    { fallbackMessage: 'preview installation failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `preview installation failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitHubAppPendingInstallation
 }
 
 export function useGitHubAppInstallationPreview(installationID: number) {
   return useQuery({
     queryKey: [...githubAppKeys.all, 'preview', installationID],
-    queryFn: () => fetchGitHubAppInstallationPreview(installationID),
+    queryFn: ({ signal }) =>
+      fetchGitHubAppInstallationPreview(installationID, signal),
     retry: false,
   })
 }
@@ -311,18 +270,14 @@ export function useGitHubAppInstallationPreview(installationID: number) {
 export async function connectGitHubAppInstallation(
   installationID: number,
 ): Promise<GitHubAppPendingInstallation> {
-  const res = await fetch('/api/v1/github-app/installations', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ installation_id: installationID }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `connect installation failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitHubAppPendingInstallation
+  return apiRequest<GitHubAppPendingInstallation>(
+    '/api/v1/github-app/installations',
+    {
+      method: 'POST',
+      body: { installation_id: installationID },
+      fallbackMessage: 'connect installation failed',
+    },
+  )
 }
 
 export function useConnectGitHubAppInstallation() {
@@ -374,20 +329,14 @@ export function useDeleteGitHubAppInstallation() {
 export async function fetchGitHubAppBranches(
   owner: string,
   repo: string,
+  signal?: AbortSignal,
 ): Promise<GitHubAppBranch[]> {
-  const res = await fetch(
-    `/api/v1/github-app/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`,
+  return (
+    (await apiRequest<GitHubAppBranch[] | null>(
+      `/api/v1/github-app/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`,
+      { fallbackMessage: 'fetch github app branches failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch github app branches failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as GitHubAppBranch[] | null) ?? []
 }
 
 export function useGitHubAppBranches(
@@ -397,7 +346,7 @@ export function useGitHubAppBranches(
 ) {
   return useQuery({
     queryKey: githubAppKeys.branches(owner, repo),
-    queryFn: () => fetchGitHubAppBranches(owner, repo),
+    queryFn: ({ signal }) => fetchGitHubAppBranches(owner, repo, signal),
     enabled: enabled && owner !== '' && repo !== '',
   })
 }
@@ -415,24 +364,14 @@ export async function connectGitHubRepoAsSource(
   repo: string,
   req: GitHubAppUseRepoAsSourceRequest,
 ): Promise<GitHubAppUseRepoAsSourceResponse> {
-  const res = await fetch(
+  return apiRequest<GitHubAppUseRepoAsSourceResponse>(
     `/api/v1/github-app/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/use-as-source`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
+      body: req,
+      fallbackMessage: 'use github repo as source failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `use github repo as source failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitHubAppUseRepoAsSourceResponse
 }
 
 export function useConnectGitHubRepoAsSource() {

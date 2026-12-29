@@ -1,10 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { sessionQueryOptions } from '../../queries/security'
 import { twoFactorStatusQueryOptions } from '../../queries/twoFactor'
 import { passkeysQueryOptions } from '../../queries/passkeys'
 import { AccountHero } from '../../components/account/AccountHero'
 import { SignInSecurityCard } from '../../components/account/SignInSecurityCard'
+import { LinkedAccountsCard } from '../../components/account/LinkedAccountsCard'
+import { parseLinkSearch } from '../../queries/accountSelf'
 import { AccountSessionsCard } from '../../components/account/AccountSessionsCard'
 import { MyTokensCard } from '../../components/account/MyTokensCard'
 import { MyAccessCard } from '../../components/account/MyAccessCard'
@@ -35,6 +37,7 @@ export const Route = createFileRoute('/settings/account')({
       queryClient.ensureQueryData(twoFactorStatusQueryOptions()),
       queryClient.ensureQueryData(passkeysQueryOptions()),
     ]),
+  validateSearch: parseLinkSearch,
   component: AccountSettingsPage,
   pendingComponent: AccountSettingsSkeleton,
 })
@@ -70,6 +73,8 @@ function AccountSettingsSkeleton() {
 
 function AccountSettingsPage() {
   const { t } = useTranslation('settings')
+  const search = Route.useSearch()
+  const navigate = useNavigate()
   return (
     <PageTemplate
       title={t('accountPage.title')}
@@ -79,6 +84,17 @@ function AccountSettingsPage() {
       <div className={COLUMNS}>
         <div className={STACK}>
           <SignInSecurityCard />
+          <LinkedAccountsCard
+            search={search}
+            onResultSeen={() => {
+              void navigate({
+                to: '/settings/account',
+                search: {},
+                hash: window.location.hash.replace(/^#/, ''),
+                replace: true,
+              })
+            }}
+          />
           <div id="sessions" className="scroll-mt-24">
             <AccountSessionsCard />
           </div>

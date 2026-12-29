@@ -44,17 +44,18 @@ type ServiceGPU struct {
 // ServiceProbe mirrors one of AppResource.Health's two probes (readiness
 // or liveness).
 type ServiceProbe struct {
-	Path            string   `json:"path"`
-	Scheme          string   `json:"scheme,omitempty"`
-	Host            string   `json:"host,omitempty"`
-	TLSSkipVerify   bool     `json:"tls_skip_verify,omitempty"`
-	FollowRedirects *bool    `json:"follow_redirects,omitempty"`
-	ExpectedStatus  string   `json:"expected_status,omitempty"`
-	Exec            []string `json:"exec,omitempty"`
-	TCP             bool     `json:"tcp,omitempty"`
-	Interval        int64    `json:"interval,omitempty"`
-	Timeout         int64    `json:"timeout,omitempty"`
-	Failures        int      `json:"failures,omitempty"`
+	Path            string            `json:"path"`
+	Scheme          string            `json:"scheme,omitempty"`
+	Host            string            `json:"host,omitempty"`
+	Headers         map[string]string `json:"headers,omitempty"`
+	TLSSkipVerify   bool              `json:"tls_skip_verify,omitempty"`
+	FollowRedirects *bool             `json:"follow_redirects,omitempty"`
+	ExpectedStatus  string            `json:"expected_status,omitempty"`
+	Exec            []string          `json:"exec,omitempty"`
+	TCP             bool              `json:"tcp,omitempty"`
+	Interval        int64             `json:"interval,omitempty"`
+	Timeout         int64             `json:"timeout,omitempty"`
+	Failures        int               `json:"failures,omitempty"`
 }
 
 // ServiceHealth mirrors internal/api's appResource.Health field.
@@ -114,6 +115,12 @@ type ReplicaSpreadNote struct {
 	Fix    string `json:"fix,omitempty"`
 }
 
+// AppPreviewOf names the app and pull request a preview app was deployed for.
+type AppPreviewOf struct {
+	App      string `json:"app"`
+	PRNumber int    `json:"pr_number"`
+}
+
 // AppResource mirrors internal/api's appResource (apps.go). Field order
 // and JSON tags match exactly, so a response decodes cleanly and a
 // request encodes into exactly what the server expects.
@@ -142,6 +149,8 @@ type AppResource struct {
 	KindSource string `json:"kind_source,omitempty"`
 	// Preview is the list endpoint's thumbnail card with its render state (none, queued, rendering, ready, failed).
 	Preview *AppPreviewCard `json:"preview,omitempty"`
+	// PreviewOf is set by the list endpoint on pull request preview apps.
+	PreviewOf *AppPreviewOf `json:"preview_of,omitempty"`
 	// Summary is the list endpoint's compact card data; absent fields were not available.
 	Summary *AppListSummary `json:"summary,omitempty"`
 	// PendingImage is set while a rollout to a new image is in progress or
@@ -242,7 +251,7 @@ type AppResource struct {
 	// PreviousReleaseHeldUntil mirrors internal/api's GET app payload: when
 	// the kept previous release, an instant rollback target, is removed.
 	PreviousReleaseHeldUntil string `json:"previous_release_held_until,omitempty"`
-	// FallbackURL is the automatic sslip.io URL of an app with no domain (GET only).
+	// FallbackURL is the automatic sslip.io URL the app is routed under, also beside its own domains (GET only).
 	FallbackURL string `json:"fallback_url,omitempty"`
 	// StrategyReason and MemoryFromTemplate mirror the GET app payload: why a template pinned the strategy, and whether the memory limit is the template's recommendation.
 	StrategyReason     string `json:"strategy_reason,omitempty"`
@@ -470,6 +479,8 @@ type BuildTriggerRequest struct {
 	// human-readable framework name a prior DetectFramework call reported
 	// for this exact repo/ref, stored on the resulting deploy_attempts row.
 	DetectedFramework string `json:"detected_framework,omitempty"`
+	// NoCache rebuilds every layer once; only Dockerfile builds accept it.
+	NoCache bool `json:"no_cache,omitempty"`
 	// UploadHash builds a directory sent with UploadSource instead of a git checkout; RepoURL and Ref stay empty.
 	UploadHash string `json:"upload_hash,omitempty"`
 	// InlineSource builds pasted Dockerfile text plus optional files; RepoURL and Ref stay empty.
@@ -606,6 +617,10 @@ type DeployApprovalResource struct {
 	Vulnerabilities *PromoteVuln `json:"vulnerabilities,omitempty"`
 	// HeldPath is the request a release replays, set for a held agent action or a delete with options.
 	HeldPath string `json:"held_path,omitempty"`
+	// StateDigest identifies the app state a held agent action was approved against.
+	StateDigest string `json:"state_digest,omitempty"`
+	// CurrentStateDigest is that state now, on pending holds; approving sends it back.
+	CurrentStateDigest string `json:"current_state_digest,omitempty"`
 	// AlsoRemoves lists what approving a parked app delete removes besides the app.
 	AlsoRemoves []string `json:"also_removes,omitempty"`
 	// ComposePath and Profiles are what a held compose deploy releases; Profiles is nil for any other approval.
@@ -631,6 +646,8 @@ type RejectDeployApprovalRequest struct {
 // ApproveDeployApprovalRequest is the optional body of POST .../approve.
 type ApproveDeployApprovalRequest struct {
 	StepUp *StepUpProof `json:"step_up,omitempty"`
+	// StateDigest is the current_state_digest the approver read; a held agent action needs it.
+	StateDigest string `json:"state_digest,omitempty"`
 }
 
 // DeployApprovalDecisionResult mirrors internal/api's
@@ -701,8 +718,7 @@ type NetworkResource struct {
 	HostPort      int  `json:"host_port,omitempty"`
 	Running       bool `json:"running"`
 	// FallbackURL is the zero-config sslip.io URL this app is reachable
-	// at when it has no operator-configured domain and this control
-	// plane's own APP_PUBLIC_HOST is a real, publicly routable IP; see
+	// at, alone or beside its own domains; empty when none is routed. See
 	// internal/api's own networkResource.FallbackURL doc comment.
 	FallbackURL string `json:"fallback_url,omitempty"`
 	// FallbackEnabled is the platform-wide automatic hostname toggle.
@@ -790,6 +806,8 @@ type DomainResource struct {
 	ServiceName string `json:"service_name"`
 	// Automatic marks a generated sslip.io hostname rather than a configured domain.
 	Automatic bool `json:"automatic,omitempty"`
+	// Preview marks a pull request preview's hostname.
+	Preview bool `json:"preview,omitempty"`
 	// TLSOwner is who terminates TLS: acme, internal, proxy or custom.
 	TLSOwner string `json:"tls_owner,omitempty"`
 	// ReachableURL is the link to open; ReachableReason says why it is empty.
@@ -1501,6 +1519,8 @@ type BackupHistoryResource struct {
 	SizeBytes      int64  `json:"size_bytes"`
 	Status         string `json:"status"`
 	Error          string `json:"error,omitempty"`
+	FailureKind    string `json:"failure_kind,omitempty"`
+	Guidance       string `json:"guidance,omitempty"`
 	StartedAt      string `json:"started_at"`
 	FinishedAt     string `json:"finished_at,omitempty"`
 	ChecksumSHA256 string `json:"checksum_sha256,omitempty"`
@@ -1508,6 +1528,8 @@ type BackupHistoryResource struct {
 	Pinned         bool   `json:"pinned,omitempty"`
 	// Contents lists the logical databases held; empty on a SQL engine means main database only.
 	Contents []BackupContent `json:"contents,omitempty"`
+	// Empty is true when a succeeded volume backup held no files.
+	Empty bool `json:"empty,omitempty"`
 }
 
 // BackupVerificationResource mirrors internal/api's
@@ -1552,6 +1574,8 @@ type SetBackupScheduleRequest struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	Timezone   string `json:"timezone,omitempty"`
+	// KeepRetention stops a zero Retain being replaced by the server default.
+	KeepRetention bool `json:"keep_retention,omitempty"`
 }
 
 // ListBackupsOptions is ListBackups' pagination input, mirroring the
@@ -1789,11 +1813,16 @@ type RestoreHistoryResource struct {
 	Error           string `json:"error,omitempty"`
 	StartedAt       string `json:"started_at"`
 	FinishedAt      string `json:"finished_at,omitempty"`
+	// PausedApps lists the apps a restore with PauseApps stops while it runs.
+	PausedApps []string `json:"paused_apps,omitempty"`
 }
 
 // TriggerRestoreRequest mirrors internal/api's triggerRestoreRequest.
 type TriggerRestoreRequest struct {
-	BackupID string `json:"backup_id"`
+	BackupID     string   `json:"backup_id"`
+	SafetyBackup bool     `json:"safety_backup,omitempty"`
+	Databases    []string `json:"databases,omitempty"`
+	PauseApps    bool     `json:"pause_apps,omitempty"`
 }
 
 // PITRStatusResource mirrors internal/api's pitrStatusResource
@@ -2743,6 +2772,7 @@ type ScheduledDeploy struct {
 	ApprovalID  string     `json:"approval_id,omitempty"`
 	CreatedBy   string     `json:"created_by,omitempty"`
 	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 	FinishedAt  *time.Time `json:"finished_at,omitempty"`
 	// The fields below are set for a scheduled promotion only.
 	SourceApp     string `json:"source_app,omitempty"`
@@ -2750,6 +2780,8 @@ type ScheduledDeploy struct {
 	ReleaseID     string `json:"release_id,omitempty"`
 	IncludeEnv    bool   `json:"include_env,omitempty"`
 	BatchID       string `json:"batch_id,omitempty"`
+	// Warning is set on a save whose image its registry could not confirm.
+	Warning string `json:"warning,omitempty"`
 }
 
 // AppScheduleHistoryEntry mirrors internal/api's appScheduleHistoryResource
@@ -2863,6 +2895,8 @@ type ScheduledTaskResource struct {
 	LastRunOutput string     `json:"last_run_output,omitempty"`
 	// LastRunOutputWithheld means the last run printed output this token may not read.
 	LastRunOutputWithheld bool `json:"last_run_output_withheld,omitempty"`
+	// CommandWithheld means this token may not read the command.
+	CommandWithheld bool `json:"command_withheld,omitempty"`
 	// ConsecutiveFailures mirrors internal/api's own field: what a
 	// kind=scheduled_task_failure alert rule watches.
 	ConsecutiveFailures int `json:"consecutive_failures"`
@@ -2984,6 +3018,8 @@ type JobHTTP struct {
 	Background bool   `json:"background,omitempty"`
 	// Headers hold names and secret references only, never secret values.
 	Headers []JobHeader `json:"headers,omitempty"`
+	// BodyWithheld is set when the caller may not read the body.
+	BodyWithheld bool `json:"body_withheld,omitempty"`
 }
 
 // JobHeader is one http job request header: a literal Value or a SecretRef
@@ -4921,6 +4957,7 @@ type DeployAttemptResource struct {
 	Retry *DeployRetry `json:"retry,omitempty"`
 	// Pinned is true when retention keeps this deploy and its image.
 	Pinned       bool        `json:"pinned,omitempty"`
+	Note         string      `json:"note,omitempty"`
 	SBOMPackages *int        `json:"sbom_packages,omitempty"`
 	VulnCounts   *VulnCounts `json:"vuln_counts,omitempty"`
 	// Failure classifies why the deploy failed or is blocked; absent otherwise.
@@ -5646,6 +5683,9 @@ type apiErrorBody struct {
 	Tags []string `json:"tags,omitempty"`
 	// Violations are the deploy policy rules that blocked a deploy.
 	Violations []PolicyViolation `json:"violations,omitempty"`
+	// ReasonCode and Next come with an agent refusal.
+	ReasonCode string `json:"reason_code,omitempty"`
+	Next       string `json:"next,omitempty"`
 }
 
 // codePolicyViolation is internal/policy.CodeViolation on the wire.
@@ -5686,6 +5726,17 @@ func (b apiErrorBody) fixText() string {
 	return ""
 }
 
+// fixCommand is the CLI command of an object fix, empty for a string fix.
+func (b apiErrorBody) fixCommand() string {
+	var o struct {
+		Command string `json:"command"`
+	}
+	if json.Unmarshal(b.Fix, &o) != nil {
+		return ""
+	}
+	return o.Command
+}
+
 // APIError is returned by Client methods for a non-2xx HTTP response: a
 // real reply from the server, as opposed to a network-level failure
 // (connection refused, DNS, timeout), which Client methods return as a
@@ -5709,6 +5760,11 @@ type APIError struct {
 	// RequestID and Fix are the server's correlation id and suggested remedy, when sent.
 	RequestID string
 	Fix       string
+	// FixCommand is the CLI command for Fix, written with the canonical program name.
+	FixCommand string
+	// ReasonCode and Next are set on an agent refusal: why, and the one thing to do about it.
+	ReasonCode string
+	Next       string
 	// MissingVariables is set on a deploy refused for unset required variables.
 	MissingVariables []MissingVariable
 	// Issues are the located document problems of a 422, empty otherwise.
@@ -5721,12 +5777,16 @@ type APIError struct {
 	Firewall *FirewallBlock
 }
 
-// Error renders the server message, appending a retry hint when RetryAfter is set.
+// Error renders the server message, appending the next step and a retry hint when set.
 func (e *APIError) Error() string {
-	if e.RetryAfter > 0 {
-		return fmt.Sprintf("server returned %d: %s (retry after %s)", e.StatusCode, e.Message, e.RetryAfter)
+	msg := fmt.Sprintf("server returned %d: %s", e.StatusCode, e.Message)
+	if e.Next != "" {
+		msg += fmt.Sprintf(" (reason: %s, next: %s)", e.ReasonCode, e.Next)
 	}
-	return fmt.Sprintf("server returned %d: %s", e.StatusCode, e.Message)
+	if e.RetryAfter > 0 {
+		msg += fmt.Sprintf(" (retry after %s)", e.RetryAfter)
+	}
+	return msg
 }
 
 // AppStatusEntry is one row of GET /api/v1/apps reduced to its name and

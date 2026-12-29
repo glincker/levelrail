@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { SchemaDiff } from './databaseBranches'
 import { databaseKeys, fetchDatabases } from './databases'
 
@@ -12,24 +12,19 @@ export type SchemaCompare = Omit<SchemaDiff, 'branch' | 'against'> & {
 async function fetchSchemaCompare(
   name: string,
   other: string,
+  signal?: AbortSignal,
 ): Promise<SchemaCompare> {
-  const res = await fetch(
+  return apiRequest<SchemaCompare>(
     `/api/v1/databases/${encodeURIComponent(name)}/schema-compare?with=${encodeURIComponent(other)}`,
+    { fallbackMessage: 'compare schemas failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `compare schemas failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as SchemaCompare
 }
 
 // A comparison is a point in time read, so it never refetches by itself.
 export function useSchemaCompare(name: string, other: string) {
   return useQuery({
     queryKey: ['schema-compare', name, other] as const,
-    queryFn: () => fetchSchemaCompare(name, other),
+    queryFn: ({ signal }) => fetchSchemaCompare(name, other, signal),
     enabled: name !== '' && other !== '' && name !== other,
     retry: false,
     staleTime: 0,
@@ -42,7 +37,7 @@ export function useSchemaCompare(name: string, other: string) {
 export function useComparableDatabases(enabled = true) {
   return useQuery({
     queryKey: databaseKeys.list(),
-    queryFn: () => fetchDatabases(),
+    queryFn: ({ signal }) => fetchDatabases(undefined, undefined, signal),
     enabled,
     select: (list) =>
       list

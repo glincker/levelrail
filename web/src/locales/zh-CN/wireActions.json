@@ -21,8 +21,10 @@
     "stack": "打开修订版本",
     "publishLock": "查看发布锁",
     "reboot": "打开服务器",
+    "security": "打开安全中心",
     "repo": "打开源码设置",
     "target": "打开备份目标",
-    "disk": "扩展磁盘"
+    "disk": "扩展磁盘",
+    "scale": "打开扩缩容"
   }
 }

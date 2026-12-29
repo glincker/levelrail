@@ -83,11 +83,7 @@ func runEnvironmentsHours(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, env, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printEnvHours(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printEnvHours(stdout, res) })
 }
 
 // resolveEnvironmentID matches an id first, then a name that only one environment has.

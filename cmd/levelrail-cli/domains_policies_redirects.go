@@ -90,7 +90,7 @@ func redirectsResult(stdout, stderr io.Writer, inv policyInvocation, res apiclie
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("redirects for domain %q: %w", inv.domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() { printRedirectsHuman(stdout, res) })
+	return writeResult(stdout, stderr, inv.of, res, func() { printRedirectsHuman(stdout, res) })
 }
 
 func runRedirectsShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -250,7 +250,7 @@ func portsResult(stdout, stderr io.Writer, inv policyInvocation, res apiclient.D
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("ports for app %q: %w", inv.app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() {
+	return writeResult(stdout, stderr, inv.of, res, func() {
 		if len(res.Streams) == 0 {
 			_, _ = fmt.Fprintf(stdout, "app %s has no raw TCP/UDP ports; add one with apps streams\n", res.App)
 		}

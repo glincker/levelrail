@@ -9,6 +9,7 @@ Subcommands: mappings, oidc, oidc-test-result, saml, saml-test-result, scim, set
 ```
 Usage:
   levelrail-cli sso saml list|get|add|update|remove|import-metadata|metadata|test   manage SAML identity providers (create and delete also work)
+  levelrail-cli sso saml bind <id> --email E --name-id ID              connect an account that has no other way to sign in
   levelrail-cli sso oidc list|get <provider>                          show OAuth and OIDC sign-in policy
   levelrail-cli sso oidc set <provider> [--jit=BOOL] [--sync-roles=BOOL] [--default-role ID] [--groups-claim NAME] [--allowed-domains a.com,b.com]
   levelrail-cli sso oidc test <provider>                              print the browser address that runs a test login
@@ -30,7 +31,9 @@ Subcommands: list, set
 Usage:
   levelrail-cli sso mappings <subcommand> [flags]
 
-Subcommands: list, set
+Subcommands:
+  list
+  set
 
 Run "levelrail-cli sso mappings <subcommand> --help" for its flags.
 ```
@@ -43,20 +46,32 @@ Subcommands: evaluate, get, list, set
 Usage:
   levelrail-cli sso oidc <subcommand> [flags]
 
-Subcommands: evaluate, get, list, set
+Subcommands:
+  evaluate
+  get
+  list
+  set
 
 Run "levelrail-cli sso oidc <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli sso saml
 
-Subcommands: create, delete, get, import-metadata, list, metadata, update
+Subcommands: bind, create, delete, get, import-metadata, list, metadata, update
 
 ```
 Usage:
   levelrail-cli sso saml <subcommand> [flags]
 
-Subcommands: create, delete, get, import-metadata, list, metadata, update
+Subcommands:
+  bind
+  create
+  delete
+  get
+  import-metadata
+  list
+  metadata
+  update
 
 Run "levelrail-cli sso saml <subcommand> --help" for its flags.
 ```
@@ -68,6 +83,7 @@ Subcommands: tokens
 ```
 Usage:
   levelrail-cli sso saml list|get|add|update|remove|import-metadata|metadata|test   manage SAML identity providers (create and delete also work)
+  levelrail-cli sso saml bind <id> --email E --name-id ID              connect an account that has no other way to sign in
   levelrail-cli sso oidc list|get <provider>                          show OAuth and OIDC sign-in policy
   levelrail-cli sso oidc set <provider> [--jit=BOOL] [--sync-roles=BOOL] [--default-role ID] [--groups-claim NAME] [--allowed-domains a.com,b.com]
   levelrail-cli sso oidc test <provider>                              print the browser address that runs a test login
@@ -89,7 +105,11 @@ Subcommands: create, list, revoke, rotate
 Usage:
   levelrail-cli sso scim tokens <subcommand> [flags]
 
-Subcommands: create, list, revoke, rotate
+Subcommands:
+  create
+  list
+  revoke
+  rotate
 
 Run "levelrail-cli sso scim tokens <subcommand> --help" for its flags.
 ```
@@ -102,7 +122,9 @@ Subcommands: get, set
 Usage:
   levelrail-cli sso settings <subcommand> [flags]
 
-Subcommands: get, set
+Subcommands:
+  get
+  set
 
 Run "levelrail-cli sso settings <subcommand> --help" for its flags.
 ```

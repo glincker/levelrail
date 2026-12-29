@@ -21,7 +21,8 @@ const BASE = '/api/v1/tls/renewal-hooks'
 export function renewHooksQueryOptions() {
   return queryOptions({
     queryKey: ['tls-renewal-hooks'] as const,
-    queryFn: () => getJSON<RenewHooks>(BASE, 'fetch renewal hooks'),
+    queryFn: ({ signal }) =>
+      getJSON<RenewHooks>(BASE, 'fetch renewal hooks', signal),
     retry,
     staleTime: 10_000,
   })

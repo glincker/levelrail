@@ -15,7 +15,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const gitBranchesKeys = {
   list: (repoUrl: string) => ['git-branches', repoUrl] as const,
@@ -32,18 +32,14 @@ export interface GitBranches {
 }
 
 export async function fetchGitBranches(repoUrl: string): Promise<GitBranches> {
-  const res = await fetch('/api/v1/git/branches', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ repo_url: repoUrl }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list branches failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as GitBranchesResponse | null
+  const body = await apiRequest<GitBranchesResponse | null>(
+    '/api/v1/git/branches',
+    {
+      method: 'POST',
+      body: { repo_url: repoUrl },
+      fallbackMessage: 'list branches failed',
+    },
+  )
   return {
     branches: body?.branches ?? [],
     defaultBranch: body?.default_branch ?? '',

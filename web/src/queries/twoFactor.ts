@@ -19,6 +19,7 @@ import type {
   TwoFactorStatus,
 } from '../types/twoFactor'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const twoFactorKeys = {
   all: ['two-factor'] as const,
@@ -33,8 +34,10 @@ async function throwTwoFactorError(
 }
 
 // GET /api/v1/auth/2fa (handleGetTwoFactorStatus).
-export async function fetchTwoFactorStatus(): Promise<TwoFactorStatus> {
-  const res = await fetch('/api/v1/auth/2fa')
+export async function fetchTwoFactorStatus(
+  signal?: AbortSignal,
+): Promise<TwoFactorStatus> {
+  const res = await fetch('/api/v1/auth/2fa', { signal: readSignal(signal) })
   if (!res.ok) {
     await throwTwoFactorError(
       res,
@@ -47,7 +50,7 @@ export async function fetchTwoFactorStatus(): Promise<TwoFactorStatus> {
 export function twoFactorStatusQueryOptions() {
   return queryOptions({
     queryKey: twoFactorKeys.status(),
-    queryFn: fetchTwoFactorStatus,
+    queryFn: ({ signal }) => fetchTwoFactorStatus(signal),
   })
 }
 

@@ -7,8 +7,9 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
-  useSuspenseQuery,
 } from '@tanstack/react-query'
+import { apiRequest, readSignal } from '../lib/apiRequest'
+import type { CompatibleConnections } from '../types/backupTarget'
 import type {
   CreateRegistryCredentialRequest,
   RegistryCredential,
@@ -34,10 +35,12 @@ export const registryCredentialKeys = {
 
 // GET /api/v1/registry-credentials (handleListRegistryCredentials): no
 // 501 case, just lists whatever rows already exist.
-export async function fetchRegistryCredentials(): Promise<
-  RegistryCredential[]
-> {
-  const res = await fetch('/api/v1/registry-credentials')
+export async function fetchRegistryCredentials(
+  signal?: AbortSignal,
+): Promise<RegistryCredential[]> {
+  const res = await fetch('/api/v1/registry-credentials', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -53,12 +56,8 @@ export async function fetchRegistryCredentials(): Promise<
 export function registryCredentialListQueryOptions() {
   return queryOptions({
     queryKey: registryCredentialKeys.list(),
-    queryFn: fetchRegistryCredentials,
+    queryFn: ({ signal }) => fetchRegistryCredentials(signal),
   })
-}
-
-export function useRegistryCredentials() {
-  return useSuspenseQuery(registryCredentialListQueryOptions())
 }
 
 // Non-suspending variant for callers that want the credential list as a
@@ -134,18 +133,6 @@ export async function deleteRegistryCredential(id: string): Promise<void> {
   )
 }
 
-export function useDeleteRegistryCredential() {
-  const queryClient = useQueryClient()
-  return useMutation<void, ApiError, string>({
-    mutationFn: deleteRegistryCredential,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: registryCredentialKeys.list(),
-      })
-    },
-  })
-}
-
 // POST /api/v1/registry-credentials/{id}/test
 // (handleTestRegistryCredential): authenticates the stored credential
 // against its registry host, without pulling anything. 204 on success,
@@ -184,9 +171,11 @@ export function useTestRegistryCredential() {
 // the error shown alongside it.
 export async function fetchRegistryCredentialRepositories(
   id: string,
+  signal?: AbortSignal,
 ): Promise<string[]> {
   const res = await fetch(
     `/api/v1/registry-credentials/${encodeURIComponent(id)}/repositories`,
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -204,7 +193,7 @@ export async function fetchRegistryCredentialRepositories(
 export function registryCredentialRepositoriesQueryOptions(id: string) {
   return queryOptions({
     queryKey: registryCredentialKeys.repositories(id),
-    queryFn: () => fetchRegistryCredentialRepositories(id),
+    queryFn: ({ signal }) => fetchRegistryCredentialRepositories(id, signal),
   })
 }
 
@@ -229,9 +218,11 @@ export function useRegistryCredentialRepositories(
 export async function fetchRegistryCredentialTags(
   id: string,
   repository: string,
+  signal?: AbortSignal,
 ): Promise<string[]> {
   const res = await fetch(
     `/api/v1/registry-credentials/${encodeURIComponent(id)}/tags?repository=${encodeURIComponent(repository)}`,
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -252,7 +243,8 @@ export function registryCredentialTagsQueryOptions(
 ) {
   return queryOptions({
     queryKey: registryCredentialKeys.tags(id, repository),
-    queryFn: () => fetchRegistryCredentialTags(id, repository),
+    queryFn: ({ signal }) =>
+      fetchRegistryCredentialTags(id, repository, signal),
   })
 }
 
@@ -333,10 +325,12 @@ export function useRefreshRegistryCredential() {
 export async function fetchDockerHubStatus(
   id: string,
   refresh: boolean,
+  signal?: AbortSignal,
 ): Promise<DockerHubStatus> {
   const suffix = refresh ? '?refresh=true' : ''
   const res = await fetch(
     `/api/v1/registry-credentials/${encodeURIComponent(id)}/dockerhub${suffix}`,
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -350,7 +344,7 @@ export async function fetchDockerHubStatus(
 export function dockerHubStatusQueryOptions(id: string) {
   return queryOptions({
     queryKey: registryCredentialKeys.dockerHub(id),
-    queryFn: () => fetchDockerHubStatus(id, false),
+    queryFn: ({ signal }) => fetchDockerHubStatus(id, false, signal),
     retry: false,
   })
 }
@@ -456,5 +450,19 @@ export function useUpdateRegistryCredential() {
         queryKey: registryCredentialKeys.list(),
       })
     },
+  })
+}
+
+// Connected git accounts whose token can sign in to host. Root only: others get an empty list or a 403.
+export function useRegistryGitSources(host: string) {
+  return useQuery({
+    queryKey: [...registryCredentialKeys.all, 'git-sources', host] as const,
+    queryFn: ({ signal }) =>
+      apiRequest<CompatibleConnections>(
+        `/api/v1/connections/compatible?${new URLSearchParams({ consumer: 'registry', provider: host }).toString()}`,
+        { fallbackMessage: 'fetch git accounts failed', signal },
+      ),
+    enabled: host === 'ghcr.io' || host === 'registry.gitlab.com',
+    retry: false,
   })
 }

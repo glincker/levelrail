@@ -22,10 +22,7 @@ func runAppsImportBundle(prog string, args []string, stdout, stderr io.Writer, l
 	fs.BoolVar(&opts.Deploy, "deploy", false, "start the services after import (needs the deploy ability)")
 	fs.BoolVar(&opts.Replace, "replace", false, "replace an existing app of the same name (needs write:sensitive and --confirm)")
 	fs.StringVar(&opts.Confirm, "confirm", "", "the app name again, required with --replace")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps import-bundle <file|-> [--name NAME] [--dry-run] [--deploy] [--replace --confirm NAME] [flags]\n\nImports a tar written by apps export --out -. Secret values are never imported;\nthe names to set are listed. Services are saved stopped unless --deploy is set.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps import-bundle <file|-> [--name NAME] [--dry-run] [--deploy] [--replace --confirm NAME] [flags]\n\nImports a tar written by apps export --out -. Secret values are never imported;\nthe names to set are listed. Services are saved stopped unless --deploy is set.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -48,11 +45,7 @@ func runAppsImportBundle(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("import bundle: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printBundleImport(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printBundleImport(stdout, res) })
 }
 
 func readBundleFile(path string) ([]byte, error) {

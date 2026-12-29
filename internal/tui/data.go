@@ -61,6 +61,7 @@ type DeployRow struct {
 
 // NodeRow is one node in the nodes view.
 type NodeRow struct {
+	ID          string
 	Name        string
 	Address     string
 	Status      string
@@ -84,6 +85,13 @@ type AttentionRow struct {
 	Subject  string
 	Title    string
 	Detail   string
+	Action   string
+	// Command is the CLI next step, "" when the kind has none.
+	Command string
+	// TaskID and TaskName name a failing scheduled task; CanRun says the caller may run it.
+	TaskID   string
+	TaskName string
+	CanRun   bool
 }
 
 // BackupRow is one backup attempt in the backups view.
@@ -186,6 +194,20 @@ type API interface {
 	Rollback(ctx context.Context, app, deployID string) error
 	Scale(ctx context.Context, app string, replicas int) error
 	SetEnv(ctx context.Context, app, key, value string) error
+	CancelDeploy(ctx context.Context, app, deployID string) error
+	CordonNode(ctx context.Context, id string) error
+	UncordonNode(ctx context.Context, id string) error
+	DrainPlan(ctx context.Context, nodeID string) (DrainPlan, error)
+	StartDrain(ctx context.Context, nodeID string) (DrainState, error)
+	DrainStatus(ctx context.Context, drainID string) (DrainState, error)
+	RestartDatabase(ctx context.Context, name string) error
+	StartDatabase(ctx context.Context, name string) error
+	StopDatabase(ctx context.Context, name string) error
+	BackupDatabase(ctx context.Context, name string) error
+	RunJob(ctx context.Context, app, id string) error
+	Approvals(ctx context.Context) ([]ApprovalRow, error)
+	Approve(ctx context.Context, id string) error
+	Reject(ctx context.Context, id, reason string) error
 	Diagnose(ctx context.Context, app, deployID string) (Diagnosis, error)
 	Logs(ctx context.Context, kind LogKind, name string, onLine func(LogLine) error) error
 }

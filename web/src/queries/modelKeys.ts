@@ -10,6 +10,7 @@ import type {
 } from '../types/models'
 import { modelKeys, requestJson, requestVoid } from './models'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 const USAGE_REFETCH_MS = pollMs('steady')
 
@@ -26,8 +27,12 @@ function keysUrl(name: string): string {
 export function useModelKeys(name: string) {
   return useQuery({
     queryKey: modelKeyKeys.keys(name),
-    queryFn: () =>
-      requestJson<ModelKey[]>(keysUrl(name), undefined, 'fetch model keys'),
+    queryFn: ({ signal }) =>
+      requestJson<ModelKey[]>(
+        keysUrl(name),
+        { signal: readSignal(signal) },
+        'fetch model keys',
+      ),
     refetchInterval: USAGE_REFETCH_MS,
   })
 }
@@ -35,10 +40,10 @@ export function useModelKeys(name: string) {
 export function useModelUsage(name: string, hours: number) {
   return useQuery({
     queryKey: modelKeyKeys.usage(name, hours),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<ModelUsageReport>(
         `/api/v1/models/${encodeURIComponent(name)}/usage?since=${String(hours)}h`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch model usage',
       ),
     refetchInterval: USAGE_REFETCH_MS,

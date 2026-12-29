@@ -41,7 +41,7 @@ func (a AppModelAttachment) SecretKey() string { return a.EnvPrefix + "_API_KEY"
 
 // ListAppModelAttachments returns the models attached to app, ordered by model name.
 func (db *DB) ListAppModelAttachments(ctx context.Context, app string) ([]AppModelAttachment, error) {
-	rows, err := db.QueryContext(ctx, `SELECT app_name, model_name, env_prefix, key_id, created_at FROM app_model_attachments WHERE app_name = ? ORDER BY model_name`, app)
+	rows, err := db.reader().QueryContext(ctx, `SELECT app_name, model_name, env_prefix, key_id, created_at FROM app_model_attachments WHERE app_name = ? ORDER BY model_name`, app)
 	if err != nil {
 		return nil, fmt.Errorf("store: list model attachments of %q: %w", app, err)
 	}

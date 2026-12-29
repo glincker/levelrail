@@ -174,8 +174,10 @@
       "queued": "排队中",
       "canceled": "已取消",
       "pending": "排队至节点恢复",
-      "refused": "已拒绝"
+      "refused": "已拒绝",
+      "rolled_back": "已回滚"
     },
+    "new": "新",
     "connectRepo": "连接仓库"
   },
   "strip": {

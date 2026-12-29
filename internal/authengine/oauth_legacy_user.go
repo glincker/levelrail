@@ -5,10 +5,12 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/oklog/ulid/v2"
 
+	theauth "github.com/glincker/theauth-go/v2"
 	"github.com/glincker/theauth-go/v2/crypto"
 
 	"github.com/glincker/levelrail/internal/identity"
@@ -105,20 +107,88 @@ func (e *Engine) LinkOAuthIdentity(ctx context.Context, legacyUserID, provider, 
 	if rt == nil {
 		return nil
 	}
-	var engineID string
-	err := rt.db.QueryRowContext(ctx, `SELECT engine_id FROM authengine_user_map WHERE legacy_id = ?`, legacyUserID).Scan(&engineID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil
+	engineID, err := engineUserFor(ctx, rt.db, legacyUserID)
+	if err != nil || engineID == "" {
+		return err
 	}
+	return rt.insertOAuthAccount(ctx, rt.db, engineID, provider, providerUserID)
+}
+
+// LinkAccount records a linked identity in the platform and library tables in one
+// transaction. An external account held by anyone else in either is refused with
+// store.ErrOAuthIdentityAlreadyLinked.
+func (e *Engine) LinkAccount(ctx context.Context, link store.OAuthIdentity) error {
+	tx, err := e.db.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("authengine: look up user map: %w", err)
+		return fmt.Errorf("authengine: link account: %w", err)
 	}
+	defer func() { _ = tx.Rollback() }()
+	engineID, err := engineUserFor(ctx, tx, link.UserID)
+	if err != nil {
+		return err
+	}
+	var taken int
+	if err := tx.QueryRowContext(ctx, `
+		SELECT (SELECT COUNT(*) FROM user_oauth_identities
+				WHERE provider = ? AND (provider_user_id = ? AND user_id <> ? OR user_id = ?))
+			+ (SELECT COUNT(*) FROM theauth_oauth_accounts
+				WHERE provider = ? AND provider_user_id = ? AND user_id <> ?)`,
+		link.Provider, link.ProviderUserID, link.UserID, link.UserID,
+		link.Provider, link.ProviderUserID, engineID).Scan(&taken); err != nil {
+		return fmt.Errorf("authengine: check linked identity: %w", err)
+	}
+	if taken > 0 {
+		return store.ErrOAuthIdentityAlreadyLinked
+	}
+	if err := store.InsertOAuthIdentity(ctx, tx, link); err != nil {
+		return err
+	}
+	// With OAuth off (no key) the library table is never read for sign-in.
+	if e.oauth != nil && engineID != "" {
+		// A leftover row for another external account must not keep signing in.
+		if _, err := tx.ExecContext(ctx, `DELETE FROM theauth_oauth_accounts WHERE user_id = ? AND provider = ?`, engineID, link.Provider); err != nil {
+			return fmt.Errorf("authengine: replace linked identity: %w", err)
+		}
+		if err := e.oauth.insertOAuthAccount(ctx, tx, engineID, link.Provider, link.ProviderUserID); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("authengine: link account: %w", err)
+	}
+	return nil
+}
+
+// TenantMatches applies the sign-in flow's Microsoft tenant rule to a linked account's token.
+func TenantMatches(tenantID, accessToken string) bool {
+	return strings.EqualFold(accessTokenTenant(&theauth.ProviderToken{AccessToken: accessToken}), tenantID)
+}
+
+type rowQuerier interface {
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
+
+// engineUserFor is "" for a user the backfill has not copied yet.
+func engineUserFor(ctx context.Context, q rowQuerier, legacyUserID string) (string, error) {
+	var engineID string
+	err := q.QueryRowContext(ctx, `SELECT engine_id FROM authengine_user_map WHERE legacy_id = ?`, legacyUserID).Scan(&engineID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("authengine: look up user map: %w", err)
+	}
+	return engineID, nil
+}
+
+type sqlExecer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+func (rt *oauthRuntime) insertOAuthAccount(ctx context.Context, ex sqlExecer, engineID, provider, providerUserID string) error {
 	placeholder, err := crypto.Encrypt(rt.key, []byte{})
 	if err != nil {
 		return fmt.Errorf("authengine: encrypt oauth placeholder token: %w", err)
 	}
 	now := time.Now().UTC().UnixMicro()
-	if _, err := rt.db.ExecContext(ctx, `
+	if _, err := ex.ExecContext(ctx, `
 		INSERT INTO theauth_oauth_accounts (id, user_id, provider, provider_user_id, access_token_enc,
 			refresh_token_enc, expires_at, scope, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, NULL, NULL, '', ?, ?)

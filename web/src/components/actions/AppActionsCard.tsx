@@ -6,7 +6,7 @@ import { auditLogKeys, fetchAuditLog } from '../../queries/auditLog'
 import { deploymentKeys, deployLogsPath } from '../../queries/deployments'
 import { ApiError, readErrorMessage } from '../../lib/apiError'
 import { actorKind, appChanges, deployProgress } from '../../lib/appActions'
-import { pollMs } from '../../lib/pollTier'
+import { pollMs, topicPollMs } from '../../lib/pollTier'
 import type { Deployment, DeploymentListPage } from '../../types/deployment'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -76,13 +76,16 @@ export function AppActionsCard({ appName }: Readonly<{ appName: string }>) {
   const deploys = useQuery({
     queryKey: [...deploymentKeys.all, 'app-actions', appName],
     queryFn: () => fetchRecentDeploys(appName),
-    refetchInterval: pollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'deploys'),
     retry: false,
   })
   const audit = useQuery({
     queryKey: [...auditLogKeys.all, 'app', appName],
     queryFn: () =>
-      fetchAuditLog({ search: `/api/v1/apps/${appName}`, limit: AUDIT_FETCH }),
+      fetchAuditLog({
+        pathUnder: `/api/v1/apps/${appName}`,
+        limit: AUDIT_FETCH,
+      }),
     refetchInterval: pollMs('steady'),
     retry: false,
   })

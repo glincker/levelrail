@@ -79,5 +79,11 @@
     "apply": "Usar dirección de tailnet",
     "saving": "Guardando",
     "back": "Volver al acceso público"
+  },
+  "smart": {
+    "suggested": "Sugerencia",
+    "zone": "Zona",
+    "use": "Usar {{host}}",
+    "available": "disponible"
   }
 }

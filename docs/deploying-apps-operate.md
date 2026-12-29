@@ -68,7 +68,7 @@ levelrail-cli apps debug NAME --list               # then --attach ID or --stop 
 
 A copy is refused when the image has no `/bin/sh` and `sleep`, when the deploy was never approved or its image is no longer on the server, when the app has an outbound network policy, and when the app runs on another server or on a Kubernetes cluster.
 
-The API is `POST`, `GET` and `DELETE /api/v1/apps/{name}/debug-copies`. Open the terminal with `GET /api/v1/apps/{name}/terminal?debug_copy=ID`.
+The API is `POST` and `GET /api/v1/apps/{name}/debug-copies`, and `DELETE /api/v1/apps/{name}/debug-copies/{id}`. Open the terminal with `GET /api/v1/apps/{name}/terminal?debug_copy=ID`.
 
 ### Scale, restart and read logs per service
 
@@ -92,6 +92,28 @@ levelrail-cli apps logs shop --from 2026-11-19T22:00:00Z --until 2026-11-19T23:0
 The file is created with mode 0600 and is never overwritten: if it already exists the command fails with `open --file` and the reason. `--file` counts as a search flag, so it prints stored entries rather than following live, and it uses the same format flags (`--json`, `--output`) as stdout.
 
 The same actions are in the API (`PUT /api/v1/apps/{name}`, `POST /api/v1/apps/{name}/restart`, `GET /api/v1/apps/{name}/logs`, `POST /api/v1/jobs/runs`). See [Jobs](/jobs#run-a-command-with-apps-run) for `apps run`.
+
+### Restart one instance
+
+To restart a single replica, open the app's **Containers** page and choose **Restart** on a running instance. The others keep running. From the CLI, take the id from `levelrail-cli apps containers <app>`:
+
+```bash
+levelrail-cli apps instances restart <app> <id>
+```
+
+The API is `POST /api/v1/apps/{name}/containers/{id}/restart`. It is refused for an instance that is not running, for an app with sidecars (restart the whole app), and when stopping the instance would leave fewer ready replicas than the app requires.
+
+### Resume an app that was held back
+
+When an app has been held back for crashing repeatedly, the condition on its page has a **Resume** button. Fix the cause first (the logs link is next to it). The API is `POST /api/v1/apps/{name}/resume` and needs the `deploy` ability.
+
+### Leave a note on a deploy
+
+Add a one line note such as "do not roll back to this" from the deploy's drawer on the Deployments page, or with the CLI. An empty note removes it.
+
+```bash
+levelrail-cli apps deploys note <app> <deploy-id> "do not roll back to this"
+```
 
 ### Scheduled tasks
 
@@ -199,7 +221,7 @@ Changing or removing an app's domain drops its route on the next ingress pass, a
 
 ### Removing a node
 
-`DELETE /api/v1/nodes/{id}` is refused (`409`) while apps or databases are placed on the node. Drain it first (`POST /api/v1/nodes/{id}/drain`), which moves every placement. Draining an unreachable node still works: the placements move, and the leftover containers on the dead node are dropped from the retry list when the node is deleted. If the node later re-enrols, the reaper removes any copy of an app that now lives elsewhere. Volumes are not moved by a drain: an app with data on a dead node needs `apps set-node NAME NODE --with-volumes` while the node is still reachable, or a restore from backup.
+`DELETE /api/v1/nodes/{id}` is refused (`409`) while apps or databases are placed on the node, or while it holds a database copy or a model (remove those first; a drain does not move them). Drain it first (`POST /api/v1/nodes/{id}/drain`), which moves every placement. Draining an unreachable node still works: the placements move, and the leftover containers on the dead node are dropped from the retry list when the node is deleted. If the node later re-enrols, the reaper removes any copy of an app that now lives elsewhere. Volumes are not moved by a drain: an app with data on a dead node needs `apps set-node NAME NODE --with-volumes` while the node is still reachable, or a restore from backup.
 
 ## Cards for apps without a visual UI
 

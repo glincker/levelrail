@@ -21,6 +21,7 @@ import {
   type MoveTarget,
 } from '../../queries/globalEnvironments'
 import { useProjectListOptional } from '../../queries/projects'
+import { LoadError } from '../LoadError'
 import { SharedEnvMoveImpact } from '../SharedEnvMoveImpact'
 import { sharedEnvLayers } from '../sharedEnvImpactModel'
 
@@ -47,7 +48,8 @@ export function MoveEnvironmentDialog({
   const [open, setOpen] = useState(false)
   const [target, setTarget] = useState(NONE)
   const [acknowledged, setAcknowledged] = useState(false)
-  const { data: environments = [] } = useGlobalEnvironments()
+  const environmentsQuery = useGlobalEnvironments()
+  const environments = environmentsQuery.data ?? []
   const move = useMoveEnvironment(kind)
   const orgId = useProjectListOptional().data?.find(
     (p) => p.id === projectId,
@@ -116,6 +118,12 @@ export function MoveEnvironmentDialog({
         focusBody
       >
         <div className="grid gap-4">
+          {environmentsQuery.isLoadingError ? (
+            <LoadError
+              error={environmentsQuery.error}
+              onRetry={() => void environmentsQuery.refetch()}
+            />
+          ) : null}
           <div className="space-y-1.5">
             <label
               htmlFor="move-environment-target"

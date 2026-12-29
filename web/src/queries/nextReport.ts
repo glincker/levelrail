@@ -1,7 +1,7 @@
 // Shapes from the build-report and next-advisor endpoints, hand-written because
 // the generated openapi types do not cover them yet.
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type RouteKind = 'static' | 'isr' | 'dynamic' | 'unknown'
 
@@ -34,15 +34,8 @@ export interface NextAdvisor {
   findings: AdvisorFinding[]
 }
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: 'request failed', signal })
 }
 
 export const nextReportKeys = {
@@ -54,9 +47,10 @@ export const nextReportKeys = {
 export function useBuildReport(app: string, deployId: string) {
   return useQuery({
     queryKey: nextReportKeys.report(app, deployId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<BuildReport>(
         `/api/v1/apps/${encodeURIComponent(app)}/deploys/${encodeURIComponent(deployId)}/build-report`,
+        signal,
       ),
     retry: false,
   })
@@ -65,9 +59,10 @@ export function useBuildReport(app: string, deployId: string) {
 export function useNextAdvisor(app: string) {
   return useQuery({
     queryKey: nextReportKeys.advisor(app),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<NextAdvisor>(
         `/api/v1/apps/${encodeURIComponent(app)}/next-advisor`,
+        signal,
       ),
     retry: false,
   })

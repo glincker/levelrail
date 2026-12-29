@@ -34,13 +34,9 @@ func runTagsRename(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rename tag %q: %w", oldName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, renamed, func() {
+	return writeResult(stdout, stderr, of, renamed, func() {
 		_, _ = fmt.Fprintf(stdout, "tag %q renamed to %q\n", oldName, renamed.Name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func tagsRenameUsage(prog string) string {

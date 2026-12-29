@@ -14,7 +14,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { pollMs } from '../lib/pollTier'
+import { apiRequest } from '../lib/apiRequest'
+import { topicPollMs } from '../lib/pollTier'
 
 // Mirrors internal/api's domainMaintenanceResource wire shape exactly.
 export interface DomainMaintenance {
@@ -72,18 +73,14 @@ export const fleetMaintenanceKey = ['maintenance', 'domains'] as const
 export function fleetMaintenanceQueryOptions() {
   return queryOptions({
     queryKey: fleetMaintenanceKey,
-    queryFn: async (): Promise<FleetMaintenance> => {
-      const res = await fetch('/api/v1/maintenance/domains')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `list maintenance failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as FleetMaintenance
+    queryFn: async ({ signal }): Promise<FleetMaintenance> => {
+      return apiRequest<FleetMaintenance>('/api/v1/maintenance/domains', {
+        fallbackMessage: 'list maintenance failed',
+        signal,
+      })
     },
     staleTime: 15_000,
-    refetchInterval: pollMs('idle'),
+    refetchInterval: () => topicPollMs('idle', 'domains'),
   })
 }
 
@@ -101,22 +98,15 @@ export function useMaintenancePreview(
   return useQuery({
     queryKey: ['maintenance', 'preview', title, message, retryAfterSeconds],
     queryFn: async (): Promise<MaintenancePreview> => {
-      const res = await fetch('/api/v1/maintenance/preview', {
+      return apiRequest<MaintenancePreview>('/api/v1/maintenance/preview', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           title,
           message,
           retry_after_seconds: retryAfterSeconds,
-        }),
+        },
+        fallbackMessage: 'preview failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `preview failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as MaintenancePreview
     },
     staleTime: 60_000,
     placeholderData: (prev) => prev,
@@ -135,24 +125,18 @@ function maintenancePath(appName: string, domain: string): string {
 export async function fetchDomainMaintenance(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainMaintenance> {
-  const res = await fetch(maintenancePath(appName, domain))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch domain maintenance failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainMaintenance
+  return apiRequest<DomainMaintenance>(maintenancePath(appName, domain), {
+    fallbackMessage: 'fetch domain maintenance failed',
+    signal,
+  })
 }
 
 export function domainMaintenanceQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainMaintenanceKeys.detail(appName, domain),
-    queryFn: () => fetchDomainMaintenance(appName, domain),
+    queryFn: ({ signal }) => fetchDomainMaintenance(appName, domain, signal),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })
@@ -211,19 +195,10 @@ async function clearDomainMaintenance(
   appName: string,
   domain: string,
 ): Promise<DomainMaintenance> {
-  const res = await fetch(maintenancePath(appName, domain), {
+  return apiRequest<DomainMaintenance>(maintenancePath(appName, domain), {
     method: 'DELETE',
+    fallbackMessage: 'disable domain maintenance failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `disable domain maintenance failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainMaintenance
 }
 
 export function useClearDomainMaintenance(appName: string, domain: string) {

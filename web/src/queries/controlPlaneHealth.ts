@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '@/lib/pollTier'
 
 export type CPHealthSeverity = 'warn' | 'crit'
@@ -255,21 +256,13 @@ export function useApplyControlPlaneFix() {
       fix: CPHealthFix
       name?: string
     }): Promise<CPHealth> => {
-      const res = await fetch(`${URL}/fix`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(req),
-      })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `control plane fix failed: ${res.status}`,
-          ),
-        )
-      }
-      return normalizeCPHealth((await res.json()) as CPHealth)
+      return normalizeCPHealth(
+        await apiRequest<CPHealth>(`${URL}/fix`, {
+          method: 'POST',
+          body: req,
+          fallbackMessage: 'control plane fix failed',
+        }),
+      )
     },
     onSuccess: (data) => {
       qc.setQueryData(KEY, data)

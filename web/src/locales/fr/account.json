@@ -76,6 +76,7 @@
     "from": "depuis {{address}}",
     "listLabel": "Activité récente de votre compte",
     "request": "{{method}} {{path}}",
+    "ssoCallback": "Réponse du fournisseur d'authentification unique",
     "events": {
       "account_sign_in": "Connexion",
       "account_password_changed": "Mot de passe modifié",
@@ -150,6 +151,8 @@
     "pending": "Dissociation",
     "done": "{{provider}} a été dissocié.",
     "failed": "{{provider}} n'a pas pu être dissocié.",
+    "ssoTitle": "L'authentification unique est obligatoire ici",
+    "ssoDescription": "Votre mot de passe et vos clés d'accès sont inutilisables ici. Associez d'abord un autre fournisseur, puis dissociez {{provider}}.",
     "lastMethodTitle": "C'est votre seul moyen de vous connecter",
     "lastMethodDescription": "Définissez d'abord un mot de passe ou ajoutez une passkey, puis dissociez {{provider}}.",
     "setPassword": "Définir un mot de passe",
@@ -182,5 +185,30 @@
     "mismatch": "Ce n'est pas votre adresse e-mail.",
     "deleteFailed": "Votre compte n'a pas pu être supprimé.",
     "deleted": "Votre compte a été supprimé."
+  },
+  "linked": {
+    "title": "Comptes liés",
+    "description": "Connectez-vous avec un fournisseur d'identité lié à ce compte.",
+    "link": "Lier",
+    "linkLabel": "Lier {{provider}}",
+    "since": "Lié le {{date}}",
+    "turnedOff": "Désactivé par un administrateur",
+    "success": "{{provider}} est maintenant lié.",
+    "empty": "Demandez à un administrateur d'activer un fournisseur de connexion.",
+    "emptyAdmin": "Aucun fournisseur de connexion n'est encore activé.",
+    "setUpProviders": "Configurer les fournisseurs",
+    "stepUpLink": "Confirmez votre identité avant de lier {{provider}}. La connexion via un fournisseur lié ne demande pas le code d'authentification de ce serveur.",
+    "stepUpUnlink": "Confirmez votre identité avant de dissocier {{provider}}.",
+    "errors": {
+      "alreadyLinked": "Ce compte est déjà lié, ici ou à un autre utilisateur.",
+      "providerDenied": "Le fournisseur n'a pas approuvé la liaison.",
+      "domainNotAllowed": "Ce compte est en dehors des domaines ou de l’annuaire autorisés par ce serveur.",
+      "invalidState": "La demande de liaison a expiré ou ne correspond pas à cette session. Réessayez.",
+      "recentSignIn": "Déconnectez-vous, reconnectez-vous, puis réessayez.",
+      "accountBlocked": "Ce compte ne peut pas lier de fournisseur pour l'instant.",
+      "providerDisabled": "Ce fournisseur est désactivé.",
+      "samlInvalid": "La réponse du fournisseur d’identité n’a pas pu être vérifiée. Réessayez.",
+      "generic": "Cela n'a pas fonctionné. Réessayez."
+    }
   }
 }

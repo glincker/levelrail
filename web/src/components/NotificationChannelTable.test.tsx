@@ -5,6 +5,11 @@ import { renderInRouter } from '../test/renderInRouter'
 import { NotificationChannelTable } from './NotificationChannelTable'
 import '@/test/allI18n'
 
+let canWrite = false
+vi.mock('../hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: null, can: () => canWrite }),
+}))
+
 vi.mock('./notifications/TestChannelsDialog', () => ({
   default: () => <p>test all dialog</p>,
 }))
@@ -113,6 +118,44 @@ describe('NotificationChannelTable', () => {
     expect(
       (await screen.findAllByText(/Last test failed at .*webhook refused/))[0],
     ).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+
+  it('makes a channel the default route with one request', async () => {
+    canWrite = true
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'POST'
+          ? Response.json({ id: 'r1' }, { status: 201 })
+          : Response.json([]),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const channel = {
+      id: 'a',
+      name: 'ops',
+      kind: 'slack' as const,
+      notify_url: 'https://example.test/x',
+      enabled: true,
+      interactive_approvals: false,
+      has_interactive_secret: false,
+      notify_device_login: false,
+      notify_device_login_expired: false,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    }
+    await renderInRouter(<NotificationChannelTable channels={[channel]} />)
+    const buttons = await screen.findAllByRole('button', {
+      name: 'Send all other alerts to ops',
+    })
+    await userEvent.click(buttons[0] as HTMLElement)
+    const posts = fetchMock.mock.calls.filter((c) => c[1]?.method === 'POST')
+    expect(posts).toHaveLength(1)
+    expect(JSON.parse(posts[0]?.[1]?.body as string)).toMatchObject({
+      default: true,
+      channel_id: 'a',
+    })
+    canWrite = false
     vi.unstubAllGlobals()
   })
 })

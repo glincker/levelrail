@@ -111,8 +111,7 @@ func runStaticRoutesLint(prog string, args []string, stdout, stderr io.Writer, l
 		return exitUsage
 	}
 	if *redirects == "" && *headers == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: static-sites routes lint needs --redirects or --headers\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "static-sites routes lint needs --redirects or --headers")
 	}
 	req := apiclient.StaticRoutesLintRequest{}
 	for _, f := range []struct {

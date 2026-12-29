@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Mirrors internal/api's instanceResource (GET /api/v1/instance, public).
 export interface InstanceInfo {
@@ -23,21 +24,17 @@ export const instanceKeys = {
   identity: () => [...instanceKeys.all, 'identity'] as const,
 }
 
-async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(path)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch ${path} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, {
+    fallbackMessage: `fetch ${path} failed`,
+    signal,
+  })
 }
 
 export function useInstanceInfo() {
   return useQuery({
     queryKey: instanceKeys.info(),
-    queryFn: () => getJson<InstanceInfo>('/api/v1/instance'),
+    queryFn: ({ signal }) => getJson<InstanceInfo>('/api/v1/instance', signal),
     retry: false,
     staleTime: 60_000,
   })
@@ -46,7 +43,8 @@ export function useInstanceInfo() {
 export function useInstanceIdentity() {
   return useQuery({
     queryKey: instanceKeys.identity(),
-    queryFn: () => getJson<InstanceIdentity>('/api/v1/instance/identity'),
+    queryFn: ({ signal }) =>
+      getJson<InstanceIdentity>('/api/v1/instance/identity', signal),
     retry: false,
   })
 }

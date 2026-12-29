@@ -7,6 +7,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/envrules"
 )
 
 // envFileEntry is one parsed key/value pair from a .env-format file.
@@ -38,7 +39,7 @@ func parseEnvFileBytes(data []byte) []envFileEntry {
 			continue
 		}
 		var value string
-		value, s = parseEnvValue(strings.TrimSpace(line[eq+1:]), s)
+		value, s = parseEnvValue(trimEnvValue(line[eq+1:]), s)
 		entries = append(entries, envFileEntry{Key: key, Value: value})
 	}
 	return entries
@@ -64,6 +65,11 @@ func validEnvKey(k string) bool {
 		}
 	}
 	return true
+}
+
+// trimEnvValue is the text after "=" ready for parseEnvValue.
+func trimEnvValue(raw string) string {
+	return strings.TrimSpace(envrules.StripCommentOnly(raw))
 }
 
 // parseEnvValue parses the text after "=" (already left-trimmed) and

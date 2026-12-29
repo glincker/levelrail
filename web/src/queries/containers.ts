@@ -13,6 +13,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const containerKeys = {
   all: ['system-containers'] as const,
@@ -41,8 +42,12 @@ export interface ContainerResource {
 // rather than the generic readErrorMessage fallback, the same shape
 // triggerSystemPrune's own 501 branch establishes for a missing Docker
 // connection.
-export async function fetchContainers(): Promise<ContainerResource[]> {
-  const res = await fetch('/api/v1/system/containers')
+export async function fetchContainers(
+  signal?: AbortSignal,
+): Promise<ContainerResource[]> {
+  const res = await fetch('/api/v1/system/containers', {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) {
     throw new ApiError(
       501,
@@ -64,7 +69,7 @@ export async function fetchContainers(): Promise<ContainerResource[]> {
 export function containersQueryOptions() {
   return queryOptions({
     queryKey: containerKeys.all,
-    queryFn: fetchContainers,
+    queryFn: ({ signal }) => fetchContainers(signal),
     staleTime: 30_000,
   })
 }

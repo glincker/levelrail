@@ -59,9 +59,5 @@ func runAppsDeploysURL(prog string, args []string, stdout, stderr io.Writer, loo
 	if res.URL == "" {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy %q has no URL: it is not among the newest successful deploys that keep one (see APP_DEPLOY_URL_KEEP)", id))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { _, _ = fmt.Fprintln(stdout, res.URL) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintln(stdout, res.URL) })
 }

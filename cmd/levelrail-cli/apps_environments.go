@@ -103,7 +103,7 @@ func runAppsEnvironmentsCreate(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create environment %q for project %q: %w", name, projectID, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "environment %q created (id %s) for project %q\n", created.Name, created.ID, projectID)
 	})
 }
@@ -145,7 +145,7 @@ func runAppsEnvironmentsUpdate(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update environment %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		state := "unprotected"
 		if updated.Protected {
 			state = "protected"
@@ -192,7 +192,7 @@ func runAppsEnvironmentsList(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list environments for project %q: %w", projectID, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, envs, func() { printEnvironmentsTable(stdout, prog, projectID, envs) })
+	return writeResult(stdout, stderr, of, envs, func() { printEnvironmentsTable(stdout, prog, projectID, envs) })
 }
 
 func printEnvironmentsTable(out io.Writer, prog, projectID string, envs []environmentResource) {
@@ -266,7 +266,7 @@ func runAppsEnvironmentsDelete(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete environment %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{}, func() {
 		_, _ = fmt.Fprintf(stdout, "environment %q deleted\n", id)
 	})
 }
@@ -305,7 +305,7 @@ func runAppsEnvironmentsEnvGet(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get env vars for environment %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, vars, func() { printEnvVarsTable(stdout, vars) })
+	return writeResult(stdout, stderr, of, vars, func() { printEnvVarsTable(stdout, vars) })
 }
 
 func appsEnvironmentsEnvGetUsage(prog string) string {
@@ -344,7 +344,7 @@ func runAppsEnvironmentsEnvSet(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set env vars for environment %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "environment %q env vars replaced (%d set)\n", id, len(updated))
 	})
 }
@@ -393,11 +393,7 @@ func runAppsEnvironmentsEnvDiff(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("compare environments %q and %q for project %q: %w", envA, envB, projectID, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, cmp, func() { printEnvironmentCompareHuman(stdout, cmp) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, cmp, func() { printEnvironmentCompareHuman(stdout, cmp) })
 }
 
 // printEnvironmentCompareHuman renders cmp as a readable drift report:

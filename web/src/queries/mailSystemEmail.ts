@@ -3,7 +3,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { mailSend } from './mailMailboxes'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface SystemEmailTest {
   to: string
@@ -60,15 +60,11 @@ export const SYSTEM_EMAIL_ANCHOR = 'mail-system-email'
 export const useSystemEmail = (enabled = true) =>
   useQuery({
     queryKey: systemEmailKey,
-    queryFn: async (): Promise<SystemEmailState> => {
-      const res = await fetch('/api/v1/mail/system-email')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `system email failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as SystemEmailState
+    queryFn: async ({ signal }): Promise<SystemEmailState> => {
+      return apiRequest<SystemEmailState>('/api/v1/mail/system-email', {
+        fallbackMessage: 'system email failed',
+        signal,
+      })
     },
     enabled,
   })

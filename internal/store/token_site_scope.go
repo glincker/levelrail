@@ -33,7 +33,7 @@ func (db *DB) SetAPITokenSiteScope(ctx context.Context, s APITokenSiteScope) err
 // GetAPITokenSiteScope returns a token's site scope, or nil when it has none.
 func (db *DB) GetAPITokenSiteScope(ctx context.Context, tokenID string) (*APITokenSiteScope, error) {
 	s := APITokenSiteScope{TokenID: tokenID}
-	err := db.QueryRowContext(ctx, `SELECT site_name FROM api_token_site_scopes WHERE token_id = ?`, tokenID).Scan(&s.SiteName)
+	err := db.reader().QueryRowContext(ctx, `SELECT site_name FROM api_token_site_scopes WHERE token_id = ?`, tokenID).Scan(&s.SiteName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

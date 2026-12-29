@@ -187,6 +187,25 @@ describe('empty account', () => {
 })
 
 describe('grouped view', () => {
+  it('says a group failed to load instead of showing it empty', async () => {
+    // Five of one name turns grouping on, and five still opens by itself.
+    server.tokens = Array.from({ length: 5 }, (_, i) => tok(100 + i, 'ci'))
+    const served = globalThis.fetch
+    vi.stubGlobal('fetch', (input: string, init?: RequestInit) =>
+      new URL(input, 'http://x').searchParams.has('name')
+        ? Promise.resolve({
+            ok: false,
+            status: 500,
+            json: () => Promise.resolve({ error: 'boom' }),
+          } as unknown as Response)
+        : served(input, init),
+    )
+    renderExplorer()
+    expect(
+      await screen.findByRole('button', { name: /retry|try again/i }),
+    ).toBeVisible()
+  })
+
   it('collapses big groups, keeps small ones open, loads rows on expand', async () => {
     server.tokens = [...emergency(12), tok(100, 'ci'), tok(101, 'ci')]
     renderExplorer()

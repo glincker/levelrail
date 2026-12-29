@@ -13,6 +13,7 @@ func TestComposeBackupAttention(t *testing.T) {
 	t.Parallel()
 	rt, db := newTestRouter(t)
 	ctx := context.Background()
+	seedComposeApp(t, db)
 	target := seedBackupTargetForAPI(t, db)
 	if err := db.UpsertComposeServiceBackup(ctx, store.ComposeServiceBackup{App: "shop", Service: "db", Engine: store.EnginePostgres,
 		BackupTargetID: target.ID, BackupSchedule: "0 3 * * *", Enabled: true}); err != nil {

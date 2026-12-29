@@ -4,6 +4,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { nodeInsightKeys } from './nodeInsight'
 import { runtimeSettingsKeys } from './runtimeSettings'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export const nodeAgentHoldKeys = {
   one: (id: string) => ['node-agent-hold', id] as const,
@@ -26,8 +27,10 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 export function useNodeAgentHeld(id: string, enabled: boolean) {
   const decision = useQuery({
     queryKey: nodeAgentHoldKeys.one(id),
-    queryFn: async () =>
-      (await (await request(url(id))).json()) as { held?: boolean },
+    queryFn: async ({ signal }) =>
+      (await (
+        await request(url(id), { signal: readSignal(signal) })
+      ).json()) as { held?: boolean },
     enabled,
     retry: false,
   })

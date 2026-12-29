@@ -11,8 +11,8 @@ COPY kit/go.mod ./kit/
 COPY coreapi/go.mod ./coreapi/
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build \
-    -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${VERSION}" \
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
+    -ldflags "-s -w -X github.com/glincker/levelrail/internal/version.Version=${VERSION}" \
     -o /levelrail-agent ./cmd/levelrail-agent
 RUN mkdir -p /data/levelrail-agent
 

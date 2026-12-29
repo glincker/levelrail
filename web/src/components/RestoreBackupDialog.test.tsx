@@ -76,6 +76,34 @@ describe('RestoreBackupDialog', () => {
     })
   })
 
+  it('pauses the linked apps only when asked', async () => {
+    const bodies: unknown[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          bodies.push(JSON.parse(init.body as string))
+        }
+        const body = url.includes('link')
+          ? { links: [{ app: 'web' }, { app: 'worker' }] }
+          : { overwrites: 'all data' }
+        return Promise.resolve(
+          new Response(JSON.stringify(body), { status: 200 }),
+        )
+      }),
+    )
+    const confirm = await confirmName()
+    const box = await screen.findByRole('checkbox', {
+      name: 'Pause the 2 apps that use this database while restoring',
+    })
+    expect(box).not.toBeChecked()
+    fireEvent.click(box)
+    fireEvent.click(confirm)
+    await vi.waitFor(() => {
+      expect(bodies).toEqual([{ backup_id: 'b1', pause_apps: true }])
+    })
+  })
+
   it('blocks the restore while another one is running', async () => {
     stubPreview(true)
     expect(await confirmName()).toBeDisabled()

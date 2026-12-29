@@ -3,6 +3,10 @@
   "description": "Libera disco neste node em um agendamento: containers e imagens não utilizados, cache de build acima do orçamento, volumes órfãos (mantidos antes em quarentena) e tentativas de deploy com falha antigas. Alvos de rollback e volumes usados por apps em execução nunca são removidos.",
   "loadError": "Não foi possível carregar o status da limpeza.",
   "notConfigured": "A limpeza não está disponível neste control plane.",
+  "autoReclaimInactive": {
+    "title": "A recuperação automática não fará nada",
+    "body": "A recuperação automática está ativada, mas a política de limpeza está desativada, então nada é recuperado. Ative a política de limpeza."
+  },
   "mode": {
     "off": "Desativada",
     "preview": "Somente pré-visualização",
@@ -16,12 +20,19 @@
     "reclaimed": "Recuperado até agora: {{size}}",
     "lastPass": "Última passagem {{when}} ({{trigger}}, {{size}})",
     "noPass": "Nenhuma limpeza foi executada ainda.",
+    "forecastRange_one": "No ritmo atual de crescimento, o disco ficará cheio em {{soonest}} a {{count}} dia.",
+    "forecastRange_other": "No ritmo atual de crescimento, o disco ficará cheio em {{soonest}} a {{count}} dias.",
+    "forecastAtLeast_one": "No ritmo atual de crescimento, o disco ficará cheio em {{count}} dia ou mais.",
+    "forecastAtLeast_other": "No ritmo atual de crescimento, o disco ficará cheio em {{count}} dias ou mais.",
     "forecast_one": "No ritmo atual de crescimento, o disco ficará cheio em cerca de {{count}} dia.",
     "forecast_other": "No ritmo atual de crescimento, o disco ficará cheio em cerca de {{count}} dias.",
     "trigger": {
       "scheduled": "agendada",
       "manual": "manual",
-      "disk_fix": "correção de disco"
+      "disk_fix": "correção de disco",
+      "auto_reclaim": "recuperação automática",
+      "autopilot": "piloto automático",
+      "node_guardrail": "proteção do nó"
     }
   },
   "pressure": {
@@ -107,6 +118,10 @@
     "deleteVolumesHelp": "Desativado mantém os volumes órfãos listados para sempre. Volumes de banco de dados nunca são excluídos.",
     "attemptDays": "Retenção de tentativas de deploy (dias)",
     "attemptKeep": "Tentativas mais recentes mantidas por app",
+    "keepImages": "Imagens a manter",
+    "keepImagesHelp": "Um padrão por linha, por exemplo ghcr.io/acme/*. A limpeza nunca remove uma imagem correspondente.",
+    "keepVolumes": "Volumes a manter",
+    "keepVolumesHelp": "Um padrão por linha, por exemplo media-*. A limpeza nunca remove um volume correspondente.",
     "stages": "Etapas",
     "save": "Salvar política",
     "rootOnly": "Somente uma conta root pode alterar a política.",

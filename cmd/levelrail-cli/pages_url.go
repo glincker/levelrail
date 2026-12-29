@@ -39,8 +39,7 @@ func redactPagesURL(raw string) string {
 // runPagesDeployURL publishes an https .zip or .tar.gz the control plane downloads itself.
 func runPagesDeployURL(prog, src string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if !strings.HasPrefix(strings.ToLower(src), "https://") {
-		_, _ = fmt.Fprintf(stderr, "%s: --url must be an https URL\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--url must be an https URL")
 	}
 	domain, rest, _ := pagesArgs(args)
 	name := pagesFlagValue(rest, "app", "name")
@@ -48,8 +47,7 @@ func runPagesDeployURL(prog, src string, args []string, stdout, stderr io.Writer
 		name = pagesURLSiteName(src)
 	}
 	if name == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: cannot derive a site name from the URL, pass --name\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "cannot derive a site name from the URL, pass --name")
 	}
 	client := apiClientFromFlags(prog, pagesFlagValue(rest, "api-url"), pagesFlagValue(rest, "token"), pagesFlagValue(rest, "profile"), lookupEnv)
 	shown := redactPagesURL(src)
@@ -59,16 +57,14 @@ func runPagesDeployURL(prog, src string, args []string, stdout, stderr io.Writer
 	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict {
 		// Only an existing static site is redeployed; any other app must not be overwritten.
 		if _, gerr := client.GetStaticSite(ctx, name); gerr != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: an app named %q already exists and is not a static site, pass --name\n", prog, name)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("an app named %q already exists and is not a static site, pass --name", name))
 		}
 		var b apiclient.BuildTriggerResponse
 		if b, err = client.DeployStaticSiteFromURL(ctx, name, src); err == nil {
 			res = apiclient.StaticSiteCreated{DeployID: b.ID}
 			res.Name = name
 		} else if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusBadRequest && strings.Contains(apiErr.Message, "static site") {
-			_, _ = fmt.Fprintf(stderr, "%s: an app named %q already exists and is not a static site, pass --name\n", prog, name)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("an app named %q already exists and is not a static site, pass --name", name))
 		}
 	}
 	if err != nil {

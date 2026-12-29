@@ -3,6 +3,7 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
+import pluginQuery from '@tanstack/eslint-plugin-query'
 import prettierConfig from 'eslint-config-prettier'
 import { readFileSync } from 'node:fs'
 
@@ -16,7 +17,7 @@ const useMutationAllowlist = JSON.parse(
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'src/routeTree.gen.ts'],
+    ignores: ['dist', 'src/routeTree.gen.ts', 'src/types/openapi.gen.ts'],
   },
   {
     extends: [
@@ -48,6 +49,13 @@ export default tseslint.config(
       'react-hooks/incompatible-library': 'off',
     },
   },
+  // Warnings until the existing findings are cleared.
+  ...pluginQuery.configs['flat/recommended'].map((config) => ({
+    ...config,
+    rules: Object.fromEntries(
+      Object.keys(config.rules ?? {}).map((rule) => [rule, 'warn']),
+    ),
+  })),
   // TanStack Router's file-based routing convention has every route file
   // export a non-component `Route` object alongside its `component`.
   // New query modules use useApiMutation instead of raw useMutation.

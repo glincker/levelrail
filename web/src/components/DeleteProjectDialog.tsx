@@ -97,7 +97,7 @@ export function DeleteProjectDialog({
           </DialogDescription>
         </ModalHeader>
         {deleteProject.isError ? (
-          <p className="text-sm text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             {deleteProject.error.message}
           </p>
         ) : null}

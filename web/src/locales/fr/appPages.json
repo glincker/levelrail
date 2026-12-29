@@ -44,7 +44,14 @@
       "swapNeedsMemory": "Le swap exige aussi une limite mémoire",
       "swapWhole": "Le swap doit être un nombre entier de MiB",
       "swapBelowMemory": "Le swap additionne mémoire et swap : il doit être au moins égal à la limite mémoire",
-      "cpuList": "Saisissez une liste ou une plage de CPU, par ex. \"0-3\" ou \"0,2\""
+      "cpuList": "Saisissez une liste ou une plage de CPU, par ex. \"0-3\" ou \"0,2\"",
+      "readOnlyRoot": "Racine en lecture seule",
+      "readOnlyRootHint": "L'application ne peut alors écrire que dans les volumes et les montages temporaires. Ce changement recrée le conteneur.",
+      "readOnlyRootMode": {
+        "inherit": "Valeur du serveur",
+        "on": "Activé",
+        "off": "Désactivé"
+      }
     },
     "gpu": {
       "label": "Carte graphique",

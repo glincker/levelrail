@@ -178,7 +178,7 @@ func (db *DB) CountPreviewEnvironmentsByApp(ctx context.Context, appName string)
 
 // ListPreviewEnvironmentsByAppPage is ListPreviewEnvironmentsByApp bounded in SQL; a negative limit reads every row.
 func (db *DB) ListPreviewEnvironmentsByAppPage(ctx context.Context, appName string, limit, offset int) ([]PreviewEnvironment, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+previewEnvironmentColumns+`
 		FROM preview_environments WHERE app_name = ? ORDER BY pr_number DESC, id DESC
 		LIMIT ? OFFSET ?
@@ -293,7 +293,7 @@ func scanPreviewEnvironment(scan func(dest ...any) error) (*PreviewEnvironment, 
 // apps, oldest created first: the order eviction and the global usage
 // view both need.
 func (db *DB) ListPreviewEnvironments(ctx context.Context) ([]PreviewEnvironment, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+previewEnvironmentColumns+`
 		FROM preview_environments ORDER BY created_at ASC, id ASC
 	`)

@@ -22,11 +22,7 @@ func runAppsProjectsApps(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list apps in project %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, apps, func() { printAppsTable(stdout, apps) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, apps, func() { printAppsTable(stdout, apps) })
 }
 
 func runAppsProjectsDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -45,11 +41,7 @@ func runAppsProjectsDatabases(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list databases in project %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, dbs, func() { printDatabasesTable(stdout, dbs) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, dbs, func() { printDatabasesTable(stdout, dbs) })
 }
 
 func appsProjectsMembersUsage(prog, kind string) string {

@@ -29,11 +29,7 @@ func runNodesEvents(prog string, args []string, stdout, stderr io.Writer, lookup
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list events for node %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, events, func() { printNodeEventsTable(stdout, events) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, events, func() { printNodeEventsTable(stdout, events) })
 }
 
 func printNodeEventsTable(out io.Writer, events []nodeStatusEventResource) {

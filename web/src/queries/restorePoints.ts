@@ -5,7 +5,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { updatesKeys } from './updates'
 import { selfUpgradeKeys } from './selfUpgrade'
 
@@ -26,20 +26,14 @@ export const restorePointKeys = {
   all: [...updatesKeys.all, 'restore-points'] as const,
 }
 
-async function failure(res: Response, what: string): Promise<ApiError> {
-  return new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${res.status}`),
-  )
-}
-
 export function restorePointsQueryOptions() {
   return queryOptions({
     queryKey: restorePointKeys.all,
-    queryFn: async (): Promise<RestorePoint[]> => {
-      const res = await fetch('/api/v1/updates/restore-points')
-      if (!res.ok) throw await failure(res, 'fetch restore points')
-      const body = (await res.json()) as { restore_points: RestorePoint[] }
+    queryFn: async ({ signal }): Promise<RestorePoint[]> => {
+      const body = await apiRequest<{ restore_points: RestorePoint[] }>(
+        '/api/v1/updates/restore-points',
+        { fallbackMessage: 'fetch restore points failed', signal },
+      )
       return body.restore_points
     },
     staleTime: 15_000,
@@ -52,16 +46,14 @@ export function useRestoreRestorePoint() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (id: string): Promise<{ status: string }> => {
-      const res = await fetch(
+      return apiRequest<{ status: string }>(
         `/api/v1/updates/restore-points/${encodeURIComponent(id)}/restore`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ confirm: id }),
+          body: { confirm: id },
+          fallbackMessage: 'restore failed',
         },
       )
-      if (!res.ok) throw await failure(res, 'restore')
-      return (await res.json()) as { status: string }
     },
     onSuccess: () =>
       Promise.all([

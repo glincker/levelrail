@@ -113,6 +113,16 @@
     "outside_other": "この範囲に問題はありませんが、範囲外のチェーン全体に{{count}}件の問題があります。範囲を指定せずに検証してください。"
   },
   "agentActivity": {
+    "report": {
+      "title": "エージェント別（過去{{days}}日間）",
+      "agent": "エージェント",
+      "changes": "変更",
+      "held": "保留",
+      "refused": "拒否",
+      "failed": "失敗",
+      "undone": "取り消し",
+      "truncated": "これより前の操作は集計されていません。"
+    },
     "approvedBy": "{{name}}による承認",
     "emptyDescription": "APIトークン、MCPクライアント、AIによる操作がここに表示されます。",
     "emptyTitle": "エージェントの操作はありません",

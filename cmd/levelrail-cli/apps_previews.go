@@ -152,7 +152,7 @@ func runAppsPreviewsList(prog string, args []string, stdout, stderr io.Writer, l
 		}
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, previews, func() { printPreviewEnvironmentsTable(stdout, prog, previews) })
+	return writeResult(stdout, stderr, of, previews, func() { printPreviewEnvironmentsTable(stdout, prog, previews) })
 }
 
 // previewStateText is the state to show; an older server sends only the status.
@@ -284,7 +284,7 @@ func runAppsPreviewsTeardown(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("teardown preview for app %q pr #%d: %w", appName, prNumber, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{}, func() {
 		_, _ = fmt.Fprintf(stdout, "preview for app %q pr #%d torn down\n", appName, prNumber)
 	})
 }
@@ -334,7 +334,7 @@ func runAppsPreviewsSetEnabled(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s previews for app %q: %w", verb, appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "preview environments %sd for app %q\n", verb, appName)
 	})
 }
@@ -417,7 +417,7 @@ func runAppsPreviewsSetPRStatus(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s preview pr-status for app %q: %w", verb, appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "preview pr-status %sd for app %q\n", verb, appName)
 	})
 }
@@ -437,7 +437,7 @@ func runAppsPreviewsSweep(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("sweep preview environments: %w", err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "swept %d stale preview environment(s)\n", result.Swept)
 	})
 }

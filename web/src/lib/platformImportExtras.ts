@@ -4,12 +4,14 @@ export interface ExtrasToggles {
   includeCredentials: boolean
   enableSchedules: boolean
   enableChannels: boolean
+  backupTargetId: string
 }
 
 export const defaultExtrasToggles: ExtrasToggles = {
   includeCredentials: false,
   enableSchedules: false,
   enableChannels: false,
+  backupTargetId: '',
 }
 
 export function hasExtras(report: PlatformImportReport): boolean {

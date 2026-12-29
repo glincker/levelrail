@@ -188,6 +188,13 @@ levelrail-cli static-sites routes lint my-site --redirects ./public/_redirects -
 
 `lint` exits non-zero when the text has problems, so it fits a CI step.
 
+## Site checks
+
+`levelrail-cli pages checks my-site` prints the health score and findings shown
+in the dashboard: broken links, large files, missing tags. In CI, add
+`--fail-on warn` or `--fail-on fail` to exit non-zero when a finding is that bad.
+`--json` prints the full result.
+
 ## Redirect broken links
 
 After you move pages, list the most requested addresses that answer 404 and redirect the clear matches in one save:
@@ -212,6 +219,7 @@ Static sites get these defaults when your rules set nothing for the path.
 - **Everything else** (HTML, JSON manifests, `sw.js`, `service-worker.js`) is sent as `Cache-Control: no-cache`, so browsers revalidate with the ETag.
 - A `Cache-Control` set or removed in `_headers` or `app.yaml` always wins.
 - Text responses (HTML, CSS, JavaScript, JSON, SVG) are compressed with zstd or gzip when at least `APP_STATIC_COMPRESS_MIN_LENGTH` bytes (default 256). Images, fonts, video and archives are sent as they are.
+- **Precompressed files.** If your build writes `app.js.br`, `app.js.zst` or `app.js.gz` beside `app.js`, a browser that accepts that encoding gets the file as written. When a site is published, Levelrail writes the `.br`, `.zst` and `.gz` files for text assets of at least `APP_STATIC_PRECOMPRESS_MIN_LENGTH` bytes (default 1024) that your build did not ship; `APP_STATIC_PRECOMPRESS=off` turns this off. `APP_STATIC_PRECOMPRESS_BROTLI_QUALITY` (0 to 11, default 9) trades publish time for size. `APP_STATIC_PRECOMPRESSED` sets which are served and in what order of preference (default `br,zstd,gzip`, `off` serves none). A changed value applies the next time the ingress configuration reloads.
 
 ## Rollback
 

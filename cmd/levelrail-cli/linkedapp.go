@@ -24,6 +24,10 @@ func linkedAppName() (name, source string) {
 	if err != nil {
 		return "", ""
 	}
+	return linkedAppNameIn(dir)
+}
+
+func linkedAppNameIn(dir string) (name, source string) {
 	for d := dir; ; d = filepath.Dir(d) {
 		if b, err := os.ReadFile(filepath.Join(d, filepath.FromSlash(appLinkFile))); err == nil { //nolint:gosec // fixed relative name under a parent directory
 			if n := strings.TrimSpace(string(b)); linkedAppNameRE.MatchString(n) {
@@ -38,6 +42,38 @@ func linkedAppName() (name, source string) {
 		return n, "app.yaml"
 	}
 	return "", ""
+}
+
+func writeAppLink(dir, app string) error {
+	path := filepath.Join(dir, filepath.FromSlash(appLinkFile))
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte(app+"\n"), 0o644) //nolint:gosec // holds an app name only, meant to be committed
+}
+
+// linkDeployedFolder remembers the app after a deploy, leaving any existing link alone.
+func linkDeployedFolder(dir, app string, stderr io.Writer) {
+	// An empty dir means no folder was deployed, never the working directory.
+	if dir == "" {
+		return
+	}
+	abs, err := filepath.Abs(dir)
+	if err != nil || !linkedAppNameRE.MatchString(app) {
+		return
+	}
+	if st, err := os.Stat(abs); err != nil || !st.IsDir() {
+		return
+	}
+	// A name from app.yaml is not a link: it is only enough when it already names this app.
+	if name, source := linkedAppNameIn(abs); name == app || (name != "" && source != "app.yaml") {
+		return
+	}
+	if err := writeAppLink(abs, app); err != nil {
+		_, _ = fmt.Fprintf(stderr, "could not link this folder to %s: %v\n", app, err)
+		return
+	}
+	_, _ = fmt.Fprintf(stderr, "linked this folder to %s (%s), so logs, env and restart need no app name\n", app, appLinkFile)
 }
 
 // appNameFromSpec reads a top-level name, or the only service key, from an app.yaml.
@@ -91,8 +127,7 @@ func runLink(prog string, args []string, stdout, stderr io.Writer, _ func(string
 	case len(args) == 0:
 		name, src := linkedAppName()
 		if name == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: no app linked here, run \"%s link <app>\"\n", prog, prog)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("no app linked here, run \"%s link <app>\"", prog))
 		}
 		_, _ = fmt.Fprintf(stdout, "%s (from %s)\n", name, src)
 		return exitOK
@@ -106,10 +141,7 @@ func runLink(prog string, args []string, stdout, stderr io.Writer, _ func(string
 		if !linkedAppNameRE.MatchString(args[0]) {
 			return reportError(stdout, stderr, false, newValidationError("%q is not a valid app name", args[0]))
 		}
-		if err := os.MkdirAll(filepath.Dir(filepath.FromSlash(appLinkFile)), 0o750); err != nil {
-			return reportError(stdout, stderr, false, err)
-		}
-		if err := os.WriteFile(filepath.FromSlash(appLinkFile), []byte(args[0]+"\n"), 0o644); err != nil { //nolint:gosec // holds an app name only, meant to be committed
+		if err := writeAppLink(".", args[0]); err != nil {
 			return reportError(stdout, stderr, false, err)
 		}
 		_, _ = fmt.Fprintf(stdout, "linked this directory to %s (%s)\n", args[0], appLinkFile)

@@ -3,6 +3,7 @@ package mcptools
 import (
 	"context"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/kit/untrusted"
@@ -17,7 +18,12 @@ type compactDiagnosis struct {
 	Confidence string `json:"confidence,omitempty"`
 	Excerpt    string `json:"excerpt,omitempty"`
 	Retryable  bool   `json:"retryable,omitempty"`
+	// Evidence is "source time: fact" for the top cause; Missing is what could not be checked.
+	Evidence []string `json:"evidence,omitempty"`
+	Missing  []string `json:"missing,omitempty"`
 }
+
+const maxCompactEvidence = 3
 
 func diagField(s string, limit int) string {
 	return untrusted.Truncate(untrusted.Redact(untrusted.Clean(strings.TrimSpace(s))), limit)
@@ -40,6 +46,19 @@ func buildDiagnosis(ctx context.Context, client *apiclient.Client, app, deployID
 		d.Confidence = diagField(res.Confidence, limits.Field)
 		if len(res.Causes) > 0 {
 			c := res.Causes[0]
+			for i, e := range c.Evidence {
+				if i == maxCompactEvidence {
+					break
+				}
+				at := "time unknown"
+				if e.At != nil {
+					at = e.At.UTC().Format(time.RFC3339)
+				}
+				d.Evidence = append(d.Evidence, diagField(e.Source+" "+at+": "+e.Excerpt, limits.Field))
+			}
+			for _, m := range c.Missing {
+				d.Missing = append(d.Missing, diagField(m, limits.Field))
+			}
 			if d.Class == "" {
 				d.Class = diagField(c.Code, limits.Field)
 			}
@@ -54,7 +73,7 @@ func buildDiagnosis(ctx context.Context, client *apiclient.Client, app, deployID
 			d.Fix = diagField(res.Suggestion, limits.Field)
 		}
 	}
-	if *d == (compactDiagnosis{}) {
+	if d.Class == "" && d.Cause == "" && d.Fix == "" && d.Confidence == "" && d.Excerpt == "" && !d.Retryable {
 		return nil
 	}
 	return d

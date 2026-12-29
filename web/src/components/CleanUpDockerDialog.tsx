@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
   DialogDescription,
@@ -13,7 +14,37 @@ import {
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { formatBytes } from '../lib/format'
-import { useTriggerSystemPrune } from '../queries/systemPrune'
+import {
+  useSystemPrunePlan,
+  useTriggerSystemPrune,
+} from '../queries/systemPrune'
+
+function PlanGroup({
+  title,
+  names,
+  none,
+}: {
+  title: string
+  names: string[]
+  none: string
+}) {
+  return (
+    <div>
+      <p className="font-medium">
+        {title} ({names.length})
+      </p>
+      {names.length === 0 ? (
+        <p className="text-muted-foreground">{none}</p>
+      ) : (
+        <ul className="list-disc pl-5 font-mono text-xs break-all">
+          {names.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 // POST /api/v1/system/prune's frontend trigger, the General settings
 // page's "Clean up now" action. Unlike RestartAppButton (a single app,
@@ -28,6 +59,8 @@ import { useTriggerSystemPrune } from '../queries/systemPrune'
 export function CleanUpDockerDialog() {
   const [open, setOpen] = useState(false)
   const triggerPrune = useTriggerSystemPrune()
+  const plan = useSystemPrunePlan(open)
+  const { t } = useTranslation('cleanUpDocker')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -73,8 +106,38 @@ export function CleanUpDockerDialog() {
             </p>
           </DialogDescription>
         </ModalHeader>
+        {plan.isPending ? (
+          <p className="text-sm text-muted-foreground">{t('loading')}</p>
+        ) : plan.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {t('failed', { error: plan.error.message })}
+          </p>
+        ) : (
+          <div className="max-h-64 space-y-2 overflow-y-auto text-sm">
+            <PlanGroup
+              title={t('containers')}
+              names={plan.data.containers_removed}
+              none={t('none')}
+            />
+            <PlanGroup
+              title={t('images')}
+              names={plan.data.images_removed}
+              none={t('none')}
+            />
+            <PlanGroup
+              title={t('volumes')}
+              names={plan.data.volumes_removed}
+              none={t('none')}
+            />
+            <p>
+              {t('buildCache', {
+                size: formatBytes(plan.data.build_cache_reclaimed_bytes),
+              })}
+            </p>
+          </div>
+        )}
         {triggerPrune.isError ? (
-          <p className="text-sm text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             {triggerPrune.error.message}
           </p>
         ) : null}
@@ -90,7 +153,7 @@ export function CleanUpDockerDialog() {
           </Button>
           <Button
             type="button"
-            disabled={triggerPrune.isPending}
+            disabled={triggerPrune.isPending || !plan.isSuccess}
             onClick={() => {
               triggerPrune.mutate(undefined, {
                 onSuccess: (result) => {

@@ -53,7 +53,8 @@ func (s *Service) applySafety(ctx context.Context, rep *Report, opts PlanOptions
 	all := slices.Contains(opts.Overwrite, OverwriteAll)
 	for i := range rep.Items {
 		it := &rep.Items[i]
-		if slices.Contains(opts.Skip, it.ID) {
+		// Leaving out what already came back does not undo it.
+		if slices.Contains(opts.Skip, it.ID) && it.Reason != ReasonAlreadyRestored {
 			it.Status, it.Reason, it.EstimateSeconds = StatusSkipped, ReasonSkippedByUser, 0
 			continue
 		}
@@ -221,7 +222,7 @@ func waitingOn(items []Item, needs []string) string {
 		if !slices.Contains(needs, it.ID) {
 			continue
 		}
-		missing := it.Status == StatusBlocked && it.Reason != ReasonNoBackup && it.Reason != ReasonHasData
+		missing := it.Status == StatusBlocked && it.Reason != ReasonNoBackup && it.Reason != ReasonBackupEmpty && it.Reason != ReasonHasData
 		if it.Status == StatusFailed || missing {
 			return it.ID
 		}

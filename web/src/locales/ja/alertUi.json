@@ -61,7 +61,10 @@
     "noChannels": "接続済みのチャンネルはまだありません。先に「設定 → 通知チャンネル」から接続してください。",
     "close": "閉じる",
     "choose": "接続済みのチャンネルを選択",
-    "reuse": "「設定 → 通知チャンネル」の接続を再利用します。同じ接続はほかのアプリでも使えます。"
+    "reuse": "「設定 → 通知チャンネル」の接続を再利用します。同じ接続はほかのアプリでも使えます。",
+    "alsoAdd": "ほかのアプリにも追加",
+    "allApps": "ほかのすべてのアプリ ({{total}})",
+    "partial": "このアプリには追加しましたが、次のアプリには追加できませんでした:"
   },
   "quickSetup": {
     "title": "プラットフォーム全体のアラートを有効にする",
@@ -165,6 +168,10 @@
     "slackSecret": "Slack 署名シークレット",
     "discordKey": "Discord アプリケーションの公開鍵",
     "keepSecret": "空欄の場合は現在のシークレットを保持します",
+    "authToken": "Bearer トークン（任意）",
+    "authTokenHint": "Authorization ヘッダーとして送信され、リクエスト URL には含まれません。",
+    "authTokenKeep": "空欄の場合は現在のトークンを保持します",
+    "authTokenMasked": "トークンを変更するには、送信先 URL をもう一度入力してください。",
     "slackSecretFrom": "Basic Information -> Signing Secret から取得",
     "discordKeyFrom": "General Information -> Public Key から取得",
     "slackInteractiveHint": "このチャンネルが受け取る承認メッセージに、実際の承認と却下のボタンを追加します。先に Slack アプリ側で対応する Request URL を設定してください。docs/chat-deploy-approvals.md を参照してください。",

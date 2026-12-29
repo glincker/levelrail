@@ -50,10 +50,7 @@ func (s smtpSender) deliver(ctx context.Context, envelopeFrom, rcpt string, msg 
 	if err != nil {
 		return err
 	}
-	mode := s.cfg.TLSMode
-	if mode == TLSAuto && port == "465" {
-		mode = TLSImplicit
-	}
+	mode := effectiveTLSMode(s.cfg.TLSMode, port)
 	tlsCfg := &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12, InsecureSkipVerify: s.cfg.SkipVerify} //nolint:gosec // operator opt-out, off by default
 	if s.cfg.PinSHA256 != "" {
 		tlsCfg = pinnedTLSConfig(host, s.cfg.PinSHA256)
@@ -119,6 +116,17 @@ func (s smtpSender) deliver(ctx context.Context, envelopeFrom, rcpt string, msg 
 		return err
 	}
 	return c.Quit()
+}
+
+// implicitTLSPort reports a port where the server expects a TLS handshake before any SMTP greeting.
+// 2465 is the alternate that SES and Resend publish next to 465.
+func implicitTLSPort(port string) bool { return port == "465" || port == "2465" }
+
+func effectiveTLSMode(mode, port string) string {
+	if mode == TLSAuto && implicitTLSPort(port) {
+		return TLSImplicit
+	}
+	return mode
 }
 
 // plainAuthAnyTransport is PLAIN auth for the explicit "none" TLS mode, where the operator chose plaintext.

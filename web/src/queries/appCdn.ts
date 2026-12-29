@@ -1,6 +1,7 @@
 // Per-app Cloudflare proxy override: internal/api/app_cdn.go.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface AppCdn {
   app: string
@@ -18,15 +19,11 @@ export function useAppCdn(app: string) {
     queryKey: key(app),
     enabled: app.length > 0,
     staleTime: 15_000,
-    queryFn: async () => {
-      const res = await fetch(url(app))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `load CDN setting failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as AppCdn
+    queryFn: async ({ signal }) => {
+      return apiRequest<AppCdn>(url(app), {
+        fallbackMessage: 'load CDN setting failed',
+        signal,
+      })
     },
   })
 }
@@ -47,21 +44,11 @@ export interface AppCdnResync {
 export function useResyncAppCdn(app: string) {
   return useMutation<AppCdnResync, ApiError, boolean>({
     mutationFn: async (dryRun) => {
-      const res = await fetch(`${url(app)}/resync`, {
+      return apiRequest<AppCdnResync>(`${url(app)}/resync`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dry_run: dryRun }),
+        body: { dry_run: dryRun },
+        fallbackMessage: 'check DNS records failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `check DNS records failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as AppCdnResync
     },
   })
 }
@@ -70,18 +57,11 @@ export function useSetAppCdn(app: string) {
   const queryClient = useQueryClient()
   return useMutation<AppCdn, ApiError, boolean | null>({
     mutationFn: async (proxied) => {
-      const res = await fetch(url(app), {
+      return apiRequest<AppCdn>(url(app), {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ proxied }),
+        body: { proxied },
+        fallbackMessage: 'save CDN setting failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `save CDN setting failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as AppCdn
     },
     onSuccess: (data) => {
       queryClient.setQueryData(key(app), data)

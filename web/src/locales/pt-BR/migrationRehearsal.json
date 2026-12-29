@@ -20,5 +20,20 @@
     "passed": "Aprovado",
     "failed": "Falhou",
     "error": "Não foi possível executar"
+  },
+  "backup": {
+    "description": "Restaure o backup mais recente do banco de dados sem rede. Nenhum código do app é executado.",
+    "start": "Restaurar backup mais recente",
+    "taken": "Backup de {{database}}, criado {{when}}.",
+    "restoring": "Restaurando",
+    "restored": "O backup foi restaurado.",
+    "notRestored": "O backup não foi restaurado.",
+    "rehearseNow": "Ensaiar {{database}} agora"
+  },
+  "boot": {
+    "description": "Restaura o backup mais recente, aplica a migração, inicia a versão sobre ele e verifica a saúde. Ela fica isolada de qualquer rede e os segredos são substituídos por valores aleatórios.",
+    "start": "Iniciar a versão no último backup",
+    "taken": "Dados de um backup feito {{when}}.",
+    "health": "Saúde: {{detail}}"
   }
 }

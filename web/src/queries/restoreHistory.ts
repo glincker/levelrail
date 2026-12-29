@@ -21,6 +21,7 @@ import type {
   TriggerRestoreRequest,
 } from '../types/restoreHistory'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const restoreHistoryKeys = {
   all: (databaseName: string) =>
@@ -42,27 +43,19 @@ const RUNNING_POLL_INTERVAL_MS = 3_000
 // own endpoint.
 export async function fetchRestoreHistory(
   databaseName: string,
+  signal?: AbortSignal,
 ): Promise<RestoreHistoryRecord[]> {
-  const res = await fetch(
+  const body = await apiRequest<RestoreHistoryRecord[] | null>(
     `/api/v1/databases/${encodeURIComponent(databaseName)}/restores`,
+    { fallbackMessage: 'fetch restore history failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch restore history failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as RestoreHistoryRecord[] | null
   return body ?? []
 }
 
 export function restoreHistoryListQueryOptions(databaseName: string) {
   return queryOptions({
     queryKey: restoreHistoryKeys.list(databaseName),
-    queryFn: () => fetchRestoreHistory(databaseName),
+    queryFn: ({ signal }) => fetchRestoreHistory(databaseName, signal),
   })
 }
 
@@ -130,6 +123,7 @@ export function useTriggerRestore(
   databaseName: string,
   safetyBackup = false,
   databases?: string[],
+  pauseApps = false,
 ) {
   const queryClient = useQueryClient()
   return useMutation<RestoreHistoryRecord, ApiError, string>({
@@ -138,6 +132,7 @@ export function useTriggerRestore(
         backup_id: backupId,
         ...(safetyBackup ? { safety_backup: true } : {}),
         ...(databases ? { databases } : {}),
+        ...(pauseApps ? { pause_apps: true } : {}),
       }),
     onSuccess: (record) => {
       queryClient.setQueryData(

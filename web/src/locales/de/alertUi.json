@@ -61,7 +61,10 @@
     "noChannels": "Noch keine Kanäle verbunden. Verbinden Sie zuerst einen unter Einstellungen → Benachrichtigungskanäle.",
     "close": "Schließen",
     "choose": "Verbundenen Kanal wählen",
-    "reuse": "Verwendet eine Kanalverbindung aus Einstellungen → Benachrichtigungskanäle; dieselbe Verbindung kann auch andere Apps bedienen."
+    "reuse": "Verwendet eine Kanalverbindung aus Einstellungen → Benachrichtigungskanäle; dieselbe Verbindung kann auch andere Apps bedienen.",
+    "alsoAdd": "Auch hinzufügen zu",
+    "allApps": "Alle anderen Apps ({{total}})",
+    "partial": "Hier hinzugefügt, aber nicht zu diesen Apps:"
   },
   "quickSetup": {
     "title": "Plattformweite Alarmierung aktivieren",
@@ -165,6 +168,10 @@
     "slackSecret": "Slack-Signaturgeheimnis",
     "discordKey": "Öffentlicher Schlüssel der Discord-Anwendung",
     "keepSecret": "Leer lassen, um das aktuelle Geheimnis zu behalten",
+    "authToken": "Bearer-Token (optional)",
+    "authTokenHint": "Wird als Authorization-Header gesendet, nie als Teil der Anfrage-URL.",
+    "authTokenKeep": "Leer lassen, um das aktuelle Token zu behalten",
+    "authTokenMasked": "Geben Sie die Ziel-URL erneut ein, um das Token zu ändern.",
     "slackSecretFrom": "Aus Basic Information -> Signing Secret",
     "discordKeyFrom": "Aus General Information -> Public Key",
     "slackInteractiveHint": "Fügt der Freigabenachricht dieses Kanals echte Schaltflächen zum Genehmigen und Ablehnen hinzu. Dafür muss zuerst eine passende Request URL in der Slack-App konfiguriert sein; siehe docs/chat-deploy-approvals.md.",

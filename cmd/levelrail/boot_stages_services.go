@@ -129,6 +129,7 @@ func (s *bootState) buildRunners() error {
 		Paused: func(c context.Context, task store.ScheduledTask) string {
 			return composeJobFreezeReason(c, db, logger, task.ServiceName, time.Now())
 		},
+		AppSleep:   db,
 		NamePrefix: b.ShortName,
 		Resolver: func(nodeID string) (docker.Runtime, error) {
 			return resolveNodeTransport(client, agentRegistry, nodeID)

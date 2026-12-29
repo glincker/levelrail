@@ -1,6 +1,6 @@
 // GET /api/v1/storage/volume-usage (internal/api/volume_usage.go).
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface VolumeUsage {
   app: string
@@ -18,15 +18,11 @@ export interface VolumeUsage {
 export function useVolumeUsage() {
   return useQuery({
     queryKey: ['storage', 'volume-usage'],
-    queryFn: async (): Promise<VolumeUsage[]> => {
-      const res = await fetch('/api/v1/storage/volume-usage')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `volume usage failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as VolumeUsage[]
+    queryFn: async ({ signal }): Promise<VolumeUsage[]> => {
+      return apiRequest<VolumeUsage[]>('/api/v1/storage/volume-usage', {
+        fallbackMessage: 'volume usage failed',
+        signal,
+      })
     },
   })
 }

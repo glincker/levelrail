@@ -48,7 +48,7 @@ The route uses the same per-object authorization as the v1 write routes (write a
 - A field sent as `null` is removed.
 - Env values you cannot read are kept as they are when you do not send them.
 
-Ownership is returned in `metadata.managedFields` by the PATCH response and by `GET /api/v2/{kind}/{name}`. Applied changes appear on the watch stream as `MODIFIED` events.
+Ownership is returned in `metadata.managedFields` by the PATCH response and by `GET /api/v2/{apps|databases}/{name}`. Applied changes appear on the watch stream as `MODIFIED` events.
 
 ## CLI
 

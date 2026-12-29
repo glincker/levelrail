@@ -121,7 +121,7 @@ func (c *devCommand) usageError(msg string) int {
 func (c *devCommand) fail(err error) int { return reportError(c.stdout, c.stderr, *c.jsonOut, err) }
 
 func (c *devCommand) result(of outputFlags, v any, plain func()) int {
-	return writeScheduledTaskResult(c.stdout, c.stderr, of, v, plain)
+	return writeResult(c.stdout, c.stderr, of, v, plain)
 }
 
 func readCappedFile(path string, limit int) ([]byte, error) {

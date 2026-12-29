@@ -9,6 +9,7 @@ import (
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/janitor"
 	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/reconcile/tailscale"
 	"github.com/glincker/levelrail/internal/store"
@@ -76,6 +77,13 @@ func newOrphanReaper(db *store.DB, local *docker.Client, registry *agent.Registr
 			// A cut off restore may still need the copy made before it.
 			copies, err := backup.UnfinishedRestorePatterns(ctx, db)
 			return append(keep, copies...), err
+		},
+		VolumeKept: func(ctx context.Context) (func(string) bool, error) {
+			policy, err := janitor.LoadPolicy(ctx, db)
+			if err != nil {
+				return nil, err
+			}
+			return policy.KeepsVolume, nil
 		},
 		Hold:       orphans.NewHoldStore(dataDirFromEnv()),
 		EnvNames:   localVariableNames(local),

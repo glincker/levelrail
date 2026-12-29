@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/email/maildns"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -170,7 +171,7 @@ func (rt *Router) handleEmailDomainCheck(w http.ResponseWriter, r *http.Request)
 		}
 		settings.Backend, settings.SMTPFrom, settings.SESFrom, settings.ResendFrom = p.Backend, p.SMTPFrom, p.SESFrom, p.ResendFrom
 	}
-	domain := email.DomainOf(settings.EffectiveFrom())
+	domain := maildns.DomainOf(settings.EffectiveFrom())
 	if d := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("domain"))); d != "" {
 		domain = d
 	}
@@ -178,11 +179,11 @@ func (rt *Router) handleEmailDomainCheck(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "no sender domain: set a from address first")
 		return
 	}
-	var dns email.DNSLookup = email.SystemDNS{}
+	var dns maildns.DNSLookup = maildns.SystemDNS{}
 	if rt.emailDNS != nil {
 		dns = rt.emailDNS
 	}
-	writeJSON(w, http.StatusOK, email.CheckDomain(r.Context(), dns, domain, email.Backend(settings.Backend)))
+	writeJSON(w, http.StatusOK, maildns.CheckDomain(r.Context(), dns, domain, string(settings.Backend)))
 }
 
 type emailDeliveriesResponse struct {

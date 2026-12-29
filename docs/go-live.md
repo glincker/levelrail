@@ -78,6 +78,10 @@ It prints every step with its status, why, the next action, and the fix commands
 
 Fixes use the existing routes: `POST /api/v1/fixes/{id}/apply` (root), `POST /api/v1/domains/{domain}/cert` (root) and the DNS record routes. The stream refreshes every `APP_GOLIVE_POLL_INTERVAL` (default 10s) for at most `APP_GOLIVE_STREAM_ROUNDS` rounds (default 60), and ends after two live snapshots in a row. `APP_GOLIVE_FIREWALL_TIMEOUT` (default 5s) bounds the firewall read.
 
+## Agents
+
+`get_go_live` and `plan_go_live` change nothing. With `--allow-write` in `--mode full`, an agent can then call `run_go_live` with the plan's hash, or `renew_domain_certificate`. Both need a `root` token and your confirmation. See [MCP write tools](/mcp#write-tools-allow-write).
+
 ## What has not been verified
 
 The firewall reader and the fixes are tested against recorded tool output and a fake command runner, not against real ufw, firewalld, nftables or iptables hosts. The provider detection and the provider steps and documentation links are tested against fake DMI and metadata responders, not against real cloud accounts. The certificate step uses the same issuance code as [Get a real certificate](/domains-and-ingress); a live Let's Encrypt run of the whole checklist has not been recorded.

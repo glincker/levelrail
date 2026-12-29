@@ -56,6 +56,7 @@ function Kpi({
   loading,
   action,
 }: KpiProps) {
+  'use memo'
   if (loading) return <Skeleton className="h-12 w-full rounded-lg" />
   const body = (
     <>
@@ -118,6 +119,7 @@ function Kpi({
 
 /** FleetKpis is the one-row KPI strip: label and number share a line, trends come from data already queried. */
 export function FleetKpis({ sample }: { sample: AppListEntry[] }) {
+  'use memo'
   const navigate = useNavigate()
   const { t: tr } = useTranslation('dashboard')
   const now = useMinuteNow()

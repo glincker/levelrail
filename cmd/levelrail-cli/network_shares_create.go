@@ -47,13 +47,9 @@ func runNetworkSharesCreate(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create network share %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "network share %q (id %s, host %s) connected\n", created.Name, created.ID, created.Host)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func networkSharesCreateUsage(prog string) string {

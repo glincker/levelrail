@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -94,6 +95,21 @@ func TestPinnedPort_FailedHandoffRestoresOldAndBacksOff(t *testing.T) {
 	}
 	if cond := conditionOf(t, res); cond.Status != reconcile.ConditionTrue {
 		t.Fatalf("pass after backoff condition = %+v, want True", cond)
+	}
+}
+
+func TestPinnedPort_FailedHandoffNeverRerunsAOneShot(t *testing.T) {
+	v1 := replicaContainerName("web", "img:v1", "", 0)
+	rt := pinnedRuntime(t, v1)
+	rt.createErr = errors.New("pull denied")
+	desired := pinnedDesired("blue-green")
+	desired.Health = &store.ServiceHealth{Restart: store.RestartPolicyNo}
+	_, err := New("web", &fakeStore{svc: desired}, rt).Reconcile(context.Background())
+	if err == nil || strings.Contains(err.Error(), "previous release restored") {
+		t.Fatalf("error = %v, want the create failure and no claim of a restore", err)
+	}
+	if cs := rt.containers[v1]; cs == nil || cs.Running || rt.startCalls != 0 {
+		t.Fatalf("old one-shot = %+v, starts = %d, want it kept stopped", cs, rt.startCalls)
 	}
 }
 

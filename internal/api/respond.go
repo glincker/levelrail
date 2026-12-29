@@ -91,7 +91,7 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 		writeJSON(w, status, typedError{Error: m, Code: errCodeInternal, Message: m, Fix: fixForCode(errCodeInternal), RequestID: w.Header().Get(requestIDHeader)})
 		return
 	}
-	if g, ok := messageGuides[msg]; ok {
+	if g, ok := guideFor(status, msg); ok {
 		code := g.code
 		if code == "" {
 			code = errorCodeForStatus(status)

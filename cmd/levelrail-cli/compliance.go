@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"text/tabwriter"
 	"time"
 
@@ -142,15 +144,46 @@ func runEvidenceCreate(prog string, args []string, stdout, stderr io.Writer, loo
 	})
 }
 
+// downloadPack writes beside out and renames, so a failed download keeps the old file.
 func downloadPack(ctx context.Context, client *apiclient.Client, id, out string) error {
-	f, err := os.OpenFile(out, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600) //nolint:gosec // operator-chosen output path
+	if info, err := os.Stat(out); err == nil {
+		// Devices and pipes (--out /dev/stdout) cannot be renamed over.
+		if !info.Mode().IsRegular() {
+			return streamPack(ctx, client, id, out)
+		}
+		// Replace the file a symlink points at, not the link.
+		if out, err = filepath.EvalSymlinks(out); err != nil {
+			return fmt.Errorf("resolve %s: %w", out, err)
+		}
+	}
+	f, err := os.CreateTemp(filepath.Dir(out), ".evidence-*.part")
 	if err != nil {
 		return fmt.Errorf("create %s: %w", out, err)
 	}
+	tmp := f.Name()
+	defer func() { _ = os.Remove(tmp) }()
+	if err := protectSecretFile(f); err != nil {
+		return errors.Join(fmt.Errorf("protect %s: %w", tmp, err), f.Close())
+	}
 	if err := client.DownloadEvidencePack(ctx, id, f); err != nil {
-		_ = f.Close()
-		_ = os.Remove(out)
-		return fmt.Errorf("download evidence pack: %w", err)
+		return errors.Join(fmt.Errorf("download evidence pack: %w", err), f.Close())
+	}
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("write %s: %w", out, err)
+	}
+	if err := os.Rename(tmp, out); err != nil {
+		return fmt.Errorf("replace %s: %w", out, err)
+	}
+	return nil
+}
+
+func streamPack(ctx context.Context, client *apiclient.Client, id, out string) error {
+	f, err := os.OpenFile(out, os.O_WRONLY, 0o600) //nolint:gosec // operator-chosen output path
+	if err != nil {
+		return fmt.Errorf("open %s: %w", out, err)
+	}
+	if err := client.DownloadEvidencePack(ctx, id, f); err != nil {
+		return errors.Join(fmt.Errorf("download evidence pack: %w", err), f.Close())
 	}
 	return f.Close()
 }

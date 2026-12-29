@@ -112,6 +112,14 @@
     }
   },
   "findings": {
+    "dockerfile": {
+      "title": "Dockerfile のチェック",
+      "severity": {
+        "warn": "警告",
+        "info": "メモ"
+      },
+      "line": "{{line}} 行目:"
+    },
     "warnings": {
       "nothing_detected": "Dockerfile、Composeファイル、既知のフレームワークが見つかりませんでした。詳細設定でビルドの種類を選んでください。",
       "read_budget": "ファイルの読み取り上限に達したため、一部の検出結果が欠けている可能性があります。",

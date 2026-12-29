@@ -53,7 +53,7 @@ func (db *DB) RecordProbeAttempt(ctx context.Context, a ProbeAttempt) error {
 // ListProbeAttempts returns every probe attempt recorded for deployID,
 // in the order they actually happened.
 func (db *DB) ListProbeAttempts(ctx context.Context, deployID string) ([]ProbeAttempt, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, deploy_attempt_id, target, success, status_code, exit_code, error, latency_ms, probed_at
 		FROM probe_attempts
 		WHERE deploy_attempt_id = ?

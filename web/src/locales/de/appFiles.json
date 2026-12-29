@@ -104,6 +104,7 @@
       "wiping": "Wird geleert...",
       "wiped": "{{name}} wurde geleert",
       "stepUp": "Bestätige dein Passwort, um dieses Volume zu leeren.",
+      "stopFirst": "{{app}} läuft. Stoppe die App vor dem Leeren.",
       "noLimit": "Lokale Volumes haben kein Größenlimit. Für mehr Platz den freien Speicher des Knotens prüfen (growth-check) oder die Daten auf einen größeren Datenträger verschieben.",
       "download": "Herunterladen",
       "upload": "Daten hochladen"

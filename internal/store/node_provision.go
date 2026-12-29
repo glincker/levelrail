@@ -120,7 +120,7 @@ func (db *DB) GetNodeProvision(ctx context.Context, id string) (NodeProvision, e
 
 // ListNodeProvisions returns every node provision, newest first.
 func (db *DB) ListNodeProvisions(ctx context.Context) ([]NodeProvision, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, COALESCE(delete_accepted_at, ''), plugin_version, plugin_digest, created_at, updated_at
 		FROM node_provisions ORDER BY created_at DESC
 	`)

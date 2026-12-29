@@ -4,10 +4,12 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"strconv"
@@ -18,6 +20,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/spec"
+	"github.com/glincker/levelrail/kit/stackdetect"
 )
 
 // upResult is the --json shape and the data behind the final summary.
@@ -42,7 +45,9 @@ type upResult struct {
 	Error           string                   `json:"error,omitempty"`
 	// FixCommand applies the known fix for a failed deploy.
 	FixCommand string `json:"fix_command,omitempty"`
-	elapsed    time.Duration
+	// DockerfileFindings are advice about the local Dockerfile; they never block.
+	DockerfileFindings []apiclient.DockerLintFinding `json:"dockerfile_findings,omitempty"`
+	elapsed            time.Duration
 }
 
 // runUp implements "up [dir]": infer an app from the directory, then create or update it, connect databases, build and add the domain.
@@ -111,6 +116,45 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 		return reportError(stdout, stderr, jsonOut, newValidationError("--timeout must be a valid positive duration, got %q", timeoutStr))
 	}
 
+	if isComposeFolder(dir, f) {
+		if set := composeRefusedFlags(fs); len(set) > 0 {
+			return reportError(stdout, stderr, jsonOut, newValidationError("%s is a Docker Compose project, and a compose deploy cannot use %s; nothing was sent. Put values for the compose file in --env-file", dir, strings.Join(set, ", ")))
+		}
+		name := f.name
+		if name == "" {
+			name = folderAppName(dir)
+		}
+		if name == "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("no app name can be made from %s, pass --name", dir))
+		}
+		args := []string{name, "--dir", dir}
+		add := func(flag, v string) {
+			if v != "" {
+				args = append(args, flag, v)
+			}
+		}
+		add("--env-file", f.env.file)
+		add("--token", tokenFlag)
+		add("--api-url", apiURLFlag)
+		add("--profile", profileFlag)
+		add("--query", of.Query)
+		if jsonOut {
+			args = append(args, "--json")
+		} else {
+			add("--output", string(of.Format))
+		}
+		if yes {
+			args = append(args, "--yes")
+		}
+		switch {
+		case dryRun:
+			args = append(args, "--dry-run")
+		case !noWait:
+			args = append(args, "--wait", "--timeout", timeout.String())
+		}
+		return runComposeDeploy(prog, args, stdout, stderr, lookupEnv)
+	}
+
 	if watch.on {
 		if dryRun || noUpload || f.repo != "" || !upUploadCompatible(f, noWait) {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--watch uploads the folder and follows each deploy: it cannot be combined with --dry-run, --no-upload, --repo, --no-wait, --with, --domain, --replicas, --strategy, --memory, --cpu or --ref"))
@@ -166,6 +210,12 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	if !jsonOut {
 		printUpInference(stderr, prog, inf, exists)
 	}
+	if path := upDockerfilePath(dir, inf); path != "" {
+		result.DockerfileFindings = lintLocalDockerfile(ctx, client, path, filepath.Dir(path), stderr)
+		if !jsonOut {
+			printDockerfileFindings(stderr, result.DockerfileFindings)
+		}
+	}
 	if dryRun {
 		result.RepoNote = repoReachabilityNote(ctx, dir, prog, inf)
 		if result.RepoNote != "" && !jsonOut {
@@ -174,7 +224,7 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 		if need := inf.missingEnv(ctx, client, f.env, target); len(need) > 0 {
 			say("has no value for: %s", neededNames(need))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, result, func() {})
+		return writeResult(stdout, stderr, of, result, func() {})
 	}
 	if !jsonOut && !yes && isTerminal(stdin) && !confirmUp(stdin, stderr) {
 		_, _ = fmt.Fprintln(stderr, "cancelled, nothing changed")
@@ -216,7 +266,11 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 			result.FixCommand = offer.command
 		}
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	// Linked before the verdict so the URL stays the last thing on screen.
+	if !jsonOut && (!waited || result.Status == apiclient.DeployOutcomeHealthy) {
+		linkDeployedFolder(dir, result.App, stderr)
+	}
+	code := writeResult(stdout, stderr, of, result, func() {
 		if waited {
 			printUpWaitVerdict(stderr, prog, &result)
 			if result.Status == apiclient.DeployOutcomeHealthy {
@@ -243,6 +297,45 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 		}
 	}
 	return upWaitExit(result.Status)
+}
+
+// isComposeFolder follows inferUp's precedence: an app spec, a definition file, --dockerfile or --image win.
+func isComposeFolder(dir string, f upFlags) bool {
+	if f.dockerfile != "" || f.image != "" {
+		return false
+	}
+	if _, err := spec.DiscoverPath(dir, ""); err == nil {
+		return false
+	}
+	if data, err := readDefinition(dir); err != nil || data != nil {
+		return false
+	}
+	st, err := stackdetect.Detect(dir)
+	return err == nil && st.Build == stackdetect.BuildCompose
+}
+
+// composeRefusedFlags names the given "up" flags that a compose folder deploy has no equivalent for.
+func composeRefusedFlags(fs *flag.FlagSet) []string {
+	refused := map[string]bool{
+		"watch": true, "live": true, "poll": true, "debounce": true, "port": true, "domain": true, "with": true,
+		"replicas": true, "strategy": true, "memory": true, "cpu": true, "repo": true, "ref": true, "env": true,
+		"secret": true, "allow-missing-env": true, "allow-unpushed": true, "no-upload": true,
+	}
+	var set []string
+	fs.Visit(func(fl *flag.Flag) {
+		if refused[fl.Name] {
+			set = append(set, "--"+fl.Name)
+		}
+	})
+	return set
+}
+
+func folderAppName(dir string) string {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return ""
+	}
+	return strings.Trim(dbNamePattern.ReplaceAllString(strings.ToLower(filepath.Base(abs)), "-"), "-")
 }
 
 // envTarget describes the app for the variable check, with the spec service when there is one.
@@ -299,6 +392,10 @@ func isTerminal(r io.Reader) bool {
 }
 
 func confirmUp(stdin io.Reader, stderr io.Writer) bool {
+	// --no-input on a terminal proceeds like a piped run, which never asks.
+	if ciMode {
+		return true
+	}
 	_, _ = fmt.Fprint(stderr, "Proceed? [Y/n] ")
 	line, _ := bufio.NewReader(stdin).ReadString('\n')
 	switch strings.ToLower(strings.TrimSpace(line)) {
@@ -368,6 +465,24 @@ func buildLabel(inf upInference) string {
 		}
 	}
 	return ""
+}
+
+// upDockerfilePath is the local Dockerfile this deploy builds, or "" for other build types.
+func upDockerfilePath(dir string, inf upInference) string {
+	if buildLabel(inf) != spec.BuildDockerfile {
+		return ""
+	}
+	name := inf.Flags.dockerfile
+	if name == "" && inf.FileSpec != nil {
+		for _, s := range inf.FileSpec.Services {
+			name = filepath.Join(s.Build.BaseDirectory, s.Build.Path)
+			break
+		}
+	}
+	if name == "" || name == "." {
+		name = "Dockerfile"
+	}
+	return filepath.Join(dir, filepath.FromSlash(name))
 }
 
 // buildDescription adds what the build type means for someone deploying for the first time.
@@ -501,10 +616,17 @@ func executeUp(ctx context.Context, client *Client, prog string, inf upInference
 	}
 
 	if inf.Domain != "" && !hasDomain(existing.Domains, inf.Domain) {
-		if _, err := client.EditAppDomains(ctx, name, apiclient.EditDomainsRequest{Add: []string{inf.Domain}}); err != nil {
+		edited, err := client.EditAppDomains(ctx, name, apiclient.EditDomainsRequest{Add: []string{inf.Domain}})
+		if err != nil {
 			return fmt.Errorf("app %q is deployed but adding domain %q failed, retry with \"%s apps domains add %s %s\": %w", name, inf.Domain, prog, name, inf.Domain, err)
 		}
 		say("added domain %s", inf.Domain)
+		for _, d := range edited.DNSResults {
+			say("  dns %s: %s %s", d.Domain, d.DNS, d.Message)
+		}
+		for _, line := range domainHintLines(edited.Hints) {
+			say("%s", line)
+		}
 	}
 
 	if final, err := client.GetApp(ctx, name); err == nil {
@@ -641,6 +763,12 @@ honoring .gitignore, after one line saying how many files and MB (only when none
 of --with, --domain, --replicas, --strategy, --memory, --cpu, --ref or --no-wait
 is given). --dry-run prints that line and uploads nothing; --no-upload
 refuses the upload and asks for a git remote or --repo.
+A Docker Compose folder (no root Dockerfile, app spec or definition file) is
+deployed like "compose deploy APP --dir dir", named by --name or the folder.
+It takes --name, --env-file, --dry-run, --yes, --no-wait and --timeout;
+other deploy flags are refused.
+On a terminal, a missing compose variable found in the folder's .env is offered
+by name and sent only after a yes.
 Running it again updates the same app and rebuilds; nothing is duplicated.
 
 --watch uploads the folder (even when it has a git remote), then does it again
@@ -652,7 +780,9 @@ A given --port, --env, --env-file or --secret is applied to the existing app bef
 without --port the app keeps its current port.
 Required secrets of the app spec and names left blank in .env.example that the
 app does not have yet are asked for on a terminal, hidden when they look secret.
-Without a terminal, or with --yes, up stops and lists them. For an app that
+On a terminal, up first offers the needed names that ./.env holds, and sends
+only those after a yes. Without a terminal, or with --yes, up reads no .env,
+stops and lists them. For an app that
 already exists, missing .env.example names only give a warning.
 Every inferred value is printed with where it came from. Precedence: flag, app
 spec, detection, default.

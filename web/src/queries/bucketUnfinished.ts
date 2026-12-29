@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface UnfinishedUpload {
   key: string
@@ -47,8 +48,10 @@ async function readJson<T>(res: Response): Promise<T> {
 export function useBucketUnfinished(bucketId: string) {
   return useQuery({
     queryKey: ['bucket-unfinished', bucketId],
-    queryFn: async () =>
-      readJson<BucketUnfinished>(await fetch(base(bucketId))),
+    queryFn: async ({ signal }) =>
+      readJson<BucketUnfinished>(
+        await fetch(base(bucketId), { signal: readSignal(signal) }),
+      ),
   })
 }
 

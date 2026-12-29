@@ -9,7 +9,8 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { DeploySafetyValues } from '../lib/imageDigest'
 import { pollMs } from '@/lib/pollTier'
 
@@ -37,21 +38,20 @@ function freezeURL(appName: string) {
   return `/api/v1/apps/${encodeURIComponent(appName)}/deploy-freeze`
 }
 
-async function fetchDeployFreeze(appName: string): Promise<DeployFreeze> {
-  const res = await fetch(freezeURL(appName))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch deploy freeze failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DeployFreeze
+async function fetchDeployFreeze(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<DeployFreeze> {
+  return apiRequest<DeployFreeze>(freezeURL(appName), {
+    fallbackMessage: 'fetch deploy freeze failed',
+    signal,
+  })
 }
 
 export function deployFreezeQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deployFreezeKeys.detail(appName),
-    queryFn: () => fetchDeployFreeze(appName),
+    queryFn: ({ signal }) => fetchDeployFreeze(appName, signal),
     // A window can open or close while the page is open.
     refetchInterval: pollMs('idle'),
   })
@@ -67,18 +67,11 @@ async function putDeployFreeze(
   appName: string,
   windows: FreezeWindow[],
 ): Promise<DeployFreeze> {
-  const res = await fetch(freezeURL(appName), {
+  return apiRequest<DeployFreeze>(freezeURL(appName), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ windows }),
+    body: { windows },
+    fallbackMessage: 'save deploy freeze failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `save deploy freeze failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DeployFreeze
 }
 
 export function useSetDeployFreeze(appName: string) {

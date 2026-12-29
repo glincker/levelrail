@@ -39,6 +39,7 @@ type MigrationHubStore interface {
 	SetMigrationStep(ctx context.Context, id, step string, now time.Time) error
 	DeleteMigrationSession(ctx context.Context, id string) error
 	ListMigrationItems(ctx context.Context, sessionID string) ([]store.MigrationItem, error)
+	ListAllMigrationItems(ctx context.Context) (map[string][]store.MigrationItem, error)
 	SetMigrationItemPlan(ctx context.Context, sessionID, sourceDB, targetName, targetVersion string, selected bool) error
 	MarkMigrationItemTargetCreated(ctx context.Context, sessionID, sourceDB, version string) error
 	SetMigrationItemStatus(ctx context.Context, sessionID, sourceDB, status, reason string, checked, mismatched int, detail string, now time.Time) error
@@ -262,6 +263,11 @@ func (rt *Router) hubView(ctx context.Context, sess store.MigrationSession, item
 	if err != nil {
 		return hubSessionResource{}, err
 	}
+	return rt.hubViewWith(sess, items, taken), nil
+}
+
+// hubViewWith is hubView with the taken database names already read, so a list reads them once.
+func (rt *Router) hubViewWith(sess store.MigrationSession, items []store.MigrationItem, taken map[string]bool) hubSessionResource {
 	_, held := rt.hubState.password(sess.ID)
 	running := rt.hubState.isRunning(sess.ID)
 	res := hubSessionResource{
@@ -343,7 +349,7 @@ func (rt *Router) hubView(ctx context.Context, sess store.MigrationSession, item
 		}
 	}
 	sum.CanApply = sum.Selected > 0 && sum.Blocked == 0 && !running && sum.Verified < sum.Selected
-	return res, nil
+	return res
 }
 
 func (rt *Router) writeHubSession(w http.ResponseWriter, r *http.Request, status int, id string) {
@@ -381,18 +387,21 @@ func (rt *Router) handleListHubSessions(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: migration hub: list sessions failed", err)
 		return
 	}
+	var all map[string][]store.MigrationItem
+	var taken map[string]bool
+	if len(list) > 0 {
+		if all, err = rt.migrationHub.ListAllMigrationItems(r.Context()); err != nil {
+			rt.internalError(w, "api: migration hub: list items failed", err)
+			return
+		}
+		if taken, err = rt.hubTakenNames(r.Context()); err != nil {
+			rt.internalError(w, "api: migration hub: build plan failed", err)
+			return
+		}
+	}
 	out := make([]hubSessionResource, 0, len(list))
 	for _, s := range list {
-		items, err := rt.migrationHub.ListMigrationItems(r.Context(), s.ID)
-		if err != nil {
-			rt.internalError(w, "api: migration hub: list items failed", err, slog.String("session_id", s.ID))
-			return
-		}
-		v, err := rt.hubView(r.Context(), s, items)
-		if err != nil {
-			rt.internalError(w, "api: migration hub: build plan failed", err, slog.String("session_id", s.ID))
-			return
-		}
+		v := rt.hubViewWith(s, all[s.ID], taken)
 		v.Items = nil
 		out = append(out, v)
 	}

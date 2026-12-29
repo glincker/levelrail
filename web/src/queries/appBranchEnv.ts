@@ -9,6 +9,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { EnvWarning } from './appPreviewEnv'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useInvalidatingMutation } from '../lib/useInvalidatingMutation'
 
 export const appBranchEnvKeys = {
@@ -55,27 +56,19 @@ function fromResource(r: AppBranchEnvOverrideResource): AppBranchEnvOverride {
 
 export async function fetchAppBranchEnvOverrides(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AppBranchEnvOverride[]> {
-  const res = await fetch(
+  const resources = await apiRequest<AppBranchEnvOverrideResource[]>(
     `/api/v1/apps/${encodeURIComponent(appName)}/branch-env`,
+    { fallbackMessage: 'list branch env overrides failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `list branch env overrides failed: ${res.status}`,
-      ),
-    )
-  }
-  const resources = (await res.json()) as AppBranchEnvOverrideResource[]
   return resources.map(fromResource)
 }
 
 export function useAppBranchEnvOverrides(appName: string) {
   return useQuery({
     queryKey: appBranchEnvKeys.list(appName),
-    queryFn: () => fetchAppBranchEnvOverrides(appName),
+    queryFn: ({ signal }) => fetchAppBranchEnvOverrides(appName, signal),
   })
 }
 
@@ -94,29 +87,21 @@ export async function setAppBranchEnvOverride(
   appName: string,
   input: SetAppBranchEnvOverrideInput,
 ): Promise<AppBranchEnvOverride> {
-  const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/branch-env`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        branch_pattern: input.branchPattern,
-        key: input.key,
-        value: input.value,
-        secret: input.secret,
-      }),
-    },
+  return fromResource(
+    await apiRequest<AppBranchEnvOverrideResource>(
+      `/api/v1/apps/${encodeURIComponent(appName)}/branch-env`,
+      {
+        method: 'POST',
+        body: {
+          branch_pattern: input.branchPattern,
+          key: input.key,
+          value: input.value,
+          secret: input.secret,
+        },
+        fallbackMessage: 'set branch env override failed',
+      },
+    ),
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set branch env override failed: ${res.status}`,
-      ),
-    )
-  }
-  return fromResource((await res.json()) as AppBranchEnvOverrideResource)
 }
 
 export function useSetAppBranchEnvOverride(appName: string) {

@@ -21,8 +21,10 @@
     "stack": "Open revision",
     "publishLock": "Review publish lock",
     "reboot": "Open server",
+    "security": "Open security",
     "repo": "Open source",
     "target": "Open backup targets",
-    "disk": "Grow disk"
+    "disk": "Grow disk",
+    "scale": "Open scaling"
   }
 }

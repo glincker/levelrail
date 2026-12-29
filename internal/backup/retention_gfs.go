@@ -2,6 +2,7 @@ package backup
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"time"
 )
@@ -24,6 +25,8 @@ func (p RetentionPolicy) Active() bool {
 type RetentionItem struct {
 	ID string
 	At time.Time
+	// Empty backups fill their own buckets, never those of backups holding files.
+	Empty bool
 }
 
 // RetentionDecision says what one prune would do with one backup. Reasons is
@@ -54,15 +57,14 @@ func PlanRetention(items []RetentionItem, p RetentionPolicy) []RetentionDecision
 	if !p.Active() || len(sorted) == 0 {
 		return out
 	}
-	out[0].Reasons = append(out[0].Reasons, ReasonNewest)
-	bucket := func(limit int, reason string, key func(time.Time) string) {
+	bucket := func(empty bool, limit int, reason string, key func(time.Time) string) {
 		if limit <= 0 {
 			return
 		}
 		seen := map[string]bool{}
 		for i, it := range sorted {
 			k := key(it.At.UTC())
-			if seen[k] {
+			if it.Empty != empty || seen[k] {
 				continue
 			}
 			if len(seen) >= limit {
@@ -72,12 +74,17 @@ func PlanRetention(items []RetentionItem, p RetentionPolicy) []RetentionDecision
 			out[i].Reasons = append(out[i].Reasons, reason)
 		}
 	}
-	bucket(p.Daily, ReasonDaily, func(t time.Time) string { return t.Format("2006-01-02") })
-	bucket(p.Weekly, ReasonWeekly, func(t time.Time) string {
-		y, w := t.ISOWeek()
-		return fmt.Sprintf("%d-W%02d", y, w)
-	})
-	bucket(p.Monthly, ReasonMonthly, func(t time.Time) string { return t.Format("2006-01") })
+	for _, empty := range []bool{false, true} {
+		if i := slices.IndexFunc(sorted, func(it RetentionItem) bool { return it.Empty == empty }); i >= 0 {
+			out[i].Reasons = append(out[i].Reasons, ReasonNewest)
+		}
+		bucket(empty, p.Daily, ReasonDaily, func(t time.Time) string { return t.Format("2006-01-02") })
+		bucket(empty, p.Weekly, ReasonWeekly, func(t time.Time) string {
+			y, w := t.ISOWeek()
+			return fmt.Sprintf("%d-W%02d", y, w)
+		})
+		bucket(empty, p.Monthly, ReasonMonthly, func(t time.Time) string { return t.Format("2006-01") })
+	}
 	return out
 }
 

@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitprovider"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -165,7 +165,7 @@ func releaseNotes(ctx context.Context, c githubReleaser, t releaseTarget, req pi
 	return formatReleaseNotes(prev.TagName, commits, total), nil
 }
 
-var releaseSubjectRe = regexp.MustCompile(`^([a-z]+)(\([^)]*\))?(!)?:\s+(.+)$`)
+var releaseSubjectRe = lazyre.New(`^([a-z]+)(\([^)]*\))?(!)?:\s+(.+)$`)
 
 // releaseMarkup breaks mentions and markup in commit subjects: anyone who can commit writes them,
 // and a release mails the people it mentions.

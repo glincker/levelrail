@@ -1800,5 +1800,21 @@
   },
   "errorPages": {
     "removed": "Fehlerseite für {{code}} entfernt"
+  },
+  "wellKnown": {
+    "row": "Öffentliche Dateien",
+    "none": "Keine öffentlichen Dateien",
+    "served_one": "{{count}} Datei bereitgestellt",
+    "served_other": "{{count}} Dateien bereitgestellt",
+    "expired": "security.txt abgelaufen",
+    "add": "Datei hinzufügen",
+    "manage": "Dateien verwalten",
+    "hide": "Ausblenden",
+    "file": "Datei",
+    "content": "Inhalt",
+    "publicNote": "Jeder kann diese Datei lesen, auch wenn für die Domain eine Anmeldung oder Wartung aktiv ist.",
+    "save": "Datei speichern",
+    "remove": "Datei entfernen",
+    "removed": "{{file}} entfernt"
   }
 }

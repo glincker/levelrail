@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { EnvApiError } from './envProtection'
 import { userKeys } from './users'
 import type { UserResource } from './users'
@@ -29,35 +30,40 @@ async function failed(res: Response, what: string): Promise<ApiError> {
   )
 }
 
-export async function fetchGrants(userId: string): Promise<string[]> {
-  const res = await fetch(
-    `/api/v1/users/${encodeURIComponent(userId)}/environment-grants`,
-  )
-  if (!res.ok) {
-    throw await failed(res, 'fetch environment grants')
-  }
-  return ((await res.json()) as { environment_ids: string[] }).environment_ids
+export async function fetchGrants(
+  userId: string,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  return (
+    await apiRequest<{ environment_ids: string[] }>(
+      `/api/v1/users/${encodeURIComponent(userId)}/environment-grants`,
+      { fallbackMessage: 'fetch environment grants failed', signal },
+    )
+  ).environment_ids
 }
 
 export function grantsQueryOptions(userId: string) {
   return queryOptions({
     queryKey: userAccessKeys.grants(userId),
-    queryFn: () => fetchGrants(userId),
+    queryFn: ({ signal }) => fetchGrants(userId, signal),
   })
 }
 
-export async function fetchEnvironmentChoices(): Promise<EnvironmentChoice[]> {
-  const res = await fetch('/api/v1/environments')
-  if (!res.ok) {
-    throw await failed(res, 'fetch environments')
-  }
-  return ((await res.json()) as EnvironmentChoice[] | null) ?? []
+export async function fetchEnvironmentChoices(
+  signal?: AbortSignal,
+): Promise<EnvironmentChoice[]> {
+  return (
+    (await apiRequest<EnvironmentChoice[] | null>('/api/v1/environments', {
+      fallbackMessage: 'fetch environments failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function useEnvironmentChoices(enabled: boolean) {
   return useQuery({
     queryKey: userAccessKeys.environments(),
-    queryFn: fetchEnvironmentChoices,
+    queryFn: ({ signal }) => fetchEnvironmentChoices(signal),
     enabled,
   })
 }

@@ -65,6 +65,22 @@ A refused query is not run. The message says what to fix. These are the cases th
 
 Log alert rules use the same syntax and are checked when you save them, so a rule with a refused expression is not saved.
 
+## Finding one bad request across all apps
+
+Edge requests are searched separately from log lines, and do not use the syntax above.
+
+1. Open **Search all logs** and select the **Requests** tab.
+2. Set **Status** to `5xx`, or filter by method, path prefix or text in the path, then pick a time window and select **Search**.
+3. Each row names its app. Select the name to open that app's requests.
+
+The same search from the CLI:
+
+```bash
+levelrail-cli logs access --status 5xx --since 1h
+```
+
+Add `--app web` to search one app, or `--path /api/` to match a path prefix. The text filter matches the path only, ignoring case. Query strings are never recorded and client IPs are not shown. Requests are kept in memory at the edge, so old ones drop off. The longest window is 24 hours by default.
+
 ## Example
 
 ```bash

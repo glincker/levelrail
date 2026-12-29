@@ -190,7 +190,7 @@ func (db *DB) querySleepEvents(ctx context.Context, resourceKind, name string, s
 		q += ` ORDER BY at ASC, id ASC LIMIT ?`
 	}
 	args = append(args, min(limit, sleepEventMaxLimit*10))
-	rows, err := db.QueryContext(ctx, q, args...)
+	rows, err := db.reader().QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list sleep events for %q: %w", name, err)
 	}
@@ -213,7 +213,7 @@ func (db *DB) querySleepEvents(ctx context.Context, resourceKind, name string, s
 // LastSleepStateEventBefore returns the newest slept or woke event strictly
 // before t, or nil. It tells whether an app was already asleep at a window start.
 func (db *DB) LastSleepStateEventBefore(ctx context.Context, name string, t time.Time) (*SleepEvent, error) {
-	rows, err := db.QueryContext(ctx, `SELECT kind, at, memory_bytes, cpu_percent FROM sleep_events WHERE service_name = ? AND resource_kind = 'app' AND kind IN ('slept','woke') AND at < ? ORDER BY at DESC, id DESC LIMIT 1`,
+	rows, err := db.reader().QueryContext(ctx, `SELECT kind, at, memory_bytes, cpu_percent FROM sleep_events WHERE service_name = ? AND resource_kind = 'app' AND kind IN ('slept','woke') AND at < ? ORDER BY at DESC, id DESC LIMIT 1`,
 		name, t.UTC().Format(appEventTimeFormat))
 	if err != nil {
 		return nil, fmt.Errorf("store: last sleep state event for %q: %w", name, err)

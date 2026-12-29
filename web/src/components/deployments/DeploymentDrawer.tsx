@@ -42,7 +42,10 @@ import { SupplyChainSection } from '../SupplyChainSection'
 import { SecretScanSection } from '../SecretScanSection'
 import { DrawerActions } from './DrawerActions'
 import { DeploymentNote } from './DeploymentNote'
+import { DeployNoteEditor } from './DeployNoteEditor'
 import { DeployFailureActions } from '../DeployFailureActions'
+import { PortFix } from '../deployDetail/PortFix'
+import { detectPortMismatch } from '../../lib/portMismatch'
 import { EnvPill, StatusCell } from './DeploymentRow'
 import { ImageRefChip } from './ImageRefChip'
 import { CodeBlock } from '@/components/ui/code-block'
@@ -72,6 +75,11 @@ function FailureCard({ d }: { d: Deployment }) {
   const { t } = useTranslation('deployDetail')
   const tail = useQuery(deploymentLogTailOptions(d.app, d.id))
   const step = d.steps?.failing_step
+  const port = detectPortMismatch(
+    d.error_summary ?? undefined,
+    d.failure?.cause,
+    tail.data?.join('\n'),
+  )
   return (
     <Section title={t('drawer.whatWentWrong')}>
       <div className="flex flex-col gap-2 rounded-lg border border-tone-danger-border bg-tone-danger-soft p-3">
@@ -104,6 +112,14 @@ function FailureCard({ d }: { d: Deployment }) {
           />
         )}
         <div className="flex flex-wrap gap-2">
+          {port && canRedeploy(d) && (
+            <PortFix
+              appName={d.app}
+              port={port.actual}
+              image={rollbackImage(d)}
+              rerunOf={d.id}
+            />
+          )}
           <AgentContextButton appName={d.app} />
           <Button
             variant="outline"
@@ -166,6 +182,7 @@ function DrawerBody({
           setPromoteOpen(true)
         }}
       />
+      <DeployNoteEditor d={d} />
       {d.status === 'failed' && <FailureCard d={d} />}
       <Section title={t('drawer.timing')}>
         <dl className="flex flex-col gap-1">

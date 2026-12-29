@@ -1,7 +1,9 @@
 package compose
 
 import (
+	"maps"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -63,12 +65,17 @@ func exportProbeCommand(p store.ServiceProbe, port int) []string {
 	}
 	path, _, _ := strings.Cut(p.Path, "?")
 	url := scheme + "://" + net.JoinHostPort("localhost", strconv.Itoa(port)) + path
+	names := slices.Sorted(maps.Keys(p.Headers))
 	if p.FollowRedirects == nil && p.ExpectedStatus == "" {
 		cmd := []string{"wget", "-q", "-O", "/dev/null"}
 		if p.TLSSkipVerify {
 			cmd = append(cmd, "--no-check-certificate")
 		}
-		return append(cmd, url)
+		cmd = append(cmd, url)
+		for _, n := range names {
+			cmd = append(cmd, "--header", n+": "+p.Headers[n])
+		}
+		return cmd
 	}
 	cmd := []string{"curl", "-sS"}
 	if p.ExpectedStatus != "" {
@@ -80,7 +87,12 @@ func exportProbeCommand(p store.ServiceProbe, port int) []string {
 	if p.TLSSkipVerify {
 		cmd = append(cmd, "--insecure")
 	}
-	return append(cmd, url)
+	// The URL comes first: the importer takes the first one, and a header value may hold another.
+	cmd = append(cmd, url)
+	for _, n := range names {
+		cmd = append(cmd, "-H", n+": "+p.Headers[n])
+	}
+	return cmd
 }
 
 func exportPlatformProbe(p store.ServiceProbe, start time.Duration) spec.PlatformProbe {
@@ -91,17 +103,22 @@ func exportPlatformProbe(p store.ServiceProbe, start time.Duration) spec.Platfor
 	if !p.TCP {
 		out.Kind, out.ExpectStatus = spec.PlatformProbeHTTP, spec.StatusCodes(p.ExpectedStatus)
 		out.Path, _, _ = strings.Cut(p.Path, "?")
+		out.Headers = p.Headers
 	}
 	return out
 }
 
 // exportStartPeriod reverses startupFailures, or the ready budget when the app has no startup probe.
 func exportStartPeriod(h *store.ServiceHealth, p store.ServiceProbe) time.Duration {
-	retries := max(p.Failures, 1)
+	retries := composeRetries(p.Failures)
 	if s := h.Startup; s != nil && s.Interval > 0 && s.Failures > retries {
 		return s.Interval * time.Duration(s.Failures-retries)
 	}
-	return max(h.ReadyTimeout-p.Interval*time.Duration(retries), 0)
+	interval := p.Interval
+	if interval <= 0 && p.Platform {
+		interval = composeDefaultInterval
+	}
+	return max(h.ReadyTimeout-interval*time.Duration(retries), 0)
 }
 
 // exportLimits writes the hard caps and /dev/shm size this package reads back.

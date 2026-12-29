@@ -51,7 +51,7 @@ export function DemoLoginEntry() {
           session.mutate(readHumanToken(), {
             onSuccess: () => {
               captureDemoEvent('demo_session_started')
-              finish(info.username ?? DEFAULT_VISITOR)
+              finish({ username: info.username ?? DEFAULT_VISITOR })
             },
           })
         }}

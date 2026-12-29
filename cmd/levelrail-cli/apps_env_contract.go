@@ -52,15 +52,14 @@ func runEnvContractShow(prog string, args []string, stdout, stderr io.Writer, lo
 		return exitCode
 	}
 	if fs.NArg() != 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps env contract show takes exactly one app name\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps env contract show takes exactly one app name")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	res, err := client.GetEnvContract(context.Background(), fs.Arg(0))
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printEnvContract(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printEnvContract(stdout, res) })
 }
 
 func printEnvContract(out io.Writer, res apiclient.EnvContractResource) {
@@ -108,28 +107,24 @@ func runEnvContractSet(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitCode
 	}
 	if fs.NArg() != 1 || (len(rules) == 0 && *file == "") {
-		_, _ = fmt.Fprintf(stderr, "%s: apps env contract set takes one app name and at least one --rule or --file\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps env contract set takes one app name and at least one --rule or --file")
 	}
 	var next []apiclient.EnvContractRule
 	if *file != "" {
 		raw, err := os.ReadFile(*file)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: read %s: %v\n", prog, *file, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("read %s: %v", *file, err))
 		}
 		var in apiclient.EnvContractResource
 		if err := json.Unmarshal(raw, &in); err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %s is not valid contract JSON: %v\n", prog, *file, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s is not valid contract JSON: %v", *file, err))
 		}
 		next = in.Rules
 	}
 	for _, s := range rules {
 		r, err := parseContractRule(s)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 		next = append(next, r)
 	}
@@ -153,7 +148,7 @@ func runEnvContractSet(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printEnvContract(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printEnvContract(stdout, res) })
 }
 
 func mergeContractRules(cur, add []apiclient.EnvContractRule) []apiclient.EnvContractRule {
@@ -180,15 +175,14 @@ func runEnvContractCheck(prog string, args []string, stdout, stderr io.Writer, l
 		return exitCode
 	}
 	if fs.NArg() != 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps env contract check takes exactly one app name\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps env contract check takes exactly one app name")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	res, err := client.CheckEnvContract(context.Background(), fs.Arg(0))
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if code := writeScheduledTaskResult(stdout, stderr, of, res, func() { printEnvContractViolations(stdout, res) }); code != exitOK {
+	if code := writeResult(stdout, stderr, of, res, func() { printEnvContractViolations(stdout, res) }); code != exitOK {
 		return code
 	}
 	if len(res.Violations) > 0 {

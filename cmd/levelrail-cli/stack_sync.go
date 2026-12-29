@@ -133,6 +133,8 @@ func printSyncStatus(w io.Writer, st apiclient.StackSyncStatus) {
 	}
 	if st.Code != "" {
 		_, _ = fmt.Fprintf(w, "failed: %s %s\n", st.Code, st.Detail)
+	} else if st.Detail != "" {
+		_, _ = fmt.Fprintf(w, "warning: %s\n", st.Detail)
 	}
 	if st.AppliedSHA != "" {
 		_, _ = fmt.Fprintf(w, "applied commit: %s (revision %d)\n", st.AppliedSHA, st.Revision)

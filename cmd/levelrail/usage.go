@@ -28,7 +28,7 @@ Commands:
   healthcheck        probe the running control plane (--ready for readiness)
   demo               seed, serve or check the read-only demo instance (seed, serve, check)
   setup-token        print the first-run setup token (--plain: token only, --rotate: new one)
-  recover-admin      reset an account (--create adds a new root one, --reset-2fa removes two-factor)
+  recover-admin      set a temporary password (--create adds a new root account, --reset-2fa removes two-factor, which a plain reset keeps, --revoke-access ends tokens, agents and passkeys)
   emergency-token    mint a short-lived emergency access token
   approve-signin     approve a waiting new-browser sign-in from the host (<request id> --match <number>)
   login-link         print a single-use dashboard sign-in link ([--user EMAIL] [--ttl 5m] [--url BASE] [--json])

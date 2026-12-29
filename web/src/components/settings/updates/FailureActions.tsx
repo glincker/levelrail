@@ -10,6 +10,7 @@ import {
   type AttemptAction,
   type SelfUpgradeAttempt,
 } from '@/queries/selfUpgrade'
+import { DATA_DELETING_FIX_IDS } from '@/queries/fixit'
 import { activeClient } from '../../../lib/cliCommand'
 
 export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
@@ -19,6 +20,8 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
   const starting = useStartingUpgrade() !== null
   const [confirmSkip, setConfirmSkip] = useState(false)
   const [confirmRollback, setConfirmRollback] = useState(false)
+  const [confirmCleanup, setConfirmCleanup] = useState(false)
+  const { t: tFix } = useTranslation('fixit')
   const f = attempt.failure
   // The attempt actions are root-only on the server, so other users see no buttons.
   if (!f || !isRoot) return null
@@ -46,6 +49,8 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
     })
   }
   const canSkipCheck = f.cause === 'restore_check_failed' && f.retryable
+  // The same check fails again unless the server saw a passing fault, so lead with the other action.
+  const leadWithSkip = canSkipCheck && f.primary !== 'retry'
   const outcome = act.data?.outcome
   return (
     <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
@@ -67,6 +72,11 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
               onClick={() => {
                 // A restore drops newer data, so it always asks first.
                 if (b.action === 'rollback') setConfirmRollback(true)
+                else if (
+                  b.action === 'fix' &&
+                  DATA_DELETING_FIX_IDS.has(f.fix_id ?? '')
+                )
+                  setConfirmCleanup(true)
                 else act.mutate({ id: attempt.id, action: b.action })
               }}
             >
@@ -77,7 +87,7 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
             <Button
               type="button"
               size="sm"
-              variant="outline"
+              variant={leadWithSkip ? 'default' : 'outline'}
               disabled={act.isPending || starting}
               onClick={() => setConfirmSkip(true)}
             >
@@ -86,6 +96,19 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
           ) : null}
         </div>
       ) : null}
+      <ConfirmDialog
+        open={confirmCleanup}
+        onOpenChange={setConfirmCleanup}
+        tone="destructive"
+        title={tFix('confirmDelete.title')}
+        description={tFix('confirmDelete.body')}
+        confirmLabel={tFix('apply')}
+        pending={act.isPending || starting}
+        onConfirm={() => {
+          setConfirmCleanup(false)
+          act.mutate({ id: attempt.id, action: 'fix', confirm: true })
+        }}
+      />
       <ConfirmDialog
         open={confirmRollback}
         onOpenChange={setConfirmRollback}
@@ -137,7 +160,9 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
         <div className="space-y-1 text-xs text-muted-foreground">
           <p className="font-medium">{t('selfUpgrade.failure.cliSummary')}</p>
           <p>{t('selfUpgrade.failure.cliHint')}</p>
-          <CliCommandBox command={`${activeClient()} ${f.cli} ${attempt.id}`} />
+          <CliCommandBox
+            command={`${activeClient()} ${f.cli} ${attempt.id}${leadWithSkip ? ' --skip-restore-check' : ''}`}
+          />
         </div>
       ) : null}
     </div>

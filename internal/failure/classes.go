@@ -261,7 +261,7 @@ var classes = []class{
 		code:     CodePortNotListening,
 		cause:    "The container started but nothing is listening on the configured port.",
 		fix:      "Make the app listen on 0.0.0.0 at the port set in the app spec (the PORT env var is injected), or change the spec port to match what the app binds.",
-		patterns: []string{"connection refused", "port is already allocated", "address already in use", "not listening"},
+		patterns: []string{"connection refused", "port is already allocated", "address already in use", "not listening", "but the configured port is"},
 	},
 	{
 		code: CodeHealthCheckFailed, runtimeOnly: true,

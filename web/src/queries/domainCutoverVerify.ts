@@ -1,6 +1,6 @@
 // Read-only verifier of a domain that is moving here (internal/api/domain_cutover_verify.go).
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type CutoverVerifyVerdict = 'PASS' | 'WARN' | 'FAIL'
 
@@ -19,17 +19,11 @@ export const domainCutoverVerifyKeys = {
 export function domainCutoverVerifyQueryOptions(domain: string) {
   return queryOptions({
     queryKey: domainCutoverVerifyKeys.one(domain),
-    queryFn: async (): Promise<CutoverVerifyReport> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<CutoverVerifyReport> => {
+      return apiRequest<CutoverVerifyReport>(
         `/api/v1/domains/${encodeURIComponent(domain)}/verify`,
+        { fallbackMessage: 'verify failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `verify failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as CutoverVerifyReport
     },
     staleTime: 60_000,
     refetchOnWindowFocus: false,

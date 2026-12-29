@@ -8,6 +8,7 @@ import type {
   ComposeDbService,
   SetComposeDbScheduleRequest,
 } from '../types/composeDbBackups'
+import { readSignal } from '../lib/apiRequest'
 
 export interface ComposeDbRestoreRequest {
   confirm: string
@@ -49,9 +50,11 @@ async function ensureOk(res: Response, what: string): Promise<void> {
 
 export async function fetchComposeDbServices(
   app: string,
+  signal?: AbortSignal,
 ): Promise<ComposeDbService[]> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(app)}/compose-db-services`,
+    { signal: readSignal(signal) },
   )
   await ensureOk(res, 'fetch compose db services')
   return ((await res.json()) as ComposeDbService[] | null) ?? []
@@ -60,15 +63,18 @@ export async function fetchComposeDbServices(
 export function useComposeDbServices(app: string) {
   return useQuery({
     queryKey: composeDbKeys.services(app),
-    queryFn: () => fetchComposeDbServices(app),
+    queryFn: ({ signal }) => fetchComposeDbServices(app, signal),
   })
 }
 
 export async function fetchComposeDbRuns(
   app: string,
   service: string,
+  signal?: AbortSignal,
 ): Promise<ComposeDbBackupRun[]> {
-  const res = await fetch(`${servicePath(app, service)}/backups`)
+  const res = await fetch(`${servicePath(app, service)}/backups`, {
+    signal: readSignal(signal),
+  })
   await ensureOk(res, 'fetch compose db backups')
   return ((await res.json()) as ComposeDbBackupRun[] | null) ?? []
 }
@@ -81,7 +87,7 @@ export function useComposeDbRuns(
 ) {
   return useQuery({
     queryKey: composeDbKeys.runs(app, service),
-    queryFn: () => fetchComposeDbRuns(app, service),
+    queryFn: ({ signal }) => fetchComposeDbRuns(app, service, signal),
     enabled,
     refetchInterval: (query) =>
       query.state.data?.[0]?.status === 'running'

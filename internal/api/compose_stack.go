@@ -283,26 +283,34 @@ func (rt *Router) handleListComposeStacks(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: compose: list stacks failed", err)
 		return
 	}
-	out := make([]composeStackListItem, 0, len(ids))
+	stacks := make(map[string][]store.DesiredService, len(ids))
+	var names []string
 	for _, id := range ids {
 		services, err := rt.appGroups.ListServicesByApp(r.Context(), id)
 		if err != nil {
 			rt.internalError(w, "api: compose: list services failed", err, slog.String("app", id))
 			return
 		}
+		stacks[id] = services
+		for _, s := range services {
+			names = append(names, applicationControllerName(s.Name))
+		}
+	}
+	var conds map[string][]reconcile.Condition
+	if len(names) > 0 {
+		conds, err = rt.deploys.GetConditionsForControllers(r.Context(), names)
+		if err != nil {
+			rt.internalError(w, "api: compose: load conditions failed", err)
+			return
+		}
+	}
+	out := make([]composeStackListItem, 0, len(ids))
+	for _, id := range ids {
+		services := stacks[id]
 		if len(services) == 0 {
 			continue
 		}
 		item := composeStackListItem{AppID: id, Services: len(services)}
-		names := make([]string, len(services))
-		for i, s := range services {
-			names[i] = applicationControllerName(s.Name)
-		}
-		conds, err := rt.deploys.GetConditionsForControllers(r.Context(), names)
-		if err != nil {
-			rt.internalError(w, "api: compose: load conditions failed", err, slog.String("app", id))
-			return
-		}
 		views := make([]composeServiceStatus, 0, len(services))
 		for _, s := range services {
 			views = append(views, composeServiceView(id, s, conds[applicationControllerName(s.Name)]))

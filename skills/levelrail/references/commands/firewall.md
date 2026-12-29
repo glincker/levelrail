@@ -90,7 +90,9 @@ Subcommands: lift, list
 Usage:
   levelrail-cli firewall ingress bans <subcommand> [flags]
 
-Subcommands: lift, list
+Subcommands:
+  lift
+  list
 
 Run "levelrail-cli firewall ingress bans <subcommand> --help" for its flags.
 ```

@@ -25,11 +25,7 @@ func runNetworkSharesList(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list network shares: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, shares, func() { printNetworkSharesTable(stdout, shares) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, shares, func() { printNetworkSharesTable(stdout, shares) })
 }
 
 func printNetworkSharesTable(out io.Writer, shares []networkShareResource) {

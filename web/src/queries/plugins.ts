@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { methodSignal } from '../lib/apiRequest'
 
 export type PluginHealth = 'healthy' | 'unhealthy' | 'stopped' | 'removing'
 export type PluginFix = '' | 'restart' | 'approve' | 'trust_key' | 'reinstall'
@@ -127,6 +128,7 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
@@ -134,6 +136,7 @@ async function send<T>(
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -148,7 +151,8 @@ async function send<T>(
 export function pluginsQueryOptions() {
   return queryOptions({
     queryKey: pluginKeys.all,
-    queryFn: () => send<Plugin[]>('GET', '/api/v1/plugins'),
+    queryFn: ({ signal }) =>
+      send<Plugin[]>('GET', '/api/v1/plugins', undefined, signal),
     staleTime: 10_000,
     refetchInterval: pollMs('active'),
   })
@@ -157,7 +161,8 @@ export function pluginsQueryOptions() {
 export function pluginKeysQueryOptions() {
   return queryOptions({
     queryKey: pluginKeys.keys,
-    queryFn: () => send<PluginKey[]>('GET', '/api/v1/plugin-keys'),
+    queryFn: ({ signal }) =>
+      send<PluginKey[]>('GET', '/api/v1/plugin-keys', undefined, signal),
     staleTime: 15_000,
   })
 }

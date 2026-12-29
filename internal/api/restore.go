@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	backupbusy "github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
@@ -45,6 +46,8 @@ type restoreHistoryResource struct {
 	Error           string `json:"error,omitempty"`
 	StartedAt       string `json:"started_at"`
 	FinishedAt      string `json:"finished_at,omitempty"`
+	// PausedApps is set only on the answer that starts a restore with pause_apps.
+	PausedApps []string `json:"paused_apps,omitempty"`
 }
 
 func toRestoreHistoryResource(h store.RestoreHistory) restoreHistoryResource {
@@ -71,6 +74,8 @@ type triggerRestoreRequest struct {
 	SafetyBackup bool `json:"safety_backup,omitempty"`
 	// Databases limits the restore to these databases of the backup; empty restores all of them.
 	Databases []string `json:"databases,omitempty"`
+	// PauseApps stops the apps that use this database while the restore runs, then starts them again.
+	PauseApps bool `json:"pause_apps,omitempty"`
 }
 
 // handleTriggerRestore handles POST /api/v1/databases/{name}/restore:
@@ -144,8 +149,7 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: trigger restore: load backup history failed", err, slog.String("backup_id", req.BackupID))
 		return
 	}
-	if backup.DatabaseName != name {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("backup %q was taken from database %q, not %q", req.BackupID, backup.DatabaseName, name))
+	if !rt.authorizeBackupSource(w, r, backup, name) {
 		return
 	}
 	if backup.Status != store.BackupStatusSucceeded {
@@ -170,6 +174,15 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		rt.logger.Warn("api: trigger restore: disk space check failed", slog.String("error", err.Error()), slog.String("database", name))
 		writeError(w, http.StatusInsufficientStorage, "insufficient disk space to restore, nothing was changed. Free up disk space on the server or lower APP_MIN_BACKUP_DISK_MB, then try again.")
 		return
+	}
+
+	var pause *restorePause
+	if req.PauseApps {
+		p, ok := rt.planRestorePause(w, r, name)
+		if !ok {
+			return
+		}
+		pause = p
 	}
 
 	historyID, err := randomRestoreHistoryID()
@@ -202,14 +215,18 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	runCtx = backupbusy.WithRestoreDatabases(runCtx, req.Databases)
+	// Pause first, so the safety backup holds the last writes.
+	if pause != nil {
+		safetyStep = pause.before(historyID, safetyStep)
+	}
 	if safetyStep != nil {
 		runCtx = backupbusy.WithPreRestore(runCtx, safetyStep)
 	}
 	// Marked before the goroutine starts so a scheduled backup cannot slip in between.
-	clearBusy, free := backupbusy.TryMarkImport(backupbusy.DatabaseBusyKey(name))
-	if !free {
+	clearBusy, busy := backupbusy.TryMarkRestore(name)
+	if busy != nil {
 		unlock()
-		writeError(w, http.StatusConflict, msgDatabaseBusy)
+		writeError(w, http.StatusConflict, restoreBusyMessage(busy))
 		return
 	}
 	started = true
@@ -217,17 +234,35 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		defer releaseSafety()
 		defer unlock()
 		defer clearBusy()
+		if pause != nil {
+			// Deferred last so apps come back before the database is released.
+			defer pause.resume(context.WithoutCancel(runCtx), historyID)
+		}
 		if err := rt.restoreRunner.RunRestore(runCtx, historyID, name, req.BackupID, db.Engine, containerName); err != nil {
 			rt.logger.Error("api: restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}
 	}()
 
-	writeJSON(w, http.StatusAccepted, restoreHistoryResource{
+	accepted := restoreHistoryResource{
 		ID:              historyID,
 		DatabaseName:    name,
 		BackupHistoryID: req.BackupID,
 		Status:          store.BackupStatusRunning,
-	})
+	}
+	if pause != nil {
+		accepted.PausedApps = pause.apps
+	}
+	writeJSON(w, http.StatusAccepted, accepted)
+}
+
+const msgBackupBlocksRestore = "a backup of this database is running, wait for it to finish or cancel it first"
+
+// restoreBusyMessage words a refusal from backup.TryMarkRestore.
+func restoreBusyMessage(err error) string {
+	if errors.Is(err, backupbusy.ErrBackupInProgress) {
+		return msgBackupBlocksRestore
+	}
+	return msgDatabaseBusy
 }
 
 const msgRestoreStoppedDatabase = "database is stopped, start it before restoring into it, or restore the backup as a new database"
@@ -252,9 +287,18 @@ func (rt *Router) handleListRestoreHistory(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: list restore history failed", err, slog.String("name", name))
 		return
 	}
+	notes, err := rt.leftStoppedNotes(r, name)
+	if err != nil {
+		rt.internalError(w, "api: list restore history: list apps left stopped failed", err, slog.String("name", name))
+		return
+	}
 	out := make([]restoreHistoryResource, 0, len(history))
 	for _, h := range history {
-		out = append(out, toRestoreHistoryResource(h))
+		res := toRestoreHistoryResource(h)
+		if note := notes[h.ID]; note != "" {
+			res.Error = strings.TrimPrefix(res.Error+"; "+note, "; ")
+		}
+		out = append(out, res)
 	}
 	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }

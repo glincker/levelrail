@@ -69,13 +69,13 @@ func runSpendBudget(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err != nil {
 			return fail("list budgets", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, items, func() { printSpendBudgets(stdout, items) })
+		return writeResult(stdout, stderr, of, items, func() { printSpendBudgets(stdout, items) })
 	case "summary":
 		sum, err := client.SpendBudgetSummary(ctx)
 		if err != nil {
 			return fail("budget summary", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, sum, func() { printSpendSummary(stdout, sum) })
+		return writeResult(stdout, stderr, of, sum, func() { printSpendSummary(stdout, sum) })
 	case "delete":
 		if fs.NArg() != 1 {
 			_, _ = fmt.Fprint(stderr, spendBudgetUsage(prog))
@@ -84,7 +84,7 @@ func runSpendBudget(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err := client.DeleteSpendBudget(ctx, fs.Arg(0)); err != nil {
 			return fail("delete budget", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"id": fs.Arg(0), "status": "deleted"}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"id": fs.Arg(0), "status": "deleted"}, func() {
 			_, _ = fmt.Fprintf(stdout, "budget %s deleted\n", fs.Arg(0))
 		})
 	}
@@ -99,7 +99,7 @@ func runSpendBudget(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return fail("set budget", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved, func() {
+	return writeResult(stdout, stderr, of, saved, func() {
 		_, _ = fmt.Fprintf(stdout, "budget %s set to %s %s per month (version %d)\n", saved.ID, saved.Amount, saved.Currency, saved.Version)
 	})
 }

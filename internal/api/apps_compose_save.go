@@ -42,3 +42,29 @@ var _ interface {
 	InsertDesiredService(ctx context.Context, svc store.DesiredService) error
 	InsertSuspendedDesiredService(ctx context.Context, svc store.DesiredService) error
 } = (*store.DB)(nil)
+
+// keepSavedLimits carries hard limits a redeploy of the file does not set, so limits saved on a service survive it.
+// A template deploy carries memory in planTemplateDefaults, which also records where it came from.
+func keepSavedLimits(services, previous []store.DesiredService, template bool) {
+	prev := make(map[string]*store.ServiceResources, len(previous))
+	for _, p := range previous {
+		prev[p.Name] = p.Resources
+	}
+	for i := range services {
+		old := prev[services[i].Name]
+		if old == nil || (old.NanoCPUs == 0 && (template || old.MemoryBytes == 0)) {
+			continue
+		}
+		res := store.ServiceResources{}
+		if services[i].Resources != nil {
+			res = *services[i].Resources
+		}
+		if res.MemoryBytes == 0 && !template {
+			res.MemoryBytes, res.SwapMemoryBytes = old.MemoryBytes, old.SwapMemoryBytes
+		}
+		if res.NanoCPUs == 0 {
+			res.NanoCPUs = old.NanoCPUs
+		}
+		services[i].Resources = &res
+	}
+}

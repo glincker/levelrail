@@ -31,7 +31,7 @@ export function PortStep({
           switching={update.isPending}
           onSwitch={(port) => {
             update.mutate(
-              { ...detail, port },
+              { name: detail.name, port },
               {
                 onSuccess: () => {
                   toast.add({ title: t('port.saved'), type: 'success' })

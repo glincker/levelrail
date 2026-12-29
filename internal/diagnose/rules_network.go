@@ -22,6 +22,28 @@ var listenLogRes = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)port\s*[:=]?\s*(\d{2,5})\b[^\n]{0,20}(?:listening|started|ready)`),
 }
 
+// confirmedMismatchRe matches the reconciler's own readiness verdict. A list of
+// several ports does not match, so an ambiguous one is never picked.
+var confirmedMismatchRe = regexp.MustCompile(`the app listens on port (\d{1,5}) but the configured port is (\d{1,5})\b`)
+
+// confirmedMismatch is the port the platform saw inside the failed container,
+// which is stopped by now. It is dropped once the configured port has changed.
+func confirmedMismatch(port int, lines []line) (line, int, bool) {
+	for _, l := range lines {
+		if l.source == "logs" {
+			continue
+		}
+		m := confirmedMismatchRe.FindStringSubmatch(l.text)
+		if m == nil || m[2] != strconv.Itoa(port) {
+			continue
+		}
+		if p, err := strconv.Atoi(m[1]); err == nil && p > 0 {
+			return l, p, true
+		}
+	}
+	return line{}, 0, false
+}
+
 var healthNeedles = []string{"readiness probe", "timed out waiting for", "connection refused", "unhealthy", "health check failed", "healthcheck"}
 
 // healthFailing skips lines about an unreachable database: they are not the readiness probe.
@@ -45,6 +67,7 @@ func ruleWrongPort(in Input, lines []line) *Cause {
 	var actual int
 	var ev []Signal
 	conf := ConfidenceMedium
+	seenLine, seen, confirmed := confirmedMismatch(f.Port, lines)
 	switch {
 	case len(f.ListeningPorts) > 0:
 		if containsInt(f.ListeningPorts, f.Port) {
@@ -53,6 +76,10 @@ func ruleWrongPort(in Input, lines []line) *Cause {
 		actual = f.ListeningPorts[0]
 		conf = ConfidenceHigh
 		ev = append(ev, Signal{Source: "container_sockets", Excerpt: fmt.Sprintf("listening on %v, configured port is %d", f.ListeningPorts, f.Port)})
+	case confirmed:
+		actual = seen
+		conf = ConfidenceHigh
+		ev = append(ev, evidence(seenLine))
 	default:
 		hl, failing := healthFailing(in, lines)
 		if !failing {

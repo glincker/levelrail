@@ -138,5 +138,27 @@
   "error": {
     "title": "Não foi possível carregar este deploy",
     "notFound": "Este deploy não existe ou você não pode ler o app dele."
+  },
+  "timeSplit": {
+    "title": "Trabalho e espera",
+    "work": "Trabalhando",
+    "wait": "Esperando",
+    "other": "Não registrado",
+    "largest": "Maior espera: {{kind}} ({{time}})",
+    "noWait": "Não houve espera.",
+    "budgetLabel": "Orçamento de tempo (segundos)",
+    "budgetSave": "Salvar orçamento",
+    "budgetHint": "0 desativa o orçamento. Para ser notificado, adicione uma regra de alerta \"Regressão na duração do deploy\".",
+    "over": "Este deploy levou {{over}} a mais que o orçamento.",
+    "within": "Este deploy está dentro do orçamento.",
+    "saveError": "Não foi possível salvar o orçamento.",
+    "kinds": {
+      "queued": "Espera na fila",
+      "held": "Retido para aprovação",
+      "depends_on": "Dependências",
+      "readiness": "Prontidão",
+      "stability": "Verificação de estabilidade",
+      "drain": "Drenagem dos contêineres antigos"
+    }
   }
 }

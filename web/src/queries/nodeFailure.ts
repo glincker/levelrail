@@ -6,6 +6,7 @@ import type {
   NodeFailureTimeline,
 } from '../types/nodeFailure'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, methodSignal } from '../lib/apiRequest'
 import { nodeKeys } from './nodes'
 import { pollMs } from '@/lib/pollTier'
 
@@ -16,12 +17,14 @@ async function call(
   path: string,
   method: 'GET' | 'PUT' | 'POST',
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<NodeFailureStatus> {
   const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}${path}`, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -35,7 +38,7 @@ async function call(
 export function useNodeFailure(id: string) {
   return useQuery({
     queryKey: failureKey(id),
-    queryFn: () => call(id, '/failure', 'GET'),
+    queryFn: ({ signal }) => call(id, '/failure', 'GET', undefined, signal),
     refetchInterval: pollMs('active'),
   })
 }
@@ -43,17 +46,11 @@ export function useNodeFailure(id: string) {
 export function useNodeFailureTimeline(id: string, limit: number) {
   return useQuery({
     queryKey: [...failureKey(id), 'timeline', limit] as const,
-    queryFn: async (): Promise<NodeFailureTimeline> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<NodeFailureTimeline> => {
+      return apiRequest<NodeFailureTimeline>(
         `/api/v1/nodes/${encodeURIComponent(id)}/failure/timeline?limit=${String(limit)}`,
+        { fallbackMessage: 'timeline request failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `timeline request failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as NodeFailureTimeline
     },
     refetchInterval: pollMs('active'),
   })

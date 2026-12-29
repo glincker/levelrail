@@ -36,7 +36,7 @@ func (db *DB) DeleteRestartQuarantine(ctx context.Context, container string) err
 
 // ListRestartQuarantine returns every held container.
 func (db *DB) ListRestartQuarantine(ctx context.Context) ([]RestartQuarantine, error) {
-	rows, err := db.QueryContext(ctx, `SELECT container, app_name, restarts, quarantined_at FROM restart_quarantine ORDER BY container`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT container, app_name, restarts, quarantined_at FROM restart_quarantine ORDER BY container`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list restart quarantine: %w", err)
 	}

@@ -146,6 +146,9 @@ func sftpDialControl(_, address string, _ syscall.RawConn) error {
 	if !SFTPAllowPrivate() && netguard.IsBlocked(ip) {
 		return fmt.Errorf("%w: %s (enable the SFTP private network setting to allow it)", netguard.ErrBlockedAddress, ip)
 	}
+	if !SFTPAllowPrivate() && netguard.OwnAddressRefused(address) {
+		return fmt.Errorf("%w: %s is this server (set %s=true to allow)", netguard.ErrBlockedAddress, ip, netguard.AllowServerAddressEnv)
+	}
 	return nil
 }
 

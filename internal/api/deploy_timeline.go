@@ -375,6 +375,19 @@ func (rt *Router) handleDeployTimelineStream(w http.ResponseWriter, r *http.Requ
 		flusher.Flush()
 		return
 	}
+	// The route's recheck covers deployments in general, so this one follows the deploy's own app.
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	app := a.ServiceName
+	stop := rt.watchGate(r, cancel, func(_ context.Context, probe *http.Request) bool {
+		canRead, _, err := rt.callerAppVisibility(freshCaller(probe))
+		if err != nil {
+			rt.logger.Warn("api: deploy timeline: resolve caller failed, closing the stream", slog.String("error", err.Error()))
+			return false
+		}
+		return canRead(app)
+	})
+	defer stop()
 	flusher, ok := rt.startLiveSSE(w, r)
 	if !ok {
 		return
@@ -407,6 +420,10 @@ func (rt *Router) handleDeployTimelineStream(w http.ResponseWriter, r *http.Requ
 		}
 		tl := deploytimeline.Assemble(in)
 		settled := deploytimeline.Settled(in)
+		// Reads made on an ended context are partial, so nothing from them is sent or frozen.
+		if ctx.Err() != nil {
+			return
+		}
 
 		if first {
 			first = false

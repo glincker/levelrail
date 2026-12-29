@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 	"slices"
 	"sort"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -404,7 +404,7 @@ func (rt *Router) dropUnsavedSecrets(ctx context.Context, fresh []string, writte
 }
 
 // previewShapedName matches "<x>-pr-<n>" and "<x>-pr-<n>-<key>", the names only the preview system may create.
-var previewShapedName = regexp.MustCompile(`^.+-pr-[0-9]+(-.+)?$`)
+var previewShapedName = lazyre.New(`^.+-pr-[0-9]+(-.+)?$`)
 
 type previewSystemKey struct{}
 

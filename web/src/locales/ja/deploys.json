@@ -1266,7 +1266,19 @@
     "hostHeader": "Host ヘッダー",
     "interval": "間隔（秒）",
     "timeout": "タイムアウト（秒）",
-    "failures": "失敗しきい値"
+    "failures": "失敗しきい値",
+    "headers": "リクエストヘッダー",
+    "headersHelp": "チェックと一緒に送信します（例: X-Forwarded-Proto: https）。平文で保存されるため、認証情報は入力しないでください。",
+    "headerName": "ヘッダー名",
+    "headerValue": "ヘッダー値",
+    "addHeader": "ヘッダーを追加",
+    "removeHeader": "ヘッダー {{n}} を削除",
+    "headerError": {
+      "name": "ヘッダー名には英字、数字、ハイフンを使ってください。",
+      "refused": "このヘッダーは使用できません。認証情報は平文で保存されてしまいます。Host には専用の欄があります。",
+      "duplicate": "このヘッダーはすでに追加されています。",
+      "value": "値に改行や制御文字は使えません。"
+    }
   },
   "probeDetect": {
     "run": "自動検出",
@@ -1293,5 +1305,13 @@
     "changed": "バージョン変更",
     "removed": "削除",
     "truncated": "サーバーの上限で一覧を省略しました。"
+  },
+  "note": {
+    "add": "メモを追加",
+    "edit": "メモを編集",
+    "label": "デプロイのメモ",
+    "placeholder": "短いメモを追加（例: このデプロイには戻さない）",
+    "save": "メモを保存",
+    "failed": "メモを保存できませんでした。"
   }
 }

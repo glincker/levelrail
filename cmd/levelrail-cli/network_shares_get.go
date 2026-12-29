@@ -29,11 +29,7 @@ func runNetworkSharesGet(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get network share %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, share, func() { printNetworkShareHuman(stdout, share) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, share, func() { printNetworkShareHuman(stdout, share) })
 }
 
 func networkSharesGetUsage(prog string) string {

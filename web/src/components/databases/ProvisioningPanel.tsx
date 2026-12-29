@@ -39,6 +39,14 @@ import { formatTime } from '@/lib/formatDate'
 import { formatSize } from '@/lib/format'
 import { SpinIcon } from '@/components/ui/levelrail-loader'
 
+// Fixes nothing can apply for the user: the label is shown as advice beside an honest Retry.
+const ADVICE_FIXES = [
+  'free_port',
+  'review_config',
+  'grant_capabilities',
+  'reset_volume',
+]
+
 const isDone = (s: ProvisionStep) =>
   s.status === 'done' || s.status === 'skipped'
 
@@ -150,6 +158,7 @@ export function ProvisioningView({
   const [now, setNow] = useState(() => Date.now())
   const [confirming, setConfirming] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
+  const [raising, setRaising] = useState(false)
   const [discarding, setDiscarding] = useState(false)
   const [recreate, setRecreate] = useState(false)
   const [showLog, setShowLog] = useState(false)
@@ -175,6 +184,24 @@ export function ProvisioningView({
       ? [attempt.failure.fix]
       : []
   const volume = attempt.failure?.volume
+  const advice = fixes.filter(
+    (f) =>
+      ADVICE_FIXES.includes(f.id) ||
+      (f.id === 'raise_memory' && !onSaveSettings),
+  )
+  const actions = fixes.filter((f) => !advice.includes(f))
+  const needsRetry =
+    !actions.some((f) => f.id === 'retry') &&
+    (fixes.length === 0 ||
+      advice.length > 0 ||
+      actions.some((f) => f.id === 'free_disk'))
+  const memory = stored?.resources?.memory_bytes
+  const raised = memory
+    ? {
+        ...stored,
+        resources: { ...stored.resources, memory_bytes: memory * 2 },
+      }
+    : stored
 
   const total = attempt.steps.length
   const doneCount = attempt.steps.filter(isDone).length
@@ -223,6 +250,9 @@ export function ProvisioningView({
     if (f.id === 'choose_another_name') {
       setRecreate(true)
       setDiscarding(true)
+    } else if (f.id === 'raise_memory') {
+      setRaising(true)
+      setEditing(true)
     } else if (f.confirm) setConfirming(f.id)
     else onFix(f.id, false)
   }
@@ -417,32 +447,54 @@ export function ProvisioningView({
                     {t('provision.cancel')}
                   </Button>
                 </>
-              ) : fixes.length > 0 ? (
-                fixes.map((f) => (
-                  <Button
-                    key={f.id}
-                    type="button"
-                    size="sm"
-                    variant={f.id === fixes[0]?.id ? 'default' : 'outline'}
-                    disabled={fixPending}
-                    onClick={() => {
-                      runFix(f)
-                    }}
-                  >
-                    {f.label}
-                  </Button>
-                ))
               ) : (
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={fixPending}
-                  onClick={() => {
-                    onFix('retry', false)
-                  }}
-                >
-                  {t('provision.retry')}
-                </Button>
+                <>
+                  {advice.map((f) => (
+                    <p key={f.id} className="w-full text-sm">
+                      {f.label}
+                    </p>
+                  ))}
+                  {actions.map((f) =>
+                    f.id === 'free_disk' ? (
+                      <Link
+                        key={f.id}
+                        to="/storage"
+                        search={{ drawer: 'cleanup' }}
+                        className={buttonVariants({ size: 'sm' })}
+                      >
+                        {f.label}
+                      </Link>
+                    ) : (
+                      <Button
+                        key={f.id}
+                        type="button"
+                        size="sm"
+                        variant={
+                          f.id === actions[0]?.id ? 'default' : 'outline'
+                        }
+                        disabled={fixPending}
+                        onClick={() => {
+                          runFix(f)
+                        }}
+                      >
+                        {f.label}
+                      </Button>
+                    ),
+                  )}
+                  {needsRetry ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={actions.length ? 'outline' : 'default'}
+                      disabled={fixPending}
+                      onClick={() => {
+                        onFix('retry', false)
+                      }}
+                    >
+                      {t('provision.retry')}
+                    </Button>
+                  ) : null}
+                </>
               )}
             </div>
           </div>
@@ -452,19 +504,22 @@ export function ProvisioningView({
           <div className="space-y-2">
             {editing && onSaveSettings ? (
               <PendingSettingsForm
-                initial={stored}
+                key={raising ? 'raise' : 'edit'}
+                initial={raising ? raised : stored}
                 busy={fixPending}
                 onSave={(s) => {
                   // A refused save keeps the form and the typed values.
                   void Promise.resolve(onSaveSettings(s)).then(
                     () => {
                       setEditing(false)
+                      setRaising(false)
                     },
                     () => undefined,
                   )
                 }}
                 onCancel={() => {
                   setEditing(false)
+                  setRaising(false)
                 }}
               />
             ) : discarding && onDiscard ? (

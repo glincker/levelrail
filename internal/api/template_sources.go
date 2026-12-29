@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/catalog/sources"
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/gitsshkey"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -269,7 +269,7 @@ type TemplateSourceFlag struct {
 	Name string `json:"name"`
 }
 
-var templateSourceAssignment = regexp.MustCompile(`([A-Za-z_][A-Za-z0-9_]*)["']?\s*[:=]\s*["']?([^\s"',}]+)`)
+var templateSourceAssignment = lazyre.New(`([A-Za-z_][A-Za-z0-9_]*)["']?\s*[:=]\s*["']?([^\s"',}]+)`)
 
 // flagTemplateSourceText lists the secret-looking assignments in body; ${VAR} references are not hard-coded.
 func flagTemplateSourceText(file, body string) []TemplateSourceFlag {

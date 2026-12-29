@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { staticSitesKeys } from './staticSites'
 
 export interface SiteHook {
@@ -30,10 +31,11 @@ async function fail(res: Response, what: string): Promise<never> {
 export function siteHookQueryOptions(name: string) {
   return queryOptions({
     queryKey: hookKey(name),
-    queryFn: async (): Promise<SiteHook> => {
-      const res = await fetch(root(name))
-      if (!res.ok) return fail(res, 'hook')
-      return (await res.json()) as SiteHook
+    queryFn: async ({ signal }): Promise<SiteHook> => {
+      return apiRequest<SiteHook>(root(name), {
+        fallbackMessage: 'hook failed',
+        signal,
+      })
     },
     staleTime: 30_000,
     retry: false,

@@ -9974,11 +9974,17 @@
    "id": "casdoor",
    "aliases": [],
    "name": "Casdoor",
-   "slogan": "An identity and SSO platform with OAuth 2, OIDC, SAML and LDAP support.",
-   "description": "Apache 2.0 licensed. Uses a bundled PostgreSQL database. Default admin login is built-in/admin with password 123, change it on first sign-in.",
-   "first_run": [],
+   "slogan": "A single sign-on and identity server with OAuth 2.0, OIDC and SAML, user management and a web console, backed by Postgres.",
+   "description": "A single sign-on and identity server with OAuth 2.0, OIDC and SAML, user management and a web console, backed by Postgres.",
+   "first_run": [
+    "Sign in as admin with the generated password, then add your own organization and application."
+   ],
    "category": "Security",
-   "tags": [],
+   "tags": [
+    "sso",
+    "identity",
+    "oauth"
+   ],
    "status": "active",
    "source_repo": "https://github.com/casdoor/casdoor",
    "documentation_url": "https://casdoor.org/docs/overview",
@@ -9987,23 +9993,27 @@
     "class": "permissive",
     "url": "https://github.com/casdoor/casdoor/blob/master/LICENSE"
    },
-   "hosted_use": "unknown",
+   "hosted_use": "allowed",
    "listing": {
-    "by": "maintainers"
+    "by": "community"
    },
    "trust": {
     "level": "listed"
    },
    "arch": {
-    "amd64": "unknown",
-    "arm64": "unknown"
+    "amd64": "published",
+    "arm64": "published"
    },
    "images": [
     {
      "service": "casdoor",
      "image": "casbin/casdoor",
-     "tag": "v4.32.0",
-     "source_class": "community",
+     "tag": "4.38.0",
+     "source_class": "verified_publisher",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
      "signed": null,
      "provenance": false,
      "sbom": false,
@@ -10029,16 +10039,29 @@
      "non_root": false
     }
    ],
-   "memory_mib": 256,
+   "memory_mib": 512,
    "needs_config": false,
    "install": {
-    "kind": "deploy",
-    "fields": []
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
    },
    "services": [
     {
      "name": "casdoor",
-     "image": "casbin/casdoor:v4.32.0",
+     "image": "casbin/casdoor:4.38.0",
      "ports": [
       8000
      ],
@@ -10049,16 +10072,11 @@
      "image": "postgres:16-alpine",
      "ports": [],
      "volumes": [
-      "casdoor_data -> /var/lib/postgresql/data"
+      "pgdata -> /var/lib/postgresql/data"
      ]
     }
    ],
    "env": [
-    {
-     "service": "casdoor",
-     "name": "RUNNING_IN_DOCKER",
-     "kind": "preset"
-    },
     {
      "service": "casdoor",
      "name": "dataSourceName",
@@ -10072,6 +10090,21 @@
     {
      "service": "casdoor",
      "name": "driverName",
+     "kind": "preset"
+    },
+    {
+     "service": "casdoor",
+     "name": "initAdminPassword",
+     "kind": "generated"
+    },
+    {
+     "service": "casdoor",
+     "name": "origin",
+     "kind": "preset"
+    },
+    {
+     "service": "casdoor",
+     "name": "runmode",
      "kind": "preset"
     },
     {
@@ -10100,7 +10133,7 @@
        "casdoor",
        "db"
       ],
-      "detail": "POSTGRES_PASSWORD, dataSourceName",
+      "detail": "POSTGRES_PASSWORD, dataSourceName, initAdminPassword",
       "message": "Passwords and keys are generated at deploy time"
      },
      {
@@ -10109,7 +10142,7 @@
       "services": [
        "db"
       ],
-      "detail": "casdoor_data",
+      "detail": "pgdata",
       "message": "Stores data in named volumes"
      }
     ],
@@ -15421,6 +15454,220 @@
    }
   },
   {
+   "id": "dagster",
+   "aliases": [],
+   "name": "Dagster",
+   "slogan": "A data orchestrator with a web interface and a scheduler daemon, with run history in Postgres. It starts with an empty project. The web page has no login, so restrict access before exposing it.",
+   "description": "A data orchestrator with a web interface and a scheduler daemon, with run history in Postgres. It starts with an empty project. The web page has no login, so restrict access before exposing it.",
+   "first_run": [
+    "Restrict who can reach the address. The web page has no login.",
+    "Put your assets and jobs in the definitions config of both services."
+   ],
+   "category": "Analytics",
+   "tags": [
+    "data",
+    "orchestration",
+    "pipelines"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/dagster-io/dagster",
+   "documentation_url": "https://docs.dagster.io/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/dagster-io/dagster/blob/master/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "daemon",
+     "image": "dagster/dagster-celery-k8s",
+     "tag": "1.13.35",
+     "source_class": "verified_publisher",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "dagster",
+     "image": "dagster/dagster-celery-k8s",
+     "tag": "1.13.35",
+     "source_class": "verified_publisher",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16-alpine",
+     "source_class": "official",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "daemon",
+     "image": "dagster/dagster-celery-k8s:1.13.35",
+     "ports": [],
+     "volumes": []
+    },
+    {
+     "name": "dagster",
+     "image": "dagster/dagster-celery-k8s:1.13.35",
+     "ports": [
+      3000
+     ],
+     "volumes": []
+    },
+    {
+     "name": "db",
+     "image": "postgres:16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "daemon",
+     "name": "DAGSTER_HOME",
+     "kind": "preset"
+    },
+    {
+     "service": "daemon",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "dagster",
+     "name": "DAGSTER_HOME",
+     "kind": "preset"
+    },
+    {
+     "service": "dagster",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "daemon",
+       "dagster",
+       "db"
+      ],
+      "detail": "DB_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db"
+      ],
+      "detail": "pgdata",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "dagu",
    "aliases": [],
    "name": "Dagu",
@@ -16452,6 +16699,14 @@
      "image": "caddy",
      "tag": "2.11.9-alpine",
      "source_class": "official",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
      "signed": null,
      "provenance": false,
      "sbom": false,
@@ -42665,7 +42920,7 @@
       "key": "SMTP_PASSWORD",
       "label": "SMTP password",
       "required": false,
-      "default_kind": "generated"
+      "default_kind": "none"
      }
     ]
    },
@@ -42736,7 +42991,7 @@
     {
      "service": "keila",
      "name": "MAILER_SMTP_PASSWORD",
-     "kind": "generated"
+     "kind": "preset"
     },
     {
      "service": "keila",
@@ -42779,7 +43034,7 @@
        "db",
        "keila"
       ],
-      "detail": "DB_URL, KEILA_PASSWORD, MAILER_SMTP_PASSWORD, SECRET_KEY_BASE, POSTGRES_PASSWORD",
+      "detail": "DB_URL, KEILA_PASSWORD, SECRET_KEY_BASE, POSTGRES_PASSWORD",
       "message": "Passwords and keys are generated at deploy time"
      },
      {
@@ -43120,11 +43375,18 @@
    "id": "kestra",
    "aliases": [],
    "name": "Kestra",
-   "slogan": "An event driven workflow orchestrator where flows are defined in YAML.",
-   "description": "Apache 2.0 licensed open source edition. Basic auth is off, so put the UI behind your own access control. Tasks that run in Docker containers are not available because the Docker socket is not mounted.",
-   "first_run": [],
+   "slogan": "A workflow orchestrator with flows written in YAML, schedules, triggers and a web editor, backed by Postgres. The Docker socket is not mounted, so tasks that start their own containers do not work here.",
+   "description": "A workflow orchestrator with flows written in YAML, schedules, triggers and a web editor, backed by Postgres. The Docker socket is not mounted, so tasks that start their own containers do not work here.",
+   "first_run": [
+    "Sign in with the admin email and password you set at deploy time.",
+    "Give script tasks the process task runner. The Docker task runner needs a socket this template does not mount."
+   ],
    "category": "Automation",
-   "tags": [],
+   "tags": [
+    "workflows",
+    "orchestration",
+    "scheduling"
+   ],
    "status": "active",
    "source_repo": "https://github.com/kestra-io/kestra",
    "documentation_url": "https://kestra.io/docs",
@@ -43133,16 +43395,16 @@
     "class": "permissive",
     "url": "https://github.com/kestra-io/kestra/blob/develop/LICENSE"
    },
-   "hosted_use": "unknown",
+   "hosted_use": "allowed",
    "listing": {
-    "by": "maintainers"
+    "by": "community"
    },
    "trust": {
     "level": "listed"
    },
    "arch": {
-    "amd64": "unknown",
-    "arm64": "unknown"
+    "amd64": "published",
+    "arm64": "published"
    },
    "images": [
     {
@@ -43167,19 +43429,42 @@
     {
      "service": "kestra",
      "image": "kestra/kestra",
-     "tag": "v2.0.10",
-     "source_class": "community",
+     "tag": "v1.3.53",
+     "source_class": "verified_publisher",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
      "signed": null,
      "provenance": false,
      "sbom": false,
      "non_root": false
     }
    ],
-   "memory_mib": 1536,
+   "memory_mib": 4096,
    "needs_config": false,
    "install": {
-    "kind": "deploy",
-    "fields": []
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_EMAIL",
+      "label": "Admin email",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
    },
    "services": [
     {
@@ -43187,17 +43472,17 @@
      "image": "postgres:16-alpine",
      "ports": [],
      "volumes": [
-      "db_data -> /var/lib/postgresql/data"
+      "pgdata -> /var/lib/postgresql/data"
      ]
     },
     {
      "name": "kestra",
-     "image": "kestra/kestra:v2.0.10",
+     "image": "kestra/kestra:v1.3.53",
      "ports": [
       8080
      ],
      "volumes": [
-      "kestra_data -> /app/storage"
+      "data -> /app/storage"
      ]
     }
    ],
@@ -43219,6 +43504,16 @@
     },
     {
      "service": "kestra",
+     "name": "ADMIN_EMAIL",
+     "kind": "preset"
+    },
+    {
+     "service": "kestra",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "kestra",
      "name": "KESTRA_CONFIGURATION",
      "kind": "generated"
     }
@@ -43233,7 +43528,7 @@
        "db",
        "kestra"
       ],
-      "detail": "KESTRA_CONFIGURATION, POSTGRES_PASSWORD",
+      "detail": "ADMIN_PASSWORD, KESTRA_CONFIGURATION, POSTGRES_PASSWORD",
       "message": "Passwords and keys are generated at deploy time"
      },
      {
@@ -43243,7 +43538,7 @@
        "db",
        "kestra"
       ],
-      "detail": "db_data, kestra_data",
+      "detail": "data, pgdata",
       "message": "Stores data in named volumes"
      }
     ],
@@ -45353,6 +45648,291 @@
        "label-studio"
       ],
       "detail": "label_studio_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lakekeeper",
+   "aliases": [],
+   "name": "Lakekeeper",
+   "slogan": "An Apache Iceberg REST catalog with a web page, backed by Postgres. You bring the S3 compatible storage for the table data. A login sits in front of the public address.",
+   "description": "An Apache Iceberg REST catalog with a web page, backed by Postgres. You bring the S3 compatible storage for the table data. A login sits in front of the public address.",
+   "first_run": [
+    "Open the address, sign in with the login you set, accept the terms to bootstrap, then add a warehouse that points at your S3 bucket.",
+    "The catalog has no accounts of its own. Query engines in the same project use http://lakekeeper:8181/catalog without the login."
+   ],
+   "category": "Databases",
+   "tags": [
+    "iceberg",
+    "lakehouse",
+    "catalog"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/lakekeeper/lakekeeper",
+   "documentation_url": "https://docs.lakekeeper.io",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/lakekeeper/lakekeeper/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "17-alpine",
+     "source_class": "official",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "gate",
+     "image": "caddy",
+     "tag": "2.11.9-alpine",
+     "source_class": "official",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "lakekeeper",
+     "image": "quay.io/lakekeeper/catalog",
+     "tag": "v0.15.3",
+     "source_class": "upstream",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "migrate",
+     "image": "quay.io/lakekeeper/catalog",
+     "tag": "v0.15.3",
+     "source_class": "upstream",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_USER",
+      "label": "Login name",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Login password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "ENCRYPTION_KEY",
+      "label": "Encryption key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:17-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "gate",
+     "image": "caddy:2.11.9-alpine",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    },
+    {
+     "name": "lakekeeper",
+     "image": "quay.io/lakekeeper/catalog:v0.15.3",
+     "ports": [],
+     "volumes": []
+    },
+    {
+     "name": "migrate",
+     "image": "quay.io/lakekeeper/catalog:v0.15.3",
+     "ports": [],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "gate",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "gate",
+     "name": "ADMIN_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "lakekeeper",
+     "name": "LAKEKEEPER__PG_DATABASE_URL_READ",
+     "kind": "generated"
+    },
+    {
+     "service": "lakekeeper",
+     "name": "LAKEKEEPER__PG_DATABASE_URL_WRITE",
+     "kind": "generated"
+    },
+    {
+     "service": "lakekeeper",
+     "name": "LAKEKEEPER__PG_ENCRYPTION_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "LAKEKEEPER__PG_DATABASE_URL_READ",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "LAKEKEEPER__PG_DATABASE_URL_WRITE",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "LAKEKEEPER__PG_ENCRYPTION_KEY",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "gate",
+       "lakekeeper",
+       "migrate"
+      ],
+      "detail": "ADMIN_PASSWORD, LAKEKEEPER__PG_DATABASE_URL_READ, LAKEKEEPER__PG_DATABASE_URL_WRITE, LAKEKEEPER__PG_ENCRYPTION_KEY, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "migrate"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db"
+      ],
+      "detail": "pgdata",
       "message": "Stores data in named volumes"
      }
     ],
@@ -57769,13 +58349,21 @@
    "id": "minio",
    "aliases": [],
    "name": "MinIO",
-   "slogan": "S3-compatible object storage you run yourself, with a built-in web console.",
-   "description": "S3-compatible object storage you run yourself, with a built-in web console. Runs as a single container from the minio image, listening on port 9000 and keeps its data in named volumes.",
+   "slogan": "S3-compatible object storage with a web console. Needs a MinIO licence key.",
+   "description": "S3-compatible object storage with a web console, from the proprietary MinIO AIStor image. It needs a licence key from MinIO (a free single node licence exists): without one it starts but refuses S3 requests. Runs as a single container from the minio image, listening on port 9000 and keeps its data in named volumes.",
    "first_run": [],
    "category": "Storage",
    "tags": [],
-   "status": "active",
+   "status": "deprecated",
+   "status_reason": "the image is proprietary MinIO AIStor and refuses S3 requests until a licence key is installed; garage, seaweedfs and rustfs are alternatives",
+   "replaced_by": "garage",
+   "source_repo": "https://github.com/minio/minio",
    "documentation_url": "https://min.io/docs/minio/linux/index.html",
+   "license": {
+    "spdx": "LicenseRef-MinIO-AIStor",
+    "class": "proprietary",
+    "url": "https://www.min.io/legal/aistor-free-agreement"
+   },
    "hosted_use": "unknown",
    "listing": {
     "by": "maintainers"
@@ -57799,7 +58387,7 @@
      "service": "minio",
      "image": "quay.io/minio/aistor/minio",
      "tag": "RELEASE.2026-09-19T17-05-25Z.hotfix.4ef74f03d6f2",
-     "source_class": "community",
+     "source_class": "upstream",
      "platforms": [
       "linux/amd64",
       "linux/arm64"
@@ -70526,319 +71114,90 @@
    "id": "openproject",
    "aliases": [],
    "name": "OpenProject",
-   "slogan": "Project management with work packages, Gantt charts and boards.",
-   "description": "Runs a web server, a background worker, a cron runner and a one time seeder that prepares the database on first start, so the first boot takes a few minutes. Served over HTTPS through the proxy. First login is admin with password admin, change it at once. SMTP and file storage are configured later in the admin settings. GPL v3 licence.",
-   "first_run": [],
+   "slogan": "A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container.",
+   "description": "A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container.",
+   "first_run": [
+    "Sign in as admin with the password admin and set a new password right away."
+   ],
    "category": "Productivity",
-   "tags": [],
+   "tags": [
+    "project-management",
+    "issue-tracking"
+   ],
    "status": "active",
    "source_repo": "https://github.com/opf/openproject",
-   "documentation_url": "https://www.openproject.org/docs/installation-and-operations/",
+   "documentation_url": "https://www.openproject.org/docs/",
    "license": {
     "spdx": "GPL-3.0",
     "class": "copyleft",
     "url": "https://github.com/opf/openproject/blob/dev/LICENSE"
    },
-   "hosted_use": "unknown",
+   "hosted_use": "allowed",
    "listing": {
-    "by": "maintainers"
+    "by": "community"
    },
    "trust": {
     "level": "listed"
    },
    "arch": {
-    "amd64": "unknown",
-    "arm64": "unknown"
+    "amd64": "published",
+    "arm64": "published"
    },
    "images": [
     {
-     "service": "cache",
-     "image": "memcached",
-     "tag": "1.6-alpine",
-     "source_class": "official",
+     "service": "openproject",
+     "image": "openproject/openproject",
+     "tag": "18.0.3",
+     "source_class": "verified_publisher",
      "platforms": [
-      "linux/386",
       "linux/amd64",
-      "linux/arm",
-      "linux/arm64",
-      "linux/ppc64le",
-      "linux/riscv64",
-      "linux/s390x"
+      "linux/arm64"
      ],
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "cron",
-     "image": "openproject/openproject",
-     "tag": "17.9.7-slim",
-     "source_class": "community",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "db",
-     "image": "postgres",
-     "tag": "17-alpine",
-     "source_class": "official",
-     "platforms": [
-      "linux/386",
-      "linux/amd64",
-      "linux/arm",
-      "linux/arm64",
-      "linux/ppc64le",
-      "linux/riscv64",
-      "linux/s390x"
-     ],
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "seeder",
-     "image": "openproject/openproject",
-     "tag": "17.9.7-slim",
-     "source_class": "community",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "web",
-     "image": "openproject/openproject",
-     "tag": "17.9.7-slim",
-     "source_class": "community",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "worker",
-     "image": "openproject/openproject",
-     "tag": "17.9.7-slim",
-     "source_class": "community",
      "signed": null,
      "provenance": false,
      "sbom": false,
      "non_root": false
     }
    ],
-   "memory_mib": 2048,
+   "memory_mib": 4096,
    "needs_config": false,
    "install": {
-    "kind": "deploy",
-    "fields": []
+    "kind": "install",
+    "fields": [
+     {
+      "key": "SECRET_KEY_BASE",
+      "label": "Secret key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
    },
    "services": [
     {
-     "name": "cache",
-     "image": "memcached:1.6-alpine",
-     "ports": [],
-     "volumes": []
-    },
-    {
-     "name": "cron",
-     "image": "openproject/openproject:17.9.7-slim",
-     "ports": [],
-     "volumes": [
-      "opdata -> /var/openproject/assets"
-     ]
-    },
-    {
-     "name": "db",
-     "image": "postgres:17-alpine",
-     "ports": [],
-     "volumes": [
-      "pgdata -> /var/lib/postgresql/data"
-     ]
-    },
-    {
-     "name": "seeder",
-     "image": "openproject/openproject:17.9.7-slim",
-     "ports": [],
-     "volumes": [
-      "opdata -> /var/openproject/assets"
-     ]
-    },
-    {
-     "name": "web",
-     "image": "openproject/openproject:17.9.7-slim",
+     "name": "openproject",
+     "image": "openproject/openproject:18.0.3",
      "ports": [
-      8080
+      80
      ],
      "volumes": [
-      "opdata -> /var/openproject/assets"
-     ]
-    },
-    {
-     "name": "worker",
-     "image": "openproject/openproject:17.9.7-slim",
-     "ports": [],
-     "volumes": [
-      "opdata -> /var/openproject/assets"
+      "pgdata -> /var/openproject/pgdata",
+      "assets -> /var/openproject/assets"
      ]
     }
    ],
    "env": [
     {
-     "service": "cron",
-     "name": "DATABASE_URL",
-     "kind": "generated"
-    },
-    {
-     "service": "cron",
-     "name": "OPENPROJECT_CACHE__MEMCACHE__SERVER",
-     "kind": "preset"
-    },
-    {
-     "service": "cron",
+     "service": "openproject",
      "name": "OPENPROJECT_HOST__NAME",
      "kind": "preset"
     },
     {
-     "service": "cron",
+     "service": "openproject",
      "name": "OPENPROJECT_HTTPS",
      "kind": "preset"
     },
     {
-     "service": "cron",
-     "name": "OPENPROJECT_RAILS__CACHE__STORE",
-     "kind": "preset"
-    },
-    {
-     "service": "cron",
-     "name": "OPENPROJECT_RAILS__RELATIVE__URL__ROOT",
-     "kind": "preset"
-    },
-    {
-     "service": "cron",
-     "name": "SECRET_KEY_BASE",
-     "kind": "generated"
-    },
-    {
-     "service": "db",
-     "name": "POSTGRES_DB",
-     "kind": "preset"
-    },
-    {
-     "service": "db",
-     "name": "POSTGRES_PASSWORD",
-     "kind": "generated"
-    },
-    {
-     "service": "db",
-     "name": "POSTGRES_USER",
-     "kind": "preset"
-    },
-    {
-     "service": "seeder",
-     "name": "DATABASE_URL",
-     "kind": "generated"
-    },
-    {
-     "service": "seeder",
-     "name": "OPENPROJECT_CACHE__MEMCACHE__SERVER",
-     "kind": "preset"
-    },
-    {
-     "service": "seeder",
-     "name": "OPENPROJECT_HOST__NAME",
-     "kind": "preset"
-    },
-    {
-     "service": "seeder",
-     "name": "OPENPROJECT_HTTPS",
-     "kind": "preset"
-    },
-    {
-     "service": "seeder",
-     "name": "OPENPROJECT_RAILS__CACHE__STORE",
-     "kind": "preset"
-    },
-    {
-     "service": "seeder",
-     "name": "OPENPROJECT_RAILS__RELATIVE__URL__ROOT",
-     "kind": "preset"
-    },
-    {
-     "service": "seeder",
-     "name": "SECRET_KEY_BASE",
-     "kind": "generated"
-    },
-    {
-     "service": "web",
-     "name": "DATABASE_URL",
-     "kind": "generated"
-    },
-    {
-     "service": "web",
-     "name": "OPENPROJECT_CACHE__MEMCACHE__SERVER",
-     "kind": "preset"
-    },
-    {
-     "service": "web",
-     "name": "OPENPROJECT_HOST__NAME",
-     "kind": "preset"
-    },
-    {
-     "service": "web",
-     "name": "OPENPROJECT_HTTPS",
-     "kind": "preset"
-    },
-    {
-     "service": "web",
-     "name": "OPENPROJECT_RAILS__CACHE__STORE",
-     "kind": "preset"
-    },
-    {
-     "service": "web",
-     "name": "OPENPROJECT_RAILS__RELATIVE__URL__ROOT",
-     "kind": "preset"
-    },
-    {
-     "service": "web",
-     "name": "SECRET_KEY_BASE",
-     "kind": "generated"
-    },
-    {
-     "service": "worker",
-     "name": "DATABASE_URL",
-     "kind": "generated"
-    },
-    {
-     "service": "worker",
-     "name": "OPENPROJECT_CACHE__MEMCACHE__SERVER",
-     "kind": "preset"
-    },
-    {
-     "service": "worker",
-     "name": "OPENPROJECT_HOST__NAME",
-     "kind": "preset"
-    },
-    {
-     "service": "worker",
-     "name": "OPENPROJECT_HTTPS",
-     "kind": "preset"
-    },
-    {
-     "service": "worker",
-     "name": "OPENPROJECT_RAILS__CACHE__STORE",
-     "kind": "preset"
-    },
-    {
-     "service": "worker",
-     "name": "OPENPROJECT_RAILS__RELATIVE__URL__ROOT",
-     "kind": "preset"
-    },
-    {
-     "service": "worker",
+     "service": "openproject",
      "name": "SECRET_KEY_BASE",
      "kind": "generated"
     }
@@ -70850,34 +71209,18 @@
       "code": "generated_secrets",
       "severity": "info",
       "services": [
-       "cron",
-       "db",
-       "seeder",
-       "web",
-       "worker"
+       "openproject"
       ],
-      "detail": "DATABASE_URL, SECRET_KEY_BASE, POSTGRES_PASSWORD",
+      "detail": "SECRET_KEY_BASE",
       "message": "Passwords and keys are generated at deploy time"
-     },
-     {
-      "code": "no_healthcheck",
-      "severity": "info",
-      "services": [
-       "seeder"
-      ],
-      "message": "No health check, so a deploy is judged by the process starting"
      },
      {
       "code": "persistent_data",
       "severity": "info",
       "services": [
-       "cron",
-       "db",
-       "seeder",
-       "web",
-       "worker"
+       "openproject"
       ],
-      "detail": "opdata, pgdata",
+      "detail": "assets, pgdata",
       "message": "Stores data in named volumes"
      }
     ],
@@ -83142,11 +83485,17 @@
    "id": "quickwit",
    "aliases": [],
    "name": "Quickwit",
-   "slogan": "A cloud-native search engine for logs and traces that keeps data on cheap object storage.",
-   "description": "Apache 2.0 licensed. Runs a single node with local file storage. REST API and UI on port 7280.",
-   "first_run": [],
+   "slogan": "A search engine for logs and traces with a REST API and a small web page, with a data volume. Send data to port 7280 from this project. The API has no login, so restrict access before exposing it.",
+   "description": "A search engine for logs and traces with a REST API and a small web page, with a data volume. Send data to port 7280 from this project. The API has no login, so restrict access before exposing it.",
+   "first_run": [
+    "Create an index with the REST API at http://quickwit:7280/api/v1/indexes, then send documents to it."
+   ],
    "category": "Monitoring",
-   "tags": [],
+   "tags": [
+    "search",
+    "logs",
+    "tracing"
+   ],
    "status": "active",
    "source_repo": "https://github.com/quickwit-oss/quickwit",
    "documentation_url": "https://quickwit.io/docs",
@@ -83155,30 +83504,34 @@
     "class": "permissive",
     "url": "https://github.com/quickwit-oss/quickwit/blob/main/LICENSE"
    },
-   "hosted_use": "unknown",
+   "hosted_use": "allowed",
    "listing": {
-    "by": "maintainers"
+    "by": "community"
    },
    "trust": {
     "level": "listed"
    },
    "arch": {
-    "amd64": "unknown",
-    "arm64": "unknown"
+    "amd64": "published",
+    "arm64": "published"
    },
    "images": [
     {
      "service": "quickwit",
      "image": "quickwit/quickwit",
-     "tag": "0.8.2",
-     "source_class": "community",
+     "tag": "v0.9.3",
+     "source_class": "verified_publisher",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
      "signed": null,
      "provenance": false,
      "sbom": false,
      "non_root": false
     }
    ],
-   "memory_mib": 1024,
+   "memory_mib": 2048,
    "needs_config": false,
    "install": {
     "kind": "deploy",
@@ -83187,19 +83540,19 @@
    "services": [
     {
      "name": "quickwit",
-     "image": "quickwit/quickwit:0.8.2",
+     "image": "quickwit/quickwit:v0.9.3",
      "ports": [
       7280
      ],
      "volumes": [
-      "quickwit_data -> /quickwit/qwdata"
+      "data -> /quickwit/qwdata"
      ]
     }
    ],
    "env": [
     {
      "service": "quickwit",
-     "name": "QW_ENABLE_OPENTELEMETRY_OTLP_EXPORTER",
+     "name": "QW_DATA_DIR",
      "kind": "preset"
     }
    ],
@@ -83212,7 +83565,7 @@
       "services": [
        "quickwit"
       ],
-      "detail": "quickwit_data",
+      "detail": "data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -104297,6 +104650,118 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vane",
+   "aliases": [],
+   "name": "Vane",
+   "slogan": "An answer engine that searches the web and replies with cited sources, with SearXNG built in. Add a model provider in the app after install. It has no login, so restrict access before exposing it.",
+   "description": "An answer engine that searches the web and replies with cited sources, with SearXNG built in. Add a model provider in the app after install. It has no login, so restrict access before exposing it.",
+   "first_run": [
+    "Restrict who can reach the address. Anyone who opens it can use your model keys.",
+    "Open the page and add a model provider."
+   ],
+   "category": "AI",
+   "tags": [
+    "search",
+    "assistant"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/ItzCrazyKns/Vane",
+   "documentation_url": "https://github.com/ItzCrazyKns/Vane#readme",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/ItzCrazyKns/Vane/blob/master/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "vane",
+     "image": "itzcrazykns1337/vane",
+     "tag": "v1.12.2",
+     "source_class": "verified_publisher",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "vane",
+     "image": "itzcrazykns1337/vane:v1.12.2",
+     "ports": [
+      3000
+     ],
+     "volumes": [
+      "data -> /home/vane/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "vane",
+     "name": "HOSTNAME",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "vane"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",

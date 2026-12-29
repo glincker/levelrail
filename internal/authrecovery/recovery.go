@@ -65,7 +65,7 @@ type HostCommand struct {
 func HostCommands() []HostCommand {
 	// ref: f38de6a913cd
 	return []HostCommand{
-		{Name: "recover-admin", Usage: "levelrail recover-admin --username <email> [--password <new>] [--reset-2fa]"},
+		{Name: "recover-admin", Usage: "levelrail recover-admin --username <email> [--password <new>] [--reset-2fa] [--revoke-access]"},
 		{Name: "approve-signin", Usage: "levelrail approve-signin <request-id> --match <number>"},
 		{Name: "login-link", Usage: "levelrail login-link [--user <email>] [--ttl 5m]"},
 		{Name: "access-policy-reset", Usage: "levelrail access-policy-reset --yes"},

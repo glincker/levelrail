@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"sort"
 	"strconv"
 	"sync"
@@ -86,7 +87,13 @@ func (rt *Router) cachedAppStatusBuckets(ctx context.Context, svcs []store.Desir
 		return e.buckets, nil
 	}
 	c.mu.Unlock()
-	ch := c.group.DoChan(key, func() (any, error) {
+	ch := c.group.DoChan(key, func() (_ any, err error) {
+		// DoChan runs off the request goroutine, where an unrecovered panic ends the process.
+		defer func() {
+			if p := recover(); p != nil {
+				err = fmt.Errorf("api: status scan panicked: %v", p)
+			}
+		}()
 		// Detached but bounded: one cancelled request must not fail the scan others share.
 		scanCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), ttl*statusBucketScanBoundFactor)
 		defer cancel()

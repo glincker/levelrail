@@ -24,6 +24,7 @@ import type {
   CoverageTarget,
   ProtectPlanItem,
 } from '../../types/backupCoverage'
+import { ControlPlaneProtectRow } from './ControlPlaneProtectRow'
 import { TargetSetupForm } from './TargetSetupForm'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -352,6 +353,12 @@ export function ProtectAllDialog({
             </section>
           </>
         ) : null}
+
+        <ControlPlaneProtectRow
+          onNavigate={() => {
+            close(false)
+          }}
+        />
 
         <ModalFooter>
           {isDone ? (

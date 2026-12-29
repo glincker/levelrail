@@ -16,6 +16,7 @@ import type {
   TriggerVolumeRestoreRequest,
 } from '../types/restoreHistory'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { volumeBackupHistoryKeys } from './volumeBackupHistory'
 
 export const volumeRestoreHistoryKeys = {
@@ -41,18 +42,12 @@ function volumeRestoreHistoryPath(appName: string, volumeName: string): string {
 export async function fetchVolumeRestoreHistory(
   appName: string,
   volumeName: string,
+  signal?: AbortSignal,
 ): Promise<RestoreHistoryRecord[]> {
-  const res = await fetch(volumeRestoreHistoryPath(appName, volumeName))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch volume restore history failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as RestoreHistoryRecord[] | null
+  const body = await apiRequest<RestoreHistoryRecord[] | null>(
+    volumeRestoreHistoryPath(appName, volumeName),
+    { fallbackMessage: 'fetch volume restore history failed', signal },
+  )
   return body ?? []
 }
 
@@ -62,7 +57,8 @@ export function volumeRestoreHistoryListQueryOptions(
 ) {
   return queryOptions({
     queryKey: volumeRestoreHistoryKeys.list(appName, volumeName),
-    queryFn: () => fetchVolumeRestoreHistory(appName, volumeName),
+    queryFn: ({ signal }) =>
+      fetchVolumeRestoreHistory(appName, volumeName, signal),
   })
 }
 

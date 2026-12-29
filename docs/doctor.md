@@ -50,7 +50,7 @@ FAIL    Agent on worker-2         agent is not connected
 
 Fixes:
   Disk space:
-    automatic fix available (disk.reclaim), apply with: doctor --fix
+    automatic fix available (disk.reclaim), apply with: fixes apply disk.reclaim (it deletes data)
   Agent on worker-2:
     evidence: status offline, last seen 3h0m0s ago, address 203.0.113.9
     on worker-2: check the agent service (systemctl status levelrail-agent), and that it can reach this control plane
@@ -82,6 +82,7 @@ One or more checks failed. See above.
 | | `after_restore` | Warns while the [review after a restore](/disaster-recovery#after-a-restore-containers-the-backup-does-not-know) is open, because clean up is off until then |
 | | `backup_retention` | Scheduled database backups with no count or age rule while `backup.default_retention_hours` is 0, so every copy is kept forever. Warns only; setting a default affects future prunes and deletes nothing now |
 | | `container_log_rotation` | Running containers whose json-file log has no size limit, read with one inspect per container up to `APP_DOCTOR_LOG_ROTATION_MAX_INSPECT` (50) |
+| | `runtime_cve` | Compares runc with its published container escapes. A distribution build that may backport fixes, a remote node or an unknown version reads unknown, never ok. Data ships with the release; `APP_RUNTIME_ADVISORIES_FILE` points at a newer copy of the same JSON |
 | | `docker_live_restore` | Warns when Docker `live-restore` is off on Linux, so a daemon restart would stop every container; skipped on Podman, swarm mode and non-Linux hosts |
 | | `fd_headroom` | Warns when the control plane uses more than `doctor.fd_warn_pct` (default 70) percent of its open file limit, or when the Docker daemon limit looks low for the container count; shows the goroutine count and the systemd `LimitNOFILE` drop-in fix. Linux only, unknown elsewhere |
 | | `scanner_image` | Warns when the vulnerability scanner image is a bare tag with no `@sha256:` digest. The built-in defaults are pinned |
@@ -119,6 +120,8 @@ Fixes never delete user data or volumes. The cleanup fix removes only unreferenc
 ## Diagnostics bundle
 
 `levelrail-cli doctor --bundle` writes a redacted zip (versions, doctor checks, runtime settings, node state, environment variable names, Docker and process facts, recent control plane log lines) to attach to a bug report. When a control plane is reachable the CLI downloads the zip the server builds from `GET /api/v1/system/diagnostics-bundle`; otherwise it collects the sections itself. Values are allowlisted: only booleans, numbers and durations show for environment variables and settings, everything else reads `[set]`, and log attributes outside a fixed list are dropped. `APP_SYSTEM_DIAGNOSTICS_LOG_LINES` sets how many log lines are kept (default 500). The same download is the Download diagnostics button on the Doctor page (Settings > System status).
+
+When `observability.flight_recorder_enabled` is on and a slow request has been recorded, an instance admin's download also holds `flight-trace.out` (open it with `go tool trace`). It is not redacted, so check it before sharing.
 
 The route needs a root token, is audited, and builds one bundle at a time (a second request gets 429). Secret-looking environment values, tokens, Authorization headers, passwords inside connection URLs and private keys are replaced with `[redacted]`, and master key files are never read. Skim the zip before sharing it. The size limit is the runtime setting `system.diagnostics_bundle_max_mb` (default 50).
 

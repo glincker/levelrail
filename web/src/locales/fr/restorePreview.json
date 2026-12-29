@@ -22,6 +22,12 @@
     "label": "Sauvegarder d'abord les données actuelles",
     "hint": "Si cette sauvegarde échoue, rien n'est restauré."
   },
+  "pauseApps": {
+    "label_one": "Mettre en pause l’application ({{count}}) qui utilise cette base pendant la restauration",
+    "label_many": "Mettre en pause les {{count}} applications qui utilisent cette base pendant la restauration",
+    "label_other": "Mettre en pause les {{count}} applications qui utilisent cette base pendant la restauration",
+    "hint": "{{apps}}. Les applications déjà arrêtées le restent. Les applications en pause redémarrent à la fin de la restauration."
+  },
   "dialog": {
     "trigger": "Restaurer",
     "title": "Restaurer « {{target}} » ?",

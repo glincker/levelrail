@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { gitSourceKeys } from './gitSources'
 import { useApiMutation } from './useApiMutation'
 
@@ -73,16 +73,12 @@ export function useGitSourceHealth(app = '') {
     staleTime: 60_000,
     retry: false,
     meta: { errorToast: false },
-    queryFn: async (): Promise<GitHealth> => {
+    queryFn: async ({ signal }): Promise<GitHealth> => {
       const query = app ? `?app=${encodeURIComponent(app)}` : ''
-      const res = await fetch(`/api/v1/git-sources/health${query}`)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `git source health: ${res.status}`),
-        )
-      }
-      return (await res.json()) as GitHealth
+      return apiRequest<GitHealth>(`/api/v1/git-sources/health${query}`, {
+        fallbackMessage: 'git source health',
+        signal,
+      })
     },
   })
 }
@@ -91,18 +87,11 @@ export function useRepointGitSources() {
   return useApiMutation({
     meta: { errorToast: false },
     fn: async (req: RepointRequest): Promise<RepointResult> => {
-      const res = await fetch('/api/v1/git-sources/repoint', {
+      return apiRequest<RepointResult>('/api/v1/git-sources/repoint', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(req),
+        body: req,
+        fallbackMessage: 'repoint git sources',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `repoint git sources: ${res.status}`),
-        )
-      }
-      return (await res.json()) as RepointResult
     },
     invalidate: (_req, result) =>
       result.dry_run ? [] : [gitHealthKeys.all, gitSourceKeys.all],

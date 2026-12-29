@@ -93,6 +93,15 @@ func pitrLabelValue(enabled bool) string {
 	return "false"
 }
 
+// portTaken reports a start refused because the host port is in use.
+func portTaken(err error) bool {
+	msg := err.Error()
+	return strings.Contains(msg, "port is already allocated") || strings.Contains(msg, "address already in use")
+}
+
+// publicBindLabelKey records the public host binding a container was created with.
+const publicBindLabelKey = "levelrail.db.public-bind"
+
 // pitrEnabledFromLabel reads pitrLabelKey back off an observed
 // container's labels, treating an absent key as false rather than as a
 // mismatch to correct: every database container created before this
@@ -800,7 +809,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		spec.OnPull = c.prov.Pull
 	}
 	if tlsMaterial != nil {
-		spec.Labels[tlsCertLabelKey] = tlsCertLabelValue
+		spec.Labels[tlsCertLabelKey] = tlsCertLabel(desired.Engine, desired.Version)
 		spec.Volumes = append(spec.Volumes, docker.VolumeMount{
 			Name: certsVolumeName(c.dbName), ContainerPath: certsMountPath, ReadOnly: true,
 		})
@@ -835,6 +844,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			return notReady("BindAddressInvalid", err), fmt.Errorf("database/%s: public bind address: %w", c.dbName, err)
 		}
 		spec.Ports = []docker.PortBinding{{ContainerPort: containerPort, HostPort: desired.PublicPort, HostIP: hostIP}}
+		spec.Labels[publicBindLabelKey] = hostIP + ":" + strconv.Itoa(desired.PublicPort)
 	}
 	meshPort := containerPort
 	if tlsMaterial != nil && !c.tlsOptional {
@@ -876,6 +886,18 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		spec.Labels[fenceEpochLabelKey] = strconv.FormatUint(c.fence.Epoch, 10)
 	}
 
+	// An image swap can change who must read the key, so it is rewritten before the replacement starts.
+	// An agent with unknown labels cannot say who owns the key, so it is rewritten too.
+	reissueCerts := func() error {
+		if tlsMaterial == nil || (labelsKnown && state.Labels[tlsCertLabelKey] == spec.Labels[tlsCertLabelKey]) {
+			return nil
+		}
+		if err := c.provisionCerts(ctx, c.dbName, desired.Engine, desired.Version, tlsMaterial); err != nil {
+			return &certsError{err}
+		}
+		return nil
+	}
+
 	justDeployed := false
 	switch {
 	case state == nil:
@@ -891,7 +913,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			if err := docker.EnsureVolumeFor(ctx, c.runtime, certsVolumeName(c.dbName), c.volumeOwner(certsVolumeName(c.dbName))); err != nil {
 				return notReady("VolumeFailed", err), fmt.Errorf("database/%s: ensure certs volume: %w", c.dbName, err)
 			}
-			if err := c.provisionCerts(ctx, c.dbName, desired.Engine, tlsMaterial); err != nil {
+			if err := c.provisionCerts(ctx, c.dbName, desired.Engine, desired.Version, tlsMaterial); err != nil {
 				return notReady("TLSProvisionFailed", err), fmt.Errorf("database/%s: %w", c.dbName, err)
 			}
 		}
@@ -907,7 +929,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		justDeployed = true
 
 	case c.needsFencedRecreate(state, labelsKnown):
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, reissueCerts); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
@@ -917,21 +939,18 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		// comment for why a database controller cannot use
 		// application.Controller's create-alongside-then-remove-old
 		// blue-green pattern.
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, reissueCerts); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
 
-	case labelsKnown && tlsMaterial != nil && state.Labels[tlsCertLabelKey] != tlsCertLabelValue:
-		if err := c.provisionCerts(ctx, c.dbName, desired.Engine, tlsMaterial); err != nil {
-			return notReady("TLSProvisionFailed", err), fmt.Errorf("database/%s: %w", c.dbName, err)
-		}
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+	case labelsKnown && tlsMaterial != nil && state.Labels[tlsCertLabelKey] != spec.Labels[tlsCertLabelKey]:
+		if err := c.replaceContainer(ctx, state, spec, reissueCerts); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
 
-	case labelsKnown && tlsMaterial == nil && c.tlsDisabled && state.Labels[tlsCertLabelKey] == tlsCertLabelValue:
+	case labelsKnown && tlsMaterial == nil && c.tlsDisabled && state.Labels[tlsCertLabelKey] != "":
 		if err := c.replaceContainer(ctx, state, spec); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
@@ -965,7 +984,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 
 	case labelsKnown && spec.Labels[engineConfigLabelKey] != "" && state.Labels[engineConfigLabelKey] != spec.Labels[engineConfigLabelKey] &&
 		// Unreadable TLS material must not read as a config change and downgrade.
-		(tlsMaterial != nil || c.tlsDisabled || state.Labels[tlsCertLabelKey] != tlsCertLabelValue):
+		(tlsMaterial != nil || c.tlsDisabled || state.Labels[tlsCertLabelKey] == ""):
 		// Start command or env layout changed (boot script, memory flag):
 		// neither can be applied to a running container in place.
 		if err := c.replaceContainer(ctx, state, spec); err != nil {
@@ -981,10 +1000,8 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		// Only compared while state.Running: a stopped container reports
 		// no observed ports at all (docker.ContainerState.Ports' own doc
 		// comment), so there is nothing meaningful to diff against desired
-		// here; the !state.Running case below just restarts it as-is,
-		// a known gap if desired ports changed while it happened to be
-		// crashed (see this package's own test for the corresponding
-		// live-Docker proof of the running-container path).
+		// here; the stopped cases below use the public-bind label, or for
+		// a container without one, a start that fails on a taken port.
 		if err := c.replaceContainer(ctx, state, spec); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
@@ -998,12 +1015,25 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		}
 		justDeployed = true
 
+	case labelsKnown && !state.Running && state.Labels[publicBindLabelKey] != "" && state.Labels[publicBindLabelKey] != spec.Labels[publicBindLabelKey]:
+		// A stopped container reports no ports, and one that cannot bind its old port never starts again.
+		if err := c.replaceContainer(ctx, state, spec); err != nil {
+			return replaceFailure(c.dbName, err)
+		}
+		justDeployed = true
+
 	case !state.Running:
 		if res, stop := c.crashGate(ctx, target); stop {
 			return res, nil
 		}
 		if err := c.startFenced(ctx, state.ID); err != nil {
-			return notReady("StartFailed", err), fmt.Errorf("database/%s: restart %q: %w", c.dbName, target, err)
+			if !labelsKnown || state.Labels[publicBindLabelKey] != "" || !portTaken(err) {
+				return notReady("StartFailed", err), fmt.Errorf("database/%s: restart %q: %w", c.dbName, target, err)
+			}
+			// An unlabelled container may hold an old port, so rebuild it with the current one.
+			if err := c.replaceContainer(ctx, state, spec); err != nil {
+				return replaceFailure(c.dbName, err)
+			}
 		}
 		justDeployed = true
 	}
@@ -1107,12 +1137,18 @@ func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSp
 // replacement. Strictly sequential (stop and remove complete before
 // create begins) so the data volume is never mounted by two containers
 // at once.
-func (c *Controller) replaceContainer(ctx context.Context, old *docker.ContainerState, spec docker.ContainerSpec) error {
+// prepare runs once the replace is allowed, while the old container is still in place.
+func (c *Controller) replaceContainer(ctx context.Context, old *docker.ContainerState, spec docker.ContainerSpec, prepare ...func() error) error {
 	if err := c.requireVolume(ctx, dataVolumeName(c.dbName), spec); err != nil {
 		return err
 	}
 	if err := c.shared.guard(c.dbName).allow(c.clock()); err != nil {
 		return err
+	}
+	for _, fn := range prepare {
+		if err := fn(); err != nil {
+			return err
+		}
 	}
 	if old.Running {
 		grace := defaultStopTimeout

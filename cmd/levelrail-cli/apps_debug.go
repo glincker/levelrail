@@ -69,7 +69,7 @@ func runAppsDebug(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if err != nil {
 			return fail(fmt.Errorf("list debug copies of %q: %w", app, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, copies, func() {
+		return writeResult(stdout, stderr, of, copies, func() {
 			if len(copies) == 0 {
 				_, _ = fmt.Fprintf(stdout, "no debug copies of %q\n", app)
 			}
@@ -81,7 +81,7 @@ func runAppsDebug(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if err := client.DeleteDebugCopy(ctx, app, stop); err != nil {
 			return fail(fmt.Errorf("remove debug copy %q: %w", stop, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"id": stop, "status": "removed"}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"id": stop, "status": "removed"}, func() {
 			_, _ = fmt.Fprintf(stdout, "removed debug copy %s\n", stop)
 		})
 	case attach != "":
@@ -97,7 +97,7 @@ func runAppsDebug(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return fail(fmt.Errorf("start debug copy of %q: %w", app, err))
 	}
 	if !interactive {
-		return writeScheduledTaskResult(stdout, stderr, of, dc, func() {
+		return writeResult(stdout, stderr, of, dc, func() {
 			_, _ = fmt.Fprintf(stdout, "started debug copy %s of %s, removed at %s\nopen a shell: %s apps debug %s --attach %s\n",
 				dc.ID, dc.Image, dc.ExpiresAt.Local().Format(time.RFC3339), prog, app, dc.ID)
 		})

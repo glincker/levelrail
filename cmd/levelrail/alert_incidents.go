@@ -21,9 +21,10 @@ func (s *bootState) startAlertIncidents() {
 		s.logger.Warn("incidents configuration invalid, using defaults", slog.String("error", err.Error()))
 	}
 	router := s.apiRouter
-	router.SetIncidents(s.db, cfg.UpdateBodyMax)
+	incidents := s.incidentStore()
+	router.SetIncidents(incidents, cfg.UpdateBodyMax)
 	guard := incidentAlertGuard{Src: s.alertingDB, Logger: s.logger}
-	sync := &incident.AlertSync{Config: cfg, Store: s.db, Rules: guard.incidentRules(cfg.Enabled), Logger: s.logger,
+	sync := &incident.AlertSync{Config: cfg, Store: incidents, Rules: guard.incidentRules(cfg.Enabled), Logger: s.logger,
 		Policy: func(ctx context.Context) incident.AlertPolicy {
 			rs := router.RuntimeSettings()
 			if rs == nil {

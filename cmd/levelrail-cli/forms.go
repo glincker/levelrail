@@ -144,7 +144,7 @@ func runFormsList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("list forms: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if len(res.Forms) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no forms yet; create one with: forms create <app> <name>")
 			return
@@ -177,7 +177,7 @@ func runFormsSave(prog, verb string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("%s form: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, f, func() {
+	return writeResult(stdout, stderr, c.of, f, func() {
 		_, _ = fmt.Fprintf(stdout, "form %s saved\nendpoint: %s\n\n%s\n", f.Name, f.Endpoint, f.Snippet)
 	})
 }
@@ -193,7 +193,7 @@ func runFormsSnippet(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	for _, f := range res.Forms {
 		if f.Name == c.args[1] {
-			return writeScheduledTaskResult(stdout, stderr, c.of, f, func() { _, _ = fmt.Fprintln(stdout, f.Snippet) })
+			return writeResult(stdout, stderr, c.of, f, func() { _, _ = fmt.Fprintln(stdout, f.Snippet) })
 		}
 	}
 	return reportError(stdout, stderr, c.jsonO, newValidationError("app %q has no form %q", c.args[0], c.args[1]))
@@ -229,7 +229,7 @@ func runFormsSubmissions(prog, verb string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("list submissions: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, page, func() {
+	return writeResult(stdout, stderr, c.of, page, func() {
 		for _, s := range page.Submissions {
 			tag := ""
 			if s.Spam {
@@ -317,7 +317,7 @@ func runFormsFields(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("set form fields: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, f, func() {
+	return writeResult(stdout, stderr, c.of, f, func() {
 		_, _ = fmt.Fprintf(stdout, "form %s fields saved\n\n%s\n", f.Name, f.Snippet)
 	})
 }
@@ -331,7 +331,7 @@ func runFormsTest(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("forms test: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "test submission %d stored (marked as a test)\n", res.SubmissionID)
 	})
 }

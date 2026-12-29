@@ -86,10 +86,7 @@ func runSetupDo(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "setup do", "print the result as JSON to stdout and nothing else", stderr)
 	dryRun := fs.Bool("dry-run", false, "show what would change and write nothing")
 	yes := fs.Bool("yes", false, "skip the confirmation prompt")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s setup do [step] [--dry-run] [--yes]\n\nRuns the next open step that needs no input (public_address, first_backup,\nverified_restore), or the named one. It shows the change and asks first. For\nevery other step it prints the command to run.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s setup do [step] [--dry-run] [--yes]\n\nRuns the next open step that needs no input (public_address, first_backup,\nverified_restore), or the named one. It shows the change and asks first. For\nevery other step it prints the command to run.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

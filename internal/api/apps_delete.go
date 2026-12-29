@@ -60,6 +60,10 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if err := store.CheckWriteGuard(r.Context()); err != nil {
+		rt.internalError(w, "api: delete app not run", err, slog.String("name", name))
+		return
+	}
 	if err := rt.closeLANOpenForDelete(r.Context(), name); err != nil {
 		rt.internalError(w, "api: delete app: close network opening failed", err, slog.String("name", name))
 		return
@@ -259,6 +263,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 			return nil, err
 		}
 	}
+	// A released hold is checked before anything that cannot be taken back.
+	if err := store.CheckWriteGuard(ctx); err != nil {
+		return nil, fmt.Errorf("delete app %q: %w", name, err)
+	}
 	// Revoked before anything changes: the rows cascade away with the app, so a failed revoke could not be repeated.
 	attached, err := rt.attachedModels(ctx, name)
 	if err != nil {
@@ -327,7 +335,13 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		if err := rt.secrets.DeleteAll(ctx, store.TraceIngestSecretsKey(name)); err != nil {
 			rt.logger.Warn("api: delete app: remove trace ingest token failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
+		if err := rt.secrets.DeleteAll(ctx, store.ErrorIngestSecretsKey(name)); err != nil {
+			rt.logger.Warn("api: delete app: remove error ingest key failed", slog.String("error", err.Error()), slog.String("name", name))
+		}
 	}
+	// Cached keys must not authenticate ingest for a later app of this name.
+	rt.traceKeys.drop(name)
+	rt.errTrack.keys.drop(name)
 	if soft == nil {
 		// Under the name lock, so the next app of this name starts unmuted. A soft delete keeps them for undo.
 		rt.forgetAppMutes(ctx, time.Now(), name)

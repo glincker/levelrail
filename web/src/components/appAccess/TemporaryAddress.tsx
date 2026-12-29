@@ -12,7 +12,7 @@ interface TemporaryAddressProps {
   appName: string
   /** The address shown above is the automatic one. */
   temporary: boolean
-  /** The app's own domain is shown, so the automatic name does not apply. */
+  /** The app's own domain is shown; turning the automatic name on stays offered. */
   ownDomain: boolean
 }
 
@@ -20,14 +20,13 @@ interface TemporaryAddressProps {
 export function TemporaryAddress({
   appName,
   temporary,
-  ownDomain,
 }: TemporaryAddressProps) {
   const { t } = useTranslation('appAccess')
   const queryClient = useQueryClient()
   const { data } = useQuery(autoHostQueryOptions(appName))
   const save = useSetAutoHost()
   const [confirming, setConfirming] = useState(false)
-  const off = data?.enabled === false && !ownDomain
+  const off = data?.enabled === false
   if (!temporary && !off) return null
 
   const set = (enabled: boolean) =>

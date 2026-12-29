@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type StepStatus = 'pending' | 'ok' | 'warn' | 'fail' | 'unknown'
 
@@ -134,18 +135,11 @@ function query(domain: string): string {
 export function goLiveChecklistQueryOptions(app: string, domain: string) {
   return queryOptions({
     queryKey: goLiveKeys.checklist(app, domain),
-    queryFn: async (): Promise<GoLiveChecklistData> => {
-      const res = await fetch(`${base(app)}/checklist${query(domain)}`)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `go live checklist failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as GoLiveChecklistData
+    queryFn: async ({ signal }): Promise<GoLiveChecklistData> => {
+      return apiRequest<GoLiveChecklistData>(
+        `${base(app)}/checklist${query(domain)}`,
+        { fallbackMessage: 'go live checklist failed', signal },
+      )
     },
     staleTime: 0,
   })
@@ -154,15 +148,11 @@ export function goLiveChecklistQueryOptions(app: string, domain: string) {
 export function liveBadgesQueryOptions() {
   return queryOptions({
     queryKey: goLiveKeys.status,
-    queryFn: async (): Promise<LiveBadgeEntry[]> => {
-      const res = await fetch('/api/v1/go-live/status')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `go live status failed: ${res.status}`),
-        )
-      }
-      const body = (await res.json()) as { domains: LiveBadgeEntry[] }
+    queryFn: async ({ signal }): Promise<LiveBadgeEntry[]> => {
+      const body = await apiRequest<{ domains: LiveBadgeEntry[] }>(
+        '/api/v1/go-live/status',
+        { fallbackMessage: 'go live status failed', signal },
+      )
       return body.domains
     },
     staleTime: 30_000,

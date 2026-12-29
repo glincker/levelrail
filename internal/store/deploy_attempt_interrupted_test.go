@@ -57,3 +57,45 @@ func TestRecoverInterruptedDeployAttempts(t *testing.T) {
 		t.Errorf("second run = %v, %v; want nothing to do", again, err)
 	}
 }
+
+func TestInterruptedRebuildOfTheLiveImageIsNotCutOver(t *testing.T) {
+	for name, settle := range map[string]func(*DB, DeployAttempt) (string, error){
+		"boot": func(db *DB, _ DeployAttempt) (string, error) {
+			got, err := db.RecoverInterruptedDeployAttempts(context.Background(), time.Now())
+			if err != nil || len(got) != 1 {
+				return "", err
+			}
+			return got[0].Outcome, nil
+		},
+		"reaper": func(db *DB, a DeployAttempt) (string, error) {
+			outcome, _, err := db.ReapDeployAttempt(context.Background(), a, DeployReasonStalled, time.Now())
+			return outcome, err
+		},
+	} {
+		for _, tc := range []struct{ last, want string }{
+			{"web:live", RecoveredInterrupted},
+			{"web:older", RecoveredConverging},
+		} {
+			t.Run(name+" after "+tc.last, func(t *testing.T) {
+				db := openTestDB(t)
+				ctx := context.Background()
+				now := time.Now().UTC()
+				rebuild := DeployAttempt{ID: "dep_rebuild", ServiceName: "web", Image: "web:live", Status: DeployAttemptStatusRunning, StartedAt: now.Add(-time.Minute)}
+				for _, a := range []DeployAttempt{
+					{ID: "dep_last", ServiceName: "web", Image: tc.last, Status: DeployAttemptStatusSucceeded, StartedAt: now.Add(-time.Hour)},
+					rebuild,
+				} {
+					if err := db.SaveDeployAttempt(ctx, a); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "web:live", Port: 80}); err != nil {
+					t.Fatal(err)
+				}
+				if got, err := settle(db, rebuild); err != nil || got != tc.want {
+					t.Fatalf("outcome = %q, %v; want %q", got, err, tc.want)
+				}
+			})
+		}
+	}
+}

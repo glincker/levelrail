@@ -12,7 +12,11 @@ description: Automatic TLS, domain routing, WAF, rate limiting, and redirects, a
 
 <img src="/assets/screenshots/ingress-settings-light.png" alt="Ingress settings with the primary domain and Let's Encrypt certificate issuing" className="block dark:hidden" /><img src="/assets/screenshots/ingress-settings.png" alt="Ingress settings with the primary domain and Let's Encrypt certificate issuing" className="hidden dark:block" />
 
-Put an app on your own domain with HTTPS, redirects and access controls. No separate proxy to install. The shortest path, once a DNS A record points at your server and ports 80 and 443 are open:
+Put an app on your own domain with HTTPS, redirects and access controls. No separate proxy to install. The shortest path:
+
+1. Create a DNS `A` record that points your domain at the server.
+2. Open ports 80 and 443.
+3. Add the domain to your app and check it:
 
 ```bash
 levelrail-cli apps domains add my-app my-app.example.com

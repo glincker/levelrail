@@ -1,7 +1,8 @@
-// GET /api/v1/apps/{name}/access/search (internal/api/access_log_search.go).
+// GET /api/v1/apps/{name}/access/search, or /api/v1/logs/access for every app
+// (internal/api/access_log_search.go).
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { AccessRecord } from '../types/edgeAccess'
 
 export interface AccessSearchFilters {
@@ -38,24 +39,42 @@ export function accessSearchParams(f: AccessSearchFilters): URLSearchParams {
   return q
 }
 
-export function accessSearchQueryOptions(app: string, f: AccessSearchFilters) {
+function accessSearchBase(app: string | undefined): string {
+  return app
+    ? `/api/v1/apps/${encodeURIComponent(app)}/access/search`
+    : '/api/v1/logs/access'
+}
+
+// A file starts from the newest request, so the page cursor is left out.
+export function accessExportUrl(
+  app: string | undefined,
+  f: AccessSearchFilters,
+  format: 'csv' | 'ndjson',
+): string {
+  const q = accessSearchParams({ ...f, cursor: '' })
+  q.set('format', format)
+  return `${accessSearchBase(app)}?${q.toString()}`
+}
+
+export function accessSearchQueryOptions(
+  app: string | undefined,
+  f: AccessSearchFilters,
+) {
+  const base = accessSearchBase(app)
   return queryOptions({
-    queryKey: ['access-search', app, f] as const,
-    queryFn: async () => {
-      const res = await fetch(
-        `/api/v1/apps/${encodeURIComponent(app)}/access/search?${accessSearchParams(f).toString()}`,
+    queryKey: ['access-search', app ?? null, f] as const,
+    queryFn: async ({ signal }) => {
+      return apiRequest<AccessSearchPage>(
+        `${base}?${accessSearchParams(f).toString()}`,
+        { fallbackMessage: 'search requests failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `search requests failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as AccessSearchPage
     },
   })
 }
 
-export function useAccessSearch(app: string, f: AccessSearchFilters) {
+export function useAccessSearch(
+  app: string | undefined,
+  f: AccessSearchFilters,
+) {
   return useQuery(accessSearchQueryOptions(app, f))
 }

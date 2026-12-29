@@ -15,6 +15,7 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	var release, yes bool
 	fs.BoolVar(&release, "release-changes", false, "also release the saved changes, without approval (admin only)")
 	fs.BoolVar(&yes, "yes", false, "with --release-changes, skip the question")
+	wait, waitTimeout := opWaitFlags(fs, "app is ready")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsStartUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -31,6 +32,10 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, newValidationError("--release-changes and --queue-while-offline cannot be used together"))
 	}
 
+	waiter := appPowerWait{prog: prog, verb: "start", wait: wait, timeout: waitTimeout}
+	if err := waiter.check(queueOffline); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	start := func() (apiclient.AppResource, error) { return client.StartApp(context.Background(), name) }
@@ -50,8 +55,10 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, started, func() {
-		_, _ = fmt.Fprintf(stderr, "app %q start requested; reconcile is asynchronous, check \"%s apps status %s\"\n", started.Name, prog, started.Name)
+	return waiter.finish(client, started, jsonOut, of, stdout, stderr, func() {
+		if !*wait {
+			_, _ = fmt.Fprintf(stderr, "app %q start requested; reconcile is asynchronous, check \"%s apps status %s\"\n", started.Name, prog, started.Name)
+		}
 		if started.ReleasedSavedChanges {
 			_, _ = fmt.Fprintln(stderr, "its saved changes were released without approval")
 		}
@@ -59,11 +66,7 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			_, _ = fmt.Fprintf(stderr, "it starts with the settings of its last release; %d saved change(s) still wait for a deploy (see: %s apps inspect %s pending-changes)\n", started.SavedChangesWaiting, prog, started.Name)
 		}
 		printAppHuman(stdout, started)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // confirmReleasePlan shows which saved changes a releasing start makes live and returns the plan that binds the
@@ -99,6 +102,8 @@ instead, and an admin start releases its changes.
 Flags:
   --release-changes       also release the saved changes, without approval (admin only)
   --yes                   with --release-changes, skip the question
+  --wait                  block until the app is ready; exit 0 ready, 5 failed, 6 timed out
+  --timeout duration      with --wait, give up after this long (default 5m)
   --queue-while-offline   if the app's node is offline, record the change as pending (default: refuse)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

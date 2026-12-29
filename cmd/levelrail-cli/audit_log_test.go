@@ -144,3 +144,11 @@ func TestRun_AuditLog_Help(t *testing.T) {
 		t.Errorf("stderr = %q, want usage text", stderr)
 	}
 }
+
+func TestRun_AuditLog_CSVShorthand(t *testing.T) {
+	srv, got := newRecordingServer(t, "id,created_at\n")
+	out, _ := runCLIExpectOK(t, []string{"audit-log", "--csv", "--api-url", srv.URL})
+	if len(*got) == 0 || !strings.HasPrefix(out, "id,created_at") {
+		t.Errorf("requests %+v, stdout %q", *got, out)
+	}
+}

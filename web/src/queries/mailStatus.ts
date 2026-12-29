@@ -2,7 +2,7 @@
 // the mail app state, polled until the server is fully up.
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const MAIL_STATUS_POLL_MS = 15000
 
@@ -25,15 +25,13 @@ export interface MailStatus {
   maintenance_hold?: string
 }
 
-export async function fetchMailStatus(): Promise<MailStatus> {
-  const res = await fetch('/api/v1/mail/status')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `mail status failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as MailStatus
+export async function fetchMailStatus(
+  signal?: AbortSignal,
+): Promise<MailStatus> {
+  return apiRequest<MailStatus>('/api/v1/mail/status', {
+    fallbackMessage: 'mail status failed',
+    signal,
+  })
 }
 
 export const isMailUp = (s: MailStatus | undefined): boolean =>
@@ -46,7 +44,7 @@ export function useMailStatus(
   const { enabled = true, poll = true } = opts
   return useQuery({
     queryKey: ['mail', 'status'],
-    queryFn: fetchMailStatus,
+    queryFn: ({ signal }) => fetchMailStatus(signal),
     enabled,
     refetchInterval: (q) =>
       poll && !isMailUp(q.state.data) ? MAIL_STATUS_POLL_MS : false,

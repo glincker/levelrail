@@ -188,7 +188,10 @@ Subcommands: refresh, set, status
 Usage:
   levelrail-cli db catalog <subcommand> [flags]
 
-Subcommands: refresh, set, status
+Subcommands:
+  refresh
+  set
+  status
 
 Run "levelrail-cli db catalog <subcommand> --help" for its flags.
 ```

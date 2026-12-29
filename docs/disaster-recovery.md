@@ -417,7 +417,7 @@ levelrail-cli apps alerts create <app> --name "Control plane backup" --kind cont
 | `POST` | `/api/v1/system/control-plane-dr/escrow` | root |
 | `POST` | `/api/v1/system/control-plane-dr/escrow/ack` | write:sensitive |
 
-Restore is intentionally not an API call. The escrow endpoint returns the bundle already encrypted to your public keys; the plaintext master key never leaves the server process. The read-only MCP tools are `get_control_plane_dr_status`, `list_control_plane_offbox_backups` and `get_control_plane_drill_status`. None returns key material.
+Restore is intentionally not an API call. The escrow endpoint returns the bundle already encrypted to your public keys; the plaintext master key never leaves the server process. The read-only MCP tools are `get_control_plane_dr_status`, `list_control_plane_offbox_backups` and `get_control_plane_drill_status`. None returns key material. With a root token, `get_data_recovery_report` reads the last data recovery run and what came back.
 
 ## Next steps
 

@@ -87,8 +87,8 @@ func (s *Service) Ping(ctx context.Context, token, signal string) error {
 	return s.record(ctx, m, signal)
 }
 
-// CheckIn records a signal for the enabled heartbeat monitor with this exact name, the path
-// Sentry cron check-ins take. The name is scoped by the caller so one app cannot ping another's.
+// CheckIn records a Sentry cron check-in on the enabled, opted-in heartbeat monitor with this name.
+// Opt-in because a DSN key ships to browsers; the caller scopes the name to one app.
 func (s *Service) CheckIn(ctx context.Context, name, signal string) error {
 	if s.hb == nil {
 		return ErrNotFound
@@ -98,7 +98,7 @@ func (s *Service) CheckIn(ctx context.Context, name, signal string) error {
 		return err
 	}
 	for _, m := range ms {
-		if m.Kind == KindHeartbeat && m.Enabled && m.Name == name {
+		if m.Kind == KindHeartbeat && m.Enabled && m.Spec.SDKCheckIns && m.Name == name {
 			return s.record(ctx, m, signal)
 		}
 	}
@@ -152,8 +152,12 @@ func (s *Service) probeHeartbeat(ctx context.Context, m Monitor) {
 	case st.LastFail > 0 && st.LastFail >= st.LastOK:
 		r.OK, r.Reason = false, ReasonJobFailed
 	default:
-		ref := max(st.LastOK, st.LastStart, st.ArmedAt, s.started.Unix())
-		if now.Sub(time.Unix(ref, 0)) > m.Interval+s.cfg.grace(m.Spec) {
+		seen := max(st.LastOK, st.LastStart, st.ArmedAt)
+		ref := max(seen, s.started.Unix())
+		// The post-restart grace forgives lost pings, it is not proof that a down job recovered.
+		if s.tracker.State(m.ID) == StateDown && now.Sub(time.Unix(seen, 0)) > m.Interval+s.cfg.grace(m.Spec) {
+			r.OK, r.Reason = false, ReasonHeartbeatMissed
+		} else if now.Sub(time.Unix(ref, 0)) > m.Interval+s.cfg.grace(m.Spec) {
 			r.OK, r.Reason = false, ReasonHeartbeatMissed
 		}
 	}

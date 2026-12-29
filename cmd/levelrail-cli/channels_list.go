@@ -26,16 +26,12 @@ func runChannelsList(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list notification channels: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, channels, func() { printNotificationChannelsTable(stdout, channels) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, channels, func() { printNotificationChannelsTable(stdout, channels) })
 }
 
 func printNotificationChannelsTable(out io.Writer, channels []notificationChannelResource) {
 	if len(channels) == 0 {
-		_, _ = fmt.Fprintln(out, "no notification channels")
+		_, _ = fmt.Fprintln(out, emptyNextStep("notification channels", "channels create --name NAME --kind KIND --notify-url URL"))
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)

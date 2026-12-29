@@ -192,4 +192,32 @@ describe('CleanupPlanDrawer', () => {
       ),
     ).toBeInTheDocument()
   })
+
+  it('counts the bought days against the soonest fill date', async () => {
+    const base = fetchMock.getMockImplementation()
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      if (url.includes('/system/disk/history')) {
+        return Promise.resolve(
+          json({
+            samples: [{ free_bytes: 20480 }],
+            forecast: {
+              days_until_full: 40,
+              days_until_full_min: 20,
+              basis_days: 8,
+            },
+            retention_days: 30,
+          }),
+        )
+      }
+      return base!(url, init)
+    })
+    render(wrap(<CleanupPlanDrawer open onOpenChange={() => {}} />))
+    await screen.findByText('img-a')
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+    expect(
+      await screen.findByText(
+        'At the current growth this buys about 2 more days.',
+      ),
+    ).toBeInTheDocument()
+  })
 })

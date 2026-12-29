@@ -419,10 +419,7 @@ func runFunctionsKVImport(prog string, args []string, stdout, stderr io.Writer, 
 	dryRun := fset.Bool("dry-run", false, "show the plan and write nothing")
 	yes := fset.Bool("yes", false, "do not ask for confirmation")
 	showValues := fset.Bool("show-values", false, "include the old values, shortened, in the plan")
-	fset.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> <file.json> [--replace] [--dry-run] [--yes]\n\nThe file is an export, an object of key to value, or a list of {key, value, ttl_seconds}.\nKeys that are only on the server are never deleted.\n\nFlags:\n", prog, label)
-		fset.PrintDefaults()
-	}
+	setUsage(fset, stderr, fmt.Sprintf("Usage:\n  %s %s <name> <file.json> [--replace] [--dry-run] [--yes]\n\nThe file is an export, an object of key to value, or a list of {key, value, ttl_seconds}.\nKeys that are only on the server are never deleted.\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fset, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -473,7 +470,7 @@ func runFunctionsKVImport(prog string, args []string, stdout, stderr io.Writer, 
 		}
 		stopErr = kvxApply(ctx, client, rep)
 	}
-	if code := writeScheduledTaskResult(stdout, stderr, of, rep, func() {
+	if code := writeResult(stdout, stderr, of, rep, func() {
 		if apply {
 			kvxPrintResults(stdout, rep)
 		}
@@ -552,10 +549,7 @@ func runFunctionsKVExport(prog string, args []string, stdout, stderr io.Writer, 
 	out := fset.String("out", "", "file to write, created with mode 0600")
 	prefix := fset.String("prefix", "", "only keys starting with this")
 	force := fset.Bool("force", false, "overwrite an existing file")
-	fset.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> --out <file.json> [--prefix p] [--force]\n\nValues can hold passwords or tokens. The file is readable only by you.\n\nFlags:\n", prog, label)
-		fset.PrintDefaults()
-	}
+	setUsage(fset, stderr, fmt.Sprintf("Usage:\n  %s %s <name> --out <file.json> [--prefix p] [--force]\n\nValues can hold passwords or tokens. The file is readable only by you.\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fset, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -591,7 +585,7 @@ func runFunctionsKVExport(prog string, args []string, stdout, stderr io.Writer, 
 		Keys    int       `json:"keys"`
 		Skipped []kvxNote `json:"skipped,omitempty"`
 	}{*out, len(doc.Keys), doc.Skipped}
-	if code := writeScheduledTaskResult(stdout, stderr, of, summary, func() {
+	if code := writeResult(stdout, stderr, of, summary, func() {
 		for _, s := range doc.Skipped {
 			_, _ = fmt.Fprintf(stdout, "not exported: %s  %s\n", sanitizeServerText(s.Key), s.Reason)
 		}

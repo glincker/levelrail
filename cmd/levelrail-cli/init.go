@@ -74,7 +74,7 @@ func runInit(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	fs.StringVar(&tune.Domain, "domain", "", "domain to write under domains (default: none, asked on a terminal)")
 	fs.BoolVar(&tune.Deploy, "deploy", false, "run \"up\" in the project directory after the files are written")
 	fs.StringVar(&dir, "dir", ".", "project directory to initialise")
-	fs.StringVar(&mode, "mode", agentinit.ModeAgentCore, "MCP tool exposure written to .mcp.json: agent-core (small tool profile, default), read-only, standard or full")
+	fs.StringVar(&mode, "mode", agentinit.ModeAgentCore, "MCP tool exposure written to .mcp.json (default agent-core): "+agentinit.ModeNames)
 	fs.StringVar(&mcpBinary, "mcp-binary", "", "MCP server binary name (default: derived from the CLI name)")
 	fs.BoolVar(&force, "force", false, "overwrite files that already exist (a diff is shown first)")
 	fs.BoolVar(&dryRun, "dry-run", false, "show what would be written and change nothing")
@@ -86,14 +86,10 @@ func runInit(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return exitCode
 	}
 	if listTemplates {
-		if err := renderResult(stdout, of.Format, of.Query, projecttpl.List(), func() { printTemplateList(stdout) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, projecttpl.List(), func() { printTemplateList(stdout) })
 	}
 	if !agentinit.ValidMode(mode) {
-		return reportError(stdout, stderr, jsonOut, newValidationError("--mode must be agent-core, read-only, standard or full, got %q", mode))
+		return reportError(stdout, stderr, jsonOut, newValidationError("--mode must be %s, got %q", agentinit.ModeNames, mode))
 	}
 
 	profile := resolveProfile(profileFlag, lookupEnv)
@@ -312,15 +308,7 @@ func stdinSourceIsTerminal() bool {
 }
 
 func confirmInit(stderr io.Writer, n int) error {
-	if !stdinSourceIsTerminal() {
-		return errors.New("not a terminal: pass --yes to write without confirmation, or --dry-run to preview")
-	}
-	_, _ = fmt.Fprintf(stderr, "Write %d file(s)? [y/N] ", n)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
-	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
-		return errors.New("cancelled")
-	}
-	return nil
+	return confirmAction(stdinSource, stderr, fmt.Sprintf("Write %d file(s)", n), false, "--yes to write, or --dry-run to preview")
 }
 
 func printInitPlan(w io.Writer, res initResult) {
@@ -393,6 +381,9 @@ a script must pass --yes or --dry-run.
 
 --mode selects the tool exposure written to .mcp.json:
   agent-core   small tool profile for deploy and debug work (default)
+  coding       job profile: deploy, previews and app context
+  incident     job profile: failures, logs, timeline, restart and rollback
+  review       job profile: read tools only
   read-only    every read tool, no mutations
   standard     read and mutating tools, no destructive ones
   full         every tool

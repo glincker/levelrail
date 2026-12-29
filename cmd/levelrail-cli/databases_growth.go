@@ -12,10 +12,7 @@ import (
 func runDatabasesGrowth(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases growth", "print the history as JSON to stdout and nothing else", stderr)
 	days := fs.Int("days", 0, "days of history to read (0 = everything kept)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases growth <name> [--days N] [flags]\n\nShows how table and index sizes of a Postgres or MySQL database changed\nover the stored history, largest tables first.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases growth <name> [--days N] [flags]\n\nShows how table and index sizes of a Postgres or MySQL database changed\nover the stored history, largest tables first.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "databases growth", "database name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -24,7 +21,7 @@ func runDatabasesGrowth(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get growth history for database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "database: %s (%s), last %d days, sampled every %d minutes\n", res.Database, res.Engine, res.Days, res.IntervalMinutes)
 		if len(res.Series) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no samples yet")

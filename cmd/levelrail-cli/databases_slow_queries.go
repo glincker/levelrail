@@ -53,11 +53,7 @@ func runDatabasesSlowQueries(prog string, args []string, stdout, stderr io.Write
 		Total   int                      `json:"total"`
 	}{Entries: entries, Total: total}
 
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printSlowQueryEntriesHuman(stdout, entries, total) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, result, func() { printSlowQueryEntriesHuman(stdout, entries, total) })
 }
 
 func databasesSlowQueriesUsage(prog string) string {

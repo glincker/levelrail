@@ -11,6 +11,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { DomainResolver } from './domainCheck'
 import { domainKeys } from './domains'
+import { readSignal } from '../lib/apiRequest'
 
 export type GoLiveStepId =
   | 'dns'
@@ -174,8 +175,12 @@ const GO_LIVE_MAX_POLLS = 60
 export function goLiveStatusQueryOptions(app: string, domain: string) {
   return queryOptions({
     queryKey: goLiveKeys.status(app, domain),
-    queryFn: () =>
-      request<GoLiveResult>(goLivePath(app, domain), undefined, 'go-live'),
+    queryFn: ({ signal }) =>
+      request<GoLiveResult>(
+        goLivePath(app, domain),
+        { signal: readSignal(signal) },
+        'go-live',
+      ),
     refetchInterval: (query) => {
       const state = query.state.data?.state
       if (state === 'live' || state === 'failed') return false
@@ -252,10 +257,10 @@ export function useGoLivePlan(app: string) {
 export function domainAutomationQueryOptions() {
   return queryOptions({
     queryKey: goLiveKeys.automation,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DomainAutomation>(
         '/api/v1/settings/domain-automation',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch domain automation',
       ),
     staleTime: 30_000,
@@ -285,10 +290,10 @@ export function useUpdateDomainAutomation() {
 export function automationRunsQueryOptions(limit = 10) {
   return queryOptions({
     queryKey: [...goLiveKeys.runs, limit] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<AutomationRun[]>(
         `/api/v1/domains/automation/runs?limit=${limit}`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch automation runs',
       ),
     staleTime: 15_000,
@@ -318,10 +323,10 @@ export function useUndoAutomationRun() {
 export function dnsZoneQueryOptions(domain: string) {
   return queryOptions({
     queryKey: goLiveKeys.zone(domain),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DnsZone>(
         `/api/v1/dns/zone?domain=${encodeURIComponent(domain)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'zone lookup',
       ),
     staleTime: 30_000,

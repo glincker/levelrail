@@ -87,6 +87,16 @@
       "title": "要求已验证的恢复",
       "hint": "带有卷或已连接数据库的应用需要在时间窗口内通过恢复演练。留空小时数则使用服务器默认值。",
       "placeholder": "168"
+    },
+    "require_rehearsal": {
+      "title": "要求已演练的恢复",
+      "hint": "关联了托管数据库的应用，其最近一次恢复演练必须在时间窗口内通过。立即演练：levelrail-cli apps rehearse <app> --from-backup。留空小时数则使用服务器默认值。",
+      "placeholder": "168"
+    },
+    "require_error_budget": {
+      "title": "要求剩余错误预算",
+      "hint": "当应用的某条 SLO 告警规则已用尽错误预算时暂缓发布。填写必须保留的最低百分比，留空则使用服务器默认值。没有 SLO 的应用不受影响。",
+      "placeholder": "0"
     }
   },
   "save": "保存策略",
@@ -142,5 +152,9 @@
     "confirmBody": "{{signer}}：仅由该签名者签名的镜像将无法再通过验证。",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
+  },
+  "history": {
+    "summary": "过去 {{days}} 天：{{deploys}} 次部署中有 {{flagged}} 次会被标记。",
+    "scope": "过去的部署仅按镜像规则判断：镜像仓库、latest 标签和摘要。"
   }
 }

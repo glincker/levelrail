@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { LoadError } from '@/components/LoadError'
 import { RelativeTime } from '../kit/RelativeTime'
 import { TokenListHeader, TokenRowItem } from './TokenRowItem'
 import { useTokenExpiryPolicy } from '../../hooks/useTokenExpiryPolicy'
@@ -344,7 +345,17 @@ function GroupTokens({
   const total = query.data?.pages[0]?.total ?? 0
   return (
     <div className="border-t border-border/60 bg-background/40">
-      <Rows tokens={tokens} shared={shared} />
+      {query.data ? <Rows tokens={tokens} shared={shared} /> : null}
+      {query.isError ? (
+        <div className="p-3">
+          <LoadError
+            error={query.error}
+            onRetry={() =>
+              void (query.data ? query.fetchNextPage() : query.refetch())
+            }
+          />
+        </div>
+      ) : null}
       {tokens.length < total ? (
         <LoadMoreRow
           loaded={tokens.length}

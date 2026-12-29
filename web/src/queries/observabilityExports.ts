@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export type ExportSignalName = 'logs' | 'metrics'
 export type ExportFix =
@@ -122,11 +123,11 @@ export function useExportPresets() {
   return useQuery(
     queryOptions({
       queryKey: observabilityExportKeys.presets(),
-      queryFn: async () =>
+      queryFn: async ({ signal }) =>
         (
           await request<{ presets: ExportPreset[] }>(
             '/api/v1/observability/presets',
-            undefined,
+            { signal: readSignal(signal) },
             'fetch export presets',
           )
         ).presets,
@@ -140,10 +141,10 @@ export function useObservabilityExports() {
   return useQuery(
     queryOptions({
       queryKey: observabilityExportKeys.list(),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         request<ObservabilityExport[]>(
           '/api/v1/observability/exports',
-          undefined,
+          { signal: readSignal(signal) },
           'fetch exports',
         ),
       refetchInterval: pollMs('active'),

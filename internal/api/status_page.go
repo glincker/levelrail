@@ -2,12 +2,11 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"net/http"
 	"net/url"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -25,7 +24,7 @@ const (
 	maxDisplayName      = 80
 )
 
-var statusDomainRe = regexp.MustCompile(`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$`)
+var statusDomainRe = lazyre.New(`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$`)
 
 // StatusPageStore is the persistence surface of the status page handlers. *store.DB satisfies it.
 type StatusPageStore interface {
@@ -196,7 +195,7 @@ type statusSettingsRequest struct {
 	ConfirmDashboardRisk bool `json:"confirm_dashboard_risk"`
 }
 
-var statusAccentRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+var statusAccentRe = lazyre.New(`^#[0-9a-fA-F]{6}$`)
 
 // validateStatusBranding trims and checks the branding fields in place and
 // returns a message for the first problem.
@@ -247,9 +246,8 @@ func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
 	if !rt.statusPageReady(w) {
 		return
 	}
-	var req statusSettingsRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[statusSettingsRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	req.Title, req.Description = strings.TrimSpace(req.Title), strings.TrimSpace(req.Description)
@@ -396,9 +394,8 @@ func (rt *Router) handleListStatusComponents(w http.ResponseWriter, r *http.Requ
 }
 
 func (rt *Router) saveStatusComponent(w http.ResponseWriter, r *http.Request, id string, status int) {
-	var req statusComponentResource
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[statusComponentResource](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	if msg := rt.validateStatusComponent(r.Context(), &req); msg != "" {
@@ -538,7 +535,7 @@ func (rt *Router) handleListStatusIncidents(w http.ResponseWriter, r *http.Reque
 
 func toStatusIncidentResource(i store.StatusIncident) statusIncidentResource {
 	starts := i.StartsAt.UTC()
-	return statusIncidentResource{ID: i.ID, Kind: i.Kind, Title: i.Title, Status: i.Status, Impact: i.Impact,
+	return statusIncidentResource{ID: i.ID, Kind: i.Kind, Title: i.Title, Status: statuspage.EffectiveStatus(i, time.Now()), Impact: i.Impact,
 		ComponentIDs: i.ComponentIDs, StartsAt: &starts, EndsAt: i.EndsAt, ResolvedAt: i.ResolvedAt}
 }
 
@@ -585,9 +582,8 @@ func (rt *Router) handleCreateStatusIncident(w http.ResponseWriter, r *http.Requ
 	if !rt.statusPageReady(w) {
 		return
 	}
-	var req statusIncidentResource
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[statusIncidentResource](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	if msg := rt.validateIncidentFields(r.Context(), &req); msg != "" {
@@ -647,9 +643,8 @@ func (rt *Router) handlePostStatusIncidentUpdate(w http.ResponseWriter, r *http.
 		rt.internalError(w, "api: status incident update: load failed", err)
 		return
 	}
-	var req statusUpdateResource
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[statusUpdateResource](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	req.Body = strings.TrimSpace(req.Body)
@@ -664,8 +659,11 @@ func (rt *Router) handlePostStatusIncidentUpdate(w http.ResponseWriter, r *http.
 	now := time.Now().UTC()
 	wasResolved := isClosedStatus(inc.Status)
 	inc.Status = req.Status
-	inc.ResolvedAt = nil
-	if isClosedStatus(req.Status) {
+	// A later note on a closed incident keeps the original resolve time.
+	switch {
+	case !isClosedStatus(req.Status):
+		inc.ResolvedAt = nil
+	case !wasResolved || inc.ResolvedAt == nil:
 		inc.ResolvedAt = &now
 	}
 	if err := rt.statusPage.SaveStatusIncident(r.Context(), inc); err != nil {
@@ -735,6 +733,11 @@ func (rt *Router) StatusPageAppStatus(ctx context.Context, name string) (string,
 			return statuspage.Degraded, nil
 		}
 		if summary.Label == "Stopped" {
+			// Stopped on purpose is not an outage; a retained copy that gave up still is.
+			svc, err := rt.apps.GetDesiredService(ctx, name)
+			if err == nil && svc.Suspended {
+				return statuspage.Maintenance, nil
+			}
 			return statuspage.Outage, nil
 		}
 		return statuspage.Unknown, nil

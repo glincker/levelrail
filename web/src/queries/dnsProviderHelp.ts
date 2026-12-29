@@ -2,7 +2,7 @@
 // object returned by the DNS provider test and save routes.
 
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DnsProviderHelp {
   id: string
@@ -48,18 +48,11 @@ export function dnsProviderHelpQueryOptions() {
     queryKey: ['field-descriptors', 'dns-providers', 'help'] as const,
     staleTime: Infinity,
     retry: false,
-    queryFn: async (): Promise<DnsProviderHelp[]> => {
-      const res = await fetch('/api/v1/field-descriptors/dns-providers')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `load provider help failed: ${res.status}`,
-          ),
-        )
-      }
-      const body = (await res.json()) as { providers?: DnsProviderHelp[] }
+    queryFn: async ({ signal }): Promise<DnsProviderHelp[]> => {
+      const body = await apiRequest<{ providers?: DnsProviderHelp[] }>(
+        '/api/v1/field-descriptors/dns-providers',
+        { fallbackMessage: 'load provider help failed', signal },
+      )
       return body.providers ?? []
     },
   })

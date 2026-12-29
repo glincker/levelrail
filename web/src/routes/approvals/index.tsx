@@ -266,12 +266,13 @@ function DeployApprovalsPage() {
   )
 
   // The server may demand a fresh step-up; the gate asks inline and retries once.
-  function handleApprove(id: string, image: string, serviceName: string) {
+  function handleApprove(a: DeployApprovalResource) {
+    const { id, image, service_name: serviceName } = a
     errorTitle.current = 'queue.approveError'
     void gate.guard({ action: 'manage', app: serviceName }, async () => {
       setActingID(id)
       try {
-        const { approval } = await approve.mutateAsync(id)
+        const { approval } = await approve.mutateAsync(a)
         let title = tQueue('queue.approved', { app: serviceName, image })
         if (approval.status === 'pending') {
           title = tDeploys('approvalBanner.recorded', {
@@ -354,7 +355,10 @@ function DeployApprovalsPage() {
           </Button>
         ) : null}
         <Select value={status} onValueChange={(v) => setStatus(v ?? 'pending')}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger
+            className="w-40"
+            aria-label={tQueue('queue.columns.status')}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -441,7 +445,7 @@ function DeployApprovalsPage() {
                   type="button"
                   size="sm"
                   disabled={actingID === a.id}
-                  onClick={() => handleApprove(a.id, a.image, a.service_name)}
+                  onClick={() => handleApprove(a)}
                 >
                   {tQueue('queue.approve')}
                 </Button>

@@ -1,6 +1,6 @@
 // PUT /api/v1/backup-targets/{id}/incremental-volumes (handleSetBackupTargetIncremental).
 import { useApiMutation } from './useApiMutation'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { backupTargetKeys } from './backupTargets'
 import type { BackupTarget } from '../types/backupTarget'
 
@@ -8,21 +8,10 @@ export async function setBackupTargetIncremental(
   id: string,
   enabled: boolean,
 ): Promise<BackupTarget> {
-  const res = await fetch(
+  return apiRequest<BackupTarget>(
     `/api/v1/backup-targets/${encodeURIComponent(id)}/incremental-volumes`,
-    {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ enabled }),
-    },
+    { method: 'PUT', body: { enabled }, fallbackMessage: 'update failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `update failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as BackupTarget
 }
 
 export function useSetBackupTargetIncremental() {

@@ -27,6 +27,8 @@ import { dnsZonesQueryOptions } from '../../../queries/dns'
 import type { CloudflareFeature } from '../../../queries/cloudflareHub'
 import { useInventorySummary } from '../../../queries/cloudflareInventory'
 import { ConnectSteps } from '../ConnectSteps'
+import { DomainMapCard } from '../mapping/DomainMapCard'
+import { NextActionsCard } from '../overview/NextActionsCard'
 import { OverviewCards } from '../overview/OverviewCards'
 import { PostureCard } from '../protect/PostureCard'
 import { CARD_SURFACE, StatusPill, type Tone } from '../overview/overviewTone'
@@ -257,6 +259,16 @@ export default function OverviewTab({
         : undefined
   return (
     <div className="grid gap-2">
+      {onSelectTab && check.valid ? (
+        <>
+          <NextActionsCard
+            check={check}
+            canWrite={canWrite}
+            onSelectTab={onSelectTab}
+          />
+          <DomainMapCard canWrite={canWrite} onSelectTab={onSelectTab} />
+        </>
+      ) : null}
       <PostureCard canWrite={canWrite} />
       {onSelectTab ? <OverviewCards onSelectTab={onSelectTab} /> : null}
       <ul

@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { appKeys } from './apps'
 
 export interface PagesLogLine {
@@ -26,18 +26,12 @@ export function pagesDeployLogQueryOptions(
 ) {
   return queryOptions({
     queryKey: [...appKeys.detail(name), 'pages-deploy-log', deployId, tail],
-    queryFn: async (): Promise<PagesDeployLog> => {
+    queryFn: async ({ signal }): Promise<PagesDeployLog> => {
       const qs = tail > 0 ? `?tail=${tail}` : ''
-      const res = await fetch(
+      return apiRequest<PagesDeployLog>(
         `/api/v1/static-sites/${encodeURIComponent(name)}/deploys/${encodeURIComponent(deployId)}/log${qs}`,
+        { fallbackMessage: 'deploy log failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `deploy log failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as PagesDeployLog
     },
     refetchInterval: (q) => (q.state.data?.running ? RUNNING_POLL_MS : false),
   })

@@ -9,10 +9,7 @@ import (
 
 func runTemplatesSearch(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates search", "print the matches as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates search <term>... [flags]\n\nLists catalog entries whose id, name, category, tag or slogan contain every term.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates search <term>... [flags]\n\nLists catalog entries whose id, name, category, tag or slogan contain every term.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -42,5 +39,5 @@ func runTemplatesSearch(prog string, args []string, stdout, stderr io.Writer, lo
 			found = append(found, t)
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, found, func() { printTemplatesTable(stdout, found) })
+	return writeResult(stdout, stderr, of, found, func() { printTemplatesTable(stdout, found) })
 }

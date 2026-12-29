@@ -7,12 +7,12 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/dnszones"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/mailrecords"
 )
 
@@ -35,7 +35,7 @@ var hostLabels = map[string]string{
 	mailrecords.HostPorkbun: "Porkbun", mailrecords.HostDeSEC: "deSEC", mailrecords.HostOVH: "OVHcloud", mailrecords.HostInfomaniak: "Infomaniak",
 }
 
-var cfAccountID = regexp.MustCompile(`^[0-9a-f]{32}$`)
+var cfAccountID = lazyre.New(`^[0-9a-f]{32}$`)
 
 // dnsProviderResponse is GET /api/v1/domains/dns-provider and GET /api/v1/mail/dns/provider.
 type dnsProviderResponse struct {

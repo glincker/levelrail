@@ -79,7 +79,7 @@ export function BulkTagDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   action: BulkTagAction
-  selected: ConsoleResource[]
+  selected: readonly Pick<ConsoleResource, 'kind' | 'name'>[]
   onDone: () => void
 }) {
   const { t } = useTranslation('resources')

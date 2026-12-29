@@ -315,7 +315,9 @@ export function AudienceDialog({
               ) : null}
             </>
           ) : live.isError ? (
-            <p className="text-destructive">{live.error.message}</p>
+            <p role="alert" className="text-destructive">
+              {live.error.message}
+            </p>
           ) : null}
         </div>
         {error ? (

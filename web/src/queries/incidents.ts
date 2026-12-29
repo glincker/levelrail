@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import type {
   Incident,
   IncidentChanges,
@@ -15,16 +16,23 @@ export const incidentKeys = {
 }
 
 // 403/404/501 mean incidents are off or the caller lacks read:sensitive; null hides the view.
-export async function fetchIncidents(): Promise<Incident[] | null> {
-  const res = await fetch('/api/v1/incidents')
+export async function fetchIncidents(
+  signal?: AbortSignal,
+): Promise<Incident[] | null> {
+  const res = await fetch('/api/v1/incidents', { signal: readSignal(signal) })
   if (res.status === 403 || res.status === 404 || res.status === 501)
     return null
   if (!res.ok) throw new Error(`fetch incidents failed: ${res.status}`)
   return ((await res.json()) as Incident[] | null) ?? []
 }
 
-export async function fetchIncident(id: string): Promise<Incident> {
-  const res = await fetch(`/api/v1/incidents/${encodeURIComponent(id)}`)
+export async function fetchIncident(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Incident> {
+  const res = await fetch(`/api/v1/incidents/${encodeURIComponent(id)}`, {
+    signal: readSignal(signal),
+  })
   if (!res.ok) throw new Error(`fetch incident failed: ${res.status}`)
   return (await res.json()) as Incident
 }
@@ -32,7 +40,7 @@ export async function fetchIncident(id: string): Promise<Incident> {
 export function useIncidents() {
   return useQuery({
     queryKey: incidentKeys.list(),
-    queryFn: fetchIncidents,
+    queryFn: ({ signal }) => fetchIncidents(signal),
     retry: false,
     refetchInterval: () => topicPollMs('steady', 'incidents'),
   })
@@ -41,29 +49,26 @@ export function useIncidents() {
 export function useIncident(id: string | null) {
   return useQuery({
     queryKey: incidentKeys.detail(id ?? ''),
-    queryFn: () => fetchIncident(id ?? ''),
+    queryFn: ({ signal }) => fetchIncident(id ?? '', signal),
     enabled: id !== null,
     retry: false,
   })
 }
 
-async function fetchIncidentChanges(id: string): Promise<IncidentChanges> {
-  const res = await fetch(
+async function fetchIncidentChanges(
+  id: string,
+  signal?: AbortSignal,
+): Promise<IncidentChanges> {
+  return apiRequest<IncidentChanges>(
     `/api/v1/incidents/${encodeURIComponent(id)}/timeline`,
+    { fallbackMessage: 'fetch changes failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch changes failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as IncidentChanges
 }
 
 export function useIncidentChanges(id: string) {
   return useQuery({
     queryKey: incidentKeys.changes(id),
-    queryFn: () => fetchIncidentChanges(id),
+    queryFn: ({ signal }) => fetchIncidentChanges(id, signal),
     retry: false,
   })
 }

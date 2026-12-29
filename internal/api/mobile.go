@@ -18,6 +18,7 @@ import (
 	"time"
 	"unicode"
 
+	coreapi "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/core/adapt"
@@ -293,6 +294,7 @@ func (rt *Router) handleMobilePair(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "device_name (1 to 64 printable characters) and platform (ios, android, macos or other) are required")
 		return
 	}
+	defer rt.holdRedeem()()
 	now := time.Now()
 	digest := hashPairingCode(code)
 	rec, err := ms.GetMobilePairingCodeByLookup(r.Context(), lookup, now, mobilePairingMaxTries)
@@ -321,7 +323,11 @@ func (rt *Router) handleMobilePair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ttl := rt.mobileLifetime(r.Context())
-	abilities, ttl, ok := adapt.ApplyPairDecision(held, ttl, core.DecidePair(r.Context(), adapt.PairRequest(name, req.Platform, held, ttl)))
+	// No answer in time is the zero decision, which refuses.
+	decision := decideWithin(r.Context(), envDuration(envMobilePairDecideTimeout, defaultMobilePairDecideTimeout), func(ctx context.Context) coreapi.PairDecision {
+		return core.DecidePair(ctx, adapt.PairRequest(name, req.Platform, held, ttl))
+	})
+	abilities, ttl, ok := adapt.ApplyPairDecision(held, ttl, decision)
 	if !ok {
 		rt.refusePairing(w, r, rec.ID)
 		return
@@ -336,7 +342,7 @@ func (rt *Router) mobileAbilitiesFor(ctx context.Context, ownerID string) ([]str
 		return nil, false
 	}
 	user, err := rt.auth.GetUserByID(ctx, ownerID)
-	if err != nil {
+	if err != nil || user.PasswordChangeDue || rt.accountDisabled(ctx, ownerID) {
 		return nil, false
 	}
 	out := []string{}

@@ -43,7 +43,7 @@ func runAppsVolumesWipe(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("wipe volume %q of app %q: %w", vol, app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: volume %s wiped\n%s\n", res.App, res.Volume, res.Note)
 	})
 }

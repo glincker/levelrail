@@ -134,3 +134,24 @@ func TestRun_BackupsList_StatusAndSort(t *testing.T) {
 		t.Errorf("stdout = %q, want succeeded rows newest first", out)
 	}
 }
+
+func TestPrintBackupFailureHint(t *testing.T) {
+	var out bytes.Buffer
+	failed := backupHistoryResource{
+		ID: "bkp_2", ResourceKind: "database", DatabaseName: "main", TargetID: "tgt_1", Status: "failed",
+		FailureKind: "credentials", Guidance: "Update the access key.", StartedAt: "2026-08-16T00:00:00Z",
+	}
+	ok := backupHistoryResource{ID: "bkp_1", Status: "succeeded", StartedAt: "2026-08-15T00:00:00Z"}
+	printBackupFailureHint(&out, "lr", []backupHistoryResource{ok, failed})
+	for _, want := range []string{"bkp_2", "credentials", "Update the access key.", "lr backups trigger main --target tgt_1"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("hint = %q, missing %q", out.String(), want)
+		}
+	}
+	out.Reset()
+	ok.StartedAt = "2026-08-17T00:00:00Z"
+	printBackupFailureHint(&out, "lr", []backupHistoryResource{ok, failed})
+	if out.Len() != 0 {
+		t.Errorf("hint = %q, want nothing once a newer attempt succeeded", out.String())
+	}
+}

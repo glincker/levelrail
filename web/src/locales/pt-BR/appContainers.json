@@ -48,6 +48,27 @@
   "noLimit": "Sem limite",
   "usage": "{{used}} de {{limit}}",
   "changes": {
+    "lockdown": {
+      "apply": "Aplicar",
+      "confirmTitle": "Deixar a raiz somente leitura?",
+      "confirmBody": "O sistema de arquivos raiz fica somente leitura e o contêiner é recriado.",
+      "confirmTmpfs": "tmpfs adicionados: {{paths}}",
+      "confirmVolumes": "Sem montagem, as gravações vão falhar: {{paths}}",
+      "confirmAction": "Aplicar e recriar",
+      "applying": "Aplicando",
+      "applied": "Raiz somente leitura aplicada.",
+      "undo": "Desfazer",
+      "undone": "Bloqueio desfeito.",
+      "cannotApply": "Corrija os caminhos que bloqueiam ou espere uma sugestão completa antes de aplicar.",
+      "title": "Sugestão de bloqueio",
+      "body": "Caminhos que precisam continuar graváveis se o sistema de arquivos raiz for somente leitura.",
+      "none": "Nenhuma escrita fora dos caminhos montados.",
+      "tooYoung": "Ainda sem sugestão: os contêineres precisam rodar por {{minutes}} min antes.",
+      "ageUnknown": "Sem sugestão: a idade do contêiner é desconhecida.",
+      "tmpfs": "tmpfs",
+      "volumes": "Precisa de um volume",
+      "blocked": "Impede raiz somente leitura"
+    },
     "title": "Arquivos alterados",
     "description": "Compara os containers em execução com a imagem. Apenas caminhos, nunca o conteúdo.",
     "check": "Procurar arquivos alterados",
@@ -143,5 +164,13 @@
     }
   },
   "logs": "Logs",
-  "logsFor": "Logs de {{container}}"
+  "logsFor": "Logs de {{container}}",
+  "restart": {
+    "action": "Reiniciar",
+    "actionFor": "Reiniciar {{container}}",
+    "title": "Reiniciar esta instância?",
+    "body": "{{container}} é parado e iniciado novamente. As outras instâncias continuam em execução.",
+    "pending": "Reiniciando",
+    "done": "{{container}} reiniciado"
+  }
 }

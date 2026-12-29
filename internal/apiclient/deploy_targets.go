@@ -28,3 +28,39 @@ type DeployTargetGroup struct {
 func (c *Client) ListDeployTargets(ctx context.Context) ([]DeployTargetGroup, error) {
 	return getJSON[[]DeployTargetGroup](ctx, c, "/api/v1/deploy-targets")
 }
+
+// LocalNodeID names the control plane server when it has no node record.
+const LocalNodeID = "local"
+
+// WithLocalNode prepends the control plane server, which /nodes does not list.
+// A token that cannot read deploy targets keeps the plain list.
+func (c *Client) WithLocalNode(ctx context.Context, nodes []NodeResource) []NodeResource {
+	for _, have := range nodes {
+		if have.IsLocal {
+			return nodes
+		}
+	}
+	groups, err := c.ListDeployTargets(ctx)
+	if err != nil {
+		return nodes
+	}
+	for _, g := range groups {
+		for _, n := range g.Nodes {
+			if !n.IsLocal && g.Kind != "local" {
+				continue
+			}
+			for _, have := range nodes {
+				if n.ID != "" && have.ID == n.ID {
+					return nodes
+				}
+			}
+			id := n.ID
+			if id == "" {
+				id = LocalNodeID
+			}
+			local := NodeResource{IsLocal: true, ID: id, Name: n.Name + " (local)", Address: "this server", Status: n.Status, Schedulable: n.Health != "cordoned", Region: n.Region}
+			return append([]NodeResource{local}, nodes...)
+		}
+	}
+	return nodes
+}

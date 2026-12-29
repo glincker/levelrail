@@ -1,62 +1,29 @@
 ---
 title: "Self-host OpenProject with Docker"
 sidebarTitle: "OpenProject"
-description: "Project management with work packages, Gantt charts and boards."
+description: "A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container."
 "og:url": "https://docs.levelrail.com/self-host/openproject"
 ---
 
-Project management with work packages, Gantt charts and boards.
+A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container.
 
-This page describes the Levelrail template for OpenProject (Productivity). It deploys the services below as one Docker Compose app on your own server. Project site: https://www.openproject.org/docs/installation-and-operations/.
+This page describes the Levelrail template for OpenProject (Productivity). It deploys the services below as one Docker Compose app on your own server. Project site: https://www.openproject.org/docs/.
 
-Recommended memory: about 2048 MiB.
+Recommended memory: about 4096 MiB.
 
 ## Services, ports and volumes
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `cache` | `memcached:1.6-alpine` | none | none |
-| `cron` | `openproject/openproject:17.9.7-slim` | none | `opdata -&#62; /var/openproject/assets` |
-| `db` | `postgres:17-alpine` | none | `pgdata -&#62; /var/lib/postgresql/data` |
-| `seeder` | `openproject/openproject:17.9.7-slim` | none | `opdata -&#62; /var/openproject/assets` |
-| `web` | `openproject/openproject:17.9.7-slim` | 8080 | `opdata -&#62; /var/openproject/assets` |
-| `worker` | `openproject/openproject:17.9.7-slim` | none | `opdata -&#62; /var/openproject/assets` |
+| `openproject` | `openproject/openproject:18.0.3` | 80 | `pgdata -&#62; /var/openproject/pgdata`<br />`assets -&#62; /var/openproject/assets` |
 
 ## Environment variables
 
 | Service | Variable | Value |
 | --- | --- | --- |
-| `cron` | `DATABASE_URL` | Generated at deploy |
-| `cron` | `OPENPROJECT_CACHE__MEMCACHE__SERVER` | Preset in the template |
-| `cron` | `OPENPROJECT_HOST__NAME` | Preset in the template |
-| `cron` | `OPENPROJECT_HTTPS` | Preset in the template |
-| `cron` | `OPENPROJECT_RAILS__CACHE__STORE` | Preset in the template |
-| `cron` | `OPENPROJECT_RAILS__RELATIVE__URL__ROOT` | Preset in the template |
-| `cron` | `SECRET_KEY_BASE` | Generated at deploy |
-| `db` | `POSTGRES_DB` | Preset in the template |
-| `db` | `POSTGRES_PASSWORD` | Generated at deploy |
-| `db` | `POSTGRES_USER` | Preset in the template |
-| `seeder` | `DATABASE_URL` | Generated at deploy |
-| `seeder` | `OPENPROJECT_CACHE__MEMCACHE__SERVER` | Preset in the template |
-| `seeder` | `OPENPROJECT_HOST__NAME` | Preset in the template |
-| `seeder` | `OPENPROJECT_HTTPS` | Preset in the template |
-| `seeder` | `OPENPROJECT_RAILS__CACHE__STORE` | Preset in the template |
-| `seeder` | `OPENPROJECT_RAILS__RELATIVE__URL__ROOT` | Preset in the template |
-| `seeder` | `SECRET_KEY_BASE` | Generated at deploy |
-| `web` | `DATABASE_URL` | Generated at deploy |
-| `web` | `OPENPROJECT_CACHE__MEMCACHE__SERVER` | Preset in the template |
-| `web` | `OPENPROJECT_HOST__NAME` | Preset in the template |
-| `web` | `OPENPROJECT_HTTPS` | Preset in the template |
-| `web` | `OPENPROJECT_RAILS__CACHE__STORE` | Preset in the template |
-| `web` | `OPENPROJECT_RAILS__RELATIVE__URL__ROOT` | Preset in the template |
-| `web` | `SECRET_KEY_BASE` | Generated at deploy |
-| `worker` | `DATABASE_URL` | Generated at deploy |
-| `worker` | `OPENPROJECT_CACHE__MEMCACHE__SERVER` | Preset in the template |
-| `worker` | `OPENPROJECT_HOST__NAME` | Preset in the template |
-| `worker` | `OPENPROJECT_HTTPS` | Preset in the template |
-| `worker` | `OPENPROJECT_RAILS__CACHE__STORE` | Preset in the template |
-| `worker` | `OPENPROJECT_RAILS__RELATIVE__URL__ROOT` | Preset in the template |
-| `worker` | `SECRET_KEY_BASE` | Generated at deploy |
+| `openproject` | `OPENPROJECT_HOST__NAME` | Preset in the template |
+| `openproject` | `OPENPROJECT_HTTPS` | Preset in the template |
+| `openproject` | `SECRET_KEY_BASE` | Generated at deploy |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 
@@ -66,9 +33,8 @@ Level: **Standard**.
 
 What this template needs:
 
-- Passwords and keys are generated at deploy time (`cron`, `db`, `seeder`, `web`, `worker`): DATABASE_URL, SECRET_KEY_BASE, POSTGRES_PASSWORD.
-- No health check, so a deploy is judged by the process starting (`seeder`).
-- Stores data in named volumes (`cron`, `db`, `seeder`, `web`, `worker`): opdata, pgdata.
+- Passwords and keys are generated at deploy time (`openproject`): SECRET_KEY_BASE.
+- Stores data in named volumes (`openproject`): assets, pgdata.
 
 What Levelrail adds around it:
 

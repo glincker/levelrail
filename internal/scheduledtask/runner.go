@@ -8,6 +8,7 @@
 package scheduledtask
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -15,7 +16,9 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -95,6 +98,11 @@ type RunPinger interface {
 	Notify(taskID, runID, status string)
 }
 
+// SleepReader tells a sleeping app apart from one an operator stopped.
+type SleepReader interface {
+	GetAppSleep(ctx context.Context, serviceName string) (store.AppSleep, error)
+}
+
 // Runner runs one job and records the outcome.
 type Runner struct {
 	Apps     AppStore
@@ -111,6 +119,8 @@ type Runner struct {
 	// Paused returns a reason to skip a scheduled tick (a deploy freeze), or "".
 	// Manual runs are an explicit operator action and are never paused.
 	Paused func(context.Context, store.ScheduledTask) string
+	// AppSleep enables skipping the runs of a stopped app; nil disables it.
+	AppSleep SleepReader
 	// Target and HTTPConfigs serve http-mode jobs; Client overrides the
 	// HTTP client (nil uses http.DefaultClient).
 	Target      HTTPTarget
@@ -223,6 +233,17 @@ type result struct {
 // inside the one run. The returned error is only an infrastructure
 // failure; a failing command is a recorded outcome, not an error.
 func (r *Runner) RunTrigger(ctx context.Context, task store.ScheduledTask, trig Trigger) error {
+	// A manual fresh run is its own container, so it stays possible while the app is stopped.
+	manualFresh := trig.Kind == store.ScheduledTaskTriggerManual && task.Mode == store.ScheduledTaskModeFresh
+	// Before the stop check: this one holds a sleeping app and a manual fresh run too.
+	if r.restoreHolds(ctx, task.ServiceName) {
+		return r.settleWithoutRunning(ctx, task, trig, store.ScheduledTaskStatusSkippedStopped,
+			fmt.Sprintf("skipped: a database that app %q uses is being restored, run this job again when the restore ends", task.ServiceName))
+	}
+	if !manualFresh && r.appStopped(ctx, task.ServiceName) {
+		return r.settleWithoutRunning(ctx, task, trig, store.ScheduledTaskStatusSkippedStopped,
+			fmt.Sprintf("skipped: app %q is stopped, start it to run this job", task.ServiceName))
+	}
 	if trig.Kind == store.ScheduledTaskTriggerSchedule && r.Paused != nil {
 		if reason := r.Paused(ctx, task); reason != "" {
 			return r.settleWithoutRunning(ctx, task, trig, store.ScheduledTaskStatusSkippedFreeze, reason)
@@ -253,6 +274,35 @@ func (r *Runner) RunTrigger(ctx context.Context, task store.ScheduledTask, trig 
 	defer untrack()
 	res := r.execute(runCtx, task, runID)
 	return r.closeRun(ctx, task, trig, runID, started, res)
+}
+
+// restorePauses is the optional AppStore surface that knows which apps a running database restore holds.
+type restorePauses interface {
+	RestorePauseHeld(ctx context.Context, app string) (bool, error)
+}
+
+// restoreHolds reports whether a job of service could write into a database that is being restored. A failed
+// read counts as held, because a skipped run can be repeated and a half restored database cannot.
+func (r *Runner) restoreHolds(ctx context.Context, service string) bool {
+	st, ok := r.Apps.(restorePauses)
+	if !ok {
+		return false
+	}
+	held, err := st.RestorePauseHeld(ctx, service)
+	return err != nil || held
+}
+
+// appStopped is true only for a hand-stopped app: a sleeping one still wakes, and a failed read runs as usual.
+func (r *Runner) appStopped(ctx context.Context, service string) bool {
+	if r.AppSleep == nil {
+		return false
+	}
+	svc, err := r.Apps.GetDesiredService(ctx, service)
+	if err != nil || !svc.Suspended {
+		return false
+	}
+	sleep, err := r.AppSleep.GetAppSleep(ctx, service)
+	return err == nil && !sleep.Sleeping
 }
 
 func (r *Runner) acquireAppSlot(service string) bool {
@@ -612,6 +662,13 @@ func (r *Runner) attemptFresh(execCtx, runCtx context.Context, task store.Schedu
 		return res
 	}
 	res.secrets = built.SecretValues
+	if len(task.ExtraEnv) > 0 {
+		env := make(map[string]string, len(built.Spec.Env)+len(task.ExtraEnv))
+		maps.Copy(env, built.Spec.Env)
+		maps.Copy(env, task.ExtraEnv)
+		built.Spec.Env = env
+		res.secrets = withExtraEnvSecrets(res.secrets, task.ExtraEnv, r.limits().EnvMaskMinLength)
+	}
 
 	out, err := docker.RunToCompletionVia(execCtx, rt, built.Spec, r.outputCap())
 	res.containerID = out.ContainerID
@@ -715,6 +772,23 @@ func (r *Runner) record(ctx context.Context, taskID, status, output string) erro
 		return fmt.Errorf("scheduledtask: record run %q: %w", taskID, err)
 	}
 	return nil
+}
+
+// withExtraEnvSecrets adds the one-run env values to mask. Short values stay readable, since masking "1" would
+// shred ordinary output. Longest first, so a value that starts another cannot leave its end behind.
+func withExtraEnvSecrets(secrets []string, env map[string]string, minLen int) []string {
+	out := slices.Clone(secrets)
+	for name, v := range env {
+		need := minLen
+		if envredact.SensitiveName(name) {
+			need = (minLen + 1) / 2
+		}
+		if len(strings.TrimSpace(v)) >= max(need, 1) {
+			out = append(out, v)
+		}
+	}
+	slices.SortFunc(out, func(a, b string) int { return cmp.Compare(len(b), len(a)) })
+	return out
 }
 
 // redact replaces every secret value found in s.

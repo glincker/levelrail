@@ -2,10 +2,7 @@ package api
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -214,9 +211,8 @@ func (rt *Router) handlePreviewTelemetryStorage(w http.ResponseWriter, r *http.R
 	if !rt.telemetryStorageReady(w) {
 		return
 	}
-	var req telemetryPreviewRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[telemetryPreviewRequest](w, r, 1<<10, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	ctx := r.Context()

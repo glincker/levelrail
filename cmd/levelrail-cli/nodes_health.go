@@ -42,7 +42,7 @@ func runNodesHealth(prog string, args []string, stdout, stderr io.Writer, lookup
 		alertStatus = node.AlertStatus
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, nodesHealthResponse{Conditions: conditions, AlertStatus: alertStatus}, func() {
+	return writeResult(stdout, stderr, of, nodesHealthResponse{Conditions: conditions, AlertStatus: alertStatus}, func() {
 		printConditionsHuman(stdout, conditions)
 		if alertStatus != nil {
 			_, _ = fmt.Fprintf(stdout, "\nalert status:\n")
@@ -50,11 +50,7 @@ func runNodesHealth(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintf(stdout, "  node disk space:       %s\n", alertStatus.NodeDiskSpace)
 			_, _ = fmt.Fprintf(stdout, "  node resource usage:   %s\n", alertStatus.NodeResourceUsage)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodesHealthUsage(prog string) string {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -166,18 +167,37 @@ func (rt *Router) unwatchDomain(ctx context.Context, domains ...string) {
 
 // dnsWatchVisible limits entries to the apps the caller may see, like the domains list.
 func (rt *Router) dnsWatchVisible(w http.ResponseWriter, r *http.Request) (func(dnsstatus.WatchEntry) bool, bool) {
-	canSee, err := rt.appVisibilityFilter(r)
+	visible, err := rt.dnsWatchFilter(r)
 	if err != nil {
 		rt.internalError(w, "api: dns watch: visibility", err)
 		return nil, false
 	}
-	return func(e dnsstatus.WatchEntry) bool {
-		app := e.App
-		if app == "" {
-			app = standalone.Scope
+	return visible, true
+}
+
+func (rt *Router) dnsWatchFilter(r *http.Request) (func(dnsstatus.WatchEntry) bool, error) {
+	var canSee, owned func(string) bool
+	if _, ok := systemCallerFrom(r.Context()); ok {
+		canRead, _, err := rt.callerAppVisibility(r)
+		if err != nil {
+			return nil, err
 		}
-		return canSee(app)
-	}, true
+		canSee, owned = canRead, canRead
+	} else {
+		abilities, policies, scope, err := rt.callerScope(r)
+		if err != nil {
+			return nil, err
+		}
+		canSee = rt.authorizeAppAccess(r.Context(), abilities, policies, scope, AbilityRead)
+		owned = ownedAppsOnly(scope, canSee)
+	}
+	return func(e dnsstatus.WatchEntry) bool {
+		// A standalone domain belongs to no app, so it never has an owner row.
+		if e.App == "" || e.App == standalone.Scope {
+			return canSee(standalone.Scope)
+		}
+		return owned(e.App)
+	}, nil
 }
 
 func domainsWatchResource(*http.Request) string { return "" }
@@ -227,6 +247,11 @@ func (rt *Router) handleDomainsWatch(w http.ResponseWriter, r *http.Request) {
 			_, _ = fmt.Fprint(w, ": keep-alive\n\n")
 			flusher.Flush()
 		case ev := <-events:
+			visible, err := rt.dnsWatchFilter(freshCaller(r))
+			if err != nil {
+				rt.logger.Warn("api: dns watch: resolve caller failed, closing the stream", slog.String("error", err.Error()))
+				return
+			}
 			if visible(ev.Entry) {
 				writeWatchEvent(w, ev)
 				flusher.Flush()

@@ -235,6 +235,12 @@
         "egress": {
           "$ref": "#/components/schemas/ServiceEgressPolicy"
         },
+        "entrypoint": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "env": {
           "additionalProperties": {
             "type": "string"
@@ -327,6 +333,9 @@
             "type": "string"
           },
           "type": "object"
+        },
+        "preview_of": {
+          "$ref": "#/components/schemas/AppPreviewOfResource"
         },
         "project_id": {
           "type": "string"
@@ -504,6 +513,21 @@
       },
       "type": "object"
     },
+    "AppPreviewOfResource": {
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "pr_number": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "app",
+        "pr_number"
+      ],
+      "type": "object"
+    },
     "AppRemovalPlan": {
       "properties": {
         "app": {
@@ -611,6 +635,12 @@
         },
         "egress": {
           "$ref": "#/components/schemas/ServiceEgressPolicy"
+        },
+        "entrypoint": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "env": {
           "additionalProperties": {
@@ -959,6 +989,12 @@
         },
         "egress": {
           "$ref": "#/components/schemas/ServiceEgressPolicy"
+        },
+        "entrypoint": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "env": {
           "additionalProperties": {
@@ -2070,6 +2106,9 @@
         "managed_by_stack": {
           "type": "string"
         },
+        "preview": {
+          "type": "boolean"
+        },
         "proxy_certificate": {
           "$ref": "#/components/schemas/ServedCertificateResource"
         },
@@ -2276,6 +2315,9 @@
         },
         "live": {
           "type": "boolean"
+        },
+        "note": {
+          "type": "string"
         },
         "outcome": {
           "type": "string"
@@ -3488,6 +3530,12 @@
         },
         "follow_redirects": {
           "type": "boolean"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
         },
         "host": {
           "type": "string"

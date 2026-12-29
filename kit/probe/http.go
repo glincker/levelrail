@@ -8,6 +8,8 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -33,6 +35,29 @@ func loopbackControl(_, address string, _ syscall.RawConn) error {
 	return nil
 }
 
+// offTargetRedirect stops a redirect that leaves the probed host and port.
+type offTargetRedirect struct{ to string }
+
+func (e *offTargetRedirect) Error() string { return "redirect to " + e.to + " refused" }
+
+// sameTarget reports whether next is the probed host and port, without an https to http downgrade.
+func sameTarget(probed, next *url.URL) bool {
+	if next.Scheme != SchemeHTTPS && next.Scheme != probed.Scheme {
+		return false
+	}
+	return strings.EqualFold(probed.Hostname(), next.Hostname()) && effectivePort(probed) == effectivePort(next)
+}
+
+func effectivePort(u *url.URL) string {
+	if port := u.Port(); port != "" {
+		return port
+	}
+	if u.Scheme == SchemeHTTPS {
+		return "443"
+	}
+	return "80"
+}
+
 func loopbackDialer() *net.Dialer { return &net.Dialer{Control: loopbackControl} }
 
 // loopbackClient never uses a proxy and dials loopback addresses only.
@@ -49,8 +74,8 @@ func (p *Prober) httpAttempt(ctx context.Context, addr string, cfg Config, timeo
 	if scheme == "" {
 		scheme = SchemeHTTP
 	}
-	url := scheme + "://" + addr + cfg.Path
-	desc := "GET " + url
+	target := scheme + "://" + addr + cfg.Path
+	desc := "GET " + target
 
 	want, err := ParseStatusSet(cfg.ExpectedStatus)
 	if err != nil {
@@ -60,9 +85,12 @@ func (p *Prober) httpAttempt(ctx context.Context, addr string, cfg Config, timeo
 	attemptCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(attemptCtx, http.MethodGet, url, nil)
+	req, err := http.NewRequestWithContext(attemptCtx, http.MethodGet, target, nil)
 	if err != nil {
 		return &Failure{Kind: FailureConnect, Reason: fmt.Sprintf("%s: build request: %v", desc, err), Err: err}
+	}
+	for name, value := range cfg.Headers {
+		req.Header.Set(name, value)
 	}
 	if cfg.Host != "" {
 		req.Host = cfg.Host
@@ -98,7 +126,10 @@ func (p *Prober) httpAttempt(ctx context.Context, addr string, cfg Config, timeo
 
 func (p *Prober) transportFailure(desc string, cfg Config, timeout time.Duration, timedOut bool, err error) error {
 	var verifyErr *tls.CertificateVerificationError
+	var offTarget *offTargetRedirect
 	switch {
+	case errors.As(err, &offTarget):
+		return &Failure{Kind: FailureRedirect, Reason: fmt.Sprintf("%s: %v: probes follow redirects only on the probed host and port, not to the app's public domain; point the health path at a page that answers directly, or set follow_redirects: false and accept the 3xx in expected_status", desc, offTarget), Err: err}
 	case errors.Is(err, errTooManyRedirects):
 		return &Failure{Kind: FailureTooManyHops, Reason: fmt.Sprintf("%s followed more than %d redirects; raise %s or fix the redirect loop", desc, p.limits.MaxRedirects, EnvMaxRedirects), Err: err}
 	case errors.As(err, &verifyErr):
@@ -132,6 +163,9 @@ func (p *Prober) clientFor(cfg Config) *http.Client {
 			if ip := net.ParseIP(req.URL.Hostname()); ip == nil || !ip.IsLoopback() {
 				return errNotLoopback
 			}
+		}
+		if !sameTarget(via[0].URL, req.URL) {
+			return &offTargetRedirect{to: req.URL.Scheme + "://" + req.URL.Host}
 		}
 		if len(via) > maxHops {
 			return errTooManyRedirects

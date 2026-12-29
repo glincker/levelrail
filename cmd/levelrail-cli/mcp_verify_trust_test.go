@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 type authRecorder struct {
@@ -120,5 +122,38 @@ func TestAgentsSkillsRefusesEscapingSymlink(t *testing.T) {
 		if code == exitOK || err != nil || len(entries) != 0 || !strings.Contains(errOut.String(), "symlink") {
 			t.Fatalf("%s: %d %v %s", name, code, entries, errOut.String())
 		}
+	}
+}
+
+func TestMCPVerifyWarnsOnNearExpiry(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/whoami") {
+			_, _ = fmt.Fprintf(w, `{"kind":"token","name":"agent","abilities":["read"],"expires_at":%q}`, time.Now().Add(24*time.Hour).UTC().Format(time.RFC3339))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	t.Cleanup(srv.Close)
+	old := lookPath
+	lookPath = func(s string) (string, error) { return s, nil }
+	t.Cleanup(func() { lookPath = old })
+	home, proj := t.TempDir(), t.TempDir()
+	setTestHome(t, home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Chdir(proj)
+	raw := `{"mcpServers":{"` + initNames("levelrail-cli", "", func(string) (string, bool) { return "", false }).ServerKey +
+		`":{"command":"x","env":{"APP_API_TOKEN":"${APP_API_TOKEN}"}}}}`
+	if err := os.WriteFile(filepath.Join(proj, ".mcp.json"), []byte(raw), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	lookup := func(k string) (string, bool) {
+		v, ok := map[string]string{"HOME": home, "APP_API_URL": srv.URL, "APP_API_TOKEN": "env-token"}[k]
+		return v, ok
+	}
+	var out, errOut bytes.Buffer
+	runMCP("levelrail-cli", []string{"verify", "claude-code", "--api-url", srv.URL}, &out, &errOut, lookup)
+	got := out.String() + errOut.String()
+	if !strings.Contains(got, "the token expires on") || strings.Contains(got, "env-token") {
+		t.Errorf("output = %s", got)
 	}
 }

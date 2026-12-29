@@ -60,6 +60,9 @@ type platformImportRequest struct {
 	ImportExtras bool `json:"import_extras,omitempty"`
 	// EnableBackupSchedules keeps imported schedules running; they are created paused otherwise.
 	EnableBackupSchedules bool `json:"enable_backup_schedules,omitempty"`
+	// BackupScheduleTargetID is an existing target that takes every imported database schedule.
+	BackupScheduleTargetID string `json:"backup_schedule_target_id,omitempty"`
+	chosenTarget           *dokployextras.ChosenTarget
 	// EnableImportedChannels creates imported alert channels enabled; they are created disabled otherwise.
 	EnableImportedChannels bool `json:"enable_imported_channels,omitempty"`
 	// Journal is an earlier run's records, so a re-run resumes instead of creating twice.
@@ -95,6 +98,10 @@ func (rt *Router) decodePlatformImport(w http.ResponseWriter, r *http.Request) (
 		return req, nil, false
 	}
 	if !rt.resolveImportCloudAccount(w, r, &req) {
+		return req, nil, false
+	}
+	if !rt.resolveImportBackupTarget(w, r, &req) {
+		req.wipeSecrets()
 		return req, nil, false
 	}
 	src, ok := rt.openImportSource(w, req)
@@ -286,6 +293,7 @@ func (rt *Router) handleDiscoverPlatformImport(w http.ResponseWriter, r *http.Re
 	stripBindMounts(rt, r, plan)
 	resp := platformImportResponse{Report: plan.Report}
 	resp.Backups, resp.Channels = importExtras(r.Context(), req, disc)
+	dropScheduledBackupItems(req, &resp)
 	writeJSON(w, http.StatusOK, resp)
 }
 
@@ -327,6 +335,7 @@ func (ip *importInproc) handleApplyPlatformImport(w http.ResponseWriter, r *http
 	resp := platformImportResponse{Report: report}
 	resp.Backups, resp.Channels = importExtras(r.Context(), req, disc)
 	ip.applyImportExtras(r, req, src, &resp)
+	dropScheduledBackupItems(req, &resp)
 	rt.nudgeReconciler()
 	rt.logger.Info("api: platform import applied", slog.String("platform", req.Platform), slog.Any("counts", report.Counts), slog.Int("extras_created", len(resp.Journal)))
 	writeJSON(w, http.StatusOK, resp)

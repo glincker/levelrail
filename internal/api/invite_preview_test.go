@@ -17,13 +17,14 @@ func errorText(rec *httptest.ResponseRecorder) string {
 }
 
 func TestInvitePreviewAndFragmentLinks(t *testing.T) {
-	rt, _ := newTestRouter(t)
+	rt, db := newTestRouter(t)
 	h := rt.Handler()
+	sender := storeUserWithAbilitiesForTest(t, db, "sender@example.com", []string{AbilityRoot})
 	now := time.Now().UTC()
 	for id, ttl := range map[string]time.Duration{"live": time.Hour, "old": -time.Hour} {
 		if err := rt.invites.SaveInvite(t.Context(), store.Invite{
 			ID: "inv_" + id, Email: id + "@example.com", Role: "viewer", Abilities: []string{AbilityRead},
-			TokenHash: hashToken(id), CreatedAt: now, ExpiresAt: now.Add(ttl),
+			TokenHash: hashToken(id), CreatedBy: sender.ID, CreatedAt: now, ExpiresAt: now.Add(ttl),
 		}); err != nil {
 			t.Fatal(err)
 		}

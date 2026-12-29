@@ -71,6 +71,12 @@ func runRegistryCredentialsCreate(prog string, args []string, stdout, stderr io.
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
+	// The login stays saved either way, so a failed test only reports.
+	if err := client.TestRegistryCredential(context.Background(), created.ID); err != nil {
+		_, _ = fmt.Fprintf(stderr, "warning: saved, but the login test failed: %v\nretest with: %s registry-credentials test %s\n", err, prog, created.ID)
+		return exitOK
+	}
+	_, _ = fmt.Fprintln(stderr, "login test passed")
 	return exitOK
 }
 

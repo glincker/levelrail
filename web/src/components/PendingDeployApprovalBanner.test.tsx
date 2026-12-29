@@ -75,6 +75,7 @@ describe('PendingDeployApprovalBanner outcome', () => {
     await vi.waitFor(() => {
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining('deploy-attempts'),
+        { signal: expect.any(AbortSignal) as AbortSignal },
       )
     })
     await new Promise((resolve) => setTimeout(resolve, 20))

@@ -10,13 +10,13 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/connprofile/signed"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/providerpool"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -36,7 +36,7 @@ const (
 // forceClaimWarning is returned with every force claim, since nothing proves the old instance stopped.
 const forceClaimWarning = "Claimed without a release record. Nothing proves the old instance stopped managing this machine. Its agent is refused anyway because its certificate chains to the old CA, but check that the old instance no longer holds the machine."
 
-var handoffKeyIDRe = regexp.MustCompile(`^[0-9a-f]{8,64}$`)
+var handoffKeyIDRe = lazyre.New(`^[0-9a-f]{8,64}$`)
 
 // nodeHandoffStore is the store surface of release and claim; a store without it cannot hand nodes over.
 type nodeHandoffStore interface {

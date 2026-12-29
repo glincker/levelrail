@@ -267,10 +267,7 @@ func runProjectsSetupCheck(prog string, args []string, stdout, stderr io.Writer,
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, label, "print one JSON document to stdout and nothing else", stderr)
 	var like string
 	fs.StringVar(&like, "like", "", "compare with another project (id or name)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s projects setup-check <project> [--like <project>] [flags]\n\nShows what a project is missing or has differently. It changes nothing.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s projects setup-check <project> [--like <project>] [flags]\n\nShows what a project is missing or has differently. It changes nothing.\n\nFlags:\n", prog))
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return code
@@ -317,7 +314,7 @@ func runProjectsSetupCheck(prog string, args []string, stdout, stderr io.Writer,
 		res.Findings = []psetFinding{}
 	}
 	res.Complete = len(res.Notes) == 0
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { psetPrintCheck(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { psetPrintCheck(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	if !res.Complete {

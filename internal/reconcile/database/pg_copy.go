@@ -336,7 +336,7 @@ func (c *CopyController) volumeOwner(vol string) docker.VolumeOwner {
 	return docker.VolumeOwner{App: "database/" + c.cfg.Database, Name: vol}
 }
 
-func (c *CopyController) prepareNode(ctx context.Context, names copyNames) error {
+func (c *CopyController) prepareNode(ctx context.Context, names copyNames, version string) error {
 	if err := docker.EnsureVolumeFor(ctx, c.cfg.Runtime, names.data, c.volumeOwner(names.data)); err != nil {
 		return fmt.Errorf("ensure copy data volume: %w", err)
 	}
@@ -354,7 +354,7 @@ func (c *CopyController) prepareNode(ctx context.Context, names copyNames) error
 		return fmt.Errorf("provision copy certs: %w", err)
 	}
 	defer func() { _ = c.cfg.Runtime.Remove(context.Background(), id, true) }()
-	archive, err := tlsTarArchive(c.cfg.TLS, tlsOwner(store.EnginePostgres))
+	archive, err := tlsTarArchive(c.cfg.TLS, tlsOwner(store.EnginePostgres, version))
 	if err != nil {
 		return fmt.Errorf("provision copy certs: %w", err)
 	}
@@ -408,7 +408,7 @@ func (c *CopyController) startSeed(ctx context.Context, row *store.DatabaseCopy,
 	if err := c.removeContainer(ctx, names.container); err != nil {
 		return reconcile.Result{}, err
 	}
-	if err := c.prepareNode(ctx, names); err != nil {
+	if err := c.prepareNode(ctx, names, desired.Version); err != nil {
 		return c.hold(ctx, row, store.DatabaseCopyPending, c.execFailed("preparing the copy's node", err).Error())
 	}
 	if err := c.writePassfile(ctx, desired, names, password); err != nil {
@@ -576,7 +576,7 @@ func (c *CopyController) hasStandbyData(ctx context.Context, desired *store.Desi
 	if err := c.removeContainer(ctx, probe); err != nil {
 		return false, err
 	}
-	if err := c.prepareNode(ctx, names); err != nil {
+	if err := c.prepareNode(ctx, names, desired.Version); err != nil {
 		return false, err
 	}
 	spec := c.baseSpec(desired, names, probe)
@@ -647,13 +647,19 @@ func (c *CopyController) replicaSpec(desired *store.DesiredDatabase, names copyN
 			CPUSetCPUs:      desired.Resources.CPUSetCPUs,
 		}
 	}
+	// Set only for a non-default key owner, so other copies keep their fingerprint.
+	keyOwner := 0
+	if c.cfg.TLS != nil && tlsOwner(store.EnginePostgres, desired.Version) == postgresAlpineUID {
+		keyOwner = postgresAlpineUID
+	}
 	shape, err := json.Marshal(struct {
 		Image     string
 		Command   []string
 		Ports     []docker.PortBinding
 		Resources *docker.Resources
 		TLS       bool
-	}{spec.Image, spec.Command, spec.Ports, spec.Resources, c.cfg.TLS != nil})
+		KeyOwner  int `json:",omitempty"`
+	}{spec.Image, spec.Command, spec.Ports, spec.Resources, c.cfg.TLS != nil, keyOwner})
 	if err != nil {
 		return docker.ContainerSpec{}, fmt.Errorf("fingerprint copy spec: %w", err)
 	}
@@ -679,7 +685,7 @@ func (c *CopyController) ensureReplica(ctx context.Context, row *store.DatabaseC
 		state = nil
 	}
 	if state == nil {
-		if err := c.prepareNode(ctx, names); err != nil {
+		if err := c.prepareNode(ctx, names, desired.Version); err != nil {
 			return nil, nil, c.execFailed("preparing the copy's node", err)
 		}
 		password, err := c.replPassword(ctx, names)

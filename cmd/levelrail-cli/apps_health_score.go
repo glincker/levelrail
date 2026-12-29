@@ -9,10 +9,7 @@ import (
 // Shows the computed pass/warn/fail verdict, separate from apps health probe config.
 func runAppsHealthScore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps health-score", "print the health score as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health-score <name> [flags]\n\nShows a synthesized pass/warn/fail readiness verdict for one app, across\ndeploy health, security, resilience, and observability.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps health-score <name> [flags]\n\nShows a synthesized pass/warn/fail readiness verdict for one app, across\ndeploy health, security, resilience, and observability.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps health-score", "app name"}, lookupEnv)
 	if !ok {
@@ -24,7 +21,7 @@ func runAppsHealthScore(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get health score for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, score, func() { printAppHealthScoreHuman(stdout, score) })
+	return writeResult(stdout, stderr, of, score, func() { printAppHealthScoreHuman(stdout, score) })
 }
 
 // printAppHealthScoreHuman renders score as a plain-text table: overall

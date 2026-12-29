@@ -54,6 +54,8 @@ const STATE_VARIANT: Record<
   degraded: 'warning',
   paused: 'muted',
   unknown: 'muted',
+  app_stopped: 'muted',
+  app_asleep: 'muted',
 }
 
 export function MonitorRow({
@@ -92,8 +94,8 @@ export function MonitorRow({
   const lastIso = last === undefined ? undefined : new Date(last).toISOString()
   const uptime = uptimePercent(data)
   const byLocation = latestByLocation(data)
-  const failure =
-    state === 'up' || state === 'paused' ? undefined : latestFailure(data)
+  const quiet = ['up', 'paused', 'app_stopped', 'app_asleep'].includes(state)
+  const failure = quiet ? undefined : latestFailure(data)
   const cause = [
     failure?.code ? t('cause.code', { code: failure.code }) : '',
     failure?.reason ?? '',

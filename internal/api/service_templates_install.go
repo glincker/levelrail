@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/hostswap"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -19,7 +19,7 @@ import (
 
 // installAppName bounds an installed stack's name: it prefixes every
 // container, volume and network name the stack owns.
-var installAppName = regexp.MustCompile(`^[a-z][a-z0-9-]{0,39}$`)
+var installAppName = lazyre.New(`^[a-z][a-z0-9-]{0,39}$`)
 
 type templateInstallRequest struct {
 	Name    string            `json:"name,omitempty"`
@@ -149,7 +149,7 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 		return
 	}
 	req.ProjectID = defaultProjectFor(r, req.ProjectID)
-	if err := rt.validateProjectID(r.Context(), req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return

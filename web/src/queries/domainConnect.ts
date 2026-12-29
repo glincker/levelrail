@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const DOMAIN_CONNECT_START_PATH = '/api/v1/domains/domain-connect/start'
 
@@ -12,18 +13,11 @@ export async function startDomainConnectApply(
   domain: string,
   kind: 'mail' | 'app',
 ): Promise<string> {
-  const res = await fetch(DOMAIN_CONNECT_START_PATH, {
+  const body = await apiRequest<{ url?: string }>(DOMAIN_CONNECT_START_PATH, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ domain, kind }),
+    body: { domain, kind },
+    fallbackMessage: 'domain connect failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `domain connect failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { url?: string }
   const url = typeof body.url === 'string' ? body.url : ''
   if (!/^https:\/\//i.test(url)) {
     throw new ApiError(502, 'domain connect returned no approval link')
@@ -80,18 +74,11 @@ export function useDomainConnectStatus(
 ) {
   return useQuery({
     queryKey: domainConnectKeys.status(domain, kind),
-    queryFn: async (): Promise<DomainConnectStatus> => {
-      const res = await fetch(`${dcBase(domain)}/status?kind=${kind}`)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `domain connect status failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as DomainConnectStatus
+    queryFn: async ({ signal }): Promise<DomainConnectStatus> => {
+      return apiRequest<DomainConnectStatus>(
+        `${dcBase(domain)}/status?kind=${kind}`,
+        { fallbackMessage: 'domain connect status failed', signal },
+      )
     },
     enabled: opts.enabled,
     refetchInterval: opts.pollMs,

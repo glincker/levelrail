@@ -9,6 +9,7 @@ import type {
   AlertRoutePreviewParams,
   AlertRouteRequest,
 } from '../types/alertRoutes'
+import { readSignal } from '../lib/apiRequest'
 
 export const alertRouteKeys = {
   all: ['alert-routes'] as const,
@@ -44,7 +45,8 @@ function jsonInit(method: string, body: AlertRouteRequest): RequestInit {
 export function alertRouteListQueryOptions() {
   return queryOptions({
     queryKey: alertRouteKeys.list(),
-    queryFn: () => request<AlertRoute[]>(BASE),
+    queryFn: ({ signal }) =>
+      request<AlertRoute[]>(BASE, { signal: readSignal(signal) }),
   })
 }
 
@@ -88,13 +90,15 @@ export function useDeleteAlertRoute() {
 export function useAlertRoutePreview(params: AlertRoutePreviewParams | null) {
   return useQuery({
     queryKey: alertRouteKeys.preview(params ?? {}),
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       const q = new URLSearchParams()
       for (const k of PREVIEW_PARAMS) {
         const v = params?.[k]
         if (v) q.set(k, v)
       }
-      return request<AlertRoutePreview>(`${BASE}/preview?${q.toString()}`)
+      return request<AlertRoutePreview>(`${BASE}/preview?${q.toString()}`, {
+        signal: readSignal(signal),
+      })
     },
     enabled: params !== null,
     retry: false,

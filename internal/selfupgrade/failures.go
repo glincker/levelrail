@@ -56,7 +56,7 @@ var failureRules = []failureRule{
 	{"", []string{"no space left", "disk full", "not enough free", "insufficient disk", "enospc"},
 		StepFailure{Cause: CauseDiskFull, Primary: FixActionCleanup, FixID: DiskReclaimFixID, Retryable: true}},
 	{"", []string{"did not restore cleanly"},
-		StepFailure{Cause: CauseRestoreCheck, Primary: FixActionRetry, Retryable: true}},
+		StepFailure{Cause: CauseRestoreCheck, Primary: FixActionNone, Retryable: true}},
 	{"", []string{"timeout", "timed out", "connection refused", "no such host", "dial tcp", "tls handshake"},
 		StepFailure{Cause: CauseNetwork, Primary: FixActionRetry, Retryable: true}},
 	{StepGuard, nil, StepFailure{Cause: CauseGuardRefused, Primary: FixActionNone}},

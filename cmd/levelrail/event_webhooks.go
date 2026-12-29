@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/brand"
@@ -21,6 +22,9 @@ func setupEventWebhooks(ctx context.Context, logger *slog.Logger, b *brand.Brand
 		Config: eventhook.ConfigFromEnv(os.LookupEnv),
 		RetentionDays: func(c context.Context) int {
 			return router.RuntimeSettings().Int(c, runtimesettings.KeyEventWebhookDays)
+		},
+		ReplayCooldown: func(c context.Context) time.Duration {
+			return time.Duration(router.RuntimeSettings().Limit(c, runtimesettings.KeyEventWebhookReplayCooldown)) * time.Second
 		},
 		Brand:  b.ShortName,
 		Logger: logger,

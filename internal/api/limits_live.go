@@ -74,6 +74,9 @@ func (rt *Router) attachGuardSources() {
 			MaxTotalBytes: rt.runtimeSettings.Limit(ctx, runtimesettings.KeyIaCComposeMaxTotalKB) << 10,
 		}
 	})
+	if m, ok := rt.models.(interface{ SetListedFilesSource(func() int) }); ok {
+		m.SetListedFilesSource(lim(runtimesettings.KeyHFMaxListedFiles))
+	}
 	placement.SetAffinityTermsSource(lim(runtimesettings.KeyPlacementAffinityTerms))
 	backup.SetWebDAVSource(func() backup.WebDAVSettings {
 		ctx, rs := context.Background(), rt.runtimeSettings

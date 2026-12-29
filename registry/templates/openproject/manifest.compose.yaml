@@ -1,0 +1,17 @@
+services:
+  openproject:
+    image: openproject/openproject:18.0.3
+    ports: ["80"]
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      OPENPROJECT_HOST__NAME: ${SERVICE_FQDN_OPENPROJECT:-localhost}
+      OPENPROJECT_HTTPS: ${SERVICE_SECURE_OPENPROJECT:-false}
+    volumes:
+      - pgdata:/var/openproject/pgdata
+      - assets:/var/openproject/assets
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:80/health_checks/default || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 300s

@@ -85,7 +85,7 @@ func scanDomainMaintenance(row interface{ Scan(dest ...any) error }) (DomainMain
 // GetDomainMaintenanceSettings returns domain's maintenance settings when it
 // is in maintenance at now.
 func (db *DB) GetDomainMaintenanceSettings(ctx context.Context, domain string, now time.Time) (DomainMaintenance, bool, error) {
-	m, err := scanDomainMaintenance(db.QueryRowContext(ctx, domainMaintenanceSelect+` WHERE m.domain = ?`, domain))
+	m, err := scanDomainMaintenance(db.reader().QueryRowContext(ctx, domainMaintenanceSelect+` WHERE m.domain = ?`, domain))
 	if errors.Is(err, sql.ErrNoRows) {
 		return DomainMaintenance{}, false, nil
 	}
@@ -101,6 +101,7 @@ func (db *DB) GetDomainMaintenanceSettings(ctx context.Context, domain string, n
 // SaveDomainMaintenance enables maintenance mode for m.Domain with m's
 // settings, replacing any earlier settings.
 func (db *DB) SaveDomainMaintenance(ctx context.Context, m DomainMaintenance) error {
+	defer db.noteChange(ChangeDomains)
 	return saveDomainMaintenance(ctx, db, m)
 }
 
@@ -124,6 +125,7 @@ func saveDomainMaintenance(ctx context.Context, x interface {
 
 // SaveDomainMaintenanceAll saves every row in one transaction, all or none.
 func (db *DB) SaveDomainMaintenanceAll(ctx context.Context, rows []DomainMaintenance) error {
+	defer db.noteChange(ChangeDomains)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: begin save domain maintenance: %w", err)
@@ -142,7 +144,7 @@ func (db *DB) SaveDomainMaintenanceAll(ctx context.Context, rows []DomainMainten
 
 // listDomainMaintenance returns every stored row, ordered by domain.
 func (db *DB) listDomainMaintenance(ctx context.Context) ([]DomainMaintenance, error) {
-	rows, err := db.QueryContext(ctx, domainMaintenanceSelect+` ORDER BY m.domain`)
+	rows, err := db.reader().QueryContext(ctx, domainMaintenanceSelect+` ORDER BY m.domain`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list domain maintenance: %w", err)
 	}
@@ -202,6 +204,7 @@ func (db *DB) GetDomainMaintenance(ctx context.Context, domain string) (bool, er
 // SetDomainMaintenance enables maintenance mode for domain with the default
 // page, keeping any settings already saved. Idempotent.
 func (db *DB) SetDomainMaintenance(ctx context.Context, domain string) error {
+	defer db.noteChange(ChangeDomains)
 	_, err := db.ExecContext(ctx, `INSERT INTO domain_maintenance (domain, started_at) VALUES (?, ?) ON CONFLICT (domain) DO NOTHING`,
 		domain, formatTimeOrEmpty(time.Now()))
 	if err != nil {
@@ -214,6 +217,7 @@ func (db *DB) SetDomainMaintenance(ctx context.Context, domain string) error {
 // enabled. Idempotent: clearing a domain with none configured is not an
 // error.
 func (db *DB) DeleteDomainMaintenance(ctx context.Context, domain string) error {
+	defer db.noteChange(ChangeDomains)
 	_, err := db.ExecContext(ctx, `DELETE FROM domain_maintenance WHERE domain = ?`, domain)
 	if err != nil {
 		return fmt.Errorf("store: delete domain maintenance: %w", err)

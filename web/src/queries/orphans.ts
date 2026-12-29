@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export interface OrphanFinding {
   kind: 'container' | 'volume' | 'certificate'
@@ -25,8 +26,12 @@ export interface OrphanReport {
 
 export const orphanKeys = { all: ['orphans'] as const }
 
-async function fetchOrphans(): Promise<OrphanReport | null> {
-  const res = await fetch('/api/v1/system/orphans')
+async function fetchOrphans(
+  signal?: AbortSignal,
+): Promise<OrphanReport | null> {
+  const res = await fetch('/api/v1/system/orphans', {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) return null
   if (!res.ok) {
     throw new ApiError(
@@ -38,21 +43,17 @@ async function fetchOrphans(): Promise<OrphanReport | null> {
 }
 
 export function useOrphans() {
-  return useQuery({ queryKey: orphanKeys.all, queryFn: fetchOrphans })
+  return useQuery({
+    queryKey: orphanKeys.all,
+    queryFn: ({ signal }) => fetchOrphans(signal),
+  })
 }
 
 async function reapOrphans(dryRun: boolean): Promise<OrphanReport> {
-  const res = await fetch(
+  return apiRequest<OrphanReport>(
     `/api/v1/system/orphans/reap${dryRun ? '?dry_run=true' : ''}`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'reap orphans failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `reap orphans failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as OrphanReport
 }
 
 export function useReapOrphans() {

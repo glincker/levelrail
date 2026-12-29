@@ -70,7 +70,7 @@ func runDatabasesMoveNode(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set node for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		dest := updated.NodeID
 		if dest == "" {
 			dest = "this control plane (local)"

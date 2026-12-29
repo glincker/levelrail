@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type JobFinding =
   | 'out_of_memory'
@@ -101,12 +102,13 @@ async function request<T>(
 export function useJobHealth(app: string) {
   return useQuery({
     queryKey: [...jobHealthKey, app],
-    queryFn: async (): Promise<JobHealth> => {
+    queryFn: async ({ signal }): Promise<JobHealth> => {
       const body = await request<Partial<JobHealth>>(
         app
           ? `/api/v1/jobs/health?app=${encodeURIComponent(app)}`
           : '/api/v1/jobs/health',
         'check job health',
+        { signal: readSignal(signal) },
       )
       return {
         min_runs: body.min_runs ?? 0,

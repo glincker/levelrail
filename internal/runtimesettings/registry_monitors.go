@@ -23,3 +23,15 @@ func init() {
 		Description: "Check rounds in a row without enough location answers before the monitor_unknown alert fires, from 1 to 10000. 0 turns it off.",
 	})
 }
+
+// KeyMonitorsAutoWatch adds a monitor for every domain first seen while it is on.
+const KeyMonitorsAutoWatch = "monitors.auto_watch"
+
+func init() {
+	Register(Definition{
+		Key: KeyMonitorsAutoWatch, Category: CategoryObservability, Kind: KindBool, Default: "false",
+		Env: "APP_MONITORS_AUTO_WATCH", Apply: ApplyLive,
+		Title:       "Watch new domains",
+		Description: "Add an HTTPS uptime monitor for each app domain added after this is turned on, once it is serving. Wildcard, non-public and password protected domains are skipped, a deleted monitor is not recreated, and it stops at the monitor limit. Needs uptime monitors.",
+	})
+}

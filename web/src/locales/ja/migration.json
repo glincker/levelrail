@@ -793,7 +793,10 @@
         "unsupported": "非対応"
       },
       "undoConfirmTitle": "このインポートを元に戻しますか？",
-      "undoConfirmDescription": "インポートで作成された次の項目が削除されます。"
+      "undoConfirmDescription": "インポートで作成された次の項目が削除されます。",
+      "scheduleTarget": "インポートするスケジュールのバックアップ先",
+      "scheduleTargetNone": "移行元の保存先を使う",
+      "scheduleTargetHint": "インポートした各データベースのスケジュールはこの保存先に作成されます。実行を継続する指定がなければ一時停止になります。"
     },
     "switchCost": {
       "label": "Switch cost",

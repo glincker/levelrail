@@ -10,6 +10,7 @@ export type ScheduledTaskRunStatus =
   | 'container_not_running'
   | 'skipped_concurrency'
   | 'skipped_freeze'
+  | 'skipped_stopped'
   | 'replaced'
   | 'missed'
   | 'interrupted'
@@ -39,6 +40,7 @@ export interface ScheduledTaskHttp {
   method?: JobHttpMethod
   path: string
   body?: string
+  body_withheld?: boolean
   background?: boolean
   // Names and secret references only; the API never returns secret values.
   headers?: ScheduledTaskHttpHeader[]
@@ -88,6 +90,8 @@ export interface ScheduledTask {
   last_run_output?: string
   // True when the output exists but the caller lacks sensitive read access.
   last_run_output_withheld?: boolean
+  // Set with an empty command when the caller may not read it.
+  command_withheld?: boolean
   consecutive_failures: number
   consecutive_missed?: number
   running_since?: string

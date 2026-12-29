@@ -21,6 +21,10 @@ func appBody(f appFields) map[string]any {
 	setOrClear(body, "secret_env", f.SecretEnv, len(f.SecretEnv) > 0)
 	setOrClear(body, "labels", f.Labels, len(f.Labels) > 0)
 	setOrClear(body, "command", f.Command, len(f.Command) > 0)
+	// Left out, the API keeps the stored override.
+	if len(f.Entrypoint) > 0 {
+		body["entrypoint"] = f.Entrypoint
+	}
 	setOrClear(body, "registry_credential", f.RegistryCredential, f.RegistryCredential != "")
 	if f.HostPort > 0 {
 		body["host_port"] = f.HostPort
@@ -70,6 +74,31 @@ func appBody(f appFields) map[string]any {
 		body["dns_names"] = names
 	}
 	return body
+}
+
+// keepUnmanaged carries the stored limits and self-heal choice a document cannot express,
+// since PUT replaces resources and health whole.
+func keepUnmanaged(body map[string]any, live wireApp) {
+	if r := live.Resources; r != nil && hasUnmanagedLimits(r) {
+		next, _ := body["resources"].(*store.ServiceResources)
+		if next == nil {
+			next = &store.ServiceResources{}
+		}
+		next.ShmSizeBytes, next.IOReadBps, next.IOWriteBps, next.NetMbit = r.ShmSizeBytes, r.IOReadBps, r.IOWriteBps, r.NetMbit
+		body["resources"] = next
+	}
+	if h := live.Health; h != nil && (h.SelfHealOff || h.SelfHealOn) {
+		next, _ := body["health"].(*store.ServiceHealth)
+		if next == nil {
+			next = &store.ServiceHealth{}
+		}
+		next.SelfHealOff, next.SelfHealOn = h.SelfHealOff, h.SelfHealOn
+		body["health"] = next
+	}
+}
+
+func hasUnmanagedLimits(r *store.ServiceResources) bool {
+	return r.ShmSizeBytes != 0 || r.IOReadBps != 0 || r.IOWriteBps != 0 || r.NetMbit != 0
 }
 
 func setOrClear(body map[string]any, key string, v any, present bool) {
@@ -143,6 +172,7 @@ func (x *executor) updateApp(ctx context.Context, r *Resource, f map[string]any,
 	for k, v := range appBody(merged) {
 		body[k] = v
 	}
+	keepUnmanaged(body, live.wire)
 	if fields.Source != nil {
 		// Builds own the image: sending it back would revert one that just finished.
 		delete(body, "image")

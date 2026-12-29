@@ -231,16 +231,22 @@ func uniqueName(base string, taken map[string]bool) string {
 		return base
 	}
 	for i := 2; ; i++ {
-		suffix := fmt.Sprintf("-%d", i)
-		cand := base
-		if len(cand)+len(suffix) > 40 {
-			cand = strings.TrimRight(cand[:40-len(suffix)], "-")
-		}
-		cand += suffix
-		if !taken[cand] {
+		if cand := numberedName(base, i); !taken[cand] {
 			return cand
 		}
 	}
+}
+
+// numberedName is the i-th choice for base: base itself, then base-2, base-3.
+func numberedName(base string, i int) string {
+	if i < 2 {
+		return base
+	}
+	suffix := fmt.Sprintf("-%d", i)
+	if len(base)+len(suffix) > 40 {
+		base = strings.TrimRight(base[:40-len(suffix)], "-")
+	}
+	return base + suffix
 }
 
 // BuildPlan maps a Discovery onto create requests and a Report.
@@ -269,11 +275,12 @@ func BuildPlan(d *Discovery, o PlanOptions) *Plan {
 	for n := range taken {
 		dbTaken[n] = true
 	}
+	claimed := map[string]bool{}
 	for _, db := range d.Databases {
 		if !wanted(o.Only, db.SourceID, db.Name) {
 			continue
 		}
-		p.planDatabase(db, o, dbTaken)
+		p.planDatabase(db, o, dbTaken, claimed)
 	}
 	p.planEnvironments(d, o)
 	for _, c := range d.ComposeApps {
@@ -469,7 +476,9 @@ func splitEnv(plan *AppPlan, env []Env, attention func(string, string)) {
 	}
 }
 
-func (p *Plan) planDatabase(db Database, o PlanOptions, taken map[string]bool) {
+// planDatabase walks base, base-2, ... so a re-run finds the copy an earlier
+// run made. claimed holds the names other source databases already stand for.
+func (p *Plan) planDatabase(db Database, o PlanOptions, taken, claimed map[string]bool) {
 	item := Item{Kind: "database", SourceID: db.SourceID, SourceName: db.Name}
 	if db.Version == "" {
 		db.Version, item.Reasons = chooseDBVersion(db, o)
@@ -482,26 +491,33 @@ func (p *Plan) planDatabase(db Database, o PlanOptions, taken map[string]bool) {
 		return
 	}
 	base := SanitizeName(db.Name)
-	name := base
-	if existing, ok := o.ExistingDatabases[base]; ok {
-		if existing == db.Engine+":"+db.Version {
-			item.Target, item.Status = base, StatusAlready
+	name := ""
+	for i := 1; name == ""; i++ {
+		cand := numberedName(base, i)
+		if claimed[cand] {
+			continue
+		}
+		existing, ok := o.ExistingDatabases[cand]
+		switch {
+		case ok && existing == db.Engine+":"+db.Version:
+			claimed[cand] = true
+			item.Target, item.Status = cand, StatusAlready
 			item.Reasons = []string{"a database with this name, engine and version already exists, assumed to be from an earlier run"}
 			p.add(item)
 			return
-		}
-		if o.Collision == CollisionSkip {
+		case ok && i == 1 && o.Collision == CollisionSkip:
 			item.Status = StatusSkipped
 			item.Reasons = []string{fmt.Sprintf("a database named %q already exists", base)}
 			p.add(item)
 			return
+		case !ok && !taken[cand]:
+			name = cand
 		}
-		name = uniqueName(base, taken)
-		item.Reasons = append(item.Reasons, fmt.Sprintf("name %q was taken, imported as %q", base, name))
-	} else if taken[base] {
-		name = uniqueName(base, taken)
-		item.Reasons = append(item.Reasons, fmt.Sprintf("name %q was taken by an app, imported as %q", base, name))
 	}
+	if name != base {
+		item.Reasons = append(item.Reasons, fmt.Sprintf("name %q was taken, imported as %q", base, name))
+	}
+	claimed[name] = true
 	taken[name] = true
 	item.Target = name
 	item.Status = StatusNeedsAttention

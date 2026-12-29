@@ -10,5 +10,32 @@
   "hasData": "O volume já contém arquivos",
   "lowDisk": "Espaço livre em disco insuficiente",
   "skipped": "Deixado de fora por você",
-  "canceledReason": "Cancelado antes de começar"
+  "canceledReason": "Cancelado antes de começar",
+  "outcome": {
+    "title": "O que voltou",
+    "titleRunning": "O que voltou até agora",
+    "recovered": "Recuperado",
+    "not_recovered": "Não recuperado",
+    "no_backup": "Sem backup",
+    "unknown": "Desconhecido",
+    "nothing_to_recover": "Nada a recuperar",
+    "dataAsOf": "Dados de {{time}}. Alterações posteriores não estão incluídas.",
+    "timeUnknown": "Horário do backup não registrado",
+    "unchecked": "Recuperado significa que a restauração terminou sem erro. O conteúdo não foi verificado.",
+    "reason": {
+      "no_backup": "Nenhum backup bem-sucedido registrado",
+      "backup_too_old": "O backup mais recente passou do limite de idade",
+      "engine_keeps_no_data": "Este mecanismo não guarda dados",
+      "not_retried": "Fora da última nova tentativa",
+      "skipped_by_user": "Deixado de fora por você",
+      "volume_has_data": "O volume já tem arquivos que não foram verificados",
+      "low_disk": "Espaço livre em disco insuficiente",
+      "canceled": "Cancelado antes de começar",
+      "not_covered": "Volume compartilhado ou externo, a recuperação não o restaura",
+      "restore_failed": "A restauração falhou, os arquivos podem estar incompletos",
+      "interrupted": "Interrompido por uma reinicialização",
+      "in_progress": "Ainda em andamento",
+      "report_predates_restore": "Este relatório é anterior à última restauração do servidor"
+    }
+  }
 }

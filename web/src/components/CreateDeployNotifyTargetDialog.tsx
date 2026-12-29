@@ -19,6 +19,12 @@ import { useCreateDeployNotifyTarget } from '../queries/deployNotify'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
 import { CHANNEL_KIND_LABEL } from './notificationChannelKind'
 import { labelOf } from '@/lib/labelOf'
+import { NotifyOtherApps } from './deploy/NotifyOtherApps'
+import {
+  addNotifyTargetToApps,
+  type ApplyFailure,
+} from '../queries/deployNotify'
+import { NoChannelsLink } from './NoChannelsLink'
 
 const ChannelTestButton = lazy(() => import('./ChannelTestButton'))
 
@@ -32,6 +38,9 @@ export function CreateDeployNotifyTargetDialog({
   const [open, setOpen] = useState(false)
   const [channelId, setChannelId] = useState('')
   const [enabled, setEnabled] = useState(true)
+  const [others, setOthers] = useState<string[]>([])
+  const [applying, setApplying] = useState(false)
+  const [failed, setFailed] = useState<ApplyFailure[]>([])
   const channelsQuery = useNotificationChannelsOptional()
   const channels = channelsQuery.data ?? []
   const createTarget = useCreateDeployNotifyTarget(appName)
@@ -42,8 +51,25 @@ export function CreateDeployNotifyTargetDialog({
     if (!next) {
       setChannelId('')
       setEnabled(true)
+      setOthers([])
+      setFailed([])
       createTarget.reset()
     }
+  }
+
+  async function finish() {
+    setApplying(true)
+    const left = await addNotifyTargetToApps(others, {
+      channel_id: channelId,
+      enabled,
+    })
+    setApplying(false)
+    if (left.length > 0) {
+      setFailed(left)
+      return
+    }
+    handleOpenChange(false)
+    toast.add({ title: t('deployTarget.added'), type: 'success' })
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -55,8 +81,7 @@ export function CreateDeployNotifyTargetDialog({
       { channel_id: channelId, enabled },
       {
         onSuccess: () => {
-          handleOpenChange(false)
-          toast.add({ title: t('deployTarget.added'), type: 'success' })
+          void finish()
         },
       },
     )
@@ -75,7 +100,31 @@ export function CreateDeployNotifyTargetDialog({
       focusBody
     >
       <div className="grid gap-4">
-        {channels.length === 0 ? (
+        {failed.length > 0 ? (
+          <>
+            <div role="alert" className="grid gap-2 text-sm">
+              <p>{t('deployTarget.partial')}</p>
+              <ul className="space-y-1 text-muted-foreground">
+                {failed.map((f) => (
+                  <li key={f.app} className="break-words">
+                    <span className="font-medium">{f.app}</span>: {f.message}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <ModalFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  handleOpenChange(false)
+                }}
+              >
+                {t('deployTarget.close')}
+              </Button>
+            </ModalFooter>
+          </>
+        ) : channels.length === 0 ? (
           <>
             <CreateFlowHeader
               icon={
@@ -88,7 +137,7 @@ export function CreateDeployNotifyTargetDialog({
               description={t('deployTarget.addDescription')}
             />
             <p className="text-sm text-muted-foreground">
-              {t('deployTarget.noChannels')}
+              {t('deployTarget.noChannels')} <NoChannelsLink />
             </p>
             <ModalFooter>
               <Button
@@ -116,7 +165,7 @@ export function CreateDeployNotifyTargetDialog({
             error={createTarget.isError ? createTarget.error.message : null}
             submitLabel={t('deployTarget.add')}
             submitPendingLabel={t('deployTarget.adding')}
-            pending={createTarget.isPending}
+            pending={createTarget.isPending || applying}
             submitDisabled={!channelId}
           >
             <Field>
@@ -161,6 +210,12 @@ export function CreateDeployNotifyTargetDialog({
                 {t('deployTarget.enabled')}
               </FieldLabel>
             </Field>
+
+            <NotifyOtherApps
+              appName={appName}
+              selected={others}
+              onChange={setOthers}
+            />
           </CreateFlowShell>
         )}
       </div>

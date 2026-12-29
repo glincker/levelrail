@@ -19,6 +19,7 @@ func (rt *Router) registerAuditRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/audit-log", rt.requireAbility(AbilityRoot, rt.handleListAuditLog))
 	// Timeline of what tokens, MCP clients and AI agents did, each row tagged with the deploy approval it decided.
 	mux.HandleFunc("GET /api/v1/agent-activity", rt.requireAbility(AbilityRoot, rt.handleListAgentActivity))
+	mux.HandleFunc("GET /api/v1/agent-report", rt.requireAbility(AbilityRoot, rt.handleGetAgentReport))
 	// Walks the audit hash chain and reports edited, removed or truncated rows.
 	mux.HandleFunc("GET /api/v1/audit-log/verify", rt.requireAbility(AbilityRoot, rt.handleVerifyAuditLog))
 	// Signed chain head to copy off the box, and the check of an exported anchor list against the live chain.

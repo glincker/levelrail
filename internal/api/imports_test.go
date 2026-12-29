@@ -52,8 +52,18 @@ func TestHandleImportPlan(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &plan); err != nil {
 		t.Fatal(err)
 	}
-	if plan.Ref != "master" || plan.Services[0].Port != 3000 || len(plan.MissingRequiredEnv) != 1 || plan.MissingRequiredEnv[0] != "API_TOKEN" {
+	if plan.Ref != "dev" || plan.Services[0].Port != 3000 || len(plan.MissingRequiredEnv) != 1 || plan.MissingRequiredEnv[0] != "API_TOKEN" {
 		t.Errorf("plan = %+v", plan)
+	}
+}
+
+func TestResolveImportRefWithoutDefaultBranch(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rt.listBranches = func(context.Context, string) ([]string, string, error) { return []string{"dev", "master"}, "", nil }
+	plan := &importplan.DeploymentPlan{Source: importplan.SourceRepo, RepoURL: "https://github.com/acme/site"}
+	rt.resolveImportRef(context.Background(), plan)
+	if plan.Ref != "master" {
+		t.Errorf("ref = %q, want master", plan.Ref)
 	}
 }
 

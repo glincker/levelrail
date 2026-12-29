@@ -136,7 +136,7 @@ func (rt *Router) proxyAuthorizerFor(r *http.Request, site string) deploy.ProxyA
 		if perr != nil {
 			return "", fmt.Errorf("resolve caller: %w", perr)
 		}
-		policies, err := rt.policies.ListPoliciesForPrincipal(ctx, pt, pid)
+		policies, err := rt.principalPolicies(ctx, pt, pid)
 		if err != nil {
 			return "", fmt.Errorf("list policies: %w", err)
 		}

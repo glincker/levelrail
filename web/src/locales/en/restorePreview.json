@@ -22,6 +22,11 @@
     "label": "Back up the current data first",
     "hint": "If that backup fails, nothing is restored."
   },
+  "pauseApps": {
+    "label_one": "Pause the {{count}} app that uses this database while restoring",
+    "label_other": "Pause the {{count}} apps that use this database while restoring",
+    "hint": "{{apps}}. Apps already stopped stay stopped. Paused apps start again when the restore ends."
+  },
   "dialog": {
     "trigger": "Restore",
     "title": "Restore “{{target}}”?",

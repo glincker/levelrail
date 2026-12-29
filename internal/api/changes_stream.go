@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -48,10 +49,11 @@ func topicOnly(t changeTopic) bool {
 	return false
 }
 
-// appNamedTopic marks topics whose publishers always name the app, so per name access applies.
+// appNamedTopic marks topics whose publishers always name the app, so every caller may poll them slowly.
+// Domains and scheduled tasks also have unnamed store nudges, so they are not listed.
 func appNamedTopic(t changeTopic) bool {
 	switch t {
-	case changeApps, changeAlerts, changeDomains, changeLoadBalancers, changeScheduledTasks, changeCompose:
+	case changeApps, changeAlerts, changeLoadBalancers, changeCompose:
 		return true
 	}
 	return false
@@ -196,7 +198,11 @@ func (rt *Router) handleChangesStream(w http.ResponseWriter, r *http.Request) {
 		})
 		return send("event: ping\ndata: " + string(data) + "\n\n")
 	}
+	unresolved := false
 	emit := func(mask uint32, details []changeDetail) bool {
+		if unresolved {
+			return false
+		}
 		if mask == 0 {
 			return true
 		}
@@ -213,9 +219,13 @@ func (rt *Router) handleChangesStream(w http.ResponseWriter, r *http.Request) {
 		return send("data: " + string(data) + "\n\n")
 	}
 	refresh := func() changeFilter {
-		if fresh, err := rt.changeFilterFor(r.WithContext(authMemoBypass(r.Context()))); err == nil {
-			filter = fresh
+		fresh, err := rt.changeFilterFor(freshCaller(r))
+		if err != nil {
+			rt.logger.Warn("api: change stream: resolve caller failed, closing the stream", slog.String("error", err.Error()))
+			unresolved = true
+			return filter
 		}
+		filter = fresh
 		return filter
 	}
 	if !send(": connected\n\n") || !ping() {

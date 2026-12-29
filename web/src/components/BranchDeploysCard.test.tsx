@@ -5,17 +5,38 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import branchDeploysEn from '../locales/en/branchDeploys.json'
+import previewsEn from '../locales/en/previews.json'
 import { BranchDeploysCard } from './BranchDeploysCard'
 import type { BranchDeploys } from '../types/branchDeploy'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tanstack/react-router')>()
+  return {
+    ...actual,
+    Link: ({
+      children,
+      params,
+    }: {
+      children: React.ReactNode
+      params?: { name: string; deployId?: string }
+    }) => (
+      <a href={`/apps/${params?.name ?? ''}/${params?.deployId ?? ''}`}>
+        {children}
+      </a>
+    ),
+  }
+})
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['branchDeploys'],
+  ns: ['branchDeploys', 'previews'],
   defaultNS: 'branchDeploys',
-  resources: { en: { branchDeploys: branchDeploysEn } },
+  resources: {
+    en: { branchDeploys: branchDeploysEn, previews: previewsEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -97,6 +118,11 @@ describe('BranchDeploysCard', () => {
         current = { ...current, deploys: [] }
         return Promise.resolve(fakeJson({}, 204))
       }
+      if (url.endsWith('/web-br-staging/deploy-attempts')) {
+        return Promise.resolve(
+          Response.json([{ id: 'dep_1', status: 'failed' }]),
+        )
+      }
       if (url.endsWith('/branch-deploys')) {
         return Promise.resolve(fakeJson(current))
       }
@@ -118,6 +144,20 @@ describe('BranchDeploysCard', () => {
     expect(screen.getByText(/fix login/)).toBeTruthy()
     const open = screen.getByLabelText('Open the staging deploy')
     expect(open.getAttribute('href')).toBe('https://web-br-staging.example.com')
+  })
+
+  it('links a failed deploy to the log of the failed attempt', async () => {
+    const [deploy] = fixture().deploys
+    if (!deploy) throw new Error('fixture has no deploy')
+    current = fixture({
+      deploys: [{ ...deploy, status: 'failed', status_reason: 'build broke' }],
+    })
+    renderCard()
+    await waitFor(() => {
+      expect(
+        screen.getByText(previewsEn.row.logs).closest('a'),
+      ).toHaveAttribute('href', '/apps/web-br-staging/dep_1')
+    })
   })
 
   it('shows the empty state with guidance when nothing is deployed', async () => {

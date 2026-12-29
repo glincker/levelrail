@@ -26,6 +26,19 @@ Stopped until recovery:
 
 New containers get restart policy `unless-stopped` (setting `containers.restart_policy`), so apps return after a host reboot during an outage. Containers created earlier keep `no` until redeployed ([Feature status](/feature-status)).
 
+## A restart during a deploy
+
+On start the control plane settles every deploy that was running when it stopped. Nothing is left showing as running.
+
+| Where the deploy was | What happens | What you see |
+| --- | --- | --- |
+| It had already cut over to the new image | The rollout is resumed and finishes on its own | The deploy page says it was resumed. Nothing to do |
+| It had not cut over, or that cannot be told because it rebuilt the image already live | The deploy is marked failed and is not resumed. Some changes may already be applied, for example some services of a compose app | The deploy page says so and offers Retry, which builds the same commit again |
+| It was a held deploy being released | It goes back to held and is released again | A held deploy |
+| It was still queued | It stays queued and runs | A queued deploy |
+
+`levelrail-cli apps deploys show <app>` prints the same line, with the command that retries it. Both of the first two cases also record a `resume` step on the deploy and an event on the app.
+
 ## What a backup holds
 
 The encrypted off-box backup holds `levelrail.db` and `alerting.db` (alert rules and channels). It also holds the ingress certificate store and the ACME account key, so a rebuilt server serves HTTPS right away instead of re-issuing and hitting CA rate limits. Turn that off with `levelrail-cli control-plane-backups schedule set --exclude-certs` (on again with `--include-certs`); it applies to the next backup and never touches the running server. `schedule show` sizes the store, `restore` lists what it puts back, and the restore preflight shows per backup whether it holds them. It does not hold volume data or the age identity. Details are in [Control plane backup](/control-plane-backup). The master key and agent CA come from the escrow bundle ([Disaster recovery](/disaster-recovery)).

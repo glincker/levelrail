@@ -25,10 +25,7 @@ func runSettingsIngressHTTPS(prog string, args []string, stdout, stderr io.Write
 		fs.BoolVar(&staging, "staging", false, "use Let's Encrypt staging: untrusted certificate, but no real rate limits")
 		fs.DurationVar(&wait, "wait", 0, "wait up to this long for the certificate (for example 2m)")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings ingress https status [flags]\n  %s settings ingress https enable [--email EMAIL] [--staging] [--wait 2m] [flags]\n\nEnable points the dashboard at <dashed-ip>.sslip.io and issues a real\nLet's Encrypt certificate for it, with no DNS setup. The contact email\ndefaults to your admin account email. Once the https address is saved as the\ndashboard URL, plain HTTP sign-in stops working.\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings ingress https status [flags]\n  %s settings ingress https enable [--email EMAIL] [--staging] [--wait 2m] [flags]\n\nEnable points the dashboard at <dashed-ip>.sslip.io and issues a real\nLet's Encrypt certificate for it, with no DNS setup. The contact email\ndefaults to your admin account email. Once the https address is saved as the\ndashboard URL, plain HTTP sign-in stops working.\n\nFlags:\n", prog, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -49,7 +46,7 @@ func runSettingsIngressHTTPS(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("https %s: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, status, func() { printHTTPSStatusHuman(stdout, status) })
+	return writeResult(stdout, stderr, of, status, func() { printHTTPSStatusHuman(stdout, status) })
 }
 
 func waitForHTTPS(ctx context.Context, client *Client, status httpsStatusResource, wait time.Duration) (httpsStatusResource, error) {

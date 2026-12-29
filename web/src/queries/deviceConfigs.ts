@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export type DeviceConfigKind = 'opnsense' | 'mikrotik' | 'openwrt'
 
@@ -45,11 +46,17 @@ const keys = {
 export const deviceConfigPath = (id: string) =>
   `${BASE}/${encodeURIComponent(id)}`
 
-async function call(path: string, method = 'GET', body?: unknown) {
+async function call(
+  path: string,
+  method = 'GET',
+  body?: unknown,
+  signal?: AbortSignal,
+) {
   const res = await fetch(path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -63,8 +70,10 @@ async function call(path: string, method = 'GET', body?: unknown) {
 export function useDeviceConfigs() {
   return useQuery({
     queryKey: keys.all,
-    queryFn: async () =>
-      (await (await call(BASE)).json()) as DeviceConfigSource[],
+    queryFn: async ({ signal }) =>
+      (await (
+        await call(BASE, undefined, undefined, signal)
+      ).json()) as DeviceConfigSource[],
     retry: false,
   })
 }
@@ -72,9 +81,14 @@ export function useDeviceConfigs() {
 export function useDeviceConfigVersions(id: string) {
   return useQuery({
     queryKey: keys.versions(id),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await (
-        await call(`${deviceConfigPath(id)}/versions`)
+        await call(
+          `${deviceConfigPath(id)}/versions`,
+          undefined,
+          undefined,
+          signal,
+        )
       ).json()) as DeviceConfigVersion[],
   })
 }
@@ -84,10 +98,13 @@ export function useDeviceConfigDiff(id: string, version: string | null) {
     queryKey: ['device-configs', id, 'diff', version],
     enabled: version !== null,
     gcTime: 0,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await (
         await call(
           `${deviceConfigPath(id)}/versions/${encodeURIComponent(version ?? '')}/diff`,
+          undefined,
+          undefined,
+          signal,
         )
       ).json()) as DeviceConfigLine[],
   })

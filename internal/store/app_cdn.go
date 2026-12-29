@@ -12,7 +12,7 @@ import (
 // when the app inherits the global setting.
 func (db *DB) GetAppDNSProxied(ctx context.Context, app string) (proxied, set bool, err error) {
 	var v int
-	err = db.QueryRowContext(ctx, `SELECT dns_proxied FROM app_cdn_settings WHERE app_name = ?`, app).Scan(&v)
+	err = db.reader().QueryRowContext(ctx, `SELECT dns_proxied FROM app_cdn_settings WHERE app_name = ?`, app).Scan(&v)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, false, nil
 	}

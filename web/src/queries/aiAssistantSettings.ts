@@ -3,7 +3,7 @@
 // says whether a usable provider chain exists.
 
 import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const aiAssistantSettingsKeys = {
   all: ['ai-assistant-settings'] as const,
@@ -22,24 +22,19 @@ export interface AiAssistantConfig {
   token_usage_month?: number
 }
 
-export async function fetchAiAssistantSettings(): Promise<AiAssistantConfig> {
-  const res = await fetch('/api/v1/settings/ai-assistant')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch AI assistant settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as AiAssistantConfig
+export async function fetchAiAssistantSettings(
+  signal?: AbortSignal,
+): Promise<AiAssistantConfig> {
+  return apiRequest<AiAssistantConfig>('/api/v1/settings/ai-assistant', {
+    fallbackMessage: 'fetch AI assistant settings failed',
+    signal,
+  })
 }
 
 export function aiAssistantSettingsQueryOptions() {
   return queryOptions({
     queryKey: aiAssistantSettingsKeys.all,
-    queryFn: fetchAiAssistantSettings,
+    queryFn: ({ signal }) => fetchAiAssistantSettings(signal),
     staleTime: 60_000,
   })
 }

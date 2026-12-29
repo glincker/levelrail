@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { LogEntry } from '../types/logs'
 import type { CreateAlertRuleRequest } from '../types/alerts'
 import { alertRuleKeys, createAlertRule } from './alerts'
@@ -119,21 +120,18 @@ export function useCreateAlertRuleAcross() {
 
 export async function fetchAllLogs(
   p: AllLogSearchParams,
+  signal?: AbortSignal,
 ): Promise<AllLogSearchResponse> {
-  const res = await fetch(`/api/v1/logs/search?${searchParams(p).toString()}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `search logs failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AllLogSearchResponse
+  return apiRequest<AllLogSearchResponse>(
+    `/api/v1/logs/search?${searchParams(p).toString()}`,
+    { fallbackMessage: 'search logs failed', signal },
+  )
 }
 
 export function useAllLogSearch(p: AllLogSearchParams | null) {
   return useQuery({
     queryKey: ['logs', 'search-all', p],
-    queryFn: () => fetchAllLogs(p as AllLogSearchParams),
+    queryFn: ({ signal }) => fetchAllLogs(p as AllLogSearchParams, signal),
     enabled: p !== null,
     // A fleet-wide scan of a fixed window: tab focus must not rerun it or reshuffle results.
     refetchOnWindowFocus: false,

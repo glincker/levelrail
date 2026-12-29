@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { TrustedDevice } from './signIn'
+import { methodSignal } from '../lib/apiRequest'
 
 // Security center (internal/api/security_*.go).
 
@@ -147,6 +148,7 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const payload = body === undefined && method === 'POST' ? {} : body
   const res = await fetch(path, {
@@ -156,6 +158,7 @@ async function send<T>(
         ? undefined
         : { 'Content-Type': 'application/json' },
     body: payload === undefined ? undefined : JSON.stringify(payload),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -176,7 +179,13 @@ function withUser(path: string, userId: string): string {
 export function postureQueryOptions() {
   return queryOptions({
     queryKey: securityKeys.posture,
-    queryFn: () => send<SecurityPosture>('GET', '/api/v1/security/posture'),
+    queryFn: ({ signal }) =>
+      send<SecurityPosture>(
+        'GET',
+        '/api/v1/security/posture',
+        undefined,
+        signal,
+      ),
   })
 }
 
@@ -207,32 +216,46 @@ export interface HostHardening {
 export function hostHardeningQueryOptions() {
   return queryOptions({
     queryKey: securityKeys.host,
-    queryFn: () =>
-      send<HostHardening>('GET', '/api/v1/security/host-hardening'),
+    queryFn: ({ signal }) =>
+      send<HostHardening>(
+        'GET',
+        '/api/v1/security/host-hardening',
+        undefined,
+        signal,
+      ),
   })
 }
 
 export function securityPolicyQueryOptions() {
   return queryOptions({
     queryKey: securityKeys.policy,
-    queryFn: () => send<SecurityPolicy>('GET', '/api/v1/security/policy'),
+    queryFn: ({ signal }) =>
+      send<SecurityPolicy>('GET', '/api/v1/security/policy', undefined, signal),
   })
 }
 
 export function accountSecurityQueryOptions() {
   return queryOptions({
     queryKey: securityKeys.account,
-    queryFn: () => send<AccountSecurity>('GET', '/api/v1/security/account'),
+    queryFn: ({ signal }) =>
+      send<AccountSecurity>(
+        'GET',
+        '/api/v1/security/account',
+        undefined,
+        signal,
+      ),
   })
 }
 
 export function securitySessionsQueryOptions(userId: string) {
   return queryOptions({
     queryKey: securityKeys.sessions(userId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<SecuritySessions>(
         'GET',
         withUser('/api/v1/security/sessions', userId),
+        undefined,
+        signal,
       ),
   })
 }
@@ -260,7 +283,8 @@ export interface HstsStatus {
 export function hstsQuery() {
   return queryOptions({
     queryKey: ['security', 'hsts'],
-    queryFn: () => send<HstsStatus>('GET', '/api/v1/security/hsts'),
+    queryFn: ({ signal }) =>
+      send<HstsStatus>('GET', '/api/v1/security/hsts', undefined, signal),
     staleTime: 0,
     gcTime: 0,
   })
@@ -362,8 +386,13 @@ export interface AdvisoriesResource {
 export function advisoriesQueryOptions() {
   return queryOptions({
     queryKey: ['security', 'advisories'] as const,
-    queryFn: () =>
-      send<AdvisoriesResource>('GET', '/api/v1/security/advisories'),
+    queryFn: ({ signal }) =>
+      send<AdvisoriesResource>(
+        'GET',
+        '/api/v1/security/advisories',
+        undefined,
+        signal,
+      ),
   })
 }
 

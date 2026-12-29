@@ -1,20 +1,23 @@
 // Single typed index of every platform setting. The overview search, the
 // command palette and the card anchors all read from here so they cannot drift.
 import { DASHBOARD_URL_ANCHOR } from '../queries/dashboardUrl'
+import { registryPath } from './navRegistry'
 import type platformEn from '../locales/en/platformSettings.json'
 
 export type PlatformSettingId = keyof (typeof platformEn)['index']
 
 export type PlatformPageId = 'https' | 'ingress' | 'addresses' | 'dns-providers'
 
-export const PLATFORM_PAGE_PATH = {
-  https: '/settings/platform/https',
-  ingress: '/settings/platform/ingress',
-  addresses: '/settings/platform/addresses',
-  'dns-providers': '/settings/platform/dns-providers',
-} as const satisfies Record<PlatformPageId, string>
+export const PLATFORM_OVERVIEW_PATH = registryPath(
+  'settings-platform',
+) as '/settings/platform'
 
-export const PLATFORM_OVERVIEW_PATH = '/settings/platform'
+export const PLATFORM_PAGE_PATH = {
+  https: `${PLATFORM_OVERVIEW_PATH}/https`,
+  ingress: `${PLATFORM_OVERVIEW_PATH}/ingress`,
+  addresses: `${PLATFORM_OVERVIEW_PATH}/addresses`,
+  'dns-providers': `${PLATFORM_OVERVIEW_PATH}/dns-providers`,
+} as const satisfies Record<PlatformPageId, string>
 
 /** Tab order: overview first, then the four pages. */
 export const PLATFORM_TAB_PATHS = [

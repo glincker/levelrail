@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -16,6 +16,7 @@ import { toast } from '@/components/ui/toast'
 import { parseRecipients, recipientProblem } from '../lib/controlPlaneDr'
 import { useStorageDestinationsOptional } from '../queries/storage'
 import { ControlPlaneDrKeygen } from './ControlPlaneDrKeygen'
+import { CreateStorageDestinationDialog } from './CreateStorageDestinationDialog'
 import {
   useUpdateControlPlaneDr,
   type ControlPlaneDr,
@@ -57,7 +58,11 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
   const [copyTarget, setCopyTarget] = useState(status.copy?.target_id ?? '')
   const [includeCerts, setIncludeCerts] = useState(status.include_certs ?? true)
   const [enabled, setEnabled] = useState(status.enabled)
-  const [target, setTarget] = useState(status.target_id)
+  const [picked, setTarget] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  // The only destination is preselected, and saved only by Save.
+  const sole = destinations.length === 1 ? (destinations[0]?.id ?? '') : ''
+  const target = picked ?? (status.target_id || sole)
   const [escrowTarget, setEscrowTarget] = useState(status.escrow_target_id)
   const [recipients, setRecipients] = useState(status.recipients.join('\n'))
   const [schedule, setSchedule] = useState(status.schedule)
@@ -105,7 +110,7 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
     </Select>
   )
 
-  return (
+  const form = (
     <form
       className="space-y-4"
       onSubmit={(e) => {
@@ -157,9 +162,16 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
         {destinations.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('drForm.noDestination')}{' '}
-            <a className="underline" href="/settings/storage">
-              {t('drForm.openStorage')}
-            </a>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setAdding(true)
+              }}
+            >
+              {t('drForm.addStorage')}
+            </Button>
           </p>
         ) : (
           destSelect('cpdr-target', target, setTarget, true)
@@ -309,5 +321,20 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
         {update.isPending ? t('drForm.saving') : t('drForm.save')}
       </Button>
     </form>
+  )
+
+  return (
+    <>
+      {form}
+      {adding ? (
+        <Suspense fallback={null}>
+          <CreateStorageDestinationDialog
+            open
+            onOpenChange={setAdding}
+            onCreated={setTarget}
+          />
+        </Suspense>
+      ) : null}
+    </>
   )
 }

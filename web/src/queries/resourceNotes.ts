@@ -1,5 +1,7 @@
+import { invalidateOneApp } from './apps'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type NotesKindPath = 'apps' | 'databases'
 
@@ -24,8 +26,10 @@ export function useResourceNotes(path: NotesKindPath, name: string) {
   return useQuery({
     queryKey: resourceNotesKeys.one(path, name),
     retry: false,
-    queryFn: async (): Promise<ResourceNotes> => {
-      const res = await fetch(notesUrl(path, name))
+    queryFn: async ({ signal }): Promise<ResourceNotes> => {
+      const res = await fetch(notesUrl(path, name), {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         throw new ApiError(
           res.status,
@@ -67,7 +71,7 @@ export function useSetResourceNotes(path: NotesKindPath, name: string) {
     },
     onSuccess: (saved) => {
       queryClient.setQueryData(resourceNotesKeys.one(path, name), saved)
-      void queryClient.invalidateQueries({ queryKey: ['apps'] })
+      if (path === 'apps') void invalidateOneApp(queryClient, name)
     },
   })
 }

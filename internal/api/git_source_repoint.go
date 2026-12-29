@@ -316,7 +316,11 @@ func (rt *Router) planRepointRow(r *http.Request, gs store.GitSource, req repoin
 	if rt.appProtectedReason(ctx, gs.ServiceName) != "" {
 		return block(repointLocked)
 	}
-	if gs.BindMountsApproved && deploySpecHasBindMount(gs.Services) && !rt.callerHasAbility(r, AbilityRoot) {
+	mounts, err := rt.bindMountsOf(ctx, gitSourceApps(gs.ServiceName, gs.AdditionalServices)...)
+	if err != nil {
+		return p, err
+	}
+	if (len(mounts) > 0 || (gs.BindMountsApproved && deploySpecHasBindMount(gs.Services))) && !rt.callerHasAbility(r, AbilityRoot) {
 		return block(repointNeedsRoot)
 	}
 	if sameRepoURL(gs.RepoURL, req.To) && newBranch == oldBranch {

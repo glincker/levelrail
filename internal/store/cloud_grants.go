@@ -166,7 +166,7 @@ func (db *DB) DeleteCloudGrantsForPrincipal(ctx context.Context, principalType, 
 }
 
 func (db *DB) queryCloudGrants(ctx context.Context, where string, args ...any) ([]CloudGrant, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id, account_id, resource_kind, resource_ref, principal_type, principal_id, actions, granted_by, expires_at, created_at
+	rows, err := db.reader().QueryContext(ctx, `SELECT id, account_id, resource_kind, resource_ref, principal_type, principal_id, actions, granted_by, expires_at, created_at
 		FROM cloud_grants `+where+` ORDER BY created_at, id`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list cloud grants: %w", err)

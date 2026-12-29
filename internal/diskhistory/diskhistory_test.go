@@ -91,6 +91,59 @@ func TestForecastTable(t *testing.T) {
 	}
 }
 
+// jitter moves used bytes up and down by amp on alternate samples.
+func jitter(in []Sample, amp int64) []Sample {
+	for i := range in {
+		if i%2 == 0 {
+			in[i].FreeBytes -= amp
+		} else {
+			in[i].FreeBytes += amp
+		}
+	}
+	return in
+}
+
+func TestForecastRangeTable(t *testing.T) {
+	base := time.Date(2026, 11, 1, 12, 0, 0, 0, time.UTC)
+	cases := []struct {
+		name               string
+		samples            []Sample
+		wantNil, unbounded bool
+		minWidth, maxWidth float64
+	}{
+		{name: "steady growth is narrow", samples: series(10, base, 10*gib, gib, 100*gib), maxWidth: 0.1},
+		{name: "noisy growth is wide", samples: jitter(series(10, base, 10*gib, 3*gib, 100*gib), 3*gib), minWidth: 5, maxWidth: 30},
+		{name: "very noisy has no latest", samples: jitter(series(10, base, 10*gib, gib, 100*gib), 5*gib), unbounded: true},
+		{name: "flat has none", samples: series(10, base, 10*gib, 0, 100*gib), wantNil: true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := Forecast(c.samples)
+			if c.wantNil {
+				if got != nil {
+					t.Fatalf("want nil, got %+v", got)
+				}
+				return
+			}
+			if got == nil || got.SoonestDays > got.DaysUntilFull {
+				t.Fatalf("got %+v", got)
+			}
+			if c.unbounded {
+				if got.LatestDays != nil {
+					t.Fatalf("want no latest, got %v", *got.LatestDays)
+				}
+				return
+			}
+			if got.LatestDays == nil || *got.LatestDays < got.DaysUntilFull {
+				t.Fatalf("got %+v", got)
+			}
+			if w := *got.LatestDays - got.SoonestDays; w < c.minWidth || w > c.maxWidth {
+				t.Fatalf("width = %v, want %v to %v", w, c.minWidth, c.maxWidth)
+			}
+		})
+	}
+}
+
 func TestSamplerTickRecordsOncePerIntervalAndPrunes(t *testing.T) {
 	ctx := context.Background()
 	s := openStore(t)

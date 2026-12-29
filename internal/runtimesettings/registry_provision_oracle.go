@@ -2,7 +2,6 @@ package runtimesettings
 
 import (
 	"fmt"
-	"net"
 	"strconv"
 	"strings"
 )
@@ -22,7 +21,6 @@ const (
 	KeyProvisionOracleAvailDomains     = "provision.oracle.availability_domains"
 	KeyProvisionOracleImageOS          = "provision.oracle.image_os"
 	KeyProvisionOracleImageOSVersion   = "provision.oracle.image_os_version"
-	KeyProvisionOracleVCNCIDR          = "provision.oracle.vcn_cidr"
 	KeyProvisionOracleMaxBootVolumeGB  = "provision.oracle.max_boot_volume_gb"
 	KeyProvisionOracleCompartmentScope = "provision.oracle.allow_compartment_scope"
 	provisionOracleAllowanceCeil       = 1000
@@ -49,13 +47,6 @@ func flexPresetsCheck(v string) error {
 func nonEmptyLineFree(v string) error {
 	if strings.ContainsAny(v, "\r\n") || len(v) > 128 {
 		return fmt.Errorf("value must be one line of at most 128 characters")
-	}
-	return nil
-}
-
-func cidrCheck(v string) error {
-	if _, _, err := net.ParseCIDR(strings.TrimSpace(v)); err != nil {
-		return fmt.Errorf("value must be a CIDR block such as 10.0.0.0/16")
 	}
 	return nil
 }
@@ -134,11 +125,5 @@ func init() {
 		CheckValue:  nonEmptyLineFree,
 		Title:       "Oracle cloud servers: image version",
 		Description: "Operating system version of the image new Oracle servers boot from.",
-	})
-	Register(Definition{
-		Key: KeyProvisionOracleVCNCIDR, Category: cat, Kind: KindString, Default: "10.0.0.0/16", Env: "APP_PROVISION_ORACLE_VCN_CIDR", Apply: ApplyLive,
-		CheckValue:  cidrCheck,
-		Title:       "Oracle cloud servers: network CIDR",
-		Description: "CIDR block for a network Levelrail creates when none is reused.",
 	})
 }

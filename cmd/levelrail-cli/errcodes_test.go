@@ -64,7 +64,7 @@ func TestJSONErrorFixCommandOnUnauthorized(t *testing.T) {
 	pendingSignInFix = signInFixArgv("levelrail", "default", "http://127.0.0.1:8080")
 	t.Cleanup(func() { pendingSignInFix = nil })
 	got := newJSONError(&apiError{StatusCode: 401, Message: "not signed in"})
-	want := []string{"levelrail", "login", "--api-url", "http://127.0.0.1:8080", "--profile", "default"}
+	want := []string{"levelrail", "login", "http://127.0.0.1:8080", "--profile", "default"}
 	if fmt.Sprint(got.FixCommand) != fmt.Sprint(want) {
 		t.Errorf("fix_command = %v, want %v", got.FixCommand, want)
 	}
@@ -88,6 +88,7 @@ func TestJSONErrorWhyAndNext(t *testing.T) {
 		{"inline next", newValidationError("app is locked. next: lr apps unlock web"), "", []string{"lr apps unlock web"}},
 		{"transport", refused, "connection refused, nothing is listening at that address", []string{"lr doctor"}},
 		{"forbidden", &apiError{StatusCode: 403, Message: "lacks deploy"}, "the token is valid but lacks the ability this call needs", []string{"lr whoami"}},
+		{"wrong password or code", &apiError{StatusCode: 403, Code: "step_up_invalid", Message: "the password or code is not correct"}, "", nil},
 		{"plain", newValidationError("--name is required"), "", nil},
 	}
 	for _, tc := range tests {

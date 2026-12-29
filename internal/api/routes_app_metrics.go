@@ -39,6 +39,8 @@ func (rt *Router) registerAppMetricsRoutes(mux *http.ServeMux) {
 	// Scrape target of an app's own metrics endpoint: port and path on its container only, never a host.
 	mux.HandleFunc("GET /api/v1/apps/{name}/scrape-target", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScrapeTarget))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/scrape-target", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handlePutScrapeTarget))
+	// Probes the app's own container for a /metrics endpoint and saves the first that parses.
+	mux.HandleFunc("POST /api/v1/apps/{name}/scrape-target/detect", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDetectScrapeTarget))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/scrape-target", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteScrapeTarget))
 	// Scraped series of one app: names, or one metric's points grouped by label set.
 	mux.HandleFunc("GET /api/v1/apps/{name}/scraped-metrics", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleScrapedMetrics))

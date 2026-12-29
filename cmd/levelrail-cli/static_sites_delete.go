@@ -44,13 +44,9 @@ func runSiteDelete(prog, cmd string, withApp bool, args []string, stdout, stderr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete static site %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "static site %q deleted\n", name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func staticSitesDeleteUsage(prog string) string {

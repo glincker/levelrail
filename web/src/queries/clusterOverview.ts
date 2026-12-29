@@ -10,11 +10,16 @@ import type {
   K8sDeployment,
   K8sRolloutHistory,
 } from '../types/clusters'
+import { readSignal } from '../lib/apiRequest'
 
 const REFRESH_MS = Number(import.meta.env.VITE_K8S_WIDGET_REFRESH_MS) || 30000
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await fetch(url, { signal: readSignal(signal) })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -36,8 +41,12 @@ export function useAllClusterHealth(clusters: readonly Cluster[]) {
       queryKey: clusterKeys.health(c.name),
       retry: false,
       refetchInterval: REFRESH_MS,
-      queryFn: () =>
-        getJson<ClusterHealth>(`${base(c.name)}/health`, 'cluster health'),
+      queryFn: ({ signal }) =>
+        getJson<ClusterHealth>(
+          `${base(c.name)}/health`,
+          'cluster health',
+          signal,
+        ),
     })),
   })
 }
@@ -48,11 +57,12 @@ export function useAllClusterNodes(clusters: readonly Cluster[]) {
       queryKey: clusterKeys.nodes(c.name),
       retry: false,
       refetchInterval: REFRESH_MS,
-      queryFn: async () =>
+      queryFn: async ({ signal }) =>
         (
           await getJson<{ nodes: ClusterNode[] }>(
             `${base(c.name)}/nodes`,
             'list nodes',
+            signal,
           )
         ).nodes,
     })),
@@ -66,10 +76,11 @@ export function useAllClusterWorkloads(clusters: readonly Cluster[]) {
       queryKey: [...clusterKeys.all, 'workloads-first', c.name],
       retry: false,
       refetchInterval: REFRESH_MS,
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         getJson<ClusterWorkloadPage>(
           `${base(c.name)}/workloads`,
           'list workloads',
+          signal,
         ),
     })),
   })
@@ -81,11 +92,12 @@ export function useAllClusterDeployments(clusters: readonly Cluster[]) {
       queryKey: clusterKeys.deployments(c.name),
       retry: false,
       refetchInterval: REFRESH_MS,
-      queryFn: async () =>
+      queryFn: async ({ signal }) =>
         (
           await getJson<{ deployments: K8sDeployment[] }>(
             `${base(c.name)}/deployments`,
             'list deployments',
+            signal,
           )
         ).deployments,
     })),
@@ -103,10 +115,11 @@ export function useRolloutHistories(refs: readonly RolloutRef[]) {
       queryKey: clusterKeys.rollout(r.cluster, r.app),
       retry: false,
       refetchInterval: REFRESH_MS,
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         getJson<K8sRolloutHistory>(
           `${base(r.cluster)}/deployments/${encodeURIComponent(r.app)}/rollout/history`,
           'rollout history',
+          signal,
         ),
     })),
   })

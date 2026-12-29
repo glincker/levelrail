@@ -1,6 +1,7 @@
 // GET /api/v1/secrets/stale (internal/api/secrets_stale.go), root only. Names and ages, never values.
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface StaleSecret {
   scope: 'app' | 'project' | 'organization' | 'environment'
@@ -22,8 +23,10 @@ export function useStaleSecrets(enabled: boolean) {
     queryKey: ['secrets', 'stale'],
     enabled,
     retry: false,
-    queryFn: async (): Promise<StaleSecretsResponse> => {
-      const res = await fetch('/api/v1/secrets/stale')
+    queryFn: async ({ signal }): Promise<StaleSecretsResponse> => {
+      const res = await fetch('/api/v1/secrets/stale', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         throw new ApiError(
           res.status,

@@ -23,7 +23,7 @@ type DomainTrafficPolicy struct {
 func (db *DB) GetDomainTrafficPolicy(ctx context.Context, domain, kind string) (DomainTrafficPolicy, bool, error) {
 	p := DomainTrafficPolicy{Domain: domain, Kind: kind}
 	var spec string
-	err := db.QueryRowContext(ctx, `SELECT spec, updated_at FROM domain_traffic_policies WHERE domain = ? AND kind = ?`, domain, kind).Scan(&spec, &p.UpdatedAt)
+	err := db.reader().QueryRowContext(ctx, `SELECT spec, updated_at FROM domain_traffic_policies WHERE domain = ? AND kind = ?`, domain, kind).Scan(&spec, &p.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return p, false, nil
 	}

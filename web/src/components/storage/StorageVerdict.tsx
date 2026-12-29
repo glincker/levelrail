@@ -19,6 +19,8 @@ export interface StorageVerdictProps {
   safeReclaimableBytes: number
   /** Rendered only when a number: no history means no forecast. */
   forecastDays?: number | null
+  /** Latest fill date: omit for no range, null when the disk may never fill. */
+  forecastLatestDays?: number | null
   /** Primary action slot, e.g. the Review cleanup button. */
   action?: ReactNode
 }
@@ -30,11 +32,29 @@ export function StorageVerdict({
   health,
   safeReclaimableBytes,
   forecastDays,
+  forecastLatestDays,
   action,
 }: StorageVerdictProps) {
   const { t } = useTranslation('storage')
   const days =
     typeof forecastDays === 'number' ? Math.round(forecastDays) : null
+  let forecastText = ''
+  if (days !== null) {
+    const latest =
+      typeof forecastLatestDays === 'number'
+        ? Math.round(forecastLatestDays)
+        : forecastLatestDays
+    if (latest === null) {
+      forecastText = t('verdict.forecastAtLeast', { count: days })
+    } else if (latest !== undefined && latest !== days) {
+      forecastText = t('verdict.forecastRange', {
+        soonest: days,
+        count: latest,
+      })
+    } else {
+      forecastText = t('verdict.forecast', { count: days })
+    }
+  }
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-base text-foreground">
@@ -49,7 +69,7 @@ export function StorageVerdict({
         {safeReclaimableBytes > 0
           ? t('verdict.safe', { size: sizeLabel(safeReclaimableBytes) })
           : t('verdict.nothingSafe')}
-        {days !== null ? ` ${t('verdict.forecast', { count: days })}` : null}
+        {forecastText ? ` ${forecastText}` : null}
       </p>
       {action}
     </div>

@@ -65,6 +65,17 @@ func (c *Client) RestoreVolumeFile(ctx context.Context, app, volume, backupID, p
 	return out, err
 }
 
+// transferClient drops the default call timeout, which counts body time and
+// would cut a large upload or download; ctx and an explicit WithTimeout still apply.
+func (c *Client) transferClient() *http.Client {
+	if c.timeoutSet {
+		return c.hc
+	}
+	hc := *c.hc
+	hc.Timeout = 0
+	return &hc
+}
+
 func (c *Client) streamRequest(ctx context.Context, method, path string, body io.Reader) (*http.Response, error) {
 	req, err := c.newRequest(ctx, method, path, body)
 	if err != nil {
@@ -79,7 +90,7 @@ func (c *Client) streamRequest(ctx context.Context, method, path string, body io
 	if body != nil {
 		req.Header.Set("Content-Type", "application/octet-stream")
 	}
-	resp, err := c.hc.Do(req) //nolint:gosec // same target as above
+	resp, err := c.transferClient().Do(req) //nolint:gosec // same target as above
 	if err != nil {
 		return nil, fmt.Errorf("request %s %s: %w", method, c.baseURL+path, err)
 	}

@@ -11,6 +11,7 @@ import {
   formatFieldFilter,
   type FieldFilter,
 } from '../lib/logFilters'
+import { readSignal } from '../lib/apiRequest'
 
 export const logSearchKeys = {
   all: (appName: string) => [...appKeys.detail(appName), 'logs'] as const,
@@ -68,10 +69,12 @@ export interface LogSearchParams {
 export async function fetchLogEntries(
   appName: string,
   params: LogSearchParams,
+  signal?: AbortSignal,
 ): Promise<LogsResult> {
   const query = buildLogQuery(params)
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/logs?${query.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -110,7 +113,7 @@ export function logSearchQueryOptions(
       params.q ? (params.order ?? '') : '',
       params.collapse ?? false,
     ),
-    queryFn: () => fetchLogEntries(appName, params),
+    queryFn: ({ signal }) => fetchLogEntries(appName, params, signal),
   })
 }
 

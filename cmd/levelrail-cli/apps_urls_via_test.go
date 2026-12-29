@@ -45,3 +45,20 @@ func TestRun_AppsURLsTemporaryAddressOff(t *testing.T) {
 		}
 	}
 }
+
+func TestRun_AppsURLsMarksAutomaticBackup(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/apps/web/urls" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(`{"app":"web","running":true,"addresses":[
+{"kind":"domain","host":"a.example.com","url":"https://a.example.com","reachable_hint":"unknown","via":"custom_domain"},
+{"kind":"domain","host":"web.203-0-113-5.sslip.io","url":"https://web.203-0-113-5.sslip.io","reachable_hint":"unknown","via":"auto_dns"}]}`))
+	}))
+	defer srv.Close()
+	out, _ := runCLIExpectOK(t, []string{"apps", "urls", "web", "--api-url", srv.URL})
+	if !strings.Contains(out, "auto_dns (backup)") {
+		t.Fatalf("automatic address not marked as backup:\n%s", out)
+	}
+}

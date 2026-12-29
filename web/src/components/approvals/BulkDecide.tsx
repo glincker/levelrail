@@ -44,7 +44,7 @@ export function BulkDecide({
       try {
         let text = t('bulk.done')
         if (decision === 'approve') {
-          const { approval } = await approve.mutateAsync(row.id)
+          const { approval } = await approve.mutateAsync(row)
           if (approval.status === 'pending') text = t('bulk.recorded')
         } else {
           await reject.mutateAsync({ id: row.id })

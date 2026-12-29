@@ -504,7 +504,15 @@
       "hint": "Se encuentra en el resumen del grupo de usuarios de Cognito, por ejemplo us-east-1_AbC123. La región se lee de él.",
       "invalid": "El ID del grupo de usuarios debe tener el formato us-east-1_AbC123",
       "label": "ID del grupo de usuarios"
-    }
+    },
+    "next": {
+      "unconfigured": "Registra una aplicación en {{provider}} con la URL de retorno y añade su ID de cliente y secreto.",
+      "disabled": "Las credenciales están guardadas. Activa el inicio de sesión para usarlo.",
+      "connected": "Se puede iniciar sesión con {{provider}}."
+    },
+    "setUp": "Configurar",
+    "openConsole": "Abrir la consola de {{provider}}",
+    "loadError": "No se pudieron cargar los proveedores de acceso"
   },
   "backupCopies": {
     "choose": "Elige un destino",
@@ -996,7 +1004,10 @@
       "submitSet": "Definir contraseña",
       "titleChange": "Cambiar contraseña",
       "titleSet": "Definir una contraseña",
-      "tooShort": "La contraseña nueva debe tener al menos {{min}} caracteres"
+      "tooShort": "La contraseña nueva debe tener al menos {{min}} caracteres",
+      "temporary": "Contraseña temporal",
+      "temporaryHint": "La contraseña con la que iniciaste sesión, o la que mostró el restablecimiento en el servidor.",
+      "sameAsCurrent": "La contraseña nueva debe ser distinta de la actual"
     },
     "profile": {
       "cancel": "Cancelar",
@@ -1011,13 +1022,6 @@
       "saving": "Guardando...",
       "emailVerifiedTip": "Esta dirección de correo está confirmada.",
       "emailUnverifiedTip": "Esta dirección de correo aún no está confirmada."
-    },
-    "providers": {
-      "description": "Vincula un proveedor de identidad para iniciar sesión con él. Vincular requiere esta sesión activa.",
-      "link": "Vincular",
-      "linked": "Vinculado",
-      "none": "No hay proveedores de inicio de sesión habilitados en esta instancia.",
-      "title": "Proveedores de inicio de sesión vinculados"
     },
     "retry": "Reintentar",
     "sessions": {
@@ -1148,7 +1152,6 @@
       "manage": "Gestionar",
       "enable": "Activar",
       "password": "Contraseña",
-      "sso": "Inicio de sesión único",
       "changeEmail": "Cambiar correo",
       "next": "Siguiente paso",
       "nextReason": {
@@ -2172,7 +2175,7 @@
       "title": "Actualizar {{name}}",
       "description": "Cambia los datos de acceso. Las aplicaciones lo citan por nombre, así que renombrarlo rompe esas referencias.",
       "password": "Nueva contraseña o token",
-      "passwordHint": "Déjalo vacío para conservar el guardado.",
+      "passwordHint": "Déjalo vacío para conservar el guardado. Si cambias el host, el esquema o el puerto del registro, vuelve a introducirlo.",
       "cancel": "Cancelar",
       "save": "Guardar y probar",
       "saving": "Guardando...",
@@ -3400,6 +3403,8 @@
     "noItems": "No hay bases de datos ni volúmenes de apps que restaurar.",
     "plan": "Plan (simulación)",
     "reason": {
+      "backup_empty": "Todas las copias de este volumen están vacías",
+      "newest_backup_empty": "La copia más reciente está vacía. Restaura una anterior desde la aplicación.",
       "backup_too_old": "La copia más reciente es más antigua que el límite de antigüedad",
       "already_restored": "Ya restaurado",
       "not_retried": "No incluido en el reintento",

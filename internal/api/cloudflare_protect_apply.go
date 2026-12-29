@@ -23,7 +23,9 @@ const (
 	protectRevertTick = 15 * time.Second
 	// protectDefaultOriginPort is the dashboard port when the listen address does not name one.
 	protectDefaultOriginPort = "8080"
-	protectConfirmHeader     = "Cf-Access-Jwt-Assertion"
+	// protectWriteTimeout bounds apply, revert and save, which carry on after the client goes away.
+	protectWriteTimeout  = 2 * time.Minute
+	protectConfirmHeader = "Cf-Access-Jwt-Assertion"
 )
 
 // cloudflareAccessCertsBase overrides the Access key host; only tests set it.
@@ -93,13 +95,34 @@ func (rt *Router) protectOrigin(target string) string {
 	return "http://" + net.JoinHostPort(host, port)
 }
 
+// connectorTunnelID reads which tunnel the stored connector token belongs to; the token stays here.
+func (rt *Router) connectorTunnelID(ctx context.Context) (string, error) {
+	if reader, ok := rt.cloudflareTunnelSecrets.(tunnelTokenReader); ok {
+		token, err := reader.Resolve(ctx, store.CloudflareTunnelSecretsKey(), store.CloudflareTunnelTokenEnvKey)
+		if err == nil && tunnelTokenID(token) != "" {
+			return tunnelTokenID(token), nil
+		}
+	}
+	return "", errors.New("the tunnel this server runs could not be identified, reconnect it and try again")
+}
+
 func (rt *Router) protectApplier(ctx context.Context, c *cloudflarehub.Console, target string) *cloudflarehub.Applier {
 	a := &cloudflarehub.Applier{C: c, AccountID: rt.cloudflareAccountID(ctx), Origin: rt.protectOrigin(target)}
+	// The ingress redirects plain HTTP to HTTPS, which loops behind a tunnel, so apps are reached over TLS.
+	if target == cloudflarehub.ProtectTargetApp {
+		a.Origin = rt.tunnelServiceURLs().Apps
+		a.OriginTLS = func(ctx context.Context, hostname string) *cloudflarehub.OriginSettings {
+			// Verification stays on when the certificates cannot be read.
+			public, err := rt.hasPublicCert(ctx, hostname)
+			return &cloudflarehub.OriginSettings{ServerName: hostname, HostHeader: hostname, NoTLSVerify: err == nil && !public}
+		}
+	}
 	a.ResolveZone = func(ctx context.Context, zone string) (string, error) {
 		z, err := rt.cloudflareZoneSource(ctx, c).Get(ctx, zone)
 		return z.ID, err
 	}
 	if rt.cloudflareTunnelSecrets != nil && rt.cloudflareTunnel != nil {
+		a.ConnectorTunnelID = rt.connectorTunnelID
 		a.StartConnector = func(ctx context.Context, token string) error {
 			if err := rt.cloudflareTunnelSecrets.SetValue(ctx, store.CloudflareTunnelSecretsKey(), store.CloudflareTunnelTokenEnvKey, token); err != nil {
 				return errors.New("the connector token could not be stored")
@@ -114,6 +137,10 @@ func (rt *Router) protectApplier(ctx context.Context, c *cloudflarehub.Console, 
 		}
 	}
 	return a
+}
+
+func protectWriteContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), protectWriteTimeout)
 }
 
 type protectApplyRequest struct {
@@ -190,13 +217,24 @@ func (rt *Router) handleCloudflareProtectApply(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: create cloudflare protect rollout", err)
 		return
 	}
-	secret, applyErr := ap.Apply(r.Context(), in, &st)
+	// Tunnel routes are replaced whole, so no publish may write between our read and write.
+	unlock := lockTunnelWrites()
+	defer unlock()
+	// A dropped request must not leave a half applied rollout nobody records or undoes.
+	applyCtx, cancelApply := protectWriteContext(r.Context())
+	defer cancelApply()
+	secret, applyErr := ap.Apply(applyCtx, in, &st)
 	if applyErr != nil {
-		ap.Revert(r.Context(), &st)
+		revertCtx, cancelRevert := protectWriteContext(r.Context())
+		defer cancelRevert()
+		ap.Revert(revertCtx, &st)
 		row.State, row.ExpiresAt = cloudflarehub.RolloutFailed, nil
 		secret = ""
 	}
-	if err := saveRolloutState(r.Context(), rs, &row, st, time.Now()); err != nil {
+	unlock()
+	saveCtx, cancelSave := protectWriteContext(r.Context())
+	defer cancelSave()
+	if err := saveRolloutState(saveCtx, rs, &row, st, time.Now()); err != nil {
 		rt.internalError(w, "api: save cloudflare protect rollout", err)
 		return
 	}
@@ -392,7 +430,9 @@ func (rt *Router) handleCloudflareProtectRollback(w http.ResponseWriter, r *http
 	if !ok {
 		return
 	}
-	out, err := rt.rollbackRollout(r.Context(), rs, c, row)
+	ctx, cancel := protectWriteContext(r.Context())
+	defer cancel()
+	out, err := rt.rollbackRollout(ctx, rs, c, row)
 	if err != nil {
 		rt.internalError(w, "api: rollback cloudflare protect rollout", err)
 		return
@@ -409,7 +449,9 @@ func (rt *Router) rollbackRollout(ctx context.Context, rs protectRolloutStore, c
 	}
 	ap := rt.protectApplier(ctx, c, st.Target)
 	ap.AccountID = st.AccountID
+	unlock := lockTunnelWrites()
 	failed := ap.Revert(ctx, &st)
+	unlock()
 	if s := st.Step(cloudflarehub.StepClosePorts); s != nil && s.Status != cloudflarehub.StepStatusReverted {
 		// The listener was closed by the operator on the host, so only they can reopen it.
 		s.Status, s.Manual = cloudflarehub.StepStatusReverted, true
@@ -491,6 +533,8 @@ func (rt *Router) tickProtectExpiry(ctx context.Context, now time.Time) error {
 		if _, err := rt.rollbackRollout(ctx, rs, c, row); err != nil {
 			rt.logger.Warn("api: auto revert of a protect rollout failed", "rollout", row.ID)
 		}
+		// A revert deletes records and apps, so cached lists are stale even on a partial failure.
+		cloudflareHubLayer.reset()
 	}
 	return nil
 }

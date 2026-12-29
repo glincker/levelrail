@@ -20,5 +20,20 @@
     "passed": "Superado",
     "failed": "Fallido",
     "error": "No se pudo ejecutar"
+  },
+  "backup": {
+    "description": "Restaura la copia de seguridad más reciente de la base de datos sin red. No se ejecuta código de la aplicación.",
+    "start": "Restaurar la última copia",
+    "taken": "Copia de {{database}}, creada {{when}}.",
+    "restoring": "Restaurando",
+    "restored": "La copia se restauró.",
+    "notRestored": "La copia no se restauró.",
+    "rehearseNow": "Ensayar {{database}} ahora"
+  },
+  "boot": {
+    "description": "Restaura la copia de seguridad más reciente, la migra, inicia la versión sobre ella y comprueba su estado. Queda aislada de toda red y los secretos se sustituyen por valores aleatorios.",
+    "start": "Iniciar la versión sobre la última copia",
+    "taken": "Datos de una copia tomada {{when}}.",
+    "health": "Estado: {{detail}}"
   }
 }

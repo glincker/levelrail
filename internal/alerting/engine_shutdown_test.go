@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/footprint"
+	"github.com/glincker/levelrail/internal/testutil/leakcheck"
 )
 
 type failingRuleStore struct {
@@ -22,6 +23,7 @@ func (f *failingRuleStore) ListEnabledRules(context.Context) ([]Rule, error) {
 }
 
 func TestRunTickQuietOnShutdown(t *testing.T) {
+	leakcheck.Check(t)
 	var buf bytes.Buffer
 	store := &failingRuleStore{fakeRuleStore: newFakeRuleStore()}
 	e := newTestEngine(store.fakeRuleStore, nil, nil, nil, &spyNotifier{})

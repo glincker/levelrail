@@ -42,8 +42,10 @@ func TestDiskHistoryEndpoint(t *testing.T) {
 	var got struct {
 		Samples  []diskhistory.Sample `json:"samples"`
 		Forecast struct {
-			DaysUntilFull *float64 `json:"days_until_full"`
-			BasisDays     int      `json:"basis_days"`
+			DaysUntilFull    *float64 `json:"days_until_full"`
+			DaysUntilFullMin *float64 `json:"days_until_full_min"`
+			DaysUntilFullMax *float64 `json:"days_until_full_max"`
+			BasisDays        int      `json:"basis_days"`
 		} `json:"forecast"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
@@ -54,6 +56,10 @@ func TestDiskHistoryEndpoint(t *testing.T) {
 	}
 	if got.Forecast.DaysUntilFull == nil || got.Forecast.BasisDays != 10 {
 		t.Fatalf("forecast = %+v, want a value over 10 days", got.Forecast)
+	}
+	f := got.Forecast
+	if f.DaysUntilFullMin == nil || f.DaysUntilFullMax == nil || *f.DaysUntilFullMin > *f.DaysUntilFull+0.01 || *f.DaysUntilFullMax < *f.DaysUntilFull-0.01 {
+		t.Fatalf("range = %+v, want min <= estimate <= max", f)
 	}
 
 	if code := bearerGet(rt, "/api/v1/system/disk/history", "plain-dh-deploy").Code; code != http.StatusForbidden {

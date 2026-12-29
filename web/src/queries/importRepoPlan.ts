@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface RepoPlanWarning {
   code: string
@@ -40,23 +40,16 @@ export interface RepoPlanRequest {
 }
 
 export const repoPlanKeys = {
-  plan: (repoUrl: string, branch: string, dir: string) =>
-    ['import-repo-plan', repoUrl, branch, dir] as const,
+  plan: (repoUrl: string, branch: string, dir: string, authed: boolean) =>
+    ['import-repo-plan', repoUrl, branch, dir, authed] as const,
 }
 
 export async function fetchRepoPlan(req: RepoPlanRequest): Promise<RepoPlan> {
-  const res = await fetch('/api/v1/imports/repo/plan', {
+  return apiRequest<RepoPlan>('/api/v1/imports/repo/plan', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'plan import failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `plan import failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RepoPlan
 }
 
 export function repoPlanOptions(req: RepoPlanRequest, enabled: boolean) {
@@ -65,6 +58,7 @@ export function repoPlanOptions(req: RepoPlanRequest, enabled: boolean) {
       req.repo_url,
       req.branch ?? '',
       req.base_directory ?? '',
+      Boolean(req.token),
     ),
     queryFn: () => fetchRepoPlan(req),
     enabled,

@@ -83,7 +83,7 @@ func (rt *Router) logDrainAttentionItems(r *http.Request, abilities []string) []
 		rt.logger.Warn("api: attention feed: log drain visibility failed", slog.String("error", err.Error()))
 		return nil
 	}
-	services, err := rt.apps.ListDesiredServices(r.Context())
+	services, err := rt.serviceFeedHeads(r.Context())
 	if err != nil {
 		rt.logger.Warn("api: attention feed: list apps failed", slog.String("error", err.Error()))
 		return nil

@@ -48,13 +48,9 @@ func runUsersCreate(prog string, args []string, stdout, stderr io.Writer, lookup
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create user %q: %w", email, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "user %q (id %s) created\n", created.Email, created.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func usersCreateUsage(prog string) string {

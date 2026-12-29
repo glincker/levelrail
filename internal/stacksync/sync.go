@@ -219,6 +219,7 @@ func (s *Syncer) SyncOne(ctx context.Context, rec store.StackSyncRecord) store.S
 		if st.Pending && rec.Config.Apply && s.Apply != nil && commit != prev.AppliedSHA {
 			err = s.apply(ctx, rec, files, commit, &st)
 		}
+		st.Detail = iac.IgnoredFieldsNote(plan)
 	}
 	if err != nil {
 		st.Code = codeOf(err)
@@ -267,6 +268,8 @@ func (s *Syncer) ApplyHeld(ctx context.Context, rec store.StackSyncRecord, commi
 		PlanHash: plan.Hash, Pending: true, Counts: map[string]int{"create": plan.Summary.Create, "update": plan.Summary.Update, "delete": plan.Summary.Delete}}
 	if err = s.apply(ctx, rec, files, got, &st); err != nil {
 		st.Code, st.Detail = codeOf(err), detailOf(err)
+	} else {
+		st.Detail = iac.IgnoredFieldsNote(plan)
 	}
 	if serr := s.Store.SetStackSyncStatus(context.WithoutCancel(ctx), rec.StackID, st); serr != nil {
 		s.logger().Warn("stack sync: save status failed", slog.String("stack", rec.StackName), slog.String("error", serr.Error()))

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { nodeKeys } from './nodes'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface NodeWake {
   node_id: string
@@ -35,7 +36,8 @@ async function readWake(res: Response): Promise<NodeWake> {
 export function useNodeWake(nodeId: string) {
   return useQuery({
     queryKey: nodeWakeKeys.detail(nodeId),
-    queryFn: async () => readWake(await fetch(wakePath(nodeId))),
+    queryFn: async ({ signal }) =>
+      readWake(await fetch(wakePath(nodeId), { signal: readSignal(signal) })),
   })
 }
 

@@ -19,10 +19,7 @@ func runAppsOpenNetwork(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.DurationVar(&forFlag, "for", 0, "how long to stay open, for example 30m or 2h (default: the server setting)")
 	fs.BoolVar(&closeNow, "close", false, "close the opening now and restore the previous exposure")
 	fs.BoolVar(&preview, "preview", false, "show the current opening, or what opening would change")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps open-network <app> [flags]\n\nTemporarily publishes an app on this server's private network address. It is\nplain HTTP and anyone on that network can reach it. The previous exposure is\nrestored when the time is up or with --close.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps open-network <app> [flags]\n\nTemporarily publishes an app on this server's private network address. It is\nplain HTTP and anyone on that network can reach it. The previous exposure is\nrestored when the time is up or with --close.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -52,11 +49,7 @@ func runAppsOpenNetwork(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("open-network for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printAppLANOpen(stdout, prog, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printAppLANOpen(stdout, prog, res) })
 }
 
 func printAppLANWarnings(out io.Writer, r apiclient.AppLANOpen) {

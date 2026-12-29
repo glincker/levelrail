@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/models"
@@ -33,8 +32,7 @@ func (rt *Router) handleModelFitCheck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req modelFitRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, 1<<16) {
 		return
 	}
 	if req.WeightsBytes < 0 || req.ContextLength < 0 {

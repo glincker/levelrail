@@ -49,7 +49,7 @@ func runBuildsPlacement(prog string, args []string, stdout, stderr io.Writer, lo
 			return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds placement set: %w", err))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, cur, func() { printBuildPlacement(stdout, cur) })
+	return writeResult(stdout, stderr, c.of, cur, func() { printBuildPlacement(stdout, cur) })
 }
 
 func splitPlacementOrder(v string) []string {

@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbaudit"
 	"github.com/glincker/levelrail/internal/dbauthz"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -44,7 +44,7 @@ type auditNote struct {
 }
 
 // auditDatabaseNameRe mirrors the database name rule, so odd path values never reach a lookup.
-var auditDatabaseNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
+var auditDatabaseNameRe = lazyre.New(`^[a-z][a-z0-9-]{0,62}$`)
 
 // noteDenied marks the current explorer request as refused by the gate.
 func noteDenied(r *http.Request) {

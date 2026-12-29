@@ -81,7 +81,10 @@ func (p bulkPrincipal) allowedDatabase(ability, name string) bool {
 	return authorizeResource(p.abilities, p.policies, ability, resourcePrefixDatabase+name)
 }
 
-type dbBackupJob struct{ historyID, name, engine, target string }
+type dbBackupJob struct {
+	historyID, name, engine, target string
+	done                            func()
+}
 
 // handleBulkDatabases handles POST /api/v1/databases/bulk. Every database is
 // authorized and audited on its own, so one denial or failure never hides
@@ -185,6 +188,7 @@ func (rt *Router) runBulkBackups(jobs []dbBackupJob, limit int) {
 			go func() {
 				defer wg.Done()
 				defer func() { <-sem }()
+				defer j.done()
 				if err := rt.backupRunner.RunBackup(context.Background(), j.historyID, j.name, j.engine, databaseContainerName(j.name), j.target); err != nil {
 					rt.logger.Error("api: bulk backup run failed", slog.String("error", err.Error()), slog.String("id", j.historyID), slog.String("database", j.name))
 				}
@@ -341,7 +345,12 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 		if err != nil {
 			return fail("backup id", err)
 		}
-		enqueue(dbBackupJob{historyID: historyID, name: name, engine: db.Engine, target: db.BackupTargetID})
+		// Claimed here so the answer is honest, and held while the job waits its turn.
+		endRun, free := backup.TryClaimBackup(name)
+		if !free {
+			return skip("", msgBackupBusyDatabase)
+		}
+		enqueue(dbBackupJob{historyID: historyID, name: name, engine: db.Engine, target: db.BackupTargetID, done: endRun})
 		res.Message = "backup queued"
 		res.BackupID = historyID
 	}

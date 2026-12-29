@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pluginKeys } from './plugins'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface PluginUseRule {
   id: string
@@ -46,8 +47,16 @@ export type PluginStopAction = 'disable' | 'remove'
 
 const plugin = (name: string) => `/api/v1/plugins/${encodeURIComponent(name)}`
 
-async function request(method: string, path: string): Promise<Response> {
-  const res = await fetch(path, { method, cache: 'no-store' })
+async function request(
+  method: string,
+  path: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const res = await fetch(path, {
+    method,
+    cache: 'no-store',
+    signal: methodSignal(method, signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -61,9 +70,13 @@ export function usePluginUses(name: string, enabled = true) {
   return useQuery({
     enabled,
     queryKey: ['plugin-uses', name],
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await (
-        await request('GET', `/api/v1/plugin-uses/${encodeURIComponent(name)}`)
+        await request(
+          'GET',
+          `/api/v1/plugin-uses/${encodeURIComponent(name)}`,
+          signal,
+        )
       ).json()) as PluginUses,
     staleTime: 0,
     gcTime: 0,

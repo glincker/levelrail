@@ -1,27 +1,27 @@
 ---
 title: "Self-host Quickwit with Docker"
 sidebarTitle: "Quickwit"
-description: "A cloud-native search engine for logs and traces that keeps data on cheap object storage."
+description: "A search engine for logs and traces with a REST API and a small web page, with a data volume. Send data to port 7280 from this project. The API has no login, so restrict access before exposing it."
 "og:url": "https://docs.levelrail.com/self-host/quickwit"
 ---
 
-A cloud-native search engine for logs and traces that keeps data on cheap object storage.
+A search engine for logs and traces with a REST API and a small web page, with a data volume. Send data to port 7280 from this project. The API has no login, so restrict access before exposing it.
 
 This page describes the Levelrail template for Quickwit (Monitoring). It deploys the services below as one Docker Compose app on your own server. Project site: https://quickwit.io/docs.
 
-Recommended memory: about 1024 MiB.
+Recommended memory: about 2048 MiB.
 
 ## Services, ports and volumes
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `quickwit` | `quickwit/quickwit:0.8.2` | 7280 | `quickwit_data -&#62; /quickwit/qwdata` |
+| `quickwit` | `quickwit/quickwit:v0.9.3` | 7280 | `data -&#62; /quickwit/qwdata` |
 
 ## Environment variables
 
 | Service | Variable | Value |
 | --- | --- | --- |
-| `quickwit` | `QW_ENABLE_OPENTELEMETRY_OTLP_EXPORTER` | Preset in the template |
+| `quickwit` | `QW_DATA_DIR` | Preset in the template |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 
@@ -31,7 +31,7 @@ Level: **Standard**.
 
 What this template needs:
 
-- Stores data in named volumes (`quickwit`): quickwit_data.
+- Stores data in named volumes (`quickwit`): data.
 
 What Levelrail adds around it:
 

@@ -43,23 +43,18 @@ func (a *libSyncedAuth) CreateUser(ctx context.Context, u store.User) error {
 	return nil
 }
 
-func (a *libSyncedAuth) UpdateUserPasswordHash(ctx context.Context, id string, hash *string) error {
-	if err := a.AuthStore.UpdateUserPasswordHash(ctx, id, hash); err != nil {
+// ReplaceUserPassword writes both sides in one transaction: a library failure must not leave the old
+// password signing in after the caller was told it changed. A caller that already changed the library
+// gets the same write, since a sign-in in between can have mirrored the old password back; only the
+// audit event is not repeated.
+func (a *libSyncedAuth) ReplaceUserPassword(ctx context.Context, id string, checked *string, hash string) error {
+	engineID, err := a.sess.ReplacePassword(ctx, id, checked, hash)
+	if err != nil {
 		return err
 	}
-	if libSyncSkipped(ctx) {
-		return nil
+	if !libSyncSkipped(ctx) {
+		a.sess.EmitPasswordChanged(ctx, engineID)
 	}
-	next := ""
-	if hash != nil {
-		next = *hash
-	}
-	engineID, err := a.sess.SyncPassword(ctx, id, next)
-	if err != nil {
-		a.logger.Warn("api: sync password hash to auth library failed", slog.String("error", err.Error()), slog.String("user_id", id))
-		return nil
-	}
-	a.sess.EmitPasswordChanged(ctx, engineID)
 	return nil
 }
 

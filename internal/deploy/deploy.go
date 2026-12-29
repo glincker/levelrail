@@ -344,6 +344,7 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 		ctx = build.WithPlatform(ctx, r.Platform)
 	}
 	req.baseline = p.captureBaseline(ctx, req.ServiceName)
+	req.applySpecTarget()
 	switch req.Service.Build.Type {
 	case spec.BuildDockerfile:
 		return p.deployBuilt(ctx, req, progress, p.deployDockerfile)
@@ -370,6 +371,13 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 		return p.deployImage(ctx, req)
 	default:
 		return "", fmt.Errorf("deploy: service %q: unrecognized build.type %q", req.ServiceName, req.Service.Build.Type)
+	}
+}
+
+// applySpecTarget lets build.target in app.yaml win over the saved build setting.
+func (r *Request) applySpecTarget() {
+	if r.Service.Build.Target != "" {
+		r.Target = r.Service.Build.Target
 	}
 }
 

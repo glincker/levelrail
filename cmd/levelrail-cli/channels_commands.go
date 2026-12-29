@@ -27,10 +27,7 @@ func runChannelsCommands(prog string, args []string, stdout, stderr io.Writer, l
 	allow := fs.String("allow", "", "comma separated apps to allow in that conversation")
 	remove := fs.String("remove", "", "comma separated apps to remove from that conversation")
 	confirm := fs.String("confirm", "", "plan id printed by the same command without --confirm")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s channels commands <id>                                                    show what chat commands can see\n  %[1]s channels commands <id> --conversation C [--allow APPS] [--remove APPS]    plan a change\n  %[1]s channels commands <id> --conversation C [...] --confirm PLAN              apply it\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s channels commands <id>                                                    show what chat commands can see\n  %[1]s channels commands <id> --conversation C [--allow APPS] [--remove APPS]    plan a change\n  %[1]s channels commands <id> --conversation C [...] --confirm PLAN              apply it\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -91,7 +88,7 @@ func runChannelsCommands(prog string, args []string, stdout, stderr io.Writer, l
 	}
 
 	res := channelCommandsResult{Channel: id, Allowed: channelCommandApps(old, id)}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Allowed) == 0 {
 			_, _ = fmt.Fprintln(stdout, "chat commands can see no app through this channel")
 			return
@@ -104,11 +101,7 @@ func runChannelsCommands(prog string, args []string, stdout, stderr io.Writer, l
 		for _, c := range conversations {
 			_, _ = fmt.Fprintf(stdout, "conversation %s: %s\n", c, strings.Join(res.Allowed[c], ", "))
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func channelCommandApps(entries []string, channelID string) map[string][]string {

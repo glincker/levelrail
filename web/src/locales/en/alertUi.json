@@ -61,7 +61,10 @@
     "noChannels": "No channels connected yet. Connect one from Settings → Notification channels first.",
     "close": "Close",
     "choose": "Choose a connected channel",
-    "reuse": "Reuses a channel connection from Settings → Notification channels; the same connection can back other apps too."
+    "reuse": "Reuses a channel connection from Settings → Notification channels; the same connection can back other apps too.",
+    "alsoAdd": "Also add to",
+    "allApps": "All other apps ({{total}})",
+    "partial": "Added here, but not to these apps:"
   },
   "quickSetup": {
     "title": "Turn on platform-wide alerting",
@@ -165,6 +168,10 @@
     "slackSecret": "Slack signing secret",
     "discordKey": "Discord application public key",
     "keepSecret": "Leave blank to keep the current secret",
+    "authToken": "Bearer token (optional)",
+    "authTokenHint": "Sent as an Authorization header, never as part of the request URL.",
+    "authTokenKeep": "Leave blank to keep the current token",
+    "authTokenMasked": "Enter the destination URL again to change the token.",
     "slackSecretFrom": "From Basic Information -> Signing Secret",
     "discordKeyFrom": "From General Information -> Public Key",
     "slackInteractiveHint": "Adds real Approve/Deny buttons to the approval message this channel receives. Needs a matching Request URL configured on the Slack app side first; see docs/chat-deploy-approvals.md.",

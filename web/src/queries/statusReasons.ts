@@ -2,7 +2,7 @@
 // explanation and next step for every deploy status reason.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface StatusReason {
   code: string
@@ -15,22 +15,22 @@ export const statusReasonKeys = {
   all: ['status-reasons'] as const,
 }
 
-export async function fetchStatusReasons(): Promise<StatusReason[]> {
-  const res = await fetch('/api/v1/status-reasons')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch status reasons failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as StatusReason[] | null) ?? []
+export async function fetchStatusReasons(
+  signal?: AbortSignal,
+): Promise<StatusReason[]> {
+  return (
+    (await apiRequest<StatusReason[] | null>('/api/v1/status-reasons', {
+      fallbackMessage: 'fetch status reasons failed',
+      signal,
+    })) ?? []
+  )
 }
 
 // The catalog only changes with a release, so it is fetched once per session.
 export function statusReasonsQueryOptions() {
   return queryOptions({
     queryKey: statusReasonKeys.all,
-    queryFn: fetchStatusReasons,
+    queryFn: ({ signal }) => fetchStatusReasons(signal),
     staleTime: Infinity,
     retry: false,
   })

@@ -5,6 +5,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/testutil/leakcheck"
 )
 
 // fakeGracefulStopper blocks in GracefulStop until Stop, like grpc-go with a live stream.
@@ -30,6 +32,7 @@ func (f *fakeGracefulStopper) Stop() {
 }
 
 func TestStopAgentGRPCServer_DrainsWithoutForcing(t *testing.T) {
+	leakcheck.Check(t)
 	server := newFakeGracefulStopper(false)
 	logger := slog.New(slog.DiscardHandler)
 
@@ -51,6 +54,7 @@ func TestStopAgentGRPCServer_DrainsWithoutForcing(t *testing.T) {
 
 // TestStopAgentGRPCServer_ForcesStopAfterTimeout checks that a stuck GracefulStop is forced to Stop after the timeout.
 func TestStopAgentGRPCServer_ForcesStopAfterTimeout(t *testing.T) {
+	leakcheck.Check(t)
 	server := newFakeGracefulStopper(true)
 	logger := slog.New(slog.DiscardHandler)
 

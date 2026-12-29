@@ -107,7 +107,7 @@ func (rt *Router) handleCancelOneShotJob(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusNotFound, "one-shot job not found on this control plane")
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "one-shot job not found on this control plane"), appRef(entry.App)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "one-shot job not found on this control plane"), appRef(entry.App)) || !rt.authorizeAgentRefs(w, r, appRef(entry.App)) {
 		return
 	}
 	if !oneShotRuns.cancel(id) {

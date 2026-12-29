@@ -289,7 +289,7 @@ func (rt *Router) secretRequesterMayWrite(ctx context.Context, s store.SecretReq
 	abilities, _, ok, err := rt.principalAbilities(ctx, who, true)
 	if err == nil && ok {
 		var policies []store.Policy
-		if policies, err = rt.policies.ListPoliciesForPrincipal(ctx, kind, s.OwnerID); err == nil {
+		if policies, err = rt.principalPolicies(ctx, kind, s.OwnerID); err == nil {
 			c := &refCaller{principalType: kind, principalID: s.OwnerID, abilities: abilities, policies: policies}
 			ok, err = rt.refAllowed(ctx, c, AbilityWriteSensitive, appRef(s.App))
 		}

@@ -18,6 +18,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import type {
   AcmeFailure,
   DomainCheckStatus,
@@ -54,6 +55,8 @@ export interface Domain extends SourceFields {
   has_basic_auth: boolean
   // automatic marks a generated <app>.<dashed-ip>.sslip.io hostname.
   automatic?: boolean
+  // preview marks a pull request preview's hostname.
+  preview?: boolean
   // acme_failure is the CA's last error for this hostname, if any.
   acme_failure?: AcmeFailure
   // tls_owner says who terminates TLS; proxy_certificate is what a managing
@@ -93,8 +96,11 @@ export interface DomainIssue {
 
 export async function fetchDomains(
   source: SourceFilter = 'all',
+  signal?: AbortSignal,
 ): Promise<Domain[]> {
-  const res = await fetch(`/api/v1/domains${sourceParam(source)}`)
+  const res = await fetch(`/api/v1/domains${sourceParam(source)}`, {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -116,7 +122,7 @@ export function domainsQueryOptions(source: SourceFilter = 'all') {
   return queryOptions({
     queryKey:
       source === 'all' ? domainKeys.all : [...domainKeys.all, 'source', source],
-    queryFn: () => fetchDomains(source),
+    queryFn: ({ signal }) => fetchDomains(source, signal),
     staleTime: 60_000,
     // The cloudflare meta rides on the array identity, so keep each fetch's own.
     structuralSharing: false,
@@ -164,24 +170,19 @@ export interface IngressSettings {
   dns_proxied?: boolean
 }
 
-export async function fetchIngressSettings(): Promise<IngressSettings> {
-  const res = await fetch('/api/v1/settings/ingress')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch ingress settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as IngressSettings
+export async function fetchIngressSettings(
+  signal?: AbortSignal,
+): Promise<IngressSettings> {
+  return apiRequest<IngressSettings>('/api/v1/settings/ingress', {
+    fallbackMessage: 'fetch ingress settings failed',
+    signal,
+  })
 }
 
 export function ingressSettingsQueryOptions() {
   return queryOptions({
     queryKey: ingressSettingsKeys.all,
-    queryFn: fetchIngressSettings,
+    queryFn: ({ signal }) => fetchIngressSettings(signal),
     staleTime: 60_000,
   })
 }
@@ -198,21 +199,11 @@ export function useIngressSettings() {
 export async function updateIngressSettings(
   settings: IngressSettings,
 ): Promise<IngressSettings> {
-  const res = await fetch('/api/v1/settings/ingress', {
+  return apiRequest<IngressSettings>('/api/v1/settings/ingress', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(settings),
+    body: settings,
+    fallbackMessage: 'update ingress settings failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `update ingress settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as IngressSettings
 }
 
 // On success, writes the server's response straight into the cache
@@ -256,21 +247,19 @@ export type IngressDomainCheckResult =
       resolvers?: DomainResolver[]
     }
 
-export async function fetchIngressDomainCheck(): Promise<IngressDomainCheckResult> {
-  const res = await fetch('/api/v1/settings/ingress/check?refresh=true')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `check ingress domain failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as IngressDomainCheckResult
+export async function fetchIngressDomainCheck(
+  signal?: AbortSignal,
+): Promise<IngressDomainCheckResult> {
+  return apiRequest<IngressDomainCheckResult>(
+    '/api/v1/settings/ingress/check?refresh=true',
+    { fallbackMessage: 'check ingress domain failed', signal },
+  )
 }
 
 export function ingressDomainCheckQueryOptions() {
   return queryOptions({
     queryKey: ingressDomainCheckKeys.all,
-    queryFn: fetchIngressDomainCheck,
+    queryFn: ({ signal }) => fetchIngressDomainCheck(signal),
   })
 }
 

@@ -1572,5 +1572,40 @@
   "remoteLimits": {
     "title": "Some features run on the control plane server only",
     "body": "On this server these are not available yet: threat scanning and actions, login review, kernel fault log, storage pools and scrub, disk self-tests, disk growth, NVIDIA toolkit install and Docker Engine updates. App options stop signal, tty, logging, memory reservation and CPU shares are not applied here."
+  },
+  "bringBack": {
+    "open": "Bring back",
+    "title": "Bring apps back",
+    "description": "Moves what the last drain moved away back to this server, one verified move at a time.",
+    "checking": "Checking what can move...",
+    "moved": "Moved back",
+    "willMove": "Will move",
+    "willCopy": "Stops it and copies its data",
+    "moving": "Moving...",
+    "confirm": "Bring back {{count}}",
+    "close": "Close",
+    "finished": "Moved {{count}} back.",
+    "stopped": "Stopped at {{name}}: {{error}}. Not moved: {{left}}",
+    "skip": {
+      "deleted": "No longer exists",
+      "alreadyBack": "Already back",
+      "movedAgain": "Moved again since the drain",
+      "refused": "Cannot move back"
+    }
+  },
+  "baseline": {
+    "optionsChanged": "Options changed",
+    "title": "Configuration baseline",
+    "accept": "Accept as baseline",
+    "done": "Baseline accepted",
+    "acceptedBy": "Accepted {{when}} by {{who}}",
+    "never": "No baseline accepted yet, so changes on this server are not reported.",
+    "snapshot": "Latest snapshot: {{when}}",
+    "added": "Added",
+    "removed": "Removed",
+    "changed": "Changed",
+    "unreadable": "Cannot be read now.",
+    "keptPrevious": "Cannot be read now. The accepted copy is kept.",
+    "same": "Nothing differs from the baseline."
   }
 }

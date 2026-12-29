@@ -75,7 +75,12 @@ func doctorCheckFirewall(ctx context.Context, lookPath func(string) (string, err
 func doctorFirewallExitErrorUnknown(name, statusCmd string, err error) doctorCheckResource {
 	var exitErr *exec.ExitError
 	if errors.As(err, &exitErr) {
-		return doctorCheckResource{Code: "firewall", Name: name, Status: doctorStatusUnknown, Message: statusCmd + " exited non-zero, may need elevated privileges"}
+		msg := statusCmd + " exited non-zero, may need elevated privileges"
+		// Output keeps stderr on the exit error, which says why it failed.
+		if stderr := strings.TrimSpace(string(exitErr.Stderr)); stderr != "" {
+			msg += ": " + stderr
+		}
+		return doctorCheckResource{Code: "firewall", Name: name, Status: doctorStatusUnknown, Message: msg}
 	}
 	return doctorCheckResource{Code: "firewall", Name: name, Status: doctorStatusUnknown, Message: err.Error()}
 }

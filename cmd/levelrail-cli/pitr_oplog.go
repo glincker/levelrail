@@ -58,7 +58,7 @@ func runPITROplog(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s oplog capture for database %q: %w", verb, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printOplogCapture(stdout, name, res) })
+	return writeResult(stdout, stderr, of, res, func() { printOplogCapture(stdout, name, res) })
 }
 
 func printOplogCapture(w io.Writer, name string, res apiclient.OplogCaptureResource) {

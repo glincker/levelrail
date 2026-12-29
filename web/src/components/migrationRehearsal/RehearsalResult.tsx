@@ -3,6 +3,7 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { CodeBlock } from '@/components/ui/code-block'
 import type { Tone } from '@/components/kit/tone'
 import { formatDuration } from '@/lib/goDuration'
+import { formatRelativeTime } from '@/lib/relativeTime'
 import type {
   MigrationRehearsal,
   RehearsalStatus,
@@ -45,14 +46,26 @@ export function RehearsalResult({
       {run.details_hidden ? (
         <p className="text-sm text-muted-foreground">{t('hidden')}</p>
       ) : null}
-      {finished && run.copy_mode === 'anonymized' ? (
+      {run.backup_started_at ? (
+        <p className="text-xs text-muted-foreground">
+          {t('boot.taken', {
+            when: formatRelativeTime(run.backup_started_at),
+          })}
+        </p>
+      ) : null}
+      {run.health ? (
+        <p className="text-sm break-words">
+          {t('boot.health', { detail: run.health })}
+        </p>
+      ) : null}
+      {finished && run.copy_mode.endsWith('anonymized') ? (
         <p className="text-xs text-muted-foreground">{t('masked')}</p>
       ) : null}
       {run.output ? (
         <CodeBlock label={t('output')} code={run.output} maxHeight="md" />
       ) : null}
       {run.schema_diff ? <SchemaDiffResult result={run.schema_diff} /> : null}
-      {run.status === 'passed' ? (
+      {run.status === 'passed' && !run.backup_id ? (
         <p className="text-xs text-muted-foreground">{t('timeHint')}</p>
       ) : null}
     </div>

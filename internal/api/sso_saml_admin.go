@@ -6,11 +6,13 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/authengine"
+	"github.com/glincker/levelrail/internal/identity"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -20,7 +22,7 @@ const (
 	maxSAMLAttributeLen = 256
 )
 
-var samlDomainRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$`)
+var samlDomainRe = lazyre.New(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$`)
 
 type samlCertificateInfo struct {
 	Subject  string `json:"subject"`
@@ -352,10 +354,23 @@ func (rt *Router) handleUpdateSAMLConnection(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	wasUsable, domains := samlUsable(c), c.AllowedDomains
 	b, status, err := rt.applySAMLRequest(r.Context(), &c, req)
 	if err != nil {
 		writeError(w, status, err.Error())
 		return
+	}
+	if wasUsable {
+		// Held until saved, so the account check still holds when the change lands.
+		accountMutationMu.Lock()
+		defer accountMutationMu.Unlock()
+		next := noEmail
+		if c.Enabled {
+			next = allowedBy(c.AllowedDomains)
+		}
+		if rt.refuseNewLockout(w, r, samlLinkPrefix+c.ID, allowedBy(domains), next) {
+			return
+		}
 	}
 	rt.saveSAMLConnection(w, r, c, b, false)
 }
@@ -365,6 +380,11 @@ func (rt *Router) handleUpdateSAMLConnection(w http.ResponseWriter, r *http.Requ
 func (rt *Router) handleDeleteSAMLConnection(w http.ResponseWriter, r *http.Request) {
 	c, ok := rt.loadSAMLConnection(w, r)
 	if !ok {
+		return
+	}
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
+	if samlUsable(c) && rt.refuseNewLockout(w, r, samlLinkPrefix+c.ID, allowedBy(c.AllowedDomains), noEmail) {
 		return
 	}
 	if c.LibraryID != "" {
@@ -431,4 +451,100 @@ func (rt *Router) writeSAMLStoreError(w http.ResponseWriter, op string, err erro
 	default:
 		rt.internalError(w, "api: "+op+" saml connection failed", err)
 	}
+}
+
+const maxSAMLNameIDLen = 1024
+
+type samlIdentityBindRequest struct {
+	Email  string `json:"email"`
+	NameID string `json:"name_id"`
+}
+
+// Coded so the dashboard shows the sentence itself, not a name collision.
+const codeSSOBindRefused = "sso_bind_refused"
+
+// handleBindSAMLIdentity lets root pre-bind a NameID for an account that has no way to sign in,
+// such as one a directory created. Accounts that can sign in link it themselves.
+func (rt *Router) handleBindSAMLIdentity(w http.ResponseWriter, r *http.Request) {
+	if !rt.samlReady(w) {
+		return
+	}
+	var req samlIdentityBindRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<14)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, msgInvalidBody)
+		return
+	}
+	// The NameID is matched exactly as the IdP sends it, so it is not normalized.
+	if req.Email == "" || strings.TrimSpace(req.NameID) == "" || len(req.NameID) > maxSAMLNameIDLen {
+		writeError(w, http.StatusBadRequest, "email and name_id are required")
+		return
+	}
+	ctx := r.Context()
+	c, err := rt.sso.GetSSOConnection(ctx, r.PathValue("id"))
+	if errors.Is(err, store.ErrSSOConnectionNotFound) || (err == nil && c.LibraryID == "") {
+		writeError(w, http.StatusNotFound, "saml connection not found or not configured")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: bind saml identity: load connection failed", err)
+		return
+	}
+	user, err := rt.auth.GetUserByEmail(ctx, identity.NormalizeEmail(req.Email))
+	if errors.Is(err, store.ErrUserNotFound) {
+		writeError(w, http.StatusNotFound, "no account has this email")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: bind saml identity: load user failed", err)
+		return
+	}
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
+	// Read again under the lock: abilities or credentials may have changed meanwhile.
+	user, err = rt.auth.GetUserByID(ctx, user.ID)
+	if err != nil {
+		rt.internalError(w, "api: bind saml identity: load user failed", err)
+		return
+	}
+	switch {
+	case slices.Contains(user.Abilities, AbilityRoot):
+		writeCodedError(w, http.StatusConflict, codeSSOBindRefused, "root accounts cannot be connected to SAML")
+		return
+	case rt.accountDisabled(ctx, user.ID):
+		writeCodedError(w, http.StatusConflict, codeSSOBindRefused, "this account is disabled")
+		return
+	case !emailDomainAllowed(user.Email, c.AllowedDomains):
+		writeCodedError(w, http.StatusConflict, codeSSOBindRefused, "this account's email domain is not allowed on the connection")
+		return
+	}
+	own, err := rt.hasOwnSignIn(ctx, *user)
+	if err != nil {
+		rt.internalError(w, "api: bind saml identity: read sign-in methods failed", err)
+		return
+	}
+	if own {
+		writeCodedError(w, http.StatusConflict, codeSSOBindRefused, "this account can already sign in: its owner links single sign-on under Account settings, Linked accounts")
+		return
+	}
+	err = rt.linkSAML(ctx, *user, c.LibraryID, req.NameID)
+	if errors.Is(err, store.ErrOAuthIdentityAlreadyLinked) {
+		writeCodedError(w, http.StatusConflict, codeSSOBindRefused, "this NameID or account is already connected")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: bind saml identity failed", err)
+		return
+	}
+	rt.logger.Info("api: saml identity bound by an admin", slog.String("user_id", user.ID), slog.String("connection_id", c.ID))
+	rt.mailAccountChange(ctx, user.ID, accountEventProviderLinked)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// hasOwnSignIn reports any credential the account's owner holds, usable or not.
+func (rt *Router) hasOwnSignIn(ctx context.Context, user store.User) (bool, error) {
+	if user.PasswordHash != nil && *user.PasswordHash != "" {
+		return true, nil
+	}
+	m, err := rt.authEngine.SignInMethods(ctx, user.ID)
+	return m.Passkeys > 0 || m.Identities > 0, err
 }

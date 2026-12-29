@@ -8,7 +8,7 @@ Small clients for the Levelrail control plane API. Each SDK covers the same core
 | Python | `sdk/python` | standard library, Python 3.9 or newer |
 | TypeScript | `sdk/typescript` | none, built-in `fetch` (see its [README](typescript/README.md)) |
 
-The SDKs are not published yet. Install them from this repository.
+Install the SDKs from this repository.
 
 Runnable examples: [Go](go/levelrail/example_test.go) (`go test -run Example`), [Python](python/examples) and [TypeScript](typescript/examples). Each reads the token from `LEVELRAIL_TOKEN`.
 

@@ -4,6 +4,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { FitReport, FitRequest } from '../types/modelFit'
 import { modelKeys, requestJson } from './models'
+import { readSignal } from '../lib/apiRequest'
 
 const FIT_STALE_MS = 15_000
 
@@ -34,10 +35,10 @@ export function useFitCheck(req: FitRequest | null) {
 export function useModelFit(name: string) {
   return useQuery({
     queryKey: modelFitKeys.model(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<FitReport>(
         `/api/v1/models/${encodeURIComponent(name)}/fit`,
-        undefined,
+        { signal: readSignal(signal) },
         'check model fit',
       ),
     staleTime: FIT_STALE_MS,

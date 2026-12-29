@@ -47,18 +47,14 @@ func stackTemplates(prog string, args []string, stdout, stderr io.Writer) int {
 	for _, t := range list {
 		rows = append(rows, map[string]string{"name": t.Name, "description": t.Description, "image": t.Image})
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rows, func() {
+	return writeResult(stdout, stderr, of, rows, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TEMPLATE\tDESCRIPTION")
 		for _, t := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\n", t.Name, t.Description)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func stackInit(prog string, args []string, stdout, stderr io.Writer) int {

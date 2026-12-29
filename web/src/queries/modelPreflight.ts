@@ -9,6 +9,7 @@ import type {
   PreflightResult,
 } from '../types/modelPreflight'
 import { requestJson } from './models'
+import { readSignal } from '../lib/apiRequest'
 
 const PREFLIGHT_STALE_MS = 60_000
 
@@ -20,6 +21,8 @@ export const preflightKeys = {
     quant: string,
     node: string,
     tokenFingerprint: string,
+    file: string,
+    gpuCount: number,
   ) =>
     [
       ...preflightKeys.all,
@@ -28,6 +31,8 @@ export const preflightKeys = {
       quant,
       node,
       tokenFingerprint,
+      file,
+      gpuCount,
     ] as const,
 }
 
@@ -63,6 +68,8 @@ export function usePreflight(
       req?.quant ?? '',
       req?.node_id ?? '',
       tokenFingerprint,
+      req?.file ?? '',
+      req?.gpu_count ?? 0,
     ),
     queryFn: ({ signal }) => {
       if (!req) throw new Error('no repository to check')
@@ -77,10 +84,10 @@ export function usePreflight(
 export function useModelCache() {
   return useQuery({
     queryKey: cacheKeys.report(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<CacheReport>(
         '/api/v1/model-cache',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch model cache',
       ),
   })

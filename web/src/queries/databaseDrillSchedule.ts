@@ -5,6 +5,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DatabaseDrillSchedule {
   database: string
@@ -57,9 +58,11 @@ async function readJSON<T>(res: Response, what: string): Promise<T> {
 export function databaseDrillScheduleQueryOptions(name: string) {
   return queryOptions({
     queryKey: databaseDrillKeys.schedule(name),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<DatabaseDrillSchedule>(
-        await fetch(`${base(name)}/drill-schedule`),
+        await fetch(`${base(name)}/drill-schedule`, {
+          signal: readSignal(signal),
+        }),
         'fetch drill schedule',
       ),
   })
@@ -72,9 +75,9 @@ export function useDatabaseDrillSchedule(name: string) {
 export function useDatabaseDrillTrend(name: string) {
   return useQuery({
     queryKey: databaseDrillKeys.trend(name),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<DatabaseDrillTrend>(
-        await fetch(`${base(name)}/drills`),
+        await fetch(`${base(name)}/drills`, { signal: readSignal(signal) }),
         'fetch drill trend',
       ),
   })

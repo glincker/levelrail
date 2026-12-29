@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/hostpatch"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
@@ -30,7 +30,7 @@ const (
 	patchPendingKey        = "node_patch_remote_runs"
 )
 
-var remotePatchFingerprint = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var remotePatchFingerprint = lazyre.New(`^[0-9a-f]{64}$`)
 
 // pendingPatchRun is what a restarted control plane needs to finish and audit a remote run.
 type pendingPatchRun struct {

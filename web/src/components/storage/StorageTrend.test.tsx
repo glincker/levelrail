@@ -92,6 +92,26 @@ describe('StorageTrend', () => {
     expect(screen.getByRole('button', { name: '90d' })).toBeTruthy()
   })
 
+  it.each([
+    [20.2, 45.4, 'Full in 20 to 45 days at the current rate'],
+    [20.2, null, 'Full in 20 days or later at the current rate'],
+  ])('words the fill date as a range', (min, max, text) => {
+    hist.state = {
+      data: {
+        samples: Array.from({ length: 8 }, (_, i) => day(i + 1, 900 - i * 20)),
+        forecast: {
+          days_until_full: 30,
+          days_until_full_min: min,
+          days_until_full_max: max,
+          basis_days: 8,
+        },
+        retention_days: 90,
+      },
+    }
+    view()
+    expect(screen.getByText(text)).toBeTruthy()
+  })
+
   it('shows a calm panel when history is not stored', () => {
     hist.state = { error: new ApiError(501, 'no store') }
     view()

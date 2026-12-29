@@ -65,10 +65,7 @@ func runDomainsRoute53DNSGet(prog string, args []string, stdout, stderr io.Write
 func runDomainsRoute53DNSSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains route53-dns set", domainsRoute53DNSJSONUsage, stderr)
 	descFlags := registerDescriptorFlagsWhen(fs, fielddesc.DNSProvider, map[string]string{"provider": "route53"})
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains route53-dns set --aws-access-key-id ID --aws-secret-access-key KEY [flags]\n\nConfigures and enables Route53 DNS-01 for wildcard domains.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains route53-dns set --aws-access-key-id ID --aws-secret-access-key KEY [flags]\n\nConfigures and enables Route53 DNS-01 for wildcard domains.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -104,10 +101,7 @@ func runDomainsRoute53DNSClear(prog string, args []string, stdout, stderr io.Wri
 // Shared tail for get and clear, which register no flags beyond the common set.
 func runRoute53DNSSimple(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), verb, usage string, action func(*Client) (route53DNSResource, error)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains route53-dns "+verb, domainsRoute53DNSJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, usage)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, usage)
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -125,11 +119,7 @@ func runRoute53DNSAction(prog string, stdout, stderr io.Writer, lookupEnv func(s
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s route53 dns settings: %w", verb, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printRoute53DNSSettings(stdout, settings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printRoute53DNSSettings(stdout, settings) })
 }
 
 func printRoute53DNSSettings(out io.Writer, s route53DNSResource) {

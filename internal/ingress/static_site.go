@@ -42,6 +42,8 @@ type staticSiteModule struct {
 	root *os.Root
 	// maxAge is the immutable lifetime in seconds, read once at provision.
 	maxAge int
+	// precompressed is the sidecar preference, read once at provision.
+	precompressed []string
 }
 
 const (
@@ -136,6 +138,7 @@ func (m *staticSiteModule) Provision(caddy.Context) error {
 	}
 	m.root = root
 	m.maxAge = envInt(EnvStaticAssetMaxAge, defaultStaticAssetMaxAge)
+	m.precompressed = staticPrecompressedOrder()
 	return nil
 }
 
@@ -196,10 +199,14 @@ func (m *staticSiteModule) ServeHTTP(w http.ResponseWriter, r *http.Request, _ c
 		if !userCache {
 			h.Set("Cache-Control", defaultCacheControl(d.File, m.maxAge))
 		}
-		if h.Get("Etag") == "" {
+		userEtag := h.Get("Etag") != ""
+		if !userEtag {
 			h.Set("Etag", fmt.Sprintf(`"%x-%x"`, fi.ModTime().UnixNano(), fi.Size()))
 		}
 		if m.serveResized(w, r, f, fi, d.File) {
+			return nil
+		}
+		if m.servePrecompressed(w, r, d.File, userEtag) {
 			return nil
 		}
 		http.ServeContent(w, r, fi.Name(), fi.ModTime(), f)

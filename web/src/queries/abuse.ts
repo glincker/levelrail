@@ -9,7 +9,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { AbuseDryRun, AbusePolicy, AppAbuse } from '../types/abuse'
 import { appKeys } from './apps'
 import { pollMs } from '@/lib/pollTier'
@@ -26,49 +26,42 @@ function path(app: string): string {
   return `/api/v1/apps/${encodeURIComponent(app)}/abuse`
 }
 
-async function failure(res: Response, what: string): Promise<ApiError> {
-  return new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${res.status}`),
-  )
-}
-
-export async function fetchAbuse(app: string): Promise<AppAbuse> {
-  const res = await fetch(path(app))
-  if (!res.ok) throw await failure(res, 'fetch abuse defense')
-  return (await res.json()) as AppAbuse
+export async function fetchAbuse(
+  app: string,
+  signal?: AbortSignal,
+): Promise<AppAbuse> {
+  return apiRequest<AppAbuse>(path(app), {
+    fallbackMessage: 'fetch abuse defense failed',
+    signal,
+  })
 }
 
 export async function saveAbuse(
   app: string,
   policy: AbusePolicy,
 ): Promise<AppAbuse> {
-  const res = await fetch(path(app), {
+  return apiRequest<AppAbuse>(path(app), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(policy),
+    body: policy,
+    fallbackMessage: 'save abuse defense failed',
   })
-  if (!res.ok) throw await failure(res, 'save abuse defense')
-  return (await res.json()) as AppAbuse
 }
 
 export async function fetchAbuseDryRun(
   app: string,
   policy: AbusePolicy,
 ): Promise<AbuseDryRun> {
-  const res = await fetch(`${path(app)}/dry-run`, {
+  return apiRequest<AbuseDryRun>(`${path(app)}/dry-run`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ policy }),
+    body: { policy },
+    fallbackMessage: 'abuse defense preview failed',
   })
-  if (!res.ok) throw await failure(res, 'abuse defense preview')
-  return (await res.json()) as AbuseDryRun
 }
 
 export function useAppAbuse(app: string) {
   return useQuery({
     queryKey: abuseKeys.policy(app),
-    queryFn: () => fetchAbuse(app),
+    queryFn: ({ signal }) => fetchAbuse(app, signal),
     refetchInterval: REFETCH_MS,
   })
 }

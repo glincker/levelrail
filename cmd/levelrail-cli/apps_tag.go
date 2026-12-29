@@ -29,13 +29,9 @@ func runAppsTag(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("tag app %q with %q: %w", appName, tagName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, attached, func() {
+	return writeResult(stdout, stderr, of, attached, func() {
 		_, _ = fmt.Fprintf(stdout, "app %q tagged %q\n", appName, attached.Name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsTagUsage(prog string) string {
@@ -85,13 +81,9 @@ func runAppsUntag(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("untag app %q of %q: %w", appName, tagName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"detached": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"detached": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "app %q untagged (tag %q)\n", appName, tagName)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsUntagUsage(prog string) string {

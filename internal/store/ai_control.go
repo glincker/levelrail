@@ -103,3 +103,17 @@ func (db *DB) LabelUnlabeledTokensByName(ctx context.Context, name, agentName st
 	}
 	return nil
 }
+
+// ExpireApprovedAgentCodes ends MCP authorization codes and agent sign-ins that were
+// approved but not yet exchanged for a token.
+func (db *DB) ExpireApprovedAgentCodes(ctx context.Context, now time.Time) error {
+	if _, err := db.ExecContext(ctx, `UPDATE mcp_oauth_requests SET code_expires_at = ?
+		WHERE approved = 1 AND code_used_at IS NULL AND code_expires_at > ?`, now.Unix(), now.Unix()); err != nil {
+		return fmt.Errorf("store: expire mcp oauth codes: %w", err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE agent_sign_in_requests SET status = ? WHERE status = ?`,
+		AgentSignInExpired, AgentSignInApproved); err != nil {
+		return fmt.Errorf("store: expire agent sign-ins: %w", err)
+	}
+	return nil
+}

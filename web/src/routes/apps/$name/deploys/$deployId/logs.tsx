@@ -53,6 +53,7 @@ import { buildTimelineRows } from '../../../../../components/deployDetail/timeli
 import { RunDiagnosis } from '../../../../../components/deployDetail/RunDiagnosis'
 import { FailureStreak } from '../../../../../components/deployDetail/FailureStreak'
 import { NotifyWhenDone } from '../../../../../components/deployDetail/NotifyWhenDone'
+import { DeployResumedNotice } from '../../../../../components/deployDetail/DeployResumedNotice'
 import { LazyRepairPanel } from '../../../../../components/deployDetail/LazyRepairPanel'
 import { useDeployDetailT } from '../../../../../components/deployDetail/useDeployDetailT'
 import { StageRail } from '../../../../../components/deployDetail/rail/StageRail'
@@ -383,6 +384,11 @@ function DeployLogsPage() {
           </RunDiagnosis>
         </section>
       ) : null}
+      <DeployResumedNotice
+        appName={name}
+        attempt={attempt}
+        canRetry={isLatestAttempt}
+      />
       {statusCard}
       <CacheWarningNote appName={name} attempt={attempt} />
       {isLatestAttempt &&

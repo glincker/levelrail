@@ -1,6 +1,17 @@
 package api
 
-import "github.com/glincker/levelrail/internal/diagnose"
+import (
+	"time"
+
+	"github.com/glincker/levelrail/internal/diagnose"
+)
+
+// diagnosisFactResource is one piece of a cause's evidence; At is omitted when unknown.
+type diagnosisFactResource struct {
+	Source  string     `json:"source"`
+	Excerpt string     `json:"excerpt"`
+	At      *time.Time `json:"at,omitempty"`
+}
 
 type diagnosisChangeResource struct {
 	Field      string `json:"field"`
@@ -19,12 +30,13 @@ type diagnosisFixResource struct {
 }
 
 type diagnosisCauseResource struct {
-	Code        string                    `json:"code"`
-	Title       string                    `json:"title"`
-	Explanation string                    `json:"explanation"`
-	Confidence  string                    `json:"confidence"`
-	Evidence    []diagnosisSignalResource `json:"evidence"`
-	Fixes       []diagnosisFixResource    `json:"fixes"`
+	Code        string                  `json:"code"`
+	Title       string                  `json:"title"`
+	Explanation string                  `json:"explanation"`
+	Confidence  string                  `json:"confidence"`
+	Evidence    []diagnosisFactResource `json:"evidence"`
+	Fixes       []diagnosisFixResource  `json:"fixes"`
+	Missing     []string                `json:"missing,omitempty"`
 }
 
 func toCauseResources(causes []diagnose.Cause) []diagnosisCauseResource {
@@ -32,11 +44,16 @@ func toCauseResources(causes []diagnose.Cause) []diagnosisCauseResource {
 	for _, c := range causes {
 		res := diagnosisCauseResource{
 			Code: c.Code, Title: c.Title, Explanation: c.Explanation, Confidence: c.Confidence,
-			Evidence: make([]diagnosisSignalResource, 0, len(c.Evidence)),
+			Missing:  c.Missing,
+			Evidence: make([]diagnosisFactResource, 0, len(c.Evidence)),
 			Fixes:    make([]diagnosisFixResource, 0, len(c.Fixes)),
 		}
 		for _, e := range c.Evidence {
-			res.Evidence = append(res.Evidence, diagnosisSignalResource{Source: e.Source, Excerpt: e.Excerpt})
+			fact := diagnosisFactResource{Source: e.Source, Excerpt: e.Excerpt}
+			if at := e.At.UTC(); !e.At.IsZero() {
+				fact.At = &at
+			}
+			res.Evidence = append(res.Evidence, fact)
 		}
 		for _, f := range c.Fixes {
 			fr := diagnosisFixResource{N: f.N, Label: f.Label, Kind: f.Kind, Hint: f.Hint, Redeploy: f.Redeploy, Changes: make([]diagnosisChangeResource, 0, len(f.Changes))}

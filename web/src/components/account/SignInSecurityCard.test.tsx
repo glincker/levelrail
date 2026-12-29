@@ -58,7 +58,6 @@ vi.mock('../ChangePasswordCard', () => ({
   PasswordRow: () => <div data-testid="password" />,
 }))
 vi.mock('./EmailChangeCard', () => ({ EmailRow: () => null }))
-vi.mock('./AccountConnectionsCards', () => ({ LinkedProvidersRow: () => null }))
 vi.mock('./UnlinkProviderButton', () => ({
   ACCOUNT_PASSKEYS_ANCHOR: 'passkeys',
   ACCOUNT_PASSWORD_ANCHOR: 'account-password',

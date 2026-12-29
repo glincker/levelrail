@@ -100,10 +100,7 @@ func runPagesBrokenLinks(prog string, args []string, stdout, stderr io.Writer, l
 	permanent := fset.Bool("permanent", false, "use status 301, which browsers keep, instead of 302")
 	dryRun := fset.Bool("dry-run", false, "show the plan and change nothing")
 	yes := fset.Bool("yes", false, "add the redirects without asking")
-	fset.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s pages broken-links <site> [--window 7d] [--dir ./dist] [--fix] [flags]\n\nLists the most requested broken addresses of a static site and suggests a page\nfor the clear matches. With --fix it adds those redirects in one save.\n\nFlags:\n", prog)
-		fset.PrintDefaults()
-	}
+	setUsage(fset, stderr, fmt.Sprintf("Usage:\n  %s pages broken-links <site> [--window 7d] [--dir ./dist] [--fix] [flags]\n\nLists the most requested broken addresses of a static site and suggests a page\nfor the clear matches. With --fix it adds those redirects in one save.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fset, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -113,8 +110,7 @@ func runPagesBrokenLinks(prog string, args []string, stdout, stderr io.Writer, l
 		return exitUsage
 	}
 	if *window != "24h" && *window != "7d" && *window != "30d" {
-		_, _ = fmt.Fprintf(stderr, "%s: --window must be 24h, 7d or 30d\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--window must be 24h, 7d or 30d")
 	}
 	fail := func(err error) int { return reportError(stdout, stderr, jsonOut, brokenLinkError{err}) }
 	var local []brokenLinkCandidate
@@ -155,7 +151,7 @@ func runPagesBrokenLinks(prog string, args []string, stdout, stderr io.Writer, l
 		code = exitCheckFailed
 	}
 	emit := func(code int) int {
-		if c := writeScheduledTaskResult(stdout, stderr, of, res, func() { printBrokenLinks(stdout, res) }); c != exitOK {
+		if c := writeResult(stdout, stderr, of, res, func() { printBrokenLinks(stdout, res) }); c != exitOK {
 			return c
 		}
 		return code

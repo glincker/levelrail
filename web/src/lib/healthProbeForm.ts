@@ -26,6 +26,40 @@ function positiveNumberIssue(value: string, integer: boolean): boolean {
   return !Number.isFinite(n) || n <= 0 || (integer && !Number.isInteger(n))
 }
 
+const HEADER_NAME = /^[A-Za-z0-9!#$%&'*+.^_`|~-]+$/
+
+// Mirrors kit/probe's refused list; the server enforces it and the size limits.
+const REFUSED_HEADERS = new Set([
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'set-cookie',
+  'x-api-key',
+  'x-auth-token',
+  'host',
+  'connection',
+  'content-length',
+  'transfer-encoding',
+  'upgrade',
+  'te',
+  'trailer',
+])
+
+// The message is a probeForm.headerError key, translated by the field.
+function headerProblem(
+  name: string,
+  value: string,
+  seen: Set<string>,
+): 'name' | 'refused' | 'duplicate' | 'value' | null {
+  if (!HEADER_NAME.test(name)) return 'name'
+  const lower = name.toLowerCase()
+  if (REFUSED_HEADERS.has(lower)) return 'refused'
+  if (seen.has(lower)) return 'duplicate'
+  seen.add(lower)
+  // eslint-disable-next-line no-control-regex
+  return /[\x00-\x08\x0a-\x1f\x7f]/.test(value) ? 'value' : null
+}
+
 export const probeSchema = z
   .object({
     enabled: z.boolean(),
@@ -34,6 +68,7 @@ export const probeSchema = z
     path: z.string().trim(),
     https: z.boolean(),
     host: z.string().trim(),
+    headers: z.array(z.object({ name: z.string().trim(), value: z.string() })),
     tlsSkipVerify: z.boolean(),
     followRedirects: z.boolean(),
     expectedStatus: z.string().trim(),
@@ -58,6 +93,18 @@ export const probeSchema = z
       if (data.host && /[\s/]/.test(data.host)) {
         issue('host', 'Host must be a bare hostname or host:port')
       }
+      const seen = new Set<string>()
+      data.headers.forEach(({ name, value }, i) => {
+        if (!name && !value) return
+        const message = headerProblem(name, value, seen)
+        if (message) {
+          ctx.addIssue({
+            code: 'custom',
+            message,
+            path: ['headers', i, 'name'],
+          })
+        }
+      })
       if (data.tlsSkipVerify && !data.https) {
         issue('tlsSkipVerify', 'Skipping TLS verification needs HTTPS')
       }
@@ -107,6 +154,10 @@ export function toProbeFieldValues(
     path: probe?.path ?? '',
     https: probe?.scheme === 'https',
     host: probe?.host ?? '',
+    headers: Object.entries(probe?.headers ?? {}).map(([name, value]) => ({
+      name,
+      value,
+    })),
     tlsSkipVerify: probe?.tls_skip_verify ?? false,
     followRedirects: probe?.follow_redirects ?? true,
     expectedStatus: probe?.expected_status ?? '',
@@ -141,6 +192,11 @@ export function toProbe(
     same?.exec?.length && command === execToCommand(same.exec).trim()
       ? same.exec
       : null
+  const headers = Object.fromEntries(
+    values.headers
+      .filter((h) => h.name.trim())
+      .map((h) => [h.name.trim(), h.value]),
+  )
   const probe: StoredProbe = values.useTcp
     ? { path: '', tcp: true }
     : values.useExec
@@ -153,6 +209,7 @@ export function toProbe(
             ? { tls_skip_verify: true }
             : {}),
           ...(values.host ? { host: values.host.trim() } : {}),
+          ...(Object.keys(headers).length > 0 ? { headers } : {}),
           ...(values.expectedStatus
             ? { expected_status: values.expectedStatus.trim() }
             : {}),

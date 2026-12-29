@@ -7,6 +7,7 @@ const (
 	KeyContainerChangesTimeout    = "containers.changes_timeout_seconds"
 	KeyContainerChangesMaxRaw     = "containers.changes_max_raw_changes"
 	KeyContainerChangesCodeRoots  = "containers.changes_code_roots"
+	KeyContainerLockdownMinAge    = "containers.lockdown_min_age_minutes"
 )
 
 func init() {
@@ -31,6 +32,11 @@ func init() {
 		Title:       "Container changes: examined changes",
 		Description: "Most changed paths examined per container, from 100 to 200000. A larger diff is reported as truncated and incomplete.",
 	}, 100, 200000)
+	registerLimit(Definition{
+		Key: KeyContainerLockdownMinAge, Category: CategorySecurity, Default: "60", Env: "APP_CONTAINER_LOCKDOWN_MIN_AGE_MINUTES", Apply: ApplyLive,
+		Title:       "Lock-down suggestion: minimum age",
+		Description: "How long a container must have run before writable paths are suggested from its changes, in minutes, from 1 to 43200.",
+	}, 1, 43200)
 	Register(Definition{
 		Key: KeyContainerChangesCodeRoots, Category: CategorySecurity, Kind: KindStringList, Env: "APP_CONTAINER_CHANGES_CODE_ROOTS", Apply: ApplyLive,
 		Default: "/app,/code,/opt,/srv,/usr/src/app,/usr/share/nginx/html,/var/www", CheckItem: absRootCheck,

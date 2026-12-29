@@ -39,11 +39,7 @@ func runImportRepoPlan(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan repository import: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, plan, func() { printRepoPlan(stdout, plan) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, plan, func() { printRepoPlan(stdout, plan) })
 }
 
 func printRepoPlan(out io.Writer, p apiclient.RepoPlan) {

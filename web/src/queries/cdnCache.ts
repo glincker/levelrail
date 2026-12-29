@@ -6,6 +6,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
+import { invalidateOneApp } from './apps'
 import { withNextjsPreset, withVary } from '../lib/cachePresets'
 import { base, jsonInit, request } from './domainPolicies'
 import type { CacheSpec, DomainPolicies } from './domainPolicyTypes'
@@ -168,8 +170,15 @@ export const cdnKeys = {
 
 const REFETCH_MS = pollMs('active')
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url, { cache: 'no-store' })
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await fetch(url, {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -184,18 +193,11 @@ async function postJson<T>(
   body: unknown,
   what: string,
 ): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: `${what} failed`,
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 const appBase = (app: string) => `/api/v1/apps/${encodeURIComponent(app)}/cache`
@@ -203,7 +205,8 @@ const appBase = (app: string) => `/api/v1/apps/${encodeURIComponent(app)}/cache`
 export function systemCacheQueryOptions() {
   return queryOptions({
     queryKey: cdnKeys.system,
-    queryFn: () => getJson<SystemCache>('/api/v1/system/cache', 'fetch cache'),
+    queryFn: ({ signal }) =>
+      getJson<SystemCache>('/api/v1/system/cache', 'fetch cache', signal),
     refetchInterval: REFETCH_MS,
     retry: false,
   })
@@ -216,10 +219,11 @@ export function useSystemCache() {
 export function useCdnOverview(window: CdnWindow) {
   return useQuery({
     queryKey: cdnKeys.overview(window),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<CdnOverview>(
         `/api/v1/cdn/overview?window=${window}`,
         'fetch CDN overview',
+        signal,
       ),
     refetchInterval: REFETCH_MS,
     retry: false,
@@ -229,7 +233,8 @@ export function useCdnOverview(window: CdnWindow) {
 export function useAppCache(app: string) {
   return useQuery({
     queryKey: cdnKeys.app(app),
-    queryFn: () => getJson<AppCache>(appBase(app), 'fetch app cache'),
+    queryFn: ({ signal }) =>
+      getJson<AppCache>(appBase(app), 'fetch app cache', signal),
     refetchInterval: REFETCH_MS,
     retry: false,
   })
@@ -238,11 +243,12 @@ export function useAppCache(app: string) {
 export function useCachePurges(app: string) {
   return useQuery({
     queryKey: cdnKeys.purges(app),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await getJson<{ purges: PurgeRecord[] }>(
           `${appBase(app)}/purges`,
           'fetch purge history',
+          signal,
         )
       ).purges,
     retry: false,
@@ -269,7 +275,7 @@ export function useApplyCachePreset(app: string) {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: cdnKeys.all })
-      void queryClient.invalidateQueries({ queryKey: ['apps'] })
+      void invalidateOneApp(queryClient, app)
     },
   })
 }
@@ -308,7 +314,7 @@ export function useFixCacheVary(app: string) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: cdnKeys.all })
-      void queryClient.invalidateQueries({ queryKey: ['apps'] })
+      void invalidateOneApp(queryClient, app)
     },
   })
 }

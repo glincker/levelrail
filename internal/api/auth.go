@@ -196,18 +196,19 @@ func (s *sessionStore) revoke(token string) {
 
 // revokeAllExcept ends every session of userID other than keepToken, never
 // touching another user's.
-func (s *sessionStore) revokeAllExcept(userID, keepToken string) {
-	_ = s.lib.RevokeAllExcept(context.Background(), userID, keepToken)
+func (s *sessionStore) revokeAllExcept(userID, keepToken string) error {
+	return s.lib.RevokeAllExcept(context.Background(), userID, keepToken)
 }
 
-// revokeAll ends every session of userID, library and pinned alike.
-func (s *sessionStore) revokeAll(userID string) {
+// revokeAll ends every session of userID, library and pinned alike. A failure
+// on one side does not stop the other.
+func (s *sessionStore) revokeAll(userID string) error {
 	if s.onRevokeAll != nil && userID != "" {
 		s.onRevokeAll(userID)
 	}
-	_ = s.lib.RevokeAll(context.Background(), userID)
+	err := s.lib.RevokeAll(context.Background(), userID)
 	if s.db != nil {
-		_ = s.db.DeletePinnedSessionsFor(context.Background(), userID)
+		err = errors.Join(err, s.db.DeletePinnedSessionsFor(context.Background(), userID))
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -216,6 +217,7 @@ func (s *sessionStore) revokeAll(userID string) {
 			delete(s.sessions, key)
 		}
 	}
+	return err
 }
 
 func randomToken() (string, error) {
@@ -253,6 +255,8 @@ type loginResponse struct {
 	DisplayName string `json:"display_name,omitempty"`
 	MFARequired bool   `json:"mfa_required,omitempty"`
 	MFAToken    string `json:"mfa_token,omitempty"`
+	// MFAEnabledAt is set only after a correct password, so the prompt can say since when.
+	MFAEnabledAt *time.Time `json:"mfa_enabled_at,omitempty"`
 	// ApprovalRequired means the password was right but this browser is new
 	// and another session must approve it (login_approval.go).
 	ApprovalRequired  bool       `json:"approval_required,omitempty"`
@@ -263,6 +267,13 @@ type loginResponse struct {
 	// PasskeyOffer lets the client enrol a passkey without asking: only while
 	// a passkey sign-in would still pass the new-device gate.
 	PasskeyOffer bool `json:"passkey_offer,omitempty"`
+	// PasswordChangeRequired means the session can only set a new password.
+	PasswordChangeRequired bool `json:"password_change_required,omitempty"`
+}
+
+// signedInResponse is the body of a completed sign-in.
+func signedInResponse(u store.User) loginResponse {
+	return loginResponse{Email: u.Email, DisplayName: u.DisplayName, PasswordChangeRequired: u.PasswordChangeDue}
 }
 
 // handleLogin verifies an email/password against the users table and,
@@ -357,7 +368,7 @@ func (rt *Router) requireAbilityForResource(required string, resourceFn func(*ht
 		}
 		var hidden bool
 		decision := func(ctx context.Context, principalType, principalID string, abilities []string) (bool, error) {
-			policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
+			policies, err := rt.principalPolicies(ctx, principalType, principalID)
 			if err != nil {
 				return false, err
 			}
@@ -377,6 +388,21 @@ func (rt *Router) requireAbilityForResource(required string, resourceFn func(*ht
 		}
 		rt.requireAbilityDecided(required, decision, hideFromRestricted)(w, r)
 	}
+}
+
+// abilityReasons says why a route needs more than its verb suggests.
+var abilityReasons = map[string]string{
+	"POST /api/v1/private-networks/addresses/check": addressCheckNeedsRoot,
+}
+
+const addressCheckNeedsRoot = "the connection check runs probes inside the calling app's container, so it needs the same right as exec; listing without the check needs only read"
+
+func lacksAbility(r *http.Request, subject, required string) string {
+	msg := subject + " the required ability (needs " + required + ")"
+	if why := abilityReasons[r.Pattern]; why != "" {
+		msg += ": " + why
+	}
+	return msg
 }
 
 // requireAbilityDecided is requireAbility/requireAbilityForResource's
@@ -421,7 +447,11 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 				if rt.aiControlRejectsPinned(w, r, pinned.userID, required) {
 					return
 				}
-				r = rt.withPinnedAgent(r, pinned.userID)
+				r, perr := rt.withPinnedAgent(r, pinned.userID)
+				if perr != nil {
+					rt.internalError(w, "api: pinned session agent lookup failed", perr)
+					return
+				}
 				var stackOK bool
 				if r, stackOK = rt.gateStackToken(w, r, pinned.userID); !stackOK {
 					return
@@ -436,7 +466,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 					return
 				}
 				if !allowed {
-					writeError(w, http.StatusForbidden, "this session link lacks the required ability (needs "+required+")")
+					writeError(w, http.StatusForbidden, lacksAbility(r, "this session link lacks", required))
 					return
 				}
 				setServerVersionHeader(w)
@@ -462,7 +492,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 			gated := func(w http.ResponseWriter, r *http.Request) {
 				user, err := rt.auth.GetUserByID(r.Context(), userID)
 				if errors.Is(err, store.ErrUserNotFound) {
-					writeError(w, http.StatusForbidden, "your account lacks the required ability (needs "+required+")")
+					writeError(w, http.StatusForbidden, lacksAbility(r, "your account lacks", required))
 					return
 				}
 				if err != nil {
@@ -475,7 +505,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 					return
 				}
 				if !allowed {
-					writeError(w, http.StatusForbidden, "your account lacks the required ability (needs "+required+")")
+					writeError(w, http.StatusForbidden, lacksAbility(r, "your account lacks", required))
 					return
 				}
 				setServerVersionHeader(w)
@@ -555,7 +585,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 		}
 		// An attached allow policy must not lift an agent above its capped abilities.
 		if rec.AgentID != "" && !hasAbility(abilities, required) {
-			writeError(w, http.StatusForbidden, "token lacks the required ability (needs "+required+")")
+			writeError(w, http.StatusForbidden, lacksAbility(r, "token lacks", required))
 			return
 		}
 		allowed, err := decide(r.Context(), store.PrincipalTypeToken, rec.ID, abilities)
@@ -564,7 +594,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 			return
 		}
 		if !allowed {
-			writeError(w, http.StatusForbidden, "token lacks the required ability (needs "+required+")")
+			writeError(w, http.StatusForbidden, lacksAbility(r, "token lacks", required))
 			return
 		}
 
@@ -576,6 +606,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 
 		r = r.WithContext(withTokenIdentity(withAgentName(r.Context(), rec.AgentName), rec))
 		setServerVersionHeader(w)
+		rt.setTokenExpiryHeader(r.Context(), w, rec)
 		markTimingCaller(r, rec.Abilities)
 		rt.callAudited(w, r, required, "token", rec.ID, rec.Name, next)
 	}
@@ -700,6 +731,9 @@ func (rt *Router) recordCallAudit(rec *statusRecorder, r *http.Request, required
 // session user lacking ability, all resolve to false: this gates
 // something tighter than the route itself, so it must never fail open.
 func (rt *Router) callerHasAbility(r *http.Request, ability string) bool {
+	if v, ok := attentionViewerFrom(r.Context()); ok {
+		return hasAbility(v.abilities, ability)
+	}
 	if ability == AbilityReadSensitive {
 		if rec, restricted := rt.restrictedAgent(r); restricted && !rt.agentMayDisclose(r, rec) {
 			return false
@@ -735,6 +769,9 @@ func (rt *Router) callerHasAbility(r *http.Request, ability string) bool {
 // callerPrincipal resolves the requesting principal's type, ID and abilities
 // for IAM policy filtering inside a list handler.
 func (rt *Router) callerPrincipal(r *http.Request) (principalType, principalID string, abilities []string, err error) {
+	if v, ok := attentionViewerFrom(r.Context()); ok {
+		return v.principalType, v.principalID, v.abilities, nil
+	}
 	if pinned, ok := rt.currentPinnedSession(r); ok {
 		abilities := pinned.pinnedAbilities
 		if rec, hit := rt.pinnedTokenFor(r); hit {
@@ -853,7 +890,10 @@ func (rt *Router) resolvePinned(r *http.Request, cookie string) (pinnedMemo, boo
 	rec, usable, ended := rt.pinnedOrigin(r.Context(), pinned.userID)
 	if !usable {
 		if ended {
-			rt.sessions.revokeAll(pinned.userID)
+			// The session is refused either way; this only removes its row.
+			if err := rt.sessions.revokeAll(pinned.userID); err != nil {
+				rt.logger.Warn("api: drop ended token sessions failed", slog.String("error", err.Error()))
+			}
 		}
 		return pinnedMemo{found: true}, r.Context().Err() == nil
 	}

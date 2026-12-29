@@ -25,16 +25,12 @@ func runBackupTargetsList(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list backup targets: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, targets, func() { printBackupTargetsTable(stdout, targets) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, targets, func() { printBackupTargetsTable(stdout, targets) })
 }
 
 func printBackupTargetsTable(out io.Writer, targets []backupTargetResource) {
 	if len(targets) == 0 {
-		_, _ = fmt.Fprintln(out, "no backup targets")
+		_, _ = fmt.Fprintln(out, emptyNextStep("backup targets", "backup-targets create --name NAME --provider PROVIDER --bucket BUCKET"))
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)

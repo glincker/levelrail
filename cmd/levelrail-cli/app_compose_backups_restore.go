@@ -157,13 +157,9 @@ func runAppsBackupsRestore(prog string, args []string, stdout, stderr io.Writer,
 	if waitLimit > 0 {
 		return waitComposeRestore(client, started, waitLimit, stdout, stderr, jsonOut, of)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "restore of %s/%s from run %q started; safety dump run is %q\n", app, service, run, started.SafetyRunID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // composeRestoreResult is a waited restore: the accepted restore plus how it ended.
@@ -190,7 +186,7 @@ func waitComposeRestore(client *Client, started apiclient.ComposeDBRestoreResour
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for the restore of %s/%s, which keeps running: %w", app, service, err))
 	}
-	printed := writeScheduledTaskResult(stdout, stderr, of, final, func() {
+	printed := writeResult(stdout, stderr, of, final, func() {
 		_, _ = fmt.Fprintf(stdout, "restore of %s/%s from run %q: %s\n", app, service, run, waitedStatus(final.Status, code))
 	})
 	if code == exitDeployFailed {

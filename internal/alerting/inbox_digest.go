@@ -26,10 +26,13 @@ type DigestRunner struct {
 	CanSee func(ctx context.Context, principal string) (func(HistoryEntry) bool, error)
 	Logger *slog.Logger
 	Now    func() time.Time
+	// DashboardURL returns the public base URL, empty when none is configured.
+	DashboardURL func(ctx context.Context) string
 }
 
 // FormatDigest renders items as a short plain-text summary, or "" when there is nothing to say.
-func FormatDigest(items []InboxItem) string {
+// base is the public dashboard URL; empty leaves the link out.
+func FormatDigest(items []InboxItem, base string) string {
 	if len(items) == 0 {
 		return ""
 	}
@@ -58,10 +61,13 @@ func FormatDigest(items []InboxItem) string {
 		if target == "" {
 			target = it.Node
 		}
-		fmt.Fprintf(&b, "\n- %s %s %s %s", it.At.UTC().Format("15:04"), it.Severity, it.Event, strings.TrimSpace(it.RuleName+" "+target))
+		fmt.Fprintf(&b, "\n- %s UTC %s %s %s", it.At.UTC().Format("15:04"), it.Severity, it.Event, strings.TrimSpace(it.RuleName+" "+target))
 	}
 	if len(items) > len(shown) {
 		fmt.Fprintf(&b, "\n...and %d more in the inbox.", len(items)-len(shown))
+	}
+	if base = strings.TrimRight(strings.TrimSpace(base), "/"); base != "" {
+		b.WriteString("\nOpen: " + base + "/inbox")
 	}
 	return b.String()
 }
@@ -96,7 +102,11 @@ func (r *DigestRunner) RunOnce(ctx context.Context) (int, error) {
 				recent = append(recent, it)
 			}
 		}
-		if text := FormatDigest(recent); text != "" {
+		base := ""
+		if r.DashboardURL != nil {
+			base = r.DashboardURL(ctx)
+		}
+		if text := FormatDigest(recent, base); text != "" {
 			ch, err := r.DB.GetNotificationChannel(ctx, p.DigestChannelID)
 			if err != nil {
 				r.log().Error("alerting: digest channel missing", slog.String("principal", p.Principal), slog.String("error", err.Error()))

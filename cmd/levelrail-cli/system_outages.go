@@ -16,10 +16,7 @@ func runSystemOutages(prog string, args []string, stdout, stderr io.Writer, look
 	id := fs.String("id", "", "show the report of one outage")
 	runMissed := fs.Bool("run-missed", false, "with --id: run every missed job and backup; lists them unless --yes")
 	yes := fs.Bool("yes", false, "with --run-missed: run instead of listing")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system outages [flags]\n\nLists reboots, restarts and uplink losses, and what did not come back.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system outages [flags]\n\nLists reboots, restarts and uplink losses, and what did not come back.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -35,18 +32,14 @@ func runSystemOutages(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 		}
-		if err := renderResult(stdout, of.Format, of.Query, out, func() {
+		return writeResult(stdout, stderr, of, out, func() {
 			for _, j := range out.Jobs {
 				_, _ = fmt.Fprintf(stdout, "%s: %s\n", j.Job, j.Result)
 			}
 			if !*yes && len(out.Jobs) > 0 {
 				_, _ = fmt.Fprintln(stdout, "nothing was run; repeat with --yes")
 			}
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	}
 	var res any
 	var text func()

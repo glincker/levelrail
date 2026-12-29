@@ -27,6 +27,8 @@ type AgentStore interface {
 	SetAgentStatus(ctx context.Context, id, status, actor string) error
 	ResumeAgent(ctx context.Context, id string, byAdmin bool) error
 	RevokeAllAgents(ctx context.Context, actor string) error
+	SetAgentPassApps(ctx context.Context, agentID string, apps []string) error
+	AgentPassApps(ctx context.Context, agentID string) ([]string, error)
 	SetAgentProductionApproval(ctx context.Context, id, approver string) error
 	TouchAgent(ctx context.Context, id string) error
 	AgentSignInStore
@@ -62,6 +64,8 @@ type agentResource struct {
 	ExpiresAt            time.Time  `json:"expires_at"`
 	LastActiveAt         *time.Time `json:"last_active_at,omitempty"`
 	RevokedAt            *time.Time `json:"revoked_at,omitempty"`
+	// Apps is the task pass list; empty means writes are not limited by app.
+	Apps []string `json:"apps,omitempty"`
 }
 
 // unenrolledAgentToken flags a labelled token that has no agent record.
@@ -84,6 +88,9 @@ type createAgentRequest struct {
 	ExpiresInDays int      `json:"expires_in_days,omitempty"`
 	// Production asks for production reach, which a second admin must approve.
 	Production bool `json:"production,omitempty"`
+	// ExpiresInHours and Apps make a task pass: a shorter life, and writes to these apps only.
+	ExpiresInHours int      `json:"expires_in_hours,omitempty"`
+	Apps           []string `json:"apps,omitempty"`
 }
 
 type agentTokenResponse struct {
@@ -126,8 +133,12 @@ func (rt *Router) toAgentResource(ctx context.Context, a store.Agent) (agentReso
 			effective = capAgentAbilities(held, a.Abilities, owner.Abilities)
 		}
 	}
+	apps, err := rt.agentPassApps(ctx, a.ID)
+	if err != nil {
+		return agentResource{}, err
+	}
 	return agentResource{
-		ID: a.ID, OwnerUserID: a.OwnerUserID, Name: a.Name, ClientKind: a.ClientKind, Description: a.Description,
+		Apps: apps, ID: a.ID, OwnerUserID: a.OwnerUserID, Name: a.Name, ClientKind: a.ClientKind, Description: a.Description,
 		Status: status, Abilities: nonNilStrings(a.Abilities), EffectiveAbilities: effective,
 		ProductionRequested: a.ProductionRequested, ProductionApprovedBy: a.ProductionApprovedBy,
 		CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, LastActiveAt: a.LastActiveAt, RevokedAt: a.RevokedAt,
@@ -188,7 +199,10 @@ func (rt *Router) writeAgent(w http.ResponseWriter, r *http.Request, id string) 
 // handleCreateAgent handles POST /api/v1/agents. Session only: the owner creating an agent is its approval.
 func (rt *Router) handleCreateAgent(w http.ResponseWriter, r *http.Request) {
 	var req createAgentRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	// A misspelled limit must fail, not create a wider agent.
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -229,12 +243,9 @@ func (rt *Router) handleCreateAgent(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	def, maxDays := rt.agentLifetimeDays(r.Context())
-	days := req.ExpiresInDays
-	if days == 0 {
-		days = def
-	}
-	if days < 1 || days > maxDays {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("expires_in_days must be from 1 to %d", maxDays))
+	life, err := agentLifetime(req.ExpiresInDays, req.ExpiresInHours, def, maxDays)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	id, err := newAgentID()
@@ -242,8 +253,13 @@ func (rt *Router) handleCreateAgent(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: create agent: generate id failed", err)
 		return
 	}
-	a := newAgentRecord(id, ownerID, label, req.ClientKind, req.Abilities, days)
+	a := newAgentRecord(id, ownerID, label, req.ClientKind, req.Abilities, def)
+	a.ExpiresAt = a.CreatedAt.Add(life)
 	a.ProductionRequested = req.Production
+	// Saved before the agent, so a failure never leaves an agent wider than asked.
+	if !rt.saveAgentPass(w, r, a.ID, req.Apps) {
+		return
+	}
 	if err := rt.agents.SaveAgent(r.Context(), a); err != nil {
 		rt.internalError(w, "api: create agent failed", err)
 		return

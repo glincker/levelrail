@@ -15,7 +15,8 @@ import type {
 import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { postJson } from './deployControl'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { fetchAllPages } from '../lib/fetchAllPages'
 
 export const predeploySnapshotKeys = {
@@ -29,24 +30,22 @@ function base(appName: string): string {
   return `/api/v1/apps/${encodeURIComponent(appName)}`
 }
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: `${what} failed`, signal })
 }
 
 export function predeploySettingsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: predeploySnapshotKeys.settings(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<PredeploySnapshotSettings>(
         `${base(appName)}/predeploy-snapshot`,
         'fetch pre-deploy snapshot setting',
+        signal,
       ),
     retry: false,
   })
@@ -64,21 +63,14 @@ export function useSetPredeploySettings(appName: string) {
     PredeploySnapshotSettings
   >({
     mutationFn: async (settings) => {
-      const res = await fetch(`${base(appName)}/predeploy-snapshot`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings),
-      })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `set pre-deploy snapshot setting failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as PredeploySnapshotSettings
+      return apiRequest<PredeploySnapshotSettings>(
+        `${base(appName)}/predeploy-snapshot`,
+        {
+          method: 'PUT',
+          body: settings,
+          fallbackMessage: 'set pre-deploy snapshot setting failed',
+        },
+      )
     },
     onSuccess: (result) => {
       queryClient.setQueryData(predeploySnapshotKeys.settings(appName), result)
@@ -89,12 +81,14 @@ export function useSetPredeploySettings(appName: string) {
 export function usePredeploySnapshots(appName: string, enabled = true) {
   return useQuery({
     queryKey: predeploySnapshotKeys.list(appName),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await fetchAllPages<PredeploySnapshot[]>(
           `${base(appName)}/predeploy-snapshots`,
           (b) => b.length,
           'fetch pre-deploy snapshots',
+          [],
+          signal,
         )
       ).flat(),
     enabled,

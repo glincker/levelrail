@@ -21,8 +21,7 @@ func runSecurityHost(prog string, args []string, stdout, stderr io.Writer, looku
 		return code
 	}
 	if fs.NArg() != 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: security host takes only the optional word plan\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "security host takes only the optional word plan")
 	}
 	h, err := client.GetHostHardening(context.Background())
 	if err != nil {

@@ -67,10 +67,7 @@ type gitConnArgs struct {
 func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	label := "git-providers " + sub
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, gitConnectionsUsage(prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, gitConnectionsUsage(prog))
 	provider := fs.String("provider", "", "only connections of this provider")
 	id := fs.String("id", "", "connection id")
 	repo := fs.String("repo", "", "repository: a project id for GitLab, owner/name otherwise")
@@ -108,7 +105,7 @@ func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return fail("list git connections", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, conns, func() { printGitConnectionsHuman(stdout, conns) })
+		return writeResult(stdout, stderr, of, conns, func() { printGitConnectionsHuman(stdout, conns) })
 	case "test":
 		kind := *provType
 		if kind == "" && len(rest) == 1 {
@@ -123,7 +120,7 @@ func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return fail("test git connection", err)
 		}
-		code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		code := writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "%s: %s\n", res.Kind, res.Message)
 			if res.Fix != "" {
 				_, _ = fmt.Fprintf(stdout, "fix: %s\n", res.Fix)
@@ -150,7 +147,7 @@ func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return fail("add git connection", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, c, func() {
+		return writeResult(stdout, stderr, of, c, func() {
 			if c.AuthorizePath == "" {
 				_, _ = fmt.Fprintf(stdout, "connected %s (%s)\n", c.Label, c.ID)
 				return
@@ -165,7 +162,7 @@ func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return fail("rename git connection", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, c, func() { _, _ = fmt.Fprintf(stdout, "renamed to %s\n", c.Label) })
+		return writeResult(stdout, stderr, of, c, func() { _, _ = fmt.Fprintf(stdout, "renamed to %s\n", c.Label) })
 	case "default":
 		if !need(1, "<id>") {
 			return exitUsage
@@ -174,7 +171,7 @@ func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return fail("set default git connection", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, c, func() { _, _ = fmt.Fprintf(stdout, "%s is now the default %s connection\n", c.Label, c.Provider) })
+		return writeResult(stdout, stderr, of, c, func() { _, _ = fmt.Fprintf(stdout, "%s is now the default %s connection\n", c.Label, c.Provider) })
 	case "disconnect":
 		if *id == "" {
 			_, _ = fmt.Fprintf(stderr, "%s: %s requires --id\n\n", prog, label)
@@ -185,7 +182,7 @@ func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return fail("disconnect git connection", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "disconnected %s. %s\n", *id, res.Note)
 			if len(res.AffectedSources) > 0 {
 				_, _ = fmt.Fprintf(stdout, "needs reconnect: %s\n", strings.Join(res.AffectedSources, ", "))
@@ -201,7 +198,7 @@ func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return fail("list branches", err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, branches, func() { printGitAppBranchesTable(stdout, branches) })
+		return writeResult(stdout, stderr, of, branches, func() { printGitAppBranchesTable(stdout, branches) })
 	default:
 		if *id == "" || *repo == "" || req.AppName == "" {
 			_, _ = fmt.Fprintf(stderr, "%s: %s requires --id, --repo and --app-name\n\n", prog, label)
@@ -213,7 +210,7 @@ func runGitConnectionsCmd(prog, sub string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return fail(fmt.Sprintf("use %s as source for app %q", *repo, req.AppName), err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { printGitSourceHuman(stdout, res) })
+		return writeResult(stdout, stderr, of, res, func() { printGitSourceHuman(stdout, res) })
 	}
 }
 

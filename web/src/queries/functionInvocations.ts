@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface FunctionInvocation {
   id: string
@@ -55,12 +56,14 @@ async function send<T>(
   what: string,
   method: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -74,11 +77,13 @@ async function send<T>(
 export function useFunctionInvocations(name: string) {
   return useQuery({
     queryKey: invocationKeys.list(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<FunctionInvocations>(
         `${base(name)}/invocations`,
         'fetch invocations',
         'GET',
+        undefined,
+        signal,
       ),
     refetchInterval: pollMs('active'),
   })

@@ -27,7 +27,7 @@ func runPluginsUses(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plugin uses %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, uses, func() { printPluginUses(stdout, prog, name, uses) })
+	return writeResult(stdout, stderr, of, uses, func() { printPluginUses(stdout, prog, name, uses) })
 }
 
 // runPluginsStop disables or removes a plugin, printing what uses it first. Only --if-unused makes it stop.
@@ -71,7 +71,7 @@ func runPluginsStop(prog, verb string, args []string, stdout, stderr io.Writer, 
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, p, func() { printPlugin(stdout, p) })
+		return writeResult(stdout, stderr, of, p, func() { printPlugin(stdout, p) })
 	}
 	remove := client.RemovePlugin
 	if *ifUnused {
@@ -80,7 +80,7 @@ func runPluginsStop(prog, verb string, args []string, stdout, stderr io.Writer, 
 	if err := remove(ctx, name); err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"name": name, "status": "removed"}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"name": name, "status": "removed"}, func() {
 		_, _ = fmt.Fprintf(stdout, "plugin %q removed\n", name)
 	})
 }

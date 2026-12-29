@@ -103,7 +103,7 @@ func runAdvisorFindings(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list advisor findings: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printAdvisorFindings(stdout, res.Findings) })
+	return writeResult(stdout, stderr, of, res, func() { printAdvisorFindings(stdout, res.Findings) })
 }
 
 func printAdvisorFindings(out io.Writer, fs []apiclient.AdvisorFinding) {
@@ -148,7 +148,7 @@ func runAdvisorSummary(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get advisor summary: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "findings: %d (warn %d, suggest %d, info %d), %d can be applied\n", res.Total, res.BySeverity["warn"], res.BySeverity["suggest"], res.BySeverity["info"], res.Actionable)
 		if res.PendingData > 0 {
 			_, _ = fmt.Fprintf(stdout, "not enough data yet: %d resources\n", res.PendingData)
@@ -194,7 +194,7 @@ func runAdvisorApply(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply advisor finding %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		var before, after int64
 		switch res.Action.Type {
 		case resourceadvisor.ActionSetMemoryLimit:
@@ -234,7 +234,7 @@ func runAdvisorState(prog, verb string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s advisor finding %q: %w", verb, id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		switch verb {
 		case "snooze":
 			_, _ = fmt.Fprintf(stdout, "snoozed %s until %s\n", id, res.SnoozedUntil)
@@ -258,7 +258,7 @@ func runAdvisorSwitch(prog string, enable bool, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s resource advisor: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		switch {
 		case res.Locked:
 			_, _ = fmt.Fprintln(stdout, "resource advisor is on through APP_EXPERIMENTAL; remove it there to turn it off")
@@ -279,8 +279,7 @@ func runAdvisorAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitCode
 	}
 	if *out && *in {
-		_, _ = fmt.Fprintf(stderr, "%s: use --opt-out or --opt-in, not both\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "use --opt-out or --opt-in, not both")
 	}
 	var res apiclient.AdvisorAutoApply
 	var err error
@@ -292,7 +291,7 @@ func runAdvisorAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("advisor auto %q: %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: automatic apply %s, opted out: %t\n", res.App, map[bool]string{true: "on", false: "off"}[res.Enabled], res.OptOut)
 		if res.Status == "" {
 			_, _ = fmt.Fprintln(stdout, "no automatic change yet")
@@ -338,8 +337,7 @@ func runAdvisorPrice(prog string, args []string, stdout, stderr io.Writer, looku
 	} else {
 		amount, perr := strconv.ParseFloat(rest[1], 64)
 		if perr != nil || amount <= 0 {
-			_, _ = fmt.Fprintf(stderr, "%s: the monthly amount must be a positive number\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "the monthly amount must be a positive number")
 		}
 		prices[rest[0]] = amount
 	}
@@ -347,7 +345,7 @@ func runAdvisorPrice(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save node prices: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "node prices: %s\n", runtimesettings.FormatNodePrices(prices))
 	})
 }

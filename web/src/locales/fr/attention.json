@@ -5,6 +5,10 @@
     "codeLabel": "Code",
     "serverLabel": "Serveur",
     "fingerprintLabel": "Empreinte",
+    "accessLabel": "Accès",
+    "accessAsked": "Comme demandé",
+    "accessDeploy": "Lecture et déploiement",
+    "accessRead": "Lecture seule",
     "abilitiesLabel": "Sera accordé",
     "fingerprintHint": "Le terminal affiche la même empreinte de serveur. Si elle diffère, refusez : la CLI parle à un autre serveur.",
     "from": "Depuis {{ip}}",
@@ -298,6 +302,24 @@
       "info": "Info"
     },
     "channels": "Canaux",
-    "noChannels": "Aucun canal pour tout le serveur."
+    "noChannels": "Aucun canal pour tout le serveur.",
+    "connectSwitch": "Envoyer les alertes serveur à ce canal",
+    "connectFailed": "Canal connecté, mais les alertes serveur ne lui ont pas été attribuées",
+    "unrouted": "Aucun canal choisi ne peut recevoir les alertes serveur. Sélectionnez-en un ci-dessus."
+  },
+  "cliApproval": {
+    "returnCli": "Connectez-vous pour approuver la connexion en ligne de commande.",
+    "returnCliCode": "Connectez-vous pour approuver la connexion en ligne de commande {{code}}.",
+    "returnAgent": "Connectez-vous pour poursuivre la connexion de l'agent.",
+    "returnApprove": "Connectez-vous pour approuver la demande de connexion.",
+    "waitingTitle": "Une connexion en ligne de commande est en attente",
+    "waitingBody": "Comparez ce code avec celui de votre terminal, puis examinez la demande.",
+    "review": "Examiner",
+    "goneTitle": "Ce code n'est pas en attente d'approbation",
+    "goneBody": "{{code}} a expiré, a déjà été utilisé ou refusé, ou appartient à un autre serveur. Relancez la commande :",
+    "approvedTitle": "Connexion approuvée",
+    "approvedBody": "Revenez à votre terminal pour continuer.",
+    "deniedTitle": "Connexion refusée",
+    "deniedBody": "La ligne de commande n'a pas été connectée."
   }
 }

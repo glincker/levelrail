@@ -13,10 +13,7 @@ func runNodesStoragePools(prog string, args []string, stdout, stderr io.Writer, 
 	const label = "nodes storage-pools"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	scrub := fs.String("scrub", "", "start a scrub of this pool name or mount path")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes storage-pools <node-id> [--scrub tank] [flags]\n\nShows ZFS pools and Btrfs filesystems.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes storage-pools <node-id> [--scrub tank] [flags]\n\nShows ZFS pools and Btrfs filesystems.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		if fs.Parse(args) == nil {
 			fs.Usage()
@@ -42,7 +39,7 @@ func runNodesStoragePools(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Supported {
 			_, _ = fmt.Fprintln(stdout, "storage pools are read on the control plane server only")
 			return
@@ -57,9 +54,5 @@ func runNodesStoragePools(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%d\t%s\n", p.Name, p.Kind, p.State, p.Errors, p.UsedBytes>>30, p.SizeBytes>>30, p.Scrub)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

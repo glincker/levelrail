@@ -37,6 +37,7 @@
     "dismiss": "忽略"
   },
   "deployHistory": {
+    "note": "备注",
     "filters": {
       "search": "搜索消息、提交、作者",
       "branch": "分支",
@@ -233,6 +234,8 @@
     "moreAvailable": "已加载 {{count}} 行，还有更多"
   },
   "appsList": {
+    "showPreviews": "显示预览（{{total}}）",
+    "hidePreviews": "隐藏预览",
     "quick": {
       "open": "打开 {{domain}}",
       "redeploy": "重新部署 {{name}}",
@@ -411,7 +414,9 @@
     "deleting": "删除中...",
     "deleted": "应用“{{name}}”已删除。",
     "pendingTitle": "应用“{{name}}”已删除，清理待处理。",
-    "pendingDescription": "其容器尚未移除（{{reason}}）。清理会自动重试。"
+    "pendingDescription": "其容器尚未移除（{{reason}}）。清理会自动重试。",
+    "dependents": "以下应用依赖它，删除后可能无法工作：{{apps}}",
+    "dependentsUnknown": "无法检查哪些应用依赖它。"
   },
   "cascadeDelete": {
     "label": "同时删除其中的所有内容",
@@ -1034,7 +1039,8 @@
         "exchange_failed": "通过提供商登录失败。请重试。",
         "userinfo_failed": "无法从提供商读取你的账户信息。",
         "domain_not_allowed": "登录仅限特定邮箱域名，而你的账户不在其中。",
-        "email_in_use": "已存在使用此邮箱的账户。请使用密码登录，然后在设置中关联此提供商。",
+        "email_in_use": "已存在使用此邮箱的账户。请用常用方式登录，然后在账户设置中关联此提供商。",
+        "sso_email_in_use": "已存在使用此邮箱的账户。请用常用方式登录，然后在账户设置中关联单点登录。如果没有其他登录方式，请联系管理员。",
         "already_linked": "该身份已关联到另一个用户。",
         "rate_limited": "登录尝试次数过多。请等待一分钟后重试。",
         "saml_unavailable": "单点登录目前不可用。请让管理员检查 SAML 连接。",
@@ -1165,7 +1171,7 @@
       },
       "password": {
         "title": "重置管理员密码",
-        "body": "只显示一次新密码，让该账户在所有地方退出登录，并清除锁定。"
+        "body": "显示一次临时密码，让该账户在所有位置退出登录，并解除锁定。下次登录时您需要设置新密码。双重身份验证保持不变，命令会说明它是否已启用。"
       },
       "token": {
         "title": "获取短期 root 令牌",
@@ -1173,7 +1179,7 @@
       },
       "twofactor": {
         "title": "丢失了验证器",
-        "body": "重置密码并移除该账户的双重验证。"
+        "body": "以同样的方式重置密码，并移除该账户的双重身份验证。"
       }
     },
     "approvalNote": "对于正在等待批准的登录，批准界面会显示准确的命令。"
@@ -2150,6 +2156,14 @@
     "pending": "正在删除...",
     "deleted": "环境“{{name}}”已删除。"
   },
+  "featureFlagSdk": {
+    "summary": "连接 OpenFeature SDK",
+    "intro": "标准 OpenFeature SDK 通过 OFREP provider 读取这些开关。",
+    "url": "服务器 URL",
+    "header": "请求头",
+    "serverOnly": "令牌只能保存在服务端。它能读取的远不止开关，切勿放入浏览器或移动应用。",
+    "docs": "功能开关文档"
+  },
   "featureFlagTargeting": {
     "envTitle": "环境",
     "envHelp": "当调用方指定该环境时，这里的值会替代“启用”开关。",
@@ -2205,5 +2219,13 @@
       "tls": "TLS 握手失败。",
       "unknown": "测试无法得出结论。"
     }
-  }
+  },
+  "createDatabaseBackups": {
+    "label": "每天备份",
+    "hint": "每天凌晨 3 点备份到 {{target}}。",
+    "none": "尚未添加备份目标，此数据库不会被备份。",
+    "addTarget": "添加备份目标",
+    "failed": "{{name}} 已创建，但备份未开启。请在其备份标签页中开启。"
+  },
+  "addChannel": "添加渠道"
 }

@@ -59,10 +59,7 @@ Run "%[1]s domains redirect <subcommand> -h" for a subcommand's own flags.
 
 func runDomainsRedirectGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains redirect get", domainsRedirectJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains redirect get <app> <domain> [flags]\n\nShows a domain's currently configured redirect.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains redirect get <app> <domain> [flags]\n\nShows a domain's currently configured redirect.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -82,7 +79,7 @@ func runDomainsRedirectGet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get redirect state for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, rd, func() { printDomainRedirectHuman(stdout, rd) })
+	return writeResult(stdout, stderr, of, rd, func() { printDomainRedirectHuman(stdout, rd) })
 }
 
 func runDomainsRedirectSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -95,10 +92,7 @@ func runDomainsRedirectSet(prog string, args []string, stdout, stderr io.Writer,
 	fs.IntVar(&statusFlag, "status", 0, "explicit status code: 301, 302, 307 or 308 (307 and 308 keep the request method)")
 	fs.BoolVar(&permanentFlag, "permanent", false, "use a 301 permanent redirect (the default even without this flag)")
 	fs.BoolVar(&temporaryFlag, "temporary", false, "use a 302 temporary redirect instead of the 301 default")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains redirect set <app> <domain> --target URL [flags]\n\nConfigures <domain> to redirect to --target. 301 permanent is the default; pass --temporary for a 302 or --status for 307/308. --preset sets up www and apex instead (see domains redirects canonical).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains redirect set <app> <domain> --target URL [flags]\n\nConfigures <domain> to redirect to --target. 301 permanent is the default; pass --temporary for a 302 or --status for 307/308. --preset sets up www and apex instead (see domains redirects canonical).\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -122,7 +116,7 @@ func runDomainsRedirectSet(prog string, args []string, stdout, stderr io.Writer,
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply %s for domain %q: %w", presetFlag, domain, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { printRedirectsHuman(stdout, res) })
+		return writeResult(stdout, stderr, of, res, func() { printRedirectsHuman(stdout, res) })
 	}
 	if targetFlag == "" {
 		_, _ = fmt.Fprintf(stderr, "%s: --target is required\n\n", prog)
@@ -169,15 +163,12 @@ func runDomainsRedirectSet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set redirect for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, rd, func() { printDomainRedirectHuman(stdout, rd) })
+	return writeResult(stdout, stderr, of, rd, func() { printDomainRedirectHuman(stdout, rd) })
 }
 
 func runDomainsRedirectClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains redirect clear", domainsRedirectJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains redirect clear <app> <domain> [flags]\n\nRemoves the redirect configured on <domain>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains redirect clear <app> <domain> [flags]\n\nRemoves the redirect configured on <domain>.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -197,7 +188,7 @@ func runDomainsRedirectClear(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear redirect for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, rd, func() {
+	return writeResult(stdout, stderr, of, rd, func() {
 		_, _ = fmt.Fprintf(stdout, "redirect removed for domain %q\n", domain)
 	})
 }

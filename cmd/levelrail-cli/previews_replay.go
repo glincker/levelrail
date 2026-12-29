@@ -41,7 +41,7 @@ func runAppsPreviewsReplay(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("replay against preview of app %q pr #%d: %w", positional[0], prNumber, err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "METHOD\tPATH\tLIVE\tPREVIEW\tMS LIVE\tMS PREVIEW\tDIFFERS")
 		for _, i := range res.Items {

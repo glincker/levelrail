@@ -6,13 +6,20 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RollbackImpactPanel } from './RollbackImpactPanel'
 import deploysEn from '../locales/en/deploys.json'
+import deployDetailEn from '../locales/en/deployDetail.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 }))
+const compare = vi.hoisted(() => ({ isError: false, refetch: vi.fn() }))
 vi.mock('../queries/deployCompare', () => ({
-  useDeployCompareQuery: () => ({ data: undefined, isPending: false }),
+  useDeployCompareQuery: () => ({
+    data: undefined,
+    isPending: false,
+    isError: compare.isError,
+    refetch: compare.refetch,
+  }),
 }))
 
 const testI18n = i18next.createInstance()
@@ -20,7 +27,7 @@ void testI18n.use(initReactI18next).init({
   lng: 'en',
   ns: ['deploys'],
   defaultNS: 'deploys',
-  resources: { en: { deploys: deploysEn } },
+  resources: { en: { deploys: deploysEn, deployDetail: deployDetailEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -72,6 +79,16 @@ describe('RollbackImpactPanel auto deploy warning', () => {
       expect(client.isFetching()).toBe(0)
     })
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('says when the comparison failed and retries it', async () => {
+    compare.isError = true
+    renderPanel(404, {})
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    expect(screen.getByText('Could not compare with that deploy')).toBeTruthy()
+    retry.click()
+    expect(compare.refetch).toHaveBeenCalled()
+    compare.isError = false
   })
 
   it('asks for nothing until the dialog is open', () => {

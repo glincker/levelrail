@@ -30,8 +30,12 @@ const servedKey = ['tls-served'] as const
 export function servedQueryOptions() {
   return queryOptions({
     queryKey: servedKey,
-    queryFn: () =>
-      getJSON<ServedReport>('/api/v1/tls/served', 'fetch served certificates'),
+    queryFn: ({ signal }) =>
+      getJSON<ServedReport>(
+        '/api/v1/tls/served',
+        'fetch served certificates',
+        signal,
+      ),
     staleTime: 30_000,
     retry: false,
   })

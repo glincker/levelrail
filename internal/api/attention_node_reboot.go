@@ -40,6 +40,11 @@ func (rt *Router) nodeRebootAttentionItems(r *http.Request, abilities []string) 
 		it.Title = fmt.Sprintf("Server %s is waiting for a reboot", n.Name)
 		it.Action = "Drain the server if it runs apps, then reboot it"
 		it.Link = "/nodes/" + n.NodeID
+		// Only this server's reboot has a control, and it is on the security page.
+		if rt.isLocalGuardNode(n.NodeID) {
+			it.Action = "Drain the server if it runs apps, then schedule the reboot on the Security page or run levelrail-cli host-actions reboot"
+			it.Link = "/security"
+		}
 		items = append(items, it)
 	}
 	return items

@@ -10,11 +10,11 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -78,7 +78,7 @@ const (
 // featureFlagAttributesHeader carries caller attributes, kept out of the URL so no log records them.
 const featureFlagAttributesHeader = "X-Flag-Attributes"
 
-var featureFlagAttributeName = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,64}$`)
+var featureFlagAttributeName = lazyre.New(`^[A-Za-z0-9_.-]{1,64}$`)
 
 func validateFeatureFlagTargeting(environments map[string]bool, rules []store.FeatureFlagRule) error {
 	if len(environments) > maxFeatureFlagEnvironments {

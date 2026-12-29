@@ -21,12 +21,17 @@ import { useProjectListOptional } from '@/queries/projects'
 const PAGE_SIZE = 20
 
 function JobRow({ job, onOpen }: { job: ImageJob; onOpen: () => void }) {
-  const { t } = useTranslation('schedules')
+  const { t } = useTranslation(['schedules', 'jobs'])
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
       <ImageJobStatusBadge status={job.status} />
       <div className="min-w-0 flex-1 basis-40">
         <TruncatedText text={job.image} className="text-sm font-medium" />
+        {job.command_withheld ? (
+          <span className="text-xs text-muted-foreground">
+            {t('jobs:commandWithheld')}
+          </span>
+        ) : null}
         {job.command ? (
           <TruncatedText
             as="code"

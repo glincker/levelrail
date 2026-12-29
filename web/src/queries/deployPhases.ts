@@ -1,7 +1,7 @@
 // Fetcher for GET /api/v1/deployments/{id}/phases (internal/api/deploy_phases.go):
 // stages of one deploy with timing and an ETA, polled only while it runs.
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type DeployPhaseKey =
   'upload' | 'install' | 'build' | 'export_image' | 'health_check' | 'cutover'
@@ -56,17 +56,12 @@ export const deployPhasesKeys = {
 
 export async function fetchDeployPhases(
   deployId: string,
+  signal?: AbortSignal,
 ): Promise<DeployPhases> {
-  const res = await fetch(
+  return apiRequest<DeployPhases>(
     `/api/v1/deployments/${encodeURIComponent(deployId)}/phases`,
+    { fallbackMessage: 'fetch deploy phases failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch deploy phases failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DeployPhases
 }
 
 export function deployPhasesQueryOptions(
@@ -77,7 +72,7 @@ export function deployPhasesQueryOptions(
   const interval = streamHealthy ? Math.max(POLL_MS, STREAM_POLL_MS) : POLL_MS
   return queryOptions({
     queryKey: deployPhasesKeys.one(deployId),
-    queryFn: () => fetchDeployPhases(deployId),
+    queryFn: ({ signal }) => fetchDeployPhases(deployId, signal),
     refetchInterval: running ? interval : false,
     retry: false,
   })

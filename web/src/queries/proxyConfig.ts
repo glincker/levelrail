@@ -1,6 +1,6 @@
 // GET /api/v1/network/proxy/config: read-only Caddy routes and published ports.
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface ProxyConfigRoute {
   domain: string
@@ -29,22 +29,21 @@ export interface ProxyConfig {
   ports: ProxyConfigPort[]
 }
 
-export async function fetchProxyConfig(app: string): Promise<ProxyConfig> {
+export async function fetchProxyConfig(
+  app: string,
+  signal?: AbortSignal,
+): Promise<ProxyConfig> {
   const qs = app ? `?app=${encodeURIComponent(app)}` : ''
-  const res = await fetch(`/api/v1/network/proxy/config${qs}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch proxy config failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ProxyConfig
+  return apiRequest<ProxyConfig>(`/api/v1/network/proxy/config${qs}`, {
+    fallbackMessage: 'fetch proxy config failed',
+    signal,
+  })
 }
 
 export function proxyConfigQueryOptions(app: string) {
   return queryOptions({
     queryKey: ['network-proxy-config', app] as const,
-    queryFn: () => fetchProxyConfig(app),
+    queryFn: ({ signal }) => fetchProxyConfig(app, signal),
   })
 }
 

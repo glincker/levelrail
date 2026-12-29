@@ -117,6 +117,20 @@ function ReleasesPage() {
   )
 }
 
+// A failed run can still have apps on the new image, after a restart or a failed restore.
+function canRollBack(run: Run) {
+  if (run.status === 'succeeded') return true
+  return (
+    run.status === 'failed' &&
+    run.steps.some(
+      (s) =>
+        s.status === 'healthy' ||
+        s.status === 'deploying' ||
+        (s.status === 'failed' && Boolean(s.deployed_image)),
+    )
+  )
+}
+
 function GroupCard({ group }: { group: Group }) {
   const t = useUntypedNamespaceT('releaseGroups')
   const [deploying, setDeploying] = useState(false)
@@ -202,7 +216,7 @@ function GroupCard({ group }: { group: Group }) {
                 <span>{formatDateTime(new Date(run.created_at))}</span>
                 <span>{t(`run.${run.status}`)}</span>
                 <span className="text-muted-foreground">{run.actor}</span>
-                {run.status === 'succeeded' ? (
+                {canRollBack(run) ? (
                   <Button
                     size="sm"
                     variant="outline"

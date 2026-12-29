@@ -88,13 +88,21 @@ func runGoLiveRun(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan go-live for %q: %w", domain, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+		return writeResult(stdout, stderr, of, out, func() {
 			for _, p := range out.Plans {
 				printGoLive(stdout, p)
 			}
 		})
 	}
-	res, err := client.RunGoLive(ctx, app, domain, apiclient.GoLiveRequest{DNS: dns, Replace: replace})
+	planned, err := client.PlanGoLive(ctx, app, apiclient.GoLivePlanRequest{Domain: domain})
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan go-live for %q: %w", domain, err))
+	}
+	req := apiclient.GoLiveRequest{DNS: dns, Replace: replace}
+	if len(planned.Plans) > 0 {
+		req.PlanHash = planned.Plans[0].PlanHash
+	}
+	res, err := client.RunGoLive(ctx, app, domain, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("go-live for %q: %w", domain, err))
 	}
@@ -104,7 +112,7 @@ func runGoLiveRun(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			return reportError(stdout, stderr, jsonOut, err)
 		}
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		if !wait {
 			printGoLive(stdout, res)
 		}
@@ -269,7 +277,7 @@ func runGoLiveRuns(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list automation runs: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, runs, func() {
+	return writeResult(stdout, stderr, of, runs, func() {
 		if len(runs) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no automation runs yet")
 		}
@@ -299,7 +307,7 @@ func runGoLiveUndo(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("undo run %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, r := range res.Reverted {
 			_, _ = fmt.Fprintln(stdout, "reverted: "+r)
 		}
@@ -324,7 +332,7 @@ func runDomainsBackfillBaseDomain(prog string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("backfill apps base domain: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.DryRun {
 			_, _ = fmt.Fprintf(stdout, "dry run for base domain %s (pass --confirm to apply)\n", res.BaseDomain)
 		}
@@ -353,7 +361,7 @@ func runDomainsBaseWildcard(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apps base domain wildcard: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.DryRun {
 			_, _ = fmt.Fprintf(stdout, "preview for *.%s (pass --confirm to create)\n", res.BaseDomain)
 		}
@@ -461,7 +469,7 @@ func runSettingsDomainAutomationSet(prog string, args []string, stdout, stderr i
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set domain automation: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDomainAutomation(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDomainAutomation(stdout, res) })
 }
 
 func policyOverride(p apiclient.DomainAutomationPolicy) apiclient.DomainAutomationOverride {

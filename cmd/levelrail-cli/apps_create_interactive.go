@@ -523,14 +523,10 @@ func runWizardWriteFile(a wizardAnswers, stdout, stderr io.Writer, of outputFlag
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write %s: %w", wizardAppYAMLPath, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]string{"file": wizardAppYAMLPath}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"file": wizardAppYAMLPath}, func() {
 		_, _ = fmt.Fprintf(stderr, "wrote %s\n", wizardAppYAMLPath)
 		_, _ = stdout.Write(data)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runWizardCreateViaAPI(a wizardAnswers, stdout, stderr io.Writer, cf credentialFlags, of outputFlags, lookupEnv func(string) (string, bool), prog string) int {

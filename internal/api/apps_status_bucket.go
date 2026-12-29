@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"log/slog"
+	"net/http"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -106,9 +107,10 @@ func (rt *Router) appStatusOf(ctx context.Context, svc store.DesiredService) *ap
 
 // restrictToStatus narrows canRead to apps in the given status bucket; the
 // result is always reported as filtered because DB paging cannot see status.
-func (rt *Router) restrictToStatus(ctx context.Context, fs appFilterStore, f store.AppListFilter, bucket string, canRead func(string) bool) (func(string) bool, bool, error) {
+func (rt *Router) restrictToStatus(r *http.Request, fs appFilterStore, f store.AppListFilter, bucket string, canRead func(string) bool) (func(string) bool, bool, error) {
 	f.Limit, f.Offset = 0, 0
-	svcs, err := listAppHeads(ctx, fs, f)
+	ctx := r.Context()
+	svcs, err := rt.snapshotAppHeads(r, fs, f)
 	if err != nil {
 		return nil, false, err
 	}

@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { staticSitesKeys } from './staticSites'
 import { useApiMutation } from './useApiMutation'
 
@@ -65,20 +65,14 @@ export function draftToUpdate(d: NotifyDraft): PagesNotifyUpdate {
   }
 }
 
-async function fail(res: Response, what: string): Promise<never> {
-  throw new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${res.status}`),
-  )
-}
-
 export function pagesNotifyQueryOptions(name: string) {
   return queryOptions({
     queryKey: notifyKey(name),
-    queryFn: async (): Promise<PagesNotify> => {
-      const res = await fetch(root(name))
-      if (!res.ok) return fail(res, 'notify')
-      return (await res.json()) as PagesNotify
+    queryFn: async ({ signal }): Promise<PagesNotify> => {
+      return apiRequest<PagesNotify>(root(name), {
+        fallbackMessage: 'notify failed',
+        signal,
+      })
     },
     staleTime: 30_000,
     retry: false,
@@ -92,13 +86,11 @@ export function usePagesNotify(name: string) {
 export function useSavePagesNotify(name: string) {
   return useApiMutation<PagesNotify, PagesNotifyUpdate>({
     fn: async (body) => {
-      const res = await fetch(root(name), {
+      return apiRequest<PagesNotify>(root(name), {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body,
+        fallbackMessage: 'notify failed',
       })
-      if (!res.ok) return fail(res, 'notify')
-      return (await res.json()) as PagesNotify
     },
     invalidate: [notifyKey(name)],
   })

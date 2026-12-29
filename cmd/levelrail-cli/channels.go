@@ -53,6 +53,7 @@ func channelsUsage(prog string) string {
   %[1]s channels test <id> [flags]                                       send a real test message to a connected channel
   %[1]s channels attach <channel> --all|--project ID|--app NAME [flags]  send deploy messages of many apps to one channel
   %[1]s channels deliveries <id> [flags]                                lists a channel's recorded send history, newest first
+  %[1]s channels deliveries retry <channel> <delivery> [flags]          sends a failed delivery again
   %[1]s channels quiet-hours <id> [--start HH:MM --end HH:MM | --clear]  hold non-critical alerts during a daily window
   %[1]s channels commands <id> [--conversation C --allow APPS]           apps a chat conversation may ask about
 

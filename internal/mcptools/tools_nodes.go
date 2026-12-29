@@ -77,6 +77,60 @@ func registerNodeTools(server *mcp.Server, client *apiclient.Client) {
 		}
 		return nil, out, nil
 	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "cordon_node",
+		Description: "Stop new workloads landing on a node; uncordon reverses it.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cordonNodeInput) (*mcp.CallToolResult, apiclient.NodeResource, error) {
+		set, verb := client.CordonNode, "cordon"
+		if in.Uncordon {
+			set, verb = client.UncordonNode, "uncordon"
+		}
+		node, err := set(ctx, in.ID)
+		if err != nil {
+			return nil, apiclient.NodeResource{}, fmt.Errorf("%s node %q: %w", verb, in.ID, err)
+		}
+		return nil, node, nil
+	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "drain_node",
+		Description: "Start moving every app and database off a node; runs in the background, poll it.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in drainNodeInput) (*mcp.CallToolResult, drainNodeResult, error) {
+		d, err := client.StartNodeDrain(ctx, in.ID, in.TargetNodeID)
+		if err != nil {
+			return nil, drainNodeResult{}, fmt.Errorf("drain node %q: %w", in.ID, err)
+		}
+		return nil, newDrainNodeResult(d), nil
+	})
+}
+
+type cordonNodeInput struct {
+	ID       string `json:"id"`
+	Uncordon bool   `json:"uncordon,omitempty"`
+}
+
+type drainNodeInput struct {
+	ID           string `json:"id"`
+	TargetNodeID string `json:"target_node_id,omitempty" jsonschema:"default: scheduler's pick"`
+}
+
+type drainNodeResult struct {
+	apiclient.NodeDrainResource
+	Note string `json:"note"`
+}
+
+// newDrainNodeResult says what the caller still has to check: the POST only starts the drain.
+func newDrainNodeResult(d apiclient.NodeDrainResource) drainNodeResult {
+	note := "drain finished with this status; check error and blocked"
+	switch {
+	case d.ID == "":
+		note = "the server returned no drain job; check list_nodes for what is still placed here"
+	case !d.Done():
+		note = "not finished: poll list_nodes until this node has no placed_apps or placed_databases; " +
+			"a failure shows only in the CLI command nodes drains " + d.NodeID
+	}
+	return drainNodeResult{NodeDrainResource: d, Note: note}
 }
 
 type movePreviewInput struct {

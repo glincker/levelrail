@@ -81,11 +81,7 @@ func runAppsAlertsSLO(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview slo for app %q: %w", appName, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, preview, func() { printSLOPreview(stdout, preview) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, preview, func() { printSLOPreview(stdout, preview) })
 }
 
 func printSLOPreview(out io.Writer, p *apiclient.SLOPreviewResource) {

@@ -9,7 +9,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { projectKeys } from './projects'
 
 export function projectEnvQueryKey(id: string) {
@@ -18,21 +18,18 @@ export function projectEnvQueryKey(id: string) {
 
 export async function fetchProjectEnv(
   id: string,
+  signal?: AbortSignal,
 ): Promise<Record<string, string>> {
-  const res = await fetch(`/api/v1/projects/${encodeURIComponent(id)}/env`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch project env failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as Record<string, string>
+  return apiRequest<Record<string, string>>(
+    `/api/v1/projects/${encodeURIComponent(id)}/env`,
+    { fallbackMessage: 'fetch project env failed', signal },
+  )
 }
 
 export function projectEnvQueryOptions(id: string) {
   return queryOptions({
     queryKey: projectEnvQueryKey(id),
-    queryFn: () => fetchProjectEnv(id),
+    queryFn: ({ signal }) => fetchProjectEnv(id, signal),
   })
 }
 
@@ -44,18 +41,10 @@ export async function setProjectEnv(
   id: string,
   vars: Record<string, string>,
 ): Promise<Record<string, string>> {
-  const res = await fetch(`/api/v1/projects/${encodeURIComponent(id)}/env`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(vars),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set project env failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as Record<string, string>
+  return apiRequest<Record<string, string>>(
+    `/api/v1/projects/${encodeURIComponent(id)}/env`,
+    { method: 'PUT', body: vars, fallbackMessage: 'set project env failed' },
+  )
 }
 
 export function useSetProjectEnv(id: string) {

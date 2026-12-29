@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net"
@@ -272,9 +271,8 @@ func (rt *Router) handlePutIngressEdge(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "edge settings are not available")
 		return
 	}
-	var req edgeSettingsUpdate
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[edgeSettingsUpdate](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	req.TrustedProxies = strings.TrimSpace(req.TrustedProxies)
@@ -407,9 +405,8 @@ func (rt *Router) handlePutAppIngressLimits(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusNotImplemented, "edge settings are not available")
 		return
 	}
-	var req appIngressLimitsRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[appIngressLimitsRequest](w, r, 1<<12)
+	if !ok {
 		return
 	}
 	if req.MaxBodyBytes != nil && (*req.MaxBodyBytes <= 0 || *req.MaxBodyBytes > maxEdgeBodyBytes) {

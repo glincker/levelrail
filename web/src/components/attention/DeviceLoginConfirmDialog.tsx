@@ -1,8 +1,10 @@
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ModalShell } from '@/components/ui/modal-shell'
+import { NativeSelect } from '@/components/ui/native-select'
 import { PlatformMark } from '../PlatformMark'
 import { usePlatformText } from '../usePlatformText'
 import { platformFromUserAgent } from '../../lib/clientPlatform'
@@ -14,10 +16,22 @@ import {
 } from '../../lib/deviceLogin'
 import {
   useApproveDeviceAuthRequest,
+  type DeviceAccess,
   type DeviceAuthRequest,
 } from '../../queries/deviceAuth'
 import { useNow } from '../../hooks/useNow'
 import { useInstanceInfo } from '../../queries/instance'
+
+const ACCESS_ABILITIES: Record<DeviceAccess, string[]> = {
+  deploy: ['read', 'deploy'],
+  read: ['read'],
+}
+
+// Mirrors the server's narrowing: a profile only takes abilities away.
+function grantedWith(abilities: string[], access: DeviceAccess | ''): string[] {
+  if (!access) return abilities
+  return abilities.filter((a) => ACCESS_ABILITIES[access].includes(a))
+}
 
 // Approval is never one click: the operator sees the code large and must
 // confirm it matches the terminal before anything is granted.
@@ -32,6 +46,9 @@ export function DeviceLoginConfirmDialog({
 }) {
   const { t } = useTranslation('attention', { useSuspense: false })
   const approve = useApproveDeviceAuthRequest()
+  const [access, setAccess] = useState<DeviceAccess | ''>('')
+  const accessId = useId()
+  const granted = grantedWith(request.abilities ?? [], access)
   const now = useNow()
   const { data: server } = useInstanceInfo()
   const remaining = msUntilExpiry(request, now)
@@ -61,9 +78,14 @@ export function DeviceLoginConfirmDialog({
           </Button>
           <Button
             type="button"
-            disabled={expired || approve.isPending}
+            disabled={
+              expired || approve.isPending || (!!access && !granted.length)
+            }
             onClick={() => {
-              approve.mutate(request.user_code, {
+              const input = access
+                ? { userCode: request.user_code, profile: access }
+                : request.user_code
+              approve.mutate(input, {
                 onSuccess: () => {
                   toast.add({
                     title: t('deviceLogin.approved', { name }),
@@ -126,10 +148,31 @@ export function DeviceLoginConfirmDialog({
           >
             {server ? server.fingerprint : '-'}
           </dd>
+          {/* Root cannot be combined, so a root request is not lowered. */}
+          {request.abilities?.includes('root') ? null : (
+            <>
+              <dt className="text-muted-foreground">
+                <label htmlFor={accessId}>{t('deviceLogin.accessLabel')}</label>
+              </dt>
+              <dd>
+                <NativeSelect
+                  id={accessId}
+                  value={access}
+                  onChange={(e) => {
+                    setAccess(e.target.value as DeviceAccess | '')
+                  }}
+                >
+                  <option value="">{t('deviceLogin.accessAsked')}</option>
+                  <option value="deploy">{t('deviceLogin.accessDeploy')}</option>
+                  <option value="read">{t('deviceLogin.accessRead')}</option>
+                </NativeSelect>
+              </dd>
+            </>
+          )}
           <dt className="text-muted-foreground">
             {t('deviceLogin.abilitiesLabel')}
           </dt>
-          <dd>{request.abilities?.join(', ') || '-'}</dd>
+          <dd>{granted.join(', ') || '-'}</dd>
         </dl>
         <p className="text-xs text-muted-foreground">
           {t('deviceLogin.fingerprintHint')}

@@ -6,12 +6,12 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/integrations"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/tracking"
@@ -356,7 +356,7 @@ func (rt *Router) ownTrackingProject(w http.ResponseWriter, r *http.Request, row
 	return project, true
 }
 
-var trackingKeyRe = regexp.MustCompile(`^[A-Za-z0-9._-]{1,256}$`)
+var trackingKeyRe = lazyre.New(`^[A-Za-z0-9._-]{1,256}$`)
 
 // badTrackingEnv names the first variable whose value is not a plain web address or key. The outside server picks
 // these values, so a secret provider reference among them would read our secrets into the app.

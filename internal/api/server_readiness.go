@@ -4,14 +4,14 @@ import (
 	"context"
 	"net/http"
 	"os"
-	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/serverready"
 )
 
-var readinessDomainPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$`)
+var readinessDomainPattern = lazyre.New(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$`)
 
 // daemonSecurer is implemented by the Docker client behind DockerPinger.
 type daemonSecurer interface {

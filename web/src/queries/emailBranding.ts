@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { methodSignal } from '../lib/apiRequest'
 
 export const emailBrandingKey = ['email-settings', 'branding'] as const
 
@@ -38,11 +39,13 @@ async function send<T>(
   method: 'GET' | 'PUT' | 'POST',
   path: string,
   body?: EmailBranding,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -59,8 +62,13 @@ async function send<T>(
 export function emailBrandingQueryOptions() {
   return queryOptions({
     queryKey: emailBrandingKey,
-    queryFn: () =>
-      send<EmailBranding>('GET', '/api/v1/settings/email/branding'),
+    queryFn: ({ signal }) =>
+      send<EmailBranding>(
+        'GET',
+        '/api/v1/settings/email/branding',
+        undefined,
+        signal,
+      ),
     staleTime: 60_000,
   })
 }

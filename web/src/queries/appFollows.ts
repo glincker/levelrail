@@ -1,6 +1,7 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export type AppFollow = {
   app: string
@@ -8,8 +9,8 @@ export type AppFollow = {
   push_ready: boolean
 }
 
-async function send<T>(url: string, method = 'GET') {
-  const res = await fetch(url, { method })
+async function send<T>(url: string, method = 'GET', signal?: AbortSignal) {
+  const res = await fetch(url, { method, signal: methodSignal(method, signal) })
   if (!res.ok) {
     throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
   }
@@ -22,14 +23,15 @@ const followUrl = (app: string) =>
 export const appFollowQueryOptions = (app: string) =>
   queryOptions({
     queryKey: ['appFollow', app],
-    queryFn: () => send<AppFollow>(followUrl(app)),
+    queryFn: ({ signal }) => send<AppFollow>(followUrl(app), undefined, signal),
     retry: false,
   })
 
 export const followedAppsQueryOptions = () =>
   queryOptions({
     queryKey: ['followedApps'],
-    queryFn: () => send<{ apps: string[] }>('/api/v1/me/follows'),
+    queryFn: ({ signal }) =>
+      send<{ apps: string[] }>('/api/v1/me/follows', undefined, signal),
     retry: false,
   })
 

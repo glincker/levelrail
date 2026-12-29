@@ -1,7 +1,7 @@
 // Per replica CPU and memory (GET /api/v1/apps/{name}/metrics?by=replica).
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import {
   resolveMetricsRange,
   type MetricsSearch,
@@ -30,7 +30,7 @@ export function useReplicaMetrics(
       search.from,
       search.to,
     ],
-    queryFn: async (): Promise<ReplicaSeries[]> => {
+    queryFn: async ({ signal }): Promise<ReplicaSeries[]> => {
       const range = resolveMetricsRange(search)
       const q = new URLSearchParams({
         by: 'replica',
@@ -39,16 +39,10 @@ export function useReplicaMetrics(
         to: range.to.toISOString(),
       })
       if (range.step) q.set('step', range.step)
-      const res = await fetch(
+      const body = await apiRequest<{ replicas?: ReplicaSeries[] }>(
         `/api/v1/apps/${encodeURIComponent(app)}/metrics?${q.toString()}`,
+        { fallbackMessage: 'fetch replica metrics', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch replica metrics: ${res.status}`),
-        )
-      }
-      const body = (await res.json()) as { replicas?: ReplicaSeries[] }
       return body.replicas ?? []
     },
     refetchInterval: pollMs('active'),

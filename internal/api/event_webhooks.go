@@ -141,6 +141,10 @@ func (rt *Router) writeEventWebhookError(w http.ResponseWriter, op string, err e
 		writeError(w, http.StatusNotFound, "event webhook not found")
 	case errors.Is(err, store.ErrEventDeliveryNotFound):
 		writeError(w, http.StatusNotFound, "event webhook delivery not found")
+	case errors.Is(err, eventhook.ErrReplayPending):
+		writeError(w, http.StatusConflict, "this delivery is already queued")
+	case errors.Is(err, eventhook.ErrReplayCooldown):
+		writeError(w, http.StatusTooManyRequests, "this delivery was replayed moments ago, wait before trying again")
 	case errors.Is(err, store.ErrEventWebhookNameTaken):
 		writeError(w, http.StatusConflict, "an event webhook with this name already exists")
 	default:

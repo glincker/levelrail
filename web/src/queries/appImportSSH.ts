@@ -3,6 +3,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -129,7 +130,10 @@ export function useVolumeCopy(id: string, enabled: boolean) {
   return useQuery({
     queryKey: copyKey(id),
     enabled,
-    queryFn: () => send<VolumeCopy>(`${base}/sessions/${enc(id)}/volumes/copy`),
+    queryFn: ({ signal }) =>
+      send<VolumeCopy>(`${base}/sessions/${enc(id)}/volumes/copy`, {
+        signal: readSignal(signal),
+      }),
     refetchInterval: (q) => (q.state.data?.running ? POLL_2000_MS : false),
   })
 }

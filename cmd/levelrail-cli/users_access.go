@@ -48,17 +48,13 @@ func runUsersRole(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if expiresIn != "" && updated.RoleExpiresAt == nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("the server did not confirm an expiry for user %q: check their role now", rest[0]))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		if updated.RoleExpiresAt != nil {
 			_, _ = fmt.Fprintf(stdout, "user %q is %q until %s\n", updated.Email, role.Name, updated.RoleExpiresAt.UTC().Format(time.RFC3339))
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "user %q is now %q\n", updated.Email, role.Name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // roleExpiresIn turns --expires (a duration or an RFC3339 time) into the API's duration.
@@ -130,15 +126,11 @@ func runUsersGrants(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s environment grants for user %q: %w", verb, userID, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, grants, func() {
+	return writeResult(stdout, stderr, of, grants, func() {
 		if len(grants.EnvironmentIDs) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no environments granted")
 			return
 		}
 		_, _ = fmt.Fprintln(stdout, strings.Join(grants.EnvironmentIDs, "\n"))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

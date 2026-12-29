@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -27,14 +29,29 @@ func runNodesGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 	node, err := client.GetNode(context.Background(), id)
 	if err != nil {
+		if local, ok := unrecordedLocalNode(context.Background(), client, id, err); ok {
+			node, err = local, nil
+		}
+	}
+	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get node %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, node, func() { printNodeHuman(stdout, prog, node) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
+	return writeResult(stdout, stderr, of, node, func() { printNodeHuman(stdout, prog, node) })
+}
+
+// unrecordedLocalNode answers for the control plane server that `nodes list` shows without a node record.
+func unrecordedLocalNode(ctx context.Context, client *apiclient.Client, id string, getErr error) (apiclient.NodeResource, bool) {
+	var apiErr *apiclient.APIError
+	if !errors.As(getErr, &apiErr) || apiErr.StatusCode != http.StatusNotFound {
+		return apiclient.NodeResource{}, false
 	}
-	return exitOK
+	for _, n := range client.WithLocalNode(ctx, nil) {
+		if n.ID == id || id == apiclient.LocalNodeID {
+			return n, true
+		}
+	}
+	return apiclient.NodeResource{}, false
 }
 
 func nodesGetUsage(prog string) string {

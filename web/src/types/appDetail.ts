@@ -17,6 +17,8 @@ export interface ServiceResources {
   swap_memory_bytes?: number
   cpuset_cpus?: string
   gpu?: ServiceGpu
+  // Absent follows the server default.
+  read_only_rootfs?: boolean
 }
 
 // count -1 means every GPU; device_ids take precedence.
@@ -31,6 +33,8 @@ export interface ServiceProbe {
   path: string
   scheme?: 'http' | 'https'
   host?: string
+  // Extra request headers, stored in plain text.
+  headers?: Record<string, string>
   tls_skip_verify?: boolean
   follow_redirects?: boolean
   expected_status?: string
@@ -389,6 +393,8 @@ export interface AppListSummary {
 }
 
 export interface AppListEntry extends AppDetail {
+  // Set on pull request preview apps whose parent the caller can read.
+  preview_of?: { app: string; pr_number: number }
   summary?: AppListSummary
   status: AppStatusSummary
   // Resolved name of environment_id, empty when the app has none.

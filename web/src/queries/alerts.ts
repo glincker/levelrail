@@ -20,6 +20,7 @@ import {
 import type { AlertRule, CreateAlertRuleRequest } from '../types/alerts'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export const alertRuleKeys = {
   all: (appName: string) => [...appKeys.detail(appName), 'alerts'] as const,
@@ -30,8 +31,14 @@ export const alertRuleKeys = {
 // app, both kinds, enabled and disabled (handleListAlertRules's own doc
 // comment), so this fetcher does no client-side filtering either; that
 // is AlertRulesPanel's job to render, not this module's job to hide.
-export async function fetchAlertRules(appName: string): Promise<AlertRule[]> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/alerts`)
+export async function fetchAlertRules(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<AlertRule[]> {
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(appName)}/alerts`,
+    { signal: readSignal(signal) },
+  )
   if (res.status === 501) {
     throw new ApiError(501, 'alerting is not configured on this control plane')
   }
@@ -47,7 +54,7 @@ export async function fetchAlertRules(appName: string): Promise<AlertRule[]> {
 export function alertRuleListQueryOptions(appName: string) {
   return queryOptions({
     queryKey: alertRuleKeys.list(appName),
-    queryFn: () => fetchAlertRules(appName),
+    queryFn: ({ signal }) => fetchAlertRules(appName, signal),
   })
 }
 
@@ -67,21 +74,10 @@ export async function createAlertRule(
   appName: string,
   req: CreateAlertRuleRequest,
 ): Promise<AlertRule> {
-  const res = await fetch(
+  return apiRequest<AlertRule>(
     `/api/v1/apps/${encodeURIComponent(appName)}/alerts`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    },
+    { method: 'POST', body: req, fallbackMessage: 'create alert rule failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create alert rule failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AlertRule
 }
 
 export function useCreateAlertRule(appName: string) {
@@ -104,21 +100,10 @@ export async function updateAlertRule(
   id: string,
   req: Partial<CreateAlertRuleRequest>,
 ): Promise<AlertRule> {
-  const res = await fetch(
+  return apiRequest<AlertRule>(
     `/api/v1/apps/${encodeURIComponent(appName)}/alerts/${encodeURIComponent(id)}?keep_unset=true`,
-    {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    },
+    { method: 'PUT', body: req, fallbackMessage: 'update alert rule failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `update alert rule failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AlertRule
 }
 
 export function useUpdateAlertRule(appName: string) {
@@ -189,21 +174,10 @@ export async function copyAlertRules(
   appName: string,
   req: { targets: string[]; dry_run: boolean },
 ): Promise<CopyAlertRulesResponse> {
-  const res = await fetch(
+  return apiRequest<CopyAlertRulesResponse>(
     `/api/v1/apps/${encodeURIComponent(appName)}/alerts/copy`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    },
+    { method: 'POST', body: req, fallbackMessage: 'copy alert rules failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `copy alert rules failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as CopyAlertRulesResponse
 }
 
 export function useCopyAlertRules(appName: string) {

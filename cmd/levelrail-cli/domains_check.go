@@ -53,7 +53,7 @@ func runDomainsCheck(prog string, args []string, stdout, stderr io.Writer, looku
 	if len(rest) == 2 {
 		appName = rest[0]
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		printDomainCheckHuman(stdout, result)
 		printDomainCheckNext(stdout, prog, appName, result)
 	})

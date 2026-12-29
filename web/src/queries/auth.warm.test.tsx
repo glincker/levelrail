@@ -25,7 +25,7 @@ describe('useFinishSignIn', () => {
       ),
     })
     act(() => {
-      result.current('dana')
+      result.current({ username: 'dana' })
     })
     expect(loadRouteChunk).toHaveBeenCalledWith(home)
     expect(navigate).toHaveBeenCalledWith({ to: '/' })

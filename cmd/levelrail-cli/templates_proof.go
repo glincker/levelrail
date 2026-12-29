@@ -16,10 +16,7 @@ func runTemplatesProof(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates proof", "print the result as a JSON array to stdout and nothing else", stderr)
 	var status string
 	fs.StringVar(&status, "status", "", "only templates in this state: proven, stale, failed or none")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates proof [--status S] [flags]\n\nLists each template with its last live smoke result, the pass date and age,\nthe image size and the failure reason. Proven means a pass inside the\nfreshness window (setting catalog.proof_freshness_days).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates proof [--status S] [flags]\n\nLists each template with its last live smoke result, the pass date and age,\nthe image size and the failure reason. Proven means a pass inside the\nfreshness window (setting catalog.proof_freshness_days).\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -30,7 +27,7 @@ func runTemplatesProof(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list service templates: %w", err))
 	}
 	result := filterProof(all, status)
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printProofTable(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printProofTable(stdout, result) })
 }
 
 // filterProof keeps the templates in the wanted proof state; empty keeps all.

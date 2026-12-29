@@ -99,7 +99,7 @@ func (db *DB) GetTagByName(ctx context.Context, name string) (Tag, error) {
 // ListTags returns every tag, alphabetical by name so a filter control's
 // own option list doesn't need to sort it again client-side.
 func (db *DB) ListTags(ctx context.Context) ([]Tag, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id, name, created_at FROM tags ORDER BY name`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT id, name, created_at FROM tags ORDER BY name`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list tags: %w", err)
 	}
@@ -148,7 +148,7 @@ func (db *DB) DetachAppTag(ctx context.Context, tagID, appName string) error {
 // ListTagsForApp returns every tag attached to appName, alphabetical by
 // name, the same ordering ListTags uses.
 func (db *DB) ListTagsForApp(ctx context.Context, appName string) ([]Tag, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT t.id, t.name, t.created_at
 		FROM tags t
 		JOIN app_tags at ON at.tag_id = t.id

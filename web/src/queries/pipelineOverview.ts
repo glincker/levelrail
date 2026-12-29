@@ -15,6 +15,7 @@ import type {
 } from '../types/pipelineOverview'
 import { liveMs } from '../lib/pollTier'
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
+import { readSignal } from '../lib/apiRequest'
 
 export const pipelineOverviewKeys = {
   all: ['pipeline-overview'] as const,
@@ -64,10 +65,11 @@ export function isActiveRow(row: PipelineRunRow): boolean {
 export function usePipelineSummary() {
   return useQuery({
     queryKey: pipelineOverviewKeys.summary(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineSummary>(
         '/api/v1/pipelines/summary',
         'fetch pipeline summary',
+        { signal: readSignal(signal) },
       ),
     refetchInterval: (query) =>
       (query.state.data?.running ?? 0) > 0
@@ -80,10 +82,11 @@ export function usePipelineRunRows(filters: PipelineOverviewFilters) {
   return useInfiniteQuery({
     queryKey: pipelineOverviewKeys.infinite(filters),
     initialPageParam: '',
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ signal, pageParam }) =>
       requestJson<PipelineRunRowsPage>(
         runsUrl(filters, PAGE_SIZE, pageParam || undefined),
         'fetch pipeline runs',
+        { signal: readSignal(signal) },
       ),
     getNextPageParam: (last) => last.next_cursor || undefined,
     refetchInterval: (query) =>
@@ -99,10 +102,11 @@ export function useAttentionRuns(
 ) {
   return useQuery({
     queryKey: pipelineOverviewKeys.runs(filters, limit),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineRunRowsPage>(
         runsUrl(filters, limit),
         'fetch pipeline runs',
+        { signal: readSignal(signal) },
       ),
     refetchInterval: () => liveMs(IDLE_POLL_MS, 'pipelines'),
   })

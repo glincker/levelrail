@@ -181,7 +181,9 @@ Subcommands: add, list
 Usage:
   levelrail-cli backups targets <subcommand> [flags]
 
-Subcommands: add, list
+Subcommands:
+  add
+  list
 
 Run "levelrail-cli backups targets <subcommand> --help" for its flags.
 ```
@@ -198,7 +200,8 @@ Usage:
   levelrail-cli backups volumes recipe <app> <volume> [--apply FINGERPRINT]
                                                          show the template's backup recipe and its commands, then apply what was shown
   levelrail-cli backups volumes restore <app> <volume> --backup ID [--new-volume|--new-volume-name NAME] [--target-app APP] [--node NODE]
-                                                         restore into a NEW volume (never overwrites), optionally for another app or on another node
+                                                         restore into a NEW volume (never overwrites), optionally for another app or on another node.
+                                                         A chosen NAME must start with app-<app>- (the target app with --target-app)
 To run one volume backup now: levelrail-cli app-volume-backups trigger <app> <volume> --target ID
 To check that a backup restores: levelrail-cli app-volume-backups verify <app> <volume> (see "levelrail-cli app-volume-backups --help")
 Policy set merges: flags you omit keep the stored value. Clear a hook with --clear-pre-hook or --clear-post-hook.
@@ -217,7 +220,8 @@ Usage:
   levelrail-cli backups volumes recipe <app> <volume> [--apply FINGERPRINT]
                                                          show the template's backup recipe and its commands, then apply what was shown
   levelrail-cli backups volumes restore <app> <volume> --backup ID [--new-volume|--new-volume-name NAME] [--target-app APP] [--node NODE]
-                                                         restore into a NEW volume (never overwrites), optionally for another app or on another node
+                                                         restore into a NEW volume (never overwrites), optionally for another app or on another node.
+                                                         A chosen NAME must start with app-<app>- (the target app with --target-app)
 To run one volume backup now: levelrail-cli app-volume-backups trigger <app> <volume> --target ID
 To check that a backup restores: levelrail-cli app-volume-backups verify <app> <volume> (see "levelrail-cli app-volume-backups --help")
 Policy set merges: flags you omit keep the stored value. Clear a hook with --clear-pre-hook or --clear-post-hook.

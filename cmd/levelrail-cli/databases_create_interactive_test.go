@@ -350,6 +350,8 @@ func TestRunDatabasesCreateWizard_EndToEnd(t *testing.T) {
 		switch r.URL.Path {
 		case "/api/v1/database-engines":
 			_ = json.NewEncoder(w).Encode(testEngines())
+		case "/api/v1/databases/mydb/provision":
+			_, _ = w.Write([]byte(`{"status":"ready"}`))
 		default:
 			_ = json.NewEncoder(w).Encode(databaseResource{Name: "mydb", Engine: "postgres", Version: "16"})
 		}
@@ -367,6 +369,9 @@ func TestRunDatabasesCreateWizard_EndToEnd(t *testing.T) {
 	}
 	if !strings.Contains(stdout.String()+stderr.String(), "mydb") {
 		t.Errorf("output = %q, want it to mention the created database", stdout.String()+stderr.String())
+	}
+	if !strings.Contains(stderr.String(), "databases link mydb APP --apply") {
+		t.Errorf("stderr = %q, want the link command", stderr.String())
 	}
 }
 

@@ -1,4 +1,5 @@
 import { ApprovalRemoves } from '../apps/ApprovalRemoves'
+import { HeldStateNote } from './HeldStateNote'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -69,7 +70,7 @@ export function ApprovalConfirm({
   }, [result])
 
   const doApprove = async () => {
-    const res = await approve.mutateAsync(id)
+    const res = await approve.mutateAsync(approval ?? { id })
     const done = res.approval
     setResult(
       done.status === 'pending'
@@ -138,6 +139,7 @@ export function ApprovalConfirm({
           </dd>
         </dl>
       ) : null}
+      {approval ? <HeldStateNote approval={approval} /> : null}
       <p
         ref={resultRef}
         tabIndex={-1}

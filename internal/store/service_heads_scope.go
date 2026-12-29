@@ -53,7 +53,7 @@ func (db *DB) ListServiceRouteHeads(ctx context.Context) ([]DesiredService, erro
 
 // ListServiceNamesByApp returns the names ListServicesByApp would, without the rows.
 func (db *DB) ListServiceNamesByApp(ctx context.Context, appID string) ([]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT name FROM desired_services WHERE `+appMemberFilter+` ORDER BY name`, appID)
+	rows, err := db.reader().QueryContext(ctx, `SELECT name FROM desired_services WHERE `+appMemberFilter+` ORDER BY name`, appID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list service names for app %q: %w", appID, err)
 	}

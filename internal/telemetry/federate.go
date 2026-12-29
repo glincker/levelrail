@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -198,10 +199,13 @@ type AggregatedPoint struct {
 	Min float64
 }
 
+// isRequestCounter reports the per-tick http_ counters.
+func isRequestCounter(metric string) bool { return strings.HasPrefix(metric, metricHTTPPrefix) }
+
 // Aggregate buckets samples (assumed already timestamp-ascending, which
 // Federator.QueryMetrics already guarantees) into fixed-width windows
 // starting at from, each bucket's value the average of the samples
-// inside it. step <= 0 means "no aggregation," one point per sample.
+// inside it (the total for http_ counters). step <= 0 means "no aggregation," one point per sample.
 // An empty bucket is omitted, not returned as a zero: a sparse series
 // (a container that stopped reporting for an hour) should read as a gap
 // in the chart, not a real reading of zero.
@@ -220,6 +224,8 @@ func Aggregate(samples []Sample, from time.Time, step time.Duration) []Aggregate
 
 	// A running total merges as the max of maxes, never sum over count.
 	cumulative := len(samples) > 0 && isCumulativeMetric(samples[0].Metric)
+	// Request counters answer "how many", so a wider bucket adds them up.
+	total := len(samples) > 0 && isRequestCounter(samples[0].Metric)
 	type bucket struct {
 		sum   float64
 		min   float64
@@ -255,6 +261,9 @@ func Aggregate(samples []Sample, from time.Time, step time.Duration) []Aggregate
 	for i, idx := range order {
 		b := buckets[idx]
 		v := b.sum / float64(b.count)
+		if total {
+			v = b.sum
+		}
 		if cumulative {
 			v = b.max
 		}

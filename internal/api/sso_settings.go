@@ -207,7 +207,27 @@ func (rt *Router) handlePutSSOSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !rt.authEngine.SAMLEnabled() || !slices.ContainsFunc(conns, samlUsable) {
-			writeError(w, http.StatusConflict, "enable a SAML connection before requiring single sign-on")
+			writeCodedError(w, http.StatusConflict, codeSSONeedsConnection, "enable a SAML connection before requiring single sign-on")
+			return
+		}
+		// Held until the flag is written, so an unlink cannot slip in between.
+		accountMutationMu.Lock()
+		defer accountMutationMu.Unlock()
+		stranded, err := rt.ssoStrandedAccounts(r.Context(), "", nil)
+		if err != nil {
+			rt.internalError(w, "api: put sso settings: check linked identities failed", err)
+			return
+		}
+		if len(stranded) > 0 {
+			bindable, err := rt.bindableAccounts(r.Context(), stranded)
+			if err != nil {
+				rt.internalError(w, "api: put sso settings: read sign-in methods failed", err)
+				return
+			}
+			writeJSON(w, http.StatusConflict, ssoLockout{Code: codeSSOUnlinkedAccounts, Accounts: stranded, Bindable: bindable, Error: "cannot require single sign-on, these accounts have no linked identity and would be locked out: " +
+				strings.Join(stranded, ", ") +
+				". Have each one sign in and link a provider under Account settings, Linked accounts. " +
+				"For an account with no other way to sign in, bind its SAML NameID with `sso saml bind`, or disable it."})
 			return
 		}
 	}
@@ -216,6 +236,159 @@ func (rt *Router) handlePutSSOSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.handleGetSSOSettings(w, r)
+}
+
+const codeSSOUnlinkedAccounts = "sso_unlinked_accounts"
+
+// Coded so the dashboard does not read this 409 as a name collision.
+const codeSSONeedsConnection = "sso_needs_connection"
+
+// ssoLockout lists the accounts separately, so the dashboard can act on each. The route is root only.
+type ssoLockout struct {
+	Error    string   `json:"error"`
+	Code     string   `json:"code"`
+	Accounts []string `json:"accounts"`
+	// Bindable is the subset an admin may bind a NameID to.
+	Bindable []string `json:"bindable"`
+}
+
+// bindableAccounts keeps the emails of accounts with no sign-in of their own.
+func (rt *Router) bindableAccounts(ctx context.Context, emails []string) ([]string, error) {
+	out := []string{}
+	for _, email := range emails {
+		user, err := rt.auth.GetUserByEmail(ctx, email)
+		if err != nil {
+			return nil, err
+		}
+		own, err := rt.hasOwnSignIn(ctx, *user)
+		if err != nil {
+			return nil, err
+		}
+		if !own {
+			out = append(out, email)
+		}
+	}
+	return out, nil
+}
+
+// allowedBy reports which account emails an allowed_domains list lets through.
+func allowedBy(domains []string) func(string) bool {
+	return func(email string) bool { return emailDomainAllowed(email, domains) }
+}
+
+// noEmail is the rule of a way in that is switched off.
+func noEmail(string) bool { return false }
+
+// refuseNewLockout answers 409 when enforcement is on and moving way from the emails now allows to
+// those next allows would strand accounts. way is a provider name or "saml:<connectionID>". The
+// caller holds accountMutationMu.
+func (rt *Router) refuseNewLockout(w http.ResponseWriter, r *http.Request, way string, now, next func(string) bool) bool {
+	ctx := r.Context()
+	if rt.sso == nil || !experimental.Enabled(experimental.SAMLSCIM) {
+		return false
+	}
+	s, err := rt.sso.GetSSOSettings(ctx)
+	if err != nil {
+		rt.internalError(w, "api: read sso settings failed", err)
+		return true
+	}
+	if !s.EnforceSSO {
+		return false
+	}
+	before, err := rt.ssoStrandedAccounts(ctx, way, now)
+	if err != nil {
+		rt.internalError(w, "api: check linked identities failed", err)
+		return true
+	}
+	after, err := rt.ssoStrandedAccounts(ctx, way, next)
+	if err != nil {
+		rt.internalError(w, "api: check linked identities failed", err)
+		return true
+	}
+	stranded := slices.DeleteFunc(after, func(email string) bool { return slices.Contains(before, email) })
+	if len(stranded) == 0 {
+		return false
+	}
+	writeJSON(w, http.StatusConflict, ssoLockout{Code: codeSSOUnlinkedAccounts, Accounts: stranded, Error: "single sign-on is required and this change would lock out these accounts: " +
+		strings.Join(stranded, ", ") +
+		". Have each one link another provider under Account settings, Linked accounts, disable the account, or turn the requirement off first."})
+	return true
+}
+
+// ssoStrandedAccounts names the active non-root accounts that enforcement would leave with no way in,
+// counting the provider or connection named by way only for emails allows accepts. Every other way
+// counts only for emails its stored allowed_domains accepts.
+func (rt *Router) ssoStrandedAccounts(ctx context.Context, way string, allows func(string) bool) ([]string, error) {
+	users, err := rt.auth.ListUsers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, u := range users {
+		if slices.Contains(u.Abilities, AbilityRoot) {
+			continue
+		}
+		disabled, err := rt.readAccountDisabled(ctx, u.ID)
+		if err != nil {
+			return nil, err
+		}
+		if disabled {
+			continue
+		}
+		without := ""
+		if allows != nil && !allows(u.Email) {
+			without = way
+		}
+		linked, err := rt.hasUsableSSOLink(ctx, u, way, without)
+		if err != nil {
+			return nil, err
+		}
+		if !linked {
+			out = append(out, u.Email)
+		}
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
+// way is judged by the caller's rule (without), so its stored domains are not applied again.
+func (rt *Router) hasUsableSSOLink(ctx context.Context, u store.User, way, without string) (bool, error) {
+	n, err := rt.samlWaysIn(ctx, u.ID, without, func(c store.SSOConnection) bool {
+		return samlLinkPrefix+c.ID == way || emailDomainAllowed(u.Email, c.AllowedDomains)
+	})
+	if err != nil || n > 0 {
+		return n > 0, err
+	}
+	if rt.oauthIdentities == nil {
+		return false, nil
+	}
+	ids, err := rt.oauthIdentities.ListOAuthIdentitiesForUser(ctx, u.ID)
+	if err != nil {
+		return false, err
+	}
+	for _, i := range ids {
+		if i.Provider == without {
+			continue
+		}
+		on, err := rt.providerUsable(ctx, i.Provider)
+		if err != nil {
+			return false, err
+		}
+		if !on {
+			continue
+		}
+		if i.Provider == way {
+			return true, nil
+		}
+		s, err := rt.oauthSettings.GetOAuthProviderSettings(ctx, i.Provider)
+		if err != nil {
+			return false, err
+		}
+		if emailDomainAllowed(u.Email, s.SSOPolicy.AllowedDomains) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // ssoBlocksLocalSignIn reports whether a disabled account or SSO enforcement
@@ -245,4 +418,4 @@ func (rt *Router) ssoBlocksLocalSignIn(ctx context.Context, userID string) bool 
 
 const ssoRequiredMessage = "this account cannot sign in this way: use single sign-on from the sign-in page, or ask an administrator"
 
-const passwordChangeRequiredMessage = "a password change is required: use forgot password on the sign-in page to set a new one"
+const passwordChangeRequiredMessage = "a password change is required: use forgot password on the sign-in page to set a new one. Without email, ask the server administrator to run recover-admin on the server"

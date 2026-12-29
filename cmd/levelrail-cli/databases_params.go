@@ -56,18 +56,15 @@ func runDatabasesParamsVerb(prog, verb string, args []string, stdout, stderr io.
 	}
 	rest := fs.Args()
 	if len(rest) == 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: missing database name\n", prog, cmd)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: missing database name", cmd))
 	}
 	name, extra := rest[0], rest[1:]
 	change, err := paramsChange(verb, extra)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: %v\n", prog, cmd, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: %v", cmd, err))
 	}
 	if verb == "apply" && !*yes {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: applying restarts %q, pass --yes to confirm\n", prog, cmd, name)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: applying restarts %q, pass --yes to confirm", cmd, name))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -85,7 +82,7 @@ func runDatabasesParamsVerb(prog, verb string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for database %q: %w", cmd, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDatabaseParams(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDatabaseParams(stdout, res) })
 }
 
 // paramsChange builds the staged change from positional NAME=VALUE or NAME arguments.

@@ -8,6 +8,7 @@ import type { PipelineRun, PipelineSyncResult } from '../types/pipelines'
 import { appKeys } from './apps'
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const REPOS_URL = '/api/v1/ci/repos'
 
@@ -22,18 +23,21 @@ function repoUrl(name: string): string {
 export function useCIRepos() {
   return useQuery({
     queryKey: ciRepoKeys.all,
-    queryFn: () =>
-      requestJson<CIRepo[]>(REPOS_URL, 'fetch build only repositories'),
+    queryFn: ({ signal }) =>
+      requestJson<CIRepo[]>(REPOS_URL, 'fetch build only repositories', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
 export function useLastPipelineRun(app: string) {
   return useQuery({
     queryKey: [...pipelineKeys.all(app), 'last-run'] as const,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const runs = await requestJson<PipelineRun[]>(
         `/api/v1/apps/${encodeURIComponent(app)}/pipeline-runs?limit=1`,
         'fetch last pipeline run',
+        { signal: readSignal(signal) },
       )
       return runs[0] ?? null
     },

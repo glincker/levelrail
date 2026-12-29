@@ -171,11 +171,24 @@ func Swap(ctx context.Context, dataDir, dbFile, src string, now time.Time) (asid
 		if aside == "" {
 			return err
 		}
-		return errors.Join(err, os.Rename(aside, live))
+		errs := []error{err, os.Rename(aside, live)}
+		for _, suffix := range []string{"-wal", "-shm"} {
+			if rerr := os.Rename(aside+suffix, live+suffix); rerr != nil && !os.IsNotExist(rerr) {
+				errs = append(errs, rerr)
+			}
+		}
+		return errors.Join(errs...)
 	}
+	// After an unclean stop the WAL holds committed rows, so it moves with the kept copy.
 	for _, suffix := range []string{"-wal", "-shm"} {
-		if err := os.Remove(live + suffix); err != nil && !os.IsNotExist(err) {
-			return "", 0, putBack(fmt.Errorf("remove stale %s file: %w", suffix, err))
+		var serr error
+		if aside == "" {
+			serr = os.Remove(live + suffix)
+		} else {
+			serr = os.Rename(live+suffix, aside+suffix)
+		}
+		if serr != nil && !os.IsNotExist(serr) {
+			return "", 0, putBack(fmt.Errorf("move %s file aside: %w", suffix, serr))
 		}
 	}
 	if err := os.Rename(staged, live); err != nil {

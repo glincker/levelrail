@@ -17,6 +17,9 @@
     "pending": "Adding",
     "done_one": "{{count}} monitor added",
     "done_other": "{{count}} monitors added",
-    "failed": "Stopped at {{name}}: {{message}}"
+    "auto": "Watch new domains",
+    "autoFailed": "Monitors added, but watching new domains could not be turned on: {{message}}",
+    "failed": "Stopped at {{name}}: {{message}}",
+    "previews": "Skipped (preview): {{names}}"
   }
 }

@@ -1274,7 +1274,19 @@
     "hostHeader": "Cabeçalho Host",
     "interval": "Intervalo (segundos)",
     "timeout": "Tempo limite (segundos)",
-    "failures": "Limite de falhas"
+    "failures": "Limite de falhas",
+    "headers": "Cabeçalhos da requisição",
+    "headersHelp": "Enviados com a verificação, por exemplo X-Forwarded-Proto: https. Salvos em texto simples, então não use credenciais.",
+    "headerName": "Nome do cabeçalho",
+    "headerValue": "Valor do cabeçalho",
+    "addHeader": "Adicionar cabeçalho",
+    "removeHeader": "Remover o cabeçalho {{n}}",
+    "headerError": {
+      "name": "Use letras, números e hifens no nome.",
+      "refused": "Este cabeçalho não é permitido: credenciais ficariam em texto simples, e Host tem campo próprio.",
+      "duplicate": "Este cabeçalho já está na lista.",
+      "value": "O valor não pode ter quebras de linha nem caracteres de controle."
+    }
   },
   "probeDetect": {
     "run": "Detectar automaticamente",
@@ -1301,5 +1313,13 @@
     "changed": "Versões alteradas",
     "removed": "Removidos",
     "truncated": "A lista foi cortada no limite do servidor."
+  },
+  "note": {
+    "add": "Adicionar nota",
+    "edit": "Editar nota",
+    "label": "Nota do deploy",
+    "placeholder": "Adicione uma nota curta, ex.: não reverter para este",
+    "save": "Salvar nota",
+    "failed": "Não foi possível salvar a nota."
   }
 }

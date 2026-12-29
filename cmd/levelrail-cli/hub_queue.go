@@ -44,7 +44,7 @@ func runHubQueue(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("hub queue: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() { printHubQueue(prog, stdout, res) })
+	return writeResult(stdout, stderr, c.of, res, func() { printHubQueue(prog, stdout, res) })
 }
 
 func printHubQueue(prog string, stdout io.Writer, q apiclient.HubQueue) {

@@ -87,6 +87,16 @@
       "title": "Exigir una restauración probada",
       "hint": "Las apps con un volumen o una base de datos adjunta necesitan un simulacro de restauración superado dentro de la ventana. Deja las horas vacías para usar el valor del servidor.",
       "placeholder": "168"
+    },
+    "require_rehearsal": {
+      "title": "Exigir una restauración ensayada",
+      "hint": "Las apps vinculadas a una base de datos gestionada necesitan que su simulacro de restauración más reciente se haya superado dentro de la ventana. Para ensayar ahora, ejecuta levelrail-cli apps rehearse <app> --from-backup. Deja las horas vacías para usar el valor del servidor.",
+      "placeholder": "168"
+    },
+    "require_error_budget": {
+      "title": "Exigir presupuesto de errores",
+      "hint": "Retiene los lanzamientos mientras una regla de alerta SLO de la app haya agotado su presupuesto de errores. Indica el porcentaje mínimo que debe quedar o déjalo vacío para usar el valor del servidor. Las apps sin SLO no se ven afectadas.",
+      "placeholder": "0"
     }
   },
   "save": "Guardar política",
@@ -142,5 +152,9 @@
     "confirmBody": "{{signer}}: las imágenes firmadas solo por este firmante dejarán de superar la verificación.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
+  },
+  "history": {
+    "summary": "Últimos {{days}} días: {{flagged}} de {{deploys}} despliegues se habrían marcado.",
+    "scope": "Los despliegues anteriores solo se evalúan con reglas de imagen: registro, etiqueta latest y digest."
   }
 }

@@ -18,18 +18,13 @@ func runSecurityEncryption(prog string, args []string, stdout, stderr io.Writer,
 		return code
 	}
 	if fs.NArg() != 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: security encryption takes no arguments\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "security encryption takes no arguments")
 	}
 	rep, err := client.GetSecurityEncryption(context.Background())
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("security encryption: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rep, func() { printEncryption(stdout, rep) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rep, func() { printEncryption(stdout, rep) })
 }
 
 func printEncryption(w io.Writer, rep apiclient.EncryptionReport) {

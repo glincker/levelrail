@@ -1534,6 +1534,8 @@
     "tagOption": "#{{tag}}"
   },
   "bulk": {
+    "addTag": "Ajouter une étiquette",
+    "removeTag": "Retirer l’étiquette",
     "region": "Actions groupées",
     "selected_one": "{{count}} sélectionnée",
     "selected_many": "{{count}} sélectionnées",
@@ -1802,6 +1804,10 @@
       "upgrade_running": "Une mise à niveau de version est en cours.",
       "backup_running": "Une sauvegarde est en cours."
     }
+  },
+  "pitrUnavailable": {
+    "button": "Restaurer",
+    "reason": "La restauration est indisponible : cette base de données s'exécute sur un autre nœud et la restauration à un instant donné ne fonctionne que sur le nœud du plan de contrôle. Restaurez une sauvegarde classique ou déplacez la base de données sur le nœud du plan de contrôle."
   },
   "pitrDisable": {
     "title": "Désactiver la restauration à un instant donné pour {{name}} ?",

@@ -2,7 +2,7 @@
 // GET /api/v1/apps/{name}/image-status (internal/api/docker_integration.go).
 
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DockerHealthCheck {
   code: string
@@ -57,22 +57,23 @@ export const dockerIntegrationKeys = {
   imageStatus: (app: string) => ['apps', app, 'image-status'] as const,
 }
 
-async function getJson<T>(url: string, failure: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${failure}: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJson<T>(
+  url: string,
+  failure: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: `${failure}`, signal })
 }
 
 export function useDockerHealth() {
   return useQuery({
     queryKey: dockerIntegrationKeys.health,
-    queryFn: () =>
-      getJson<DockerHealth>('/api/v1/docker/health', 'docker health failed'),
+    queryFn: ({ signal }) =>
+      getJson<DockerHealth>(
+        '/api/v1/docker/health',
+        'docker health failed',
+        signal,
+      ),
   })
 }
 
@@ -81,8 +82,12 @@ const DOCKER_DEGRADED_POLL_MS = 15_000
 export function useDockerDegradedPoll() {
   return useQuery({
     queryKey: dockerIntegrationKeys.health,
-    queryFn: () =>
-      getJson<DockerHealth>('/api/v1/docker/health', 'docker health failed'),
+    queryFn: ({ signal }) =>
+      getJson<DockerHealth>(
+        '/api/v1/docker/health',
+        'docker health failed',
+        signal,
+      ),
     retry: false,
     refetchInterval: DOCKER_DEGRADED_POLL_MS,
     refetchIntervalInBackground: false,
@@ -92,10 +97,11 @@ export function useDockerDegradedPoll() {
 export function useImageStatus(appName: string) {
   return useQuery({
     queryKey: dockerIntegrationKeys.imageStatus(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<ImageStatus>(
         `/api/v1/apps/${encodeURIComponent(appName)}/image-status`,
         'image status failed',
+        signal,
       ),
     staleTime: 60_000,
   })
@@ -107,21 +113,14 @@ export function useLintDockerfile() {
       dockerfile: string
       hasDockerignore: boolean
     }): Promise<DockerLintResult> => {
-      const res = await fetch('/api/v1/docker/lint', {
+      return apiRequest<DockerLintResult>('/api/v1/docker/lint', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           dockerfile: input.dockerfile,
           has_dockerignore: input.hasDockerignore,
-        }),
+        },
+        fallbackMessage: 'lint failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `lint failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DockerLintResult
     },
   })
 }

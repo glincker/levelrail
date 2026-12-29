@@ -142,6 +142,8 @@ func planCover(ctx context.Context, client *apiclient.Client, o coverOptions, pr
 		switch {
 		case hasURL && covered[key]:
 			continue
+		case d.Preview:
+			item.Reason = "preview"
 		case d.Automatic:
 			item.Reason = "automatic address"
 		case strings.Contains(d.Domain, "*"):

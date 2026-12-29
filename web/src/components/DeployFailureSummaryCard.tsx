@@ -28,6 +28,8 @@ import { useRebuildApp } from '../queries/rebuildApp'
 import { recommendNextAction } from '../lib/deployNextAction'
 import { detectPortMismatch } from '../lib/portMismatch'
 import { DeployNextAction } from './deployDetail/DeployNextAction'
+import { useSwapAvailable } from './deployDetail/useSwapAvailable'
+import { useAbilities } from '../hooks/useAbilities'
 import { RetrySplitButton } from './RetrySplitButton'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -70,6 +72,11 @@ export function DeployFailureSummaryCard({
   const { data: gitSource } = useGitSource(appName)
   // The single-deploy endpoint classifies with logs and exit state; the list row only has the attempt record.
   const { data: detail } = useDeployDetail(appName, attempt.id, true)
+  const { can } = useAbilities()
+  const swapAvailable = useSwapAvailable(
+    (detail?.failure ?? attempt.failure)?.code === 'build_out_of_memory' &&
+      can('root'),
+  )
 
   const summary = summarizeDeployFailure({
     stages,
@@ -89,6 +96,8 @@ export function DeployFailureSummaryCard({
     causeId: summary.cause?.id,
     hasLastGood: Boolean(lastGood),
     hasFix: Boolean(summary.cause) || Boolean(summary.fixes?.length),
+    canFreeDisk: can('root'),
+    swapAvailable,
   })
   const long = summary.message.length > MESSAGE_PREVIEW_CHARS
   const shown =
@@ -130,6 +139,12 @@ export function DeployFailureSummaryCard({
         },
       },
     )
+  }
+
+  // A build failure left no new image, so a git app builds again.
+  const retryAfterFix = () => {
+    if (summary.stageKey === 'build' && gitSource) runRebuild(false)
+    else retry.redeploy()
   }
 
   const retrySplit = (
@@ -256,6 +271,12 @@ export function DeployFailureSummaryCard({
                 }
               : undefined
           }
+          disk={{
+            appName,
+            buildFailed: summary.stageKey === 'build',
+            onRetry: retryAfterFix,
+          }}
+          swap={{ onRetry: retryAfterFix }}
           registry={{
             appName,
             image: attempt.image,

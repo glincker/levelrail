@@ -495,7 +495,16 @@
     "save": "Guardar destino",
     "lastError": "La última lectura falló: {{error}}",
     "invalidPort": "Escribe un puerto de 1 a 65535.",
-    "invalidPath": "Usa una ruta simple como /metrics."
+    "invalidPath": "Usa una ruta simple como /metrics.",
+    "find": "Buscar métricas",
+    "finding": "Buscando...",
+    "found": "Se encontraron métricas en el puerto {{port}}, ruta {{path}}, y se guardaron.",
+    "notRunning": "La app no está en ejecución.",
+    "noPorts": "No hay ningún puerto que probar.",
+    "notFound": "No hay un endpoint de métricas en estos puertos: {{ports}}.",
+    "replaceTitle": "¿Reemplazar el destino?",
+    "replaceBody": "Si se encuentra un endpoint, sobrescribe el puerto y la ruta actuales.",
+    "replaceConfirm": "Reemplazar destino"
   },
   "replicas": {
     "title": "Por réplica",
@@ -505,6 +514,8 @@
     "memory": "Memoria"
   },
   "accessSearch": {
+    "downloadCsv": "Descargar CSV",
+    "downloadNdjson": "Descargar NDJSON",
     "formLabel": "Filtros de solicitudes",
     "status": "Estado",
     "anyStatus": "Cualquier estado",
@@ -522,6 +533,7 @@
     "colTime": "Hora",
     "colStatus": "Estado",
     "colMethod": "Método",
+    "colApp": "App",
     "colPath": "Host y ruta",
     "colDuration": "ms",
     "truncated": "La búsqueda se detuvo en su límite de escaneo. Ajusta los filtros para un resultado completo.",

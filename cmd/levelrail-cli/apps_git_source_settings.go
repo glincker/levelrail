@@ -50,10 +50,7 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 	fs.StringVar(&branchPattern, "branch-pattern", "", "push mode: deploy pushes to branches matching these globs instead of only the configured branch (same syntax, e.g. main,release/*,!release/old); empty keeps the configured branch. An eligible branch deploy runs first and ignores this pattern, and the poller is off while it is set")
 	fs.BoolVar(&submodules, "submodules", false, "fetch git submodules (https only, within the git.submodules_* runtime limits) before each build")
 	fs.BoolVar(&lfs, "lfs", false, "replace git LFS pointer files with their objects before each build (downloads only from the repository host or git.lfs_hosts)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source settings <name> [flags]\n\nSets which pushes deploy by the files they changed, and whether deploy and\npipeline state is reported back to the git forge, and which tags or branches\ntrigger a deploy (--tag-pattern, --branch-pattern), and whether builds fetch\nsubmodules and LFS objects (--submodules, --lfs). Only the flags you pass\nchange. The server kill switch APP_GIT_STATUS_ENABLED=false turns reporting\noff for every app.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source settings <name> [flags]\n\nSets which pushes deploy by the files they changed, and whether deploy and\npipeline state is reported back to the git forge, and which tags or branches\ntrigger a deploy (--tag-pattern, --branch-pattern), and whether builds fetch\nsubmodules and LFS objects (--submodules, --lfs). Only the flags you pass\nchange. The server kill switch APP_GIT_STATUS_ENABLED=false turns reporting\noff for every app.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source settings", "app name"}, lookupEnv)
 	if !ok {
@@ -89,8 +86,7 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 	})
 	if fromFile != "" {
 		if req.DeployPaths != nil || req.DeployPathsIgnore != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: --from-file cannot be combined with --paths or --paths-ignore\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "--from-file cannot be combined with --paths or --paths-ignore")
 		}
 		watch, ignored, err := watchPathsFromFile(fromFile, service)
 		if err != nil {
@@ -111,7 +107,7 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 		}
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set git source settings for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, got, func() {
+	return writeResult(stdout, stderr, of, got, func() {
 		_, _ = fmt.Fprintf(stdout, "deploy_paths:        %s\n", strings.Join(got.DeployPaths, ", "))
 		_, _ = fmt.Fprintf(stdout, "deploy_paths_ignore: %s\n", strings.Join(got.DeployPathsIgnore, ", "))
 		_, _ = fmt.Fprintf(stdout, "report_status:       %t\n", got.ReportStatus)
@@ -122,11 +118,7 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 		_, _ = fmt.Fprintf(stdout, "branch_pattern:      %s\n", strings.ReplaceAll(got.BranchPattern, "\n", ", "))
 		_, _ = fmt.Fprintf(stdout, "fetch_submodules:    %t\n", got.FetchSubmodules)
 		_, _ = fmt.Fprintf(stdout, "fetch_lfs:           %t\n", got.FetchLFS)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // csvListFlag is a string list flag that accepts comma separated values and

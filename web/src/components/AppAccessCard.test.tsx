@@ -143,6 +143,16 @@ describe('AppAccessCard', () => {
     expect(screen.queryByText('Container port')).toBeNull()
   })
 
+  it('says the automatic address stays beside the custom domain', async () => {
+    mockApi([loop, auto, custom])
+    renderCard()
+    expect(
+      await screen.findByText(
+        'The automatic address https://a.sslip.io stays on as a backup.',
+      ),
+    ).toBeTruthy()
+  })
+
   it('falls back to the automatic domain, then the public ip', async () => {
     mockApi([loop, lan, pub, auto])
     const first = renderCard()

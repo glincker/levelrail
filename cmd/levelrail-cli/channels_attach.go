@@ -148,7 +148,7 @@ func runChannelsAttach(prog string, args []string, stdout, stderr io.Writer, loo
 		a.apply(ctx, res.Apps)
 	}
 
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { printAttach(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { printAttach(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	if slices.ContainsFunc(res.Apps, func(r attachApp) bool {

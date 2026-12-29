@@ -19,11 +19,14 @@ export const probeAttemptKeys = {
 export async function fetchProbeAttempts(
   appName: string,
   deployId: string,
+  signal?: AbortSignal,
 ): Promise<ProbeAttempt[]> {
   const pages = await fetchAllPages<ProbeAttempt[] | null>(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploys/${encodeURIComponent(deployId)}/probes`,
     (b) => b?.length ?? 0,
     'fetch probe attempts',
+    [],
+    signal,
   )
   return pages.flatMap((b) => b ?? [])
 }
@@ -40,7 +43,7 @@ export function probeAttemptsQueryOptions(
 ) {
   return queryOptions({
     queryKey: probeAttemptKeys.list(appName, deployId),
-    queryFn: () => fetchProbeAttempts(appName, deployId),
+    queryFn: ({ signal }) => fetchProbeAttempts(appName, deployId, signal),
     refetchInterval: isRunning ? PROBE_ATTEMPT_POLL_INTERVAL_MS : false,
   })
 }

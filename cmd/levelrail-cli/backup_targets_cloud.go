@@ -28,10 +28,7 @@ func runBackupTargetsConnectDrive(prog string, args []string, stdout, stderr io.
 	fs.StringVar(&req.ClientID, "client-id", "", "client id of your own OAuth app")
 	fs.StringVar(&req.ClientSecret, "client-secret", "", "client secret (default: "+envCloudClientSecret+" env var)")
 	fs.StringVar(&req.TargetID, "target-id", "", "reconnect this existing target instead of creating one")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s backup-targets connect-drive --provider gdrive|dropbox|onedrive --name NAME --client-id ID [flags]\n\nSigns in to a cloud drive and connects it as a backup target.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s backup-targets connect-drive --provider gdrive|dropbox|onedrive --name NAME --client-id ID [flags]\n\nSigns in to a cloud drive and connects it as a backup target.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -72,13 +69,9 @@ func runBackupTargetsConnectDrive(prog string, args []string, stdout, stderr io.
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("finish cloud sign-in: %w", err))
 		}
 		if st.Status == "connected" && st.Target != nil {
-			if err := renderResult(stdout, of.Format, of.Query, st.Target, func() {
+			return writeResult(stdout, stderr, of, st.Target, func() {
 				_, _ = fmt.Fprintf(stdout, "connected backup target %q (%s)\n", st.Target.Name, st.Target.ID)
-			}); err != nil {
-				_, _ = fmt.Fprintln(stderr, err)
-				return exitCodeForError(err)
-			}
-			return exitOK
+			})
 		}
 		if time.Now().After(deadline) {
 			return reportError(stdout, stderr, jsonOut, errors.New("the sign-in was not approved in time"))

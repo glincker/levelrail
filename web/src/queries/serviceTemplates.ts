@@ -12,6 +12,7 @@ import {
   queryOptions,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { appKeys } from './apps'
 import type { ComposeDeployResponse } from './compose'
 import type {
@@ -151,26 +152,25 @@ export interface TemplateRequirements {
   capabilities?: TemplateCapability[]
 }
 
-export async function fetchServiceTemplates(): Promise<
-  ServiceTemplateListItem[]
-> {
-  const res = await fetch('/api/v1/service-templates')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch service templates failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as ServiceTemplateListItem[] | null) ?? []
+export async function fetchServiceTemplates(
+  signal?: AbortSignal,
+): Promise<ServiceTemplateListItem[]> {
+  return (
+    (await apiRequest<ServiceTemplateListItem[] | null>(
+      '/api/v1/service-templates',
+      { fallbackMessage: 'fetch service templates failed', signal },
+    )) ?? []
+  )
 }
 
 export async function fetchServiceTemplate(
   id: string,
+  signal?: AbortSignal,
 ): Promise<ServiceTemplateDetail> {
-  const res = await fetch(`/api/v1/service-templates/${encodeURIComponent(id)}`)
+  const res = await fetch(
+    `/api/v1/service-templates/${encodeURIComponent(id)}`,
+    { signal: readSignal(signal) },
+  )
   if (res.status === 404) {
     throw new ApiError(404, `service template not found: ${id}`)
   }
@@ -194,7 +194,7 @@ export async function fetchServiceTemplate(
 export function serviceTemplatesQueryOptions() {
   return queryOptions({
     queryKey: serviceTemplateKeys.list(),
-    queryFn: fetchServiceTemplates,
+    queryFn: ({ signal }) => fetchServiceTemplates(signal),
     staleTime: 60_000,
   })
 }
@@ -202,7 +202,7 @@ export function serviceTemplatesQueryOptions() {
 export function serviceTemplateQueryOptions(id: string) {
   return queryOptions({
     queryKey: serviceTemplateKeys.detail(id),
-    queryFn: () => fetchServiceTemplate(id),
+    queryFn: ({ signal }) => fetchServiceTemplate(id, signal),
     staleTime: 60_000,
   })
 }
@@ -231,20 +231,10 @@ export function useServiceTemplate(id: string) {
 export async function deployServiceTemplateNow(
   id: string,
 ): Promise<ComposeDeployResponse> {
-  const res = await fetch(
+  return apiRequest<ComposeDeployResponse>(
     `/api/v1/service-templates/${encodeURIComponent(id)}/deploy`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'deploy service template failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `deploy service template failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ComposeDeployResponse
 }
 
 // Same cache-write shape useDeployCompose already establishes: every

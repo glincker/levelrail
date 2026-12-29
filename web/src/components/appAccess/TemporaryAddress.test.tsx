@@ -44,11 +44,15 @@ function mockFetch(enabled: boolean) {
   return fetch
 }
 
-function renderIt(temporary: boolean) {
+function renderIt(temporary: boolean, ownDomain = false) {
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
       <I18nextProvider i18n={testI18n}>
-        <TemporaryAddress appName="a" temporary={temporary} ownDomain={false} />
+        <TemporaryAddress
+          appName="a"
+          temporary={temporary}
+          ownDomain={ownDomain}
+        />
       </I18nextProvider>
     </QueryClientProvider>,
   )
@@ -78,5 +82,18 @@ describe('TemporaryAddress', () => {
     mockFetch(false)
     renderIt(false)
     expect(await screen.findByRole('button', { name: 'Turn on' })).toBeTruthy()
+  })
+
+  it('offers to turn it on beside an own domain', async () => {
+    mockFetch(false)
+    renderIt(false, true)
+    expect(await screen.findByRole('button', { name: 'Turn on' })).toBeTruthy()
+  })
+
+  it('renders nothing beside an own domain while enabled', async () => {
+    const fetch = mockFetch(true)
+    const { container } = renderIt(false, true)
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    expect(container.textContent).toBe('')
   })
 })

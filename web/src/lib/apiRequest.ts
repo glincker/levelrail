@@ -1,4 +1,23 @@
 import { ApiError, readErrorMessage } from './apiError'
+import { envNumber } from './shellLive'
+
+const DEFAULT_READ_TIMEOUT_MS = 60_000
+
+// Reads end when the caller cancels or after the timeout. Never use it for
+// writes: aborting one would not undo what the server already did.
+export function readSignal(signal?: AbortSignal): AbortSignal | undefined {
+  if (typeof AbortSignal.timeout !== 'function') return signal
+  const timeout = AbortSignal.timeout(
+    envNumber(
+      import.meta.env.VITE_API_READ_TIMEOUT_MS,
+      DEFAULT_READ_TIMEOUT_MS,
+    ),
+  )
+  if (!signal) return timeout
+  return typeof AbortSignal.any === 'function'
+    ? AbortSignal.any([signal, timeout])
+    : signal
+}
 
 export interface ApiRequestOptions {
   method?: string
@@ -17,12 +36,14 @@ export async function apiRequest<T>(
   { method, body, signal, priority, fallbackMessage }: ApiRequestOptions,
 ): Promise<T> {
   const hasBody = body !== undefined
+  const isRead = !method || method === 'GET'
   const res = await fetch(path, {
     method,
     headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
     body: hasBody ? JSON.stringify(body) : undefined,
-    signal,
-    priority,
+    signal: isRead ? readSignal(signal) : signal,
+    // An explicit undefined would override the request gate's 'low' default.
+    ...(priority ? { priority } : {}),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -32,4 +53,12 @@ export async function apiRequest<T>(
   }
   if (res.status === 204) return null as T
   return (await res.json()) as T
+}
+
+// For helpers shared by reads and writes: only a GET may be cancelled.
+export function methodSignal(
+  method: string | undefined,
+  signal?: AbortSignal,
+): AbortSignal | undefined {
+  return !method || method === 'GET' ? readSignal(signal) : undefined
 }

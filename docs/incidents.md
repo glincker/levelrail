@@ -56,6 +56,14 @@ levelrail-cli incidents postmortem publish <id>
 
 The limits come from `APP_INCIDENT_POSTMORTEM_FIELD_MAX` (default 8000 bytes per text field), `APP_INCIDENT_POSTMORTEM_ACTION_ITEMS_MAX` (default 50) and `APP_INCIDENT_POSTMORTEM_BODY_MAX`. These are also runtime settings under `incidents.postmortem_*`.
 
+## Export an incident as a test case
+
+```bash
+levelrail-cli incidents case <id>
+```
+
+This prints a resolved incident as JSON to share or replay, with app, database, server, monitor, project and user names replaced by placeholders and without clock times. Read it before you share it, because free text can hold other details. The API is `GET /api/v1/incidents/{id}/case`.
+
 ## Open incidents from critical alerts
 
 The runtime setting `incidents.from_critical_alerts` is off by default and applies live. When it is on, each critical alert rule that fires opens one internal incident per rule and resource. A silence or maintenance window stops it from opening. When the alert resolves, the incident gets an automatic note and is resolved. A rule that fires again soon after reopens the same incident.

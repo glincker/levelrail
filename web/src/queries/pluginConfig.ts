@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pluginKeys, type Plugin } from './plugins'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type PluginWithSettings = Plugin & { needs_settings?: string[] }
 
@@ -72,8 +73,11 @@ async function fail(res: Response): Promise<never> {
 export function usePluginConfig(name: string) {
   return useQuery({
     queryKey: ['plugin-config', name],
-    queryFn: async () => {
-      const res = await fetch(url(name), { cache: 'no-store' })
+    queryFn: async ({ signal }) => {
+      const res = await fetch(url(name), {
+        cache: 'no-store',
+        signal: readSignal(signal),
+      })
       if (!res.ok) await fail(res)
       return (await res.json()) as PluginConfig
     },

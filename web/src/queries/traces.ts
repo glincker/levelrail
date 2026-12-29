@@ -9,6 +9,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { TraceSpan, TraceSummary, Tracing } from '../types/traces'
 import { pollMs } from '../lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export interface TraceFilters {
   errorsOnly: boolean
@@ -39,7 +40,7 @@ export function traceListQueryOptions(app: string, f: TraceFilters) {
   return queryOptions({
     queryKey: traceKeys.list(app, f),
     refetchInterval: pollMs('active'),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const q = new URLSearchParams()
       q.set(
         'from',
@@ -49,6 +50,7 @@ export function traceListQueryOptions(app: string, f: TraceFilters) {
       if (f.minMs > 0) q.set('min_ms', String(f.minMs))
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(app)}/traces?${q.toString()}`,
+        { signal: readSignal(signal) },
       )
       return json<TraceSummary[]>(res, 'list traces')
     },
@@ -63,9 +65,10 @@ export function useTrace(app: string, id: string | null) {
   return useQuery({
     queryKey: traceKeys.detail(app, id ?? ''),
     enabled: id !== null,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(app)}/traces/${encodeURIComponent(id ?? '')}`,
+        { signal: readSignal(signal) },
       )
       return json<TraceSpan[]>(res, 'get trace')
     },
@@ -75,8 +78,11 @@ export function useTrace(app: string, id: string | null) {
 export function useTracing(app: string) {
   return useQuery({
     queryKey: traceKeys.tracing(app),
-    queryFn: async () => {
-      const res = await fetch(`/api/v1/apps/${encodeURIComponent(app)}/tracing`)
+    queryFn: async ({ signal }) => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(app)}/tracing`,
+        { signal: readSignal(signal) },
+      )
       return json<Tracing>(res, 'get tracing')
     },
   })

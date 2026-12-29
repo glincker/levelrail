@@ -50,12 +50,10 @@ func lintSQLFiles(prog string, args []string, stdin io.Reader, stdout, stderr io
 		return exitUsage
 	}
 	if *failOn != "" && *failOn != migrationlint.SeverityWarn && *failOn != migrationlint.SeverityCritical {
-		_, _ = fmt.Fprintf(stderr, "%s: --fail-on must be warn or critical\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--fail-on must be warn or critical")
 	}
 	if _, err := migrationlint.NormalizeDialect(*dialect); err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: --%v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("--%v", err))
 	}
 	if fs.NArg() == 0 {
 		fs.Usage()

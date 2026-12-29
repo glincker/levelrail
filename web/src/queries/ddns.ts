@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type DdnsProvider =
   'generic' | 'duckdns' | 'porkbun' | 'desec' | 'godaddy'
@@ -71,9 +72,9 @@ async function readJSON<T>(res: Response, what: string): Promise<T> {
 export function ddnsSettingsQueryOptions() {
   return queryOptions({
     queryKey: ddnsKeys.settings,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<DdnsSettings>(
-        await fetch('/api/v1/settings/ddns'),
+        await fetch('/api/v1/settings/ddns', { signal: readSignal(signal) }),
         'fetch ddns settings',
       ),
     staleTime: 60_000,
@@ -84,9 +85,11 @@ export function ddnsSettingsQueryOptions() {
 export function ddnsStatusQueryOptions() {
   return queryOptions({
     queryKey: ddnsKeys.status,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<DdnsStatus>(
-        await fetch('/api/v1/settings/ddns/status'),
+        await fetch('/api/v1/settings/ddns/status', {
+          signal: readSignal(signal),
+        }),
         'fetch ddns status',
       ),
     refetchInterval: STATUS_REFETCH_MS,

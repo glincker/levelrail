@@ -128,10 +128,7 @@ func runAppsLogDrainSetAll(prog string, args []string, stdout, stderr io.Writer,
 	fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
 	fs.BoolVar(&yes, "yes", false, "do not ask for confirmation")
 	fs.DurationVar(&d.wait, "wait", drainAllDefaultWait, "how long to wait for the first app's delivery state; under 32s no state can be read")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps log-drain set --all | --project ID | --app NAME --type T --target URL [flags]\n\nSends the logs of many apps to one drain. Logs leave the server and can hold personal data.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps log-drain set --all | --project ID | --app NAME --type T --target URL [flags]\n\nSends the logs of many apps to one drain. Logs leave the server and can hold personal data.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -208,7 +205,7 @@ func runAppsLogDrainSetAll(prog string, args []string, stdout, stderr io.Writer,
 		d.apply(ctx, res.Apps)
 	}
 
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { printDrainAll(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { printDrainAll(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	if slices.ContainsFunc(res.Apps, func(r drainAllApp) bool {

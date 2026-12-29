@@ -70,7 +70,7 @@ func runDomainsPark(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("park domain %q: %w", req.Domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "parked %s (was on %s); attach it to an app with: %s domains parked attach %s --app APP\n", res.Domain, res.From, prog, res.Domain)
 	})
 }
@@ -96,8 +96,7 @@ func runDomainsMove(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	req := apiclient.DomainLifecycleRequest{Domain: domain, From: *from, To: *to, FromEnvironment: *fromEnv, ToEnvironment: *toEnv, Confirm: *confirm}
 	if (*from != "" && *fromSite != "") || (*to != "" && *toSite != "") {
-		_, _ = fmt.Fprintf(stderr, "%s: use either --from or --from-static-site, and either --to or --to-static-site\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "use either --from or --from-static-site, and either --to or --to-static-site")
 	}
 	if *fromSite != "" {
 		req.From, req.FromKind = *fromSite, "static_site"
@@ -106,8 +105,7 @@ func runDomainsMove(prog string, args []string, stdout, stderr io.Writer, lookup
 		req.To, req.ToKind = *toSite, "static_site"
 	}
 	if req.From == "" || req.To == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: a source (--from or --from-static-site) and a target (--to or --to-static-site) are required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "a source (--from or --from-static-site) and a target (--to or --to-static-site) are required")
 	}
 	client := apiClientFromFlags(prog, apiURL, token, profile, lookupEnv)
 	res, err := client.MoveDomain(context.Background(), req)
@@ -118,7 +116,7 @@ func runDomainsMove(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("move domain %q: %w%s", domain, err, hint))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "moved %s from %s to %s\n", res.Domain, res.From, res.To)
 	})
 }
@@ -159,7 +157,7 @@ func runDomainsParkedList(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list parked domains: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no parked domains")
 			return
@@ -189,8 +187,7 @@ func runDomainsParkedAttach(prog string, args []string, stdout, stderr io.Writer
 		return exitUsage
 	}
 	if (*app == "") == (*site == "") {
-		_, _ = fmt.Fprintf(stderr, "%s: exactly one of --app or --static-site is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "exactly one of --app or --static-site is required")
 	}
 	req := apiclient.DomainLifecycleRequest{App: *app, Environment: *env, DiscardSettings: *discard}
 	if *site != "" {
@@ -201,7 +198,7 @@ func runDomainsParkedAttach(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("attach parked domain %q: %w", domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "attached %s to %s\n", res.Domain, res.To)
 		if len(res.RestoredSettings) > 0 {
 			_, _ = fmt.Fprintf(stdout, "restored settings: %s\n", strings.Join(res.RestoredSettings, ", "))
@@ -263,7 +260,7 @@ func runDomainsParkedRetention(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("parked retention dry run: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+	return writeResult(stdout, stderr, of, plan, func() {
 		if plan.RetentionDays == 0 {
 			_, _ = fmt.Fprintln(stdout, "parked domain cleanup is off (domains.parked_retention_days = 0)")
 			return

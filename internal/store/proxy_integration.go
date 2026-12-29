@@ -128,7 +128,7 @@ func parseProxyTime(s string) time.Time {
 
 // ListProxyRouteStatus returns every tracked managed route, ordered by domain.
 func (db *DB) ListProxyRouteStatus(ctx context.Context) ([]ProxyRouteStatus, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT domain, target, file_name, written, written_at, proxy_loaded, reachable, status_code,
 		       cert_issuer, cert_not_after, cert_trusted, last_error, verified_at, delivered,
 		       cert_class, diagnosis, hint, snippet, evidence

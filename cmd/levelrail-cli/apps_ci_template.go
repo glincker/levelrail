@@ -27,10 +27,9 @@ func runAppsCITemplate(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get ci templates for %s: %w", rest[0], err))
 	}
 	if len(rest) == 2 && !hasCITemplate(res, rest[1]) {
-		_, _ = fmt.Fprintf(stderr, "%s: unknown provider %q, run %s apps ci template %s to list them\n", prog, rest[1], prog, rest[0])
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown provider %q, run %s apps ci template %s to list them", rest[1], prog, rest[0]))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(rest) == 1 {
 			for _, t := range res.Templates {
 				_, _ = fmt.Fprintf(stdout, "%-10s %-28s auth: %s\n", t.ID, t.Target, t.Auth)

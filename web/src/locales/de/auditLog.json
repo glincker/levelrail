@@ -116,6 +116,16 @@
     "outside_other": "Dieser Bereich ist intakt, aber die gesamte Kette hat außerhalb davon {{count}} Probleme. Verifizieren Sie ohne Bereich."
   },
   "agentActivity": {
+    "report": {
+      "title": "Pro Agent, letzte {{days}} Tage",
+      "agent": "Agent",
+      "changes": "Änderungen",
+      "held": "Angehalten",
+      "refused": "Abgelehnt",
+      "failed": "Fehlgeschlagen",
+      "undone": "Rückgängig",
+      "truncated": "Ältere Aktivität wird nicht gezählt."
+    },
     "approvedBy": "Genehmigt von {{name}}",
     "emptyDescription": "Aktionen von API-Tokens, MCP-Clients und KI erscheinen hier.",
     "emptyTitle": "Keine Agenten-Aktivität",

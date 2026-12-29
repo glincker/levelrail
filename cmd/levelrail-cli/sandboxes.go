@@ -126,7 +126,7 @@ func runSandboxesList(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	return writeSandboxResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
-			_, _ = fmt.Fprintln(stdout, "no sandboxes")
+			_, _ = fmt.Fprintln(stdout, emptyNextStep("sandboxes", "sandboxes create --app NAME --ref REF"))
 			return
 		}
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
@@ -203,9 +203,5 @@ func printSandbox(out io.Writer, s sandboxResource) {
 }
 
 func writeSandboxResult(stdout, stderr io.Writer, of outputFlags, value any, plainOut func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, value, func() { plainOut() }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, value, func() { plainOut() })
 }

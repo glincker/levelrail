@@ -32,7 +32,7 @@ ON CONFLICT(app) DO UPDATE SET cluster_name = excluded.cluster_name, namespace =
 // GetAppK8sTarget returns an app's target or ErrAppK8sTargetNotFound.
 func (db *DB) GetAppK8sTarget(ctx context.Context, app string) (AppK8sTarget, error) {
 	t := AppK8sTarget{App: app}
-	err := db.QueryRowContext(ctx, `SELECT cluster_name, namespace FROM app_k8s_targets WHERE app = ?`, app).Scan(&t.Cluster, &t.Namespace)
+	err := db.reader().QueryRowContext(ctx, `SELECT cluster_name, namespace FROM app_k8s_targets WHERE app = ?`, app).Scan(&t.Cluster, &t.Namespace)
 	if errors.Is(err, sql.ErrNoRows) {
 		return AppK8sTarget{}, ErrAppK8sTargetNotFound
 	}
@@ -44,7 +44,7 @@ func (db *DB) GetAppK8sTarget(ctx context.Context, app string) (AppK8sTarget, er
 
 // ListAppK8sTargets returns every target keyed by app name, for the apps list.
 func (db *DB) ListAppK8sTargets(ctx context.Context) (map[string]AppK8sTarget, error) {
-	rows, err := db.QueryContext(ctx, `SELECT app, cluster_name, namespace FROM app_k8s_targets`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT app, cluster_name, namespace FROM app_k8s_targets`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list app k8s targets: %w", err)
 	}

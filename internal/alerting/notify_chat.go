@@ -144,11 +144,13 @@ func chatRequestBuilder(kind NotifyKind, target, text string) (func(context.Cont
 }
 
 func doChatRequest(ctx context.Context, client *http.Client, build func(context.Context) (*http.Request, error)) error {
+	ctx, cancel := context.WithTimeout(ctx, notifySendTimeout())
+	defer cancel()
 	req, err := build(ctx)
 	if err != nil {
 		return fmt.Errorf("alerting: notify: build request: %w", err)
 	}
-	resp, err := client.Do(req)
+	resp, err := singleHop(client).Do(req)
 	if err != nil {
 		return fmt.Errorf("alerting: notify: request failed: %w", err)
 	}

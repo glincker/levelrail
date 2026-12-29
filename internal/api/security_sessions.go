@@ -181,22 +181,22 @@ func (rt *Router) handleRevokeOtherSecuritySessions(w http.ResponseWriter, r *ht
 	if self {
 		keep = currentSessionToken(r)
 	}
-	if keep != "" {
-		err = rt.libSessions.RevokeAllExcept(ctx, target, keep)
-	} else {
-		err = rt.libSessions.RevokeAll(ctx, target)
-		rt.sessions.revokeAll(target)
-	}
-	if err != nil {
-		rt.internalError(w, "api: revoke other sessions failed", err, slog.String("user_id", target))
-		return
-	}
 	reason := "sessions_revoked"
 	path := securitySessionsAuditPath + "others"
 	if !self {
 		reason, path = "sessions_revoked_by_admin", path+"#user:"+target
 	}
+	// Codes and links first: one of them could otherwise open a session behind the revoke.
 	rt.resetSignInTrust(ctx, r, target, reason)
+	if keep != "" {
+		err = rt.libSessions.RevokeAllExcept(ctx, target, keep)
+	} else {
+		err = rt.sessions.revokeAll(target)
+	}
+	if err != nil {
+		rt.internalError(w, "api: revoke other sessions failed", err, slog.String("user_id", target))
+		return
+	}
 	rt.dropOtherPushSubscriptions(w, r, target, self)
 	n := len(before)
 	if keep != "" && n > 0 {

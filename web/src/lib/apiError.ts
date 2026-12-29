@@ -11,6 +11,8 @@ import { getDemoInfo } from './demoStore'
 export interface ApiErrorFix {
   id: string
   label: string
+  /** CLI command for the fix, when the server has one. */
+  command?: string
 }
 
 /** One deploy policy rule that blocked a deploy. */

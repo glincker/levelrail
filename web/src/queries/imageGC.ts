@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { imageKeys, type ImageEntry } from './imageInventory'
 
 export interface ImageGCResult {
@@ -19,18 +19,11 @@ export function useImageGC() {
   const qc = useQueryClient()
   return useApiMutation({
     fn: async (dryRun: boolean): Promise<ImageGCResult> => {
-      const res = await fetch('/api/v1/images/gc', {
+      return apiRequest<ImageGCResult>('/api/v1/images/gc', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dry_run: dryRun }),
+        body: { dry_run: dryRun },
+        fallbackMessage: 'image cleanup failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `image cleanup failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as ImageGCResult
     },
     invalidate: [],
     onSuccess: (data) => {

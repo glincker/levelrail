@@ -4,9 +4,9 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -19,10 +19,10 @@ const (
 )
 
 var (
-	timelineDeployPath   = regexp.MustCompile(`^/api/v1/apps/([^/]+)/(deploys|deploys/from-cache|promote)$`)
-	timelineRollbackPath = regexp.MustCompile(`^/api/v1/apps/([^/]+)/deploys/[^/]+/rollback$`)
-	timelineDeletePath   = regexp.MustCompile(`^/api/v1/(apps|databases)/([^/]+)$`)
-	timelineConfigPath   = regexp.MustCompile(`^/api/v1/apps/([^/]+)/(env|config|settings)`)
+	timelineDeployPath   = lazyre.New(`^/api/v1/apps/([^/]+)/(deploys|deploys/from-cache|promote)$`)
+	timelineRollbackPath = lazyre.New(`^/api/v1/apps/([^/]+)/deploys/[^/]+/rollback$`)
+	timelineDeletePath   = lazyre.New(`^/api/v1/(apps|databases)/([^/]+)$`)
+	timelineConfigPath   = lazyre.New(`^/api/v1/apps/([^/]+)/(env|config|settings)`)
 )
 
 // timelineMatchWindow bounds how far a deploy attempt may start from its audit row to count as that row's deploy.

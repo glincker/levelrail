@@ -51,7 +51,7 @@ func runEnvironmentsCompare(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("compare environments: %w", err))
 	}
 	if *copyTo == "" {
-		code := writeScheduledTaskResult(stdout, stderr, of, diff, func() { printSettingsDiff(stdout, diff) })
+		code := writeResult(stdout, stderr, of, diff, func() { printSettingsDiff(stdout, diff) })
 		if code == exitOK && *exitCodeFlag && diff.Look > 0 {
 			return exitCheckFailed
 		}
@@ -70,7 +70,7 @@ func runEnvironmentsCompare(prog string, args []string, stdout, stderr io.Writer
 	case !plan.Allowed:
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s", plan.Reason))
 	case *confirm == "":
-		return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+		return writeResult(stdout, stderr, of, plan, func() {
 			_, _ = fmt.Fprintf(stdout, "copy the health check of %s onto %s\n  old: %s\n  new: %s\n", plan.SourceApp, plan.TargetApp, plan.Before, plan.After)
 			if plan.PortDiffers {
 				_, _ = fmt.Fprintln(stdout, "note: the two apps use different ports, check that the probe fits")
@@ -85,7 +85,7 @@ func runEnvironmentsCompare(prog string, args []string, stdout, stderr io.Writer
 	if err := client.CopyAppHealth(ctx, *plan); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("copy health check to %q: %w", plan.TargetApp, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+	return writeResult(stdout, stderr, of, plan, func() {
 		_, _ = fmt.Fprintf(stdout, "health check of %s copied onto %s\n", plan.SourceApp, plan.TargetApp)
 	})
 }

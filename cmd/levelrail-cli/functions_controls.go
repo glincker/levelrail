@@ -26,10 +26,7 @@ func runFunctionsControls(prog, verb string, args []string, stdout, stderr io.Wr
 	memory := fs.String("memory", "", "memory limit such as 512Mi; 0 removes it (settings)")
 	to := fs.String("to", "", "deploy ID to roll back to, default the newest earlier version (rollback)")
 	pin := fs.Bool("pin", false, "also lock publishing so a new build cannot replace this version (rollback)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s functions %s <name> [flags]\n\nsettings: [--timeout 45s] [--concurrency 20] [--idle 10m] [--memory 512Mi]\nrollback: [--to <deploy id>] [--pin]\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s functions %s <name> [flags]\n\nsettings: [--timeout 45s] [--concurrency 20] [--idle 10m] [--memory 512Mi]\nrollback: [--to <deploy id>] [--pin]\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -59,7 +56,7 @@ func runFunctionsControls(prog, verb string, args []string, stdout, stderr io.Wr
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list versions of %q: %w", name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, versions, func() {
+		return writeResult(stdout, stderr, of, versions, func() {
 			for _, v := range versions {
 				mark := ""
 				if v.Live {
@@ -116,7 +113,7 @@ func functionSettings(ctx context.Context, client *Client, name string, set map[
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get settings of %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, s, func() {
+	return writeResult(stdout, stderr, of, s, func() {
 		_, _ = fmt.Fprintf(stdout, "idle %dm\nport %d\nmemory %d bytes\ncpu %d nano\ntimeout %ds (effective %ds)\nconcurrency %d (effective %d)\n",
 			s.IdleMinutes, s.Port, s.MemoryBytes, s.NanoCPUs, s.RequestTimeoutSeconds, s.EffectiveTimeoutSeconds, s.MaxConcurrency, s.EffectiveConcurrency)
 	})
@@ -126,10 +123,7 @@ func functionSettings(ctx context.Context, client *Client, name string, set map[
 func runFunctionsCapture(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	const label = "functions capture"
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the setting as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [on|off] [flags]\n\nStored inputs are what invoke --replay repeats.\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <name> [on|off] [flags]\n\nStored inputs are what invoke --replay repeats.\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -153,7 +147,7 @@ func runFunctionsCapture(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("input capture of function %q: %w", pos[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		state := "off"
 		if res.Enabled {
 			state = "on"

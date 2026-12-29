@@ -12,6 +12,16 @@ go run ./cmd/levelrail-stress -profile test/stress/profiles/small.yaml -report s
 
 The command prints a one-screen summary and exits with code 1 when any budget is exceeded.
 
+## Recording a baseline
+
+`test/stress/profiles/baseline.yaml` fixes the estate and the load, with wide thresholds, so two runs on one host compare. The report's `endpoints` list has p95 per endpoint. `db_queue` has the time spent waiting for a database connection during the phases; `write_wait_ms` is the write queue.
+
+```sh
+go run ./cmd/levelrail-stress -profile test/stress/profiles/baseline.yaml -report stress-baseline.json
+```
+
+Add `-cpuprofile cpu.pprof` to also save a control plane CPU profile of the load phase, for profile guided builds.
+
 ## What a run does
 
 1. Builds the control plane (or uses `-cp-bin`) and starts it with Docker pointed at a socket that does not exist, so no containers are touched.
@@ -22,7 +32,7 @@ The command prints a one-screen summary and exits with code 1 when any budget is
 
 ## Profiles
 
-Profiles live in `test/stress/profiles/` (`small`, `medium`, `large`). Each sets the estate size, load shape, duration, seed and the thresholds: p95 and p99 latency, RSS, goroutines, SQLite size, reconcile pass time and error rate. Unknown keys are rejected. Set `LEVELRAIL_STRESS_PROFILE` instead of `-profile` if you prefer. The shipped thresholds are starting points for a developer machine, not guarantees.
+Profiles live in `test/stress/profiles/` (`small`, `medium`, `large`, `baseline`). Each sets the estate size, load shape, duration, seed and the thresholds: p95 and p99 latency, RSS, goroutines, SQLite size, reconcile pass time and error rate. Unknown keys are rejected. Set `LEVELRAIL_STRESS_PROFILE` instead of `-profile` if you prefer. The shipped thresholds are starting points for a developer machine, not guarantees.
 
 ## Limits
 

@@ -41,6 +41,16 @@ type oauthProviderClient interface {
 // interface: tests override rt.oauthClientFactory directly with a fake.
 type oauthClientFactory func(provider string, settings store.OAuthProviderSettings, clientSecret, redirectURL string) (oauthProviderClient, error)
 
+// canLinkOAuthProvider reports whether defaultOAuthClientFactory has a client for
+// provider. The others can only sign in, through the auth library.
+func canLinkOAuthProvider(provider string) bool {
+	switch provider {
+	case store.OAuthProviderGoogle, store.OAuthProviderGitHub, store.OAuthProviderMicrosoft, store.OAuthProviderOIDC:
+		return true
+	}
+	return false
+}
+
 func defaultOAuthClientFactory(provider string, settings store.OAuthProviderSettings, clientSecret, redirectURL string) (oauthProviderClient, error) {
 	switch provider {
 	case store.OAuthProviderGoogle:

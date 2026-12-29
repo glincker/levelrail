@@ -54,10 +54,7 @@ func runBackupsScheduleSet(prog string, args []string, stdout, stderr io.Writer,
 	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (required)")
 	fs.IntVar(&retain, "retain", 0, "number of backups to keep (0: the server default, backups.schedule_retain_default)")
 	fs.IntVar(&retainDays, "retain-days", 0, "delete backups older than this many days (0: no limit), independent of --retain")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s backups schedule set <database> --target ID --cron EXPR [flags]\n\nConfigures a recurring backup, replacing any previously configured\nschedule for <database>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s backups schedule set <database> --target ID --cron EXPR [flags]\n\nConfigures a recurring backup, replacing any previously configured\nschedule for <database>.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -105,17 +102,14 @@ func runBackupsScheduleSet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set backup schedule for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, schedule, func() {
+	return writeResult(stdout, stderr, of, schedule, func() {
 		_, _ = fmt.Fprintf(stdout, "backup schedule %q set for database %q (target %s, retain %d, retain_days %d)\n", schedule.Schedule, name, schedule.TargetID, schedule.Retain, schedule.RetainDays)
 	})
 }
 
 func runBackupsScheduleClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backups schedule clear", "print {\"cleared\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s backups schedule clear <database> [flags]\n\nRemoves <database>'s recurring backup schedule. Past backup history is\nunaffected.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s backups schedule clear <database> [flags]\n\nRemoves <database>'s recurring backup schedule. Past backup history is\nunaffected.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -133,16 +127,13 @@ func runBackupsScheduleClear(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear backup schedule for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() { _, _ = fmt.Fprintf(stdout, "backup schedule removed for database %q\n", name) })
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() { _, _ = fmt.Fprintf(stdout, "backup schedule removed for database %q\n", name) })
 }
 
 func runBackupsSchedulePause(prog string, args []string, paused bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	verb := pauseVerbName(paused)
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backups schedule "+verb, "print the schedule as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s backups schedule %s <database> [flags]\n\nThe saved cron, target and retention are kept; manual backups still work.\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s backups schedule %s <database> [flags]\n\nThe saved cron, target and retention are kept; manual backups still work.\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -156,7 +147,7 @@ func runBackupsSchedulePause(prog string, args []string, paused bool, stdout, st
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s backup schedule for database %q: %w", verb, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, schedule, func() {
+	return writeResult(stdout, stderr, of, schedule, func() {
 		_, _ = fmt.Fprintf(stdout, "backup schedule for database %q: %s\n", name, verb+"d")
 	})
 }

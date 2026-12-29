@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretmask"
@@ -438,6 +439,9 @@ func (db *DB) FinishDeployAttempt(ctx context.Context, id, status string, finish
 		if err := recordAttemptProcesses(ctx, db.ExecContext, id, false); err != nil {
 			return err
 		}
+		if err := db.recordAttemptImageBytes(ctx, id); err != nil {
+			return err
+		}
 		db.notifyAttempt(ctx, id)
 	}
 	return nil
@@ -473,13 +477,41 @@ func (db *DB) FailOrphanedDeployAttempts(ctx context.Context, finishedAt time.Ti
 	return int(n), nil
 }
 
+// ExistingDeployAttemptIDs reports which of ids still have an attempt row; ids must fit one statement.
+func (db *DB) ExistingDeployAttemptIDs(ctx context.Context, ids []string) (map[string]bool, error) {
+	out := map[string]bool{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		args[i] = id
+	}
+	rows, err := db.reader().QueryContext(ctx, `SELECT id FROM deploy_attempts WHERE id IN (?`+strings.Repeat(",?", len(ids)-1)+`)`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("store: existing deploy attempts: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("store: scan deploy attempt id: %w", err)
+		}
+		out[id] = true
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate deploy attempt ids: %w", err)
+	}
+	return out, nil
+}
+
 // GetDeployAttempt returns one deploy attempt by ID, or
 // ErrDeployAttemptNotFound if no such row exists. Used by the SSE log
 // stream handler (internal/api/deploys.go) to decide whether an
 // attempt is still in progress (serve a live tail) or already finished
 // (serve a full persisted replay), see that handler's own doc comment.
 func (db *DB) GetDeployAttempt(ctx context.Context, id string) (*DeployAttempt, error) {
-	row := db.QueryRowContext(ctx, `
+	row := db.reader().QueryRowContext(ctx, `
 		SELECT `+deployAttemptColumns+`
 		FROM deploy_attempts WHERE id = ?
 	`, id)

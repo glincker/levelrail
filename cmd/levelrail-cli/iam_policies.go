@@ -61,13 +61,9 @@ func runIAMPoliciesCreate(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create policy %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "policy %q (id %s) created\n", created.Name, created.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func iamPoliciesCreateUsage(prog string) string {
@@ -103,11 +99,7 @@ func runIAMPoliciesList(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list policies: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, policies, func() { printPoliciesTable(stdout, policies) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, policies, func() { printPoliciesTable(stdout, policies) })
 }
 
 func printPoliciesTable(out io.Writer, policies []policyResource) {
@@ -148,17 +140,13 @@ func runIAMPoliciesGet(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get policy %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, got, func() {
+	return writeResult(stdout, stderr, of, got, func() {
 		_, _ = fmt.Fprintf(stdout, "id:          %s\n", got.ID)
 		_, _ = fmt.Fprintf(stdout, "name:        %s\n", got.Name)
 		_, _ = fmt.Fprintf(stdout, "description: %s\n", got.Description)
 		_, _ = fmt.Fprintf(stdout, "document:    %s\n", got.Document)
 		_, _ = fmt.Fprintf(stdout, "updated_at:  %s\n", got.UpdatedAt.Format(timestampDisplayFormat))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func iamPoliciesGetUsage(prog string) string {
@@ -222,13 +210,9 @@ func runIAMPoliciesUpdate(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update policy %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "policy %q (id %s) updated\n", updated.Name, updated.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func iamPoliciesUpdateUsage(prog string) string {
@@ -262,13 +246,9 @@ func runIAMPoliciesDelete(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete policy %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "policy %q deleted\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func iamPoliciesDeleteUsage(prog string) string {
@@ -326,17 +306,13 @@ func runIAMPoliciesAttachOrDetach(prog string, args []string, stdout, stderr io.
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s policy %q: %w", verb, id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"ok": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
 		preposition := "from"
 		if attach {
 			preposition = "to"
 		}
 		_, _ = fmt.Fprintf(stdout, "policy %q %sed %s %s %q\n", id, verb, preposition, principalType, principalID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func validatePrincipalFlags(principalType, principalID string) error {
@@ -405,18 +381,14 @@ func runIAMPoliciesAttachments(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list attachments for policy %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, attachments, func() {
+	return writeResult(stdout, stderr, of, attachments, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PRINCIPAL_TYPE\tPRINCIPAL_ID\tATTACHED")
 		for _, a := range attachments {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", a.PrincipalType, a.PrincipalID, a.CreatedAt.Format(timestampDisplayFormat))
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func iamPoliciesAttachmentsUsage(prog string) string {

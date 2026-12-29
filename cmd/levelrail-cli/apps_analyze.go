@@ -16,10 +16,7 @@ func runAppsAnalyze(prog string, args []string, stdout, stderr io.Writer, lookup
 	var branch, dir string
 	fs.StringVar(&branch, "branch", "", "branch to inspect (default: main, then master)")
 	fs.StringVar(&dir, "dir", "", "app directory inside the repository, for a monorepo")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps analyze <repo-url> [flags]\n\nExplains what would be detected for a repository (framework, build type,\nport, runtime version, env variables) and the signals behind each choice.\nNothing is created.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps analyze <repo-url> [flags]\n\nExplains what would be detected for a repository (framework, build type,\nport, runtime version, env variables) and the signals behind each choice.\nNothing is created.\n\nFlags:\n", prog))
 	client, repo, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps analyze", "repository URL"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -28,11 +25,7 @@ func runAppsAnalyze(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("analyze repository: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printDetection(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printDetection(stdout, res) })
 }
 
 func printDetection(out io.Writer, a apiclient.ImportAnalysis) {

@@ -143,18 +143,23 @@ func (p CertExpiryPolicy) assess(info CertInfo, now time.Time, grace time.Durati
 			return fact, true
 		}
 	}
+	lifetime := info.NotAfter.Sub(info.NotBefore)
+	lastResort := p.LastResort
+	// A short lived certificate is renewed inside a fixed window, so scale it to half the renewal share.
+	if half := time.Duration(float64(lifetime) * p.RenewRatio / 2); !info.NotBefore.IsZero() && half > 0 && half < lastResort {
+		lastResort = half
+	}
+	renewAt := info.NotAfter.Add(-time.Duration(float64(lifetime) * p.RenewRatio))
+	due := !now.Before(renewAt.Add(grace))
 	switch {
-	case left <= p.LastResort:
+	case left <= 0 || left <= lastResort:
 		fact.Reason = "The certificate is inside the last-resort window and has not been renewed"
-	case stalled:
+	case stalled && due:
 		fact.Reason = "Renewal appears stalled: the expiry date has not moved"
-	default:
-		lifetime := info.NotAfter.Sub(info.NotBefore)
-		renewAt := info.NotAfter.Add(-time.Duration(float64(lifetime) * p.RenewRatio))
-		if now.Before(renewAt.Add(grace)) {
-			return fact, false
-		}
+	case due:
 		fact.Reason = "Automatic renewal is overdue"
+	default:
+		return fact, false
 	}
 	return fact, true
 }

@@ -44,7 +44,7 @@ func (db *DB) SetNodePool(ctx context.Context, name string, selector map[string]
 
 // ListNodePools returns every pool with its selector, sorted by name.
 func (db *DB) ListNodePools(ctx context.Context) ([]NodePool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT p.name, COALESCE(l.key, ''), COALESCE(l.value, '') FROM node_pools p LEFT JOIN node_pool_labels l ON l.pool = p.name ORDER BY p.name, l.key`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT p.name, COALESCE(l.key, ''), COALESCE(l.value, '') FROM node_pools p LEFT JOIN node_pool_labels l ON l.pool = p.name ORDER BY p.name, l.key`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list node pools: %w", err)
 	}
@@ -124,7 +124,7 @@ func (db *DB) SetAppPool(ctx context.Context, app, pool string) error {
 // GetAppPool returns the pool an app targets, empty when none.
 func (db *DB) GetAppPool(ctx context.Context, app string) (string, error) {
 	var pool string
-	err := db.QueryRowContext(ctx, `SELECT pool FROM app_pools WHERE app = ?`, app).Scan(&pool)
+	err := db.reader().QueryRowContext(ctx, `SELECT pool FROM app_pools WHERE app = ?`, app).Scan(&pool)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}

@@ -82,10 +82,7 @@ func runNetworkMeshSet(prog string, args []string, enable bool, stdout, stderr i
 	if !enable {
 		fs.BoolVar(&force, "force", false, "disable even though other nodes are enrolled and will lose their mesh path")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s [flags]\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -95,7 +92,7 @@ func runNetworkMeshSet(prog string, args []string, enable bool, stdout, stderr i
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printMeshSettings(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printMeshSettings(stdout, res) })
 }
 
 func runNetworkMeshAddress(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -123,7 +120,7 @@ func runNetworkMeshAddress(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		printMeshSettings(stdout, res)
 		// The address is saved at this point, so a failed list is a hint and not an error.
 		list, err := client.AgentAddresses(context.Background())

@@ -92,7 +92,7 @@ func runDeploymentsList(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list deployments: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() { printDeploymentsTable(stdout, list) })
+	return writeResult(stdout, stderr, of, list, func() { printDeploymentsTable(stdout, list) })
 }
 
 func shortSHA(s string) string {
@@ -150,7 +150,7 @@ func runDeploymentsSummary(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deployments summary: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, s, func() { printDeploymentsSummary(stdout, s) })
+	return writeResult(stdout, stderr, of, s, func() { printDeploymentsSummary(stdout, s) })
 }
 
 func printDeploymentsSummary(out io.Writer, s apiclient.DeploymentSummary) {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -22,7 +23,7 @@ func runSystemPruneCommand(t *testing.T, result systemPruneResult, extraArgs ...
 	defer srv.Close()
 
 	var out, errOut bytes.Buffer
-	args := append([]string{"system-prune"}, extraArgs...)
+	args := append([]string{"system-prune", "--yes"}, extraArgs...)
 	args = append(args, "--api-url", srv.URL)
 	got := run("levelrail-cli-test", args, &out, &errOut, envMap())
 	if got != exitOK {
@@ -48,6 +49,23 @@ func TestRun_SystemPrune(t *testing.T) {
 	}
 	if !strings.Contains(stdout, "containers removed:    1") {
 		t.Errorf("stdout = %q, want the containers removed count reported", stdout)
+	}
+}
+
+func TestRun_SystemPrune_NeedsConfirmation(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			calls++
+		}
+		_ = json.NewEncoder(w).Encode(systemPruneResult{VolumesRemoved: []string{"listed-volume"}})
+	}))
+	defer srv.Close()
+
+	var out, errOut bytes.Buffer
+	got := run("levelrail-cli-test", []string{"system-prune", "--api-url", srv.URL}, &out, &errOut, envMap())
+	if got == exitOK || calls != 0 || !strings.Contains(errOut.String(), "--yes") || !strings.Contains(errOut.String(), "volume listed-volume") {
+		t.Fatalf("exit = %d, calls = %d, stderr = %q", got, calls, errOut.String())
 	}
 }
 
@@ -78,5 +96,23 @@ func TestRun_SystemPrune_Help(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "system-prune [flags]") {
 		t.Errorf("stderr = %q, want usage text", stderr.String())
+	}
+}
+
+func TestRun_SystemPrune_DryRunOnlyReads(t *testing.T) {
+	var methods []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		methods = append(methods, r.Method+" "+r.URL.Path)
+		_ = json.NewEncoder(w).Encode(systemPruneResult{ContainersRemoved: []string{"old-web-1"}})
+	}))
+	defer srv.Close()
+
+	var out, errOut bytes.Buffer
+	got := run("levelrail-cli-test", []string{"system-prune", "--dry-run", "--api-url", srv.URL}, &out, &errOut, envMap())
+	if got != exitOK || !strings.Contains(out.String(), "container old-web-1") {
+		t.Fatalf("exit = %d, stdout = %q, stderr = %q", got, out.String(), errOut.String())
+	}
+	if !slices.Equal(methods, []string{"GET /api/v1/system/prune/plan"}) {
+		t.Errorf("requests = %v, want only the plan", methods)
 	}
 }

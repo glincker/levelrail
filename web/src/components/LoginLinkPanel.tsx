@@ -178,7 +178,7 @@ export function LoginLinkPanel({
                   if (other) {
                     clearSessionCache(queryClient)
                   }
-                  finish(result.username)
+                  finish(result)
                 },
               },
             )

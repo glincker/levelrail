@@ -226,6 +226,11 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			unlock()
 			rt.internalError(w, "api: restore recently deleted", lerr, slog.String("name", name))
 			return
+		// Access was checked against e, so a newer delete of the name needs a new request.
+		case !cur.DeletedAt.Equal(e.DeletedAt):
+			unlock()
+			writeError(w, http.StatusConflict, "it was deleted again while restoring, check the entry and retry")
+			return
 		}
 		err = rt.restoreDeletedApp(r.Context(), cur)
 		if err == nil {
@@ -239,7 +244,7 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 		}
 		unlock()
 	} else {
-		if !rt.authorizeDatabaseRestore(w, r, e.Name) {
+		if !rt.authorizeDatabaseRestore(w, r, e) {
 			return
 		}
 		unlock := lockAppName(name)
@@ -253,6 +258,11 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 		case lerr != nil:
 			unlock()
 			rt.internalError(w, "api: restore recently deleted", lerr, slog.String("name", name))
+			return
+		// Access was checked against e, so a newer delete of the name needs a new request.
+		case !cur.DeletedAt.Equal(e.DeletedAt):
+			unlock()
+			writeError(w, http.StatusConflict, "it was deleted again while restoring, check the entry and retry")
 			return
 		}
 		err = rt.restoreDeletedDatabase(r.Context(), cur, rt.databaseCanSee(r))
@@ -444,6 +454,9 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 		return err
 	}
 	svc := snap.DesiredService
+	if err := rt.fitRestoreTargets(ctx, svc.NodeID, &svc.ProjectID, &svc.EnvironmentID); err != nil {
+		return err
+	}
 	delete(svc.Labels, undoRemoveDNSLabel)
 	if len(snap.Undo.Needs) > 0 {
 		if svc.Labels == nil {
@@ -556,6 +569,14 @@ func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDe
 		return err
 	}
 	d.ExistingVolume = "reuse"
+	var extra databaseUndoSnapshot
+	if err := json.Unmarshal([]byte(e.Snapshot), &extra); err != nil {
+		return err
+	}
+	envID := extra.EnvironmentID
+	if err := rt.fitRestoreTargets(ctx, d.NodeID, &d.ProjectID, &envID); err != nil {
+		return err
+	}
 	if other, err := rt.nameTakenByOtherKind(ctx, e.Name, store.NameKindDatabase, false); err != nil {
 		return err
 	} else if other {
@@ -612,11 +633,156 @@ func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDe
 			return err
 		}
 	}
+	if err := rt.dropMissingBackupTargets(ctx, &d); err != nil {
+		return err
+	}
 	if d.BackupTargetID != "" || d.BackupSchedule != "" {
 		if err := rt.databases.SetDatabaseBackupSchedule(ctx, e.Name, d.BackupTargetID, d.BackupSchedule, d.BackupRetain, d.BackupRetainDays); err != nil {
 			return err
 		}
-		return rt.setDatabaseBackupTimezone(ctx, e.Name, d.BackupTimezone)
+		if err := rt.setDatabaseBackupTimezone(ctx, e.Name, d.BackupTimezone); err != nil {
+			return err
+		}
+	}
+	if envID != "" {
+		if err := rt.setDatabaseEnvironment(ctx, e.Name, envID); err != nil {
+			return err
+		}
+	}
+	return rt.restoreDatabaseSchedules(ctx, d)
+}
+
+// databaseUndoSnapshot adds what the database record does not carry to its undo entry.
+type databaseUndoSnapshot struct {
+	store.DesiredDatabase
+	EnvironmentID string `json:"undo_environment_id,omitempty"`
+}
+
+// databaseSnapshot fails when the environment cannot be read, so a restore never drops its protection.
+func (rt *Router) databaseSnapshot(ctx context.Context, d store.DesiredDatabase) (databaseUndoSnapshot, error) {
+	snap := databaseUndoSnapshot{DesiredDatabase: d}
+	if rt.environments == nil {
+		return snap, nil
+	}
+	ref, err := rt.environments.EnvironmentOfDatabase(ctx, d.Name)
+	if err != nil {
+		return snap, err
+	}
+	if ref != nil {
+		snap.EnvironmentID = ref.ID
+	}
+	return snap, nil
+}
+
+// dropMissingBackupTargets clears references to targets deleted during the undo window.
+// A dump schedule without its target goes too; it could never run.
+func (rt *Router) dropMissingBackupTargets(ctx context.Context, d *store.DesiredDatabase) error {
+	if rt.backupTargets == nil {
+		return nil
+	}
+	missing := func(id string) (bool, error) {
+		if id == "" {
+			return false, nil
+		}
+		_, err := rt.backupTargets.GetBackupTarget(ctx, id)
+		if errors.Is(err, store.ErrBackupTargetNotFound) {
+			return true, nil
+		}
+		return false, err
+	}
+	gone, err := missing(d.BackupTargetID)
+	if err != nil {
+		return err
+	}
+	if gone {
+		d.BackupTargetID, d.BackupSchedule = "", ""
+	}
+	if gone, err = missing(d.BaseBackupTargetID); err != nil {
+		return err
+	} else if gone {
+		d.BaseBackupTargetID = ""
+	}
+	if gone, err = missing(d.OplogTargetID); err != nil {
+		return err
+	} else if gone {
+		d.OplogTargetID = ""
+	}
+	return nil
+}
+
+// databaseScheduleRestorer holds the settings the insert does not write.
+type databaseScheduleRestorer interface {
+	SetDatabaseBackupPaused(ctx context.Context, name string, paused bool) error
+	SetDatabasePITR(ctx context.Context, name string, enabled bool, enabledAt string) error
+	SetDatabaseBaseBackupSchedule(ctx context.Context, name, schedule, targetID string) error
+	SetDatabaseOplogCapture(ctx context.Context, name, targetID, enabledAt string, retentionDays int) error
+	SetDatabasePooler(ctx context.Context, name string, enabled bool) error
+	SetDatabasePoolerTuning(ctx context.Context, name string, poolSize, maxClientConn int) error
+}
+
+func (rt *Router) restoreDatabaseSchedules(ctx context.Context, d store.DesiredDatabase) error {
+	st, ok := rt.databases.(databaseScheduleRestorer)
+	if !ok {
+		return nil
+	}
+	// Log coverage starts again now: nothing was shipped while the database was deleted.
+	now := time.Now().UTC().Format(time.RFC3339)
+	if d.BackupPaused {
+		if err := st.SetDatabaseBackupPaused(ctx, d.Name, true); err != nil {
+			return err
+		}
+	}
+	if d.PITREnabled {
+		if err := st.SetDatabasePITR(ctx, d.Name, true, now); err != nil {
+			return err
+		}
+	}
+	if d.BaseBackupSchedule != "" || d.BaseBackupTargetID != "" {
+		if err := st.SetDatabaseBaseBackupSchedule(ctx, d.Name, d.BaseBackupSchedule, d.BaseBackupTargetID); err != nil {
+			return err
+		}
+	}
+	if d.OplogTargetID != "" {
+		if err := st.SetDatabaseOplogCapture(ctx, d.Name, d.OplogTargetID, now, d.OplogRetentionDays); err != nil {
+			return err
+		}
+	}
+	if d.PoolerPoolSize != 0 || d.PoolerMaxClientConn != 0 {
+		if err := st.SetDatabasePoolerTuning(ctx, d.Name, d.PoolerPoolSize, d.PoolerMaxClientConn); err != nil {
+			return err
+		}
+	}
+	if d.PoolerEnabled {
+		return st.SetDatabasePooler(ctx, d.Name, true)
+	}
+	return nil
+}
+
+// fitRestoreTargets refuses a restore onto a removed server, and clears a project or environment
+// deleted since, as deleting it does for a live resource.
+func (rt *Router) fitRestoreTargets(ctx context.Context, nodeID string, projectID, envID *string) error {
+	if nodeID != "" && rt.nodes != nil {
+		if _, err := rt.nodes.GetNode(ctx, nodeID); errors.Is(err, store.ErrNodeNotFound) {
+			return errRestoreConflict("the server it ran on has been removed, so it cannot be restored there")
+		} else if err != nil {
+			return err
+		}
+	}
+	if *projectID != "" && rt.projects != nil {
+		if _, err := rt.projects.GetProject(ctx, *projectID); errors.Is(err, store.ErrProjectNotFound) {
+			*projectID = ""
+		} else if err != nil {
+			return err
+		}
+	}
+	if *envID != "" {
+		ref, err := rt.deletedAppEnvironment(ctx, store.DesiredService{EnvironmentID: *envID})
+		if err != nil {
+			return err
+		}
+		if ref == nil {
+			*envID = ""
+		}
 	}
 	return nil
 }

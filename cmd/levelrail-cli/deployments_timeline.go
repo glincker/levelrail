@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/deploytrace"
 )
 
 const (
@@ -131,7 +132,7 @@ func runDeploymentsTimeline(prog string, args []string, stdout, stderr io.Writer
 		return writeScheduledTaskResult(stdout, stderr, of, cmp, func() { printTimelineComparison(stdout, cmp) })
 	}
 	if follow {
-		return followDeployTimeline(ctx, client, id, &timelineWriter{out: stdout, jsonOut: jsonOut, showLogs: logs}, stdout, stderr)
+		return followDeployTimeline(ctx, client, prog, id, &timelineWriter{out: stdout, jsonOut: jsonOut, showLogs: logs}, stdout, stderr)
 	}
 	tl, err := client.DeployEventTimeline(ctx, id)
 	if err != nil {
@@ -143,11 +144,41 @@ func runDeploymentsTimeline(prog string, args []string, stdout, stderr io.Writer
 			_ = w.event(e)
 		}
 		w.finish(tl.Verdict)
+		printTimeSplit(stdout, prog, tl.App, tl.DeployID, tl.TimeSplit)
 	})
 }
 
-func followDeployTimeline(ctx context.Context, client *apiclient.Client, id string, w *timelineWriter, stdout, stderr io.Writer) int {
-	verdict := ""
+// waitNextSteps names where to look for each kind of wait.
+var waitNextSteps = map[string]string{
+	deploytrace.WaitQueued:    "apps deploys list %[2]s",
+	deploytrace.WaitHeld:      "apps deploys gate %[2]s %[3]s",
+	deploytrace.WaitDependsOn: "apps deploys steps %[2]s %[3]s",
+	deploytrace.WaitReadiness: "apps deploys probes %[2]s %[3]s",
+	deploytrace.WaitStability: "apps deploys gate %[2]s %[3]s",
+	deploytrace.WaitDrain:     "apps deploys gate %[2]s %[3]s",
+}
+
+func printTimeSplit(out io.Writer, prog, app, id string, s *deploytrace.TimeSplit) {
+	if s == nil {
+		return
+	}
+	d := func(ms int64) string {
+		return (time.Duration(ms) * time.Millisecond).Round(100 * time.Millisecond).String()
+	}
+	_, _ = fmt.Fprintf(out, "time: %s total, %s working, %s waiting, %s not recorded\n", d(s.TotalMS), d(s.WorkMS), d(s.WaitMS), d(s.OtherMS))
+	w := s.LargestWait
+	if w == nil {
+		return
+	}
+	_, _ = fmt.Fprintf(out, "largest wait: %s (%s)\n", w.Kind, d(w.MS))
+	if next, ok := waitNextSteps[w.Kind]; ok {
+		_, _ = fmt.Fprintf(out, "next: %s "+next+"\n", prog, app, id)
+	}
+}
+
+func followDeployTimeline(ctx context.Context, client *apiclient.Client, prog, id string, w *timelineWriter, stdout, stderr io.Writer) int {
+	verdict, app := "", ""
+	var split *deploytrace.TimeSplit
 	err := client.StreamDeployEventTimeline(ctx, id, func(m apiclient.DeployEventMessage) error {
 		if m.Verdict != "" {
 			verdict = m.Verdict
@@ -159,6 +190,9 @@ func followDeployTimeline(ctx context.Context, client *apiclient.Client, id stri
 					if err := w.event(e); err != nil {
 						return err
 					}
+				}
+				if !m.Timeline.Live {
+					split, app = m.Timeline.TimeSplit, m.Timeline.App
 				}
 			}
 		case msgEvent:
@@ -177,6 +211,9 @@ func followDeployTimeline(ctx context.Context, client *apiclient.Client, id stri
 		return reportError(stdout, stderr, w.jsonOut, fmt.Errorf("follow deploy timeline for %s: %w", id, err))
 	}
 	w.finish(verdict)
+	if !w.jsonOut {
+		printTimeSplit(stdout, prog, app, id, split)
+	}
 	if timelineBad(verdict) {
 		return exitAPIError
 	}

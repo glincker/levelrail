@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -19,6 +21,7 @@ func runDatabasesDelete(prog string, args []string, stdout, stderr io.Writer, lo
 	force := fs.Bool("force", false, "detach apps that still connect to this database, then delete")
 	deleteData := fs.Bool("delete-data", false, "also destroy the data volumes (needs --confirm NAME)")
 	confirm := fs.String("confirm", "", "the database name again, required with --delete-data")
+	restart := fs.Bool("restart", false, "with --force, restart the detached apps one at a time")
 	fs.Bool("yes", false, "accepted for consistency with other delete commands; delete never prompts")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -51,19 +54,50 @@ func runDatabasesDelete(prog string, args []string, stdout, stderr io.Writer, lo
 		_, _ = fmt.Fprintf(stderr, "warning: apps not detached: %s (check their environment settings)\n", detached.Failed)
 	}
 	if len(detached.Apps) > 0 {
-		_, _ = fmt.Fprintf(stderr, "detached from apps: %s (restart or redeploy them to drop the old variables)\n", strings.Join(detached.Apps, ", "))
+		hint := " (restart or redeploy them to drop the old variables)"
+		if *restart && err == nil {
+			hint = ""
+		}
+		_, _ = fmt.Fprintf(stderr, "detached from apps: %s%s\n", strings.Join(detached.Apps, ", "), hint)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete database %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	code := writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "database %q deleted\n", name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
+	})
+	if code != exitOK || !*restart {
+		return code
+	}
+	timeout := envDurationOr(lookupEnv, envRestartWaitTimeout, 10*time.Minute)
+	return restartDetachedApps(context.Background(), client, prog, detached.Apps, timeout, stderr)
+}
+
+// restartDetachedApps tries every app even after one fails, and reports to stderr so --json output is unchanged.
+func restartDetachedApps(ctx context.Context, client *Client, prog string, apps []string, timeout time.Duration, stderr io.Writer) int {
+	if len(apps) == 0 {
+		return exitOK
+	}
+	envs, err := protectedByEnvironment(ctx, client)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "no app was restarted, could not check which apps are protected: %v\n", err)
 		return exitCodeForError(err)
 	}
-	return exitOK
+	apps = slices.Clone(apps)
+	slices.Sort(apps)
+	code := exitOK
+	for _, app := range slices.Compact(apps) {
+		r, appCode := restartOneInheritingApp(ctx, client, app, envs, timeout, stderr)
+		_, _ = fmt.Fprintf(stderr, "%s: %s (%s)\n", r.App, strings.ReplaceAll(r.Status, "_", " "), r.Detail)
+		if r.Status == sharedAppFailed || r.Status == sharedAppRefused {
+			_, _ = fmt.Fprintf(stderr, "  retry with: %s apps restart %s --wait\n", prog, r.App)
+		}
+		if appCode != exitOK {
+			code = appCode
+		}
+	}
+	return code
 }
 
 func databasesDeleteUsage(prog string) string {
@@ -77,6 +111,7 @@ to it unless --force is given, which detaches those apps and names them.
 
 Flags:
   --force                   detach apps that still connect to this database, then delete
+  --restart                 with --force, restart the detached apps one at a time (protected and stopped apps are skipped)
   --yes                     accepted for consistency; delete never prompts
   --delete-data             also destroy the data volumes (needs --confirm NAME); without it they are kept as orphaned data
   --confirm string          the database name again, required with --delete-data

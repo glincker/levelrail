@@ -37,11 +37,25 @@ func runAppVolumeBackupsList(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list backups for %s/%s: %w", name, volume, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, history, func() { printBackupHistoryTable(stdout, history) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, history, func() {
+		printBackupHistoryTable(stdout, history)
+		printEmptyBackupNotes(stdout, history)
+		printBackupFailureHint(stdout, prog, history)
+	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+const emptyBackupNote = "empty: the volume held no files, so there is nothing to restore from this backup"
+
+func printEmptyBackupNotes(out io.Writer, history []apiclient.BackupHistoryResource) {
+	for _, h := range history {
+		if h.Empty {
+			_, _ = fmt.Fprintf(out, "Backup %s is %s\n", h.ID, emptyBackupNote)
+		}
+	}
 }
 
 func appVolumeBackupsListUsage(prog string) string {

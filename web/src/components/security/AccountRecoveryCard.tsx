@@ -21,7 +21,13 @@ import { StepUpDialog } from '../env/StepUpDialog'
 import { CopyLine } from '../LockedOutDialog'
 import { ContainerNameHint } from '../ContainerNameHint'
 import { useBrand } from '../../hooks/useBrand'
-import { containerCommand, isContainerInstall } from '../../lib/cliCommand'
+import {
+  containerCommand,
+  isContainerInstall,
+  recoveryCommand,
+  usernameArg,
+} from '../../lib/cliCommand'
+import { useAuthUsername } from '../../hooks/useAuthUsername'
 import { loginOptionsQueryOptions } from '../../queries/signIn'
 import { useErrorText } from '../../lib/errorText'
 import { formatAbsolute } from '../../lib/dateFormat'
@@ -129,7 +135,9 @@ function FixAction({
 
 export function AccountRecoveryCard() {
   const brand = useBrand()
-  const installKind = useQuery(loginOptionsQueryOptions()).data?.install_kind
+  const options = useQuery(loginOptionsQueryOptions()).data
+  const installKind = options?.install_kind
+  const username = useAuthUsername()
   const inContainer = isContainerInstall(installKind)
   const { t } = useTranslation('accountRecovery')
   const { data } = useRecoveryStatus()
@@ -141,6 +149,16 @@ export function AccountRecoveryCard() {
     setError(failure(err))
   })
   if (!data) return null
+  // The server lists recovery codes only for an account with two-factor on.
+  const twoFactorOn = data.paths.some((p) => p.id === 'mfa_recovery_codes')
+
+  const resetCommand = (flags: string) =>
+    recoveryCommand(
+      brand,
+      `recover-admin ${usernameArg(username ?? '')}${flags}`,
+      options?.local_vm === true,
+      installKind,
+    )
 
   const runTest = async () => {
     setError(null)
@@ -217,6 +235,22 @@ export function AccountRecoveryCard() {
           <h3 className="text-sm font-medium text-foreground">
             {t('locked.title')}
           </h3>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t('locked.temporary')}{' '}
+            {t(twoFactorOn ? 'locked.twoFactorOn' : 'locked.twoFactorOff')}
+          </p>
+          <p className="mt-2 mb-1 text-xs text-foreground">
+            {t('locked.oneCommand')}
+          </p>
+          <CopyLine value={resetCommand('')} />
+          {twoFactorOn ? (
+            <>
+              <p className="mt-2 mb-1 text-xs text-foreground">
+                {t('locked.lostCommand')}
+              </p>
+              <CopyLine value={resetCommand(' --reset-2fa')} />
+            </>
+          ) : null}
           <CollapsibleTrigger
             className="group mt-2 w-auto"
             render={<Button type="button" variant="outline" size="sm" />}

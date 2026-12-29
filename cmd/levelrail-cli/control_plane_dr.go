@@ -98,11 +98,7 @@ func runDRShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get disaster recovery status: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printDRStatus(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, st, func() { printDRStatus(stdout, st) })
 }
 
 func orNone(s string) string {
@@ -237,11 +233,7 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update disaster recovery settings: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printDRStatus(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, st, func() { printDRStatus(stdout, st) })
 }
 
 func drSettingsFrom(st drStatus) apiclient.ControlPlaneDRSettings {
@@ -346,7 +338,7 @@ func listOffbox(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	if list == nil {
 		list = []apiclient.ControlPlaneOffboxBackup{}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no off-box backups yet")
 			return
@@ -357,11 +349,7 @@ func listOffbox(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%v\n", b.Key, b.SizeBytes, b.CreatedAt, b.Complete)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runDRRestorePlan(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -374,11 +362,7 @@ func runDRRestorePlan(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get restore plan: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, plan, func() { printRestorePlan(stdout, plan) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, plan, func() { printRestorePlan(stdout, plan) })
 }
 
 func printRestorePlan(out io.Writer, plan apiclient.ControlPlaneRestorePlan) {

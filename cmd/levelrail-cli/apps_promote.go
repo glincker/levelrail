@@ -57,11 +57,7 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview promotion for app %q: %w", name, err))
 		}
-		if err := renderResult(stdout, of.Format, of.Query, prev, func() { printPromotePreviewHuman(stdout, prev) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, prev, func() { printPromotePreviewHuman(stdout, prev) })
 	}
 
 	var waitTimeout time.Duration
@@ -119,7 +115,7 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 
 	if result.Scheduled != nil {
 		sd := *result.Scheduled
-		return writeScheduledTaskResult(stdout, stderr, of, sd, func() {
+		return writeResult(stdout, stderr, of, sd, func() {
 			_, _ = fmt.Fprintf(stdout, "scheduled %s onto %s at %s; every check runs again then; cancel with \"%s apps schedule cancel %s %s\"\n",
 				describeScheduledDeploy(sd), sd.ServiceName, sd.RunAt.Local().Format("2006-01-02 15:04:05 MST"), prog, sd.ServiceName, sd.ID)
 		})

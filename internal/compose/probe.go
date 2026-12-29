@@ -2,7 +2,6 @@ package compose
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -55,10 +54,11 @@ func resolvePlatformProbe(serviceKey string, pp *spec.PlatformProbe, mainPort in
 	} else {
 		noFollow := false
 		p.Path, p.ExpectedStatus, p.FollowRedirects = pp.ProbePath(), string(pp.ExpectStatus), &noFollow
+		p.Headers = pp.Headers
 	}
 	out := &composeHealth{ServiceProbe: p}
 	if d.StartPeriod > 0 {
-		out.ReadyTimeout = d.StartPeriod + d.Interval*time.Duration(max(pp.Retries, 1))
+		out.ReadyTimeout = composeReadyTimeout(d.StartPeriod, d.Interval, pp.Retries)
 	}
 	return out, nil
 }

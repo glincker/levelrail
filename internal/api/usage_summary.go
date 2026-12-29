@@ -152,7 +152,7 @@ func (rt *Router) databaseUsage(ctx context.Context, dbs []store.DesiredDatabase
 			rt.logger.Warn("api: usage summary: query metric failed", slog.String("metric", metric), slog.String("error", err.Error()))
 			continue
 		}
-		for _, s := range samples {
+		for _, s := range rt.liveSamples(ctx, samples) {
 			name, ok := strings.CutPrefix(s.ResourceID, resourcePrefixDatabase)
 			if !ok {
 				continue

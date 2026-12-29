@@ -648,6 +648,9 @@ func (rt *Router) handlePromoteDeployCandidate(w http.ResponseWriter, r *http.Re
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
+	if rt.refuseBindMountRun(w, r, svc.BindMounts, true) {
+		return
+	}
 	if c.StaticDir != "" {
 		rt.promoteStaticCandidate(w, r, *svc, req)
 		return

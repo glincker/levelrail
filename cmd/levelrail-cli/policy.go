@@ -25,6 +25,7 @@ Deploy guardrails. MODE is enforce, warn or off. Rules:
   max_memory_mb=enforce:2048                      max_cpu=enforce:2
   forbid_privileged=enforce                       forbid_host_mounts=enforce[:/srv/data,/mnt]
   required_labels=warn:team,cost-center           max_replicas=enforce:5
+  require_error_budget=enforce[:MIN_PERCENT_LEFT] require_recent_backup=enforce[:HOURS]
 set replaces the whole scope; the most specific scope wins per rule. check is a dry run
 against current apps and never changes anything. --fail exits non-zero when any app would fail.
 `, prog)
@@ -67,7 +68,8 @@ func parsePolicyRules(flags []string) (map[string]apiclient.DeployPolicyRule, er
 		rule := apiclient.DeployPolicyRule{Mode: mode}
 		if hasVal {
 			switch id {
-			case "max_memory_mb", "max_cpu", "max_replicas":
+			case "max_memory_mb", "max_cpu", "max_replicas",
+				"require_recent_backup", "require_proven_restore", "require_rehearsal", "require_error_budget":
 				n, err := strconv.ParseFloat(val, 64)
 				if err != nil {
 					return nil, newValidationError("rule %s needs a number, got %q", id, val)
@@ -131,6 +133,7 @@ func policyCheckCommand() apiCmd {
 		app, scopeArg string
 		rules         ruleFlags
 		failOnBlock   bool
+		historyDays   int
 	)
 	return apiCmd{
 		label: "policy check",
@@ -140,9 +143,10 @@ func policyCheckCommand() apiCmd {
 			fs.StringVar(&scopeArg, "scope", "", "scope whose rules --rule previews instead of the stored ones")
 			fs.Var(&rules, "rule", "RULE=MODE[:VALUE] to preview, repeatable")
 			fs.BoolVar(&failOnBlock, "fail", false, "exit non-zero when any app would fail")
+			fs.IntVar(&historyDays, "history-days", 0, "also say which deploys of that many past days the image rules would have flagged")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
-			req := apiclient.PolicyCheckRequest{App: app}
+			req := apiclient.PolicyCheckRequest{App: app, HistoryDays: historyDays}
 			if len(rules) > 0 || scopeArg != "" {
 				scope, id, err := parsePolicyScope(scopeArg)
 				if err != nil {
@@ -193,6 +197,12 @@ func printPolicyCheck(out io.Writer, res apiclient.PolicyCheckResult) {
 	for _, a := range res.Apps {
 		for _, v := range a.Violations {
 			_, _ = fmt.Fprintf(out, "%s\t%s\t%s\t%s\n  next: %s\n", a.App, v.Mode, v.Code, v.Message, v.NextAction)
+		}
+	}
+	if h := res.History; h != nil {
+		_, _ = fmt.Fprintf(out, "past %d days: %d of %d deploys would have been flagged by the image rules\n", h.Days, h.Flagged, h.Deploys)
+		for _, a := range h.Apps {
+			_, _ = fmt.Fprintf(out, "  %s\t%d\t%s\n", a.App, a.Flagged, strings.Join(a.Codes, ", "))
 		}
 	}
 }

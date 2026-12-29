@@ -34,7 +34,17 @@ levelrail-cli monitors cover --yes
 
 A monitor on the same scheme, host and port counts, whatever its name or path, so running it again adds only what is missing. Without `--yes` it shows the list and asks first. `--interval`, `--timeout` and `--status-link` apply to every monitor it creates.
 
-It skips these and says why: automatic addresses, wildcards, domains in maintenance or with an open issue, and domains with no reachable URL. Each other domain is checked once first. One that answers 500 or above, or does not answer, is skipped. One behind a password or answering 4xx is listed with the `monitors create ... --expect` command. Targets refused by the address guard are reported per domain, and it stops at the server's monitor limit and says how many are left. Turn monitors on first, the command does not do it for you.
+It skips these and says why: pull request preview domains, automatic addresses, wildcards, domains in maintenance or with an open issue, and domains with no reachable URL. Each other domain is checked once first. One that answers 500 or above, or does not answer, is skipped. One behind a password or answering 4xx is listed with the `monitors create ... --expect` command. Targets refused by the address guard are reported per domain, and it stops at the server's monitor limit and says how many are left. Turn monitors on first, the command does not do it for you.
+
+## Watch new domains
+
+Turn on the `monitors.auto_watch` runtime setting (**Watch new domains**, off by default, seeded by `APP_MONITORS_AUTO_WATCH`) and the control plane adds an `http` monitor for each app domain added afterwards, once it is serving. Uptime monitors must be on. Each one checks every minute with a 5 second timeout.
+
+- Domains that exist when you turn it on are left alone. Use `monitors cover` for those.
+- Pull request preview domains, automatic addresses, wildcards, password protected domains and domains with an internal certificate are skipped.
+- A domain in maintenance, with an open issue, with no reachable URL or still waiting for its certificate is looked at again later.
+- A monitor on the same scheme, host and port counts as covering the domain. A monitor you delete is not recreated.
+- It stops at the server's monitor limit and logs a warning. Each monitor it creates is written to the audit log.
 
 ## Network safety
 
@@ -73,6 +83,10 @@ levelrail-cli monitors edit mon_1a2b3c4d5e6f7a8b --url https://example.com/ready
 ```
 
 **Recent checks** on a monitor lists the newest checks from the last 24 hours with failures and latency.
+
+## Password protected pages
+
+A monitor that is down with `401` shows two ways out on its page: **Add the password to the check** (username and password, sent as basic auth) or **Count 401 as up**, which proves only that the server answers. The password option is not offered when the monitor already sends other custom headers.
 
 ## Settings
 
@@ -184,7 +198,7 @@ A monitor can open a public status page incident while it is confirmed down and 
 - Confirmation: `APP_MONITOR_LINK_CONFIRM_FAILURES` (default 1) failed checks, or `--link-confirm` per monitor. Recovery: `APP_MONITOR_LINK_RECOVERY_PERIOD` (default 2m) of continuous health, or `--link-recovery` per monitor. `APP_MONITOR_LINK_SWEEP_INTERVAL` (default 30s) sets how often both are re-evaluated.
 - No incident opens while an active silence or maintenance window covers the monitor, or while an operator incident is already open on its component.
 - Timeline entries are written by `system` and start with "[Automated]". Open and resolve write audit rows (`monitor_incident.opened`, `monitor_incident.resolved`).
-- Alert channels are notified by the existing `monitor_down` rule, unchanged. That rule is a critical default, added when `APP_MONITORS_ENABLED` is true.
+- Alert channels are notified by the existing `monitor_down` rule, unchanged. That rule is a critical default, added when monitors are enabled, at boot or from runtime settings.
 
 ## Cron heartbeat
 
@@ -203,6 +217,8 @@ curl -fsS -m 10 --retry 3 https://cp.example.com/api/v1/heartbeat/<token>
 
 The route needs no auth header. It answers `204`, or `404` for any unknown token, wrong monitor kind, disabled monitor or unknown suffix, after a minimum response time. Requests are rate limited per client address and bodies are capped. Rotate a leaked URL with `levelrail-cli monitors rotate-token <id>` or `POST /api/v1/monitors/{id}/rotate-token`; the old URL stops working at once. The dashboard shows a copyable curl line when the monitor is created.
 
+A Sentry SDK cron check-in reaches a heartbeat monitor named `<app>/<slug>` only when that monitor sets `sdk_check_ins: true` (API field on create and `PATCH`, off by default). The DSN key ships to browsers, so turn it on only for monitors where that is acceptable.
+
 Heartbeats feed the same status page link and `monitor_down` alert rule as the other kinds.
 
 ## TLS expiry
@@ -216,3 +232,9 @@ levelrail-cli monitors create --name site-cert --kind tls --host example.com --i
 ## Pause and resume
 
 `PATCH /api/v1/monitors/{id}` accepts `{"enabled": false}` to pause a monitor and `{"enabled": true}` to resume it. A paused monitor is not probed and the schedule changes at once. Fields left out of the body are unchanged.
+
+## Stopped and sleeping apps
+
+An `http`, `tcp` or `tls` monitor whose host is a domain of a stopped or [sleeping](sleep-when-idle.md) app is not probed. Its state is `app_stopped` or `app_asleep`, any open down state and linked incident clear without paging, and checks resume by themselves when the app starts or wakes. A status page component that follows it shows maintenance while stopped and operational while asleep. `dns`, `ping` and `heartbeat` monitors, and hosts that are not an app domain, are checked as before. If the app's state cannot be read, the monitor is probed.
+
+Checks sent from the control plane to an app's domain are not counted as traffic, so they do not keep a sleep-enabled app awake or wake it. Each request carries a one-time mark that only the control plane can issue, and it is removed before the request reaches the app. Checks from other nodes, `tcp` checks of a published port and outside uptime services count as ordinary traffic, apart from the [ignored paths](sleep-when-idle.md).

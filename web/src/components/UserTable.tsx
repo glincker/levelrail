@@ -262,85 +262,91 @@ function UserRow({
             ))}
           </div>
         }
+        // Every row action is root only on the server.
         menu={
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('usersPage.table.rowActions', {
-                    email: user.email,
-                  })}
-                />
-              }
-            >
-              <EllipsisGlassIcon size="1.4em" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {!isSelf && canAssignRoles ? (
-                <DropdownMenuItem
-                  onClick={() => {
-                    setDialog('role')
-                  }}
-                >
-                  <IdCardLanyardGlassIcon size="1.4em" />
-                  {ta('userRole.trigger')}
-                </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuItem
-                disabled={isSelf}
-                onClick={() => {
-                  setDialog('abilities')
-                }}
+          isRoot ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t('usersPage.table.rowActions', {
+                      email: user.email,
+                    })}
+                  />
+                }
               >
-                <PencilGlassIcon size="1.4em" />
-                {t('usersPage.table.editAbilities')}
-              </DropdownMenuItem>
-              {isSelf ? (
-                <p className="max-w-48 px-2 pb-1 text-xs text-muted-foreground">
-                  {t('usersPage.table.selfEditHint')}
-                </p>
-              ) : null}
-              {!isSelf && canRequirePassword ? (
+                <EllipsisGlassIcon size="1.4em" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {!isSelf && canAssignRoles ? (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setDialog('role')
+                    }}
+                  >
+                    <IdCardLanyardGlassIcon size="1.4em" />
+                    {ta('userRole.trigger')}
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuItem
+                  disabled={isSelf}
                   onClick={() => {
-                    setDialog('password')
+                    setDialog('abilities')
                   }}
                 >
-                  <KeyGlassIcon size="1.4em" />
-                  {user.must_change_password
-                    ? t('usersPage.passwordChange.clear')
-                    : t('usersPage.passwordChange.require')}
+                  <PencilGlassIcon size="1.4em" />
+                  {t('usersPage.table.editAbilities')}
                 </DropdownMenuItem>
-              ) : null}
-              {!isSelf ? (
+                {isSelf ? (
+                  <p className="max-w-48 px-2 pb-1 text-xs text-muted-foreground">
+                    {t('usersPage.table.selfEditHint')}
+                  </p>
+                ) : null}
+                {!isSelf && canRequirePassword ? (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setDialog('password')
+                    }}
+                  >
+                    <KeyGlassIcon size="1.4em" />
+                    {user.must_change_password
+                      ? t('usersPage.passwordChange.clear')
+                      : t('usersPage.passwordChange.require')}
+                  </DropdownMenuItem>
+                ) : null}
+                {!isSelf ? (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setDialog('twofactor')
+                    }}
+                  >
+                    <KeyGlassIcon size="1.4em" />
+                    {t('usersPage.twoFactorReset.title')}
+                  </DropdownMenuItem>
+                ) : null}
+                {canEnable ? (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setDialog('enable')
+                    }}
+                  >
+                    <CircleCheckGlassIcon size="1.4em" />
+                    {ta('offboarding.enable.action')}
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuItem
-                  onClick={() => {
-                    setDialog('twofactor')
-                  }}
+                  className="text-destructive"
+                  onClick={onRemove}
                 >
-                  <KeyGlassIcon size="1.4em" />
-                  {t('usersPage.twoFactorReset.title')}
+                  <TrashGlassIcon size="1.4em" />
+                  {t('usersPage.table.remove')}
                 </DropdownMenuItem>
-              ) : null}
-              {canEnable ? (
-                <DropdownMenuItem
-                  onClick={() => {
-                    setDialog('enable')
-                  }}
-                >
-                  <CircleCheckGlassIcon size="1.4em" />
-                  {ta('offboarding.enable.action')}
-                </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuItem className="text-destructive" onClick={onRemove}>
-                <TrashGlassIcon size="1.4em" />
-                {t('usersPage.table.remove')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : undefined
         }
       />
       {canEnable ? (

@@ -199,6 +199,10 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/error-pages", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainErrorPages))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/error-pages", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetDomainErrorPage))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/error-pages", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearDomainErrorPages))
+	// Public files on a domain (domain_wellknown.go): writing them needs the admin tier.
+	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/well-known", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainWellKnown))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/well-known/{kind}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetDomainWellKnown))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/well-known/{kind}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteDomainWellKnown))
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/search-visibility", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainSearchVisibility))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/search-visibility", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetDomainSearchVisibility))
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/limits", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainLimits))

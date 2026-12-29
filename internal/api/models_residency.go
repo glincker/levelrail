@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 	"time"
 
@@ -18,9 +17,8 @@ func (rt *Router) handleSetModelResidency(w http.ResponseWriter, r *http.Request
 	if !rt.modelsConfigured(w) {
 		return
 	}
-	var req setModelResidencyRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[setModelResidencyRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	if req.IdleTTLSeconds < 0 {
@@ -45,9 +43,8 @@ func (rt *Router) handleSetModelSwapGroup(w http.ResponseWriter, r *http.Request
 	if !rt.modelsConfigured(w) {
 		return
 	}
-	var req setModelSwapGroupRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[setModelSwapGroupRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	if err := rt.models.SetSwapGroup(r.Context(), r.PathValue("name"), req.SwapGroup); err != nil {

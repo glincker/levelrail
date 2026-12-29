@@ -348,19 +348,17 @@ flowchart TD
   E -->|Brand-new email| G{Domain allowed?}
   G -->|Yes| H[Auto-provision new user<br/>AbilityRead only]
   G -->|No| I[403 Forbidden]
-  E -->|Email belongs to<br/>different user| J[403 Forbidden]
+  E -->|Email of an<br/>existing account| N[Refused:<br/>email_in_use]
   F --> K[Session cookie granted]
   H --> K
-  L[During session:<br/>GET /oauth/provider/link/start] -->|Link new provider| M[Add provider to<br/>existing account]
-  M --> K
 ```
 
 | Case | Result |
 | --- | --- |
 | Already-linked identity | Signs in as its existing owner. |
 | Brand-new email | Refused with `sso_not_provisioned` unless the provider's **Create an account on first sign-in** is on (default off). When on, it creates a user with the mapped role or the default role (`viewer`), never a role that holds `root`. A root user can grant more later via `PUT /api/v1/users/{id}/abilities`. Providers that were enabled before this setting existed keep creating accounts. See [OAuth and OIDC single sign-on](/sso-oidc). |
-| Email already belongs to another account | Refused outright. Auto-linking would let an anonymous sign-in take over an unrelated account. |
-| Linking a provider to an existing account | Needs a live session: `GET /api/v1/auth/oauth/{provider}/link/start`. |
+| Email matches an existing account | Refused (`email_in_use`). Sign-in never links by email: sign in the usual way, then link the provider from your account page. |
+| Linking a provider from your account page | Needs a live session and fresh proof: `POST /api/v1/auth/oauth/{provider}/link/start`. It issues no new session. See [Linked accounts](/account#linked-accounts). |
 | `AllowedEmailDomain` set on the provider | A new signup outside that domain is refused. |
 
 ### Guest links
@@ -373,7 +371,7 @@ It never signs anyone in to the dashboard or API.
 - Dashboard: open the app, then Network, then Guest links.
 - CLI: `levelrail-cli apps guest-link create <app> --label Sam --expires-in 7d`,
   `list` and `revoke --id`.
-- API: `GET`, `POST` and `DELETE /api/v1/apps/{name}/guest-links`.
+- API: `GET` and `POST /api/v1/apps/{name}/guest-links`, and `DELETE /api/v1/apps/{name}/guest-links/{id}`.
 
 Creating one needs the same permission as changing the app's sign-in. The
 link is shown once. Anyone who holds it can use it until it ends, so send it
@@ -390,6 +388,7 @@ guest links.
 - Accept link: The response always includes the plaintext accept link, whether or not SMTP is configured, so a control plane with no email is still fully usable by copy and paste.
 - Acceptance: Default TTL is 7 days (`APP_INVITE_TTL`). `POST /api/v1/invites/accept` creates a normal local-password user through the same path as `POST /api/v1/auth/users`, so an invited account is indistinguishable from an admin-created one.
 - Visibility: A non-root caller only sees invites they created. A root caller sees every pending invite.
+- Sender access: a pending invite stops working when its sender is removed, disabled or no longer holds the invited abilities.
 
 <Warning>
 Set the dashboard URL before inviting people by email. The link is absolute only when the control plane knows its own origin: the primary domain if one is set, otherwise the dashboard URL (Domains page, or `levelrail-cli settings dashboard-url set`). With neither, the link is a bare path (`/accept-invite?token=...`) that only works if pasted after the dashboard's address. The request's `Host` header is never used to build the link. The password reset email follows the same rule.
@@ -407,7 +406,9 @@ Scoped, revocable bearer credentials for the CLI, CI, and MCP integrations. Mint
 
 - The CLI polls with a random device code.
 - An operator approves it from the dashboard's CLI Access page (`/settings/cli-access`) using their existing session.
-- The resulting token inherits exactly that operator's abilities. The CLI never picks the permissions.
+- The resulting token gets that operator's abilities without `root`. A terminal sign-in asks for this full access by default.
+- The approval dialog shows what will be granted. The approver can lower it to read and deploy, or read only, and can never grant more than they hold. The audit entry records what was granted.
+- `--abilities root` asks for `root`. It is granted only when the server runs with `APP_DEVICE_TOKEN_ALLOW_ROOT=true` and the approver holds it.
 
 **Rotating a CLI token.** The command center and the CLI Access page offer Rotate on tokens a CLI sign-in created. It revokes the current token (`DELETE /api/v1/auth/tokens/{id}`), so that CLI stops working, then shows a fresh one-time pairing command to run on the CLI. Nothing rotates automatically, and the old token is never shown.
 
@@ -519,7 +520,7 @@ Such a token must expire within `APP_SIGNIN_APPROVE_TOKEN_MAX_DAYS` (default 30)
 
 When a password sign-in is correct but comes from a browser without a trusted-device cookie, and the account already has a live session somewhere else, the sign-in pauses. The new browser shows a waiting screen; every other session of that account sees a banner and an attention item with the requester's IP address, browser and time, and can **Approve** or **Deny**.
 
-A token owned by the user that holds `signin:approve` can decide too: `levelrail-cli auth code` lists the request, then `levelrail-cli auth approve <id> --match <number>` or `auth deny <id>` decides it. So can an unscoped `root` token of that same user, but only for the setup admin inside the first-login window (`APP_FIRST_LOGIN_TRUST_WINDOW`), so it unblocks a headless first run and nothing later. `login --device` tokens drop `root` unless the server runs with `APP_DEVICE_TOKEN_ALLOW_ROOT=true`, so on a default install `setup admin` followed by `login --device` does not leave a root token: either set that variable for the first run, or skip the approval entirely by signing in from the address that ran `setup admin` (see below). A root token can only approve with the number the waiting browser shows (never the password shortcut), can never reveal a code, and is refused when it is an agent token, scoped to a team, project or stack, outside the window, or owned by another account. A sign-in a root token approved opens a session but earns no 30-day trusted browser, and a password change, reset or "sign out other sessions" retires any such approval still waiting. A second sign-in attempt from the same waiting browser returns the request that is already open instead of creating another.
+A token owned by the user that holds `signin:approve` can decide too: `levelrail-cli auth code` lists the request, then `levelrail-cli auth approve <id> --match <number>` or `auth deny <id>` decides it. So can an unscoped `root` token of that same user, but only for the setup admin inside the first-login window (`APP_FIRST_LOGIN_TRUST_WINDOW`), so it unblocks a headless first run and nothing later. `login --device` tokens drop `root` unless the server runs with `APP_DEVICE_TOKEN_ALLOW_ROOT=true` and the login asks for it with `--abilities root`, so on a default install `setup admin` followed by `login --device` does not leave a root token: either set that variable for the first run and pass `--abilities root`, or skip the approval entirely by signing in from the address that ran `setup admin` (see below). A root token can only approve with the number the waiting browser shows (never the password shortcut), can never reveal a code, and is refused when it is an agent token, scoped to a team, project or stack, outside the window, or owned by another account. A sign-in a root token approved opens a session but earns no 30-day trusted browser, and a password change, reset or "sign out other sessions" retires any such approval still waiting. A second sign-in attempt from the same waiting browser returns the request that is already open instead of creating another.
 
 **Approving a sign-in from this computer.** When the waiting sign-in comes from the machine the control plane runs on, you can confirm it in the dashboard with your password or a passkey instead of typing the number. Passkeys need the dashboard to be open on a hostname. Sign-ins from any other device need the number. A wrong password or a cancelled passkey prompt does not deny the request.
 
@@ -548,12 +549,12 @@ A token owned by the user that holds `signin:approve` can decide too: `levelrail
 
 **Sign in the CLI from the dashboard.** The first thing a new user does is sign the CLI in, so there are two guided paths, both safe against a stolen password:
 
-- *Pairing code.* The dashboard home shows a **Connect your CLI** card (`POST /api/v1/auth/cli-pairing`). It prints `levelrail-cli login --api-url <url> --code XXXX-XXXX`. The code has 40 bits of entropy, lives `APP_CLI_PAIRING_TTL` (default 5 minutes, 15 maximum), works once, and only a signed-in browser session can ask for it: a bearer token, a session link or an anonymous caller cannot. Only its SHA-256 is stored. Asking for a new code, changing or resetting the password, or signing out other sessions revokes the older ones. Redeeming it (`POST /api/v1/auth/cli-pairing/redeem`) is rate limited per IP (`APP_CLI_PAIR_PER_MINUTE`, default 10) and per code (5 wrong guesses burn it), and every refusal looks the same. The token it mints carries the account's abilities except `root`, like a device login, never `signin:approve`, and expires like a device token.
+- *Pairing code.* The **Connect CLI** button in the dashboard header offers a code (`POST /api/v1/auth/cli-pairing`). It prints `levelrail-cli login --api-url <url> --code XXXX-XXXX`. The code has 40 bits of entropy, lives `APP_CLI_PAIRING_TTL` (default 5 minutes, 15 maximum), works once, and only a signed-in browser session can ask for it: a bearer token, a session link or an anonymous caller cannot. Only its SHA-256 is stored. Asking for a new code, changing or resetting the password, or signing out other sessions revokes the older ones. Redeeming it (`POST /api/v1/auth/cli-pairing/redeem`) is rate limited per IP (`APP_CLI_PAIR_PER_MINUTE`, default 10) and per code (5 wrong guesses burn it), and every refusal looks the same. The token it mints carries the account's abilities except `root`, like a device login, never `signin:approve`, and expires like a device token.
 - *Approval.* A password sign-in from a new device prints the page to approve it on (`/approve-sign-in`, which also appears as a card on the dashboard home within seconds), the number to type, a countdown and how to cancel. The CLI waits `--approval-timeout` (default 3 minutes, `APP_LOGIN_APPROVAL_TIMEOUT`), backing off between polls, and opens the page with `--open` at a desktop terminal. Without a terminal it fails at once with the fix unless `--wait` is set.
 
 A password alone never signs in a new device while another session of the account is live, and a pairing code is useless without a signed-in session that issued it. Audit actions: `cli_pairing.created`, `cli_pairing.paired`, `cli_pairing.failed` (never the code itself), `cli_pairing.revoked`, plus the existing `new_device.*` entries for approvals.
 
-Every trusted browser of an account is revoked when its password is changed or reset, when it signs out its other sessions, when `recover-admin` resets it, and when the user is deleted. The same events, plus turning two-factor authentication off or removing a passkey, also cancel the account's waiting approvals (approved ones not yet collected included) and lock its live sign-in codes. Expired entries are removed by the periodic sweep.
+Every trusted browser of an account is revoked when its password is changed or reset, when it signs out its other sessions, when `recover-admin` resets it, and when the user is deleted. The same events, plus turning two-factor authentication off or removing a passkey, also cancel the account's waiting approvals (approved ones not yet collected included) and lock its live sign-in codes. A password change or reset, signing out other sessions and `recover-admin` also cancel phone pairing codes, unused session links, device logins, agent sign-ins and MCP authorizations that were approved but not collected yet, and unused password reset links. Expired entries are removed by the periodic sweep.
 
 <Warning>
 A sign-in with no other live session is let in by default, because nothing could approve it. A root user can hold those too with `auth.approval_without_session` set to `hold`, which needs a way to approve from outside the browser. See [Security center](/security-center#approval-without-a-session).
@@ -574,7 +575,7 @@ The security center adds its own `security.*` events, listed in [Security center
 Disabling, forced password changes and deletion run through the sign-in library, so each takes effect in one place:
 
 - **Disabled** accounts (set by [SCIM](/scim) deprovisioning or by offboarding with the account kept) are refused by every sign-in method, and disabling revokes their sessions, API tokens and remembered devices in the same call. The Users page marks them **Disabled**.
-- **Require password change** (Users page, or `levelrail-cli users require-password-change <id>`) ends the user's sessions at once. Every sign-in is then refused with "a password change is required" until the user sets a new password with forgot password on the sign-in page; `--off` clears it. It is refused for your own account and for accounts without a password.
+- **Require password change** (Users page, or `levelrail-cli users require-password-change <id>`) ends the user's sessions at once. Every sign-in is then refused with "a password change is required" until the user sets a new password with forgot password on the sign-in page; `--off` clears it. It is refused for your own account, for accounts without a password, and when this server cannot email the user a reset link: set up email first, or run `sudo levelrail recover-admin --username <email>` on the server for a temporary password they must change.
 - **Remove** deletes the account and, through the library, every session, API token, passkey, TOTP secret, linked identity and directory membership it had.
 
 ### Offboard a person
@@ -686,7 +687,10 @@ Recording is best-effort and runs after the real request completes. A failed aud
 | `GET` | `/api/v1/auth/oauth/providers` | public |
 | `GET` | `/api/v1/auth/oauth/{provider}/start` | public |
 | `GET` | `/api/v1/auth/oauth/{provider}/callback` | public |
-| `GET` | `/api/v1/auth/oauth/{provider}/link/start` | session |
+| `GET` | `/api/v1/auth/oauth/{provider}/link/start` | session (redirects to the account page) |
+| `POST` | `/api/v1/auth/oauth/{provider}/link/start` | session and fresh proof |
+| `GET` | `/api/v1/auth/linked-accounts` | own account |
+| `DELETE` | `/api/v1/auth/link/{provider}` | own account and fresh proof |
 | `GET` | `/api/v1/settings/oauth` | `read` |
 | `PUT` | `/api/v1/settings/oauth/{provider}` | `root` |
 

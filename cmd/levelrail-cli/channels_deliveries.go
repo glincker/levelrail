@@ -8,6 +8,9 @@ import (
 )
 
 func runChannelsDeliveries(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "retry" {
+		return runChannelsDeliveriesRetry(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "channels deliveries", "print deliveries as a JSON array to stdout and nothing else", stderr)
 	var limit int
 	var failing bool
@@ -42,11 +45,16 @@ func runChannelsDeliveries(prog string, args []string, stdout, stderr io.Writer,
 		deliveries = kept
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, deliveries, func() { printNotificationDeliveriesTable(stdout, deliveries) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, deliveries, func() {
+		printNotificationDeliveriesTable(stdout, deliveries)
+		for _, d := range deliveries {
+			// A held alert was never sent, so the server refuses to resend it.
+			if !d.Success && d.Trigger != "alert-held" {
+				printNext(stderr, nextCommand(prog, "channels", "deliveries", "retry", id, d.ID))
+				break
+			}
+		}
+	})
 }
 
 func printNotificationDeliveriesTable(out io.Writer, deliveries []notificationDeliveryResource) {
@@ -55,13 +63,13 @@ func printNotificationDeliveriesTable(out io.Writer, deliveries []notificationDe
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "TIME\tTRIGGER\tSTATUS\tERROR")
+	_, _ = fmt.Fprintln(tw, "ID\tTIME\tTRIGGER\tSTATUS\tERROR")
 	for _, d := range deliveries {
 		status := "ok"
 		if !d.Success {
 			status = "failed"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", d.CreatedAt, d.Trigger, status, d.Error)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.ID, d.CreatedAt, d.Trigger, status, d.Error)
 	}
 	_ = tw.Flush()
 }
@@ -69,6 +77,7 @@ func printNotificationDeliveriesTable(out io.Writer, deliveries []notificationDe
 func channelsDeliveriesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s channels deliveries <id> [flags]
+  %[1]s channels deliveries retry <channel> <delivery> [flags]
 
 Lists a channel's recorded send history (deploy outcomes, alert rules,
 and test sends), newest first.
@@ -84,4 +93,23 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+func runChannelsDeliveriesRetry(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "channels deliveries retry", "print the result as JSON to stdout and nothing else", stderr)
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s channels deliveries retry <channel> <delivery> [flags]\n\nSends a failed delivery again.\n\nFlags:\n", prog))
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	pos, ok := requireArgs(fs, stderr, prog, "channels deliveries retry", "a channel id and a delivery id", 2)
+	if !ok {
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if err := client.RetryNotificationDelivery(context.Background(), pos[0], pos[1]); err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("retry delivery %q: %w", pos[1], err))
+	}
+	res := map[string]string{"channel_id": pos[0], "delivery_id": pos[1], "status": "sent"}
+	return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "delivery %s sent again\n", pos[1]) })
 }

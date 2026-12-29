@@ -12,7 +12,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { AppHealthScore } from '../types/healthScore'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '@/lib/pollTier'
 
 export const healthScoreKeys = {
@@ -22,23 +22,18 @@ export const healthScoreKeys = {
 
 export async function fetchAppHealthScore(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AppHealthScore> {
-  const res = await fetch(
+  return apiRequest<AppHealthScore>(
     `/api/v1/apps/${encodeURIComponent(appName)}/health-score`,
+    { fallbackMessage: 'fetch health score failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch health score failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppHealthScore
 }
 
 export function appHealthScoreQueryOptions(appName: string) {
   return queryOptions({
     queryKey: healthScoreKeys.detail(appName),
-    queryFn: () => fetchAppHealthScore(appName),
+    queryFn: ({ signal }) => fetchAppHealthScore(appName, signal),
     // Deploy/crashloop/cert signals change on their own timelines, not
     // only when this tab is open; a short poll keeps the panel from
     // going stale while an operator is looking at it, the same

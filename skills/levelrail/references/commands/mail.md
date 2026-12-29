@@ -154,7 +154,12 @@ Subcommands: list, restore, run, schedule, verify
 Usage:
   levelrail-cli mail backup <subcommand> [flags]
 
-Subcommands: list, restore, run, schedule, verify
+Subcommands:
+  list
+  restore
+  run
+  schedule
+  verify
 
 Run "levelrail-cli mail backup <subcommand> --help" for its flags.
 ```

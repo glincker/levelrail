@@ -91,7 +91,7 @@ func TestWriteCredentialsFile_RefusesLineBreaksAndKeepsTheFile(t *testing.T) {
 func redirectingServer(t *testing.T, target string, status int) *httptest.Server {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, target+r.URL.Path, status) //nolint:gosec // test server redirecting to another test server
+		http.Redirect(w, r, target+r.URL.Path, status) //nolint:gosec // test server, fixed target
 	}))
 	t.Cleanup(srv.Close)
 	return srv

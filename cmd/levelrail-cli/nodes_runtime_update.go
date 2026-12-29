@@ -12,10 +12,7 @@ func runNodesRuntimeUpdate(prog string, args []string, stdout, stderr io.Writer,
 	const label = "nodes runtime-update"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	confirm := fs.String("confirm", "", `type "docker" to back up databases and update the runtime`)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes runtime-update <node-id> [--confirm docker] [flags]\n\nPreviews a Docker Engine update. With --confirm docker it starts it.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes runtime-update <node-id> [--confirm docker] [flags]\n\nPreviews a Docker Engine update. With --confirm docker it starts it.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		if fs.Parse(args) == nil {
 			fs.Usage()
@@ -35,7 +32,7 @@ func runNodesRuntimeUpdate(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Supported {
 			_, _ = fmt.Fprintln(stdout, res.Reason)
 			return
@@ -55,9 +52,5 @@ func runNodesRuntimeUpdate(prog string, args []string, stdout, stderr io.Writer,
 		} else {
 			_, _ = fmt.Fprintln(stdout, "run again with --confirm docker to start")
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

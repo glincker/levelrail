@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/clistyle"
 	"github.com/glincker/levelrail/internal/cliupdate"
 )
@@ -55,13 +56,22 @@ func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			_, _ = fmt.Fprintf(stderr, "%s setup: pass --api-url when there is no terminal\n", prog)
 			return exitUsage
 		}
-		def := resolveAPIURL(localServerFor("", prog, profile, lookupEnv), lookupEnv, prog, profile)
-		_, _ = fmt.Fprintf(stderr, "Server URL [%s]: ", def)
+		def := knownServerURL(prog, profile, lookupEnv)
+		printServerURLPrompt(stderr, def)
 		line, _ := bufio.NewReader(stdin).ReadString('\n')
 		target = strings.TrimSpace(line)
 		if target == "" {
 			target = def
 		}
+		if target == "" {
+			_, _ = fmt.Fprintf(stderr, "%[1]s setup: no server URL. next: %[1]s setup --api-url https://your-server\n", prog)
+			return exitUsage
+		}
+	}
+	target, err := normalizeServerURL(target)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "%s setup: %s\n", prog, err)
+		return exitUsage
 	}
 	loginArgs := firstRunLoginArgs(target, profile)
 	if *device && !containsString(loginArgs, "--device") {
@@ -226,6 +236,9 @@ func notSignedInFix(prog, profile, apiURL string) string {
 	const thisMacProfile = "this-mac"
 	msg := fmt.Sprintf("not signed in: no saved login for profile %q", profile)
 	// Hint only: the profile in use is never switched, and this-mac is for this machine's server.
+	if other := savedProfileForURL(prog, apiURL, profile, ""); other != "" && other != thisMacProfile {
+		return msg + " (a login for this server is saved, add --profile " + other + ")"
+	}
 	if u, err := url.Parse(apiURL); err == nil && profile != thisMacProfile && isLoopbackName(u.Hostname()) {
 		if c, err := readCredentialsFile(prog, thisMacProfile); err == nil && c.Token != "" {
 			msg += " (a this-mac login exists, add --profile " + thisMacProfile + ")"
@@ -252,13 +265,32 @@ func isLoopbackURL(rawURL string) bool {
 	return false
 }
 
-// firstRunLoginArgs picks the login flow a server can actually complete: the session cookie is Secure, so plain http off-host needs the device flow.
+// firstRunLoginArgs passes the address as the login argument, so it is checked to be a Levelrail server first, and picks the login flow a server can actually complete: the session cookie is Secure, so plain http off-host needs the device flow.
 func firstRunLoginArgs(apiURL, profile string) []string {
-	args := []string{"--api-url", apiURL, "--profile", profile}
+	args := []string{apiURL, "--profile", profile}
 	if strings.HasPrefix(apiURL, "http://") && !isLoopbackURL(apiURL) {
 		args = append(args, "--device")
 	}
 	return args
+}
+
+// knownServerURL is the address from the environment, a saved profile, a repo pointer or this machine's server record, "" when only the built-in default is left.
+func knownServerURL(prog, profile string, lookupEnv func(string) (string, bool)) string {
+	if u := localServerFor("", prog, profile, lookupEnv); u != "" {
+		return u
+	}
+	if apiclient.ResolveAPIURLOrigin("", lookupEnv, prog, profile).Origin == apiclient.OriginDefault {
+		return ""
+	}
+	return resolveAPIURL("", lookupEnv, prog, profile)
+}
+
+func printServerURLPrompt(w io.Writer, def string) {
+	if def == "" {
+		_, _ = fmt.Fprint(w, "Server URL (for example https://deploy.example.com): ")
+		return
+	}
+	_, _ = fmt.Fprintf(w, "Server URL [%s]: ", def)
 }
 
 // offerFirstRunLogin asks an interactive user with no saved login for a server URL and signs in, returning the new URL and token.
@@ -269,10 +301,23 @@ func offerFirstRunLogin(prog, profile, apiURL string, lookupEnv func(string) (st
 	if a := strings.ToLower(strings.TrimSpace(answer)); a == "n" || a == "no" {
 		return "", "", false
 	}
-	_, _ = fmt.Fprintf(stderr, "Server URL [%s]: ", apiURL)
+	// The built-in default is not offered unless something on record points there.
+	if apiURL == defaultAPIURL && knownServerURL(prog, profile, lookupEnv) == "" {
+		apiURL = ""
+	}
+	printServerURLPrompt(stderr, apiURL)
 	line, _ := reader.ReadString('\n')
 	if u := strings.TrimSpace(line); u != "" {
-		apiURL = u
+		n, err := normalizeServerURL(u)
+		if err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return "", "", false
+		}
+		apiURL = n
+	}
+	if apiURL == "" {
+		_, _ = fmt.Fprintf(stderr, "No server URL. next: %s login https://your-server\n", prog)
+		return "", "", false
 	}
 	if code := runAuthLogin(prog, firstRunLoginArgs(apiURL, profile), stdout, stderr, lookupEnv, in); code != exitOK {
 		return "", "", false

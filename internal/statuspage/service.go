@@ -238,8 +238,10 @@ func (s *Service) monitorState(ctx context.Context, id string) string {
 		return Unknown
 	}
 	switch s.monitors.MonitorState(ctx, id) {
-	case "up", "suspect":
+	case "up", "suspect", "app_asleep":
 		return Operational
+	case "app_stopped":
+		return Maintenance
 	case "recovering", "degraded":
 		return Degraded
 	case "down":
@@ -448,6 +450,8 @@ func assembleWith(settings store.StatusPageSettings, groups []store.StatusGroup,
 	inMaintenance := map[string]bool{}
 	for _, inc := range incidents {
 		view := incidentView(inc, names, updatesBy[inc.ID])
+		inc.Status = EffectiveStatus(inc, now)
+		view.Status = inc.Status
 		switch inc.Kind {
 		case MaintenanceKind:
 			if inc.Status == StatusCompleted && now.Sub(endOrStart(inc)) > window {
@@ -502,7 +506,19 @@ func assembleWith(settings store.StatusPageSettings, groups []store.StatusGroup,
 	return v
 }
 
+// EffectiveStatus is the status a reader sees: scheduled maintenance whose end passed is over, even if nobody closed it.
+func EffectiveStatus(i store.StatusIncident, now time.Time) string {
+	if i.Kind == MaintenanceKind && i.Status == StatusScheduled && i.EndsAt != nil && !now.Before(*i.EndsAt) {
+		return StatusCompleted
+	}
+	return i.Status
+}
+
+// endOrStart is when maintenance finished: the recorded completion, else the planned end.
 func endOrStart(i store.StatusIncident) time.Time {
+	if i.ResolvedAt != nil {
+		return *i.ResolvedAt
+	}
 	if i.EndsAt != nil {
 		return *i.EndsAt
 	}

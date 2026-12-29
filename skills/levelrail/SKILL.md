@@ -108,6 +108,13 @@ Triggers (another pipeline, an alert, cron), notify steps and project variables 
 - A deploy failed, an app is unhealthy, or production is down: `levelrail-diagnose`.
 - Env vars and secrets: `levelrail-config`.
 
+## Run unattended
+
+- Set `LEVELRAIL_NON_INTERACTIVE=1` so nothing prompts, pages or prints color. A command that needs input exits non-zero and names the flag to set. Do not run `login` to get past it (see Sign in).
+- `levelrail-cli commands --json` lists every command with its summary and usage. Use it to discover commands instead of guessing.
+- With `--json`, a failure prints an error object on stdout. Read `code`, `why` and `next` (commands to run) before retrying.
+- Exit codes: 0 success, 1 usage or failed check, 2 invalid request, 3 server unreachable, 4 server error, 5 deploy failed, 6 timeout. The `exit-codes` help topic lists the rest.
+
 ## Find a command
 
 Every command and its help text is in [the generated command index](references/commands/INDEX.md). It is produced by `levelrail-cli docs`, so it matches the installed CLI.

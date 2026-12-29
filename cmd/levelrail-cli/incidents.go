@@ -23,6 +23,7 @@ const incidentsUsage = `Usage:
   %[1]s incidents draft <id> --title <text> --body <text> [--status <s>] [--impact <i>] [--components a,b]
   %[1]s incidents publish <id> [--updated-at <ts>]
   %[1]s incidents postmortem show|draft|edit|publish <id>
+  %[1]s incidents case <id>                     print a resolved incident as a masked JSON test case
 `
 
 // runIncidents dispatches the internal incident commands. Nothing reaches the public status page
@@ -56,6 +57,11 @@ func runIncidents(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			st, err := c.ResolveIncident(context.Background(), id)
 			return st, func() { _, _ = fmt.Fprintf(stdout, "%s is now %s\n", st.ID, st.InternalState) }, err
 		})
+	case "case":
+		return runIncidentsID(prog, "case", rest, stdout, stderr, lookupEnv, func(c *apiclient.Client, id string) (any, func(), error) {
+			raw, err := c.GetIncidentCase(context.Background(), id)
+			return raw, func() { _, _ = fmt.Fprintln(stdout, string(raw)) }, err
+		})
 	case "note":
 		return runIncidentsNote(prog, rest, stdout, stderr, lookupEnv)
 	case "issue":
@@ -76,10 +82,7 @@ func runIncidents(prog string, args []string, stdout, stderr io.Writer, lookupEn
 func runIncidentsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, t, a, p, j, o, q := apiFlagSet(prog, "incidents list", "print the incidents as JSON to stdout and nothing else", stderr)
 	state := fs.String("state", "", "only incidents in this internal state: triggered, acknowledged or resolved")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s incidents list [--state <triggered|acknowledged|resolved>] [flags]\n\nLists internal incidents, newest first. Needs read:sensitive.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s incidents list [--state <triggered|acknowledged|resolved>] [flags]\n\nLists internal incidents, newest first. Needs read:sensitive.\n\nFlags:\n", prog))
 	client, jsonOut, of, exitCode, ok := parseListClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, prog, stderr, lookupEnv)
 	if !ok {
 		return exitCode
@@ -106,10 +109,7 @@ func runIncidentsList(prog string, args []string, stdout, stderr io.Writer, look
 // runIncidentsID runs a one-argument verb; call returns the JSON value, the plain printer and the API error.
 func runIncidentsID(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), call func(*apiclient.Client, string) (any, func(), error)) int {
 	fs, t, a, p, j, o, q := apiFlagSet(prog, "incidents "+verb, "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s incidents %s <id> [flags]\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s incidents %s <id> [flags]\n\nFlags:\n", prog, verb))
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, stderr, singleArgCmd{prog, "incidents " + verb, "incident id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -124,10 +124,7 @@ func runIncidentsID(prog, verb string, args []string, stdout, stderr io.Writer, 
 func runIncidentsNote(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, t, a, p, j, o, q := apiFlagSet(prog, "incidents note", "print the result as JSON to stdout and nothing else", stderr)
 	body := fs.String("body", "", "note text (required); internal only, never shown on the public page")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s incidents note <id> --body <text> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s incidents note <id> --body <text> [flags]\n\nFlags:\n", prog))
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, stderr, singleArgCmd{prog, "incidents note", "incident id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -145,10 +142,7 @@ func runIncidentsNote(prog string, args []string, stdout, stderr io.Writer, look
 func runIncidentsPromote(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, t, a, p, j, o, q := apiFlagSet(prog, "incidents promote", "print the result as JSON to stdout and nothing else", stderr)
 	title := fs.String("title", "", "incident title (default \"Alert: <rule name>\")")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s incidents promote <alert-rule-id> [--title <text>] [flags]\n\nOpens an unpublished internal incident from a firing alert rule.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s incidents promote <alert-rule-id> [--title <text>] [flags]\n\nOpens an unpublished internal incident from a firing alert rule.\n\nFlags:\n", prog))
 	client, rule, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, stderr, singleArgCmd{prog, "incidents promote", "alert rule id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -167,10 +161,7 @@ func runIncidentsDraft(prog string, args []string, stdout, stderr io.Writer, loo
 	status := fs.String("status", "", "investigating, identified, monitoring or resolved (default: keep)")
 	impact := fs.String("impact", "", "none, minor, major or critical (default: keep)")
 	components := fs.String("components", "", "comma separated status page component ids (default: keep; empty value clears)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s incidents draft <id> --title <text> --body <text> [--status <s>] [--impact <i>] [--components <ids>] [flags]\n\nSaves the public text. Nothing is public until `incidents publish`.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s incidents draft <id> --title <text> --body <text> [--status <s>] [--impact <i>] [--components <ids>] [flags]\n\nSaves the public text. Nothing is public until `incidents publish`.\n\nFlags:\n", prog))
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, stderr, singleArgCmd{prog, "incidents draft", "incident id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -198,10 +189,7 @@ func runIncidentsDraft(prog string, args []string, stdout, stderr io.Writer, loo
 func runIncidentsPublish(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, t, a, p, j, o, q := apiFlagSet(prog, "incidents publish", "print the result as JSON to stdout and nothing else", stderr)
 	reviewed := fs.String("updated-at", "", "updated_at you reviewed; publishing is refused if the incident changed since (default: the value just fetched)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s incidents publish <id> [--updated-at <ts>] [flags]\n\nPublishes the saved draft to the public status page. This cannot be undone.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s incidents publish <id> [--updated-at <ts>] [flags]\n\nPublishes the saved draft to the public status page. This cannot be undone.\n\nFlags:\n", prog))
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, stderr, singleArgCmd{prog, "incidents publish", "incident id"}, lookupEnv)
 	if !ok {
 		return exitCode

@@ -20,7 +20,7 @@ var ErrBusy = errors.New("a deploy for this app is already running")
 // OneShotStore is the store surface the one-shot runner needs.
 type OneShotStore interface {
 	ListDueScheduledDeploys(ctx context.Context, now, staleBefore time.Time) ([]store.ScheduledDeploy, error)
-	ClaimScheduledDeploy(ctx context.Context, id string, at time.Time) error
+	ClaimScheduledDeploy(ctx context.Context, id string, seen, at time.Time) error
 	RequeueScheduledDeploy(ctx context.Context, id string, at time.Time) error
 	FinishScheduledDeploy(ctx context.Context, id, status, reason, approvalID string, at time.Time) error
 }
@@ -97,7 +97,7 @@ func (o *OneShotRunner) runOne(ctx context.Context, d store.ScheduledDeploy, now
 	if d.Status == store.ScheduledDeployRunning {
 		return o.finish(ctx, d, store.ScheduledDeployFailed, "interrupted by a control plane restart, not retried", "", now)
 	}
-	if err := o.Store.ClaimScheduledDeploy(ctx, d.ID, now); err != nil {
+	if err := o.Store.ClaimScheduledDeploy(ctx, d.ID, d.UpdatedAt, now); err != nil {
 		if errors.Is(err, store.ErrScheduledDeployNotPending) {
 			return nil
 		}

@@ -94,7 +94,7 @@ func scanSecretLeak(row interface{ Scan(...any) error }) (SecretLeak, error) {
 
 // ListSecretLeaks returns app's records newest first, with dismissed ones only on request.
 func (db *DB) ListSecretLeaks(ctx context.Context, app string, includeDismissed bool) (out []SecretLeak, err error) {
-	rows, err := db.QueryContext(ctx, leakRowSelect+` WHERE app_name = ? AND (? OR dismissed_at = 0) ORDER BY last_seen DESC, id`, app, includeDismissed)
+	rows, err := db.reader().QueryContext(ctx, leakRowSelect+` WHERE app_name = ? AND (? OR dismissed_at = 0) ORDER BY last_seen DESC, id`, app, includeDismissed)
 	if err != nil {
 		return nil, fmt.Errorf("store: list secret leaks for %q: %w", app, err)
 	}

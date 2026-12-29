@@ -126,6 +126,7 @@ func toDeploySpecProbe(p *spec.Probe) *apiclient.DeploySpecServiceProbe {
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,
+		Headers:         p.Headers,
 		TLSSkipVerify:   p.TLSSkipVerify,
 		FollowRedirects: p.FollowRedirects,
 		ExpectedStatus:  string(p.ExpectedStatus),

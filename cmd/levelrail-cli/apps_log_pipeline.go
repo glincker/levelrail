@@ -74,8 +74,7 @@ func runAppsLogPipeline(prog string, args []string, stdout, stderr io.Writer, lo
 	switch verb {
 	case "set":
 		if file == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: --file is required\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "--file is required")
 		}
 		rules, err := readLogPipelineFile(file)
 		if err != nil {

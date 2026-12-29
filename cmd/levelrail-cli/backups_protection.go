@@ -56,7 +56,7 @@ func (c *protectionCmd) parse(args []string, wantArgs int) (rest []string, exit 
 func (c *protectionCmd) fail(err error) int { return reportError(c.stdout, c.stderr, c.jsonOut, err) }
 
 func (c *protectionCmd) render(v any, table func()) int {
-	return writeScheduledTaskResult(c.stdout, c.stderr, c.of, v, table)
+	return writeResult(c.stdout, c.stderr, c.of, v, table)
 }
 
 // runBackupsHealth implements "backups health": GET /api/v1/backups/health.
@@ -368,7 +368,8 @@ func backupsVolumesUsage(prog string) string {
   %[1]s backups volumes recipe <app> <volume> [--apply FINGERPRINT]
                                                          show the template's backup recipe and its commands, then apply what was shown
   %[1]s backups volumes restore <app> <volume> --backup ID [--new-volume|--new-volume-name NAME] [--target-app APP] [--node NODE]
-                                                         restore into a NEW volume (never overwrites), optionally for another app or on another node
+                                                         restore into a NEW volume (never overwrites), optionally for another app or on another node.
+                                                         A chosen NAME must start with app-<app>- (the target app with --target-app)
 To run one volume backup now: %[1]s app-volume-backups trigger <app> <volume> --target ID
 To check that a backup restores: %[1]s app-volume-backups verify <app> <volume> (see "%[1]s app-volume-backups --help")
 `+"Policy set merges: flags you omit keep the stored value. Clear a hook with --clear-pre-hook or --clear-post-hook.\nRepeat --exclude for every path backups should leave out, such as cache or logs/*.log; the list given replaces the stored one. --dry-run shows how much it covers and saves nothing.\n"+``, prog)
@@ -512,7 +513,7 @@ func runBackupsVolumesRestore(prog string, args []string, stdout, stderr io.Writ
 	c := newProtectionCmd(prog, "backups volumes restore", backupsVolumesUsage(prog), stdout, stderr, lookupEnv)
 	var req apiclient.VolumeRestoreToRequest
 	c.fs.StringVar(&req.BackupID, "backup", "", "id of the volume backup to restore (required)")
-	c.fs.StringVar(&req.NewVolumeName, "new-volume", "", "name of the new volume (default: generated)")
+	c.fs.StringVar(&req.NewVolumeName, "new-volume", "", "name of the new volume, must start with app-<app>- (the target app's with --target-app; default: generated)")
 	c.fs.StringVar(&req.NewVolumeName, "new-volume-name", "", "alias of --new-volume")
 	c.fs.StringVar(&req.TargetApp, "target-app", "", "name the new volume for this app so deploying it picks the data up")
 	c.fs.StringVar(&req.NodeID, "node", "", "restore onto this node instead of the source app's node")

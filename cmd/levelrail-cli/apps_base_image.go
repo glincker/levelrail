@@ -15,7 +15,7 @@ func appsBaseImageUsage(prog string) string {
   %[1]s apps base-image show <app>      base images of the running build and whether their tags moved
   %[1]s apps base-image check <app>     ask the registry now
   %[1]s apps base-image rebuild <app>   build the running commit again on the current base images
-        [--override-freeze --override-reason TEXT]
+        [--override-freeze --override-reason TEXT] [--wait --timeout 10m]
   %[1]s apps base-image auto-rebuild enable <app>    rebuild on its own when a base image gets a security fix
         [--window-cron '0 3 * * *' --window-minutes 120 | --clear-window]
   %[1]s apps base-image auto-rebuild disable <app>   opt back out
@@ -48,10 +48,12 @@ func runAppsBaseImage(prog string, args []string, stdout, stderr io.Writer, look
 		return exitUsage
 	}
 	var req apiclient.BaseImageRebuildRequest
+	var follow deployFollowFlags
 	c, code, ok := parseCLICall(prog, "apps base-image "+verb, usage, args[1:], stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		if verb == "rebuild" {
 			fs.BoolVar(&req.OverrideFreeze, "override-freeze", false, "rebuild even though a deploy freeze window is active")
 			fs.StringVar(&req.OverrideReason, "override-reason", "", "why the freeze is overridden, recorded on the deploy")
+			follow.register(fs)
 		}
 	})
 	if !ok {
@@ -64,9 +66,17 @@ func runAppsBaseImage(prog string, args []string, stdout, stderr io.Writer, look
 	ctx := context.Background()
 	app := rest[0]
 	if verb == "rebuild" {
+		timeout, err := follow.window(lookupEnv)
+		if err != nil {
+			return c.fail(err)
+		}
 		queued, err := c.client.RebuildBaseImage(ctx, app, req)
 		if err != nil {
 			return c.fail(fmt.Errorf("rebuild %q on its current base images: %w", app, err))
+		}
+		if follow.wait {
+			_, _ = fmt.Fprintf(stderr, "queued deploy %s for %s\n", queued.DeployID, queued.App)
+			return followDeploy(c.client, prog, app, queued.DeployID, timeout, c.of, stdout, stderr, c.jsonOut)
 		}
 		return c.render(queued, func() {
 			_, _ = fmt.Fprintf(stdout, "queued deploy %s for %s\n", queued.DeployID, queued.App)

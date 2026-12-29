@@ -47,3 +47,13 @@ func TestStrandedRowsAndErrorNextStep(t *testing.T) {
 		t.Error("unexpected next steps")
 	}
 }
+
+func TestLossRows(t *testing.T) {
+	var b strings.Builder
+	lossRows(&b, apiclient.ServerLossData{Unproven: 1, Items: []apiclient.ServerLossItem{{Kind: "volume", App: "web", Name: "data", Status: "never", BackupAgeSeconds: 7200}}})
+	for _, want := range []string{"never", "2h0m0s old", "0 proven by a restore, 1 not proven"} {
+		if !strings.Contains(b.String(), want) {
+			t.Errorf("missing %q in %q", want, b.String())
+		}
+	}
+}

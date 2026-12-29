@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/store"
@@ -61,16 +62,14 @@ func TestOAuthGoldenExchangeFailure(t *testing.T) {
 	}
 }
 
-func TestOAuthLibraryLinksVerifiedEmailsOnly(t *testing.T) {
+func TestOAuthSignInNeverLinksByEmail(t *testing.T) {
 	tests := []struct {
 		name     string
 		provider string
 		id       fakeIdentity
-		want     string
-		linked   bool
 	}{
-		{"verified email links the existing account", "oidc", fakeIdentity{Sub: "new-sub", Email: "owner@example.test", Verified: true}, "/oauth/complete", true},
-		{"unverified email is refused", "microsoft", fakeIdentity{Sub: "graph-id", Email: "owner@example.test", Verified: false}, "/login?oauth_error=email_in_use", false},
+		{"verified email", "oidc", fakeIdentity{Sub: "new-sub", Email: "owner@example.test", Verified: true}},
+		{"provider without a verified flag", "microsoft", fakeIdentity{Sub: "graph-id", Email: "owner@example.test", Verified: false}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -82,21 +81,41 @@ func TestOAuthLibraryLinksVerifiedEmailsOnly(t *testing.T) {
 			}
 			h.verifyEmail("owner@example.test")
 			rec := h.signIn(tc.provider, tc.id)
-			if got := oauthResult(rec); got != tc.want {
-				t.Fatalf("location = %q, want %q", got, tc.want)
+			if got := oauthResult(rec); got != "/login?oauth_error=email_in_use" {
+				t.Fatalf("location = %q, want email_in_use", got)
 			}
-			ident, err := h.db.GetOAuthIdentity(context.Background(), tc.provider, tc.id.Sub)
-			if tc.linked {
-				if err != nil || ident.UserID != owner.ID {
-					t.Errorf("identity %+v err %v, want linked to %s", ident, err, owner.ID)
-				}
-				if got, _ := h.sessionUser(rec); got != owner.ID {
-					t.Errorf("session user = %q, want %q", got, owner.ID)
-				}
-			} else if err == nil {
-				t.Errorf("unverified sign-in must not link, got %+v", ident)
+			if _, ok := h.sessionUser(rec); ok {
+				t.Error("a refused sign-in issued a session")
+			}
+			if ident, err := h.db.GetOAuthIdentity(context.Background(), tc.provider, tc.id.Sub); err == nil {
+				t.Errorf("a refused sign-in stored a link: %+v", ident)
 			}
 		})
+	}
+}
+
+// A link recorded only on the platform side still signs in, to its own account.
+func TestOAuthStoredLinkWithoutLibraryRowSignsIn(t *testing.T) {
+	for _, synced := range []bool{true, false} {
+		h := newOAuthHarness(t, modeLibrary)
+		h.enable("oidc", "")
+		ctx := context.Background()
+		owner := storeUserForTest(t, h.db, "stored@example.test")
+		if err := h.db.SaveOAuthIdentity(ctx, store.OAuthIdentity{ID: "oid_only", UserID: owner.ID, Provider: "oidc", ProviderUserID: "sub-only", CreatedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+		if synced {
+			if _, err := h.rt.libSessions.SyncUser(ctx, toLibUser(owner)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		rec := h.signIn("oidc", fakeIdentity{Sub: "sub-only", Email: "stored@example.test", Verified: true})
+		if got := oauthResult(rec); got != "/oauth/complete" {
+			t.Fatalf("synced=%v: location = %q, want /oauth/complete", synced, got)
+		}
+		if got, _ := h.sessionUser(rec); got != owner.ID {
+			t.Errorf("synced=%v: session user = %q, want %q", synced, got, owner.ID)
+		}
 	}
 }
 

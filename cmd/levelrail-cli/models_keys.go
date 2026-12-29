@@ -46,10 +46,7 @@ func runModelsKeys(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 func runModelsKeysList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models keys list", "print the keys as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models keys list <model> [flags]\n\nLists a model's API keys with status, limits and last use. Key material is never shown.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models keys list <model> [flags]\n\nLists a model's API keys with status, limits and last use. Key material is never shown.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models keys list", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -58,7 +55,7 @@ func runModelsKeysList(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list keys of model %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, keys, func() { printModelKeysTable(stdout, keys) })
+	return writeResult(stdout, stderr, of, keys, func() { printModelKeysTable(stdout, keys) })
 }
 
 func fmtKeyTime(t *time.Time) string {
@@ -98,10 +95,7 @@ func runModelsKeysCreate(prog string, args []string, stdout, stderr io.Writer, l
 	fs.IntVar(&req.MaxParallel, "max-parallel", 0, "maximum parallel requests (0 = unlimited)")
 	fs.StringVar(&paths, "allow-paths", "", "comma-separated gateway paths the key may call (default: all served paths)")
 	fs.StringVar(&allowModels, "allow-models", "", "comma-separated model names the key may request (default: any)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models keys create <model> --name N [flags]\n\nCreates a named API key. The key is printed once.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models keys create <model> --name N [flags]\n\nCreates a named API key. The key is printed once.\n\nFlags:\n", prog))
 	client, model, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models keys create", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -118,7 +112,7 @@ func runModelsKeysCreate(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create key for model %q: %w", model, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "key %s (%s)\napi key: %s\nSave it now, it is not shown again.\n", created.Name, created.ID, created.APIKey)
 	})
 }
@@ -135,10 +129,7 @@ func splitList(s string) []string {
 
 func runModelsKeysRevoke(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models keys revoke", "print {\"ok\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models keys revoke <model> <key-id> [flags]\n\nStops the key working at once.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models keys revoke <model> <key-id> [flags]\n\nStops the key working at once.\n\nFlags:\n", prog))
 	client, model, id, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, twoArgCmd{prog, "models keys revoke", "a model name and a key id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -146,7 +137,7 @@ func runModelsKeysRevoke(prog string, args []string, stdout, stderr io.Writer, l
 	if err := client.RevokeModelKey(context.Background(), model, id); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke key %q of model %q: %w", id, model, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "key %q revoked\n", id)
 	})
 }
@@ -155,10 +146,7 @@ func runModelsKeysRotate(prog string, args []string, stdout, stderr io.Writer, l
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models keys rotate", "print the new key and its one-time secret as JSON to stdout and nothing else", stderr)
 	var grace time.Duration
 	fs.DurationVar(&grace, "grace", -1, "how long the old key keeps working, 0 for none (default: the server's rotation grace)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models keys rotate <model> <key-id> [flags]\n\nIssues a replacement with the same name and limits. The new key is printed once.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models keys rotate <model> <key-id> [flags]\n\nIssues a replacement with the same name and limits. The new key is printed once.\n\nFlags:\n", prog))
 	client, model, id, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, twoArgCmd{prog, "models keys rotate", "a model name and a key id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -171,7 +159,7 @@ func runModelsKeysRotate(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate key %q of model %q: %w", id, model, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "new key %s (%s)\napi key: %s\nSave it now, it is not shown again.\n", created.Name, created.ID, created.APIKey)
 	})
 }
@@ -180,10 +168,7 @@ func runModelsUsage(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models usage", "print the usage report as JSON to stdout and nothing else", stderr)
 	var since time.Duration
 	fs.DurationVar(&since, "since", 24*time.Hour, "how far back to report, for example 168h")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models usage <name> [flags]\n\nShows gateway requests, tokens, errors and latency per key.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models usage <name> [flags]\n\nShows gateway requests, tokens, errors and latency per key.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models usage", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -192,7 +177,7 @@ func runModelsUsage(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get usage of model %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printModelUsage(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printModelUsage(stdout, rep) })
 }
 
 func printModelUsage(out io.Writer, r apiclient.ModelUsageReport) {

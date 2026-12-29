@@ -10,27 +10,29 @@ import {
 } from '@tanstack/react-query'
 import type { AppStream, CreateAppStreamRequest } from '../types/appStream'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const appStreamKeys = {
   all: ['app-streams'] as const,
   list: (name: string) => [...appStreamKeys.all, name] as const,
 }
 
-export async function fetchAppStreams(name: string): Promise<AppStream[]> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/streams`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch app streams failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as AppStream[] | null) ?? []
+export async function fetchAppStreams(
+  name: string,
+  signal?: AbortSignal,
+): Promise<AppStream[]> {
+  return (
+    (await apiRequest<AppStream[] | null>(
+      `/api/v1/apps/${encodeURIComponent(name)}/streams`,
+      { fallbackMessage: 'fetch app streams failed', signal },
+    )) ?? []
+  )
 }
 
 export function appStreamListQueryOptions(name: string) {
   return queryOptions({
     queryKey: appStreamKeys.list(name),
-    queryFn: () => fetchAppStreams(name),
+    queryFn: ({ signal }) => fetchAppStreams(name, signal),
   })
 }
 
@@ -42,18 +44,10 @@ export async function createAppStream(
   name: string,
   req: CreateAppStreamRequest,
 ): Promise<AppStream> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/streams`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create app stream failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppStream
+  return apiRequest<AppStream>(
+    `/api/v1/apps/${encodeURIComponent(name)}/streams`,
+    { method: 'POST', body: req, fallbackMessage: 'create app stream failed' },
+  )
 }
 
 export function useCreateAppStream(name: string) {

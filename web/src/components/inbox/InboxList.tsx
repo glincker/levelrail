@@ -173,7 +173,7 @@ function GroupRow({
           <ChevronRightGlassIcon size="1.4em" />
         )}
         <span
-          className="truncate font-medium"
+          className="line-clamp-2 font-medium break-words"
           title={t('page.group.label', {
             title: head.title,
             count: ids.length,
@@ -266,7 +266,7 @@ function EntryRow({
             <span className="min-w-0 flex-1">
               <span
                 className={cn(
-                  'block truncate text-sm',
+                  'line-clamp-2 block text-sm break-words',
                   e.read ? 'text-muted-foreground' : 'font-medium',
                 )}
               >

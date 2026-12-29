@@ -324,7 +324,7 @@
         "not_healthy": "Das neue Release wurde nicht fehlerfrei.",
         "guard_refused": "Das Upgrade wurde abgelehnt, bevor es begann.",
         "unknown": "Der Schritt ist aus einem Grund fehlgeschlagen, den diese Seite nicht erkennt.",
-        "restore_check_failed": "Die Testwiederherstellung der Sicherung vor dem Upgrade ist fehlgeschlagen. Es wurde nichts geändert. Mit „Erneut versuchen“ wird die Prüfung wiederholt, oder Sie aktualisieren ohne die Prüfung."
+        "restore_check_failed": "Die Testwiederherstellung der Sicherung vor dem Upgrade ist fehlgeschlagen. Nichts wurde geändert. Dieselbe Prüfung schlägt meist erneut fehl. Aktualisiere nur ohne sie, wenn du dieses Risiko in Kauf nimmst."
       },
       "fix": "Speicherplatz freigeben",
       "retry": "Wiederholen",
@@ -372,6 +372,9 @@
     "blockedTitle_other": "{{count}} Prüfungen erfordern Aufmerksamkeit, bevor Sie upgraden können",
     "waitingTitle": "Warten, bis das Release fertig veröffentlicht ist",
     "hero": {
+      "aheadReleaseTitle": "Ihre Daten sind neuer als das neueste Release",
+      "aheadReleaseBody": "Sie nutzen {{current}} (Schema {{schema}}). Das neueste veröffentlichte Release, {{latest}}, ist älter als Ihre Daten, daher gibt es nichts, auf das upgegradet werden könnte. Das nächste Release, das Ihr Datenformat enthält, wird automatisch angeboten.",
+      "aheadReleaseBodyNoSchema": "Sie nutzen {{current}}. Das neueste veröffentlichte Release, {{latest}}, ist älter als Ihre Daten, daher gibt es nichts, auf das upgegradet werden könnte. Das nächste Release, das Ihr Datenformat enthält, wird automatisch angeboten.",
       "aheadTitle": "Sie nutzen einen Entwicklungs-Build",
       "aheadBody": "Sie nutzen einen Entwicklungs-Build (Schema {{schema}}). Das neueste Release, {{latest}}, ist älter als Ihre Daten, daher gibt es nichts, auf das upgegradet werden könnte. Das nächste Release, das Ihr Datenformat enthält, wird automatisch angeboten.",
       "aheadBodyNoSchema": "Sie nutzen einen Entwicklungs-Build. Das neueste Release, {{latest}}, ist älter als Ihre Daten, daher gibt es nichts, auf das upgegradet werden könnte. Das nächste Release, das Ihr Datenformat enthält, wird automatisch angeboten.",

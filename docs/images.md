@@ -33,7 +33,7 @@ levelrail-cli images gc [--node N] [--keep N] [--min-age-hours H] [--apply]
 levelrail-cli images verify (<image-id> | --ref repo@sha256:...) [--node N]
 ```
 
-`images gc` only previews until you add `--apply`. Every command accepts `--json` and `-o`. `images verify` exits non-zero when the signature is missing or does not match.
+`images gc` only previews until you add `--apply`. Every command accepts `--json` and `-o`. `images verify` exits non-zero when the signature is missing or does not match. `gc`, `rm` and `prune` also exit non-zero when an image they tried to remove could not be removed.
 
 </Tab>
 <Tab title="API">

@@ -12,10 +12,7 @@ import (
 // Lists one row per replica container with live state, ports and usage.
 func runAppsContainers(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps containers", "print the containers as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps containers <name> [flags]\n\nLists every replica container of an app: state, image, ports, networks,\nmounts, limits and live usage. Fields a node cannot report are named\nunder \"unavailable\" in --json.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps containers <name> [flags]\n\nLists every replica container of an app: state, image, ports, networks,\nmounts, limits and live usage. Fields a node cannot report are named\nunder \"unavailable\" in --json.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps containers", "app name"}, lookupEnv)
 	if !ok {
@@ -26,7 +23,7 @@ func runAppsContainers(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list containers for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, containers, func() { printAppContainersHuman(stdout, containers) })
+	return writeResult(stdout, stderr, of, containers, func() { printAppContainersHuman(stdout, containers) })
 }
 
 func printAppContainersHuman(out io.Writer, containers []apiclient.AppContainer) {

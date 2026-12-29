@@ -16,6 +16,7 @@ const VARIANT: Record<
   container_not_running: 'muted',
   skipped_concurrency: 'muted',
   skipped_freeze: 'muted',
+  skipped_stopped: 'muted',
   replaced: 'muted',
 }
 

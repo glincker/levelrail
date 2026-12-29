@@ -24,7 +24,7 @@ func TestRunApproveSignIn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recoverAdminUser(ctx, seed, "admin", "correct horse battery staple"); err != nil {
+	if err := recoverAdminUser(ctx, seed, "admin", "correct horse battery staple", false); err != nil {
 		t.Fatal(err)
 	}
 	owner, err := pickEmergencyOwner(ctx, seed, "admin")

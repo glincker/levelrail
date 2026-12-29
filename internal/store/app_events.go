@@ -160,7 +160,7 @@ func (db *DB) ListAppEvents(ctx context.Context, name string, before *AppEventCu
 	query += ` ORDER BY created_at DESC, id DESC LIMIT ?`
 	args = append(args, limit)
 
-	rows, err := db.QueryContext(ctx, query, args...)
+	rows, err := db.reader().QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list app events for %q: %w", name, err)
 	}
@@ -327,7 +327,7 @@ func (db *DB) GetAppliedConfig(ctx context.Context, name string) (*AppliedConfig
 		appliedAt string
 		heldUntil string
 	)
-	err := db.QueryRowContext(ctx, `SELECT service_name, release, env_hashes, fields, applied_at, held_until FROM applied_config WHERE service_name = ?`, name).
+	err := db.reader().QueryRowContext(ctx, `SELECT service_name, release, env_hashes, fields, applied_at, held_until FROM applied_config WHERE service_name = ?`, name).
 		Scan(&c.ServiceName, &c.Release, &hashes, &fields, &appliedAt, &heldUntil)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil

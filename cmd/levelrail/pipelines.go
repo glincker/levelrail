@@ -85,7 +85,7 @@ func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) 
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) *pipeline.Engine {
-	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck(), runImageCheck: apiRouter.AdmitRunImage}
+	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck(), runImageCheck: apiRouter.AdmitRunImage, emitEvent: apiRouter.EmitEvent}
 	instanceID := pipelineInstanceID(ctx, db, logger)
 	cfg := pipeline.Config{
 		Store:                db,
@@ -272,6 +272,19 @@ type pipelineActions struct {
 	pullRequestImageCheck func(ctx context.Context, image string) error
 	// runImageCheck refuses a deploy step image this server built for another app. Nil refuses the step.
 	runImageCheck func(ctx context.Context, app, image string) error
+	// emitEvent feeds event webhooks. Nil sends nothing.
+	emitEvent func(eventType string, data map[string]any)
+}
+
+// releaseAuditor writes the audit row and also sends the move to event webhooks.
+func (a *pipelineActions) releaseAuditor() release.Auditor {
+	audit := release.AuditorFor(a.db, a.logger)
+	return func(ctx context.Context, actor, action, detail string) {
+		audit(ctx, actor, action, detail)
+		if a.emitEvent != nil {
+			a.emitEvent(action, map[string]any{"actor_type": "system", "actor_name": actor, "detail": detail})
+		}
+	}
 }
 
 func (a *pipelineActions) RepoInfo(ctx context.Context, app string) (string, string, error) {
@@ -615,7 +628,7 @@ func (a *pipelineActions) bindingPromote(ctx context.Context, src *store.Desired
 	if err != nil {
 		return "", noop, fmt.Errorf("load service %q: %w", to, err)
 	}
-	undo, err := release.Retarget(ctx, a.db, release.AuditorFor(a.db, a.logger), a.logger, *target, rel.ID, release.ReasonPromote, "pipeline", "")
+	undo, err := release.Retarget(ctx, a.db, a.releaseAuditor(), a.logger, *target, rel.ID, release.ReasonPromote, "pipeline", "")
 	if err != nil {
 		return "", noop, err
 	}
@@ -660,7 +673,7 @@ func (a *pipelineActions) Rollback(ctx context.Context, service string, log func
 		}
 		if id != "" && !frozen {
 			var err error
-			if undo, err = release.Retarget(ctx, a.db, release.AuditorFor(a.db, a.logger), a.logger, *svc, id, release.ReasonRollback, "pipeline", ""); err != nil {
+			if undo, err = release.Retarget(ctx, a.db, a.releaseAuditor(), a.logger, *svc, id, release.ReasonRollback, "pipeline", ""); err != nil {
 				return "", err
 			}
 		}

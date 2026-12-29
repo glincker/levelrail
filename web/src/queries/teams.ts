@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 import { SLOW_STALE_MS } from '../lib/queryStale'
+import { methodSignal } from '../lib/apiRequest'
 
 export type TeamRole = 'owner' | 'admin' | 'developer' | 'viewer'
 
@@ -67,12 +68,14 @@ async function request<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -92,7 +95,8 @@ export function teamListQueryOptions() {
   return queryOptions({
     queryKey: teamKeys.list(),
     staleTime: SLOW_STALE_MS,
-    queryFn: () => request<TeamResource[]>('GET', '/api/v1/teams'),
+    queryFn: ({ signal }) =>
+      request<TeamResource[]>('GET', '/api/v1/teams', undefined, signal),
   })
 }
 
@@ -100,8 +104,13 @@ export function teamMembersQueryOptions(id: string) {
   return queryOptions({
     queryKey: teamKeys.members(id),
     staleTime: SLOW_STALE_MS,
-    queryFn: () =>
-      request<TeamMemberResource[]>('GET', `${teamPath(id)}/members`),
+    queryFn: ({ signal }) =>
+      request<TeamMemberResource[]>(
+        'GET',
+        `${teamPath(id)}/members`,
+        undefined,
+        signal,
+      ),
     enabled: id !== '',
   })
 }
@@ -109,8 +118,13 @@ export function teamMembersQueryOptions(id: string) {
 export function teamInvitesQueryOptions(id: string, enabled: boolean) {
   return queryOptions({
     queryKey: teamKeys.invites(id),
-    queryFn: () =>
-      request<TeamInviteResource[]>('GET', `${teamPath(id)}/invites`),
+    queryFn: ({ signal }) =>
+      request<TeamInviteResource[]>(
+        'GET',
+        `${teamPath(id)}/invites`,
+        undefined,
+        signal,
+      ),
     enabled: enabled && id !== '',
   })
 }
@@ -118,8 +132,13 @@ export function teamInvitesQueryOptions(id: string, enabled: boolean) {
 export function teamEventsQueryOptions(id: string, enabled: boolean) {
   return queryOptions({
     queryKey: teamKeys.events(id),
-    queryFn: () =>
-      request<TeamEventResource[]>('GET', `${teamPath(id)}/events?limit=50`),
+    queryFn: ({ signal }) =>
+      request<TeamEventResource[]>(
+        'GET',
+        `${teamPath(id)}/events?limit=50`,
+        undefined,
+        signal,
+      ),
     enabled: enabled && id !== '',
   })
 }

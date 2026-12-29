@@ -102,7 +102,7 @@ func (db *DB) ListCloudAccounts(ctx context.Context, provider string) ([]CloudAc
 		q += ` WHERE provider = ?`
 		args = append(args, provider)
 	}
-	rows, err := db.QueryContext(ctx, q+` ORDER BY created_at, id`, args...)
+	rows, err := db.reader().QueryContext(ctx, q+` ORDER BY created_at, id`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list cloud accounts: %w", err)
 	}

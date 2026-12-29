@@ -27,15 +27,11 @@ func runNodesReenrollToken(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create re-enroll token for node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "re-enroll token for node %s (shown once, not recoverable again): %s\n", created.NodeID, created.Token)
 		_, _ = fmt.Fprintf(stdout, "expires at: %s\n", created.ExpiresAt.Format(time.RFC3339))
 		_, _ = fmt.Fprintf(stdout, "run on the node:\n  %s\n", reenrollCommand(created))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // reenrollCommand is the command an operator runs on the node. The
@@ -88,13 +84,9 @@ func runNodesRevokeCert(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke certificate for node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, node, func() {
+	return writeResult(stdout, stderr, of, node, func() {
 		_, _ = fmt.Fprintf(stdout, "node %s: agent certificate revoked and session closed; run \"%s nodes reenroll-token %s\" to bring it back\n", id, prog, id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodesRevokeCertUsage(prog string) string {

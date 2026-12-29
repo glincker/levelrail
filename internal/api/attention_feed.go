@@ -66,6 +66,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 
 // computeAttentionItems gathers every store-backed attention source for the caller.
 func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
+	r = r.WithContext(withBackupHealthMemo(r.Context()))
 	has := rt.attentionPresence(r.Context())
 	sources := []attentionSource{
 		func(r *http.Request) []attention.Item { return rt.tokenAttentionItems(r, abilities, now) },
@@ -80,7 +81,7 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		func(r *http.Request) []attention.Item { return rt.drillFailedAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.sshProvisionHostKeyAttentionItems(r, abilities) }, "ssh_node_provisions"),
 		func(r *http.Request) []attention.Item { return rt.upgradeAttentionItems(r, abilities) },
-		has.when(func(r *http.Request) []attention.Item { return rt.inviteAttentionItems(r, abilities, now) }, "invites"),
+		has.when(func(r *http.Request) []attention.Item { return rt.inviteAttentionItems(r, abilities, now) }, "invites", "team_invites"),
 		has.when(func(r *http.Request) []attention.Item { return rt.signInAttentionItems(r, now) }, "login_code_challenges", "login_approvals"),
 		func(r *http.Request) []attention.Item { return rt.loginAnomalyItems(r, abilities, now) },
 		has.when(func(r *http.Request) []attention.Item { return rt.tokenHygieneItems(r, abilities, now) }, "token_hygiene_notices"),
@@ -94,6 +95,11 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		func(r *http.Request) []attention.Item { return rt.errorCauseAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.goneImageAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.upgradeScheduleAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.dockerDownAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.selfUpgradeAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.nodeDrainAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.serverLossAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.databaseCopyAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.secretRotationAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.envChangeAttentionItems(r, abilities, now) }, "env_changes"),
 		func(r *http.Request) []attention.Item { return rt.accessReviewAttentionItems(r, abilities) },
@@ -119,9 +125,16 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		func(r *http.Request) []attention.Item { return rt.applianceAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.networkDeviceAttentionItems(r, abilities, now) }, "network_devices"),
 		has.when(func(r *http.Request) []attention.Item { return rt.assetWarrantyAttentionItems(r, abilities, now) }, "asset_records"),
+		func(r *http.Request) []attention.Item { return rt.wellKnownExpiryAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.nodeOSEOLAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.nodeRebootAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.scheduledDeployAttentionItems(r, abilities) }, "scheduled_deploys"),
+		has.when(func(r *http.Request) []attention.Item { return rt.scheduleFailingAttentionItems(r, abilities) }, "app_schedules", "app_rebuild_schedules", "app_restart_schedule"),
+		has.when(func(r *http.Request) []attention.Item { return rt.imageUpdateAttentionItems(r, abilities) }, "image_auto_updates"),
+		func(r *http.Request) []attention.Item { return rt.walShipAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.statusWebhookAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.forgeStatusAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.autoscaleAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.smokeAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.autoRollbackAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.stackApplyAttentionItems(r, abilities) }, "stacks"),
@@ -330,8 +343,9 @@ func (rt *Router) inviteAttentionItems(r *http.Request, abilities []string, now 
 	}
 	invites, err := rt.invites.ListPendingInvites(r.Context())
 	if err != nil {
+		// team invites are a separate store read and still count
 		rt.logger.Warn("api: attention feed: list invites failed", slog.String("error", err.Error()))
-		return nil
+		invites = nil
 	}
 	callerID, _ := rt.currentSessionUserID(r)
 	admin := rt.isInstanceAdmin(r, abilities)
@@ -346,6 +360,9 @@ func (rt *Router) inviteAttentionItems(r *http.Request, abilities []string, now 
 			pending++
 		}
 	}
+	instance := pending + expired
+	teamPending, teamExpired := rt.teamInviteCounts(r, now)
+	pending, expired = pending+teamPending, expired+teamExpired
 	if pending+expired == 0 {
 		return nil
 	}
@@ -355,5 +372,12 @@ func (rt *Router) inviteAttentionItems(r *http.Request, abilities []string, now 
 	}
 	detail := fmt.Sprintf("%d waiting to be accepted, %d expired without being accepted", pending, expired)
 	params := map[string]string{"pending": strconv.Itoa(pending), "expired": strconv.Itoa(expired)}
-	return []attention.Item{feedItem(severity, attention.KindInvites, "invitations", detail, params)}
+	if teamPending+teamExpired > 0 {
+		params["team"] = strconv.Itoa(teamPending + teamExpired)
+	}
+	it := feedItem(severity, attention.KindInvites, "invitations", detail, params)
+	if instance == 0 {
+		it = attention.ForTeamInvites(it)
+	}
+	return []attention.Item{it}
 }

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/deploy"
@@ -97,7 +98,7 @@ func (rt *Router) deletedAppOwner(ctx context.Context, svc store.DesiredService)
 func (rt *Router) deletedVisibleToCaller(r *http.Request, e store.RecentlyDeleted) bool {
 	scope, _ := callerTeamScope(r.Context())
 	if e.Kind != store.RecentlyDeletedApp {
-		return scope == nil || scope.instance
+		return rt.deletedDatabaseVisible(r, e)
 	}
 	if scope == nil {
 		return true
@@ -107,6 +108,42 @@ func (rt *Router) deletedVisibleToCaller(r *http.Request, e store.RecentlyDelete
 		return false
 	}
 	owner, err := rt.deletedAppOwner(r.Context(), svc)
+	if err != nil {
+		rt.logger.Warn("api: recently deleted: resolve team failed", slog.String("name", e.Name), slog.String("error", err.Error()))
+		return false
+	}
+	return scope.roleFor(&owner) != ""
+}
+
+// deletedDatabaseVisible mirrors the team and environment checks of authorizeDatabaseRestore.
+func (rt *Router) deletedDatabaseVisible(r *http.Request, e store.RecentlyDeleted) bool {
+	scope, _ := callerTeamScope(r.Context())
+	if scope != nil && !scope.instance {
+		return false
+	}
+	var snap databaseUndoSnapshot
+	if err := json.Unmarshal([]byte(e.Snapshot), &snap); err != nil {
+		return false
+	}
+	placed := store.DesiredService{ProjectID: snap.ProjectID, EnvironmentID: snap.EnvironmentID}
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		return false
+	}
+	vis, err := rt.principalVisibility(r.Context(), principalType, principalID)
+	if err != nil {
+		return false
+	}
+	if vis.Restricted {
+		ref, err := rt.deletedAppEnvironment(r.Context(), placed)
+		if err != nil || ref == nil || !vis.Allows(ref.ID) {
+			return false
+		}
+	}
+	if scope == nil {
+		return true
+	}
+	owner, err := rt.deletedAppOwner(r.Context(), placed)
 	if err != nil {
 		rt.logger.Warn("api: recently deleted: resolve team failed", slog.String("name", e.Name), slog.String("error", err.Error()))
 		return false
@@ -142,7 +179,7 @@ func (rt *Router) authorizeAppPurge(w http.ResponseWriter, r *http.Request, e st
 		writeError(w, http.StatusNotFound, gone)
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		rt.internalError(w, "api: purge app: load policies", err)
 		return false
@@ -180,9 +217,14 @@ func (rt *Router) authorizeAppRestore(w http.ResponseWriter, r *http.Request, e 
 	return true
 }
 
-// authorizeDeletedAppWrite checks team, visibility and policies against the snapshot of a deleted app,
-// whose own rows are gone. gone is the answer for a caller who may not know the app; doing names the act.
+// authorizeDeletedAppWrite is authorizeDeletedWrite for a deleted app.
 func (rt *Router) authorizeDeletedAppWrite(w http.ResponseWriter, r *http.Request, svc store.DesiredService, name, gone, doing string) bool {
+	return rt.authorizeDeletedWrite(w, r, svc, "app:"+name, name, gone, doing)
+}
+
+// authorizeDeletedWrite checks team, visibility and policies against the snapshot of a deleted resource,
+// whose own rows are gone. gone is the answer for a caller who may not know it; doing names the act.
+func (rt *Router) authorizeDeletedWrite(w http.ResponseWriter, r *http.Request, svc store.DesiredService, resource, name, gone, doing string) bool {
 	principalType, principalID, abilities, err := rt.callerPrincipal(r)
 	if err != nil {
 		rt.internalError(w, "api: deleted app access: resolve caller", err)
@@ -223,13 +265,13 @@ func (rt *Router) authorizeDeletedAppWrite(w http.ResponseWriter, r *http.Reques
 		}
 	}
 	// The route gate is not resource scoped and the app is gone, so apply its snapshot's environment here.
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	policies, err := rt.principalPolicies(r.Context(), principalType, principalID)
 	if err != nil {
 		rt.internalError(w, "api: deleted app access: load policies", err)
 		return false
 	}
-	if !authorizeResource(abilities, policies, AbilityWrite, "app:"+name, environmentResources(ref)...) {
-		writeError(w, http.StatusForbidden, "a policy denies "+doing+" this app")
+	if !authorizeResource(abilities, policies, AbilityWrite, resource, environmentResources(ref)...) {
+		writeError(w, http.StatusForbidden, "a policy denies "+doing+" this "+strings.SplitN(resource, ":", 2)[0])
 		return false
 	}
 	return true
@@ -277,24 +319,21 @@ func (rt *Router) missingRestoreVolume(ctx context.Context, svc store.DesiredSer
 	return ""
 }
 
-// authorizeDatabaseRestore keeps database restores instance wide and honors a deny policy.
-func (rt *Router) authorizeDatabaseRestore(w http.ResponseWriter, r *http.Request, name string) bool {
+// authorizeDatabaseRestore keeps database restores instance wide, then applies the deleted resource checks
+// to the project and environment the database was deleted from.
+func (rt *Router) authorizeDatabaseRestore(w http.ResponseWriter, r *http.Request, e store.RecentlyDeleted) bool {
+	name := e.Name
 	if scope, _ := callerTeamScope(r.Context()); scope != nil && !scope.instance {
 		writeError(w, http.StatusForbidden, msgInstanceOnly)
 		return false
 	}
-	principalType, principalID, abilities, err := rt.callerPrincipal(r)
-	if err != nil {
-		rt.internalError(w, "api: restore database: resolve caller", err)
+	var snap databaseUndoSnapshot
+	if err := json.Unmarshal([]byte(e.Snapshot), &snap); err != nil {
+		rt.internalError(w, "api: restore database: read snapshot", err, slog.String("name", name))
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
-	if err != nil {
-		rt.internalError(w, "api: restore database: load policies", err)
-		return false
-	}
-	if !authorizeResource(abilities, policies, AbilityWrite, "database:"+name) {
-		writeError(w, http.StatusForbidden, "a policy denies restoring this database")
+	placed := store.DesiredService{ProjectID: snap.ProjectID, EnvironmentID: snap.EnvironmentID}
+	if !rt.authorizeDeletedWrite(w, r, placed, "database:"+name, name, "nothing to restore: the undo window has passed or it was never deleted", "restoring") {
 		return false
 	}
 	body, ok := decodeJSON[restoreConfirmBody](w, r, 4096, decodeMessage("restore needs confirm set to the exact database name"))

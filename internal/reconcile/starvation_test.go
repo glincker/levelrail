@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -58,38 +59,40 @@ func TestStarvation_RequeueingNeverReadyApp(t *testing.T) {
 	t.Setenv(EnvRequeueMax, "200ms")
 	for _, workers := range []int{1, 2, 4} {
 		t.Run(fmt.Sprintf("workers=%d", workers), func(t *testing.T) {
-			bad := &requeueingApp{name: "app/bad", after: 20 * time.Millisecond}
-			healthy := make([]*countingController, 20)
-			for i := range healthy {
-				healthy[i] = &countingController{name: fmt.Sprintf("app/h%02d", i)}
-			}
-			e := NewEngine(testLogger())
-			e.SetWorkers(workers, time.Hour)
-			e.SetKeyed(isApp)
-			e.SetSource(func(context.Context) ([]Controller, error) {
-				out := []Controller{bad}
-				for _, h := range healthy {
-					out = append(out, h)
+			synctest.Test(t, func(t *testing.T) {
+				bad := &requeueingApp{name: "app/bad", after: 20 * time.Millisecond}
+				healthy := make([]*countingController, 20)
+				for i := range healthy {
+					healthy[i] = &countingController{name: fmt.Sprintf("app/h%02d", i)}
 				}
-				return out, nil
-			})
-			runEngine(t, e)
-
-			waitFor(t, 2*time.Second, "every healthy app reconciled", func() bool {
-				for _, h := range healthy {
-					if h.calls.Load() == 0 {
-						return false
+				e := NewEngine(testLogger())
+				e.SetWorkers(workers, time.Hour)
+				e.SetKeyed(isApp)
+				e.SetSource(func(context.Context) ([]Controller, error) {
+					out := []Controller{bad}
+					for _, h := range healthy {
+						out = append(out, h)
 					}
+					return out, nil
+				})
+				runEngine(t, e)
+
+				waitFor(t, 2*time.Second, "every healthy app reconciled", func() bool {
+					for _, h := range healthy {
+						if h.calls.Load() == 0 {
+							return false
+						}
+					}
+					return true
+				})
+				time.Sleep(500 * time.Millisecond)
+				if n := bad.runs.Load(); n < 2 || n > 200 {
+					t.Errorf("never-ready app ran %d times in about 0.5s, want a bounded requeue loop", n)
 				}
-				return true
+				if bad.overlap.Load() != 0 {
+					t.Error("never-ready app ran concurrently with itself")
+				}
 			})
-			time.Sleep(500 * time.Millisecond)
-			if n := bad.runs.Load(); n < 2 || n > 200 {
-				t.Errorf("never-ready app ran %d times in about 0.5s, want a bounded requeue loop", n)
-			}
-			if bad.overlap.Load() != 0 {
-				t.Error("never-ready app ran concurrently with itself")
-			}
 		})
 	}
 }
@@ -145,40 +148,42 @@ func TestStarvation_BlockingNeverReadyAppWithPool(t *testing.T) {
 func TestStarvation_KeyOnlyRequeueRerunsOnlyItsKey(t *testing.T) {
 	for _, workers := range []int{2, 4} {
 		t.Run(fmt.Sprintf("workers=%d", workers), func(t *testing.T) {
-			bad := &requeueingApp{name: "app/bad", after: 10 * time.Millisecond, keyOnly: true}
-			healthy := make([]*countingController, 5)
-			for i := range healthy {
-				healthy[i] = &countingController{name: fmt.Sprintf("app/h%02d", i)}
-			}
-			e := NewEngine(testLogger())
-			e.SetWorkers(workers, time.Hour)
-			e.SetKeyed(isApp)
-			e.SetSource(func(context.Context) ([]Controller, error) {
-				out := []Controller{bad}
-				for _, h := range healthy {
-					out = append(out, h)
+			synctest.Test(t, func(t *testing.T) {
+				bad := &requeueingApp{name: "app/bad", after: 10 * time.Millisecond, keyOnly: true}
+				healthy := make([]*countingController, 5)
+				for i := range healthy {
+					healthy[i] = &countingController{name: fmt.Sprintf("app/h%02d", i)}
 				}
-				return out, nil
-			})
-			ctx, cancel := context.WithCancel(context.Background())
-			done := make(chan error, 1)
-			go func() { done <- e.Run(ctx, nil, time.Hour) }()
-			defer func() {
-				cancel()
-				if err := <-done; err != nil && !errors.Is(err, context.Canceled) {
-					t.Errorf("Run returned %v", err)
-				}
-			}()
+				e := NewEngine(testLogger())
+				e.SetWorkers(workers, time.Hour)
+				e.SetKeyed(isApp)
+				e.SetSource(func(context.Context) ([]Controller, error) {
+					out := []Controller{bad}
+					for _, h := range healthy {
+						out = append(out, h)
+					}
+					return out, nil
+				})
+				ctx, cancel := context.WithCancel(context.Background())
+				done := make(chan error, 1)
+				go func() { done <- e.Run(ctx, nil, time.Hour) }()
+				defer func() {
+					cancel()
+					if err := <-done; err != nil && !errors.Is(err, context.Canceled) {
+						t.Errorf("Run returned %v", err)
+					}
+				}()
 
-			waitFor(t, 2*time.Second, "pending app re-ran on its own", func() bool { return bad.runs.Load() >= 5 })
-			for _, h := range healthy {
-				if n := h.calls.Load(); n != 1 {
-					t.Errorf("%s ran %d times, want 1: a key-only requeue must not start a full pass", h.name, n)
+				waitFor(t, 2*time.Second, "pending app re-ran on its own", func() bool { return bad.runs.Load() >= 5 })
+				for _, h := range healthy {
+					if n := h.calls.Load(); n != 1 {
+						t.Errorf("%s ran %d times, want 1: a key-only requeue must not start a full pass", h.name, n)
+					}
 				}
-			}
-			if bad.overlap.Load() != 0 {
-				t.Error("pending app ran concurrently with itself")
-			}
+				if bad.overlap.Load() != 0 {
+					t.Error("pending app ran concurrently with itself")
+				}
+			})
 		})
 	}
 }

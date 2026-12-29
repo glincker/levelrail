@@ -34,7 +34,7 @@ func (db *DB) SetAPITokenNetworks(ctx context.Context, tokenID string, networks 
 // GetAPITokenNetworks returns a token's allowed networks, nil when it has none.
 func (db *DB) GetAPITokenNetworks(ctx context.Context, tokenID string) ([]string, error) {
 	var raw string
-	err := db.QueryRowContext(ctx, `SELECT networks FROM api_token_networks WHERE token_id = ?`, tokenID).Scan(&raw)
+	err := db.reader().QueryRowContext(ctx, `SELECT networks FROM api_token_networks WHERE token_id = ?`, tokenID).Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

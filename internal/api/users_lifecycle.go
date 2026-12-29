@@ -66,12 +66,24 @@ func (rt *Router) handleSetPasswordChangeRequired(w http.ResponseWriter, r *http
 		writeError(w, http.StatusNotImplemented, errSSOUnavailable.Error())
 		return
 	}
+	// Only an emailed reset link ends the requirement, so without one the user would be locked out.
+	if *req.Required && (!rt.emailReady(r.Context()) || rt.emailLinkBase(r.Context()) == "" || !strings.Contains(user.Email, "@")) {
+		writeCodedError(w, http.StatusConflict, "email_not_configured", fmt.Sprintf(
+			"nothing was changed: %q needs an emailed reset link to set a new password, and this server cannot email one to them. "+
+				"Set up email and the dashboard address in Settings first, or run \"sudo levelrail recover-admin --username EMAIL\" on the server: it replaces the old password with a temporary one, shown once, that they must change at sign-in",
+			user.Email))
+		return
+	}
 	if err := rt.authEngine.SetMustChangePassword(r.Context(), id, *req.Required); err != nil {
 		rt.internalError(w, "api: set password change required failed", err, slog.String("user_id", id))
 		return
 	}
 	if *req.Required {
-		rt.sessions.revokeAll(id)
+		rt.retireApprovedCodes(r.Context(), id, "password_change_required")
+		if err := rt.sessions.revokeAll(id); err != nil {
+			rt.internalError(w, "api: set password change required: end sessions failed", err, slog.String("user_id", id))
+			return
+		}
 	}
 	res := []userResource{rt.userResourceFor(r.Context(), *user, nil)}
 	rt.attachAccountStates(r.Context(), res)
@@ -125,10 +137,9 @@ func (rt *Router) enableUser(ctx context.Context, r *http.Request, userID string
 	if _, err := rt.offboardRevokeTokens(ctx, userID, nil); err != nil {
 		return err
 	}
-	if err := rt.libSessions.RevokeAll(ctx, userID); err != nil {
+	if err := rt.sessions.revokeAll(userID); err != nil {
 		return fmt.Errorf("end sessions: %w", err)
 	}
-	rt.sessions.revokeAll(userID)
 	rt.resetSignInTrust(ctx, r, userID, offboardReason)
 	return rt.authEngine.EnableUser(ctx, userID)
 }

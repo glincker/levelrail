@@ -320,7 +320,7 @@
         "not_healthy": "新版本没有变得健康。",
         "guard_refused": "升级在开始之前就被拒绝了。",
         "unknown": "该步骤因此页面无法识别的原因而失败。",
-        "restore_check_failed": "升级前备份的试恢复失败。未做任何更改。重试可再次执行检查，也可以跳过检查进行更新。"
+        "restore_check_failed": "升级前备份的测试恢复失败。未做任何更改。同一检查通常会再次失败，只有在接受该风险时才跳过检查进行更新。"
       },
       "fix": "释放磁盘空间",
       "retry": "重试",
@@ -367,6 +367,9 @@
     "blockedTitle_other": "有 {{count}} 项检查需要处理后才能升级",
     "waitingTitle": "正在等待版本发布完成",
     "hero": {
+      "aheadReleaseTitle": "你的数据比最新版本更新",
+      "aheadReleaseBody": "你正在运行 {{current}}（schema {{schema}}）。已发布的最新版本 {{latest}} 比你的数据更旧，因此没有可升级的目标。包含你的数据格式的下一个版本发布后会自动提供。",
+      "aheadReleaseBodyNoSchema": "你正在运行 {{current}}。已发布的最新版本 {{latest}} 比你的数据更旧，因此没有可升级的目标。包含你的数据格式的下一个版本发布后会自动提供。",
       "aheadTitle": "你正在运行开发构建",
       "aheadBody": "你正在运行开发构建（schema {{schema}}）。最新版本 {{latest}} 比你的数据更旧，因此没有可升级的目标。包含你的数据格式的下一个版本发布后会自动提供。",
       "aheadBodyNoSchema": "你正在运行开发构建。最新版本 {{latest}} 比你的数据更旧，因此没有可升级的目标。包含你的数据格式的下一个版本发布后会自动提供。",

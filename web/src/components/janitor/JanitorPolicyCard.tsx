@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import {
@@ -33,6 +34,23 @@ type PolicyLabel =
   | 'policy.quarantineDays'
   | 'policy.attemptDays'
   | 'policy.attemptKeep'
+
+const KEEP_FIELDS = [
+  {
+    key: 'keep_images',
+    label: 'policy.keepImages',
+    help: 'policy.keepImagesHelp',
+  },
+  {
+    key: 'keep_volumes',
+    label: 'policy.keepVolumes',
+    help: 'policy.keepVolumesHelp',
+  },
+] as const
+
+// The draft keeps blank lines so a new pattern can be typed; a save drops them.
+const patterns = (list: string[] = []) =>
+  list.map((s) => s.trim()).filter((s) => s !== '')
 
 type PolicyHelp = 'policy.budgetHelp' | 'policy.cacheBudgetHelp'
 
@@ -74,7 +92,12 @@ export function JanitorPolicyCard({ policy }: { policy: JanitorPolicy }) {
     draft.delete_orphan_volumes && !policy.delete_orphan_volumes
 
   function persist() {
-    save.mutate(draft, {
+    const body = {
+      ...draft,
+      keep_images: patterns(draft.keep_images),
+      keep_volumes: patterns(draft.keep_volumes),
+    }
+    save.mutate(body, {
       onSuccess: () => {
         setConfirming(false)
         toast.add({ title: t('toast.saved'), type: 'success' })
@@ -177,6 +200,26 @@ export function JanitorPolicyCard({ policy }: { policy: JanitorPolicy }) {
                 {f.help ? (
                   <FieldDescription>{t(f.help)}</FieldDescription>
                 ) : null}
+              </Field>
+            ))}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {KEEP_FIELDS.map((f) => (
+              <Field key={f.key}>
+                <FieldLabel htmlFor={`janitor-${f.key}`}>
+                  {t(f.label)}
+                </FieldLabel>
+                <Textarea
+                  id={`janitor-${f.key}`}
+                  rows={3}
+                  value={(draft[f.key] ?? []).join('\n')}
+                  disabled={!isRoot}
+                  onChange={(e) =>
+                    setDraft({ ...draft, [f.key]: e.target.value.split('\n') })
+                  }
+                />
+                <FieldDescription>{t(f.help)}</FieldDescription>
               </Field>
             ))}
           </div>

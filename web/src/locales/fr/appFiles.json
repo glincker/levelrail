@@ -104,6 +104,7 @@
       "wiping": "Suppression...",
       "wiped": "{{name}} a été vidé",
       "stepUp": "Confirmez votre mot de passe pour vider ce volume.",
+      "stopFirst": "{{app}} est en cours d'exécution. Arrêtez-la avant de vider.",
       "noLimit": "Les volumes locaux n'ont pas de limite de taille. Pour plus de place, vérifiez le disque libre du nœud (growth-check) ou déplacez les données vers un disque plus grand.",
       "download": "Télécharger",
       "upload": "Envoyer des données"

@@ -33,13 +33,13 @@ func runAppsDomainsListEnvironment(client *Client, name, env string, jsonOut boo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get environment domains for app %q: %w", name, err))
 	}
 	if strings.EqualFold(env, "all") {
-		return writeScheduledTaskResult(stdout, stderr, of, view, func() { printEnvironmentDomainsHuman(stdout, view) })
+		return writeResult(stdout, stderr, of, view, func() { printEnvironmentDomainsHuman(stdout, view) })
 	}
 	set, ok := matchEnvironmentSet(view.Environments, env)
 	if !ok {
 		return reportError(stdout, stderr, jsonOut, newValidationError("no environment %q for app %q", env, name))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, set.Domains, func() {
+	return writeResult(stdout, stderr, of, set.Domains, func() {
 		if len(set.Domains) == 0 {
 			_, _ = fmt.Fprintf(stdout, "app %q has no domains in environment %q (it routes its default set there)\n", name, set.Name)
 			return

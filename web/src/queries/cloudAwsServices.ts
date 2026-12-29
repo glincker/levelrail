@@ -31,9 +31,10 @@ export function useAwsGuard(id: string) {
   return useQuery({
     queryKey: cloudAwsKeys.guard(id),
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AwsGuardStatus>(`${base(id)}/guard`, {
         fallbackMessage: 'load guard failed',
+        signal,
       }),
   })
 }
@@ -43,11 +44,11 @@ export function useAwsEcr(id: string, enabled: boolean) {
     queryKey: cloudAwsKeys.ecr(id),
     enabled,
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ repositories: AwsEcrRepo[] | null }>(
           `${base(id)}/ecr/repositories`,
-          { fallbackMessage: 'load repositories failed' },
+          { fallbackMessage: 'load repositories failed', signal },
         )
       ).repositories ?? [],
   })
@@ -83,11 +84,11 @@ export function useAwsAcm(id: string, enabled: boolean) {
     queryKey: cloudAwsKeys.acm(id),
     enabled,
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ certificates: AwsAcmCert[] | null }>(
           `${base(id)}/acm/certificates`,
-          { fallbackMessage: 'load certificates failed' },
+          { fallbackMessage: 'load certificates failed', signal },
         )
       ).certificates ?? [],
   })
@@ -112,9 +113,10 @@ export function useAwsSecrets(id: string, enabled: boolean) {
     queryKey: cloudAwsKeys.secrets(id),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AwsSecretsList>(`${base(id)}/secrets`, {
         fallbackMessage: 'load parameters failed',
+        signal,
       }),
   })
 }
@@ -139,11 +141,11 @@ export function useAwsAudit(id: string, resource: string, enabled: boolean) {
     queryKey: cloudAwsKeys.audit(id, resource),
     enabled: enabled && resource !== '',
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ events: AwsAuditEvent[] | null }>(
           `${base(id)}/audit?resource=${enc(resource)}`,
-          { fallbackMessage: 'load audit events failed' },
+          { fallbackMessage: 'load audit events failed', signal },
         )
       ).events ?? [],
   })
@@ -154,9 +156,10 @@ export function useAwsCleanupPlan(id: string, enabled: boolean) {
     queryKey: cloudAwsKeys.cleanup(id),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AwsCleanupPlan>(`${base(id)}/cleanup/plan`, {
         fallbackMessage: 'load cleanup plan failed',
+        signal,
       }),
   })
 }

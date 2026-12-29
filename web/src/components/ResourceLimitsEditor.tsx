@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch, type Control } from 'react-hook-form'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
 import { InfoTip } from '@/components/kit'
@@ -34,6 +34,13 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
@@ -66,6 +73,13 @@ function hasReversedRange(cpuset: string): boolean {
   })
 }
 
+const READ_ONLY_ROOT = ['inherit', 'on', 'off'] as const
+
+function readOnlyRootChoice(value?: boolean) {
+  if (value === undefined) return 'inherit'
+  return value ? 'on' : 'off'
+}
+
 const resourcesSchema = z
   .object({
     memoryEnabled: z.boolean(),
@@ -78,6 +92,7 @@ const resourcesSchema = z
     cpusetValue: z.string().trim(),
     gpuMode: z.enum(['off', 'all', 'count', 'devices']),
     gpuCount: z.string().trim(),
+    readOnlyRoot: z.enum(READ_ONLY_ROOT),
   })
   .superRefine((data, ctx) => {
     if (data.gpuMode === 'count' && !/^[1-9][0-9]*$/.test(data.gpuCount)) {
@@ -200,7 +215,51 @@ function toFieldValues(
     cpusetValue: cpusetCpus ?? '',
     gpuMode: gpuMode(resources?.gpu),
     gpuCount: String(Math.max(resources?.gpu?.count ?? 1, 1)),
+    readOnlyRoot: readOnlyRootChoice(resources?.read_only_rootfs),
   }
+}
+
+function ReadOnlyRootField({
+  control,
+}: {
+  control: Control<ResourcesFormValues>
+}) {
+  const { t } = useTranslation('appPages')
+  return (
+    <div className="rounded-md border border-border p-3">
+      <Field>
+        <FieldLabel htmlFor="read-only-root">
+          {t('resources.editor.readOnlyRoot')}
+        </FieldLabel>
+        <Controller
+          control={control}
+          name="readOnlyRoot"
+          render={({ field }) => (
+            <Select
+              value={field.value}
+              onValueChange={(v) => {
+                if (v) field.onChange(v)
+              }}
+            >
+              <SelectTrigger id="read-only-root" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {READ_ONLY_ROOT.map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    {t(`resources.editor.readOnlyRootMode.${mode}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
+        <FieldDescription>
+          {t('resources.editor.readOnlyRootHint')}
+        </FieldDescription>
+      </Field>
+    </div>
+  )
 }
 
 // A limit that is toggled off is sent as 0 rather than omitted, matching
@@ -215,6 +274,11 @@ function toResources(
   return {
     // Fields this form does not edit (shm, requests, IO) must survive the replace.
     ...current,
+    // undefined is dropped from the JSON body, which means inherit.
+    read_only_rootfs:
+      values.readOnlyRoot === 'inherit'
+        ? undefined
+        : values.readOnlyRoot === 'on',
     gpu: gpuFromForm(values.gpuMode, values.gpuCount, current?.gpu),
     memory_bytes: values.memoryEnabled
       ? Math.round(Number(values.memoryMib)) * 1_048_576
@@ -314,7 +378,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
 
   const onSubmit = handleSubmit((values) => {
     updateApp.mutate(
-      { ...app, resources: toResources(values, app.resources) },
+      { name: app.name, resources: toResources(values, app.resources) },
       {
         onSuccess: (updated) => {
           reset(values)
@@ -513,6 +577,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
               />
             </div>
           </div>
+          <ReadOnlyRootField control={control} />
           <GpuResourceField
             nodeId={app.node_id}
             mode={gpuSelected}

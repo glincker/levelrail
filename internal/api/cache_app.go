@@ -288,8 +288,7 @@ func (rt *Router) handleApplyCachePreset(w http.ResponseWriter, r *http.Request)
 	}
 	var req presetRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, 4<<10) {
 			return
 		}
 	}

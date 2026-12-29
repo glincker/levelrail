@@ -52,5 +52,8 @@
   "backupFailed": {
     "title": "O backup pré-atualização falhou, então nada foi alterado",
     "next": "Libere espaço em disco ou verifique se o diretório de backup é gravável e depois pressione Atualizar novamente. Você também pode ignorar o backup em Avançado."
+  },
+  "rollback": {
+    "unverified": "Ainda não verificado: {{name}}. A integridade é verificada quando a restauração é aplicada, e um backup danificado não substitui nada."
   }
 }

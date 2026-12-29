@@ -112,6 +112,14 @@
     }
   },
   "findings": {
+    "dockerfile": {
+      "title": "Dockerfile checks",
+      "severity": {
+        "warn": "Warning",
+        "info": "Note"
+      },
+      "line": "Line {{line}}:"
+    },
     "warnings": {
       "nothing_detected": "No Dockerfile, compose file or known framework found. Pick the build type under Advanced.",
       "read_budget": "The file read limit was reached, so some findings may be missing.",

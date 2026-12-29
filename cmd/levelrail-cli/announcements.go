@@ -36,10 +36,7 @@ func runAnnouncements(prog string, args []string, stdout, stderr io.Writer, look
 func runAnnouncementsLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, t, a, p, j, o, q := apiFlagSet(prog, "announcements ls", "print the announcements as JSON to stdout and nothing else", stderr)
 	all := fs.Bool("all", false, "include dismissed and snoozed announcements")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s announcements ls [--all] [flags]\n\nLists verified announcements for this instance, most urgent first as the server orders them.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s announcements ls [--all] [flags]\n\nLists verified announcements for this instance, most urgent first as the server orders them.\n\nFlags:\n", prog))
 	client, jsonOut, of, exitCode, ok := parseListClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, prog, stderr, lookupEnv)
 	if !ok {
 		return exitCode
@@ -56,7 +53,7 @@ func runAnnouncementsLs(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 	}
 	list.Items = rows
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() { printAnnouncements(stdout, list) })
+	return writeResult(stdout, stderr, of, list, func() { printAnnouncements(stdout, list) })
 }
 
 func printAnnouncements(w io.Writer, list apiclient.AnnouncementList) {
@@ -85,10 +82,7 @@ func runAnnouncementsMark(prog, verb string, args []string, stdout, stderr io.Wr
 	if verb == "snooze" {
 		forFlag = fs.String("for", "", "how long to hide the announcement, for example 4h (the server caps it)")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s announcements %s <id> [flags]\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s announcements %s <id> [flags]\n\nFlags:\n", prog, verb))
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, stderr, singleArgCmd{prog, "announcements " + verb, "announcement id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -118,7 +112,7 @@ func runAnnouncementsMark(prog, verb string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("announcements %s %q: %w", verb, id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"id": id, "action": verb, "ok": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"id": id, "action": verb, "ok": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "announcement %s: %s\n", id, verb)
 	})
 }

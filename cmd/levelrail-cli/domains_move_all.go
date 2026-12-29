@@ -54,7 +54,7 @@ func runDomainsMoveAll(prog string, args []string, stdout, stderr io.Writer, loo
 	ctx := context.Background()
 	fail := func(err error) int { return reportError(stdout, stderr, jsonOut, renameError{err}) }
 	emit := func(value any, plain func(), code int) int {
-		if got := writeScheduledTaskResult(stdout, stderr, of, value, plain); got != exitOK {
+		if got := writeResult(stdout, stderr, of, value, plain); got != exitOK {
 			return got
 		}
 		return code

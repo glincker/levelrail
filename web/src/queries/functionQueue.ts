@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { pollMs } from '@/lib/pollTier'
 import { request, triggerKeys } from './functionTriggers'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type FunctionQueueHold =
   'stopped' | 'spend_limit' | 'server_offline' | 'deploying' | 'timeouts'
@@ -34,8 +35,10 @@ const queuePath = (name: string) =>
 export function useFunctionQueue(name: string) {
   return useQuery({
     queryKey: [...triggerKeys.all, 'queue', name],
-    queryFn: () =>
-      request<FunctionQueue>(queuePath(name), 'fetch function queue'),
+    queryFn: ({ signal }) =>
+      request<FunctionQueue>(queuePath(name), 'fetch function queue', {
+        signal: readSignal(signal),
+      }),
     refetchInterval: pollMs('active'),
   })
 }

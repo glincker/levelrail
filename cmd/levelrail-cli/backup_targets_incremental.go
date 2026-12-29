@@ -27,13 +27,9 @@ func runBackupTargetsIncremental(prog string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set incremental backups of %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, target, func() {
+	return writeResult(stdout, stderr, of, target, func() {
 		_, _ = fmt.Fprintf(stdout, "backup target %q incremental volume backups: %t\n", target.Name, target.IncrementalVolumes)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func backupTargetsIncrementalUsage(prog string) string {

@@ -31,7 +31,7 @@ func runDatabasesSetVersion(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set version for database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "database %q will be recreated on version %q over the same data volume\n", name, updated.Version)
 	})
 }

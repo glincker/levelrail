@@ -42,8 +42,7 @@ func runAuditVerify(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	from, to, rerr := parseAuditRange(rangeFlag)
 	if rerr != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, rerr)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", rerr))
 	}
 	report, err := client.VerifyAuditLogRange(context.Background(), from, to)
 	if err != nil {

@@ -6,18 +6,18 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 
 	"github.com/glincker/levelrail/internal/addons"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Same shapes the pack manifest enforces, checked again here so a request
 // can never name a path outside a pack.
 var (
-	addonLocaleRe = regexp.MustCompile(`^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$`)
-	addonNSRe     = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,39}$`)
+	addonLocaleRe = lazyre.New(`^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$`)
+	addonNSRe     = lazyre.New(`^[A-Za-z][A-Za-z0-9_-]{0,39}$`)
 )
 
 type addonsHolder struct {

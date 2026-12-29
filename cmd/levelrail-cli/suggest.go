@@ -167,11 +167,16 @@ func valueHint(prog string, args []string, stderrText string, lookupEnv func(str
 		}
 		subs = n.Subs
 	}
+	kinds := []string{kindApps, kindProjects, kindEnvs, kindNodes, kindDomains}
+	// A database verb names a database, so an app or domain of a similar name is never the fix.
+	if len(path) > 0 && path[0] == kindDatabases {
+		kinds = []string{kindDatabases, kindProjects, kindEnvs, kindNodes}
+	}
 	for _, a := range args[len(path):] {
 		if strings.HasPrefix(a, "-") || a == "" {
 			continue
 		}
-		for _, kind := range []string{kindApps, kindProjects, kindEnvs, kindNodes, kindDomains} {
+		for _, kind := range kinds {
 			names := cachedSuggestNames(prog, key, kind, lookupEnv, now)
 			if len(names) == 0 || containsString(names, a) {
 				continue
@@ -437,8 +442,18 @@ func errorNextStep(status int) string {
 // errorNextStepFor narrows the 404 advice to the resource named in the error text,
 // so a missing template or node does not point at the apps list.
 func errorNextStepFor(status int, msg string) string {
+	// A missing route is not a mistyped name: the URL may be another server, or an older one.
+	if status == http.StatusNotFound && isUnroutedReply(msg) {
+		return "check that --api-url is your Levelrail server and is up to date, then run " + cliProg + " doctor"
+	}
+	// A refused password or code is not about the token.
+	if status == http.StatusForbidden && (strings.Contains(msg, "password or code is not correct") || strings.Contains(msg, "enter the authenticator code")) {
+		return "run the command again with your password and a current authenticator or recovery code"
+	}
 	if status == http.StatusNotFound {
 		switch {
+		case strings.Contains(msg, "provider is not linked"):
+			return "check what is linked with " + cliProg + " auth linked"
 		case strings.Contains(msg, "template"):
 			return "check the name with " + cliProg + " templates list"
 		case strings.Contains(msg, "zone"):
@@ -464,6 +479,17 @@ func errorNextStepFor(status int, msg string) string {
 		return "the server may be restarting: retry in a moment, then run " + cliProg + " doctor"
 	}
 	return errorNextStep(status)
+}
+
+// isUnroutedReply reports a 404 body the API never sends for a missing resource.
+func isUnroutedReply(msg string) bool {
+	low := strings.ToLower(msg)
+	for _, m := range []string{"404 page not found", "<html", "<!doctype", "(empty response body)", "returned 404: {", "cannot get /", "cannot post /", "cannot delete /"} {
+		if strings.Contains(low, m) {
+			return true
+		}
+	}
+	return strings.HasSuffix(msg, "returned 404: Not Found")
 }
 
 // failedRolloutNext lists what to run after a failed rollout: the app view, then its errors.

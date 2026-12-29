@@ -9,6 +9,7 @@ Subcommands: access, alert-from, archive, dump, failure, fetch, find, ls, patter
 ```
 Usage:
   levelrail-cli logs <app> [flags]                     an app's recent logs, the same as "apps logs <app>"
+  levelrail-cli logs follow <app>... | --project NAME | --tag TAG   stream several apps live as one output
   levelrail-cli logs usage                             stored log volume per app, noisiest first, with budget and forecast
   levelrail-cli logs archive set --target ID [--app NAME] [--interval 1h] [--retention-days N] [--disable]
   levelrail-cli logs archive status                    show every archive policy and its last run
@@ -25,6 +26,11 @@ Usage:
   levelrail-cli logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines
   levelrail-cli logs saved list|create|run|delete       named searches, optionally shared or pinned to an app
   levelrail-cli logs alert-from <app>[,<app>...] --name N (--count N | --per-minute R) [filters]   alert rule from a search
+
+Examples:
+  levelrail-cli logs web
+  levelrail-cli logs web --follow
+  levelrail-cli logs web --since 24h --grep timeout
 
 TIME is an RFC3339 timestamp or a duration back from now such as 24h.
 Without --app, a policy or dump covers every app.
@@ -45,6 +51,7 @@ Subcommands: remove, set, status
 ```
 Usage:
   levelrail-cli logs <app> [flags]                     an app's recent logs, the same as "apps logs <app>"
+  levelrail-cli logs follow <app>... | --project NAME | --tag TAG   stream several apps live as one output
   levelrail-cli logs usage                             stored log volume per app, noisiest first, with budget and forecast
   levelrail-cli logs archive set --target ID [--app NAME] [--interval 1h] [--retention-days N] [--disable]
   levelrail-cli logs archive status                    show every archive policy and its last run
@@ -61,6 +68,11 @@ Usage:
   levelrail-cli logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines
   levelrail-cli logs saved list|create|run|delete       named searches, optionally shared or pinned to an app
   levelrail-cli logs alert-from <app>[,<app>...] --name N (--count N | --per-minute R) [filters]   alert rule from a search
+
+Examples:
+  levelrail-cli logs web
+  levelrail-cli logs web --follow
+  levelrail-cli logs web --since 24h --grep timeout
 
 TIME is an RFC3339 timestamp or a duration back from now such as 24h.
 Without --app, a policy or dump covers every app.

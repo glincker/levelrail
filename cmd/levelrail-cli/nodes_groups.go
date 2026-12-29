@@ -114,16 +114,12 @@ func runNodesGroups(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		groups = []deviceGroup{g}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, groups, func() {
+	return writeResult(stdout, stderr, of, groups, func() {
 		if len(groups) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no labels in use, label a node with: nodes labels <id> key=value")
 		}
 		for _, g := range groups {
 			_, _ = fmt.Fprintf(stdout, "%s\t%d node(s)\t%s\n", g.Selector, len(g.Nodes), strings.Join(g.Nodes, ","))
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

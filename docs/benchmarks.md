@@ -346,6 +346,8 @@ The rows are labelled `BUDGET ...` in the endpoint table and as `BUDGET ... p95 
 | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |
 
+For a full baseline with p95 per endpoint and write queue wait, use the `baseline` profile (see [Stress testing](/stress-testing)).
+
 ## What is tested without Docker
 
 Zone-aware placement is tested against a fake fleet in `internal/placement`: replicas spread one per zone, and after losing a whole zone the replacement lands in a surviving zone. That test proves the scheduling decision, not request-level recovery, which is the unmeasured zone loss row above. The same code backs `levelrail-cli nodes failure`, a dry run of that decision on your fleet (see [Multi-node](/multi-node)).

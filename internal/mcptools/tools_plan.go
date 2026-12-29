@@ -63,6 +63,23 @@ var planners = map[string]planner{
 	"cancel_deploy":     planCancelDeploy,
 	"bulk_apps":         planBulk(""),
 	"bulk_delete_apps":  planBulk("delete"),
+
+	"stop_database":            planStopDatabase,
+	"drain_node":               planDrainNode,
+	"prune_system":             planPruneSystem,
+	"apply_image_gc":           planImageGC,
+	"apply_build_cache_prune":  planBuildCachePrune,
+	"unbind_storage_bucket":    planUnbindBucket,
+	"teardown_preview":         planTeardownPreview,
+	"rollback_volume_snapshot": planVolumeRollback,
+	"move_compose_stack":       planMoveComposeStack,
+
+	"start_canary":                 planStartCanary,
+	"promote_canary":               planPromoteCanary,
+	"abort_canary":                 planAbortCanary,
+	"revoke_model_key":             planRevokeModelKey,
+	"run_scheduled_task":           planRunScheduledTask,
+	"delete_domain_wellknown_file": planDeleteWellKnown,
 }
 
 // PlannableTools returns the sorted names of mutating tools plan_change can plan.

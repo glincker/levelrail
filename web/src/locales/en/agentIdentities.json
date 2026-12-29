@@ -143,6 +143,18 @@
     },
     "resets": "Counts reset {{time}}."
   },
+  "sessionPlan": {
+    "title": "Undo plan",
+    "hint": "What it would take to reverse each sitting. The grouping is a guess, and nothing is run from here.",
+    "loading": "Loading the undo plan...",
+    "empty": "No changes to reverse.",
+    "truncated": "The oldest sitting may be missing earlier steps.",
+    "reversal": {
+      "exact": "Exact",
+      "restorePoint": "Restore point",
+      "none": "No way back"
+    }
+  },
   "timeline": {
     "toggle": "Timeline",
     "title": "Timeline for {{name}}",
@@ -215,6 +227,18 @@
     "agent-core": {
       "label": "Agent core",
       "hint": "Ship and debug one app. Smallest context cost, the default."
+    },
+    "coding": {
+      "label": "Coding",
+      "hint": "Build, deploy and preview one app."
+    },
+    "incident": {
+      "label": "Incident",
+      "hint": "Find why an app is failing, then restart or resume it."
+    },
+    "review": {
+      "label": "Review",
+      "hint": "Read only: check deploys, scans and approvals."
     },
     "read-only": {
       "label": "Read only",

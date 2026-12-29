@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
 import { useFormActions, type AppForm } from '../../queries/forms'
+import { NoChannelsLink } from '../NoChannelsLink'
 
 export function FormSettings({ app, form }: { app: string; form: AppForm }) {
   const { t } = useTranslation('forms')
@@ -78,7 +79,7 @@ export function FormSettings({ app, form }: { app: string; form: AppForm }) {
         </legend>
         {list.length === 0 ? (
           <p className="text-xs text-muted-foreground">
-            {t('settings.noChannels')}
+            {t('settings.noChannels')} <NoChannelsLink />
           </p>
         ) : (
           list.map((c) => (

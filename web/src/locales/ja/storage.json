@@ -27,7 +27,9 @@
     },
     "safe": "{{size}}を安全に削除できます。",
     "nothingSafe": "削除が必要なものはありません。",
-    "forecast_other": "現在のペースでは約{{count}}日で満杯になります。"
+    "forecast_other": "現在のペースでは約{{count}}日で満杯になります。",
+    "forecastRange_other": "現在のペースでは{{soonest}}から{{count}}日で満杯になります。",
+    "forecastAtLeast_other": "現在のペースでは満杯まで{{count}}日以上です。"
   },
   "disk": {
     "label": "ディスク使用量",
@@ -105,5 +107,20 @@
     "confirmTitle": "{{count}} 件の未使用イメージを削除しますか?",
     "consequence": "一覧のイメージはこのサーバーから削除され、再取得または再ビルドが必要になります。",
     "removed": "削除したイメージ: {{count}}。{{size}} を解放しました。"
+  },
+  "archiveObjects": {
+    "title": "アーカイブ済みオブジェクト",
+    "empty": "まだアーカイブはありません。初回の実行後にここに表示されます。",
+    "download": "ダウンロード",
+    "loadMore": "さらに読み込む",
+    "from": "開始（現地時刻）",
+    "to": "終了（現地時刻）",
+    "grep": "含む文字列（任意）",
+    "range": "期間をダウンロード",
+    "running": "ダウンロード中",
+    "badRange": "開始は終了より前にしてください。",
+    "noLines": "この期間にアーカイブされた行はありません。",
+    "saved": "保存した行数: {{count}}",
+    "tooLarge": "この期間は {{size}} を超えています。短い期間を選んでください。"
   }
 }

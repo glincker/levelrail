@@ -93,3 +93,30 @@ func TestRetainDeployLogs(t *testing.T) {
 		t.Errorf("expected dep_recent's line to survive, got %d", len(gotRecent))
 	}
 }
+
+func TestPruneOrphanDeployLogs(t *testing.T) {
+	db := newTestDB(t)
+	ctx := context.Background()
+	now := time.Now()
+	old := now.Add(-48 * time.Hour)
+	if err := db.WriteDeployLogBatch(ctx, []DeployLogEntry{
+		{AttemptID: "dep_kept", Stream: "stdout", Timestamp: old, Message: "a"},
+		{AttemptID: "dep_gone", Stream: "stdout", Timestamp: old, Message: "b"},
+		{AttemptID: "dep_running", Stream: "stdout", Timestamp: old, Message: "c"},
+		{AttemptID: "dep_running", Stream: "stdout", Timestamp: now, Message: "d"},
+	}); err != nil {
+		t.Fatalf("WriteDeployLogBatch() error = %v", err)
+	}
+	n, err := db.PruneOrphanDeployLogs(ctx, now.Add(-24*time.Hour), func(context.Context, []string) (map[string]bool, error) {
+		return map[string]bool{"dep_kept": true}, nil
+	})
+	if err != nil || n != 1 {
+		t.Fatalf("PruneOrphanDeployLogs() = %d, %v, want 1, nil", n, err)
+	}
+	for id, want := range map[string]int{"dep_kept": 1, "dep_gone": 0, "dep_running": 2} {
+		got, err := db.QueryDeployLog(ctx, id)
+		if err != nil || len(got) != want {
+			t.Errorf("%s: %d lines, %v, want %d", id, len(got), err, want)
+		}
+	}
+}

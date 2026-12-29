@@ -10,6 +10,7 @@ import {
 import { appKeys } from './apps'
 import { projectKeys } from './projects'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type IacAction = 'create' | 'update' | 'delete' | 'noop' | 'error'
 export type IacFieldOp = 'add' | 'change' | 'remove' | 'keep'
@@ -180,10 +181,10 @@ export function iacSchemaQueryOptions() {
   return queryOptions({
     queryKey: ['iac-schema'] as const,
     staleTime: Infinity,
-    queryFn: async (): Promise<Record<string, string>> => {
+    queryFn: async ({ signal }): Promise<Record<string, string>> => {
       const body = await iacRequest<{ 'x-stability'?: Record<string, string> }>(
         '/api/v1/apply/schema',
-        undefined,
+        { signal: readSignal(signal) },
         'schema',
       )
       return body['x-stability'] ?? {}

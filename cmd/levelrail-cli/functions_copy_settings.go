@@ -318,10 +318,7 @@ func runFunctionsCopySettings(prog string, args []string, stdout, stderr io.Writ
 	only := fset.String("only", strings.Join(fnCopyFields, ","), "settings to copy")
 	dryRun := fset.Bool("dry-run", false, "show the plan and change nothing")
 	yes := fset.Bool("yes", false, "do not ask for confirmation")
-	fset.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <from> --to a,b [--only timeout,concurrency,memory] [--dry-run] [--yes]\n\nRetries have no per-function setting, so they are not copied.\n\nFlags:\n", prog, label)
-		fset.PrintDefaults()
-	}
+	setUsage(fset, stderr, fmt.Sprintf("Usage:\n  %s %s <from> --to a,b [--only timeout,concurrency,memory] [--dry-run] [--yes]\n\nRetries have no per-function setting, so they are not copied.\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fset, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -367,7 +364,7 @@ func runFunctionsCopySettings(prog string, args []string, stdout, stderr io.Writ
 		}
 		stopErr = fnCopyApply(ctx, client, rep)
 	}
-	if code := writeScheduledTaskResult(stdout, stderr, of, rep, func() {
+	if code := writeResult(stdout, stderr, of, rep, func() {
 		if !apply {
 			return
 		}

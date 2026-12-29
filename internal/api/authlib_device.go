@@ -1,9 +1,11 @@
 package api
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"os"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/authengine"
@@ -67,6 +69,15 @@ func (rt *Router) libraryDeviceToken(w http.ResponseWriter, r *http.Request, dev
 		rt.internalError(w, "api: device auth token: library redeem failed", err)
 		return
 	}
+	// Approved before the reset: the approver now owes a new password, so the token is dropped.
+	if rec.OwnerLegacyID != "" {
+		owner, err := rt.auth.GetUserByID(r.Context(), rec.OwnerLegacyID)
+		if err != nil || owner.PasswordChangeDue {
+			_ = rt.authLib.device.RevokeToken(r.Context(), rec.EngineID)
+			writeError(w, http.StatusBadRequest, "access_denied")
+			return
+		}
+	}
 	legacy := store.APIToken{
 		ID: legacyID, Name: rec.Name, TokenHash: rec.HashHex, Abilities: rec.Abilities, CreatedAt: rec.CreatedAt,
 		ExpiresAt: rec.ExpiresAt, OwnerUserID: rec.OwnerLegacyID,
@@ -90,23 +101,38 @@ func (rt *Router) libraryListDeviceRequests(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	viewer := clientIP(r)
-	var grant []string
+	var held []string
 	if uid, ok := rt.currentSessionUserID(r); ok {
 		if user, uerr := rt.auth.GetUserByID(r.Context(), uid); uerr == nil {
-			grant = capDeviceAbilities(user.Abilities)
+			held = user.Abilities
 		}
 	}
 	out := make([]deviceAuthRequestResource, 0, len(pending))
 	for _, p := range pending {
 		out = append(out, deviceAuthRequestResource{
 			UserCode: p.UserCode, ClientName: p.ClientName, CreatedAt: p.CreatedAt, ExpiresAt: p.ExpiresAt,
-			RequesterIP: p.RequesterIP, UserAgent: p.UserAgent, IPMismatch: p.RequesterIP != "" && p.RequesterIP != viewer, Abilities: narrowDeviceAbilities(grant, p.Abilities),
+			RequesterIP: p.RequesterIP, UserAgent: p.UserAgent, IPMismatch: p.RequesterIP != "" && p.RequesterIP != viewer, Abilities: narrowDeviceAbilities(deviceGrantCap(held, p.Abilities), p.Abilities),
 		})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
 
-func (rt *Router) libraryDecideDevice(w http.ResponseWriter, r *http.Request, userID, userCode string, approve bool) {
+// deviceGrantDetail records what an approval granted; a denial grants nothing.
+func deviceGrantDetail(granted []string, profile string) string {
+	if len(granted) == 0 {
+		return ""
+	}
+	b, err := json.Marshal(struct {
+		Granted []string `json:"granted"`
+		Profile string   `json:"profile,omitempty"`
+	}{granted, profile})
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}
+
+func (rt *Router) libraryDecideDevice(w http.ResponseWriter, r *http.Request, userID, userCode, profile string, approve bool) {
 	var abilities []string
 	if approve {
 		user, err := rt.auth.GetUserByID(r.Context(), userID)
@@ -119,7 +145,13 @@ func (rt *Router) libraryDecideDevice(w http.ResponseWriter, r *http.Request, us
 			rt.internalError(w, "api: decide device auth request: load request failed", err)
 			return
 		}
-		abilities = narrowDeviceAbilities(capDeviceAbilities(user.Abilities), requested)
+		// Root cannot be combined with anything, so a root request is approved as asked or denied.
+		if profile != "" && slices.Contains(requested, AbilityRoot) {
+			writeError(w, http.StatusBadRequest, "a request for root cannot be lowered, deny it and sign in again")
+			return
+		}
+		// The approver's profile is applied last, so it can only take away.
+		abilities = narrowDeviceAbilities(narrowDeviceAbilities(deviceGrantCap(user.Abilities, requested), requested), deviceProfiles[profile])
 		// An empty list means "everything requested" to the engine, so refuse it here.
 		if err == nil && len(abilities) == 0 {
 			writeError(w, http.StatusForbidden, "your account lacks the abilities this login needs")
@@ -154,7 +186,7 @@ func (rt *Router) libraryDecideDevice(w http.ResponseWriter, r *http.Request, us
 		if approve {
 			action = store.AuditActionDeviceLoginApproved
 		}
-		rt.recordDeviceLoginAudit(r.Context(), r, action, userID, requestID)
+		rt.recordDeviceLoginAudit(r.Context(), r, action, userID, requestID, deviceGrantDetail(abilities, profile))
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

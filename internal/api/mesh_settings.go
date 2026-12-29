@@ -8,11 +8,11 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/agentaddr"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/profile"
 	"github.com/glincker/levelrail/internal/store"
@@ -218,7 +218,7 @@ func (rt *Router) saveAgentHost(w http.ResponseWriter, r *http.Request, host, ac
 	return true
 }
 
-var agentHostName = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$`)
+var agentHostName = lazyre.New(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$`)
 
 func validAgentHost(h string) bool {
 	// An address the certificate cannot hold must not be saved.

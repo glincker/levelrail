@@ -20,10 +20,7 @@ func runSystemTrueNAS(prog string, args []string, stdin io.Reader, stdout, stder
 	share := fs.String("create-share", "", "create a new dataset (pool/name) and share it")
 	protocol := fs.String("protocol", truenas.ProtocolNFS, "share protocol, nfs or smb")
 	yes := fs.Bool("yes", false, "with --create-share, do not ask for confirmation")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system truenas [flags]\n\nShows pools, disks and alerts of the connected TrueNAS.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system truenas [flags]\n\nShows pools, disks and alerts of the connected TrueNAS.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -36,7 +33,7 @@ func runSystemTrueNAS(prog string, args []string, stdin io.Reader, stdout, stder
 		if err := client.DisconnectTrueNAS(ctx); err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"connected": false}, func() { _, _ = fmt.Fprintln(stdout, "disconnected") })
+		return writeResult(stdout, stderr, of, map[string]bool{"connected": false}, func() { _, _ = fmt.Fprintln(stdout, "disconnected") })
 	case *share != "":
 		if err := confirmAction(stdinSource, stderr, fmt.Sprintf("Create dataset %s and share it over %s", *share, *protocol), *yes, "--yes"); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
@@ -45,7 +42,7 @@ func runSystemTrueNAS(prog string, args []string, stdin io.Reader, stdout, stder
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, out, func() { _, _ = fmt.Fprintf(stdout, "shared %s over %s\n", out.Path, out.Protocol) })
+		return writeResult(stdout, stderr, of, out, func() { _, _ = fmt.Fprintf(stdout, "shared %s over %s\n", out.Path, out.Protocol) })
 	case *connect != "":
 		b, err := io.ReadAll(io.LimitReader(stdin, 4096))
 		if err != nil {
@@ -59,7 +56,7 @@ func runSystemTrueNAS(prog string, args []string, stdin io.Reader, stdout, stder
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, p := range res.Pools {
 			_, _ = fmt.Fprintf(stdout, "pool %s %s healthy=%t\n", p.Name, p.Status, p.Healthy)
 		}

@@ -25,6 +25,7 @@ type slowRequestRing struct {
 	entries []slowRequestEntry
 	next    int
 	stats   routeStats
+	flight  flightRecorder
 }
 
 func (r *slowRequestRing) add(e slowRequestEntry) {

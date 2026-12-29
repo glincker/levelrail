@@ -56,6 +56,7 @@ type Service struct {
 	wg       sync.WaitGroup
 	// sections is replaceable so tests can inject a failing section.
 	sections func(from, to time.Time) []Section
+	chain    ReleaseChain
 }
 
 // NewService returns a service writing packs under dir. ctx bounds every

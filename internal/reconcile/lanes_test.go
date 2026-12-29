@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -57,22 +58,24 @@ func TestLanes_HungNodeSparesOtherNodes(t *testing.T) {
 // At one worker a lane keeps the old contract: no per key cut, so a long
 // Create or pull is never cut off and redone while the agent still runs it.
 func TestLanes_OneWorkerHasNoKeyTimeout(t *testing.T) {
-	lanes := NewLanes()
-	release := make(chan struct{})
-	app := &blockingApp{name: "app/slow", release: release}
-	lanes.Set(app.name, "node-a")
-	e := NewEngine(testLogger())
-	e.SetWorkers(1, 20*time.Millisecond)
-	e.SetKeyed(isApp)
-	e.SetLanes(lanes)
-	e.SetSource(func(context.Context) ([]Controller, error) { return []Controller{app}, nil })
-	runEngine(t, e)
-	waitFor(t, 2*time.Second, "lane run started", func() bool { return app.calls.Load() > 0 })
-	time.Sleep(150 * time.Millisecond)
-	close(release)
-	if n := app.cancelled.Load(); n != 0 {
-		t.Fatalf("lane run cut %d times at one worker, want 0", n)
-	}
+	synctest.Test(t, func(t *testing.T) {
+		lanes := NewLanes()
+		release := make(chan struct{})
+		app := &blockingApp{name: "app/slow", release: release}
+		lanes.Set(app.name, "node-a")
+		e := NewEngine(testLogger())
+		e.SetWorkers(1, 20*time.Millisecond)
+		e.SetKeyed(isApp)
+		e.SetLanes(lanes)
+		e.SetSource(func(context.Context) ([]Controller, error) { return []Controller{app}, nil })
+		runEngine(t, e)
+		waitFor(t, 2*time.Second, "lane run started", func() bool { return app.calls.Load() > 0 })
+		time.Sleep(150 * time.Millisecond)
+		close(release)
+		if n := app.cancelled.Load(); n != 0 {
+			t.Fatalf("lane run cut %d times at one worker, want 0", n)
+		}
+	})
 }
 
 // A timer requeue racing a move to another lane must leave the name queued on one lane only.

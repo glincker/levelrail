@@ -9,6 +9,7 @@ import {
   type ScopeParams,
 } from '../lib/scopeQuery'
 import { pollMs } from '../lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const appsMetricsKeys = {
   all: ['apps-metrics'] as const,
@@ -16,8 +17,11 @@ export const appsMetricsKeys = {
 
 export async function fetchAppsMetrics(
   scope: ScopeParams = currentScope(),
+  signal?: AbortSignal,
 ): Promise<AppMetricsSummary[]> {
-  const res = await fetch(scopeUrl('/api/v1/apps-metrics', scope))
+  const res = await fetch(scopeUrl('/api/v1/apps-metrics', scope), {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
   }
@@ -34,7 +38,7 @@ export function appsMetricsQueryOptions() {
   const scope = currentScope()
   return queryOptions({
     queryKey: [...appsMetricsKeys.all, ...scopeKey(scope)] as const,
-    queryFn: () => fetchAppsMetrics(scope),
+    queryFn: ({ signal }) => fetchAppsMetrics(scope, signal),
     staleTime: 30_000,
     refetchInterval: pollMs('idle'),
     refetchIntervalInBackground: false,

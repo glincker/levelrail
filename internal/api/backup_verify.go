@@ -164,8 +164,7 @@ func (rt *Router) loadDatabaseBackupHistory(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, logContext, err, slog.String("backup_id", historyID))
 		return store.BackupHistory{}, false
 	}
-	if h.DatabaseName != databaseName {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("backup %q was taken from database %q, not %q", historyID, h.DatabaseName, databaseName))
+	if !rt.authorizeBackupSource(w, r, h, databaseName) {
 		return store.BackupHistory{}, false
 	}
 	// A row from an earlier database of the same name is answered like a missing one, so the id leaks nothing.

@@ -204,7 +204,7 @@ func apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag string, lookupE
 		pendingSignInFix = signInFixArgv(prog, profile, apiURL)
 		return NewClient(apiURL, token, apiclient.WithNoCredentialsFix(notSignedInFix(prog, profile, apiURL)))
 	}
-	return NewClient(apiURL, token, apiclient.WithRejectedCredentialFix(nextStepLine(prog, profile, apiURL)))
+	return NewClient(apiURL, token, apiclient.WithRejectedCredentialFix(nextStepLine(prog, profile, apiURL)), serverBanner(apiURL, profile), tokenExpiryNotice(prog, profile, os.Stderr))
 }
 
 // Bundled to keep parameter counts under golangci-lint's limit.
@@ -265,13 +265,18 @@ func loggedInSessionClient(ctx context.Context, sf sessionFlags, prog string, lo
 		loginResp, err = sessionClient.awaitApproval(ctx, prog, loginResp, lookupEnv, stderr)
 	}
 	if err == nil && loginResp.MFARequired {
-		err = sessionClient.finishTwoFactor(ctx, prog, done, loginResp.MFAToken, stdin, stderr)
+		loginResp, err = sessionClient.finishTwoFactor(ctx, prog, done, loginResp.MFAToken, stdin, stderr)
 		if loginResp.Username == "" {
 			loginResp.Username = resolvedUsername
 		}
 	}
 	if err != nil {
 		return nil, loginResponse{}, fmt.Errorf("log in as %q: %w", resolvedUsername, err)
+	}
+	if loginResp.PasswordChangeRequired {
+		// This session can only change the password, which the dashboard does. Ending it is best effort.
+		_ = sessionClient.Logout(ctx)
+		return nil, loginResponse{}, newValidationError("%q has a temporary password, so no command can use it yet. next: open %s/login, sign in and set a new password, then run this again", resolvedUsername, sessionClient.baseURL)
 	}
 	return sessionClient, loginResp, nil
 }
@@ -338,6 +343,7 @@ func parseAPIFlags(fs *flag.FlagSet, args []string, flags apiFlagPtrs, prog stri
 		query = fieldsQueryPrefix + jsonFields
 		format = outputJSON
 	}
+	structuredOutput = *flags.jsonOut || jsonFields != "" || format == outputJSON || format == outputNDJSON || format == outputYAML
 	// --output json must report errors as JSON exactly like --json does.
 	return *flags.token, *flags.apiURL, *flags.profile, *flags.jsonOut || jsonFields != "" || format == outputJSON, outputFlags{format, query}, 0, true
 }
@@ -394,7 +400,7 @@ var jsonFieldListRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Z
 
 // Same contract as parseAPIFlags: ok false means the caller returns exitCode unchanged.
 func parseSessionFlags(fs *flag.FlagSet, args []string, jsonOutP *bool, outputFlagP, queryFlagP *string, prog string, stderr io.Writer) (jsonOut bool, of outputFlags, exitCode int, ok bool) {
-	if err := parseQuietOnError(fs, args, stderr); err != nil {
+	if err := parseQuietOnError(fs, reorderArgsFlagsFirst(fs, args), stderr); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return false, outputFlags{}, exitOK, false
 		}

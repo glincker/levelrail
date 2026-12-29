@@ -88,12 +88,19 @@ func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusConflict, fmt.Sprintf("backup %q has status %q, only a succeeded backup can be restored from", req.BackupID, hist.Status))
 		return
 	}
+	if err := backup.RefuseEmptyBackup(hist); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
 
 	if err := backup.CheckNoImport(serviceName); err != nil {
 		writeImportBusy(w)
 		return
 	}
 	if rt.refuseVolumeWork(r.Context(), w, serviceName) {
+		return
+	}
+	if rt.refuseSharedVolumeRestore(w, r, serviceName, dockerVolumeName) {
 		return
 	}
 	if code, detail, err := rt.downHold(r.Context(), serviceName); err != nil {
@@ -137,6 +144,35 @@ func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Requ
 		BackupHistoryID: req.BackupID,
 		Status:          store.BackupStatusRunning,
 	})
+}
+
+// refuseSharedVolumeRestore stops an in place restore of a volume that another app also
+// mounts, since the restore would replace that app's files too.
+func (rt *Router) refuseSharedVolumeRestore(w http.ResponseWriter, r *http.Request, serviceName, volume string) bool {
+	other, err := rt.otherVolumeMounter(r.Context(), serviceName, volume)
+	if err != nil {
+		rt.internalError(w, "api: trigger volume restore: list apps failed", err, slog.String("volume", volume))
+		return true
+	}
+	if other != "" {
+		writeError(w, http.StatusConflict, sharedVolumeRestoreMessage(volume))
+		return true
+	}
+	return false
+}
+
+// otherVolumeMounter names another app mounting the volume, or "". Services of one compose app may share it.
+func (rt *Router) otherVolumeMounter(ctx context.Context, serviceName, volume string) (string, error) {
+	services, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return "", fmt.Errorf("list apps: %w", err)
+	}
+	other, _ := store.ServiceVolumeOwnerConflict(services, serviceName, volume)
+	return other, nil
+}
+
+func sharedVolumeRestoreMessage(volume string) string {
+	return fmt.Sprintf("volume %q is also mounted by another app: restore it as a new volume instead", volume)
 }
 
 // handleListVolumeRestoreHistory handles

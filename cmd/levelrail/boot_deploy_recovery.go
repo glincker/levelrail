@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -20,6 +21,10 @@ func recoverInterruptedDeploys(ctx context.Context, db *store.DB, logger *slog.L
 			slog.String("attempt_id", r.ID), slog.String("app", r.ServiceName), slog.String("outcome", r.Outcome))
 		if r.Outcome == store.RecoveredRequeued {
 			continue
+		}
+		step := deploytrace.ResumeStep(r.ID, r.Outcome == store.RecoveredConverging, time.Now())
+		if err := db.SaveDeployTraceStep(ctx, step); err != nil {
+			logger.Error("record resume step", slog.String("error", err.Error()), slog.String("attempt_id", r.ID))
 		}
 		title := "Deploy interrupted by a control plane restart"
 		detail := store.DeployReasonInterrupted

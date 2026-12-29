@@ -45,10 +45,7 @@ func runAppsStorageSet(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps storage set", "print the resulting app_name/storage_target_id as JSON to stdout and nothing else", stderr)
 	var storageTargetID string
 	fs.StringVar(&storageTargetID, "storage-target-id", "", "an already-connected backup target's ID (required, see \"backup-targets list\")")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps storage set <name> --storage-target-id ID [flags]\n\nAttaches an already-connected backup target to <name> as its\nobject-storage credential source.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps storage set <name> --storage-target-id ID [flags]\n\nAttaches an already-connected backup target to <name> as its\nobject-storage credential source.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -72,15 +69,12 @@ func runAppsStorageSet(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set storage for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppStorageHuman(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printAppStorageHuman(stdout, result) })
 }
 
 func runAppsStorageClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps storage clear", "print {\"cleared\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps storage clear <name> [flags]\n\nDetaches whatever backup target <name> currently resolves object-storage\ncredentials from.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps storage clear <name> [flags]\n\nDetaches whatever backup target <name> currently resolves object-storage\ncredentials from.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps storage clear", "app name"}, lookupEnv)
 	if !ok {
@@ -91,7 +85,7 @@ func runAppsStorageClear(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear storage for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "storage detached for app %q\n", name)
 	})
 }

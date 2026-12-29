@@ -23,10 +23,7 @@ func runNodesCerts(prog string, args []string, stdout, stderr io.Writer, lookupE
 		fs.BoolVar(&apply, "apply", false, "request the renewals; without it only the dry-run list is shown")
 		fs.StringVar(&nodes, "node", "", "limit to these node ids (comma separated)")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s [flags]\n\n%s\n\nFlags:\n", prog, label, usage)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s [flags]\n\n%s\n\nFlags:\n", prog, label, usage))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

@@ -10,10 +10,7 @@ func runShieldRecommend(prog string, args []string, stdout, stderr io.Writer, lo
 	var dryRun, blockBots bool
 	fs.BoolVar(&dryRun, "dry-run", false, "show what would change without writing anything")
 	fs.BoolVar(&blockBots, "block-bots", false, "also refuse the shipped bad bot user agents")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains shield recommend <app> [--dry-run] [--block-bots] [flags]\n\nTurns on sensible per-client limits for each of the app's domains that has no shield.\nDomains that already have a shield are left alone. Refused while a proxy hides client IPs.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains shield recommend <app> [--dry-run] [--block-bots] [flags]\n\nTurns on sensible per-client limits for each of the app's domains that has no shield.\nDomains that already have a shield are left alone. Refused while a proxy hides client IPs.\n\nFlags:\n", prog))
 	client, app, jsonOut, of, code, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, stderr, singleArgCmd{prog, "domains shield recommend", "app name"}, lookupEnv)
 	if !ok {
 		return code
@@ -22,7 +19,7 @@ func runShieldRecommend(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("recommended shield for app %q: %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Blocked != "" {
 			_, _ = fmt.Fprintln(stdout, "refused: a proxy in front hides client addresses, so a per-client limit would hit everyone. Run \"settings edge fix\" first.")
 			return

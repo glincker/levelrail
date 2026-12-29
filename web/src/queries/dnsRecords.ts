@@ -14,6 +14,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Mirrors internal/api's dnsRecordResource wire shape exactly.
 export interface DnsRecord {
@@ -66,14 +67,20 @@ async function sendDnsRecords(
 export async function fetchDnsRecords(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DnsRecordsResponse> {
-  return sendDnsRecords(appName, domain, undefined, 'fetch dns records')
+  return sendDnsRecords(
+    appName,
+    domain,
+    { signal: readSignal(signal) },
+    'fetch dns records',
+  )
 }
 
 export function dnsRecordsQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: dnsRecordsKeys.list(appName, domain),
-    queryFn: () => fetchDnsRecords(appName, domain),
+    queryFn: ({ signal }) => fetchDnsRecords(appName, domain, signal),
     enabled: domain.length > 0,
     staleTime: 15_000,
   })

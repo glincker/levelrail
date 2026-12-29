@@ -24,6 +24,7 @@ import type {
   DnsZoneOverview,
   DnsZonesResponse,
 } from '../types/dns'
+import { readSignal } from '../lib/apiRequest'
 
 /** DnsApiError keeps the conflict list a 409 carries alongside its message. */
 export class DnsApiError extends ApiError {
@@ -43,8 +44,8 @@ export const dnsKeys = {
   delegation: (zone: string) => [...dnsKeys.zone(zone), 'delegation'] as const,
   templates: () => [...dnsKeys.all, 'templates'] as const,
   healthChecks: () => [...dnsKeys.all, 'health-checks'] as const,
-  check: (name: string, type: string) =>
-    [...dnsKeys.all, 'check', name, type] as const,
+  check: (name: string, type: string, zone: string) =>
+    [...dnsKeys.all, 'check', name, type, zone] as const,
 }
 
 const zoneBase = (zone: string) =>
@@ -80,8 +81,10 @@ export const dnsZonesQueryOptions = (source: SourceFilter = 'all') =>
       source === 'all'
         ? dnsKeys.zones()
         : [...dnsKeys.zones(), 'source', source],
-    queryFn: () =>
-      request<DnsZonesResponse>(`/api/v1/dns/zones${sourceParam(source)}`),
+    queryFn: ({ signal }) =>
+      request<DnsZonesResponse>(`/api/v1/dns/zones${sourceParam(source)}`, {
+        signal: readSignal(signal),
+      }),
     staleTime: 30_000,
     // Team members get 403; retrying it only delays the calm empty state.
     retry: (n, e) => !(e instanceof ApiError && e.status === 403) && n < 2,
@@ -90,16 +93,18 @@ export const dnsZonesQueryOptions = (source: SourceFilter = 'all') =>
 export const dnsZoneQueryOptions = (zone: string) =>
   queryOptions({
     queryKey: dnsKeys.zone(zone),
-    queryFn: () => request<DnsZoneOverview>(zoneBase(zone)),
+    queryFn: ({ signal }) =>
+      request<DnsZoneOverview>(zoneBase(zone), { signal: readSignal(signal) }),
     staleTime: 15_000,
   })
 
 export const dnsZoneDetailQueryOptions = (provider: string, id: string) =>
   queryOptions({
     queryKey: [...dnsKeys.all, 'zone-detail', provider, id] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DnsZoneDetail>(
         `/api/v1/dns/zones/${encodeURIComponent(provider)}/${encodeURIComponent(id)}`,
+        { signal: readSignal(signal) },
       ),
     staleTime: 15_000,
     retry: false,
@@ -121,7 +126,7 @@ export function useDnsZoneRecords(
   return useInfiniteQuery({
     queryKey: [...dnsKeys.records(zone), 'paged', f] as const,
     initialPageParam: '',
-    queryFn: ({ pageParam }) => {
+    queryFn: ({ signal, pageParam }) => {
       const q = new URLSearchParams({ provider: f.provider })
       if (f.type) q.set('type', f.type)
       if (f.search) q.set('search', f.search)
@@ -129,6 +134,7 @@ export function useDnsZoneRecords(
       if (pageParam) q.set('cursor', pageParam)
       return request<DnsRecordsResponse>(
         `${zoneBase(zone)}/records?${q.toString()}`,
+        { signal: readSignal(signal) },
       )
     },
     getNextPageParam: (last) => last.next_cursor || undefined,
@@ -146,7 +152,7 @@ export const dnsRecordsQueryOptions = (
       source === 'all'
         ? dnsKeys.records(zone)
         : [...dnsKeys.records(zone), 'source', source],
-    queryFn: () => fetchAllZoneRecords(zone, source),
+    queryFn: ({ signal }) => fetchAllZoneRecords(zone, source, signal),
     staleTime: 15_000,
   })
 
@@ -155,9 +161,11 @@ export const dnsRecordsQueryOptions = (
 export async function fetchAllZoneRecords(
   zone: string,
   source: SourceFilter = 'all',
+  signal?: AbortSignal,
 ): Promise<DnsRecordsResponse> {
   let out = await request<DnsRecordsResponse>(
     `${zoneBase(zone)}/records${sourceParam(source)}`,
+    { signal: readSignal(signal) },
   )
   const seen = new Set<string>()
   while (out.next_cursor && !seen.has(out.next_cursor)) {
@@ -166,6 +174,7 @@ export async function fetchAllZoneRecords(
     if (source !== 'all') q.set('source', source)
     const next = await request<DnsRecordsResponse>(
       `${zoneBase(zone)}/records?${q.toString()}`,
+      { signal: readSignal(signal) },
     )
     out = {
       ...next,
@@ -178,15 +187,20 @@ export async function fetchAllZoneRecords(
 export const dnsTemplatesQueryOptions = () =>
   queryOptions({
     queryKey: dnsKeys.templates(),
-    queryFn: () => request<DnsTemplate[]>('/api/v1/dns/templates'),
+    queryFn: ({ signal }) =>
+      request<DnsTemplate[]>('/api/v1/dns/templates', {
+        signal: readSignal(signal),
+      }),
     staleTime: Infinity,
   })
 
 export function useDnsDelegation(zone: string, enabled = true) {
   return useQuery({
     queryKey: dnsKeys.delegation(zone),
-    queryFn: () =>
-      request<DnsDelegationResponse>(`${zoneBase(zone)}/delegation`),
+    queryFn: ({ signal }) =>
+      request<DnsDelegationResponse>(`${zoneBase(zone)}/delegation`, {
+        signal: readSignal(signal),
+      }),
     enabled,
     staleTime: 20_000,
     retry: false,
@@ -196,7 +210,10 @@ export function useDnsDelegation(zone: string, enabled = true) {
 export function useDnsHealthChecks(enabled: boolean) {
   return useQuery({
     queryKey: dnsKeys.healthChecks(),
-    queryFn: () => request<DnsHealthCheck[]>('/api/v1/dns/health-checks'),
+    queryFn: ({ signal }) =>
+      request<DnsHealthCheck[]>('/api/v1/dns/health-checks', {
+        signal: readSignal(signal),
+      }),
     enabled,
     retry: false,
   })
@@ -204,10 +221,11 @@ export function useDnsHealthChecks(enabled: boolean) {
 
 export function useDnsCheck(name: string, type: string, zone: string) {
   return useQuery({
-    queryKey: dnsKeys.check(name, type),
-    queryFn: () =>
+    queryKey: dnsKeys.check(name, type, zone),
+    queryFn: ({ signal }) =>
       request<DnsPropagation>(
         `/api/v1/dns/check?${new URLSearchParams({ name, type, zone }).toString()}`,
+        { signal: readSignal(signal) },
       ),
     enabled: name !== '',
     retry: false,
@@ -218,9 +236,10 @@ export function useDnsCheck(name: string, type: string, zone: string) {
 export function useDnsDiscover(zone: string, names: string, enabled: boolean) {
   return useQuery({
     queryKey: [...dnsKeys.zone(zone), 'discover', names],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DnsDiscoverResult>(
         `${zoneBase(zone)}/discover?${new URLSearchParams({ names }).toString()}`,
+        { signal: readSignal(signal) },
       ),
     enabled,
     retry: false,

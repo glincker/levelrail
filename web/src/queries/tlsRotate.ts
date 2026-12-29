@@ -108,7 +108,8 @@ export function rotateJobQueryOptions(id: string | null) {
   return queryOptions({
     queryKey: tlsRotateKeys.job(id),
     enabled: id !== null,
-    queryFn: () => getJSON<RotateJob>(`${BASE}/${id ?? ''}`, 'fetch rotation'),
+    queryFn: ({ signal }) =>
+      getJSON<RotateJob>(`${BASE}/${id ?? ''}`, 'fetch rotation', signal),
     refetchInterval: (query) =>
       query.state.data?.status === 'running' ? POLL_MS : false,
   })

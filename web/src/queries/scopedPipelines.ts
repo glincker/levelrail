@@ -15,6 +15,7 @@ import type {
 } from '../types/pipelines'
 import { isTerminalStatus, jsonInit, requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export const scopedPipelineKeys = {
   all: ['scoped-pipelines'] as const,
@@ -42,10 +43,11 @@ export function useScopedPipelines(owners: PipelineOwner[]) {
   return useQueries({
     queries: owners.map((owner) => ({
       queryKey: scopedPipelineKeys.list(owner),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         requestJson<Pipeline[]>(
           ownerPipelinesUrl(owner),
           'fetch scoped pipelines',
+          { signal: readSignal(signal) },
         ),
       refetchInterval: (query: { state: { data?: Pipeline[] } }) =>
         active((query.state.data ?? []).flatMap((p) => p.last_run ?? []))
@@ -71,10 +73,11 @@ export function useScopedPipelines(owners: PipelineOwner[]) {
 export function useScopedPipeline(owner: PipelineOwner, name: string) {
   return useQuery({
     queryKey: [...scopedPipelineKeys.owner(owner), 'one', name],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<Pipeline>(
         `${ownerPipelinesUrl(owner)}/${encodeURIComponent(name)}`,
         'fetch pipeline',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -83,10 +86,11 @@ export function useScopedRuns(owners: PipelineOwner[]) {
   return useQueries({
     queries: owners.map((owner) => ({
       queryKey: scopedPipelineKeys.runs(owner),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         requestJson<PipelineRun[]>(
           `${ownerRunsUrl(owner)}?limit=${RECENT_RUNS}`,
           'fetch scoped runs',
+          { signal: readSignal(signal) },
         ),
       refetchInterval: (query: { state: { data?: PipelineRun[] } }) =>
         active(query.state.data ?? []) ? POLL_MS : false,
@@ -102,10 +106,11 @@ export function useScopedRuns(owners: PipelineOwner[]) {
 export function useScopedRun(owner: PipelineOwner, id: string) {
   return useQuery({
     queryKey: scopedPipelineKeys.run(owner, id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineRun>(
         `${ownerRunsUrl(owner)}/${encodeURIComponent(id)}`,
         'fetch pipeline run',
+        { signal: readSignal(signal) },
       ),
     refetchInterval: (query) =>
       query.state.data && isTerminalStatus(query.state.data.status)

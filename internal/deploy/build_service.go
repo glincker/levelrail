@@ -23,6 +23,7 @@ func (p *Pipeline) BuildService(ctx context.Context, req Request, progress func(
 	if err != nil {
 		return fail(err)
 	}
+	req.applySpecTarget()
 	dockerfile := ""
 	if req.Service.Build.Path != "" {
 		dockerfile = filepath.Join(root, req.Service.Build.Path)

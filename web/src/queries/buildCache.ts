@@ -14,6 +14,7 @@ import type {
   BuildCacheStats,
   SetBuildCacheRequest,
 } from '../types/storage'
+import { readSignal } from '../lib/apiRequest'
 
 export const buildCacheKeys = {
   all: ['build-cache'] as const,
@@ -47,10 +48,10 @@ function jsonInit(method: string, body: unknown): RequestInit {
 export function buildCacheSettingsQueryOptions() {
   return queryOptions({
     queryKey: buildCacheKeys.settings(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<BuildCacheSetting[]>(
         '/api/v1/build-cache',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch build cache settings',
       ),
     retry: false,
@@ -65,10 +66,10 @@ export function useBuildCacheSettings() {
 export function useBuildCacheStats(app: string, enabled: boolean) {
   return useQuery({
     queryKey: buildCacheKeys.stats(app),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<BuildCacheStats>(
         `/api/v1/build-cache/stats?app=${encodeURIComponent(app)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch build cache usage',
       ),
     enabled,

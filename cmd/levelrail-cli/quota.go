@@ -51,8 +51,7 @@ func runQuota(prog string, args []string, stdout, stderr io.Writer, lookupEnv lo
 	}
 	scope, id := c.args[0], c.args[1]
 	if scope != "team" && scope != "project" && scope != "environment" {
-		_, _ = fmt.Fprintf(stderr, "%s: quota scope must be team, project or environment, got %q\n", prog, scope)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("quota scope must be team, project or environment, got %q", scope))
 	}
 	ctx := context.Background()
 	var res apiclient.QuotaResource

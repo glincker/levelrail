@@ -54,7 +54,7 @@ func shieldResult(stdout, stderr io.Writer, inv policyInvocation, res apiclient.
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("shield for domain %q: %w", inv.domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() { printShield(stdout, res) })
+	return writeResult(stdout, stderr, inv.of, res, func() { printShield(stdout, res) })
 }
 
 func printShield(out io.Writer, res apiclient.ShieldPolicyResource) {
@@ -166,7 +166,7 @@ func runShieldBots(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("shield bot list: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintln(stdout, strings.Join(res.Agents, "\n"))
 	})
 }

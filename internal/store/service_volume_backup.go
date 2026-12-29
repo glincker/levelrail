@@ -104,7 +104,7 @@ func (db *DB) GetServiceVolumeBackupSchedule(ctx context.Context, serviceName, v
 		c              ServiceVolumeBackupConfig
 		backupTargetID sql.NullString
 	)
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT service_name, volume_name, backup_target_id, backup_schedule, backup_retain, backup_retain_days, sqlite_path, backup_paused,
 			continuous, continuous_last_at, continuous_last_bytes, continuous_last_error, backup_timezone
 		FROM service_volume_backups

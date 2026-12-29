@@ -16,10 +16,7 @@ func runDatabasesLink(prog string, args []string, stdout, stderr io.Writer, look
 	fs.BoolVar(&apply, "apply", false, "restart the app now so it gets the connection")
 	fs.StringVar(&envVar, "env-var", "", "env var name to inject (default depends on the engine, DATABASE_URL for most)")
 	fs.StringVar(&field, "field", "", "database field to resolve (default \"url\")")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases link <name> <app> [--apply] [flags]\n\nConnects <app> to the database: its connection env var is injected the\nnext time the app's container is created, and follows credential rotation\nthen. An app can link many databases. The app shows it as a pending change; --apply restarts it now.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases link <name> <app> [--apply] [flags]\n\nConnects <app> to the database: its connection env var is injected the\nnext time the app's container is created, and follows credential rotation\nthen. An app can link many databases. The app shows it as a pending change; --apply restarts it now.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -42,7 +39,7 @@ func runDatabasesLink(prog string, args []string, stdout, stderr io.Writer, look
 	if apply {
 		msg, out.Applied, code = restartAfterWrite(ctx, client, prog, pos[1], "", stderr)
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	if rc := writeResult(stdout, stderr, of, out, func() {
 		_, _ = fmt.Fprintf(stdout, "linked %s to %s as %s (%s)\n", pos[1], pos[0], result.EnvVar, result.Field)
 		switch {
 		case msg != "":
@@ -58,10 +55,7 @@ func runDatabasesLink(prog string, args []string, stdout, stderr io.Writer, look
 
 func runDatabasesLinks(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases links", "print the links as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases links <name> [flags]\n\nLists the apps connected to the database.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases links <name> [flags]\n\nLists the apps connected to the database.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "databases links", "database name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -70,7 +64,7 @@ func runDatabasesLinks(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list links for database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, links, func() {
+	return writeResult(stdout, stderr, of, links, func() {
 		if len(links) == 0 {
 			_, _ = fmt.Fprintf(stdout, "no apps connected to %q\n", name)
 			return

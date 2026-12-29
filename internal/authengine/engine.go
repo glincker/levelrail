@@ -13,6 +13,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	sqlitestore "github.com/glincker/theauth-go/storage/sqlite"
@@ -97,6 +98,21 @@ func ConfigFromEnv(base Config) Config {
 	return base
 }
 
+// passwordMaxBytes is what bcrypt, the platform's own hash, can take.
+const passwordMaxBytes = 72
+
+// CheckPassword refuses a password RecoverAdmin would refuse, so a host command can say so before it
+// changes anything.
+func CheckPassword(password string) error {
+	if minLen := ConfigFromEnv(Config{}).MinPasswordLen; len(password) < minLen {
+		return fmt.Errorf("the password must be at least %d characters", minLen)
+	}
+	if len(password) > passwordMaxBytes {
+		return fmt.Errorf("the password must be at most %d bytes", passwordMaxBytes)
+	}
+	return nil
+}
+
 // Engine wraps one theauth instance.
 type Engine struct {
 	auth        *theauth.TheAuth
@@ -114,6 +130,8 @@ type Engine struct {
 	samlCert    *x509.Certificate
 	samlKey     *rsa.PrivateKey
 	baseURL     string
+	// redeemGate is held while a code turns into a token; see SetRedeemGate.
+	redeemGate sync.Locker
 }
 
 // New builds the engine over db. The library tables must exist already: they

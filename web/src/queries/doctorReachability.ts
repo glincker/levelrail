@@ -2,7 +2,7 @@
 // optional dial-back result. Fetched on demand, never on an interval.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
 
 export type ReachabilityExternal =
@@ -43,21 +43,19 @@ export const doctorReachabilityKeys = {
   all: ['doctor-reachability'] as const,
 }
 
-export async function fetchDoctorReachability(): Promise<ReachabilityReport> {
-  const res = await fetch('/api/v1/doctor/reachability')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch reachability failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ReachabilityReport
+export async function fetchDoctorReachability(
+  signal?: AbortSignal,
+): Promise<ReachabilityReport> {
+  return apiRequest<ReachabilityReport>('/api/v1/doctor/reachability', {
+    fallbackMessage: 'fetch reachability failed',
+    signal,
+  })
 }
 
 export function doctorReachabilityQueryOptions() {
   return queryOptions({
     queryKey: doctorReachabilityKeys.all,
-    queryFn: fetchDoctorReachability,
+    queryFn: ({ signal }) => fetchDoctorReachability(signal),
     staleTime: DEDUPE_STALE_MS,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,

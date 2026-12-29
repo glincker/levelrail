@@ -6,6 +6,7 @@ import {
   type SyncApi,
   type SyncState,
 } from '../lib/appearanceSync'
+import { readSignal } from '../lib/apiRequest'
 
 // Account appearance: internal/api/me_preferences.go.
 const ENDPOINT = '/api/v1/me/preferences/appearance'
@@ -22,8 +23,13 @@ async function failure(res: Response): Promise<ApiError> {
 }
 
 /** fetchAccountAppearance reports unavailable (not an error) for 403/404 so the UI hides quietly. */
-export async function fetchAccountAppearance(): Promise<AccountAppearance> {
-  const res = await fetch(ENDPOINT, { cache: 'no-store' })
+export async function fetchAccountAppearance(
+  signal?: AbortSignal,
+): Promise<AccountAppearance> {
+  const res = await fetch(ENDPOINT, {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (res.status === 404 || res.status === 403) return { available: false }
   if (!res.ok) throw await failure(res)
   const body = (await res.json()) as { value?: unknown } | null
@@ -52,7 +58,7 @@ export const accountAppearanceKey = ['me', 'preferences', 'appearance'] as const
 export function accountAppearanceQueryOptions() {
   return queryOptions({
     queryKey: accountAppearanceKey,
-    queryFn: fetchAccountAppearance,
+    queryFn: ({ signal }) => fetchAccountAppearance(signal),
     staleTime: Infinity,
     retry: false,
   })

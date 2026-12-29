@@ -41,6 +41,7 @@ import type {
 } from '../types/branchDeploy'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useCanDeploy } from '../hooks/useCanDeploy'
+import { PreviewLogsLink } from './PreviewLogsLink'
 
 // Zip packing and the upload form load when the dialog is opened.
 const NewPreviewDialog = lazy(() => import('./NewPreviewDialog'))
@@ -148,6 +149,10 @@ function BranchDeployRow({
         ) : null}
       </div>
       <div className="flex items-center gap-2">
+        <PreviewLogsLink
+          previewApp={deploy.deploy_app_id}
+          failed={deploy.status === 'failed'}
+        />
         {deploy.url ? (
           <Button
             size="sm"

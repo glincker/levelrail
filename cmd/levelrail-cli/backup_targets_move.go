@@ -125,11 +125,7 @@ func runBackupTargetsMove(prog string, args []string, stdout, stderr io.Writer, 
 		report.Items = append(report.Items, moveResult{moveItem: it, Status: status})
 	}
 	render := func() int {
-		if err := renderResult(stdout, of.Format, of.Query, report, func() { printMoveReport(stdout, report) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, report, func() { printMoveReport(stdout, report) })
 	}
 	movable := slices.ContainsFunc(plan.Items, func(i moveItem) bool { return i.Blocked == "" })
 	if *dryRun {

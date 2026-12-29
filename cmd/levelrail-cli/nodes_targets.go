@@ -22,7 +22,7 @@ func runNodesTargets(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node targets: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "GROUP\tPROVIDER\tNODE\tID\tHEALTH\tREGION")
 		for _, g := range res {
@@ -31,9 +31,5 @@ func runNodesTargets(prog string, args []string, stdout, stderr io.Writer, looku
 			}
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

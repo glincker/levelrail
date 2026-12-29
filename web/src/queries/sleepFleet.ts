@@ -2,7 +2,7 @@
 // idle on, how many are asleep now, and the memory limits they are not using.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { WakeTiming } from './appSleep'
 import { useEnvironmentScope } from '../lib/environmentScope'
 import { currentScope, scopeKey, scopeUrl } from '../lib/scopeQuery'
@@ -34,18 +34,11 @@ export function sleepFleetQueryOptions() {
   const scope = currentScope()
   return queryOptions({
     queryKey: [...sleepFleetKey, ...scopeKey(scope)] as const,
-    queryFn: async (): Promise<SleepFleet> => {
-      const res = await fetch(scopeUrl('/api/v1/sleep', scope))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch sleep fleet failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as SleepFleet
+    queryFn: async ({ signal }): Promise<SleepFleet> => {
+      return apiRequest<SleepFleet>(scopeUrl('/api/v1/sleep', scope), {
+        fallbackMessage: 'fetch sleep fleet failed',
+        signal,
+      })
     },
     refetchInterval: pollMs('steady'),
   })

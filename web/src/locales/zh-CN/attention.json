@@ -5,6 +5,10 @@
     "codeLabel": "验证码",
     "serverLabel": "服务器",
     "fingerprintLabel": "指纹",
+    "accessLabel": "访问权限",
+    "accessAsked": "按请求授予",
+    "accessDeploy": "读取和部署",
+    "accessRead": "只读",
     "abilitiesLabel": "将授予",
     "fingerprintHint": "终端会打印相同的服务器指纹。如果不一致,请拒绝:CLI 正在与另一台服务器通信。",
     "from": "来自 {{ip}}",
@@ -270,6 +274,24 @@
       "info": "信息"
     },
     "channels": "渠道",
-    "noChannels": "尚无全服务器渠道。"
+    "noChannels": "尚无全服务器渠道。",
+    "connectSwitch": "将服务器警告发送到此渠道",
+    "connectFailed": "渠道已连接，但未能将服务器警告发送到该渠道",
+    "unrouted": "所选渠道均无法接收服务器警告。请在上方选择一个。"
+  },
+  "cliApproval": {
+    "returnCli": "请登录以批准命令行登录。",
+    "returnCliCode": "请登录以批准命令行登录 {{code}}。",
+    "returnAgent": "请登录以继续代理登录。",
+    "returnApprove": "请登录以批准登录请求。",
+    "waitingTitle": "有一个命令行登录正在等待",
+    "waitingBody": "请将此代码与终端中的代码核对，然后查看。",
+    "review": "查看",
+    "goneTitle": "此代码未在等待批准",
+    "goneBody": "{{code}} 已过期、已使用或被拒绝，或属于另一台服务器。请重新运行命令：",
+    "approvedTitle": "已批准登录",
+    "approvedBody": "返回终端继续操作。",
+    "deniedTitle": "已拒绝登录",
+    "deniedBody": "命令行未登录。"
   }
 }

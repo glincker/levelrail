@@ -1,0 +1,9 @@
+{
+  "loading": "Listando o que seria removido...",
+  "failed": "Não foi possível listar o que seria removido, então nada pode ser limpo: {{error}}",
+  "containers": "Contêineres",
+  "images": "Imagens",
+  "volumes": "Volumes",
+  "none": "Nenhum",
+  "buildCache": "Cache de build ocioso: {{size}} (de todos os builds do servidor, não só os do Levelrail)"
+}

@@ -173,6 +173,7 @@ func (s *shellLive) handle(w http.ResponseWriter, r *http.Request) {
 		list = s.paths(r)
 	}
 	out := shellLiveResponse{Entries: make(map[string]shellLiveEntry, len(list))}
+	r = r.WithContext(withListSnapshot(r.Context()))
 	if s.inner != nil {
 		limit, maxBytes := defaultShellLiveSectionTimeout, defaultShellLiveMaxEntryBytes
 		if s.timeout != nil {

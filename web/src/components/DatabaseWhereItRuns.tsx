@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloudGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 import { LiftCheck } from './ui/lift-check'
 import { useNodeListOptional } from '../queries/nodes'
 import { ConnectHostedDialog } from './ConnectHostedDialog'
@@ -12,7 +14,12 @@ const OPTION =
 // are enabled; cloud stays disabled until a cloud connection can provision.
 export function DatabaseWhereItRuns() {
   const { t } = useTranslation('databases')
-  const nodes = useNodeListOptional().data ?? []
+  const nodesQuery = useNodeListOptional()
+  const nodes = nodesQuery.data ?? []
+  // No permission to list servers is not a failed load: keep "this server".
+  const nodesFailed =
+    nodesQuery.isLoadingError &&
+    !(nodesQuery.error instanceof ApiError && nodesQuery.error.status === 403)
   const multiNode = nodes.length > 1
   const [where, setWhere] = useState<'local' | 'node'>('local')
   const groupId = useId()
@@ -21,6 +28,12 @@ export function DatabaseWhereItRuns() {
       <h3 id={groupId} className="text-sm font-medium">
         {t('where.title')}
       </h3>
+      {nodesFailed ? (
+        <LoadError
+          error={nodesQuery.error}
+          onRetry={() => void nodesQuery.refetch()}
+        />
+      ) : null}
       <div
         role="radiogroup"
         aria-labelledby={groupId}

@@ -2,8 +2,14 @@ package deploy
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -13,6 +19,31 @@ import (
 // StaticHolds is the extra store surface a locked app's static build needs.
 type StaticHolds interface {
 	SaveHeldStaticBuild(ctx context.Context, deployID string, site store.StaticSite, at time.Time) error
+}
+
+// heldSafeRel moves a locked app's build aside when its release directory already exists:
+// that tree may be the live one, and building into it would publish past the lock.
+func (p *Pipeline) heldSafeRel(ctx context.Context, req Request, rel string) (string, error) {
+	if p.locks == nil || req.CandidateTree != "" {
+		return rel, nil
+	}
+	lock, err := p.locks.GetPublishLock(ctx, req.ServiceName)
+	if err != nil {
+		return "", fmt.Errorf("check publish lock: %w", err)
+	}
+	if lock == nil {
+		return rel, nil
+	}
+	if _, err := os.Lstat(filepath.Join(p.staticRootDir, rel)); errors.Is(err, fs.ErrNotExist) {
+		return rel, nil
+	} else if err != nil {
+		return "", fmt.Errorf("check release directory: %w", err)
+	}
+	var token [8]byte
+	if _, err := rand.Read(token[:]); err != nil {
+		return "", fmt.Errorf("name held build: %w", err)
+	}
+	return rel + ".held-" + hex.EncodeToString(token[:]), nil
 }
 
 // saveStaticSite points the live site at a staged tree, or records it as a

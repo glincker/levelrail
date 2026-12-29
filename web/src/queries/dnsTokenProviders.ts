@@ -6,6 +6,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 import type { DnsValidation } from './dnsProviderHelp'
 import type { DnsTokenVerification } from './dnsVerification'
+import { methodSignal } from '../lib/apiRequest'
 
 export type DnsTokenProviderName =
   'godaddy' | 'namecheap' | 'ovh' | 'infomaniak'
@@ -35,11 +36,13 @@ async function send<T>(
   url: string,
   method: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -53,7 +56,8 @@ async function send<T>(
 export function dnsTokenProviderQueryOptions(name: DnsTokenProviderName) {
   return queryOptions({
     queryKey: dnsTokenProviderKeys.one(name),
-    queryFn: () => send<DnsTokenProviderSettings>(path(name), 'GET'),
+    queryFn: ({ signal }) =>
+      send<DnsTokenProviderSettings>(path(name), 'GET', undefined, signal),
     staleTime: 60_000,
   })
 }

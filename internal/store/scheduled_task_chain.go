@@ -59,7 +59,7 @@ func (db *DB) SetScheduledTaskChain(ctx context.Context, id, afterID string) err
 
 // ListScheduledTaskChains maps each chained job ID to the job it runs after.
 func (db *DB) ListScheduledTaskChains(ctx context.Context) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT task_id, after_task_id FROM scheduled_task_chains`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT task_id, after_task_id FROM scheduled_task_chains`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list job chains: %w", err)
 	}

@@ -176,6 +176,11 @@ func (l *Linker) reconcile(ctx context.Context, m monitor.Monitor) {
 	case cur != nil && !m.Spec.StatusLink:
 		l.resolve(ctx, *cur, "status link turned off")
 	case !m.Spec.StatusLink:
+	case monitor.Skipped(st.State):
+		l.clearUp(m.ID)
+		if cur != nil {
+			l.resolve(ctx, *cur, "app stopped or asleep on purpose")
+		}
 	case st.State == monitor.StateDown:
 		l.clearUp(m.ID)
 		if cur == nil {

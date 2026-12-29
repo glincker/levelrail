@@ -1,4 +1,4 @@
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type {
   BulkItemResult,
   BulkItemStatus,
@@ -47,17 +47,9 @@ export function toItemResult(r: ServerResult): BulkItemResult {
 export async function postDatabasesBulk(
   req: DatabasesBulkRequest,
 ): Promise<BulkItemResult[]> {
-  const res = await fetch('/api/v1/databases/bulk', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `bulk ${req.action} failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as DatabasesBulkResponse
+  const body = await apiRequest<DatabasesBulkResponse>(
+    '/api/v1/databases/bulk',
+    { method: 'POST', body: req, fallbackMessage: `bulk ${req.action} failed` },
+  )
   return body.results.map(toItemResult)
 }

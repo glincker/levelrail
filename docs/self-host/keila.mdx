@@ -31,7 +31,7 @@ Recommended memory: about 512 MiB.
 | `keila` | `KEILA_USER` | Preset in the template |
 | `keila` | `MAILER_SMTP_FROM_EMAIL` | Preset in the template |
 | `keila` | `MAILER_SMTP_HOST` | Preset in the template |
-| `keila` | `MAILER_SMTP_PASSWORD` | Generated at deploy |
+| `keila` | `MAILER_SMTP_PASSWORD` | Preset in the template |
 | `keila` | `MAILER_SMTP_PORT` | Preset in the template |
 | `keila` | `MAILER_SMTP_USER` | Preset in the template |
 | `keila` | `SECRET_KEY_BASE` | Generated at deploy |
@@ -47,7 +47,7 @@ Level: **Standard**.
 
 What this template needs:
 
-- Passwords and keys are generated at deploy time (`db`, `keila`): DB_URL, KEILA_PASSWORD, MAILER_SMTP_PASSWORD, SECRET_KEY_BASE, POSTGRES_PASSWORD.
+- Passwords and keys are generated at deploy time (`db`, `keila`): DB_URL, KEILA_PASSWORD, SECRET_KEY_BASE, POSTGRES_PASSWORD.
 - Stores data in named volumes (`db`): pgdata.
 
 What Levelrail adds around it:

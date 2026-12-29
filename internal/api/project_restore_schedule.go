@@ -174,7 +174,7 @@ func (rt *Router) handlePutRestoreSchedule(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: restore schedule: scope failed", err, slog.String("id", p.ID))
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "project not found"), sc.refs(p.ID)...) {
+	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "project not found"), sc.refs(p.ID)...) || !rt.authorizeAgentRefs(w, r, sc.refs(p.ID)...) {
 		return
 	}
 	restoreScheduleMu.Lock()

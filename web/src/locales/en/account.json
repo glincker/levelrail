@@ -76,6 +76,7 @@
     "from": "from {{address}}",
     "listLabel": "Your recent account activity",
     "request": "{{method}} {{path}}",
+    "ssoCallback": "Single sign-on provider response",
     "events": {
       "account_sign_in": "Signed in",
       "account_password_changed": "Password changed",
@@ -150,6 +151,8 @@
     "pending": "Unlinking",
     "done": "{{provider}} was unlinked.",
     "failed": "{{provider}} could not be unlinked.",
+    "ssoTitle": "Single sign-on is required here",
+    "ssoDescription": "Your password and passkeys cannot be used here. Link another provider first, then unlink {{provider}}.",
     "lastMethodTitle": "This is your only way to sign in",
     "lastMethodDescription": "Set a password or add a passkey first, then unlink {{provider}}.",
     "setPassword": "Set a password",
@@ -182,5 +185,30 @@
     "mismatch": "That is not your email address.",
     "deleteFailed": "Your account could not be deleted.",
     "deleted": "Your account was deleted."
+  },
+  "linked": {
+    "title": "Linked accounts",
+    "description": "Sign in with an identity provider linked to this account.",
+    "link": "Link",
+    "linkLabel": "Link {{provider}}",
+    "since": "Linked {{date}}",
+    "turnedOff": "Turned off by an admin",
+    "success": "{{provider}} is now linked.",
+    "empty": "Ask an admin to turn on a sign-in provider.",
+    "emptyAdmin": "No sign-in providers are turned on yet.",
+    "setUpProviders": "Set up providers",
+    "stepUpLink": "Confirm it is you before linking {{provider}}. Signing in with a linked provider does not ask for this server's authenticator code.",
+    "stepUpUnlink": "Confirm it is you before unlinking {{provider}}.",
+    "errors": {
+      "alreadyLinked": "That account is already linked, here or to another user.",
+      "providerDenied": "The provider did not approve the link.",
+      "domainNotAllowed": "That account is outside the domains or directory this server allows.",
+      "invalidState": "The link request expired or did not match this session. Try again.",
+      "recentSignIn": "Sign out and sign in again, then retry.",
+      "accountBlocked": "This account cannot link a provider right now.",
+      "providerDisabled": "That provider is turned off.",
+      "samlInvalid": "The identity provider response could not be verified. Try again.",
+      "generic": "That did not work. Try again."
+    }
   }
 }

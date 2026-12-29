@@ -305,3 +305,18 @@ func TestRun_DomainsFixDNSAllRefusals(t *testing.T) {
 		t.Errorf("writes = %v, want none", fake.writes)
 	}
 }
+
+func TestRun_DomainsFixDNSSendsThePlanHash(t *testing.T) {
+	fastGoLivePolling(t)
+	fake := &fixAllFake{plans: map[string]int{}}
+	srv := httptest.NewServer(fake)
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	if got := run("levelrail-cli-test", []string{"domains", "fix-dns", "web", "a.test", "--api-url", srv.URL}, &stdout, &stderr, envMap()); got != exitOK {
+		t.Fatalf("exit = %d, want 0 (stdout=%s stderr=%s)", got, stdout.String(), stderr.String())
+	}
+	if len(fake.writes) != 1 || fake.writes[0] != "a.test" {
+		t.Errorf("writes = %v, want one for a.test", fake.writes)
+	}
+}

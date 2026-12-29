@@ -1,4 +1,4 @@
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 interface ReplaySide {
@@ -23,17 +23,10 @@ export interface PreviewReplay {
 export function usePreviewReplay(appName: string) {
   return useApiMutation<PreviewReplay, number>({
     fn: async (prNumber) => {
-      const res = await fetch(
+      return apiRequest<PreviewReplay>(
         `/api/v1/apps/${encodeURIComponent(appName)}/previews/${prNumber}/replay`,
-        { method: 'POST' },
+        { method: 'POST', fallbackMessage: 'preview replay' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `preview replay: ${res.status}`),
-        )
-      }
-      return (await res.json()) as PreviewReplay
     },
     invalidate: [],
   })

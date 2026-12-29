@@ -42,7 +42,7 @@ func runImagesLint(prog string, args []string, stdout, stderr io.Writer, lookupE
 			}
 		}
 	}
-	rc := writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	rc := writeResult(stdout, stderr, c.of, res, func() {
 		for _, f := range res.Findings {
 			loc := "-"
 			if f.Line > 0 {
@@ -72,7 +72,7 @@ func runImagesHealth(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("docker health: %w", err))
 	}
-	rc := writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	rc := writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "docker %s on %s/%s, %s reclaimable of %s\n", res.Version, res.OS, res.Arch, humanBytes(res.DiskReclaim), humanBytes(res.DiskTotal))
 		for _, ch := range res.Checks {
 			_, _ = fmt.Fprintf(stdout, "%-5s %-8s %s\n", ch.Status, ch.Code, ch.Message)
@@ -99,7 +99,7 @@ func runImagesStatus(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image status for app %q: %w", c.rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "image:   %s\n", res.Image)
 		if res.Message != "" {
 			_, _ = fmt.Fprintf(stdout, "note:    %s\n", res.Message)

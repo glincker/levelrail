@@ -12,6 +12,12 @@ var ErrStaleDesiredService = errors.New("store: desired service changed since it
 // maxStaleSaveAttempts bounds the re-read loop; an internal limit, not a tunable.
 const maxStaleSaveAttempts = 5
 
+// WithCheckRev returns the snapshot marked to be refused if the row changed since it was read, with no rebase.
+func (s DesiredService) WithCheckRev() DesiredService {
+	s.CheckRev = true
+	return s
+}
+
 // SaveRebased saves svc with a revision check. On a stale rejection it re-reads
 // the row, lets rebase re-apply the caller's own fields onto the fresh row, and
 // retries, so columns the caller does not own (env above all) are never rolled back.

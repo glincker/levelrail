@@ -89,6 +89,10 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 		return fail("%w", err)
 	}
 
+	if destRel, err = p.heldSafeRel(ctx, req, destRel); err != nil {
+		return fail("%w", err)
+	}
+
 	workDir, err := os.MkdirTemp("", "static-build-7ac8914da537-")
 	if err != nil {
 		return fail("create build workspace: %w", err)
@@ -133,6 +137,7 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 	if err := p.prepareStaticRouting(ctx, req, destDir, progress); err != nil {
 		return fail("%w", err)
 	}
+	precompressStaticTree(ctx, destDir, p.logger)
 	duration := time.Since(start)
 	stats, err := HashStaticTree(destDir)
 	if err != nil {

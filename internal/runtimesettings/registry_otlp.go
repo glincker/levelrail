@@ -6,6 +6,7 @@ const (
 	KeyOTLPIngestMaxBody    = "otlp.ingest_max_body_bytes"
 	KeyOTLPIngestMaxRecords = "otlp.ingest_max_records"
 	KeyOTLPIngestMaxLine    = "otlp.ingest_max_line_bytes"
+	KeyOTLPIngestPerMin     = "otlp.ingest_requests_per_min"
 )
 
 func init() {
@@ -30,4 +31,9 @@ func init() {
 		Title:       "OTLP ingest: log line size",
 		Description: "Longest stored log message in bytes, longer ones are cut. From 256 to 65536.",
 	}, 256, 65536)
+	registerLimit(Definition{
+		Key: KeyOTLPIngestPerMin, Category: CategoryObservability, Default: "600", Env: "APP_OTLP_INGEST_PER_MIN", Apply: ApplyLive,
+		Title:       "OTLP ingest: requests per minute per app",
+		Description: "Most OTLP requests (traces, logs and metrics together) one app may send per minute. From 1 to 1000000. More get 429 with Retry-After.",
+	}, 1, 1_000_000)
 }

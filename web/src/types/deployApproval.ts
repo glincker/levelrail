@@ -39,6 +39,10 @@ export interface DeployApprovalResource {
   held_agent_id?: string
   held_method?: string
   held_path?: string
+  // Absent on a held action means no state check: later changes are not detected.
+  state_digest?: string
+  /** That state now, on a pending hold. Approving sends it back. */
+  current_state_digest?: string
   // What approving a parked app delete removes besides the app.
   also_removes?: CleanupKind[]
   // Set when the vulnerability gate held a promote for the approvers.

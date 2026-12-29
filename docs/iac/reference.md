@@ -216,6 +216,7 @@ No fields.
 | `spec.service.dns` | object | no | Internal DNS options (beta). |
 | `spec.service.domains` | list of string | no | Hostnames routed to this service. |
 | `spec.service.egress` | object | no | Outbound network allowlist for the container. |
+| `spec.service.entrypoint` | list of string | no | Argv that overrides the image's default ENTRYPOINT. |
 | `spec.service.env` | object | no | Environment variables, as literal strings or secret and reference objects. |
 | `spec.service.files` | list of object | no | Inline text files written into the container before it starts. |
 | `spec.service.headers` | list of object | no | Response headers for a static site, matched by path. |

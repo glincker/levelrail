@@ -2,6 +2,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 import type {
   BackupProtectReport,
@@ -11,25 +12,20 @@ import type {
 import { backupCoverageKeys } from './backupCoverage'
 import { backupProtectionKeys } from './backupProtection'
 
-export async function fetchBackupReadiness(): Promise<BackupReadiness> {
-  const res = await fetch('/api/v1/backups/readiness')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch backup readiness failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as BackupReadiness
+export async function fetchBackupReadiness(
+  signal?: AbortSignal,
+): Promise<BackupReadiness> {
+  const body = await apiRequest<BackupReadiness>('/api/v1/backups/readiness', {
+    fallbackMessage: 'fetch backup readiness failed',
+    signal,
+  })
   return { ...body, resources: body.resources ?? [] }
 }
 
 export function backupReadinessQueryOptions() {
   return queryOptions({
     queryKey: [...backupCoverageKeys.all, 'readiness'] as const,
-    queryFn: fetchBackupReadiness,
+    queryFn: ({ signal }) => fetchBackupReadiness(signal),
   })
 }
 
@@ -56,7 +52,10 @@ export function useProtectPlan(targetId: string, enabled: boolean) {
   const query = targetId ? `?target_id=${encodeURIComponent(targetId)}` : ''
   return useQuery<BackupProtectReport, ApiError>({
     queryKey: [...backupCoverageKeys.all, 'protect-plan', targetId],
-    queryFn: () => protectReport(`/api/v1/backups/protect/plan${query}`),
+    queryFn: ({ signal }) =>
+      protectReport(`/api/v1/backups/protect/plan${query}`, {
+        signal: readSignal(signal),
+      }),
     enabled,
   })
 }

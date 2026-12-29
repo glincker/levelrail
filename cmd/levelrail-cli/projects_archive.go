@@ -109,10 +109,7 @@ func runAppsProjectsImport(prog string, args []string, stdout, stderr io.Writer,
 	fs.BoolVar(&planOnly, "plan", false, "print what would be created, the conflicts and the manual steps, change nothing")
 	fs.StringVar(&rename, "rename", "", "import under this project name instead of the archive's")
 	fs.StringVar(&passFile, "passphrase-file", "", "apply sealed secrets with the passphrase in this file (else LEVELRAIL_ARCHIVE_PASSPHRASE)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s projects import FILE.lrx [--plan] [--rename NAME] [--passphrase-file FILE] [flags]\n\nThe archive is verified first. Hostnames, image repos and names that already\nexist are conflicts and stop the import. DNS, git integrations and node\nplacement stay manual steps.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s projects import FILE.lrx [--plan] [--rename NAME] [--passphrase-file FILE] [flags]\n\nThe archive is verified first. Hostnames, image repos and names that already\nexist are conflicts and stop the import. DNS, git integrations and node\nplacement stay manual steps.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, _, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

@@ -42,7 +42,7 @@ func runProxy(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("reverse proxy guide: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, g, func() {
+	return writeResult(stdout, stderr, of, g, func() {
 		if len(g.Holders) == 0 {
 			_, _ = fmt.Fprintln(stdout, "Nothing else publishes port 80 or 443 on this server.")
 		}

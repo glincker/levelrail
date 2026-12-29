@@ -31,7 +31,9 @@
     "recovering": "恢复中",
     "degraded": "降级",
     "paused": "已暂停",
-    "unknown": "无数据"
+    "unknown": "无数据",
+    "app_stopped": "应用已停止",
+    "app_asleep": "应用休眠中"
   },
   "notAvailable": "不适用",
   "never": "从未",
@@ -62,6 +64,8 @@
     "timeout": "超时（毫秒）",
     "statusLink": "开启状态页事件",
     "statusLinkHint": "在此监控宕机期间，于关联的状态组件上开启一个事件，并在恢复后将其解决。默认关闭。",
+    "sdkCheckIns": "接受 Sentry SDK 签到",
+    "sdkCheckInsHint": "允许使用应用 DSN 密钥发送的 cron 签到更新此监控。关闭时签到将被忽略。",
     "save": "创建",
     "saving": "创建中...",
     "created": "监控 {{name}} 已创建",
@@ -254,5 +258,14 @@
       "credentials": "URL 中包含登录信息",
       "duplicate": "名称已被使用"
     }
+  },
+  "protectedFix": {
+    "body": "此页面需要密码，因此检查收到 401 并判定为故障。",
+    "user": "用户名",
+    "password": "密码",
+    "save": "保存到检查",
+    "addPassword": "为检查添加密码",
+    "accept401": "将 401 视为正常",
+    "accept401Note": "将 401 视为正常只能证明服务器有响应，不能证明应用正常运行。"
   }
 }

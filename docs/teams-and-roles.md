@@ -39,7 +39,7 @@ Mark an environment protected (Settings, Environments, or `levelrail-cli apps en
 
 ## Invitations
 
-Invite by email or by link. A link invite has no email and works once, for whoever opens it first. Every invite expires: the default is 7 days, `APP_TEAM_INVITE_TTL_HOURS` sets the instance maximum, and a shorter expiry can be set per invite.
+Invite by email or by link. A link invite has no email and works once, for whoever opens it first. Every invite expires: the default is 7 days, the `teams.invite_ttl` setting (seeded by `APP_TEAM_INVITE_TTL`, a duration such as `168h`) sets the instance maximum, and a shorter expiry can be set per invite. A pending invite stops working when the person who sent it could no longer send it.
 
 An invite with an email address is also mailed when email is set up and a signed-in person creates it. API tokens never send mail. An address that already has a pending invite to the same team is not mailed again. The runtime settings `teams.invite_mail_per_recipient_day` (default 3) and `teams.invite_mail_per_team_day` (default 50) cap the emails per day. When no email goes out, the invite still exists: copy its link instead.
 

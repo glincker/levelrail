@@ -37,8 +37,7 @@ func runAppsStatusPage(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitUsage
 	}
 	if enable && disable {
-		_, _ = fmt.Fprintf(stderr, "%s: apps status-page: use --enable or --disable, not both\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps status-page: use --enable or --disable, not both")
 	}
 	ctx := context.Background()
 	var res apiclient.AppStatusPage

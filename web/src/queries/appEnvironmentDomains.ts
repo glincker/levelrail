@@ -9,7 +9,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { appKeys } from './apps'
 import { domainKeys } from './domains'
 import type { DomainDnsResult, GoLiveResult } from './goLive'
@@ -39,20 +39,11 @@ export const appEnvironmentDomainKeys = {
 export function appEnvironmentDomainsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appEnvironmentDomainKeys.detail(appName),
-    queryFn: async (): Promise<AppEnvironmentDomains> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<AppEnvironmentDomains> => {
+      return apiRequest<AppEnvironmentDomains>(
         `/api/v1/apps/${encodeURIComponent(appName)}/environment-domains`,
+        { fallbackMessage: 'fetch environment domains failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch environment domains failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as AppEnvironmentDomains
     },
     staleTime: 15_000,
   })
@@ -100,21 +91,10 @@ export async function editAppDomains(
   appName: string,
   input: EditDomainsInput,
 ): Promise<EditDomainsResult> {
-  const res = await fetch(
+  return apiRequest<EditDomainsResult>(
     `/api/v1/apps/${encodeURIComponent(appName)}/domains`,
-    {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    },
+    { method: 'PATCH', body: input, fallbackMessage: 'edit domains failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `edit domains failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EditDomainsResult
 }
 
 export function useEditAppDomains(appName: string) {

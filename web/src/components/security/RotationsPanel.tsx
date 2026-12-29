@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadError } from '../LoadError'
 import { RotationStatusBadge } from '../env/SecretRotationSection'
 import {
   useRotationOverview,
@@ -26,8 +27,8 @@ function weight(p: RotationPolicy): number {
 
 export function RotationsPanel() {
   const { t } = useTranslation('secretRotation')
-  const { data } = useRotationOverview()
-  const rows = [...(data ?? [])].sort((a, b) => weight(a) - weight(b))
+  const overview = useRotationOverview()
+  const rows = [...(overview.data ?? [])].sort((a, b) => weight(a) - weight(b))
   return (
     <Card>
       <CardHeader>
@@ -35,7 +36,12 @@ export function RotationsPanel() {
         <CardDescription>{t('overview.description')}</CardDescription>
       </CardHeader>
       <CardContent>
-        {rows.length === 0 ? (
+        {overview.isLoadingError ? (
+          <LoadError
+            error={overview.error}
+            onRetry={() => void overview.refetch()}
+          />
+        ) : rows.length === 0 ? (
           <EmptyState
             icon={<RefreshCwGlassIcon size="1.4em" />}
             title={t('overview.title')}

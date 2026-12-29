@@ -21,7 +21,7 @@ func reportNodeWait(prog, app, deployID string, w apiclient.NodeWait, wait bool,
 	if wait {
 		_, _ = fmt.Fprintln(stderr, "not waiting: the app's node is offline")
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, value, func() {
+	code := writeResult(stdout, stderr, of, value, func() {
 		_, _ = fmt.Fprintln(stdout, nodeWaitText(prog, app, deployID, w))
 	})
 	if wait && code == exitOK {

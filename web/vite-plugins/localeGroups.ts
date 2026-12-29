@@ -1,0 +1,16 @@
+const LOCALE_RE = /[\\/]src[\\/]locales[\\/]([^\\/]+)[\\/]([^\\/]+)\.json$/
+
+// Loaded before first render: grouping would drag their whole area into first load.
+const BOOT_NAMESPACES = new Set(['common', 'sidebarCustomize', 'dashboard'])
+
+// One chunk per language and area (the namespace's first camelCase word), so a
+// screen's catalogues arrive together. Returns null to leave a module alone.
+export function localeChunkName(id: string): string | null {
+  const match = LOCALE_RE.exec(id)
+  if (!match) return null
+  const [, language, namespace] = match
+  if (BOOT_NAMESPACES.has(namespace)) return null
+  const word = /^[a-z0-9]+/.exec(namespace)?.[0]
+  if (!word) return null
+  return `locale-${language}-${word.replace(/s$/, '')}`
+}

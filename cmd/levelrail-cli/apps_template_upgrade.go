@@ -89,10 +89,7 @@ func tuWhyNotBulk(it apiclient.TemplateUpgradeFleetItem) string {
 
 func runTemplateUpgradeFleet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, "apps template-upgrade fleet", "print the fleet as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps template-upgrade fleet [flags]\n\nLists template apps that can move to a newer catalog entry. Read-only.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps template-upgrade fleet [flags]\n\nLists template apps that can move to a newer catalog entry. Read-only.\n\nFlags:\n", prog))
 	client, jsonOut, of, code, ok := parseListClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr, lookupEnv)
 	if !ok {
 		return code
@@ -115,7 +112,7 @@ func runTemplateUpgradeFleet(prog string, args []string, stdout, stderr io.Write
 		r := &fleet.RecentRuns[i]
 		r.AppID, r.State, r.Message, r.StartedAt, r.FinishedAt = tuText(r.AppID), tuText(r.State), tuText(r.Message), tuText(r.StartedAt), tuText(r.FinishedAt)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, fleet, func() {
+	return writeResult(stdout, stderr, of, fleet, func() {
 		printTemplateUpgradeFleet(stdout, fleet)
 		printTemplateUpgradeRuns(stdout, fleet.RecentRuns)
 	})
@@ -171,10 +168,7 @@ func runTemplateUpgradeBulk(prog string, args []string, stdout, stderr io.Writer
 	apply := fs.Bool("apply", false, "start the upgrades; without it only a dry run is done")
 	confirm := fs.String("confirm-token", "", "the token a dry run printed, required with --apply")
 	yes := fs.Bool("yes", false, "skip the y/n question with --apply")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, tuUsage(prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, tuUsage(prog))
 	client, jsonOut, of, code, ok := parseListClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr, lookupEnv)
 	if !ok {
 		return code
@@ -210,7 +204,7 @@ func runTemplateUpgradeBulk(prog string, args []string, stdout, stderr io.Writer
 			failed++
 		}
 	}
-	rc := writeScheduledTaskResult(stdout, stderr, of, resp, func() { printTemplateUpgradeBulk(stdout, prog, apps, resp) })
+	rc := writeResult(stdout, stderr, of, resp, func() { printTemplateUpgradeBulk(stdout, prog, apps, resp) })
 	if rc == exitOK && failed > 0 {
 		// Same code as a deploy that converged as a failure: the calls worked, an app did not.
 		return exitDeployFailed

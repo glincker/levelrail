@@ -4,7 +4,7 @@ import {
   type SSHNodeProvisionResource,
   type SSHProvisionPreflightResource,
 } from '../types/nodeSSHProvision'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const sshNodeProvisionKeys = {
   all: ['ssh-node-provisions'] as const,
@@ -37,21 +37,14 @@ export interface SSHProvisionPreflightInput {
 async function preflightSSHNodeProvision(
   input: SSHProvisionPreflightInput,
 ): Promise<SSHProvisionPreflightResource> {
-  const res = await fetch('/api/v1/nodes/ssh-provision/preflight', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `read the server host key failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as SSHProvisionPreflightResource
+  return apiRequest<SSHProvisionPreflightResource>(
+    '/api/v1/nodes/ssh-provision/preflight',
+    {
+      method: 'POST',
+      body: input,
+      fallbackMessage: 'read the server host key failed',
+    },
+  )
 }
 
 // Reads the server's host keys without authenticating; nothing is cached.
@@ -65,21 +58,11 @@ export function usePreflightSSHNodeProvision() {
 async function createSSHNodeProvision(
   input: CreateSSHNodeProvisionInput,
 ): Promise<SSHNodeProvisionResource> {
-  const res = await fetch('/api/v1/nodes/ssh-provision', {
+  return apiRequest<SSHNodeProvisionResource>('/api/v1/nodes/ssh-provision', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: input,
+    fallbackMessage: 'create ssh node provision failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `create ssh node provision failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as SSHNodeProvisionResource
 }
 
 export function useCreateSSHNodeProvision() {
@@ -97,20 +80,12 @@ export function useCreateSSHNodeProvision() {
 
 async function fetchSSHNodeProvision(
   id: string,
+  signal?: AbortSignal,
 ): Promise<SSHNodeProvisionResource> {
-  const res = await fetch(
+  return apiRequest<SSHNodeProvisionResource>(
     `/api/v1/ssh-node-provisions/${encodeURIComponent(id)}`,
+    { fallbackMessage: 'fetch ssh node provision failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch ssh node provision failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as SSHNodeProvisionResource
 }
 
 // SSH_PROVISION_POLL_INTERVAL_MS is shorter than node-provision's own
@@ -126,7 +101,7 @@ const SSH_PROVISION_POLL_INTERVAL_MS = 2_000
 export function useSSHNodeProvision(id: string | null) {
   return useQuery({
     queryKey: sshNodeProvisionKeys.detail(id ?? ''),
-    queryFn: () => fetchSSHNodeProvision(id ?? ''),
+    queryFn: ({ signal }) => fetchSSHNodeProvision(id ?? '', signal),
     enabled: id !== null,
     refetchInterval: (query) => {
       const status = query.state.data?.status
@@ -137,18 +112,13 @@ export function useSSHNodeProvision(id: string | null) {
   })
 }
 
-async function fetchSSHNodeProvisions(): Promise<SSHNodeProvisionResource[]> {
-  const res = await fetch('/api/v1/ssh-node-provisions')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch ssh node provisions failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as SSHNodeProvisionResource[] | null
+async function fetchSSHNodeProvisions(
+  signal?: AbortSignal,
+): Promise<SSHNodeProvisionResource[]> {
+  const body = await apiRequest<SSHNodeProvisionResource[] | null>(
+    '/api/v1/ssh-node-provisions',
+    { fallbackMessage: 'fetch ssh node provisions failed', signal },
+  )
   return Array.isArray(body) ? body : []
 }
 
@@ -156,7 +126,7 @@ async function fetchSSHNodeProvisions(): Promise<SSHNodeProvisionResource[]> {
 export function useSSHNodeProvisions() {
   return useQuery({
     queryKey: sshNodeProvisionKeys.list(),
-    queryFn: fetchSSHNodeProvisions,
+    queryFn: ({ signal }) => fetchSSHNodeProvisions(signal),
     retry: false,
     refetchInterval: (query) =>
       query.state.data?.some((p) => !isTerminalSSHProvisionStatus(p.status))

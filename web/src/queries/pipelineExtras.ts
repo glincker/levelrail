@@ -17,6 +17,7 @@ import type {
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
 import { runUrl, type RunTarget } from '../lib/pipelineScope'
+import { readSignal } from '../lib/apiRequest'
 
 function base(app: string): string {
   return `/api/v1/apps/${encodeURIComponent(app)}`
@@ -48,10 +49,11 @@ export function usePipelineArtifacts(
   return useQuery({
     queryKey: [...pipelineExtraKeys.artifacts(app, runId), revision],
     placeholderData: keepPreviousData,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineArtifact[]>(
         `${runUrl(app, runId)}/artifacts`,
         'fetch pipeline artifacts',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -79,10 +81,11 @@ export function useArtifactFiles(
 ) {
   return useQuery({
     queryKey: [...pipelineExtraKeys.artifacts(app, runId), 'files', artifactId],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<ArtifactFiles>(
         `${artifactDownloadUrl(app, runId, artifactId)}?view=files`,
         'list artifact files',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -104,10 +107,11 @@ export function useArtifactPreview(
       artifactId,
       path,
     ],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<ArtifactPreview>(
         `${artifactDownloadUrl(app, runId, artifactId)}?file=${encodeURIComponent(path)}`,
         'preview artifact file',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -120,10 +124,11 @@ export function usePipelineWebhook(app: string, name: string, enabled = true) {
   return useQuery({
     enabled,
     queryKey: pipelineExtraKeys.webhook(app, name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineWebhook>(
         webhookPath(app, name),
         'fetch pipeline webhook',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -136,10 +141,11 @@ export function usePipelineWebhookDeliveries(
   return useQuery({
     enabled,
     queryKey: pipelineExtraKeys.deliveries(app, name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineWebhookDelivery[]>(
         `${webhookPath(app, name)}/deliveries`,
         'fetch webhook deliveries',
+        { signal: readSignal(signal) },
       ),
   })
 }

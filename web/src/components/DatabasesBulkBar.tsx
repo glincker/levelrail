@@ -6,6 +6,7 @@ import {
   ArchiveGlassIcon,
   PauseGlassIcon,
   PlayGlassIcon,
+  TagGlassIcon,
   TriangleAlertGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
@@ -22,6 +23,8 @@ import {
   type BulkItemResult as ItemResult,
   type DbBulkAction,
 } from '../lib/databasesFilter'
+import { BulkTagDialog } from './resources/BulkTagDialog'
+import type { BulkTagAction } from '../queries/resources'
 import { BulkResultList } from './databases/BulkResultList'
 import { DatabaseFanoutActions } from './databases/DatabaseFanoutActions'
 import { databaseKeys } from '../queries/databases'
@@ -155,7 +158,7 @@ const ACTIONS: { value: DbBulkAction; icon: typeof PlayGlassIcon }[] = [
   { value: 'backup', icon: ArchiveGlassIcon },
 ]
 
-/** DatabasesBulkBar runs start, stop or backup on the selected databases. */
+/** DatabasesBulkBar runs start, stop, backup or tagging on the selected databases. */
 export function DatabasesBulkBar({
   selected,
   onClear,
@@ -166,6 +169,12 @@ export function DatabasesBulkBar({
   const { t } = useTranslation('databases')
   const [action, setAction] = useState<DbBulkAction | null>(null)
   const count = selected.length
+  const queryClient = useQueryClient()
+  // Names are snapshotted so the results stay right after the selection clears.
+  const [tagging, setTagging] = useState<{
+    action: BulkTagAction
+    names: string[]
+  } | null>(null)
   return (
     <>
       <p role="status" aria-live="polite" className="sr-only">
@@ -195,6 +204,23 @@ export function DatabasesBulkBar({
               {t(`bulk.action.${value}`)}
             </Button>
           ))}
+          {(['add', 'remove'] as const).map((value) => (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setTagging({
+                  action: value,
+                  names: selected.map((db) => db.name),
+                })
+              }}
+            >
+              <TagGlassIcon size="1.4em" aria-hidden="true" />
+              {t(value === 'add' ? 'bulk.addTag' : 'bulk.removeTag')}
+            </Button>
+          ))}
           <DatabaseFanoutActions databases={selected} onApplied={onClear} />
           <SleepBulkActions
             databases={selected.map((db) => db.name)}
@@ -210,6 +236,20 @@ export function DatabasesBulkBar({
             <XGlassIcon size="1.4em" />
           </Button>
         </div>
+      ) : null}
+      {tagging ? (
+        <BulkTagDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setTagging(null)
+          }}
+          action={tagging.action}
+          selected={tagging.names.map((name) => ({ kind: 'database', name }))}
+          onDone={() => {
+            void queryClient.invalidateQueries({ queryKey: databaseKeys.all })
+            onClear()
+          }}
+        />
       ) : null}
       {action ? (
         <BulkDialog

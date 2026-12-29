@@ -1,12 +1,21 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { cordonNode, nodeKeys, uncordonNode } from '../../queries/nodes'
+import {
+  createNodeMaintenance,
+  DEFAULT_MAINTENANCE_MS,
+  nodeMaintenanceKeys,
+  toLocalInput,
+} from '../../queries/nodeMaintenance'
 import type { NodeResource } from '../../types/nodeDetail'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useAbilities } from '@/hooks/useAbilities'
 
 // One server at a time, so each gets its own result and one failure stops nothing else.
 export default function NodesBulkDialog({
@@ -23,6 +32,14 @@ export default function NodesBulkDialog({
     () => new Map(),
   )
   const [running, setRunning] = useState(false)
+  const { t: tm } = useTranslation('nodeMaintenance')
+  const { can } = useAbilities()
+  const ids = useId()
+  const [start, setStart] = useState(() => toLocalInput(new Date()))
+  const [end, setEnd] = useState(() =>
+    toLocalInput(new Date(Date.now() + DEFAULT_MAINTENANCE_MS)),
+  )
+  const [reason, setReason] = useState('')
 
   const run = async (action: (id: string) => Promise<unknown>) => {
     setRunning(true)
@@ -39,7 +56,19 @@ export default function NodesBulkDialog({
     }
     setRunning(false)
     void queryClient.invalidateQueries({ queryKey: nodeKeys.all })
+    void queryClient.invalidateQueries({ queryKey: nodeMaintenanceKeys.all })
   }
+
+  const schedule = () =>
+    run((id) =>
+      createNodeMaintenance(id, {
+        starts_at: new Date(start).toISOString(),
+        ends_at: new Date(end).toISOString(),
+        reason: reason.trim(),
+        weekly: false,
+        drain: false,
+      }),
+    )
 
   const toggle = (id: string, on: boolean) => {
     setResults(new Map())
@@ -100,6 +129,61 @@ export default function NodesBulkDialog({
             </li>
           ))}
         </ul>
+        {can('root') ? (
+          <div className="flex flex-wrap items-end gap-3 border-t border-border pt-3">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor={`${ids}-start`}>{tm('start')}</Label>
+              <Input
+                id={`${ids}-start`}
+                type="datetime-local"
+                value={start}
+                disabled={running}
+                onChange={(e) => {
+                  setStart(e.target.value)
+                }}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor={`${ids}-end`}>{tm('end')}</Label>
+              <Input
+                id={`${ids}-end`}
+                type="datetime-local"
+                value={end}
+                disabled={running}
+                onChange={(e) => {
+                  setEnd(e.target.value)
+                }}
+              />
+            </div>
+            <div className="flex min-w-40 flex-1 flex-col gap-1">
+              <Label htmlFor={`${ids}-reason`}>{tm('reason')}</Label>
+              <Input
+                id={`${ids}-reason`}
+                value={reason}
+                placeholder={tm('phReason')}
+                disabled={running}
+                onChange={(e) => {
+                  setReason(e.target.value)
+                }}
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={running || picked.size === 0 || !start || !end}
+              onClick={() => {
+                void schedule()
+              }}
+            >
+              {tm('bulkSchedule')}
+            </Button>
+            {picked.size > 1 ? (
+              <p className="w-full text-sm text-tone-warning">
+                {tm('bulkOverlap')}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <ModalFooter>
           <Button
             type="button"

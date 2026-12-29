@@ -292,6 +292,50 @@ func (c *Client) PlanContainerPrune(ctx context.Context, keep []string) ([]Plann
 	return out, nil
 }
 
+// PlanPrune lists what PruneKeeping would remove and changes nothing. Build
+// cache has no names, so only its idle bytes are reported.
+func (c *Client) PlanPrune(ctx context.Context, keep PruneKeep) (PruneResult, error) {
+	var out PruneResult
+	containers, err := c.PlanContainerPrune(ctx, keep.Containers)
+	if err != nil {
+		return PruneResult{}, err
+	}
+	for _, ct := range containers {
+		out.ContainersRemoved = append(out.ContainersRemoved, ct.Name)
+		out.ContainersReclaimedBytes += uint64(max(ct.SizeBytes, 0)) //nolint:gosec // guarded non-negative
+	}
+	images, err := c.ListAllImages(ctx)
+	if err != nil {
+		return PruneResult{}, err
+	}
+	for _, r := range prunableImages(images, keep.Images, keep.ImageKept) {
+		out.ImagesRemoved = append(out.ImagesRemoved, r.ID)
+		out.ImagesReclaimedBytes += uint64(freedImageBytes(r)) //nolint:gosec // guarded non-negative
+	}
+	volumes, err := c.ListDanglingAnonymousVolumes(ctx)
+	if err != nil {
+		return PruneResult{}, err
+	}
+	for _, v := range volumes {
+		if keep.VolumeKept != nil && keep.VolumeKept(v.Name) {
+			continue
+		}
+		out.VolumesRemoved = append(out.VolumesRemoved, v.Name)
+		out.VolumesReclaimedBytes += uint64(max(v.SizeBytes, 0)) //nolint:gosec // guarded non-negative
+	}
+	records, err := c.BuildCacheRecords(ctx)
+	if err != nil {
+		return PruneResult{}, err
+	}
+	for _, r := range records {
+		// PruneBuildCache only reaches the BuildKit cache of this daemon.
+		if r.Engine == "" && !r.InUse {
+			out.BuildCacheReclaimedBytes += uint64(max(r.SizeBytes, 0)) //nolint:gosec // guarded non-negative
+		}
+	}
+	return out, nil
+}
+
 // PruneImagesResult is one PruneDanglingImages call's outcome.
 type PruneImagesResult struct {
 	Removed        []string
@@ -313,6 +357,10 @@ type PruneVolumesResult struct {
 // PruneAnonymousVolumes removes only unused anonymous volumes (64-character hex
 // name) that carry our label, see ownsVolume.
 func (c *Client) PruneAnonymousVolumes(ctx context.Context) (PruneVolumesResult, error) {
+	return c.pruneAnonymousVolumes(ctx, nil)
+}
+
+func (c *Client) pruneAnonymousVolumes(ctx context.Context, kept func(name string) bool) (PruneVolumesResult, error) {
 	dangling, err := c.ListDanglingAnonymousVolumes(ctx)
 	if err != nil {
 		return PruneVolumesResult{}, err
@@ -320,6 +368,9 @@ func (c *Client) PruneAnonymousVolumes(ctx context.Context) (PruneVolumesResult,
 	var result PruneVolumesResult
 	var firstErr error
 	for _, v := range dangling {
+		if kept != nil && kept(v.Name) {
+			continue
+		}
 		if _, err := c.cli.VolumeRemove(ctx, v.Name, dockerclient.VolumeRemoveOptions{}); err != nil {
 			if firstErr == nil {
 				firstErr = fmt.Errorf("remove volume %s: %w", v.Name, err)
@@ -465,32 +516,41 @@ type PruneResult struct {
 // database's container name); see PruneContainers' own doc comment for
 // exactly why this cannot be computed inside this package.
 func (c *Client) Prune(ctx context.Context, keep []string) PruneResult {
-	return c.PruneKeepingImages(ctx, keep, nil)
+	return c.PruneKeeping(ctx, PruneKeep{Containers: keep})
 }
 
-// PruneKeepingImages is Prune that never removes an image named in protected.
-func (c *Client) PruneKeepingImages(ctx context.Context, keep, protected []string) PruneResult {
+// PruneKeep is what a prune must leave alone. A nil func keeps nothing.
+type PruneKeep struct {
+	Containers []string
+	// Images are ids, tags or digests.
+	Images     []string
+	ImageKept  func(ImageRecord) bool
+	VolumeKept func(name string) bool
+}
+
+// PruneKeeping is Prune that spares everything keep covers.
+func (c *Client) PruneKeeping(ctx context.Context, keep PruneKeep) PruneResult {
 	var result PruneResult
 
 	// containers is used regardless of err: PruneContainers keeps going
 	// past an individual container's own removal failure (its own doc
 	// comment), so a non-nil err there still carries every container
 	// that did succeed before the one that didn't.
-	containers, err := c.PruneContainers(ctx, keep)
+	containers, err := c.PruneContainers(ctx, keep.Containers)
 	if err != nil {
 		result.Errors = append(result.Errors, fmt.Sprintf("containers: %v", err))
 	}
 	result.ContainersRemoved = containers.Removed
 	result.ContainersReclaimedBytes = containers.ReclaimedBytes
 
-	if images, err := c.PruneDanglingImagesKeeping(ctx, protected); err != nil {
+	if images, err := c.pruneDanglingImages(ctx, keep.Images, keep.ImageKept); err != nil {
 		result.Errors = append(result.Errors, fmt.Sprintf("images: %v", err))
 	} else {
 		result.ImagesRemoved = images.Removed
 		result.ImagesReclaimedBytes = images.ReclaimedBytes
 	}
 
-	if volumes, err := c.PruneAnonymousVolumes(ctx); err != nil {
+	if volumes, err := c.pruneAnonymousVolumes(ctx, keep.VolumeKept); err != nil {
 		result.Errors = append(result.Errors, fmt.Sprintf("volumes: %v", err))
 	} else {
 		result.VolumesRemoved = volumes.Removed

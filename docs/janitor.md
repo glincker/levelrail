@@ -13,7 +13,7 @@ Scheduled passes act by default, but only on unused data (see the table). Orphan
 
 | Stage | Removes | Never touches |
 | --- | --- | --- |
-| Stopped containers | Stopped containers no app or database still wants | Any container the reconciler may restart |
+| Stopped containers | Stopped containers no app or database still wants | Any container the reconciler may restart, including the old version a deploy stopped until the new version has taken over |
 | Dangling images | Untagged images Levelrail built only | Tagged images, which include every rollback target |
 | Build cache | Idle cache past the age limit, and all idle cache when the cache is over its budget or disk is short | Cache an in-flight build holds |
 | Orphaned volumes | Named volumes no app uses, after a quarantine | Database volumes (`db-*`), mounted volumes, volumes a live service or upgrade snapshot references |
@@ -46,6 +46,13 @@ levelrail-cli janitor status
 levelrail-cli janitor run --dry-run
 levelrail-cli janitor run --if-needed
 levelrail-cli janitor policy --dry-run=false --delete-orphan-volumes=true
+```
+
+To protect images or volumes from scheduled and manual passes, give patterns. `--keep-image` matches an image's tags, repo digests or ID, and `--keep-volume` matches volume names. Both take shell-style globs where `*` does not cross a `/`, can be repeated, and replace the saved list; pass `""` to clear it.
+
+```
+levelrail-cli janitor policy --keep-image 'ghcr.io/acme/*' --keep-volume 'pg-*'
+levelrail-cli janitor policy --keep-volume ""
 ```
 
 The MCP tool `get_janitor` returns the state and, with `preview`, a dry run.

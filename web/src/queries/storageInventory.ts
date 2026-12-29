@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Matches internal/storageinv's volume and container rows.
 export interface InventoryVolume {
@@ -41,20 +41,10 @@ export function storageInventoryQueryOptions(node: string) {
   return queryOptions({
     queryKey: storageInventoryKeys.list(node),
     queryFn: async ({ signal }) => {
-      const res = await fetch(
+      return apiRequest<StorageInventory>(
         `/api/v1/system/storage/inventory?node=${encodeURIComponent(node)}`,
-        { signal },
+        { signal, fallbackMessage: 'fetch storage inventory failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch storage inventory failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as StorageInventory
     },
   })
 }

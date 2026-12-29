@@ -1,6 +1,13 @@
 package iac
 
-import "gopkg.in/yaml.v3"
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+
+	"gopkg.in/yaml.v3"
+)
 
 func specString(d *Document, key string) string {
 	if n := mapValue(d.SpecNode, key); n != nil {
@@ -48,4 +55,77 @@ func FilterProject(docs []*Document, project string) []*Document {
 		}
 	}
 	return out
+}
+
+// AssignProject gives every App and Database document that names no project the given one,
+// except those skip reports. A nil skip assigns all of them.
+func AssignProject(data []byte, project string, skip func(Kind, string) bool) ([]byte, bool, error) {
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	var out bytes.Buffer
+	enc := yaml.NewEncoder(&out)
+	enc.SetIndent(2)
+	changed := false
+	for {
+		var root yaml.Node
+		if err := dec.Decode(&root); errors.Is(err, io.EOF) {
+			break
+		} else if err != nil {
+			return nil, false, fmt.Errorf("parse documents: %w", err)
+		}
+		if len(root.Content) == 1 && setProject(root.Content[0], project, skip) {
+			changed = true
+		}
+		if err := enc.Encode(&root); err != nil {
+			return nil, false, fmt.Errorf("render documents: %w", err)
+		}
+	}
+	if !changed {
+		return data, false, nil
+	}
+	if err := enc.Close(); err != nil {
+		return nil, false, fmt.Errorf("render documents: %w", err)
+	}
+	return out.Bytes(), true, nil
+}
+
+func setProject(doc *yaml.Node, project string, skip func(Kind, string) bool) bool {
+	kind := mapValue(doc, "kind")
+	if kind == nil || (Kind(kind.Value) != KindApp && Kind(kind.Value) != KindDatabase) {
+		return false
+	}
+	spec := mapValue(doc, "spec")
+	if spec == nil || spec.Kind != yaml.MappingNode || specString(&Document{SpecNode: spec}, "project") != "" {
+		return false
+	}
+	if skip != nil && skip(Kind(kind.Value), documentName(doc)) {
+		return false
+	}
+	value := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: project}
+	if have := mapValue(spec, "project"); have != nil {
+		*have = *value
+		return true
+	}
+	spec.Content = append([]*yaml.Node{{Kind: yaml.ScalarNode, Tag: "!!str", Value: "project"}, value}, spec.Content...)
+	return true
+}
+
+func documentName(doc *yaml.Node) string {
+	meta := mapValue(doc, "metadata")
+	if meta == nil || meta.Kind != yaml.MappingNode {
+		return ""
+	}
+	name := mapValue(meta, "name")
+	if name == nil {
+		return ""
+	}
+	return name.Value
+}
+
+// ProjectDocument renders a Project document with no settings of its own.
+func ProjectDocument(name string) ([]byte, error) {
+	out, err := yaml.Marshal(outDoc{Version: SchemaVersion, Kind: KindProject, Metadata: outMeta{Name: name}})
+	if err != nil {
+		return nil, fmt.Errorf("render project document: %w", err)
+	}
+	return out, nil
 }

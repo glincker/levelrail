@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type LoginGateAllow = 'app_viewers' | 'admins'
 
@@ -40,7 +41,7 @@ export function useAppLoginGate(appName: string, enabled = true) {
   return useQuery({
     enabled,
     queryKey: key(appName),
-    queryFn: () => request(appName),
+    queryFn: ({ signal }) => request(appName, { signal: readSignal(signal) }),
     staleTime: 30_000,
   })
 }

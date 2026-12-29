@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { DatabasePoolerResource } from '../types/databasePooler'
+import { methodSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_3000_MS = 3000
@@ -22,6 +23,7 @@ async function poolerRequest(
   name: string,
   method: 'GET' | 'POST' | 'DELETE',
   body?: { pool_size: number; max_client_conn: number },
+  signal?: AbortSignal,
 ): Promise<DatabasePoolerResource> {
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(name)}/pooler`,
@@ -30,8 +32,9 @@ async function poolerRequest(
           method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
+          signal: methodSignal(method, signal),
         }
-      : { method },
+      : { method, signal: methodSignal(method, signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -46,7 +49,7 @@ async function poolerRequest(
 export const databasePoolerQuery = (name: string) =>
   queryOptions({
     queryKey: databasePoolerKey(name),
-    queryFn: () => poolerRequest(name, 'GET'),
+    queryFn: ({ signal }) => poolerRequest(name, 'GET', undefined, signal),
     refetchInterval: (query) =>
       query.state.data?.enabled && query.state.data.status !== 'running'
         ? POLL_3000_MS

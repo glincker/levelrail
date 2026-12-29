@@ -33,11 +33,7 @@ func runDatabasesBranchDiff(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", cmd, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, diff, func() { printSchemaDiff(stdout, diff, sqlOnly) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, diff, func() { printSchemaDiff(stdout, diff, sqlOnly) })
 }
 
 func printSchemaDiff(w io.Writer, d apiclient.DatabaseBranchSchemaDiff, sqlOnly bool) {

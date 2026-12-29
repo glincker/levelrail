@@ -93,6 +93,9 @@ func TestAuthzMatrix_JobOutputNeedsReadSensitive(t *testing.T) {
 		if strings.Contains(body, "printed-value") || !strings.Contains(body, "_withheld\":true") {
 			t.Errorf("read tier GET %s must withhold output and say so: %s", p, body)
 		}
+		if p != paths[0] && p != paths[3] && (strings.Contains(body, `"command":["env"]`) || !strings.Contains(body, `"command_withheld":true`)) {
+			t.Errorf("read tier GET %s must withhold the command and say so: %s", p, body)
+		}
 	}
 	var oneShot oneShotResponse
 	if err := json.Unmarshal([]byte(get(reader, paths[0])), &oneShot); err != nil {
@@ -107,6 +110,28 @@ func TestAuthzMatrix_JobOutputNeedsReadSensitive(t *testing.T) {
 		body := get(sensitive, p)
 		if !strings.Contains(body, "printed-value") || strings.Contains(body, "_withheld") {
 			t.Errorf("read_sensitive GET %s must carry the output: %s", p, body)
+		}
+	}
+}
+
+func TestJobRoutes_ReadTierNeverSeesHTTPBodyOrComposeCommand(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose", composeScheduleStack, http.StatusOK)
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/services/web/schedules",
+		`{"name":"report","command":["report","--key=cmd-value"],"schedule":"@hourly"}`, http.StatusCreated)
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack-web/jobs",
+		`{"name":"ping","mode":"http","http":{"path":"/hook","body":"body-value"},"schedule":"@hourly"}`, http.StatusCreated)
+
+	reader := seedMatrixToken(t, db, "reader", []string{AbilityRead})
+	for _, path := range []string{"/api/v1/apps/stack-web/jobs", "/api/v1/apps/stack-web/jobs/ping", "/api/v1/apps/stack/compose/schedules"} {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		bearer(reader)(req)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		body := rec.Body.String()
+		if rec.Code != http.StatusOK || strings.Contains(body, "cmd-value") || strings.Contains(body, "body-value") || !strings.Contains(body, "_withheld\":true") {
+			t.Errorf("read tier GET %s -> %d %s", path, rec.Code, body)
 		}
 	}
 }

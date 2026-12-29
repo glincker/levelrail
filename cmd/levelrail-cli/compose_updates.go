@@ -28,8 +28,7 @@ func runComposeUpdates(prog string, args []string, stdout, stderr io.Writer, loo
 	ctx, app := context.Background(), cmd.args[0]
 	if auto != "" {
 		if apply != "" || (auto != "on" && auto != "off") {
-			_, _ = fmt.Fprintf(stderr, "%s: --auto takes on or off and cannot be combined with --apply\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "--auto takes on or off and cannot be combined with --apply")
 		}
 		p, err := cmd.client.SetComposeUpdatePolicy(ctx, app, apiclient.ComposeUpdatePolicy{Auto: auto == "on", WindowCron: window, WindowMinutes: minutes})
 		if err != nil {

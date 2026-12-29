@@ -41,4 +41,17 @@ func TestSmokeAttention_ManualPassClears(t *testing.T) {
 	if got := rt.smokeAttentionItems(r, []string{AbilityRead}); len(got) != 0 {
 		t.Fatalf("after a passing manual run = %+v", got)
 	}
+	run.Trigger, run.Status = store.SmokeTriggerManual, store.SmokeFailed
+	if _, err := db.RecordSmokeRun(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+		ID: "dep_2", ServiceName: "web", Image: "nginx:2", Source: store.DeployAttemptSourceImage,
+		Status: store.DeployAttemptStatusSucceeded, StartedAt: time.Now().Add(time.Second),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := rt.smokeAttentionItems(r, []string{AbilityRead}); len(got) != 0 {
+		t.Fatalf("after a newer release = %+v", got)
+	}
 }

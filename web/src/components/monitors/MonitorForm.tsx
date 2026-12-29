@@ -106,6 +106,11 @@ function changedFields(
   // Zero means the server default, which is how a cleared field is sent.
   if ((input.grace_seconds ?? 0) !== (monitor.grace_seconds ?? 0))
     out.grace_seconds = input.grace_seconds ?? 0
+  if (
+    monitor.kind === 'heartbeat' &&
+    (input.sdk_check_ins ?? false) !== (monitor.sdk_check_ins ?? false)
+  )
+    out.sdk_check_ins = input.sdk_check_ins ?? false
   if ((input.warn_days ?? 0) !== (monitor.warn_days ?? 0))
     out.warn_days = input.warn_days ?? 0
   if ((input.crit_days ?? 0) !== (monitor.crit_days ?? 0))
@@ -151,6 +156,9 @@ export function MonitorForm({
   const [critDays, setCritDays] = useState(numberText(monitor?.crit_days))
   const [created, setCreated] = useState<Monitor | null>(null)
   const [statusLink, setStatusLink] = useState(monitor?.status_link ?? false)
+  const [sdkCheckIns, setSdkCheckIns] = useState(
+    monitor?.sdk_check_ins ?? false,
+  )
   const [locations, setLocations] = useState<string[]>(
     monitor?.locations?.length ? monitor.locations : [CONTROL_PLANE],
   )
@@ -182,6 +190,7 @@ export function MonitorForm({
       ...(kind === 'heartbeat' && grace
         ? { grace_seconds: Number(grace) }
         : {}),
+      ...(kind === 'heartbeat' && sdkCheckIns ? { sdk_check_ins: true } : {}),
       ...(kind === 'tls' && warnDays ? { warn_days: Number(warnDays) } : {}),
       ...(kind === 'tls' && critDays ? { crit_days: Number(critDays) } : {}),
     }
@@ -419,6 +428,29 @@ export function MonitorForm({
           {t('form.statusLink')}
         </Label>
       </div>
+      {kind === 'heartbeat' ? (
+        <div className="basis-full space-y-1">
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="monitor-sdk-check-ins"
+              checked={sdkCheckIns}
+              aria-describedby="monitor-sdk-check-ins-hint"
+              onCheckedChange={(v) => {
+                setSdkCheckIns(v)
+              }}
+            />
+            <Label htmlFor="monitor-sdk-check-ins">
+              {t('form.sdkCheckIns')}
+            </Label>
+          </div>
+          <p
+            id="monitor-sdk-check-ins-hint"
+            className="text-xs text-muted-foreground"
+          >
+            {t('form.sdkCheckInsHint')}
+          </p>
+        </div>
+      ) : null}
       {remoteKind ? (
         <LocationPicker value={locations} onChange={setLocations} />
       ) : null}

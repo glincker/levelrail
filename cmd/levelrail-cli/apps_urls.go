@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -33,6 +34,9 @@ func runAppsURLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		_, _ = fmt.Fprintf(stdout, "%s: %s, container port %d, host port %d, bind %s\n", res.App, state, res.ContainerPort, res.HostPort, res.BindAddress)
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tADDRESS\tSTATE\tVIA")
+		ownDomain := slices.ContainsFunc(res.Addresses, func(a apiclient.AppURLAddress) bool {
+			return a.Via == "custom_domain" || a.Via == "apps_domain"
+		})
 		for _, a := range res.Addresses {
 			addr := a.URL
 			if addr == "" && a.Host != "" {
@@ -44,6 +48,9 @@ func runAppsURLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			via := a.Via
 			if via == "" {
 				via = "-"
+			}
+			if ownDomain && a.Via == "auto_dns" {
+				via += " (backup)"
 			}
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", a.Kind, addr, a.ReachableHint, via)
 		}

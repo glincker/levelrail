@@ -70,5 +70,9 @@
     "clear": "Limpar seleção",
     "done": "Concluído",
     "recorded": "Registrada, aguardando mais aprovações"
+  },
+  "stale": {
+    "approve": "Não aprovado: o app mudou desde o pedido ({{moved}}). Peça ao agente para enviar o pedido novamente.",
+    "noState": "Sem verificação de estado: mudanças feitas após este pedido não são detectadas."
   }
 }

@@ -165,6 +165,24 @@
     "port": {
       "why": "L'application écoute sur un autre port que celui enregistré.",
       "action": "Passer au port {{port}} et redéployer"
+    },
+    "disk": {
+      "why": "Le serveur n'a plus d'espace disque. Le nettoyage supprime les données Docker inutilisées, puis le déploiement est relancé.",
+      "action": "Libérer le disque et réessayer",
+      "nodeAction": "Libérer de l'espace sur ce serveur",
+      "confirmTitle": "Libérer de l'espace et réessayer ?",
+      "confirmBody": "Supprime les conteneurs arrêtés, les images orphelines, les volumes anonymes inutilisés et le cache de build. Les conteneurs en cours, les images taguées et les volumes nommés sont conservés. Action irréversible.",
+      "cancel": "Annuler",
+      "working": "Nettoyage..."
+    },
+    "swap": {
+      "why": "Le build a manqué de mémoire et ce serveur n'a pas de swap. Ajouter un fichier swap puis reconstruire peut résoudre le problème.",
+      "action": "Ajouter du swap et réessayer",
+      "working": "Ajout du swap..."
+    },
+    "ratelimit": {
+      "why": "Le registre limite les téléchargements d'images. Connectez-vous avec un jeton Docker Hub pour relever la limite.",
+      "action": "Connecter Docker Hub et réessayer"
     }
   },
   "maintenanceDialog": {

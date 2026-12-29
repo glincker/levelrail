@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/footprint"
+	"github.com/glincker/levelrail/internal/janitor"
 	"github.com/glincker/levelrail/internal/nodecapacity"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -72,6 +73,17 @@ func (rt *Router) SetNodeBudgetOverride(ctx context.Context, nodeID string, gb i
 	return nil
 }
 
+// nodeImageInstance is what a node cleanup sends to own images. A node cannot match keep_images
+// patterns and removes no image without an instance, so a keep list (or an unreadable one) sends none.
+func (rt *Router) nodeImageInstance(ctx context.Context) string {
+	if rt.janitorStore != nil {
+		if p, err := janitor.LoadPolicy(ctx, rt.janitorStore); err != nil || len(p.KeepImages) > 0 {
+			return ""
+		}
+	}
+	return rt.summaryInstanceID(ctx)
+}
+
 // previewNodeBudget asks the agent for a dry-run preview only and plans against the budget.
 // It never sends a removing request.
 func previewNodeBudget(ctx context.Context, c nodeCleaner, instanceID string, keep, keepImages []string, budgetBytes int64) (nodecapacity.Preview, nodecapacity.BudgetPlan, error) {
@@ -100,7 +112,7 @@ func (rt *Router) remoteJanitorPass(ctx context.Context, id string, autoClean bo
 		return
 	}
 	started := time.Now()
-	prev, plan, err := previewNodeBudget(ctx, c, rt.summaryInstanceID(ctx), keep, images, rt.nodeBudgetBytes(ctx, id))
+	prev, plan, err := previewNodeBudget(ctx, c, rt.nodeImageInstance(ctx), keep, images, rt.nodeBudgetBytes(ctx, id))
 	if err != nil {
 		rt.logger.Warn("api: node janitor: preview failed", slog.String("error", err.Error()), slog.String("node_id", id))
 		return

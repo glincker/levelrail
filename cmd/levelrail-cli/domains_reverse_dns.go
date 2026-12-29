@@ -14,10 +14,7 @@ func runDomainsReverseDNS(prog string, args []string, stdout, stderr io.Writer, 
 	label := "domains reverse-dns"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	set := fs.String("set", "", "public address whose reverse record to set to the host name")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains reverse-dns <mail-host> [flags]\n\nCompares the reverse DNS of each server address with the host name.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains reverse-dns <mail-host> [flags]\n\nCompares the reverse DNS of each server address with the host name.\n\nFlags:\n", prog))
 	name := ""
 	if len(args) > 0 && args[0] != "" && args[0][0] != '-' {
 		name, args = args[0], args[1:]
@@ -42,7 +39,7 @@ func runDomainsReverseDNS(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, a := range res.Addresses {
 			_, _ = fmt.Fprintf(stdout, "%s reverse %q matches=%t resolves_back=%t %s\n", a.IP, a.Current, a.Matches, a.ForwardOK, a.Provider)
 		}

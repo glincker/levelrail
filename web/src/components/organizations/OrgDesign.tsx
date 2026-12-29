@@ -8,7 +8,7 @@ import {
   type OrgBannerId,
 } from '@/lib/orgPresets'
 
-// Decorative strip; the art comes from data-org-banner in index.css.
+// Decorative strip; the art comes from data-org-banner in styles/orgBanner.css.
 export function OrgBanner({
   banner,
   accent,

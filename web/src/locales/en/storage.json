@@ -28,7 +28,11 @@
     "safe": "{{size}} can be removed safely.",
     "nothingSafe": "Nothing needs removing.",
     "forecast_one": "Full in about {{count}} day at the current rate.",
-    "forecast_other": "Full in about {{count}} days at the current rate."
+    "forecast_other": "Full in about {{count}} days at the current rate.",
+    "forecastRange_one": "Full in {{soonest}} to {{count}} day at the current rate.",
+    "forecastRange_other": "Full in {{soonest}} to {{count}} days at the current rate.",
+    "forecastAtLeast_one": "Full in {{count}} day or later at the current rate.",
+    "forecastAtLeast_other": "Full in {{count}} days or later at the current rate."
   },
   "disk": {
     "label": "Disk usage",
@@ -106,5 +110,20 @@
     "confirmTitle": "Remove {{count}} unused images?",
     "consequence": "The listed images are deleted from this server and must be pulled or built again.",
     "removed": "Images removed: {{count}}. Freed {{size}}."
+  },
+  "archiveObjects": {
+    "title": "Archived objects",
+    "empty": "Nothing archived yet. Objects appear here after the first run.",
+    "download": "Download",
+    "loadMore": "Load more",
+    "from": "From (local time)",
+    "to": "To (local time)",
+    "grep": "Containing (optional)",
+    "range": "Download range",
+    "running": "Downloading",
+    "badRange": "The start must be before the end.",
+    "noLines": "No archived lines in this range.",
+    "saved": "Lines saved: {{count}}",
+    "tooLarge": "This range is larger than {{size}}. Choose a shorter one."
   }
 }

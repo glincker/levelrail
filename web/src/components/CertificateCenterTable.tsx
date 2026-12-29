@@ -198,7 +198,14 @@ function isRenewable({ appName, cert, tlsOwner }: CertificateCenterRow) {
 }
 
 // One domain at a time, and the first rate limit ends the run: more requests would only extend it.
-function RetryStalledButton({ rows }: { rows: CertificateCenterRow[] }) {
+export function RetryStalledButton({
+  rows: all,
+}: {
+  rows: CertificateCenterRow[]
+}) {
+  const rows = all.filter(
+    (r) => r.cert?.renewal === 'stalled' && isRenewable(r),
+  )
   const { t } = useTranslation('https')
   const queryClient = useQueryClient()
   const [done, setDone] = useState<number | null>(null)
@@ -234,6 +241,8 @@ function RetryStalledButton({ rows }: { rows: CertificateCenterRow[] }) {
       type: limited || failed.length ? 'error' : 'success',
     })
   }
+
+  if (rows.length < 2) return null
 
   return (
     <Button
@@ -275,17 +284,11 @@ export function CertificateCenterTable({
     )
   }
 
-  const stalled = rows.filter(
-    (r) => r.cert?.renewal === 'stalled' && isRenewable(r),
-  )
-
   return (
     <>
-      {stalled.length > 1 ? (
-        <div className="mb-2 flex justify-end">
-          <RetryStalledButton rows={stalled} />
-        </div>
-      ) : null}
+      <div className="mb-2 flex justify-end empty:hidden">
+        <RetryStalledButton rows={rows} />
+      </div>
       <ListKeyboardHint open={hintOpen} onClose={closeHint} />
       <div
         ref={setListContainer}

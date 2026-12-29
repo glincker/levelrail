@@ -13,10 +13,7 @@ import (
 // The table sorts by CPU descending; --json keeps the server's name order.
 func runAppsResourceUsage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps resource-usage", "print resource usage as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps resource-usage [flags]\n\nLists every app's latest known CPU, memory, and network usage, ranked by\nCPU descending, the same ranking the dashboard shows.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps resource-usage [flags]\n\nLists every app's latest known CPU, memory, and network usage, ranked by\nCPU descending, the same ranking the dashboard shows.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -30,11 +27,7 @@ func runAppsResourceUsage(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list app resource usage: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, usage, func() { printAppResourceUsageTable(stdout, usage) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, usage, func() { printAppResourceUsageTable(stdout, usage) })
 }
 
 func printAppResourceUsageTable(out io.Writer, usage []appResourceUsageResource) {

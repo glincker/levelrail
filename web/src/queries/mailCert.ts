@@ -2,7 +2,7 @@
 // (internal/api/mail_cert_obtain.go): the certificate the mail ports serve and its renewal.
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { mailSend } from './mailMailboxes'
 
 export type MailCertPhase =
@@ -90,15 +90,11 @@ export const mailCertKey = ['mail', 'cert'] as const
 
 const pollRunMs = 3000
 
-export async function fetchMailCert(): Promise<MailCert> {
-  const res = await fetch('/api/v1/mail/cert')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `mail certificate failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as MailCert
+export async function fetchMailCert(signal?: AbortSignal): Promise<MailCert> {
+  return apiRequest<MailCert>('/api/v1/mail/cert', {
+    fallbackMessage: 'mail certificate failed',
+    signal,
+  })
 }
 
 export const planMailCert = (req: MailCertRequest) =>
@@ -120,7 +116,7 @@ export const mailCertScope = (app: string) =>
 export function useMailCert(enabled = true) {
   return useQuery({
     queryKey: mailCertKey,
-    queryFn: fetchMailCert,
+    queryFn: ({ signal }) => fetchMailCert(signal),
     enabled,
     refetchInterval: (q) => {
       const run = q.state.data?.renewal

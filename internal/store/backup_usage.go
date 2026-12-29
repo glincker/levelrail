@@ -17,7 +17,7 @@ type BackupUsage struct {
 
 // SumBackupUsage totals succeeded backup bytes per database or app volume.
 func (db *DB) SumBackupUsage(ctx context.Context) ([]BackupUsage, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT resource_kind, database_name, service_name, volume_name, COUNT(*), COALESCE(SUM(size_bytes), 0)
 		FROM backup_history
 		WHERE status = ?

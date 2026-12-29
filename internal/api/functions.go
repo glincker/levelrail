@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/functions"
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -55,21 +56,30 @@ func (rt *Router) handleListFunctions(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: list functions: load sleep settings failed", err)
 		return
 	}
+	apps, err := rt.apps.ListDesiredServices(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: list functions: load apps failed", err)
+		return
+	}
+	byName := make(map[string]store.DesiredService, len(apps))
+	for _, a := range apps {
+		byName[a.Name] = a
+	}
 	out := functionsResponse{WindowSeconds: window.Seconds(), Functions: []functionResource{}}
 	now := time.Now()
 	for _, s := range sleeps {
 		if !s.HoldRequests || s.IdleMinutes <= 0 || (filtered && !canRead(s.ServiceName)) {
 			continue
 		}
-		svc, err := rt.apps.GetDesiredService(r.Context(), s.ServiceName)
-		if err != nil {
+		svc, found := byName[s.ServiceName]
+		if !found {
 			continue
 		}
 		fn := functionResource{Name: svc.Name, Image: svc.Image, Port: svc.Port, IdleMinutes: s.IdleMinutes, Sleeping: s.Sleeping}
 		if len(svc.Domains) > 0 {
 			fn.URL = rt.publicHTTPSURL(r.Context(), svc.Domains[0])
 		} else {
-			fn.URL = rt.fallbackURLFor(r.Context(), *svc)
+			fn.URL = rt.fallbackURLFor(r.Context(), svc)
 		}
 		if rt.telemetry != nil {
 			if sum, err := telemetry.SummarizeRequests(r.Context(), rt.telemetry, svc.Name, window, now); err == nil && sum.HasTraffic {

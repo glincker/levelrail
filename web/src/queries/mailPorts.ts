@@ -3,7 +3,7 @@
 // four mail ports, and the one-step open.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { EnvApiError } from './envProtection'
 
 export const MAIL_PORTS_STEP_UP_APP = 'mail-ports'
@@ -46,15 +46,11 @@ export function mailPortsStepUpScope(app: string) {
   return { action: 'manage', app: `${MAIL_PORTS_STEP_UP_APP}:${app}` } as const
 }
 
-export async function fetchMailPorts(): Promise<MailPorts> {
-  const res = await fetch('/api/v1/mail/ports')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `mail ports failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as MailPorts
+export async function fetchMailPorts(signal?: AbortSignal): Promise<MailPorts> {
+  return apiRequest<MailPorts>('/api/v1/mail/ports', {
+    fallbackMessage: 'mail ports failed',
+    signal,
+  })
 }
 
 // Throws EnvApiError so useStepUpGate can catch step_up_required.
@@ -78,7 +74,10 @@ export async function openMailPorts(app: string): Promise<MailPortsOpenResult> {
 }
 
 export function useMailPorts() {
-  return useQuery({ queryKey: mailPortsKey, queryFn: fetchMailPorts })
+  return useQuery({
+    queryKey: mailPortsKey,
+    queryFn: ({ signal }) => fetchMailPorts(signal),
+  })
 }
 
 export function useOpenMailPorts() {

@@ -104,7 +104,12 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	verified, usedOld, graceUntil := rt.verifyWebhookWithGrace(r.Context(), name, secret, body, r.Header)
+	authHeader := r.Header
+	if !rt.sharedTokenAccepted(r.Context(), *gs) {
+		authHeader = r.Header.Clone()
+		authHeader.Del(webhook.HeaderGitLabToken)
+	}
+	verified, usedOld, graceUntil := rt.verifyWebhookWithGrace(r.Context(), name, secret, body, authHeader)
 	if !verified {
 		rt.logger.Warn("api: git push webhook: signature verification failed", slog.String("name", name), slog.String("remote_addr", r.RemoteAddr))
 		rt.saveWebhookDelivery(r.Context(), name, provider, eventType, headerFields, false, http.StatusUnauthorized, body, "invalid signature", "")
@@ -132,8 +137,9 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	bodyKey := webhookBodyKey(provider+"|"+eventType, name, body)
-	if rt.webhookReplayEnabled(r.Context()) && !rt.webhookBodies.claim(bodyKey, time.Now(), rt.webhookReplayWindow(r.Context())) {
+	// Only signed input goes into the key: provider and event headers are the sender's choice.
+	bodyKey := webhookBodyKey("git", name, body)
+	if rt.webhookBodyReplayed(r.Context(), name, bodyKey, body) {
 		rt.webhookBodies.release(idKey)
 		rt.logger.Warn("api: git push webhook: replayed body ignored", slog.String("name", name), slog.String("provider", provider))
 		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, http.StatusOK, body, "", withOldSecretNote(webhookNoteReplayedBody, usedOld), deliveryID, "")
@@ -993,9 +999,10 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 
 	var siblingReason string
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		PublicURL: rt.publicURLFunc(ctx),
-		AppName:   appName,
-		Services:  gs.Services,
+		PublicURL:      rt.publicURLFunc(ctx),
+		RuntimeDomains: rt.specRuntimeDomains(ctx, appName),
+		AppName:        appName,
+		Services:       gs.Services,
 		CheckServices: func(ctx context.Context, names []string) error {
 			siblingReason = rt.siblingNamesRefusal(ctx, owner, ownerEnv, names)
 			if siblingReason != "" {

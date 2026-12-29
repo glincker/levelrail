@@ -3,6 +3,10 @@
   "description": "Libère de l'espace disque sur ce node selon un calendrier : containers et images inutilisés, cache de build au-delà du budget, volumes orphelins (placés d'abord en quarantaine) et anciennes tentatives de deploy échouées. Les cibles de rollback et les volumes utilisés par des apps en cours ne sont jamais supprimés.",
   "loadError": "Impossible de charger l'état du nettoyage.",
   "notConfigured": "Le nettoyage n'est pas disponible sur ce plan de contrôle.",
+  "autoReclaimInactive": {
+    "title": "La récupération automatique ne fera rien",
+    "body": "La récupération automatique est activée, mais la politique de nettoyage est désactivée : rien n'est récupéré. Activez la politique de nettoyage."
+  },
   "mode": {
     "off": "Désactivé",
     "preview": "Aperçu uniquement",
@@ -16,12 +20,19 @@
     "reclaimed": "Récupéré jusqu'ici : {{size}}",
     "lastPass": "Dernier passage {{when}} ({{trigger}}, {{size}})",
     "noPass": "Aucun nettoyage n'a encore été exécuté.",
+    "forecastRange_one": "Au rythme de croissance actuel, le disque sera plein dans {{soonest}} à {{count}} jour.",
+    "forecastRange_other": "Au rythme de croissance actuel, le disque sera plein dans {{soonest}} à {{count}} jours.",
+    "forecastAtLeast_one": "Au rythme de croissance actuel, le disque sera plein dans {{count}} jour ou plus.",
+    "forecastAtLeast_other": "Au rythme de croissance actuel, le disque sera plein dans {{count}} jours ou plus.",
     "forecast_one": "Au rythme de croissance actuel, le disque sera plein dans environ {{count}} jour.",
     "forecast_other": "Au rythme de croissance actuel, le disque sera plein dans environ {{count}} jours.",
     "trigger": {
       "scheduled": "planifié",
       "manual": "manuel",
-      "disk_fix": "correction du disque"
+      "disk_fix": "correction du disque",
+      "auto_reclaim": "récupération automatique",
+      "autopilot": "pilote automatique",
+      "node_guardrail": "garde-fou du nœud"
     }
   },
   "pressure": {
@@ -107,6 +118,10 @@
     "deleteVolumesHelp": "Désactivé, les volumes orphelins restent listés indéfiniment. Les volumes de bases de données ne sont jamais supprimés.",
     "attemptDays": "Rétention des tentatives de deploy (jours)",
     "attemptKeep": "Tentatives les plus récentes conservées par app",
+    "keepImages": "Images à conserver",
+    "keepImagesHelp": "Un motif par ligne, par exemple ghcr.io/acme/*. Le nettoyage ne supprime jamais une image correspondante.",
+    "keepVolumes": "Volumes à conserver",
+    "keepVolumesHelp": "Un motif par ligne, par exemple media-*. Le nettoyage ne supprime jamais un volume correspondant.",
     "stages": "Étapes",
     "save": "Enregistrer la politique",
     "rootOnly": "Seul un compte root peut modifier la politique.",

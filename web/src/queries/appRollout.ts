@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 // GET /api/v1/apps/{name}/rollout.
 export interface RolloutPolicy {
@@ -58,8 +59,12 @@ export const appRolloutKeys = {
 /** A 404 means an older server without the route: show nothing. */
 export async function fetchAppRollout(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AppRollout | null> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/rollout`)
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(appName)}/rollout`,
+    { signal: readSignal(signal) },
+  )
   if (res.status === 404) return null
   if (!res.ok) {
     throw new ApiError(
@@ -75,7 +80,7 @@ const POLL_MS = Number(import.meta.env.VITE_ROLLOUT_POLL_MS) || 3000
 export function appRolloutQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appRolloutKeys.rollout(appName),
-    queryFn: () => fetchAppRollout(appName),
+    queryFn: ({ signal }) => fetchAppRollout(appName, signal),
     refetchInterval: (query) =>
       query.state.data?.progress?.active ? POLL_MS : false,
   })
@@ -90,24 +95,14 @@ export function useSaveRolloutPolicy(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<RolloutPolicy, ApiError, RolloutPolicy>({
     mutationFn: async (policy) => {
-      const res = await fetch(
+      return apiRequest<RolloutPolicy>(
         `/api/v1/apps/${encodeURIComponent(appName)}/rollout`,
         {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(policy),
+          body: policy,
+          fallbackMessage: 'save rollout policy failed',
         },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `save rollout policy failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as RolloutPolicy
     },
     onSuccess: () =>
       queryClient.invalidateQueries({
@@ -146,17 +141,10 @@ export function useHoldRollout(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<RolloutProgress, ApiError, 'pause' | 'resume' | 'abort'>({
     mutationFn: async (verb) => {
-      const res = await fetch(
+      return apiRequest<RolloutProgress>(
         `/api/v1/apps/${encodeURIComponent(appName)}/rollout/${verb}`,
-        { method: 'POST' },
+        { method: 'POST', fallbackMessage: `${verb} rollout failed` },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `${verb} rollout failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as RolloutProgress
     },
     onSuccess: () =>
       queryClient.invalidateQueries({

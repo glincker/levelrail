@@ -1,6 +1,6 @@
 // Server facts: GET /api/v1/nodes/inventory (internal/api/node_inventory.go).
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type OSSupport = 'supported' | 'ending' | 'ended' | 'unknown'
 
@@ -37,14 +37,10 @@ export function useNodeInventory(enabled: boolean) {
     queryKey: ['node-inventory'],
     enabled,
     queryFn: async ({ signal }) => {
-      const res = await fetch('/api/v1/nodes/inventory', { signal })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch inventory failed: ${res.status}`),
-        )
-      }
-      const body = (await res.json()) as { items: NodeInventoryItem[] | null }
+      const body = await apiRequest<{ items: NodeInventoryItem[] | null }>(
+        '/api/v1/nodes/inventory',
+        { signal, fallbackMessage: 'fetch inventory failed' },
+      )
       return body.items ?? []
     },
   })

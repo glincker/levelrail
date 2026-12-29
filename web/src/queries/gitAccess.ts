@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Repo and provider access checks (internal/api/git_access_validate.go).
 
@@ -37,14 +37,10 @@ export function useValidateGitAccess(path: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (): Promise<GitAccessResult> => {
-      const res = await fetch(path, { method: 'POST' })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `validate access failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as GitAccessResult
+      return apiRequest<GitAccessResult>(path, {
+        method: 'POST',
+        fallbackMessage: 'validate access failed',
+      })
     },
   })
 }

@@ -12,12 +12,19 @@ const (
 	DefaultMinDays    = 7
 	secondsPerDay     = 24 * 60 * 60
 	maxForecastDays   = 36500.0
+	// Two standard errors either side of the slope, about a 95% band.
+	rangeStdErrors = 2.0
 )
 
-// Result is a days-until-full estimate and how many days of data it rests on.
+// Result is a days-until-full estimate with its range and the days of data behind it.
 type Result struct {
 	DaysUntilFull float64
-	BasisDays     int
+	SoonestDays   float64
+	// LatestDays is nil when the spread allows for no growth at all.
+	LatestDays *float64
+	BasisDays  int
+	// rate and spread are bytes per day, uncapped, for scoring past forecasts.
+	rate, spread float64
 }
 
 // Forecast fits used bytes over the last DefaultWindowDays with least squares.
@@ -84,7 +91,28 @@ func ForecastWith(samples []Sample, windowDays, minDays int) *Result {
 	if slope <= 0 {
 		return nil
 	}
-	return &Result{DaysUntilFull: math.Min(float64(free)/slope, maxForecastDays), BasisDays: len(days)}
+	daysAt := func(rate float64) float64 { return math.Min(float64(free)/rate, maxForecastDays) }
+	spread := rangeStdErrors * slopeStdErr(win, origin, slope, (sy-slope*sx)/n, den/n)
+	res := &Result{DaysUntilFull: daysAt(slope), SoonestDays: daysAt(slope + spread), BasisDays: len(days), rate: slope, spread: spread}
+	if slope > spread {
+		latestDays := daysAt(slope - spread)
+		res.LatestDays = &latestDays
+	}
+	return res
+}
+
+// slopeStdErr is the standard error of the fitted slope; sxx is the centred sum of squares of x.
+func slopeStdErr(win []Sample, origin time.Time, slope, intercept, sxx float64) float64 {
+	if len(win) < 3 {
+		return 0
+	}
+	var sse float64
+	for _, s := range win {
+		x := s.At.Sub(origin).Seconds() / secondsPerDay
+		r := float64(s.TotalBytes-s.FreeBytes) - intercept - slope*x
+		sse += r * r
+	}
+	return math.Sqrt(sse / float64(len(win)-2) / sxx)
 }
 
 // BasisDays counts the distinct UTC days that have a sample.

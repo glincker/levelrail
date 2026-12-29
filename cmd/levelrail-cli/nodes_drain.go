@@ -41,7 +41,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintln(stderr, "--zone takes no node id")
 			return exitUsage
 		}
-		return runRollingZoneDrain(ctx, client, zone, minAvailable, dryRun, timeout, interval, jsonOut, stdout, stderr)
+		return runRollingZoneDrain(ctx, client, zone, minAvailable, dryRun, timeout, interval, jsonOut, stdout, stderr, prog+" nodes drains")
 	}
 	id, ok := requireOneArg(fs, stderr, prog, "nodes drain", "node id")
 	if !ok {
@@ -53,11 +53,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview drain of node %q: %w", id, err))
 		}
-		if err := renderResult(stdout, of.Format, of.Query, p, func() { printDrainPreview(stdout, prog, p) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, p, func() { printDrainPreview(stdout, prog, p) })
 	}
 
 	d, err := client.StartNodeDrain(ctx, id, target)
@@ -69,7 +65,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return client.GetNodeDrain(ctx, d.ID)
 		}, apiclient.NodeDrainResource.Done)
 		if err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for drain %s: %w", d.ID, err))
+			return reportError(stdout, stderr, jsonOut, withResume(fmt.Errorf("wait for drain %s: %w", d.ID, err), prog+" nodes drains"))
 		}
 	}
 	if err := renderResult(stdout, of.Format, of.Query, d, func() {
@@ -89,7 +85,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 // runRollingZoneDrain drains a zone one node at a time, waiting for each
 // drain to finish and stopping at the first failure so the rest stay serving.
-func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone string, minAvailable int, dryRun bool, timeout, interval time.Duration, jsonOut bool, stdout, stderr io.Writer) int {
+func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone string, minAvailable int, dryRun bool, timeout, interval time.Duration, jsonOut bool, stdout, stderr io.Writer, resume string) int {
 	z, err := client.GetZones(ctx)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list zones: %w", err))
@@ -123,7 +119,7 @@ func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone str
 			return client.GetNodeDrain(ctx, d.ID)
 		}, apiclient.NodeDrainResource.Done)
 		if err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for drain %s: %w", d.ID, err))
+			return reportError(stdout, stderr, jsonOut, withResume(fmt.Errorf("wait for drain %s: %w", d.ID, err), resume))
 		}
 		printDrainHuman(stdout, d, true)
 		if d.Status != "succeeded" {
@@ -206,25 +202,6 @@ func nodeLabel(id string) string {
 	return id
 }
 
-// pollUntil re-reads a resource until done reports true or timeout passes.
-func pollUntil[T any](ctx context.Context, timeout, interval time.Duration, cur T, get func(context.Context) (T, error), done func(T) bool) (T, error) {
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	for !done(cur) {
-		select {
-		case <-ctx.Done():
-			return cur, fmt.Errorf("still running after %s", timeout)
-		case <-time.After(interval):
-		}
-		next, err := get(ctx)
-		if err != nil {
-			return cur, err
-		}
-		cur = next
-	}
-	return cur, nil
-}
-
 func nodesDrainUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s nodes drain <id> [--target NODE-ID] [--wait] [flags]
@@ -278,16 +255,12 @@ func runNodesDrains(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list drains of node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, drains, func() {
+	return writeResult(stdout, stderr, of, drains, func() {
 		if len(drains) == 0 {
 			_, _ = fmt.Fprintln(stdout, "this node has never been drained")
 		}
 		for _, d := range drains {
 			printDrainHuman(stdout, d, true)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

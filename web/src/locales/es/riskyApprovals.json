@@ -70,5 +70,9 @@
     "clear": "Quitar selección",
     "done": "Hecho",
     "recorded": "Registrada, faltan más aprobaciones"
+  },
+  "stale": {
+    "approve": "No aprobado: la aplicación cambió desde que se pidió ({{moved}}). Pida al agente que envíe la solicitud de nuevo.",
+    "noState": "Sin comprobación de estado: no se detectan los cambios posteriores a esta solicitud."
   }
 }

@@ -204,55 +204,51 @@ func TestVolumeCloneRestoreRunner_RunVolumeCloneRestore_RestoreFails_RecordsFail
 	}
 }
 
-// existingVolumeCreator also reports whether the volume is there, and records the owner it is created for.
-type existingVolumeCreator struct {
+// checkingVolumeCreator also reports existing volumes and records the owner asked for.
+type checkingVolumeCreator struct {
 	fakeVolumeCreator
-	exists bool
-	err    error
-	owner  docker.VolumeOwner
+	exists   bool
+	checkErr error
+	owner    docker.VolumeOwner
 }
 
-func (f *existingVolumeCreator) VolumeExists(context.Context, string) (bool, error) {
-	return f.exists, f.err
+func (f *checkingVolumeCreator) VolumeExists(context.Context, string) (bool, error) {
+	return f.exists, f.checkErr
 }
 
-func (f *existingVolumeCreator) EnsureOwnedVolume(ctx context.Context, name string, owner docker.VolumeOwner) error {
+func (f *checkingVolumeCreator) EnsureOwnedVolume(ctx context.Context, name string, owner docker.VolumeOwner) error {
 	f.owner = owner
 	return f.EnsureVolume(ctx, name)
 }
 
-func TestVolumeCloneRestoreRunner_RunVolumeCloneRestore_OnlyCreatesNewVolumes(t *testing.T) {
+func TestVolumeCloneRestoreRunner_OnlyWritesNewVolumes(t *testing.T) {
 	for name, tc := range map[string]struct {
-		exists   bool
-		checkErr error
-		wantOK   bool
+		volumes   *checkingVolumeCreator
+		ownerApp  string
+		wantOwner string
+		restored  bool
 	}{
-		"new volume is owned by the source app": {wantOK: true},
-		"existing volume is refused":            {exists: true},
-		"failed check is refused":               {checkErr: errors.New("daemon unreachable")},
+		"new volume belongs to the source app": {volumes: &checkingVolumeCreator{}, wantOwner: "web", restored: true},
+		"new volume for another app":           {volumes: &checkingVolumeCreator{}, ownerApp: "web-copy", wantOwner: "web-copy", restored: true},
+		"node cannot check":                    {volumes: &checkingVolumeCreator{checkErr: docker.ErrVolumeExistsUnsupported}, wantOwner: "web", restored: true},
+		"existing volume":                      {volumes: &checkingVolumeCreator{exists: true}},
+		"check failed":                         {volumes: &checkingVolumeCreator{checkErr: errors.New("docker down")}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			hs := newReadyVolumeCloneRestoreStore()
 			restorer := &fakeVolumeRestorer{}
-			volumes := &existingVolumeCreator{exists: tc.exists, err: tc.checkErr}
 			r := &VolumeCloneRestoreRunner{
 				Store: hs, Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: "tar-bytes"},
-				VolumeRestorer: restorer, Volumes: volumes,
+				VolumeRestorer: restorer, Volumes: tc.volumes, OwnerApp: tc.ownerApp,
 			}
 			err := r.RunVolumeCloneRestore(context.Background(), "vcr_1", "web", "data", "app-web-copy", "bkh_1")
-			if (err == nil) != tc.wantOK {
-				t.Fatalf("RunVolumeCloneRestore() error = %v, want ok = %v", err, tc.wantOK)
+			if (err == nil) != tc.restored || (restorer.gotVolumeName != "") != tc.restored || (len(tc.volumes.created) == 1) != tc.restored {
+				t.Fatalf("err = %v, restored into %q, created %v, want restored %v", err, restorer.gotVolumeName, tc.volumes.created, tc.restored)
 			}
-			if tc.wantOK {
-				if volumes.owner.App != "web" {
-					t.Errorf("owner = %+v, want app web", volumes.owner)
-				}
-				return
+			if tc.volumes.owner.App != tc.wantOwner {
+				t.Errorf("owner app = %q, want %q", tc.volumes.owner.App, tc.wantOwner)
 			}
-			if len(volumes.created) != 0 || restorer.gotVolumeName != "" {
-				t.Errorf("created = %v, restored into %q, want neither", volumes.created, restorer.gotVolumeName)
-			}
-			if len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed {
+			if !tc.restored && (len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed) {
 				t.Errorf("finish calls = %+v, want one failed", hs.finished)
 			}
 		})

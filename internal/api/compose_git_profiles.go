@@ -5,12 +5,12 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -23,7 +23,7 @@ type composeProfileStore interface {
 }
 
 // composeProfileName is the profile name form of the Compose specification.
-var composeProfileName = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$`)
+var composeProfileName = lazyre.New(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$`)
 
 type pinnedProfilesKey struct{}
 

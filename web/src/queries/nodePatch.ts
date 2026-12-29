@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { nodeKeys } from './nodes'
 
 // Shapes of internal/api/node_patch_apply.go.
@@ -72,18 +73,11 @@ const patchRunsKey = (id: string) =>
   [...nodeKeys.detail(id), 'patch-runs'] as const
 
 async function post<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: 'node patch failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `node patch failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function previewNodePatch(
@@ -105,15 +99,14 @@ export function applyNodePatch(
   return post(`/api/v1/nodes/${encodeURIComponent(id)}/patch/apply`, body)
 }
 
-export async function fetchNodePatchRuns(id: string): Promise<PatchRun[]> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/patch/runs`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch patch runs failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as PatchRun[] | { runs: PatchRun[] } | null
+export async function fetchNodePatchRuns(
+  id: string,
+  signal?: AbortSignal,
+): Promise<PatchRun[]> {
+  const body = await apiRequest<PatchRun[] | { runs: PatchRun[] } | null>(
+    `/api/v1/nodes/${encodeURIComponent(id)}/patch/runs`,
+    { fallbackMessage: 'fetch patch runs failed', signal },
+  )
   if (Array.isArray(body)) return body
   return body?.runs ?? []
 }
@@ -121,7 +114,7 @@ export async function fetchNodePatchRuns(id: string): Promise<PatchRun[]> {
 export function nodePatchRunsQueryOptions(id: string) {
   return queryOptions({
     queryKey: patchRunsKey(id),
-    queryFn: () => fetchNodePatchRuns(id),
+    queryFn: ({ signal }) => fetchNodePatchRuns(id, signal),
     refetchInterval: (query) =>
       query.state.data?.some((r) => r.status === 'running' || r.apps_checking)
         ? PATCH_POLL_MS
@@ -154,7 +147,10 @@ async function readOSUpdates(res: Response): Promise<NodeOSUpdates> {
 export function useNodeOSUpdates(id: string, enabled: boolean) {
   return useQuery({
     queryKey: osUpdatesKey(id),
-    queryFn: async () => readOSUpdates(await fetch(osUpdatesURL(id))),
+    queryFn: async ({ signal }) =>
+      readOSUpdates(
+        await fetch(osUpdatesURL(id), { signal: readSignal(signal) }),
+      ),
     enabled,
     retry: false,
   })
@@ -242,8 +238,12 @@ async function readPatchBatch(res: Response): Promise<PatchBatch | null> {
 export function usePatchBatch() {
   return useQuery({
     queryKey: patchBatchKey,
-    queryFn: async () =>
-      readPatchBatch(await fetch('/api/v1/nodes/patch-batch')),
+    queryFn: async ({ signal }) =>
+      readPatchBatch(
+        await fetch('/api/v1/nodes/patch-batch', {
+          signal: readSignal(signal),
+        }),
+      ),
     // A restart of the control plane fails a few polls, so keep asking.
     refetchInterval: (query) =>
       query.state.data?.status === 'running' ? PATCH_POLL_MS : false,

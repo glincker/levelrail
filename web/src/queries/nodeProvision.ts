@@ -14,6 +14,7 @@ import type {
   NodeProvisionResource,
 } from '../types/nodeProvision'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export const nodeProviderKeys = {
   all: ['node-providers'] as const,
@@ -30,8 +31,12 @@ export const nodeProvisionKeys = {
   detail: (id: string) => [...nodeProvisionKeys.all, 'detail', id] as const,
 }
 
-async function fetchNodeProviders(): Promise<NodeProviderResource[]> {
-  const res = await fetch('/api/v1/node-providers')
+async function fetchNodeProviders(
+  signal?: AbortSignal,
+): Promise<NodeProviderResource[]> {
+  const res = await fetch('/api/v1/node-providers', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -45,7 +50,7 @@ async function fetchNodeProviders(): Promise<NodeProviderResource[]> {
 export function nodeProviderListQueryOptions() {
   return queryOptions({
     queryKey: nodeProviderKeys.list(),
-    queryFn: fetchNodeProviders,
+    queryFn: ({ signal }) => fetchNodeProviders(signal),
   })
 }
 
@@ -82,21 +87,11 @@ export interface SetNodeProviderCredentialInput {
 async function setNodeProviderCredential(
   input: SetNodeProviderCredentialInput,
 ): Promise<NodeProviderResource> {
-  const res = await fetch('/api/v1/node-providers', {
+  return apiRequest<NodeProviderResource>('/api/v1/node-providers', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: input,
+    fallbackMessage: 'set node provider credential failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set node provider credential failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as NodeProviderResource
 }
 
 export function useSetNodeProviderCredential() {
@@ -182,20 +177,14 @@ export function useDisconnectNodeProvider() {
 
 async function fetchNodeProviderRegions(
   provider: string,
+  signal?: AbortSignal,
 ): Promise<NodeProviderRegionResource[]> {
-  const res = await fetch(
-    `/api/v1/node-providers/${encodeURIComponent(provider)}/regions`,
+  return (
+    (await apiRequest<NodeProviderRegionResource[] | null>(
+      `/api/v1/node-providers/${encodeURIComponent(provider)}/regions`,
+      { fallbackMessage: 'fetch node provider regions failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch node provider regions failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as NodeProviderRegionResource[] | null) ?? []
 }
 
 // enabled gates the query on a provider actually being selected in the
@@ -205,7 +194,7 @@ async function fetchNodeProviderRegions(
 export function useNodeProviderRegions(provider: string, enabled: boolean) {
   return useQuery({
     queryKey: nodeProviderKeys.regions(provider),
-    queryFn: () => fetchNodeProviderRegions(provider),
+    queryFn: ({ signal }) => fetchNodeProviderRegions(provider, signal),
     enabled: enabled && provider !== '',
   })
 }
@@ -213,21 +202,15 @@ export function useNodeProviderRegions(provider: string, enabled: boolean) {
 async function fetchNodeProviderSizes(
   provider: string,
   region: string,
+  signal?: AbortSignal,
 ): Promise<NodeProviderSizeResource[]> {
   const params = region ? `?region=${encodeURIComponent(region)}` : ''
-  const res = await fetch(
-    `/api/v1/node-providers/${encodeURIComponent(provider)}/sizes${params}`,
+  return (
+    (await apiRequest<NodeProviderSizeResource[] | null>(
+      `/api/v1/node-providers/${encodeURIComponent(provider)}/sizes${params}`,
+      { fallbackMessage: 'fetch node provider sizes failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch node provider sizes failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as NodeProviderSizeResource[] | null) ?? []
 }
 
 export function useNodeProviderSizes(
@@ -237,7 +220,7 @@ export function useNodeProviderSizes(
 ) {
   return useQuery({
     queryKey: nodeProviderKeys.sizes(provider, region),
-    queryFn: () => fetchNodeProviderSizes(provider, region),
+    queryFn: ({ signal }) => fetchNodeProviderSizes(provider, region, signal),
     enabled: enabled && provider !== '' && region !== '',
   })
 }
@@ -260,21 +243,11 @@ export interface CreateNodeProvisionInput {
 async function createNodeProvision(
   input: CreateNodeProvisionInput,
 ): Promise<NodeProvisionResource> {
-  const res = await fetch('/api/v1/nodes/provision', {
+  return apiRequest<NodeProvisionResource>('/api/v1/nodes/provision', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: input,
+    fallbackMessage: 'create node provision failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `create node provision failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as NodeProvisionResource
 }
 
 export function useCreateNodeProvision() {
@@ -284,15 +257,14 @@ export function useCreateNodeProvision() {
   })
 }
 
-async function fetchNodeProvision(id: string): Promise<NodeProvisionResource> {
-  const res = await fetch(`/api/v1/node-provisions/${encodeURIComponent(id)}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch node provision failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as NodeProvisionResource
+async function fetchNodeProvision(
+  id: string,
+  signal?: AbortSignal,
+): Promise<NodeProvisionResource> {
+  return apiRequest<NodeProvisionResource>(
+    `/api/v1/node-provisions/${encodeURIComponent(id)}`,
+    { fallbackMessage: 'fetch node provision failed', signal },
+  )
 }
 
 // PROVISION_POLL_INTERVAL_MS is the wizard's own progress-view poll
@@ -307,7 +279,7 @@ const PROVISION_POLL_INTERVAL_MS = 3_000
 export function useNodeProvision(id: string | null) {
   return useQuery({
     queryKey: nodeProvisionKeys.detail(id ?? ''),
-    queryFn: () => fetchNodeProvision(id ?? ''),
+    queryFn: ({ signal }) => fetchNodeProvision(id ?? '', signal),
     enabled: id !== null,
     refetchInterval: (query) => {
       const status = query.state.data?.status
@@ -321,18 +293,15 @@ export function useNodeProvision(id: string | null) {
   })
 }
 
-export async function fetchNodeProvisions(): Promise<NodeProvisionResource[]> {
-  const res = await fetch('/api/v1/node-provisions')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch node provisions failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as NodeProvisionResource[] | null) ?? []
+export async function fetchNodeProvisions(
+  signal?: AbortSignal,
+): Promise<NodeProvisionResource[]> {
+  return (
+    (await apiRequest<NodeProvisionResource[] | null>(
+      '/api/v1/node-provisions',
+      { fallbackMessage: 'fetch node provisions failed', signal },
+    )) ?? []
+  )
 }
 
 // Servers on their way in or out, and those whose create or delete failed.
@@ -351,7 +320,7 @@ export function needsLifecycleAttention(p: NodeProvisionResource): boolean {
 export function useNodeProvisions(enabled = true) {
   return useQuery({
     queryKey: nodeProvisionKeys.list(),
-    queryFn: fetchNodeProvisions,
+    queryFn: ({ signal }) => fetchNodeProvisions(signal),
     enabled,
     refetchInterval: (query) =>
       query.state.data?.some(
@@ -386,20 +355,10 @@ async function destroyNodeProvision(
   input: DestroyNodeProvisionInput,
 ): Promise<NodeProvisionResource> {
   const query = input.force ? '?force=true' : ''
-  const res = await fetch(
+  return apiRequest<NodeProvisionResource>(
     `/api/v1/node-provisions/${encodeURIComponent(input.id)}${query}`,
-    { method: 'DELETE' },
+    { method: 'DELETE', fallbackMessage: 'destroy node provision failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `destroy node provision failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as NodeProvisionResource
 }
 
 // Destroys only if the control plane finds the node cordoned and empty and the
@@ -413,17 +372,10 @@ export async function retireNodeProvision(
     retire_node: nodeId,
     server_id: serverId,
   }).toString()
-  const res = await fetch(
+  return apiRequest<NodeProvisionResource>(
     `/api/v1/node-provisions/${encodeURIComponent(provisionId)}?${query}`,
-    { method: 'DELETE' },
+    { method: 'DELETE', fallbackMessage: 'retire node failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `retire node failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as NodeProvisionResource
 }
 
 export function useDestroyNodeProvision() {

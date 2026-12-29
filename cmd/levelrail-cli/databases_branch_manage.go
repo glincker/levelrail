@@ -11,11 +11,7 @@ import (
 
 // renderBranchNode prints one branch as JSON, or a one line summary.
 func renderBranchNode(stdout, stderr io.Writer, of outputFlags, node apiclient.DatabaseBranchNode, human string) int {
-	if err := renderResult(stdout, of.Format, of.Query, node, func() { _, _ = fmt.Fprint(stdout, human) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, node, func() { _, _ = fmt.Fprint(stdout, human) })
 }
 
 func branchLine(n apiclient.DatabaseBranchNode) string {
@@ -62,15 +58,11 @@ func runDatabasesBranchManage(prog, sub string, args []string, stdout, stderr io
 		if err != nil {
 			return fail(err)
 		}
-		if err := renderResult(stdout, of.Format, of.Query, tree, func() {
+		return writeResult(stdout, stderr, of, tree, func() {
 			for _, n := range tree.Branches {
 				_, _ = fmt.Fprint(stdout, branchLine(n))
 			}
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	case "show":
 		n, err := client.GetDatabaseBranch(ctx, rest[0], rest[1])
 		if err != nil {

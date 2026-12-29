@@ -86,6 +86,7 @@ describe('DnsEmptyState', () => {
     expect(await screen.findByText('203.0.113.7')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/system/server-address?domain=shop.example.com',
+      { signal: expect.any(AbortSignal) as AbortSignal },
     )
   })
 

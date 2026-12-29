@@ -85,6 +85,13 @@ func (c *Client) ApplyFix(ctx context.Context, id string, params map[string]stri
 	return out, err
 }
 
+// ApplyFixConfirmed is ApplyFix for a fix that deletes data, after the caller confirmed it.
+func (c *Client) ApplyFixConfirmed(ctx context.Context, id string, params map[string]string) (FixResult, error) {
+	var out FixResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/fixes/"+url.PathEscape(id)+"/apply", map[string]any{"params": params, "confirm": true}, &out)
+	return out, err
+}
+
 // StandingFix is a fix that may apply without a click.
 type StandingFix struct {
 	FixID     string `json:"fix_id"`

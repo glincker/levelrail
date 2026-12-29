@@ -9,12 +9,12 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 
 	"github.com/glincker/levelrail/internal/iac"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -23,7 +23,7 @@ const (
 	maxIaCFiles     = 200
 )
 
-var iacSourceRe = regexp.MustCompile(`^[A-Za-z0-9._-]{1,48}$`)
+var iacSourceRe = lazyre.New(`^[A-Za-z0-9._-]{1,48}$`)
 
 // iacDeps holds the in-process handler apply talks to, built on first use.
 type iacDeps struct {
@@ -314,6 +314,10 @@ func (rt *Router) handleIaCExport(w http.ResponseWriter, r *http.Request) {
 		if errors.As(err, &se) && se.Status >= 400 && se.Status < 500 {
 			writeIaCError(w, se.Status, iacStatusCode(se.Status), se.Message, nil)
 			return
+		}
+		// An aborted caller fails the inner requests too; report the cancel, not their refusals.
+		if cerr := r.Context().Err(); cerr != nil {
+			err = cerr
 		}
 		rt.internalError(w, "api: iac export failed", err)
 		return

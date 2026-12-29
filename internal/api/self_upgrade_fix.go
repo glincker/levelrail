@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/fixit"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/upgradehistory"
 )
@@ -158,8 +159,25 @@ func (rt *Router) handleSelfUpgradeAttemptFix(w http.ResponseWriter, r *http.Req
 	if !rt.fixitReady(w) {
 		return
 	}
+	var req struct {
+		Confirm bool `json:"confirm"`
+	}
+	if r.ContentLength != 0 {
+		if err := decodeJSONBody(r, &req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid JSON body")
+			return
+		}
+	}
 	_, _, actor, _ := rt.currentActor(r)
-	res, err := rt.fixitEngine().Apply(withRequestHost(r.Context(), r.Host), item.Failure.FixID, actor, nil)
+	apply := rt.fixitEngine().Apply
+	if req.Confirm {
+		apply = rt.fixitEngine().ApplyConfirmed
+	}
+	res, err := apply(withRequestHost(r.Context(), r.Host), item.Failure.FixID, actor, nil)
+	if errors.Is(err, fixit.ErrConfirmRequired) {
+		writeError(w, http.StatusBadRequest, fixConfirmMessage)
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: apply upgrade failure fix failed", err)
 		return

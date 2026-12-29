@@ -182,10 +182,6 @@ scripts/live-tests.sh                       # all of test/e2e and test/e2e/recon
 scripts/live-tests.sh -run TestBreakGlass   # one suite
 ```
 
-The fleet test deploys `LEVELRAIL_FLEET_PARALLEL` templates at once (default
-3, `1` for strictly sequential). Each template gets its own app id, network
-and volumes, and teardown asserts nothing leaked per template.
-
 Coverage never blocks or fails a PR. `Coverage gate` runs on push to `main`
 only, is `continue-on-error`, and is not a need of `CI required`. On those
 runs a full plan checks the 70% aggregate for `internal/`, a scoped plan the
@@ -265,6 +261,10 @@ never reach it. It has its own lane instead:
   not match `release.yml`'s `v*` tag filter, so it never starts a product release.
   The kit package carries `release-as: 0.1.0` until its first release ships; remove
   it afterwards.
+
+## Race check on pull requests
+
+`Test (race, affected packages)` runs `go test -race -short` on the packages a pull request affects. It is not part of `CI required`. It is skipped when the change affects every package, and leaves the run to `nightly.yml` when more than `CI_RACE_MAX_PACKAGES` (repo variable, default 40) are affected.
 
 ## Required checks
 
@@ -501,8 +501,7 @@ interfaces, moving shared types to leaf packages) is the lasting fix for
   of the pipeline scripts, or run the nightly workflow on the branch with
   `workflow_dispatch`.
 - The e2e and docker lanes' `go test -timeout` (27m, job `timeout-minutes: 32`)
-  has headroom above the fleet test's cost. The fleet test now runs its
-  templates in bounded parallel (`LEVELRAIL_FLEET_PARALLEL`), and the PR
+  has headroom above the fleet test's cost. The PR
   smoke subset keeps the typical `test/e2e` lane in the low minutes.
 - Test databases: `internal/store`, `internal/pipeline` and `internal/api`
   tests start from a copy of one migrated template database instead of

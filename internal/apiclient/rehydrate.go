@@ -55,6 +55,28 @@ type RehydrateReport struct {
 	Summary             RehydrateSummary `json:"summary"`
 	// Held lists the apps the run keeps stopped until their data is in.
 	Held []RehydrateHeldApp `json:"held_apps,omitempty"`
+	// Outcome is what came back and what did not. Nil on a plan and from older servers.
+	Outcome *RehydrateOutcome `json:"outcome,omitempty"`
+}
+
+// RehydrateOutcomeItem says what is known about one database or volume.
+type RehydrateOutcomeItem struct {
+	ID       string     `json:"id"`
+	Result   string     `json:"result"`
+	Reason   string     `json:"reason,omitempty"`
+	DataAsOf *time.Time `json:"data_as_of,omitempty"`
+}
+
+// RehydrateOutcome is the recovered-versus-lost account of a run.
+type RehydrateOutcome struct {
+	Final          bool                   `json:"final"`
+	Recovered      int                    `json:"recovered"`
+	NotRecovered   int                    `json:"not_recovered"`
+	NoBackup       int                    `json:"no_backup"`
+	Unknown        int                    `json:"unknown"`
+	NoData         int                    `json:"nothing_to_recover"`
+	OldestDataAsOf *time.Time             `json:"oldest_data_as_of,omitempty"`
+	Items          []RehydrateOutcomeItem `json:"items"`
 }
 
 // RehydrateHeldApp is an app a recovery run stopped.

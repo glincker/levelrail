@@ -28,8 +28,7 @@ func runAppsProjectsRestorePoints(prog string, args []string, stdout, stderr io.
 		fs.BoolVar(&allowPartial, "allow-partial", false, "restore what a partial point holds")
 	case "list", "show", "delete":
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown restore-point command %q\n", prog, sub)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown restore-point command %q", sub))
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
@@ -41,12 +40,10 @@ func runAppsProjectsRestorePoints(prog string, args []string, stdout, stderr io.
 		need = 1
 	}
 	if len(pos) != need {
-		_, _ = fmt.Fprintf(stderr, "%s: apps projects restore-point %s needs %d argument(s)\n", prog, sub, need)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("apps projects restore-point %s needs %d argument(s)", sub, need))
 	}
 	if sub == "restore" && confirm == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --confirm <project name> is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--confirm <project name> is required")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -73,20 +70,49 @@ func runAppsProjectsRestorePoints(prog string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore point %s: %w", sub, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, out, func() { printRestorePoints(stdout, out) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, out, func() { printRestorePoints(stdout, out, sub != "list") })
 }
 
-func printRestorePoints(w io.Writer, v any) {
+// printRestorePoints prints one line per point; detail adds why a point or its restore failed.
+func printRestorePoints(w io.Writer, v any, detail bool) {
 	switch p := v.(type) {
 	case []apiclient.ProjectRestorePoint:
 		for _, x := range p {
-			printRestorePoints(w, x)
+			printRestorePoints(w, x, detail)
 		}
 	case apiclient.ProjectRestorePoint:
 		_, _ = fmt.Fprintf(w, "%s  %s  %s  %d item(s)  %s\n", p.ID, p.Status, p.CreatedAt, len(p.Items), p.Label)
+		if detail {
+			printRestorePointReasons(w, p)
+		}
 	}
+}
+
+func printRestorePointReasons(w io.Writer, p apiclient.ProjectRestorePoint) {
+	if p.Error != "" {
+		_, _ = fmt.Fprintf(w, "error: %s\n", p.Error)
+	}
+	if p.RestoreStatus != "" || p.RestoreError != "" {
+		_, _ = fmt.Fprintf(w, "restore: %s\n", joinReason(p.RestoreStatus, p.RestoreError))
+	}
+	for _, it := range p.Items {
+		name := it.Kind + " " + it.Name
+		if it.Volume != "" {
+			name += "/" + it.Volume
+		}
+		if it.Error != "" {
+			_, _ = fmt.Fprintf(w, "  %s: %s\n", name, joinReason(it.Status, it.Error))
+		}
+		if it.RestoreError != "" {
+			_, _ = fmt.Fprintf(w, "  %s restore: %s\n", name, joinReason(it.RestoreStatus, it.RestoreError))
+		}
+	}
+}
+
+// joinReason renders "status: reason", or whichever half is set.
+func joinReason(status, reason string) string {
+	if status == "" || reason == "" {
+		return status + reason
+	}
+	return status + ": " + reason
 }

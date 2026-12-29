@@ -12,7 +12,6 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,6 +20,7 @@ import (
 	"github.com/glincker/levelrail/internal/appexport"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/iac"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -49,9 +49,9 @@ var bundleEntryNames = map[string]bool{
 
 var (
 	errBundleInvalid = errors.New("invalid app bundle")
-	bundleEnvKeyRe   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
-	bundleNameLineRe = regexp.MustCompile(`(?m)^name: (".*")\s*$`)
-	bundleLoopbackRe = regexp.MustCompile(`(?m)^(\s+- )"127\.0\.0\.1:(\d{1,5}):(\d{1,5})"$`)
+	bundleEnvKeyRe   = lazyre.New(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	bundleNameLineRe = lazyre.New(`(?m)^name: (".*")\s*$`)
+	bundleLoopbackRe = lazyre.New(`(?m)^(\s+- )"127\.0\.0\.1:(\d{1,5}):(\d{1,5})"$`)
 )
 
 type bundleLimits struct {
@@ -454,7 +454,7 @@ func normalizeBundlePorts(body []byte) []byte {
 // policy, visibility) for each ability the request asks for.
 func (rt *Router) authorizeBundleTarget(w http.ResponseWriter, r *http.Request, name string, deployNow, replace bool) bool {
 	deny := notFoundAs(http.StatusNotFound, "app not found")
-	if !rt.authorizeRefs(w, r, AbilityWrite, deny, appRef(name)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, deny, appRef(name)) || !rt.authorizeAgentRefs(w, r, appRef(name)) {
 		return false
 	}
 	if deployNow && !rt.authorizeRefs(w, r, AbilityDeploy, deny, appRef(name)) {

@@ -186,12 +186,14 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/auth/device/{user_code}/deny", rt.requireAuth(rt.handleDenyDeviceAuthRequest))
 
 	// OAuth sign-in (Google, GitHub). /providers, /start, /callback are
-	// all necessarily public; /link/start is requireAuth-gated (see its
-	// own doc comment).
+	// all necessarily public; the link POST needs a session and a
+	// fresh proof; the link GET only redirects.
 	mux.HandleFunc("GET /api/v1/auth/oauth/providers", rt.handleListPublicOAuthProviders)
 	mux.HandleFunc("GET /api/v1/auth/oauth/{provider}/start", rt.handleOAuthStart)
 	mux.HandleFunc("GET /api/v1/auth/oauth/{provider}/callback", rt.handleOAuthCallback)
 	mux.HandleFunc("GET /api/v1/auth/oauth/{provider}/link/start", rt.requireAuth(rt.handleOAuthLinkStart))
+	mux.HandleFunc("POST /api/v1/auth/oauth/{provider}/link/start", rt.requireAuth(rt.handleOAuthLinkBegin))
+	mux.HandleFunc("GET /api/v1/auth/linked-accounts", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleListLinkedAccounts))
 
 	// OAuth settings: GET is AbilityRead, PUT is AbilityRoot, matching
 	// /api/v1/settings/ingress's own tiers.

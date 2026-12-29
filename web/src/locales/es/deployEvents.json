@@ -137,5 +137,27 @@
   "error": {
     "title": "No se pudo cargar este despliegue",
     "notFound": "Este despliegue no existe o no puedes leer su app."
+  },
+  "timeSplit": {
+    "title": "Trabajo y espera",
+    "work": "Trabajando",
+    "wait": "Esperando",
+    "other": "Sin registrar",
+    "largest": "Espera más larga: {{kind}} ({{time}})",
+    "noWait": "No se esperó por nada.",
+    "budgetLabel": "Presupuesto de tiempo (segundos)",
+    "budgetSave": "Guardar presupuesto",
+    "budgetHint": "0 desactiva el presupuesto. Para recibir avisos, añada una regla de alerta \"Regresión en la duración del despliegue\".",
+    "over": "Este despliegue tardó {{over}} más que el presupuesto.",
+    "within": "Este despliegue está dentro del presupuesto.",
+    "saveError": "No se pudo guardar el presupuesto.",
+    "kinds": {
+      "queued": "Espera en la cola",
+      "held": "Retenido para aprobación",
+      "depends_on": "Dependencias",
+      "readiness": "Disponibilidad",
+      "stability": "Comprobación de estabilidad",
+      "drain": "Drenaje de contenedores antiguos"
+    }
   }
 }

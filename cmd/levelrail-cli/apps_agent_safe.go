@@ -73,10 +73,7 @@ func runAppsAgentSafe(prog string, args []string, stdout, stderr io.Writer, look
 	header := fs.String("header", "Authorization", "header every broker route sets")
 	prefix := fs.String("prefix", "", "text put before the key in that header, such as \"Bearer \"")
 	apply := fs.Bool("apply", false, "make the changes; without it the plan is only printed")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, agentSafeUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, agentSafeUsage(prog)+"\nFlags:\n")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -87,8 +84,7 @@ func runAppsAgentSafe(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	plan, err := buildAgentSafePlan(prog, name, allow, routes)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: apps agent-safe: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("apps agent-safe: %v", err))
 	}
 	if *apply {
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -97,7 +93,7 @@ func runAppsAgentSafe(prog string, args []string, stdout, stderr io.Writer, look
 		}
 		plan.Applied = true
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, plan, func() { printAgentSafePlan(stdout, plan) })
+	return writeResult(stdout, stderr, of, plan, func() { printAgentSafePlan(stdout, plan) })
 }
 
 // buildAgentSafePlan adds every broker upstream to the allowlist, since the proxy shares the app's network.

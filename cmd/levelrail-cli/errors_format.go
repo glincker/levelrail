@@ -185,7 +185,7 @@ func innermost(err error) string {
 	}
 }
 
-// statusGuidance covers 401 and 403 with a one line cause and the command to run.
+// statusGuidance covers the refusals that have a known next command, with a one line cause.
 func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why string, next []string, ok bool) {
 	switch apiErr.StatusCode {
 	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
@@ -198,6 +198,14 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		}
 	}
 	switch apiErr.StatusCode {
+	case http.StatusInsufficientStorage:
+		if apiErr.Code != "low_disk" {
+			return "", nil, false
+		}
+		return "the control plane refused before starting because a disk is nearly full", []string{
+			prog + " disk gc",
+			prog + " disk gc --apply",
+		}, true
 	case http.StatusUnauthorized:
 		if strings.HasPrefix(apiErr.Message, "not signed in") {
 			login := prog + " login"
@@ -216,6 +224,16 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 			why, next := apiErr.Firewall.Explain(prog)
 			return why, next, true
 		}
+		// A refused password or code says nothing about the token's abilities.
+		if strings.HasPrefix(apiErr.Code, "step_up_") {
+			return "", nil, false
+		}
+		if strings.Contains(apiErr.Message, "connection check runs probes") {
+			return "--check runs probes inside the calling app's container, so it needs root, the same right as exec", []string{
+				"leave out --check to list wrong addresses with read access",
+				"or pass a root token with " + prog + " --token",
+			}, true
+		}
 		if strings.Contains(apiErr.Message, "needs root") {
 			return "this change needs the owner (root); device logins and normal tokens cannot do it", []string{
 				"sign in to the dashboard as the owner and use Settings",
@@ -228,7 +246,8 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		if len(pendingSignInFix) > 0 {
 			return "no login is saved for this profile, so no token was sent", []string{strings.Join(pendingSignInFix, " ")}, true
 		}
-		return "the token is valid but lacks the ability this call needs", []string{prog + " whoami"}, true
+		why, next := abilityGuidance(prog, os.Args[1:])
+		return why, next, true
 	case http.StatusNotFound:
 		// A message that names a missing resource is a mistyped id, not a version skew.
 		if strings.Contains(strings.ToLower(apiErr.Message), "not found") {
@@ -237,6 +256,48 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		return skewExplanation(prog, rawLookupEnv)
 	}
 	return "", nil, false
+}
+
+// abilityGuidance says how to get more access for the profile and server this command used.
+func abilityGuidance(prog string, args []string) (why string, next []string) {
+	const lacks = "the token is valid but lacks the ability this call needs"
+	lookup := rawLookupEnv
+	if lookup == nil {
+		lookup = os.LookupEnv
+	}
+	lookup = currentContextLookup(prog, envAliasLookup(lookup))
+	profile := resolveProfile(flagValueIn(args, "profile"), lookup)
+	source := credentialSource(flagValueIn(args, "token"), prog, profile)
+	next = []string{prog + " whoami"}
+	switch {
+	case strings.HasPrefix(source, "profile "):
+		login := loginFix(prog, profile, resolveAPIURL(flagValueIn(args, "api-url"), lookup, prog, profile)) + " --force"
+		// A browser approval grants read and deploy; a password sign-in grants what the account holds.
+		return lacks, append(next, login, login+" --username NAME")
+	case source != "none":
+		return lacks + "; it came from " + source + ", so pass a token with more abilities there", next
+	}
+	return lacks, next
+}
+
+// flagValueIn reads --name VALUE or --name=VALUE, "" when absent.
+func flagValueIn(args []string, name string) string {
+	for i, a := range args {
+		if a == "--" {
+			break
+		}
+		flagName, value, inline := strings.Cut(strings.TrimLeft(a, "-"), "=")
+		if !strings.HasPrefix(a, "-") || flagName != name {
+			continue
+		}
+		if inline {
+			return value
+		}
+		if i+1 < len(args) {
+			return args[i+1]
+		}
+	}
+	return ""
 }
 
 const (

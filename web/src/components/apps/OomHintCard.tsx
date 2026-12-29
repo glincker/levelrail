@@ -38,7 +38,7 @@ export function OomHintCard({ appName }: { appName: string }) {
             onClick={() => {
               update.mutate(
                 {
-                  ...app,
+                  name: app.name,
                   resources: { ...app.resources, memory_bytes: suggested },
                 },
                 {

@@ -106,7 +106,7 @@ func runAddonsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if list == nil {
 		list = []apiclient.InstalledAddon{}
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, list, func() {
+	return writeResult(stdout, stderr, r.of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintf(stdout, "no add-ons installed\nsee what is available: %[1]s addons index\nthen install one: %[1]s addons install ID\n", prog)
 			return
@@ -129,7 +129,7 @@ func runAddonsIndex(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return addonsFail(stdout, stderr, r.jsonOut, "read add-on index", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, idx, func() {
+	return writeResult(stdout, stderr, r.of, idx, func() {
 		if !idx.Loaded {
 			msg := "no index loaded yet (run: " + prog + " addons refresh)"
 			if idx.Error != "" {
@@ -170,7 +170,7 @@ func runAddonsRefresh(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return addonsFail(stdout, stderr, r.jsonOut, "refresh add-on index", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, res, func() {
+	return writeResult(stdout, stderr, r.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "index sequence %d: %d add-ons listed, %d changed by revocation\n", res.Sequence, res.Addons, res.Swept)
 	})
 }
@@ -220,7 +220,7 @@ func runAddonsInstallFile(prog, path string, allowDowngrade bool, args []string,
 	if err != nil {
 		return addonsFail(stdout, stderr, r.jsonOut, "install add-on from file", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, in, func() {
+	return writeResult(stdout, stderr, r.of, in, func() {
 		_, _ = fmt.Fprintf(stdout, "installed %s %s (%s) from file\n", in.ID, in.Version, in.Kind)
 	})
 }
@@ -239,8 +239,7 @@ func runAddonsInstall(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	id, version := splitAddonRef(r.fsArgs[0])
 	if id == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: addons install requires an add-on id\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "addons install requires an add-on id")
 	}
 	ctx := context.Background()
 	if version == "" {
@@ -267,7 +266,7 @@ func runAddonsInstall(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return addonsFail(stdout, stderr, r.jsonOut, "install add-on", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, in, func() {
+	return writeResult(stdout, stderr, r.of, in, func() {
 		_, _ = fmt.Fprintf(stdout, "installed %s %s (%s)\n", in.ID, in.Version, in.Kind)
 	})
 }
@@ -285,7 +284,7 @@ func runAddonsRemove(prog string, args []string, stdout, stderr io.Writer, looku
 	if err := r.client.RemoveAddon(context.Background(), id); err != nil {
 		return addonsFail(stdout, stderr, r.jsonOut, "remove add-on", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, map[string]any{"id": id, "removed": true}, func() {
+	return writeResult(stdout, stderr, r.of, map[string]any{"id": id, "removed": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "removed %s\n", id)
 	})
 }
@@ -303,7 +302,7 @@ func runAddonsRollback(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return addonsFail(stdout, stderr, r.jsonOut, "roll back add-on", err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, in, func() {
+	return writeResult(stdout, stderr, r.of, in, func() {
 		_, _ = fmt.Fprintf(stdout, "%s is now at %s\n", in.ID, in.Version)
 	})
 }
@@ -330,7 +329,7 @@ func runAddonsValidate(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, r.jsonOut, newValidationError("%s: %v", r.fsArgs[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, res, func() {
+	return writeResult(stdout, stderr, r.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "ok: %s %s (%s), %d files verified\n", res.ID, res.Version, res.Kind, res.Files)
 	})
 }

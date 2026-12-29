@@ -69,13 +69,11 @@ func runAppsBuildHooksVerb(prog, verb string, args []string, stdout, stderr io.W
 		return exitUsage
 	}
 	if verb == "create" && strings.TrimSpace(*hookName) == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: %s requires --name\n", prog, label)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s requires --name", label))
 	}
 	cidrs := splitCIDRFlag(*allowCIDRs)
 	if verb == "allow" && (len(cidrs) == 0) == !*allowAny {
-		_, _ = fmt.Fprintf(stderr, "%s: %s requires exactly one of --allow-cidrs or --allow-any\n", prog, label)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s requires exactly one of --allow-cidrs or --allow-any", label))
 	}
 	appName := rest[0]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -115,7 +113,7 @@ func runAppsBuildHooksVerb(prog, verb string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("build-hooks %s for app %q: %w", verb, appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, plain)
+	return writeResult(stdout, stderr, of, result, plain)
 }
 
 func printBuildHooks(out io.Writer, prog, app string, hooks []buildHookResource) {

@@ -69,6 +69,9 @@ type coverageRowResource struct {
 	// Copies counts destinations that hold the newest backup.
 	Copies int                     `json:"copies"`
 	Places []coveragePlaceResource `json:"places,omitempty"`
+	// ProofState matches the per-app restore proof; ProofApps are the readable apps attached to a database.
+	ProofState string   `json:"proof_state,omitempty"`
+	ProofApps  []string `json:"proof_apps,omitempty"`
 }
 
 type coveragePlaceResource struct {
@@ -306,7 +309,7 @@ func (rt *Router) scratchResourceNames(ctx context.Context) (apps, databases map
 }
 
 func (rt *Router) buildCoverage(ctx context.Context) ([]backup.CoverageRow, error) {
-	health, err := rt.backupProtection.Health(ctx)
+	health, err := rt.backupHealth(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("backup health: %w", err)
 	}
@@ -329,7 +332,7 @@ func (rt *Router) callerCoverage(r *http.Request) (rows []backup.CoverageRow, su
 	if err != nil {
 		return nil, sum, false, fmt.Errorf("database visibility: %w", err)
 	}
-	health, err := rt.backupProtection.Health(ctx)
+	health, err := rt.backupHealth(ctx)
 	if err != nil {
 		return nil, sum, false, fmt.Errorf("backup health: %w", err)
 	}
@@ -351,6 +354,34 @@ func (rt *Router) callerCoverage(r *http.Request) (rows []backup.CoverageRow, su
 	}
 	rows, sum = backup.DeriveCoverage(res, health)
 	return rows, sum, len(res) != len(all), nil
+}
+
+// coverageProofState judges a row the way the per-app restore proof does.
+func coverageProofState(c backup.CoverageRow, local map[string]bool, now time.Time, interval time.Duration) string {
+	state := resourceProofState(c.Health, now, interval).State
+	if state != proofProven && c.Health != nil && local[c.Health.TargetID] {
+		return proofLocalOnly
+	}
+	return state
+}
+
+// attachedApps maps each database to the apps attached to it that the caller may read.
+func (rt *Router) attachedApps(r *http.Request) (map[string][]string, error) {
+	canSee, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		return nil, fmt.Errorf("app visibility: %w", err)
+	}
+	services, err := rt.serviceFeedHeads(r.Context())
+	if err != nil {
+		return nil, fmt.Errorf("list apps: %w", err)
+	}
+	out := map[string][]string{}
+	for _, s := range services {
+		if att := s.DatabaseAttachment; att != nil && att.DatabaseName != "" && canSee(s.Name) {
+			out[att.DatabaseName] = append(out[att.DatabaseName], s.Name)
+		}
+	}
+	return out, nil
 }
 
 // handleBackupCoverage handles GET /api/v1/backups/coverage: every database
@@ -386,6 +417,14 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: backup coverage: list copies failed", err)
 		return
 	}
+	proofApps, err := rt.attachedApps(r)
+	if err != nil {
+		rt.internalError(w, "api: backup coverage: list attached apps failed", err)
+		return
+	}
+	local := rt.localBackupTargetIDs(r.Context())
+	interval := time.Duration(rt.globalDrillHours(r.Context())) * time.Hour
+	now := time.Now()
 	used := map[string]bool{}
 	for _, c := range rows {
 		places, held := coveragePlaces(c, copies)
@@ -396,7 +435,12 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 		if held == 1 && !c.Scratch {
 			resp.Summary.SingleCopy++
 		}
+		var attached []string
+		if c.Kind == store.BackupResourceKindDatabase {
+			attached = proofApps[c.Name]
+		}
 		resp.Resources = append(resp.Resources, coverageRowResource{
+			ProofState: coverageProofState(c, local, now, interval), ProofApps: attached,
 			LastDrillAt: c.LastDrillAt, LastDrillStatus: c.LastDrillStatus, Copies: held, Places: places,
 			Kind: c.Kind, AppName: c.AppName, Name: c.Name, Scratch: c.Scratch, State: c.State, Reason: c.Reason,
 			PrimaryAction: c.PrimaryAction, Schedule: c.Schedule, TargetID: c.TargetID, NextRun: c.NextRun,

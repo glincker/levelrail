@@ -76,6 +76,7 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 			if !st.Running {
 				f.HasExit, f.ExitCode = true, st.ExitCode
 				finished = st.FinishedAt
+				f.ExitedAt = finished
 			}
 		}
 	}

@@ -44,8 +44,7 @@ func runRegistryCredentialsNamespace(prog string, args []string, stdout, stderr 
 	case "add":
 		return runRegistryCredentialsAdd(prog, rest, stdout, stderr, lookupEnv)
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown registry credentials subcommand %q\n", prog, args[0])
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown registry credentials subcommand %q", args[0]))
 	}
 }
 
@@ -56,7 +55,7 @@ func runRegistryVendors(prog string, args []string, stdout, stderr io.Writer) in
 		return exitCode
 	}
 	vendors := registryvendor.Vendors()
-	if err := renderResult(stdout, of.Format, of.Query, vendors, func() {
+	return writeResult(stdout, stderr, of, vendors, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "VENDOR\tNAME\tHOST\tUSERNAME")
 		for _, v := range vendors {
@@ -67,11 +66,7 @@ func runRegistryVendors(prog string, args []string, stdout, stderr io.Writer) in
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", v.ID, v.Name, host, v.FixedUsername)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runRegistryCredentialsAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -83,10 +78,7 @@ func runRegistryCredentialsAdd(prog string, args []string, stdout, stderr io.Wri
 	fs.StringVar(&username, "username", "", "registry username (default: the vendor's fixed one)")
 	fs.StringVar(&password, "password", "", "password or token; prefer stdin or the prompt, a flag value is visible in the process list")
 	fs.StringVar(&expiresAt, "expires-at", "", "optional RFC3339 expiry (default: derived from the vendor's token lifetime)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s registry credentials add --vendor ID [--registry-host HOST] [--username USER] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s registry credentials add --vendor ID [--registry-host HOST] [--username USER] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -139,13 +131,9 @@ func runRegistryCredentialsAdd(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("add registry credential %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "registry credential %q (id %s, host %s) connected\n", created.Name, created.ID, created.RegistryHost)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runRegistryPackageRegistries dispatches "registry package-registries".
@@ -178,8 +166,7 @@ never as a build arg or an image layer.
 	case "delete":
 		return runPackageRegistriesIDVerb(prog, "delete", rest, stdout, stderr, lookupEnv)
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown registry package-registries subcommand %q\n", prog, args[0])
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown registry package-registries subcommand %q", args[0]))
 	}
 }
 
@@ -194,7 +181,7 @@ func runPackageRegistriesList(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list package registries: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tECOSYSTEM\tSCOPE\tURL\tSECRET ID")
 		for _, p := range list {
@@ -205,11 +192,7 @@ func runPackageRegistriesList(prog string, args []string, stdout, stderr io.Writ
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", p.ID, p.Name, p.Ecosystem, scope, p.URL, p.BuildSecretID)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runPackageRegistriesAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -223,10 +206,7 @@ func runPackageRegistriesAdd(prog string, args []string, stdout, stderr io.Write
 	fs.StringVar(&req.ModulePatterns, "module-patterns", "", "go only: comma separated GOPRIVATE patterns")
 	fs.StringVar(&req.ScopeKind, "scope", "instance", "instance, project or app")
 	fs.StringVar(&req.ScopeRef, "scope-ref", "", "project id or app name, required for project and app scope")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s registry package-registries add --ecosystem E --name NAME --url URL [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s registry package-registries add --ecosystem E --name NAME --url URL [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -252,13 +232,9 @@ func runPackageRegistriesAdd(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("add package registry %q: %w", req.Name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "package registry %q (id %s) added; mount it with RUN --mount=type=secret,id=%s\n", created.Name, created.ID, created.BuildSecretID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runPackageRegistriesIDVerb(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -293,9 +269,5 @@ func runPackageRegistriesIDVerb(prog, verb string, args []string, stdout, stderr
 }
 
 func finishPackageRegistryResult(stdout, stderr io.Writer, of outputFlags, v any, text string) int {
-	if err := renderResult(stdout, of.Format, of.Query, v, func() { _, _ = fmt.Fprintln(stdout, text) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, v, func() { _, _ = fmt.Fprintln(stdout, text) })
 }

@@ -215,3 +215,45 @@ func (c *Client) UploadBucketObjectFrom(ctx context.Context, id, key string, r i
 	TraceRequest(http.MethodPut, req.URL.String(), resp.Status, time.Since(start), nil)
 	return out, decodeResponse(resp, &out)
 }
+
+// BucketCopyRequest is the body of POST /api/v1/storage/buckets/{id}/copy.
+type BucketCopyRequest struct {
+	To        string `json:"to"`
+	DryRun    bool   `json:"dry_run"`
+	Overwrite bool   `json:"overwrite"`
+	PlanHash  string `json:"plan_hash,omitempty"`
+}
+
+// BucketCopyIssue is one object a server side copy could not match.
+type BucketCopyIssue struct {
+	Key    string `json:"key"`
+	Reason string `json:"reason"`
+}
+
+// BucketCopyResponse is the plan of a server side copy, plus the report after a run.
+type BucketCopyResponse struct {
+	Plan struct {
+		Missing       int `json:"missing"`
+		DifferentSize int `json:"different_size"`
+		SameSize      int `json:"same_size"`
+	} `json:"plan"`
+	Report *struct {
+		Copied    int               `json:"copied"`
+		Verified  int               `json:"verified"`
+		SizeOnly  int               `json:"size_only"`
+		Bytes     int64             `json:"bytes"`
+		Missing   []BucketCopyIssue `json:"missing"`
+		Different []BucketCopyIssue `json:"different"`
+		TimedOut  bool              `json:"timed_out"`
+		Complete  bool              `json:"complete"`
+	} `json:"report,omitempty"`
+	Warnings []string `json:"warnings"`
+	PlanHash string   `json:"plan_hash,omitempty"`
+}
+
+// CopyStorageBucket plans or runs a copy inside the control plane, so no object passes through the caller.
+func (c *Client) CopyStorageBucket(ctx context.Context, from string, req BucketCopyRequest) (BucketCopyResponse, error) {
+	var out BucketCopyResponse
+	err := c.do(ctx, http.MethodPost, bucketPath(from)+"/copy", req, &out)
+	return out, err
+}

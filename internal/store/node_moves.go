@@ -139,7 +139,7 @@ func (db *DB) ListNodeMoves(ctx context.Context, f NodeMoveFilter) ([]NodeMove, 
 		q += " LIMIT ?"
 		args = append(args, f.Limit)
 	}
-	rows, err := db.QueryContext(ctx, q, args...)
+	rows, err := db.reader().QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list node moves: %w", err)
 	}

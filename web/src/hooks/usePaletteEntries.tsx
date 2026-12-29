@@ -555,14 +555,17 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
       const sub = nodeHitKeys.get(key)
       return sub !== undefined && sub.endsWith(` ${h.app_name ?? ''}`)
     }
-    // The built-in settings entry wins over a server hit for the same page.
+    // The built-in settings entry wins over a server hit for the same page,
+    // but a hit for one setting (?q=) is a different destination.
     const pagePaths = new Set(builtIn.map((i) => i.preview?.path))
     const shownHits = hits.filter(
       (h) =>
         !duplicatesNodeAction(h) &&
         !(h.kind === 'action' && verbOnlyInside(q, h.title)) &&
         !(
-          h.kind === 'setting' && pagePaths.has(h.href?.replace(PATH_QUERY, ''))
+          h.kind === 'setting' &&
+          !h.href?.includes('?q=') &&
+          pagePaths.has(h.href?.replace(PATH_QUERY, ''))
         ),
     )
 

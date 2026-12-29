@@ -89,7 +89,7 @@ func runAppsDeploySafetyVerb(prog, verb string, args []string, stdout, stderr io
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, targets, func() { printRollbackTargets(stdout, targets) })
+		return writeResult(stdout, stderr, of, targets, func() { printRollbackTargets(stdout, targets) })
 	}
 
 	res, err := client.GetDeploySafety(ctx, name)
@@ -103,7 +103,7 @@ func runAppsDeploySafetyVerb(prog, verb string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDeploySafety(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDeploySafety(stdout, res) })
 }
 
 // apply writes every flag the caller set onto o; "default" clears one.

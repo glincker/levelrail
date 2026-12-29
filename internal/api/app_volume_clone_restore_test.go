@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -231,13 +230,14 @@ func TestHandleVolumeCloneRestore_Success_DefaultsNewVolumeName(t *testing.T) {
 func TestHandleVolumeCloneRestore_Success_ExplicitNewVolumeName(t *testing.T) {
 	t.Parallel()
 	runner := newFakeVolumeCloneRestoreRunner()
-	rt, db := newCloneRestoreRouterWithNode(t, runner, &fakeBackupProtection{known: true}, nil)
+	rt, db := newProtectionRouter(t, &fakeBackupProtection{known: true}, nil)
+	rt.volumeCloneRestoreRunner = runner
 	cookie := loginTestSession(t, rt, db)
 	seedServiceWithVolume(t, db)
 	seedSucceededVolumeBackupForCloneRestore(t, db, "data")
 
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/volumes/data/restore-as-new", `{"backup_id":"bkh_1","new_volume_name":"app-web-inspect"}`))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/volumes/data/restore-as-new", `{"backup_id":"bkh_1","new_volume_name":"app-web-data-inspect"}`))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusAccepted, rec.Body.String())
 	}
@@ -246,45 +246,46 @@ func TestHandleVolumeCloneRestore_Success_ExplicitNewVolumeName(t *testing.T) {
 	if err := json.NewDecoder(rec.Body).Decode(&got); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
-	if got.NewVolumeName != "app-web-inspect" {
+	if got.NewVolumeName != "app-web-data-inspect" {
 		t.Errorf("NewVolumeName = %q, want the operator-supplied value", got.NewVolumeName)
 	}
 
 	call := runner.awaitCall(t)
-	if call.newVolumeName != "app-web-inspect" {
-		t.Errorf("RunVolumeCloneRestore newVolumeName = %q, want app-web-inspect", call.newVolumeName)
+	if call.newVolumeName != "app-web-data-inspect" {
+		t.Errorf("RunVolumeCloneRestore newVolumeName = %q, want app-web-data-inspect", call.newVolumeName)
 	}
 }
 
-func newCloneRestoreRouterWithNode(t *testing.T, runner VolumeCloneRestoreRunner, p *fakeBackupProtection, nodeErr error) (*Router, *store.DB) {
-	t.Helper()
-	db := openTestDB(t)
-	resolver := func(string) (docker.Runtime, error) { return bareRuntime{}, nodeErr }
-	return NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db,
-		WithVolumeCloneRestoreRunner(runner), WithBackupProtection(p, db), WithExecRuntime(resolver)), db
-}
-
-func TestHandleVolumeCloneRestore_RefusesUnusableNewVolumeName(t *testing.T) {
+func TestHandleVolumeCloneRestore_RefusesUnsafeNewVolumeName(t *testing.T) {
 	t.Parallel()
-	free := fakeBackupProtection{known: true}
 	for name, tc := range map[string]struct {
-		volume  string
-		node    fakeBackupProtection
-		nodeErr error
-		want    int
+		newName    string
+		protection *fakeBackupProtection
+		nodeErr    error
+		want       int
 	}{
-		"database volume":            {"db-main-data", free, nil, http.StatusBadRequest},
-		"another app's prefix":       {"app-api-data", free, nil, http.StatusBadRequest},
-		"illegal characters":         {"app-web-a/b", free, nil, http.StatusBadRequest},
-		"already on the node":        {"app-web-old", fakeBackupProtection{exists: true, known: true}, nil, http.StatusConflict},
-		"declared by a longer name":  {"app-web-admin-data", free, nil, http.StatusConflict},
-		"node cannot check the name": {"app-web-new", fakeBackupProtection{}, nil, http.StatusConflict},
-		"node is not reachable":      {"app-web-new", free, errors.New("offline"), http.StatusBadGateway},
+		"declared by a longer name": {"app-web-admin-data", &fakeBackupProtection{known: true}, nil, http.StatusConflict},
+		"slash in name":             {"app-web-a/b", &fakeBackupProtection{known: true}, nil, http.StatusBadRequest},
+		"another app's volume":      {"app-shop-data", &fakeBackupProtection{known: true}, nil, http.StatusBadRequest},
+		"a database's volume":       {"db-main-data", &fakeBackupProtection{known: true}, nil, http.StatusBadRequest},
+		"illegal name":              {"app-web-bad name", &fakeBackupProtection{known: true}, nil, http.StatusBadRequest},
+		"existing volume":           {"app-web-data", &fakeBackupProtection{exists: true, known: true}, nil, http.StatusConflict},
+		"node cannot confirm":       {"app-web-fresh", &fakeBackupProtection{}, nil, http.StatusConflict},
+		"node unreachable":          {"app-web-fresh", &fakeBackupProtection{known: true}, errors.New("offline"), http.StatusBadGateway},
+		"no way to check at all":    {"app-web-fresh", nil, nil, http.StatusConflict},
+		"other prefix, no checks":   {"app-shop-data", nil, nil, http.StatusBadRequest},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			runner := newFakeVolumeCloneRestoreRunner()
-			rt, db := newCloneRestoreRouterWithNode(t, runner, &tc.node, tc.nodeErr)
+			var rt *Router
+			var db *store.DB
+			if tc.protection == nil {
+				rt, db = newTestRouterWithVolumeCloneRestoreRunner(t, runner)
+			} else {
+				rt, db = newProtectionRouter(t, tc.protection, tc.nodeErr)
+				rt.volumeCloneRestoreRunner = runner
+			}
 			cookie := loginTestSession(t, rt, db)
 			seedServiceWithVolume(t, db)
 			if err := db.SaveDesiredService(context.Background(), store.DesiredService{
@@ -294,12 +295,17 @@ func TestHandleVolumeCloneRestore_RefusesUnusableNewVolumeName(t *testing.T) {
 				t.Fatal(err)
 			}
 			seedSucceededVolumeBackupForCloneRestore(t, db, "data")
-			rec := do(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/volumes/data/restore-as-new", `{"backup_id":"bkh_1","new_volume_name":"`+tc.volume+`"}`)
+
+			rec := do(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/volumes/data/restore-as-new", `{"backup_id":"bkh_1","new_volume_name":"`+tc.newName+`"}`)
 			if rec.Code != tc.want {
 				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.want, rec.Body.String())
 			}
 			if len(runner.calls) != 0 {
 				t.Error("a refused restore reached the runner")
+			}
+			rows, err := db.ListVolumeCloneRestoresPage(context.Background(), "web", "data", 10, 0)
+			if err != nil || len(rows) != 0 {
+				t.Errorf("history = %+v err = %v, want none", rows, err)
 			}
 		})
 	}

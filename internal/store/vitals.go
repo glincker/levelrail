@@ -42,7 +42,7 @@ func newVitalsKey() (string, error) {
 // GetVitalsConfig returns the app's config; found is false when none was saved yet.
 func (db *DB) GetVitalsConfig(ctx context.Context, app string) (cfg VitalsConfig, found bool, err error) {
 	var en int
-	err = db.QueryRowContext(ctx, `SELECT public_key, enabled FROM app_vitals_config WHERE app = ?`, app).Scan(&cfg.PublicKey, &en)
+	err = db.reader().QueryRowContext(ctx, `SELECT public_key, enabled FROM app_vitals_config WHERE app = ?`, app).Scan(&cfg.PublicKey, &en)
 	if errors.Is(err, sql.ErrNoRows) {
 		return VitalsConfig{}, false, nil
 	}
@@ -123,7 +123,7 @@ func (db *DB) AddVitalsCounts(ctx context.Context, rows []VitalsCount) error {
 
 // VitalsRoutesSince lists up to limit distinct routes an app has rows for since a time.
 func (db *DB) VitalsRoutesSince(ctx context.Context, app string, since time.Time, limit int) ([]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT DISTINCT route FROM web_vitals_rollup WHERE app = ? AND hour >= ? LIMIT ?`,
+	rows, err := db.reader().QueryContext(ctx, `SELECT DISTINCT route FROM web_vitals_rollup WHERE app = ? AND hour >= ? LIMIT ?`,
 		app, since.UTC().Format(time.RFC3339), limit)
 	if err != nil {
 		return nil, fmt.Errorf("store: vitals routes: %w", err)
@@ -143,7 +143,7 @@ func (db *DB) VitalsRoutesSince(ctx context.Context, app string, since time.Time
 // QueryVitals sums the counters since a time for the topRoutes busiest routes, grouped by route, metric and bucket.
 func (db *DB) QueryVitals(ctx context.Context, app string, since time.Time, topRoutes int) ([]VitalsBucketCount, error) {
 	cut := since.UTC().Format(time.RFC3339)
-	rows, err := db.QueryContext(ctx, `SELECT route, metric, bucket, SUM(count) FROM web_vitals_rollup
+	rows, err := db.reader().QueryContext(ctx, `SELECT route, metric, bucket, SUM(count) FROM web_vitals_rollup
 		WHERE app = ? AND hour >= ? AND route IN (
 			SELECT route FROM web_vitals_rollup WHERE app = ? AND hour >= ?
 			GROUP BY route ORDER BY SUM(count) DESC, route LIMIT ?)
@@ -166,7 +166,7 @@ func (db *DB) QueryVitals(ctx context.Context, app string, since time.Time, topR
 // QueryVitalsOverall sums the counters since a time across every route, so the app-wide totals
 // are not skewed by the top-routes limit that QueryVitals applies. Route is left empty.
 func (db *DB) QueryVitalsOverall(ctx context.Context, app string, since time.Time) ([]VitalsBucketCount, error) {
-	rows, err := db.QueryContext(ctx, `SELECT metric, bucket, SUM(count) FROM web_vitals_rollup
+	rows, err := db.reader().QueryContext(ctx, `SELECT metric, bucket, SUM(count) FROM web_vitals_rollup
 		WHERE app = ? AND hour >= ? GROUP BY metric, bucket`, app, since.UTC().Format(time.RFC3339))
 	if err != nil {
 		return nil, fmt.Errorf("store: query vitals overall: %w", err)

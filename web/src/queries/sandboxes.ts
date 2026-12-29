@@ -2,6 +2,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export type SandboxStatus = 'building' | 'ready' | 'failed' | 'expired'
@@ -47,10 +48,13 @@ async function failure(res: Response, what: string): Promise<ApiError> {
 export function sandboxesQueryOptions() {
   return queryOptions({
     queryKey: sandboxKeys.all,
-    queryFn: async (): Promise<Sandbox[]> => {
-      const res = await fetch(BASE)
-      if (!res.ok) throw await failure(res, 'list sandboxes')
-      return ((await res.json()) as Sandbox[] | null) ?? []
+    queryFn: async ({ signal }): Promise<Sandbox[]> => {
+      return (
+        (await apiRequest<Sandbox[] | null>(BASE, {
+          fallbackMessage: 'list sandboxes failed',
+          signal,
+        })) ?? []
+      )
     },
     // A building sandbox changes state on its own, so poll only while one is.
     refetchInterval: (query) =>
@@ -67,13 +71,11 @@ export function useSandboxes() {
 export function useCreateSandbox() {
   return useApiMutation<Sandbox, CreateSandboxInput>({
     fn: async (body) => {
-      const res = await fetch(BASE, {
+      return apiRequest<Sandbox>(BASE, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body,
+        fallbackMessage: 'create sandbox failed',
       })
-      if (!res.ok) throw await failure(res, 'create sandbox')
-      return (await res.json()) as Sandbox
     },
     invalidate: [sandboxKeys.all],
   })
@@ -82,13 +84,11 @@ export function useCreateSandbox() {
 export function useExtendSandbox() {
   return useApiMutation<Sandbox, { id: string; ttl_seconds: number }>({
     fn: async ({ id, ttl_seconds }) => {
-      const res = await fetch(`${BASE}/${encodeURIComponent(id)}/extend`, {
+      return apiRequest<Sandbox>(`${BASE}/${encodeURIComponent(id)}/extend`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ttl_seconds }),
+        body: { ttl_seconds },
+        fallbackMessage: 'extend sandbox failed',
       })
-      if (!res.ok) throw await failure(res, 'extend sandbox')
-      return (await res.json()) as Sandbox
     },
     invalidate: [sandboxKeys.all],
   })

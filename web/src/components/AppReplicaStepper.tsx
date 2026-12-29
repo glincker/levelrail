@@ -16,7 +16,7 @@ export function AppReplicaStepper({
   const { t } = useTranslation('resources', { keyPrefix: 'scale.stepper' })
   const update = useUpdateApp(app.name)
   const step = (delta: number) =>
-    update.mutate({ ...app, replicas: app.replicas + delta })
+    update.mutate({ name: app.name, replicas: app.replicas + delta })
   const busy = update.isPending
 
   return (

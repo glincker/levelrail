@@ -446,3 +446,27 @@ func TestAppAddresses_CheckStopsAtTheTotalBudget(t *testing.T) {
 		t.Fatalf("check = %+v", got.Findings)
 	}
 }
+
+func TestAppAddresses_UnknownAppIsNotFound(t *testing.T) {
+	t.Parallel()
+	rt, _, cookie := addressFixture(t)
+	for _, req := range []*http.Request{
+		httptest.NewRequest(http.MethodGet, "/api/v1/private-networks/addresses?app=nosuchapp", nil),
+		httptest.NewRequest(http.MethodPost, "/api/v1/private-networks/addresses/check", strings.NewReader(`{"app":"nosuchapp"}`)),
+	} {
+		req.AddCookie(cookie)
+		addressCall[map[string]any](t, rt, req, http.StatusNotFound)
+	}
+}
+
+func TestAppAddresses_CheckRefusalSaysWhatItNeeds(t *testing.T) {
+	t.Parallel()
+	rt, db, _ := addressFixture(t)
+	if err := db.SaveAPIToken(context.Background(), store.APIToken{ID: "writer", Name: "writer", TokenHash: hashToken("writer-plain"), Abilities: []string{AbilityRead, AbilityWrite}}); err != nil {
+		t.Fatalf("SaveAPIToken: %v", err)
+	}
+	w := gateDo(rt, http.MethodPost, "/api/v1/private-networks/addresses/check", "writer-plain", `{}`)
+	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "needs root") || !strings.Contains(w.Body.String(), addressCheckNeedsRoot[:40]) {
+		t.Fatalf("check = %d %s", w.Code, w.Body.String())
+	}
+}

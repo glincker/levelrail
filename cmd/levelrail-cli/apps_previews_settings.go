@@ -41,7 +41,7 @@ func runAppsPreviewsExtend(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("extend preview for app %q pr #%d: %w", appName, prNumber, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		_, _ = fmt.Fprintf(stdout, "preview for app %q pr #%d now expires at %s\n", appName, prNumber, p.ExpiresAt)
 	})
 }
@@ -188,7 +188,7 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview settings for app %q: %w", appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, policy, func() {
+	return writeResult(stdout, stderr, of, policy, func() {
 		printPreviewSettings(stdout, appName, policy)
 		printKeptGateDomains(stdout, policy.GateKeptDomains)
 	})

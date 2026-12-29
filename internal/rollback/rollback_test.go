@@ -63,6 +63,7 @@ type fakeHost struct {
 	prevBootOK bool
 	started    int
 	stopped    int
+	backups    int
 	restored   string
 	undone     string
 	audits     []string
@@ -86,8 +87,9 @@ func newFakeHost(t *testing.T) (*fakeHost, Deps) {
 	}
 	d := Deps{
 		BinaryPath: h.bin, ReleasesDir: rel, BinaryName: "prog", Log: slog.New(slog.DiscardHandler),
-		Backup: func(context.Context) (string, error) { return "pre.db", nil },
-		Stop:   func(context.Context) error { h.stopped++; return nil },
+		CheckBackup: func(context.Context, string) (int, error) { return 85, nil },
+		Backup:      func(context.Context) (string, error) { h.backups++; return "pre.db", nil },
+		Stop:        func(context.Context) error { h.stopped++; return nil },
 		Start: func(context.Context) error {
 			h.started++
 			b, _ := os.ReadFile(h.bin)
@@ -204,6 +206,26 @@ func TestApplyRestoreFailureUndoesDatabase(t *testing.T) {
 	}
 	if h.restored != "good.db" || h.undone != "kept.db" {
 		t.Fatalf("restored=%q undone=%q", h.restored, h.undone)
+	}
+}
+
+func TestApplyChecksBackupBeforeStopping(t *testing.T) {
+	good := BackupOption{Name: "good.db", CreatedAt: time.Now(), SchemaVersion: 85}
+	for name, check := range map[string]func(context.Context, string) (int, error){
+		"damaged":            func(context.Context, string) (int, error) { return -1, errors.New("integrity check failed") },
+		"newer than planned": func(context.Context, string) (int, error) { return 99, nil },
+	} {
+		t.Run(name, func(t *testing.T) {
+			h, d := newFakeHost(t)
+			d.CheckBackup = check
+			_, err := Apply(context.Background(), d, planFor(100, 90, good), Options{ConfirmVersion: "v1.0.0", CurrentVersion: "v2.0.0", RestoreBackup: "good.db", ConfirmDataLoss: "good.db", HealthTimeout: time.Second})
+			if !errors.Is(err, ErrBackupIncompatible) {
+				t.Fatalf("err = %v, want %v", err, ErrBackupIncompatible)
+			}
+			if h.stopped != 0 || h.started != 0 || h.backups != 0 || h.restored != "" {
+				t.Fatalf("host touched: %+v", h)
+			}
+		})
 	}
 }
 

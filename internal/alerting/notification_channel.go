@@ -308,7 +308,7 @@ func sendTextNotification(ctx context.Context, client *http.Client, sender email
 		}
 		return nil
 	default: // NotifyGeneric and any unknown/typo'd kind
-		return postJSON(ctx, client, notifyURL, map[string]string{"message": testText})
+		return postGeneric(ctx, client, notifyURL, map[string]string{"message": testText})
 	}
 }
 

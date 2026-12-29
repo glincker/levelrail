@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -281,19 +282,19 @@ func TestAppsMigration_BackfillsExistingServices(t *testing.T) {
 	// merged migrations claimed 0030-0036, and a hardcoded version here
 	// would silently start testing the wrong migration on the next
 	// renumber instead of failing loudly.
-	var appsMigration *migration
-	for i, m := range migrations {
-		if m.name == "apps" {
-			appsMigration = &migrations[i]
-			continue
-		}
-		if err := db.applyMigration(ctx, m); err != nil {
-			t.Fatalf("apply migration %04d_%s: %v", m.version, m.name, err)
-		}
-	}
-	if appsMigration == nil {
+	appsAt := slices.IndexFunc(migrations, func(m migration) bool { return m.name == "apps" })
+	if appsAt < 0 {
 		t.Fatal("apps migration not found among embedded migrations")
 	}
+	apply := func(ms []migration) {
+		t.Helper()
+		for _, m := range ms {
+			if err := db.applyMigration(ctx, m); err != nil {
+				t.Fatalf("apply migration %04d_%s: %v", m.version, m.name, err)
+			}
+		}
+	}
+	apply(migrations[:appsAt])
 
 	if _, err := db.ExecContext(ctx, `
 		INSERT INTO desired_services (name, image, port, updated_at)
@@ -302,9 +303,8 @@ func TestAppsMigration_BackfillsExistingServices(t *testing.T) {
 		t.Fatalf("insert pre-migration desired_services row: %v", err)
 	}
 
-	if err := db.applyMigration(ctx, *appsMigration); err != nil {
-		t.Fatalf("apply apps migration: %v", err)
-	}
+	// Later migrations build on apps, so they run after it, as on a real upgrade.
+	apply(migrations[appsAt:])
 
 	app, err := db.GetAppByName(ctx, "legacy-web")
 	if err != nil {

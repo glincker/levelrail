@@ -16,11 +16,36 @@ Usage:
   levelrail-cli channels test <id> [flags]                                       send a real test message to a connected channel
   levelrail-cli channels attach <channel> --all|--project ID|--app NAME [flags]  send deploy messages of many apps to one channel
   levelrail-cli channels deliveries <id> [flags]                                lists a channel's recorded send history, newest first
+  levelrail-cli channels deliveries retry <channel> <delivery> [flags]          sends a failed delivery again
   levelrail-cli channels quiet-hours <id> [--start HH:MM --end HH:MM | --clear]  hold non-critical alerts during a daily window
   levelrail-cli channels commands <id> [--conversation C --allow APPS]           apps a chat conversation may ask about
 
 Valid --kind values: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip, or plugin:<name> (see "channels kinds"; --notify-url is then the credential).
 
 Run "levelrail-cli channels <subcommand> -h" for a subcommand's own flags.
+```
+
+## levelrail-cli channels deliveries
+
+Subcommands: retry
+
+```
+Usage:
+  levelrail-cli channels deliveries <id> [flags]
+  levelrail-cli channels deliveries retry <channel> <delivery> [flags]
+
+Lists a channel's recorded send history (deploy outcomes, alert rules,
+and test sends), newest first.
+
+Flags:
+  --limit int             max rows to return (default: the server's own default)
+  --failing               show only failed deliveries
+  --token string          API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
+  --api-url string       control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)
+  --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
+  --json                    print deliveries as a JSON array to stdout, nothing else
+  --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
+  --query string           JMESPath expression to filter the result before printing
+  -h, --help               show this help
 ```
 

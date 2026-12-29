@@ -32,6 +32,7 @@ import (
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/monitor"
 	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/oncall"
@@ -65,6 +66,13 @@ func (s *bootState) startTelemetry() {
 	telemetryDB := s.telemetryDB
 	collector := telemetry.NewCollector(&multiNodeStatsSource{local: client, registry: agentRegistry}, telemetryDB, metricsCollectionInterval, logger)
 	presence := telemetry.NewPresence(metricsPresenceWindow)
+	if s.apiRouter != nil {
+		rs := s.apiRouter.RuntimeSettings()
+		presence.SetWindowSource(func() time.Duration {
+			return rs.Duration(context.Background(), runtimesettings.KeyMetricsPresenceWindow)
+		})
+		startVolumeSizeRetention(ctx, telemetryDB, rs, logger)
+	}
 	collector.SetPresence(presence, metricsIdleInterval)
 	collector.SetIntervalFunc(func() time.Duration {
 		if s.apiRouter == nil {
@@ -150,7 +158,7 @@ func (s *bootState) startTelemetry() {
 		}
 	}()
 	go wakeLogCollectorOnContainerEvents(ctx, resilientEventSource{client, logger}, logCollector)
-	runLogsRetentionSweep(ctx, telemetryDB, retentionSetting(s.apiRouter, runtimesettings.KeyLogsRetention, profileRetention), logger)
+	runLogsRetentionSweep(ctx, telemetryDB, db, retentionSetting(s.apiRouter, runtimesettings.KeyLogsRetention, profileRetention), logger)
 
 	// A pure extra consumer of the log stream: never touches logCollector or its store writes.
 	drainForwarder := telemetry.NewDrainForwarder(logBroadcaster, notifyClient, logger, b.ShortName)
@@ -164,6 +172,21 @@ func (s *bootState) startTelemetry() {
 		}
 	}()
 	s.startLocalOnboarding()
+}
+
+// startVolumeSizeRetention drops volume size samples older than the saved retention.
+func startVolumeSizeRetention(ctx context.Context, db *telemetry.DB, rs *runtimesettings.Service, logger *slog.Logger) {
+	footprint.After(ctx, logsRetentionSweepInterval, logsRetentionSweepInterval, func(ctx context.Context) {
+		keep := rs.Duration(ctx, runtimesettings.KeyVolumesSizeHistoryRetention)
+		if keep <= 0 {
+			return
+		}
+		err := db.PruneMetrics(ctx, time.Now().Add(-keep),
+			alerting.MetricVolumeUsedBytes, alerting.MetricVolumeTotalBytes, alerting.MetricVolumeFreeBytes)
+		if err != nil && ctx.Err() == nil {
+			logger.Warn("volume size history prune failed", slog.String("error", err.Error()))
+		}
+	})
 }
 
 // startAlerting starts the alerting engine and its sweepers.
@@ -327,6 +350,7 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetQueryWatches(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)
 	alertingEngine.SetDatabaseAlerts(apiRouter, apiRouter.DatabaseAlertPolicy)
+	alertingEngine.SetPreviewScope(previewAlertScope(db, apiRouter.RuntimeSettings()))
 	if src := s.deployDispatcher.Outcomes(); src != nil {
 		alertingEngine.SetDeployFailures(src)
 	}
@@ -536,6 +560,10 @@ func (s *bootState) startSchedulers() {
 	// One cheap pass over stored schedules saved before save time validation.
 	schedulescan.LogWarnings(ctx, db, logger, time.Now())
 	apiRouter.SetScheduleScan(db)
+	// An invalid monitor config already stops startMonitors.
+	if monitorCfg, err := monitor.ConfigFromEnv(os.LookupEnv); err == nil {
+		go apiRouter.RunMonitorAutoWatch(ctx, monitorCfg.FlushInterval, db)
+	}
 	scheduledTaskScheduler := scheduledtask.NewScheduler(db, scheduledTaskRunner, logger)
 	scheduledTaskScheduler.Lookback = scheduledTaskRunner.Limits.CatchUpLookback
 	go func() {
@@ -644,7 +672,7 @@ func (s *bootState) startSchedulers() {
 		return nil
 	})
 
-	digestRunner := &alerting.DigestRunner{DB: alertingDB, Sender: deployDispatcher, CanSee: apiRouter.InboxVisibilityFor, Logger: logger}
+	digestRunner := &alerting.DigestRunner{DB: alertingDB, Sender: deployDispatcher, CanSee: apiRouter.InboxVisibilityFor, Logger: logger, DashboardURL: previewURL(db)}
 	footprint.Schedule(ctx, "inbox digest", 10*time.Minute, logger, func(c context.Context) error {
 		_, err := digestRunner.RunOnce(c)
 		return err

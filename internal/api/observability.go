@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"sort"
@@ -145,9 +144,8 @@ func (rt *Router) handleCreateObservabilityExport(w http.ResponseWriter, r *http
 	if !ok {
 		return
 	}
-	var req createObservabilityExportRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[createObservabilityExportRequest](w, r, 64<<10)
+	if !ok {
 		return
 	}
 	preset, found := observability.Lookup(req.Preset)

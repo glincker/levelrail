@@ -35,52 +35,19 @@ func runNodesList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 
 		nodes = withLocalNode(context.Background(), client, nodes, opts)
 
-		if err := renderResult(stdout, of.Format, of.Query, nodes, func() {
+		return writeResult(stdout, stderr, of, nodes, func() {
 			printNodesTable(stdout, prog, nodes)
 			printServersWithoutNode(context.Background(), stdout, prog, client, nodes, opts)
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	})
 }
 
-// withLocalNode prepends the control plane host, which /nodes does not list,
-// using deploy-targets. It is skipped for filtered or paged lists and when the
-// token cannot read targets, so the plain list still works.
+// withLocalNode adds the control plane server, except on filtered or paged lists.
 func withLocalNode(ctx context.Context, client *apiclient.Client, nodes []nodeResource, opts apiclient.ListNodesOptions) []nodeResource {
 	if opts.Query != "" || opts.Offset > 0 {
 		return nodes
 	}
-	for _, have := range nodes {
-		if have.IsLocal {
-			return nodes
-		}
-	}
-	groups, err := client.ListDeployTargets(ctx)
-	if err != nil {
-		return nodes
-	}
-	for _, g := range groups {
-		for _, n := range g.Nodes {
-			if !n.IsLocal && g.Kind != "local" {
-				continue
-			}
-			for _, have := range nodes {
-				if n.ID != "" && have.ID == n.ID {
-					return nodes
-				}
-			}
-			id := n.ID
-			if id == "" {
-				id = "local"
-			}
-			local := nodeResource{IsLocal: true, ID: id, Name: n.Name + " (local)", Address: "this server", Status: n.Status, Schedulable: n.Health != "cordoned", Region: n.Region}
-			return append([]nodeResource{local}, nodes...)
-		}
-	}
-	return nodes
+	return client.WithLocalNode(ctx, nodes)
 }
 
 func nodesListUsage(prog string) string {

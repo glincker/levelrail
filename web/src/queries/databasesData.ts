@@ -3,6 +3,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { databaseKeys } from './databases'
 
 export interface DatabaseImportCheck {
@@ -24,22 +25,19 @@ function importPath(name: string): string {
 
 export async function fetchImportCheck(
   name: string,
+  signal?: AbortSignal,
 ): Promise<DatabaseImportCheck> {
-  const res = await fetch(importPath(name))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `import check failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseImportCheck
+  return apiRequest<DatabaseImportCheck>(importPath(name), {
+    fallbackMessage: 'import check failed',
+    signal,
+  })
 }
 
 // Enabled only once a file is chosen, so opening the page costs no request.
 export function useImportCheck(name: string, enabled: boolean) {
   return useQuery({
     queryKey: [...databaseKeys.detail(name), 'import-check'] as const,
-    queryFn: () => fetchImportCheck(name),
+    queryFn: ({ signal }) => fetchImportCheck(name, signal),
     enabled,
     gcTime: 0,
   })

@@ -6,7 +6,7 @@ description: Sign a laptop or a native app in to your Levelrail server, comparin
 
 ## On the server
 
-Open **Settings, CLI access, Connect another computer**. The card shows the address, the
+Open **Settings, CLI access**. The **Check the server identity** section shows the address, the
 server fingerprint, the certificate state and a QR code of the address. None of it is a
 credential. If it warns that no dashboard address is set, set one under **Settings, Ingress**
 first.

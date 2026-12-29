@@ -33,7 +33,12 @@ type deployEnv struct {
 	allowMissing   bool
 	// badFlag names a flag given without KEY=VALUE; the text itself may be a secret, so it is dropped.
 	badFlag string
+	// target is what missing last checked, so fillMissing knows the folder and the app.
+	target deployEnvTarget
 }
+
+// dotEnvName is the only file values are offered from, and only after a yes.
+const dotEnvName = ".env"
 
 func newDeployEnv() *deployEnv {
 	// ref: 1a49f3164c4f
@@ -235,6 +240,7 @@ func readEnvExample(path string) (string, bool) {
 
 // missing returns the needed variables that neither this command nor the app has.
 func (d *deployEnv) missing(ctx context.Context, client *Client, t deployEnvTarget) []neededEnv {
+	d.target = t
 	var out []neededEnv
 	for _, n := range projectNeededEnv(t.dir, t.svc) {
 		if !d.has(n.Key) && !slices.Contains(t.provided, n.Key) {
@@ -339,10 +345,13 @@ func (d *deployEnv) fillMissing(app string, exists bool, missing []neededEnv, in
 	case len(missing) == 0:
 		return nil
 	case !interactive:
-		return missingEnvError(app, missing)
+		return d.withDotEnvHint(missingEnvError(app, missing))
+	}
+	in := bufio.NewReader(stdin)
+	if missing = d.offerDotEnv(app, missing, in, stderr); len(missing) == 0 {
+		return nil
 	}
 	_, _ = fmt.Fprintf(stderr, "%q needs %d variable(s) that have no value yet. Press Enter to leave one unset.\n", app, len(missing))
-	in := bufio.NewReader(stdin)
 	var unset []neededEnv
 	for _, n := range missing {
 		value, err := askEnvValue(n, in, stderr)
@@ -363,6 +372,86 @@ func (d *deployEnv) fillMissing(app string, exists bool, missing []neededEnv, in
 		say("left unset: %s", neededNames(unset))
 	}
 	return nil
+}
+
+// dotEnvPath is the project's .env, or "" when there is none or --env-file already names one.
+func (d *deployEnv) dotEnvPath() string {
+	if d.file != "" || d.target.dir == "" {
+		return ""
+	}
+	p := filepath.Join(d.target.dir, dotEnvName)
+	if st, err := os.Stat(p); err != nil || !st.Mode().IsRegular() {
+		return ""
+	}
+	return p
+}
+
+// withDotEnvHint names the file for a run that cannot ask, without opening it.
+func (d *deployEnv) withDotEnvHint(err error) error {
+	p := d.dotEnvPath()
+	if p == "" {
+		return err
+	}
+	return fmt.Errorf("%w\n%s was not read; to send it, every name in it, add --env-file %s", err, p, shellQuote(p))
+}
+
+// offerDotEnv asks once, by name, to take missing values from the project's .env.
+// Only needed names are sent; it returns those still without a value.
+func (d *deployEnv) offerDotEnv(app string, missing []neededEnv, in *bufio.Reader, stderr io.Writer) []neededEnv {
+	path, values, found, rest := d.fromDotEnv(missing)
+	if len(found) == 0 {
+		return missing
+	}
+	secret := map[string]bool{}
+	names := make([]string, 0, len(found))
+	for _, n := range found {
+		secret[n.Key] = n.Secret || d.target.storedAsSecret(n.Key, values[n.Key])
+		kind := "plain"
+		if secret[n.Key] {
+			kind = "secret"
+		}
+		names = append(names, n.Key+" ("+kind+")")
+	}
+	if !confirmDotEnv(path, app, names, in, stderr) {
+		return missing
+	}
+	for _, n := range found {
+		dst := d.plain
+		if secret[n.Key] {
+			dst = d.secrets
+		}
+		dst[n.Key] = values[n.Key]
+	}
+	return rest
+}
+
+// fromDotEnv splits missing into the names the project's .env has a value for and the rest.
+func (d *deployEnv) fromDotEnv(missing []neededEnv) (path string, values map[string]string, found, rest []neededEnv) {
+	if path = d.dotEnvPath(); path == "" {
+		return "", nil, nil, missing
+	}
+	text, ok := readEnvExample(path)
+	if !ok {
+		return path, nil, nil, missing
+	}
+	entries, _ := scanEnvFile([]byte(text))
+	values = map[string]string{}
+	for _, e := range entries {
+		values[e.Key] = e.Value
+	}
+	for _, n := range missing {
+		if v := values[n.Key]; v != "" && v != apiclient.MaskedEnvValue {
+			found = append(found, n)
+		} else {
+			rest = append(rest, n)
+		}
+	}
+	return path, values, found, rest
+}
+
+// confirmDotEnv asks before anything from the file leaves the machine; the default is no.
+func confirmDotEnv(path, app string, names []string, in *bufio.Reader, stderr io.Writer) bool {
+	return askYes(in, stderr, fmt.Sprintf("%s has a value for %s. Send these to %q? Nothing else in the file is sent.", path, strings.Join(names, ", "), app))
 }
 
 func askEnvValue(n neededEnv, in *bufio.Reader, stderr io.Writer) (string, error) {

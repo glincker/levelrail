@@ -93,7 +93,7 @@ func runDatabasesPoolerVerb(prog, verb string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for database %q: %w", cmd, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		printPooler(stdout, name, res)
 	})
 }

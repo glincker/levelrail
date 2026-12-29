@@ -2,16 +2,12 @@ package api
 
 import (
 	"context"
-	"crypto/subtle"
-	"errors"
-	"fmt"
-	"log/slog"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/store"
-	"golang.org/x/oauth2"
 )
 
 // OAuthSettingsStore is the store surface the OAuth settings and sign-in
@@ -50,10 +46,6 @@ func WithOAuthSecrets(s OAuthSecrets) Option {
 func isValidOAuthProvider(p string) bool {
 	return store.IsOAuthProvider(p)
 }
-
-// Sentinel errors completeOAuthSignin/completeOAuthLink return, mapped
-// to short, detail-free redirect codes by oauthErrorCode.
-var ()
 
 // oauthBindingCookieName ties an OAuth state to the browser that started
 // the flow, defeating login CSRF with an attacker-initiated state.
@@ -106,213 +98,43 @@ func (rt *Router) handleOAuthStart(w http.ResponseWriter, r *http.Request) {
 	rt.authLibOAuthStart(w, r)
 }
 
-// handleOAuthLinkStart handles GET /api/v1/auth/oauth/{provider}/link/start:
-// requireAuth-gated, the answer to the account-linking security
-// question: attaching a new OAuth identity to an existing account only
-// ever happens through here, with the caller already proven to own that
-// account via a live session. The user ID is captured into server-side
-// oauthState now, not re-derived from a cookie on the later callback.
+// handleOAuthLinkStart handles GET /api/v1/auth/oauth/{provider}/link/start. It
+// starts nothing: a cross-site navigation must not begin a link, so old
+// bookmarks land on the account page, where the POST needs a fresh proof.
 func (rt *Router) handleOAuthLinkStart(w http.ResponseWriter, r *http.Request) {
-	userID, ok := rt.currentSessionUserID(r)
-	if !ok {
-		writeError(w, http.StatusUnauthorized, "authentication required")
-		return
-	}
-	rt.beginOAuthFlow(w, r, oauthPurposeLink, userID)
-}
-
-func (rt *Router) beginOAuthFlow(w http.ResponseWriter, r *http.Request, purpose, linkUserID string) {
 	provider := r.PathValue("provider")
 	if !isValidOAuthProvider(provider) {
 		writeError(w, http.StatusNotFound, "unknown oauth provider")
 		return
 	}
-	if rt.oauthSettings == nil || rt.oauthSecrets == nil {
-		writeError(w, http.StatusNotImplemented, "oauth sign-in is not configured")
-		return
-	}
-
-	settings, err := rt.oauthSettings.GetOAuthProviderSettings(r.Context(), provider)
-	if err != nil {
-		rt.internalError(w, "api: oauth start: load settings failed", err, slog.String("provider", provider))
-		return
-	}
-	if !settings.Enabled {
-		writeError(w, http.StatusBadRequest, "this provider is not enabled")
-		return
-	}
-
-	clientSecret, err := rt.oauthSecrets.Resolve(r.Context(), store.OAuthProviderSecretsKey(provider), store.OAuthProviderSecretEnvKey)
-	if err != nil {
-		rt.logger.Error("api: oauth start: resolve client secret failed", slog.String("provider", provider), slog.String("error", err.Error()))
-		writeError(w, http.StatusInternalServerError, "oauth provider is misconfigured")
-		return
-	}
-
-	redirectURL, err := rt.oauthRedirectURL(r, provider)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, authengine.ErrOAuthRedirectUnavailable.Error())
-		return
-	}
-	client, err := rt.oauthClientFactory(provider, settings, clientSecret, redirectURL)
-	if err != nil {
-		rt.internalError(w, "api: oauth start: build client failed", err, slog.String("provider", provider))
-		return
-	}
-
-	nonce, err := randomToken()
-	if err != nil {
-		rt.internalError(w, "api: oauth start: generate nonce failed", err)
-		return
-	}
-	verifier := oauth2.GenerateVerifier()
-	state, err := rt.oauthState.create(provider, purpose, linkUserID, nonce, verifier)
-	if err != nil {
-		rt.internalError(w, "api: oauth start: generate state failed", err)
-		return
-	}
-
-	setOAuthBindingCookie(w, r, nonce, oauthStateTTL)
-	http.Redirect(w, r, client.AuthCodeURL(state, oauth2.S256ChallengeOption(verifier)), http.StatusFound)
+	http.Redirect(w, r, linkAccountsPath+"?"+url.Values{"link": {provider}}.Encode(), http.StatusFound)
 }
 
 // handleOAuthCallback handles GET /api/v1/auth/oauth/{provider}/callback,
-// shared by sign-in and link flows (the consumed state carries which
-// purpose). Never returns a JSON error: every failure redirects to
-// /login with a short error code, since this is reached via a real
-// browser navigation, not a fetch.
+// shared by sign-in (the library's state) and link (an in-house state). Never
+// returns a JSON error: this is reached via a real browser navigation.
 func (rt *Router) handleOAuthCallback(w http.ResponseWriter, r *http.Request) {
-	if rt.authLibOAuthActive() && !rt.oauthState.has(r.URL.Query().Get("state")) {
+	q := r.URL.Query()
+	if rt.oauthState.has(q.Get("state")) {
+		rt.linkCallback(w, r)
+		return
+	}
+	if rt.authLibOAuthActive() {
 		rt.authLibOAuthCallback(w, r)
 		return
 	}
-	provider := r.PathValue("provider")
-	if !isValidOAuthProvider(provider) {
+	switch {
+	case !isValidOAuthProvider(r.PathValue("provider")):
 		redirectOAuthError(w, r, "invalid_provider")
-		return
-	}
-	if rt.oauthSettings == nil || rt.oauthSecrets == nil {
+	case rt.oauthSettings == nil || rt.oauthSecrets == nil:
 		redirectOAuthError(w, r, "not_configured")
-		return
-	}
-
-	q := r.URL.Query()
-	if q.Get("error") != "" {
+	case q.Get("error") != "":
 		redirectOAuthError(w, r, "provider_denied")
-		return
-	}
-	stateToken, code := q.Get("state"), q.Get("code")
-	if stateToken == "" || code == "" {
+	case q.Get("state") == "" || q.Get("code") == "":
 		redirectOAuthError(w, r, "invalid_request")
-		return
-	}
-
-	st, ok := rt.oauthState.consume(stateToken)
-	if !ok || st.provider != provider {
+	default:
 		redirectOAuthError(w, r, "invalid_state")
-		return
 	}
-	cookie, cerr := r.Cookie(oauthBindingCookieName)
-	setOAuthBindingCookie(w, r, "", 0)
-	if cerr != nil || subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(st.nonce)) != 1 {
-		redirectOAuthError(w, r, "invalid_state")
-		return
-	}
-
-	settings, err := rt.oauthSettings.GetOAuthProviderSettings(r.Context(), provider)
-	if err != nil {
-		rt.logger.Error("api: oauth callback: load settings failed", slog.String("provider", provider), slog.String("error", err.Error()))
-		redirectOAuthError(w, r, "internal_error")
-		return
-	}
-	if !settings.Enabled {
-		redirectOAuthError(w, r, "provider_disabled")
-		return
-	}
-
-	clientSecret, err := rt.oauthSecrets.Resolve(r.Context(), store.OAuthProviderSecretsKey(provider), store.OAuthProviderSecretEnvKey)
-	if err != nil {
-		rt.logger.Error("api: oauth callback: resolve client secret failed", slog.String("provider", provider), slog.String("error", err.Error()))
-		redirectOAuthError(w, r, "internal_error")
-		return
-	}
-
-	redirectURL, err := rt.oauthRedirectURL(r, provider)
-	if err != nil {
-		redirectOAuthError(w, r, "not_configured")
-		return
-	}
-	client, err := rt.oauthClientFactory(provider, settings, clientSecret, redirectURL)
-	if err != nil {
-		rt.logger.Error("api: oauth callback: build client failed", slog.String("provider", provider), slog.String("error", err.Error()))
-		redirectOAuthError(w, r, "internal_error")
-		return
-	}
-
-	token, err := client.Exchange(r.Context(), code, oauth2.VerifierOption(st.verifier))
-	if err != nil {
-		rt.logger.Warn("api: oauth code exchange failed", slog.String("provider", provider), slog.String("error", err.Error()))
-		redirectOAuthError(w, r, "exchange_failed")
-		return
-	}
-	info, err := client.FetchUserInfo(r.Context(), token)
-	if err != nil {
-		rt.logger.Warn("api: oauth userinfo fetch failed", slog.String("provider", provider), slog.String("error", err.Error()))
-		redirectOAuthError(w, r, "userinfo_failed")
-		return
-	}
-
-	if st.purpose != oauthPurposeLink {
-		redirectOAuthError(w, r, "invalid_state")
-		return
-	}
-	user, err := rt.completeOAuthLink(r.Context(), st.linkUserID, provider, info)
-	if err != nil {
-		rt.logger.Warn("api: oauth callback failed", slog.String("provider", provider), slog.String("purpose", st.purpose), slog.String("error", err.Error()))
-		redirectOAuthError(w, r, oauthErrorCode(err))
-		return
-	}
-
-	if err := rt.establishSession(w, r, user); err != nil {
-		rt.logger.Error("api: oauth callback: establish session failed", slog.String("error", err.Error()))
-		redirectOAuthError(w, r, "internal_error")
-		return
-	}
-	http.Redirect(w, r, "/oauth/complete", http.StatusFound)
-}
-
-// completeOAuthLink attaches a new external identity to the user who
-// initiated this flow (linkUserID, captured server-side by
-// handleOAuthLinkStart, not read from this request).
-// store.SaveOAuthIdentity's unique indexes reject an already-linked
-// identity as ErrOAuthIdentityAlreadyLinked.
-func (rt *Router) completeOAuthLink(ctx context.Context, linkUserID, provider string, info oauthUserInfo) (store.User, error) {
-	user, err := rt.auth.GetUserByID(ctx, linkUserID)
-	if err != nil {
-		return store.User{}, fmt.Errorf("load linking user: %w", err)
-	}
-
-	identityID, err := randomOpaqueID("oid_")
-	if err != nil {
-		return store.User{}, err
-	}
-	if err := rt.oauthIdentities.SaveOAuthIdentity(ctx, store.OAuthIdentity{
-		ID: identityID, UserID: user.ID, Provider: provider, ProviderUserID: info.ProviderUserID, CreatedAt: time.Now(),
-	}); err != nil {
-		if errors.Is(err, store.ErrOAuthIdentityAlreadyLinked) {
-			return store.User{}, err
-		}
-		return store.User{}, fmt.Errorf("save oauth identity: %w", err)
-	}
-	rt.authLibOAuthMirrorLink(ctx, user.ID, provider, info.ProviderUserID)
-	return *user, nil
-}
-
-func oauthErrorCode(err error) string {
-	if errors.Is(err, store.ErrOAuthIdentityAlreadyLinked) {
-		return "already_linked"
-	}
-	return "signin_failed"
 }
 
 func redirectOAuthError(w http.ResponseWriter, r *http.Request, code string) {

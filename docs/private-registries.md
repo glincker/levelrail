@@ -57,6 +57,10 @@ Turn on the `registry.match_credentials_by_host` setting to let such an app use 
 
 A host match does not skip the image scan. The scanner gets no registry credential, so for a private image the [scan gate](/supply-chain) follows its usual failure policy.
 
+## Sign in with a connected Git account
+
+For a registry that belongs to a Git provider you have already connected, the **Add registry login** dialog offers **Use** with that account's name, so you do not paste a token. A copy of the token is stored in the login, so update the login too when you rotate the token.
+
 ## Replace a login and delete the old one
 
 In **Settings > Registry credentials**, **Delete** shows the apps that pull with the login. Pick another login for the same registry host and choose **Move apps and delete**. The new login is tested first, then the apps are changed one at a time, and each shows moved, skipped, failed or unclear. Before an app is changed, the new login lists the tags of its image. If the registry refuses, the app stays on the old login. An image on another registry host, or a server that cannot browse registries, cannot be checked: the app is moved, marked as not checked, and the old login is not deleted for you. Keep the page open until it finishes. Leaving stops the run and deletes nothing. A second run picks up what is left.

@@ -313,7 +313,7 @@ export function MoveToNodeDialog({
                 {preview.isFetching ? (
                   <p className="text-muted-foreground">{tl('checking')}</p>
                 ) : preview.isError ? (
-                  <p className="text-destructive">
+                  <p role="alert" className="text-destructive">
                     {tl('noCheck', { reason: preview.error.message })}
                   </p>
                 ) : preview.data ? (

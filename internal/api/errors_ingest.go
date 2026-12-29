@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/erroringest"
 	"github.com/glincker/levelrail/internal/monitor"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -28,15 +29,14 @@ const (
 	// plane has no projects, the key alone names the app.
 	sentryProjectID = "1"
 
-	envErrorIngestPerMin    = "APP_ERROR_INGEST_PER_MIN"
-	envErrorEventsPerIssue  = "APP_ERROR_EVENTS_PER_ISSUE"
-	defaultErrorIngestRate  = 600
-	deployIDCacheTTL        = 10 * time.Second
-	errorIngestSecretName   = "key"
-	errorIngestSecretPrefix = "error-ingest/"
+	envErrorIngestPerMin   = "APP_ERROR_INGEST_PER_MIN"
+	envErrorEventsPerIssue = "APP_ERROR_EVENTS_PER_ISSUE"
+	defaultErrorIngestRate = 600
+	deployIDCacheTTL       = 10 * time.Second
+	errorIngestSecretName  = "key"
 )
 
-func errorIngestSecretsKey(app string) string { return errorIngestSecretPrefix + app }
+func errorIngestSecretsKey(app string) string { return store.ErrorIngestSecretsKey(app) }
 
 // ErrorStore is the issue storage the error tracking routes need.
 type ErrorStore interface {

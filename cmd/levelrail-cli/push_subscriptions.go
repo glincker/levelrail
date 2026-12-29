@@ -59,11 +59,7 @@ func runPushSubscriptionsList(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list push subscriptions: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, subs, func() { printPushSubscriptionsTable(stdout, subs) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, subs, func() { printPushSubscriptionsTable(stdout, subs) })
 }
 
 func printPushSubscriptionsTable(out io.Writer, subs []pushSubscriptionResource) {
@@ -118,13 +114,9 @@ func runPushSubscriptionsRevoke(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke push subscription %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"revoked": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"revoked": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "push subscription %q revoked\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func pushSubscriptionsRevokeUsage(prog string) string {

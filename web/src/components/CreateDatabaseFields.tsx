@@ -30,8 +30,14 @@ import { ExistingVolumeError } from '../lib/apiError'
 import {
   useCreateDatabase,
   useDatabases,
+  useSetDatabaseBackupSchedule,
   type CreatedDatabase,
 } from '../queries/databases'
+import { useBackupTargetsOptional } from '../queries/backupTargets'
+import {
+  CreateDatabaseBackups,
+  DEFAULT_BACKUP_SCHEDULE,
+} from './CreateDatabaseBackups'
 import { databaseNameProblem } from '../lib/formChecks'
 import { FieldProblem } from './FieldProblem'
 import { toast } from '@/components/ui/toast'
@@ -181,6 +187,9 @@ export function CreateDatabaseFields({
   const navigate = useNavigate()
   const formId = useId()
   const createDatabase = useCreateDatabase()
+  const setSchedule = useSetDatabaseBackupSchedule()
+  const backupTarget = useBackupTargetsOptional().data?.[0]
+  const [autoBackup, setAutoBackup] = useState(true)
   // Optional convenience only, see useNodeListOptional's own doc
   // comment: a failure or empty list here must never block database
   // creation, so the node field below is simply not rendered rather
@@ -315,8 +324,28 @@ export function CreateDatabaseFields({
       void navigate({ to: '/databases/$name', params: { name } })
     },
   })
+  // mutateAsync, since the dialog closes before the schedule is saved.
+  const scheduleBackups = (name: string, targetId: string) =>
+    setSchedule
+      .mutateAsync({
+        name,
+        targetId,
+        schedule: DEFAULT_BACKUP_SCHEDULE,
+        retain: 0,
+        retainDays: 0,
+      })
+      .catch((err: Error) => {
+        toast.add({
+          title: tc('createDatabaseBackups.failed', { name }),
+          description: err.message,
+          type: 'error',
+        })
+      })
   const onSuccess = (created: CreatedDatabase) => {
     finishCreate(created)
+    if (autoBackup && backupTarget) {
+      void scheduleBackups(created.name, backupTarget.id)
+    }
     const resolved = created.version_resolution?.version
     if (resolved) {
       toast.add({
@@ -497,6 +526,12 @@ export function CreateDatabaseFields({
           ) : null}
           <FieldError errors={[formState.errors.version]} />
         </Field>
+
+        <CreateDatabaseBackups
+          target={backupTarget}
+          checked={autoBackup}
+          onChange={setAutoBackup}
+        />
 
         {watchedEngine === 'postgres' ? (
           <PostgresFlavorField

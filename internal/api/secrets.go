@@ -79,6 +79,9 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 	if refuseAppRefSecret(w, req.Value) {
 		return
 	}
+	if rt.refuseBindMountRun(w, r, app.BindMounts, envrules.RunsCode(key)) {
+		return
+	}
 	if _, ok := rt.checkEnvWrite(r.Context(), w, map[string]string{key: req.Value}, existingEnv(app), envrules.Options{Secret: true, Multiline: true}); !ok {
 		return
 	}

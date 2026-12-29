@@ -15,6 +15,7 @@ import type {
   RuntimeSettingsResponse,
   RuntimeSettingWrite,
 } from '../types/runtimeSettings'
+import { readSignal } from '../lib/apiRequest'
 
 const BASE = '/api/v1/settings/runtime'
 
@@ -55,8 +56,11 @@ export function runtimeSettingsQueryOptions(keys?: readonly string[]) {
     queryKey: wanted
       ? runtimeSettingsKeys.subset(wanted)
       : runtimeSettingsKeys.list(),
-    queryFn: async () =>
-      json<RuntimeSettingsResponse>(await fetch(url), 'fetch runtime settings'),
+    queryFn: async ({ signal }) =>
+      json<RuntimeSettingsResponse>(
+        await fetch(url, { signal: readSignal(signal) }),
+        'fetch runtime settings',
+      ),
     staleTime: 10_000,
   })
 }
@@ -68,9 +72,9 @@ export function useRuntimeSettings(keys?: readonly string[]) {
 export function runtimeOnboardingQueryOptions() {
   return queryOptions({
     queryKey: runtimeSettingsKeys.onboarding(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       json<RuntimeOnboardingResponse>(
-        await fetch(`${BASE}/onboarding`),
+        await fetch(`${BASE}/onboarding`, { signal: readSignal(signal) }),
         'fetch runtime settings review',
       ),
     staleTime: 10_000,

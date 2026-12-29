@@ -353,3 +353,25 @@ func TestUpdateNodeStatus_TrimsToCap(t *testing.T) {
 		t.Errorf("got %d events, want cap %d", len(got), maxNodeStatusEventsPerNode)
 	}
 }
+
+func TestDeleteNodeRefusedWhileItHoldsCopyOrModel(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredDatabase(ctx, DesiredDatabase{Name: "pg", Engine: EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AddDatabaseCopy(ctx, "pg", "zone-a", "node_copy", "zone-b"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveModel(ctx, Model{Name: "llm", Engine: "ollama", ModelRef: "llama3", NodeID: "node_gpu"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"node_copy", "node_gpu"} {
+		if err := db.DeleteNode(ctx, id); !errors.Is(err, ErrNodeHoldsData) {
+			t.Errorf("DeleteNode(%s) = %v, want ErrNodeHoldsData", id, err)
+		}
+		if err := db.DeleteNodeForce(ctx, id); !errors.Is(err, ErrNodeHoldsData) {
+			t.Errorf("DeleteNodeForce(%s) = %v, want ErrNodeHoldsData", id, err)
+		}
+	}
+}

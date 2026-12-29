@@ -1,5 +1,4 @@
 {
-  "narrowerConfirm": "仍然替换",
   "title": "Cloudflare",
   "freshness": {
     "updated": "更新于 {{when}}",
@@ -25,6 +24,7 @@
   "connect": "连接",
   "connecting": "检查中...",
   "replace": "替换",
+  "narrowerConfirm": "仍然替换",
   "cancel": "取消",
   "createHint": "需要令牌?",
   "createLink": "在 Cloudflare 创建",
@@ -168,7 +168,10 @@
       "aggressive": "激进",
       "basic": "基本",
       "simplified": "简化"
-    }
+    },
+    "weakSsl": "SSL {{mode}}：可能导致重定向循环",
+    "devOn": "开发模式已开启",
+    "pending": "请在域名注册商处设置以下 nameserver 以激活区域：{{servers}}"
   },
   "sync": {
     "last": "上次同步 {{when}}",
@@ -1367,5 +1370,71 @@
     "saving": "保存中...",
     "removeTitle": "移除 {{name}}?",
     "removeConsequence": "Levelrail 将删除此令牌，并停止管理该账户的域名。"
+  },
+  "next": {
+    "title": "接下来要做什么",
+    "clear": "此账户暂无需要处理的事项。",
+    "tone": {
+      "danger": "故障",
+      "warning": "需修复",
+      "neutral": "提示",
+      "success": "已完成"
+    },
+    "item": {
+      "permissions_other": "令牌缺少 {{count}} 项权限，首项为 {{name}}。",
+      "unmapped_other": "{{count}} 个应用域名没有可用的 DNS 记录，首个为 {{name}}。",
+      "tunnelDown_other": "{{count}} 个隧道状态异常，首个为 {{name}}。",
+      "tunnelNoRoute_other": "{{count}} 个已连接的隧道未提供任何主机名，首个为 {{name}}。",
+      "cnameMissing_other": "{{count}} 个隧道主机名缺少 DNS 记录，首个为 {{name}}。",
+      "zonePending_other": "{{count}} 个区域尚未生效，首个为 {{name}}。",
+      "sslWeak_other": "{{count}} 个区域使用 Flexible 或 Off 加密，首个为 {{name}}。",
+      "devMode_other": "{{count}} 个区域已开启开发模式，首个为 {{name}}。",
+      "certs_other": "{{count}} 个证书即将过期，首个为 {{name}}。",
+      "drift_other": "有 {{count}} 项变更是在 Levelrail 之外进行的。"
+    },
+    "action": {
+      "permissions": "检查令牌",
+      "unmapped": "立即映射",
+      "tunnelDown": "打开隧道",
+      "tunnelNoRoute": "添加主机名",
+      "cnameMissing": "修复路由",
+      "zonePending": "打开区域",
+      "sslWeak": "更改 SSL",
+      "devMode": "打开区域",
+      "certs": "打开证书",
+      "drift": "检查变更"
+    }
+  },
+  "map": {
+    "title": "你在 Cloudflare 上的域名",
+    "empty": "目前没有应用域名使用 {{zones}}。请为应用添加域名并在此映射。",
+    "standalone": "代理域名",
+    "map": "映射",
+    "mapOne": "映射 {{domain}}",
+    "mapAll_other": "映射全部 {{count}} 个",
+    "records": "记录",
+    "more_other": "再显示 {{count}} 个",
+    "less": "收起",
+    "addDomain": "管理域名",
+    "state": {
+      "tunnel": "经由隧道",
+      "proxied": "已代理",
+      "dnsOnly": "仅 DNS",
+      "wildcard": "通配符记录",
+      "missing": "无记录",
+      "conflict": "指向其他位置",
+      "unknown": "无法读取"
+    }
+  },
+  "check": {
+    "run": "检查",
+    "running": "检查中...",
+    "label": "检查 {{hostname}} 的 HTTPS",
+    "fix": "打开域名进行修复",
+    "status": {
+      "ok": "可通过 HTTPS 访问",
+      "warn": "可用，但有警告",
+      "error": "无法正常工作"
+    }
   }
 }

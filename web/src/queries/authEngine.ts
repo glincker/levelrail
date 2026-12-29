@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Matches internal/api's authEngineStatusResponse.
 export interface AuthEngineStatus {
@@ -15,8 +16,12 @@ export const authEngineKeys = {
 }
 
 // GET /api/v1/auth-engine/status. Root only: a 403 means "not for this user", not an error to show.
-async function fetchAuthEngineStatus(): Promise<AuthEngineStatus | null> {
-  const res = await fetch('/api/v1/auth-engine/status')
+async function fetchAuthEngineStatus(
+  signal?: AbortSignal,
+): Promise<AuthEngineStatus | null> {
+  const res = await fetch('/api/v1/auth-engine/status', {
+    signal: readSignal(signal),
+  })
   if (res.status === 403) return null
   if (!res.ok) {
     throw new ApiError(
@@ -33,7 +38,7 @@ async function fetchAuthEngineStatus(): Promise<AuthEngineStatus | null> {
 export function authEngineStatusQueryOptions() {
   return queryOptions({
     queryKey: authEngineKeys.status(),
-    queryFn: fetchAuthEngineStatus,
+    queryFn: ({ signal }) => fetchAuthEngineStatus(signal),
   })
 }
 

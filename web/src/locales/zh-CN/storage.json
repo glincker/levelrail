@@ -27,7 +27,9 @@
     },
     "safe": "可安全删除 {{size}}。",
     "nothingSafe": "无需删除任何内容。",
-    "forecast_other": "按当前速度约 {{count}} 天后写满。"
+    "forecast_other": "按当前速度约 {{count}} 天后写满。",
+    "forecastRange_other": "按当前速度约 {{soonest}} 到 {{count}} 天后写满。",
+    "forecastAtLeast_other": "按当前速度至少 {{count}} 天后写满。"
   },
   "disk": {
     "label": "磁盘用量",
@@ -105,5 +107,20 @@
     "confirmTitle": "删除 {{count}} 个未使用的镜像？",
     "consequence": "列出的镜像将从此服务器删除，之后需要重新拉取或构建。",
     "removed": "已删除镜像：{{count}}。已释放 {{size}}。"
+  },
+  "archiveObjects": {
+    "title": "已归档对象",
+    "empty": "尚无归档内容。首次运行后对象会显示在这里。",
+    "download": "下载",
+    "loadMore": "加载更多",
+    "from": "开始（本地时间）",
+    "to": "结束（本地时间）",
+    "grep": "包含（可选）",
+    "range": "下载时间段",
+    "running": "下载中",
+    "badRange": "开始时间必须早于结束时间。",
+    "noLines": "该时间段内没有归档的日志行。",
+    "saved": "已保存行数：{{count}}",
+    "tooLarge": "该时间段超过 {{size}}。请选择更短的时间段。"
   }
 }

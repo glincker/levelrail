@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -335,7 +336,7 @@ func (rt *Router) bulkPrincipal(r *http.Request) (bulkPrincipal, error) {
 	if err != nil {
 		return bulkPrincipal{}, err
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), pt, pid)
+	policies, err := rt.principalPolicies(r.Context(), pt, pid)
 	if err != nil {
 		return bulkPrincipal{}, fmt.Errorf("list caller policies: %w", err)
 	}
@@ -415,6 +416,12 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 		}
 		if reason != "" {
 			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: reason}
+		}
+	}
+	if req.Action == bulkActionSetEnvironment && req.Value != "" {
+		status, msg := rt.bulkEnvironmentRefusal(r, req.Value, *svc)
+		if status != bulkStatusOK {
+			return bulkAppResult{Name: name, Status: status, Message: msg}
 		}
 	}
 	releases := false
@@ -517,7 +524,7 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 	case bulkActionSetEnvironment:
 		return rt.bulkSetEnvironment(ctx, req.Value, svc)
 	case bulkActionMoveToProject:
-		return rt.bulkMoveToProject(ctx, req.Value, svc)
+		return rt.bulkMoveToProject(ctx, r, req.Value, svc)
 	case bulkActionDelete:
 		// A bulk delete cannot be held for approval, so it skips what a single delete would refuse or hold.
 		if st, ok := rt.apps.(appProtectionStore); ok {
@@ -549,6 +556,24 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		return rt.bulkScale(ctx, req, svc)
 	case bulkActionRollback:
 		return rt.bulkRollback(ctx, r, svc)
+	}
+	return bulkStatusOK, ""
+}
+
+// bulkEnvironmentRefusal skips a target environment the caller may not write, answering as an unknown one.
+func (rt *Router) bulkEnvironmentRefusal(r *http.Request, value string, svc store.DesiredService) (string, string) {
+	missing := "no environment " + value + " in this app's project"
+	env, ok := rt.resolveEnvironmentForApp(r.Context(), value, svc.ProjectID)
+	if !ok {
+		return bulkStatusSkipped, missing
+	}
+	denied, err := rt.firstDeniedRef(r, AbilityWrite, []resourceRef{environmentRef(env.ID)})
+	if err != nil {
+		rt.logger.Error("api: bulk apps: authorize environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+		return bulkStatusError, "environment check failed"
+	}
+	if denied != nil {
+		return bulkStatusSkipped, missing
 	}
 	return bulkStatusOK, ""
 }
@@ -600,33 +625,44 @@ func (rt *Router) resolveEnvironmentForApp(ctx context.Context, value, projectID
 	return store.Environment{}, false
 }
 
-func (rt *Router) bulkMoveToProject(ctx context.Context, projectID string, svc store.DesiredService) (string, string) {
-	if err := rt.validateProjectID(ctx, projectID); err != nil {
+func (rt *Router) bulkMoveToProject(ctx context.Context, r *http.Request, projectID string, svc store.DesiredService) (string, string) {
+	if err := rt.authorizeProjectRef(r.WithContext(ctx), projectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			return bulkStatusSkipped, "unknown project"
 		}
 		return bulkStatusError, "project lookup failed"
 	}
-	// A move to another project clears the environment, so it is the same as leaving a protected one.
-	if svc.EnvironmentID != "" && svc.ProjectID != projectID {
-		_, protected, err := rt.protectedEnvironmentOf(ctx, svc.Name)
+	// Leaving the old project's environment is the same as leaving a protected one.
+	env, leaves, err := rt.environmentLeftByProjectMove(ctx, svc, projectID)
+	if err != nil {
+		rt.logger.Error("api: bulk apps: load environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+		return bulkStatusError, "protected environment check failed"
+	}
+	if leaves && (env.Protected || rt.riskyDeployGate(ctx, env)) {
+		return bulkStatusSkipped, "protected environment: move it individually to go through approval"
+	}
+	// Cleared before the project changes, so a failure on either write can be retried.
+	if leaves {
+		status, err := deploy.CheckFreeze(ctx, rt.deploySafety, svc.Name, time.Now())
 		if err != nil {
-			rt.logger.Error("api: bulk apps: check protected environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
-			return bulkStatusError, "protected environment check failed"
+			rt.logger.Error("api: bulk apps: check deploy freeze failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+			return bulkStatusError, "deploy freeze check failed"
 		}
-		if protected {
-			return bulkStatusSkipped, "protected environment: move it individually to go through approval"
+		if status.Frozen {
+			return bulkStatusSkipped, "deploy freeze: move it out of its environment individually"
+		}
+		err = rt.applyEnvironmentMove(ctx, environmentMoveApp, svc.Name, "")
+		if errors.Is(err, errBranchBusy) {
+			return bulkStatusSkipped, msgDatabaseBusy
+		}
+		if err != nil {
+			rt.logger.Error("api: bulk apps: clear environment before move failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+			return bulkStatusError, "clearing the old environment failed"
 		}
 	}
 	if err := rt.apps.UpdateServiceProject(ctx, svc.Name, projectID); err != nil {
 		rt.logger.Error("api: bulk apps: move to project failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 		return bulkStatusError, "move failed"
-	}
-	if svc.EnvironmentID != "" && svc.ProjectID != projectID {
-		if err := rt.environments.SetServiceEnvironment(ctx, svc.Name, ""); err != nil {
-			rt.logger.Error("api: bulk apps: clear environment after move failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
-			return bulkStatusError, "moved, but clearing the old environment failed"
-		}
 	}
 	return bulkStatusOK, ""
 }

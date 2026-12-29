@@ -37,7 +37,7 @@ func runAppsSBOMDiff(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("apps sbom-diff: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if res.State != "ok" {
 			_, _ = fmt.Fprintln(stdout, res.Note)
 			return

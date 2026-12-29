@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface DatabaseParam {
   name: string
@@ -44,15 +45,17 @@ async function paramsRequest(
   method: 'GET' | 'PUT' | 'POST' | 'DELETE',
   suffix = '',
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<DatabaseParams> {
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(name)}/params${suffix}`,
     body === undefined
-      ? { method }
+      ? { method, signal: methodSignal(method, signal) }
       : {
           method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
+          signal: methodSignal(method, signal),
         },
   )
   if (!res.ok) {
@@ -67,7 +70,8 @@ async function paramsRequest(
 export const databaseParamsQuery = (name: string) =>
   queryOptions({
     queryKey: databaseParamsKey(name),
-    queryFn: () => paramsRequest(name, 'GET'),
+    queryFn: ({ signal }) =>
+      paramsRequest(name, 'GET', undefined, undefined, signal),
   })
 
 export type ParamsAction =

@@ -28,11 +28,12 @@ const tokensKey = ['tls-calendar-tokens'] as const
 export function calendarTokensQueryOptions() {
   return queryOptions({
     queryKey: tokensKey,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await getJSON<{ tokens: CalendarToken[] }>(
           '/api/v1/tls/calendar/tokens',
           'fetch calendar tokens',
+          signal,
         )
       ).tokens,
     retry,

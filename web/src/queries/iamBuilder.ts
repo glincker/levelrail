@@ -5,6 +5,7 @@
 import { queryOptions, useMutation } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { PolicyDocument, PrincipalType } from './iamPolicies'
+import { methodSignal, readSignal } from '../lib/apiRequest'
 
 export type AbilityRisk = 'read' | 'write' | 'sensitive' | 'root'
 
@@ -220,6 +221,7 @@ export const iamBuilderKeys = {
 async function request<T>(
   path: string,
   init?: { method: 'POST'; body: unknown },
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(
     path,
@@ -228,8 +230,9 @@ async function request<T>(
           method: init.method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(init.body),
+          signal: methodSignal(init.method, signal),
         }
-      : undefined,
+      : { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -243,28 +246,33 @@ async function request<T>(
 export const iamCatalogQueryOptions = () =>
   queryOptions({
     queryKey: iamBuilderKeys.catalog(),
-    queryFn: () => request<IamCatalog>('/api/v1/iam/catalog'),
+    queryFn: ({ signal }) =>
+      request<IamCatalog>('/api/v1/iam/catalog', undefined, signal),
     staleTime: 5 * 60_000,
   })
 
 export const iamResourcesQueryOptions = () =>
   queryOptions({
     queryKey: iamBuilderKeys.resources(),
-    queryFn: () => request<IamResources>('/api/v1/iam/resources'),
+    queryFn: ({ signal }) =>
+      request<IamResources>('/api/v1/iam/resources', undefined, signal),
   })
 
 export const iamPrincipalsQueryOptions = () =>
   queryOptions({
     queryKey: iamBuilderKeys.principals(),
-    queryFn: () => request<IamPrincipal[]>('/api/v1/iam/principals'),
+    queryFn: ({ signal }) =>
+      request<IamPrincipal[]>('/api/v1/iam/principals', undefined, signal),
   })
 
 export const iamEffectiveQueryOptions = (type: string, id: string) =>
   queryOptions({
     queryKey: iamBuilderKeys.effective(type, id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<IamEffective>(
         `/api/v1/iam/principals/${encodeURIComponent(type)}/${encodeURIComponent(id)}/effective`,
+        undefined,
+        signal,
       ),
     enabled: Boolean(type && id),
   })
@@ -293,21 +301,25 @@ export interface IamSuggestions {
 export const iamSuggestionsQueryOptions = () =>
   queryOptions({
     queryKey: iamBuilderKeys.suggestions(),
-    queryFn: () => request<IamSuggestions>('/api/v1/iam/suggestions'),
+    queryFn: ({ signal }) =>
+      request<IamSuggestions>('/api/v1/iam/suggestions', undefined, signal),
   })
 
 export const iamAnalysisQueryOptions = () =>
   queryOptions({
     queryKey: iamBuilderKeys.analysis(),
-    queryFn: () => request<IamAnalysis>('/api/v1/iam/analyze'),
+    queryFn: ({ signal }) =>
+      request<IamAnalysis>('/api/v1/iam/analyze', undefined, signal),
   })
 
 export const policyVersionsQueryOptions = (policyId: string) =>
   queryOptions({
     queryKey: iamBuilderKeys.versions(policyId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<PolicyVersion[]>(
         `/api/v1/iam/policies/${encodeURIComponent(policyId)}/versions`,
+        undefined,
+        signal,
       ),
   })
 

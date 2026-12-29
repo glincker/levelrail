@@ -85,3 +85,14 @@ it('describes the container the shell really runs in', () => {
   expect(screen.getByText('Inside the copy')).toBeInTheDocument()
   expect(screen.queryByText(/this app's running container/)).toBeNull()
 })
+
+it('sends the current size once the socket opens', () => {
+  render(<AppTerminal name="web" debugCopyId="dbg1" />)
+  const socket = FakeSocket.all.at(-1) as FakeSocket
+  act(() => {
+    socket.onopen?.()
+  })
+  expect(socket.send).toHaveBeenCalledWith(
+    JSON.stringify({ type: 'resize', rows: 24, cols: 80 }),
+  )
+})

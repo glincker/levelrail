@@ -801,7 +801,10 @@
         "unsupported": "Non pris en charge"
       },
       "undoConfirmTitle": "Annuler cet import ?",
-      "undoConfirmDescription": "Ces éléments créés par l'import seront supprimés."
+      "undoConfirmDescription": "Ces éléments créés par l'import seront supprimés.",
+      "scheduleTarget": "Cible de sauvegarde des planifications importées",
+      "scheduleTargetNone": "Conserver les destinations de la source",
+      "scheduleTargetHint": "Chaque base de données importée reçoit sa planification sur cette cible, en pause sauf si vous laissez les planifications actives."
     },
     "switchCost": {
       "label": "Switch cost",

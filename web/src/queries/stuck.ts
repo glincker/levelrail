@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '@/lib/pollTier'
 
 export type StuckKind = 'app' | 'database' | 'domain' | 'node'
@@ -53,23 +53,18 @@ export const stuckKeys = {
 export async function fetchStuck(
   kind: StuckKind,
   name: string,
+  signal?: AbortSignal,
 ): Promise<StuckReport> {
-  const res = await fetch(
+  return apiRequest<StuckReport>(
     `/api/v1/diagnose/${kind}/${encodeURIComponent(name)}`,
+    { fallbackMessage: 'fetch diagnosis failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch diagnosis failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as StuckReport
 }
 
 export function stuckQueryOptions(kind: StuckKind, name: string) {
   return queryOptions({
     queryKey: stuckKeys.detail(kind, name),
-    queryFn: () => fetchStuck(kind, name),
+    queryFn: ({ signal }) => fetchStuck(kind, name, signal),
     refetchInterval: pollMs('steady'),
   })
 }

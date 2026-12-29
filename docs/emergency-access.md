@@ -18,7 +18,11 @@ Lost your authenticator and recovery codes too? Add `--reset-2fa`. It removes tw
 
 Another root user can also reset it from Settings > Users, or with `levelrail-cli users reset-2fa <id>`. Both ask you to confirm it is you, and neither works on your own account. The wrong-code budget and lockout length are the `auth.mfa_max_failures` and `auth.mfa_lockout` settings.
 
-This sets a new random password and prints it once. It also ends that account's sessions and clears its login lockout. Use it when you can reach the sign-in page but cannot get past it.
+This sets a new random password and prints it once. The password is temporary: the next dashboard sign-in asks for a new one before anything else opens. To choose it yourself add `--password <new>`, and `--no-password-change` when a script has to keep using it. A password that is too short or too long is refused before anything changes.
+
+It also ends that account's sessions, clears its login lockout and cancels its waiting approvals, one-time sign-in and session links, emailed password reset links, pairing codes, calendar feed address and approved device, agent and MCP sign-ins that were not collected yet. Every run writes an audit entry (`account.password_reset_by_host`), without the password, and `--revoke-access` adds one with the counts (`account.access_revoked_by_host`). Use it when you can reach the sign-in page but cannot get past it.
+
+API tokens, agents, connected MCP apps, passkeys and linked sign-ins (Google, GitHub, SAML) work without the password, so they are kept and counted in the output. If someone else may have had the account, add `--revoke-access` to revoke or remove all of them. CI jobs and scripts that use this account's tokens stop working. The dashboard also lists the account's passkeys right after you set the new password, so you can remove one you do not recognize.
 
 ## Allow sign-ins again after a hold
 

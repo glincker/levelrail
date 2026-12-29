@@ -12,6 +12,16 @@ import { CreateDeployNotifyTargetDialog } from './CreateDeployNotifyTargetDialog
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { AllI18n } from '@/test/allI18n'
 
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tanstack/react-router')>()
+  return {
+    ...actual,
+    Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
+      <a href={to}>{children}</a>
+    ),
+  }
+})
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -59,6 +69,13 @@ function stubFetch(channels: unknown[], bodies: unknown[]) {
           json: () => Promise.resolve(channels),
         } as unknown as Response)
       }
+      if (String(url).startsWith('/api/v1/apps?') || url === '/api/v1/apps') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve([]),
+        } as unknown as Response)
+      }
       if (init?.body) bodies.push(JSON.parse(init.body as string))
       return Promise.resolve({
         ok: true,
@@ -81,6 +98,10 @@ describe('CreateDeployNotifyTargetDialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add target' }))
     await screen.findByText(/No channels connected yet/)
+    expect(screen.getByRole('link', { name: 'Add a channel' })).toHaveAttribute(
+      'href',
+      '/settings/notification-channels',
+    )
     expect(
       screen.queryByRole('button', { name: /^Add target$/ }),
     ).not.toBeInTheDocument()

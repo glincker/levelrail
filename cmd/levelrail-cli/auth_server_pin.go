@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/fsacl"
@@ -268,21 +269,64 @@ Flags:
 func pinMismatchError(prog, profile, apiURL string, existing credentials, got, gotID string) error {
 	msg := fmt.Sprintf("profile %q is pinned to %q (%s) but %s is %s",
 		profile, existing.ServerName, apiclient.ShortInstanceID(existing.InstanceID), apiURL, got)
-	if other := savedProfileFor(prog, gotID, profile); other != "" {
+	other := savedProfileFor(prog, gotID, profile)
+	if other == "" {
+		other = savedProfileForURL(prog, apiURL, profile, gotID)
+	}
+	if other != "" {
 		return &cliError{
 			Msg:  msg,
 			Why:  fmt.Sprintf("you already have a login for that server, saved as profile %q", other),
 			Next: []string{fmt.Sprintf("%s profile use %s", prog, other)},
 		}
 	}
-	return &cliError{
-		Msg: msg,
-		Why: "this profile only talks to the server it was first logged in to; to use this server too, log in under a separate profile",
-		Next: []string{
-			fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiURL, profileNameFromURL(apiURL)),
-			fmt.Sprintf("%s auth login --reauth --profile %s", prog, profile),
-		},
+	next := []string{fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiURL, profileNameFromURL(apiURL))}
+	// Replacing the pin only makes sense at the pinned address, where the server was reinstalled.
+	if existing.APIURL == "" || sameServerURL(existing.APIURL, apiURL) {
+		next = append(next, fmt.Sprintf("%s auth login --reauth --profile %s", prog, profile))
 	}
+	return &cliError{
+		Msg:  msg,
+		Why:  "this profile only talks to the server it was first logged in to; to use this server too, log in under a separate profile",
+		Next: next,
+	}
+}
+
+func sameServerURL(a, b string) bool {
+	return strings.EqualFold(strings.TrimRight(a, "/"), strings.TrimRight(b, "/"))
+}
+
+// savedProfileForURL names a profile, other than except, with an unexpired login saved for the address.
+// A non-empty instanceID skips profiles pinned to a different server.
+func savedProfileForURL(prog, apiURL, except, instanceID string) string {
+	profiles, err := listProfiles(prog)
+	if err != nil || apiURL == "" {
+		return ""
+	}
+	for _, p := range profiles {
+		if p.Name == except || !sameServerURL(p.APIURL, apiURL) {
+			continue
+		}
+		c, err := readCredentialsFile(prog, p.Name)
+		if err != nil || c.Token == "" || (instanceID != "" && c.InstanceID != "" && c.InstanceID != instanceID) {
+			continue
+		}
+		if exp, ok := parseExpiry(c.TokenExpiresAt); ok && time.Until(exp) <= 0 {
+			continue
+		}
+		return p.Name
+	}
+	return ""
+}
+
+// signInCommand is the one command that gets a person signed in to apiURL: a saved login if there is one.
+func signInCommand(prog, profile, apiURL string) string {
+	if profile != apiclient.LocalProfile {
+		if other := savedProfileForURL(prog, apiURL, profile, ""); other != "" {
+			return fmt.Sprintf("%s profile use %s", prog, other)
+		}
+	}
+	return loginFix(prog, profile, apiURL)
 }
 
 // profileNameFromURL suggests a profile name from the host, without port or dots.
@@ -337,6 +381,9 @@ func pinGuidance(prog string, err error) (why string, next []string, ok bool) {
 		return "", nil, false
 	}
 	other := savedProfileFor(prog, mismatch.Got.InstanceID, mismatch.Profile)
+	if other == "" {
+		other = savedProfileForURL(prog, mismatch.URL, mismatch.Profile, mismatch.Got.InstanceID)
+	}
 	if other == "" {
 		return "", nil, false
 	}

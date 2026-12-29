@@ -17,6 +17,7 @@ import (
 var consoleExecJobRoutes = []string{
 	"POST /api/v1/jobs/runs",
 	"POST /api/v1/apps/{name}/jobs",
+	"POST /api/v1/apps/{name}/jobs/import-preview",
 	"PUT /api/v1/apps/{name}/jobs/{id}",
 	"POST /api/v1/apps/{name}/jobs/{id}/run",
 	"POST /api/v1/apps/{name}/jobs/{id}/enable",

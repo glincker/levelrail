@@ -75,6 +75,10 @@ func runAppVolumeBackupsTrigger(prog string, args []string, stdout, stderr io.Wr
 		}
 		if err := renderResult(stdout, of.Format, of.Query, final, func() {
 			_, _ = fmt.Fprintf(stdout, "backup %q for %s/%s: %s\n", final.ID, name, volume, waitedStatus(final.Status, code))
+			printWaitBackupFailure(stdout, prog, final)
+			if final.Empty {
+				_, _ = fmt.Fprintln(stdout, emptyBackupNote)
+			}
 		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
@@ -82,13 +86,9 @@ func runAppVolumeBackupsTrigger(prog string, args []string, stdout, stderr io.Wr
 		return code
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "backup %q for %s/%s started; check \"%s app-volume-backups list %s %s\" for status\n", started.ID, name, volume, prog, name, volume)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appVolumeBackupsTriggerUsage(prog string) string {

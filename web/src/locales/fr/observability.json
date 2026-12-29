@@ -499,7 +499,16 @@
     "save": "Enregistrer la cible",
     "lastError": "Le dernier scrape a échoué : {{error}}",
     "invalidPort": "Saisissez un port de 1 à 65535.",
-    "invalidPath": "Utilisez un chemin simple comme /metrics."
+    "invalidPath": "Utilisez un chemin simple comme /metrics.",
+    "find": "Trouver les métriques",
+    "finding": "Recherche...",
+    "found": "Métriques trouvées sur le port {{port}} à {{path}} et enregistrées.",
+    "notRunning": "L'application n'est pas en cours d'exécution.",
+    "noPorts": "Aucun port à essayer.",
+    "notFound": "Aucun point de métriques sur ces ports : {{ports}}.",
+    "replaceTitle": "Remplacer la cible ?",
+    "replaceBody": "Un point trouvé écrase le port et le chemin actuels.",
+    "replaceConfirm": "Remplacer la cible"
   },
   "replicas": {
     "title": "Par réplique",
@@ -509,6 +518,8 @@
     "memory": "Mémoire"
   },
   "accessSearch": {
+    "downloadCsv": "Télécharger en CSV",
+    "downloadNdjson": "Télécharger en NDJSON",
     "formLabel": "Filtres de requêtes",
     "status": "Statut",
     "anyStatus": "Tout statut",
@@ -526,6 +537,7 @@
     "colTime": "Heure",
     "colStatus": "Statut",
     "colMethod": "Méthode",
+    "colApp": "Application",
     "colPath": "Hôte et chemin",
     "colDuration": "ms",
     "truncated": "La recherche s'est arrêtée à sa limite d'analyse. Réduisez les filtres pour un résultat complet.",

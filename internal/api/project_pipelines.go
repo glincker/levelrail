@@ -178,7 +178,7 @@ func (rt *Router) handleApplyProjectPipeline(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: apply project pipeline: load app", err)
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRefs([]string{body.App})...) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRefs([]string{body.App})...) || !rt.authorizeAgentRefs(w, r, appRef(body.App)) {
 		return
 	}
 	// Checked after authz so an app the caller cannot see never leaks its project.

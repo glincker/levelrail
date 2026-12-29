@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { functionKeys } from './functions'
+import { readSignal } from '../lib/apiRequest'
 
 export interface FunctionSettings {
   name: string
@@ -62,8 +63,10 @@ const base = (name: string) => `/api/v1/functions/${encodeURIComponent(name)}`
 export function useFunctionSettings(name: string) {
   return useQuery({
     queryKey: functionControlKeys.settings(name),
-    queryFn: () =>
-      request<FunctionSettings>(`${base(name)}/settings`, 'fetch settings'),
+    queryFn: ({ signal }) =>
+      request<FunctionSettings>(`${base(name)}/settings`, 'fetch settings', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
@@ -85,11 +88,12 @@ export function useUpdateFunctionSettings(name: string) {
 export function useFunctionVersions(name: string) {
   return useQuery({
     queryKey: functionControlKeys.versions(name),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await request<{ versions: FunctionVersion[] }>(
           `${base(name)}/versions`,
           'fetch versions',
+          { signal: readSignal(signal) },
         )
       ).versions,
   })

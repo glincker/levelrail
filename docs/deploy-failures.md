@@ -177,6 +177,13 @@ A retry is a new attempt that points back at the failed one (`rerun_of`) and car
 
 Runtime settings control it, each applies to the next failed deploy: `deploys.auto_retry` (the switch, on by default), `deploys.auto_retry_max` (default 2, 0 turns it off), `deploys.auto_retry_backoff_seconds` (default 60), `deploys.auto_retry_max_wait_seconds` (total wait cap), `deploys.auto_retry_max_in_flight` (retries waiting across apps) and `deploys.auto_retry_registry_cooldown_seconds` (spacing per registry). A retry keeps its original deploy order, so it never overwrites a newer deploy, and it is refused for tag deploys, after the deploy step started, and when the environment became protected. See [Runtime settings](/runtime-settings#deploys). `levelrail-cli apps deploys show <app> <id>` prints the retry state.
 
+## Fix and retry from the deploy page
+
+Some failures offer a button that repairs the cause and runs the deploy again:
+
+- `disk_full`: **Free disk and retry** asks you to confirm, then removes stopped containers, dangling images, unused anonymous volumes and build cache. Running containers, tagged images and named volumes are kept.
+- `build_out_of_memory` on a server with no swap: **Add swap and retry** adds a swap file and rebuilds.
+
 ## Retry what one outage broke
 
 When a registry, git host or Docker was down, several deploys fail for the same reason. After it is repaired:
@@ -273,7 +280,7 @@ When a build fails, the log is also matched against common errors (registry time
 
 ### A build left running after a restart
 
-If the control plane stops while a deploy is running (an out-of-memory kill, a crash, a host reboot), the build dies with it. On the next start every attempt still marked running is settled before the queue drains: it is marked failed with the reason `interrupted: the control plane restarted while this deploy was running`, the app gets a timeline event and an attention item, and queued deploys stay queued and run again. A deploy that had already written desired state is not failed: it is marked succeeded and the reconciler finishes the rollout.
+If the control plane stops while a deploy is running (an out-of-memory kill, a crash, a host reboot), the build dies with it. On the next start every attempt still marked running is settled before the queue drains: it is marked failed with the reason `interrupted: the control plane restarted while this deploy was running`, the app gets a timeline event and an attention item, and queued deploys stay queued and run again. A deploy that had already written desired state is not failed: it is marked succeeded and the reconciler finishes the rollout. A rebuild of the image that was already live cannot be told apart from one that never got there, so it is marked failed too.
 
 A stuck running deploy can also be canceled by hand. When no build in this control plane owns it and it started longer ago than `deploy.orphan_grace_seconds` (default 120, `APP_DEPLOY_ORPHAN_GRACE_SECONDS`), cancel finishes it as canceled with the reason `orphaned: no build is running for this deploy`. Inside the grace window cancel answers 409, so a deploy that is only just starting is never canceled by mistake. Deploy the app again afterwards.
 

@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/healthpreset"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
@@ -157,11 +157,11 @@ func (rt *Router) explainFailingCheck(r *http.Request, attempts []store.DeployAt
 }
 
 // Browsers ask for icons unprompted, so a missing one is not an app error.
-var missingIconLine = regexp.MustCompile(`(?i)(favicon|apple-touch-icon)[^ "]*\.(ico|png|svg).*(\b404\b|not found|no such file)`)
+var missingIconLine = lazyre.New(`(?i)(favicon|apple-touch-icon)[^ "]*\.(ico|png|svg).*(\b404\b|not found|no such file)`)
 
 // A web server logs a missing file as an error for every visitor that asks for it (nginx: "is not found" or
 // "No such file or directory" with the client and the request), so one such line says nothing about the app.
-var missingFileRequestLine = regexp.MustCompile(`(?i)(is not found|no such file or directory\)).*, client: .*, request: "`)
+var missingFileRequestLine = lazyre.New(`(?i)(is not found|no such file or directory\)).*, client: .*, request: "`)
 
 // explainLogError returns the newest error level line in the diagnostic window, masked and shortened.
 func (rt *Router) explainLogError(r *http.Request, name string) string {

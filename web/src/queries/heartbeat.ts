@@ -6,7 +6,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '@/lib/pollTier'
 
 export interface HeartbeatStatus {
@@ -34,21 +34,19 @@ export const heartbeatKeys = {
   all: ['settings', 'heartbeat'] as const,
 }
 
-export async function fetchHeartbeat(): Promise<HeartbeatStatus> {
-  const res = await fetch('/api/v1/settings/heartbeat')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch heartbeat failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as HeartbeatStatus
+export async function fetchHeartbeat(
+  signal?: AbortSignal,
+): Promise<HeartbeatStatus> {
+  return apiRequest<HeartbeatStatus>('/api/v1/settings/heartbeat', {
+    fallbackMessage: 'fetch heartbeat failed',
+    signal,
+  })
 }
 
 export function heartbeatQueryOptions() {
   return queryOptions({
     queryKey: heartbeatKeys.all,
-    queryFn: fetchHeartbeat,
+    queryFn: ({ signal }) => fetchHeartbeat(signal),
     refetchInterval: pollMs('steady'),
   })
 }
@@ -57,18 +55,11 @@ export function useUpdateHeartbeat() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (body: HeartbeatUpdate): Promise<HeartbeatStatus> => {
-      const res = await fetch('/api/v1/settings/heartbeat', {
+      return apiRequest<HeartbeatStatus>('/api/v1/settings/heartbeat', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body,
+        fallbackMessage: 'save heartbeat failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `save heartbeat failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as HeartbeatStatus
     },
     onSuccess: (data) => qc.setQueryData(heartbeatKeys.all, data),
   })

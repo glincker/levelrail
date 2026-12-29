@@ -51,6 +51,7 @@ import {
   WrenchGlassIcon,
 } from '@thesvg/ui-react'
 import type { ExperimentalFeature } from './experimental'
+import { registryPath } from './navRegistry'
 
 import type settingsEn from '../locales/en/settings.json'
 import type paletteSettingsEn from '../locales/en/paletteSettings.json'
@@ -84,27 +85,27 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'account',
-        to: '/settings/account',
+        to: registryPath('settings-account'),
         icon: UserGlassIcon,
       },
       {
         id: 'general',
-        to: '/settings/general',
+        to: registryPath('settings-general'),
         icon: SettingsGlassIcon,
       },
       {
         id: 'appearance',
-        to: '/settings/appearance',
+        to: registryPath('settings-appearance'),
         icon: PaletteGlassIcon,
       },
       {
         id: 'organizations',
-        to: '/settings/organizations',
+        to: registryPath('settings-organizations'),
         icon: UniversityGlassIcon,
       },
       {
         id: 'import-platform',
-        to: '/migrate',
+        to: registryPath('migrate'),
         icon: DownloadGlassIcon,
       },
     ],
@@ -114,40 +115,40 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'deploy-policies',
-        to: '/settings/deploy-policies',
+        to: registryPath('settings-deploy-policies'),
         icon: ShieldCheckGlassIcon,
       },
       {
         id: 'deploy-freezes',
-        to: '/settings/deploy-freezes',
+        to: registryPath('settings-deploy-freezes'),
         icon: ShieldCheckGlassIcon,
       },
       {
         id: 'build-performance',
-        to: '/settings/build-performance',
+        to: registryPath('settings-build-performance'),
         icon: ClockGlassIcon,
       },
       {
         id: 'environments',
-        to: '/settings/environments',
+        to: registryPath('settings-environments'),
         icon: LayersGlassIcon,
         feature: 'global-environments',
       },
       {
         id: 'stacks',
-        to: '/settings/stacks',
+        to: registryPath('settings-stacks'),
         icon: LayersGlassIcon,
         feature: 'iac',
       },
       {
         id: 'stack-templates',
-        to: '/settings/stack-templates',
+        to: registryPath('settings-stack-templates'),
         icon: LayoutGridGlassIcon,
         feature: 'iac',
       },
       {
         id: 'infrastructure',
-        to: '/settings/infrastructure',
+        to: registryPath('settings-infrastructure'),
         icon: FileCodeGlassIcon,
         feature: 'iac',
       },
@@ -158,55 +159,55 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'users',
-        to: '/settings/users',
+        to: registryPath('settings-users'),
         icon: UsersGlassIcon,
       },
       {
         id: 'teams',
-        to: '/settings/teams',
+        to: registryPath('settings-teams'),
         icon: UsersGlassIcon,
       },
       {
         id: 'tokens',
-        to: '/settings/tokens',
+        to: registryPath('settings-tokens'),
         icon: KeyGlassIcon,
       },
       {
         id: 'roles',
-        to: '/settings/roles',
+        to: registryPath('settings-roles'),
         icon: IdCardLanyardGlassIcon,
         feature: 'access-roles',
       },
       {
         id: 'iam-policies',
-        to: '/settings/iam-policies',
+        to: registryPath('iam-policies'),
         icon: ShieldCheckGlassIcon,
       },
       {
         id: 'sso',
-        to: '/settings/sso',
+        to: registryPath('settings-sso'),
         icon: IdCardGlassIcon,
         feature: 'saml-scim',
       },
       {
         id: 'oauth',
-        to: '/settings/oauth',
+        to: registryPath('settings-oauth'),
         icon: LockGlassIcon,
       },
       {
         id: 'session-policy',
-        to: '/settings/session-policy',
+        to: registryPath('settings-session-policy'),
         icon: ClockGlassIcon,
       },
       {
         id: 'mobile-devices',
-        to: '/settings/mobile-devices',
+        to: registryPath('settings-mobile-devices'),
         icon: SmartphoneGlassIcon,
         feature: 'mobile-api',
       },
       {
         id: 'audit-log',
-        to: '/settings/audit-log',
+        to: registryPath('settings-audit-log'),
         icon: RestoreGlassIcon,
       },
     ],
@@ -216,32 +217,32 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'security',
-        to: '/settings/security',
+        to: registryPath('settings-security'),
         icon: ShieldGlassIcon,
       },
       {
         id: 'vault',
-        to: '/settings/vault',
+        to: registryPath('settings-vault'),
         icon: LockGlassIcon,
       },
       {
         id: 'firewall',
-        to: '/settings/firewall',
+        to: registryPath('settings-firewall'),
         icon: ShieldGlassIcon,
       },
       {
         id: 'security-center',
-        to: '/security',
+        to: registryPath('security'),
         icon: ShieldCheckGlassIcon,
       },
       {
         id: 'security-runtime',
-        to: '/settings/security-runtime',
+        to: registryPath('settings-security-runtime'),
         icon: SlidersHorizontalGlassIcon,
       },
       {
         id: 'ssh-keys',
-        to: '/settings/ssh-keys',
+        to: registryPath('settings-ssh-keys'),
         icon: KeyGlassIcon,
       },
     ],
@@ -251,28 +252,28 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'cli-access',
-        to: '/settings/cli-access',
+        to: registryPath('settings-cli-access'),
         icon: TerminalGlassIcon,
       },
       {
         id: 'api-explorer',
-        to: '/settings/api-explorer',
+        to: registryPath('settings-api-explorer'),
         icon: CodeGlassIcon,
       },
       {
         id: 'event-webhooks',
-        to: '/settings/event-webhooks',
+        to: registryPath('settings-event-webhooks'),
         icon: WebhookGlassIcon,
       },
       {
         id: 'plugins',
-        to: '/settings/plugins',
+        to: registryPath('settings-plugins'),
         icon: PlugGlassIcon,
         feature: 'plugins',
       },
       {
         id: 'addons',
-        to: '/settings/addons',
+        to: registryPath('settings-addons'),
         icon: PackageGlassIcon,
       },
     ],
@@ -282,17 +283,17 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'agents',
-        to: '/settings/agents',
+        to: registryPath('settings-agents'),
         icon: PlugGlassIcon,
       },
       {
         id: 'ai-control',
-        to: '/settings/ai-control',
+        to: registryPath('settings-ai-control'),
         icon: ShieldCheckGlassIcon,
       },
       {
         id: 'ai-assistant',
-        to: '/settings/ai-assistant',
+        to: registryPath('settings-ai-assistant'),
         icon: BotGlassIcon,
         feature: 'ai-chat',
       },
@@ -303,27 +304,27 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'platform',
-        to: '/settings/platform',
+        to: registryPath('settings-platform'),
         icon: SettingsGlassIcon,
       },
       {
         id: 'domains',
-        to: '/domains',
+        to: registryPath('domains'),
         icon: GlobeGlassIcon,
       },
       {
         id: 'certificates',
-        to: '/domains/certificates',
+        to: registryPath('settings-certificates'),
         icon: ShieldCheckGlassIcon,
       },
       {
         id: 'cloudflare-tunnel',
-        to: '/settings/cloudflare-tunnel',
+        to: registryPath('settings-cloudflare-tunnel'),
         icon: CloudCheckGlassIcon,
       },
       {
         id: 'tailscale',
-        to: '/settings/tailscale',
+        to: registryPath('settings-tailscale'),
         icon: NetworkGlassIcon,
       },
     ],
@@ -333,27 +334,27 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'backup-targets',
-        to: '/settings/backup-targets',
+        to: registryPath('settings-backup-targets'),
         icon: UploadGlassIcon,
       },
       {
         id: 'control-plane-backup',
-        to: '/settings/control-plane-backup',
+        to: registryPath('settings-control-plane-backup'),
         icon: DatabaseGlassIcon,
       },
       {
         id: 'storage',
-        to: '/settings/storage',
+        to: registryPath('settings-storage'),
         icon: UploadGlassIcon,
       },
       {
         id: 'network-shares',
-        to: '/settings/network-shares',
+        to: registryPath('network-shares'),
         icon: DatabaseGlassIcon,
       },
       {
         id: 'dr-report',
-        to: '/settings/dr-report',
+        to: registryPath('settings-dr-report'),
         icon: ClipboardListGlassIcon,
       },
     ],
@@ -363,45 +364,45 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'notification-channels',
-        to: '/settings/notification-channels',
+        to: registryPath('settings-notification-channels'),
         icon: WebhookGlassIcon,
       },
       {
         id: 'email',
-        to: '/settings/email',
+        to: registryPath('settings-email'),
         icon: MailGlassIcon,
       },
       {
         id: 'status-page',
-        to: '/settings/status-page',
+        to: registryPath('settings-status-page'),
         icon: ActivityGlassIcon,
       },
       {
         id: 'maintenance',
-        to: '/settings/maintenance',
+        to: registryPath('settings-maintenance'),
         icon: WrenchGlassIcon,
       },
       {
         id: 'email-templates',
-        to: '/settings/email-templates',
+        to: registryPath('settings-email-templates'),
         icon: MailGlassIcon,
         feature: 'mail',
       },
       {
         id: 'email-audiences',
-        to: '/settings/email-audiences',
+        to: registryPath('settings-email-audiences'),
         icon: UsersGlassIcon,
         feature: 'mail',
       },
       {
         id: 'email-messages',
-        to: '/settings/email-messages',
+        to: registryPath('settings-email-messages'),
         icon: MailGlassIcon,
         feature: 'mail',
       },
       {
         id: 'email-log',
-        to: '/settings/email-log',
+        to: registryPath('settings-email-log'),
         icon: FileSearchGlassIcon,
       },
     ],
@@ -411,59 +412,59 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'git-connections',
-        to: '/settings/git-connections',
+        to: registryPath('settings-git-connections'),
         icon: GitBranchGlassIcon,
       },
       {
         id: 'registry-credentials',
-        to: '/settings/registry-credentials',
+        to: registryPath('registry-credentials'),
         icon: KeyGlassIcon,
       },
       {
         id: 'registry',
-        to: '/settings/registry',
+        to: registryPath('registry'),
         icon: PackageGlassIcon,
       },
       {
         id: 'github-app',
         under: 'git-connections',
-        to: '/settings/github-app',
+        to: registryPath('settings-github-app'),
         icon: SocialGithubGlassIcon,
       },
       {
         id: 'gitlab-app',
         under: 'git-connections',
-        to: '/settings/gitlab-app',
+        to: registryPath('settings-gitlab-app'),
         icon: SocialGitlabGlassIcon,
       },
       {
         id: 'bitbucket-app',
         under: 'git-connections',
-        to: '/settings/bitbucket-app',
+        to: registryPath('settings-bitbucket-app'),
         icon: GitBranchGlassIcon,
       },
       {
         id: 'gitea-app',
         under: 'git-connections',
-        to: '/settings/gitea-app',
+        to: registryPath('settings-gitea-app'),
         icon: CoffeeGlassIcon,
       },
       {
         id: 'forgejo-app',
         under: 'git-connections',
-        to: '/settings/forgejo-app',
+        to: registryPath('settings-forgejo-app'),
         icon: GitForkGlassIcon,
       },
       {
         id: 'bitbucket-server-app',
         under: 'git-connections',
-        to: '/settings/bitbucket-server-app',
+        to: registryPath('settings-bitbucket-server-app'),
         icon: GitBranchGlassIcon,
       },
       {
         id: 'azure-devops-app',
         under: 'git-connections',
-        to: '/settings/azure-devops-app',
+        to: registryPath('settings-azure-devops-app'),
         icon: GitBranchGlassIcon,
       },
     ],
@@ -473,22 +474,22 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'updates',
-        to: '/settings/updates',
+        to: registryPath('settings-updates'),
         icon: ArrowUpGlassIcon,
       },
       {
         id: 'database-upgrades',
-        to: '/settings/database-upgrades',
+        to: registryPath('settings-database-upgrades'),
         icon: DatabaseGlassIcon,
       },
       {
         id: 'beta-features',
-        to: '/settings/beta-features',
+        to: registryPath('settings-beta-features'),
         icon: FlaskConicalGlassIcon,
       },
       {
         id: 'announcements',
-        to: '/settings/announcements',
+        to: registryPath('settings-announcements'),
         icon: BellGlassIcon,
       },
     ],
@@ -498,47 +499,47 @@ export const settingsNavSections: SettingsNavSection[] = [
     items: [
       {
         id: 'system-status',
-        to: '/settings/system-status',
+        to: registryPath('settings-system-status'),
         icon: ActivityGlassIcon,
       },
       {
         id: 'containers',
-        to: '/settings/containers',
+        to: registryPath('settings-containers'),
         icon: LayersGlassIcon,
       },
       {
         id: 'cleanup',
-        to: '/settings/cleanup',
+        to: registryPath('settings-cleanup'),
         icon: BroomGlassIcon,
       },
       {
         id: 'control-plane-health',
-        to: '/settings/control-plane-health',
+        to: registryPath('settings-control-plane-health'),
         icon: GaugeGlassIcon,
       },
       {
         id: 'node-providers',
-        to: '/settings/node-providers',
+        to: registryPath('node-providers'),
         icon: CloudCheckGlassIcon,
       },
       {
         id: 'observability',
-        to: '/settings/observability',
+        to: registryPath('settings-observability'),
         icon: ChartLineGlassIcon,
       },
       {
         id: 'data-export',
-        to: '/settings/data-export',
+        to: registryPath('settings-data-export'),
         icon: ShareGlassIcon,
       },
       {
         id: 'traffic-export',
-        to: '/settings/traffic-export',
+        to: registryPath('settings-traffic-export'),
         icon: Share2GlassIcon,
       },
       {
         id: 'benchmarks',
-        to: '/settings/benchmarks',
+        to: registryPath('settings-benchmarks'),
         icon: ChartColumnGlassIcon,
       },
     ],

@@ -7,6 +7,7 @@ import type {
 } from '../types/nodeCapacity'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { nodeKeys } from './nodes'
+import { readSignal } from '../lib/apiRequest'
 
 const REFRESH_MS = 30_000
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
@@ -33,8 +34,11 @@ async function parse<T>(res: Response, what: string): Promise<T> {
 export function useNodeCapacity(id: string) {
   return useQuery({
     queryKey: nodeCapacityKeys.capacity(id),
-    queryFn: async () =>
-      parse<NodeCapacity>(await fetch(path(id, 'capacity')), 'node capacity'),
+    queryFn: async ({ signal }) =>
+      parse<NodeCapacity>(
+        await fetch(path(id, 'capacity'), { signal: readSignal(signal) }),
+        'node capacity',
+      ),
     retry: false,
     refetchInterval: REFRESH_MS,
   })
@@ -43,9 +47,9 @@ export function useNodeCapacity(id: string) {
 export function useNodeCleanupRuns(id: string) {
   return useQuery({
     queryKey: nodeCapacityKeys.runs(id),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       parse<CleanupRun[]>(
-        await fetch(path(id, 'cleanup-runs')),
+        await fetch(path(id, 'cleanup-runs'), { signal: readSignal(signal) }),
         'cleanup history',
       ),
     retry: false,

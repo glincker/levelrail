@@ -55,14 +55,10 @@ func runAppsRestart(prog string, args []string, stdout, stderr io.Writer, lookup
 		return waitForAppRestart(client, prog, name, timeout, of, stdout, stderr, jsonOut)
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, restarted, func() {
+	return writeResult(stdout, stderr, of, restarted, func() {
 		_, _ = fmt.Fprintf(stderr, "app %q restart requested; rolling restart in progress, follow it with \"%s apps deploys wait %s\"\n", restarted.Name, prog, restarted.Name)
 		printAppHuman(stdout, restarted)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // waitForAppRestart follows the restart's own attempt (the newest one) so the
@@ -79,7 +75,7 @@ func waitForAppRestart(client *Client, prog, name string, timeout time.Duration,
 	if !res.Done {
 		out.Status = "timeout"
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, out, func() { printDeploysWaitHuman(stdout, out, timeout.String()) })
+	code := writeResult(stdout, stderr, of, out, func() { printDeploysWaitHuman(stdout, out, timeout.String()) })
 	switch {
 	case code != exitOK:
 		return code

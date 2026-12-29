@@ -144,6 +144,20 @@ func newTestRouterForChatApprovals(t *testing.T) (*Router, *store.DB, *alerting.
 	return newTestRouterWithNotificationChannels(t)
 }
 
+func assertChatDecisionAudited(t *testing.T, db *store.DB, action, approvalID string) {
+	t.Helper()
+	entries, err := db.ListAuditEntries(context.Background(), 100, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatalf("ListAuditEntries: %v", err)
+	}
+	for _, e := range entries {
+		if e.Action == action && strings.Contains(e.Path, approvalID) {
+			return
+		}
+	}
+	t.Errorf("no %s audit entry for %s", action, approvalID)
+}
+
 func TestHandleSlackInteraction_ApprovesDeploy(t *testing.T) {
 	rt, db, adb := newTestRouterForChatApprovals(t)
 	requester := loginTestSession(t, rt, db)
@@ -177,6 +191,7 @@ func TestHandleSlackInteraction_ApprovesDeploy(t *testing.T) {
 	if svc.Image != requestPendingApprovalImage {
 		t.Errorf("a chat-approved deploy must actually update desired state, Image = %q", svc.Image)
 	}
+	assertChatDecisionAudited(t, db, "deploy_approval.chat_approve", id)
 }
 
 func TestHandleSlackInteraction_DeniesDeploy(t *testing.T) {
@@ -209,6 +224,7 @@ func TestHandleSlackInteraction_DeniesDeploy(t *testing.T) {
 	if svc.Image != "levelrail/web:1" {
 		t.Errorf("a denied deploy must never proceed, Image = %q", svc.Image)
 	}
+	assertChatDecisionAudited(t, db, "deploy_approval.chat_reject", id)
 }
 
 // TestHandleSlackInteraction_InvalidSignatureRejected proves an

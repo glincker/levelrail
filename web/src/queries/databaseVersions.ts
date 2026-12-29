@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import type { DatabaseVersions } from '../types/databaseVersions'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const databaseVersionKeys = {
   engine: (engine: string) => ['database-versions', engine] as const,
@@ -30,10 +31,10 @@ async function request(
 export function databaseVersionsQueryOptions(engine: string) {
   return queryOptions({
     queryKey: databaseVersionKeys.engine(engine),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request(
         `/api/v1/database-versions?engine=${encodeURIComponent(engine)}`,
-        undefined,
+        { signal: readSignal(signal) },
       ),
     staleTime: STALE_MS,
     enabled: engine !== '',

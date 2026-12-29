@@ -26,7 +26,7 @@ func runPluginsLogs(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plugin logs %q: %w (list plugins with: %s plugins list)", name, err, prog))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, d, func() { printPluginDiagnostics(stdout, prog, d) })
+	return writeResult(stdout, stderr, of, d, func() { printPluginDiagnostics(stdout, prog, d) })
 }
 
 func printPluginDiagnostics(out io.Writer, prog string, d apiclient.PluginDiagnostics) {
@@ -76,7 +76,7 @@ func runPluginsTrustUses(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plugins signed by %q: %w (list keys with: %s plugins trust list)", id, err, prog))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, uses, func() { printPluginKeyUses(stdout, uses) })
+	return writeResult(stdout, stderr, of, uses, func() { printPluginKeyUses(stdout, uses) })
 }
 
 func printPluginKeyUses(out io.Writer, u apiclient.PluginKeyUses) {
@@ -134,7 +134,7 @@ func runPluginsTrustRemove(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"key_id": id, "status": "removed"}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"key_id": id, "status": "removed"}, func() {
 		_, _ = fmt.Fprintf(stdout, "key %s no longer trusted; plugins it signed stop at the next supervisor pass\n", id)
 	})
 }

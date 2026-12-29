@@ -309,6 +309,8 @@ type expandConfig struct {
 	persist  func(serviceKey, envKey, value string) error
 	cache    map[string]string
 	urlFor   func(host string) string
+	// runtimeDomains names the automatic address of the services that publish a port.
+	runtimeDomains func(webKeys []string) map[string]string
 }
 
 // WithMagicSecrets lets ExpandBuildService resolve generated SERVICE_
@@ -321,6 +323,12 @@ func WithMagicSecrets(generate func(kind, key string, length int) (string, error
 // WithPublicURL sets how a SERVICE_URL host is rendered (see File.PublicURL).
 func WithPublicURL(urlFor func(host string) string) ExpandOption {
 	return func(c *expandConfig) { c.urlFor = urlFor }
+}
+
+// WithRuntimeDomains sets File.RuntimeDomains, so SERVICE_URL means the address
+// the app will really answer on instead of the file's localhost default.
+func WithRuntimeDomains(domains func(webKeys []string) map[string]string) ExpandOption {
+	return func(c *expandConfig) { c.runtimeDomains = domains }
 }
 
 // resolveEnv expands every SERVICE_ token in one service's environment.

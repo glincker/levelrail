@@ -4,7 +4,7 @@ import { appKeys, fetchApps } from '../../queries/apps'
 import { databaseKeys, fetchDatabases } from '../../queries/databases'
 import { deploymentKeys } from '../../queries/deployments'
 import { ApiError } from '../../lib/apiError'
-import { pollMs } from '../../lib/pollTier'
+import { topicPollMs } from '../../lib/pollTier'
 import { nodeProviderBrand } from '../../lib/providerBrands'
 import { useCostMonthly, type CostMonthly } from '../../queries/costMonthly'
 import { useNodeListOptional } from '../../queries/nodes'
@@ -137,7 +137,7 @@ export function useBoardData() {
     queryKey: [...deploymentKeys.all, 'project-board'],
     queryFn: fetchBoardDeploys,
     retry: false,
-    refetchInterval: pollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'deploys'),
   })
   const nodes = useNodeListOptional()
   // No month asks for the last full one, so the figure does not move daily.

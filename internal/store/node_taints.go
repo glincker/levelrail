@@ -15,7 +15,7 @@ type NodeTaint struct {
 
 // ListNodeTaints returns every node's taints keyed by node ID.
 func (db *DB) ListNodeTaints(ctx context.Context) (map[string][]NodeTaint, error) {
-	rows, err := db.QueryContext(ctx, `SELECT node_id, key, value, effect FROM node_taints ORDER BY node_id, key, effect`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT node_id, key, value, effect FROM node_taints ORDER BY node_id, key, effect`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list node taints: %w", err)
 	}

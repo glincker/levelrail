@@ -83,8 +83,7 @@ func terminalURL(apiURL, name string, command []string, rows, cols int) (string,
 // (the server picks a shell when none is given).
 func runAppsExecInteractiveFromFlags(args []string, prog string, creds credentialFlags, lookupEnv func(string) (string, bool), stdout, stderr io.Writer) int {
 	if len(args) < 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps exec --interactive requires an app name, e.g. \"%s apps exec web --interactive\"\n", prog, prog)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("apps exec --interactive requires an app name, e.g. \"%s apps exec web --interactive\"", prog))
 	}
 	profile := resolveProfile(creds.Profile, lookupEnv)
 	return runAppsExecInteractive(prog, args[0], args[1:], terminalCredentials{
@@ -117,8 +116,7 @@ func runInteractiveTerminal(prog string, creds terminalCredentials, targetFor fu
 
 	fd := int(os.Stdin.Fd())
 	if !term.IsTerminal(fd) {
-		_, _ = fmt.Fprintf(stderr, "%s: --interactive needs a terminal on stdin; drop it to run a single command and read its output\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--interactive needs a terminal on stdin; drop it to run a single command and read its output")
 	}
 	cols, rows, err := term.GetSize(fd)
 	if err != nil || cols <= 0 || rows <= 0 {

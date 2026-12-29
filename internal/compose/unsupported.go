@@ -38,7 +38,6 @@ var alternatives = map[string]string{
 	"expose":                             "internal-only ports need no declaration; add ports: for the one ingress should route to",
 	"links":                              "services reach each other by service name; remove it",
 	"external_links":                     "services reach each other by service name; remove it",
-	"scale":                              "use deploy.replicas",
 	"build":                              "declare a pre-built image: or use a git deploy with build.type: compose",
 	"memswap_limit":                      "set the app's swap limit in its resource settings",
 	"healthcheck.disable":                "remove the healthcheck block instead, or set test: [\"NONE\"]",

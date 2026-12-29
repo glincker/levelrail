@@ -22,6 +22,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
 import { forgetSetupToken, setupTokenFromHash } from '../lib/setupTokenHash'
 import { setStoredUsername, clearStoredUsername } from '../lib/authStore'
+import { settlePasswordDue } from '../lib/passwordDue'
 import { clearSessionCache } from './shell'
 import { clearUserStorage } from '../lib/clearUserStorage'
 import { removeBrowserPushSubscription } from './pushSubscriptions'
@@ -30,6 +31,8 @@ export interface AuthUser {
   username: string
   // Set only when a passkey sign-in would also need new-device approval.
   passkey_offer?: boolean
+  // The password is temporary: the session can only set a new one.
+  password_change_required?: boolean
 }
 
 // The other shape internal/api/auth.go's loginResponse can take: a
@@ -39,6 +42,8 @@ export interface AuthUser {
 export interface MFARequiredResponse {
   mfa_required: true
   mfa_token: string
+  // Sent only after a correct password.
+  mfa_enabled_at?: string
 }
 
 // A correct password from a browser this account has not trusted while
@@ -310,6 +315,12 @@ export function goAfterLogin(
   void navigate({ to: '/' })
 }
 
+// Set before the name is stored, so nothing signed in renders for a session that owes a new password.
+export function recordSignIn(user: AuthUser): void {
+  settlePasswordDue(user.password_change_required === true)
+  setStoredUsername(user.username)
+}
+
 export function useLogin() {
   const navigate = useNavigate()
   const router = useRouter()
@@ -322,7 +333,7 @@ export function useLogin() {
       if (isMFARequired(result) || isApprovalRequired(result)) {
         return
       }
-      setStoredUsername(result.username)
+      recordSignIn(result)
       // Passkey code is only needed when the server offers one, so keep it off first load.
       if (result.passkey_offer) {
         void import('./passkeys').then((m) => m.conditionalCreatePasskey())
@@ -337,8 +348,8 @@ export function useFinishSignIn() {
   const navigate = useNavigate()
   const router = useRouter()
   return useCallback(
-    (username: string) => {
-      setStoredUsername(username)
+    (user: AuthUser) => {
+      recordSignIn(user)
       goAfterLogin(navigate, router)
     },
     [navigate, router],
@@ -363,7 +374,7 @@ export function useConsumeSessionLink() {
       if (switchAccount) {
         clearSessionCache(queryClient)
       }
-      setStoredUsername(user.username)
+      recordSignIn(user)
       goAfterLogin(navigate, router)
     },
   })
@@ -375,7 +386,7 @@ export function useVerifyTwoFactor() {
   return useMutation<AuthUser, ApiError, VerifyTwoFactorRequest>({
     mutationFn: verifyTwoFactor,
     onSuccess: (user) => {
-      setStoredUsername(user.username)
+      recordSignIn(user)
       goAfterLogin(navigate, router)
     },
   })

@@ -32,11 +32,7 @@ func runSecurityHSTS(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("security hsts %s: %w", verb, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printHSTS(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, st, func() { printHSTS(stdout, st) })
 }
 
 func printHSTS(w io.Writer, st apiclient.HSTSStatus) {

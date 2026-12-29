@@ -14,7 +14,9 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { toast } from '@/components/ui/toast'
+import { useAbilities } from '../hooks/useAbilities'
 import { BrandTile } from './BrandLogoBadge'
+import { SendAlertsHere } from './onboarding/SendAlertsHere'
 import { DeleteNotificationChannelDialog } from './DeleteNotificationChannelDialog'
 import { EditNotificationChannelDialog } from './EditNotificationChannelDialog'
 import { NotificationDeliveryHistoryDialog } from './NotificationDeliveryHistoryDialog'
@@ -192,6 +194,7 @@ export function NotificationChannelTable({
 }) {
   const { t } = useTranslation('settings')
   const [testingAll, setTestingAll] = useState(false)
+  const canRoute = useAbilities().can('write')
   // Outside the table branches, so an emptied list cannot unmount a run.
   const testAllDialog = testingAll ? (
     <Suspense fallback={null}>
@@ -311,6 +314,7 @@ export function NotificationChannelTable({
         ariaLabel={t('channelsPage.table.label')}
         renderActions={(channel) => (
           <div className="flex flex-wrap items-center justify-end gap-2">
+            {canRoute ? <SendAlertsHere channel={channel} /> : null}
             <TestButton channel={channel} />
             <PauseButton channel={channel} />
             <NotificationDeliveryHistoryDialog channel={channel} />

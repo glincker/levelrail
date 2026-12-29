@@ -23,5 +23,5 @@ func (rt *Router) registerCloudflareConsoleRoutes(mux *http.ServeMux) {
 	// Lists objects that changed or vanished at Cloudflare since Levelrail last wrote them, with the field diff.
 	mux.HandleFunc("GET /api/v1/cloudflare/drift", rt.requireAbility(AbilityRoot, rt.handleListCloudflareDrift))
 	// Resolves one drifted object: adopt the remote state, ignore it, or revert Cloudflare to the stored state; supports dry run.
-	mux.HandleFunc("POST /api/v1/cloudflare/drift/{kind}/{cf_id}", rt.requireAbility(AbilityRoot, rt.handleResolveCloudflareDrift))
+	mux.HandleFunc("POST /api/v1/cloudflare/drift/{kind}/{cf_id}", rt.requireAbility(AbilityRoot, rt.hubWrite(hubInvAll, rt.handleResolveCloudflareDrift)))
 }

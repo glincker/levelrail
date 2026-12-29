@@ -80,7 +80,7 @@ func runAppsSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set notes for app %q: %w", name, err))
 		}
 		if !commands.set && !forks.set {
-			return writeScheduledTaskResult(stdout, stderr, of, n, func() {
+			return writeResult(stdout, stderr, of, n, func() {
 				_, _ = fmt.Fprintf(stdout, "app %q: description and notes saved\n", name)
 				printAppNotes(stdout, n.Description, n.Owner, n.Notes)
 			})
@@ -90,7 +90,7 @@ func runAppsSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set pull request comment commands for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printPRCommentCommands(stdout, name, res) })
+	return writeResult(stdout, stderr, of, res, func() { printPRCommentCommands(stdout, name, res) })
 }
 
 func printPRCommentCommands(out io.Writer, name string, res apiclient.PreviewSettingsResource) {

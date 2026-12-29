@@ -61,6 +61,11 @@ func envUsage(prog string) string {
   %[1]s env check <app> [--file F] [--schema F] [--compose F] [--format text|json|github]   fail when the app lacks keys the repo needs
   %[1]s env lint <file>... [--format text|json|github]   check dotenv files offline for bad keys, duplicates and credential-looking values
 
+Examples:
+  %[1]s env set web LOG_LEVEL=debug --apply
+  %[1]s env pull web --file .env
+  %[1]s env push web --dry-run
+
 Pull asks for your password (and authenticator code) once so secret values
 are written too, and creates the file with owner-only permissions. Use
 --masked to skip that and write every value, plain ones too, as empty keys. Database and storage

@@ -127,6 +127,7 @@ type modelDeps struct {
 	prober *models.HTTPProber
 	hosts  *models.HostResolver
 	images map[string]string
+	exits  *models.EngineExits
 
 	weightsOnce sync.Once
 	weightsDL   *models.Downloader
@@ -148,7 +149,8 @@ func (d *modelDeps) weights(db *store.DB, logger *slog.Logger) *models.Downloade
 }
 
 func newModelDeps() *modelDeps {
-	return &modelDeps{prober: models.NewHTTPProber(), hosts: newModelHostResolver(), images: modelImageOverrides()}
+	return &modelDeps{prober: models.NewHTTPProber(), hosts: newModelHostResolver(), images: modelImageOverrides(),
+		exits: models.NewEngineExits()}
 }
 
 // modelControllersFor builds one models.Controller per model, skipping
@@ -159,7 +161,8 @@ func modelControllersFor(deps dynamicSourceDeps, list []store.Model) []reconcile
 	}
 	nodes := modelNodes{db: deps.db, localNodeID: localNodeIDOf(deps)}
 	opts := []models.Option{models.WithContainerPrefix(deps.networkPrefix), models.WithImages(deps.models.images),
-		models.WithWeights(deps.models.weights(deps.db, deps.logger))}
+		models.WithWeights(deps.models.weights(deps.db, deps.logger)),
+		models.WithEngineExits(deps.models.exits)}
 	if deps.secretsManager != nil {
 		opts = append(opts, models.WithSecrets(deps.secretsManager))
 	}

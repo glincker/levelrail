@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // GET /api/v1/apps/{name}/log-files (internal/api/app_log_files.go).
 export interface AppLogFileList {
@@ -18,14 +18,7 @@ export interface AppLogFileTail {
 const FOLLOW_MS = 4000
 
 async function getJSON<T>(url: string, signal: AbortSignal): Promise<T> {
-  const res = await fetch(url, { signal })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `log files failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+  return apiRequest<T>(url, { signal, fallbackMessage: 'log files failed' })
 }
 
 const base = (app: string) =>

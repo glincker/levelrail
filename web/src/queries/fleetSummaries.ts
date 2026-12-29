@@ -81,7 +81,8 @@ function useSummary<T>(key: string, path: string) {
     queryKey: ['fleet-summary', key],
     retry: false,
     refetchInterval: REFRESH_MS,
-    queryFn: () => apiRequest<T>(path, { fallbackMessage: `${key} summary` }),
+    queryFn: ({ signal }) =>
+      apiRequest<T>(path, { fallbackMessage: `${key} summary`, signal }),
   })
 }
 

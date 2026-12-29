@@ -65,7 +65,7 @@ func (f tokenFilter) matches(t tokenResource, now time.Time, window time.Duratio
 	switch f.Status {
 	case "":
 	case tokenStatusExpiring:
-		return t.Status == tokenStatusActive && t.ExpiresAt != nil && t.ExpiresAt.Before(now.Add(window))
+		return !isPlatformToken(t) && t.Status == tokenStatusActive && t.ExpiresAt != nil && t.ExpiresAt.Before(now.Add(window))
 	default:
 		return t.Status == f.Status
 	}

@@ -36,6 +36,27 @@ const STAMPEDE = [
 ]
 
 describe('apiGate', () => {
+  it('sends a rate limited read again after Retry-After, and never a write', async () => {
+    vi.useFakeTimers()
+    const limited = () =>
+      new Response('{}', { status: 429, headers: { 'Retry-After': '2' } })
+    const base = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(limited())
+      .mockResolvedValue(new Response('{}'))
+    const gate = createApiGate({ base, engaged: false })
+    const read = gate.fetch('/api/v1/storage')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect((await read).status).toBe(200)
+    expect(base).toHaveBeenCalledTimes(2)
+
+    base.mockReset().mockResolvedValue(limited())
+    const write = await gate.fetch('/api/v1/apps', { method: 'POST' })
+    expect(write.status).toBe(429)
+    expect(base).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
   it('keeps first-paint calls under budget and holds the rest until paint', async () => {
     const base = vi.fn(() => Promise.resolve(new Response('{}')))
     const gate = createApiGate({ base, staggerMs: 1 })

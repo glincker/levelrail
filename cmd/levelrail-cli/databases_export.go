@@ -147,13 +147,18 @@ func pickExportBackup(ctx context.Context, client *Client, prog, name, targetID 
 	defer cancel()
 	tick := time.NewTicker(poll)
 	defer tick.Stop()
+	guard := newPollGuard()
 	for {
 		history, err := client.ListBackups(waitCtx, name, apiclient.ListBackupsOptions{Limit: exportHistoryLimit})
 		if err != nil {
 			if errors.Is(waitCtx.Err(), context.DeadlineExceeded) {
 				return "", fmt.Errorf("timed out after %s waiting for backup %s; it may still finish, check \"%s backups list %s\"", wait, started.ID, prog, name)
 			}
-			return "", fmt.Errorf("list backups for database %q: %w", name, err)
+			if stop := guard.failed(err); stop != nil {
+				return "", withResume(fmt.Errorf("list backups for database %q: %w", name, stop), fmt.Sprintf("%s backups list %s", prog, name))
+			}
+		} else {
+			guard.ok()
 		}
 		for _, h := range history {
 			if h.ID != started.ID {

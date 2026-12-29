@@ -39,6 +39,7 @@ func runAuditLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&actorFlag, "actor", "", "only entries by this exact actor name")
 	fs.StringVar(&statusFlag, "status", "", `"failed" keeps only failed requests (same as --failed)`)
 	fs.StringVar(&exportFlag, "export", "", `shorthand for --format: "csv" exports the filtered entries`)
+	csvFlag := fs.Bool("csv", false, "shorthand for --format csv")
 	var followFlag bool
 	var intervalFlag time.Duration
 	fs.BoolVar(&followFlag, "follow", false, "keep printing new entries until interrupted")
@@ -52,6 +53,9 @@ func runAuditLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 	if exportFlag != "" {
 		formatFlag = exportFlag
+	}
+	if *csvFlag {
+		formatFlag = "csv"
 	}
 	if statusFlag != "" && statusFlag != "failed" {
 		_, _ = fmt.Fprintf(stderr, "%s: unsupported --status %q, only \"failed\" is supported\n\n", prog, statusFlag)
@@ -194,6 +198,7 @@ Flags:
   --until string           only entries older than a duration ago or an RFC3339 timestamp
   --actor string           only entries by this exact actor name
   --status string          "failed" keeps only failed requests
+  --csv                     same as --format csv
   --export string          "csv" exports the filtered entries (same as --format csv)
   --failed                  only show failed requests (status code 400 or higher)
   --format string          "csv" exports entries as CSV instead of the default table/--json/--output output

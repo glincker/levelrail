@@ -17,6 +17,7 @@ import { deployAttemptKeys } from './deployAttempts'
 import { deployApprovalKeys } from './deployApprovals'
 import { scheduledDeployKeys, type ScheduledDeploy } from './scheduledDeploys'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export const promoteKeys = {
   all: ['promote'] as const,
@@ -28,21 +29,16 @@ export async function fetchPromotePreview(
   appName: string,
   to: string,
   target: string,
+  signal?: AbortSignal,
 ): Promise<PromotePreviewResource> {
   const params = new URLSearchParams({ to })
   if (target) {
     params.set('target', target)
   }
-  const res = await fetch(
+  return apiRequest<PromotePreviewResource>(
     `/api/v1/apps/${encodeURIComponent(appName)}/promote/preview?${params.toString()}`,
+    { fallbackMessage: 'preview promotion failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `preview promotion failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as PromotePreviewResource
 }
 
 // Not a suspense query: this feeds PromoteAppDialog's own preview panel,
@@ -52,7 +48,7 @@ export async function fetchPromotePreview(
 export function usePromotePreview(appName: string, to: string, target: string) {
   return useQuery({
     queryKey: promoteKeys.preview(appName, to, target),
-    queryFn: () => fetchPromotePreview(appName, to, target),
+    queryFn: ({ signal }) => fetchPromotePreview(appName, to, target, signal),
     enabled: to !== '',
     retry: false,
   })
@@ -246,7 +242,8 @@ async function autoPromoteRequest(
 export function useAutoPromote(appName: string, enabled: boolean) {
   return useQuery({
     queryKey: autoPromoteKey(appName),
-    queryFn: () => autoPromoteRequest(appName),
+    queryFn: ({ signal }) =>
+      autoPromoteRequest(appName, { signal: readSignal(signal) }),
     enabled,
     retry: false,
     // Only a switched-on app has a soak that moves.

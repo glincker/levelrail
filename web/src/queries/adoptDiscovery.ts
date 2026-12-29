@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { containerKeys } from './containers'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type AdoptKind = 'app' | 'database' | 'compose_project' | 'unknown'
 
@@ -54,9 +55,10 @@ export interface AdoptReport {
   managed_excluded: number
 }
 
-async function fetchAdoptReport(): Promise<AdoptReport> {
+async function fetchAdoptReport(signal?: AbortSignal): Promise<AdoptReport> {
   const res = await fetch('/api/v1/migration/adopt/discovery', {
     credentials: 'same-origin',
+    signal: readSignal(signal),
   })
   if (!res.ok)
     throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
@@ -93,7 +95,7 @@ export function useRecordInPlace() {
 export function useAdoptDiscovery() {
   return useQuery({
     queryKey: adoptDiscoveryKey,
-    queryFn: fetchAdoptReport,
+    queryFn: ({ signal }) => fetchAdoptReport(signal),
     retry: false,
   })
 }

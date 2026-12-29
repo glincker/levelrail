@@ -11,7 +11,6 @@ import (
 	"maps"
 	"net/http"
 	"reflect"
-	"regexp"
 	"slices"
 	"sync"
 	"time"
@@ -21,6 +20,8 @@ import (
 	"github.com/glincker/levelrail/internal/bindmount"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/lazyre"
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
@@ -30,7 +31,7 @@ import (
 // nameLike: lowercase alphanumeric and hyphens, since a database key
 // here becomes a desired_databases.name component the same way an
 // app.yaml database key does.
-var gitSourceDatabaseNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+var gitSourceDatabaseNamePattern = lazyre.New(`^[a-z][a-z0-9-]*$`)
 
 // GitSourceStore is the store surface the git source handlers need.
 // *store.DB satisfies this structurally.
@@ -521,7 +522,7 @@ func (rt *Router) decodeUseAsSourceRequest(w http.ResponseWriter, r *http.Reques
 		return req, "", "", false
 	}
 
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.AppName)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.AppName)) || !rt.authorizeAgentRefs(w, r, appRef(req.AppName)) {
 		return req, "", "", false
 	}
 	if _, err := rt.apps.GetDesiredService(r.Context(), req.AppName); errors.Is(err, store.ErrServiceNotFound) {
@@ -529,6 +530,9 @@ func (rt *Router) decodeUseAsSourceRequest(w http.ResponseWriter, r *http.Reques
 		return req, "", "", false
 	} else if err != nil {
 		rt.internalError(w, logPrefix+": load app failed", err, slog.String("app_name", req.AppName))
+		return req, "", "", false
+	}
+	if rt.refuseBindMountApps(w, r, req.AppName) {
 		return req, "", "", false
 	}
 
@@ -664,6 +668,17 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "repo_url must use http, https or ssh")
 		return
 	}
+	if pipeline.CleartextCredential(req.RepoURL) {
+		held, err := rt.sendsGitCredential(r.Context(), name, req)
+		if err != nil {
+			rt.internalError(w, "api: set git source: check credential failed", err, slog.String("name", name))
+			return
+		}
+		if held {
+			writeError(w, http.StatusBadRequest, "repo_url must use https when a token or connection is attached (or set "+pipeline.AllowHTTPAuthEnv+"=true on the control plane)")
+			return
+		}
+	}
 	if msg := invalidBranchMessage(req.Branch); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
@@ -699,6 +714,9 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if rt.refuseBindMountApps(w, r, gitSourceApps(name, additionalServices)...) {
+		return
+	}
 	rootCaller := rt.callerHasAbility(r, AbilityRoot)
 	if deploySpecHasBindMount(req.Services) {
 		if !rootCaller {
@@ -717,6 +735,9 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusBadRequest, ""), appRefs(slices.Collect(maps.Keys(additionalServices)))...) {
+		return
+	}
+	if !rt.authorizeAgentAdditionalServices(w, r, name, slices.Collect(maps.Keys(additionalServices))) {
 		return
 	}
 	// The stored services map is deployed later with no caller check, so credentials are checked now.
@@ -783,6 +804,24 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.logger.Info("api: git source connected", slog.String("name", name), slog.String("repo_url", redactURLCredentials(req.RepoURL)), slog.Bool("creating", result.Creating))
 	writeJSON(w, status, result.Resource)
+}
+
+// sendsGitCredential reports whether saving req leaves a token to be sent to its repository.
+func (rt *Router) sendsGitCredential(ctx context.Context, name string, req setGitSourceRequest) (bool, error) {
+	if req.Token != "" || req.ConnectionID != "" {
+		return true, nil
+	}
+	prev, err := rt.gitSources.GetGitSource(ctx, name)
+	if errors.Is(err, store.ErrGitSourceNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load existing git source: %w", err)
+	}
+	if !sameRepoURL(prev.RepoURL, req.RepoURL) {
+		return false, nil
+	}
+	return rt.gitSourceSecrets.Exists(ctx, store.GitSourceSecretsKey(name), gitSourceTokenKey)
 }
 
 var (
@@ -1067,4 +1106,23 @@ func (rt *Router) handleDeleteGitSource(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// authorizeAgentAdditionalServices applies the agent limits to sibling apps the source does not list yet.
+func (rt *Router) authorizeAgentAdditionalServices(w http.ResponseWriter, r *http.Request, name string, apps []string) bool {
+	if len(apps) == 0 {
+		return true
+	}
+	prev, err := rt.gitSources.GetGitSource(r.Context(), name)
+	if err != nil && !errors.Is(err, store.ErrGitSourceNotFound) {
+		rt.internalError(w, "api: git source: load for agent limits", err)
+		return false
+	}
+	if prev != nil {
+		apps = slices.DeleteFunc(apps, func(a string) bool {
+			_, held := prev.AdditionalServices[a]
+			return held
+		})
+	}
+	return rt.authorizeAgentRefs(w, r, appRefs(apps)...)
 }

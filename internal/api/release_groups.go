@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -18,6 +17,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -29,7 +29,7 @@ const (
 )
 
 var (
-	releaseGroupNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
+	releaseGroupNamePattern = lazyre.New(`^[a-z0-9][a-z0-9-]{0,62}$`)
 	releaseGroupPoll        = 2 * time.Second
 	// releaseGroupStart keeps two requests from starting a run of the same group.
 	releaseGroupStart sync.Mutex
@@ -508,6 +508,20 @@ func (rt *Router) handleStartReleaseGroupRun(w http.ResponseWriter, r *http.Requ
 	rt.launchReleaseGroupRun(w, r, s, g, steps, false)
 }
 
+// releaseStepRestorable reports a step that may still run what the run shipped. A restart leaves
+// the step it cut short as deploying, and a failed restore leaves it failed.
+func releaseStepRestorable(st deploy.GroupStep) bool {
+	if st.Previous == "" {
+		return false
+	}
+	switch st.Status {
+	case deploy.GroupHealthy, deploy.GroupDeploying:
+		return true
+	default:
+		return st.Status == deploy.GroupFailed && st.Deployed != ""
+	}
+}
+
 // handleRollbackReleaseGroupRun restores every app a run changed to what it ran before it.
 func (rt *Router) handleRollbackReleaseGroupRun(w http.ResponseWriter, r *http.Request) {
 	s, g, ok := rt.releaseGroup(w, r, AbilityDeploy)
@@ -520,7 +534,7 @@ func (rt *Router) handleRollbackReleaseGroupRun(w http.ResponseWriter, r *http.R
 	}
 	var steps []deploy.GroupStep
 	for _, st := range toReleaseGroupRun(*run).Steps {
-		if st.Status == deploy.GroupHealthy && st.Previous != "" && slices.Contains(g.Apps, st.App) {
+		if releaseStepRestorable(st) && slices.Contains(g.Apps, st.App) {
 			// Runs saved before deployed_image existed only know the image that was asked for.
 			step := deploy.GroupStep{App: st.App, Image: st.Previous, Previous: st.Previous, Deployed: cmp.Or(st.Deployed, st.Image), Status: deploy.GroupHealthy}
 			refusal, err := rt.releaseGroupRollbackRefusal(r.Context(), step)
@@ -640,6 +654,16 @@ func (t releaseGroupTarget) Deploy(ctx context.Context, s deploy.GroupStep) (str
 		}
 		if svc.Rev != s.Rev {
 			return "", errors.New("it was edited after approval was asked, start a new run")
+		}
+	}
+	// Members approved earlier may have been recreated while the run waited for the rest.
+	if s.ApprovalID != "" {
+		a, err := t.rt.deployApprovals.GetDeployApproval(ctx, s.ApprovalID)
+		if err != nil {
+			return "", fmt.Errorf("load approval: %w", err)
+		}
+		if err := t.rt.checkApprovalTarget(ctx, a); err != nil {
+			return "", err
 		}
 	}
 	if err := t.rt.releaseImageUnchanged(ctx, s); err != nil {

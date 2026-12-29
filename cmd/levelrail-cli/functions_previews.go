@@ -34,7 +34,7 @@ func runFunctionsPreviews(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("previews of function %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, previews, func() {
+	return writeResult(stdout, stderr, of, previews, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PR\tSTATUS\tOWN KV\tURL")
 		for _, p := range previews {

@@ -2,11 +2,13 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/netip"
+	"os/exec"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -195,6 +197,7 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		rt.overdueBackupsFix(),
 		rt.swapFix(hostFn),
 		rt.sysctlFix(hostFn),
+		timeSyncFix(hostFn),
 		rt.buildQueueFix(),
 		rt.dualCopyFix(),
 	}...)
@@ -272,17 +275,21 @@ func (rt *Router) fixitDiskFree(context.Context) (int64, int64, error) {
 
 func (rt *Router) fixitReclaimable(ctx context.Context) (fixit.DiskReclaim, error) {
 	var r fixit.DiskReclaim
-	if rt.dockerDiskUsage != nil {
+	if rt.janitor != nil {
+		var err error
+		if r.Items, err = rt.janitorReclaimPlan(ctx); err != nil {
+			return r, err
+		}
+		r.Planned = true
+	} else if rt.dockerDiskUsage != nil {
 		u, err := rt.dockerDiskUsage.DiskUsage(ctx)
 		if err != nil {
 			return r, err
 		}
 		r.ContainersBytes, r.ImagesBytes = u.ContainersReclaimableBytes, u.ImagesReclaimableBytes
-		r.VolumesBytes, r.BuildCacheBytes = u.VolumesReclaimableBytes, u.BuildCacheReclaimableBytes
-		if rt.janitor == nil {
-			// Mirrors fixitPrune: these are only ever removed by the janitor and its policy.
-			r.ContainersBytes, r.VolumesBytes = 0, 0
-		}
+		r.BuildCacheBytes = u.BuildCacheReclaimableBytes
+		// Mirrors fixitPrune: containers and volumes are only removed by the janitor and its policy.
+		r.ContainersBytes = 0
 	}
 	if names, err := rt.orphanNetworkNames(ctx); err == nil {
 		r.OrphanNetworks = names
@@ -424,7 +431,11 @@ func (rt *Router) handlePreviewFix(w http.ResponseWriter, r *http.Request) {
 
 type applyFixRequest struct {
 	Params map[string]string `json:"params"`
+	// Confirm must be true to run a fix that deletes data.
+	Confirm bool `json:"confirm"`
 }
+
+const fixConfirmMessage = `this fix can delete stopped containers, anonymous volumes or orphaned Docker data, send "confirm": true to run it`
 
 func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 	if !rt.fixitReady(w) {
@@ -432,8 +443,7 @@ func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 	}
 	var req applyFixRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, 1<<16) {
 			return
 		}
 	}
@@ -476,7 +486,15 @@ func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 		// A closed client must not stop the removals halfway.
 		ctx = rt.withDualCopyViewer(context.WithoutCancel(ctx), r)
 	}
-	res, err := rt.fixitEngine().Apply(ctx, r.PathValue("id"), actor, req.Params)
+	apply := rt.fixitEngine().Apply
+	if req.Confirm {
+		apply = rt.fixitEngine().ApplyConfirmed
+	}
+	res, err := apply(ctx, r.PathValue("id"), actor, req.Params)
+	if errors.Is(err, fixit.ErrConfirmRequired) {
+		writeError(w, http.StatusBadRequest, fixConfirmMessage)
+		return
+	}
 	if errors.Is(err, fixit.ErrUnknownFix) {
 		writeError(w, http.StatusNotFound, "unknown fix")
 		return
@@ -489,4 +507,29 @@ func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 		res.Detail = overdueSummary
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+func timeSyncFix(hostFn func() fixit.HostEnv) fixit.Fix {
+	return fixit.TimeSyncFix(fixit.TimeSyncDeps{
+		Host: hostFn,
+		GOOS: runtime.GOOS,
+		Exec: func(ctx context.Context, argv ...string) ([]byte, error) {
+			return runHostCommand(ctx, dashboardURLProbeTimeout, argv...)
+		},
+	})
+}
+
+// runHostCommand returns stdout, and puts stderr in the error so the operator sees why it failed.
+func runHostCommand(ctx context.Context, limit time.Duration, argv ...string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, argv[0], argv[1:]...).Output() // #nosec G204 -- fixed argv, no shell
+	var exit *exec.ExitError
+	switch {
+	case errors.Is(ctx.Err(), context.DeadlineExceeded):
+		return out, fmt.Errorf("%s did not finish within %s: %w", argv[0], limit, ctx.Err())
+	case errors.As(err, &exit) && len(exit.Stderr) > 0:
+		return out, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(exit.Stderr)))
+	}
+	return out, err
 }

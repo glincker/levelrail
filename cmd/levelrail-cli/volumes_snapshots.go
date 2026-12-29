@@ -18,10 +18,7 @@ func runVolumesSnapshots(prog string, args []string, stdout, stderr io.Writer, l
 	confirm := fs.String("confirm", "", "type the volume name to roll back")
 	destroys := fs.String("destroys", "", "newer snapshots the preview says will be destroyed, comma separated")
 	keep := fs.Int("prune-keep", 0, "delete all but the newest N snapshots, previews without --confirm")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s volumes snapshots <volume> [--create | --rollback SNAPSHOT [--confirm VOLUME [--destroys NAMES]] | --prune-keep N [--confirm VOLUME]] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s volumes snapshots <volume> [--create | --rollback SNAPSHOT [--confirm VOLUME [--destroys NAMES]] | --prune-keep N [--confirm VOLUME]] [flags]\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		fs.Usage()
 		return exitUsage

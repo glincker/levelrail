@@ -13,25 +13,19 @@ import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { applyTriggerDeployResult } from './deploys'
 import type { TriggerDeployResult } from './deploys'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export async function postJson<T>(
   url: string,
   body: unknown,
   what: string,
 ): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: `${what} failed`,
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function useCancelDeploy(appName: string) {
@@ -91,20 +85,11 @@ export const cancelSupersededKeys = {
 export function cancelSupersededQueryOptions(appName: string) {
   return queryOptions({
     queryKey: cancelSupersededKeys.detail(appName),
-    queryFn: async (): Promise<CancelSupersededSetting> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<CancelSupersededSetting> => {
+      return apiRequest<CancelSupersededSetting>(
         `/api/v1/apps/${encodeURIComponent(appName)}/cancel-superseded`,
+        { fallbackMessage: 'fetch cancel-superseded setting failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch cancel-superseded setting failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as CancelSupersededSetting
     },
   })
 }
@@ -117,24 +102,14 @@ export function useSetCancelSuperseded(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<CancelSupersededSetting, ApiError, boolean>({
     mutationFn: async (enabled) => {
-      const res = await fetch(
+      return apiRequest<CancelSupersededSetting>(
         `/api/v1/apps/${encodeURIComponent(appName)}/cancel-superseded`,
         {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ enabled }),
+          body: { enabled },
+          fallbackMessage: 'set cancel-superseded setting failed',
         },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `set cancel-superseded setting failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as CancelSupersededSetting
     },
     onSuccess: (result) => {
       queryClient.setQueryData(cancelSupersededKeys.detail(appName), result)

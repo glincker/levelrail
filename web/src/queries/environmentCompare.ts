@@ -7,7 +7,7 @@
 
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import type { EnvironmentCompare } from '../types/environmentCompare'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const environmentCompareKeys = {
   compare: (projectId: string, a: string, b: string) =>
@@ -18,21 +18,13 @@ export async function fetchEnvironmentCompare(
   projectId: string,
   a: string,
   b: string,
+  signal?: AbortSignal,
 ): Promise<EnvironmentCompare> {
   const params = new URLSearchParams({ a, b })
-  const res = await fetch(
+  return apiRequest<EnvironmentCompare>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/environments/compare?${params.toString()}`,
+    { fallbackMessage: 'fetch environment comparison failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch environment comparison failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as EnvironmentCompare
 }
 
 export function environmentCompareQueryOptions(
@@ -42,7 +34,7 @@ export function environmentCompareQueryOptions(
 ) {
   return queryOptions({
     queryKey: environmentCompareKeys.compare(projectId, a, b),
-    queryFn: () => fetchEnvironmentCompare(projectId, a, b),
+    queryFn: ({ signal }) => fetchEnvironmentCompare(projectId, a, b, signal),
     enabled: projectId !== '' && a !== '' && b !== '',
   })
 }

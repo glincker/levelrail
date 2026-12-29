@@ -11,7 +11,8 @@ import type {
   RollbackTarget,
 } from '../types/deployGate'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Polls a release while its gate or post-deploy watch can still change.
 const GATE_POLL_MS = 3000
@@ -25,15 +26,12 @@ export const deployGateKeys = {
     [...appKeys.detail(appName), 'rollback-targets'] as const,
 }
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: `${what} failed`, signal })
 }
 
 function appPath(appName: string) {
@@ -43,10 +41,11 @@ function appPath(appName: string) {
 export function deployGateQueryOptions(appName: string, deployId: string) {
   return queryOptions({
     queryKey: deployGateKeys.gate(appName, deployId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<DeployGate>(
         `${appPath(appName)}/deploys/${encodeURIComponent(deployId)}/gate`,
         'fetch deploy gate',
+        signal,
       ),
     refetchInterval: (query) =>
       query.state.data?.terminal ? false : GATE_POLL_MS,
@@ -60,10 +59,11 @@ export function useDeployGate(appName: string, deployId: string) {
 export function deploySafetyQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deployGateKeys.safety(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<DeploySafety>(
         `${appPath(appName)}/deploy-safety`,
         'fetch deploy safety settings',
+        signal,
       ),
   })
 }
@@ -76,21 +76,11 @@ export function useSetDeploySafety(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<DeploySafety, ApiError, DeploySafetyOverrides>({
     mutationFn: async (overrides) => {
-      const res = await fetch(`${appPath(appName)}/deploy-safety`, {
+      return apiRequest<DeploySafety>(`${appPath(appName)}/deploy-safety`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(overrides),
+        body: overrides,
+        fallbackMessage: 'save deploy safety settings failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `save deploy safety settings failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as DeploySafety
     },
     onSuccess: (result) => {
       queryClient.setQueryData(deployGateKeys.safety(appName), result)
@@ -101,11 +91,12 @@ export function useSetDeploySafety(appName: string) {
 export function rollbackTargetsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deployGateKeys.targets(appName),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await getJson<{ targets: RollbackTarget[] }>(
           `${appPath(appName)}/rollback-targets`,
           'fetch rollback targets',
+          signal,
         )
       ).targets,
   })
@@ -119,16 +110,10 @@ export function useStopWatch(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<unknown, ApiError, void>({
     mutationFn: async () => {
-      const res = await fetch(`${appPath(appName)}/watch/stop`, {
+      return apiRequest<unknown>(`${appPath(appName)}/watch/stop`, {
         method: 'POST',
+        fallbackMessage: 'stop watch failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `stop watch failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as unknown
     },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: appKeys.detail(appName) }),

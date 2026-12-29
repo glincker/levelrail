@@ -207,6 +207,7 @@ describe('UpgradeNow', () => {
     setup({
       preflight: {
         ...olderThanDatabase,
+        current_version: 'v1.0.0-4-gabcdef12',
         state: 'ahead_of_releases',
         db_schema: 2690,
         rollback_version: 'v0.6.0',
@@ -223,6 +224,20 @@ describe('UpgradeNow', () => {
     expect(screen.getByRole('button', { name: 'Check again' })).toBeEnabled()
     expect(screen.queryByText(/Not offering/)).toBeNull()
     expect(screen.queryByRole('button', { name: /Upgrade to/ })).toBeNull()
+  })
+
+  it('does not call a restored release tag a development build', async () => {
+    setup({
+      preflight: {
+        ...olderThanDatabase,
+        state: 'ahead_of_releases',
+        db_schema: 2690,
+      },
+    })
+    expect(
+      await screen.findByText(/You are running v1\.0\.0 \(schema 2690\)/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/development build/i)).toBeNull()
   })
 
   it('disables Roll back with a reason when no restore point exists', async () => {

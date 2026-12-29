@@ -4,6 +4,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { SloConfig, SloObjective } from '../types/alerts'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SloWindowStat {
   window_seconds: number
@@ -52,6 +53,7 @@ export const sloPreviewKeys = {
 export async function fetchSloPreview(
   app: string,
   cfg: SloConfig,
+  signal?: AbortSignal,
 ): Promise<SloPreview | null> {
   const qs = new URLSearchParams({
     objective: cfg.objective,
@@ -62,6 +64,7 @@ export async function fetchSloPreview(
   }
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(app)}/slo-preview?${qs.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) return null
   if (!res.ok) {
@@ -82,7 +85,7 @@ export function isValidSlo(cfg: SloConfig): boolean {
 export function useSloPreview(app: string, cfg: SloConfig, enabled = true) {
   return useQuery({
     queryKey: sloPreviewKeys.one(app, cfg),
-    queryFn: () => fetchSloPreview(app, cfg),
+    queryFn: ({ signal }) => fetchSloPreview(app, cfg, signal),
     enabled: enabled && isValidSlo(cfg),
     retry: false,
     staleTime: 30_000,

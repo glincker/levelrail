@@ -1,13 +1,19 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/glincker/levelrail/internal/store"
 )
+
+const msgPasswordChangedMeanwhile = "the password was changed in another place meanwhile; sign in again with the newest one"
 
 type changePasswordRequest struct {
 	CurrentPassword string `json:"current_password"`
@@ -55,6 +61,10 @@ func (rt *Router) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		rt.recordStepUp(r, userID, true)
+		if req.NewPassword == req.CurrentPassword {
+			writeError(w, http.StatusBadRequest, "the new password must be different from the current one")
+			return
+		}
 	}
 
 	newHash, err := hashPassword(req.NewPassword)
@@ -62,14 +72,27 @@ func (rt *Router) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: change password: hash new password failed", err)
 		return
 	}
-	newHashStr := string(newHash)
-	if err := rt.auth.UpdateUserPasswordHash(r.Context(), userID, &newHashStr); err != nil {
+	// A dropped connection must not leave the change half done.
+	ctx := context.WithoutCancel(r.Context())
+	// Sessions end first, so a failure here keeps a forced change due.
+	if err := rt.sessions.revokeAllExcept(userID, cookie.Value); err != nil {
+		rt.internalError(w, "api: change password: end other sessions failed", err)
+		return
+	}
+	err = rt.auth.ReplaceUserPassword(ctx, userID, user.PasswordHash, string(newHash))
+	if errors.Is(err, store.ErrUserPasswordChanged) {
+		writeError(w, http.StatusConflict, msgPasswordChangedMeanwhile)
+		return
+	}
+	if err != nil {
 		rt.internalError(w, "api: change password: save failed", err)
 		return
 	}
-
-	rt.sessions.revokeAllExcept(userID, cookie.Value)
-	rt.resetSignInTrust(r.Context(), r, userID, "password_changed")
+	rt.resetSignInTrust(ctx, r, userID, "password_changed")
+	// Last, for a session the old password, a code or a link opened since the first time.
+	if err := rt.sessions.revokeAllExcept(userID, cookie.Value); err != nil {
+		rt.logger.Error("api: change password: end late sessions failed", slog.String("user_id", userID), slog.String("error", err.Error()))
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -80,6 +103,8 @@ type sessionInfoResponse struct {
 	// EmailVerified is true once the address was confirmed, for example by a verified OAuth sign-in.
 	EmailVerified bool   `json:"email_verified"`
 	ExpiresAt     string `json:"expires_at"`
+	// PasswordChangeRequired means this session can only set a new password or sign out.
+	PasswordChangeRequired bool `json:"password_change_required,omitempty"`
 	// HasAvatar lets the dashboard skip a photo request that would 404; absent when unknown.
 	HasAvatar *bool `json:"has_avatar,omitempty"`
 	// AvatarVersion goes into the photo URL as ?v=, which makes that URL cacheable for good.
@@ -128,6 +153,8 @@ func (rt *Router) handleGetSession(w http.ResponseWriter, r *http.Request) {
 		ExpiresAt:     sess.expiresAt.UTC().Format(time.RFC3339),
 		HasAvatar:     hasAvatar,
 		AvatarVersion: avatarVersion,
+
+		PasswordChangeRequired: user.PasswordChangeDue,
 	})
 }
 
@@ -151,8 +178,12 @@ func (rt *Router) handleRevokeOtherSessions(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	rt.sessions.revokeAllExcept(userID, cookie.Value)
+	// Codes and links first: one of them could otherwise open a session behind the revoke.
 	rt.resetSignInTrust(r.Context(), r, userID, "sessions_revoked")
+	if err := rt.sessions.revokeAllExcept(userID, cookie.Value); err != nil {
+		rt.internalError(w, "api: revoke other sessions failed", err)
+		return
+	}
 	rt.dropOtherPushSubscriptions(w, r, userID, true)
 	w.WriteHeader(http.StatusNoContent)
 }

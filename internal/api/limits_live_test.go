@@ -189,3 +189,27 @@ func TestLimitSettings_IngressBodyNudgesReconciler(t *testing.T) {
 		t.Fatalf("reset nudges = %d", nudge.count)
 	}
 }
+
+type listedFilesModels struct {
+	ModelService
+	source func() int
+}
+
+func (m *listedFilesModels) SetListedFilesSource(fn func() int) { m.source = fn }
+
+func TestLimitSettings_ListedFilesCapFollowsSetting(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	m := &listedFilesModels{}
+	rt.models = m
+	rt.attachLiveLimits()
+	if m.source == nil {
+		t.Fatal("the listed files source was not wired")
+	}
+	if code := putLimit(t, rt, cookie, runtimesettings.KeyHFMaxListedFiles, "7"); code != http.StatusOK {
+		t.Fatalf("put listed files cap = %d", code)
+	}
+	if got := m.source(); got != 7 {
+		t.Fatalf("cap = %d, want 7", got)
+	}
+}

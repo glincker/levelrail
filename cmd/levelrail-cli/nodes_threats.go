@@ -14,10 +14,7 @@ func runNodesThreats(prog string, args []string, stdout, stderr io.Writer, looku
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	stop := fs.String("stop", "", "stop a flagged container by id")
 	isolate := fs.String("isolate", "", "disconnect a flagged container from its networks by id")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes threats <node-id> [flags]\n\nLists processes that look like a crypto miner or an intruder.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes threats <node-id> [flags]\n\nLists processes that look like a crypto miner or an intruder.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		if fs.Parse(args) == nil {
 			fs.Usage()
@@ -42,7 +39,7 @@ func runNodesThreats(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		switch {
 		case !res.Supported:
 			_, _ = fmt.Fprintln(stdout, "scanning works on the control plane server only")
@@ -52,9 +49,5 @@ func runNodesThreats(prog string, args []string, stdout, stderr io.Writer, looku
 		for _, t := range res.Threats {
 			_, _ = fmt.Fprintf(stdout, "%s (pid %d, %.0f%% CPU): %s %s\n", t.Name, t.PID, t.CPUPercent, strings.Join(t.Reasons, ", "), t.ContainerID)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

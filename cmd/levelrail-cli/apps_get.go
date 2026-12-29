@@ -8,10 +8,7 @@ import (
 
 func runAppsGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps get", "print the app as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps get <name> [flags]\n\nShows one app's current state, including its description and notes.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps get <name> [flags]\n\nShows one app's current state, including its description and notes.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps get", "app name"}, lookupEnv)
 	if !ok {
@@ -29,7 +26,7 @@ func runAppsGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		res.SelfHeal = &heal
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		printAppHuman(stdout, app)
 		if res.SelfHeal != nil {
 			printSelfHeal(stdout, *res.SelfHeal)

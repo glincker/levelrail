@@ -27,7 +27,7 @@ func runBuildsLogDiff(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds logdiff: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, d, func() {
+	return writeResult(stdout, stderr, c.of, d, func() {
 		if d.Identical {
 			_, _ = fmt.Fprintf(stdout, "no differences from build %s\n", d.AgainstID)
 			return

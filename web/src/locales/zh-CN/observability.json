@@ -491,7 +491,16 @@
     "save": "保存目标",
     "lastError": "上次抓取失败:{{error}}",
     "invalidPort": "请输入 1 到 65535 之间的端口。",
-    "invalidPath": "请使用类似 /metrics 的普通路径。"
+    "invalidPath": "请使用类似 /metrics 的普通路径。",
+    "find": "查找指标",
+    "finding": "查找中...",
+    "found": "已在端口 {{port}} 的 {{path}} 找到指标并保存。",
+    "notRunning": "应用未在运行。",
+    "noPorts": "没有可尝试的端口。",
+    "notFound": "以下端口没有指标端点：{{ports}}。",
+    "replaceTitle": "替换抓取目标？",
+    "replaceBody": "找到的端点会覆盖当前端口和路径。",
+    "replaceConfirm": "替换目标"
   },
   "replicas": {
     "title": "按副本",
@@ -501,6 +510,8 @@
     "memory": "内存"
   },
   "accessSearch": {
+    "downloadCsv": "下载 CSV",
+    "downloadNdjson": "下载 NDJSON",
     "formLabel": "请求筛选",
     "status": "状态",
     "anyStatus": "任意状态",
@@ -518,6 +529,7 @@
     "colTime": "时间",
     "colStatus": "状态",
     "colMethod": "方法",
+    "colApp": "应用",
     "colPath": "主机和路径",
     "colDuration": "ms",
     "truncated": "搜索在达到扫描上限时停止。请缩小筛选条件以获得完整结果。",

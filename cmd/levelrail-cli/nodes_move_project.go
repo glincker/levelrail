@@ -33,8 +33,7 @@ func runNodesMoveProject(prog string, args []string, stdout, stderr io.Writer, l
 		return exitUsage
 	}
 	if to == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: nodes move project needs --to NODE-ID\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "nodes move project needs --to NODE-ID")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()

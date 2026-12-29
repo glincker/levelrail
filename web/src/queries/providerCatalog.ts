@@ -11,6 +11,7 @@ import {
   type InstallJob,
   type ProviderCatalogEntry,
 } from '../lib/nodeProviders/catalog'
+import { readSignal } from '../lib/apiRequest'
 
 // Literal keys keep this module free of the heavier query modules it only invalidates.
 const NODE_PROVIDERS_KEY = ['node-providers'] as const
@@ -37,8 +38,10 @@ export function useProviderCatalog(enabled = true) {
   return useQuery<ProviderCatalogEntry[]>({
     enabled,
     queryKey: providerCatalogKey,
-    queryFn: async () => {
-      const res = await fetch('/api/v1/node-providers')
+    queryFn: async ({ signal }) => {
+      const res = await fetch('/api/v1/node-providers', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) return failed(res, 'fetch provider catalog')
       return parseProviderCatalog(await res.json().catch(() => null))
     },
@@ -68,10 +71,10 @@ export function useInstallJob(jobId: string | null, startedAt: number) {
     queryKey: ['plugin-install-jobs', jobId],
     enabled: jobId !== null,
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `/api/v1/plugins/install-jobs/${encodeURIComponent(jobId ?? '')}`,
-        { cache: 'no-store' },
+        { cache: 'no-store', signal: readSignal(signal) },
       )
       if (!res.ok) return failed(res, 'read plugin install job')
       const job = parseInstallJob(await res.json().catch(() => null))

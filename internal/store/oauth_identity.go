@@ -71,7 +71,9 @@ type OAuthIdentity struct {
 	UserID         string
 	Provider       string
 	ProviderUserID string
-	CreatedAt      time.Time
+	// AccountLabel is display only (provider email or name), never a lookup key.
+	AccountLabel string
+	CreatedAt    time.Time
 }
 
 // ErrOAuthIdentityNotFound is returned by GetOAuthIdentity when no row
@@ -82,18 +84,32 @@ var ErrOAuthIdentityNotFound = errors.New("store: oauth identity not found")
 // either unique index (migrations/0035) would be violated.
 var ErrOAuthIdentityAlreadyLinked = errors.New("store: oauth identity already linked")
 
-// SaveOAuthIdentity inserts a new linked identity, insert-only, never an
-// upsert.
-func (db *DB) SaveOAuthIdentity(ctx context.Context, i OAuthIdentity) error {
+type sqlExecer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+// InsertOAuthIdentity writes the row on ex, so a caller can put it in the same
+// transaction as another write. It does not classify a conflict.
+func InsertOAuthIdentity(ctx context.Context, ex sqlExecer, i OAuthIdentity) error {
 	if !IsOAuthProvider(i.Provider) {
 		return fmt.Errorf("%w: %q", ErrUnknownOAuthProvider, i.Provider)
 	}
-	_, err := db.ExecContext(ctx, `
-		INSERT INTO user_oauth_identities (id, user_id, provider, provider_user_id, created_at)
-		VALUES (?, ?, ?, ?, ?)
-	`, i.ID, i.UserID, i.Provider, i.ProviderUserID, formatTime(i.CreatedAt))
-	if err == nil {
-		return nil
+	_, err := ex.ExecContext(ctx, `
+		INSERT INTO user_oauth_identities (id, user_id, provider, provider_user_id, account_label, created_at)
+		VALUES (?, ?, ?, ?, ?, ?)
+	`, i.ID, i.UserID, i.Provider, i.ProviderUserID, i.AccountLabel, formatTime(i.CreatedAt))
+	if err != nil {
+		return fmt.Errorf("store: save oauth identity: %w", err)
+	}
+	return nil
+}
+
+// SaveOAuthIdentity inserts a new linked identity, insert-only, never an
+// upsert.
+func (db *DB) SaveOAuthIdentity(ctx context.Context, i OAuthIdentity) error {
+	err := InsertOAuthIdentity(ctx, db, i)
+	if err == nil || errors.Is(err, ErrUnknownOAuthProvider) {
+		return err
 	}
 
 	// Re-check by the two things that could have raced, rather than
@@ -109,7 +125,7 @@ func (db *DB) SaveOAuthIdentity(ctx context.Context, i OAuthIdentity) error {
 			}
 		}
 	}
-	return fmt.Errorf("store: save oauth identity: %w", err)
+	return err
 }
 
 // GetOAuthIdentity returns the identity linking (provider, providerUserID)
@@ -118,7 +134,7 @@ func (db *DB) SaveOAuthIdentity(ctx context.Context, i OAuthIdentity) error {
 // here before."
 func (db *DB) GetOAuthIdentity(ctx context.Context, provider, providerUserID string) (*OAuthIdentity, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, user_id, provider, provider_user_id, created_at
+		SELECT id, user_id, provider, provider_user_id, account_label, created_at
 		FROM user_oauth_identities WHERE provider = ? AND provider_user_id = ?
 	`, provider, providerUserID)
 	i, err := scanOAuthIdentity(row.Scan)
@@ -135,7 +151,7 @@ func (db *DB) GetOAuthIdentity(ctx context.Context, provider, providerUserID str
 // oldest first.
 func (db *DB) ListOAuthIdentitiesForUser(ctx context.Context, userID string) ([]OAuthIdentity, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, user_id, provider, provider_user_id, created_at
+		SELECT id, user_id, provider, provider_user_id, account_label, created_at
 		FROM user_oauth_identities WHERE user_id = ? ORDER BY created_at
 	`, userID)
 	if err != nil {
@@ -164,7 +180,7 @@ func scanOAuthIdentity(scan func(dest ...any) error) (*OAuthIdentity, error) {
 		i         OAuthIdentity
 		createdAt string
 	)
-	if err := scan(&i.ID, &i.UserID, &i.Provider, &i.ProviderUserID, &createdAt); err != nil {
+	if err := scan(&i.ID, &i.UserID, &i.Provider, &i.ProviderUserID, &i.AccountLabel, &createdAt); err != nil {
 		return nil, err
 	}
 	parsed, err := time.Parse(time.RFC3339Nano, createdAt)

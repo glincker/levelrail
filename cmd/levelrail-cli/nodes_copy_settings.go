@@ -309,7 +309,7 @@ func runNodesCopySettings(prog string, args []string, stdout, stderr io.Writer, 
 		stopErr = run.apply(ctx, &res)
 	}
 
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { printCopySettings(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { printCopySettings(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	if stopErr != nil {

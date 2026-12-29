@@ -16,6 +16,10 @@ func newBackupTargetEchoServer(t *testing.T, id string, gotPath, gotMethod *stri
 	t.Helper()
 	gotBody := &createBackupTargetRequest{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/test") {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
 		if gotPath != nil {
 			*gotPath = r.URL.Path
 		}

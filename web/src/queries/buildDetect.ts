@@ -10,7 +10,7 @@
 // shape a mutation gives more naturally than a query would here.
 
 import { useMutation } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DetectFrameworkInput {
   repoUrl: string
@@ -45,22 +45,18 @@ interface RawDetectFrameworkResponse {
 export async function detectFramework(
   input: DetectFrameworkInput,
 ): Promise<DetectFrameworkResult> {
-  const res = await fetch('/api/v1/build/detect', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      repo_url: input.repoUrl,
-      ...(input.ref ? { ref: input.ref } : {}),
-      ...(input.buildType ? { build_type: input.buildType } : {}),
-    }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `detect framework failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as RawDetectFrameworkResponse
+  const body = await apiRequest<RawDetectFrameworkResponse>(
+    '/api/v1/build/detect',
+    {
+      method: 'POST',
+      body: {
+        repo_url: input.repoUrl,
+        ...(input.ref ? { ref: input.ref } : {}),
+        ...(input.buildType ? { build_type: input.buildType } : {}),
+      },
+      fallbackMessage: 'detect framework failed',
+    },
+  )
   return {
     provider: body.provider,
     frameworkName: body.framework_name,

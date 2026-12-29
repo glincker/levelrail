@@ -31,10 +31,7 @@ func runSetupRestorePreflight(prog string, args []string, stdout, stderr io.Writ
 	apiURL := fs.String("api-url", "", "control plane base URL (default: "+apiURLEnvHelp+" env var, then "+defaultAPIURL+")")
 	profile := fs.String("profile", "", "credentials profile (overrides "+envProfile+")")
 	jsonOut := fs.Bool("json", false, "print the result as JSON to stdout and nothing else")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s setup restore-preflight --bucket B --identity FILE [flags]\n\nBefore the first admin exists, lists restorable control plane backups and checks that the identity opens the newest one. Reads only; it restores nothing. Set %s, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.\n\nFlags:\n", prog, envSetupToken)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s setup restore-preflight --bucket B --identity FILE [flags]\n\nBefore the first admin exists, lists restorable control plane backups and checks that the identity opens the newest one. Reads only; it restores nothing. Set %s, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.\n\nFlags:\n", prog, envSetupToken))
 	if err := fs.Parse(args); err != nil {
 		return exitUsage
 	}

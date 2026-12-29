@@ -207,7 +207,10 @@ function EnabledPITRContent({
   const triggerBaseBackup = useTriggerBaseBackup(databaseName)
   const restoreHistory = usePITRRestoreHistory(databaseName)
 
+  const { t } = useTranslation('databases')
   const pitrWindow = status.data
+  // An empty list means no restore mode exists; absent means an older server.
+  const restoreUnavailable = pitrWindow?.restore_modes?.length === 0
   const succeededBackups = (baseBackups.data ?? []).filter(
     (b) => b.status === 'succeeded',
   )
@@ -274,7 +277,11 @@ function EnabledPITRContent({
           <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
             Restore to a point in time
           </h3>
-          {NEW_DATABASE_ENGINES.has(engine) ? (
+          {restoreUnavailable ? (
+            <Button type="button" variant="outline" size="sm" disabled>
+              {t('pitrUnavailable.button')}
+            </Button>
+          ) : NEW_DATABASE_ENGINES.has(engine) ? (
             <Suspense fallback={null}>
               <PITRRestoreIntoNewDialog
                 databaseName={databaseName}
@@ -293,6 +300,11 @@ function EnabledPITRContent({
             </Suspense>
           )}
         </div>
+        {restoreUnavailable ? (
+          <p className="text-sm text-muted-foreground">
+            {t('pitrUnavailable.reason')}
+          </p>
+        ) : null}
         <PITRRestoreHistoryTableView
           history={restoreHistory.data ?? []}
           isLoading={restoreHistory.isLoading}

@@ -405,3 +405,25 @@ services:
 		t.Fatal("ExpandBuildService() error = nil, want unknown kind rejected")
 	}
 }
+
+func TestExpandBuildService_RuntimeDomainReplacesLocalhostDefault(t *testing.T) {
+	sourceDir := t.TempDir()
+	writeComposeFile(t, sourceDir, "docker-compose.yml", `
+services:
+  n8n:
+    image: n8nio/n8n
+    ports: ["5678:5678"]
+    environment:
+      WEBHOOK_URL: ${SERVICE_URL_N8N:-http://localhost:5678}
+`)
+	svc := spec.Service{Build: spec.Build{Type: spec.BuildCompose, Path: "docker-compose.yml"}}
+	out, _, err := ExpandBuildService(svc, sourceDir, WithRuntimeDomains(func([]string) map[string]string {
+		return map[string]string{"n8n": "flow.example.com"}
+	}))
+	if err != nil {
+		t.Fatalf("ExpandBuildService() error = %v", err)
+	}
+	if got := out["n8n"].Env["WEBHOOK_URL"].Value; got != "https://flow.example.com" {
+		t.Fatalf("WEBHOOK_URL = %q, want the runtime address", got)
+	}
+}

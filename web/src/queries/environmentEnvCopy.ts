@@ -1,7 +1,7 @@
 // POST /api/v1/environments/{id}/env/copy (internal/api/environment_env_copy.go):
 // values move server side, the response only names keys and actions.
 
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { environmentCompareKeys } from './environmentCompare'
 import { useApiMutation } from './useApiMutation'
 
@@ -31,21 +31,14 @@ export async function copyEnvironmentEnv(
   toId: string,
   req: EnvCopyRequest,
 ): Promise<EnvCopyResponse> {
-  const res = await fetch(
+  return apiRequest<EnvCopyResponse>(
     `/api/v1/environments/${encodeURIComponent(toId)}/env/copy`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
+      body: req,
+      fallbackMessage: 'copy environment env failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `copy environment env failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EnvCopyResponse
 }
 
 export function useCopyEnvironmentEnv(projectId: string, a: string, b: string) {

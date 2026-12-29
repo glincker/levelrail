@@ -10,7 +10,11 @@ Subcommands: dismiss, ls, read, snooze
 Usage:
   levelrail-cli announcements <subcommand> [flags]
 
-Subcommands: dismiss, ls, read, snooze
+Subcommands:
+  dismiss
+  ls
+  read
+  snooze
 
 Run "levelrail-cli announcements <subcommand> --help" for its flags.
 ```

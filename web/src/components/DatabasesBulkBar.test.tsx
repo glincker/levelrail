@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { DatabasesI18n } from '../test/databasesI18n'
+import { renderWithQueryI18n } from '../test/renderWithQuery'
 import type { DatabaseListEntry } from '../types/databaseDetail'
 import { planBulk } from '../lib/databasesFilter'
 import { toItemResult } from '../queries/databasesBulk'
@@ -116,6 +117,52 @@ describe('DatabasesBulkBar', () => {
       action: 'stop',
       names: ['a', 'b'],
       confirm_count: 2,
+    })
+    vi.unstubAllGlobals()
+  })
+
+  it('tags the selected databases through the bulk tag call', async () => {
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(
+        url === '/api/v1/tags'
+          ? Response.json([])
+          : new Response(
+              JSON.stringify({
+                action: 'add',
+                tag: 'prod',
+                dry_run: true,
+                results: [],
+                counts: { would_apply: 2 },
+              }),
+              { headers: { 'Content-Type': 'application/json' } },
+            ),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderWithQueryI18n(
+      <DatabasesBulkBar
+        selected={[db({ name: 'a' }), db({ name: 'b' })]}
+        onClear={vi.fn()}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Add tag' }))
+    fireEvent.change(await screen.findByRole('combobox'), {
+      target: { value: 'prod' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Preview changes' }))
+    await waitFor(() => {
+      const call = (
+        fetchMock.mock.calls as unknown as [string, RequestInit][]
+      ).find(([url]) => url === '/api/v1/resources/tags/bulk')
+      expect(JSON.parse((call?.[1].body ?? '{}') as string)).toEqual({
+        action: 'add',
+        tag: 'prod',
+        resources: [
+          { kind: 'database', name: 'a' },
+          { kind: 'database', name: 'b' },
+        ],
+        dry_run: true,
+      })
     })
     vi.unstubAllGlobals()
   })

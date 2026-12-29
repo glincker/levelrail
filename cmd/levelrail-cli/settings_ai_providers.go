@@ -82,10 +82,7 @@ func runSettingsAIProviderSet(prog string, args []string, stdout, stderr io.Writ
 	fs.StringVar(&apiKeyEnv, "api-key-env", "", "name of an environment variable holding the API key")
 	fs.StringVar(&baseURL, "base-url", "", "endpoint URL (only for providers that allow one, such as ollama or openai_compatible)")
 	fs.StringVar(&defaultModel, "default-model", "", "model id to prefer for this provider")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings ai-assistant providers set <id> [flags]\n\nValidates and stores a provider key, base URL and default model.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings ai-assistant providers set <id> [flags]\n\nValidates and stores a provider key, base URL and default model.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -98,21 +95,19 @@ func runSettingsAIProviderSet(prog string, args []string, stdout, stderr io.Writ
 	if apiKeyEnv != "" {
 		v, found := lookupEnv(apiKeyEnv)
 		if !found || v == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: environment variable %s is not set\n", prog, apiKeyEnv)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("environment variable %s is not set", apiKeyEnv))
 		}
 		apiKey = v
 	}
 	if apiKey == "" && baseURL == "" && defaultModel == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: settings ai-assistant providers set needs --api-key, --api-key-env, --base-url or --default-model\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "settings ai-assistant providers set needs --api-key, --api-key-env, --base-url or --default-model")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	res, err := client.SetAIProvider(context.Background(), fs.Arg(0), apiclient.SetAIProviderRequest{APIKey: apiKey, BaseURL: baseURL, DefaultModel: defaultModel})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set ai provider: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		printAIProviders(stdout, []apiclient.AIProviderResource{res})
 	})
 }
@@ -122,10 +117,7 @@ func runAIProviderIDCommand(prog, verb string, args []string, stdout, stderr io.
 	call func(*Client, context.Context, string) (any, func(io.Writer), error)) int {
 	label := "settings ai-assistant providers " + verb
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <id> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <id> [flags]\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -140,7 +132,7 @@ func runAIProviderIDCommand(prog, verb string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, value, func() { plain(stdout) })
+	return writeResult(stdout, stderr, of, value, func() { plain(stdout) })
 }
 
 func printAIProviders(out io.Writer, list []apiclient.AIProviderResource) {
@@ -203,10 +195,7 @@ func runAIChoiceCommand(prog, verb string, args []string, stdout, stderr io.Writ
 	build func([]apiclient.AIModelRef) (apiclient.AIChoiceRequest, string)) int {
 	label := "settings ai-assistant " + verb
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the updated settings as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <provider> <model> | <provider:model>...\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <provider> <model> | <provider:model>...\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -215,8 +204,7 @@ func runAIChoiceCommand(prog, verb string, args []string, stdout, stderr io.Writ
 	pos := fs.Args()
 	if verb == "use" {
 		if len(pos) != 2 {
-			_, _ = fmt.Fprintf(stderr, "%s: %s takes <provider> <model>\n", prog, label)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s takes <provider> <model>", label))
 		}
 		refs = []apiclient.AIModelRef{{Provider: pos[0], Model: pos[1]}}
 	} else {
@@ -224,33 +212,28 @@ func runAIChoiceCommand(prog, verb string, args []string, stdout, stderr io.Writ
 		for _, a := range pos {
 			p, m, found := strings.Cut(a, ":")
 			if !found || p == "" || m == "" {
-				_, _ = fmt.Fprintf(stderr, "%s: %q is not provider:model\n", prog, a)
-				return exitUsage
+				return usageError(stderr, prog, fmt.Sprintf("%q is not provider:model", a))
 			}
 			refs = append(refs, apiclient.AIModelRef{Provider: p, Model: m})
 		}
 	}
 	req, msg := build(refs)
 	if msg != "" {
-		_, _ = fmt.Fprintf(stderr, "%s: %s\n", prog, msg)
-		return exitUsage
+		return usageError(stderr, prog, msg)
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	res, err := client.SetAIChoice(context.Background(), req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printAIAssistantSettingsHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printAIAssistantSettingsHuman(stdout, res) })
 }
 
 // runSettingsAIUsage handles "settings ai-assistant usage [--days N]".
 func runSettingsAIUsage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings ai-assistant usage", "print the usage as JSON to stdout and nothing else", stderr)
 	days := fs.Int("days", aiUsageDefaultDays, "number of days to report (1 to 365)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings ai-assistant usage [--days N] [flags]\n\nToken usage per day, provider and model.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings ai-assistant usage [--days N] [flags]\n\nToken usage per day, provider and model.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -260,7 +243,7 @@ func runSettingsAIUsage(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get ai usage: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printAIUsage(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printAIUsage(stdout, res) })
 }
 
 func printAIUsage(out io.Writer, u apiclient.AIUsageResource) {

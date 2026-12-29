@@ -13,7 +13,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Levelrail documentation](/index): Levelrail is an open source, self-hosted deployment platform in one Go binary: git deploys, templates, databases, TLS, backups, observability and MCP.
 - [What is Levelrail](/what-is-levelrail): Levelrail is a self-hosted control plane that runs apps, databases, domains, TLS, backups and logs on your own servers or cloud accounts, with CLI, API and MCP.
 - [All features](/features): Every Levelrail feature by area, with where to use it, a docs link and a stable, beta or experimental label.
-- [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 to 2.0.0, each with a short guide: guided setup, app moves, safer rollbacks, certificates, backups and pipelines.
+- [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 to 2.1.4, each with a short guide: guided setup, app moves, safer rollbacks, certificates, backups and pipelines.
 - [Sleep when idle](/sleep-when-idle): Idle apps stop using CPU and, by default, memory, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent.
 - [Cloudflare Tunnel](/cloudflare-tunnel): Publish apps and the dashboard through your Cloudflare account with no open inbound port. Paste a tunnel token and Levelrail runs the connector.
 - [Tailscale](/tailscale): Reach the dashboard and your apps privately over your Tailscale network, with HTTPS and no open inbound port.
@@ -33,7 +33,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Run it on your laptop](/local-development): Start a private Levelrail instance on macOS, Windows or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
 - [Desktop runtime (managed VM)](/desktop-runtime): Run Levelrail in a private Linux VM on your Mac. Experimental, Apple silicon first. Apps run isolated from your files, with no host Docker install.
 - [Desktop app](/desktop-app): A macOS app for Apple silicon that runs Levelrail on your Mac, watches your other Levelrail servers from the menu bar and opens their dashboards.
-- [Getting started](/getting-started): Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS in about ten minutes.
+- [Getting started](/getting-started): Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS.
 - [First week checklist](/first-week): Seven things to set up in your first week with Levelrail before you rely on it: master key backup, HTTPS, a domain, secrets, a database with backups, an alert and a control plane backup.
 - [Concepts](/concepts): The words Levelrail uses, in one screen: control plane, node, app, deploy, template, domain, secret, environment and project, with how they fit together.
 - [Zero to HTTPS](/zero-to-https): From the install command to a trusted HTTPS address, first on a test address and then on your own domain, with what each failure means.
@@ -240,7 +240,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 ### Networking and multi-node
 
 - [Standalone domains](/standalone-domains): Proxy a domain to a port on this server, a network address, an external URL, another app's port or a container, with no app needed, and find the DNS target.
-- [Domain setup stepper](/domains): The four-step guide on the app Domains tab that adds a domain, shows the DNS records, watches DNS resolve and reports the certificate.
+- [Connect a domain to your app](/domains): The four-step guide on the app Domains tab that adds a domain, shows the DNS records, watches DNS resolve and reports the certificate.
 - [Dynamic DNS](/dynamic-dns): Keep a DNS name pointed at a server whose public IPv4 changes. Configure it from the dashboard or the CLI, no restart needed.
 - [App names on your network without a DNS server](/lan-names): Open an app as photos.local from any phone or computer on your home or office network. No DNS server, no public domain and nothing to install.
 - [App names in Pi-hole, AdGuard Home or Technitium](/lan-dns): Write app names into the DNS server on your own network, so every device at home opens an app by name. No public domain and no DNS entry by hand.
@@ -273,6 +273,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Multi-node API and CLI reference](/multi-node-api): Endpoints and levelrail-cli commands for join tokens, nodes, placement, drains, mesh status and the current scope of multi-node support.
 - [Server patching](/server-patching): Preview and install OS package updates on a server, with holds for kernel and container runtime upgrades.
 - [Server inventory and records](/server-inventory): What every server runs, which addresses and ports are in use, asset records and warranty dates, and certificate alerts for network devices.
+- [Network devices](/network-devices): Keep routers, switches, access points and IoT gear next to your servers, see which ones answer and read them over SNMP.
+- [Router and switch config backups](/device-config-backups): Export OPNsense, MikroTik and OpenWrt configurations on a schedule, keep encrypted versions, and see exactly what changed.
 - [Update center](/update-center): Every pending update in one list, with versions, risk, backup and how to undo it.
 - [Add a node anywhere](/add-node-anywhere): Add an EC2 instance, Google Cloud VM, VPS or home server as a node in one guided flow, with zone auto-detect, preflight checks and failure-domain placement.
 - [Add a server over SSH](/add-node-over-ssh): Adopt an existing Linux machine as a node: the control plane connects over SSH, installs Docker if needed and the node agent, with host key checks.
@@ -284,6 +286,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Node scheduling: taints, tolerations, affinity and score mode](/node-scheduling): Keep workloads off a node with taints, allow chosen apps with tolerations, set affinity between apps, and switch between spread and bin-pack scoring live.
 - [Autoscaling](/autoscaling): Scale an app between a minimum and a maximum replica count on CPU, memory or request load, with cooldowns and a recorded reason for each decision.
 - [Node provisioning](/node-provisioning): Create a server at Hetzner, DigitalOcean, Vultr, Linode, AWS, Azure, GCP or Oracle Cloud and enroll it as a node, with credentials, status polling and known gaps.
+- [Node bootstrap scripts](/node-bootstrap-scripts): Save a script once and run it on the first boot of every cloud server Levelrail creates for you.
 - [Multi-cloud provisioning quickstart](/multi-cloud-provisioning): Pick a cloud provider and add a provisioned node in three commands, with the credential each provider needs. Cost and gaps are on the node provisioning page.
 - [Network topology view](/network-topology): Read the Network page, how this server and nodes group into cards, how to turn the mesh on, and what the connection and reachability notes mean.
 - [Private app tunnel](/app-tunnel): Reach an admin port of an app from your laptop without publishing it. The CLI listens on 127.0.0.1 and relays each connection through the control plane.
@@ -337,6 +340,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Audit event schema](/audit-event-schema): The fields of an exported audit event and how Splunk, syslog and OpenTelemetry sinks map them.
 - [Audit log](/audit-log): Search the audit log by time, actor, method and status, verify its hash chain, and export what you filtered.
 - [Control plane backup and restore](/control-plane-backup): Back up the Levelrail control plane SQLite database with a verified snapshot taken while the server runs, and restore it offline.
+- [Server config snapshots](/host-config-snapshots): Capture the server configuration files that matter, compare them with what is on disk now, and restore one file.
 - [Whole-server recovery](/whole-server-recovery): After restoring the control plane, pull every app volume and database back from its latest backup, with a dry-run plan and a per-resource report.
 - [Archives](/archives): Move cold audit events, deploy attempts and pipeline runs into compressed bundles instead of deleting them.
 - [Recover after an outage](/recovery): See every backup, job, function call, webhook delivery, deploy and pipeline run that failed in a time window, and rerun them with one command.
@@ -446,6 +450,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Incidents and postmortems](/incidents): Internal incidents opened from monitors and alerts, with notes, a draft public update, publishing to the status page and a structured postmortem.
 - [External monitoring](/external-monitoring): Watch Levelrail from outside the server with the built-in public status page and the off-host heartbeat ping, and know which one answers which question.
 - [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys and quiet alerts for the window.
+- [Calendar feed](/calendar-feed): Subscribe any calendar app to your maintenance windows and certificate expiry dates with a private iCalendar link.
+- [Admin commands: limits, policies, mail and pairing codes](/admin-commands): Set limits on teams, projects and environments, check access policies, manage mail templates and revoke pending pairing codes from the CLI.
+- [Handy commands](/handy-commands): Short commands for everyday jobs: wait for approvals, follow logs across apps, restart one instance, check a published site, rebuild affected apps and more.
 - [Deploy policies](/deploy-policies): Guardrails checked before every deploy at organization, project and environment scope, with warn or enforce modes and an audited override.
 - [What's new panel](/whats-new-panel): The dashboard's "What's new" panel shows recent release notes after an upgrade, sourced from the control plane's own CHANGELOG.md.
 - [Connect and deploy to an existing Kubernetes cluster](/kubernetes-clusters): Connect a Kubernetes cluster you already run, deploy a public image to it, and read status and logs from Levelrail. Experimental and off by default.
@@ -574,12 +581,12 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
-- [Security runtime settings](/runtime-settings-security): The 313 runtime settings in the Security area, with defaults, ranges and environment seed variables.
-- [Networking runtime settings](/runtime-settings-networking): The 298 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
-- [Deploys runtime settings](/runtime-settings-deploys): The 679 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 607 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
-- [Data retention runtime settings](/runtime-settings-data-retention): The 158 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
-- [Experimental runtime settings](/runtime-settings-experimental): The 97 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
+- [Security runtime settings](/runtime-settings-security): The 318 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+- [Networking runtime settings](/runtime-settings-networking): The 299 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+- [Deploys runtime settings](/runtime-settings-deploys): The 683 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 614 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Data retention runtime settings](/runtime-settings-data-retention): The 160 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+- [Experimental runtime settings](/runtime-settings-experimental): The 95 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [Client compatibility](/client-compatibility): How a client learns what a Levelrail server supports, which client versions a server accepts, and what an app sees when it is too old.
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.
@@ -617,7 +624,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Install on an internal network](/internal-network-install): Run Levelrail on hosts with no public internet access: internal DNS, your own root CA, a registry mirror, git servers on your LAN, and what works today for Kubernetes.
 - [Docker access and the API guard](/docker-access): Every Docker Engine API call Levelrail makes, why it needs it, and the guard that refuses everything else, including privileged containers and host mounts.
 - [Levelrail vs other platforms: Coolify, Dokploy, Vercel, Heroku, Kubernetes and more](/compared-with-other-approaches): Levelrail compared with Coolify, Dokploy, CapRover, Dokku, Kamal, Heroku, Railway, Vercel, Render, Kubernetes and DIY stacks, and where each one fits.
-- [vs Coolify, Dokploy, CapRover, Dokku, and Kamal](/comparison): Honest comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, what each is good at, and what ships without a paywall.
+- [vs Coolify, Dokploy, CapRover, Dokku, and Kamal](/comparison): Comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, design differences and what ships without a paywall.
 - [Who Levelrail is for](/use-cases): Check whether Levelrail fits you: three audiences (solo developers, small agencies, teams moving platforms), the features that fit each and what to verify first.
 - [White-labeling](/white-labeling): How the brand layer works, which names and prefixes it drives, the brand.yaml fields and APP_BRAND_* overrides, and what a fork must still change by hand.
 - [glinr-bot](/glinr-bot): How the repo's GitHub App bot evaluates pull requests against a policy file, comments its reasoning and, in enforce mode, approves and arms auto-merge.
@@ -688,7 +695,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Levelrail demo: install, deploy and roll back in minutes](/demo): See Levelrail in action: install script, push-to-deploy from your git host, live logs, metrics with deploy markers, multi-node and one-click rollback.
 - [Run a read-only demo](/run-a-read-only-demo): Run a read-only demo instance of the dashboard with fictional data, no Docker and no way to change anything.
 - [Host a public read-only demo](/hosted-demo): Runbook for serving the read-only demo to the internet behind Caddy on one host, with periodic resets, no Docker access and a short log retention window.
-- [Case studies: measured results, not testimonials](/case-studies): Real Levelrail measurements: a 500-app idle benchmark and multi-node verification against real Docker daemons, plus what is not proven yet.
+- [Case studies: measured results, not testimonials](/case-studies): Real Levelrail measurements: a 500-app idle benchmark and multi-node verification against real Docker daemons, with the method for each result.
 - [Contribute to Levelrail: open source deployment platform](/get-involved): Help build Levelrail: try it and report what breaks, pick a good first issue, improve docs, add templates or test multi-node. Apache 2.0, active development.
 - [Developers: API, CLI and MCP server for your Levelrail instance](/developers): Build on Levelrail: the REST API at /api/v1 on your own instance, the levelrail-cli command line, the self-hosted MCP server, and scoped API tokens.
 - [Contact Levelrail: support, community and security reports](/contact): How to reach the Levelrail team: support email, GitHub issues and discussions, the Discord community, and the private security reporting process.

@@ -90,14 +90,12 @@ const BASE = '/api/v1/scheduled-maintenance'
 const BANNER_REFETCH_MS = pollMs('idle')
 
 async function readList(url: string, signal?: AbortSignal) {
-  const res = await fetch(url, { signal })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `load maintenance failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as ScheduledMaintenance[] | null) ?? []
+  return (
+    (await apiRequest<ScheduledMaintenance[] | null>(url, {
+      signal,
+      fallbackMessage: 'load maintenance failed',
+    })) ?? []
+  )
 }
 
 export function useScheduledMaintenance() {

@@ -15,9 +15,9 @@ permissions:
 steps:
   - uses: actions/checkout@v4
   - id: pages
-    uses: GLINCKER/levelrail/actions/pages-deploy@v1.5.7
+    uses: GLINCKER/levelrail/actions/pages-deploy@v2.1.3
     with:
-      version: v1.5.7
+      version: v2.1.3
       site: docs
       dir: ./dist
       server: https://levelrail.example.com

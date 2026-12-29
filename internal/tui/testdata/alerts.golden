@@ -17,4 +17,4 @@ warning   api.example.com  certificate expires soon
 
 
 
-j/k move  enter open  / filter  : cmd  c ctx  R refresh  l logs  r d b x o s e  ? help  q quit
+enter open  l logs  r restart  d deploy  b rollback  x stop  o start  s scale  e env  ? help  q quit

@@ -21,8 +21,10 @@
     "stack": "Ouvrir la révision",
     "publishLock": "Examiner le verrou de publication",
     "reboot": "Ouvrir le serveur",
+    "security": "Ouvrir la sécurité",
     "repo": "Ouvrir la source",
     "target": "Ouvrir les cibles de sauvegarde",
-    "disk": "Agrandir le disque"
+    "disk": "Agrandir le disque",
+    "scale": "Ouvrir la mise à l’échelle"
   }
 }

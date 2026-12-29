@@ -87,6 +87,16 @@
       "title": "Require a proven restore",
       "hint": "Apps with a volume or an attached database need a passed restore drill inside the window. Leave the hours empty to use the server default.",
       "placeholder": "168"
+    },
+    "require_rehearsal": {
+      "title": "Require a rehearsed restore",
+      "hint": "Apps linked to a managed database need its newest restore drill to have passed inside the window. To rehearse now, run levelrail-cli apps rehearse <app> --from-backup. Leave the hours empty to use the server default.",
+      "placeholder": "168"
+    },
+    "require_error_budget": {
+      "title": "Require error budget",
+      "hint": "Holds releases while an SLO alert rule on the app has spent its error budget. Set the lowest percent that may be left, or leave empty to use the server default. Apps with no SLO are not affected.",
+      "placeholder": "0"
     }
   },
   "save": "Save policy",
@@ -142,5 +152,9 @@
     "confirmBody": "{{signer}}: images signed only by this signer will no longer pass verification.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
+  },
+  "history": {
+    "summary": "Past {{days}} days: {{flagged}} of {{deploys}} deploys would have been flagged.",
+    "scope": "Past deploys are judged by image rules only: registry, latest tag and digest."
   }
 }

@@ -367,6 +367,12 @@ func (r *RestoreRunner) restoreStoppedVolume(ctx context.Context, serviceName, v
 	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
 		return err
 	}
+	// Before the app stops. A lookup failure is reported by the restore itself.
+	if bh, err := r.Store.GetBackupHistory(ctx, backupHistoryID); err == nil {
+		if err := RefuseEmptyBackup(bh); err != nil {
+			return err
+		}
+	}
 	if stop, ok := ctx.Value(appStopperKey{}).(AppStopper); ok {
 		// Not cancelable: a stop cut short could leave the app down with nothing to start it again.
 		resume, err := stop(context.WithoutCancel(ctx), serviceName)
@@ -449,6 +455,10 @@ func downloadAndRestoreVolume(ctx context.Context, resolver backupResolver, secr
 	}
 	if bh.Status != store.BackupStatusSucceeded {
 		return fmt.Errorf("backup %q has status %q, not %q: refusing to restore from an attempt that did not succeed", backupHistoryID, bh.Status, store.BackupStatusSucceeded)
+	}
+
+	if err := RefuseEmptyBackup(bh); err != nil {
+		return err
 	}
 
 	dest, err := resolveCopyDestination(ctx, resolver, secrets, bh.TargetID)

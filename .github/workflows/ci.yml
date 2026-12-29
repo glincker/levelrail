@@ -347,8 +347,8 @@ jobs:
   # Lanes come from scripts/ci-go-plan.sh: internal/api sharded by test
   # name when it is affected, Docker-backed packages with bounded -p, the
   # rest in one lane, and a single merged lane when few packages are
-  # affected. PR/push runs use -short without -race; nightly.yml has the
-  # thorough run. scripts/ci-go-test.sh reruns failed tests at most twice.
+  # affected. These lanes use -short without -race (test-race below adds it
+  # on PRs); nightly.yml has the thorough run. scripts/ci-go-test.sh reruns failed tests at most twice.
   test-go:
     name: Test (${{ matrix.lane }})
     needs: [changes, plan]
@@ -415,6 +415,52 @@ jobs:
           path: test-results/
           retention-days: 7
           overwrite: true
+
+  # Races in the packages a PR affects, without waiting for the Sunday sweep.
+  # Not in ci-required. A change that affects everything, or more than
+  # CI_RACE_MAX_PACKAGES, is left to nightly.yml to keep PR checks short.
+  test-race:
+    name: Test (race, affected packages)
+    needs: [changes, plan]
+    if: >-
+      github.event_name == 'pull_request'
+      && needs.plan.result == 'success'
+      && needs.changes.outputs.draft != 'true'
+      && needs.plan.outputs.has_tests == 'true'
+      && needs.plan.outputs.scope == 'some'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go (cached)
+        uses: ./.github/actions/setup-go-cached
+        with:
+          remote-cache-bucket: ${{ vars.GOCACHE_BUCKET }}
+          remote-cache-region: ${{ vars.GOCACHE_REGION || 'us-east-1' }}
+          remote-cache-key-id: ${{ secrets.GOCACHE_KEY_ID }}
+          remote-cache-secret: ${{ secrets.GOCACHE_SECRET }}
+          remote-cache-endpoint: ${{ vars.GOCACHE_ENDPOINT }}
+          cache-prefix: go-test-race
+          save: ${{ env.CI_SAVE_CACHE == 'true' }}
+
+      # Version and checksums locked by tools/go.mod and tools/go.sum.
+      - name: Install gotestsum
+        run: go -C tools install gotest.tools/gotestsum
+
+      - name: go test -race
+        env:
+          GO_TEST_FLAGS: -race -short -timeout=40m
+          PACKAGES: ${{ needs.plan.outputs.packages }}
+          MAX_PACKAGES: ${{ vars.CI_RACE_MAX_PACKAGES || '40' }}
+        run: |
+          read -r -a packages <<<"$PACKAGES"
+          if [ "${#packages[@]}" -gt "$MAX_PACKAGES" ]; then
+            echo "::notice::${#packages[@]} affected packages, over CI_RACE_MAX_PACKAGES=$MAX_PACKAGES: race left to the nightly run"
+            exit 0
+          fi
+          scripts/ci-mem-guard.sh scripts/ci-go-test.sh race "${packages[@]}"
 
   # Required check names from before the lanes were split: each passes only
   # if its planned lanes passed.

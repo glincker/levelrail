@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/tracking"
@@ -23,7 +23,7 @@ const (
 	trackingMaxBody      = 16 << 10
 )
 
-var trackingNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
+var trackingNameRe = lazyre.New(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
 // TrackingStore is the store surface of error tracking connections, app links and reported releases.
 type TrackingStore interface {

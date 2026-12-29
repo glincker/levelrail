@@ -36,10 +36,11 @@ export interface HttpsCheck {
 export function httpsCheckQueryOptions(domain: string) {
   return queryOptions({
     queryKey: ['https-check', domain] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<HttpsCheck>(
         `/api/v1/domains/${encodeURIComponent(domain)}/https-check`,
         'check HTTPS',
+        signal,
       ),
     retry: false,
     gcTime: 0,

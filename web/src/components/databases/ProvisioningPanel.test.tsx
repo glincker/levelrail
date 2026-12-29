@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react'
+import type { ProvisionFix } from '../../queries/databaseProvision'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ProvisioningView } from './ProvisioningPanel'
@@ -198,5 +199,68 @@ describe('ProvisioningView', () => {
       screen.getByRole('button', { name: 'provision.retry' }),
     )
     expect(onFix).toHaveBeenCalledWith('retry', false)
+  })
+
+  const crashed = (id: ProvisionFix['id'], label: string, confirm = false) =>
+    attempt(
+      'failed',
+      { start: { status: 'failed' } },
+      { step: 'start', reason: 'boom', fix: { id, label, confirm } },
+    )
+
+  it('raises memory through the settings form, not a bare retry', async () => {
+    const onFix = vi.fn()
+    render(
+      <ProvisioningView
+        name="main"
+        attempt={crashed('raise_memory', 'Raise the memory limit')}
+        stored={{ resources: { memory_bytes: 256 * 1024 * 1024 } }}
+        onSaveSettings={vi.fn()}
+        onFix={onFix}
+      />,
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Raise the memory limit' }),
+    )
+    expect(screen.getByDisplayValue('512')).toBeTruthy()
+    expect(onFix).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    'free_port',
+    'review_config',
+    'grant_capabilities',
+    'reset_volume',
+  ] as const)(
+    'shows %s as advice with one plain retry',
+    async (id) => {
+      const onFix = vi.fn()
+      render(
+        <ProvisioningView
+          name="main"
+          attempt={crashed(id, 'Do the thing', id === 'reset_volume')}
+          onFix={onFix}
+        />,
+      )
+      expect(screen.getByText('Do the thing')).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Do the thing' })).toBeNull()
+      await userEvent.click(
+        screen.getByRole('button', { name: 'provision.retry' }),
+      )
+      expect(onFix).toHaveBeenCalledWith('retry', false)
+    },
+  )
+
+  it('links free disk space to the storage page', () => {
+    render(
+      <ProvisioningView
+        name="main"
+        attempt={crashed('free_disk', 'Free up disk space')}
+        onFix={vi.fn()}
+      />,
+    )
+    expect(
+      screen.getByRole('link', { name: 'Free up disk space' }),
+    ).toBeTruthy()
   })
 })

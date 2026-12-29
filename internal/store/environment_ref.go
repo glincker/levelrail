@@ -21,7 +21,7 @@ type EnvironmentRef struct {
 func (db *DB) environmentRef(ctx context.Context, query, name string) (*EnvironmentRef, error) {
 	var ref EnvironmentRef
 	var protected int
-	err := db.QueryRowContext(ctx, query, name).Scan(&ref.ID, &ref.Name, &ref.Kind, &ref.Scope, &ref.ProjectID, &protected)
+	err := db.reader().QueryRowContext(ctx, query, name).Scan(&ref.ID, &ref.Name, &ref.Kind, &ref.Scope, &ref.ProjectID, &protected)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

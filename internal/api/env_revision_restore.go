@@ -121,6 +121,9 @@ func (rt *Router) handleRestoreEnvRevision(w http.ResponseWriter, r *http.Reques
 			written = append(written, k)
 		}
 	}
+	if rt.refuseBindMountRun(w, r, svc.BindMounts, slices.ContainsFunc(written, envrules.RunsCode)) {
+		return
+	}
 	if rt.refuseModelOwned(w, r, name, written...) {
 		return
 	}

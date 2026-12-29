@@ -32,7 +32,7 @@ func (db *DB) GetUpdateSettings(ctx context.Context) (UpdateSettings, error) {
 		s                 UpdateSettings
 		autoUpdateEnabled int
 	)
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT channel, auto_update_enabled
 		FROM update_settings
 		WHERE id = 1

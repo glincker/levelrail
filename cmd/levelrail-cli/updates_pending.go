@@ -13,10 +13,7 @@ import (
 func runUpdatesPending(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: f6fa67867f5e
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "updates pending", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s updates pending\n\nLists every pending update your token can read, with versions, risk, backup, how to undo it\nand the command that applies or previews it. Nothing is applied here: see updates apply.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s updates pending\n\nLists every pending update your token can read, with versions, risk, backup, how to undo it\nand the command that applies or previews it. Nothing is applied here: see updates apply.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode

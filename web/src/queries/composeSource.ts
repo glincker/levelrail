@@ -12,7 +12,8 @@ import type {
   GitSourceResource,
   GitSourceTriggerMode,
 } from '../types/gitSource'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { deleteGitSource, gitSourceKeys } from './gitSources'
 import { composeKeys } from './composeStack'
 
@@ -35,21 +36,18 @@ function path(name: string, suffix = ''): string {
 
 export async function fetchComposeSource(
   name: string,
+  signal?: AbortSignal,
 ): Promise<GitSourceResource> {
-  const res = await fetch(path(name))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch compose source failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitSourceResource
+  return apiRequest<GitSourceResource>(path(name), {
+    fallbackMessage: 'fetch compose source failed',
+    signal,
+  })
 }
 
 export function composeSourceQueryOptions(name: string) {
   return queryOptions({
     queryKey: composeSourceKeys.detail(name),
-    queryFn: () => fetchComposeSource(name),
+    queryFn: ({ signal }) => fetchComposeSource(name, signal),
     // 404 is the normal "not connected" state, never worth a retry.
     retry: (failureCount, error) =>
       !(error instanceof ApiError && error.status === 404) && failureCount < 2,
@@ -64,21 +62,11 @@ export async function setComposeSource(
   name: string,
   req: SetComposeSourceRequest,
 ): Promise<GitSourceResource> {
-  const res = await fetch(path(name), {
+  return apiRequest<GitSourceResource>(path(name), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'connect compose source failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `connect compose source failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as GitSourceResource
 }
 
 // Strips the one-time webhook secret so it never sits in the query cache.
@@ -112,17 +100,10 @@ export interface ComposeDeployStarted {
 export async function deployComposeSource(
   name: string,
 ): Promise<ComposeDeployStarted> {
-  const res = await fetch(path(name, '/deploy'), { method: 'POST' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `deploy compose source failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ComposeDeployStarted
+  return apiRequest<ComposeDeployStarted>(path(name, '/deploy'), {
+    method: 'POST',
+    fallbackMessage: 'deploy compose source failed',
+  })
 }
 
 export function useDeployComposeSource(name: string) {

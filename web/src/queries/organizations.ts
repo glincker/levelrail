@@ -16,6 +16,7 @@ import {
 import type { OrganizationResource } from '../types/organization'
 import type { ProjectResource } from '../types/projectDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { projectKeys } from './projects'
 import { SLOW_STALE_MS } from '../lib/queryStale'
 
@@ -25,22 +26,22 @@ export const organizationKeys = {
   detail: (id: string) => [...organizationKeys.all, 'detail', id] as const,
 }
 
-export async function fetchOrganizations(): Promise<OrganizationResource[]> {
-  const res = await fetch('/api/v1/organizations')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch organizations failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as OrganizationResource[] | null) ?? []
+export async function fetchOrganizations(
+  signal?: AbortSignal,
+): Promise<OrganizationResource[]> {
+  return (
+    (await apiRequest<OrganizationResource[] | null>('/api/v1/organizations', {
+      fallbackMessage: 'fetch organizations failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function organizationListQueryOptions() {
   return queryOptions({
     queryKey: organizationKeys.list(),
     staleTime: SLOW_STALE_MS,
-    queryFn: fetchOrganizations,
+    queryFn: ({ signal }) => fetchOrganizations(signal),
   })
 }
 
@@ -60,8 +61,11 @@ export function useOrganizationListOptional(enabled = true) {
 // organization detail route.
 export async function fetchOrganization(
   id: string,
+  signal?: AbortSignal,
 ): Promise<OrganizationResource> {
-  const res = await fetch(`/api/v1/organizations/${encodeURIComponent(id)}`)
+  const res = await fetch(`/api/v1/organizations/${encodeURIComponent(id)}`, {
+    signal: readSignal(signal),
+  })
   if (res.status === 404) {
     throw new ApiError(404, `organization not found: ${id}`)
   }
@@ -78,7 +82,7 @@ export function organizationDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: organizationKeys.detail(id),
     staleTime: SLOW_STALE_MS,
-    queryFn: () => fetchOrganization(id),
+    queryFn: ({ signal }) => fetchOrganization(id, signal),
   })
 }
 
@@ -89,18 +93,11 @@ export function useOrganization(id: string) {
 export async function createOrganization(
   name: string,
 ): Promise<OrganizationResource> {
-  const res = await fetch('/api/v1/organizations', {
+  return apiRequest<OrganizationResource>('/api/v1/organizations', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name }),
+    body: { name },
+    fallbackMessage: 'create organization failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create organization failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as OrganizationResource
 }
 
 export function useCreateOrganization() {
@@ -149,24 +146,14 @@ export async function setProjectOrganization(
   projectId: string,
   orgId: string,
 ): Promise<ProjectResource> {
-  const res = await fetch(
+  return apiRequest<ProjectResource>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/organization`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ org_id: orgId }),
+      body: { org_id: orgId },
+      fallbackMessage: 'set project organization failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set project organization failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ProjectResource
 }
 
 export interface ProjectMoveIssue {
@@ -189,21 +176,14 @@ export async function previewProjectMove(
   projectId: string,
   orgId: string,
 ): Promise<ProjectMovePlan> {
-  const res = await fetch(
+  return apiRequest<ProjectMovePlan>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/organization?dry_run=true`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ org_id: orgId }),
+      body: { org_id: orgId },
+      fallbackMessage: 'preview project move failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `preview project move failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ProjectMovePlan
 }
 
 export function useProjectMovePreview(

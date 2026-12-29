@@ -87,7 +87,7 @@ func runAgentsBudget(prog string, args []string, stdout, stderr io.Writer, looku
 			return fail(err)
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, outputFlags{format, *queryP}, out, func() {
+	return writeResult(stdout, stderr, outputFlags{format, *queryP}, out, func() {
 		_, _ = fmt.Fprintf(stdout, "deploys: %d used, %s\ndeletes: %d used, %s\non exceed: %s\nresets %s\n",
 			out.UsedDeploys, capText(out.MaxDeploysPerDay), out.UsedDeletes, capText(out.MaxDeletesPerDay), refuseIfEmpty(out.OnExceed), out.ResetsAt)
 	})

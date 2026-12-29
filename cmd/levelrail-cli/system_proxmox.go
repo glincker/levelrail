@@ -22,10 +22,7 @@ func runSystemProxmox(prog string, args []string, stdin io.Reader, stdout, stder
 	backupNow := fs.Int("backup-now", 0, "start a backup of this VMID; needs --storage")
 	storage := fs.String("storage", "", "Proxmox storage for --backup-now")
 	yes := fs.Bool("yes", false, "with --backup-now, do not ask for confirmation")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system proxmox [flags]\n\nShows the VMs and containers of the connected Proxmox cluster.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system proxmox [flags]\n\nShows the VMs and containers of the connected Proxmox cluster.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -40,7 +37,7 @@ func runSystemProxmox(prog string, args []string, stdin io.Reader, stdout, stder
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, st, func() { _, _ = fmt.Fprintln(stdout, "disconnected") })
+		return writeResult(stdout, stderr, of, st, func() { _, _ = fmt.Fprintln(stdout, "disconnected") })
 	}
 	if *connect != "" {
 		b, err := io.ReadAll(io.LimitReader(stdin, 4096))
@@ -60,14 +57,14 @@ func runSystemProxmox(prog string, args []string, stdin io.Reader, stdout, stder
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"task": task}, func() { _, _ = fmt.Fprintln(stdout, task) })
+		return writeResult(stdout, stderr, of, map[string]string{"task": task}, func() { _, _ = fmt.Fprintln(stdout, task) })
 	}
 	if *backups {
 		res, err := client.ProxmoxBackups(ctx)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			for _, g := range res.Guests {
 				last := "never"
 				if g.LastGood != nil {
@@ -81,7 +78,7 @@ func runSystemProxmox(prog string, args []string, stdin io.Reader, stdout, stder
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, inv, func() {
+	return writeResult(stdout, stderr, of, inv, func() {
 		for _, n := range inv.Nodes {
 			_, _ = fmt.Fprintf(stdout, "node %s %s\n", n.Node, n.Status)
 		}

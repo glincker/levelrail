@@ -1802,5 +1802,22 @@
   },
   "errorPages": {
     "removed": "Página de erro {{code}} removida"
+  },
+  "wellKnown": {
+    "row": "Arquivos públicos",
+    "none": "Nenhum arquivo público",
+    "served_one": "{{count}} arquivo publicado",
+    "served_other": "{{count}} arquivos publicados",
+    "expired": "security.txt expirado",
+    "add": "Adicionar arquivo",
+    "manage": "Gerenciar arquivos",
+    "hide": "Ocultar",
+    "file": "Arquivo",
+    "content": "Conteúdo",
+    "publicNote": "Qualquer pessoa pode ler este arquivo, mesmo que o domínio exija login ou esteja em manutenção.",
+    "save": "Salvar arquivo",
+    "remove": "Remover arquivo",
+    "removed": "{{file}} removido",
+    "served_many": "{{count}} arquivos publicados"
   }
 }

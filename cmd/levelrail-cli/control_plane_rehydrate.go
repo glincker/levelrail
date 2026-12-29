@@ -126,11 +126,7 @@ func runRehydrateRun(prog string, args []string, stdout, stderr io.Writer, looku
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel rehydrate: %w", err))
 		}
-		if err := renderResult(stdout, of.Format, of.Query, rep, func() { printRehydrateReport(stdout, rep) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, rep, func() { printRehydrateReport(stdout, rep) })
 	}
 	if !*yes {
 		return reportError(stdout, stderr, jsonOut, newValidationError("run overwrites live databases and volumes: review %s control-plane rehydrate plan, then pass --yes", prog))
@@ -179,11 +175,7 @@ func runRehydrateStatus(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get rehydrate report: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rep, func() { printRehydrateReport(stdout, rep) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rep, func() { printRehydrateReport(stdout, rep) })
 }
 
 func rehydrateIDs(list string) []string {
@@ -242,5 +234,31 @@ func printRehydrateReport(out io.Writer, rep apiclient.RehydrateReport) {
 		s.Restorable, s.Succeeded, s.Failed, s.Blocked, s.Skipped, (time.Duration(s.WorstBackupAgeSeconds) * time.Second).String())
 	if s.EstimateSeconds > 0 {
 		_, _ = fmt.Fprintf(out, "estimated restore time %s (from the speed of past restore drills)\n", (time.Duration(s.EstimateSeconds) * time.Second).String())
+	}
+	printRehydrateOutcome(out, rep.Outcome)
+}
+
+func printRehydrateOutcome(out io.Writer, o *apiclient.RehydrateOutcome) {
+	if o == nil {
+		return
+	}
+	heading := "what came back"
+	if !o.Final {
+		heading = "what came back so far"
+	}
+	_, _ = fmt.Fprintf(out, "\n%s: recovered %d, not recovered %d, no backup %d, unknown %d, nothing to recover %d\n",
+		heading, o.Recovered, o.NotRecovered, o.NoBackup, o.Unknown, o.NoData)
+	for _, it := range o.Items {
+		switch {
+		case it.Result == "recovered" && it.DataAsOf != nil:
+			_, _ = fmt.Fprintf(out, "  recovered      %s, data as of %s (later changes are not in it)\n", it.ID, it.DataAsOf.UTC().Format(time.RFC3339))
+		case it.Result == "recovered":
+			_, _ = fmt.Fprintf(out, "  recovered      %s, backup time not recorded\n", it.ID)
+		case it.Result != "nothing_to_recover":
+			_, _ = fmt.Fprintf(out, "  %-13s  %s (%s)\n", strings.ReplaceAll(it.Result, "_", " "), it.ID, strings.ReplaceAll(it.Reason, "_", " "))
+		}
+	}
+	if o.Recovered > 0 {
+		_, _ = fmt.Fprintln(out, "recovered means the restore finished without error; the contents were not checked")
 	}
 }

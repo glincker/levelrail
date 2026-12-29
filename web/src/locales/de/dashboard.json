@@ -187,8 +187,10 @@
       "queued": "In der Warteschlange",
       "canceled": "Abgebrochen",
       "pending": "In der Warteschlange, bis der Node zurückkehrt",
-      "refused": "Abgelehnt"
+      "refused": "Abgelehnt",
+      "rolled_back": "Zurückgerollt"
     },
+    "new": "Neu",
     "connectRepo": "Repository verbinden"
   },
   "strip": {

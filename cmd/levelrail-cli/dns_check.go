@@ -112,7 +112,6 @@ func runDNSHealthChecks(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		return c.result(map[string]string{"deleted": c.rest[0]}, func() { _, _ = fmt.Fprintf(stdout, "health check %s deleted\n", c.rest[0]) })
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown dns health-checks subcommand %q\n\n", prog, args[0])
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown dns health-checks subcommand %q\n", args[0]))
 	}
 }

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -15,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/githubapp"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/policy"
 	"github.com/glincker/levelrail/internal/prcommand"
 	"github.com/glincker/levelrail/internal/store"
@@ -91,7 +91,7 @@ const (
 	prCommentActorTmpl = "github:"
 )
 
-var githubLoginPattern = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$`)
+var githubLoginPattern = lazyre.New(`^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$`)
 
 // sanitizeCommentText makes text safe to echo into a markdown comment: only
 // plain word characters survive, so no mention, link, image, HTML or heading

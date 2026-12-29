@@ -34,7 +34,11 @@ import { RootFallback } from './components/ui/shell-skeleton'
 import { BootUnreachable } from './components/BootUnreachable'
 import { brandQueryOptions } from './queries/brand'
 import { demoQueryOptions } from './queries/demo'
-import { prefetchNamespaces, scheduleIdle } from './i18n/prefetch'
+import {
+  prefetchNamespaces,
+  prefetchTargets,
+  scheduleIdle,
+} from './i18n/prefetch'
 import { routeViewTransition } from './lib/routeTransition'
 import {
   clearSessionCache,
@@ -69,6 +73,10 @@ function endSession(): void {
 
 registerSessionEnd(endSession)
 installStaleChunkReload()
+// Lazy to stay off the first-load budget; observers are buffered, so early entries still count.
+void import('./lib/webVitals')
+  .then((m) => m.startWebVitals())
+  .catch(() => undefined)
 
 // DEV only: scenario fetch and toolbar, installed before the first request.
 if (import.meta.env.DEV) {
@@ -228,14 +236,20 @@ void import('./i18n').then(async ({ default: i18n, NAMESPACES }) => {
         </Suspense>
       </StrictMode>,
     )
-    // Warm the remaining catalogues while idle so opening a tab never suspends on a fetch.
+    // Warm the likely next catalogues while idle so opening a tab rarely suspends on a fetch.
     if (import.meta.env.VITE_I18N_PREFETCH !== 'off') {
-      prefetchNamespaces({
-        namespaces: NAMESPACES,
-        isLoaded: (ns) => i18n.hasLoadedNamespace(ns),
-        load: (batch) => i18n.loadNamespaces(batch),
-        schedule: scheduleIdle,
-        batchSize: Number(import.meta.env.VITE_I18N_PREFETCH_BATCH ?? 4),
+      void import('./components/shell/navModel').then((nav) => {
+        prefetchNamespaces({
+          namespaces: prefetchTargets(
+            NAMESPACES,
+            window.location.pathname,
+            nav.GLOBAL_NAV_GROUPS.flatMap((g) => g.items.map((i) => i.to)),
+          ),
+          isLoaded: (ns) => i18n.hasLoadedNamespace(ns),
+          load: (batch) => i18n.loadNamespaces(batch),
+          schedule: scheduleIdle,
+          batchSize: Number(import.meta.env.VITE_I18N_PREFETCH_BATCH ?? 4),
+        })
       })
     }
   }

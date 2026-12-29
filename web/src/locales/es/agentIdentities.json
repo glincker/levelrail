@@ -143,6 +143,18 @@
     },
     "resets": "Los contadores se reinician {{time}}."
   },
+  "sessionPlan": {
+    "title": "Plan para deshacer",
+    "hint": "Lo que costaría revertir cada sesión. La agrupación es una estimación y desde aquí no se ejecuta nada.",
+    "loading": "Cargando el plan...",
+    "empty": "No hay cambios que revertir.",
+    "truncated": "Puede que a la sesión más antigua le falten pasos anteriores.",
+    "reversal": {
+      "exact": "Exacto",
+      "restorePoint": "Punto de restauración",
+      "none": "Sin vuelta atrás"
+    }
+  },
   "timeline": {
     "toggle": "Cronología",
     "title": "Cronología de {{name}}",
@@ -215,6 +227,18 @@
     "agent-core": {
       "label": "Núcleo de agente",
       "hint": "Publicar y depurar una app. El menor coste de contexto, es el predeterminado."
+    },
+    "coding": {
+      "label": "Desarrollo",
+      "hint": "Compilar, desplegar y previsualizar una app."
+    },
+    "incident": {
+      "label": "Incidente",
+      "hint": "Averiguar por qué falla una app y reiniciarla o reanudarla."
+    },
+    "review": {
+      "label": "Revisión",
+      "hint": "Solo lectura: revisar despliegues, análisis y aprobaciones."
     },
     "read-only": {
       "label": "Solo lectura",

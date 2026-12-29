@@ -389,7 +389,7 @@ func (rt *Router) scimSettle(r *http.Request, c scimCall, engineID string, o sci
 		}
 		rt.auditSCIM(r, c.tokenID, auditActionSCIMUserCreated, "/Users/"+engineID, http.StatusCreated)
 	} else if o.reactivate && rt.accountDisabled(ctx, legacy) {
-		if err := rt.authEngine.EnableUser(ctx, legacy); err != nil {
+		if err := rt.enableUser(ctx, r, legacy); err != nil {
 			return fail(err)
 		}
 		rt.auditSCIM(r, c.tokenID, auditActionSCIMUserReactivated, "/Users/"+engineID, http.StatusOK)
@@ -450,8 +450,15 @@ func (rt *Router) scimDeprovision(r *http.Request, tokenID, legacy string) error
 	if err := rt.authEngine.DisableUser(ctx, legacy); err != nil {
 		return err
 	}
-	rt.sessions.revokeAll(legacy)
+	if err := rt.sessions.revokeAll(legacy); err != nil {
+		return err
+	}
 	rt.revokeTrustedDevices(ctx, r, signInActor{kind: auditActorTypeSCIM, id: tokenID, name: tokenID}, legacy, "scim_deprovisioned")
+	rt.retireApprovedCodes(ctx, legacy, "scim_deprovisioned")
+	// Catches a token still being stored when the account was disabled. Re-enabling sweeps again.
+	if _, err := rt.offboardRevokeTokens(ctx, legacy, nil); err != nil {
+		rt.logger.Error("api: scim: revoke tokens failed", slog.String("user_id", legacy), slog.String("error", err.Error()))
+	}
 	rt.offboardDisabledUser(r, legacy)
 	rt.auditSCIM(r, tokenID, auditActionSCIMUserDeactivated, "/Users/"+legacy, http.StatusOK)
 	return nil

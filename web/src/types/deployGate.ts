@@ -96,6 +96,10 @@ export interface RollbackTarget {
   pin_ref: string
   pinned_at: string
   live: boolean
+  /** First successful deploy of this image; absent when unknown. */
+  deployed_at?: string
+  /** Latest successful deploy of this release, rollbacks included. */
+  last_live_at?: string
 }
 
 export interface DeployGate {

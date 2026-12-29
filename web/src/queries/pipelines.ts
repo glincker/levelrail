@@ -28,6 +28,7 @@ import type {
 import { appKeys } from './apps'
 import { ownerKey, runUrl, type RunTarget } from '../lib/pipelineScope'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -90,8 +91,10 @@ export function jsonInit(method: string, body?: unknown): RequestInit {
 export function pipelineListQueryOptions(app: string) {
   return queryOptions({
     queryKey: pipelineKeys.list(app),
-    queryFn: () =>
-      requestJson<Pipeline[]>(`${base(app)}/pipelines`, 'fetch pipelines'),
+    queryFn: ({ signal }) =>
+      requestJson<Pipeline[]>(`${base(app)}/pipelines`, 'fetch pipelines', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
@@ -102,10 +105,11 @@ export function usePipelines(app: string) {
 export function usePipeline(app: string, name: string) {
   return useQuery({
     queryKey: pipelineKeys.detail(app, name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<Pipeline>(
         `${base(app)}/pipelines/${encodeURIComponent(name)}`,
         'fetch pipeline',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -114,10 +118,11 @@ export function usePipelineRuns(app: string, pipeline?: string) {
   const suffix = pipeline ? `&pipeline=${encodeURIComponent(pipeline)}` : ''
   return useQuery({
     queryKey: pipelineKeys.runs(app, pipeline),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineRun[]>(
         `${base(app)}/pipeline-runs?limit=50${suffix}`,
         'fetch pipeline runs',
+        { signal: readSignal(signal) },
       ),
     refetchInterval: (query) =>
       query.state.data?.some((r) => !isTerminalStatus(r.status))
@@ -129,10 +134,11 @@ export function usePipelineRuns(app: string, pipeline?: string) {
 export function usePipelineRun(app: string, id: string) {
   return useQuery({
     queryKey: pipelineKeys.run(app, id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineRun>(
         `${base(app)}/pipeline-runs/${encodeURIComponent(id)}`,
         'fetch pipeline run',
+        { signal: readSignal(signal) },
       ),
     refetchInterval: (query) =>
       query.state.data && isTerminalStatus(query.state.data.status)
@@ -152,10 +158,11 @@ export function usePipelineRunLogs(
   return useQuery({
     refetchInterval: live ? POLL_2000_MS : false,
     queryKey: pipelineKeys.logs(app, id, job, step),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineLogLine[]>(
         `${runUrl(app, id)}/logs?limit=5000&job=${encodeURIComponent(job)}${stepParam}`,
         'fetch pipeline logs',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -342,10 +349,11 @@ export function useDecidePipelineApproval(app: string, runId: string) {
 export function usePipelineSync(app: string) {
   return useQuery({
     queryKey: pipelineKeys.sync(app),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineSyncStatus>(
         `${base(app)}/pipeline-sync`,
         'fetch pipeline sync',
+        { signal: readSignal(signal) },
       ),
     retry: false,
   })
@@ -384,10 +392,11 @@ export function useRunPipelineSync(app: string) {
 export function usePipelineTriggers(app: string) {
   return useQuery({
     queryKey: pipelineKeys.triggers(app),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineTriggerDecision[]>(
         `${base(app)}/pipeline-triggers?limit=30`,
         'fetch pipeline triggers',
+        { signal: readSignal(signal) },
       ),
   })
 }

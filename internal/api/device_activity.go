@@ -67,7 +67,7 @@ func systemAuditEntry(action, path string, at time.Time) (store.AuditEntry, erro
 
 // recordDeviceLoginAudit writes one audit entry for a session-driven device
 // login event. The path carries the request id, never the user code.
-func (rt *Router) recordDeviceLoginAudit(ctx context.Context, r *http.Request, action, userID, requestID string) {
+func (rt *Router) recordDeviceLoginAudit(ctx context.Context, r *http.Request, action, userID, requestID, detail string) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -81,6 +81,7 @@ func (rt *Router) recordDeviceLoginAudit(ctx context.Context, r *http.Request, a
 		Ability: AbilityWrite, Method: r.Method, Path: store.DeviceLoginAuditPath(requestID), StatusCode: http.StatusNoContent,
 		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action,
+		Detail: detail,
 	}
 	if err := rt.auditLog.SaveAuditEntry(ctx, entry); err != nil {
 		rt.logger.Warn("api: save device login audit entry failed", slog.String("request_id", requestID), slog.String("error", err.Error()))

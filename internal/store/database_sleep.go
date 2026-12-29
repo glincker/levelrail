@@ -42,7 +42,7 @@ func (db *DB) GetDatabaseSleep(ctx context.Context, name string) (DatabaseSleep,
 
 // ListSleepingDatabases returns the names marked asleep. A mark only counts while the database is suspended.
 func (db *DB) ListSleepingDatabases(ctx context.Context) (map[string]bool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT name FROM database_sleep WHERE sleeping = 1`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT name FROM database_sleep WHERE sleeping = 1`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list sleeping databases: %w", err)
 	}

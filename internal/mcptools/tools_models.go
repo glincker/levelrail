@@ -62,7 +62,7 @@ type modelActionResult struct {
 func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_models",
-		Description: "AI models on GPU nodes: engine, model, node, reconcile status (Downloading, Loading, ModelLoaded, NoGPUOnNode) and progress.",
+		Description: "AI models on GPU nodes: engine, model, node, reconcile status (Downloading, Loading, ModelLoaded, EngineCrashing) and progress.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.ModelResource, error) {
 		out, err := client.ListModels(ctx)
 		if err != nil {

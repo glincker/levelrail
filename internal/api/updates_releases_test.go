@@ -2,12 +2,15 @@ package api
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/rollback"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/upgrade"
 )
@@ -122,5 +125,46 @@ func TestHandleRollbackPlan_Validation(t *testing.T) {
 		if rec.Code != tc.want {
 			t.Errorf("%s: status %d, want %d", tc.query, rec.Code, tc.want)
 		}
+	}
+}
+
+func TestLiveSchemaVersion_SkipsIntegrityCheck(t *testing.T) {
+	rt, _, schema := historyRouter(t)
+	ctx := context.Background()
+	live := filepath.Join(rt.dataDir, liveDBFile)
+	damageUnrelatedPage(t, live)
+	if got := rt.liveSchemaVersion(ctx); got != schema {
+		t.Fatalf("schema = %d, want %d", got, schema)
+	}
+}
+
+// damageUnrelatedPage makes live fail integrity_check while its schema version stays readable.
+func damageUnrelatedPage(t *testing.T, live string) {
+	t.Helper()
+	ctx := context.Background()
+	db, err := sql.Open("sqlite", "file:"+live)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	for _, q := range []string{`CREATE TABLE damaged (n INTEGER)`, `PRAGMA wal_checkpoint(TRUNCATE)`} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var root, size int64
+	if err := db.QueryRowContext(ctx, `SELECT rootpage, page_size FROM sqlite_schema, pragma_page_size WHERE name = 'damaged'`).Scan(&root, &size); err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.OpenFile(live, os.O_WRONLY, 0) //nolint:gosec // path inside the test's temp dir
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	if _, err := f.WriteAt(make([]byte, size), (root-1)*size); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rollback.DBSchemaVersion(ctx, live); err == nil {
+		t.Fatal("fixture passes integrity_check")
 	}
 }

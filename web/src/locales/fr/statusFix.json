@@ -58,5 +58,113 @@
   "sqlSchedule": {
     "button": "Reprendre",
     "label": "Reprendre la planification SQL en pause sur {{name}}"
+  },
+  "statusWebhook": {
+    "button": "Reprendre",
+    "label": "Reprendre le webhook de statut {{name}}"
+  },
+  "patches": {
+    "button": "Appliquer les correctifs",
+    "confirmTitle": "Appliquer les correctifs de sécurité des bases de données ?",
+    "confirmBody": "Chaque base avec une nouvelle version est sauvegardée, mise à niveau et redémarrée.",
+    "reading": "{{name}} : lecture des versions",
+    "unreadable": "{{name}} : ignorée, mises à niveau illisibles : {{error}}",
+    "line": "{{name}} : {{from}} vers {{to}}",
+    "skip": {
+      "active": "{{name}} : ignorée, une mise à niveau est déjà en cours",
+      "blocked": "{{name}} : ignorée, bloquée : {{detail}}",
+      "none": "{{name}} : ignorée, aucun correctif de sécurité sur la version majeure actuelle"
+    },
+    "failed": "Mises à niveau lancées : {{started}}. Non lancées : {{names}}",
+    "started_one": "{{count}} mise à niveau lancée",
+    "started_other": "{{count}} mises à niveau lancées"
+  },
+  "address": {
+    "button": "Corriger l'adresse",
+    "label": "Corriger l'adresse de {{name}}"
+  },
+  "drain": {
+    "uncordon": "Réactiver",
+    "uncordonLabel": "Réactiver {{name}}",
+    "again": "Vider à nouveau",
+    "againLabel": "Vider à nouveau {{name}}",
+    "confirmTitle": "Réactiver {{name}} ?",
+    "confirmBody": "Le serveur accepte de nouveau des applications et des bases. Ce qui a déjà été déplacé reste en place."
+  },
+  "upgrade": {
+    "button": "Réessayer",
+    "label": "Réessayer la mise à niveau vers {{version}}",
+    "confirmTitle": "Réessayer la mise à niveau vers {{version}} ?",
+    "confirmBody": "Le plan de contrôle relance la mise à niveau et redémarre.",
+    "started": "Mise à niveau lancée",
+    "openUpdates": "Ouvrir les mises à jour"
+  },
+  "indexes": {
+    "button": "Reconstruire les index",
+    "label": "Reconstruire les index de {{name}}"
+  },
+  "copy": {
+    "button": "Recréer la copie",
+    "label": "Recréer la copie de lecture de {{name}}",
+    "working": "Recréation de la copie",
+    "confirmTitle": "Recréer la copie de lecture de {{name}} ?",
+    "confirmBody": "La copie est supprimée puis ajoutée sur le même serveur. Il n’y a pas de redondance tant que la nouvelle copie n’a pas rattrapé son retard.",
+    "started": "Ajout de la copie de lecture de {{name}} en cours",
+    "notRemoved": "La copie n’a pas été supprimée"
+  },
+  "tokens": {
+    "button": "Supprimer les expirés",
+    "confirmTitle": "Supprimer les jetons API expirés ?",
+    "confirmBody": "Ces jetons sont révoqués. Les requêtes qui les utilisent sont déjà refusées.",
+    "failed": "Supprimés : {{removed}}. Non supprimés : {{names}}",
+    "removed_one": "{{count}} jeton supprimé",
+    "removed_other": "{{count}} jetons supprimés"
+  },
+  "retryCert": {
+    "button": "Redemander",
+    "pending": "Demande en cours...",
+    "requested": "Certificat demandé."
+  },
+  "restoreTests": {
+    "button": "Lancer les tests de restauration",
+    "started": "Tests de restauration lancés",
+    "running": "Un test de restauration est déjà en cours",
+    "skipped": "Stockés sur ce serveur, non testables : {{names}}",
+    "partial": "{{started}} sur {{total}} lancés. {{error}}"
+  },
+  "securityTxt": {
+    "button": "Prolonger d’un an",
+    "title": "Prolonger le security.txt de {{domain}} ?",
+    "description": "La ligne Expires passe au {{date}}. Rien d’autre ne change dans le fichier.",
+    "confirm": "Enregistrer la date",
+    "signed": "Ce fichier est signé avec PGP, le modifier casserait la signature. Signez une nouvelle copie et enregistrez-la sur la page du domaine.",
+    "open": "Ouvrir le domaine"
+  },
+  "stackSync": {
+    "button": "Revérifier Git",
+    "label": "Revérifier Git pour la stack {{name}}",
+    "confirmTitle": "Vérifier et appliquer la pile {{name}} ?",
+    "confirmBody": "L'application est désormais activée : vérifier Git applique aussi le dernier commit à la pile.",
+    "confirm": "Vérifier et appliquer"
+  },
+  "pluginSource": {
+    "button": "Revérifier la source",
+    "label": "Revérifier la source de plugins {{name}}"
+  },
+  "rollback": {
+    "button": "Revenir en arrière",
+    "label": "Revenir en arrière pour {{name}}",
+    "confirmTitle": "Revenir à {{release}} pour {{name}} ?",
+    "confirmBody": "L'application est redéployée avec {{image}}, déployée pour la première fois le {{date}}. Sa configuration enregistrée est aussi restaurée, pas seulement l'image.",
+    "started": "Retour en arrière lancé",
+    "pending": "En attente d'approbation"
+  },
+  "rotateWebhook": {
+    "button": "Renouveler le secret",
+    "label": "Renouveler le secret du webhook de {{name}}"
+  },
+  "capacity": {
+    "open": "Ouvrir le serveur",
+    "label": "Ouvrir le serveur {{name}}"
   }
 }

@@ -73,7 +73,7 @@ func (db *DB) UpsertConditions(ctx context.Context, controllerName string, condi
 // GetConditions returns every stored condition for a controller, ordered
 // by condition type, or nil if none have been recorded yet.
 func (db *DB) GetConditions(ctx context.Context, controllerName string) ([]reconcile.Condition, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT condition_type, status, reason, message, updated_at
 		FROM reconcile_status
 		WHERE controller_name = ?

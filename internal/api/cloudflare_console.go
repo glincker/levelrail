@@ -48,6 +48,8 @@ func (rt *Router) cloudflareConsoleError(w http.ResponseWriter, msg string, err 
 		writeError(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, cloudflarehub.ErrRateLimited):
 		writeError(w, http.StatusTooManyRequests, err.Error())
+	case errors.As(err, &apiErr) && rejectedInput(apiErr):
+		writeError(w, http.StatusBadRequest, apiErr.Error())
 	case errors.As(err, &apiErr):
 		writeError(w, http.StatusBadGateway, apiErr.Error())
 	case errors.Is(err, cloudflarehub.ErrUnreachable):
@@ -55,6 +57,11 @@ func (rt *Router) cloudflareConsoleError(w http.ResponseWriter, msg string, err 
 	default:
 		rt.cloudflareHubError(w, msg, err)
 	}
+}
+
+// rejectedInput is Cloudflare refusing what the caller sent, not Cloudflare failing.
+func rejectedInput(err *cloudflarehub.APIError) bool {
+	return err.Status == http.StatusBadRequest || err.Status == http.StatusUnprocessableEntity
 }
 
 // wantsDryRun reads ?dry_run=true or the body flag.

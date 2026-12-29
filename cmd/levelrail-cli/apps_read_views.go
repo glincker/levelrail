@@ -15,10 +15,7 @@ func runAppsReadView(prog, verb, summary string, fetch func(*apiclient.Client, c
 	// ref: 17bfd0f5a8ed
 	label := "apps " + verb
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the response as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [flags]\n\n%s\n\nFlags:\n", prog, label, summary)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <name> [flags]\n\n%s\n\nFlags:\n", prog, label, summary))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -27,7 +24,7 @@ func runAppsReadView(prog, verb, summary string, fetch func(*apiclient.Client, c
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", verb, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, raw, func() {
+	return writeResult(stdout, stderr, of, raw, func() {
 		var buf bytes.Buffer
 		if json.Indent(&buf, raw, "", "  ") != nil {
 			buf.Write(raw)

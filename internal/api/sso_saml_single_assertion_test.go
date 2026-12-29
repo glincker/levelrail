@@ -180,7 +180,7 @@ func TestSAMLRefusedSignInLeavesNoIdentityRows(t *testing.T) {
 	// A compatibility form of a known address folds to the same platform account.
 	for range 2 {
 		id, flow = h.start()
-		wantSAMLError(t, h.post(flow, h.respond(id, "nid-wide", "ｕser@example.com")), samlErrInternal)
+		wantSAMLError(t, h.post(flow, h.respond(id, "nid-wide", "ｕser@example.com")), samlErrEmailInUse)
 		h.wantNoIdentity("nid-wide")
 		if got := h.libraryUsers(); got != before {
 			t.Fatalf("library users = %d, want %d", got, before)

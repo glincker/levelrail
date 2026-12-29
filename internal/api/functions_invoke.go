@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
-	"encoding/json"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/kit/netguard"
@@ -135,7 +135,7 @@ func (rt *Router) captureEnabled(ctx context.Context, name string) bool {
 }
 
 // functionRouteTransport always dials this host's own ingress (public host or loopback) on the URL's port,
-// whatever the app domain resolves to, so skipping certificate checks only ever applies to the local path.
+// whatever the app domain resolves to.
 func (rt *Router) functionRouteTransport() *http.Transport {
 	dialer := &net.Dialer{Control: func(_, address string, _ syscall.RawConn) error {
 		ap, err := netip.ParseAddrPort(address)
@@ -159,10 +159,29 @@ func (rt *Router) functionRouteTransport() *http.Transport {
 			}
 			return dialer.DialContext(ctx, network, net.JoinHostPort(local, port))
 		},
-		// The local ingress may still carry the default self-signed certificate.
-		TLSClientConfig:   &tls.Config{InsecureSkipVerify: true}, //nolint:gosec // calls the platform's own route
+		TLSClientConfig:   rt.functionRouteTLS(local),
 		DisableKeepAlives: true,
 	}
+}
+
+// functionRouteTLS skips verification only over loopback, where the default self-signed certificate
+// cannot be intercepted. Any other address must chain to a system, operator or internal CA root.
+func (rt *Router) functionRouteTLS(local string) *tls.Config {
+	if ip, err := netip.ParseAddr(local); local == "localhost" || err == nil && ip.Unmap().IsLoopback() {
+		return &tls.Config{InsecureSkipVerify: true} //nolint:gosec // loopback to the platform's own ingress
+	}
+	roots := netguard.DefaultTrust.Roots()
+	if roots != nil {
+		roots = roots.Clone()
+	} else if sys, err := x509.SystemCertPool(); err == nil {
+		roots = sys
+	} else {
+		roots = x509.NewCertPool()
+	}
+	if ca, err := rt.readInternalCA(context.Background()); err == nil {
+		roots.AppendCertsFromPEM([]byte(ca.PEM))
+	}
+	return &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}
 }
 
 // runFunctionInvoke sends the request to the function's real route, following the wake redirect.
@@ -259,9 +278,8 @@ func (rt *Router) handleInvokeFunction(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var in FunctionInvokeRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&in); err != nil {
-		writeError(w, http.StatusBadRequest, "body must be a JSON invoke request")
+	in, ok := decodeJSON[FunctionInvokeRequest](w, r, 1<<20, decodeMessage("body must be a JSON invoke request"))
+	if !ok {
 		return
 	}
 	rt.respondInvoke(w, r, name, base, in)
@@ -321,9 +339,8 @@ func (rt *Router) handleSetFunctionCapture(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusNotImplemented, "input capture is not available")
 		return
 	}
-	var body functionCaptureBody
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, "body must be {\"enabled\": true|false}")
+	body, ok := decodeJSON[functionCaptureBody](w, r, 1<<10, decodeMessage("body must be {\"enabled\": true|false}"))
+	if !ok {
 		return
 	}
 	if err := cs.SetFunctionCapture(r.Context(), name, body.Enabled); err != nil {

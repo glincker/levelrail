@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { stackKeys } from './stacks'
+import { readSignal } from '../lib/apiRequest'
 
 export interface StackQuarantineRow {
   id: number
@@ -28,9 +29,13 @@ export function useStackQuarantine(name: string) {
   return useQuery({
     queryKey: key(name),
     retry: false,
-    queryFn: async () =>
-      (await request<{ quarantine?: StackQuarantineRow[] | null }>(base(name)))
-        .quarantine ?? [],
+    queryFn: async ({ signal }) =>
+      (
+        await request<{ quarantine?: StackQuarantineRow[] | null }>(
+          base(name),
+          { signal: readSignal(signal) },
+        )
+      ).quarantine ?? [],
   })
 }
 

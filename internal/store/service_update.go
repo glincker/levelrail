@@ -26,7 +26,7 @@ func (db *DB) UpdateServiceNode(ctx context.Context, name, nodeID string) error 
 // moveServiceNode sets node_id and bumps the fence in one transaction. A real move clears
 // replica_nodes so the spread controller re-plans from the new home.
 func (db *DB) moveServiceNode(ctx context.Context, name, nodeID string) error {
-	tx, err := db.BeginTx(ctx, nil)
+	tx, passed, err := db.beginGuarded(ctx)
 	if err != nil {
 		return fmt.Errorf("store: move service %s: %w", name, err)
 	}
@@ -47,6 +47,7 @@ func (db *DB) moveServiceNode(ctx context.Context, name, nodeID string) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: move service %s: %w", name, err)
 	}
+	passed()
 	return nil
 }
 
@@ -202,7 +203,7 @@ func (db *DB) updateServiceJSONColumn(ctx context.Context, name, what, query str
 // updateServiceRow runs one UPDATE keyed by service name and maps zero
 // affected rows to ErrServiceNotFound.
 func (db *DB) updateServiceRow(ctx context.Context, what, name, query string, args ...any) error {
-	res, err := db.ExecContext(ctx, query, args...)
+	res, err := db.execGuarded(ctx, query, args...)
 	if err != nil {
 		return fmt.Errorf("store: %s for service %q: %w", what, name, err)
 	}
@@ -487,13 +488,29 @@ func (db *DB) UpdateServiceMaintenanceHold(ctx context.Context, name, hold strin
 // DeleteDesiredService's own doc comment describes for delete.
 func (db *DB) UpdateServiceSuspended(ctx context.Context, name string, suspended bool) error {
 	query := `UPDATE desired_services SET suspended = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`
-	held := !suspended && !isVolumeWorkStart(ctx)
-	if held {
+	args := []any{suspended, name}
+	pause := restorePauseOf(ctx)
+	if suspended {
+		if pause == "" {
+			// First, so a restore that ends right now cannot start the app after this stop.
+			if err := db.keepStoppedAfterRestore(ctx, name); err != nil {
+				return err
+			}
+		}
+	} else {
 		// Every start ends here, so none can run on a volume that is being replaced or was left half filled.
-		query += ` AND NOT (suspended = 1 AND ` + startHeldByVolumeWork + `)`
+		if !isVolumeWorkStart(ctx) {
+			query += ` AND NOT (suspended = 1 AND ` + startHeldByVolumeWork + `)`
+		}
+		query += ` AND NOT (suspended = 1 AND ` + startHeldByRestorePause + `)`
+		args = append(args, pause)
+		if pause != "" {
+			query += ` AND ` + restorePauseMayStart
+			args = append(args, pause)
+		}
 	}
-	if err := db.updateServiceRow(ctx, "update suspended", name, query, suspended, name); err != nil {
-		if held && errors.Is(err, ErrServiceNotFound) {
+	if err := db.updateServiceRow(ctx, "update suspended", name, query, args...); err != nil {
+		if !suspended && errors.Is(err, ErrServiceNotFound) {
 			if why, herr := db.VolumeWorkStartHold(ctx, name); herr != nil || why != "" {
 				return errors.Join(fmt.Errorf("%w: %s", ErrStartHeldByVolumeWork, why), herr)
 			}
@@ -578,7 +595,7 @@ func (db *DB) RestartService(ctx context.Context, name string) error {
 	// current desired state, the same "fresh container creation" moment
 	// DesiredService.EnvDirty's own doc comment says clears it. A stopped
 	// app gets no container, so its changes are still not live.
-	res, err := db.ExecContext(ctx, `
+	res, err := db.execGuarded(ctx, `
 		UPDATE desired_services SET restart_nonce = ?, env_dirty = CASE WHEN suspended = 1 THEN env_dirty ELSE 0 END, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, nonce, name)
 	if err != nil {

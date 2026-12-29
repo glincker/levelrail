@@ -14,7 +14,7 @@ const (
 
 // ListResourceLabels returns every labelled resource of kind keyed by name.
 func (db *DB) ListResourceLabels(ctx context.Context, kind string) (map[string]map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT name, key, value FROM resource_labels WHERE kind = ? ORDER BY name, key`, kind)
+	rows, err := db.reader().QueryContext(ctx, `SELECT name, key, value FROM resource_labels WHERE kind = ? ORDER BY name, key`, kind)
 	if err != nil {
 		return nil, fmt.Errorf("store: list %s labels: %w", kind, err)
 	}

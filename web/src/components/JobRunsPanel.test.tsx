@@ -196,3 +196,44 @@ describe('JobRunsPanel re-run', () => {
     expect(sent).toEqual(['echo', 'b'])
   })
 })
+
+describe('JobRunsPanel re-run variables', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('sends the variables typed for this run', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      void input
+      void init
+      return Promise.resolve(jsonResponse([run({ id: 'jr_1' })]))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderPanel()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Re-run with changes' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Add variable' }))
+    await user.type(screen.getByRole('textbox', { name: 'Name 1' }), 'MODE')
+    await user.type(screen.getByRole('textbox', { name: 'Value 1' }), 'dry')
+    await user.click(screen.getByRole('button', { name: 'Add variable' }))
+    expect(screen.getByRole('textbox', { name: 'Name 2' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Remove 2' }))
+    expect(screen.queryByRole('textbox', { name: 'Name 2' })).toBeNull()
+    await user.type(
+      screen.getByRole('textbox', { name: 'Command' }),
+      'backup --dry',
+    )
+    await user.click(screen.getByRole('button', { name: 'Re-run' }))
+
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url]) =>
+        (url as string).endsWith('/runs/jr_1/rerun'),
+      )
+      expect(call?.[1]?.body).toContain('"env":{"MODE":"dry"}')
+    })
+  })
+})

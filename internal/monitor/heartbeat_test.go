@@ -245,3 +245,91 @@ func TestTLSInvalidChainIsAnErrorState(t *testing.T) {
 		t.Fatalf("want cert_expired, got %+v", r)
 	}
 }
+
+type restartStore struct {
+	*memStore
+	last []Result
+}
+
+func (s restartStore) ListMonitors(context.Context) ([]Monitor, error) {
+	var out []Monitor
+	for _, m := range s.mons {
+		out = append(out, m)
+	}
+	return out, nil
+}
+
+func (s restartStore) ListResults(context.Context, string, int64, int) ([]Result, error) {
+	return s.last, nil
+}
+
+func TestRestartKeepsDeadHeartbeatDown(t *testing.T) {
+	var events []Transition
+	svc, clock, m := newHBService(t, &events)
+	ctx := context.Background()
+	advance(svc, clock, 2*time.Hour)
+	svc.store = restartStore{memStore: svc.store.(*memStore), last: []Result{{MonitorID: m.ID, Reason: ReasonHeartbeatMissed}}}
+	svc.started = *clock
+	svc.tracker = NewTracker(3, 1, func(tr Transition) { events = append(events, tr) })
+
+	svc.Restore(ctx)
+	svc.probeHeartbeat(ctx, m)
+	if svc.State(m.ID) != StateDown || len(events) != 1 || events[0].State != StateDown {
+		t.Fatalf("a job silent since before the restart must stay down: %s %v", svc.State(m.ID), events)
+	}
+	if err := svc.Ping(ctx, m.PingToken, PingOK); err != nil {
+		t.Fatal(err)
+	}
+	if svc.State(m.ID) != StateUp || len(events) != 2 {
+		t.Fatalf("a ping must recover it: %v", events)
+	}
+}
+
+func TestConfirmedDownNeedsConfirmationCount(t *testing.T) {
+	m := Monitor{Kind: KindHTTP}
+	fail := Result{Reason: "timeout"}
+	for name, tc := range map[string]struct {
+		last []Result
+		down bool
+	}{
+		"none":      {nil, false},
+		"one blip":  {[]Result{fail, {OK: true}, {OK: true}}, false},
+		"confirmed": {[]Result{fail, fail, fail}, true},
+		"recovered": {[]Result{{OK: true}, fail, fail}, false},
+	} {
+		if _, down := confirmedDown(m, tc.last, 3); down != tc.down {
+			t.Errorf("%s: down=%v", name, down)
+		}
+	}
+}
+
+type listStore struct{ *memStore }
+
+func (s listStore) ListMonitors(context.Context) ([]Monitor, error) {
+	out := make([]Monitor, 0, len(s.mons))
+	for _, m := range s.mons {
+		out = append(out, m)
+	}
+	return out, nil
+}
+
+func TestSentryCheckInNeedsMonitorOptIn(t *testing.T) {
+	st := &memStore{ResultSink: nopSink{}, mons: map[string]Monitor{
+		"m": {ID: "m", Name: "web/nightly", Kind: KindHeartbeat, Enabled: true},
+	}}
+	hb := &memHB{byID: map[string]*HeartbeatState{"m": {MonitorID: "m"}}}
+	svc := New(Options{Config: testConfig(), Store: listStore{st}, Heartbeats: hb})
+	ctx := context.Background()
+	if err := svc.CheckIn(ctx, "web/nightly", PingOK); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("check-in without opt-in = %v, want ErrNotFound", err)
+	}
+	m := st.mons["m"]
+	m.Spec.SDKCheckIns = true
+	st.mons["m"] = m
+	if err := svc.CheckIn(ctx, "web/nightly", PingOK); err != nil {
+		t.Fatalf("opted-in check-in: %v", err)
+	}
+	if hb.byID["m"].LastOK == 0 {
+		t.Fatal("opted-in check-in was not recorded")
+	}
+}

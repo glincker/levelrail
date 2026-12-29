@@ -27,11 +27,7 @@ func runChangelog(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get changelog: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, entries, func() { printChangelogHuman(stdout, entries) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, entries, func() { printChangelogHuman(stdout, entries) })
 }
 
 func changelogUsage(prog string) string {

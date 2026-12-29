@@ -37,10 +37,7 @@ func runModelsAction(prog string, args []string, stdout, stderr io.Writer, looku
 	if a.confirm != "" {
 		fs.BoolVar(&yes, "yes", false, "delete without asking for confirmation")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [flags]\n\n%s\n\nFlags:\n", prog, label, a.doing)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <name> [flags]\n\n%s\n\nFlags:\n", prog, label, a.doing))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, label, "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -53,17 +50,14 @@ func runModelsAction(prog string, args []string, stdout, stderr io.Writer, looku
 	if err := a.call(context.Background(), client, name); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s model %q: %w", a.verb, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
 		_, _ = fmt.Fprintf(stdout, a.done+"\n", name)
 	})
 }
 
 func runModelsRotateKey(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models rotate-key", "print the new API key as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models rotate-key <name> [flags]\n\nIssues a new API key and invalidates the old one. The new key is printed once.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models rotate-key <name> [flags]\n\nIssues a new API key and invalidates the old one. The new key is printed once.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models rotate-key", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -72,7 +66,7 @@ func runModelsRotateKey(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate api key of model %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, key, func() {
+	return writeResult(stdout, stderr, of, key, func() {
 		_, _ = fmt.Fprintf(stdout, "new api key: %s\nSave it now, it is not shown again.\n", key.APIKey)
 	})
 }

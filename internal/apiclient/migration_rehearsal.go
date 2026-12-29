@@ -14,6 +14,21 @@ type MigrationRehearsalRequest struct {
 	Command        string   `json:"command,omitempty"`
 	SkipEnv        []string `json:"skip_env,omitempty"`
 	TimeoutSeconds int      `json:"timeout_seconds,omitempty"`
+	Source         string   `json:"source,omitempty"`
+	// Boot, with source "backup", migrates the restored copy and starts the release against it.
+	Boot bool `json:"boot,omitempty"`
+}
+
+// BackupRehearsal is a started restore of the newest backup; its result is the restore drill DrillID.
+type BackupRehearsal struct {
+	Source          string `json:"source"`
+	App             string `json:"app"`
+	Database        string `json:"database"`
+	BackupID        string `json:"backup_id"`
+	BackupStartedAt string `json:"backup_started_at"`
+	DrillID         string `json:"drill_id"`
+	Network         string `json:"network"`
+	Status          string `json:"status"`
 }
 
 // RehearsalSchemaDiff is what the migration changed in the copy.
@@ -46,6 +61,10 @@ type MigrationRehearsal struct {
 	DetailsHidden bool                 `json:"details_hidden,omitempty"`
 	CreatedAt     string               `json:"created_at"`
 	FinishedAt    string               `json:"finished_at,omitempty"`
+	// BackupID and BackupStartedAt are set for a run on a restored backup.
+	BackupID        string `json:"backup_id,omitempty"`
+	BackupStartedAt string `json:"backup_started_at,omitempty"`
+	Health          string `json:"health,omitempty"`
 }
 
 // Finished reports whether the run has a final result.
@@ -59,6 +78,13 @@ func rehearsalsPath(app string) string {
 func (c *Client) StartMigrationRehearsal(ctx context.Context, app string, req MigrationRehearsalRequest) (MigrationRehearsal, error) {
 	var out MigrationRehearsal
 	err := c.do(ctx, http.MethodPost, rehearsalsPath(app), req, &out)
+	return out, err
+}
+
+// StartBackupRehearsal restores the newest backup of the app's database with no network and runs nothing.
+func (c *Client) StartBackupRehearsal(ctx context.Context, app, database string) (BackupRehearsal, error) {
+	var out BackupRehearsal
+	err := c.do(ctx, http.MethodPost, rehearsalsPath(app), MigrationRehearsalRequest{Source: "backup", Database: database}, &out)
 	return out, err
 }
 

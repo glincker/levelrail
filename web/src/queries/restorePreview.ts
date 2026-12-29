@@ -2,7 +2,7 @@
 // read-only size, age, target and overwrite scope of one restore.
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface RestorePreview {
   database: string
@@ -24,17 +24,12 @@ export interface RestorePreview {
 export async function fetchRestorePreview(
   databaseName: string,
   backupId: string,
+  signal?: AbortSignal,
 ): Promise<RestorePreview> {
-  const res = await fetch(
+  return apiRequest<RestorePreview>(
     `/api/v1/databases/${encodeURIComponent(databaseName)}/restore-preview?backup_id=${encodeURIComponent(backupId)}`,
+    { fallbackMessage: 'restore preview failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `restore preview failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RestorePreview
 }
 
 const BUSY_POLL_INTERVAL_MS = 3_000
@@ -46,7 +41,8 @@ export function useRestorePreview(
 ) {
   return useQuery({
     queryKey: ['databases', databaseName, 'restore-preview', backupId],
-    queryFn: () => fetchRestorePreview(databaseName, backupId),
+    queryFn: ({ signal }) =>
+      fetchRestorePreview(databaseName, backupId, signal),
     enabled,
     staleTime: 0,
     // Restore stays blocked while busy, so recheck until the other run ends.

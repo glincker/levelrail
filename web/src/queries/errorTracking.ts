@@ -14,6 +14,7 @@ import type {
   ErrorTracking,
 } from '../types/errorTracking'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export interface ErrorFilters {
   status: ErrorStatus | 'all'
@@ -47,11 +48,13 @@ export function errorListQueryOptions(app: string, f: ErrorFilters) {
   return queryOptions({
     queryKey: errorKeys.list(app, f),
     refetchInterval: pollMs('active'),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const q = new URLSearchParams()
       q.set('since', `${f.sinceHours}h`)
       if (f.status !== 'all') q.set('status', f.status)
-      const res = await fetch(`${base(app)}/errors?${q.toString()}`)
+      const res = await fetch(`${base(app)}/errors?${q.toString()}`, {
+        signal: readSignal(signal),
+      })
       return json<ErrorIssue[]>(res, 'list errors')
     },
   })
@@ -61,9 +64,14 @@ export function useErrorIssues(app: string, f: ErrorFilters) {
   return useQuery(errorListQueryOptions(app, f))
 }
 
-export async function fetchErrorIssue(app: string, fingerprint: string) {
+export async function fetchErrorIssue(
+  app: string,
+  fingerprint: string,
+  signal?: AbortSignal,
+) {
   const res = await fetch(
     `${base(app)}/errors/${encodeURIComponent(fingerprint)}`,
+    { signal: readSignal(signal) },
   )
   return json<ErrorIssueDetail>(res, 'get error')
 }
@@ -72,7 +80,7 @@ export function useErrorIssue(app: string, fingerprint: string | null) {
   return useQuery({
     queryKey: errorKeys.detail(app, fingerprint ?? ''),
     enabled: fingerprint !== null,
-    queryFn: () => fetchErrorIssue(app, fingerprint ?? ''),
+    queryFn: ({ signal }) => fetchErrorIssue(app, fingerprint ?? '', signal),
   })
 }
 
@@ -106,8 +114,10 @@ export function useSetErrorStatus(app: string) {
 export function useErrorTracking(app: string) {
   return useQuery({
     queryKey: errorKeys.setup(app),
-    queryFn: async () => {
-      const res = await fetch(`${base(app)}/error-tracking`)
+    queryFn: async ({ signal }) => {
+      const res = await fetch(`${base(app)}/error-tracking`, {
+        signal: readSignal(signal),
+      })
       return json<ErrorTracking>(res, 'get error tracking')
     },
   })

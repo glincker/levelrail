@@ -59,7 +59,7 @@ Every rule is enforced in code and covered by a test.
 | --- | --- |
 | Group claims come only from a verified ID token | Groups are read from an ID token whose signature, issuer, audience, nonce and expiry the sign-in library already verified. A tampered token fails the sign-in. Groups in the userinfo response, the access token or any other field are ignored. A bare string claim is one group, never split on commas. |
 | Email must be verified | A provider that does not mark the email verified is refused (`userinfo_failed`). Microsoft Graph, Facebook, Linear, Figma and Codeberg confirm an address before they return it, so those count as verified for creating an account. |
-| No linking by email alone | An identity links to an existing account by email only when the provider marks that email verified, the same rule SAML uses: the identity provider is one you configured and trust. A provider that does not mark emails verified never links to an existing account (`email_in_use`). |
+| No linking by email | Sign-in never connects an identity to an existing account because the email matches, verified or not (`email_in_use`). Sign in the usual way, then link the provider under [Linked accounts](/account#linked-accounts). Identities already linked keep signing in. |
 | Claims never grant root | A group mapping or default role that holds root is refused when you save it, and refused again at sign-in (`sso_no_role`) if one got into the table another way. Only a person with root can grant root. |
 | Root users are never changed by sync | A user who holds root keeps their role at every sign-in, whatever the groups say. |
 | Allowed domains apply to everyone | A sign-in from another domain is refused (`domain_not_allowed`), including people who signed in before the list was set. |
@@ -68,7 +68,9 @@ Every rule is enforced in code and covered by a test.
 | Every outcome is audited | `sso.oidc.signed_in`, `sso.oidc.user_provisioned`, `sso.oidc.role_changed` and `sso.oidc.rejected` (with the short reason code) carry the provider name. No token, claim or email is written to the log. |
 | Test logins create nothing | The test callback stops after the provider answers. Its cookie is bound to the root session that started it, expires in ten minutes and is spent on first use. |
 
-The people you want to let in without account creation still work the usual way: invite them, or create the account, and they link at their first sign-in when the provider marks their email verified.
+People who already have an account (invited, or created by an admin) sign in the usual way first, then link the provider themselves. Single sign-on cannot be enforced while an active non-root account has no linked identity.
+
+Linking asks them to confirm it is them: see [Linked accounts](/account#linked-accounts).
 
 ## Sign in by email domain
 

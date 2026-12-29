@@ -22,6 +22,12 @@
     "label": "Fazer antes um backup dos dados atuais",
     "hint": "Se esse backup falhar, nada é restaurado."
   },
+  "pauseApps": {
+    "label_one": "Pausar o {{count}} app que usa este banco de dados durante a restauração",
+    "label_many": "Pausar os {{count}} apps que usam este banco de dados durante a restauração",
+    "label_other": "Pausar os {{count}} apps que usam este banco de dados durante a restauração",
+    "hint": "{{apps}}. Apps já parados continuam parados. Os apps pausados voltam a iniciar quando a restauração termina."
+  },
   "dialog": {
     "trigger": "Restaurar",
     "title": "Restaurar “{{target}}”?",

@@ -24,7 +24,7 @@ func runImagesPolicy(prog string, args []string, stdout, stderr io.Writer, looku
 	if !res.OK {
 		exit = exitCheckFailed
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	if rc := writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "mode: %s (requested %s), key loaded: %t\n", res.Mode, res.RequestedMode, res.KeyConfigured)
 		if res.KeyFingerprint != "" {
 			_, _ = fmt.Fprintf(stdout, "key fingerprint: %s\n", res.KeyFingerprint)

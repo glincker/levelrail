@@ -24,7 +24,7 @@ func (rt *Router) cleanStopAttentionItems(r *http.Request, abilities []string) [
 		rt.logger.Warn("api: attention feed: app visibility failed", slog.String("error", err.Error()))
 		return nil
 	}
-	apps, err := rt.apps.ListDesiredServices(ctx)
+	apps, err := rt.serviceFeedHeads(ctx)
 	if err != nil {
 		rt.logger.Warn("api: attention feed: list apps failed", slog.String("error", err.Error()))
 		return nil

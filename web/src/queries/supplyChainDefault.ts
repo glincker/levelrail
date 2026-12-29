@@ -3,7 +3,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const SCAN_GATES = [
   'off',
@@ -25,18 +25,11 @@ const KEY = ['settings', 'supply-chain'] as const
 export function supplyChainDefaultQueryOptions() {
   return queryOptions({
     queryKey: KEY,
-    queryFn: async (): Promise<SupplyChainDefault> => {
-      const res = await fetch(URL)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch scan policy failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as SupplyChainDefault
+    queryFn: async ({ signal }): Promise<SupplyChainDefault> => {
+      return apiRequest<SupplyChainDefault>(URL, {
+        fallbackMessage: 'fetch scan policy failed',
+        signal,
+      })
     },
   })
 }
@@ -48,18 +41,11 @@ export function useSaveSupplyChainDefault() {
       scan_enabled: boolean
       scan_gate: ScanGate
     }) => {
-      const res = await fetch(URL, {
+      return apiRequest<SupplyChainDefault>(URL, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body,
+        fallbackMessage: 'save scan policy failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `save scan policy failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as SupplyChainDefault
     },
     onSuccess: (data) => qc.setQueryData(KEY, data),
   })

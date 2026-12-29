@@ -1,4 +1,6 @@
 {
+  "bulkSchedule": "安排维护",
+  "bulkOverlap": "这些服务器将同时停机。应用可迁移的位置可能会减少。",
   "title": "维护",
   "description": "在此节点上设置维护窗口:隔离节点、静音告警,并可先排空。",
   "maxDays_one": "一个窗口最长 {{count}} 天。",

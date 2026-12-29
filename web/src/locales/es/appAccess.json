@@ -83,7 +83,9 @@
     "unknown": "Sin comprobar"
   },
   "others": {
-    "title": "Otras formas de entrar"
+    "title": "Otras formas de entrar",
+    "backup": "La dirección automática {{address}} sigue activa como respaldo.",
+    "domainDown": "Su dominio no respondió, así que la dirección automática se muestra primero."
   },
   "advanced": {
     "title": "Avanzado: direcciones para otras aplicaciones y este servidor",

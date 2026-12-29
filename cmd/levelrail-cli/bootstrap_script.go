@@ -59,7 +59,7 @@ func runBootstrapScriptList(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list bootstrap scripts: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no bootstrap scripts")
 			return
@@ -70,11 +70,7 @@ func runBootstrapScriptList(prog string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\n", s.ID, s.Name, s.SizeBytes, s.CreatedBy, s.UpdatedAt.Format("2006-01-02 15:04"))
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runBootstrapScriptShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -93,13 +89,9 @@ func runBootstrapScriptShow(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("show bootstrap script %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, s, func() {
+	return writeResult(stdout, stderr, of, s, func() {
 		_, _ = fmt.Fprintf(stdout, "# %s (%s)\n%s", s.Name, s.ID, s.Body)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runBootstrapScriptCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -130,13 +122,9 @@ func runBootstrapScriptCreate(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create bootstrap script %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "saved bootstrap script %q as %s\n", created.Name, created.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runBootstrapScriptDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -154,11 +142,7 @@ func runBootstrapScriptDelete(prog string, args []string, stdout, stderr io.Writ
 	if err := client.DeleteBootstrapScript(context.Background(), id); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete bootstrap script %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "bootstrap script %q deleted\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

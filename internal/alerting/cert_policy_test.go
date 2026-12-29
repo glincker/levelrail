@@ -348,3 +348,33 @@ func TestCertPolicy_OriginCAAsksForManualReplace(t *testing.T) {
 		t.Fatalf("origin cert fact = %+v alert=%v, want a replace action", fact, alert)
 	}
 }
+
+// Shorter public certificate lifetimes move the renewal point with them.
+func TestCertPolicy_RenewalPointFollowsShortLifetimes(t *testing.T) {
+	cases := []struct {
+		name      string
+		lifetime  time.Duration
+		left      time.Duration
+		wantAlert bool
+	}{
+		{"64 days, before the renewal point", 64 * oneDay, 25 * oneDay, false},
+		{"64 days, renewal overdue", 64 * oneDay, 18 * oneDay, true},
+		{"45 days, before the renewal point", 45 * oneDay, 18 * oneDay, false},
+		{"45 days, renewal overdue", 45 * oneDay, 12 * oneDay, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			now := time.Now()
+			certs := newFakeCertSource()
+			seedACME(t, certs, now.Add(-(tc.lifetime - tc.left)), now.Add(tc.left))
+			_, res, err := EvaluateCertExpiryPolicy(context.Background(), certs, newFakeCertExpiryObservationStore(),
+				Rule{ID: "r", Kind: KindCertExpiry}, 30*oneDay, time.Hour, now, nil, testPolicy(nil, 30*oneDay))
+			if err != nil {
+				t.Fatalf("evaluate: %v", err)
+			}
+			if got := len(res.Facts) > 0; got != tc.wantAlert {
+				t.Fatalf("alert = %v, want %v (notices %v)", got, tc.wantAlert, res.Notices)
+			}
+		})
+	}
+}

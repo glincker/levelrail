@@ -35,6 +35,8 @@ type restoreProofResource struct {
 	LatestBackupID string `json:"latest_backup_id,omitempty"`
 	// RPOSeconds is the age of the newest succeeded backup, the data a restore would lose.
 	RPOSeconds int64 `json:"rpo_seconds,omitempty"`
+	// LatestBackupEmpty means the newest backup held no files, so it is no proof.
+	LatestBackupEmpty bool `json:"latest_backup_empty,omitempty"`
 }
 
 type restoreProofResponse struct {
@@ -80,6 +82,7 @@ func resourceProofState(h *backup.ResourceHealth, now time.Time, interval time.D
 	}
 	if h.LastBackup != nil {
 		out.LatestBackupID = h.LastBackup.ID
+		out.LatestBackupEmpty = h.LastBackup.Empty
 		if d, ok := backup.RPO(*h, now); ok && d > 0 {
 			out.RPOSeconds = int64(d / time.Second)
 		}
@@ -97,7 +100,7 @@ func resourceProofState(h *backup.ResourceHealth, now time.Time, interval time.D
 	switch {
 	case failedSince:
 		out.State = proofFailing
-	case passed.IsZero():
+	case passed.IsZero() || out.LatestBackupEmpty:
 		out.State = proofNever
 	case now.Sub(passed) > interval:
 		out.State = proofStale
@@ -131,21 +134,6 @@ func appRestoreProofFromRows(rows []backup.ResourceHealth, local map[string]bool
 		}
 		return nil
 	}
-	// onlyLocal: the resource has backup rows and every one targets a local or agent target.
-	onlyLocal := func(kind, app, name string) bool {
-		seen := false
-		for i := range rows {
-			h := &rows[i]
-			if h.Kind != kind || h.ResourceName != name || h.AppName != app {
-				continue
-			}
-			if !local[h.TargetID] {
-				return false
-			}
-			seen = true
-		}
-		return seen
-	}
 	mark := func(r *restoreProofResource, onlyLocal bool) {
 		if onlyLocal && r.State != proofProven {
 			r.State = proofLocalOnly
@@ -159,16 +147,32 @@ func appRestoreProofFromRows(rows []backup.ResourceHealth, local map[string]bool
 		}
 		r := resourceProofState(find(store.BackupResourceKindVolume, svc.Name, logical), now, interval)
 		r.Kind, r.Name = store.BackupResourceKindVolume, logical
-		mark(&r, onlyLocal(store.BackupResourceKindVolume, svc.Name, logical))
+		mark(&r, onlyLocalTargets(rows, local, store.BackupResourceKindVolume, svc.Name, logical))
 		out = append(out, r)
 	}
 	if att := svc.DatabaseAttachment; att != nil && att.DatabaseName != "" {
 		r := resourceProofState(find(store.BackupResourceKindDatabase, "", att.DatabaseName), now, interval)
 		r.Kind, r.Name = store.BackupResourceKindDatabase, att.DatabaseName
-		mark(&r, onlyLocal(store.BackupResourceKindDatabase, "", att.DatabaseName))
+		mark(&r, onlyLocalTargets(rows, local, store.BackupResourceKindDatabase, "", att.DatabaseName))
 		out = append(out, r)
 	}
 	return out
+}
+
+// onlyLocalTargets is true when the resource has backup rows and every one targets a local or agent target.
+func onlyLocalTargets(rows []backup.ResourceHealth, local map[string]bool, kind, app, name string) bool {
+	seen := false
+	for i := range rows {
+		h := &rows[i]
+		if h.Kind != kind || h.ResourceName != name || h.AppName != app {
+			continue
+		}
+		if !local[h.TargetID] {
+			return false
+		}
+		seen = true
+	}
+	return seen
 }
 
 func rollUpRestoreProof(app string, res []restoreProofResource, intervalHours int) restoreProofResponse {

@@ -1,8 +1,6 @@
 package api
 
 import (
-	"encoding/json"
-	"errors"
 	"log/slog"
 	"net/http"
 
@@ -81,9 +79,8 @@ func (rt *Router) handlePutPagesNotify(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req pagesNotifyRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[pagesNotifyRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	cfg, _, err := store.Get(r.Context(), resourceIDForApp(name))
@@ -122,11 +119,7 @@ func (rt *Router) attachPagesNotifyChannel(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusNotImplemented, "notification channels are not configured on this control plane")
 		return false
 	}
-	if _, err := rt.notificationChannels.GetNotificationChannel(r.Context(), channelID); errors.Is(err, alerting.ErrNotificationChannelNotFound) {
-		writeError(w, http.StatusBadRequest, "unknown channel_id")
-		return false
-	} else if err != nil {
-		rt.internalError(w, "api: pages notify: look up channel", err, slog.String("channel_id", channelID))
+	if !rt.requireChannelForApp(w, r, channelID, name, "pages notify") {
 		return false
 	}
 	existing, err := rt.deployNotifyTargets.ListDeployTargetsForResource(r.Context(), resourceIDForApp(name))

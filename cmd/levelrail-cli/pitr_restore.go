@@ -65,7 +65,7 @@ func runPITRRestore(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		if dryRunRequested {
 			plan.DryRun = true
-			return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+			return writeResult(stdout, stderr, of, plan, func() {
 				printPITRPlan(stdout, plan)
 				_, _ = fmt.Fprintln(stdout, "dry run, nothing was started")
 			})
@@ -106,15 +106,16 @@ func runPITRRestore(prog string, args []string, stdout, stderr io.Writer, lookup
 		if werr != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for restore %q: %w", started.ID, werr))
 		}
-		if rc := writeScheduledTaskResult(stdout, stderr, of, final, func() {
+		if rc := writeResult(stdout, stderr, of, final, func() {
 			_, _ = fmt.Fprintf(stdout, "point-in-time restore %q of database %q to %q: %s\n", final.ID, name, targetTime, waitedStatus(final.Status, code))
+			printWaitError(stdout, final.Error)
 		}); rc != exitOK {
 			return rc
 		}
 		return code
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "point-in-time restore %q of database %q to %q started; check \"%s pitr status %s\" for the database's own condition once it finishes\n", started.ID, name, targetTime, prog, name)
 	})
 }

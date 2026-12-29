@@ -70,7 +70,12 @@
   "locked": {
     "title": "Wenn du ausgesperrt bist",
     "body": "Führe diese Befehle auf dem Server selbst aus, als Serverbetreiber.",
-    "show": "Host-Befehle anzeigen ({{n}})"
+    "show": "Host-Befehle anzeigen ({{n}})",
+    "temporary": "Ein Zurücksetzen liefert ein temporäres Passwort, und die nächste Anmeldung fragt nach einem neuen.",
+    "twoFactorOn": "Die Zwei-Faktor-Authentifizierung ist für dein Konto aktiv, daher fragt die Anmeldung auch nach einem Zurücksetzen nach einem Code. Wenn du Authenticator und Wiederherstellungscodes verlierst, nutze den Befehl mit --reset-2fa.",
+    "twoFactorOff": "Die Zwei-Faktor-Authentifizierung ist für dein Konto aus, daher ist nach einem Zurücksetzen kein Code nötig.",
+    "oneCommand": "Mit diesem Befehl kommen Sie wieder hinein:",
+    "lostCommand": "Auch Authenticator und Wiederherstellungscodes verloren? Dieser Befehl entfernt zusätzlich die Zwei-Faktor-Authentifizierung:"
   },
   "banner": {
     "at_risk": "Du könntest ausgesperrt werden: ein Wiederherstellungsschritt fehlt.",

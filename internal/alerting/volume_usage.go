@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -87,6 +88,39 @@ type VolumeStatus struct {
 	DaysUntilFull *float64
 }
 
+type volumeSeries map[[2]string][]telemetry.Sample
+
+func (s volumeSeries) QueryMetrics(_ context.Context, id, metric string, _, _ time.Time) ([]telemetry.Sample, error) {
+	return s[[2]string{id, metric}], nil
+}
+
+// PrefetchVolumeMetrics reads every volume's series in one batch; a source without batch reads is returned as is.
+// The result answers only the window ReadVolumeStatus asks for at the same now.
+func PrefetchVolumeMetrics(ctx context.Context, metrics MetricsSource, vols []VolumeRef, now time.Time) (MetricsSource, error) {
+	many, ok := metrics.(telemetry.ManyMetricsQuerier)
+	if !ok || len(vols) == 0 {
+		return metrics, nil
+	}
+	ids := make([]string, len(vols))
+	for i, v := range vols {
+		ids[i] = VolumeResourceID(v.ID)
+	}
+	names := []string{MetricVolumeUsedBytes, MetricVolumeTotalBytes, MetricVolumeFreeBytes}
+	samples, err := many.QueryMetricsMany(ctx, ids, names, now.Add(-volumeGrowthWindow), now)
+	if err != nil {
+		return nil, err
+	}
+	series := volumeSeries{}
+	for _, s := range samples {
+		k := [2]string{s.ResourceID, s.Metric}
+		series[k] = append(series[k], s)
+	}
+	for _, ss := range series {
+		slices.SortStableFunc(ss, func(a, b telemetry.Sample) int { return a.Timestamp.Compare(b.Timestamp) })
+	}
+	return series, nil
+}
+
 // ReadVolumeStatus reads one volume's samples; a volume never measured is reported, not dropped.
 func ReadVolumeStatus(ctx context.Context, metrics MetricsSource, v VolumeRef, p VolumePolicy, now time.Time) (VolumeStatus, error) {
 	s := VolumeStatus{VolumeRef: v, Status: VolumeStatusUnmeasured, BudgetBytes: p.Budgets[v.ID]}
@@ -150,6 +184,12 @@ func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics Metrics
 	}
 	next := r
 	next.LastEvaluatedAt = &now
+	// A failed batch keeps the per volume reads, so one bad series cannot silence the rest.
+	if batched, err := PrefetchVolumeMetrics(ctx, metrics, all, now); err != nil {
+		logger.Warn("alerting: volume usage batch read failed", slog.String("error", err.Error()))
+	} else {
+		metrics = batched
+	}
 
 	var (
 		notices []string

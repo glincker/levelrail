@@ -62,6 +62,8 @@ type MultiRequest struct {
 	AuthorizeProject func(ctx context.Context, projectID string) error
 	// PublicURL renders a compose SERVICE_URL host with the port clients use.
 	PublicURL func(host string) string
+	// RuntimeDomains gives the address of each web-facing compose service that names none.
+	RuntimeDomains func(webKeys []string) map[string]string
 	// AllowBindMounts is set only when the caller holds the root ability.
 	// Webhook, preview and other unattended paths leave it false, so a spec
 	// carrying a hostPath volume is refused before anything is written.
@@ -179,7 +181,12 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
 	submitted := req.Services
-	services, healthWarnings, err := expandComposeServices(req.Services, req.SourceDir, compose.WithPublicURL(req.PublicURL))
+	expandOpts := []compose.ExpandOption{compose.WithPublicURL(req.PublicURL)}
+	// A preview answers on its own host, never on the app's address.
+	if !req.Preview {
+		expandOpts = append(expandOpts, compose.WithRuntimeDomains(req.RuntimeDomains))
+	}
+	services, healthWarnings, err := expandComposeServices(req.Services, req.SourceDir, expandOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}

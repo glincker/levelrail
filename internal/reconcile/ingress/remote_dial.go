@@ -7,6 +7,7 @@ import (
 	"net"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -100,10 +101,12 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 // RemoteDials holds each app's last backend, remote and local apart; share one
 // across passes, because a Controller is rebuilt on every pass.
 type RemoteDials struct {
-	m      sync.Map
-	local  sync.Map
-	pools  sync.Map
-	maxAge func() time.Duration
+	m     sync.Map
+	local sync.Map
+	pools sync.Map
+	// streams is keyed "service/containerPort".
+	streams sync.Map
+	maxAge  func() time.Duration
 }
 
 // NewRemoteDials returns an empty RemoteDials; maxAge limits how long an
@@ -132,6 +135,8 @@ func (d *RemoteDials) forget(name string) { d.m.Delete(name) }
 
 func (d *RemoteDials) forgetLocal(name string) { d.local.Delete(name) }
 
+func (d *RemoteDials) forgetPool(name string) { d.pools.Delete(name) }
+
 // keep drops deleted, suspended and moved apps, whose old port may be reused.
 func (d *RemoteDials) keep(services []store.DesiredService) {
 	nodes := make(map[string]string, len(services))
@@ -140,9 +145,10 @@ func (d *RemoteDials) keep(services []store.DesiredService) {
 			nodes[svc.Name] = svc.NodeID
 		}
 	}
-	for _, m := range []*sync.Map{&d.m, &d.local, &d.pools} {
+	for _, m := range []*sync.Map{&d.m, &d.local, &d.pools, &d.streams} {
 		m.Range(func(k, v any) bool {
-			name, _ := k.(string)
+			key, _ := k.(string)
+			name, _, _ := strings.Cut(key, "/")
 			// A local app's node is empty, so a missing name must not read as a match.
 			node, listed := nodes[name]
 			if got, ok := v.(remoteDial); !ok || !listed || node != got.node {
@@ -174,6 +180,20 @@ func (c *Controller) lastLocalDial(svc store.DesiredService) (string, bool) {
 	return c.remoteDials.saved(&c.remoteDials.local, svc)
 }
 
+func streamKey(svc store.DesiredService, containerPort int) string {
+	return svc.Name + "/" + strconv.Itoa(containerPort)
+}
+
+func (c *Controller) rememberStreamDial(svc store.DesiredService, containerPort int, dial string) string {
+	c.remoteDials.streams.Store(streamKey(svc, containerPort), remoteDial{node: svc.NodeID, target: containerTarget(svc), port: svc.Port, addr: dial, at: time.Now()})
+	return dial
+}
+
+func (c *Controller) lastStreamDial(svc store.DesiredService, containerPort int) (string, bool) {
+	got, ok := c.remoteDials.entryAt(&c.remoteDials.streams, streamKey(svc, containerPort), svc)
+	return got.addr, ok
+}
+
 // saved returns svc's address only while it still belongs to the same container, node and port.
 func (d *RemoteDials) saved(m *sync.Map, svc store.DesiredService) (string, bool) {
 	got, ok := d.entry(m, svc)
@@ -181,7 +201,11 @@ func (d *RemoteDials) saved(m *sync.Map, svc store.DesiredService) (string, bool
 }
 
 func (d *RemoteDials) entry(m *sync.Map, svc store.DesiredService) (remoteDial, bool) {
-	v, _ := m.Load(svc.Name)
+	return d.entryAt(m, svc.Name, svc)
+}
+
+func (d *RemoteDials) entryAt(m *sync.Map, key string, svc store.DesiredService) (remoteDial, bool) {
+	v, _ := m.Load(key)
 	got, found := v.(remoteDial)
 	if !found || got.node != svc.NodeID || got.target != containerTarget(svc) || got.port != svc.Port {
 		return remoteDial{}, false
@@ -196,15 +220,19 @@ func (c *Controller) rememberPool(svc store.DesiredService, ups []loadbalancer.U
 	c.remoteDials.pools.Store(svc.Name, remoteDial{node: svc.NodeID, target: containerTarget(svc), port: svc.Port, at: time.Now(), pool: slices.Clone(ups)})
 }
 
-// lastPool keeps a balanced app serving while its node's agent cannot be asked; traffic does not need the agent.
+// lastPool keeps a balanced app serving while its engine or node agent cannot be asked; traffic needs neither.
 func (c *Controller) lastPool(svc store.DesiredService) []loadbalancer.UpstreamObservation {
 	got, ok := c.remoteDials.entry(&c.remoteDials.pools, svc)
 	if !ok {
 		return nil
 	}
+	note := "node agent is not answering, using the last known address"
+	if svc.NodeID == "" {
+		note = "container engine is not answering, using the last known address"
+	}
 	out := slices.Clone(got.pool)
 	for i := range out {
-		out[i].Note = "node agent is not answering, using the last known address"
+		out[i].Note = note
 	}
 	return out
 }

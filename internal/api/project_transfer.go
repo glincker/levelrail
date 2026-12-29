@@ -6,10 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -20,6 +18,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/iac"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/projectarchive"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -48,9 +47,8 @@ type projectArchiveExportRequest struct {
 func (rt *Router) handleExportProjectArchive(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	noStore(w)
-	var req projectArchiveExportRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[projectArchiveExportRequest](w, r, 1<<16, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	minPass := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyProjectsArchiveMinPassphrase)
@@ -83,6 +81,9 @@ func (rt *Router) handleExportProjectArchive(w http.ResponseWriter, r *http.Requ
 	}
 	if denied != nil {
 		writeError(w, http.StatusNotFound, "project not found")
+		return
+	}
+	if (req.IncludeSecrets || req.IncludeData) && !rt.authorizeAgentRefs(w, r, appRefs(names)...) {
 		return
 	}
 	if req.IncludeSecrets && !rt.authorizeProjectSecrets(w, r, proj.ID, refs, names) {
@@ -310,7 +311,7 @@ func (rt *Router) acquireImportSlot(w http.ResponseWriter, r *http.Request) (fun
 	return func() { n.Add(-1); importInflightGlobal.Add(-1) }, true
 }
 
-var envPlaceholderRe = regexp.MustCompile(`\$\{\{\s*env\.([A-Za-z0-9_]+)\s*\}\}`)
+var envPlaceholderRe = lazyre.New(`\$\{\{\s*env\.([A-Za-z0-9_]+)\s*\}\}`)
 
 func (rt *Router) handleImportProjectPlan(w http.ResponseWriter, r *http.Request) {
 	release, ok := rt.acquireImportSlot(w, r)

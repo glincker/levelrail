@@ -11,6 +11,14 @@ description: "Run levelrail-mcp over stdio for a local client or over the networ
 
 Source: `cmd/levelrail-mcp` and `internal/mcptools`.
 
+## Quick start
+
+1. Create a read-only token: `levelrail-cli tokens create --name ai-assistant --abilities read`
+2. Print the config block for your client: `levelrail-mcp --print-config claude` (also `cursor`, `codex`, `vscode` and more)
+3. Paste it into the client's config file, put your token in the placeholder and ask: "what needs attention?"
+
+To let the assistant act, see [write tools](/mcp#write-tools---allow-write).
+
 ## Which MCP page do I read?
 
 Read this page first to run the server and scope a token. Then [Connect an AI assistant safely](/mcp-safe-setup) covers read-only tokens, scopes, audit and revoking. [MCP tools, token budget and write mode](/mcp) is the reference for flags, write tools, the remote endpoint, prompts and the threat model. [MCP recipes](/mcp-recipes) shows example conversations. [MCP tool surface](/mcp-tool-surface) lists the tool count and token cost per toolset.
@@ -149,9 +157,9 @@ levelrail-cli tokens create --name "ai-assistant" --abilities read,deploy
 
 ### Dry runs with plan_change
 
-`plan_change` previews a mutating tool call without running it. Pass `tool` and the `arguments` you would use; it returns `executed: false`, a summary, the before and after of each changed field, and `blocked` with `blockers` when a freeze window or a required approval would stop the call now. It uses reads only (plus the API's own dry runs for `bulk_apps`, `bulk_delete_apps`, `apply_resources` and `promote_app`), so it is safe for a read-only token.
+`plan_change` previews a mutating tool call without running it. Pass `tool` and the `arguments` you would use; it returns `executed: false`, a summary, the before and after of each changed field, and `blocked` with `blockers` when a freeze window or a required approval would stop the call now. It uses reads only (plus the API's own dry runs for `bulk_apps`, `bulk_delete_apps`, `apply_resources` and `promote_app`), so it never changes anything. It reads with your token, so a plan that needs more than `read` (a drain, a volume rollback, a stack move) fails for a read-only token.
 
-Planned tools: `deploy_app` and `rollback_app` (image and digest, freeze window), `set_app_env` and `unset_app_env` (key level only, values are never shown), `set_app_domains`, `restart_app`, `cancel_deploy`, `promote_app` (the promotion preview with its blockers), `apply_resources` (the resource plan and its hash), the two bulk tools (the target list), and `rollback_app_to_deploy`, `set_app_sleep`, `set_app_load_balancer`, `clear_app_load_balancer` and `delete_model` (current against requested state). Every other mutating tool answers `plannable: false` and is not run, so an agent knows to ask the user before calling it. Mutating tools do not accept a `dry_run` argument (the call is rejected before it reaches the API), except the bulk tools, which keep their own.
+Planned tools: `deploy_app` and `rollback_app` (image and digest, freeze window), `set_app_env` and `unset_app_env` (key level only, values are never shown), `set_app_domains`, `restart_app`, `cancel_deploy`, `promote_app` (the promotion preview with its blockers), `apply_resources` (the resource plan and its hash), the two bulk tools (the target list), and `rollback_app_to_deploy`, `set_app_sleep`, `set_app_load_balancer`, `clear_app_load_balancer` and `delete_model` (current against requested state). Destructive calls also say what is stopped or removed, and `unknown` where that cannot be read: `stop_database`, `drain_node`, `prune_system`, `apply_image_gc`, `apply_build_cache_prune`, `unbind_storage_bucket`, `teardown_preview`, `rollback_volume_snapshot` and `move_compose_stack`. Every other mutating tool answers `plannable: false` and is not run, so an agent knows to ask the user before calling it. Mutating tools do not accept a `dry_run` argument (the call is rejected before it reaches the API), except the bulk tools, which keep their own.
 
 ### Agent identity
 

@@ -8,13 +8,13 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -290,11 +290,17 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: clone environment: list apps failed", err, slog.String("id", id))
 		return
 	}
+	for i := range source {
+		rt.dropBindMountsUnlessRoot(r, &source[i])
+	}
+	names := make([]string, 0, len(source))
+	for _, svc := range source {
+		names = append(names, svc.Name)
+	}
+	if !rt.authorizeAgentRefs(w, r, appRefs(names)...) {
+		return
+	}
 	if req.CopySecretValues {
-		names := make([]string, 0, len(source))
-		for _, svc := range source {
-			names = append(names, svc.Name)
-		}
 		refs := append(appRefs(names), environmentRef(id))
 		if !rt.authorizeRefs(w, r, AbilityReadSensitive, notFoundAs(http.StatusForbidden, "copy_secret_values needs read:sensitive on the environment and every app in it"), refs...) {
 			return
@@ -1048,7 +1054,7 @@ func (rt *Router) dropEmptyClonedStacks(ctx context.Context, created []string) {
 	}
 }
 
-var slugInvalidChars = regexp.MustCompile(`[^a-z0-9-]+`)
+var slugInvalidChars = lazyre.New(`[^a-z0-9-]+`)
 
 // slugify lowercases s and collapses every run of characters outside
 // a-z0-9- into a single '-', trimming leading/trailing '-': the same

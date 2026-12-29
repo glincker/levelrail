@@ -50,7 +50,7 @@ func runHub(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("hub: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, h, func() { printHub(stdout, h) })
+	return writeResult(stdout, stderr, c.of, h, func() { printHub(stdout, h) })
 }
 
 func printHub(stdout io.Writer, h apiclient.Hub) {

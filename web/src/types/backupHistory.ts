@@ -33,8 +33,13 @@ export interface BackupHistoryRecord {
   size_bytes?: number
   // shrunk_percent is set when this backup is far smaller than the earlier ones.
   shrunk_percent?: number
+  // true when a succeeded volume backup held no files.
+  empty?: boolean
   status: BackupStatus
   error?: string
+  // set by the server on a failed attempt
+  failure_kind?: string
+  guidance?: string
   started_at: string
   finished_at?: string
   // "zstd+age" for an encrypted object, absent for a raw legacy one.

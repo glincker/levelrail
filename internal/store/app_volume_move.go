@@ -153,7 +153,7 @@ func (db *DB) CountAppVolumeMoves(ctx context.Context, serviceName string) (int,
 
 // ListAppVolumeMovesPage is ListAppVolumeMoves bounded in SQL; a negative limit reads every row.
 func (db *DB) ListAppVolumeMovesPage(ctx context.Context, serviceName string, limit, offset int) ([]AppVolumeMove, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, service_name, from_node_id, to_node_id, status, error, steps, started_at, finished_at
 		FROM app_volume_moves
 		WHERE service_name = ?

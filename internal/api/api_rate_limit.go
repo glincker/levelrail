@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"math"
 	"net/http"
-	"regexp"
 	"slices"
 	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // apiRateLimitBucket is one actor's token bucket, refilled continuously so short bursts pass.
@@ -229,7 +230,7 @@ func apiRateLimitTier(ability string) string {
 }
 
 // polledReadPath is a read a viewer repeats every few seconds while following a file.
-var polledReadPath = regexp.MustCompile(`^/api/v1/apps/[^/]+/log-files/tail$`)
+var polledReadPath = lazyre.New(`^/api/v1/apps/[^/]+/log-files/tail$`)
 
 // rateLimitAbility picks the budget for r: a polled read spends the read budget, whatever ability gates it.
 func rateLimitAbility(r *http.Request, required string) string {

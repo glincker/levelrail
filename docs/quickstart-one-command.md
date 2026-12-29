@@ -172,7 +172,7 @@ levelrail-cli rollback shop
 levelrail-cli backup shop-postgres
 ```
 
-`rollback` without `--image` goes back to the previous successful deploy. `backup` uses your only backup target when there is exactly one. Run `levelrail-cli help` for the everyday verbs and `levelrail-cli help advanced` for the rest.
+`rollback` without `--image` goes back to the previous successful deploy. `backup` uses your only backup target when there is exactly one. Run `levelrail-cli help` for the everyday verbs, `levelrail-cli help topics` for commands by area and `levelrail-cli help advanced` for the rest.
 
 ## Next steps
 

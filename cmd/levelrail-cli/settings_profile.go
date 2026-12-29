@@ -91,7 +91,7 @@ func runSettingsProfileSet(prog string, args []string, stdout, stderr io.Writer,
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("saved %s, but restarting the control plane failed: %w", res.Configured, rerr))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		switch {
 		case *dryRun:
 			_, _ = fmt.Fprintf(stdout, "dry run: moving to %s is allowed\n", fs.Arg(0))

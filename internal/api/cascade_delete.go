@@ -376,6 +376,13 @@ func (rt *Router) deleteWithMembers(w http.ResponseWriter, r *http.Request, kind
 	if cascade {
 		sc = full.deduped()
 	}
+	// A released hold is checked once before anything goes: a cascade changes the state it covered.
+	if cascade {
+		if err := store.SpendWriteGuard(ctx); err != nil {
+			rt.internalError(w, "api: delete "+kind+" not run", err)
+			return
+		}
+	}
 	resp := rt.tearDownScope(r, sc, cleanupKinds)
 	if resp.Status == cascadeStatusPartial {
 		rt.logger.Warn("api: cascading delete incomplete", slog.String("kind", kind), slog.Int("failed", len(resp.Failed)))

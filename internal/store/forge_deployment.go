@@ -45,7 +45,7 @@ func (db *DB) SetForgeDeploymentState(ctx context.Context, id, state, warning st
 // ListForgeDeploymentsByState returns an app environment's deployments in
 // state, excluding excludeID, newest first.
 func (db *DB) ListForgeDeploymentsByState(ctx context.Context, app, environment, state, excludeID string) ([]ForgeDeployment, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, app_name, environment, provider, external_id, commit_sha, state, warning, created_at, updated_at
 		FROM forge_deployments WHERE app_name = ? AND environment = ? AND state = ? AND id != ?
 		ORDER BY created_at DESC LIMIT 50

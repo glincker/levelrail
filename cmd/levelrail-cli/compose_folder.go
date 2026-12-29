@@ -1,9 +1,11 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -154,11 +156,48 @@ func (f composeFolder) run(prog string, cmd composeCmd, wf *stackWaitFlags, vari
 		send.Log = func(line string) { _, _ = fmt.Fprintln(stderr, untrusted.Clean(line)) }
 	}
 	res, err = cmd.client.DeployComposeFolder(ctx, app, send)
+	if err != nil && canAskEnv(stdinSource, f.yes, cmd.json) {
+		if found := f.offerDotEnv(app, err, stdinSource, stderr); found != nil {
+			if _, serr := archive.Seek(0, io.SeekStart); serr != nil {
+				return fail(fmt.Errorf("rewind the upload: %w", serr))
+			}
+			send.Variables = found
+			res, err = cmd.client.DeployComposeFolder(ctx, app, send)
+		}
+	}
 	if err != nil {
 		printMissingVariables(stderr, fmt.Sprintf("%s compose deploy %s --dir %s", prog, app, f.dir), err)
 		return fail(fmt.Errorf("deploy compose folder as %q: %w", app, err))
 	}
 	return res, exitOK, false
+}
+
+// offerDotEnv offers the folder's own values for the variables a refused deploy named.
+// It returns nil when there is nothing to send again; values are never printed.
+func (f composeFolder) offerDotEnv(app string, err error, stdin io.Reader, stderr io.Writer) map[string]string {
+	var apiErr *apiclient.APIError
+	if !errors.As(err, &apiErr) || len(apiErr.MissingVariables) == 0 {
+		return nil
+	}
+	missing := make([]neededEnv, 0, len(apiErr.MissingVariables))
+	for _, v := range apiErr.MissingVariables {
+		missing = append(missing, neededEnv{Key: v.Name})
+	}
+	// With --env-file the operator already chose where values come from, so nothing is found.
+	d := &deployEnv{file: f.envFile, target: deployEnvTarget{dir: f.dir}}
+	path, values, found, _ := d.fromDotEnv(missing)
+	if len(found) == 0 {
+		return nil
+	}
+	names := make([]string, len(found))
+	out := make(map[string]string, len(found))
+	for i, n := range found {
+		names[i], out[n.Key] = n.Key, values[n.Key]
+	}
+	if !confirmDotEnv(path, app, names, bufio.NewReader(stdin), stderr) {
+		return nil
+	}
+	return out
 }
 
 // packComposeFolder writes the plan to a private temp file, rewound and hashed.

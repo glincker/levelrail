@@ -117,11 +117,15 @@ func (rt *Router) handleListNodeResources(w http.ResponseWriter, r *http.Request
 			Health: withCause(appHealth[s.Name]), Replicas: s.Replicas, MemoryBytes: mem, NanoCPUs: cpu,
 		})
 	}
+	var waiting []string
 	for _, d := range databases {
-		state := databaseResource{Name: d.Name}
 		if pending[d.Name] {
-			rt.stampProvisionState(r.Context(), &state)
+			waiting = append(waiting, d.Name)
 		}
+	}
+	states := rt.pendingProvisionStates(r.Context(), waiting)
+	for _, d := range databases {
+		state := states[d.Name]
 		mem, cpu := nodeResourceSize(d.Resources)
 		out.Resources = append(out.Resources, nodeResourceItem{
 			Kind: nodeResourceKindDatabase, Name: d.Name, Detail: d.Engine + " " + d.Version, Status: nodeResourceStatus(d.Suspended),

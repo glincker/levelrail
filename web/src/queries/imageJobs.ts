@@ -21,6 +21,7 @@ export interface ImageJob {
   image: string
   image_ref: string
   command?: string
+  command_withheld?: boolean
   env_names: string[]
   memory_limit_mb: number
   cpu_limit_millis: number
@@ -71,9 +72,10 @@ export function isImageJobActive(job: ImageJob): boolean {
 export function useImageJobs(projectId: string) {
   return useQuery({
     queryKey: imageJobKeys.list(projectId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ImageJob[]>(basePath(projectId), {
         fallbackMessage: 'fetch image jobs failed',
+        signal,
       }),
     enabled: projectId !== '',
     refetchInterval: (query) =>
@@ -84,9 +86,10 @@ export function useImageJobs(projectId: string) {
 export function useImageJob(projectId: string, id: string) {
   return useQuery({
     queryKey: imageJobKeys.detail(projectId, id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ImageJob>(`${basePath(projectId)}/${encodeURIComponent(id)}`, {
         fallbackMessage: 'fetch image job failed',
+        signal,
       }),
     refetchInterval: (query) =>
       query.state.data && isImageJobActive(query.state.data)

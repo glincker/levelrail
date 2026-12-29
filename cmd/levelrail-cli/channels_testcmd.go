@@ -29,13 +29,9 @@ func runChannelsTest(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test notification channel %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"sent": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"sent": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "test notification sent to channel %q\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func channelsTestUsage(prog string) string {

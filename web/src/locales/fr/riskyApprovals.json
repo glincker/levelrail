@@ -70,5 +70,9 @@
     "clear": "Effacer la sélection",
     "done": "Terminé",
     "recorded": "Enregistrée, en attente d’autres approbations"
+  },
+  "stale": {
+    "approve": "Non approuvé : l'application a changé depuis la demande ({{moved}}). Demandez à l'agent de renvoyer la demande.",
+    "noState": "Aucune vérification d'état : les changements faits après cette demande ne sont pas détectés."
   }
 }

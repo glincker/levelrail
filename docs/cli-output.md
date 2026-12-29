@@ -9,7 +9,7 @@ Every command that returns data takes `--output` (or `-o`) and `--query`.
 | Value | What you get |
 | --- | --- |
 | `table` | The command's own table (default). |
-| `wide` | Same as `table`; with `--query` it prints every column. |
+| `wide` | Like `table`, with every column where the command has a short table (`apps deploys list`). With `--query` it prints every column. |
 | `json` | Indented JSON. `--json` is shorthand. |
 | `yaml` | The same value as YAML. |
 | `text` | Tab separated values, no header, for awk or cut. |
@@ -18,6 +18,14 @@ Every command that returns data takes `--output` (or `-o`) and `--query`.
 | `jsonpath={.items[*].name}` | A kubectl style template. |
 
 `--query` takes a JMESPath expression and runs first; the format then renders the projected value.
+
+## Deploy history columns
+
+`apps deploys list` prints a short table: `ID`, `STATUS`, `TRIGGER`, `BRANCH`, `AGE` and `ERROR` (one line, cut to fit). `-o wide` adds the image, digest, source, rollout, reason, framework, author and the start and finish times, and keeps the whole error.
+
+## Colour and status marks
+
+On a terminal, list tables such as `apps list` and `apps deploys list` colour the state column and put a mark before the word: `●` ok, `▲` warning, `✗` failed, `○` idle (`+`, `!`, `x` and `-` where Unicode is not available). The word always says the state. Marks and colour are off for pipes, `--json`, `--no-color`, `NO_COLOR` and CI.
 
 ## jsonpath and JMESPath
 

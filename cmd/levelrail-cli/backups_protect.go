@@ -27,8 +27,7 @@ func runBackupsProtect(prog string, args []string, stdout, stderr io.Writer, loo
 		return exit
 	}
 	if runNow && dryRun {
-		_, _ = fmt.Fprintf(stderr, "%s: --run-now cannot be used with --dry-run\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--run-now cannot be used with --dry-run")
 	}
 	for _, v := range recipes {
 		rec, err := parseRecipeFlag(v)

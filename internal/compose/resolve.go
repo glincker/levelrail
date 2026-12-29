@@ -212,8 +212,8 @@ func (f *File) urlFor(host string) string {
 
 // resolveDomainVar resolves ${SERVICE_FQDN_*} to the referencing service's
 // bare host and ${SERVICE_URL_*} to https://host. The token's own key
-// suffix is ignored: both mean "my own public address", a per-service
-// fact. With no domain assigned it reports false so a ":-default" applies.
+// suffix means "my own public address". A service without one that wrote a
+// ":-default" gets the address of the service the suffix names, else the default.
 func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 	if !v.IsDomain() {
 		return "", false
@@ -221,6 +221,13 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 	domain := f.Domains[svcKey]
 	if domain == "" {
 		domain = f.RuntimeDomains[svcKey]
+	}
+	if domain == "" && v.HasDefault {
+		if named := matchServiceKey(f, stripPortSuffix(v.Key)); named != "" {
+			if domain = f.Domains[named]; domain == "" {
+				domain = f.RuntimeDomains[named]
+			}
+		}
 	}
 	if domain == "" || strings.Contains(domain, "*") {
 		return "", false

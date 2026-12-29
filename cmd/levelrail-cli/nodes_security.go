@@ -48,11 +48,7 @@ func runNodesSecurity(prog string, args []string, stdout, stderr io.Writer, look
 		Trust  apiclient.NodeTrust           `json:"trust"`
 		Events []apiclient.NodeSecurityEvent `json:"events"`
 	}{trust, events}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printNodeSecurity(stdout, trust, events) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, result, func() { printNodeSecurity(stdout, trust, events) })
 }
 
 // runNodesCert dispatches "nodes cert <subcommand>".
@@ -92,13 +88,9 @@ func runNodesCertRenew(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("request certificate renewal for node %q: %w", id, err))
 	}
 	result := map[string]any{"node_id": id, "requested": true}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "node %s: renewal requested; check progress with \"%s nodes security %s\"\n", id, prog, id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func fmtTime(t *time.Time) string {

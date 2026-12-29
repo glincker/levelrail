@@ -6,6 +6,7 @@ import type {
 } from '../types/requestCapture'
 import { ApiError, readErrorMessage, shouldRetryQuery } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const POLL_MS = 3000
 // Captured traffic is sensitive: drop it from memory soon after it leaves the screen.
@@ -40,7 +41,8 @@ async function send<T>(url: string, init?: RequestInit): Promise<T> {
 export function useRequestCapture(app: string) {
   return useQuery<RequestCapture>({
     queryKey: requestCaptureKeys.list(app),
-    queryFn: () => send<RequestCapture>(captureUrl(app)),
+    queryFn: ({ signal }) =>
+      send<RequestCapture>(captureUrl(app), { signal: readSignal(signal) }),
     gcTime: LIST_GC_MS,
     retry: (count, error) =>
       !(error instanceof ApiError && error.status < 500) &&
@@ -53,7 +55,8 @@ export function useRequestCapture(app: string) {
 export function useCapturedRequest(app: string, id: string) {
   return useQuery<CapturedDetail>({
     queryKey: requestCaptureKeys.detail(app, id),
-    queryFn: () => send<CapturedDetail>(requestUrl(app, id)),
+    queryFn: ({ signal }) =>
+      send<CapturedDetail>(requestUrl(app, id), { signal: readSignal(signal) }),
     gcTime: 0,
     staleTime: Infinity,
     retry: false,

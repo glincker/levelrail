@@ -770,8 +770,7 @@ func (rt *Router) createBackupTarget(w http.ResponseWriter, r *http.Request, req
 // AbilityWriteSensitive, the same tier as create and delete. A full
 // replace of name/provider/endpoint/region/bucket; credentials rotate only
 // when both access_key_id and secret_access_key are present in the
-// request, the same "written before the store row" ordering
-// handleCreateBackupTarget's own doc comment establishes.
+// request (ordering: see writeBackupTargetUpdate).
 func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	if hidden, err := rt.backupTargetsHidden(r); err != nil {
@@ -883,32 +882,13 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 			}
 		}
 	}
-	if req.AccessKeyID != "" && req.Provider == backupProviderSFTP {
-		if rt.backupSecrets == nil {
-			writeError(w, http.StatusNotImplemented, "backup targets are not configured on this control plane (no master key set)")
-			return
-		}
-		if err := rt.setSFTPSecrets(r.Context(), id, req.AccessKeyID, req.SecretAccessKey, req.PrivateKey, req.PrivateKeyPassphrase); err != nil {
-			rt.internalError(w, "api: update backup target: set sftp credentials failed", err, slog.String("id", id))
-			return
-		}
-	} else if req.AccessKeyID != "" && req.Provider != backupProviderShare {
-		if rt.backupSecrets == nil {
-			writeError(w, http.StatusNotImplemented, "backup targets are not configured on this control plane (no master key set)")
-			return
-		}
-		secretsKey := store.BackupTargetSecretsKey(id)
-		if err := rt.backupSecrets.SetValue(r.Context(), secretsKey, "access_key_id", req.AccessKeyID); err != nil {
-			rt.internalError(w, "api: update backup target: set access_key_id failed", err, slog.String("id", id))
-			return
-		}
-		if err := rt.backupSecrets.SetValue(r.Context(), secretsKey, "secret_access_key", req.SecretAccessKey); err != nil {
-			rt.internalError(w, "api: update backup target: set secret_access_key failed", err, slog.String("id", id))
-			return
-		}
+	rotate := req.AccessKeyID != "" && req.Provider != backupProviderShare
+	if rotate && rt.backupSecrets == nil {
+		writeError(w, http.StatusNotImplemented, "backup targets are not configured on this control plane (no master key set)")
+		return
 	}
-
-	if err := rt.backupTargets.UpdateBackupTarget(r.Context(), id, req.Name, provider, endpoint, region, bucket); err != nil {
+	moved.Name = req.Name
+	if err := rt.writeBackupTargetUpdate(r.Context(), current, moved, req, rotate); err != nil {
 		if errors.Is(err, store.ErrBackupTargetNotFound) {
 			writeError(w, http.StatusNotFound, "backup target not found")
 			return
@@ -917,6 +897,87 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	rt.writeUpdatedBackupTarget(w, r, id, "")
+}
+
+// writeBackupTargetUpdate stores the row and any new key; the caller holds backupTargetKeyMu.
+// On a move the stored key is blank while the address changes, so no key meets the other address.
+func (rt *Router) writeBackupTargetUpdate(ctx context.Context, current, moved store.BackupTarget, req updateBackupTargetRequest, rotate bool) error {
+	saveRow := func(ctx context.Context) error {
+		return rt.backupTargets.UpdateBackupTarget(ctx, moved.ID, moved.Name, moved.Provider, moved.Endpoint, moved.Region, moved.Bucket)
+	}
+	if !rotate {
+		return saveRow(ctx)
+	}
+	if backupTargetDestination(current.Provider, current.Endpoint, current.Region) == backupTargetDestination(moved.Provider, moved.Endpoint, moved.Region) {
+		if err := rt.writeBackupTargetKeys(ctx, moved.ID, req); err != nil {
+			return err
+		}
+		return saveRow(ctx)
+	}
+	// Finish every write even if the caller disconnects.
+	ctx = context.WithoutCancel(ctx)
+	restore, err := rt.blankBackupTargetKeys(ctx, moved.ID)
+	if err != nil {
+		return errors.Join(err, restore(ctx))
+	}
+	if err := saveRow(ctx); err != nil {
+		return errors.Join(err, restore(ctx))
+	}
+	return rt.writeBackupTargetKeys(ctx, moved.ID, req)
+}
+
+// blankBackupTargetKeys empties the stored key and any borrowed reference; restore puts back what was readable.
+func (rt *Router) blankBackupTargetKeys(ctx context.Context, id string) (restore func(context.Context) error, err error) {
+	ns := store.BackupTargetSecretsKey(id)
+	previous := map[string]string{}
+	restore = func(ctx context.Context) error {
+		var errs []error
+		for k, v := range previous {
+			if serr := rt.backupSecrets.SetValue(ctx, ns, k, v); serr != nil {
+				errs = append(errs, fmt.Errorf("restore %s: %w", k, serr))
+			}
+		}
+		return errors.Join(errs...)
+	}
+	reader, readable := rt.backupSecrets.(backup.SecretsResolver)
+	for _, k := range []string{"private_key", "key_passphrase", "access_key_id", "secret_access_key", objectstore.ConnectionRefKey} {
+		if !readable {
+			break
+		}
+		if v, rerr := reader.Resolve(ctx, ns, k); rerr == nil && v != "" {
+			previous[k] = v
+		}
+	}
+	for _, k := range []string{"private_key", "key_passphrase", "access_key_id", "secret_access_key"} {
+		if err := rt.backupSecrets.SetValue(ctx, ns, k, ""); err != nil {
+			return restore, fmt.Errorf("blank %s: %w", k, err)
+		}
+	}
+	if err := rt.dropConnectionRef(ctx, id); err != nil {
+		return restore, fmt.Errorf("drop saved connection: %w", err)
+	}
+	return restore, nil
+}
+
+// writeBackupTargetKeys stores the typed key pair and drops any borrowed reference.
+func (rt *Router) writeBackupTargetKeys(ctx context.Context, id string, req updateBackupTargetRequest) error {
+	if req.Provider == backupProviderSFTP {
+		if err := rt.setSFTPSecrets(ctx, id, req.AccessKeyID, req.SecretAccessKey, req.PrivateKey, req.PrivateKeyPassphrase); err != nil {
+			return fmt.Errorf("set sftp credentials: %w", err)
+		}
+		return nil
+	}
+	ns := store.BackupTargetSecretsKey(id)
+	if err := rt.backupSecrets.SetValue(ctx, ns, "access_key_id", req.AccessKeyID); err != nil {
+		return fmt.Errorf("set access_key_id: %w", err)
+	}
+	if err := rt.backupSecrets.SetValue(ctx, ns, "secret_access_key", req.SecretAccessKey); err != nil {
+		return fmt.Errorf("set secret_access_key: %w", err)
+	}
+	if err := rt.dropConnectionRef(ctx, id); err != nil {
+		return fmt.Errorf("drop saved connection: %w", err)
+	}
+	return nil
 }
 
 // renameCloudTarget is the only update of a cloud drive target: its destination and key change by reconnecting.
@@ -996,6 +1057,17 @@ func (rt *Router) switchToConnection(w http.ResponseWriter, r *http.Request, mov
 		rt.internalError(w, "api: update backup target: switch to connection failed", err, slog.String("id", moved.ID))
 	}
 	return err == nil
+}
+
+// dropConnectionRef removes a borrowed reference once the target holds its own key pair.
+func (rt *Router) dropConnectionRef(ctx context.Context, targetID string) error {
+	ns := store.BackupTargetSecretsKey(targetID)
+	if d, ok := rt.backupSecrets.(interface {
+		DeleteValue(ctx context.Context, serviceName, envKey string) error
+	}); ok {
+		return d.DeleteValue(ctx, ns, objectstore.ConnectionRefKey) //nolint:wrapcheck // callers log with context
+	}
+	return rt.backupSecrets.SetValue(ctx, ns, objectstore.ConnectionRefKey, "") //nolint:wrapcheck // callers log with context
 }
 
 // storageCreds is nil when this control plane cannot read stored credentials back.
@@ -1237,6 +1309,7 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 		writeError(w, http.StatusConflict, noun+" is still in use: its key is used by backup targets "+strings.Join(borrowers, ", ")+"; give those their own keys or remove them first")
 		return
 	}
+	r2Token := rt.mintedR2Token(r.Context(), id)
 	res, err := rt.backupTargets.RetireBackupTarget(r.Context(), id)
 	var inUse *store.BackupTargetInUseError
 	switch {
@@ -1254,6 +1327,7 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 		return
 	}
 	rt.auditBackupTargetDeleted(r, id, res)
+	rt.revokeRetiredR2Token(r, r2Token)
 	w.WriteHeader(http.StatusNoContent)
 }
 

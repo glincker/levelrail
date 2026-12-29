@@ -20,6 +20,7 @@ import {
 import { verdictTone } from '../../lib/deployEvents'
 import { EventList } from './EventList'
 import { PhaseSummary } from './PhaseSummary'
+import { TimeSplit } from './TimeSplit'
 
 const CompareView = lazy(() =>
   import('./CompareView').then((m) => ({ default: m.CompareView })),
@@ -166,6 +167,11 @@ export function DeployEventsPage({
             </section>
             <aside className="flex flex-col gap-4">
               <PhaseSummary phases={state.phases} />
+              <TimeSplit
+                id={id}
+                app={state.app}
+                revision={`${state.verdict}:${String(state.phases.length)}`}
+              />
             </aside>
           </div>
         )}

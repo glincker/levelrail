@@ -35,6 +35,7 @@ type Monitor struct {
 	LinkConfirmFailures int               `json:"link_confirm_failures,omitempty"`
 	LinkRecoverySeconds int               `json:"link_recovery_seconds,omitempty"`
 	GraceSeconds        int               `json:"grace_seconds,omitempty"`
+	SDKCheckIns         bool              `json:"sdk_check_ins,omitempty"`
 	WarnDays            int               `json:"warn_days,omitempty"`
 	CritDays            int               `json:"crit_days,omitempty"`
 	NodeID              string            `json:"node_id,omitempty"`
@@ -107,6 +108,7 @@ type MonitorPatch struct {
 	Host            *string            `json:"host,omitempty"`
 	Port            *int               `json:"port,omitempty"`
 	GraceSeconds    *int               `json:"grace_seconds,omitempty"`
+	SDKCheckIns     *bool              `json:"sdk_check_ins,omitempty"`
 	WarnDays        *int               `json:"warn_days,omitempty"`
 	CritDays        *int               `json:"crit_days,omitempty"`
 	NodeID          *string            `json:"node_id,omitempty"`

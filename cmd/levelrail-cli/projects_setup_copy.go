@@ -572,10 +572,7 @@ func runProjectsCopySetup(prog string, args []string, stdout, stderr io.Writer, 
 	var dryRun, yes bool
 	fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
 	fs.BoolVar(&yes, "yes", false, "do not ask for confirmation")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s projects copy-setup <from> <to> [--dry-run] [--yes] [flags]\n\nCopies quotas, limits and defaults. Never copies secrets, members or tokens,\nand never switches a protection off.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s projects copy-setup <from> <to> [--dry-run] [--yes] [flags]\n\nCopies quotas, limits and defaults. Never copies secrets, members or tokens,\nand never switches a protection off.\n\nFlags:\n", prog))
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return code
@@ -625,7 +622,7 @@ func runProjectsCopySetup(prog string, args []string, stdout, stderr io.Writer, 
 		}
 		psetApply(ctx, res.Items)
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { psetPrintCopy(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { psetPrintCopy(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	if psetCopyFailed(res.Items) {

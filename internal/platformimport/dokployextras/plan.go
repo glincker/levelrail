@@ -87,12 +87,16 @@ type BackupTarget struct {
 type BackupSchedule struct {
 	Database string `json:"database"`
 	Target   string `json:"target"`
+	// TargetID is set when the caller chose an existing target for every schedule.
+	TargetID string `json:"target_id,omitempty"`
 	Cron     string `json:"cron"`
 	Retain   int    `json:"retain,omitempty"`
 	// Paused is true unless schedules were explicitly enabled and the source schedule was on.
 	Paused bool   `json:"paused"`
 	State  string `json:"state"`
 	Detail string `json:"detail,omitempty"`
+	// SourceID is the source database, so a renamed import keeps its own schedule.
+	SourceID string `json:"-"`
 }
 
 // ChannelImport is the alert channel half of a Dokploy plan.
@@ -136,6 +140,14 @@ type BackupOptions struct {
 	EnableSchedules bool
 	Limit           int
 	CheckEndpoint   func(string) error
+	// Chosen, when set, takes every schedule instead of the source destinations.
+	Chosen *ChosenTarget
+}
+
+// ChosenTarget is an existing backup target the caller is allowed to use.
+type ChosenTarget struct {
+	ID   string
+	Name string
 }
 
 // ChannelOptions tunes PlanChannels. CheckURL is the import network policy check.
@@ -308,10 +320,18 @@ func PlanBackups(disc *platformimport.Discovery, o BackupOptions) *BackupImport 
 	for _, db := range disc.Databases {
 		name, nameOK := ImportName(db.Name)
 		for _, b := range db.Backups {
-			s := BackupSchedule{Database: name, Cron: b.Schedule, Retain: b.KeepLatest, Paused: !o.EnableSchedules || !b.Enabled, State: StateWouldCreate}
+			s := BackupSchedule{SourceID: db.SourceID, Database: name, Cron: b.Schedule, Retain: b.KeepLatest, Paused: !o.EnableSchedules || !b.Enabled, State: StateWouldCreate}
 			idx, ok := bySource[b.DestinationID]
-			if ok {
+			switch {
+			case o.Chosen != nil:
+				s.Target, s.TargetID = o.Chosen.Name, o.Chosen.ID
+			case ok:
 				s.Target = imp.Targets[idx].Name
+			}
+			// A chosen target schedules each source database, even two that share a name.
+			key := name
+			if o.Chosen != nil {
+				key = db.SourceID + "/" + name
 			}
 			_, cronErr := cronexpr.Parse(b.Schedule)
 			switch {
@@ -319,17 +339,17 @@ func PlanBackups(disc *platformimport.Discovery, o BackupOptions) *BackupImport 
 				s.State, s.Detail = StateSkipped, "over the per-run backup import limit ("+EnvLimit+")"
 			case !nameOK:
 				s.State, s.Detail = StateReview, "the database name is blank, symbols only or over 63 characters"
-			case !ok:
+			case !ok && o.Chosen == nil:
 				s.State, s.Detail = StateReview, "its destination was not found on the source"
 			case cronErr != nil:
 				s.State, s.Detail = StateReview, "cron expression rejected: "+CleanDetail(cronErr.Error())
-			case scheduled[name]:
+			case scheduled[key]:
 				s.State, s.Detail = StateSkipped, "a database keeps one schedule here; the first source schedule was kept"
-			case imp.Targets[idx].State == StateSkipped || imp.Targets[idx].State == StateReview:
+			case o.Chosen == nil && (imp.Targets[idx].State == StateSkipped || imp.Targets[idx].State == StateReview):
 				s.State, s.Detail = StatePending, "its backup target is not imported"
 			}
 			if s.State == StateWouldCreate {
-				scheduled[name] = true
+				scheduled[key] = true
 			} else {
 				s.Cron = CleanDetail(s.Cron)
 			}

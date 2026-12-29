@@ -1,6 +1,6 @@
 import type { Tone } from '@/components/kit'
 import type { ActionSpec, SuggestionSpec } from './fleetSuggestions'
-import type { DeployAttempt } from '../types/deployAttempt'
+import type { Deployment } from '../types/deployment'
 import { isOpen, type SetupGuide, type SetupGuideStepId } from './setupGuide'
 
 export type DayPeriod = 'morning' | 'afternoon' | 'evening' | 'night'
@@ -130,36 +130,51 @@ export function buildNextSteps(input: {
   return out.slice(0, input.limit)
 }
 
+export type DeployRowStatus =
+  | 'succeeded'
+  | 'failed'
+  | 'running'
+  | 'held'
+  | 'awaiting_approval'
+  | 'superseded'
+  | 'queued'
+  | 'canceled'
+  | 'pending'
+  | 'refused'
+  | 'rolled_back'
+
+function rowStatus(d: Deployment): DeployRowStatus {
+  if (d.status === 'building') return 'running'
+  if (d.status === 'ready') return 'succeeded'
+  // A deploy waiting for an offline server reads differently from a queue.
+  if (d.status === 'queued' && d.reason_code.startsWith('NodeOffline'))
+    return 'pending'
+  return d.status
+}
+
 export interface DeployRow {
   id: string
   app: string
   at: string
-  status: DeployAttempt['status']
+  status: DeployRowStatus
   detail: string
   image: string
 }
 
-/** deployRows flattens per-app attempts into the newest-first rows the dashboard timeline shows. */
-export function deployRows(
-  byApp: Record<string, DeployAttempt[] | undefined>,
-  limit: number,
-): DeployRow[] {
-  const rows: DeployRow[] = []
-  for (const [app, attempts] of Object.entries(byApp)) {
-    for (const a of attempts ?? []) {
-      const sha = a.commit_sha ? a.commit_sha.slice(0, 7) : ''
-      const detail = [a.branch, sha].filter(Boolean).join(' @ ')
-      rows.push({
-        id: a.id,
-        app,
-        at: a.finished_at ?? a.started_at,
-        status: a.status,
-        detail: detail || (a.source ?? ''),
-        image: a.image,
-      })
+/** deployRows maps deployments (already newest first) to the dashboard timeline rows. */
+export function deployRows(items: Deployment[]): DeployRow[] {
+  return items.map((d) => {
+    const sha = d.commit_sha ? d.commit_sha.slice(0, 7) : ''
+    const detail = [d.branch, sha].filter(Boolean).join(' @ ')
+    return {
+      id: d.id,
+      app: d.app,
+      at: d.finished_at ?? d.started_at,
+      status: rowStatus(d),
+      detail: detail || d.trigger,
+      image: d.image,
     }
-  }
-  return rows.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit)
+  })
 }
 
 /** causeCount counts distinct root causes: items sharing a failure class are one cause. */

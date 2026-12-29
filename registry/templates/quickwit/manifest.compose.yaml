@@ -1,0 +1,16 @@
+services:
+  quickwit:
+    image: quickwit/quickwit:v0.9.3
+    command: ["run"]
+    ports: ["7280"]
+    environment:
+      QW_DATA_DIR: /quickwit/qwdata
+    volumes:
+      - data:/quickwit/qwdata
+    healthcheck:
+      # The image has neither curl nor wget, so bash opens the port itself.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/7280"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

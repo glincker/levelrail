@@ -794,3 +794,23 @@ services:
 		t.Errorf("Domains = %+v, a runtime domain must not leak into persisted domains", f.Domains)
 	}
 }
+
+func TestResolveMagicVars_DefaultYieldsToNamedServiceAddress(t *testing.T) {
+	f, _, unresolved := mustResolve(t, `
+x-levelrail-domains:
+  admin-frontend: notes.example.com
+services:
+  admin-frontend:
+    image: front:latest
+  cloud:
+    image: cloud:latest
+    environment:
+      BASE_URL: ${SERVICE_URL_ADMIN_FRONTEND:-http://localhost:3000}
+`)
+	if len(unresolved) != 0 {
+		t.Fatalf("unresolved = %+v, want none", unresolved)
+	}
+	if got := f.Services["cloud"].Environment["BASE_URL"]; got != "https://notes.example.com" {
+		t.Errorf("BASE_URL = %q, want the named service's address", got)
+	}
+}

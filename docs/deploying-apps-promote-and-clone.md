@@ -36,6 +36,8 @@ The requester sends the deploy or promote with `confirm: true`. Without it the r
 
 A different user or token holding the `deploy` ability approves it with `POST /api/v1/deploy-approvals/{id}/approve`. The requester cannot approve or reject its own request, and the server answers 403, comparing both the principal type (user or token) and its ID. A CI token's request must be approved by another token or a human.
 
+An approval counts only for the app or database it was requested for. If that one is deleted and another is created with the same name, approving answers 409: reject it and request again.
+
 </Step>
 <Step title="Run">
 

@@ -80,7 +80,16 @@ func isVolumeWorkStart(ctx context.Context) bool {
 }
 
 // VolumeWorkStartHold says why a stopped app must not be started now, "" when volume work does not hold it.
+// A database restore that paused the app holds it too, whoever asks.
 func (db *DB) VolumeWorkStartHold(ctx context.Context, app string) (string, error) {
+	if paused, err := db.RestorePauseHeld(ctx, app); err != nil {
+		return "", err
+	} else if paused {
+		return startHeldRestorePause, nil
+	}
+	if isVolumeWorkStart(ctx) {
+		return "", nil
+	}
 	running, err := db.VolumeWorkRunning(ctx, app)
 	if err != nil {
 		return "", err

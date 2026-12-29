@@ -2,6 +2,7 @@ import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type TailscaleState =
   'connected' | 'connecting' | 'degraded' | 'error' | 'disconnected'
@@ -93,7 +94,8 @@ function put(url: string, what: string, body: unknown) {
 export function tailscaleQueryOptions() {
   return queryOptions({
     queryKey: tailscaleKeys.all,
-    queryFn: () => request(BASE, 'fetch tailscale'),
+    queryFn: ({ signal }) =>
+      request(BASE, 'fetch tailscale', { signal: readSignal(signal) }),
     staleTime: DEDUPE_STALE_MS,
   })
 }

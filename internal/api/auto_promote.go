@@ -117,7 +117,7 @@ func (rt *Router) principalMayPromote(ctx context.Context, s store.AppAutoPromot
 	if err != nil || !ok {
 		return false, err
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, s.EnabledByType, s.EnabledByID)
+	policies, err := rt.principalPolicies(ctx, s.EnabledByType, s.EnabledByID)
 	if err != nil {
 		return false, fmt.Errorf("list policies: %w", err)
 	}
@@ -311,6 +311,13 @@ func (rt *Router) runAutoPromote(ctx context.Context, st autoPromoteStore, s sto
 // executeAutoPromote runs the deploy gates, then holds or deploys, filling out.
 // It returns false when the failure may pass on its own.
 func (rt *Router) executeAutoPromote(ctx context.Context, st autoPromoteStore, s store.AppAutoPromote, ev autoPromoteEval, out *store.AppAutoPromote) bool {
+	if msg, err := rt.bindMountRequesterRefusal(ctx, ev.res.target.BindMounts, s.AppName, s.EnabledByType, s.EnabledByID); err != nil {
+		out.LastDetail = err.Error()
+		return false
+	} else if msg != "" {
+		out.LastDetail = msg
+		return true
+	}
 	if status, msg := rt.enforceImageSignatureFor(ctx, s.TargetApp, ev.image); status != 0 {
 		out.LastDetail = msg
 		return false

@@ -31,7 +31,9 @@
     "recovering": "Recovering",
     "degraded": "Degraded",
     "paused": "Paused",
-    "unknown": "No data"
+    "unknown": "No data",
+    "app_stopped": "App stopped",
+    "app_asleep": "App asleep"
   },
   "notAvailable": "n/a",
   "never": "never",
@@ -62,6 +64,8 @@
     "timeout": "Timeout (ms)",
     "statusLink": "Open status page incidents",
     "statusLinkHint": "Opens an incident on the linked status component while this monitor is down and resolves it after recovery. Off by default.",
+    "sdkCheckIns": "Accept Sentry SDK check-ins",
+    "sdkCheckInsHint": "Lets cron check-ins sent with the app's DSN key update this monitor. Check-ins are ignored while this is off.",
     "save": "Create",
     "saving": "Creating...",
     "created": "Monitor {{name}} created",
@@ -254,5 +258,14 @@
       "credentials": "URL carries a login",
       "duplicate": "Name already in use"
     }
+  },
+  "protectedFix": {
+    "body": "This page asks for a password, so the check gets 401 and counts it as down.",
+    "user": "Username",
+    "password": "Password",
+    "save": "Save to check",
+    "addPassword": "Add the password to the check",
+    "accept401": "Count 401 as up",
+    "accept401Note": "Counting 401 as up proves only that the server answers, not that the app works."
   }
 }

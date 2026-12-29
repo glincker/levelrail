@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
+import { AppDependentsNote } from './AppDependentsNote'
 import { writeSkipRestartConfirm, type PowerKind } from './appPower'
 
 /** One compact confirm for app Restart and Stop; only restart can be muted. */
@@ -56,7 +57,9 @@ export function AppPowerConfirm({
         onConfirm()
       }}
     >
-      {stop ? null : (
+      {stop ? (
+        <AppDependentsNote name={name} open={kind !== null} />
+      ) : (
         <div className="flex items-center gap-2 max-sm:min-h-11">
           <Checkbox
             id="app-power-skip"

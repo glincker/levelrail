@@ -126,11 +126,20 @@ func (rt *Router) handleRestoreComposeDBBackup(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: restore compose db: lock failed", lockErr)
 		return
 	}
+	// Held until the restore ends, so a scheduled backup never dumps a half restored service.
+	clearBusy, busy := backup.TryMarkRestore(backup.ComposeBusyName(app, service))
+	if busy != nil {
+		release()
+		composeRestoreInFlight.Delete(flightKey)
+		writeError(w, http.StatusConflict, "a backup of this service is running, retry when it finishes")
+		return
+	}
 	actorType, actorID, actorName, _ := rt.currentActor(r)
 	path := r.URL.Path
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled when this handler returns, as in handleTriggerComposeDBBackup
 		defer composeRestoreInFlight.Delete(flightKey)
 		defer release()
+		defer clearBusy()
 		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		defer cancel()
 		err := rt.composeDBRestoreRunner.RunComposeServiceRestore(ctx, safetyID, app, service, det.engine, run)
@@ -147,7 +156,11 @@ func (rt *Router) handleRestoreComposeDBBackup(w http.ResponseWriter, r *http.Re
 
 // findComposeDBRun looks the run up in the service's recent history; it never trusts the path to name a foreign service's run.
 func (rt *Router) findComposeDBRun(w http.ResponseWriter, r *http.Request, app, service, runID string) (store.ComposeServiceBackupRun, bool) {
-	runs, err := rt.composeDBBackups.ListComposeServiceBackupRuns(r.Context(), app, service, maxBackupHistoryLimit)
+	ctx := r.Context()
+	if rt.callerIsRoot(r) {
+		ctx = store.WithLegacyBackups(ctx)
+	}
+	runs, err := rt.composeDBBackups.ListComposeServiceBackupRuns(ctx, app, service, maxBackupHistoryLimit)
 	if err != nil {
 		rt.internalError(w, "api: restore compose db: list runs failed", err, slog.String("app", app), slog.String("service", service))
 		return store.ComposeServiceBackupRun{}, false

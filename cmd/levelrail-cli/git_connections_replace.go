@@ -52,10 +52,7 @@ func runGitProvidersReplaceToken(prog string, args []string, stdout, stderr io.W
 	yes := fs.Bool("yes", false, "replace without asking")
 	var redeploy stringListFlag
 	fs.Var(&redeploy, "redeploy", "start a deploy of this app once its access check passes (repeatable)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, gitReplaceTokenUsage(prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, gitReplaceTokenUsage(prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -95,7 +92,7 @@ func runGitProvidersReplaceToken(prog string, args []string, stdout, stderr io.W
 		return fail(fmt.Errorf("replace token: %w", err))
 	}
 	report := gitReplaceReport{Connection: res.GitProviderConnectionResource, Apps: checkGitReplaceApps(ctx, client, res.Sources, redeploy)}
-	code := writeScheduledTaskResult(stdout, stderr, of, report, func() { printGitReplaceReport(stdout, report) })
+	code := writeResult(stdout, stderr, of, report, func() { printGitReplaceReport(stdout, report) })
 	if code == exitOK && slices.ContainsFunc(report.Apps, func(a gitReplaceApp) bool { return a.Problem != "" }) {
 		return exitCheckFailed
 	}

@@ -160,6 +160,8 @@ type Cache struct {
 	probeFn func(ctx context.Context, repoURL string) error
 	now     func() time.Time
 	export  func(mirrorDir string, commit plumbing.Hash, dest string) error
+	// removeDir deletes a pruned mirror; a seam for tests.
+	removeDir func(dir string) error
 	// subFetch and lfsClient are seams for tests; nil means the real ones.
 	subFetch  subFetchFunc
 	lfsClient *http.Client
@@ -175,6 +177,7 @@ func New(cfg Config, log *slog.Logger) *Cache {
 	c.sleep = sleepCtx
 	c.probeFn = defaultProbe
 	c.export = exportWorktree
+	c.removeDir = os.RemoveAll
 	sparseSweepOnce.Do(func() { SweepSparseTemp(sparseSweepAge()) })
 	return c
 }

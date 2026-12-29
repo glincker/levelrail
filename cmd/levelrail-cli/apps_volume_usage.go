@@ -14,10 +14,7 @@ import (
 func runAppsVolumesUsage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 172a569c796d
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps volumes usage", "print volume usage as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes usage [app] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes usage [app] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -33,7 +30,7 @@ func runAppsVolumesUsage(prog string, args []string, stdout, stderr io.Writer, l
 	if app := fs.Arg(0); app != "" {
 		rows = slices.DeleteFunc(rows, func(v apiclient.VolumeStatus) bool { return v.App != app })
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rows, func() { printVolumeUsage(stdout, rows) })
+	return writeResult(stdout, stderr, of, rows, func() { printVolumeUsage(stdout, rows) })
 }
 
 func printVolumeUsage(stdout io.Writer, rows []apiclient.VolumeStatus) {

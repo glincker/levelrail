@@ -63,7 +63,7 @@ func (db *DB) ListComposeRevisions(ctx context.Context, appID string, limit int)
 	if limit <= 0 {
 		limit = -1
 	}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT app_id, revision, compose, profiles, source, template_id, created_by, created_at, repo_path
 		FROM compose_revisions WHERE app_id = ? ORDER BY revision DESC LIMIT ?
 	`, appID, limit)
@@ -95,7 +95,7 @@ func (db *DB) GetComposeRevision(ctx context.Context, appID string, revision int
 		FROM compose_revisions WHERE app_id = ? ORDER BY revision DESC LIMIT 1`
 		args = []any{appID}
 	}
-	rev, err := scanComposeRevision(db.QueryRowContext(ctx, query, args...).Scan)
+	rev, err := scanComposeRevision(db.reader().QueryRowContext(ctx, query, args...).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ComposeRevision{}, ErrComposeRevisionNotFound
 	}

@@ -18,6 +18,13 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// appImportAllItemsStore lets the session list read every item at once.
+type appImportAllItemsStore interface {
+	ListAllAppImportItems(ctx context.Context) (map[string][]store.AppImportItem, error)
+}
+
+var _ appImportAllItemsStore = (*store.DB)(nil)
+
 type appImportVolumeResource struct {
 	Name          string `json:"name"`
 	SourceName    string `json:"source_name,omitempty"`
@@ -427,12 +434,22 @@ func (rt *Router) handleListAppImportSessions(w http.ResponseWriter, r *http.Req
 		rt.internalError(w, "api: app import: list sessions failed", err)
 		return
 	}
+	var all map[string][]store.AppImportItem
+	batch, batched := rt.appImports.(appImportAllItemsStore)
+	if batched && len(list) > 0 {
+		if all, err = batch.ListAllAppImportItems(r.Context()); err != nil {
+			rt.internalError(w, "api: app import: list items failed", err)
+			return
+		}
+	}
 	out := make([]appImportSessionResource, 0, len(list))
 	for _, s := range list {
-		items, err := rt.appImports.ListAppImportItems(r.Context(), s.ID)
-		if err != nil {
-			rt.internalError(w, "api: app import: list items failed", err, slog.String("session_id", s.ID))
-			return
+		items := all[s.ID]
+		if !batched {
+			if items, err = rt.appImports.ListAppImportItems(r.Context(), s.ID); err != nil {
+				rt.internalError(w, "api: app import: list items failed", err, slog.String("session_id", s.ID))
+				return
+			}
 		}
 		v := rt.appImportView(r.Context(), s, items, nil)
 		v.Items = nil

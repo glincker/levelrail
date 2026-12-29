@@ -24,10 +24,7 @@ func runReceipts(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "receipts verify", "print the result as JSON", stderr)
 	var keySrc string
 	fs.StringVar(&keySrc, "key", "", "base64 Ed25519 public key, or a file holding it or the audit-anchor-key JSON (default: fetch from the server)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s receipts verify FILE [--key KEY] [flags]\n\nChecks a signed deploy receipt offline. Without --key the public key comes from the server.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s receipts verify FILE [--key KEY] [flags]\n\nChecks a signed deploy receipt offline. Without --key the public key comes from the server.\n\nFlags:\n", prog))
 	// The file comes first so flags can follow it; the flag package stops at a positional.
 	rest, file := args[1:], ""
 	if len(rest) > 0 && len(rest[0]) > 0 && rest[0][0] != '-' {
@@ -41,8 +38,7 @@ func runReceipts(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		file = fs.Arg(0)
 	}
 	if file == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: receipts verify needs a receipt file\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "receipts verify needs a receipt file")
 	}
 	raw, err := os.ReadFile(file) //nolint:gosec // the operator names their own receipt file
 	if err != nil {

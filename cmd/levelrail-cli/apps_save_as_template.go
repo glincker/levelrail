@@ -41,7 +41,7 @@ func runAppsSaveAsTemplate(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save app %q as template: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printCustomTemplateDetailHuman(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printCustomTemplateDetailHuman(stdout, result) })
 }
 
 func printCustomTemplateDetailHuman(out io.Writer, t apiclient.CustomTemplateDetail) {

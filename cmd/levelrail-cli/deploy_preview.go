@@ -160,7 +160,7 @@ func runPreviewDeploy(ctx context.Context, client *Client, prog string, d previe
 	if !done {
 		res.Status = "timeout"
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() { printPreviewResult(stdout, stderr, prog, res) })
+	code := writeResult(stdout, stderr, of, res, func() { printPreviewResult(stdout, stderr, prog, res) })
 	switch {
 	case code != exitOK:
 		return code

@@ -27,7 +27,7 @@ func runBackupsRestoreReport(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get restore report: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, report, func() { printRestoreReport(stdout, report) })
+	return writeResult(stdout, stderr, of, report, func() { printRestoreReport(stdout, report) })
 }
 
 func printRestoreReport(out io.Writer, r restoreVerificationResource) {
@@ -60,7 +60,7 @@ func runBackupsRestoreVerify(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("verify restore: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "verification of %s started\n", res.RestoreID)
 	})
 }
@@ -85,7 +85,7 @@ func runBackupsVolumeRestoreReport(prog string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get volume restore report: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, report, func() { printVolumeRestoreReport(stdout, report) })
+	return writeResult(stdout, stderr, of, report, func() { printVolumeRestoreReport(stdout, report) })
 }
 
 func printVolumeRestoreReport(out io.Writer, r volumeRestoreVerificationResource) {

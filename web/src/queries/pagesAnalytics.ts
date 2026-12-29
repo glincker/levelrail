@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import { readSignal } from '../lib/apiRequest'
 
 export type AnalyticsRange = '24h' | '7d' | '30d'
 
@@ -25,9 +26,10 @@ export function pagesAnalyticsQueryOptions(
 ) {
   return queryOptions({
     queryKey: ['static-sites', 'analytics', name, range] as const,
-    queryFn: async (): Promise<PagesAnalytics | null> => {
+    queryFn: async ({ signal }): Promise<PagesAnalytics | null> => {
       const res = await fetch(
         `/api/v1/static-sites/${encodeURIComponent(name)}/analytics?range=${range}`,
+        { signal: readSignal(signal) },
       )
       if (res.status === 501 || res.status === 400) return null
       if (!res.ok) throw new Error(`site analytics failed: ${res.status}`)

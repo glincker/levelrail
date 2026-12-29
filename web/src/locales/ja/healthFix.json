@@ -14,6 +14,9 @@
     "confirm": "モニターを追加",
     "pending": "追加中",
     "done_other": "モニターを {{count}} 件追加しました",
-    "failed": "{{name}} で停止しました: {{message}}"
+    "auto": "新しいドメインも監視する",
+    "autoFailed": "モニターは追加されましたが、新しいドメインの監視を有効にできませんでした: {{message}}",
+    "failed": "{{name}} で停止しました: {{message}}",
+    "previews": "スキップ (プレビュー): {{names}}"
   }
 }

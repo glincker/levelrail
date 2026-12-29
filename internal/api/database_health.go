@@ -3,10 +3,10 @@ package api
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/dbprovision"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/secretmask"
 )
@@ -21,7 +21,7 @@ const (
 // incompatibleLogMarkers are the engine log phrases that mean the data directory belongs to another major version.
 var incompatibleLogMarkers = []string{"incompatible with server", "database files are incompatible", "was initialized by postgresql version", "initialized by postgresql version"}
 
-var onDiskVersionPattern = regexp.MustCompile(`(?i)initialized by (?:postgresql|mysql|mariadb) version ([0-9]+(?:\.[0-9]+)?)`)
+var onDiskVersionPattern = lazyre.New(`(?i)initialized by (?:postgresql|mysql|mariadb) version ([0-9]+(?:\.[0-9]+)?)`)
 
 // crashLoopHint turns a crash loop message into the owner's next step. The detected on-disk version is named when the log carries it.
 func crashLoopHint(message string) string {

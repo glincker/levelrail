@@ -130,10 +130,10 @@ manifest:
           mode: ""
         - key: SMTP_PASSWORD
           label: SMTP password
-          description: Password for the SMTP server.
+          description: Password of your SMTP server. Left empty until you have one, so mail that needs a login is not sent.
           default: ""
-          generate: password
-          length: 24
+          generate: ""
+          length: 0
           required: false
           secret: true
           type: ""

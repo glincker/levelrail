@@ -39,6 +39,10 @@ func runAppsArchiveSource(prog string, args []string, stdout, stderr io.Writer, 
 		fs.StringVar(&cfg.Asset, "asset", "", "release asset name or pattern")
 		fs.StringVar(&cfg.BuildType, "build", "dockerfile", "static, dockerfile or railpack")
 	}
+	var follow deployFollowFlags
+	if verb == "deploy" {
+		follow.register(fs)
+	}
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsArchiveSourceUsage(prog)) }
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args[1:], apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
 	if !ok {
@@ -46,7 +50,10 @@ func runAppsArchiveSource(prog string, args []string, stdout, stderr io.Writer, 
 	}
 	ctx := context.Background()
 	var out any
-	var err error
+	timeout, err := follow.window(lookupEnv)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	switch verb {
 	case "show":
 		out, err = client.GetArchiveSource(ctx, name)
@@ -65,7 +72,11 @@ func runAppsArchiveSource(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	if d, ok := out.(apiclient.ArchiveSourceDeploy); ok && follow.wait && d.DeployID != "" {
+		_, _ = fmt.Fprintf(stderr, "deploy %s started for %s\n", d.DeployID, d.Version)
+		return followDeploy(client, prog, name, d.DeployID, timeout, of, stdout, stderr, jsonOut)
+	}
+	return writeResult(stdout, stderr, of, out, func() {
 		switch v := out.(type) {
 		case apiclient.ArchiveSource:
 			if !v.Configured {
@@ -86,7 +97,7 @@ func appsArchiveSourceUsage(prog string) string {
   %[1]s apps archive-source show <app>
   %[1]s apps archive-source set <app> --url URL --sha256 SUM --build static|dockerfile|railpack
   %[1]s apps archive-source set <app> --repo owner/name --asset 'app-*.tar.gz' --build TYPE
-  %[1]s apps archive-source deploy <app>
+  %[1]s apps archive-source deploy <app> [--wait --timeout 10m]
   %[1]s apps archive-source remove <app>
 `, prog)
 }

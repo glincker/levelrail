@@ -1,18 +1,21 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
-import { useUnlinkProvider } from '../../queries/accountSelf'
-import { passkeysQueryOptions } from '../../queries/passkeys'
-import { myAccessQueryOptions } from '../../queries/myAccess'
-import { useSession } from '../../queries/security'
+import {
+  useUnlinkProvider,
+  type AccountApiError,
+  type LinkedAccounts,
+} from '../../queries/accountSelf'
+import { LINKED_ACCOUNTS_STEP_UP } from '../../queries/envProtection'
+import { StepUpDialog } from '../env/StepUpDialog'
 
 export const ACCOUNT_PASSWORD_ANCHOR = 'account-password'
 export const ACCOUNT_PASSKEYS_ANCHOR = 'passkeys'
+const SSO_REQUIRED = 'sso_required_method'
 
 function jumpTo(id: string, close: () => void) {
   close()
@@ -22,29 +25,29 @@ function jumpTo(id: string, close: () => void) {
 export function UnlinkProviderButton({
   provider,
   label,
+  canUnlink,
+  blockedReason,
+  proof,
+  onError,
 }: {
   provider: string
   label: string
+  canUnlink: boolean
+  blockedReason?: string
+  proof: LinkedAccounts['proof']
+  onError: (error: AccountApiError) => void
 }) {
   const { t } = useTranslation('account')
-  const { data: session } = useSession()
-  const { data: access } = useQuery(myAccessQueryOptions())
-  const { data: passkeys } = useQuery(passkeysQueryOptions())
   const unlink = useUnlinkProvider()
   const [open, setOpen] = useState(false)
-  const [serverBlocked, setServerBlocked] = useState(false)
+  const [proving, setProving] = useState(false)
+  const [serverBlocked, setServerBlocked] = useState<string | null>(null)
 
-  const otherProviders = (access?.linked_providers ?? []).filter(
-    (p) => p !== provider,
-  ).length
-  const lastWayIn =
-    serverBlocked ||
-    (!session.has_password &&
-      otherProviders === 0 &&
-      (passkeys?.length ?? 0) === 0)
+  const lastWayIn = serverBlocked !== null || !canUnlink
+  const ssoOnly = (serverBlocked ?? blockedReason) === SSO_REQUIRED
 
   const close = () => setOpen(false)
-  const confirm = () => {
+  const run = () => {
     unlink.mutate(provider, {
       onSuccess: () => {
         close()
@@ -54,15 +57,13 @@ export function UnlinkProviderButton({
         })
       },
       onError: (e) => {
-        if (e.code === 'last_sign_in_method') {
-          setServerBlocked(true)
+        if (e.code === 'last_sign_in_method' || e.code === SSO_REQUIRED) {
+          setServerBlocked(e.code)
+          setOpen(true)
           return
         }
-        toast.add({
-          title: t('unlink.failed', { provider: label }),
-          description: e.message,
-          type: 'error',
-        })
+        close()
+        onError(e)
       },
     })
   }
@@ -75,7 +76,7 @@ export function UnlinkProviderButton({
         variant="outline"
         aria-label={t('unlink.actionLabel', { provider: label })}
         onClick={() => {
-          setServerBlocked(false)
+          setServerBlocked(null)
           setOpen(true)
         }}
       >
@@ -91,7 +92,13 @@ export function UnlinkProviderButton({
         pendingLabel={t('unlink.pending')}
         pending={unlink.isPending}
         onConfirm={() => {
-          if (!lastWayIn) confirm()
+          if (lastWayIn) return
+          if (proof === 'step_up') {
+            close()
+            setProving(true)
+            return
+          }
+          run()
         }}
       >
         {lastWayIn ? (
@@ -100,30 +107,50 @@ export function UnlinkProviderButton({
               className="text-tone-warning"
               size="1.7em"
             />
-            <AlertTitle>{t('unlink.lastMethodTitle')}</AlertTitle>
+            <AlertTitle>
+              {t(ssoOnly ? 'unlink.ssoTitle' : 'unlink.lastMethodTitle')}
+            </AlertTitle>
             <AlertDescription className="space-y-3">
-              <p>{t('unlink.lastMethodDescription', { provider: label })}</p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => jumpTo(ACCOUNT_PASSWORD_ANCHOR, close)}
-                >
-                  {t('unlink.setPassword')}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => jumpTo(ACCOUNT_PASSKEYS_ANCHOR, close)}
-                >
-                  {t('unlink.addPasskey')}
-                </Button>
-              </div>
+              <p>
+                {t(
+                  ssoOnly
+                    ? 'unlink.ssoDescription'
+                    : 'unlink.lastMethodDescription',
+                  { provider: label },
+                )}
+              </p>
+              {ssoOnly ? null : (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => jumpTo(ACCOUNT_PASSWORD_ANCHOR, close)}
+                  >
+                    {t('unlink.setPassword')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => jumpTo(ACCOUNT_PASSKEYS_ANCHOR, close)}
+                  >
+                    {t('unlink.addPasskey')}
+                  </Button>
+                </div>
+              )}
             </AlertDescription>
           </Alert>
         ) : null}
       </ConfirmDialog>
+      <StepUpDialog
+        scope={proving ? LINKED_ACCOUNTS_STEP_UP : null}
+        description={t('linked.stepUpUnlink', { provider: label })}
+        onVerified={() => {
+          setProving(false)
+          run()
+        }}
+        onCancel={() => setProving(false)}
+      />
     </>
   )
 }

@@ -125,6 +125,9 @@ type Node struct {
 // ErrNodeNotFound is returned by GetNode when no node has that ID.
 var ErrNodeNotFound = errors.New("store: node not found")
 
+// ErrNodeHoldsData means a database copy or a model still names the node. force does not skip it.
+var ErrNodeHoldsData = errors.New("store: node still holds a database copy or a model")
+
 // ErrNodeHostsReplicas means a service's replica placement still names the node.
 var ErrNodeHostsReplicas = errors.New("store: node still hosts spread replicas")
 
@@ -188,7 +191,7 @@ func (db *DB) nodeNameExists(ctx context.Context, name string) (bool, error) {
 
 // GetNode returns the node with this ID, or ErrNodeNotFound.
 func (db *DB) GetNode(ctx context.Context, id string) (*Node, error) {
-	row := db.QueryRowContext(ctx, nodeSelectColumns+` FROM nodes WHERE id = ?`, id)
+	row := db.reader().QueryRowContext(ctx, nodeSelectColumns+` FROM nodes WHERE id = ?`, id)
 	n, err := scanNode(row.Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNodeNotFound
@@ -251,6 +254,12 @@ func (db *DB) deleteNode(ctx context.Context, id string, force bool) error {
 	defer func() { _ = tx.Rollback() }()
 	if id != "" {
 		var n int
+		if err := tx.QueryRowContext(ctx, `SELECT (SELECT COUNT(*) FROM database_copies WHERE node_id = ?1) + (SELECT COUNT(*) FROM models WHERE node_id = ?1)`, id).Scan(&n); err != nil {
+			return fmt.Errorf("store: check data on node %q: %w", id, err)
+		}
+		if n > 0 {
+			return fmt.Errorf("%w: %d on %q", ErrNodeHoldsData, n, id)
+		}
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_services WHERE EXISTS (SELECT 1 FROM json_each(replica_nodes) WHERE value = ?)`, id).Scan(&n); err != nil {
 			return fmt.Errorf("store: check replica placement of node %q: %w", id, err)
 		}

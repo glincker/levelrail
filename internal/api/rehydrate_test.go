@@ -49,6 +49,22 @@ func TestHandleRehydrate_RefusesBodiesItCannotFullyRead(t *testing.T) {
 	}
 }
 
+func TestRehydrateInventory_ListsVolumesItCannotRestore(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "nginx", Volumes: []store.ServiceVolume{{Name: "external-media", ContainerPath: "/media"}}}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := rehydrateInventory{rt}.Volumes(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || !got[0].NotCovered || got[0].Name != "external-media" {
+		t.Fatalf("volumes = %+v, want external-media listed as not covered", got)
+	}
+}
+
 func TestRestoreMarkers_RollbackKeepsDataButOutdatesTheReport(t *testing.T) {
 	t.Parallel()
 	at := time.Now().Truncate(time.Second)

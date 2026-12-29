@@ -265,11 +265,15 @@ export function PromoteAllDialog({
               </div>
             ) : null}
             {approve.isError ? (
-              <p className="text-destructive">{approve.error.message}</p>
+              <p role="alert" className="text-destructive">
+                {approve.error.message}
+              </p>
             ) : null}
           </div>
         ) : preview.isError ? (
-          <p className="text-sm text-destructive">{preview.error.message}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {preview.error.message}
+          </p>
         ) : data === undefined ? (
           <p className="text-sm text-muted-foreground">
             {t('promoteAll.loading')}
@@ -358,7 +362,7 @@ export function PromoteAllDialog({
               </div>
             ) : null}
             {promote.isError ? (
-              <p className="text-sm text-destructive">
+              <p role="alert" className="text-sm text-destructive">
                 {promote.error.message}
               </p>
             ) : null}

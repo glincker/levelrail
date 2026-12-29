@@ -163,7 +163,7 @@ func (rt *Router) handleSetUserRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := r.PathValue("id")
-	if callerID, ok := rt.currentSessionUserID(r); ok && callerID == id {
+	if rt.callerIsAccount(r, id) {
 		writeError(w, http.StatusBadRequest, "you cannot change your own role: ask another root user")
 		return
 	}

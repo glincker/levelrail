@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 // Per-user starred and recent templates: internal/api/me_template_favorites.go.
 const ENDPOINT = '/api/v1/me/preferences/template-favorites'
@@ -20,8 +21,13 @@ const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
 
 /** null means the server has no store for it or refuses the caller. */
-async function fetchTemplateFavorites(): Promise<TemplateFavorites | null> {
-  const res = await fetch(ENDPOINT, { cache: 'no-store' })
+async function fetchTemplateFavorites(
+  signal?: AbortSignal,
+): Promise<TemplateFavorites | null> {
+  const res = await fetch(ENDPOINT, {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (res.status === 404 || res.status === 403 || res.status === 501) {
     return null
   }
@@ -49,7 +55,7 @@ async function putTemplateFavorites(doc: TemplateFavorites): Promise<void> {
 export const templateFavoritesQueryOptions = () =>
   queryOptions({
     queryKey: ['me', 'preferences', 'template-favorites'] as const,
-    queryFn: fetchTemplateFavorites,
+    queryFn: ({ signal }) => fetchTemplateFavorites(signal),
     staleTime: 60_000,
     retry: false,
   })

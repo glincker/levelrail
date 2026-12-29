@@ -15,10 +15,7 @@ func runDomainsOpenPorts(prog string, args []string, stdout, stderr io.Writer, l
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains open-ports", "print the plan as JSON to stdout and nothing else", stderr)
 	apply := fs.Bool("apply", false, "add the missing rules, after showing them")
 	yes := fs.Bool("yes", false, "with --apply, do not ask for confirmation")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains open-ports <domain> [flags]\n\nShows which inbound port 80 and 443 rules the connected cloud firewall of this\nserver lacks. It changes nothing without --apply.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains open-ports <domain> [flags]\n\nShows which inbound port 80 and 443 rules the connected cloud firewall of this\nserver lacks. It changes nothing without --apply.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -42,7 +39,7 @@ func runDomainsOpenPorts(prog string, args []string, stdout, stderr io.Writer, l
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("open ports for %q: %w", domain, err))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, fix, func() { printFirewallFix(stdout, fix) })
+	return writeResult(stdout, stderr, of, fix, func() { printFirewallFix(stdout, fix) })
 }
 
 func printFirewallFix(out io.Writer, fix apiclient.DomainFirewallFix) {

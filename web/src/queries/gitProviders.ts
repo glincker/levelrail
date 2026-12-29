@@ -11,21 +11,21 @@
 
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import type { GitProviderStatus } from '../types/gitProviders'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const gitProviderKeys = {
   all: ['git-providers'] as const,
 }
 
-export async function fetchGitProviders(): Promise<GitProviderStatus[]> {
-  const res = await fetch('/api/v1/git-providers')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch git providers failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as GitProviderStatus[] | null) ?? []
+export async function fetchGitProviders(
+  signal?: AbortSignal,
+): Promise<GitProviderStatus[]> {
+  return (
+    (await apiRequest<GitProviderStatus[] | null>('/api/v1/git-providers', {
+      fallbackMessage: 'fetch git providers failed',
+      signal,
+    })) ?? []
+  )
 }
 
 /** connectionCount is how many provider connections exist, so a caller can tell when one was added. */
@@ -41,7 +41,7 @@ export function connectionCount(
 export function gitProvidersQueryOptions() {
   return queryOptions({
     queryKey: gitProviderKeys.all,
-    queryFn: fetchGitProviders,
+    queryFn: ({ signal }) => fetchGitProviders(signal),
   })
 }
 

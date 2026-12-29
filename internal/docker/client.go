@@ -1534,16 +1534,19 @@ func (c *Client) streamExecOutput(ctx context.Context, containerID, execID strin
 		return
 	}
 
-	inspect, err := c.cli.ExecInspect(ctx, execID, dockerclient.ExecInspectOptions{})
+	exitCode, err := waitExecExit(ctx, execExitPoll, func(ctx context.Context) (bool, int, error) {
+		inspect, err := c.cli.ExecInspect(ctx, execID, dockerclient.ExecInspectOptions{})
+		return inspect.Running, inspect.ExitCode, err
+	})
 	if err != nil {
 		_ = pw.CloseWithError(fmt.Errorf("docker: exec %v in %s: inspect after completion: %w", cmd, containerID, err))
 		return
 	}
-	if inspect.ExitCode != 0 {
+	if exitCode != 0 {
 		_ = pw.CloseWithError(&ExecExitError{
 			Cmd:       cmd,
 			Container: containerID,
-			ExitCode:  inspect.ExitCode,
+			ExitCode:  exitCode,
 			Stderr:    strings.TrimSpace(stderr.buf.String()),
 		})
 		return

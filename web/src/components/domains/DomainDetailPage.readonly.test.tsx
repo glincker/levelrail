@@ -64,6 +64,9 @@ vi.mock('../DomainSearchVisibilityControl', () => ({
   DomainSearchVisibilityControl: () => null,
 }))
 vi.mock('../DomainTLSCertControl', () => ({ DomainTLSCertControl: () => null }))
+vi.mock('../DomainWellKnownControl', () => ({
+  DomainWellKnownControl: () => null,
+}))
 vi.mock('../DomainWafControl', () => ({ DomainWafControl: () => null }))
 vi.mock('../ProxyDomainStatus', () => ({ ProxyDomainStatus: () => null }))
 vi.mock('./DomainRollbackStrip', () => ({ DomainRollbackStrip: () => null }))

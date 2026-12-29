@@ -19,18 +19,11 @@ import type {
   ContainerChangesReport,
   ContainerChangesStatus,
 } from '../../types/containerChanges'
+import { LockdownSection } from './LockdownSection'
 import { useAppPower } from './useAppPower'
+import { visiblePath } from './visiblePath'
 import { useAbilities } from '@/hooks/useAbilities'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
-
-// File names come from inside the container: show control and bidi characters
-// as escapes so a crafted name cannot disguise itself.
-function visiblePath(path: string): string {
-  return path.replace(
-    /[\p{Cc}\p{Cf}]/gu,
-    (ch) => `\\u{${(ch.codePointAt(0) ?? 0).toString(16)}}`,
-  )
-}
 
 function effectiveStatus(data: AppContainerChanges): ContainerChangesStatus {
   if (data.status === 'suspicious') return 'suspicious'
@@ -217,6 +210,9 @@ export function ContainerChangesCard({
         {data.containers.map((c) => (
           <ContainerResult key={c.id} report={c} />
         ))}
+        {data.lockdown ? (
+          <LockdownSection name={name} data={data.lockdown} />
+        ) : null}
         <p className="text-xs text-muted-foreground">
           {t('changes.checkedAt', {
             time: formatTime(dataUpdatedAt),

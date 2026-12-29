@@ -1,10 +1,10 @@
 id: casdoor
 name: Casdoor
-slogan: An identity and SSO platform with OAuth 2, OIDC, SAML and LDAP support.
-description: Apache 2.0 licensed. Uses a bundled PostgreSQL database. Default admin login is built-in/admin with password 123, change it on first sign-in.
+slogan: A single sign-on and identity server with OAuth 2.0, OIDC and SAML, user management and a web console, backed by Postgres.
+description: A single sign-on and identity server with OAuth 2.0, OIDC and SAML, user management and a web console, backed by Postgres.
 category: Security
 documentation_url: https://casdoor.org/docs/overview
-recommended_memory_bytes: 268435456
+recommended_memory_bytes: 536870912
 requires_gpu: false
 platforms:
     - linux/amd64
@@ -13,3 +13,77 @@ source_repo: https://github.com/casdoor/casdoor
 license: Apache-2.0
 license_class: permissive
 license_url: https://github.com/casdoor/casdoor/blob/master/LICENSE
+manifest:
+    id: casdoor
+    name: Casdoor
+    description: A single sign-on and identity server with OAuth 2.0, OIDC and SAML, user management and a web console, backed by Postgres.
+    icon: shield-check
+    category: Security
+    documentation_url: https://casdoor.org/docs/overview
+    source_repo: https://github.com/casdoor/casdoor
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/casdoor/casdoor/blob/master/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - sso
+        - identity
+        - oauth
+    first_run:
+        - Sign in as admin with the generated password, then add your own organization and application.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env:
+        - key: ADMIN_PASSWORD
+          label: Admin password
+          description: Password of the built-in admin account. It only applies on the first start.
+          default: ""
+          generate: password
+          length: 24
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: DB_PASSWORD
+          label: Database password
+          description: Password for the bundled Postgres database.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: casdoor
+          port: 8000
+          description: Public address of Casdoor.
+    healthcheck:
+        service: casdoor
+        port: 8000
+        path: /api/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: casdoor
+        username: admin
+        password_env: initAdminPassword
+        source: https://casdoor.ai/docs/basic/server-installation/

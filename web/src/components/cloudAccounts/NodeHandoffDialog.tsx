@@ -92,6 +92,7 @@ export function NodeHandoffDialog({
             <p className="text-sm">{t('handoff.released')}</p>
             <textarea
               readOnly
+              aria-label={t('handoff.released')}
               className="h-32 w-full rounded-md border bg-muted p-2 font-mono text-xs"
               value={JSON.stringify(released.record, null, 2)}
             />
@@ -101,6 +102,7 @@ export function NodeHandoffDialog({
             {isRelease ? (
               <Input
                 placeholder={t('handoff.toKey')}
+                aria-label={t('handoff.toKey')}
                 value={toKey}
                 onChange={(e) => {
                   setToKey(e.target.value)
@@ -141,6 +143,7 @@ export function NodeHandoffDialog({
                   <textarea
                     className="h-28 w-full rounded-md border p-2 font-mono text-xs"
                     placeholder={t('handoff.recordPlaceholder')}
+                    aria-label={t('handoff.recordPlaceholder')}
                     value={recordText}
                     onChange={(e) => {
                       setRecordText(e.target.value)
@@ -152,6 +155,9 @@ export function NodeHandoffDialog({
             {isRelease || force ? (
               <Input
                 placeholder={t('handoff.typeName', {
+                  name: isRelease ? target.nodeName : '',
+                })}
+                aria-label={t('handoff.typeName', {
                   name: isRelease ? target.nodeName : '',
                 })}
                 value={confirm}

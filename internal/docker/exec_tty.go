@@ -158,12 +158,16 @@ func (s *ttySession) resolve(err error) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), execInspectTimeout)
 	defer cancel()
-	inspect, inspectErr := s.cli.ExecInspect(ctx, s.execID, dockerclient.ExecInspectOptions{})
+	// The stream can end before the daemon records the exit, so one inspect would read a false 0.
+	exitCode, inspectErr := waitExecExit(ctx, execExitPoll, func(ctx context.Context) (bool, int, error) {
+		inspect, err := s.cli.ExecInspect(ctx, s.execID, dockerclient.ExecInspectOptions{})
+		return inspect.Running, inspect.ExitCode, err
+	})
 	if inspectErr != nil {
 		return fmt.Errorf("docker: exec tty %v in %s: inspect after completion: %w", s.cmd, s.container, inspectErr)
 	}
-	if inspect.ExitCode != 0 {
-		return &ExecExitError{Cmd: s.cmd, Container: s.container, ExitCode: inspect.ExitCode}
+	if exitCode != 0 {
+		return &ExecExitError{Cmd: s.cmd, Container: s.container, ExitCode: exitCode}
 	}
 	return io.EOF
 }

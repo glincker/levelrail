@@ -114,6 +114,10 @@ type hookDeferrer interface {
 	OweHook()
 }
 
+// preDeployHolder reports a primary whose pre-deploy command has not finished, so no other node may
+// start the release yet. Once it finished, an unready primary no longer stops the others from healing.
+type preDeployHolder interface{ PreDeployPending() bool }
+
 // replicaKeeper lets a sub spare replicas that the committed placement still puts on its node.
 type replicaKeeper interface{ KeepReplicas(indexes []int) }
 
@@ -432,6 +436,9 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 			stuck = append(stuck, g.node)
 			hold = hold || blocks
 			continue
+		}
+		if p, ok := sub.(preDeployHolder); ok && p.PreDeployPending() {
+			hold = true
 		}
 		capture.merge(own)
 		subs = append(subs, sub)

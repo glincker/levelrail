@@ -66,6 +66,12 @@ func (rt *Router) NoteStoreChange(k store.ChangeKind) {
 		rt.settledPublish(changeBackups)
 	case store.ChangeCertificates:
 		rt.settledPublish(changeCertificates)
+	case store.ChangeIncidents:
+		rt.settledPublish(changeIncidents)
+	case store.ChangeScheduledTasks:
+		rt.settledPublish(changeScheduledTasks)
+	case store.ChangeDomains:
+		rt.settledPublish(changeDomains)
 	}
 }
 

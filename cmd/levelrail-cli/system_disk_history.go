@@ -20,10 +20,7 @@ func runSystemDiskHistory(prog string, args []string, stdout, stderr io.Writer, 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "system disk history", "print the history as JSON to stdout and nothing else", stderr)
 	days := fs.Int("days", 0, "days of history to show (default and maximum: the retention setting)")
 	rows := fs.Int("rows", 24, "most table rows to print, evenly spread over the window (JSON always has every sample)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system disk history [--days N] [--rows N]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system disk history [--days N] [--rows N]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -54,6 +51,23 @@ func thinSamples[T any](in []T, limit int) []T {
 	return out
 }
 
+// diskForecastRange words the estimate as a range; it needs DaysUntilFull set.
+func diskForecastRange(f apiclient.DiskForecast) string {
+	about := fmt.Sprintf("about %.0f days", *f.DaysUntilFull)
+	if f.DaysUntilFullMin == nil {
+		return about
+	}
+	soonest := fmt.Sprintf("%.0f", *f.DaysUntilFullMin)
+	if f.DaysUntilFullMax == nil {
+		return soonest + " days or later"
+	}
+	latest := fmt.Sprintf("%.0f", *f.DaysUntilFullMax)
+	if soonest == latest {
+		return about
+	}
+	return soonest + " to " + latest + " days"
+}
+
 func printDiskHistory(out io.Writer, r apiclient.DiskHistory, rows int) {
 	if len(r.Samples) == 0 {
 		_, _ = fmt.Fprintf(out, "no disk samples yet (retention %d days)\n", r.RetentionDays)
@@ -61,9 +75,12 @@ func printDiskHistory(out io.Writer, r apiclient.DiskHistory, rows int) {
 	}
 	switch {
 	case r.Forecast.DaysUntilFull != nil:
-		_, _ = fmt.Fprintf(out, "forecast: full in about %.0f days (from %d days of samples)\n\n", *r.Forecast.DaysUntilFull, r.Forecast.BasisDays)
+		_, _ = fmt.Fprintf(out, "forecast: full in %s (from %d days of samples)\n\n", diskForecastRange(r.Forecast), r.Forecast.BasisDays)
 	default:
 		_, _ = fmt.Fprintf(out, "forecast: none (%d days of samples, not growing or too little data)\n\n", r.Forecast.BasisDays)
+	}
+	if t := r.TrackRecord; t != nil {
+		_, _ = fmt.Fprintf(out, "track record: %d of %d past %d-day forecasts held, off by %s on average\n\n", t.WithinRange, t.Checks, t.HorizonDays, humanBytes(t.MeanAbsErrorBytes))
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIME\tFREE\tTOTAL\tIMAGES\tCONTAINERS\tVOLUMES\tBUILD CACHE")

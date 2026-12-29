@@ -39,7 +39,7 @@ func (db *DB) GetRoute53DNSSettings(ctx context.Context) (Route53DNSSettings, er
 		enabled            int
 		region, hostedZone string
 	)
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT enabled, region, hosted_zone_id FROM route53_dns_settings WHERE id = 1
 	`).Scan(&enabled, &region, &hostedZone)
 	if err != nil {

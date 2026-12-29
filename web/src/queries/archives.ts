@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 // Matches internal/archive.Bundle.
 export interface ArchiveBundle {
@@ -92,7 +93,12 @@ async function request<T>(
 export function useArchives() {
   return useQuery({
     queryKey: archiveKeys.list(),
-    queryFn: () => request<ArchiveList>(BASE, undefined, 'list archives'),
+    queryFn: ({ signal }) =>
+      request<ArchiveList>(
+        BASE,
+        { signal: readSignal(signal) },
+        'list archives',
+      ),
     retry: false,
   })
 }
@@ -100,10 +106,10 @@ export function useArchives() {
 export function useArchiveRows(id: string, table: string, offset: number) {
   return useQuery({
     queryKey: archiveKeys.rows(id, table, offset),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ArchiveRows>(
         `${BASE}/${encodeURIComponent(id)}/rows?table=${encodeURIComponent(table)}&offset=${offset}&limit=25`,
-        undefined,
+        { signal: readSignal(signal) },
         'browse archive',
       ),
     enabled: table !== '',

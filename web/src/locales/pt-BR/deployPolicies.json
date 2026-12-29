@@ -87,6 +87,16 @@
       "title": "Exigir uma restauração comprovada",
       "hint": "Apps com volume ou banco de dados anexado precisam de uma simulação de restauração aprovada dentro da janela. Deixe as horas vazias para usar o padrão do servidor.",
       "placeholder": "168"
+    },
+    "require_rehearsal": {
+      "title": "Exigir uma restauração ensaiada",
+      "hint": "Apps vinculados a um banco de dados gerenciado precisam que a simulação de restauração mais recente tenha passado dentro da janela. Para ensaiar agora, execute levelrail-cli apps rehearse <app> --from-backup. Deixe as horas vazias para usar o padrão do servidor.",
+      "placeholder": "168"
+    },
+    "require_error_budget": {
+      "title": "Exigir orçamento de erros",
+      "hint": "Segura os lançamentos enquanto uma regra de alerta SLO do app tiver esgotado o orçamento de erros. Informe o percentual mínimo que deve restar ou deixe vazio para usar o padrão do servidor. Apps sem SLO não são afetados.",
+      "placeholder": "0"
     }
   },
   "save": "Salvar política",
@@ -142,5 +152,9 @@
     "confirmBody": "{{signer}}: imagens assinadas apenas por este assinante deixarão de passar na verificação.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
+  },
+  "history": {
+    "summary": "Últimos {{days}} dias: {{flagged}} de {{deploys}} deploys teriam sido sinalizados.",
+    "scope": "Deploys anteriores são avaliados apenas pelas regras de imagem: registro, tag latest e digest."
   }
 }

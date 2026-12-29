@@ -52,6 +52,10 @@ Limits are runtime settings (Settings, `levelrail-cli settings` or the API), see
 { "app": "web", "command": ["node", "scripts/backfill.js"], "completions": 10, "parallelism": 3, "backoff_limit": 4, "timeout_seconds": 900 }
 ```
 
+### Override a variable for one job
+
+`--env K=V` (repeatable) on `jobs run <app>` or `apps run`, or `env` in the body of `POST /api/v1/jobs/runs`, sets a variable for that job only. It wins over the app's own value and is not saved. Values of 8 characters or more (4 when the name looks secret) are hidden in the output; `APP_JOBS_ENV_MASK_MIN_LENGTH` changes that. Keep real secrets as app secrets, which are hidden at any length.
+
 ### Settings
 
 | Variable | Default | Meaning |
@@ -121,6 +125,17 @@ The limits are live settings under `image_jobs` in [Deploys runtime settings](/r
 
 A one-off run keeps its history under its job ID: `jobs history <app> <job-id>` and `jobs logs <app> <job-id>` work with the same access as scheduled job history. Starting a one-off job while others of the same app are running lists them (`other_running` in the API answer). A one-off Spark job that sets no `--backoff-limit` uses the `jobs.spark_backoff_limit` setting, 0 by default, so a failed submit is not repeated.
 
+### Run a scheduled run again
+
+`jobs rerun` starts a past run of a scheduled job as a new one-off job. It needs the same access as running the job: the root ability on the app, with exec enabled for it.
+
+```bash
+levelrail-cli jobs rerun web <job-id> <run-id>
+levelrail-cli jobs rerun web <job-id> <run-id> --env DRY_RUN=1 -- ./report --month 11
+```
+
+`--env KEY=VALUE` (repeatable) sets a variable for this run only and the job is not changed. The audit log records the variable names, not their values. Arguments after `--` (or `--command`) replace the command. Do not pass secrets this way.
+
 ## Run a Spark job on one small server
 
 Install the `spark-local` template, then give a job a `spark` block instead of a command. Levelrail builds the `spark-submit` line, runs it in a fresh container of the app, and caps its memory. The job runs in local mode, with no Docker socket and no privileged flags.
@@ -130,7 +145,7 @@ levelrail-cli jobs create spark-local wordcount --schedule "0 3 * * *" \
   --spark /opt/spark/work-dir/jobs/wordcount.py
 ```
 
-For a one-shot run use `levelrail-cli jobs run spark-local --spark /opt/spark/work-dir/jobs/wordcount.py --wait`. Repeat `--spark-arg` for job arguments, and set `--spark-master` or `--spark-log-dir` to change the defaults. The same preset is the `spark` block on `POST /api/v1/apps/<app>/jobs` and `POST /api/v1/jobs`.
+For a one-shot run use `levelrail-cli jobs run spark-local --spark /opt/spark/work-dir/jobs/wordcount.py --wait`. Repeat `--spark-arg` for job arguments, and set `--spark-master` or `--spark-log-dir` to change the defaults. The same preset is the `spark` block on `POST /api/v1/apps/<app>/jobs` and `POST /api/v1/jobs/runs`.
 
 - `spark.application` is the job file, `spark.args` its arguments, `spark.master` is `local`, `local[N]` or `local[*]` (default `local[2]`).
 - The full driver log is written to a file under `spark.log_dir` (default `/opt/spark/work-dir/logs`, a folder of the template volume), one file per run. The same text is shown in the run output, which is cut to the usual output limit.

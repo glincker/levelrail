@@ -2,8 +2,9 @@ package api
 
 import (
 	"net/http"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Fixed per page read lists, spelled exactly as the dashboard requests them
@@ -45,7 +46,7 @@ var appBundleTemplates = []string{
 	"/api/v1/apps/{name}/urls",
 	"/api/v1/apps/{name}/visitors?window=24h",
 	"/api/v1/apps/{name}/vitals",
-	"/api/v1/audit-log?limit=50&q=%2Fapi%2Fv1%2Fapps%2F{name}",
+	"/api/v1/audit-log?limit=50&path_under=%2Fapi%2Fv1%2Fapps%2F{name}",
 	"/api/v1/backups/coverage",
 	"/api/v1/builds/queue",
 	"/api/v1/deploy-approvals?status=pending&service={name}",
@@ -113,7 +114,7 @@ var homeBundlePaths = []string{
 }
 
 // An app name that does not fit this is never spliced into a path.
-var pageBundleAppName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+var pageBundleAppName = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 
 func appBundlePaths(r *http.Request) []string {
 	// ref: 389cfde5fb42

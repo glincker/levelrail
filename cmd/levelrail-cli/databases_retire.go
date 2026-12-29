@@ -57,7 +57,7 @@ func runDatabasesRetire(prog string, args []string, stdout, stderr io.Writer, lo
 		return fail(err)
 	}
 	if dryRun {
-		return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+		return writeResult(stdout, stderr, of, plan, func() {
 			printDatabaseRetirePlan(stdout, plan)
 			_, _ = fmt.Fprintf(stdout, "plan id: %s\nnothing was changed\n", plan.PlanID)
 		})
@@ -94,7 +94,7 @@ func runDatabasesRetire(prog string, args []string, stdout, stderr io.Writer, lo
 	flags := goBackFlags(apiURLFlag, profileFlag)
 	plan.Start = quoteArgv(append([]string{prog, "databases", "start", name}, flags...))
 	plan.Delete = quoteArgv(append([]string{prog, "databases", "delete", name}, flags...))
-	return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+	return writeResult(stdout, stderr, of, plan, func() {
 		_, _ = fmt.Fprintf(stdout, `%s is stopped. Its data and backup %s are kept, and the backup is pinned.
 start it again:
   %s

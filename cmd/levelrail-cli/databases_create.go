@@ -120,6 +120,9 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.SetOutput(stderr)
 	var tokenFlag, apiURLFlag, profileFlag, name, engine, version, nodeID, existingVolume, tlsMode, authMode string
 	var jsonOut, interactive, wait, noWait bool
+	var backup createBackupFlags
+	fs.StringVar(&backup.schedule, "backup-schedule", "", "cron schedule for automatic backups, e.g. \"0 3 * * *\"")
+	fs.StringVar(&backup.target, "backup-target", "", "backup target id for --backup-schedule (default: the only target)")
 	fs.StringVar(&name, "name", "", "database name (required)")
 	fs.StringVar(&engine, "engine", "", "database engine: "+strings.Join(supportedEngineParams, ", ")+" (required)")
 	fs.StringVar(&version, "version", "", "engine version, e.g. \"16\"; postgres also takes \"<major>-pgvector\", \"<major>-timescaledb\" or \"<major>-postgis\", e.g. \"17-timescaledb\" (optional: omit or \"latest\" to let the control plane pick the newest stable supported version)")
@@ -152,8 +155,8 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	of := outputFlags{format, *queryFlagP}
 
 	if interactive {
-		if name != "" || engine != "" || version != "" {
-			return reportError(stdout, stderr, jsonOut, newValidationError("--interactive runs its own step-by-step prompts and cannot be combined with --name, --engine, or --version"))
+		if name != "" || engine != "" || version != "" || backup != (createBackupFlags{}) {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--interactive runs its own step-by-step prompts and cannot be combined with --name, --engine, --version or the backup flags"))
 		}
 		return runDatabasesCreateWizard(stdin, stdout, stderr, credentialFlags{Token: tokenFlag, APIURL: apiURLFlag, Profile: profileFlag}, of, lookupEnv, prog)
 	}
@@ -173,9 +176,15 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
+	if err := backup.check(); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 
 	profile := resolveProfile(profileFlag, lookupEnv)
 	client := NewClient(resolveAPIURL(apiURLFlag, lookupEnv, prog, profile), resolveToken(tokenFlag, lookupEnv, prog, profile))
+	if err := backup.apply(context.Background(), client, prog, &plan); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 
 	created, err := client.CreateDatabase(context.Background(), plan)
 	if err != nil {
@@ -189,9 +198,14 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 		_, _ = fmt.Fprintf(stderr, "database %q auto-placed on node %q (simple spread scheduling)\n", created.Name, created.NodeID)
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	next := nextCommand(prog, "databases", "status", created.Name)
+	if err := renderResult(stdout, of.Format, of.Query, withNext{created, next}, func() {
 		_, _ = fmt.Fprintf(stderr, "database %q created\n", created.Name)
 		printDatabaseHuman(stdout, created)
+		// Waiting answers what "databases status" would, so only --no-wait suggests it.
+		if noWait && !wait {
+			printNext(stderr, next)
+		}
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
@@ -203,7 +217,20 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	if jsonOut {
 		progress = io.Discard
 	}
-	return waitProvision(context.Background(), client, created.Name, progress, lookupEnv)
+	code := waitProvision(context.Background(), client, created.Name, progress, lookupEnv)
+	if code == exitOK && !jsonOut {
+		printLinkNext(context.Background(), client, prog, created.Name, stderr)
+	}
+	return code
+}
+
+// printLinkNext names the command that connects a ready database, filling in the app when there is only one.
+func printLinkNext(ctx context.Context, client *Client, prog, database string, w io.Writer) {
+	app := "APP"
+	if apps, err := client.ListApps(ctx); err == nil && len(apps) == 1 {
+		app = apps[0].Name
+	}
+	printNext(w, nextCommand(prog, "databases", "link", database, app, "--apply"))
 }
 
 func databasesCreateUsage(prog string) string {
@@ -230,6 +257,8 @@ Flags:
                                     left behind (create is refused until you choose, when one exists)
   --tls string            redis, valkey, keydb: required (TLS port only), optional (TLS plus a plain private port) or off
   --password string       redis, valkey, keydb: auto (generate and seal a password) or none (default)
+  --backup-schedule CRON  back the database up on this schedule, e.g. "0 3 * * *"
+  --backup-target ID      where those backups go (default: the only backup target)
   --wait                   wait until the database is ready or fails (the default), printing each step
   --no-wait                return as soon as the database is recorded
   --token string           API token (default: %[2]s env var, then the credentials file)

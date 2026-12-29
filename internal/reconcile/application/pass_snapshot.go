@@ -330,11 +330,17 @@ func (c *Controller) stopContainer(ctx context.Context, id string) error {
 
 func (c *Controller) removeContainer(ctx context.Context, id string) error {
 	defer c.invalidateSnapshot()
+	remove := c.runtime.Remove
 	// Anonymous volumes of a removed container are unreachable by its replacement, so they only leak disk.
 	if vr, ok := c.runtime.(docker.AnonVolumeRemover); ok && c.removeAnonVolumes != nil && c.removeAnonVolumes(ctx) {
-		return vr.RemoveWithVolumes(ctx, id, true)
+		remove = vr.RemoveWithVolumes
 	}
-	return c.runtime.Remove(ctx, id, true)
+	if err := remove(ctx, id, true); err != nil {
+		return err
+	}
+	c.forgetPreDeployRun(ctx, id)
+	c.forgetReleased(ctx, id)
+	return nil
 }
 
 // WithRemoveAnonymousVolumes wires deploy.remove_anonymous_volumes; unset keeps them.

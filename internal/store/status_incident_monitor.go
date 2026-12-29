@@ -72,6 +72,7 @@ func (db *DB) ListStatusIncidentLinks(ctx context.Context, incidentID string) ([
 // AddStatusIncidentComponents merges component ids into an incident so a monitor folded into it
 // shows the components it affects. Existing ids keep their order and nothing is duplicated.
 func (db *DB) AddStatusIncidentComponents(ctx context.Context, incidentID string, ids []string) error {
+	defer db.noteChange(ChangeIncidents)
 	if len(ids) == 0 {
 		return nil
 	}

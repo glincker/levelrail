@@ -42,12 +42,25 @@ type PolicyCheckApp struct {
 	WouldFail   bool              `json:"would_fail"`
 }
 
+// PolicyHistory says which past deploys the image rules would have flagged.
+type PolicyHistory struct {
+	Days    int `json:"days"`
+	Deploys int `json:"deploys"`
+	Flagged int `json:"flagged"`
+	Apps    []struct {
+		App     string   `json:"app"`
+		Flagged int      `json:"flagged"`
+		Codes   []string `json:"codes"`
+	} `json:"apps"`
+}
+
 // PolicyCheckResult is the body of POST /api/v1/deploy-policies/check.
 type PolicyCheckResult struct {
 	Checked int              `json:"checked"`
 	Failing int              `json:"failing"`
 	Warning int              `json:"warning"`
 	Apps    []PolicyCheckApp `json:"apps"`
+	History *PolicyHistory   `json:"history,omitempty"`
 }
 
 // PolicyCheckRequest narrows a dry run to one app and previews unsaved rules.
@@ -56,6 +69,8 @@ type PolicyCheckRequest struct {
 	Scope   string                      `json:"scope,omitempty"`
 	ScopeID string                      `json:"scope_id,omitempty"`
 	Rules   map[string]DeployPolicyRule `json:"rules,omitempty"`
+	// HistoryDays also judges that many days of past deploys.
+	HistoryDays int `json:"history_days,omitempty"`
 }
 
 // ListDeployPolicies calls GET /api/v1/deploy-policies.

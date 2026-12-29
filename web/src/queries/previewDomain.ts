@@ -3,6 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type PreviewCertState = 'ok' | 'failing' | 'unknown' | 'not_applicable'
 export type PreviewCheckStatus = 'ok' | 'failed' | 'skipped'
@@ -113,9 +114,9 @@ function post(body: unknown): RequestInit {
 export function previewDomainStatusQueryOptions() {
   return queryOptions({
     queryKey: previewDomainKeys.status(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<PreviewDomainStatus>(
-        await fetch(`${BASE}/status`),
+        await fetch(`${BASE}/status`, { signal: readSignal(signal) }),
         'fetch preview domain status',
       ),
     staleTime: 10_000,

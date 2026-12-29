@@ -352,6 +352,9 @@ func (rt *Router) handleGitSourceDeploy(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	branch := strings.TrimSpace(req.Branch)
+	if branch != "" && rt.refuseBindMountRef(w, r, name, branch) {
+		return
+	}
 	if branch == "" {
 		branch = gs.Branch
 	}

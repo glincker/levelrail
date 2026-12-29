@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SystemNetwork {
   name: string
@@ -49,7 +50,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export function useSystemNetworks() {
   return useQuery({
     queryKey: systemNetworksKeys.all,
-    queryFn: () => request<SystemNetworks>('/api/v1/system/networks'),
+    queryFn: ({ signal }) =>
+      request<SystemNetworks>('/api/v1/system/networks', {
+        signal: readSignal(signal),
+      }),
     retry: false,
   })
 }

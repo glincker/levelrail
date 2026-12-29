@@ -93,11 +93,11 @@ describe('UserTable role assignment', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('hides Change role from a non-root user', async () => {
+  it('gives a non-root user no row actions', () => {
     state.root = false
-    await openRowActions()
+    renderTable()
     expect(
-      screen.queryByRole('menuitem', { name: 'Change role' }),
+      screen.queryByRole('button', { name: 'Actions for g@example.com' }),
     ).not.toBeInTheDocument()
   })
 })
@@ -145,14 +145,6 @@ describe('UserTable enable account', () => {
 
   it('does not offer it for an active account', async () => {
     await openRowActions()
-    expect(
-      screen.queryByRole('menuitem', { name: 'Enable account' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('hides it from a non-root user', async () => {
-    state.root = false
-    await openRowActions(disabled)
     expect(
       screen.queryByRole('menuitem', { name: 'Enable account' }),
     ).not.toBeInTheDocument()

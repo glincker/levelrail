@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface KVKey {
   key: string
@@ -60,9 +61,10 @@ async function failure(res: Response, what: string): Promise<ApiError> {
 export function useFunctionKV(name: string, prefix: string) {
   return useQuery({
     queryKey: kvKeys.list(name, prefix),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `${base(name)}?prefix=${encodeURIComponent(prefix)}`,
+        { signal: readSignal(signal) },
       )
       if (!res.ok) throw await failure(res, 'list keys')
       return (await res.json()) as KVList
@@ -128,8 +130,10 @@ export function useRotateKVToken(name: string) {
 export function useFunctionStarters() {
   return useQuery({
     queryKey: kvKeys.starters,
-    queryFn: async () => {
-      const res = await fetch('/api/v1/functions/starters')
+    queryFn: async ({ signal }) => {
+      const res = await fetch('/api/v1/functions/starters', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) throw await failure(res, 'fetch starters')
       const body = (await res.json()) as { starters?: FunctionStarter[] }
       return body.starters ?? []

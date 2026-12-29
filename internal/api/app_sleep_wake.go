@@ -8,13 +8,13 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -30,7 +30,7 @@ const (
 	wakingTitle            = "Waking up"
 )
 
-var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{3,8}$`)
+var hexColor = lazyre.New(`^#[0-9a-fA-F]{3,8}$`)
 
 type wakeTimingStore interface {
 	GetWakeTiming(ctx context.Context, name string) (store.WakeTiming, error)

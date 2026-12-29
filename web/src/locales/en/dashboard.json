@@ -187,8 +187,10 @@
       "queued": "Queued",
       "canceled": "Canceled",
       "pending": "Queued until node returns",
-      "refused": "Refused"
+      "refused": "Refused",
+      "rolled_back": "Rolled back"
     },
+    "new": "New",
     "connectRepo": "Connect a repository"
   },
   "strip": {

@@ -14,7 +14,7 @@ import (
 // ConditionalStore is the store surface the condition watcher needs.
 type ConditionalStore interface {
 	ListPendingConditionalPromotions(ctx context.Context) ([]store.ConditionalPromotion, error)
-	ClaimScheduledDeploy(ctx context.Context, id string, at time.Time) error
+	ClaimScheduledDeploy(ctx context.Context, id string, seen, at time.Time) error
 	FinishScheduledDeploy(ctx context.Context, id, status, reason, approvalID string, at time.Time) error
 }
 
@@ -56,7 +56,7 @@ func (w *ConditionalWatcher) Tick(ctx context.Context) error {
 		}
 		at := now()
 		// Claiming first keeps the one-shot runner from firing it while it is being ended.
-		if err := w.Store.ClaimScheduledDeploy(ctx, c.Deploy.ID, at); err != nil {
+		if err := w.Store.ClaimScheduledDeploy(ctx, c.Deploy.ID, c.Deploy.UpdatedAt, at); err != nil {
 			if !errors.Is(err, store.ErrScheduledDeployNotPending) {
 				errs = append(errs, err)
 			}

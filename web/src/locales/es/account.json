@@ -76,6 +76,7 @@
     "from": "desde {{address}}",
     "listLabel": "Tu actividad reciente de la cuenta",
     "request": "{{method}} {{path}}",
+    "ssoCallback": "Respuesta del proveedor de inicio de sesión único",
     "events": {
       "account_sign_in": "Inicio de sesión",
       "account_password_changed": "Contraseña cambiada",
@@ -150,6 +151,8 @@
     "pending": "Desvinculando",
     "done": "{{provider}} se desvinculó.",
     "failed": "No se pudo desvincular {{provider}}.",
+    "ssoTitle": "Aquí se requiere inicio de sesión único",
+    "ssoDescription": "Aquí no puedes usar tu contraseña ni tus passkeys. Vincula primero otro proveedor y después desvincula {{provider}}.",
     "lastMethodTitle": "Es tu única forma de iniciar sesión",
     "lastMethodDescription": "Define primero una contraseña o añade una passkey, y luego desvincula {{provider}}.",
     "setPassword": "Definir una contraseña",
@@ -182,5 +185,30 @@
     "mismatch": "Esa no es tu dirección de correo.",
     "deleteFailed": "No se pudo eliminar tu cuenta.",
     "deleted": "Tu cuenta se eliminó."
+  },
+  "linked": {
+    "title": "Cuentas vinculadas",
+    "description": "Inicia sesión con un proveedor de identidad vinculado a esta cuenta.",
+    "link": "Vincular",
+    "linkLabel": "Vincular {{provider}}",
+    "since": "Vinculado el {{date}}",
+    "turnedOff": "Desactivado por un administrador",
+    "success": "{{provider}} ya está vinculado.",
+    "empty": "Pide a un administrador que active un proveedor de inicio de sesión.",
+    "emptyAdmin": "Todavía no hay ningún proveedor de inicio de sesión activado.",
+    "setUpProviders": "Configurar proveedores",
+    "stepUpLink": "Confirma tu identidad antes de vincular {{provider}}. Al iniciar sesión con un proveedor vinculado no se pide el código de autenticación de este servidor.",
+    "stepUpUnlink": "Confirma tu identidad antes de desvincular {{provider}}.",
+    "errors": {
+      "alreadyLinked": "Esa cuenta ya está vinculada, aquí o a otro usuario.",
+      "providerDenied": "El proveedor no aprobó la vinculación.",
+      "domainNotAllowed": "Esa cuenta está fuera de los dominios o del directorio que permite este servidor.",
+      "invalidState": "La solicitud de vinculación caducó o no coincide con esta sesión. Inténtalo de nuevo.",
+      "recentSignIn": "Cierra sesión, vuelve a iniciarla y reinténtalo.",
+      "accountBlocked": "Esta cuenta no puede vincular un proveedor ahora mismo.",
+      "providerDisabled": "Ese proveedor está desactivado.",
+      "samlInvalid": "No se pudo verificar la respuesta del proveedor de identidad. Inténtalo de nuevo.",
+      "generic": "No ha funcionado. Inténtalo de nuevo."
+    }
   }
 }

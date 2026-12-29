@@ -133,6 +133,37 @@ describe('HealthCheckEditor', () => {
     })
   })
 
+  it('refuses a credential header, then saves a plain one', async () => {
+    const fetchMock = renderEditor(
+      fakeApp({ health: { readiness: { path: '/up' } } }),
+    )
+    const user = userEvent.setup()
+
+    await user.click(
+      screen.getAllByRole('button', { name: /^Advanced/ })[0] as HTMLElement,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add header' }))
+    const name = screen.getByRole('textbox', { name: 'Header name' })
+    await user.type(name, 'Authorization')
+    await user.type(
+      screen.getByRole('textbox', { name: 'Header value' }),
+      'https',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save health checks' }))
+    expect(
+      await screen.findByText(/This header is not allowed/),
+    ).toBeInTheDocument()
+
+    await user.clear(name)
+    await user.type(name, 'X-Forwarded-Proto')
+    await user.click(screen.getByRole('button', { name: 'Save health checks' }))
+    await waitFor(() => {
+      expect(sentBody(fetchMock).health?.readiness?.headers).toEqual({
+        'X-Forwarded-Proto': 'https',
+      })
+    })
+  })
+
   it('says a saved health check needs no restart', async () => {
     const add = vi.spyOn(toast, 'add')
     renderEditor(fakeApp())

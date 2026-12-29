@@ -5,7 +5,7 @@ func storageTemplates() []Template {
 		{
 			ID:                     "minio",
 			Name:                   "MinIO",
-			Slogan:                 "S3-compatible object storage you run yourself, with a built-in web console.",
+			Slogan:                 "S3-compatible object storage with a web console. Needs a MinIO licence key.",
 			Category:               "Storage",
 			DocumentationURL:       "https://min.io/docs/minio/linux/index.html",
 			RecommendedMemoryBytes: 536870912, // 512Mi
@@ -14,6 +14,8 @@ func storageTemplates() []Template {
 			// quay.io/minio/minio and Docker Hub's minio/minio both retired
 			// free anonymous pulls in Sept 2026; aistor/minio is MinIO's
 			// replacement public path, verified pullable 2026-10-03.
+			// It is proprietary and needs a licence key to serve S3 requests,
+			// stated in template_meta.json.
 			Compose: `services:
   minio:
     image: quay.io/minio/aistor/minio:RELEASE.2026-09-19T17-05-25Z.hotfix.4ef74f03d6f2

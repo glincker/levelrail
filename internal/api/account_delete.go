@@ -142,15 +142,32 @@ func (rt *Router) refuseRemovingLastRoot(w http.ResponseWriter, r *http.Request,
 	return true
 }
 
+// closeIssuedInvites runs before an account is deleted, which drops the link from an invite to its sender.
+func (rt *Router) closeIssuedInvites(ctx context.Context, userID string) error {
+	if _, err := rt.offboardingDB(); err != nil {
+		return nil //nolint:nilerr // a store without offboarding has no invites to close
+	}
+	if _, err := rt.offboardCloseInvites(ctx, userID); err != nil {
+		return fmt.Errorf("close pending invites: %w", err)
+	}
+	return nil
+}
+
 // deleteUserAndTrust deletes the account, then the grants, sessions and remembered devices kept outside its row.
 func (rt *Router) deleteUserAndTrust(r *http.Request, userID string) error {
 	ctx := r.Context()
+	if err := rt.closeIssuedInvites(ctx, userID); err != nil {
+		return err
+	}
 	if err := rt.auth.DeleteUser(ctx, userID); err != nil {
 		return err
 	}
 	rt.dropCloudGrantsFor(ctx, store.CloudPrincipalUser, userID)
 	rt.dropPushSubscriptions(ctx, userID)
-	rt.sessions.revokeAll(userID)
+	// The account is gone, so its sessions no longer resolve; a leftover row is only logged.
+	if err := rt.sessions.revokeAll(userID); err != nil {
+		rt.logger.Error("api: end sessions of deleted user failed", slog.String("user_id", userID), slog.String("error", err.Error()))
+	}
 	rt.revokeTrustedDevices(ctx, r, anonymousSignIn(userID), userID, "user_deleted")
 	rt.retireSignInRequests(ctx, r, userID, "user_deleted")
 	return nil
@@ -305,6 +322,8 @@ func (rt *Router) accountDeleteProven(w http.ResponseWriter, r *http.Request, us
 }
 
 func (rt *Router) revokeOwnedTokens(ctx context.Context, userID string) {
+	rt.retireApprovedCodes(ctx, userID, "account_deleted")
+	rt.awaitRedeems()
 	tokens, err := rt.libraryListTokens(ctx, userID, false)
 	if err != nil {
 		rt.logger.Warn("api: delete account: list tokens failed", slog.String("user_id", userID), slog.String("error", err.Error()))

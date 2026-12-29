@@ -259,7 +259,7 @@ func claimStaticSiteDomains(ctx context.Context, tx *sql.Tx, siteName string, do
 // reconcile pass, the same "read fresh, never cached" treatment
 // ListDesiredServices already gets.
 func (db *DB) ListStaticSites(ctx context.Context) ([]StaticSite, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT name, domains, root_dir, updated_at, owner
 		FROM static_sites
 		ORDER BY name
@@ -301,7 +301,7 @@ func (db *DB) GetStaticSite(ctx context.Context, name string) (*StaticSite, erro
 		domainsJSON string
 		updatedAt   string
 	)
-	err := db.QueryRowContext(ctx, `SELECT name, domains, root_dir, updated_at, owner FROM static_sites WHERE name = ?`, name).
+	err := db.reader().QueryRowContext(ctx, `SELECT name, domains, root_dir, updated_at, owner FROM static_sites WHERE name = ?`, name).
 		Scan(&site.Name, &domainsJSON, &site.RootDir, &updatedAt, &site.Owner)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrServiceNotFound

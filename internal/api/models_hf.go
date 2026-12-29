@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -61,8 +60,7 @@ func (rt *Router) handleModelPreflight(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req modelPreflightRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, 1<<16) {
 		return
 	}
 	req.NodeID = rt.canonicalNodeID(req.NodeID)
@@ -109,9 +107,8 @@ func (rt *Router) handlePruneModelCache(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusNotImplemented, "the model cache manager is not configured")
 		return
 	}
-	var req modelCachePruneRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[modelCachePruneRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	res, err := svc.CachePrune(r.Context(), req.Volumes, req.DryRun)

@@ -15,17 +15,18 @@ import (
 )
 
 type probeFields struct {
-	Path            string   `json:"path,omitempty" yaml:"path,omitempty"`
-	Scheme          string   `json:"scheme,omitempty" yaml:"scheme,omitempty"`
-	Host            string   `json:"host,omitempty" yaml:"host,omitempty"`
-	TLSSkipVerify   bool     `json:"tls_skip_verify,omitempty" yaml:"tls_skip_verify,omitempty"`
-	FollowRedirects *bool    `json:"follow_redirects,omitempty" yaml:"follow_redirects,omitempty"`
-	ExpectedStatus  string   `json:"expected_status,omitempty" yaml:"expected_status,omitempty"`
-	Exec            []string `json:"exec,omitempty" yaml:"exec,omitempty"`
-	TCP             bool     `json:"tcp,omitempty" yaml:"tcp,omitempty"`
-	Interval        string   `json:"interval,omitempty" yaml:"interval,omitempty"`
-	Timeout         string   `json:"timeout,omitempty" yaml:"timeout,omitempty"`
-	Failures        int      `json:"failures,omitempty" yaml:"failures,omitempty"`
+	Path            string            `json:"path,omitempty" yaml:"path,omitempty"`
+	Scheme          string            `json:"scheme,omitempty" yaml:"scheme,omitempty"`
+	Host            string            `json:"host,omitempty" yaml:"host,omitempty"`
+	Headers         map[string]string `json:"headers,omitempty" yaml:"headers,omitempty"`
+	TLSSkipVerify   bool              `json:"tls_skip_verify,omitempty" yaml:"tls_skip_verify,omitempty"`
+	FollowRedirects *bool             `json:"follow_redirects,omitempty" yaml:"follow_redirects,omitempty"`
+	ExpectedStatus  string            `json:"expected_status,omitempty" yaml:"expected_status,omitempty"`
+	Exec            []string          `json:"exec,omitempty" yaml:"exec,omitempty"`
+	TCP             bool              `json:"tcp,omitempty" yaml:"tcp,omitempty"`
+	Interval        string            `json:"interval,omitempty" yaml:"interval,omitempty"`
+	Timeout         string            `json:"timeout,omitempty" yaml:"timeout,omitempty"`
+	Failures        int               `json:"failures,omitempty" yaml:"failures,omitempty"`
 }
 
 type healthFields struct {
@@ -204,9 +205,11 @@ type appFields struct {
 	Files              []fileFields      `json:"files,omitempty"`
 	Labels             map[string]string `json:"labels,omitempty"`
 	Command            []string          `json:"command,omitempty"`
-	Project            string            `json:"project,omitempty"`
-	Environment        string            `json:"environment,omitempty"`
-	Tags               []string          `json:"tags,omitempty"`
+	// Entrypoint is unmanaged when undeclared, so a live override stays.
+	Entrypoint  []string `json:"entrypoint,omitempty"`
+	Project     string   `json:"project,omitempty"`
+	Environment string   `json:"environment,omitempty"`
+	Tags        []string `json:"tags,omitempty"`
 	// Connections maps an env var to "database.field"; never a value.
 	Connections map[string]string `json:"connections,omitempty"`
 	// SecretRefs maps an env var to a secret://conn/path#key reference; never a value.
@@ -281,7 +284,7 @@ func probeFromSpec(p *spec.Probe) (*probeFields, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &probeFields{Path: p.Path, Scheme: p.Scheme, Host: p.Host, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
+	return &probeFields{Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
 		ExpectedStatus: string(p.ExpectedStatus), Exec: []string(p.Exec), TCP: p.TCP, Interval: iv, Timeout: to, Failures: p.Failures}, nil
 }
 
@@ -317,7 +320,7 @@ func probeFromStore(p *store.ServiceProbe) *probeFields {
 	if p == nil {
 		return nil
 	}
-	return &probeFields{Path: p.Path, Scheme: p.Scheme, Host: p.Host, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
+	return &probeFields{Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
 		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, TCP: p.TCP, Interval: fmtDuration(p.Interval), Timeout: fmtDuration(p.Timeout), Failures: p.Failures}
 }
 
@@ -380,7 +383,7 @@ func probeToStore(p *probeFields) *store.ServiceProbe {
 	}
 	iv, _ := time.ParseDuration(p.Interval)
 	to, _ := time.ParseDuration(p.Timeout)
-	return &store.ServiceProbe{Path: p.Path, Scheme: p.Scheme, Host: p.Host, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
+	return &store.ServiceProbe{Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
 		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, TCP: p.TCP, Interval: iv, Timeout: to, Failures: p.Failures}
 }
 
@@ -416,7 +419,7 @@ func appFromWire(a wireApp, names idNames) appFields {
 		Image: a.Image, RegistryCredential: a.RegistryCredential, Port: a.Port, BindAddress: a.BindAddress, Replicas: a.Replicas, Strategy: a.Strategy,
 		Domains: sortedUnique(a.Domains), Env: nonEmptyMap(a.Env), SecretEnv: sortedUnique(a.SecretEnv),
 		Resources: resourcesFromStore(a.Resources), Security: securityFromStore(a.Resources), Health: healthFromStore(a.Health), Labels: nonEmptyMap(a.Labels),
-		Command: a.Command, Project: names.project(a.ProjectID), Environment: names.environment(a.EnvironmentID), Tags: sortedUnique(a.Tags),
+		Command: a.Command, Entrypoint: a.Entrypoint, Project: names.project(a.ProjectID), Environment: names.environment(a.EnvironmentID), Tags: sortedUnique(a.Tags),
 	}
 	if a.HostPort != nil {
 		f.HostPort = *a.HostPort
@@ -474,6 +477,12 @@ func unsupportedApp(a wireApp) []string {
 	var out []string
 	if len(a.BindMounts) > 0 {
 		out = append(out, "bind mounts")
+	}
+	if a.Resources != nil && hasUnmanagedLimits(a.Resources) {
+		out = append(out, "shm size, disk and network limits")
+	}
+	if a.Health != nil && (a.Health.SelfHealOff || a.Health.SelfHealOn) {
+		out = append(out, "self-heal choice")
 	}
 	return out
 }

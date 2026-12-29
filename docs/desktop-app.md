@@ -37,7 +37,7 @@ The app can set up and run Levelrail in a private Linux VM on your Mac, called T
 - The app checks each server's public `/healthz` endpoint every 30 seconds and shows it as online, offline or unknown. An invalid certificate counts as offline, with no way to bypass it.
 - The menu bar icon shows the worst status across your servers, and you get a notification when a server goes online or offline.
 - A server's dashboard opens in your default browser.
-- To see a server's apps and databases in the app, pair with it. Approve the sign-in in your browser, or enter a pairing code from the dashboard's "Connect your CLI" card. The bundled command line tool keeps the token. The app renews it before it gets old, if the token is allowed to.
+- To see a server's apps and databases in the app, pair with it. Approve the sign-in in your browser, or enter a pairing code from the dashboard's **Connect CLI** button. The bundled command line tool keeps the token. The app renews it before it gets old, if the token is allowed to.
 - Disconnecting deletes the saved token from your Mac. The server accepts it until it expires or you revoke it there.
 
 To connect from a terminal or another client instead, see [Connect another computer](how-to/connect-another-computer.md).

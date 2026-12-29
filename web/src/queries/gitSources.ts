@@ -25,6 +25,7 @@ import type {
   SetGitSourceRequest,
 } from '../types/gitSource'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export const gitSourceKeys = {
   all: ['git-sources'] as const,
@@ -32,8 +33,14 @@ export const gitSourceKeys = {
   summaries: () => [...gitSourceKeys.all, 'summaries'] as const,
 }
 
-export async function fetchGitSource(name: string): Promise<GitSourceResource> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/git-source`)
+export async function fetchGitSource(
+  name: string,
+  signal?: AbortSignal,
+): Promise<GitSourceResource> {
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(name)}/git-source`,
+    { signal: readSignal(signal) },
+  )
   if (res.status === 404) {
     throw new ApiError(404, 'no git source connected for this app')
   }
@@ -49,7 +56,7 @@ export async function fetchGitSource(name: string): Promise<GitSourceResource> {
 export function gitSourceQueryOptions(name: string) {
   return queryOptions({
     queryKey: gitSourceKeys.detail(name),
-    queryFn: () => fetchGitSource(name),
+    queryFn: ({ signal }) => fetchGitSource(name, signal),
     // A 404 (not connected yet) is the common case, not a transient
     // failure: retrying it would just burn requests for no benefit, the
     // same reasoning every 404-as-empty-state query in this codebase
@@ -188,17 +195,10 @@ export async function rotateGitSourceWebhookSecret(
 export async function registerGitSourceWebhook(
   name: string,
 ): Promise<GitSourceResource> {
-  const res = await fetch(
+  return apiRequest<GitSourceResource>(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/webhook/register`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'register webhook failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `register webhook failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitSourceResource
 }
 
 export function useRegisterGitSourceWebhook(name: string) {
@@ -227,26 +227,21 @@ export function useRotateGitSourceWebhookSecret(name: string) {
 }
 
 // Bulk read for the "already running as X" badge, not a per-repo fetch.
-export async function fetchGitSourceSummaries(): Promise<
-  GitSourceSummaryResource[]
-> {
-  const res = await fetch('/api/v1/apps/git-sources')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch git source summaries failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as GitSourceSummaryResource[] | null) ?? []
+export async function fetchGitSourceSummaries(
+  signal?: AbortSignal,
+): Promise<GitSourceSummaryResource[]> {
+  return (
+    (await apiRequest<GitSourceSummaryResource[] | null>(
+      '/api/v1/apps/git-sources',
+      { fallbackMessage: 'fetch git source summaries failed', signal },
+    )) ?? []
+  )
 }
 
 export function gitSourceSummariesQueryOptions() {
   return queryOptions({
     queryKey: gitSourceKeys.summaries(),
-    queryFn: fetchGitSourceSummaries,
+    queryFn: ({ signal }) => fetchGitSourceSummaries(signal),
   })
 }
 

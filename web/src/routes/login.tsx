@@ -66,6 +66,7 @@ export const Route = createFileRoute('/login')({
       return
     }
     if (getStoredUsername() !== null) {
+      if (search.redirect) redirect({ href: search.redirect, throw: true })
       redirect({ to: '/', throw: true })
     }
   },

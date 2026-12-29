@@ -8,6 +8,7 @@ import type {
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 // Polls a deploy while its checks have no verdict yet.
 const PENDING_POLL_MS = 5000
@@ -43,10 +44,11 @@ function appPath(appName: string) {
 export function smokeChecksQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deploySmokeKeys.checks(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<SmokeChecks>(
         `${appPath(appName)}/smoke-checks`,
         'fetch smoke checks',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -58,10 +60,11 @@ export function useSmokeChecks(appName: string) {
 export function deploySmokeQueryOptions(appName: string, deployId: string) {
   return queryOptions({
     queryKey: deploySmokeKeys.result(appName, deployId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<DeploySmoke>(
         `${appPath(appName)}/deploys/${encodeURIComponent(deployId)}/smoke`,
         'fetch smoke results',
+        { signal: readSignal(signal) },
       ),
     refetchInterval: (query) =>
       query.state.data?.state === 'pending' ? PENDING_POLL_MS : false,

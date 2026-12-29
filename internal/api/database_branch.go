@@ -148,8 +148,7 @@ func (rt *Router) prepareBranchFromBackup(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: branch database: load backup failed", err, slog.String("backup_id", req.BackupID))
 		return false
 	}
-	if b.DatabaseName != sourceDB.Name {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("backup %q was taken from database %q, not %q", req.BackupID, b.DatabaseName, sourceDB.Name))
+	if !rt.authorizeBackupSource(w, r, b, sourceDB.Name) {
 		return false
 	}
 	if b.Status != store.BackupStatusSucceeded {

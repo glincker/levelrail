@@ -30,7 +30,7 @@ func runAppsGitHubActionsWorkflow(prog string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get ci workflow for %s: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, wf, func() {
+	return writeResult(stdout, stderr, of, wf, func() {
 		_, _ = fmt.Fprint(stdout, wf.YAML)
 		if !wf.HasTrust {
 			_, _ = fmt.Fprintf(stderr, "note: no CI trust yet, add one with: %s apps github-actions trust add %s --repo owner/name\n", prog, rest[0])
@@ -99,7 +99,7 @@ func runCIToken(prog, cmd string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("exchange identity token for %s: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, out, func() { _, _ = fmt.Fprintln(stdout, out.Token) })
+	return writeResult(stdout, stderr, of, out, func() { _, _ = fmt.Fprintln(stdout, out.Token) })
 }
 
 func fetchGitHubIDToken(ctx context.Context, reqURL, reqToken, audience string) (string, error) {
@@ -150,8 +150,7 @@ func runCITrust(prog, cmd string, args []string, stdout, stderr io.Writer, looku
 	case "remove":
 		return runCITrustRemove(prog, cmd+" remove", args[1:], stdout, stderr, lookupEnv)
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown trust subcommand %q (want list, add or remove)\n", prog, args[0])
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown trust subcommand %q (want list, add or remove)", args[0]))
 	}
 }
 
@@ -170,7 +169,7 @@ func runCITrustList(prog, cmd string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list ci trusts for %s: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, trusts, func() { printCITrusts(stdout, trusts) })
+	return writeResult(stdout, stderr, of, trusts, func() { printCITrusts(stdout, trusts) })
 }
 
 func printCITrusts(stdout io.Writer, trusts []apiclient.CITrust) {
@@ -229,7 +228,7 @@ func runCITrustAdd(prog, cmd string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("add ci trust for %s: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, t, func() {
+	return writeResult(stdout, stderr, of, t, func() {
 		_, _ = fmt.Fprintf(stdout, "trusted %s %s to deploy %s (%s)\n", t.Repository, t.RefPattern, rest[0], t.ID)
 		if t.Warning != "" {
 			_, _ = fmt.Fprintf(stderr, "warning: %s\n", t.Warning)
@@ -256,7 +255,7 @@ func runCITrustRemove(prog, cmd string, args []string, stdout, stderr io.Writer,
 	if err := client.DeleteCITrust(context.Background(), rest[0], id); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove ci trust %s: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"removed": id}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"removed": id}, func() {
 		_, _ = fmt.Fprintf(stdout, "removed %s\n", id)
 	})
 }

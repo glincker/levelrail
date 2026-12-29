@@ -12,10 +12,7 @@ import (
 // runAppsHealthExplain is "apps health explain <name>": why an app is red or amber.
 func runAppsHealthExplain(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps health explain", "print the explanation as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health explain <name> [flags]\n\nShows the last failing check, restarts, last deploy, a recent error line and the suggested next step.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps health explain <name> [flags]\n\nShows the last failing check, restarts, last deploy, a recent error line and the suggested next step.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps health explain", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -24,7 +21,7 @@ func runAppsHealthExplain(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("explain health for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printHealthExplainHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printHealthExplainHuman(stdout, res) })
 }
 
 func printHealthExplainHuman(out io.Writer, r apiclient.AppHealthExplainResource) {

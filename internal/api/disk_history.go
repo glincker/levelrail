@@ -39,13 +39,27 @@ func (rt *Router) DiskHistorySource() diskhistory.Source {
 
 type diskForecastResource struct {
 	DaysUntilFull *float64 `json:"days_until_full"`
-	BasisDays     int      `json:"basis_days"`
+	// Min and max bound the estimate; max is null when usage may never fill the disk.
+	DaysUntilFullMin *float64 `json:"days_until_full_min"`
+	DaysUntilFullMax *float64 `json:"days_until_full_max"`
+	BasisDays        int      `json:"basis_days"`
+}
+
+const envDiskForecastScoreDays = "APP_DISK_FORECAST_SCORE_DAYS"
+
+type diskForecastRecordResource struct {
+	HorizonDays       int   `json:"horizon_days"`
+	Checks            int   `json:"checks"`
+	WithinRange       int   `json:"within_range"`
+	MeanAbsErrorBytes int64 `json:"mean_abs_error_bytes"`
 }
 
 type diskHistoryResponse struct {
 	Samples       []diskhistory.Sample `json:"samples"`
 	Forecast      diskForecastResource `json:"forecast"`
 	RetentionDays int                  `json:"retention_days"`
+	// TrackRecord is null until a past forecast can be checked against a later sample.
+	TrackRecord *diskForecastRecordResource `json:"track_record"`
 }
 
 // handleDiskHistory handles GET /api/v1/system/disk/history?days=N. N defaults to and is capped at the retention setting.
@@ -85,7 +99,20 @@ func (rt *Router) handleDiskHistory(w http.ResponseWriter, r *http.Request) {
 	}
 	if f := diskhistory.ForecastWith(fit, window, minDays); f != nil {
 		resp.Forecast.DaysUntilFull = &f.DaysUntilFull
+		resp.Forecast.DaysUntilFullMin = &f.SoonestDays
+		resp.Forecast.DaysUntilFullMax = f.LatestDays
 		resp.Forecast.BasisDays = f.BasisDays
+	}
+	past := samples
+	if days < retention {
+		if past, err = rt.diskHistory.Since(r.Context(), now.Add(-time.Duration(retention)*24*time.Hour)); err != nil {
+			past = samples
+		}
+	}
+	horizon := envIntDefault(envDiskForecastScoreDays, diskhistory.DefaultScoreHorizonDays)
+	if rec := diskhistory.Score(past, window, minDays, horizon); rec != nil {
+		out := diskForecastRecordResource(*rec)
+		resp.TrackRecord = &out
 	}
 	writeJSON(w, http.StatusOK, resp)
 }

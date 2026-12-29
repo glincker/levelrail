@@ -60,10 +60,7 @@ func runDockerGuardSet(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "docker-guard set", "print the updated docker guard status as JSON to stdout and nothing else", stderr)
 	var mode string
 	fs.StringVar(&mode, "mode", "", "off, audit or enforce (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s docker-guard set --mode MODE [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s docker-guard set --mode MODE [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -80,7 +77,7 @@ func runDockerGuardSet(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set docker guard mode: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDockerGuard(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDockerGuard(stdout, res) })
 }
 
 func printDockerGuard(out io.Writer, s apiclient.DockerGuardResource) {

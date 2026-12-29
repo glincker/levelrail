@@ -4,11 +4,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderInRouter } from '@/test/renderInRouter'
 import { defaultBranchName } from '@/lib/gitWriteback'
 import { WritebackEditor } from './WritebackEditor'
+import { GitWritebackPage } from './GitWritebackPage'
 
 // The docs link needs the brand provider, which is not under test here.
 vi.mock('@/components/HelpLink', () => ({
   HelpLink: ({ label }: { label: string }) => <a href="/help">{label}</a>,
 }))
+
+vi.mock('@/components/shell/PageTemplate', () => ({
+  PageTemplate: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+}))
+vi.mock('@/components/GitRepoListPicker', () => ({
+  GitRepoListPicker: ({
+    onSelect,
+  }: {
+    onSelect: (o: { displayPath: string }) => void
+  }) => (
+    <button type="button" onClick={() => onSelect({ displayPath: 'acme/app' })}>
+      pick-repo
+    </button>
+  ),
+}))
+vi.mock('./WritebackTree', () => ({ WritebackTree: () => null }))
 
 const AUTHOR = {
   author: { name: 'Levelrail Bot', email: 'bot@example.test' },
@@ -66,6 +85,22 @@ describe('git write-back', () => {
     expect(defaultBranchName('levelrail/', 123456789)).toMatch(
       /^levelrail\/edit-[0-9a-z]{6}$/,
     )
+  })
+
+  it('says the commit author failed to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+        ),
+      ),
+    )
+    await renderInRouter(<GitWritebackPage />)
+    await userEvent.click(screen.getByRole('button', { name: 'pick-repo' }))
+    expect(
+      await screen.findByRole('button', { name: /retry|try again/i }),
+    ).toBeInTheDocument()
   })
 
   it('shows the bot author and a prefilled branch', async () => {

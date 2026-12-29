@@ -165,6 +165,24 @@
     "port": {
       "why": "The app listens on a different port than the one saved.",
       "action": "Set port to {{port}} and redeploy"
+    },
+    "disk": {
+      "why": "The server is out of disk space. Cleanup removes unused Docker data, then the deploy runs again.",
+      "action": "Free disk and retry",
+      "nodeAction": "Free space on that server",
+      "confirmTitle": "Free disk space and retry?",
+      "confirmBody": "Removes stopped containers, dangling images, unused anonymous volumes and build cache. Running containers, tagged images and named volumes are kept. This cannot be undone.",
+      "cancel": "Cancel",
+      "working": "Cleaning up..."
+    },
+    "swap": {
+      "why": "The build ran out of memory and this server has no swap. Adding a swap file then rebuilding can fix it.",
+      "action": "Add swap and retry",
+      "working": "Adding swap..."
+    },
+    "ratelimit": {
+      "why": "The registry is rate limiting image pulls. Sign in with a Docker Hub token to raise the limit.",
+      "action": "Connect Docker Hub and retry"
     }
   },
   "maintenanceDialog": {

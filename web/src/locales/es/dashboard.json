@@ -187,8 +187,10 @@
       "queued": "En cola",
       "canceled": "Cancelado",
       "pending": "En cola hasta que el nodo vuelva",
-      "refused": "Rechazado"
+      "refused": "Rechazado",
+      "rolled_back": "Revertido"
     },
+    "new": "Nuevo",
     "connectRepo": "Conectar un repositorio"
   },
   "strip": {

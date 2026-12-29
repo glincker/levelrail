@@ -24,11 +24,7 @@ func runFirewallList(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list firewall rules: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, rules, func() { printFirewallRulesTable(stdout, rules) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rules, func() { printFirewallRulesTable(stdout, rules) })
 }
 
 func printFirewallRulesTable(out io.Writer, rules []firewallRuleResource) {

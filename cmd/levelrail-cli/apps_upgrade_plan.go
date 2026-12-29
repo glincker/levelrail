@@ -14,10 +14,7 @@ import (
 // catalog entry would change. Read-only: nothing is applied.
 func runAppsUpgradePlan(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps upgrade-plan", "print the plan as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps upgrade-plan <app-name> [flags]\n\nCompares an app deployed from a catalog template with the current template\nand prints the risk, image moves, env, volume and port changes, and any\nblockers. Nothing is changed.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps upgrade-plan <app-name> [flags]\n\nCompares an app deployed from a catalog template with the current template\nand prints the risk, image moves, env, volume and port changes, and any\nblockers. Nothing is changed.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps upgrade-plan", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -26,7 +23,7 @@ func runAppsUpgradePlan(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade plan for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, plan, func() { printTemplateUpgradePlan(stdout, plan) })
+	return writeResult(stdout, stderr, of, plan, func() { printTemplateUpgradePlan(stdout, plan) })
 }
 
 func printTemplateUpgradePlan(out io.Writer, p apiclient.TemplateUpgradePlan) {

@@ -30,7 +30,7 @@ var ErrNotConfigured = errors.New("email: not configured")
 
 // TLS modes for SMTP-based backends.
 const (
-	TLSAuto     = ""         // STARTTLS when the server offers it, implicit TLS on port 465
+	TLSAuto     = ""         // STARTTLS when the server offers it, implicit TLS on ports 465 and 2465
 	TLSStartTLS = "starttls" // require STARTTLS
 	TLSImplicit = "tls"      // TLS from the first byte
 	TLSNone     = "none"     // plaintext

@@ -25,10 +25,7 @@ func runAppsEnvRefs(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env refs", "print the result as JSON", stderr)
 	var set string
 	fs.StringVar(&set, "set", "", "add a variable pointing at another app, such as API_URL=api.url or API_URL=api.internal_url")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env refs <name> [--set KEY=app.url] [flags]\n\nLists references to other apps' addresses and what can be referenced. The value follows the target's domain on each deploy.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps env refs <name> [--set KEY=app.url] [flags]\n\nLists references to other apps' addresses and what can be referenced. The value follows the target's domain on each deploy.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Matches internal/api's pluginChannelKind.
 export interface PluginChannelKind {
@@ -8,21 +8,21 @@ export interface PluginChannelKind {
   running: boolean
 }
 
-async function fetchPluginChannelKinds(): Promise<PluginChannelKind[]> {
-  const res = await fetch('/api/v1/plugin-channel-kinds')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch plugin kinds failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as PluginChannelKind[] | null) ?? []
+async function fetchPluginChannelKinds(
+  signal?: AbortSignal,
+): Promise<PluginChannelKind[]> {
+  return (
+    (await apiRequest<PluginChannelKind[] | null>(
+      '/api/v1/plugin-channel-kinds',
+      { fallbackMessage: 'fetch plugin kinds failed', signal },
+    )) ?? []
+  )
 }
 
 export function pluginChannelKindsQueryOptions() {
   return queryOptions({
     queryKey: ['plugin-channel-kinds'] as const,
-    queryFn: fetchPluginChannelKinds,
+    queryFn: ({ signal }) => fetchPluginChannelKinds(signal),
     retry: false,
   })
 }

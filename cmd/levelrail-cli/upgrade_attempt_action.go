@@ -14,10 +14,11 @@ func runUpgradeAttemptAction(prog, action string, args []string, stdout, stderr 
 		id, args = args[0], args[1:]
 	}
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "upgrade "+action, "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s upgrade retry <attempt>\n  %s upgrade rollback <attempt>\n  %s upgrade cancel <attempt>\n\ncancel stops a running upgrade that has not started applying the release. retry runs the failed upgrade again against the same release. rollback restores the pre-upgrade\nrestore point taken for the attempt. Find attempt ids with: %s upgrade --attempts\n\nFlags:\n", prog, prog, prog, prog)
-		fs.PrintDefaults()
+	skipCheck := new(bool)
+	if action == "retry" {
+		skipCheck = fs.Bool("skip-restore-check", false, "after a failed restore check: still back up, but do not test-restore it")
 	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s upgrade retry <attempt>\n  %s upgrade rollback <attempt>\n  %s upgrade cancel <attempt>\n\ncancel stops a running upgrade that has not started applying the release. retry runs the failed upgrade again against the same release. rollback restores the pre-upgrade\nrestore point taken for the attempt. Find attempt ids with: %s upgrade --attempts\n\nFlags:\n", prog, prog, prog, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -37,7 +38,11 @@ func runUpgradeAttemptAction(prog, action string, args []string, stdout, stderr 
 		})
 	}
 	if action == "retry" {
-		started, err := client.RetrySelfUpgradeAttempt(ctx, id)
+		retry := client.RetrySelfUpgradeAttempt
+		if *skipCheck {
+			retry = client.RetrySelfUpgradeAttemptSkipRestoreCheck
+		}
+		started, err := retry(ctx, id)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("retry %s: %w", id, err))
 		}

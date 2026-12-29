@@ -141,7 +141,7 @@ func (rt *Router) handleCreateOnCallSchedule(w http.ResponseWriter, r *http.Requ
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.App != "" && !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app"), appRef(req.App)) {
+	if req.App != "" && (!rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app"), appRef(req.App)) || !rt.authorizeAgentRefs(w, r, appRef(req.App))) {
 		return
 	}
 	sched, ok := rt.buildOnCallSchedule(w, r, req)
@@ -201,7 +201,7 @@ func (rt *Router) handleUpdateOnCallSchedule(w http.ResponseWriter, r *http.Requ
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.App != "" && !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app"), appRef(req.App)) {
+	if req.App != "" && (!rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app"), appRef(req.App)) || req.App != existing.App && !rt.authorizeAgentRefs(w, r, appRef(req.App))) {
 		return
 	}
 	sched, ok := rt.buildOnCallSchedule(w, r, req)

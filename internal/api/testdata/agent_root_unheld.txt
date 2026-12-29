@@ -32,12 +32,9 @@ POST /api/v1/apps/{name}/image-retention/preview
 POST /api/v1/apps/{name}/interrupted-work
 POST /api/v1/apps/{name}/jobs/{id}/enable
 POST /api/v1/apps/{name}/jobs/{id}/run
-POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun
-POST /api/v1/apps/{name}/migration-rehearsals
 POST /api/v1/apps/{name}/previews/{number}/guest-links
 POST /api/v1/apps/{name}/scheduled-tasks/{id}/enable
 POST /api/v1/apps/{name}/scheduled-tasks/{id}/run
-POST /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun
 POST /api/v1/apps/{name}/sqlite-move/plan
 POST /api/v1/archives/{id}/verify
 POST /api/v1/asset-records/import
@@ -311,8 +308,6 @@ POST /api/v1/tracking/connections/{id}/test
 POST /api/v1/updates/auto/notice/dismiss
 POST /api/v1/updates/backup-now
 POST /api/v1/updates/schedule
-POST /api/v1/updates/self-upgrade/attempts/{id}/fix
-POST /api/v1/updates/self-upgrade/attempts/{id}/retry
 POST /api/v1/users/{id}/offboarding
 POST /api/v1/wallboards
 POST /api/v1/webhook-deliveries/{id}/redeliver

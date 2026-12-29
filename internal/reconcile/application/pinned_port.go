@@ -27,9 +27,13 @@ const (
 type pinnedPortBackoffError struct {
 	port  int
 	until time.Time
+	hook  error // the pre-deploy failure that started the delay, nil for other failures
 }
 
 func (e *pinnedPortBackoffError) Error() string {
+	if e.hook != nil {
+		return fmt.Sprintf("%v; the previous release keeps serving, next attempt after %s", e.hook, e.until.UTC().Format(time.RFC3339))
+	}
 	if e.port == 0 {
 		return fmt.Sprintf("the last deploy failed while taking over from the running release, which was restored and keeps serving; next attempt after %s",
 			e.until.UTC().Format(time.RFC3339))
@@ -130,11 +134,12 @@ func RolloutFloor(p store.RolloutPolicy) int {
 type HandoffBackoff struct {
 	mu    sync.Mutex
 	until map[string]time.Time // target name to the time its next handoff may run
+	hooks map[string]error     // target name to the pre-deploy failure behind that delay
 }
 
 // NewHandoffBackoff builds an empty tracker.
 func NewHandoffBackoff() *HandoffBackoff {
-	return &HandoffBackoff{until: map[string]time.Time{}}
+	return &HandoffBackoff{until: map[string]time.Time{}, hooks: map[string]error{}}
 }
 
 // WithHandoffBackoff shares one failed-handoff tracker across every controller
@@ -151,6 +156,23 @@ func (b *HandoffBackoff) set(target string, until time.Time) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.until[target] = until
+	delete(b.hooks, target)
+}
+
+// noteHookBackoff keeps cause as the reported reason while target's delay lasts.
+func (c *Controller) noteHookBackoff(target string, cause error) {
+	b := c.handoffBackoff
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if _, ok := b.until[target]; ok {
+		b.hooks[target] = cause
+	}
+}
+
+func (c *Controller) hookBackoffCause(target string) error {
+	c.handoffBackoff.mu.Lock()
+	defer c.handoffBackoff.mu.Unlock()
+	return c.handoffBackoff.hooks[target]
 }
 
 func (c *Controller) handoffBlockedUntil(target string) (time.Time, bool) {
@@ -160,6 +182,7 @@ func (c *Controller) handoffBlockedUntil(target string) (time.Time, bool) {
 	until, ok := b.until[target]
 	if ok && !time.Now().Before(until) {
 		delete(b.until, target)
+		delete(b.hooks, target)
 		return until, false
 	}
 	return until, ok
@@ -173,6 +196,7 @@ func (c *Controller) clearHandoffFailed(target string) {
 	c.handoffBackoff.mu.Lock()
 	defer c.handoffBackoff.mu.Unlock()
 	delete(c.handoffBackoff.until, target)
+	delete(c.handoffBackoff.hooks, target)
 }
 
 // releasePinnedPort stops the running containers of this service that hold
@@ -189,7 +213,7 @@ func (c *Controller) releasePinnedPort(ctx context.Context, target string, desir
 		if len(plan.pinned) > 0 {
 			port = plan.pinned[0].HostPort
 		}
-		return nil, &pinnedPortBackoffError{port: port, until: until}
+		return nil, &pinnedPortBackoffError{port: port, until: until, hook: c.hookBackoffCause(target)}
 	}
 	all, err := c.listPrefix(ctx, c.serviceName+"-")
 	if err != nil {
@@ -225,18 +249,25 @@ func (c *Controller) releasePinnedPort(ctx context.Context, target string, desir
 			return nil, err
 		}
 	}
+	goBackTo, err := c.lastGood(ctx, target, toStop, all)
+	if err != nil {
+		return nil, err
+	}
+	if err := c.recordReleased(ctx, goBackTo); err != nil {
+		return nil, err
+	}
 	if desired.Replicas <= 1 {
 		defer c.holdRequests(ctx)()
 	}
-	var released []docker.ContainerState
+	var stopped []docker.ContainerState
 	for _, cs := range toStop {
 		if err := c.stopContainer(ctx, cs.ID); err != nil {
-			_ = c.restoreReleased(ctx, released)
+			_ = c.restoreReleased(ctx, stopped)
 			return nil, fmt.Errorf("stop %q to free its host ports or data volume: %w", cs.Name, err)
 		}
-		released = append(released, cs)
+		stopped = append(stopped, cs)
 	}
-	return released, nil
+	return goBackTo, nil
 }
 
 // checkBindSources fails before a stop when a writable bind source is
@@ -420,14 +451,29 @@ func holdsHostPort(cs docker.ContainerState, port int) bool {
 
 // restoreReleased starts released again, returning the first failure: a
 // previous release that cannot come back must reach the operator.
+// Only a one-shot is left stopped, since a start would run its finished work again.
 func (c *Controller) restoreReleased(ctx context.Context, released []docker.ContainerState) error {
+	if c.passIsOneShot() {
+		return nil
+	}
 	var first error
 	for _, cs := range released {
+		if err := c.mayRestore(ctx, &cs); err != nil {
+			if first == nil {
+				first = fmt.Errorf("restart previous release %q: %w", cs.Name, err)
+			}
+			continue
+		}
 		if err := c.startContainer(ctx, cs.ID); err != nil && first == nil {
 			first = fmt.Errorf("restart previous release %q: %w", cs.Name, err)
 		}
 	}
 	return first
+}
+
+// passIsOneShot reports whether this pass deploys a service that runs to completion.
+func (c *Controller) passIsOneShot() bool {
+	return c.spreadDesired != nil && c.spreadDesired.RunsToCompletion()
 }
 
 // abortHandoff undoes a failed pinned-port takeover: the new container is
@@ -444,10 +490,24 @@ func (c *Controller) abortHandoff(ctx context.Context, target string, released [
 		return cause
 	}
 	if state, err := c.runtime.InspectByName(ctx, target); err == nil && state != nil {
-		_ = c.stopContainer(ctx, state.ID)
-		_ = c.removeContainer(ctx, state.ID)
+		if c.releasedErr != nil {
+			// It could not be created again, so it only gives way.
+			c.parkFailedCandidate(ctx, state)
+		} else {
+			_ = c.stopContainer(ctx, state.ID)
+			_ = c.removeContainer(ctx, state.ID)
+		}
+	}
+	if !c.passIsOneShot() {
+		// Before the retry delay, which would also hold back the next try to restore.
+		if err := c.gaveWay(ctx, target); err != nil {
+			return fmt.Errorf("%w (%w)", cause, err)
+		}
 	}
 	c.noteHandoffFailed(target)
+	if c.passIsOneShot() {
+		return fmt.Errorf("%w (retrying after %s)", cause, c.effectivePinnedPortRetry())
+	}
 	if err := c.restoreReleased(ctx, released); err != nil {
 		return fmt.Errorf("%w (and the previous release could not be restored: %w)", cause, err)
 	}

@@ -110,6 +110,7 @@ func (m *mcpHTTP) handleMCPToken(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: mcp oauth token: load client failed", err)
 		return
 	}
+	defer rt.holdRedeem()()
 	switch r.PostFormValue("grant_type") {
 	case "authorization_code":
 		rt.mcpCodeGrant(w, r, st, client)
@@ -167,6 +168,10 @@ func (rt *Router) mcpCodeGrant(w http.ResponseWriter, r *http.Request, st mcpOAu
 	}
 	if gone, gerr := rt.tokenOwnerGone(r.Context(), &store.APIToken{OwnerUserID: user.ID}); gerr != nil || gone {
 		invalid("the approving user no longer exists or is disabled")
+		return
+	}
+	if user.PasswordChangeDue {
+		invalid("the approving user must set a new password first")
 		return
 	}
 	scopes := mcpGrantable(req.Scopes, user.Abilities)
@@ -258,6 +263,11 @@ func (rt *Router) mcpRefreshGrant(w http.ResponseWriter, r *http.Request, st mcp
 	if gone, gerr := rt.tokenOwnerGone(r.Context(), &store.APIToken{OwnerUserID: user.ID}); gerr != nil || gone {
 		rt.revokeMCPGrant(r.Context(), st, g.ID)
 		invalid("the approving user no longer exists or is disabled")
+		return
+	}
+	if user.PasswordChangeDue {
+		rt.revokeMCPGrant(r.Context(), st, g.ID)
+		invalid("the approving user must set a new password first")
 		return
 	}
 	// Scopes are re-capped on every refresh so a demoted user cannot keep reading.

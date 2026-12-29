@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 	"sort"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/usagecost"
 )
@@ -19,7 +19,7 @@ const (
 	usageNotConfigured = "cost showback storage is not configured"
 )
 
-var usageCurrencyRe = regexp.MustCompile(`^[A-Za-z]{3,8}$`)
+var usageCurrencyRe = lazyre.New(`^[A-Za-z]{3,8}$`)
 
 type usageReportResponse struct {
 	usagecost.Report

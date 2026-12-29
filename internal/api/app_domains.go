@@ -235,6 +235,28 @@ func normalizeDomainList(in []string) []string {
 	return out
 }
 
+// canonicalSubmittedDomains normalizes new entries but keeps an already stored
+// spelling, so resaving never releases a claim and the settings tied to it.
+func canonicalSubmittedDomains(submitted, stored []string) []string {
+	out := make([]string, 0, len(submitted))
+	for _, d := range submitted {
+		if !slices.Contains(stored, d) {
+			norm := normalizeDomainList([]string{d})
+			if len(norm) == 0 {
+				continue
+			}
+			d = norm[0]
+			if i := slices.IndexFunc(stored, func(s string) bool { return slices.Equal(normalizeDomainList([]string{s}), norm) }); i >= 0 {
+				d = stored[i]
+			}
+		}
+		if !slices.Contains(out, d) {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
 // applyDomainEdit adds then removes. Removing a domain the app does not have
 // is an error rather than a silent no-op.
 func applyDomainEdit(current, add, remove []string) ([]string, error) {

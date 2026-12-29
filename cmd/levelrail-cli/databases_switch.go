@@ -108,7 +108,7 @@ func runDatabasesSwitch(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	if dryRun || len(plan.Apps) == 0 {
-		return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+		return writeResult(stdout, stderr, of, plan, func() {
 			printDatabaseSwitchPlan(stdout, plan)
 			if plan.movable() > 0 {
 				_, _ = fmt.Fprintf(stdout, "plan id: %s\nnothing was changed\n", plan.PlanID)
@@ -135,7 +135,7 @@ func runDatabasesSwitch(prog string, args []string, stdout, stderr io.Writer, lo
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	code := runDatabaseSwitch(ctx, client, prog, goBackFlags(apiURLFlag, profileFlag), &plan, limit, stderr)
-	if printed := writeScheduledTaskResult(stdout, stderr, of, plan, func() { printDatabaseSwitchResult(stdout, plan) }); printed != exitOK {
+	if printed := writeResult(stdout, stderr, of, plan, func() { printDatabaseSwitchResult(stdout, plan) }); printed != exitOK {
 		return printed
 	}
 	return code

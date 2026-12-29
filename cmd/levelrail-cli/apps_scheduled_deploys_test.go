@@ -99,3 +99,40 @@ func TestRun_AppsScheduleListAndCancel(t *testing.T) {
 		t.Fatalf("cancel exit = %d out=%q err=%q", code, stdout.String(), stderr.String())
 	}
 }
+
+func TestRun_AppsScheduleEdit(t *testing.T) {
+	var bodies []map[string]string
+	seen := time.Date(2026, 8, 15, 3, 0, 0, 123456789, time.UTC)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/api/v1/apps/web/scheduled-deploys/sdep_1" {
+			_ = json.NewEncoder(w).Encode(apiclient.ScheduledDeploy{ID: "sdep_1", UpdatedAt: seen})
+			return
+		}
+		if r.Method != http.MethodPatch || r.URL.Path != "/api/v1/apps/web/scheduled-deploys/sdep_1" {
+			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
+		}
+		body := map[string]string{}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		bodies = append(bodies, body)
+		_ = json.NewEncoder(w).Encode(apiclient.ScheduledDeploy{ID: "sdep_1", Kind: "image", Image: "img:v3", Status: "pending", RunAt: time.Now().Add(time.Hour)})
+	}))
+	defer srv.Close()
+
+	edit := func(extra ...string) (int, string) {
+		var stdout, stderr bytes.Buffer
+		args := append([]string{"apps", "schedule", "edit", "web", "sdep_1", "--api-url", srv.URL, "--json"}, extra...)
+		code := run("levelrail-cli-test", args, &stdout, &stderr, envMap())
+		return code, stdout.String() + stderr.String()
+	}
+	if code, out := edit("--image", "img:v3"); code != exitOK || !strings.Contains(out, "img:v3") {
+		t.Fatalf("edit exit = %d out=%q", code, out)
+	}
+	if len(bodies) != 1 || len(bodies[0]) != 2 || bodies[0]["image"] != "img:v3" || bodies[0]["updated_at"] != seen.Format(time.RFC3339Nano) {
+		t.Errorf("bodies = %v, want only the image and the version read", bodies)
+	}
+	for _, extra := range [][]string{nil, {"--image", "a:1", "--ref", "main"}, {"--at", "soon"}} {
+		if code, _ := edit(extra...); code == exitOK || len(bodies) != 1 {
+			t.Errorf("%v: code = %d, requests = %d; want a usage error and no request", extra, code, len(bodies))
+		}
+	}
+}

@@ -354,6 +354,7 @@
     "empty": "No hay modelos conectados. Conecte uno para que la aplicación reciba su dirección, nombre y una clave como variables de entorno.",
     "attachLabel": "Conectar un modelo",
     "choose": "Elija un modelo",
+    "prefixRule": "Empieza con una letra; usa de A a Z, de 0 a 9 y _ (40 caracteres como máximo).",
     "prefixLabel": "Prefijo de las variables",
     "attach": "Conectar",
     "attaching": "Conectando...",

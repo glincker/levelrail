@@ -27,7 +27,14 @@ const (
 	ModeStandard  = "standard"
 	ModeFull      = "full"
 	ModeAgentCore = "agent-core"
+	// The job profiles, tool allowlists like agent-core.
+	ModeCoding   = "coding"
+	ModeIncident = "incident"
+	ModeReview   = "review"
 )
+
+// ModeNames lists the accepted modes for help and error text.
+const ModeNames = "agent-core, coding, incident, review, read-only, standard or full"
 
 // Names carries every user-visible name, resolved by the caller.
 type Names struct {
@@ -55,7 +62,7 @@ type Options struct {
 // ValidMode reports whether m is an accepted MCP mode.
 func ValidMode(m string) bool {
 	switch m {
-	case ModeReadOnly, ModeStandard, ModeFull, ModeAgentCore:
+	case ModeReadOnly, ModeStandard, ModeFull, ModeAgentCore, ModeCoding, ModeIncident, ModeReview:
 		return true
 	}
 	return false
@@ -97,6 +104,8 @@ func MCPArgs(mode string) []string {
 	switch mode {
 	case ModeReadOnly, ModeStandard, ModeFull:
 		return []string{"--mode", mode}
+	case ModeCoding, ModeIncident, ModeReview:
+		return []string{"--tool-profile", mode}
 	default:
 		return []string{"--tool-profile", ModeAgentCore}
 	}
@@ -106,7 +115,7 @@ func MCPArgs(mode string) []string {
 // var and never embeds it.
 func MCPJSON(o Options) (string, error) {
 	if o.Mode != "" && !ValidMode(o.Mode) {
-		return "", fmt.Errorf("unknown mode %q, want read-only, standard, full or agent-core", o.Mode)
+		return "", fmt.Errorf("unknown mode %q, want %s", o.Mode, ModeNames)
 	}
 	env := map[string]string{TokenEnvVar: "${" + TokenEnvVar + "}"}
 	if o.APIURL != "" {

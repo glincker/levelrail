@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { janitorKeys } from './janitor'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DiskAutopilotClass {
   kind: string
@@ -46,7 +47,8 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export function useDiskAutopilot() {
   return useQuery({
     queryKey: diskAutopilotKeys.all,
-    queryFn: () => request<DiskAutopilotStatus>(BASE),
+    queryFn: ({ signal }) =>
+      request<DiskAutopilotStatus>(BASE, { signal: readSignal(signal) }),
     retry: false,
   })
 }

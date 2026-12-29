@@ -6,13 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 
 	"golang.org/x/crypto/ssh"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/providerpool"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sshprovision"
@@ -30,7 +30,7 @@ const (
 // adoptEnrollPoll is how often an adoption looks at the provisioning row while the node enrolls.
 var adoptEnrollPoll = 2 * time.Second
 
-var adoptSSHUserRe = regexp.MustCompile(`^[a-z_][a-z0-9_-]{0,31}$`)
+var adoptSSHUserRe = lazyre.New(`^[a-z_][a-z0-9_-]{0,31}$`)
 
 // providerLinkWriter is the write side of the link table; a store without it cannot adopt.
 type providerLinkWriter interface {

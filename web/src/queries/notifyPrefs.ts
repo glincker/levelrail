@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface PushPreferences {
   muted_projects: string[]
@@ -24,7 +25,8 @@ async function read(res: Response): Promise<PushPreferences> {
 export function usePushPreferences() {
   return useQuery({
     queryKey: KEY,
-    queryFn: async () => read(await fetch(URL_PATH)),
+    queryFn: async ({ signal }) =>
+      read(await fetch(URL_PATH, { signal: readSignal(signal) })),
     retry: false,
   })
 }

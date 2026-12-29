@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface LogResendPlan {
   app_name: string
@@ -30,8 +31,10 @@ const base = (app: string) =>
 export function useMissedLogs(app: string) {
   return useQuery({
     queryKey: [...key(app), 'missed'],
-    queryFn: () =>
-      requestJson<LogResendPlan>(`${base(app)}/missed`, 'load missed logs'),
+    queryFn: ({ signal }) =>
+      requestJson<LogResendPlan>(`${base(app)}/missed`, 'load missed logs', {
+        signal: readSignal(signal),
+      }),
     refetchInterval: 30_000,
     retry: false,
   })
@@ -40,8 +43,10 @@ export function useMissedLogs(app: string) {
 export function useLogResend(app: string) {
   return useQuery({
     queryKey: [...key(app), 'status'],
-    queryFn: () =>
-      requestJson<LogResendStatus>(`${base(app)}/resend`, 'load resend'),
+    queryFn: ({ signal }) =>
+      requestJson<LogResendStatus>(`${base(app)}/resend`, 'load resend', {
+        signal: readSignal(signal),
+      }),
     refetchInterval: (q) =>
       q.state.data?.state === 'running' ? POLL_MS : false,
     retry: false,

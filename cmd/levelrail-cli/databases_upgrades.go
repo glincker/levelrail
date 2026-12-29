@@ -47,7 +47,7 @@ func runDatabasesUpgrades(prog string, args []string, stdout, stderr io.Writer, 
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("database upgrade summary: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, sum, func() { printUpgradeSummary(stdout, sum) })
+		return writeResult(stdout, stderr, of, sum, func() { printUpgradeSummary(stdout, sum) })
 	}
 	name, ok := requireOneArg(fs, stderr, prog, "databases upgrades", "database name")
 	if !ok {
@@ -57,7 +57,7 @@ func runDatabasesUpgrades(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrades of database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDatabaseUpgrades(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDatabaseUpgrades(stdout, res) })
 }
 
 func printUpgradeSummary(out io.Writer, sum apiclient.DBUpgradeSummary) {
@@ -211,7 +211,7 @@ func runDatabasesUpgradePolicy(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save upgrade policy: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved, func() {
+	return writeResult(stdout, stderr, of, saved, func() {
 		target := "database " + name
 		if platform {
 			target = "the platform default"
@@ -289,7 +289,7 @@ func runDatabasesUpgradeNow(prog string, args []string, stdout, stderr io.Writer
 	if run.ParamsPending {
 		_, _ = fmt.Fprintf(stderr, "note: staged engine parameters are not applied by the upgrade; run \"%s databases params apply %s\" to apply them\n", prog, name)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, run, func() {
+	return writeResult(stdout, stderr, of, run, func() {
 		_, _ = fmt.Fprintf(stdout, "upgrade %s of database %q from %s to %s started; follow it with \"%s databases upgrades %s\"\n", run.ID, name, run.FromVersion, run.ToVersion, prog, name)
 	})
 }

@@ -24,6 +24,7 @@
   "connect": "Verbinden",
   "connecting": "Prüfe...",
   "replace": "Ersetzen",
+  "narrowerConfirm": "Trotzdem ersetzen",
   "cancel": "Abbrechen",
   "createHint": "Token nötig?",
   "createLink": "Bei Cloudflare erstellen",
@@ -167,7 +168,10 @@
       "aggressive": "Aggressiv",
       "basic": "Einfach",
       "simplified": "Vereinfacht"
-    }
+    },
+    "weakSsl": "SSL {{mode}}: Gefahr einer Weiterleitungsschleife",
+    "devOn": "Entwicklungsmodus aktiv",
+    "pending": "Tragen Sie diese Nameserver bei Ihrem Registrar ein, um die Zone zu aktivieren: {{servers}}"
   },
   "sync": {
     "last": "Zuletzt synchronisiert {{when}}",
@@ -1367,5 +1371,83 @@
     "saving": "Wird gespeichert...",
     "removeTitle": "{{name}} entfernen?",
     "removeConsequence": "Levelrail vergisst dieses Token und verwaltet die Domains dieses Kontos nicht mehr."
+  },
+  "next": {
+    "title": "Nächste Schritte",
+    "clear": "In diesem Konto ist nichts zu tun.",
+    "tone": {
+      "danger": "Defekt",
+      "warning": "Beheben",
+      "neutral": "Hinweis",
+      "success": "Erledigt"
+    },
+    "item": {
+      "permissions_one": "Dem Token fehlt {{name}}.",
+      "permissions_other": "Dem Token fehlen {{count}} Berechtigungen, beginnend mit {{name}}.",
+      "unmapped_one": "{{name}} hat keinen funktionierenden DNS-Eintrag.",
+      "unmapped_other": "{{count}} App-Domains haben keinen funktionierenden DNS-Eintrag, beginnend mit {{name}}.",
+      "tunnelDown_one": "Tunnel {{name}} ist nicht gesund.",
+      "tunnelDown_other": "{{count}} Tunnel sind nicht gesund, beginnend mit {{name}}.",
+      "tunnelNoRoute_one": "Tunnel {{name}} ist verbunden, leitet aber keinen Hostnamen weiter.",
+      "tunnelNoRoute_other": "{{count}} verbundene Tunnel leiten keinen Hostnamen weiter, beginnend mit {{name}}.",
+      "cnameMissing_one": "{{name}} ist geroutet, aber sein DNS-Eintrag fehlt.",
+      "cnameMissing_other": "Bei {{count}} Tunnel-Hostnamen fehlen DNS-Einträge, beginnend mit {{name}}.",
+      "zonePending_one": "{{name}} ist noch nicht aktiv. Prüfen Sie die Nameserver.",
+      "zonePending_other": "{{count}} Zonen sind noch nicht aktiv, beginnend mit {{name}}.",
+      "sslWeak_one": "{{name}} verwendet die Verschlüsselung Flexible oder Off, was Weiterleitungsschleifen verursachen kann.",
+      "sslWeak_other": "{{count}} Zonen verwenden die Verschlüsselung Flexible oder Off, beginnend mit {{name}}.",
+      "devMode_one": "Der Entwicklungsmodus ist für {{name}} aktiv, daher wird nichts zwischengespeichert.",
+      "devMode_other": "Der Entwicklungsmodus ist für {{count}} Zonen aktiv, beginnend mit {{name}}.",
+      "certs_one": "Das Zertifikat für {{name}} läuft bald ab.",
+      "certs_other": "{{count}} Zertifikate laufen bald ab, beginnend mit {{name}}.",
+      "drift_one": "{{count}} Änderung wurde außerhalb von Levelrail vorgenommen.",
+      "drift_other": "{{count}} Änderungen wurden außerhalb von Levelrail vorgenommen."
+    },
+    "action": {
+      "permissions": "Token prüfen",
+      "unmapped": "Jetzt zuordnen",
+      "tunnelDown": "Tunnel öffnen",
+      "tunnelNoRoute": "Hostnamen hinzufügen",
+      "cnameMissing": "Routen beheben",
+      "zonePending": "Zonen öffnen",
+      "sslWeak": "SSL ändern",
+      "devMode": "Zonen öffnen",
+      "certs": "Zertifikate öffnen",
+      "drift": "Änderungen prüfen"
+    }
+  },
+  "map": {
+    "title": "Ihre Domains bei Cloudflare",
+    "empty": "Noch keine App-Domain nutzt {{zones}}. Fügen Sie einer App eine Domain hinzu und ordnen Sie sie hier zu.",
+    "standalone": "Über Cloudflare-Proxy",
+    "map": "Zuordnen",
+    "mapOne": "{{domain}} zuordnen",
+    "mapAll_one": "{{count}} Domain zuordnen",
+    "mapAll_other": "Alle {{count}} zuordnen",
+    "records": "Einträge",
+    "more_one": "{{count}} weitere anzeigen",
+    "more_other": "{{count}} weitere anzeigen",
+    "less": "Weniger anzeigen",
+    "addDomain": "Domains verwalten",
+    "state": {
+      "tunnel": "Über Tunnel",
+      "proxied": "Über Proxy",
+      "dnsOnly": "Nur DNS",
+      "wildcard": "Wildcard-Eintrag",
+      "missing": "Kein Eintrag",
+      "conflict": "Zeigt woanders hin",
+      "unknown": "Nicht lesbar"
+    }
+  },
+  "check": {
+    "run": "Prüfen",
+    "running": "Wird geprüft...",
+    "label": "HTTPS für {{hostname}} prüfen",
+    "fix": "Domain öffnen und beheben",
+    "status": {
+      "ok": "Über HTTPS erreichbar",
+      "warn": "Funktioniert mit Warnungen",
+      "error": "Funktioniert nicht"
+    }
   }
 }

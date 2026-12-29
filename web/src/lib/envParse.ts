@@ -101,7 +101,9 @@ export function parseEnvReport(text: string): EnvParseResult {
 
     const before = s
     let value: string
-    ;[value, s] = parseValue(line.slice(eq + 1).trim(), s)
+    const raw = line.slice(eq + 1)
+    // "KEY= # note" is an empty value; "KEY=#x" stays literal.
+    ;[value, s] = /^[ \t]+#/.test(raw) ? ['', s] : parseValue(raw.trim(), s)
     // A multiline quoted value consumes further lines.
     lineNo += newlines(before) - newlines(s)
     results.push({ key, value })

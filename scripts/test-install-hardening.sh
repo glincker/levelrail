@@ -215,6 +215,45 @@ in_ct "test -f $dd/99-own.conf && test ! -L /usr/local/bin/lrail && test ! -e /u
 run sh /root/install.sh uninstall --purge >/dev/null
 in_ct "test ! -e $dd" || { echo "FAIL purge: hand-written drop-ins survived"; exit 1; }
 
+echo "== a failed start prints the service log without credential lines"
+in_ct 'cat > /fake/journalctl <<"SH"
+#!/bin/sh
+echo "boot: listen tcp :8080: address already in use"
+echo "setup token: abc123"
+echo "dashboard at http://127.0.0.1:8080/login#setup=abc123"
+echo "dsn postgres://app:hunter2@db/x"
+SH
+chmod 755 /fake/journalctl'
+# shellcheck disable=SC2016 # the function bodies are sourced and expand inside the container
+in_ct 'sed -n -e "/^print_service_log()/,/^}/p" -e "/^wait_healthy()/,/^}/p" /root/install.sh > /tmp/wh.sh
+cat > /tmp/wh-run.sh <<"SH"
+set -eu
+log() { printf "%s\n" "$*"; }
+fatal() { printf "error: %s\n" "$*" >&2; exit 1; }
+HEALTH_WAIT=0 SERVICE_NAME=levelrail DASHBOARD_PORT=8080 LOG_LINES=40
+. /tmp/wh.sh
+wait_healthy
+SH'
+rc=0
+out="$(run sh /tmp/wh-run.sh)" || rc=$?
+[ "$rc" -eq 1 ] || { echo "FAIL service log: exit $rc: $out"; exit 1; }
+expect "service log" "$out" "address already in use"
+expect "service log" "$out" "did not become healthy"
+refute "service log" "$out" "abc123"
+refute "service log" "$out" "hunter2"
+
+echo "== blocked ports are repeated in the summary, and only then"
+blocked_summary() {
+	in_ct "sed -n '/^print_blocked_ports()/,/^}/p' /root/install.sh > /tmp/pbp.sh
+REACH_STATE=$1 BLOCKED_PORTS='80 443'
+. /tmp/pbp.sh; print_blocked_ports"
+}
+out="$(blocked_summary blocked)"
+expect "blocked ports" "$out" "Port(s) 80 443 did not answer"
+expect "blocked ports" "$out" "SSH tunnel"
+out="$(blocked_summary ok)"
+[ -z "$out" ] || { echo "FAIL reachable ports printed: $out"; exit 1; }
+
 echo "== curl is required even with --force"
 in_ct 'mv /usr/bin/curl /usr/bin/curl.off'
 rc=0

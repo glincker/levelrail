@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { ProbeCredentialButton } from './registry/ProbeCredentialButton'
+import { GitTokenLogin } from './registry/GitTokenLogin'
+import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
@@ -36,7 +38,10 @@ import { BrandTile } from './BrandLogoBadge'
 import { useRegistryCredentialFields } from '../queries/useBackupTargetFields'
 import { ApiError } from '../lib/apiError'
 import { useBrand } from '../hooks/useBrand'
-import { useCreateRegistryCredential } from '../queries/registryCredentials'
+import {
+  useCreateRegistryCredential,
+  useTestRegistryCredential,
+} from '../queries/registryCredentials'
 
 type RegistryHostPreset =
   'ghcr' | 'dockerhub' | 'gitlab' | 'ecr' | 'gar' | 'acr' | 'custom'
@@ -181,7 +186,9 @@ export function CreateRegistryCredentialDialog({
   )
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const tx = useUntypedNamespaceT('registryCredentials')
+  const { t } = useTranslation('settings')
   const createCredential = useCreateRegistryCredential()
+  const testCredential = useTestRegistryCredential()
   const {
     register,
     handleSubmit,
@@ -247,6 +254,54 @@ export function CreateRegistryCredentialDialog({
     }
   }
 
+  // A mistyped password shows now, not as a failed pull during a deploy.
+  function testCreated(created: { id: string; name: string }) {
+    // A promise, not mutate callbacks: an inline trigger unmounts once saved.
+    testCredential.mutateAsync(created.id).then(
+      () => {
+        toast.add({
+          title: tx('createdTest.ok', { name: created.name }),
+          type: 'success',
+        })
+      },
+      (error: Error) => {
+        toast.add({
+          title: tx('createdTest.failed', {
+            name: created.name,
+            error: error.message,
+          }),
+          type: 'error',
+        })
+      },
+    )
+  }
+
+  function handleCreated(created: {
+    id: string
+    name: string
+    registry_host: string
+  }) {
+    onCreated?.(created)
+    handleOpenChange(false)
+    toast.add({
+      title: t('registryVendors.saved', { name: created.name }),
+      type: 'success',
+    })
+    testCreated(created)
+  }
+
+  function signInWithGit(connectionId: string) {
+    const { name, registry_host } = getValues()
+    createCredential.mutate(
+      {
+        name: name.trim() || selectedPreset.name,
+        registry_host,
+        use_connection: connectionId,
+      },
+      { onSuccess: handleCreated },
+    )
+  }
+
   const onSubmit = handleSubmit((values) => {
     createCredential.mutate(
       {
@@ -258,16 +313,7 @@ export function CreateRegistryCredentialDialog({
           ? new Date(values.expires_at).toISOString()
           : undefined,
       },
-      {
-        onSuccess: (created) => {
-          onCreated?.(created)
-          handleOpenChange(false)
-          toast.add({
-            title: `Registry credential "${created.name}" added.`,
-            type: 'success',
-          })
-        },
-      },
+      { onSuccess: handleCreated },
     )
   })
 
@@ -359,6 +405,12 @@ export function CreateRegistryCredentialDialog({
                         handleHostPresetChange(id as RegistryHostPreset)
                       }}
                       cards={presetCards}
+                    />
+                    <GitTokenLogin
+                      host={selectedPreset.host ?? ''}
+                      brand={selectedPreset.brand ?? ''}
+                      pending={createCredential.isPending}
+                      onUse={signInWithGit}
                     />
                     <div className="grid gap-3 sm:grid-cols-2">
                       <Field>

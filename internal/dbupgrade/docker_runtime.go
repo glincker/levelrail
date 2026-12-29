@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
@@ -191,6 +192,11 @@ func (d *DockerRuntime) RunBackup(ctx context.Context, backupID string, db store
 	if d.Backups == nil {
 		return errors.New("backups are not configured on this control plane (no master key set)")
 	}
+	endRun, free := backup.TryClaimBackup(db.Name)
+	if !free {
+		return errors.New("a restore or import is running on this database, upgrade it when that finishes")
+	}
+	defer endRun()
 	return d.onServer(ctx, db.Name, func(VolumeRuntime) error {
 		return d.Backups.RunBackup(ctx, backupID, db.Name, db.Engine, database.ContainerName(db.Name), db.BackupTargetID)
 	})

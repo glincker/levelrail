@@ -20,6 +20,8 @@ import (
 type authSessionClient struct {
 	baseURL string
 	hc      *http.Client
+	// codeSpent is set once a second factor signed this client in: the server takes each code only once.
+	codeSpent bool
 }
 
 // Jar is scoped to one call: credentials store only a bearer token, never a session cookie.
@@ -109,7 +111,11 @@ func (c *authSessionClient) do(ctx context.Context, method, path string, body, o
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return &apiError{StatusCode: resp.StatusCode, Message: extractErrorMessage(data), Firewall: apiclient.FirewallBlockOf(resp, data)}
+		var coded struct {
+			Code string `json:"code"`
+		}
+		_ = json.Unmarshal(data, &coded)
+		return &apiError{StatusCode: resp.StatusCode, Message: extractErrorMessage(data), Code: coded.Code, Firewall: apiclient.FirewallBlockOf(resp, data)}
 	}
 
 	if out != nil && len(data) > 0 {
@@ -136,6 +142,8 @@ type loginResponse struct {
 	// MFARequired means the password was right but no session was issued.
 	MFARequired bool   `json:"mfa_required,omitempty"`
 	MFAToken    string `json:"mfa_token,omitempty"`
+	// PasswordChangeRequired means the session can only set a new password.
+	PasswordChangeRequired bool `json:"password_change_required,omitempty"`
 }
 
 // Login calls POST /api/v1/auth/login. On success, this client's cookie

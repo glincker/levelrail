@@ -91,6 +91,8 @@ func (rt *Router) handleRequestLoginCode(w http.ResponseWriter, r *http.Request)
 	rt.auditSignIn(ctx, r, anonymousSignIn(c.UserID), store.AuditActionLoginCodeRequest, loginCodeAuditPrefix+c.ID, http.StatusAccepted)
 	if eligible {
 		st.remember(c.ID, pendingPlainCode{userID: user.ID, code: code, expires: c.ExpiresAt, owned: owns})
+		// The approval list polls slowly while the change stream is up.
+		rt.NoteInboxChange()
 		if sendEmail {
 			go rt.emailLoginCode(context.WithoutCancel(ctx), *user, c, code)
 		}
@@ -358,7 +360,7 @@ func (rt *Router) completeFirstFactor(w http.ResponseWriter, r *http.Request, us
 		rt.internalError(w, "api: sign-in: establish session failed", err, slog.String("user_id", user.ID))
 		return
 	}
-	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
+	writeJSON(w, http.StatusOK, signedInResponse(user))
 }
 
 func (rt *Router) totpEnabled(ctx context.Context, userID string) (bool, error) {

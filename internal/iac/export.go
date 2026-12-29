@@ -101,6 +101,7 @@ type outService struct {
 	Rollout        *rolloutFields         `yaml:"rollout,omitempty"`
 	Files          []fileFields           `yaml:"files,omitempty"`
 	Command        []string               `yaml:"command,omitempty"`
+	Entrypoint     []string               `yaml:"entrypoint,omitempty"`
 	Tolerations    []placement.Toleration `yaml:"tolerations,omitempty"`
 	Affinity       *placement.Affinity    `yaml:"affinity,omitempty"`
 	DNS            *dnsFields             `yaml:"dns,omitempty"`
@@ -358,7 +359,7 @@ func (e *exporter) app(ctx context.Context, l loader, a wireApp) error {
 	}
 	f := appFromWire(a, idNames{e.st})
 	svc := outService{Build: outBuild{Type: spec.BuildImage, Image: f.Image, RegistryCredential: f.RegistryCredential}, Domains: f.Domains, Port: f.Port, HostPort: f.HostPort,
-		Health: f.Health, Resources: f.Resources, Security: f.Security, Labels: f.Labels, Hooks: f.Hooks, Command: f.Command, Restart: f.Restart}
+		Health: f.Health, Resources: f.Resources, Security: f.Security, Labels: f.Labels, Hooks: f.Hooks, Command: f.Command, Entrypoint: a.Entrypoint, Restart: f.Restart}
 	if f.PublishedPorts != nil {
 		svc.PublishedPorts = *f.PublishedPorts
 	}

@@ -1,6 +1,7 @@
 // GET /api/v1/system/processes (internal/api/system_processes.go), root only.
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface HostProcess {
   pid: number
@@ -25,8 +26,10 @@ export function useSystemProcesses(enabled: boolean) {
   return useQuery({
     queryKey: ['system-processes'],
     enabled,
-    queryFn: async (): Promise<SystemProcesses> => {
-      const res = await fetch('/api/v1/system/processes')
+    queryFn: async ({ signal }): Promise<SystemProcesses> => {
+      const res = await fetch('/api/v1/system/processes', {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         throw new ApiError(
           res.status,

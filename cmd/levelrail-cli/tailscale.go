@@ -143,10 +143,7 @@ func runTailscale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if cmd.flags != nil {
 		cmd.flags(fs, &f)
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s [flags]\n\n%s\n\nFlags:\n", prog, name, cmd.help)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s [flags]\n\n%s\n\nFlags:\n", prog, name, cmd.help))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -155,8 +152,7 @@ func runTailscale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if args[0] == "connect" {
 		var err error
 		if key, err = tailscaleKey(f.keyStdin, stdin, lookupEnv); err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -164,7 +160,7 @@ func runTailscale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err = protectStepUpHint(err); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printTailscale(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printTailscale(stdout, res) })
 }
 
 // tailscaleKey reads the auth key; empty keeps the stored one.

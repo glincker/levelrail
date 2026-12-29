@@ -11,13 +11,13 @@ import (
 	"net/http"
 	"os"
 	"path"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
@@ -38,7 +38,7 @@ var logFileRoots = []string{"/var/log", "/var/www", "/app", "/srv", "/usr/src/ap
 // Never readable as a log: kernel views, devices and mounted secrets.
 var logFileDenied = []string{"/proc", "/sys", "/dev", "/run/secrets", "/var/run/secrets"}
 
-var pemEndRe = regexp.MustCompile(`-----END [A-Z ]*PRIVATE KEY-----`)
+var pemEndRe = lazyre.New(`-----END [A-Z ]*PRIVATE KEY-----`)
 
 type logFileEntry struct {
 	Path     string `json:"path"`

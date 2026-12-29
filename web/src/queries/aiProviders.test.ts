@@ -16,6 +16,7 @@ describe('fetchAiProviders', () => {
     await expect(fetchAiProviders()).resolves.toEqual([{ id: 'openai' }])
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/settings/ai-assistant/providers',
+      { signal: expect.any(AbortSignal) as AbortSignal },
     )
   })
 

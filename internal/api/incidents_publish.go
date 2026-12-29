@@ -34,9 +34,8 @@ func (rt *Router) handleSaveIncidentDraft(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusConflict, "incident is published; post a public update instead")
 		return
 	}
-	var req incidentDraftRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, int64(rt.incidentBodyMax)+4096)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[incidentDraftRequest](w, r, int64(rt.incidentBodyMax)+4096)
+	if !ok {
 		return
 	}
 	req.Title, req.Body = strings.TrimSpace(req.Title), strings.TrimSpace(req.Body)

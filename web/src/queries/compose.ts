@@ -59,6 +59,7 @@ export async function deployCompose(
   templateId?: string,
   variables?: Record<string, string>,
   createOnly?: boolean,
+  projectId?: string,
 ): Promise<ComposeDeployResponse> {
   const params = new URLSearchParams()
   if (nodeId) params.set('node_id', nodeId)
@@ -66,6 +67,8 @@ export async function deployCompose(
   if (templateId) params.set('template', templateId)
   // A new install must never replace a stack that already has the name.
   if (createOnly) params.set('create_only', 'true')
+  // Only places new services; the server never moves an existing stack.
+  if (projectId) params.set('project_id', projectId)
   const query = params.size > 0 ? `?${params.toString()}` : ''
   // Prompted secrets and variables travel beside the YAML in a JSON envelope.
   const hasEnvelope =
@@ -122,6 +125,7 @@ export function useDeployCompose() {
       templateId,
       variables,
       createOnly,
+      projectId,
     }: {
       name: string
       composeYaml: string
@@ -130,6 +134,7 @@ export function useDeployCompose() {
       templateId?: string
       variables?: Record<string, string>
       createOnly?: boolean
+      projectId?: string
     }) =>
       deployCompose(
         name,
@@ -139,6 +144,7 @@ export function useDeployCompose() {
         templateId,
         variables,
         createOnly,
+        projectId,
       ),
     onSuccess: (result) => {
       for (const service of result.services) {

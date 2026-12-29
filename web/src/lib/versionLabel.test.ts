@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseVersion } from './versionLabel'
+import { isDevelopmentVersion, parseVersion } from './versionLabel'
 
 describe('parseVersion', () => {
   it('detects git-describe dev builds', () => {
@@ -27,5 +27,15 @@ describe('parseVersion', () => {
     expect(parseVersion('v0.8.0-rc.1')).toMatchObject({ kind: 'release' })
     expect(parseVersion('dev')).toEqual({ kind: 'raw', version: 'dev' })
     expect(parseVersion('')).toEqual({ kind: 'raw', version: '' })
+  })
+})
+
+describe('isDevelopmentVersion', () => {
+  it('separates release tags from builds in between', () => {
+    expect(isDevelopmentVersion('v2.1.0')).toBe(false)
+    expect(isDevelopmentVersion('v2.1.0-rc.1')).toBe(false)
+    expect(isDevelopmentVersion('v2.1.0-3-gabcdef12')).toBe(true)
+    expect(isDevelopmentVersion('v2.1.0-dev.abc')).toBe(true)
+    expect(isDevelopmentVersion('dev')).toBe(true)
   })
 })

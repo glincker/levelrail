@@ -50,5 +50,8 @@
   "backupFailed": {
     "title": "The pre-upgrade backup failed, so nothing was changed",
     "next": "Free up disk space or check that the backup directory is writable, then press Upgrade again. You can also skip the backup under Advanced."
+  },
+  "rollback": {
+    "unverified": "Not yet verified: {{name}}. Its integrity check runs when the restore is applied, and a damaged backup replaces nothing."
   }
 }

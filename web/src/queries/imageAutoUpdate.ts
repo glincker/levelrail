@@ -10,6 +10,7 @@ import {
 import { appKeys } from './apps'
 import { updateCenterKey } from './updateCenter'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export interface ImageAutoUpdate {
   enabled: boolean
@@ -66,8 +67,13 @@ async function request(
 export function imageAutoUpdateQueryOptions(appName: string) {
   return queryOptions({
     queryKey: imageAutoUpdateKeys.detail(appName),
-    queryFn: () =>
-      request(appName, undefined, '', 'fetch image auto-update failed'),
+    queryFn: ({ signal }) =>
+      request(
+        appName,
+        { signal: readSignal(signal) },
+        '',
+        'fetch image auto-update failed',
+      ),
   })
 }
 
@@ -121,14 +127,10 @@ export function useRotateImageUpdateWebhook(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<ImageUpdateWebhook, ApiError, void>({
     mutationFn: async () => {
-      const res = await fetch(url(appName, '/webhook'), { method: 'POST' })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `create webhook failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as ImageUpdateWebhook
+      return apiRequest<ImageUpdateWebhook>(url(appName, '/webhook'), {
+        method: 'POST',
+        fallbackMessage: 'create webhook failed',
+      })
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

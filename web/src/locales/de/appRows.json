@@ -308,5 +308,12 @@
     "copy": "Kopieren",
     "fixDns": "DNS korrigieren"
   },
-  "cdnNotPurged": "CDN-Cache nicht geleert"
+  "cdnNotPurged": "CDN-Cache nicht geleert",
+  "resume": {
+    "button": "Fortsetzen",
+    "released": "Freigegebene Container: {{total}}",
+    "nothing": "Es wurde nichts zurückgehalten.",
+    "fixFirst": "Beheben Sie zuerst die Ursache.",
+    "logs": "Logs öffnen"
+  }
 }

@@ -9,6 +9,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query'
 import { ApiError, isDemoFinalError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { updatesKeys, type EdgeGuidance } from './updates'
 
 export interface SelfUpgradeBreaking {
@@ -173,14 +174,19 @@ export function useAttemptAction() {
       id: string
       action: AttemptAction
       skipRestoreCheck?: boolean
+      /** The user confirmed that the cleanup deletes data. */
+      confirm?: boolean
     }): Promise<{ outcome?: string; detail?: string }> => {
       const res = await fetch(
         `/api/v1/updates/self-upgrade/attempts/${encodeURIComponent(input.id)}/${input.action}`,
-        input.skipRestoreCheck
+        input.skipRestoreCheck || input.confirm
           ? {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ skip_restore_check: true }),
+              body: JSON.stringify({
+                skip_restore_check: input.skipRestoreCheck,
+                confirm: input.confirm,
+              }),
             }
           : { method: 'POST' },
       )
@@ -283,11 +289,12 @@ async function failure(res: Response, what: string): Promise<ApiError> {
 export function selfUpgradePlanQueryOptions(target: string) {
   return queryOptions({
     queryKey: selfUpgradeKeys.plan(target),
-    queryFn: async (): Promise<SelfUpgradePlan> => {
+    queryFn: async ({ signal }): Promise<SelfUpgradePlan> => {
       const qs = target ? `?target=${encodeURIComponent(target)}` : ''
-      const res = await fetch(`/api/v1/updates/self-upgrade/plan${qs}`)
-      if (!res.ok) throw await failure(res, 'fetch upgrade plan')
-      return (await res.json()) as SelfUpgradePlan
+      return apiRequest<SelfUpgradePlan>(
+        `/api/v1/updates/self-upgrade/plan${qs}`,
+        { fallbackMessage: 'fetch upgrade plan failed', signal },
+      )
     },
     staleTime: 60_000,
     retry: false,
@@ -297,10 +304,11 @@ export function selfUpgradePlanQueryOptions(target: string) {
 export function selfUpgradeAttemptsQueryOptions(refetchMs: number | false) {
   return queryOptions({
     queryKey: selfUpgradeKeys.attempts(),
-    queryFn: async (): Promise<SelfUpgradeAttempt[]> => {
-      const res = await fetch('/api/v1/updates/self-upgrade/attempts')
-      if (!res.ok) throw await failure(res, 'fetch upgrade attempts')
-      const body = (await res.json()) as { attempts: SelfUpgradeAttempt[] }
+    queryFn: async ({ signal }): Promise<SelfUpgradeAttempt[]> => {
+      const body = await apiRequest<{ attempts: SelfUpgradeAttempt[] }>(
+        '/api/v1/updates/self-upgrade/attempts',
+        { fallbackMessage: 'fetch upgrade attempts failed', signal },
+      )
       return body.attempts
     },
     staleTime: 5_000,
@@ -314,10 +322,11 @@ export function selfUpgradeAttemptsQueryOptions(refetchMs: number | false) {
 export function selfUpgradeStatusQueryOptions(enabledPoll = true) {
   return queryOptions({
     queryKey: selfUpgradeKeys.status(),
-    queryFn: async (): Promise<SelfUpgradeStatus> => {
-      const res = await fetch('/api/v1/updates/self-upgrade/status')
-      if (!res.ok) throw await failure(res, 'fetch upgrade status')
-      return (await res.json()) as SelfUpgradeStatus
+    queryFn: async ({ signal }): Promise<SelfUpgradeStatus> => {
+      return apiRequest<SelfUpgradeStatus>(
+        '/api/v1/updates/self-upgrade/status',
+        { fallbackMessage: 'fetch upgrade status failed', signal },
+      )
     },
     staleTime: 5_000,
     refetchInterval: (q) =>
@@ -330,11 +339,12 @@ export function selfUpgradeStatusQueryOptions(enabledPoll = true) {
 export function serverReadinessQueryOptions(domain: string) {
   return queryOptions({
     queryKey: selfUpgradeKeys.readiness(domain),
-    queryFn: async (): Promise<ServerReadiness> => {
+    queryFn: async ({ signal }): Promise<ServerReadiness> => {
       const qs = domain ? `?domain=${encodeURIComponent(domain)}` : ''
-      const res = await fetch(`/api/v1/system/readiness${qs}`)
-      if (!res.ok) throw await failure(res, 'fetch server readiness')
-      return (await res.json()) as ServerReadiness
+      return apiRequest<ServerReadiness>(`/api/v1/system/readiness${qs}`, {
+        fallbackMessage: 'fetch server readiness failed',
+        signal,
+      })
     },
     staleTime: 30_000,
     retry: false,
@@ -383,11 +393,10 @@ export function useStartSelfUpgrade() {
 export function useMigrationDryRun() {
   return useMutation({
     mutationFn: async (): Promise<MigrationDryRunResult> => {
-      const res = await fetch('/api/v1/updates/migration-dry-run', {
-        method: 'POST',
-      })
-      if (!res.ok) throw await failure(res, 'migration dry run')
-      return (await res.json()) as MigrationDryRunResult
+      return apiRequest<MigrationDryRunResult>(
+        '/api/v1/updates/migration-dry-run',
+        { method: 'POST', fallbackMessage: 'migration dry run failed' },
+      )
     },
   })
 }

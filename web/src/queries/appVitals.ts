@@ -46,17 +46,18 @@ function request(
   method: string,
   suffix = '',
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<AppVitals> {
   return apiRequest<AppVitals>(
     `/api/v1/apps/${encodeURIComponent(app)}/vitals${suffix}`,
-    { method, body, fallbackMessage: 'web vitals request failed' },
+    { method, body, fallbackMessage: 'web vitals request failed', signal },
   )
 }
 
 export function useAppVitals(app: string) {
   return useQuery({
     queryKey: appVitalsKeys.detail(app),
-    queryFn: () => request(app, 'GET'),
+    queryFn: ({ signal }) => request(app, 'GET', undefined, undefined, signal),
   })
 }
 

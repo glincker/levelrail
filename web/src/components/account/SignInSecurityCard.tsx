@@ -16,7 +16,6 @@ import { PasswordRow } from '../ChangePasswordCard'
 import { PasskeysRow } from '../PasskeysCard'
 import { TwoFactorRow } from '../security/TwoFactorCard'
 import { SegmentMeter } from './AccountCardStates'
-import { LinkedProvidersRow } from './AccountConnectionsCards'
 import { EmailRow } from './EmailChangeCard'
 import {
   ACCOUNT_PASSKEYS_ANCHOR,
@@ -122,9 +121,6 @@ export function SignInSecurityCard() {
         </ProtectionSlot>
         <div className="py-3">
           <EmailRow />
-        </div>
-        <div className="py-3">
-          <LinkedProvidersRow />
         </div>
       </CardContent>
     </Card>

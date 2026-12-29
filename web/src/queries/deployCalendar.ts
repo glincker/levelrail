@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface CalendarEvent {
   id: string
@@ -33,10 +34,11 @@ async function send<T>(url: string, what: string, init?: RequestInit) {
 export function useDeployCalendar(from: string, to: string) {
   return useQuery({
     queryKey: [...calendarKey, from, to],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<DeployCalendar>(
         `/api/v1/deployments/calendar?${new URLSearchParams({ from, to }).toString()}`,
         'load deploy calendar',
+        { signal: readSignal(signal) },
       ),
   })
 }

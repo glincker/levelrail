@@ -6,7 +6,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { updatesKeys, type UpgradeCheck } from './updates'
 
 export type HistoryView = 'stable' | 'beta' | 'all'
@@ -81,26 +81,24 @@ export interface RollbackPlan {
   one_click_reason?: string
 }
 
-async function getJSON<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJSON<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: `${what} failed`, signal })
 }
 
 export function releaseHistoryQueryOptions(view: HistoryView | null) {
   return queryOptions({
     queryKey: [...updatesKeys.all, 'releases', view ?? 'default'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<ReleaseHistory>(
         view
           ? `/api/v1/updates/releases?channel=${view}`
           : '/api/v1/updates/releases',
         'fetch release history',
+        signal,
       ),
     staleTime: 60_000,
   })
@@ -109,10 +107,11 @@ export function releaseHistoryQueryOptions(view: HistoryView | null) {
 export function rollbackPlanQueryOptions(version: string | null) {
   return queryOptions({
     queryKey: [...updatesKeys.all, 'rollback-plan', version] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<RollbackPlan>(
         `/api/v1/updates/rollback-plan?version=${encodeURIComponent(version ?? '')}`,
         'fetch rollback plan',
+        signal,
       ),
     enabled: version !== null,
   })
@@ -133,8 +132,12 @@ export interface DoctorReport {
 export function doctorQueryOptions() {
   return queryOptions({
     queryKey: ['system', 'doctor', 'post-upgrade'] as const,
-    queryFn: () =>
-      getJSON<DoctorReport>('/api/v1/system/doctor', 'run health verification'),
+    queryFn: ({ signal }) =>
+      getJSON<DoctorReport>(
+        '/api/v1/system/doctor',
+        'run health verification',
+        signal,
+      ),
     enabled: false,
     staleTime: 0,
   })
@@ -158,10 +161,11 @@ export interface SmokeReport {
 export function smokeQueryOptions() {
   return queryOptions({
     queryKey: ['updates', 'self-upgrade', 'smoke'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<SmokeReport>(
         '/api/v1/updates/self-upgrade/smoke',
         'run post-upgrade smoke check',
+        signal,
       ),
     enabled: false,
     staleTime: 0,
@@ -175,18 +179,14 @@ export function useStartRollback() {
     mutationFn: async (
       version: string,
     ): Promise<{ status: string; target_version: string }> => {
-      const res = await fetch('/api/v1/updates/rollback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version, confirm: version }),
-      })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `start rollback failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as { status: string; target_version: string }
+      return apiRequest<{ status: string; target_version: string }>(
+        '/api/v1/updates/rollback',
+        {
+          method: 'POST',
+          body: { version, confirm: version },
+          fallbackMessage: 'start rollback failed',
+        },
+      )
     },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: updatesKeys.all }),

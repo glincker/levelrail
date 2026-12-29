@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
+import { readSignal } from '../lib/apiRequest'
 
 export type RotationStatus = 'ok' | 'due_soon' | 'overdue' | 'unknown'
 export type RotationState =
@@ -45,8 +46,10 @@ async function ensureOk(res: Response, fallback: string): Promise<void> {
 export function useAppRotationPolicies(app: string) {
   return useQuery({
     queryKey: rotationKeys.app(app),
-    queryFn: async (): Promise<RotationPolicy[]> => {
-      const res = await fetch(`${appBase(app)}/secret-rotation`)
+    queryFn: async ({ signal }): Promise<RotationPolicy[]> => {
+      const res = await fetch(`${appBase(app)}/secret-rotation`, {
+        signal: readSignal(signal),
+      })
       if (res.status === 501) return []
       await ensureOk(
         res,
@@ -60,8 +63,10 @@ export function useAppRotationPolicies(app: string) {
 export function useRotationOverview() {
   return useQuery({
     queryKey: rotationKeys.overview(),
-    queryFn: async (): Promise<RotationPolicy[]> => {
-      const res = await fetch('/api/v1/secret-rotation')
+    queryFn: async ({ signal }): Promise<RotationPolicy[]> => {
+      const res = await fetch('/api/v1/secret-rotation', {
+        signal: readSignal(signal),
+      })
       if (res.status === 501 || res.status === 403) return []
       await ensureOk(
         res,

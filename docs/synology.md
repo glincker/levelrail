@@ -43,7 +43,7 @@ Treat the untested steps with care, and keep a copy of anything you cannot affor
 </Warning>
 
 <Warning>
-**Cleanup acts on the NAS's whole Docker engine.** Levelrail's [cleanup](/janitor) removes stopped containers, unused images without a tag, unused unnamed volumes and build cache. The CLI help for `system prune` says it removes every stopped container. The server code limits container removal to containers carrying its own instance label, but the image, volume and build cache steps are not limited that way and can remove leftovers from your other projects. Assume any stopped container can be removed, preview with `levelrail-cli janitor run --dry-run`, and keep nothing important only in a stopped container or an unnamed volume.
+**Cleanup acts on the NAS's whole Docker engine.** Levelrail's [cleanup](/janitor) removes stopped containers, unused images without a tag, unused unnamed volumes and build cache. The CLI help for `system prune` says it removes every stopped container. The server code limits container removal to containers carrying its own instance label, but the image, volume and build cache steps are not limited that way and can remove leftovers from your other projects. Assume any stopped container can be removed, preview with `levelrail-cli janitor run --dry-run` (`system-prune` itself asks before it removes anything), and keep nothing important only in a stopped container or an unnamed volume.
 </Warning>
 
 <Warning>

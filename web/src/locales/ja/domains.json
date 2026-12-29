@@ -1771,5 +1771,20 @@
   },
   "errorPages": {
     "removed": "{{code}} のエラーページを削除しました"
+  },
+  "wellKnown": {
+    "row": "公開ファイル",
+    "none": "公開ファイルはありません",
+    "served_other": "{{count}} 件のファイルを配信中",
+    "expired": "security.txt の期限切れ",
+    "add": "ファイルを追加",
+    "manage": "ファイルを管理",
+    "hide": "閉じる",
+    "file": "ファイル",
+    "content": "内容",
+    "publicNote": "ドメインでサインインやメンテナンスが有効でも、このファイルは誰でも読めます。",
+    "save": "ファイルを保存",
+    "remove": "ファイルを削除",
+    "removed": "{{file}} を削除しました"
   }
 }

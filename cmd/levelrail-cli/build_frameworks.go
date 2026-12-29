@@ -56,7 +56,7 @@ func runBuildFrameworks(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get dockerfile for %q: %w", id, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"id": id, "dockerfile": text}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"id": id, "dockerfile": text}, func() {
 			_, _ = fmt.Fprint(stdout, text)
 		})
 	case id != "":
@@ -64,7 +64,7 @@ func runBuildFrameworks(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get framework %q: %w", id, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+		return writeResult(stdout, stderr, of, p, func() {
 			_, _ = fmt.Fprintf(stdout, "%s (%s)\nbuild:    %s, output %s\nport:     %d\nhealth:   %s\n", p.Name, p.ID, p.BuildType, p.OutputMode, p.Port, p.HealthPath)
 			for _, e := range p.EnvHints {
 				req := ""
@@ -83,7 +83,7 @@ func runBuildFrameworks(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list frameworks: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		for _, p := range list {
 			port := "-"
 			if p.Port > 0 {

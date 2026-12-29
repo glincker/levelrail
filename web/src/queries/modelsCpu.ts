@@ -13,6 +13,7 @@ import type {
   ModelBenchmark,
 } from '../types/modelsCpu'
 import { modelKeys, requestJson } from './models'
+import { readSignal } from '../lib/apiRequest'
 
 export const modelCpuKeys = {
   catalog: (nodeId: string) => ['models', 'catalog', nodeId] as const,
@@ -22,10 +23,10 @@ export const modelCpuKeys = {
 export function useLocalModelCatalog(nodeId = '') {
   return useQuery({
     queryKey: modelCpuKeys.catalog(nodeId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<LocalModelCatalog>(
         `/api/v1/model-catalog${nodeId ? `?node_id=${encodeURIComponent(nodeId)}` : ''}`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch local model catalog',
       ),
     staleTime: 60_000,

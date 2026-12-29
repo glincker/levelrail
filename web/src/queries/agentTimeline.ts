@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import {
   buildAuditLogParams,
   sinceForRange,
@@ -32,28 +32,26 @@ async function fetchTimeline(
   id: string,
   range: AuditRange | undefined,
   before: string | undefined,
+  signal?: AbortSignal,
 ): Promise<AgentTimelineEntry[]> {
   const qs = buildAuditLogParams({
     limit: AGENT_TIMELINE_PAGE,
     before,
     since: sinceForRange(range),
   }).toString()
-  const res = await fetch(
-    `/api/v1/agents/${encodeURIComponent(id)}/timeline?${qs}`,
+  return (
+    (await apiRequest<AgentTimelineEntry[] | null>(
+      `/api/v1/agents/${encodeURIComponent(id)}/timeline?${qs}`,
+      { fallbackMessage: 'fetch agent timeline failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch agent timeline failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as AgentTimelineEntry[] | null) ?? []
 }
 
 export function useAgentTimeline(id: string, range: AuditRange | undefined) {
   return useInfiniteQuery({
     queryKey: agentTimelineKeys.list(id, range),
-    queryFn: ({ pageParam }) => fetchTimeline(id, range, pageParam),
+    queryFn: ({ signal, pageParam }) =>
+      fetchTimeline(id, range, pageParam, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) =>
       last.length < AGENT_TIMELINE_PAGE

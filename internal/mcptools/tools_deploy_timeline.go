@@ -31,6 +31,15 @@ type deployTimelineOutput struct {
 	PhaseMS  map[string]int64      `json:"phase_ms"`
 	Traffic  string                `json:"traffic,omitempty"`
 	LogLines int                   `json:"log_lines"`
+	Time     *deployTimeSplit      `json:"time,omitempty"`
+}
+
+// deployTimeSplit is the short form of work against waiting, to spend few tokens.
+type deployTimeSplit struct {
+	WorkMS        int64  `json:"work_ms"`
+	WaitMS        int64  `json:"wait_ms"`
+	LargestWait   string `json:"largest_wait,omitempty"`
+	LargestWaitMS int64  `json:"largest_wait_ms,omitempty"`
 }
 
 func trafficSummary(im *apiclient.DeployEventImpact) string {
@@ -49,7 +58,7 @@ func trafficSummary(im *apiclient.DeployEventImpact) string {
 func registerDeployTimelineTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_deploy_timeline",
-		Description: "Ordered events of one deploy: trigger to cutover, watch signals, rollback, traffic impact.",
+		Description: "Ordered events of one deploy: trigger to cutover, watch signals, rollback, traffic impact, work against waiting time.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployTimelineInput) (*mcp.CallToolResult, deployTimelineOutput, error) {
 		tl, err := client.DeployEventTimeline(ctx, in.DeployID)
 		if err != nil {
@@ -58,6 +67,12 @@ func registerDeployTimelineTools(server *mcp.Server, client *apiclient.Client) {
 		out := deployTimelineOutput{
 			DeployID: tl.DeployID, App: tl.App, Verdict: tl.Verdict, Live: tl.Live,
 			Events: make([]deployTimelineEvent, 0, len(tl.Events)), PhaseMS: map[string]int64{}, Traffic: trafficSummary(tl.Impact),
+		}
+		if s := tl.TimeSplit; s != nil {
+			out.Time = &deployTimeSplit{WorkMS: s.WorkMS, WaitMS: s.WaitMS}
+			if w := s.LargestWait; w != nil {
+				out.Time.LargestWait, out.Time.LargestWaitMS = w.Kind, w.MS
+			}
 		}
 		for _, p := range tl.Phases {
 			out.PhaseMS[p.Phase] = p.DurationMS

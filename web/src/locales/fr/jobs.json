@@ -59,6 +59,7 @@
     "container_not_running": "Conteneur non démarré",
     "skipped_concurrency": "Ignorée, exécution précédente toujours en cours",
     "skipped_freeze": "Ignorée, gel des déploiements actif",
+    "skipped_stopped": "Ignorée, l'application est arrêtée",
     "replaced": "Remplacée par une exécution plus récente",
     "missed": "A manqué son heure planifiée",
     "interrupted": "Interrompue par un redémarrage"
@@ -293,6 +294,11 @@
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
     "rerunSubmit": "Re-run",
+    "rerunEnv": "Variables pour cette exécution",
+    "rerunEnvName": "Nom",
+    "rerunEnvValue": "Valeur",
+    "rerunEnvAdd": "Ajouter une variable",
+    "rerunEnvRemove": "Retirer",
     "jobFilter": "Tâche",
     "allJobs": "Toutes les tâches",
     "older": "Afficher les exécutions plus anciennes",
@@ -348,6 +354,14 @@
       "keepDays_one": "Conserve {{count}} jour",
       "keepDays_other": "Conserve {{count}} jours",
       "keepDays_many": "Conserve {{count}} jours"
+    },
+    "alertRule": {
+      "missing": "Aucune règle d'alerte n'envoie encore les échecs de tâches de cette application.",
+      "create": "Créer l'alerte",
+      "channel": "Canal de notification",
+      "addChannel": "Ajouter un canal de notification",
+      "name": "Tâche en échec",
+      "created": "Alerte créée"
     }
   },
   "spark": {
@@ -431,5 +445,6 @@
   "dots": {
     "label": "Exécutions récentes de {{name}}",
     "run": "{{status}}, {{time}}. Voir le journal"
-  }
+  },
+  "commandWithheld": "Commande masquée : l'accès aux valeurs sensibles est requis"
 }

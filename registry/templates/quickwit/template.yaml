@@ -1,10 +1,10 @@
 id: quickwit
 name: Quickwit
-slogan: A cloud-native search engine for logs and traces that keeps data on cheap object storage.
-description: Apache 2.0 licensed. Runs a single node with local file storage. REST API and UI on port 7280.
+slogan: A search engine for logs and traces with a REST API and a small web page, with a data volume. Send data to port 7280 from this project. The API has no login, so restrict access before exposing it.
+description: A search engine for logs and traces with a REST API and a small web page, with a data volume. Send data to port 7280 from this project. The API has no login, so restrict access before exposing it.
 category: Monitoring
 documentation_url: https://quickwit.io/docs
-recommended_memory_bytes: 1073741824
+recommended_memory_bytes: 2147483648
 requires_gpu: false
 platforms:
     - linux/amd64
@@ -13,3 +13,51 @@ source_repo: https://github.com/quickwit-oss/quickwit
 license: Apache-2.0
 license_class: permissive
 license_url: https://github.com/quickwit-oss/quickwit/blob/main/LICENSE
+manifest:
+    id: quickwit
+    name: Quickwit
+    description: A search engine for logs and traces with a REST API and a small web page, with a data volume. Send data to port 7280 from this project. The API has no login, so restrict access before exposing it.
+    icon: file-text
+    category: Monitoring
+    documentation_url: https://quickwit.io/docs
+    source_repo: https://github.com/quickwit-oss/quickwit
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/quickwit-oss/quickwit/blob/main/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - search
+        - logs
+        - tracing
+    first_run:
+        - Create an index with the REST API at http://quickwit:7280/api/v1/indexes, then send documents to it.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 2147483648
+    env: []
+    domains:
+        - service: quickwit
+          port: 7280
+          description: Public address of the web page and API.
+    healthcheck:
+        service: quickwit
+        port: 7280
+        path: /health/readyz
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: quickwit
+        source: https://quickwit.io/docs/reference/rest-api

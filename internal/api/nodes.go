@@ -423,7 +423,10 @@ func (rt *Router) handleDeleteNode(w http.ResponseWriter, r *http.Request) {
 	}); ok && r.URL.Query().Get("force") == "true" {
 		del = f.DeleteNodeForce
 	}
-	if err := del(r.Context(), id); errors.Is(err, store.ErrNodeHostsReplicas) {
+	if err := del(r.Context(), id); errors.Is(err, store.ErrNodeHoldsData) {
+		writeError(w, http.StatusConflict, fmt.Sprintf("node %q still holds a database copy or a model; remove it first", id))
+		return
+	} else if errors.Is(err, store.ErrNodeHostsReplicas) {
 		writeError(w, http.StatusConflict, fmt.Sprintf("node %q still holds replicas of a spread service; let the service move them first", id))
 		return
 	} else if errors.Is(err, store.ErrNodeHasSpreadCleanup) {
@@ -745,20 +748,35 @@ func (rt *Router) handleDrainNode(w http.ResponseWriter, r *http.Request) {
 		rt.teardownServiceContainers(svc.Name, id)
 	}
 	for _, d := range databases {
+		// The old container is removed below, so no restore or import may be using it.
+		release, busy, err := rt.tryHoldDatabase(r.Context(), d.Name)
+		if err != nil {
+			rt.logger.Error("api: drain node: hold database failed", slog.String("error", err.Error()), slog.String("node_id", id), slog.String("database", d.Name))
+			resp.Errors = append(resp.Errors, fmt.Sprintf("database %s: %s", d.Name, err.Error()))
+			continue
+		}
+		if busy != "" {
+			resp.Blocked = append(resp.Blocked, drainBlocked{Kind: "database", Name: d.Name, Reason: busy})
+			resp.Errors = append(resp.Errors, fmt.Sprintf("database %s: %s", d.Name, busy))
+			continue
+		}
 		target, err := placer.next(r.Context(), nil, drainRef{kind: store.NodeMoveKindDatabase, name: d.Name})
 		if err != nil {
 			rt.logger.Error("api: drain node: select placement failed", slog.String("error", err.Error()), slog.String("node_id", id), slog.String("database", d.Name))
 			resp.Errors = append(resp.Errors, fmt.Sprintf("database %s: %s", d.Name, err.Error()))
+			release()
 			continue
 		}
 		if err := rt.databases.UpdateDatabaseNode(r.Context(), d.Name, target); err != nil {
 			rt.logger.Error("api: drain node: move database failed", slog.String("error", err.Error()), slog.String("node_id", id), slog.String("database", d.Name))
 			resp.Errors = append(resp.Errors, fmt.Sprintf("database %s: %s", d.Name, err.Error()))
+			release()
 			continue
 		}
 		placer.commit(r.Context())
 		resp.MovedDatabases = append(resp.MovedDatabases, d.Name)
 		rt.teardownDatabaseContainer(d.Name, id)
+		release()
 	}
 
 	resp.AutoPlaced = placer.autoPlaced

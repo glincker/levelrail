@@ -85,6 +85,10 @@ func (e *Engine) RedeemDevice(ctx context.Context, deviceCode string) (string, T
 	if e.deviceRedeemed(ctx, deviceCode) {
 		return "", TokenRecord{}, ErrDeviceExpired
 	}
+	if e.redeemGate != nil {
+		e.redeemGate.Lock()
+		defer e.redeemGate.Unlock()
+	}
 	tok, err := e.auth.RedeemDeviceCode(ctx, deviceCode)
 	switch {
 	case errors.Is(err, theauth.ErrDeviceAuthorizationPending), errors.Is(err, theauth.ErrDeviceSlowDown):
@@ -100,6 +104,9 @@ func (e *Engine) RedeemDevice(ctx context.Context, deviceCode string) (string, T
 	}
 	rec, err := e.toRecord(ctx, tok.APIToken)
 	if err != nil {
+		return "", TokenRecord{}, err
+	}
+	if err := e.refuseDisabledOwner(ctx, rec); err != nil {
 		return "", TokenRecord{}, err
 	}
 	return tok.Token, rec, nil

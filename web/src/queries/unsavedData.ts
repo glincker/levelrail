@@ -115,17 +115,18 @@ const basePath = (app: string) =>
 export function fetchUnsavedData(
   app: string,
   refresh = false,
+  signal?: AbortSignal,
 ): Promise<UnsavedData> {
   return apiRequest<UnsavedData>(
     `${basePath(app)}${refresh ? '?refresh=true' : ''}`,
-    { fallbackMessage: `failed to check the files of ${app}` },
+    { fallbackMessage: `failed to check the files of ${app}`, signal },
   )
 }
 
 export function useUnsavedData(app: string) {
   return useQuery({
     queryKey: unsavedDataKeys.app(app),
-    queryFn: () => fetchUnsavedData(app),
+    queryFn: ({ signal }) => fetchUnsavedData(app, undefined, signal),
     retry: false,
     refetchInterval: (query) =>
       query.state.data?.run?.state === 'running' ? RUN_POLL_MS : false,
@@ -138,9 +139,10 @@ const FLEET_POLL_MS = 5000
 export function useUnsavedFleet() {
   return useQuery({
     queryKey: ['unsavedDataFleet'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<UnsavedFleet>('/api/v1/storage/unsaved-data', {
         fallbackMessage: 'failed to list the files at risk',
+        signal,
       }),
     retry: false,
     refetchInterval: (query) =>
@@ -158,10 +160,10 @@ export function keepPlanQueryOptions(app: string, choice: KeepChoice) {
   const query = params.toString()
   return queryOptions({
     queryKey: unsavedDataKeys.plan(app, choice),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<KeepPlanResult>(
         `${basePath(app)}/plan${query ? `?${query}` : ''}`,
-        { fallbackMessage: 'failed to read the plan' },
+        { fallbackMessage: 'failed to read the plan', signal },
       ),
     retry: false,
     gcTime: 0,

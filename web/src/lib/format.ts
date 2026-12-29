@@ -1,3 +1,4 @@
+import { getActiveLocale } from './activeLocale'
 import { formatUserDateTime } from './userPreferences'
 
 // Human-readable formatting for values the backend expresses in raw
@@ -52,6 +53,14 @@ export function formatDate(iso: string | undefined, fallback: string): string {
   return formatUserDateTime(iso, fallback)
 }
 
+const AGE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+  ['year', 31_536_000],
+  ['month', 2_592_000],
+  ['day', 86_400],
+  ['hour', 3_600],
+  ['minute', 60],
+]
+
 // formatAge renders an RFC3339 timestamp as a relative "Set N days ago"
 // style string for a secret/env var's last-set time
 // (SecretKeyState.updatedAt, SharedEnvVar.updatedAt). Falls back to a
@@ -65,32 +74,18 @@ export function formatAge(
   const then = new Date(iso).getTime()
   if (Number.isNaN(then)) return fallback
 
-  const diffMs = Date.now() - then
-  const diffSeconds = Math.floor(diffMs / 1000)
-  if (diffSeconds < 60) return 'just now'
-
-  const diffMinutes = Math.floor(diffSeconds / 60)
-  if (diffMinutes < 60) {
-    return `${diffMinutes} minute${diffMinutes === 1 ? '' : 's'} ago`
-  }
-
-  const diffHours = Math.floor(diffMinutes / 60)
-  if (diffHours < 24) {
-    return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`
-  }
-
-  const diffDays = Math.floor(diffHours / 24)
-  if (diffDays < 30) {
-    return `${diffDays} day${diffDays === 1 ? '' : 's'} ago`
-  }
-
-  const diffMonths = Math.floor(diffDays / 30)
-  if (diffMonths < 12) {
-    return `${diffMonths} month${diffMonths === 1 ? '' : 's'} ago`
-  }
-
-  const diffYears = Math.floor(diffDays / 365)
-  return `${diffYears} year${diffYears === 1 ? '' : 's'} ago`
+  const seconds = Math.floor((Date.now() - then) / 1000)
+  // Same wording and language as formatRelativeTime; floored so an age never rounds up.
+  const [unit, size] = AGE_UNITS.find(([, min]) => seconds >= min) ?? []
+  const rtf = new Intl.RelativeTimeFormat(getActiveLocale(), {
+    numeric: 'always',
+  })
+  if (unit && size) return rtf.format(-Math.floor(seconds / size), unit)
+  return getActiveLocale().startsWith('en')
+    ? 'just now'
+    : new Intl.RelativeTimeFormat(getActiveLocale(), {
+        numeric: 'auto',
+      }).format(0, 'second')
 }
 
 // ageInDays converts an RFC3339 timestamp to a whole number of days

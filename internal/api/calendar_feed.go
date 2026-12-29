@@ -243,7 +243,7 @@ func (rt *Router) calendarViewerFor(ctx context.Context, feed store.CalendarFeed
 	if !hasAbility(abilities, AbilityRead) {
 		return v, errCalendarViewerGone
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, store.PrincipalTypeUser, user.ID)
+	policies, err := rt.principalPolicies(ctx, store.PrincipalTypeUser, user.ID)
 	if err != nil {
 		return v, fmt.Errorf("list feed owner policies: %w", err)
 	}

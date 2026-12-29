@@ -4,12 +4,12 @@ import (
 	"context"
 	"net/http"
 	"net/url"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -20,7 +20,7 @@ const (
 	domainHostMaxLen                = 253
 )
 
-var domainDetailHostRE = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$`)
+var domainDetailHostRE = lazyre.New(`^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$`)
 
 // domainDetailHandlers replaces the hub fill handler of a kind; only tests set it.
 var domainDetailHandlers map[string]http.HandlerFunc

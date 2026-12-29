@@ -46,7 +46,7 @@ export function AppRegistryLoginCard({ app }: { app: AppDetail }) {
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     updateApp.mutate(
-      { ...app, registry_credential: selected },
+      { name: app.name, registry_credential: selected },
       {
         onSuccess: () => {
           setPicked(null)

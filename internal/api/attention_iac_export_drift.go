@@ -27,7 +27,7 @@ func (rt *Router) iacExportDriftAttentionItems(r *http.Request, abilities []stri
 	if len(targets) == 0 {
 		return nil
 	}
-	services, err := rt.apps.ListDesiredServices(ctx)
+	services, err := rt.serviceFeedHeads(ctx)
 	if err != nil {
 		rt.logger.Warn("api: attention feed: list apps failed", slog.String("error", err.Error()))
 		return nil

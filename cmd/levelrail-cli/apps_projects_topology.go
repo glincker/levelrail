@@ -50,11 +50,7 @@ func runAppsProjectsTopology(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get topology: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, graph, func() { printProjectTopologyHuman(stdout, graph) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, graph, func() { printProjectTopologyHuman(stdout, graph) })
 }
 
 func printProjectTopologyHuman(out io.Writer, g projectTopologyResource) {

@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Matches internal/projecttpl's Info, Param, File and FieldError.
 export interface ProjectTemplateParam {
@@ -45,14 +46,10 @@ export const projectTemplateKeys = {
 export async function fetchProjectTemplates(
   signal?: AbortSignal,
 ): Promise<ProjectTemplate[]> {
-  const res = await fetch('/api/v1/project-templates', { signal })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch templates failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { templates: ProjectTemplate[] }
+  const body = await apiRequest<{ templates: ProjectTemplate[] }>(
+    '/api/v1/project-templates',
+    { signal, fallbackMessage: 'fetch templates failed' },
+  )
   return body.templates
 }
 

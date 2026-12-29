@@ -53,7 +53,7 @@ func runAppsPreviewsReset(prog string, args []string, stdout, stderr io.Writer, 
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("reset preview data for app %q pr #%d: %w", positional[0], prNumber, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+		return writeResult(stdout, stderr, of, out, func() {
 			_, _ = fmt.Fprintf(stdout, "data of preview pr #%d is being recreated\n", prNumber)
 		})
 	}

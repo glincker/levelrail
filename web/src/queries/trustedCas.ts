@@ -2,6 +2,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface TrustedCa {
   id: string
@@ -45,9 +46,9 @@ async function ensureOk(res: Response, what: string): Promise<Response> {
 export function trustedCasQueryOptions() {
   return queryOptions({
     queryKey: trustedCaKeys.all,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await ensureOk(
-        await fetch('/api/v1/tls/trust'),
+        await fetch('/api/v1/tls/trust', { signal: readSignal(signal) }),
         'fetch trusted CAs',
       )
       return (await res.json()) as TrustedCaList

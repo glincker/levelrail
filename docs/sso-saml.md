@@ -92,8 +92,14 @@ Encrypted assertions are not supported. The sign-in library looks for the assert
 A person is matched in this order:
 
 1. A subject (NameID) already linked to an account through this connection.
-2. An existing account with the same email. The subject is linked to it.
-3. A new account, only when **Create accounts on first sign-in** (`--jit`) is on. Without it, people need an account first (for example an invite).
+2. An existing account with the same email but no linked subject is refused (`sso_email_in_use`). SAML never links by email. Its owner signs in the usual way and links SAML under [Linked accounts](/account#linked-accounts).
+3. A new account, only when **Create accounts on first sign-in** (`--jit`) is on. Without it, only people already linked through this connection can sign in.
+
+An account with no other way to sign in (no password, passkey or linked provider), such as one a directory created, cannot link itself. A root user binds its NameID with `levelrail-cli sso saml bind <connection-id> --email E --name-id ID`, using the NameID exactly as the identity provider sends it.
+
+### Requiring single sign-on
+
+Turning enforcement on is refused while an active non-root account has no linked identity, and the answer names those accounts. Have each one link first, bind the NameID as above, or disable the account.
 
 Levelrail decides which of these applies and prepares the account before the library runs, then checks that the library signed in exactly that account. If anything after that fails, an account created by this sign-in is removed again, so a refused sign-in never leaves an account or a session behind.
 

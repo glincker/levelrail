@@ -47,10 +47,7 @@ func runFunctionsKV(prog string, args []string, stdout, stderr io.Writer, lookup
 	prefix := fs.String("prefix", "", "only keys starting with this (list)")
 	limit := fs.Int("limit", 100, "most keys to list (list)")
 	ttl := fs.Duration("ttl", 0, "expire the key after this long, 0 keeps it (put)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, functionsKVUsage+"\nFlags:\n  --prefix p   only keys starting with p (list)\n  --limit N    most keys to list (list)\n  --ttl 1h     expire the key after this long (put)\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf(functionsKVUsage+"\nFlags:\n  --prefix p   only keys starting with p (list)\n  --limit N    most keys to list (list)\n  --ttl 1h     expire the key after this long (put)\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -77,7 +74,7 @@ func runFunctionsKV(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list keys of %q: %w", name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			if !res.Enabled {
 				_, _ = fmt.Fprintf(stdout, "key-value store is not enabled; run: %s functions kv enable %s\n", prog, name)
 				return
@@ -97,7 +94,7 @@ func runFunctionsKV(prog string, args []string, stdout, stderr io.Writer, lookup
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get key of %q: %w", name, err))
 		}
 		if jsonOut {
-			return writeScheduledTaskResult(stdout, stderr, of, v, func() {})
+			return writeResult(stdout, stderr, of, v, func() {})
 		}
 		_, _ = fmt.Fprint(stdout, v.Value)
 		return exitOK

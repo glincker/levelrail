@@ -22,9 +22,10 @@ export const sleepCandidatesKey = ['sleep-candidates'] as const
 export function useSleepCandidates() {
   return useQuery({
     queryKey: sleepCandidatesKey,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<SleepCandidateOverview>('/api/v1/apps/sleep/overview', {
         fallbackMessage: 'fetch sleep candidates failed',
+        signal,
       }),
   })
 }

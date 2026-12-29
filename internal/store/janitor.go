@@ -206,6 +206,7 @@ var attemptDependents = []struct{ table, column, orphan string }{
 	{"deploy_trace_steps", "attempt_id", "started_at < ?1"},
 	{"deploy_timelines", "attempt_id", "frozen_at < ?1"},
 	{"deploy_pins", "deploy_attempt_id", ""},
+	{"deploy_notes", "deploy_attempt_id", "updated_at < ?1"},
 	{"deploy_attempts", "id", ""},
 }
 

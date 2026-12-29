@@ -99,6 +99,19 @@
     "saved": "映射已保存"
   },
   "enforce": {
+    "locked": {
+      "title": "未启用单点登录",
+      "next": "以下账户没有已关联的身份，启用后将无法登录。请让用户登录后在账户设置中关联提供商；如果账户没有其他登录方式，请在此绑定其 NameID。也可以停用该账户。",
+      "done": "列出的账户均已绑定。请再次打开开关。",
+      "bind": "绑定 NameID",
+      "bindLabel": "为 {{email}} 绑定 NameID",
+      "bound": "已为 {{email}} 绑定 NameID",
+      "modalTitle": "绑定 SAML NameID",
+      "connection": "SAML 连接",
+      "nameId": "NameID",
+      "nameIdHelp": "须与身份提供商发送的值完全一致。只能绑定没有其他登录方式的账户。",
+      "cancel": "取消"
+    },
     "title": "要求单点登录",
     "description": "对除 root 用户之外的所有人,拒绝密码、通行密钥和邮件验证码登录。",
     "label": "对非 root 用户要求 SSO",
@@ -328,6 +341,7 @@
         "not_provisioned": "无,且账户创建已关闭"
       },
       "issue": {
+        "email_in_use": "已存在使用此邮箱的账户。登录绝不会通过邮箱连接到该账户：用户需用常用方式登录，然后在账户设置中关联此提供商。",
         "no_groups_claim": "ID 令牌没有 \"{{claim}}\" 声明,因此所有人都获得默认角色。请在你的身份提供商处向 ID 令牌添加组声明。",
         "wrong_claim_name": "ID 令牌没有 \"{{claim}}\" 声明,但带有一个名为 \"{{value}}\" 的列表。",
         "email_unverified": "提供商没有将此邮箱标记为已验证,因此登录被拒绝。请在提供商处验证该地址。",
@@ -360,6 +374,7 @@
       "fixManual": "在身份提供商处修复",
       "failureCode": "代码:{{code}}",
       "issue": {
+        "email_in_use": "已存在使用此邮箱的账户。SAML 登录绝不会通过邮箱连接到该账户：用户可在账户设置中关联，或由管理员为没有其他登录方式的账户绑定 NameID。",
         "no_groups_claim": "响应没有 \"{{attribute}}\" 属性,因此所有人都获得默认角色。请在你的身份提供商处添加组属性声明,并将其名称设为组属性。",
         "domain_not_allowed": "此邮箱域名未被该连接声明。",
         "not_provisioned": "此人没有账户,且账户创建已关闭。",

@@ -2,14 +2,15 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
 	"net/url"
+	"path"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/appwizard"
+	"github.com/glincker/levelrail/internal/dockerlint"
 	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/repolayout"
 	"github.com/glincker/levelrail/internal/store"
@@ -35,9 +36,8 @@ type analyzeImportRequest struct {
 // Reads a bounded set of files through the provider API, never a host clone, and returns suggestions with evidence.
 // Creates nothing.
 func (rt *Router) handleAnalyzeImport(w http.ResponseWriter, r *http.Request) {
-	var req analyzeImportRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, analyzeBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[analyzeImportRequest](w, r, analyzeBodyLimit)
+	if !ok {
 		return
 	}
 	req.RepoURL = strings.TrimSpace(req.RepoURL)
@@ -88,7 +88,7 @@ func (rt *Router) handleAnalyzeImport(w http.ResponseWriter, r *http.Request) {
 			BuildType: req.BuildType, Name: req.Name, AppsBaseDomain: base, DomainFor: appBaseHost, DefaultVersion: defaultEngineVersion,
 		})
 		if err == nil {
-			writeJSON(w, http.StatusOK, res)
+			writeJSON(w, http.StatusOK, analyzeImportResponse{Analysis: res, DockerfileFindings: lintAnalyzedDockerfile(ctx, src, res, rt.dockerLintOptions(ctx))})
 			return
 		}
 		lastErr = err
@@ -102,6 +102,28 @@ func (rt *Router) handleAnalyzeImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.writeDetectError(w, "", req.RepoURL, lastErr)
+}
+
+type analyzeImportResponse struct {
+	*appwizard.Analysis
+	DockerfileFindings []dockerlint.Finding `json:"dockerfile_findings,omitempty"`
+}
+
+// lintAnalyzedDockerfile is advice before the first build, so a failed read reports nothing.
+func lintAnalyzedDockerfile(ctx context.Context, src repolayout.Source, a *appwizard.Analysis, opts dockerlint.Options) []dockerlint.Finding {
+	if a.Build.Type != "dockerfile" {
+		return nil
+	}
+	name := a.Build.DockerfilePath
+	if name == "" {
+		name = path.Join(a.AppDirectory, "Dockerfile")
+	}
+	data, err := src.Read(ctx, name, maxDockerLintBody)
+	if err != nil {
+		return nil
+	}
+	_, ignoreErr := src.Read(ctx, path.Join(a.AppDirectory, ".dockerignore"), maxDockerLintBody)
+	return dockerlint.Lint(string(data), ignoreErr == nil, opts).Findings
 }
 
 // analyzeBranchCandidates asks the provider for the default branch and keeps main then master

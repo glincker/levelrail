@@ -467,6 +467,12 @@ func stageSwap(restored, live string, opts RestoreOptions) (swapPlan, error) {
 			if err := os.Rename(pre, older); err != nil {
 				return p, fmt.Errorf("age earlier pre-restore copy: %w", err)
 			}
+			// Its WAL goes with it, or it would be replayed into the copy kept now.
+			for _, suffix := range []string{"-wal", "-shm"} {
+				if err := os.Rename(pre+suffix, older+suffix); err != nil && !os.IsNotExist(err) {
+					return p, fmt.Errorf("age earlier pre-restore %s file: %w", suffix, err)
+				}
+			}
 		}
 		if err := preserve(live, pre); err != nil {
 			return p, err

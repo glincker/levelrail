@@ -128,7 +128,7 @@ func runAppsVolumesCpDir(client *apiclient.Client, o cpDirOptions, jsonOut bool,
 
 // finish prints the outcome once, and picks the exit code from the first failure.
 func (j *cpDirJob) finish(stdout, stderr io.Writer, of outputFlags, firstErr error) int {
-	code := writeScheduledTaskResult(stdout, stderr, of, j.res, func() {
+	code := writeResult(stdout, stderr, of, j.res, func() {
 		if j.res.DryRun {
 			return
 		}

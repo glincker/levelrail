@@ -6,5 +6,8 @@
   "billingDay": "Jour de facturation",
   "countBoth": "Compter aussi l’entrant",
   "save": "Enregistrer",
+  "saved": "Quota enregistré",
+  "allowanceRule": "Saisissez un nombre entier de 0 à 1000000. 0 supprime le quota.",
+  "billingDayRule": "Saisissez un jour entier de 1 à 28.",
   "failed": "Impossible d’enregistrer le quota"
 }

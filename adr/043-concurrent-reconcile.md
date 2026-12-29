@@ -94,7 +94,7 @@ each of those:
 - `KeyOnly` makes the engine re-add only that key after the delay, with no
   streak doubling and no full pass. The key stays serialized by the queue, and
   a timer for a key that left the live set is dropped.
-- The delay is fixed, `APP_RECONCILE_READINESS_REQUEUE` (default 2s).
+- The delay starts at `APP_RECONCILE_READINESS_FIRST_REQUEUE` (default 250ms) and grows with the release age up to `APP_RECONCILE_READINESS_REQUEUE` (default 2s).
 - The deadline is the candidate's `StartedAt` (falling back to `Created`) plus
   the effective ready timeout, so a requeue never extends the budget.
 - Controllers are rebuilt every pass, so a process-wide tracker remembers each

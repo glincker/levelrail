@@ -35,6 +35,14 @@ const SOURCE_KEYS = ['app', 'node', 'hub', 'syslog'] as const
 const LEVELS = ['', 'debug', 'info', 'warn', 'error', 'fatal']
 
 const LiveTailPanel = lazy(() => import('./LiveTailPanel'))
+const AccessLogSearchPanel = lazy(
+  () => import('../accessLog/AccessLogSearchPanel'),
+)
+const MODES = ['search', 'requests', 'live'] as const
+type Mode = (typeof MODES)[number]
+const PANEL_FALLBACK = (
+  <div className="h-64 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
+)
 
 function searchParams(
   q: string,
@@ -57,8 +65,8 @@ export function LogSearchAllPage() {
   const t = useUntypedNamespaceT('logSearchAll')
   // Shareable state: the query string seeds the form and follows each search.
   const initial = new URLSearchParams(window.location.search)
-  const [mode, setMode] = useState<'search' | 'live'>(
-    initial.get('mode') === 'live' ? 'live' : 'search',
+  const [mode, setMode] = useState<Mode>(
+    MODES.find((m) => m === initial.get('mode')) ?? 'search',
   )
   const [q, setQ] = useState(initial.get('q') ?? '')
   const [level, setLevel] = useState(initial.get('level') ?? '')
@@ -102,7 +110,7 @@ export function LogSearchAllPage() {
     <div className="flex flex-col gap-4 p-6">
       <PageHeader title={t('title')} />
       <div className="flex gap-1" role="group" aria-label={tLive('mode')}>
-        {(['search', 'live'] as const).map((m) => (
+        {MODES.map((m) => (
           <Button
             key={m}
             type="button"
@@ -113,22 +121,22 @@ export function LogSearchAllPage() {
               window.history.replaceState(
                 null,
                 '',
-                m === 'live' ? '?mode=live' : window.location.pathname,
+                m === 'search' ? window.location.pathname : `?mode=${m}`,
               )
               setMode(m)
             }}
           >
-            {tLive(`modes.${m}`)}
+            {m === 'requests' ? t('requestsTab') : tLive(`modes.${m}`)}
           </Button>
         ))}
       </div>
       {mode === 'live' ? (
-        <Suspense
-          fallback={
-            <div className="h-64 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
-          }
-        >
+        <Suspense fallback={PANEL_FALLBACK}>
           <LiveTailPanel />
+        </Suspense>
+      ) : mode === 'requests' ? (
+        <Suspense fallback={PANEL_FALLBACK}>
+          <AccessLogSearchPanel />
         </Suspense>
       ) : (
         <Card className="gap-0 pb-0">

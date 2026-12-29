@@ -20,7 +20,7 @@ import type {
   RejoinMeshResponse,
   RotateKeyResponse,
 } from '../types/mesh'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { nodeKeys } from './nodes'
 
 export const meshKeys = {
@@ -28,21 +28,19 @@ export const meshKeys = {
   status: () => [...meshKeys.all, 'status'] as const,
 }
 
-export async function fetchMeshStatus(): Promise<MeshStatusResource> {
-  const res = await fetch('/api/v1/mesh')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch mesh status failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as MeshStatusResource
+export async function fetchMeshStatus(
+  signal?: AbortSignal,
+): Promise<MeshStatusResource> {
+  return apiRequest<MeshStatusResource>('/api/v1/mesh', {
+    fallbackMessage: 'fetch mesh status failed',
+    signal,
+  })
 }
 
 export function meshStatusQueryOptions() {
   return queryOptions({
     queryKey: meshKeys.status(),
-    queryFn: fetchMeshStatus,
+    queryFn: ({ signal }) => fetchMeshStatus(signal),
   })
 }
 
@@ -66,17 +64,10 @@ export function useMeshStatus() {
 export async function rotateNodeMeshKey(
   id: string,
 ): Promise<RotateKeyResponse> {
-  const res = await fetch(
+  return apiRequest<RotateKeyResponse>(
     `/api/v1/nodes/${encodeURIComponent(id)}/mesh/rotate-key`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'rotate mesh key failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `rotate mesh key failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RotateKeyResponse
 }
 
 export function useRotateNodeMeshKey() {
@@ -99,19 +90,10 @@ export function useRotateNodeMeshKey() {
 // asynchronously, so the fresh peer data may take one more status
 // refetch to show a healthy handshake.
 export async function rejoinNodeMesh(id: string): Promise<RejoinMeshResponse> {
-  const res = await fetch(
+  return apiRequest<RejoinMeshResponse>(
     `/api/v1/nodes/${encodeURIComponent(id)}/mesh/rejoin`,
-    {
-      method: 'POST',
-    },
+    { method: 'POST', fallbackMessage: 'rejoin mesh failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `rejoin mesh failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RejoinMeshResponse
 }
 
 export function useRejoinNodeMesh() {

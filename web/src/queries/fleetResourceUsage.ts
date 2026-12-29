@@ -9,13 +9,18 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { FleetResourceUsage } from '../types/fleetResourceUsage'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
+import { readSignal } from '../lib/apiRequest'
 
 export const fleetResourceUsageKeys = {
   all: ['nodes', 'resource-usage'] as const,
 }
 
-export async function fetchFleetResourceUsage(): Promise<FleetResourceUsage> {
-  const res = await fetch('/api/v1/nodes/resource-usage')
+export async function fetchFleetResourceUsage(
+  signal?: AbortSignal,
+): Promise<FleetResourceUsage> {
+  const res = await fetch('/api/v1/nodes/resource-usage', {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
   }
@@ -34,7 +39,7 @@ export async function fetchFleetResourceUsage(): Promise<FleetResourceUsage> {
 export function fleetResourceUsageQueryOptions() {
   return queryOptions({
     queryKey: fleetResourceUsageKeys.all,
-    queryFn: fetchFleetResourceUsage,
+    queryFn: ({ signal }) => fetchFleetResourceUsage(signal),
     staleTime: DEDUPE_STALE_MS,
   })
 }

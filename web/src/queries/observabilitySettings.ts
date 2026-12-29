@@ -8,7 +8,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const observabilitySettingsKeys = {
   all: ['observability-settings'] as const,
@@ -22,24 +22,19 @@ export interface ObservabilitySettings {
   remote_read_path: string
 }
 
-export async function fetchObservabilitySettings(): Promise<ObservabilitySettings> {
-  const res = await fetch('/api/v1/settings/observability')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch observability settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ObservabilitySettings
+export async function fetchObservabilitySettings(
+  signal?: AbortSignal,
+): Promise<ObservabilitySettings> {
+  return apiRequest<ObservabilitySettings>('/api/v1/settings/observability', {
+    fallbackMessage: 'fetch observability settings failed',
+    signal,
+  })
 }
 
 export function observabilitySettingsQueryOptions() {
   return queryOptions({
     queryKey: observabilitySettingsKeys.all,
-    queryFn: fetchObservabilitySettings,
+    queryFn: ({ signal }) => fetchObservabilitySettings(signal),
     staleTime: 60_000,
   })
 }
@@ -60,21 +55,11 @@ export function useObservabilitySettingsOptional() {
 export async function updateObservabilitySettings(
   settings: Pick<ObservabilitySettings, 'external_dashboard_url'>,
 ): Promise<ObservabilitySettings> {
-  const res = await fetch('/api/v1/settings/observability', {
+  return apiRequest<ObservabilitySettings>('/api/v1/settings/observability', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(settings),
+    body: settings,
+    fallbackMessage: 'update observability settings failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `update observability settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ObservabilitySettings
 }
 
 export function useUpdateObservabilitySettings() {

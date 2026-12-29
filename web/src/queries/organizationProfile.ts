@@ -12,6 +12,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { organizationKeys } from './organizations'
 import { teamKeys } from './teams'
 import { SLOW_STALE_MS } from '../lib/queryStale'
+import { readSignal } from '../lib/apiRequest'
 
 // Mirrors the server defaults (orgs.avatar_max_bytes, 500 rune description);
 // the server stays the authority, these only reject early.
@@ -90,8 +91,10 @@ export function orgSummaryQueryOptions(id: string) {
   return queryOptions({
     queryKey: orgHomeKeys.summary(id),
     staleTime: SLOW_STALE_MS,
-    queryFn: async (): Promise<OrgSummary> => {
-      const res = await fetch(`${orgPath(id)}/summary`)
+    queryFn: async ({ signal }): Promise<OrgSummary> => {
+      const res = await fetch(`${orgPath(id)}/summary`, {
+        signal: readSignal(signal),
+      })
       await failIfNotOk(res, 'fetch organization summary')
       return (await res.json()) as OrgSummary
     },
@@ -105,10 +108,12 @@ export function useOrgActivity(id: string, enabled: boolean) {
     queryKey: orgHomeKeys.activity(id),
     enabled,
     initialPageParam: '',
-    queryFn: async ({ pageParam }): Promise<OrgActivityPage> => {
+    queryFn: async ({ signal, pageParam }): Promise<OrgActivityPage> => {
       const qs = new URLSearchParams({ limit: String(ORG_ACTIVITY_PAGE) })
       if (pageParam !== '') qs.set('cursor', pageParam)
-      const res = await fetch(`${orgPath(id)}/activity?${qs.toString()}`)
+      const res = await fetch(`${orgPath(id)}/activity?${qs.toString()}`, {
+        signal: readSignal(signal),
+      })
       await failIfNotOk(res, 'fetch organization activity')
       return (await res.json()) as OrgActivityPage
     },

@@ -80,6 +80,14 @@ import { toast } from '@/components/ui/toast'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/formatDate'
 
+const NodeBaselineCard = lazy(
+  () => import('../../components/nodes/NodeBaselineCard'),
+)
+const ServerLossCard = lazy(() =>
+  import('../../components/ServerLossCard').then((m) => ({
+    default: m.ServerLossCard,
+  })),
+)
 const NodeFailureCard = lazy(() =>
   import('../../components/NodeFailureCard').then((m) => ({
     default: m.NodeFailureCard,
@@ -328,8 +336,14 @@ function RecordedNodePage() {
       </div>
       <NodeSSHGuardCard nodeId={id} />
       <NodeSSHHostKeyBanner nodeId={id} />
+      <Suspense fallback={null}>
+        <NodeBaselineCard nodeId={id} />
+      </Suspense>
       <Suspense fallback={<Skeleton className="h-24 w-full" />}>
         <NodeFailureCard nodeId={id} />
+      </Suspense>
+      <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+        <ServerLossCard nodeId={id} />
       </Suspense>
 
       <div id={serverSectionId('updates')}>

@@ -144,4 +144,41 @@ describe('ContainerChangesCard', () => {
     check()
     expect(await screen.findByText(shown)).toBeInTheDocument()
   })
+
+  it('applies the lock-down only after a confirm, then offers undo', async () => {
+    const fetchMock = stubApi(
+      result({
+        lockdown: {
+          available: true,
+          age_seconds: 9000,
+          min_age_seconds: 60,
+          tmpfs: ['/run'],
+          volumes: [],
+          blocked: [],
+          truncated: false,
+        },
+      }),
+    )
+    const applied = () =>
+      fetchMock.mock.calls.some(([url]) => url.endsWith('/lockdown'))
+    renderCard()
+    check()
+    fireEvent.click(await screen.findByRole('button', { name: 'Apply' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('/run')
+    expect(applied()).toBe(false)
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            app: 'web',
+            previous: { revision: 'r', read_only_rootfs: null, tmpfs: null },
+          }),
+        ),
+      ),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Apply and recreate' }))
+    expect(
+      await screen.findByRole('button', { name: 'Undo' }),
+    ).toBeInTheDocument()
+  })
 })

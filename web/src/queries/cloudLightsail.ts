@@ -21,11 +21,11 @@ export function useAwsLightsailInstances(id: string) {
   return useQuery({
     queryKey: [...key(id), 'instances'],
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ instances: AwsLightsailInstance[] | null }>(
           `${base(id)}/instances`,
-          { fallbackMessage: 'load servers failed' },
+          { fallbackMessage: 'load servers failed', signal },
         )
       ).instances ?? [],
   })
@@ -74,11 +74,11 @@ export function useAwsLightsailStaticIps(id: string) {
   return useQuery({
     queryKey: [...key(id), 'static-ips'],
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ static_ips: AwsLightsailStaticIp[] | null }>(
           `${base(id)}/static-ips`,
-          { fallbackMessage: 'load static IPs failed' },
+          { fallbackMessage: 'load static IPs failed', signal },
         )
       ).static_ips ?? [],
   })

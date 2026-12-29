@@ -26,12 +26,12 @@ export function useGitAccounts(): GitAccountsState {
   )
   const installations = useQuery({
     queryKey: githubAppKeys.installations(),
-    queryFn: fetchGitHubAppInstallations,
+    queryFn: ({ signal }) => fetchGitHubAppInstallations(signal),
     enabled: githubConnected,
   })
   const probe = useQuery({
     queryKey: [...gitRepoKeys.provider(''), FACET_PROBE_PARAMS],
-    queryFn: () => fetchGitRepoList('', FACET_PROBE_PARAMS),
+    queryFn: ({ signal }) => fetchGitRepoList('', FACET_PROBE_PARAMS, signal),
     enabled:
       providers.isSuccess && (providers.data ?? []).some((p) => p.connected),
     retry: false,

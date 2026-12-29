@@ -50,7 +50,7 @@ func (db *DB) GetGitSourceReliability(ctx context.Context, name string) (GitSour
 		r                                      GitSourceReliability
 		changed, lastWebhook, seenAt, polledAt string
 	)
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT service_name, webhook_state, webhook_error, webhook_changed_at, last_webhook_at, last_seen_head, last_seen_at, last_polled_at, poll_error
 		FROM git_source_reliability WHERE service_name = ?`, name).
 		Scan(&r.ServiceName, &r.WebhookState, &r.WebhookError, &changed, &lastWebhook, &r.LastSeenHead, &seenAt, &polledAt, &r.PollError)

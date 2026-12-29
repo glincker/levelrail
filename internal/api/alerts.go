@@ -511,6 +511,7 @@ func (rt *Router) handleCreateAlertRule(w http.ResponseWriter, r *http.Request) 
 
 	rt.changes.Publish(changeAlerts, r.PathValue("name"))
 	res := toRuleResource(*saved)
+	res.NotifyURL = rt.notifyTargetFor(r, saved.NotifyKind, saved.NotifyURL)
 	res.Warnings = ruleWarnings(*saved)
 	writeJSON(w, http.StatusCreated, res)
 }

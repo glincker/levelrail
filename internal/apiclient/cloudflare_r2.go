@@ -99,3 +99,10 @@ func (c *Client) CreateCloudflareR2BackupTarget(ctx context.Context, name string
 	err := c.do(ctx, http.MethodPost, "/api/v1/cloudflare/r2/buckets/"+url.PathEscape(name)+"/backup-target", req, &out)
 	return out, err
 }
+
+// CreateCloudflareR2StorageDestination calls POST /api/v1/cloudflare/r2/buckets/{name}/storage-destination.
+func (c *Client) CreateCloudflareR2StorageDestination(ctx context.Context, name string, req CloudflareR2BackupTargetRequest) (map[string]any, error) {
+	var out map[string]any
+	err := c.do(ctx, http.MethodPost, "/api/v1/cloudflare/r2/buckets/"+url.PathEscape(name)+"/storage-destination", req, &out)
+	return out, err
+}

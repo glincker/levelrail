@@ -38,12 +38,23 @@ type FileServerHandler struct {
 	// requests underneath it directly; there is no upstream to dial and
 	// nothing here to route through Docker.
 	Root string `json:"root,omitempty"`
+	// Precompressed and PrecompressedOrder serve .br, .zst or .gz sidecars.
+	Precompressed      map[string]struct{} `json:"precompressed,omitempty"`
+	PrecompressedOrder []string            `json:"precompressed_order,omitempty"`
 }
 
 // NewFileServerHandler builds the one handler shape a static route
 // needs: serve files from root for everything matched by the route.
 func NewFileServerHandler(root string) FileServerHandler {
-	return FileServerHandler{Handler: "file_server", Root: escapePlaceholders(root)}
+	h := FileServerHandler{Handler: "file_server", Root: escapePlaceholders(root)}
+	if order := staticPrecompressedOrder(); len(order) > 0 {
+		h.PrecompressedOrder = order
+		h.Precompressed = make(map[string]struct{}, len(order))
+		for _, name := range order {
+			h.Precompressed[name] = struct{}{}
+		}
+	}
+	return h
 }
 
 // ProxyRoute is one reverse-proxy backend routed by hostname within a
@@ -301,6 +312,8 @@ type StaticRoute struct {
 	// Proxies forward paths of this site to apps on this server; they rank
 	// before the forms route and the files, and sit behind BasicAuth.
 	Proxies []StaticProxy
+	// Hidden asks search engines to stay away, like ProxyRoute.Hidden.
+	Hidden bool
 }
 
 // MaintenanceRoute is one domain currently in maintenance mode: every
@@ -533,6 +546,8 @@ type RoutesOptions struct {
 	// RequestStats, if true, wraps every proxy and static route in the
 	// request_stats handler (per-app request rate, errors, latency).
 	RequestStats bool
+	// WellKnown are operator-set public files (wellknown.go), served ahead of host routes.
+	WellKnown []WellKnownFile
 	// HostApps maps a routed host to the app that owns it, for request capture.
 	HostApps map[string]string
 	// Firewall puts the instance firewall handler in front of every host route.
@@ -670,6 +685,13 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if opts.RequestStats {
 			staticHandle = append([]any{opts.requestStatsHandler(r.Hosts[0])}, staticHandle...)
 		}
+		if r.Hidden {
+			staticHandle = append([]any{NewNoIndexHeadersHandler()}, staticHandle...)
+			routes = append(routes, Route{
+				Match:  []Matcher{{Host: r.Hosts, Path: []string{"/robots.txt"}}},
+				Handle: []any{NewHiddenRobotsResponse()},
+			})
+		}
 		access, err := accessHandlers(r.BasicAuth, r.AuthGate, nil)
 		if err != nil {
 			return nil, fmt.Errorf("ingress: build routes config: static route %d: %w", i, err)
@@ -745,7 +767,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	routes = append(routes, stableRouted...)
 	allHosts = append(allHosts, stableHosts...)
 
-	routes = exactHostsFirst(routes)
+	// Under the LAN and firewall guards prepended below, above every app gate.
+	// Sorted together, so a wildcard's file never answers for another exact host.
+	routes = exactHostsFirst(prependWellKnown(routes, opts.WellKnown, allHosts, opts.HostApps))
 	if guard, ok := lanOnlyRoute(allHosts); ok {
 		routes = append([]Route{guard}, routes...)
 	}
@@ -846,7 +870,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			if port == 0 {
 				port = 80
 			}
-			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, cmp.Or(opts.PublicHTTPSPort, listenPort(opts.ListenAddr)), opts.Hardening)
+			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(net.JoinHostPort(opts.HTTPBindHost, strconv.Itoa(port)), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, cmp.Or(opts.PublicHTTPSPort, listenPort(opts.ListenAddr)), opts.Hardening)
 		}
 		if opts.Hardening != nil {
 			server.TLSConnectionPolicies = opts.Hardening.tlsPolicies()

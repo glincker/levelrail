@@ -91,7 +91,7 @@ func runPluginsInspect(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("inspect plugin: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, pv, func() { printPluginPreview(stdout, pv) })
+	return writeResult(stdout, stderr, of, pv, func() { printPluginPreview(stdout, pv) })
 }
 
 func printPluginPreview(out io.Writer, pv apiclient.PluginPreview) {
@@ -168,7 +168,7 @@ func runPluginsApply(prog, verb string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s plugin: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		printPlugin(stdout, p)
 		if p.ApprovedAt != "" {
 			_, _ = fmt.Fprintf(stdout, "\nAbilities approved. To start it:\n  %s plugins enable %s\n", prog, p.Name)

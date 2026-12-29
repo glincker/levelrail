@@ -57,9 +57,8 @@ env:
     default: keila@example.com
   - key: SMTP_PASSWORD
     label: SMTP password
-    description: Password for the SMTP server.
-    generate: password
-    length: 24
+    description: Password of your SMTP server. Left empty until you have one, so mail that needs a login is not sent.
+    default: ""
     secret: true
 domains:
   - service: keila

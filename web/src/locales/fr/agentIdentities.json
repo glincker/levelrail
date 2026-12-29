@@ -143,6 +143,18 @@
     },
     "resets": "Les compteurs sont réinitialisés {{time}}."
   },
+  "sessionPlan": {
+    "title": "Plan d’annulation",
+    "hint": "Ce qu’il faudrait pour annuler chaque séance. Le regroupement est une estimation et rien n’est exécuté d’ici.",
+    "loading": "Chargement du plan...",
+    "empty": "Aucun changement à annuler.",
+    "truncated": "Des étapes antérieures de la séance la plus ancienne peuvent manquer.",
+    "reversal": {
+      "exact": "Exact",
+      "restorePoint": "Point de restauration",
+      "none": "Irréversible"
+    }
+  },
   "timeline": {
     "toggle": "Chronologie",
     "title": "Chronologie de {{name}}",
@@ -215,6 +227,18 @@
     "agent-core": {
       "label": "Noyau agent",
       "hint": "Déployer et déboguer une application. Le plus faible coût de contexte, par défaut."
+    },
+    "coding": {
+      "label": "Développement",
+      "hint": "Construire, déployer et prévisualiser une application."
+    },
+    "incident": {
+      "label": "Incident",
+      "hint": "Trouver pourquoi une application échoue, puis la redémarrer ou la reprendre."
+    },
+    "review": {
+      "label": "Revue",
+      "hint": "Lecture seule : vérifier les déploiements, les analyses et les approbations."
     },
     "read-only": {
       "label": "Lecture seule",

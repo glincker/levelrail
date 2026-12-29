@@ -1,4 +1,4 @@
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { CloudProvider } from '../types/backupTarget'
 import { backupTargetKeys } from './backupTargets'
 import { useApiMutation } from './useApiMutation'
@@ -30,18 +30,11 @@ async function post<T>(
   body: unknown,
   method = 'POST',
 ): Promise<T> {
-  const res = await fetch(path, {
+  return apiRequest<T>(path, {
     method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: 'cloud sign-in failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `cloud sign-in failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function useStartCloudConnect() {

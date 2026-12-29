@@ -357,6 +357,7 @@
     "empty": "Aucun modèle associé. Associez-en un pour que l'application reçoive son adresse, son nom et une clé en variables d'environnement.",
     "attachLabel": "Associer un modèle",
     "choose": "Choisir un modèle",
+    "prefixRule": "Commencez par une lettre ; utilisez A à Z, 0 à 9 et _ (40 caractères au maximum).",
     "prefixLabel": "Préfixe des variables",
     "attach": "Associer",
     "attaching": "Association...",

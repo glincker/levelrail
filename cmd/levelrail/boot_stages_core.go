@@ -351,7 +351,7 @@ func (s *bootState) loadSecretsAndNotifiers() {
 		}
 	}
 
-	deployDispatcher := alerting.NewDeployDispatcher(alertingDB, notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, logger).WithLogSources(telemetryDB, telemetryDB).WithOutcomeTracker(alerting.NewDeployOutcomeTracker()).WithEventFilter(pages.NewNotifyStore(alertingDB)).WithPlugins(bootPluginSender{s}).WithDashboardURL(previewURL(db)).WithCommitterNotifier(&alerting.CommitterNotifier{Store: db, Sender: emailSender, DashboardURL: previewURL(db), Logger: logger}).WithFollowers(db)
+	deployDispatcher := alerting.NewDeployDispatcher(alertingDB, notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, logger).WithLogSources(telemetryDB, telemetryDB).WithReleaseContainers(s.client).WithOutcomeTracker(alerting.NewDeployOutcomeTracker()).WithEventFilter(pages.NewNotifyStore(alertingDB)).WithPlugins(bootPluginSender{s}).WithDashboardURL(previewURL(db)).WithDeployFacts(db).WithCommitterNotifier(&alerting.CommitterNotifier{Store: db, Sender: emailSender, DashboardURL: previewURL(db), Logger: logger}).WithFollowers(db)
 	failSettings := runtimesettings.New(db, nil)
 	alerting.NewChannelWatch(alertingDB, deployDispatcher, func(ctx context.Context) int {
 		return failSettings.Int(ctx, runtimesettings.KeyAlertsChannelFailStreak)

@@ -125,6 +125,8 @@ type DeployApproval struct {
 	// HeldRequestHash is the SHA-256 of the held method, path, query and body: only that exact retry is released.
 	HeldRequestHash string
 	HeldUsedAt      string
+	// HeldState is the per part digest of the app when the hold was made; a release needs it to still match.
+	HeldState string
 }
 
 // deployApprovalIDPrefix mirrors auditEntryIDPrefix's own "short,
@@ -154,15 +156,15 @@ func (db *DB) SaveDeployApproval(ctx context.Context, a DeployApproval) error {
 			approved_by_type, approved_by, approved_by_name, reason,
 			created_at, expires_at, decided_at, freeze_override, pull, include_env, promote_env,
 			requester_user_id, release_id, held_attempt_id, batch_id,
-			held_agent_id, held_method, held_path, held_request_hash, held_used_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			held_agent_id, held_method, held_path, held_request_hash, held_used_at, held_state
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`, a.ID, a.ServiceName, a.SourceServiceName, a.EnvironmentID, a.Action, a.Image, a.Status,
 		a.RequestedByType, a.RequestedBy, a.RequestedByName,
 		a.ApprovedByType, a.ApprovedBy, a.ApprovedByName, a.Reason,
 		a.CreatedAt, a.ExpiresAt, a.DecidedAt, a.FreezeOverride, a.Pull, a.IncludeEnv, a.PromoteEnv,
 		sql.NullString{String: a.RequesterUserID, Valid: a.RequesterRecorded},
 		sql.NullString{String: a.ReleaseID, Valid: a.ReleaseID != ""}, a.HeldAttemptID, a.BatchID,
-		a.HeldAgentID, a.HeldMethod, a.HeldPath, a.HeldRequestHash, a.HeldUsedAt)
+		a.HeldAgentID, a.HeldMethod, a.HeldPath, a.HeldRequestHash, a.HeldUsedAt, a.HeldState)
 	if err != nil {
 		return fmt.Errorf("store: save deploy approval %q: %w", a.ID, err)
 	}
@@ -288,7 +290,7 @@ const deployApprovalSelect = `
 		approved_by_type, approved_by, approved_by_name, reason,
 		created_at, expires_at, decided_at, freeze_override, pull, include_env, promote_env,
 		requester_user_id, release_id, held_attempt_id, batch_id,
-		held_agent_id, held_method, held_path, held_request_hash, held_used_at
+		held_agent_id, held_method, held_path, held_request_hash, held_used_at, held_state
 	FROM deploy_approvals
 `
 
@@ -304,7 +306,7 @@ func scanDeployApproval(s rowScanner) (DeployApproval, error) {
 		&a.ApprovedByType, &a.ApprovedBy, &a.ApprovedByName, &a.Reason,
 		&a.CreatedAt, &a.ExpiresAt, &a.DecidedAt, &a.FreezeOverride, &a.Pull, &a.IncludeEnv, &a.PromoteEnv,
 		&requester, &releaseID, &a.HeldAttemptID, &a.BatchID,
-		&a.HeldAgentID, &a.HeldMethod, &a.HeldPath, &a.HeldRequestHash, &a.HeldUsedAt,
+		&a.HeldAgentID, &a.HeldMethod, &a.HeldPath, &a.HeldRequestHash, &a.HeldUsedAt, &a.HeldState,
 	)
 	a.ReleaseID = releaseID.String
 	a.RequesterUserID, a.RequesterRecorded = requester.String, requester.Valid
@@ -339,18 +341,18 @@ func (db *DB) ExpireStaleAgentHolds(ctx context.Context, agentID, requestHash, n
 	return nil
 }
 
-// UseApprovedAgentHold marks one approved, unexpired hold for this exact request as used and returns its
-// id ("" when there was none). The single UPDATE keeps two racing retries from sharing one approval.
-func (db *DB) UseApprovedAgentHold(ctx context.Context, agentID, requestHash, now string) (string, error) {
+// UseApprovedAgentHold marks one approved, unexpired hold for this exact request and app state as used
+// and returns its id ("" when there was none). The single UPDATE keeps two racing retries from sharing one approval.
+func (db *DB) UseApprovedAgentHold(ctx context.Context, agentID, requestHash, state, now string) (string, error) {
 	defer db.noteChange(ChangeDeploys)
 	var id string
 	err := db.QueryRowContext(ctx, `
 		UPDATE deploy_approvals SET held_used_at = ?
 		WHERE id = (SELECT id FROM deploy_approvals
-			WHERE action = ? AND status = ? AND held_used_at = '' AND held_agent_id = ? AND held_request_hash = ? AND expires_at > ?
+			WHERE action = ? AND status = ? AND held_used_at = '' AND held_agent_id = ? AND held_request_hash = ? AND held_state = ? AND expires_at > ?
 			ORDER BY created_at LIMIT 1) AND held_used_at = ''
 		RETURNING id
-	`, now, DeployApprovalActionAgentHold, DeployApprovalStatusApproved, agentID, requestHash, now).Scan(&id)
+	`, now, DeployApprovalActionAgentHold, DeployApprovalStatusApproved, agentID, requestHash, state, now).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
@@ -358,4 +360,32 @@ func (db *DB) UseApprovedAgentHold(ctx context.Context, agentID, requestHash, no
 		return "", fmt.Errorf("store: use agent hold %s: %w", agentID, err)
 	}
 	return id, nil
+}
+
+// RetireStaleAgentHold expires the unused approvals of this request that were given for another app state,
+// so none can be used later, and returns one of them ("" when there was none).
+func (db *DB) RetireStaleAgentHold(ctx context.Context, agentID, requestHash, state, now string) (id, held string, err error) {
+	defer db.noteChange(ChangeDeploys)
+	err = db.QueryRowContext(ctx, `
+		UPDATE deploy_approvals SET status = ?, decided_at = ?
+		WHERE action = ? AND status = ? AND held_used_at = '' AND held_agent_id = ? AND held_request_hash = ? AND held_state <> ? AND expires_at > ?
+		RETURNING id, held_state
+	`, DeployApprovalStatusExpired, now, DeployApprovalActionAgentHold, DeployApprovalStatusApproved, agentID, requestHash, state, now).Scan(&id, &held)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", "", nil
+	}
+	if err != nil {
+		return "", "", fmt.Errorf("store: retire stale agent hold %s: %w", agentID, err)
+	}
+	return id, held, nil
+}
+
+// ExpireMovedAgentHold closes a claimed hold whose app changed before it could be approved.
+func (db *DB) ExpireMovedAgentHold(ctx context.Context, id, now string) error {
+	defer db.noteChange(ChangeDeploys)
+	if _, err := db.ExecContext(ctx, `UPDATE deploy_approvals SET status = ?, decided_at = ? WHERE id = ? AND action = ? AND status = ?`,
+		DeployApprovalStatusExpired, now, id, DeployApprovalActionAgentHold, DeployApprovalStatusApproving); err != nil {
+		return fmt.Errorf("store: expire moved agent hold %q: %w", id, err)
+	}
+	return nil
 }

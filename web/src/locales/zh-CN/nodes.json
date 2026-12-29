@@ -1554,5 +1554,40 @@
   "remoteLimits": {
     "title": "部分功能仅在控制平面服务器上运行",
     "body": "此服务器暂不支持：威胁扫描和处置、登录账户检查、内核故障日志、存储池与数据校验、磁盘自检、磁盘扩容、NVIDIA 工具包安装和 Docker Engine 更新。应用的停止信号、tty、日志、内存预留和 CPU 份额在此不生效。"
+  },
+  "bringBack": {
+    "open": "迁回",
+    "title": "将应用迁回",
+    "description": "将上次排空移走的内容逐个验证后迁回此服务器。",
+    "checking": "正在检查可迁移项...",
+    "moved": "已迁回",
+    "willMove": "将迁移",
+    "willCopy": "将停止并复制数据",
+    "moving": "正在迁移...",
+    "confirm": "迁回 {{count}} 项",
+    "close": "关闭",
+    "finished": "已迁回 {{count}} 项。",
+    "stopped": "在 {{name}} 处停止：{{error}}。未迁移：{{left}}",
+    "skip": {
+      "deleted": "已不存在",
+      "alreadyBack": "已在原处",
+      "movedAgain": "排空后又被移动过",
+      "refused": "无法迁回"
+    }
+  },
+  "baseline": {
+    "optionsChanged": "选项已变更",
+    "title": "配置基线",
+    "accept": "接受为基线",
+    "done": "已接受基线",
+    "acceptedBy": "{{who}} 于 {{when}} 接受",
+    "never": "尚未接受基线，因此不会报告此服务器上的更改。",
+    "snapshot": "最新快照：{{when}}",
+    "added": "新增",
+    "removed": "移除",
+    "changed": "变更",
+    "unreadable": "目前无法读取。",
+    "keptPrevious": "目前无法读取。保留已接受的副本。",
+    "same": "与基线没有差异。"
   }
 }

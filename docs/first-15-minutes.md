@@ -101,3 +101,9 @@ levelrail-cli setup do
     Troubleshooting guide and the [FAQ](/faq).
   </Card>
 </CardGroup>
+
+## Next steps
+
+- [Add a domain](/domains-and-ingress)
+- [Add a database](/managing-databases)
+- [Turn on previews](/preview-environments)

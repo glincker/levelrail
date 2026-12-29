@@ -53,6 +53,7 @@ const (
 	SkipDatabaseVolume  = "database data volumes are never removed automatically"
 	SkipMounted         = "volume is mounted by a container"
 	SkipVolumesOff      = "automatic volume removal is disabled"
+	SkipKeepList        = "matches keep_volumes in the cleanup policy"
 	SkipAfterRestore    = "held after a restore until somebody decides"
 	SkipKept            = "kept by a person after a restore"
 	SkipNotReviewed     = "older than the last restore, on a server nobody reviewed since"

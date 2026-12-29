@@ -51,7 +51,7 @@ func runPairingsList(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list pairings: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rows, func() {
+	return writeResult(stdout, stderr, of, rows, func() {
 		if len(rows) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no pending pairings")
 			return
@@ -80,7 +80,7 @@ func runPairingsRevoke(prog string, args []string, stdout, stderr io.Writer, loo
 	if err := client.RevokePairing(context.Background(), rest[0], rest[1]); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke pairing %s %q: %w", rest[0], rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"kind": rest[0], "id": rest[1], "status": "revoked"}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"kind": rest[0], "id": rest[1], "status": "revoked"}, func() {
 		_, _ = fmt.Fprintf(stdout, "pairing %s %q revoked\n", rest[0], rest[1])
 	})
 }

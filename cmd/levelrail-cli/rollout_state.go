@@ -27,7 +27,7 @@ func runRolloutState(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printRolloutState(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printRolloutState(stdout, res) })
 }
 
 func printRolloutState(w io.Writer, r apiclient.RolloutStateResource) {

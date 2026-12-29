@@ -165,6 +165,24 @@
     "port": {
       "why": "O app escuta em uma porta diferente da salva.",
       "action": "Usar a porta {{port}} e reimplantar"
+    },
+    "disk": {
+      "why": "O servidor está sem espaço em disco. A limpeza remove dados do Docker sem uso e depois a implantação roda de novo.",
+      "action": "Liberar disco e tentar de novo",
+      "nodeAction": "Liberar espaço nesse servidor",
+      "confirmTitle": "Liberar espaço e tentar de novo?",
+      "confirmBody": "Remove contêineres parados, imagens órfãs, volumes anônimos sem uso e o cache de build. Contêineres em execução, imagens com tag e volumes nomeados são mantidos. Não dá para desfazer.",
+      "cancel": "Cancelar",
+      "working": "Limpando..."
+    },
+    "swap": {
+      "why": "O build ficou sem memória e este servidor não tem swap. Adicionar um arquivo swap e reconstruir pode resolver.",
+      "action": "Adicionar swap e tentar de novo",
+      "working": "Adicionando swap..."
+    },
+    "ratelimit": {
+      "why": "O registro está limitando o download de imagens. Entre com um token do Docker Hub para aumentar o limite.",
+      "action": "Conectar Docker Hub e tentar de novo"
     }
   },
   "maintenanceDialog": {

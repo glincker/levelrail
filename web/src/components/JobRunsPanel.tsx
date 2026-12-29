@@ -54,6 +54,7 @@ const STATUSES: ScheduledTaskRunStatus[] = [
   'container_not_running',
   'skipped_concurrency',
   'skipped_freeze',
+  'skipped_stopped',
   'replaced',
 ]
 
@@ -87,12 +88,13 @@ const FAILURE_STATUSES: ScheduledTaskRunStatus[] = [
 ]
 const SINCE_OPTIONS = ['1d', '7d', '30d']
 
-// RerunDialog re-runs one past run once with a changed command;
+// RerunDialog re-runs one past run once with a changed command or variables;
 // the job itself is never changed.
 function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
   const { t } = useTranslation('jobs')
   const [open, setOpen] = useState(false)
   const [command, setCommand] = useState<string | null>(null)
+  const [vars, setVars] = useState<{ key: string; value: string }[]>([])
   const rerun = useRerunJobRun()
   const { data: tasks } = useQuery({
     queryKey: ['job-rerun-tasks', appName],
@@ -113,7 +115,14 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
   // A one line input would silently drop a script's newlines.
   const CommandField = original.includes('\n') ? Textarea : Input
 
+  function setVar(index: number, patch: { key?: string; value?: string }) {
+    setVars((all) => all.map((v, i) => (i === index ? { ...v, ...patch } : v)))
+  }
+
   function submit() {
+    const env = Object.fromEntries(
+      vars.filter((v) => v.key.trim()).map((v) => [v.key.trim(), v.value]),
+    )
     const changed = shown.trim() !== original.trim()
     rerun.mutate(
       {
@@ -121,8 +130,14 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
         taskId: run.task_id,
         runId: run.id,
         command: changed ? editedCommand() : undefined,
+        env: Object.keys(env).length > 0 ? env : undefined,
       },
-      { onSuccess: () => setOpen(false) },
+      {
+        onSuccess: () => {
+          setVars([])
+          setOpen(false)
+        },
+      },
     )
   }
 
@@ -151,6 +166,48 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
             className="font-mono"
           />
         </label>
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-xs text-muted-foreground">
+            {t('history.rerunEnv')}
+          </legend>
+          {vars.map((v, i) => (
+            <div key={i} className="flex gap-2">
+              <Input
+                value={v.key}
+                onChange={(e) => setVar(i, { key: e.target.value })}
+                aria-label={`${t('history.rerunEnvName')} ${i + 1}`}
+                placeholder={t('history.rerunEnvName')}
+                className="font-mono"
+              />
+              <Input
+                value={v.value}
+                onChange={(e) => setVar(i, { value: e.target.value })}
+                aria-label={`${t('history.rerunEnvValue')} ${i + 1}`}
+                placeholder={t('history.rerunEnvValue')}
+                autoComplete="off"
+                className="font-mono"
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label={`${t('history.rerunEnvRemove')} ${i + 1}`}
+                onClick={() => setVars((all) => all.filter((_, j) => j !== i))}
+              >
+                {t('history.rerunEnvRemove')}
+              </Button>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="justify-self-start"
+            onClick={() => setVars((all) => [...all, { key: '', value: '' }])}
+          >
+            {t('history.rerunEnvAdd')}
+          </Button>
+        </fieldset>
         {rerun.error ? (
           <p className="text-sm text-destructive">{rerun.error.message}</p>
         ) : null}

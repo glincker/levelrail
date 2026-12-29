@@ -29,6 +29,8 @@ import {
   writeAccountFilter,
 } from '../lib/gitAccounts'
 import { BrandIcon, type BrandIconName } from './BrandIcon'
+import { useGitHubAccessLinks } from '../hooks/useConnectedRepos'
+import { RepoAccessLinks } from './RepoAccessLinks'
 
 function accountBrand(provider: GitRepoProvider): BrandIconName {
   if (provider === 'azure_devops') return 'azure'
@@ -118,6 +120,7 @@ export function GitRepoListPicker({
     [debounced, owner, connection, hideArchived, hideForks],
   )
   const list = useGitRepoList(provider, params, enabled)
+  const accessLinks = useGitHubAccessLinks(enabled && provider === 'github')
   const refresh = useRefreshGitRepos(provider)
   const queryClient = useQueryClient()
   const failed = list.isError
@@ -304,6 +307,9 @@ export function GitRepoListPicker({
         />
       </div>
       {body}
+      {provider === 'github' && accessLinks.length > 0 ? (
+        <RepoAccessLinks links={accessLinks} />
+      ) : null}
       {last && !list.isError ? (
         <GitRepoListStatus page={last} shown={options.length} />
       ) : null}

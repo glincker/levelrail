@@ -44,7 +44,7 @@ func runImagesProtect(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image protect %s: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if len(res.Rules) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no protected tags")
 			return

@@ -226,10 +226,28 @@ func TestTargetEmptinessCommandCoversAllRedisDatabases(t *testing.T) {
 	if !strings.Contains(script, "INFO keyspace") || strings.Contains(script, "DBSIZE") {
 		t.Fatalf("redis emptiness probe must read every database, got %q", script)
 	}
-	pg, _ := TargetEmptinessCommand(EnginePostgres)
-	want, _ := TargetCountCommand(EnginePostgres)
-	if strings.Join(pg, " ") != strings.Join(want, " ") {
-		t.Error("other engines keep the plain count command")
+	mongo, _ := TargetEmptinessCommand(EngineMongoDB)
+	want, _ := TargetCountCommand(EngineMongoDB)
+	if strings.Join(mongo, " ") != strings.Join(want, " ") {
+		t.Error("mongodb keeps the plain count command")
+	}
+}
+
+func TestTargetEmptinessCommandCountsMoreThanTables(t *testing.T) {
+	for engine, wants := range map[string][]string{
+		EnginePostgres: {"'v'", "pg_proc", "pg_type", "pg_largeobject_metadata"},
+		EngineMySQL:    {"information_schema.TABLES", "ROUTINES", "EVENTS"},
+		EngineMariaDB:  {"information_schema.TABLES", "ROUTINES", "EVENTS"},
+	} {
+		cmd, err := TargetEmptinessCommand(engine)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range wants {
+			if !strings.Contains(cmd[len(cmd)-1], want) {
+				t.Errorf("%s probe misses %q", engine, want)
+			}
+		}
 	}
 }
 

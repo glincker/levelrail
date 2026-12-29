@@ -878,7 +878,15 @@
       "clientId": "Client ID is required to enable this provider",
       "clientSecret": "Client secret is required the first time this provider is enabled",
       "issuerUrl": "Issuer URL is required to enable OIDC"
-    }
+    },
+    "next": {
+      "unconfigured": "Register an app with {{provider}} using the callback URL, then add its client ID and secret.",
+      "disabled": "Credentials are saved. Turn on Allow sign-in to use it.",
+      "connected": "People can sign in with {{provider}}."
+    },
+    "setUp": "Set up",
+    "openConsole": "Open {{provider}} console",
+    "loadError": "Could not load sign-in providers"
   },
   "gitProviders": {
     "eyebrow": "Git provider",
@@ -1440,7 +1448,7 @@
       "title": "Update {{name}}",
       "description": "Change the login details. Apps refer to it by name, so renaming it breaks those references.",
       "password": "New password or token",
-      "passwordHint": "Leave empty to keep the stored one.",
+      "passwordHint": "Leave empty to keep the stored one. Changing the registry host, scheme or port needs it again.",
       "cancel": "Cancel",
       "save": "Save and test",
       "saving": "Saving...",
@@ -1870,13 +1878,6 @@
       "showAll": "Show all {{total}} sessions",
       "showFewer": "Show fewer"
     },
-    "providers": {
-      "title": "Linked sign-in providers",
-      "description": "Link an identity provider to sign in with it. Linking needs this live session.",
-      "none": "No sign-in providers are enabled on this instance.",
-      "linked": "Linked",
-      "link": "Link"
-    },
     "tokens": {
       "title": "My API tokens",
       "description": "Tokens you created for the CLI, CI or agents.",
@@ -1947,7 +1948,10 @@
         "symbol": "A symbol",
         "met": "(met)",
         "unmet": "(not met)"
-      }
+      },
+      "temporary": "Temporary password",
+      "temporaryHint": "The password you signed in with, or the one the reset on the server printed.",
+      "sameAsCurrent": "The new password must be different from the current one"
     },
     "twoFactor": {
       "title": "Two-factor authentication",
@@ -2016,7 +2020,6 @@
       "manage": "Manage",
       "enable": "Enable",
       "password": "Password",
-      "sso": "Single sign-on",
       "changeEmail": "Change email",
       "next": "Next step",
       "nextReason": {
@@ -3422,6 +3425,8 @@
     },
     "reason": {
       "no_backup": "No successful backup found",
+      "backup_empty": "Every backup of this volume is empty",
+      "newest_backup_empty": "The newest backup is empty. Restore an older one from the app.",
       "backup_too_old": "Latest backup is older than the age limit",
       "already_restored": "Already restored",
       "not_retried": "Not part of the retry",

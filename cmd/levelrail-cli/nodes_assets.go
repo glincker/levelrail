@@ -75,7 +75,7 @@ func runNodesAssets(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("import asset records: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]int{"imported": n}, func() {
+		return writeResult(stdout, stderr, of, map[string]int{"imported": n}, func() {
 			_, _ = fmt.Fprintf(stdout, "imported %d asset records\n", n)
 		})
 	}
@@ -83,7 +83,7 @@ func runNodesAssets(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list asset records: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, items, func() { printAssetRecords(stdout, items) })
+	return writeResult(stdout, stderr, of, items, func() { printAssetRecords(stdout, items) })
 }
 
 func printAssetRecords(out io.Writer, items []apiclient.AssetRecord) {

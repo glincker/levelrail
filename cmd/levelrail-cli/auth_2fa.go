@@ -44,7 +44,7 @@ func requireCodeAndSessionClient(fs *flag.FlagSet, args []string, codeP *string,
 	if *codeP == "" {
 		return nil, nil, false, outputFlags{}, reportError(stdout, stderr, jsonOut, newValidationError("--code is required")), false
 	}
-	ctx = context.Background()
+	ctx = withSignInCode(context.Background(), *codeP)
 	client, exitCode, ok = buildSessionClient(ctx, sessionFlags{*flags.username, *flags.password, *flags.apiURL, *flags.profile}, prog, lookupEnv, stdin, stdout, stderr, jsonOut)
 	if !ok {
 		return nil, nil, false, outputFlags{}, exitCode, false

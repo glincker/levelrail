@@ -79,5 +79,11 @@
     "apply": "使用 tailnet 地址",
     "saving": "保存中",
     "back": "返回公开访问"
+  },
+  "smart": {
+    "suggested": "建议",
+    "zone": "区域",
+    "use": "使用 {{host}}",
+    "available": "可用"
   }
 }

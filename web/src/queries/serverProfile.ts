@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type ServerProfileId = 'minimal' | 'standard' | 'suite'
 
@@ -47,21 +48,19 @@ export const serverProfileKeys = { all: ['server-profile'] as const }
 
 const URL = '/api/v1/settings/server-profile'
 
-async function fetchServerProfile(): Promise<ServerProfile> {
-  const res = await fetch(URL)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch server profile failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ServerProfile
+async function fetchServerProfile(
+  signal?: AbortSignal,
+): Promise<ServerProfile> {
+  return apiRequest<ServerProfile>(URL, {
+    fallbackMessage: 'fetch server profile failed',
+    signal,
+  })
 }
 
 export function serverProfileQueryOptions() {
   return queryOptions({
     queryKey: serverProfileKeys.all,
-    queryFn: fetchServerProfile,
+    queryFn: ({ signal }) => fetchServerProfile(signal),
     staleTime: 10_000,
   })
 }

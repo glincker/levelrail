@@ -61,7 +61,7 @@ func (rt *Router) nodeDrainRefusal(ctx context.Context, ownerID, nodeID string) 
 	if !hasAbility(abilities, AbilityRoot) {
 		return ownerType, "the window's creator no longer has root access", nil
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, ownerType, ownerID)
+	policies, err := rt.principalPolicies(ctx, ownerType, ownerID)
 	if err != nil {
 		return ownerType, "", fmt.Errorf("list creator policies: %w", err)
 	}

@@ -253,7 +253,7 @@ func (rt *Router) InboxVisibilityFor(ctx context.Context, principal string) (fun
 	if !hasAbility(abilities, AbilityRead) {
 		return nil, errors.New("api: inbox visibility: the principal can no longer read")
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, typ, id)
+	policies, err := rt.principalPolicies(ctx, typ, id)
 	if err != nil {
 		return nil, fmt.Errorf("api: inbox visibility: list policies: %w", err)
 	}

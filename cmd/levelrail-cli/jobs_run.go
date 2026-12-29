@@ -31,6 +31,7 @@ Flags:
   --backoff-limit B   failed attempts tolerated before the job fails (--spark
                       defaults to the jobs.spark_backoff_limit setting, 0)
   --timeout DURATION  per-attempt timeout, e.g. 10m
+  --env K=V           override an app variable for this job (repeatable, not saved)
   --spark FILE        spark-submit preset: job file inside the app (no command needed)
   --spark-arg ARG     argument for the job file (repeatable)
   --spark-master M    local, local[N] or local[*]
@@ -102,6 +103,8 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 	var timeout, poll time.Duration
 	var wait, keepRunning bool
 	var sf jobFlags
+	env := stringMapFlag{}
+	fs.Var(env, "env", "K=V, override an app variable for this job (repeatable)")
 	fs.StringVar(&sf.sparkApp, "spark", "", "spark-submit preset: job file path inside the app")
 	fs.Var(&sf.sparkArgs, "spark-arg", "spark preset: argument for the job file (repeatable)")
 	fs.StringVar(&sf.sparkMaster, "spark-master", "", "spark preset: local, local[N] or local[*]")
@@ -146,7 +149,7 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 		return fail(newValidationError("a command is required (--command \"...\" or after --)"))
 	}
 
-	req := apiclient.OneShotJobRequest{App: app, Command: argv, Completions: completions, Parallelism: parallelism, TimeoutSeconds: int(timeout.Seconds()), Spark: sf.sparkBody()}
+	req := apiclient.OneShotJobRequest{App: app, Command: argv, Completions: completions, Parallelism: parallelism, TimeoutSeconds: int(timeout.Seconds()), Spark: sf.sparkBody(), Env: env}
 	if backoffLimit >= 0 {
 		req.BackoffLimit = &backoffLimit
 	}
@@ -183,7 +186,7 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 			job = next
 		}
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, job, func() { printOneShot(stdout, job) })
+	code := writeResult(stdout, stderr, of, job, func() { printOneShot(stdout, job) })
 	if code == exitOK && wait && job.State == "Failed" {
 		return exitDeployFailed
 	}
@@ -223,7 +226,7 @@ func runJobsCancel(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if err := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv).CancelJobRun(context.Background(), app, job, run); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel run %q: %w", run, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"run_id": run}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"run_id": run}, func() {
 			_, _ = fmt.Fprintf(stdout, "stop requested for run %s of %q on %q\n", run, job, app)
 		})
 	}
@@ -236,7 +239,7 @@ func runJobsCancel(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel job %q: %w", fs.Arg(0), err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, job, func() {
+	return writeResult(stdout, stderr, of, job, func() {
 		_, _ = fmt.Fprintf(stdout, "cancel requested for job %s on %q\n", job.ID, job.App)
 	})
 }

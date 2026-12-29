@@ -10,12 +10,12 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/githubapp"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -42,7 +42,7 @@ func normalizeGitHubInstanceURL(raw string) (string, error) {
 
 // githubOrgLoginPattern is GitHub's own org login shape (alphanumerics
 // and hyphens, 1 to 39 characters, no leading hyphen).
-var githubOrgLoginPattern = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$`)
+var githubOrgLoginPattern = lazyre.New(`^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$`)
 
 // normalizeGitHubAppOwner validates the optional owner query parameter:
 // "" means the operator's personal account, anything else must be an org

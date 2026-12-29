@@ -32,6 +32,7 @@ var agentHostRoutes = []string{
 	"POST /api/v1/databases/{name}/index-fixes/{id}/undo",
 	"POST /api/v1/nodes/{id}/disk/grow",
 	"POST /api/v1/nodes/{id}/gpu-setup",
+	"POST /api/v1/nodes/{id}/baseline/accept",
 	"PUT /api/v1/nodes/{id}/patch/window",
 	"POST /api/v1/cleanup/{id}/run",
 	"PUT /api/v1/cleanup/{id}/mode",
@@ -56,6 +57,7 @@ var agentHostRoutes = []string{
 	"POST /api/v1/apps/{name}/commands/{command}/run",
 	"PUT /api/v1/apps/{name}/deploy-gate",
 	"POST /api/v1/images/upload",
+	"POST /api/v1/storage/buckets/{id}/copy",
 	"POST /api/v1/network/port-mapping",
 	"POST /api/v1/domains/{domain}/firewall-fix",
 	"POST /api/v1/reverse-dns",
@@ -68,6 +70,8 @@ var agentHostRoutes = []string{
 	"POST /api/v1/system/telemetry/storage/reclaim",
 	"POST /api/v1/system/restart",
 	"POST /api/v1/updates/self-upgrade",
+	"POST /api/v1/updates/self-upgrade/attempts/{id}/fix",
+	"POST /api/v1/updates/self-upgrade/attempts/{id}/retry",
 	"POST /api/v1/databases/{name}/query/write",
 	"POST /api/v1/databases/{name}/redis/write",
 	"POST /api/v1/databases/{name}/tables/{schema}/{table}/rows/edit",
@@ -84,12 +88,42 @@ var agentHostRoutes = []string{
 	"PUT /api/v1/apps/{name}/jobs/{id}",
 	"PUT /api/v1/apps/{name}/commands/{command}",
 	"POST /api/v1/jobs/runs",
+	// A rerun can carry its own command and env, like a one-off run.
+	"POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun",
+	"POST /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun",
+	agentRehearsalRoute,
 	"POST /api/v1/hetzner/servers/{id}/actions/{action}",
 	"POST /api/v1/digitalocean/droplets/{id}/actions/{action}",
 	"PUT /api/v1/hetzner/firewalls/{id}/rules",
 	"PUT /api/v1/digitalocean/firewalls/{id}/rules",
 	"POST /api/v1/cloud-accounts/{id}/aws/ssm/commands",
 	"POST /api/v1/cloud-accounts/{id}/aws/ssm/sessions",
+	// Binding a sign-in identity changes who can reach an account.
+	"POST /api/v1/sso/saml/connections/{id}/identities",
+	// Pausing stops scheduled backups.
+	"POST /api/v1/databases/{name}/backup-schedule/pause",
+	"POST /api/v1/apps/{name}/volumes/{volume}/backup-schedule/pause",
+	"POST /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule/pause",
+}
+
+// agentRehearsalRoute is held unless the request rehearses the app exactly as it is saved.
+const agentRehearsalRoute = "POST /api/v1/apps/{name}/migration-rehearsals"
+
+// agentRunsSavedCommand reports a rehearsal of the app's own command, current version and full env.
+// A body it cannot read counts as a change to them.
+func (rt *Router) agentRunsSavedCommand(req agentRequest, r *http.Request) bool {
+	if req.Pattern != agentRehearsalRoute {
+		return false
+	}
+	body, err := rt.peekBody(r)
+	if err != nil {
+		return false
+	}
+	var rehearsal migrationRehearsalRequest
+	if err := json.NewDecoder(bytes.NewReader(body)).Decode(&rehearsal); err != nil {
+		return false
+	}
+	return strings.TrimSpace(rehearsal.Command) == "" && rehearsal.Image == "" && rehearsal.DeployID == "" && len(rehearsal.SkipEnv) == 0
 }
 
 // agentPreviewRoutes take dry_run in the body; the value is what a missing field means there.
@@ -179,7 +213,7 @@ func (rt *Router) agentTargetProject(ctx context.Context, req agentRequest) (str
 		return req.ProjectPathID, nil
 	}
 	kind := routeTarget(req.Pattern)
-	if kind == "" || slices.Contains(agentBodyTargetRoutes, req.Pattern) {
+	if kind == "" || slices.Contains(agentBodyTargetRoutes, req.Pattern) && !slices.Contains(agentProjectMoveRoutes, req.Pattern) {
 		return "", nil
 	}
 	lookup := rt.aiControl.EnvironmentOfApp
@@ -218,7 +252,7 @@ func (rt *Router) agentNeedsApproval(ctx context.Context, rec *store.APIToken) (
 
 // agentDestructiveHold parks a destructive agent request until a person approves it. handled is false when it does not apply.
 func (rt *Router) agentDestructiveHold(ctx context.Context, rec *store.APIToken, req agentRequest, r *http.Request) (bool, agentBudgetVerdict, error) {
-	if !isDestructiveAgentRequest(req) || rt.agentPreviewOnly(req, r) {
+	if !isDestructiveAgentRequest(req) || rt.agentPreviewOnly(req, r) || rt.agentRunsSavedCommand(req, r) {
 		return false, agentBudgetVerdict{}, nil
 	}
 	needed, err := rt.agentNeedsApproval(ctx, rec)

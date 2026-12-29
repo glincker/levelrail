@@ -14,10 +14,7 @@ func runModelsMetrics(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models metrics", "print the engine metrics report as JSON to stdout and nothing else", stderr)
 	var since time.Duration
 	fs.DurationVar(&since, "since", time.Hour, "how far back to read, for example 6h")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models metrics <name> [flags]\n\nShows the engine's own metrics: KV cache usage, queue depth, prefix cache hits, tokens per second and time to first token. Metrics an engine cannot expose are marked not available.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models metrics <name> [flags]\n\nShows the engine's own metrics: KV cache usage, queue depth, prefix cache hits, tokens per second and time to first token. Metrics an engine cannot expose are marked not available.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models metrics", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -26,7 +23,7 @@ func runModelsMetrics(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get engine metrics of model %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printEngineMetrics(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printEngineMetrics(stdout, rep) })
 }
 
 func printEngineMetrics(out io.Writer, r apiclient.EngineMetricsReport) {

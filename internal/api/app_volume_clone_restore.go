@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
 )
@@ -55,7 +56,8 @@ func toVolumeCloneRestoreResource(h store.VolumeCloneRestore) volumeCloneRestore
 
 // volumeCloneRestoreRequest is
 // POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new's body.
-// NewVolumeName is optional: left blank, defaultVolumeCloneName mints one.
+// NewVolumeName is optional: left blank, defaultVolumeCloneName mints one. A
+// chosen name must carry the app's own prefix and be unused on its node.
 type volumeCloneRestoreRequest struct {
 	BackupID      string `json:"backup_id"`
 	NewVolumeName string `json:"new_volume_name,omitempty"`
@@ -85,7 +87,7 @@ func (rt *Router) handleVolumeCloneRestore(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	backup, err := rt.backupHistory.GetBackupHistory(r.Context(), req.BackupID)
+	bh, err := rt.backupHistory.GetBackupHistory(r.Context(), req.BackupID)
 	if errors.Is(err, store.ErrBackupHistoryNotFound) {
 		writeError(w, http.StatusNotFound, "backup not found")
 		return
@@ -94,26 +96,24 @@ func (rt *Router) handleVolumeCloneRestore(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: volume clone restore: load backup history failed", err, slog.String("backup_id", req.BackupID))
 		return
 	}
-	if backup.ServiceName != serviceName || backup.VolumeName != volumeName {
+	if bh.ServiceName != serviceName || bh.VolumeName != volumeName {
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("backup %q was not taken from %s/%s", req.BackupID, serviceName, volumeName))
 		return
 	}
-	if rt.refuseForeignVolumeBackup(w, r, serviceName, backup) {
+	if rt.refuseForeignVolumeBackup(w, r, serviceName, bh) {
 		return
 	}
-	if backup.Status != store.BackupStatusSucceeded {
-		writeError(w, http.StatusConflict, fmt.Sprintf("backup %q has status %q, only a succeeded backup can be restored from", req.BackupID, backup.Status))
+	if bh.Status != store.BackupStatusSucceeded {
+		writeError(w, http.StatusConflict, fmt.Sprintf("backup %q has status %q, only a succeeded backup can be restored from", req.BackupID, bh.Status))
+		return
+	}
+	if err := backup.RefuseEmptyBackup(bh); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
 
-	newVolumeName := strings.TrimSpace(req.NewVolumeName)
-	if newVolumeName == "" {
-		newVolumeName, err = defaultVolumeCloneName(serviceName, volumeName)
-		if err != nil {
-			rt.internalError(w, "api: volume clone restore: generate default volume name failed", err)
-			return
-		}
-	} else if !rt.checkCloneVolumeName(w, r, serviceName, volumeName, newVolumeName) {
+	newVolumeName, explicit, ok := rt.chooseRestoreVolumeName(w, volumeRestoreToRequest{NewVolumeName: req.NewVolumeName}, serviceName, volumeName, serviceName)
+	if !ok || (explicit && rt.refuseTakenCloneName(w, r, serviceName, newVolumeName)) {
 		return
 	}
 
@@ -139,28 +139,59 @@ func (rt *Router) handleVolumeCloneRestore(w http.ResponseWriter, r *http.Reques
 	})
 }
 
-// checkCloneVolumeName writes the error and returns false unless the chosen name is legal, carries the
-// app's prefix and is unused on the app's node.
-func (rt *Router) checkCloneVolumeName(w http.ResponseWriter, r *http.Request, serviceName, volumeName, newVolumeName string) bool {
-	if _, _, ok := rt.chooseRestoreVolumeName(w, volumeRestoreToRequest{NewVolumeName: newVolumeName}, serviceName, volumeName, serviceName); !ok {
-		return false
-	}
+// refuseTakenCloneName checks a chosen name on the node the app's volumes live on.
+func (rt *Router) refuseTakenCloneName(w http.ResponseWriter, r *http.Request, serviceName, name string) bool {
 	if rt.backupProtection == nil || rt.execRuntime == nil {
-		writeError(w, http.StatusNotImplemented, "this control plane cannot check volume names: leave new_volume_name empty to get a generated name")
-		return false
+		writeError(w, http.StatusConflict, msgVolumeNameUnconfirmed)
+		return true
 	}
 	svc, err := rt.apps.GetDesiredService(r.Context(), serviceName)
 	if err != nil {
 		rt.internalError(w, "api: volume clone restore: load app failed", err, slog.String("name", serviceName))
-		return false
+		return true
 	}
 	nodeRuntime, err := rt.execRuntime(svc.NodeID)
 	if err != nil {
 		rt.logger.Error("api: volume clone restore: resolve node runtime failed", slog.String("error", err.Error()), slog.String("node_id", svc.NodeID))
 		writeError(w, http.StatusBadGateway, "the app's node is not currently reachable")
+		return true
+	}
+	return rt.refuseTakenVolumeName(w, r, nodeRuntime, name, serviceName, true) || rt.refuseSharedPrefixName(w, r, serviceName, name)
+}
+
+// refuseSharedPrefixName refuses a chosen name another app could also resolve a volume to,
+// for example "app-web-api-x" is both web-api's "x" and web's "api-x".
+func (rt *Router) refuseSharedPrefixName(w http.ResponseWriter, r *http.Request, serviceName, name string) bool {
+	services, err := rt.apps.ListDesiredServices(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: volume clone restore: list apps failed", err, slog.String("volume", name))
+		return true
+	}
+	if len(prefixMatches(name, serviceName, services)) == 0 {
 		return false
 	}
-	return !rt.refuseTakenVolumeName(w, r, nodeRuntime, newVolumeName, serviceName, true)
+	writeError(w, http.StatusConflict, fmt.Sprintf("volume %q also fits the volume names of another app: leave new_volume_name empty to get a generated name", name))
+	return true
+}
+
+// prefixMatches lists the services outside owner's app whose volume prefix name carries.
+func prefixMatches(name, owner string, services []store.DesiredService) []store.DesiredService {
+	appID := ""
+	for _, s := range services {
+		if s.Name == owner {
+			appID = s.AppID
+		}
+	}
+	var out []store.DesiredService
+	for _, s := range services {
+		if s.Name == owner || (appID != "" && s.AppID == appID) {
+			continue
+		}
+		if strings.HasPrefix(name, restoreVolumePrefix(s.Name)) {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 func (rt *Router) handleListVolumeCloneRestores(w http.ResponseWriter, r *http.Request) {

@@ -76,6 +76,7 @@
     "from": "{{address}}から",
     "listLabel": "最近のアカウントアクティビティ",
     "request": "{{method}} {{path}}",
+    "ssoCallback": "シングルサインオンプロバイダーからの応答",
     "events": {
       "account_sign_in": "サインインしました",
       "account_password_changed": "パスワードを変更しました",
@@ -150,6 +151,8 @@
     "pending": "解除中",
     "done": "{{provider}}の連携を解除しました。",
     "failed": "{{provider}}の連携を解除できませんでした。",
+    "ssoTitle": "ここではシングルサインオンが必須です",
+    "ssoDescription": "パスワードとパスキーは使用できません。先に別のプロバイダーを連携してから、{{provider}} の連携を解除してください。",
     "lastMethodTitle": "これが唯一のサインイン手段です",
     "lastMethodDescription": "先にパスワードを設定するか、パスキーを追加してから、{{provider}}の連携を解除してください。",
     "setPassword": "パスワードを設定",
@@ -182,5 +185,30 @@
     "mismatch": "メールアドレスが一致しません。",
     "deleteFailed": "アカウントを削除できませんでした。",
     "deleted": "アカウントを削除しました。"
+  },
+  "linked": {
+    "title": "連携アカウント",
+    "description": "このアカウントに連携した ID プロバイダーでサインインします。",
+    "link": "連携",
+    "linkLabel": "{{provider}} を連携",
+    "since": "{{date}} に連携",
+    "turnedOff": "管理者が無効にしています",
+    "success": "{{provider}} を連携しました。",
+    "empty": "サインインプロバイダーを有効にするよう管理者に依頼してください。",
+    "emptyAdmin": "有効なサインインプロバイダーはまだありません。",
+    "setUpProviders": "プロバイダーを設定",
+    "stepUpLink": "{{provider}} を連携する前に本人確認をしてください。連携したプロバイダーでのサインインでは、このサーバーの認証コードは求められません。",
+    "stepUpUnlink": "{{provider}} の連携を解除する前に本人確認をしてください。",
+    "errors": {
+      "alreadyLinked": "そのアカウントは、このユーザーまたは別のユーザーにすでに連携されています。",
+      "providerDenied": "プロバイダーが連携を承認しませんでした。",
+      "domainNotAllowed": "そのアカウントは、このサーバーが許可するドメインまたはディレクトリに含まれていません。",
+      "invalidState": "連携リクエストの有効期限が切れたか、このセッションと一致しません。もう一度お試しください。",
+      "recentSignIn": "一度サインアウトしてからサインインし直して、もう一度お試しください。",
+      "accountBlocked": "このアカウントは現在プロバイダーを連携できません。",
+      "providerDisabled": "そのプロバイダーは無効になっています。",
+      "samlInvalid": "ID プロバイダーの応答を検証できませんでした。もう一度お試しください。",
+      "generic": "うまくいきませんでした。もう一度お試しください。"
+    }
   }
 }

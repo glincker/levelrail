@@ -80,3 +80,21 @@ describe('EnvironmentEnvCompareView copy', () => {
     })
   })
 })
+
+describe('EnvironmentEnvCompareView filter', () => {
+  it('narrows rows by key', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <EnvironmentEnvCompareView compare={compare} projectId="proj_1" />
+      </QueryClientProvider>,
+    )
+
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'compare.filterKeys' }),
+      'nope',
+    )
+
+    expect(screen.queryByText('ONLY_A')).toBeNull()
+    expect(screen.getByText('compare.noMatch')).toBeDefined()
+  })
+})

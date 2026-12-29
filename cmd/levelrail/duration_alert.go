@@ -5,6 +5,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -44,5 +45,38 @@ func (s durationAlertSource) RecentDurations(ctx context.Context) ([]alerting.Du
 			add(a.ServiceName, alerting.DurationStageDeploy, int64(a.FinishedAt.Sub(a.StartedAt).Seconds()))
 		}
 	}
+	budgets, err := s.db.ListAppDeployBudgets(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		budget := budgets[out[i].App]
+		if budget <= 0 || out[i].Stage != alerting.DurationStageDeploy {
+			continue
+		}
+		if err := s.addBudget(ctx, &out[i], budget, attempts); err != nil {
+			return nil, err
+		}
+	}
 	return out, nil
+}
+
+// addBudget splits the newest succeeded deploy, so the budget covers waits too.
+func (s durationAlertSource) addBudget(ctx context.Context, series *alerting.DurationSeries, budget int64, attempts []store.DeployAttempt) error {
+	for _, a := range attempts {
+		if a.ServiceName != series.App || a.FinishedAt == nil || !a.FinishedAt.After(a.StartedAt) {
+			continue
+		}
+		steps, err := s.db.ListDeployTraceSteps(ctx, a.ID)
+		if err != nil {
+			return err
+		}
+		split := deploytrace.SplitTime(deploytrace.SplitInput{Steps: steps, QueuedAt: a.QueuedAt, StartedAt: a.StartedAt, FinishedAt: a.FinishedAt})
+		series.BudgetSeconds, series.LatestSeconds = budget, split.TotalMS/1000
+		if w := split.LargestWait; w != nil {
+			series.LargestWait, series.LargestWaitSeconds = w.Kind, w.MS/1000
+		}
+		return nil
+	}
+	return nil
 }

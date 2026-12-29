@@ -48,6 +48,8 @@ type deployUploadResult struct {
 	FileList []string                 `json:"file_list,omitempty"`
 	// FixCommand applies the known fix for a failed deploy.
 	FixCommand string `json:"fix_command,omitempty"`
+	// DockerfileFindings are advice about the local Dockerfile; they never block.
+	DockerfileFindings []apiclient.DockerLintFinding `json:"dockerfile_findings,omitempty"`
 	// askFix is the terminal the fix may be offered on, nil means never ask.
 	askFix     io.Reader
 	retryFlags string
@@ -280,6 +282,13 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 			return exitUsage
 		}
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+		// A preview only uploads and deploys, its result has no place for findings.
+		if path := upDockerfilePath(dir, inf); path != "" && !preview.on {
+			res.DockerfileFindings = lintLocalDockerfile(ctx, client, path, dir, stderr)
+			if !jsonOut {
+				printDockerfileFindings(stderr, res.DockerfileFindings)
+			}
+		}
 		if preview.on {
 			upload := func(c *Client) (string, error) {
 				return packAndUpload(ctx, c, inf.Flags.name, plan, maxBytes, &res, stderr, jsonOut)
@@ -512,7 +521,11 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 	}
 	res.DeployID = trig.ID
 	if res.watch != nil {
-		return runWatchedDeploy(ctx, client, prog, trig.ID, *res.watch, stdout, stderr, jsonOut, lookupEnv)
+		code := runWatchedDeploy(ctx, client, prog, trig.ID, *res.watch, stdout, stderr, jsonOut, lookupEnv)
+		if code == exitOK && !jsonOut {
+			linkDeployedFolder(inf.Dir, name, stderr)
+		}
+		return code
 	}
 	buildStart := time.Now()
 	var logDone chan struct{}
@@ -583,7 +596,7 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 			_, _ = fmt.Fprintln(stdout, res.URL)
 			if res.Certificate == certIssued && urlWait > 0 {
 				_, _ = fmt.Fprintln(stderr, "certificate issued, "+res.URL+" is ready")
-			} else if note := certNote(res.URL, res.Certificate); note != "" {
+			} else if note := certNote(prog, res.URL, res.Certificate); note != "" {
 				_, _ = fmt.Fprintln(stderr, note)
 			}
 			if note := internalCANote(res.URL, res.CertificateKind); note != "" {
@@ -605,6 +618,9 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 	})
 	if code != exitOK {
 		return code
+	}
+	if !jsonOut && res.Status == apiclient.DeployOutcomeHealthy {
+		linkDeployedFolder(inf.Dir, name, stderr)
 	}
 	if offer != nil && !jsonOut {
 		if fixed, ran := offer.run(ctx, client, timeout, res.askFix, stdout, stderr, deployFixNotes(inf, offer)); ran {
@@ -647,6 +663,11 @@ To deploy a git repository by URL, use "%[1]s deploy <git-url>".
 To deploy an image or a git commit instead, use "%[1]s deploy APP --image IMAGE"
 or "--latest".
 
+Examples:
+  %[1]s deploy ./my-app --env LOG_LEVEL=info
+  %[1]s deploy ./my-app --preview
+  %[1]s deploy ./dist --static --preview --app my-site
+
 Flags:
   --app string          app name (default: the directory name)
   --name string         same as --app
@@ -673,11 +694,6 @@ Flags:
   --token, --api-url, --profile, --json, --output, --query as for every command
 
 Size limit: %[3]s (default 512 MiB, compressed), also enforced by the server.
-
-Examples:
-  %[1]s deploy ./my-app --env LOG_LEVEL=info
-  %[1]s deploy ./my-app --preview
-  %[1]s deploy ./dist --static --preview --app my-site
 `, prog, defaultDeployUploadWait, envUploadMaxBytes, envDeployCertWait, defaultDeployCertWait)
 }
 

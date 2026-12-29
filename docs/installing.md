@@ -33,6 +33,10 @@ Not sure what to rent? See [What you need](/what-you-need).
 
 **After install:** `levelrail-cli doctor` (`GET /api/v1/system/doctor`) checks Docker reachability, free disk (warns below 1 GiB by default), data-directory writability, and that ports 80/443 are free to bind. It checks no memory or CPU floor. If a port is blocked, see [Domains and ingress: firewall](/domains-and-ingress#firewall-ports-80-and-443).
 
+## Quick install
+
+On a fresh Linux server, run the four commands in [Install the server](#install-the-server), open the link the installer prints, and choose a password. Then [deploy your first app](/getting-started#3-deploy-a-one-click-template).
+
 ## Choose an install path
 
 - **[install.sh](#option-1-installsh-recommended) (recommended).** One command provisions Docker, a systemd unit, and the control plane on a real Linux server.

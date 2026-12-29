@@ -51,6 +51,7 @@
     "destination": "Destination des sauvegardes",
     "noDestination": "Aucune destination de stockage. Ajoutez d'abord un bucket compatible S3.",
     "openStorage": "Ouvrir Paramètres, Stockage",
+    "addStorage": "Ajouter un stockage",
     "recipients": "Destinataires (clés publiques age, une par ligne)",
     "recipientsHelp": "Clés publiques uniquement. Gardez chaque clé privée hors ligne. Ajoutez la clé d'une seconde personne pour que chacun puisse restaurer.",
     "schedule": "Planification des sauvegardes (cron)",

@@ -328,7 +328,7 @@
         "not_healthy": "La nouvelle version n'est pas devenue saine.",
         "guard_refused": "La mise à niveau a été refusée avant de démarrer.",
         "unknown": "L'étape a échoué pour une raison que cette page ne reconnaît pas.",
-        "restore_check_failed": "La restauration d'essai de la sauvegarde avant mise à niveau a échoué. Rien n'a été modifié. Réessayez pour relancer la vérification, ou mettez à jour sans elle."
+        "restore_check_failed": "La restauration de test de la sauvegarde préalable a échoué. Rien n'a été modifié. La même vérification échoue généralement à nouveau : ne mettez à jour sans elle que si vous acceptez ce risque."
       },
       "fix": "Libérer de l'espace disque",
       "retry": "Réessayer",
@@ -377,6 +377,9 @@
     "blockedTitle_many": "{{count}} vérifications nécessitent votre attention avant de pouvoir mettre à niveau",
     "waitingTitle": "En attente de la fin de la publication de la version",
     "hero": {
+      "aheadReleaseTitle": "Vos données sont plus récentes que la dernière version",
+      "aheadReleaseBody": "Vous exécutez {{current}} (schéma {{schema}}). La dernière version publiée, {{latest}}, est plus ancienne que vos données, il n'y a donc rien vers quoi mettre à niveau. La prochaine version incluant votre format de données sera proposée automatiquement.",
+      "aheadReleaseBodyNoSchema": "Vous exécutez {{current}}. La dernière version publiée, {{latest}}, est plus ancienne que vos données, il n'y a donc rien vers quoi mettre à niveau. La prochaine version incluant votre format de données sera proposée automatiquement.",
       "aheadTitle": "Vous exécutez un build de développement",
       "aheadBody": "Vous exécutez un build de développement (schéma {{schema}}). La dernière version, {{latest}}, est plus ancienne que vos données, il n'y a donc rien vers quoi mettre à niveau. La prochaine version incluant votre format de données sera proposée automatiquement.",
       "aheadBodyNoSchema": "Vous exécutez un build de développement. La dernière version, {{latest}}, est plus ancienne que vos données, il n'y a donc rien vers quoi mettre à niveau. La prochaine version incluant votre format de données sera proposée automatiquement.",

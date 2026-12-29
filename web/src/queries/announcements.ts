@@ -3,6 +3,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type AnnouncementTier =
   'critical' | 'advisory' | 'feature' | 'maintenance' | 'info' | 'newsletter'
@@ -57,10 +58,11 @@ async function fail(res: Response, what: string): Promise<never> {
 export function announcementsQueryOptions() {
   return queryOptions({
     queryKey: announcementKeys.list(),
-    queryFn: async () => {
-      const res = await fetch('/api/v1/announcements')
-      if (!res.ok) return fail(res, 'fetch announcements')
-      return (await res.json()) as AnnouncementsResponse
+    queryFn: async ({ signal }) => {
+      return apiRequest<AnnouncementsResponse>('/api/v1/announcements', {
+        fallbackMessage: 'fetch announcements failed',
+        signal,
+      })
     },
     staleTime: 30_000,
   })
@@ -69,10 +71,11 @@ export function announcementsQueryOptions() {
 export function announcementBannerQueryOptions() {
   return queryOptions({
     queryKey: announcementKeys.banner(),
-    queryFn: async () => {
-      const res = await fetch('/api/v1/announcements/banner')
-      if (!res.ok) return fail(res, 'fetch announcement banner')
-      const body = (await res.json()) as { items?: Announcement[] | null }
+    queryFn: async ({ signal }) => {
+      const body = await apiRequest<{ items?: Announcement[] | null }>(
+        '/api/v1/announcements/banner',
+        { fallbackMessage: 'fetch announcement banner failed', signal },
+      )
       return body.items ?? []
     },
     retry: false,

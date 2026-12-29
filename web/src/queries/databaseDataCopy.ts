@@ -3,6 +3,7 @@
 // failure is treated as "no copy info", so the explorer never breaks on it.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import { readSignal } from '../lib/apiRequest'
 
 export type DataCopyStatus =
   'pending' | 'copying' | 'verified' | 'failed' | 'unsupported'
@@ -24,10 +25,14 @@ export interface DataCopyInfo {
 
 const COPY_POLL_MS = 3000
 
-async function fetchDataCopy(name: string): Promise<DataCopyInfo | null> {
+async function fetchDataCopy(
+  name: string,
+  signal?: AbortSignal,
+): Promise<DataCopyInfo | null> {
   try {
     const res = await fetch(
       `/api/v1/imports/platform/databases/${encodeURIComponent(name)}`,
+      { signal: readSignal(signal) },
     )
     if (!res.ok) return null
     return (await res.json()) as DataCopyInfo
@@ -40,7 +45,7 @@ export function useDatabaseDataCopy(name: string) {
   return useQuery(
     queryOptions({
       queryKey: ['databases', 'detail', name, 'data-copy'] as const,
-      queryFn: () => fetchDataCopy(name),
+      queryFn: ({ signal }) => fetchDataCopy(name, signal),
       retry: false,
       staleTime: 30_000,
       refetchInterval: (q) =>

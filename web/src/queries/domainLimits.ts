@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export interface DomainLimits {
   domain: string
@@ -49,17 +50,11 @@ export function uploadLimitHintQueryOptions(
 ) {
   return queryOptions({
     queryKey: domainLimitsKeys.uploadHint(appName, cap),
-    queryFn: async () => {
-      const res = await fetch(
+    queryFn: async ({ signal }) => {
+      return apiRequest<UploadLimitHint>(
         `/api/v1/apps/${encodeURIComponent(appName)}/ingress-limits/upload-hint`,
+        { fallbackMessage: 'upload hint failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `upload hint failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as UploadLimitHint
     },
     retry: false,
     staleTime: 30_000,
@@ -88,7 +83,12 @@ async function send(
 export function domainLimitsQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainLimitsKeys.detail(appName, domain),
-    queryFn: () => send(path(appName, domain), undefined, 'fetch limits'),
+    queryFn: ({ signal }) =>
+      send(
+        path(appName, domain),
+        { signal: readSignal(signal) },
+        'fetch limits',
+      ),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })

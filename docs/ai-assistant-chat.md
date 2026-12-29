@@ -207,6 +207,9 @@ The chat stream sends an `error` event with `code`, `message`, `fix`, `provider`
 | `APP_AI_TOOL_OUTPUT_MAX_BYTES` | `32768` | Cap per tool result; cut output ends with `[truncated N bytes]`. |
 | `APP_AI_DEFAULT_CONTEXT_TOKENS` | `128000` | Window assumed when the provider does not report one. |
 | `APP_AI_MONTHLY_TOKEN_BUDGET` | none | Monthly token budget. |
+| `APP_AI_TURN_TOKEN_BUDGET` | none | Tokens one question may use. |
+| `APP_AI_TURN_TIME_BUDGET` | none | Time one question may use, for example `90s`. |
+| `APP_AI_TURN_BUDGET_PERCENT` | `80` | At this share of either budget the assistant stops calling tools, answers with what it has and says it stopped. A running tool is never cut off, and an approval you take time over does not count. |
 | `APP_AI_RETRY_MAX_ATTEMPTS`, `APP_AI_RETRY_BASE_DELAY`, `APP_AI_RETRY_MAX_DELAY` | `3`, `1s`, `30s` | Retry policy. |
 | `APP_AI_VALIDATE_TIMEOUT` | `10s` | Key check and model list timeout. |
 

@@ -46,7 +46,8 @@ var drillControlPlaneBusy atomic.Bool
 // authorizeDrillBackup applies the per resource write:sensitive decision to the
 // app or database a backup belongs to, answering 404 when it is hidden.
 func (rt *Router) authorizeDrillBackup(w http.ResponseWriter, r *http.Request, h store.BackupHistory) bool {
-	return rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "backup not found"), drillBackupRef(h))
+	return rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "backup not found"), drillBackupRef(h)) &&
+		rt.authorizeAgentRefs(w, r, drillBackupRef(h))
 }
 
 func drillBackupRef(h store.BackupHistory) resourceRef {
@@ -99,7 +100,7 @@ func (rt *Router) handleBackupDrillLatest(w http.ResponseWriter, r *http.Request
 		rt.drillControlPlane(w, r)
 		return
 	}
-	if req.App != "" && !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) {
+	if req.App != "" && (!rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) || !rt.authorizeAgentRefs(w, r, appRef(req.App))) {
 		return
 	}
 	historyID, h, ok := rt.latestDrillBackup(w, r, req)

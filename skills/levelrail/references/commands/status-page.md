@@ -17,6 +17,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -62,6 +63,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -107,6 +109,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -152,6 +155,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -197,6 +201,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -242,6 +247,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -287,6 +293,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -332,6 +339,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -377,6 +385,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -422,6 +431,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -454,7 +464,7 @@ targets (app names, hostnames, check URLs) stay private.
 
 ## levelrail-cli status-page webhook
 
-Subcommands: add, delete, list, missed, pause, resend, resume, rotate, test
+Subcommands: add, delete, deliveries, list, missed, pause, resend, resume, rotate, test
 
 ```
 Usage:
@@ -467,6 +477,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list
@@ -499,7 +510,7 @@ targets (app names, hostnames, check URLs) stay private.
 
 ## levelrail-cli status-page webhooks
 
-Subcommands: add, delete, list, missed, pause, resend, resume, rotate, test
+Subcommands: add, delete, deliveries, list, missed, pause, resend, resume, rotate, test
 
 ```
 Usage:
@@ -512,6 +523,7 @@ Usage:
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page webhooks deliveries <id>
   levelrail-cli status-page webhooks missed <id>
   levelrail-cli status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   levelrail-cli status-page components list

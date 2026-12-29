@@ -61,7 +61,10 @@
     "noChannels": "Aún no hay canales conectados. Conecta uno primero en Ajustes → Canales de notificación.",
     "close": "Cerrar",
     "choose": "Elige un canal conectado",
-    "reuse": "Reutiliza una conexión de canal de Ajustes → Canales de notificación; la misma conexión también puede servir a otras apps."
+    "reuse": "Reutiliza una conexión de canal de Ajustes → Canales de notificación; la misma conexión también puede servir a otras apps.",
+    "alsoAdd": "Añadir también a",
+    "allApps": "Todas las demás apps ({{total}})",
+    "partial": "Se añadió aquí, pero no a estas apps:"
   },
   "quickSetup": {
     "title": "Activar las alertas de toda la plataforma",
@@ -165,6 +168,10 @@
     "slackSecret": "Secreto de firma de Slack",
     "discordKey": "Clave pública de la aplicación de Discord",
     "keepSecret": "Déjalo vacío para conservar el secreto actual",
+    "authToken": "Token bearer (opcional)",
+    "authTokenHint": "Se envía como cabecera Authorization, nunca como parte de la URL de la petición.",
+    "authTokenKeep": "Déjalo vacío para conservar el token actual",
+    "authTokenMasked": "Vuelve a escribir la URL de destino para cambiar el token.",
     "slackSecretFrom": "En Basic Information -> Signing Secret",
     "discordKeyFrom": "En General Information -> Public Key",
     "slackInteractiveHint": "Añade botones reales de Aprobar y Rechazar al mensaje de aprobación que recibe este canal. Antes hay que configurar una Request URL correspondiente en la app de Slack; consulta docs/chat-deploy-approvals.md.",

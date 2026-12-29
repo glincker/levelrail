@@ -80,7 +80,7 @@ func envFault(stage string) error {
 // EnvVersion returns the current env version of an app.
 func (db *DB) EnvVersion(ctx context.Context, name string) (int, error) {
 	var v int
-	err := db.QueryRowContext(ctx, `SELECT env_version FROM desired_services WHERE name = ?`, name).Scan(&v)
+	err := db.reader().QueryRowContext(ctx, `SELECT env_version FROM desired_services WHERE name = ?`, name).Scan(&v)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, ErrServiceNotFound
 	}

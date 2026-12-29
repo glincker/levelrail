@@ -30,7 +30,7 @@ func (db *DB) GetAppEmailAttachment(ctx context.Context, app string) (AppEmailAt
 	// ref: 5fba7843ab6a
 	a := AppEmailAttachment{AppName: app}
 	var created, envMap string
-	err := db.QueryRowContext(ctx, `SELECT provider_id, from_address, env_map, created_at FROM app_email_attachments WHERE app_name = ?`, app).
+	err := db.reader().QueryRowContext(ctx, `SELECT provider_id, from_address, env_map, created_at FROM app_email_attachments WHERE app_name = ?`, app).
 		Scan(&a.ProviderID, &a.From, &envMap, &created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return AppEmailAttachment{}, ErrAppEmailNotFound

@@ -41,6 +41,7 @@ export type SSOIssueCode =
   | 'not_provisioned'
   | 'role_grants_root'
   | 'no_email'
+  | 'email_in_use'
 
 export type SSOAccountState =
   'linked' | 'existing_by_email' | 'new_account' | 'not_provisioned'
@@ -89,7 +90,8 @@ export const ssoOidcKeys = {
 export function oauthSSOPoliciesQueryOptions() {
   return queryOptions({
     queryKey: ssoOidcKeys.policies(),
-    queryFn: () => ssoRequest<OAuthSSOPolicy[]>(OIDC),
+    queryFn: ({ signal }) =>
+      ssoRequest<OAuthSSOPolicy[]>(OIDC, undefined, undefined, signal),
   })
 }
 

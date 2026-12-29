@@ -83,7 +83,9 @@
     "unknown": "Ainda não verificado"
   },
   "others": {
-    "title": "Outras formas de entrar"
+    "title": "Outras formas de entrar",
+    "backup": "O endereço automático {{address}} continua ativo como reserva.",
+    "domainDown": "Seu domínio não respondeu, então o endereço automático aparece primeiro."
   },
   "advanced": {
     "title": "Avançado: endereços para outros apps e este servidor",

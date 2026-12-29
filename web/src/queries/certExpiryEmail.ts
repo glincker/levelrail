@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface CertExpiryEmail {
   enabled: boolean
@@ -21,8 +22,8 @@ async function failure(res: Response): Promise<ApiError> {
 export function useCertExpiryEmail() {
   return useQuery({
     queryKey: key,
-    queryFn: async (): Promise<CertExpiryEmail> => {
-      const res = await fetch(url)
+    queryFn: async ({ signal }): Promise<CertExpiryEmail> => {
+      const res = await fetch(url, { signal: readSignal(signal) })
       if (!res.ok) throw await failure(res)
       return (await res.json()) as CertExpiryEmail
     },

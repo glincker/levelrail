@@ -1587,5 +1587,40 @@
   "remoteLimits": {
     "title": "Alguns recursos funcionam apenas no servidor do plano de controle",
     "body": "Neste servidor ainda não estão disponíveis: varredura e ações contra ameaças, revisão de logins, log de falhas do kernel, pools de armazenamento e scrub, autotestes de disco, expansão de disco, instalação do toolkit da NVIDIA e atualizações do Docker Engine. As opções do app sinal de parada, tty, logging, reserva de memória e cotas de CPU não são aplicadas aqui."
+  },
+  "bringBack": {
+    "open": "Trazer de volta",
+    "title": "Trazer os apps de volta",
+    "description": "Devolve a este servidor o que o último dreno moveu, um movimento verificado por vez.",
+    "checking": "Verificando o que pode ser movido...",
+    "moved": "Devolvido",
+    "willMove": "Será movido",
+    "willCopy": "Será parado e os dados copiados",
+    "moving": "Movendo...",
+    "confirm": "Trazer {{count}}",
+    "close": "Fechar",
+    "finished": "{{count}} devolvidos.",
+    "stopped": "Parou em {{name}}: {{error}}. Não movidos: {{left}}",
+    "skip": {
+      "deleted": "Não existe mais",
+      "alreadyBack": "Já voltou",
+      "movedAgain": "Movido de novo depois do dreno",
+      "refused": "Não pode voltar"
+    }
+  },
+  "baseline": {
+    "optionsChanged": "Opções alteradas",
+    "title": "Configuração de referência",
+    "accept": "Aceitar como referência",
+    "done": "Referência aceita",
+    "acceptedBy": "Aceita em {{when}} por {{who}}",
+    "never": "Nenhuma referência aceita ainda, por isso as mudanças neste servidor não são informadas.",
+    "snapshot": "Último snapshot: {{when}}",
+    "added": "Adicionado",
+    "removed": "Removido",
+    "changed": "Alterado",
+    "unreadable": "Não é possível ler agora.",
+    "keptPrevious": "Não é possível ler agora. A cópia aceita é mantida.",
+    "same": "Nada difere da referência."
   }
 }

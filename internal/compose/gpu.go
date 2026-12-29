@@ -75,6 +75,33 @@ func replicasFromDeploy(d *Deploy) (int, error) {
 	return d.Replicas, nil
 }
 
+// replicasForService merges scale: into deploy.replicas. Compose refuses two
+// different counts, so this does too. Zero means unset.
+func replicasForService(svc Service, vars map[string]string) (int, error) {
+	replicas, err := replicasFromDeploy(svc.Deploy)
+	if err != nil {
+		return 0, err
+	}
+	raw, err := interpolateValue(string(svc.Scale), vars, func(string) {})
+	if err != nil {
+		return 0, fmt.Errorf("scale: %w", err)
+	}
+	if raw = strings.TrimSpace(raw); raw == "" {
+		return replicas, nil
+	}
+	scale, err := strconv.Atoi(raw)
+	if err != nil || scale < 0 {
+		return 0, fmt.Errorf("scale: want a positive integer, got %q", raw)
+	}
+	if scale == 0 {
+		return replicas, nil
+	}
+	if replicas != 0 && replicas != scale {
+		return 0, fmt.Errorf("scale: %d and deploy.replicas: %d disagree, keep one", scale, replicas)
+	}
+	return scale, nil
+}
+
 // Device is one deploy.resources.reservations.devices entry.
 type Device struct {
 	Driver       string           `yaml:"driver"`

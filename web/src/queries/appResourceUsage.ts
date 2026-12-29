@@ -17,6 +17,7 @@ import {
   scopeUrl,
   type ScopeParams,
 } from '../lib/scopeQuery'
+import { readSignal } from '../lib/apiRequest'
 
 export const appResourceUsageKeys = {
   all: ['apps', 'resource-usage'] as const,
@@ -24,8 +25,11 @@ export const appResourceUsageKeys = {
 
 export async function fetchAppResourceUsage(
   scope: ScopeParams = currentScope(),
+  signal?: AbortSignal,
 ): Promise<AppResourceUsage[]> {
-  const res = await fetch(scopeUrl('/api/v1/apps/resource-usage', scope))
+  const res = await fetch(scopeUrl('/api/v1/apps/resource-usage', scope), {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
   }
@@ -45,7 +49,7 @@ export function appResourceUsageQueryOptions() {
   const scope = currentScope()
   return queryOptions({
     queryKey: [...appResourceUsageKeys.all, ...scopeKey(scope)] as const,
-    queryFn: () => fetchAppResourceUsage(scope),
+    queryFn: ({ signal }) => fetchAppResourceUsage(scope, signal),
     staleTime: DEDUPE_STALE_MS,
   })
 }

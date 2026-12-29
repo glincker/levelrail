@@ -16,6 +16,7 @@ import type {
 } from '../types/secretScan'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const secretScanKeys = {
   settings: (appName: string) =>
@@ -57,10 +58,10 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 export function secretScanSettingsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: secretScanKeys.settings(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<SecretScanSettings>(
         appUrl(appName),
-        undefined,
+        { signal: readSignal(signal) },
         'fetch secret scan settings',
       ),
     retry: false,
@@ -75,10 +76,10 @@ export function useSecretScanSettings(appName: string) {
 export function useDeploymentSecretScan(appName: string, deploymentId: string) {
   return useQuery({
     queryKey: secretScanKeys.run(appName, deploymentId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<SecretScanRun>(
         `/api/v1/apps/${encodeURIComponent(appName)}/deployments/${encodeURIComponent(deploymentId)}/secret-scan`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch secret scan',
       ),
     retry: false,

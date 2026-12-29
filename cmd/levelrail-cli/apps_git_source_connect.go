@@ -29,10 +29,7 @@ func runAppsGitSourcePlan(prog string, args []string, stdout, stderr io.Writer, 
 	fs.StringVar(&repoURL, "repo-url", "", "alias for --repo")
 	fs.StringVar(&branch, "branch", "", "branch to read (default: the server's default branch)")
 	fs.StringVar(&connectionID, "connection", "", "provider connection id whose token reads a private repo (see \"git-connections list\")")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps git-source plan <name> [--repo URL --branch B --connection ID] [flags]\n\nPreviews attaching a repo to an existing app: its current source, the env,\ndomains and volumes that stay, the other services of the app and the\nsuggested build. Changes nothing.\n\nExamples:\n  %[1]s apps git-source plan web --repo https://github.com/org/web\n  %[1]s apps git-source plan web --repo https://gitlab.com/org/private --connection gc_123\n  %[1]s apps git-source plan web -o json\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s apps git-source plan <name> [--repo URL --branch B --connection ID] [flags]\n\nPreviews attaching a repo to an existing app: its current source, the env,\ndomains and volumes that stay, the other services of the app and the\nsuggested build. Changes nothing.\n\nExamples:\n  %[1]s apps git-source plan web --repo https://github.com/org/web\n  %[1]s apps git-source plan web --repo https://gitlab.com/org/private --connection gc_123\n  %[1]s apps git-source plan web -o json\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source plan", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -41,11 +38,7 @@ func runAppsGitSourcePlan(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan git source for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, plan, func() { printGitSourcePlan(stdout, prog, plan) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, plan, func() { printGitSourcePlan(stdout, prog, plan) })
 }
 
 func printGitSourcePlan(out io.Writer, prog string, p apiclient.GitSourcePlan) {
@@ -85,10 +78,7 @@ func runAppsGitSourceDeploy(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source deploy", "print the result as JSON to stdout and nothing else", stderr)
 	var branch string
 	fs.StringVar(&branch, "branch", "", "branch to build (default: the connected branch)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps git-source deploy <name> [--branch B] [flags]\n\nBuilds the newest commit of the connected branch and deploys it. The running\nimage keeps serving until the build succeeds. Follow it with \"apps deploys\".\n\nExamples:\n  %[1]s apps git-source deploy web\n  %[1]s apps git-source deploy web --branch release\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s apps git-source deploy <name> [--branch B] [flags]\n\nBuilds the newest commit of the connected branch and deploys it. The running\nimage keeps serving until the build succeeds. Follow it with \"apps deploys\".\n\nExamples:\n  %[1]s apps git-source deploy web\n  %[1]s apps git-source deploy web --branch release\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source deploy", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -97,11 +87,7 @@ func runAppsGitSourceDeploy(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy git source for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { _, _ = fmt.Fprint(stdout, gitSourceDeployStartedMsg(res)) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprint(stdout, gitSourceDeployStartedMsg(res)) })
 }
 
 func gitSourceDeployStartedMsg(res apiclient.GitSourceDeployResult) string {

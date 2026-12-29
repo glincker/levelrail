@@ -96,6 +96,7 @@ levelrail-cli flags get <app> <id>
 levelrail-cli flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT]
 levelrail-cli flags set <app> <id> [--env NAME=on|off|inherit] [--rule RULE] [--clear-rules]
 levelrail-cli flags delete <app> <id>
+levelrail-cli flags evaluate [key] --targeting-key user-42 --attr plan=pro
 ```
 
 `flags set` replaces the name, description, enabled state and rollout. It requires `--name`, and any of those options you leave out returns to its default (enabled, rollout 100, empty description). Environment values and rules are kept unless you name them. To change only the rollout, repeat the others:
@@ -130,6 +131,20 @@ In the dashboard, the flag dialog edits both, and **Try it** asks the evaluate e
 `POST` and `PUT` accept `environments` (an object of name to boolean) and `rules` (a list of `attribute`, `operator`, `values`). On `PUT`, leaving one out keeps the saved value and sending an empty one clears it.
 
 The evaluate response is only `key` and `enabled`, because apps may call it on every request.
+
+## OpenFeature (OFREP)
+
+Server-side OpenFeature SDKs can read flags with their OFREP provider. Give the provider your Levelrail base URL (for example `https://levelrail.example.com`, no path) and send an API token as `Authorization: Bearer <token>`. The token needs the `read` ability and access to the flag's app. A flag the token cannot read answers `FLAG_NOT_FOUND`.
+
+```bash
+curl -X POST https://levelrail.example.com/ofrep/v1/evaluate/flags/new-checkout \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"context":{"targetingKey":"user-42","environment":"production","plan":"pro"}}'
+```
+
+`targetingKey` is the rollout identifier, `environment` picks the environment value, and every other string, number or boolean is an attribute for rules. Objects, lists and nulls are ignored. The answer has `key`, `value`, `variant` (`on` or `off`) and `reason` (`STATIC`, `TARGETING_MATCH`, `SPLIT` or `DISABLED`). Only boolean flags are served.
+
+Client-side providers load every flag at once with `POST /ofrep/v1/evaluate/flags` and the same body. The answer lists the flags of the apps the token can read and carries an `ETag`: send it back as `If-None-Match` to get `304` while nothing changed. A token with `read` can read much more than flags, so never ship one to a browser or a mobile app.
 
 ## Not supported
 

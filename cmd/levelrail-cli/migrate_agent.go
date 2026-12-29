@@ -164,8 +164,7 @@ func runMigrateAgentVerify(prog string, args []string, stdout, stderr io.Writer,
 	for _, t := range targets {
 		st, err := parseTargetStat(t)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 		stats = append(stats, st)
 	}

@@ -1267,7 +1267,19 @@
     "hostHeader": "Host header",
     "interval": "Interval (seconds)",
     "timeout": "Timeout (seconds)",
-    "failures": "Failure threshold"
+    "failures": "Failure threshold",
+    "headers": "Request headers",
+    "headersHelp": "Sent with the check, for example X-Forwarded-Proto: https. Stored in plain text, so no credentials.",
+    "headerName": "Header name",
+    "headerValue": "Header value",
+    "addHeader": "Add header",
+    "removeHeader": "Remove header {{n}}",
+    "headerError": {
+      "name": "Use letters, digits and dashes in the header name.",
+      "refused": "This header is not allowed: credentials would be stored in plain text, and Host has its own field.",
+      "duplicate": "This header is already listed.",
+      "value": "The value cannot contain line breaks or control characters."
+    }
   },
   "probeDetect": {
     "run": "Auto-detect",
@@ -1294,5 +1306,13 @@
     "changed": "Upgraded or downgraded",
     "removed": "Removed",
     "truncated": "The list was cut at the server limit."
+  },
+  "note": {
+    "add": "Add note",
+    "edit": "Edit note",
+    "label": "Deploy note",
+    "placeholder": "Add a short note, e.g. do not roll back to this",
+    "save": "Save note",
+    "failed": "Could not save the note."
   }
 }

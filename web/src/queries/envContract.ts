@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type EnvContractMode = 'off' | 'warn' | 'block'
 export type EnvContractViolationKind =
@@ -53,11 +54,14 @@ async function readJSON<T>(res: Response, what: string): Promise<T> {
 export function useEnvContract(app: string) {
   return useQuery({
     queryKey: envContractKeys.rules(app),
-    queryFn: async (): Promise<EnvContract> => {
+    queryFn: async ({ signal }): Promise<EnvContract> => {
       const body = await readJSON<{
         rules: EnvContractRule[] | null
         mode: EnvContractMode
-      }>(await fetch(path(app)), 'load env contract')
+      }>(
+        await fetch(path(app), { signal: readSignal(signal) }),
+        'load env contract',
+      )
       return { rules: body.rules ?? [], mode: body.mode }
     },
   })

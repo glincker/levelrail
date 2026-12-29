@@ -9,10 +9,7 @@ import (
 
 func runTemplatesShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates show", "print the requirements as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates show <id> [flags]\n\nShows what a template needs (privileges, published ports, secrets, volumes)\nand which Levelrail protections apply.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates show <id> [flags]\n\nShows what a template needs (privileges, published ports, secrets, volumes)\nand which Levelrail protections apply.\n\nFlags:\n", prog))
 
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "templates show", "template id"}, lookupEnv)
 	if !ok {
@@ -24,7 +21,7 @@ func runTemplatesShow(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get service template %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, template.Requirements, func() { printTemplateRequirementsHuman(stdout, template) })
+	return writeResult(stdout, stderr, of, template.Requirements, func() { printTemplateRequirementsHuman(stdout, template) })
 }
 
 func printTemplateRequirementsHuman(out io.Writer, t serviceTemplateDetail) {

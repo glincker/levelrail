@@ -29,6 +29,7 @@ export const nodeCopyKeys = {
 
 export async function fetchCopyableSettings(
   id: string,
+  signal?: AbortSignal,
 ): Promise<CopyableSettings> {
   const [labels, taints, thresholds, reserved] = await Promise.all([
     fetchNodeLabels(id),
@@ -36,6 +37,7 @@ export async function fetchCopyableSettings(
     fetchNodeThresholds(id),
     apiRequest<NodeReservations>(reservationsPath(id), {
       fallbackMessage: 'fetch reserved room failed',
+      signal,
     }),
   ])
   return {
@@ -49,7 +51,7 @@ export async function fetchCopyableSettings(
 export function useCopyableSettings(id: string) {
   return useQuery({
     queryKey: nodeCopyKeys.settings(id),
-    queryFn: () => fetchCopyableSettings(id),
+    queryFn: ({ signal }) => fetchCopyableSettings(id, signal),
     enabled: id !== '',
     retry: false,
     gcTime: 0,

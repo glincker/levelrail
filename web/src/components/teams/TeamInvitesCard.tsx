@@ -30,6 +30,7 @@ import {
   type TeamResource,
   type TeamRole,
 } from '../../queries/teams'
+import { LoadError } from '../LoadError'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { serverUrl, useServerBase } from '../../lib/serverAddress'
 import { formatDateTime } from '@/lib/formatDate'
@@ -65,9 +66,8 @@ export function TeamInvitesCard(props: TeamInvitesCardProps) {
 function InvitesCard({ team, root }: TeamInvitesCardProps) {
   const { base } = useServerBase()
   const { t } = useTranslation('teams')
-  const { data: invites = [] } = useQuery(
-    teamInvitesQueryOptions(team.id, true),
-  )
+  const invitesQuery = useQuery(teamInvitesQueryOptions(team.id, true))
+  const invites = invitesQuery.data ?? []
   const create = useCreateTeamInvite(team.id)
   const revoke = useRevokeTeamInvite(team.id)
   const roles = inviteRoles(team.role, root)
@@ -299,7 +299,12 @@ function InvitesCard({ team, root }: TeamInvitesCardProps) {
             </p>
           </div>
         )}
-        {invites.length === 0 ? (
+        {invitesQuery.isLoadingError ? (
+          <LoadError
+            error={invitesQuery.error}
+            onRetry={() => void invitesQuery.refetch()}
+          />
+        ) : invites.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('invites.empty')}</p>
         ) : (
           <ResponsiveTable

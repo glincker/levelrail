@@ -1,4 +1,5 @@
 // GET /api/v1/recovery, and the run that reruns its rows through existing routes.
+import { readSignal } from '../lib/apiRequest'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import {
@@ -24,8 +25,11 @@ async function check(res: Response, what: string): Promise<Response> {
   )
 }
 
-export async function fetchRecovery(query: RecoveryQuery): Promise<Recovery> {
-  const res = await fetch(recoveryUrl(query))
+export async function fetchRecovery(
+  query: RecoveryQuery,
+  signal?: AbortSignal,
+): Promise<Recovery> {
+  const res = await fetch(recoveryUrl(query), { signal: readSignal(signal) })
   return (await (await check(res, 'read failures')).json()) as Recovery
 }
 
@@ -45,7 +49,7 @@ async function sendRerun(item: RecoveryItem): Promise<void> {
 export function useRecovery(query: RecoveryQuery | null) {
   return useQuery({
     queryKey: outageRecoveryKey(query),
-    queryFn: () => fetchRecovery(query ?? { since: '24h' }),
+    queryFn: ({ signal }) => fetchRecovery(query ?? { since: '24h' }, signal),
     enabled: query !== null,
     gcTime: 0,
     staleTime: Infinity,

@@ -2,8 +2,11 @@
 // one-shot image, git ref or promotion deploys that run once at a set time.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { toast } from '@/components/ui/toast'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type ScheduledDeployStatus =
   | 'pending'
@@ -27,6 +30,7 @@ export interface ScheduledDeploy {
   approval_id?: string
   created_by?: string
   created_at: string
+  updated_at?: string
   finished_at?: string
   // Set for a promotion; source_app is absent when the viewer cannot read that app.
   source_app?: string
@@ -34,12 +38,19 @@ export interface ScheduledDeploy {
   release_id?: string
   include_env?: boolean
   batch_id?: string
+  /** Set on a save whose image the registry could not confirm. */
+  warning?: string
 }
 
 export interface ScheduledDeployInput {
   run_at: string
   image?: string
   ref?: string
+}
+
+export type ScheduledDeployChanges = Partial<ScheduledDeployInput> & {
+  // The version being edited; the server refuses the edit if the row moved on.
+  updated_at?: string
 }
 
 export const scheduledDeployKeys = {
@@ -61,17 +72,33 @@ async function fail(res: Response, what: string): Promise<never> {
 export function useScheduledDeploys(appName: string, enabled = true) {
   return useQuery({
     queryKey: scheduledDeployKeys.list(appName),
-    queryFn: async (): Promise<ScheduledDeploy[]> => {
-      const res = await fetch(baseURL(appName))
-      if (!res.ok) return fail(res, 'fetch scheduled deploys')
-      return ((await res.json()) as ScheduledDeploy[] | null) ?? []
+    queryFn: async ({ signal }): Promise<ScheduledDeploy[]> => {
+      return (
+        (await apiRequest<ScheduledDeploy[] | null>(baseURL(appName), {
+          fallbackMessage: 'fetch scheduled deploys failed',
+          signal,
+        })) ?? []
+      )
     },
     enabled,
     retry: false,
   })
 }
 
+function useScheduleImageWarning() {
+  const { t } = useTranslation('appRows')
+  return ({ warning }: ScheduledDeploy) => {
+    if (!warning) return
+    toast.add({
+      title: t('imageUnverified'),
+      description: warning,
+      type: 'warning',
+    })
+  }
+}
+
 export function useCreateScheduledDeploy(appName: string) {
+  const warnImage = useScheduleImageWarning()
   const queryClient = useQueryClient()
   return useMutation<ScheduledDeploy, ApiError, ScheduledDeployInput>({
     mutationFn: async (input) => {
@@ -86,7 +113,36 @@ export function useCreateScheduledDeploy(appName: string) {
       if (!res.ok) return fail(res, 'schedule deploy')
       return (await res.json()) as ScheduledDeploy
     },
-    onSuccess: () =>
+    onSuccess: (saved) => {
+      warnImage(saved)
+      return queryClient.invalidateQueries({
+        queryKey: scheduledDeployKeys.list(appName),
+      })
+    },
+  })
+}
+
+export function useUpdateScheduledDeploy(appName: string) {
+  const warnImage = useScheduleImageWarning()
+  const queryClient = useQueryClient()
+  return useMutation<
+    ScheduledDeploy,
+    ApiError,
+    { id: string; changes: ScheduledDeployChanges }
+  >({
+    mutationFn: async ({ id, changes }) => {
+      return apiRequest<ScheduledDeploy>(
+        `${baseURL(appName)}/${encodeURIComponent(id)}`,
+        {
+          method: 'PATCH',
+          body: changes,
+          fallbackMessage: 'edit scheduled deploy failed',
+        },
+      )
+    },
+    onSuccess: warnImage,
+    // A 409 means the row already ran, so refresh on failure too.
+    onSettled: () =>
       queryClient.invalidateQueries({
         queryKey: scheduledDeployKeys.list(appName),
       }),
@@ -97,11 +153,10 @@ export function useCancelScheduledDeploy(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<ScheduledDeploy, ApiError, string>({
     mutationFn: async (id) => {
-      const res = await fetch(`${baseURL(appName)}/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-      })
-      if (!res.ok) return fail(res, 'cancel scheduled deploy')
-      return (await res.json()) as ScheduledDeploy
+      return apiRequest<ScheduledDeploy>(
+        `${baseURL(appName)}/${encodeURIComponent(id)}`,
+        { method: 'DELETE', fallbackMessage: 'cancel scheduled deploy failed' },
+      )
     },
     onSuccess: () =>
       queryClient.invalidateQueries({

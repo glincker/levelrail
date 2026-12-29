@@ -26,6 +26,8 @@ func (rt *Router) registerStorageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/settings/object-storage", rt.requireAbility(AbilityRead, rt.handleGetObjectStorageSettings))
 	mux.HandleFunc("PUT /api/v1/settings/object-storage", rt.requireAbility(AbilityWriteSensitive, rt.handleUpdateObjectStorageSettings))
 	mux.HandleFunc("POST /api/v1/storage/buckets/{id}/rotate-key", rt.requireAbility(AbilityWriteSensitive, rt.handleRotateBucketKey))
+	// Reads every object of one bucket and writes another: read:sensitive on the source and write on the target are checked inside.
+	mux.HandleFunc("POST /api/v1/storage/buckets/{id}/copy", rt.requireAbility(AbilityWriteSensitive, rt.handleCopyStorageBucket))
 
 	mux.HandleFunc("GET /api/v1/storage/buckets", rt.requireAbility(AbilityRead, rt.handleListStorageBuckets))
 	mux.HandleFunc("POST /api/v1/storage/buckets", rt.requireAbility(AbilityWriteSensitive, rt.handleCreateStorageBucket))

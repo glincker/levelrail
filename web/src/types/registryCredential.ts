@@ -43,6 +43,8 @@ export interface RegistryPresetTestResult {
 }
 
 export interface CreateRegistryCredentialRequest {
+  /** Git connection id whose token the server uses; no username or password. */
+  use_connection?: string
   name: string
   registry_host?: string
   username?: string

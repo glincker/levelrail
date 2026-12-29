@@ -35,7 +35,7 @@ func runAppsScheduledTasksRuns(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("list runs of %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, outputFlags{format, *queryFlagP}, runs, func() {
+	return writeResult(stdout, stderr, outputFlags{format, *queryFlagP}, runs, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "RUN\tSTATUS\tSTARTED\tEXIT")
 		for _, r := range runs {
@@ -58,6 +58,8 @@ func runAppsScheduledTasksRerun(prog string, args []string, stdout, stderr io.Wr
 func runRunRerun(prog, label string, call rerunCall, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the started job as JSON to stdout and nothing else", stderr)
 	cmdFlag := fs.String("command", "", "replace the command for this run (split on spaces; or put argv after --)")
+	var envFlag repeatedFlag
+	fs.Var(&envFlag, "env", "set a variable for this run only, as KEY=VALUE (repeatable); the job is not changed")
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
@@ -66,8 +68,7 @@ func runRunRerun(prog, label string, call rerunCall, args []string, stdout, stde
 	}
 	rest := fs.Args()
 	if len(rest) < 3 {
-		_, _ = fmt.Fprintf(stderr, "%s: %s requires an app name, a job id and a run id\n", prog, label)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s requires an app name, a job id and a run id", label))
 	}
 	leading, command := rest[:3], rest[3:]
 	if len(command) == 0 {
@@ -78,12 +79,24 @@ func runRunRerun(prog, label string, call rerunCall, args []string, stdout, stde
 		_, _ = fmt.Fprintf(stderr, "%s: %s\n", prog, ferr)
 		return exitValidation
 	}
+	var env map[string]string
+	for i, pair := range envFlag {
+		key, value, found := strings.Cut(pair, "=")
+		if !found || key == "" {
+			// The entry is not echoed: it may be a value.
+			return usageError(stderr, prog, fmt.Sprintf("%s: --env number %d is not KEY=VALUE", label, i+1))
+		}
+		if env == nil {
+			env = map[string]string{}
+		}
+		env[key] = value
+	}
 	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
-	started, err := call(client, context.Background(), leading[0], leading[1], leading[2], apiclient.JobRerunRequest{Command: command})
+	started, err := call(client, context.Background(), leading[0], leading[1], leading[2], apiclient.JobRerunRequest{Command: command, Env: env})
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("rerun %q: %w", leading[2], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, outputFlags{format, *queryFlagP}, started, func() {
+	return writeResult(stdout, stderr, outputFlags{format, *queryFlagP}, started, func() {
 		_, _ = fmt.Fprintf(stdout, "re-run started as one-off job %v\n", started["id"])
 	})
 }

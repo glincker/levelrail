@@ -33,6 +33,20 @@ export interface GitHubAccessLink {
   url: string
 }
 
+// A refused read leaves no data, so the links stay hidden without the ability.
+export function useGitHubAccessLinks(enabled: boolean): GitHubAccessLink[] {
+  const installs = useGitHubAppInstallations(enabled)
+  return useMemo(
+    () =>
+      (installs.data?.installations ?? []).flatMap((i) =>
+        i.settings_url
+          ? [{ id: i.id, account: i.account_login, url: i.settings_url }]
+          : [],
+      ),
+    [installs.data],
+  )
+}
+
 /** Every repository every connected account can see, from the per-connection aggregated listing. */
 export function useConnectedRepos(): ConnectedRepos {
   const providers = useQuery(gitProvidersQueryOptions())
@@ -58,17 +72,7 @@ export function useConnectedRepos(): ConnectedRepos {
     return out
   }, [list.data])
 
-  // A refused read leaves no data, so the links stay hidden without the ability.
-  const installs = useGitHubAppInstallations(connected.includes('github'))
-  const githubAccess = useMemo(
-    () =>
-      (installs.data?.installations ?? []).flatMap((i) =>
-        i.settings_url
-          ? [{ id: i.id, account: i.account_login, url: i.settings_url }]
-          : [],
-      ),
-    [installs.data],
-  )
+  const githubAccess = useGitHubAccessLinks(connected.includes('github'))
 
   const first = list.data?.pages[0]
   return {

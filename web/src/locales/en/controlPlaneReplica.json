@@ -51,6 +51,7 @@
     "destination": "Backup destination",
     "noDestination": "No storage destination yet. Add an S3 compatible bucket first.",
     "openStorage": "Open Settings, Storage",
+    "addStorage": "Add storage",
     "recipients": "Recipients (age public keys, one per line)",
     "recipientsHelp": "Public keys only. Keep each private key offline. Add a second person's key so either can restore.",
     "schedule": "Backup schedule (cron)",

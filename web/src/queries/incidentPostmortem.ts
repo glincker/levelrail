@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { IncidentPostmortem, PostmortemEditInput } from '../types/incident'
 import { incidentKeys } from './incidents'
+import { readSignal } from '../lib/apiRequest'
 
 export const postmortemKey = (id: string) =>
   [...incidentKeys.all, 'postmortem', id] as const
@@ -12,8 +13,9 @@ const path = (id: string, rest = '') =>
 // 404 means no postmortem yet; the section then offers to draft one.
 export async function fetchPostmortem(
   id: string,
+  signal?: AbortSignal,
 ): Promise<IncidentPostmortem | null> {
-  const res = await fetch(path(id))
+  const res = await fetch(path(id), { signal: readSignal(signal) })
   if (res.status === 404) return null
   if (!res.ok) {
     throw new ApiError(
@@ -27,7 +29,7 @@ export async function fetchPostmortem(
 export function usePostmortem(id: string) {
   return useQuery({
     queryKey: postmortemKey(id),
-    queryFn: () => fetchPostmortem(id),
+    queryFn: ({ signal }) => fetchPostmortem(id, signal),
     retry: false,
   })
 }

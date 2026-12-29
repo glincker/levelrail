@@ -232,6 +232,9 @@ func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest
 	if msg := rt.appProtectedReason(r.Context(), dst.Name); msg != "" {
 		return msg, nil, nil
 	}
+	if len(dst.BindMounts) > 0 && !rt.callerHasAbility(r, AbilityRoot) {
+		return msgBindMountRun, nil, nil
+	}
 	if !req.Force {
 		blockers, err := rt.promoteBlockers(r.Context(), src)
 		if err != nil {

@@ -52,8 +52,7 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 		return code
 	}
 	if *instance == (*project != "") {
-		_, _ = fmt.Fprintf(stderr, "%s: pipelines scoped needs exactly one of --instance or --project\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pipelines scoped needs exactly one of --instance or --project")
 	}
 	s := apiclient.PipelineScope{Project: *project}
 	ctx := context.Background()
@@ -84,7 +83,7 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		return c.write(of, list, func() {
 			if len(list) == 0 {
-				_, _ = fmt.Fprintln(stdout, "no pipelines")
+				_, _ = fmt.Fprintln(stdout, emptyNextStep("pipelines", scopedSaveHint(*project)))
 			}
 			for _, p := range list {
 				_, _ = fmt.Fprintf(stdout, "%s\t%t\t%s\t%d jobs\n", p.Name, p.Enabled, strings.Join(p.Triggers, ","), p.Jobs)
@@ -287,4 +286,12 @@ func saveScopedPipeline(ctx context.Context, client *Client, s apiclient.Pipelin
 		}
 	}
 	return client.CreateScopedPipeline(ctx, s, req)
+}
+
+// scopedSaveHint is the save command in the same scope that was listed.
+func scopedSaveHint(project string) string {
+	if project == "" {
+		return "pipelines scoped save <file> --instance"
+	}
+	return "pipelines scoped save <file> --project " + shellWord(project)
 }

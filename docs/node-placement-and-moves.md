@@ -199,6 +199,7 @@ levelrail-cli nodes failure --zone a
 
 - `nodes simulate` places `--count` identical apps in turn, each seeing the load the previous ones added, and prints the node, zone and reason for each, or why one is refused. `GET /api/v1/nodes/placement-simulation?cpu_milli=&memory_mib=&count=&selector=` returns the same.
 - `nodes failure` removes a zone (or one node with `--node`), reschedules every app and database on it onto the survivors, largest memory request first, and lists those with nowhere to go. `GET /api/v1/nodes/failure-simulation?zone=a` returns the same.
+- The same answer lists the data stored there (app volumes, writable host paths, databases) and whether a restore of its newest backup is proven. Only `proven` means a restore test passed recently. A backup whose only target is local is `local_only`, because it can be lost with the server. The server page shows this as **What you lose if this server dies**. It is a read only estimate: moving a workload does not move its data, which comes back only from a backup.
 - The **What if** panel on the Failure domains card on the nodes page runs both.
 
 This answers the scheduling question from reported capacity. It does not measure how long requests fail while a zone is lost; that run is not yet measured (see [benchmarks](/benchmarks)). Nodes that report no capacity are ranked last and flagged as unverified.

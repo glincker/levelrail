@@ -31,6 +31,8 @@ Subcommands:
       what this server offers a native client
   summary cloud 
       connected cloud accounts and spend
+  summary cloud-access 
+      the cloud actions you hold on each account
   summary cloud-resources 
       resources found in connected clouds
   summary cloudflare 

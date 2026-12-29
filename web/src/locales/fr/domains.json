@@ -1800,5 +1800,22 @@
   },
   "errorPages": {
     "removed": "Page d’erreur {{code}} supprimée"
+  },
+  "wellKnown": {
+    "row": "Fichiers publics",
+    "none": "Aucun fichier public",
+    "served_one": "{{count}} fichier servi",
+    "served_other": "{{count}} fichiers servis",
+    "expired": "security.txt expiré",
+    "add": "Ajouter un fichier",
+    "manage": "Gérer les fichiers",
+    "hide": "Masquer",
+    "file": "Fichier",
+    "content": "Contenu",
+    "publicNote": "Tout le monde peut lire ce fichier, même si le domaine demande une connexion ou est en maintenance.",
+    "save": "Enregistrer le fichier",
+    "remove": "Retirer le fichier",
+    "removed": "{{file}} retiré",
+    "served_many": "{{count}} fichiers servis"
   }
 }

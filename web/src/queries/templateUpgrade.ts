@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { updateCenterKey } from './updateCenter'
 
 export type UpgradeRisk = 'none' | 'low' | 'medium' | 'high'
@@ -104,14 +105,20 @@ function base(app: string): string {
   return `/api/v1/apps/${encodeURIComponent(app)}/template-upgrade`
 }
 
-async function fetchPlan(app: string): Promise<TemplateUpgradePlan | null> {
-  const res = await fetch(base(app))
+async function fetchPlan(
+  app: string,
+  signal?: AbortSignal,
+): Promise<TemplateUpgradePlan | null> {
+  const res = await fetch(base(app), { signal: readSignal(signal) })
   if (!res.ok) return null
   return (await res.json()) as TemplateUpgradePlan
 }
 
-async function fetchRun(app: string): Promise<TemplateUpgradeRun | null> {
-  const res = await fetch(`${base(app)}/run`)
+async function fetchRun(
+  app: string,
+  signal?: AbortSignal,
+): Promise<TemplateUpgradeRun | null> {
+  const res = await fetch(`${base(app)}/run`, { signal: readSignal(signal) })
   if (!res.ok) return null
   return (await res.json()) as TemplateUpgradeRun
 }
@@ -119,7 +126,7 @@ async function fetchRun(app: string): Promise<TemplateUpgradeRun | null> {
 export function templateUpgradePlanQueryOptions(app: string) {
   return queryOptions({
     queryKey: templateUpgradeKeys.plan(app),
-    queryFn: () => fetchPlan(app),
+    queryFn: ({ signal }) => fetchPlan(app, signal),
     retry: false,
     staleTime: 60_000,
   })
@@ -136,7 +143,7 @@ export function useTemplateUpgradePlan(app: string) {
 export function useTemplateUpgradeRun(app: string, enabled: boolean) {
   return useQuery({
     queryKey: templateUpgradeKeys.run(app),
-    queryFn: () => fetchRun(app),
+    queryFn: ({ signal }) => fetchRun(app, signal),
     enabled,
     retry: false,
     refetchInterval: (query) =>
@@ -157,22 +164,15 @@ export function useApplyTemplateUpgrade(app: string) {
       acceptCapabilities: ReadonlyArray<string>
       restoreData?: boolean
     }): Promise<TemplateUpgradeRun> => {
-      const res = await fetch(base(app), {
+      return apiRequest<TemplateUpgradeRun>(base(app), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           accept_risk: acceptRisk,
           accept_capabilities: acceptCapabilities,
           ...(restoreData ? { restore_data: true } : {}),
-        }),
+        },
+        fallbackMessage: 'template upgrade failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `template upgrade failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as TemplateUpgradeRun
     },
     onSuccess: (run) => {
       queryClient.setQueryData(templateUpgradeKeys.run(app), run)
@@ -190,8 +190,10 @@ export function useApplyTemplateUpgrade(app: string) {
 }
 
 // A caller without access to the fleet (403) gets null, so the card stays hidden.
-async function fetchFleet(): Promise<TemplateUpgradeFleet | null> {
-  const res = await fetch(FLEET_URL)
+async function fetchFleet(
+  signal?: AbortSignal,
+): Promise<TemplateUpgradeFleet | null> {
+  const res = await fetch(FLEET_URL, { signal: readSignal(signal) })
   if (res.status === 403) return null
   if (!res.ok) {
     throw new ApiError(
@@ -205,7 +207,7 @@ async function fetchFleet(): Promise<TemplateUpgradeFleet | null> {
 export function useTemplateUpgradeFleet() {
   return useQuery({
     queryKey: templateUpgradeKeys.fleet,
-    queryFn: fetchFleet,
+    queryFn: ({ signal }) => fetchFleet(signal),
     retry: false,
     refetchInterval: (query) =>
       query.state.data?.recent_runs.some((r) => r.state === 'watching')

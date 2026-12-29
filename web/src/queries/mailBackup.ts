@@ -1,7 +1,7 @@
 // Mail backup and storage APIs (internal/api/mail_backup.go). The S3 secret is write-only.
 
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { EnvApiError } from './envProtection'
 import { useInvalidateMail } from './mailMailboxes'
 
@@ -151,15 +151,8 @@ async function send<T>(
   return (await res.json()) as T
 }
 
-async function read<T>(path: string): Promise<T> {
-  const res = await fetch(path)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `mail request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, { fallbackMessage: 'mail request failed', signal })
 }
 
 const enc = encodeURIComponent
@@ -168,8 +161,11 @@ const enc = encodeURIComponent
 export const useMailBackups = (app: string | undefined) =>
   useQuery({
     queryKey: mailBackupKeys.backups(app ?? ''),
-    queryFn: () =>
-      read<MailBackupList>(`/api/v1/mail/backups?app=${enc(app ?? '')}`),
+    queryFn: ({ signal }) =>
+      read<MailBackupList>(
+        `/api/v1/mail/backups?app=${enc(app ?? '')}`,
+        signal,
+      ),
     enabled: !!app,
     retry: false,
     refetchInterval: (q) =>
@@ -179,8 +175,8 @@ export const useMailBackups = (app: string | undefined) =>
 export const useMailStorage = (app: string | undefined) =>
   useQuery({
     queryKey: mailBackupKeys.storage(app ?? ''),
-    queryFn: () =>
-      read<MailStorage>(`/api/v1/mail/storage?app=${enc(app ?? '')}`),
+    queryFn: ({ signal }) =>
+      read<MailStorage>(`/api/v1/mail/storage?app=${enc(app ?? '')}`, signal),
     enabled: !!app,
     retry: false,
   })
@@ -188,9 +184,10 @@ export const useMailStorage = (app: string | undefined) =>
 export const useMailBackupSchedule = (app: string | undefined) =>
   useQuery({
     queryKey: mailBackupKeys.schedule(app ?? ''),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       read<MailBackupSchedule>(
         `/api/v1/mail/backup-schedule?app=${enc(app ?? '')}`,
+        signal,
       ),
     enabled: !!app,
     retry: false,

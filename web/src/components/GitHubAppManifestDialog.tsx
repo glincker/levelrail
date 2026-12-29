@@ -182,7 +182,7 @@ export function GitHubAppManifestDialog({
     }
     if (isError) {
       return (
-        <p className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {error instanceof Error
             ? error.message
             : t('githubApp.preview.loadError')}

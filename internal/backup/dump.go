@@ -161,7 +161,9 @@ const dragonflyTLSProbe = `RTLS=""; [ -f /certs/tls.crt ] && RTLS="--tls --cacer
 // different name (restore-as-new) lands in that database.
 var clickhouseDumpCmd = []string{"sh", "-c",
 	"set -e\n" +
-		"for t in $(clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SHOW TABLES FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "\"); do\n" +
+		// Listed into a variable first: set -e ignores a failure inside a for word list.
+		"tables=$(clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SHOW TABLES FROM " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "\")\n" +
+		"for t in $tables; do\n" +
 		"  ddl=$(clickhouse-client --user \"$CLICKHOUSE_USER\" --query \"SHOW CREATE TABLE " + shBacktick + "$CLICKHOUSE_DB" + shBacktick + "." + shBacktick + "$t" + shBacktick + "\" --format TSVRaw)\n" +
 		"  printf '%s\\n' \"$ddl\" | sed -E \"s/(^|[^A-Za-z0-9_])" + shBacktick + "?$CLICKHOUSE_DB" + shBacktick + "?\\\\./\\\\1/g\"\n" +
 		"  printf ';\\n'\n" +

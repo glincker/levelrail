@@ -46,8 +46,7 @@ func completionInstallFor(goos, prog string, args []string, stdout, stderr io.Wr
 	case "powershell", "pwsh":
 		sh, script, rc = "ps1", powershellCompletionScript(prog), "$PROFILE"
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: cannot tell the shell from %q, pass --shell bash|zsh|fish|powershell\n", prog, sh)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("cannot tell the shell from %q, pass --shell bash|zsh|fish|powershell", sh))
 	}
 	dir, err := completionInstallDir(prog, sh, lookupEnv)
 	if err != nil {

@@ -1,6 +1,7 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import {
   CheckGlassIcon,
   CloudGlassIcon,
@@ -16,6 +17,7 @@ import type { DnsRecord } from '../../../queries/cloudflareDnsEditor'
 import { ManagedByChip } from '../ManagedByChip'
 import { isProxiable } from './dnsValidate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { TruncatedText } from '../../ui/TruncatedText'
 
 const TTL_AUTO = 1
 const COLS =
@@ -50,8 +52,11 @@ export function RecordsTable({
   onDelete,
   onToggleProxy,
   selectedId,
+  owners,
 }: Readonly<{
   selectedId?: string
+  // Hostname to the app that serves it, so a record says what it is for.
+  owners?: ReadonlyMap<string, string>
   records: DnsRecord[]
   canWrite: boolean
   onEdit: (r: DnsRecord) => void
@@ -99,6 +104,17 @@ export function RecordsTable({
           <span role="cell" className="min-w-0 truncate font-mono text-sm">
             <ClipReveal text={r.name} />
             {r.name}
+            {owners?.has(r.name) ? (
+              <TruncatedText
+                as={Link}
+                tagProps={{
+                  to: '/apps/$name',
+                  params: { name: owners.get(r.name) ?? '' },
+                }}
+                text={owners.get(r.name) ?? ''}
+                className="block font-sans text-xs text-muted-foreground underline underline-offset-2"
+              />
+            ) : null}
           </span>
           <span
             role="cell"

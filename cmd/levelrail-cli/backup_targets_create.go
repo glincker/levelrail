@@ -76,7 +76,7 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	if useConnection != "" {
-		return createBackupTargetFromConnection(client, apiclient.ConnectionBackupTargetRequest{
+		return createBackupTargetFromConnection(client, prog, apiclient.ConnectionBackupTargetRequest{
 			Name: name, Provider: provider, Endpoint: endpoint, Region: region, Bucket: bucket,
 			IncrementalVolumes: incremental, UseConnection: useConnection,
 		}, stdout, stderr, jsonOut, of)
@@ -117,13 +117,20 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create backup target %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	code := writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "backup target %q (id %s, provider %s) connected\n", created.Name, created.ID, created.Provider)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
+	})
+	testNewBackupTarget(client, prog, created.ID, stderr)
+	return code
+}
+
+// testNewBackupTarget proves the key and bucket now. The target stays saved either way, so it only reports.
+func testNewBackupTarget(client *apiclient.Client, prog, id string, stderr io.Writer) {
+	if err := client.TestBackupTarget(context.Background(), id); err != nil {
+		_, _ = fmt.Fprintf(stderr, "warning: saved, but the connection test failed: %v\nretest with: %s backup-targets test %s\n", err, prog, id)
+		return
 	}
-	return exitOK
+	_, _ = fmt.Fprintln(stderr, "connection test passed")
 }
 
 // useConnectionProblem refuses mixing a saved connection with a key, or with a target that takes no S3 key.
@@ -140,7 +147,7 @@ func useConnectionProblem(provider string, keyFlags ...string) string {
 	return ""
 }
 
-func createBackupTargetFromConnection(client *apiclient.Client, req apiclient.ConnectionBackupTargetRequest, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
+func createBackupTargetFromConnection(client *apiclient.Client, prog string, req apiclient.ConnectionBackupTargetRequest, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
 	created, err := client.CreateBackupTargetFromConnection(context.Background(), req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create backup target %q: %w", req.Name, err))
@@ -150,13 +157,11 @@ func createBackupTargetFromConnection(client *apiclient.Client, req apiclient.Co
 			_, _ = fmt.Fprintln(stderr, "warning: this connection's key reaches every bucket in the account, not only this one")
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	code := writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "backup target %q (id %s, provider %s) connected with the key of %s\n", created.Name, created.ID, created.Provider, req.UseConnection)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
+	testNewBackupTarget(client, prog, created.ID, stderr)
+	return code
 }
 
 // backupTargetProviderProblem mirrors the API's per-provider required fields

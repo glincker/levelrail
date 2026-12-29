@@ -1,0 +1,33 @@
+{
+  "title": "Lo que pierdes si este servidor muere",
+  "description": "Una estimación de solo lectura según la capacidad actual y las pruebas de restauración. Mover una carga no mueve sus datos: solo vuelven desde una copia de seguridad.",
+  "loadFailed": "No se pudo cargar el informe.",
+  "retry": "Reintentar",
+  "controlPlane": "Levelrail se ejecuta en este servidor. Nada se mueve hasta restaurar el plano de control.",
+  "noWorkloads": "Aquí no se ejecutan apps ni bases de datos.",
+  "noData": "Aquí no hay volúmenes de apps, rutas del host ni bases de datos.",
+  "fitTitle": "Dónde cabrían las cargas",
+  "fits": "Cabe en {{node}}",
+  "noRoom": "No cabe: {{reason}}",
+  "dataTitle": "Datos guardados aquí",
+  "hostPath": "Ruta del host de {{app}}",
+  "database": "Base de datos",
+  "newestBackup": "Copia más reciente {{when}}",
+  "provenAt": "Restauración probada por última vez {{when}}",
+  "status": {
+    "proven": "Restauración probada",
+    "stale": "La prueba está desactualizada",
+    "failing": "La última prueba de restauración falló",
+    "never": "Nunca se ha probado la restauración",
+    "local_only": "Solo hay una copia local, también puede perderse",
+    "no_backup": "Sin copia de seguridad",
+    "unknown": "Desconocido"
+  },
+  "summary": {
+    "proven": "Probados: {{n}}",
+    "unproven": "Sin probar: {{n}}",
+    "noBackup": "Sin copia: {{n}}",
+    "unknown": "Desconocidos: {{n}}"
+  },
+  "oldestProven": "Datos probados más antiguos: copia más reciente {{when}}"
+}

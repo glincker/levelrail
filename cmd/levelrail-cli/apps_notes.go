@@ -115,10 +115,7 @@ func runDatabasesNotes(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.Var(&owner, "owner", "set who owns it (empty clears it)")
 	fs.Var(&desc, "description", "set the one line description (empty clears it)")
 	fs.Var(&notesFile, "notes-file", "set the markdown notes from this file, - for stdin")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [--description TEXT] [--owner TEXT] [--notes-file F|-] [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <name> [--description TEXT] [--owner TEXT] [--notes-file F|-] [flags]\n\nFlags:\n", prog, label))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "database name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -136,7 +133,7 @@ func runDatabasesNotes(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("notes of database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Description == "" && res.Owner == "" && res.Notes == "" {
 			_, _ = fmt.Fprintln(stdout, "no description, owner or notes")
 			return

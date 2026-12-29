@@ -2,7 +2,11 @@
 // paginated) with in-flight rows patched live from the deployments SSE stream.
 
 import { useEffect, useMemo, useState } from 'react'
-import { infiniteQueryOptions, useInfiniteQuery } from '@tanstack/react-query'
+import {
+  infiniteQueryOptions,
+  useInfiniteQuery,
+  useQuery,
+} from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { parseDeploymentEvent } from '../hooks/useDeploymentsStream'
 import {
@@ -17,6 +21,7 @@ import {
 import type { Deployment } from '../types/deployment'
 import { setVisibleInterval } from '../lib/pageVisibility'
 import { openSharedStream, type SharedStream } from '../lib/sharedStream'
+import { readSignal } from '../lib/apiRequest'
 
 export const deployTimelineKeys = {
   all: ['deploy-timeline'] as const,
@@ -31,8 +36,12 @@ const NOW_TICK_MS = 15_000
 async function fetchTimelinePage(
   f: TimelineFilters,
   cursor: string,
+  signal?: AbortSignal,
 ): Promise<TimelinePage> {
-  const res = await fetch(`/api/v1/deployments/timeline?${toQuery(f, cursor)}`)
+  const res = await fetch(
+    `/api/v1/deployments/timeline?${toQuery(f, cursor)}`,
+    { signal: readSignal(signal) },
+  )
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -48,7 +57,7 @@ async function fetchTimelinePage(
 export function deployTimelineOptions(f: TimelineFilters) {
   return infiniteQueryOptions({
     queryKey: deployTimelineKeys.list(f),
-    queryFn: ({ pageParam }) => fetchTimelinePage(f, pageParam),
+    queryFn: ({ signal, pageParam }) => fetchTimelinePage(f, pageParam, signal),
     initialPageParam: '',
     getNextPageParam: (last) => last.next_cursor || undefined,
   })
@@ -131,4 +140,44 @@ export function useDeployTimeline(filters: TimelineFilters) {
   )
 
   return { query, items, alerts, streamState: state, windowStart, windowEnd }
+}
+
+export interface DeployWait {
+  kind: string
+  ms: number
+}
+
+export interface DeployTimeSplit {
+  total_ms: number
+  work_ms: number
+  wait_ms: number
+  other_ms: number
+  waits?: DeployWait[]
+  largest_wait?: DeployWait
+}
+
+/** One deploy's work and wait time; `revision` refetches as the deploy moves. */
+export function useDeployTimeSplit(id: string, revision: string) {
+  return useQuery({
+    queryKey: ['deploy-time-split', id, revision] as const,
+    queryFn: async ({ signal }): Promise<DeployTimeSplit | null> => {
+      const res = await fetch(
+        `/api/v1/deployments/${encodeURIComponent(id)}/timeline`,
+        { signal: readSignal(signal) },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `deploy timeline failed: ${String(res.status)}`,
+          ),
+        )
+      }
+      const body = (await res.json()) as { time_split?: DeployTimeSplit }
+      return body.time_split ?? null
+    },
+    placeholderData: (previous) => previous,
+    retry: false,
+  })
 }

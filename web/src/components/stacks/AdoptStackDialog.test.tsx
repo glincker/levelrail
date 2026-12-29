@@ -82,4 +82,22 @@ describe('AdoptStackDialog', () => {
       })
     })
   })
+
+  it('waits for a queued cloud plan before apply', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const body = url.startsWith('/api/v1/export')
+          ? { files: [{ name: 'app-web.yaml', kind: 'App', content: 'a: 1' }] }
+          : url.endsWith('/plan')
+            ? { poll_url: '/api/v1/stacks/shop/plan-jobs/pj_1' }
+            : { status: 'running' }
+        return Promise.resolve(new Response(JSON.stringify(body)))
+      }),
+    )
+    renderDialog()
+    await preview()
+    await screen.findByText(/Planning the cloud resources/)
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()
+  })
 })

@@ -17,6 +17,7 @@ func eventWebhooksUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s event-webhooks list [flags]                        list webhooks with delivery counts
   %[1]s event-webhooks create --name N --url U [flags]     add a webhook, prints the signing secret once
+  %[1]s event-webhooks update <id> [flags]                 change name, URL or events, the secret is kept
   %[1]s event-webhooks test <id> [flags]                   send a signed probe and report the result
   %[1]s event-webhooks deliveries <id> [flags]             show the delivery log (state, attempts, last status)
   %[1]s event-webhooks replay <delivery-id> [flags]        re-send a failed or dead-lettered delivery
@@ -42,6 +43,8 @@ func runEventWebhooks(prog string, args []string, stdout, stderr io.Writer, look
 		return runEventWebhookList(prog, rest, stdout, stderr, lookupEnv)
 	case "create":
 		return runEventWebhookCreate(prog, rest, stdout, stderr, lookupEnv)
+	case "update":
+		return runEventWebhookUpdate(prog, rest, stdout, stderr, lookupEnv)
 	case "test":
 		return runEventWebhookTest(prog, rest, stdout, stderr, lookupEnv)
 	case "deliveries":
@@ -141,9 +144,56 @@ Flags:
 	if err != nil {
 		return c.fail(fmt.Errorf("create event webhook %q: %w", name, err))
 	}
-	return c.render(created, func() {
+	next := nextCommand(prog, "event-webhooks", "test", created.ID)
+	return c.render(withNext{created, next}, func() {
 		_, _ = fmt.Fprintf(stdout, "event webhook %q created (id %s)\nsigning secret (shown once): %s\n", created.Name, created.ID, created.SigningSecret)
+		printNext(stdout, next)
 	})
+}
+
+func runEventWebhookUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var descFlags map[string]*string
+	usage := fmt.Sprintf(`Usage:
+  %[1]s event-webhooks update <id> [flags]
+
+Flags:
+  --name string     new webhook name
+  --url string      new https endpoint
+  --event string    replaces the subscribed types (comma separated or repeated), "" subscribes to all
+%[2]s`, prog, commonFlagsHelp)
+	c, code, ok := parseCLICall(prog, "event-webhooks update", usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		descFlags = registerDescriptorFlags(fs, fielddesc.EventWebhook)
+	})
+	if !ok {
+		return code
+	}
+	id, ok := requireOneArg(c.fs, stderr, prog, "event-webhooks update", "webhook id")
+	if !ok {
+		return exitUsage
+	}
+	var req apiclient.UpdateEventWebhookRequest
+	// Only flags that were passed are sent, so the rest stays as it is.
+	c.fs.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "name":
+			req.Name = descFlags["name"]
+		case "url":
+			req.URL = descFlags["url"]
+		case "event":
+			events := csvListFlag{}
+			_ = events.Set(*descFlags["event"])
+			list := append([]string{}, events...)
+			req.Events = &list
+		}
+	})
+	if req.Name == nil && req.URL == nil && req.Events == nil {
+		return c.invalid("pass at least one of --name, --url or --event")
+	}
+	h, err := c.client.UpdateEventWebhook(context.Background(), id, req)
+	if err != nil {
+		return c.fail(fmt.Errorf("update event webhook %q: %w", id, err))
+	}
+	return c.render(h, func() { _, _ = fmt.Fprintf(stdout, "event webhook %q updated\n", h.Name) })
 }
 
 func runEventWebhookTest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

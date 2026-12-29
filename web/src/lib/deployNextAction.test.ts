@@ -84,6 +84,40 @@ describe('recommendNextAction', () => {
       },
       'rollback',
     ],
+    [
+      'disk full',
+      {
+        stageKey: 'build',
+        causeId: 'disk_full',
+        hasLastGood: true,
+        canFreeDisk: true,
+      },
+      'disk',
+    ],
+    [
+      'build out of memory with swap fix',
+      {
+        stageKey: 'build',
+        causeId: 'build_out_of_memory',
+        hasLastGood: false,
+        swapAvailable: true,
+      },
+      'swap',
+    ],
+    [
+      'build out of memory without swap fix',
+      { stageKey: 'build', causeId: 'build_out_of_memory', hasLastGood: false },
+      'logs',
+    ],
+    [
+      'registry rate limit',
+      {
+        stageKey: 'rollout',
+        causeId: 'registry_rate_limited',
+        hasLastGood: true,
+      },
+      'ratelimit',
+    ],
   ]
   it.each(cases)('%s', (_n, input, want) => {
     expect(recommendNextAction(input)).toBe(want)

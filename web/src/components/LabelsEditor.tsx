@@ -108,7 +108,7 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
       labels[l.key.trim()] = l.value
     }
     updateApp.mutate(
-      { ...app, labels },
+      { name: app.name, labels },
       {
         onSuccess: () => {
           reset(submitted)

@@ -90,7 +90,7 @@ func (db *DB) GetBackupTarget(ctx context.Context, id string) (BackupTarget, err
 // ListBackupTargets returns every backup target, oldest first (creation
 // order, the same order a settings page listing them would want).
 func (db *DB) ListBackupTargets(ctx context.Context) ([]BackupTarget, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, name, provider, endpoint, region, bucket, created_at, encrypt_dumps, incremental_volumes, peer
 		FROM backup_targets
 		WHERE deleted_at = '' AND provider <> 'builtin'

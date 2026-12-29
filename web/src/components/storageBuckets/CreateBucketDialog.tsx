@@ -25,6 +25,7 @@ import { useStorageDestinationsOptional } from '../../queries/storage'
 import { useCreateStorageBucket } from '../../queries/storageBuckets'
 import { useObjectStorageSettings } from '../../queries/objectStorage'
 import { bucketNameProblem } from '../../lib/formChecks'
+import { LoadError } from '../LoadError'
 import { FieldProblem } from '../FieldProblem'
 
 const BYTES_PER_MB = 1024 * 1024
@@ -51,7 +52,8 @@ export function CreateBucketDialog({
   const { t } = useTranslation('storageBuckets')
   const tp = useUntypedNamespaceT('storageBuckets')
   const [customizeOpen, setCustomizeOpen] = useState(false)
-  const destinations = useStorageDestinationsOptional().data ?? []
+  const destinationsQuery = useStorageDestinationsOptional()
+  const destinations = destinationsQuery.data ?? []
   const create = useCreateStorageBucket()
   const [name, setName] = useState(`${appName}-files`)
   const [targetId, setTargetId] = useState('')
@@ -115,7 +117,14 @@ export function CreateBucketDialog({
       focusBody
     >
       <div className="grid gap-4">
-        {destinations.length === 0 && !builtinOn ? (
+        {destinationsQuery.isLoadingError ? (
+          <LoadError
+            error={destinationsQuery.error}
+            onRetry={() => void destinationsQuery.refetch()}
+          />
+        ) : null}
+        {destinationsQuery.isLoadingError &&
+        !builtinOn ? null : destinations.length === 0 && !builtinOn ? (
           <p className="text-sm text-muted-foreground">
             {t('create.noDestination')}{' '}
             <Link to="/settings/storage" className="underline">

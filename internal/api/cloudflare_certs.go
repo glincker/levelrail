@@ -544,7 +544,7 @@ func (rt *Router) requireDomainCertAuthority(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: cloudflare origin cert: resolve caller", err)
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), ptype, pid)
+	policies, err := rt.principalPolicies(r.Context(), ptype, pid)
 	if err != nil {
 		rt.internalError(w, "api: cloudflare origin cert: policy lookup", err)
 		return false

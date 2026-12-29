@@ -1,0 +1,55 @@
+services:
+  kestra:
+    image: kestra/kestra:v1.3.53
+    command: ["server", "standalone"]
+    # The data volume is created root owned; upstream's compose file also runs as root.
+    user: "root"
+    ports: ["8080"]
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://db:5432/kestra
+            driver-class-name: org.postgresql.Driver
+            username: kestra
+            password: "${DB_PASSWORD}"
+        kestra:
+          url: "${SERVICE_URL_KESTRA:-http://localhost:8080}"
+          server:
+            basic-auth:
+              username: "${ADMIN_EMAIL}"
+              password: "${ADMIN_PASSWORD}"
+          repository:
+            type: postgres
+          queue:
+            type: postgres
+          storage:
+            type: local
+            local:
+              base-path: /app/storage
+    volumes:
+      - data:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8081/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kestra
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: kestra
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kestra -d kestra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

@@ -344,3 +344,15 @@ func TestAssembleSkipsStaticPhaseRows(t *testing.T) {
 		}
 	}
 }
+
+func TestAssembleSplitsWorkAndWait(t *testing.T) {
+	in := baseInputs()
+	in.Attempt.QueuedAt = finished(-100)
+	got := Assemble(in).TimeSplit
+	if got == nil || got.LargestWait == nil || got.LargestWait.Kind != "queued" || got.LargestWait.MS != 100000 {
+		t.Fatalf("time split = %+v, want the queue as the largest wait", got)
+	}
+	if got.TotalMS != got.WorkMS+got.WaitMS+got.OtherMS {
+		t.Errorf("parts do not add up: %+v", got)
+	}
+}

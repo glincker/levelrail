@@ -67,7 +67,7 @@ export function AppStatusStrip({
             reach={reach}
             shareUrl={shareUrl}
           />
-          <AutoUrlInfo appName={app.name} />
+          <AutoUrlInfo appName={app.name} shown={url} />
         </div>
         <LastChange
           appName={app.name}

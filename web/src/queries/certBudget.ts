@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface CertBudget {
   issued: number
@@ -38,9 +39,11 @@ async function json<T>(res: Response, what: string): Promise<T> {
 export function certBudgetQueryOptions() {
   return queryOptions({
     queryKey: certBudgetKeys.budget(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       json<CertBudget>(
-        await fetch('/api/v1/certificates/budget'),
+        await fetch('/api/v1/certificates/budget', {
+          signal: readSignal(signal),
+        }),
         'fetch certificate budget',
       ),
     staleTime: 15_000,
@@ -50,9 +53,11 @@ export function certBudgetQueryOptions() {
 export function autoHostQueryOptions(app: string) {
   return queryOptions({
     queryKey: certBudgetKeys.autoHost(app),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       json<AutoHost>(
-        await fetch(`/api/v1/apps/${encodeURIComponent(app)}/auto-host`),
+        await fetch(`/api/v1/apps/${encodeURIComponent(app)}/auto-host`, {
+          signal: readSignal(signal),
+        }),
         'fetch automatic address',
       ),
     staleTime: 15_000,

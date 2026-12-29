@@ -9,7 +9,12 @@
   "risk": {
     "safe": "安全",
     "restarts": "会重启服务",
-    "exposes": "会开放访问"
+    "exposes": "会开放访问",
+    "deletes": "删除数据"
+  },
+  "confirmDelete": {
+    "title": "删除未使用的数据?",
+    "body": "这可能会移除不受任何应用管理的已停止容器、匿名卷和孤立的 Docker 数据。此操作无法撤销。"
   },
   "kind": {
     "auto": "一键修复",

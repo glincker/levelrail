@@ -26,6 +26,35 @@ export interface CreateNodeMaintenanceInput {
   drain: boolean
 }
 
+export const DEFAULT_MAINTENANCE_MS = 2 * 60 * 60 * 1000
+
+// datetime-local wants local time without a zone suffix.
+export function toLocalInput(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+export async function createNodeMaintenance(
+  nodeId: string,
+  input: CreateNodeMaintenanceInput,
+): Promise<NodeMaintenanceWindow> {
+  const res = await fetch(
+    `/api/v1/nodes/${encodeURIComponent(nodeId)}/maintenance`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `schedule failed: ${String(res.status)}`),
+    )
+  }
+  return (await res.json()) as NodeMaintenanceWindow
+}
+
 export const nodeMaintenanceKeys = {
   all: ['node-maintenance'] as const,
   node: (id: string) => ['node-maintenance', 'node', id] as const,
@@ -86,23 +115,7 @@ export function useCreateNodeMaintenance(nodeId: string) {
   return useApiMutation<NodeMaintenanceWindow, CreateNodeMaintenanceInput>({
     meta: { errorToast: false },
     invalidate: [nodeMaintenanceKeys.all],
-    fn: async (input) => {
-      const res = await fetch(
-        `/api/v1/nodes/${encodeURIComponent(nodeId)}/maintenance`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(input),
-        },
-      )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `schedule failed: ${String(res.status)}`),
-        )
-      }
-      return (await res.json()) as NodeMaintenanceWindow
-    },
+    fn: (input) => createNodeMaintenance(nodeId, input),
   })
 }
 

@@ -29,7 +29,8 @@ export function useStepperDomainCheck(
   const [baseline, setBaseline] = useState(0)
   const query = useQuery({
     queryKey: key,
-    queryFn: () => fetchDomainCheck(appName, domain),
+    queryFn: ({ signal }) =>
+      fetchDomainCheck(appName, domain, undefined, signal),
     enabled: enabled && domain.length > 0,
     refetchInterval: (q) => {
       if (q.state.data?.status === 'connected') return false

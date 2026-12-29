@@ -62,11 +62,7 @@ func runSearchQuery(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("search: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, resp, func() { printSearchHits(stdout, prog, *kind, resp) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, resp, func() { printSearchHits(stdout, prog, *kind, resp) })
 }
 
 // searchLocale reads the shell's language and time zone; empty values mean English and UTC.

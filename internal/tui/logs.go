@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 )
@@ -21,6 +22,7 @@ type logsState struct {
 	kind    LogKind
 	name    string
 	lines   []logEntry
+	filter  string
 	top     int
 	follow  bool
 	ended   string
@@ -47,6 +49,7 @@ func (m Model) openLogs(name string) (tea.Model, tea.Cmd) {
 	kind := LogApp
 	if name == "" {
 		switch {
+		case m.infoDetail():
 		case m.screen == screenDetail:
 			kind, name = m.detailKind, m.detailName
 		case m.view == viewDatabases:
@@ -121,8 +124,10 @@ func (m Model) handleLogLine(msg logLineMsg) (tea.Model, tea.Cmd) {
 	text := clean(msg.line.Text)
 	lines := append(m.logs.lines, logEntry{text: text, tone: logTone(text, msg.line.Stream)})
 	if over := len(lines) - m.opts.LogBuffer; over > 0 {
+		// top counts shown lines, so only matching trimmed lines move it.
+		gone := len(filterLog(lines[:over], m.logs.filter))
 		lines = append([]logEntry(nil), lines[over:]...)
-		if m.logs.top -= over; m.logs.top < 0 {
+		if m.logs.top -= gone; m.logs.top < 0 {
 			m.logs.top = 0
 		}
 	}
@@ -142,16 +147,31 @@ func (m Model) handleLogEnd(msg logEndMsg) Model {
 	return m
 }
 
+// filterLog keeps the lines containing needle, ignoring case.
+func filterLog(lines []logEntry, needle string) []logEntry {
+	if needle == "" {
+		return lines
+	}
+	needle = strings.ToLower(needle)
+	var out []logEntry
+	for _, e := range lines {
+		if strings.Contains(strings.ToLower(e.text), needle) {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
 // logHeight is the number of log lines that fit the body.
 func (m Model) logHeight() int {
-	if h := m.h - 4; h > 1 {
+	if h := m.h - 5; h > 1 {
 		return h
 	}
 	return 1
 }
 
 func (m Model) keyLogs(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	maxTop := len(m.logs.lines) - m.logHeight()
+	maxTop := len(filterLog(m.logs.lines, m.logs.filter)) - m.logHeight()
 	if maxTop < 0 {
 		maxTop = 0
 	}
@@ -171,8 +191,16 @@ func (m Model) keyLogs(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m
 	}
 	switch msg.String() {
-	case "q", "esc":
+	case "esc":
+		if m.logs.filter != "" {
+			m.logs.filter, m.logs.top, m.logs.follow = "", 0, true
+			return m, nil
+		}
 		return m.back(), nil
+	case "q":
+		return m.back(), nil
+	case "/":
+		m.mode, m.logs.filter, m.logs.follow = modeFilter, "", true
 	case "?":
 		m.mode = modeHelp
 	case ":":

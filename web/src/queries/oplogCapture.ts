@@ -4,6 +4,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface OplogCapture {
   engine: string
@@ -55,7 +56,7 @@ async function request(
 export function useOplogCapture(database: string) {
   return useQuery({
     queryKey: oplogCaptureKeys.detail(database),
-    queryFn: () => request(database),
+    queryFn: ({ signal }) => request(database, { signal: readSignal(signal) }),
     refetchInterval: (query) =>
       query.state.data?.enabled ? POLL_INTERVAL_MS : false,
   })

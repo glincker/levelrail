@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -24,9 +23,8 @@ var publicRailpackHosts = map[string]bool{"github.com": true, "gitlab.com": true
 // input and returns a deployment plan preview. Nothing is created; a deploy
 // uses the existing create, build and compose endpoints from the plan.
 func (rt *Router) handleImportPlan(w http.ResponseWriter, r *http.Request) {
-	var in importplan.Input
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, importPlanBodyLimit)).Decode(&in); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	in, ok := decodeJSON[importplan.Input](w, r, importPlanBodyLimit)
+	if !ok {
 		return
 	}
 	deps := importplan.Deps{Detect: rt.importDetect}
@@ -47,8 +45,8 @@ func (rt *Router) handleImportPlan(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, plan)
 }
 
-// resolveImportRef fills plan.Ref with the repo's main, master or first
-// branch, so a build can be triggered from the plan without another lookup.
+// resolveImportRef fills plan.Ref with the repo's default branch, else main,
+// master or its first branch, so a build can be triggered from the plan without another lookup.
 func (rt *Router) resolveImportRef(ctx context.Context, plan *importplan.DeploymentPlan) {
 	if plan.Source != importplan.SourceRepo || plan.Ref != "" {
 		return
@@ -58,12 +56,12 @@ func (rt *Router) resolveImportRef(ctx context.Context, plan *importplan.Deploym
 	if err != nil || !publicRailpackHosts[strings.ToLower(u.Hostname())] || rt.listBranches == nil {
 		return
 	}
-	branches, _, err := rt.listBranches(ctx, plan.RepoURL)
+	branches, def, err := rt.listBranches(ctx, plan.RepoURL)
 	if err != nil || len(branches) == 0 {
 		return
 	}
 	plan.Ref = branches[0]
-	for _, want := range []string{"main", "master"} {
+	for _, want := range []string{def, "main", "master"} {
 		for _, b := range branches {
 			if b == want {
 				plan.Ref = want

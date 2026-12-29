@@ -57,7 +57,7 @@ func (db *DB) ListAnalysisReports(ctx context.Context, app string, limit int) ([
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
-	rows, err := db.QueryContext(ctx, `SELECT `+analysisReportColumns+` FROM analysis_reports WHERE app = ? ORDER BY created_at DESC, id DESC LIMIT ?`, app, limit)
+	rows, err := db.reader().QueryContext(ctx, `SELECT `+analysisReportColumns+` FROM analysis_reports WHERE app = ? ORDER BY created_at DESC, id DESC LIMIT ?`, app, limit)
 	if err != nil {
 		return nil, fmt.Errorf("store: list analysis reports for %q: %w", app, err)
 	}

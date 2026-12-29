@@ -82,7 +82,7 @@ func runAppsAutoRollbackSLOBurnSet(prog string, args []string, stdout, stderr io
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set auto-rollback-slo-burn for app %q: %w", appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "auto-rollback-slo-burn for app %q set to %q\n", appName, mode)
 	})
 }
@@ -104,10 +104,7 @@ Flags:
 
 func runAppsAutoRollbackSLOBurnStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps auto-rollback-slo-burn status", "print the current setting as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps auto-rollback-slo-burn status <app-name> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps auto-rollback-slo-burn status <app-name> [flags]\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -125,7 +122,7 @@ func runAppsAutoRollbackSLOBurnStatus(prog string, args []string, stdout, stderr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get auto-rollback-slo-burn status for app %q: %w", appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "auto-rollback-slo-burn: %s\n", result.Mode)
 	})
 }

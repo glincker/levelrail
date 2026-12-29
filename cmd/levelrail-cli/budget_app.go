@@ -79,7 +79,7 @@ func runAppBudget(prog, verb string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set budget: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, b, func() { printAppBudget(stdout, b) })
+		return writeResult(stdout, stderr, of, b, func() { printAppBudget(stdout, b) })
 	}
 	b, err := client.GetAppBudget(ctx, app)
 	var apiErr *apiclient.APIError
@@ -91,13 +91,13 @@ func runAppBudget(prog, verb string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("show budget: %w", err))
 	}
 	if !*history {
-		return writeScheduledTaskResult(stdout, stderr, of, b, func() { printAppBudget(stdout, b) })
+		return writeResult(stdout, stderr, of, b, func() { printAppBudget(stdout, b) })
 	}
 	h, err := client.GetAppBudgetHistory(ctx, app)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("budget history: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"budget": b, "history": h.Events}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"budget": b, "history": h.Events}, func() {
 		printAppBudget(stdout, b)
 		printBudgetHistory(stdout, h)
 	})

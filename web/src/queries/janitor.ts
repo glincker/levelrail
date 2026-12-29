@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export type JanitorStageName =
   | 'containers'
@@ -32,6 +33,9 @@ export interface JanitorPolicy {
   attempt_retention_days: number
   attempt_keep_per_app: number
   disabled_stages: JanitorStageName[]
+  /** Glob patterns a pass never removes. */
+  keep_images?: string[]
+  keep_volumes?: string[]
 }
 
 export interface JanitorItem {
@@ -56,7 +60,13 @@ export interface JanitorStage {
 export interface JanitorReport {
   id: string
   started_at: string
-  trigger: 'scheduled' | 'manual' | 'disk_fix'
+  trigger:
+    | 'scheduled'
+    | 'manual'
+    | 'disk_fix'
+    | 'auto_reclaim'
+    | 'autopilot'
+    | 'node_guardrail'
   dry_run: boolean
   free_percent: number
   pressure: boolean
@@ -83,6 +93,8 @@ export interface JanitorStatus {
   last_run?: JanitorReport
   quarantine: JanitorQuarantined[]
   total_reclaimed_bytes: number
+  /** Set when disk.auto_reclaim is on but will do nothing. */
+  auto_reclaim_inactive?: string
 }
 
 export const janitorKeys = {
@@ -97,38 +109,49 @@ async function failure(res: Response, what: string): Promise<ApiError> {
   )
 }
 
-async function fetchStatus(): Promise<JanitorStatus | null> {
-  const res = await fetch('/api/v1/system/janitor')
+async function fetchStatus(
+  signal?: AbortSignal,
+): Promise<JanitorStatus | null> {
+  const res = await fetch('/api/v1/system/janitor', {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) return null
   if (!res.ok) throw await failure(res, 'load cleanup status')
   return (await res.json()) as JanitorStatus
 }
 
 export function useJanitorStatus() {
-  return useQuery({ queryKey: janitorKeys.status, queryFn: fetchStatus })
+  return useQuery({
+    queryKey: janitorKeys.status,
+    queryFn: ({ signal }) => fetchStatus(signal),
+  })
 }
 
-async function fetchRuns(): Promise<JanitorReport[]> {
-  const res = await fetch('/api/v1/system/janitor/runs?limit=20')
-  if (!res.ok) throw await failure(res, 'load cleanup history')
-  return ((await res.json()) as JanitorReport[] | null) ?? []
+async function fetchRuns(signal?: AbortSignal): Promise<JanitorReport[]> {
+  return (
+    (await apiRequest<JanitorReport[] | null>(
+      '/api/v1/system/janitor/runs?limit=20',
+      { fallbackMessage: 'load cleanup history failed', signal },
+    )) ?? []
+  )
 }
 
 export function useJanitorRuns() {
-  return useQuery({ queryKey: janitorKeys.runs, queryFn: fetchRuns })
+  return useQuery({
+    queryKey: janitorKeys.runs,
+    queryFn: ({ signal }) => fetchRuns(signal),
+  })
 }
 
 export function useSaveJanitorPolicy() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (policy: JanitorPolicy): Promise<JanitorPolicy> => {
-      const res = await fetch('/api/v1/system/janitor/policy', {
+      return apiRequest<JanitorPolicy>('/api/v1/system/janitor/policy', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(policy),
+        body: policy,
+        fallbackMessage: 'save cleanup policy failed',
       })
-      if (!res.ok) throw await failure(res, 'save cleanup policy')
-      return (await res.json()) as JanitorPolicy
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['janitor'] })
@@ -140,12 +163,10 @@ export function useRunJanitor() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (dryRun: boolean): Promise<JanitorReport> => {
-      const res = await fetch(
+      return apiRequest<JanitorReport>(
         `/api/v1/system/janitor/run?dry_run=${dryRun ? 'true' : 'false'}`,
-        { method: 'POST' },
+        { method: 'POST', fallbackMessage: 'run cleanup failed' },
       )
-      if (!res.ok) throw await failure(res, 'run cleanup')
-      return (await res.json()) as JanitorReport
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['janitor'] })

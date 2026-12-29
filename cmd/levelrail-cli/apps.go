@@ -25,7 +25,7 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsCreate(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "list":
 		return runAppsList(prog, args[1:], stdout, stderr, lookupEnv)
-	case "get":
+	case "get", "show":
 		return runAppsGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "registry-login":
 		return runAppsRegistryLogin(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
@@ -466,6 +466,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsHealth(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "container-changes":
 		return runAppsContainerChanges(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "instances":
+		return runAppsInstances(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "containers":
 		return runAppsContainers(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "self-heal":
@@ -515,6 +517,7 @@ func appsUsage(prog string) string {
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
   %[1]s apps skew <name> [flags]      show skew protection and the held previous release
   %[1]s apps expiry <name> [--at TIME|--in DUR|--clear]   stop an app at a date, delete it after a grace period
+  %[1]s apps instances restart <name> <id> [flags]   restart one instance of an app, leaving the others running
   %[1]s apps audit                                 host ports in use plus apps missing limits, probes or a pinned tag
   %[1]s apps start-order                           boot order of every app and database as ordered stages
   %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
@@ -642,6 +645,8 @@ func appsUsage(prog string) string {
   %[1]s apps exec <name> --<cmd> [args...]   run a command in the app's container, exits with its real exit code
   %[1]s apps run <name> [--service S] -- <cmd> [args...]   run a command once in a fresh container, exits with its exit code
   %[1]s apps rehearse <name> [--image REF] [--database DB]   run the migration on a copy of the database and exit non-zero when it fails
+  %[1]s apps rehearse <name> --from-backup [--database DB]   restore the newest backup with no network and exit non-zero when it fails
+  %[1]s apps rehearse <name> --from-backup --boot            also migrate it, start the release against it and check health
   %[1]s apps debug <name> [--deploy ID] [--ttl 30m]   open a shell in a copy of an app that will not start
   %[1]s apps console <name> [-- command...]   open the console its template declares (for example rcon-cli)
   %[1]s apps tunnel <name> [--service s] [--port p] [--local-port n]   reach a private app port from 127.0.0.1

@@ -104,8 +104,7 @@ func runPipelinesProject(prog string, args []string, stdout, stderr io.Writer, l
 		}
 		return c.write(of, map[string]string{"deleted": pos[1]}, func() { _, _ = fmt.Fprintf(stdout, "pipeline %q deleted from project %q\n", pos[1], pos[0]) })
 	}
-	_, _ = fmt.Fprintf(stderr, "%s: unknown pipelines project subcommand %q\n", prog, args[0])
-	return exitUsage
+	return usageError(stderr, prog, fmt.Sprintf("unknown pipelines project subcommand %q", args[0]))
 }
 
 // runStatusLines returns one line per job or step whose status differs from

@@ -266,6 +266,14 @@ message OnboardingReport {
   // Self-reported; zero or empty (older agents, unreadable host) means unknown.
   int64 boot_unix_seconds = 35;
   repeated NetworkInterface interfaces = 36;
+  // Engine runtime facts, self-reported; empty from older agents means unknown.
+  string runc_version = 37;
+  string containerd_version = 38;
+  // Set instead of runc_version when the engine uses another OCI runtime.
+  string oci_runtime = 39;
+  string engine_os = 40;
+  // "docker" or "podman".
+  string engine_kind = 41;
 }
 
 // NetworkInterface is one host interface and its unicast IP addresses.
@@ -582,6 +590,8 @@ message ProbeRequest {
   int64 timeout_ns = 10;
   // max_redirects is the control plane's resolved redirect bound; 0 keeps the agent default.
   int32 max_redirects = 11;
+  // headers need the probe_headers capability: an older agent would drop them.
+  map<string, string> headers = 12;
 }
 
 // ProbeResponse carries the attempt outcome; failure_reason is empty on success.

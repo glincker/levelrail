@@ -35,7 +35,7 @@ func runDomainsVerify(fs *flag.FlagSet, stdout, stderr io.Writer, a verifyArgs, 
 		failed = failed || rep.Verdict == "FAIL"
 		reports = append(reports, rep)
 	}
-	if code := writeScheduledTaskResult(stdout, stderr, a.of, reports, func() { printVerifyHuman(stdout, reports) }); code != exitOK {
+	if code := writeResult(stdout, stderr, a.of, reports, func() { printVerifyHuman(stdout, reports) }); code != exitOK {
 		return code
 	}
 	if failed {

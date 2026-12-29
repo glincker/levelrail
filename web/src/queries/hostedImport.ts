@@ -3,7 +3,7 @@
 // plain calls: no query or mutation cache may hold it.
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { databaseKeys } from './databases'
 import type { DataCopyInfo } from './databaseDataCopy'
 
@@ -43,19 +43,12 @@ async function post<T>(
   body: HostedImportBody,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
     signal,
+    fallbackMessage: 'hosted import failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `hosted import failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function preflightHostedImport(
@@ -77,21 +70,20 @@ export function hostedStatusKey(name: string) {
   return [...databaseKeys.detail(name), 'hosted-import'] as const
 }
 
-async function fetchStatus(name: string): Promise<DataCopyInfo> {
-  const res = await fetch(basePath(name))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `copy status failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DataCopyInfo
+async function fetchStatus(
+  name: string,
+  signal?: AbortSignal,
+): Promise<DataCopyInfo> {
+  return apiRequest<DataCopyInfo>(basePath(name), {
+    fallbackMessage: 'copy status failed',
+    signal,
+  })
 }
 
 export function useHostedImportStatus(name: string) {
   return useQuery({
     queryKey: hostedStatusKey(name),
-    queryFn: () => fetchStatus(name),
+    queryFn: ({ signal }) => fetchStatus(name, signal),
     refetchInterval: (q) =>
       q.state.data?.status === 'copying' ? POLL_2000_MS : false,
   })

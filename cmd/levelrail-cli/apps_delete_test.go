@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -135,5 +136,18 @@ func TestRun_AppsDelete_PrintsUndoHint(t *testing.T) {
 	_, stderr := runCLIExpectOK(t, []string{"apps", "delete", "web", "--api-url", srv.URL, "--yes"})
 	if !strings.Contains(stderr, "undo: levelrail-cli-test apps restore web") || !strings.Contains(stderr, "until 2030-01-02 03:04") {
 		t.Errorf("stderr = %q, want the restore command and the undo deadline", stderr)
+	}
+}
+
+func TestAppsDeleteData_KeptVolumeExitsPartial(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"data_kept","message":"kept","volumes_kept":[{"name":"app-web-data","reason":"in use"}]}`))
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	got := run("lr", []string{"apps", "delete", "web", "--delete-data", "--confirm", "web", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got != exitPartial || !strings.Contains(stdout.String(), "data NOT removed") {
+		t.Fatalf("exit = %d, stdout = %q", got, stdout.String())
 	}
 }

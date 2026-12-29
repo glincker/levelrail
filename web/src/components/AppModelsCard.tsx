@@ -23,6 +23,7 @@ import {
 import { useModels } from '../queries/models'
 
 const DEFAULT_PREFIX = 'MODEL'
+const PREFIX_PATTERN = /^[A-Z][A-Z0-9_]{0,39}$/
 
 function AppModelRow({
   item,
@@ -82,17 +83,18 @@ export function AppModelsCard({ appName }: Readonly<{ appName: string }>) {
   const attach = useAttachAppModel(appName)
   const detach = useDetachAppModel(appName)
 
+  const prefixInvalid = prefix !== '' && !PREFIX_PATTERN.test(prefix)
   const attached = attachedQuery.data ?? []
   const candidates = (modelsQuery.data ?? []).filter(
     (m) => !attached.some((a) => a.model === m.name),
   )
 
   function handleAttach() {
-    if (!selected) {
+    if (!selected || prefixInvalid) {
       return
     }
     attach.mutate(
-      { model: selected, envPrefix: prefix.trim() || undefined },
+      { model: selected, envPrefix: prefix || undefined },
       {
         onSuccess: (result) => {
           setSelected('')
@@ -195,14 +197,15 @@ export function AppModelsCard({ appName }: Readonly<{ appName: string }>) {
                 <Input
                   className="w-40"
                   value={prefix}
-                  onChange={(e) => setPrefix(e.target.value)}
+                  onChange={(e) => setPrefix(e.target.value.toUpperCase())}
+                  aria-invalid={prefixInvalid}
                   placeholder={DEFAULT_PREFIX}
                   aria-label={t('appCard.prefixLabel')}
                 />
                 <Button
                   type="button"
                   size="sm"
-                  disabled={attach.isPending || !selected}
+                  disabled={attach.isPending || !selected || prefixInvalid}
                   onClick={handleAttach}
                 >
                   <SparklesGlassIcon className="size-5" aria-hidden="true" />
@@ -211,6 +214,11 @@ export function AppModelsCard({ appName }: Readonly<{ appName: string }>) {
                     : t('appCard.attach')}
                 </Button>
               </div>
+              {prefixInvalid ? (
+                <p className="text-sm text-destructive" role="alert">
+                  {t('appCard.prefixRule')}
+                </p>
+              ) : null}
               <FieldDescription>{t('appCard.hint')}</FieldDescription>
             </Field>
           )}

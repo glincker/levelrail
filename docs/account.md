@@ -15,12 +15,29 @@ Settings, Account is the personal half of access: everything about your own sign
 - **Active sessions and trusted devices**: every browser signed in as you. End one, or sign out all others. Trusted devices are browsers that skip the new-device check; remove any you no longer use.
 - **Preferences**: your timezone, language, theme and the page the dashboard opens after sign-in. They follow your account to every browser.
 - **Email address**: change the address you sign in with. A link goes to the new address first, you confirm it while signed in, and the old address gets a notice. It needs a password and a configured email sender; without one the card links to Email settings.
-- **Linked sign-in providers**: link an enabled identity provider to your account, or unlink one. Linking needs your live session, so a provider can never be attached by email alone. You cannot unlink your last way in: the dialog offers Set a password and Add a passkey instead.
+- **Linked accounts**: the identity providers linked to your sign-in, and the ones you can still link. See [Linked accounts](#linked-accounts).
 - **My API tokens**: how many active tokens you hold, with a link to manage them.
 - **My access**: your access level, teams, attached IAM policies and, for each area you cannot manage, the permission that is missing.
 - **My activity**: what your own account did, newest first: sign-ins, token use, session changes, passkey and two-factor changes, preferences and exports. Filter by category. Only your own rows are ever listed.
 - **Export my data**: a zip of your profile, preferences, sessions, tokens (never their secrets), linked providers, team roles and activity. Built in the background, kept for 15 minutes.
 - **Danger zone**: delete your own account after re-confirming your password (or passkey) and typing your email. It lists what blocks it, each with a button to fix it: being the last administrator, or the only owner of a team that still has members or projects. Your tokens are revoked and you are signed out everywhere.
+
+## Linked accounts
+
+The **Linked accounts** card sits under Sign-in and security. Each linked provider shows the account it is linked to and when; a provider an admin has turned off stays listed, so you can still unlink it.
+
+Linking and unlinking need fresh proof that it is you:
+
+- With a password or passkey, you confirm with it each time.
+- With neither, you need a browser session that a provider sign-in (OAuth or SAML) opened within the last 5 minutes (`APP_LINK_RECENT_SIGN_IN`, at most 15 minutes). Otherwise the answer is `recent_sign_in_required`: sign out and in again, then retry. Login links and token sessions never count.
+
+Linking finishes only in the same live session that started it, applies the provider's allowed domains and Microsoft tenant, and does not sign you in again. Signing in with a linked provider does not ask for this server's authenticator code. An account that is disabled or must change its password cannot link.
+
+You cannot unlink your last way in. A password or passkey counts unless enforced SSO blocks it, a linked provider counts only while it is turned on, and an authenticator app alone does not count.
+
+Both changes appear in your activity, and are mailed to you when email is configured.
+
+This is how a provider or SAML connection is attached to an existing account: sign-in never links by email, it answers that an account already exists. Root accounts cannot link SAML.
 
 ## One-time secret links
 
@@ -44,7 +61,10 @@ Settings, Account is the personal half of access: everything about your own sign
 | `GET` / `PUT` / `DELETE /api/v1/me/preferences/layout` | Your sidebar order, pins and dashboard cards, so they follow you across browsers. The body is the layout document (`{"v":1,...}`), unknown fields are refused, and `account.preferences_max_bytes` limits its size. CLI: `levelrail-cli auth ui layout get\|set\|reset`. |
 | `POST /api/v1/auth/export`, `GET /api/v1/auth/export/{id}`, `GET /api/v1/auth/export/{id}/download` | Request, poll and download your data export. One request per minute per user (`429` with `Retry-After` otherwise); finished jobs are swept after 15 minutes. |
 | `GET /api/v1/auth/delete-account/check`, `DELETE /api/v1/auth/account` | See what blocks deleting your account, then delete it (typed email plus a password or step-up proof). |
-| `DELETE /api/v1/auth/link/{provider}` | Unlink a sign-in provider. Refused with `last_sign_in_method` when it is your only way in. |
+| `GET /api/v1/auth/linked-accounts` | Your linked providers (name, account label, date, whether each can be unlinked), the ones you can still link, and which proof applies (`step_up` or `recent_sign_in`). Never returns the provider's account id. |
+| `POST /api/v1/auth/oauth/{provider}/link/start` | Start a link: returns `authorize_url`. Browser session only, with fresh proof. The old `GET` starts nothing and redirects to the account page. |
+| `DELETE /api/v1/auth/link/{provider}` | Unlink a sign-in provider, with fresh proof: a step-up, or `password` (and `code` with two-factor) in the body. Refused with `last_sign_in_method` when it is your only way in. |
+| SAML connections | Use `saml:<connection-id>` as `{provider}` in the two calls above. The CLI takes the same value: `auth link saml:<id>`, `auth unlink saml:<id>`. |
 | `GET` / `POST /api/v1/auth/email-change`, `POST /api/v1/auth/email-change/confirm` | Whether email can be sent, request an address change (3 per hour per user, the same answer for a taken address), confirm it with the token from the mailed link's `#confirm_email=` fragment. The confirm step applies the address and spends the token in one transaction. Session only. |
 
 Every route here is scoped to the caller, and the account always comes from your credential, never from the request. Another user's sessions read as not found unless you are an admin using `?user_id=`. A token can use the read routes when it belongs to a user and holds `read:sensitive` (activity, sessions, export) and the write routes with `write:sensitive`.
@@ -64,11 +84,17 @@ levelrail-cli auth email-change confirm --token TOKEN
 levelrail-cli auth preferences get
 levelrail-cli auth preferences set --timezone Europe/Berlin --theme dark
 levelrail-cli auth export --out my-data.zip
+levelrail-cli auth linked
+levelrail-cli auth link github
 levelrail-cli auth unlink github
 levelrail-cli auth delete-account --confirm you@example.com
 ```
 
 `--all` shows raw API requests too. `email-change` and `delete-account` log in with `--username` and `--password` (prompted if omitted), and takes `--code` when two-factor is on. All of them accept `--json`.
+
+`auth link` only opens the dashboard page (`--print` or `--json` prints the address): a terminal cannot finish a browser consent.
+
+`auth unlink` asks for your password, and takes `--username`, `--password` and `--code`. With two-factor on, `--code` signs in and you are asked for the next code to confirm; without a terminal, add `--recovery-code`. This is a change: a token alone no longer unlinks, so update scripts that relied on it.
 
 ## From MCP
 

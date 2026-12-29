@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface IngressDns01 {
   enabled: boolean
@@ -29,9 +30,11 @@ async function readJSON(res: Response, what: string): Promise<IngressDns01> {
 export function ingressDns01QueryOptions() {
   return queryOptions({
     queryKey: ingressDns01Key,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON(
-        await fetch('/api/v1/settings/ingress/dns01'),
+        await fetch('/api/v1/settings/ingress/dns01', {
+          signal: readSignal(signal),
+        }),
         'fetch dns challenge setting',
       ),
     staleTime: 30_000,

@@ -11,6 +11,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GitRepoListPicker } from './GitRepoListPicker'
 import commonEn from '../locales/en/common.json'
+import newAppEn from '../locales/en/newApp.json'
 import gitReposEn from '../locales/en/gitRepos.json'
 import type { GitRepoItem } from '../types/gitRepos'
 import { createTestQueryClient } from '@/test/testQueryClient'
@@ -19,9 +20,11 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'gitRepos'],
+  ns: ['common', 'gitRepos', 'newApp'],
   defaultNS: 'common',
-  resources: { en: { common: commonEn, gitRepos: gitReposEn } },
+  resources: {
+    en: { common: commonEn, gitRepos: gitReposEn, newApp: newAppEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -85,13 +88,16 @@ function mockFetch(handler: (url: string) => Promise<Response>) {
   return fn
 }
 
-function renderPicker(onSelect = vi.fn()): void {
+function renderPicker(
+  onSelect = vi.fn(),
+  provider: 'github' | 'gitlab' = 'github',
+): void {
   const queryClient = createTestQueryClient()
   render(
     <I18nextProvider i18n={testI18n}>
       <QueryClientProvider client={queryClient}>
         <GitRepoListPicker
-          provider="github"
+          provider={provider}
           enabled
           selectedKey=""
           runningRepoByUrl={new Map()}
@@ -274,6 +280,38 @@ describe('GitRepoListPicker', () => {
     expect(await screen.findByText('Archived')).toBeInTheDocument()
     expect(screen.getByText('Fork')).toBeInTheDocument()
   })
+
+  it.each([
+    ['github', 1],
+    ['gitlab', 0],
+  ] as const)(
+    'offers to grant access on an empty %s list: %i link(s)',
+    async (provider, links) => {
+      const fetchMock = mockFetch((url) =>
+        url.includes('installations')
+          ? json({
+              installations: [
+                {
+                  id: 1,
+                  account_login: 'acme',
+                  settings_url: 'https://github.com/settings/installations/1',
+                },
+              ],
+            })
+          : json(page([])),
+      )
+      renderPicker(vi.fn(), provider)
+      await screen.findByText(gitReposEn.picker.repositories.empty)
+      await waitFor(() => {
+        expect(screen.queryAllByRole('link')).toHaveLength(links)
+      })
+      expect(
+        fetchMock.mock.calls.some(([input]) =>
+          urlOf(input).includes('installations'),
+        ),
+      ).toBe(links === 1)
+    },
+  )
 
   it('selecting a card reports the normalized option', async () => {
     mockFetch(() => json(page([item('acme', 'one')])))

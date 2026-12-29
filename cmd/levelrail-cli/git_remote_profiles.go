@@ -17,10 +17,7 @@ func runGitRemoteProfiles(prog string, args []string, stdout, stderr io.Writer, 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "git remote profiles", "print the selected and available profiles as JSON to stdout and nothing else", stderr)
 	setFlag := fs.String("set", "", "comma separated compose profiles to enable, replacing the current choice")
 	clearFlag := fs.Bool("clear", false, "turn every profile off")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s git remote profiles <app> [flags]\n\nShows or chooses which compose profiles a deploy from git starts, for git push\nand a connected repository alike. Services of a profile you turn off are\nremoved on the next deploy.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s git remote profiles <app> [flags]\n\nShows or chooses which compose profiles a deploy from git starts, for git push\nand a connected repository alike. Services of a profile you turn off are\nremoved on the next deploy.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "git remote profiles", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -51,7 +48,7 @@ func runGitRemoteProfiles(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("compose profiles of app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		list := func(v []string) string {
 			if len(v) == 0 {
 				return "none"
@@ -64,9 +61,5 @@ func runGitRemoteProfiles(prog string, args []string, stdout, stderr io.Writer, 
 				_, _ = fmt.Fprintf(stdout, "note: the last deployed compose file has no profile %q\n", p)
 			}
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

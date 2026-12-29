@@ -44,13 +44,9 @@ func runFirewallCreate(prog, verb, action string, args []string, stdout, stderr 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s firewall rule for port %d: %w", verb, port, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "firewall rule %q (%s %d/%s) created\n", created.ID, created.Action, created.Port, created.Protocol)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func firewallCreateUsage(prog, verb string) string {

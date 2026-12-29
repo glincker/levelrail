@@ -22,11 +22,7 @@ func runAppsImages(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list images for app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, images, func() { printAppImagesTable(stdout, images) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, images, func() { printAppImagesTable(stdout, images) })
 }
 
 func printAppImagesTable(out io.Writer, images []imageResource) {

@@ -98,23 +98,27 @@ func enableOAuthProviderForTest(t *testing.T, rt *Router) {
 	}
 }
 
-// startOAuthFlow calls path (a /start or /link/start route) and extracts
-// the state parameter from the resulting redirect, the value a real
+// startOAuthFlow posts to a /link/start route and extracts the state
+// parameter from the authorize URL, the value a real
 // provider would echo back on its own callback.
 func startOAuthFlow(t *testing.T, rt *Router, path string, cookie *http.Cookie) string {
 	t.Helper()
-	req := httptest.NewRequest(http.MethodGet, path, nil)
+	req := httptest.NewRequest(http.MethodPost, path, nil)
 	if cookie != nil {
 		req.AddCookie(cookie)
 	}
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, req)
-	if rec.Code != http.StatusFound {
-		t.Fatalf("GET %s: status = %d, want %d, body = %s", path, rec.Code, http.StatusFound, rec.Body.String())
+	if rec.Code != http.StatusOK {
+		t.Fatalf("POST %s: status = %d, want %d, body = %s", path, rec.Code, http.StatusOK, rec.Body.String())
 	}
-	loc, err := url.Parse(rec.Header().Get("Location"))
+	var started linkStartResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &started); err != nil {
+		t.Fatalf("decode link start: %v", err)
+	}
+	loc, err := url.Parse(started.AuthorizeURL)
 	if err != nil {
-		t.Fatalf("parse Location header: %v", err)
+		t.Fatalf("parse authorize_url: %v", err)
 	}
 	state := loc.Query().Get("state")
 	if state == "" {
@@ -211,7 +215,7 @@ func TestHandleOAuthLinkStart_ForgedHostDoesNotPickRedirectURI(t *testing.T) {
 	}
 	cookie := sessionCookieForTest(t, rt, storeUserForTest(t, db, "forged-host@example.com").ID)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/oauth/google/link/start", nil)
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/oauth/google/link/start", nil)
 	req.Host = "evil.example"
 	req.Header.Set("X-Forwarded-Proto", "https")
 	req.AddCookie(cookie)
@@ -237,14 +241,14 @@ func TestHandleOAuthCallback_LinkPurpose_AttachesIdentityToAuthenticatedUser(t *
 	}
 
 	user := storeUserForTest(t, db, "existing-user@example.com")
-	cookie := sessionCookieForTest(t, rt, user.ID)
+	cookie := providerSessionForTest(t, rt, user.ID)
 
 	state := startOAuthFlow(t, rt, "/api/v1/auth/oauth/google/link/start", cookie)
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, oauthCallbackRequest(state))
+	rt.Handler().ServeHTTP(rec, linkCallbackRequest(state, cookie))
 
-	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/oauth/complete" {
-		t.Fatalf("status = %d, location = %q, want a redirect to /oauth/complete", rec.Code, rec.Header().Get("Location"))
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/settings/account?linked=google" {
+		t.Fatalf("status = %d, location = %q, want a redirect to the account page", rec.Code, rec.Header().Get("Location"))
 	}
 
 	identity, err := db.GetOAuthIdentity(context.Background(), store.OAuthProviderGoogle, "link-me")
@@ -277,12 +281,14 @@ func TestHandleOAuthCallback_LinkPurpose_AlreadyLinkedToAnotherUser_Rejected(t *
 	}
 
 	other := storeUserForTest(t, db, "other@example.com")
-	cookie := sessionCookieForTest(t, rt, other.ID)
+	cookie := providerSessionForTest(t, rt, other.ID)
 
 	state := startOAuthFlow(t, rt, "/api/v1/auth/oauth/google/link/start", cookie)
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, oauthCallbackRequest(state))
-	assertOAuthErrorRedirect(t, rec, "already_linked")
+	rt.Handler().ServeHTTP(rec, linkCallbackRequest(state, cookie))
+	if got := rec.Header().Get("Location"); got != "/settings/account?link_error=already_linked" {
+		t.Fatalf("location = %q, want already_linked", got)
+	}
 
 	identity, err := db.GetOAuthIdentity(context.Background(), store.OAuthProviderGoogle, "already-taken")
 	if err != nil {

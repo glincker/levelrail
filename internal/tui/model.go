@@ -95,6 +95,7 @@ const (
 	screenDetail
 	screenLogs
 	screenDeploy
+	screenDrain
 )
 
 type inputMode int
@@ -106,6 +107,8 @@ const (
 	modeConfirm
 	modeHelp
 	modeSwitch
+	modeApprovals
+	modeReason
 )
 
 type actionKind int
@@ -118,12 +121,27 @@ const (
 	actRollback
 	actScale
 	actEnv
+	actDBRestart
+	actDBStart
+	actDBStop
+	actDBBackup
+	actApprove
+	actReject
+	actCancelDeploy
+	actCordon
+	actUncordon
+	actDrain
+	actRunJob
 )
 
 var actionVerbs = map[actionKind]string{
 	actRestart: "restart", actStart: "start", actStop: "stop",
 	actDeploy: "deploy", actRollback: "rollback",
 	actScale: "scale", actEnv: "env",
+	actDBRestart: "restart", actDBStart: "start", actDBStop: "stop", actDBBackup: "back up",
+	actApprove: "approve", actReject: "reject",
+	actCancelDeploy: "cancel deploy of", actCordon: "cordon", actUncordon: "uncordon", actDrain: "drain",
+	actRunJob: "run task on",
 }
 
 type pendingAction struct {
@@ -131,9 +149,13 @@ type pendingAction struct {
 	app      string
 	image    string
 	deployID string
+	nodeID   string
+	jobID    string
+	jobName  string
 	replicas int
 	envKey   string
 	envValue string
+	reason   string
 	summary  string
 }
 
@@ -150,6 +172,8 @@ type (
 	actionMsg struct {
 		label string
 		err   error
+		// database marks an action whose result shows in the slow sections.
+		database bool
 		// follow names the app whose logs open once the action is accepted.
 		follow string
 		gen    int
@@ -168,6 +192,12 @@ type Model struct {
 	gen       int
 	panels    map[string]panel
 	ctxCursor int
+
+	approvals []ApprovalRow
+	apCursor  int
+	apSeq     int
+	apLoading bool
+	apErr     string
 
 	w, h int
 
@@ -200,8 +230,9 @@ type Model struct {
 	noticeErr bool
 	pending   *pendingAction
 
-	logs logsState
-	diag diagState
+	logs  logsState
+	diag  diagState
+	drain drainState
 }
 
 // New builds a Model; ctx bounds every background call it makes.
@@ -256,8 +287,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		return m.applySlow(msg.data), nil
+	case approvalsMsg:
+		return m.applyApprovals(msg), nil
 	case actionMsg:
 		return m.handleAction(msg)
+	case drainPlanMsg:
+		return m.handleDrainPlan(msg), nil
+	case drainMsg:
+		return m.handleDrain(msg)
+	case drainPollMsg:
+		return m.handleDrainPoll(msg)
 	case diagMsg:
 		return m.handleDiagnosis(msg), nil
 	case logLineMsg:
@@ -283,18 +322,18 @@ func (m Model) handleTick() (tea.Model, tea.Cmd) {
 }
 
 func (m Model) applyFast(d Fast) Model {
-	key := m.selectedKey()
+	id := m.selectedIdentity()
 	m.fastInFlight = false
 	m.errs, m.panels = copyErrs(m.errs), copyPanels(m.panels)
 	m.section(d.Errs, SecApps, func() { m.apps = d.Apps })
 	m.section(d.Errs, SecDeploys, func() { m.deploys = d.Deploys })
 	m.section(d.Errs, SecAttention, func() { m.attention = d.Attention })
 	m.fixScroll()
-	return m.reselect(key)
+	return m.reselect(id)
 }
 
 func (m Model) applySlow(d Slow) Model {
-	key := m.selectedKey()
+	id := m.selectedIdentity()
 	m.slowInFlight = false
 	m.errs, m.panels = copyErrs(m.errs), copyPanels(m.panels)
 	m.section(d.Errs, SecDatabases, func() { m.databases = d.Databases })
@@ -303,7 +342,7 @@ func (m Model) applySlow(d Slow) Model {
 	m.section(d.Errs, SecBackups, func() { m.backups = d.Backups })
 	m.section(d.Errs, SecMesh, func() { m.mesh = d.Mesh })
 	m.section(d.Errs, SecServer, func() { m.server = d.Server })
-	return m.reselect(key)
+	return m.reselect(id)
 }
 
 // section records a failed section's error and keeps its previous data,
@@ -345,6 +384,10 @@ func (m Model) handleAction(msg actionMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.notice, m.noticeErr = msg.label+" requested", false
+	if msg.database {
+		m.slowInFlight = true
+		return m, m.fetchSlow()
+	}
 	m.fastInFlight = true
 	// Do not yank the user away from a prompt or another server.
 	if msg.follow == "" || msg.gen != m.gen || m.mode != modeNormal {
@@ -384,7 +427,31 @@ func (m Model) runAction(p pendingAction) tea.Cmd {
 			err = api.Scale(c, p.app, p.replicas)
 		case actEnv:
 			err = api.SetEnv(c, p.app, p.envKey, p.envValue)
+		case actDBRestart:
+			err = api.RestartDatabase(c, p.app)
+		case actDBStart:
+			err = api.StartDatabase(c, p.app)
+		case actDBStop:
+			err = api.StopDatabase(c, p.app)
+		case actDBBackup:
+			err = api.BackupDatabase(c, p.app)
+		case actApprove:
+			err = api.Approve(c, p.deployID)
+		case actCancelDeploy:
+			err = api.CancelDeploy(c, p.app, p.deployID)
+		case actCordon:
+			err = api.CordonNode(c, p.nodeID)
+		case actUncordon:
+			err = api.UncordonNode(c, p.nodeID)
+		case actReject:
+			err = api.Reject(c, p.deployID, p.reason)
+		case actRunJob:
+			err = api.RunJob(c, p.app, p.jobID)
 		}
-		return actionMsg{label: fmt.Sprintf("%s %s", actionVerbs[p.kind], p.app), err: err, follow: follow, gen: gen}
+		label := fmt.Sprintf("%s %s", actionVerbs[p.kind], p.app)
+		if p.kind == actRunJob {
+			label = fmt.Sprintf("run of task %s on %s", clean(p.jobName), p.app)
+		}
+		return actionMsg{label: label, err: err, follow: follow, gen: gen, database: isDatabaseAction(p.kind) || isNodeAction(p.kind)}
 	}
 }

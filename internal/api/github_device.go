@@ -411,6 +411,11 @@ func (rt *Router) githubDeviceAdapter() gitProviderAdapter {
 			if err != nil {
 				return err
 			}
+			if e, ok := c.(repoWebhookEventEnsurer); ok {
+				if found, err := e.EnsureRepoWebhookEvents(ctx, conn.InstanceURL, token, owner, name, hookURL, secret); err != nil || found {
+					return err
+				}
+			}
 			return c.CreateRepoWebhook(ctx, conn.InstanceURL, token, owner, name, hookURL, secret)
 		},
 		hookExists: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) (bool, error) {

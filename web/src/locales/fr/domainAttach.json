@@ -79,5 +79,11 @@
     "apply": "Utiliser l'adresse tailnet",
     "saving": "Enregistrement",
     "back": "Revenir à l'accès public"
+  },
+  "smart": {
+    "suggested": "Suggestion",
+    "zone": "Zone",
+    "use": "Utiliser {{host}}",
+    "available": "disponible"
   }
 }

@@ -215,9 +215,22 @@ func (e *Engine) Preview(ctx context.Context, id string) (View, error) {
 
 // Apply runs the fix (auto tier) or re-checks it (guided and manual tiers),
 // then re-verifies by re-running the originating check. It never runs a
-// mutation the demotion or rate limit has withdrawn.
+// mutation the demotion or rate limit has withdrawn, and refuses one that
+// deletes data: use ApplyConfirmed for that.
 func (e *Engine) Apply(ctx context.Context, id, actor string, params map[string]string) (Result, error) {
+	return e.apply(ctx, id, actor, params, refuseUnconfirmed)
+}
+
+// ApplyConfirmed is Apply for a caller who explicitly confirmed data removal.
+func (e *Engine) ApplyConfirmed(ctx context.Context, id, actor string, params map[string]string) (Result, error) {
 	return e.apply(ctx, id, actor, params, nil)
+}
+
+func refuseUnconfirmed(v View) error {
+	if v.Failing && v.Kind == KindAuto && v.Risk == RiskDeletes {
+		return ErrConfirmRequired
+	}
+	return nil
 }
 
 // apply runs gate on the same plan it would execute; a gate error changes and records nothing.

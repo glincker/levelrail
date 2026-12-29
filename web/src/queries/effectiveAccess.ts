@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type EffectiveSubjectKind = 'user' | 'token'
 
@@ -44,17 +44,11 @@ export function effectiveAccessQueryOptions(
     queryKey: effectiveAccessKeys.subject(kind, id),
     enabled,
     retry: false,
-    queryFn: async (): Promise<EffectiveAccess> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<EffectiveAccess> => {
+      return apiRequest<EffectiveAccess>(
         `/api/v1/access/effective?${kind}=${encodeURIComponent(id)}`,
+        { fallbackMessage: 'fetch access failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch access failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as EffectiveAccess
     },
   })
 }

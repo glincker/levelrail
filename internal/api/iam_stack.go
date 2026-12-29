@@ -173,7 +173,7 @@ func (rt *Router) userMayOnStack(r *http.Request, userID, ability, stackName str
 	if err != nil {
 		return false, err
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), store.PrincipalTypeUser, userID)
+	policies, err := rt.principalPolicies(r.Context(), store.PrincipalTypeUser, userID)
 	if err != nil {
 		return false, err
 	}

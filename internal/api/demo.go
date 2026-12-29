@@ -9,12 +9,13 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const (
@@ -170,7 +171,7 @@ type demoGTMInfo struct {
 	ID string `json:"id"`
 }
 
-var demoGTMIDPattern = regexp.MustCompile(`^GTM-[A-Z0-9]{4,12}$`)
+var demoGTMIDPattern = lazyre.New(`^GTM-[A-Z0-9]{4,12}$`)
 
 // demoGTMFromEnv returns nil unless APP_DEMO_GTM_ID is a well-formed container id;
 // a malformed value is ignored so it can never reach a script URL or the CSP.
@@ -300,8 +301,7 @@ func (rt *Router) handleDemoSession(w http.ResponseWriter, r *http.Request) {
 	}
 	var req demoSessionRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, demoBodyLimit)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, demoBodyLimit) {
 			return
 		}
 	}

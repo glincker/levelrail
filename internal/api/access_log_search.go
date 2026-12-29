@@ -137,6 +137,15 @@ func (rt *Router) serveAccessSearch(w http.ResponseWriter, r *http.Request, s Ac
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	format := r.URL.Query().Get("format")
+	if format != "" && format != logExportCSV && format != logExportNDJSON {
+		writeError(w, http.StatusBadRequest, "format must be one of csv, ndjson")
+		return
+	}
+	// The screen default of 100 must not cap a file; only an explicit limit does.
+	if format != "" && r.URL.Query().Get("limit") == "" {
+		q.Limit = limits.MaxRows
+	}
 	if accessSearchInflight.Add(1) > int64(limits.MaxConc) {
 		accessSearchInflight.Add(-1)
 		writeError(w, http.StatusTooManyRequests, "too many access log searches are running, retry shortly")
@@ -155,6 +164,10 @@ func (rt *Router) serveAccessSearch(w http.ResponseWriter, r *http.Request, s Ac
 		out.NextCursor = encodeAccessCursor(*res.Next)
 	}
 	w.Header().Set("Cache-Control", "no-store")
+	if format != "" {
+		rt.writeAccessExport(w, format, out)
+		return
+	}
 	writeJSON(w, http.StatusOK, out)
 }
 

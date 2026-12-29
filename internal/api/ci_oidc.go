@@ -9,12 +9,12 @@ import (
 	"net/http"
 	"net/url"
 	"path"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/ghactions"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -26,10 +26,10 @@ const (
 )
 
 var (
-	ciNumericID          = regexp.MustCompile(`^[0-9]{1,20}$`)
-	ciRepositoryPattern  = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
-	gitLabProjectPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$`)
-	ciUUIDPattern        = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	ciNumericID          = lazyre.New(`^[0-9]{1,20}$`)
+	ciRepositoryPattern  = lazyre.New(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
+	gitLabProjectPattern = lazyre.New(`^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$`)
+	ciUUIDPattern        = lazyre.New(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 	errCINoDashboardURL  = errors.New("set the dashboard URL in Settings first, it is the audience CI tokens are issued for")
 )
 

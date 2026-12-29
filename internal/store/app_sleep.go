@@ -213,7 +213,7 @@ func (db *DB) DeleteAppSleep(ctx context.Context, serviceName string) error {
 // GetAppSleep returns serviceName's row, or a disabled zero value when none exists.
 func (db *DB) GetAppSleep(ctx context.Context, serviceName string) (AppSleep, error) {
 	a := AppSleep{ServiceName: serviceName, PortWake: true, HoldPageLoads: true, WakingScreen: WakingScreenAuto, Mode: SleepModeDeep}
-	err := scanAppSleep(&a, db.QueryRowContext(ctx, `SELECT `+appSleepColumns+` FROM app_sleep WHERE service_name = ?`, serviceName).Scan)
+	err := scanAppSleep(&a, db.reader().QueryRowContext(ctx, `SELECT `+appSleepColumns+` FROM app_sleep WHERE service_name = ?`, serviceName).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return a, nil
 	}

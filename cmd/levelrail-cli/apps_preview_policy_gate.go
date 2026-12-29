@@ -73,7 +73,7 @@ func runPreviewGatePassword(prog string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("reveal preview password for app %q: %w", app, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintln(stderr, "This password opens every preview of the app. Do not paste it into logs or tickets.")
 			_, _ = fmt.Fprintf(stdout, "username: %s\npassword: %s\n", res.Username, res.Password)
 		})
@@ -84,7 +84,7 @@ func runPreviewGatePassword(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate preview password for app %q: %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "rotated the preview password for %s, %d running previews updated\n", app, res.PreviewsUpdated)
 		for _, d := range res.FailedDomains {
 			_, _ = fmt.Fprintf(stderr, "%s still has the old password until its next deploy\n", d)

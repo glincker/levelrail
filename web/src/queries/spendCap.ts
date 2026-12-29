@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 import type { SpendGuardMode } from '../types/costExplorer'
 import { pollMs } from '@/lib/pollTier'
@@ -114,8 +115,11 @@ async function fail(res: Response, what: string): Promise<never> {
 }
 
 /** A null result means the app has no budget yet, which is not an error. */
-async function getSpendCap(appName: string): Promise<SpendCap | null> {
-  const res = await fetch(path(appName))
+async function getSpendCap(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<SpendCap | null> {
+  const res = await fetch(path(appName), { signal: readSignal(signal) })
   if (res.status === 404) return null
   if (!res.ok) return fail(res, 'budget request')
   return (await res.json()) as SpendCap
@@ -125,13 +129,11 @@ async function putSpendCap(
   appName: string,
   body: SpendCapUpdate,
 ): Promise<SpendCap> {
-  const res = await fetch(path(appName), {
+  return apiRequest<SpendCap>(path(appName), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: 'budget save failed',
   })
-  if (!res.ok) return fail(res, 'budget save')
-  return (await res.json()) as SpendCap
 }
 
 async function deleteSpendCap(appName: string): Promise<void> {
@@ -139,17 +141,21 @@ async function deleteSpendCap(appName: string): Promise<void> {
   if (!res.ok) return fail(res, 'budget removal')
 }
 
-async function getHistory(appName: string): Promise<SpendCapEvent[]> {
-  const res = await fetch(path(appName, '/history?limit=20'))
-  if (!res.ok) return fail(res, 'budget history')
-  const body = (await res.json()) as { events: SpendCapEvent[] }
+async function getHistory(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<SpendCapEvent[]> {
+  const body = await apiRequest<{ events: SpendCapEvent[] }>(
+    path(appName, '/history?limit=20'),
+    { fallbackMessage: 'budget history failed', signal },
+  )
   return body.events
 }
 
 export function spendCapQueryOptions(appName: string) {
   return queryOptions({
     queryKey: spendCapKeys.detail(appName),
-    queryFn: () => getSpendCap(appName),
+    queryFn: ({ signal }) => getSpendCap(appName, signal),
     refetchInterval: pollMs('idle'),
     retry: false,
   })
@@ -158,7 +164,7 @@ export function spendCapQueryOptions(appName: string) {
 export function spendCapHistoryQueryOptions(appName: string) {
   return queryOptions({
     queryKey: spendCapKeys.history(appName),
-    queryFn: () => getHistory(appName),
+    queryFn: ({ signal }) => getHistory(appName, signal),
     retry: false,
   })
 }
@@ -187,9 +193,10 @@ export function useSpendCapActions(appName: string) {
 export function usePausePreview(url: string) {
   return useMutation<PausePreview, ApiError, void>({
     mutationFn: async () => {
-      const res = await fetch(url, { method: 'POST' })
-      if (!res.ok) return fail(res, 'pause preview')
-      return (await res.json()) as PausePreview
+      return apiRequest<PausePreview>(url, {
+        method: 'POST',
+        fallbackMessage: 'pause preview failed',
+      })
     },
   })
 }
@@ -198,13 +205,11 @@ export function useOverrideSpendGuard(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<SpendGuard, ApiError, string>({
     mutationFn: async (reason) => {
-      const res = await fetch(path(appName, '/override'), {
+      return apiRequest<SpendGuard>(path(appName, '/override'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason }),
+        body: { reason },
+        fallbackMessage: 'deploy override failed',
       })
-      if (!res.ok) return fail(res, 'deploy override')
-      return (await res.json()) as SpendGuard
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
@@ -228,10 +233,13 @@ export function budgetPauseUrl(budgetId: string): string {
 export function spendCapsQueryOptions() {
   return queryOptions({
     queryKey: spendCapKeys.list(),
-    queryFn: async (): Promise<SpendCap[]> => {
-      const res = await fetch('/api/v1/costs/app-caps')
-      if (!res.ok) return fail(res, 'app caps')
-      return ((await res.json()) as { caps: SpendCap[] }).caps
+    queryFn: async ({ signal }): Promise<SpendCap[]> => {
+      return (
+        await apiRequest<{ caps: SpendCap[] }>('/api/v1/costs/app-caps', {
+          fallbackMessage: 'app caps failed',
+          signal,
+        })
+      ).caps
     },
     refetchInterval: pollMs('idle'),
     retry: false,

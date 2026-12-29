@@ -1,6 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const BASE = '/api/v1/firewall/edge'
 const REFRESH_MS = 30_000
@@ -314,7 +315,10 @@ export function useFirewallBreakdown(range: FwRange) {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.breakdown(range),
-      queryFn: () => call<FwBreakdown>(`/breakdown${query({}, range)}`),
+      queryFn: ({ signal }) =>
+        call<FwBreakdown>(`/breakdown${query({}, range)}`, {
+          signal: readSignal(signal),
+        }),
       refetchInterval: REFRESH_MS,
     }),
   )
@@ -325,7 +329,10 @@ export function useFirewallStatus(sel: string | FwSelection, range: FwRange) {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.status(scope, range),
-      queryFn: () => call<FwStatus>(`/status${query(scope, range)}`),
+      queryFn: ({ signal }) =>
+        call<FwStatus>(`/status${query(scope, range)}`, {
+          signal: readSignal(signal),
+        }),
       refetchInterval: REFRESH_MS,
     }),
   )
@@ -336,7 +343,10 @@ export function useFirewallSeries(sel: string | FwSelection, range: FwRange) {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.series(scope, range),
-      queryFn: () => call<FwSeriesPoint[]>(`/series${query(scope, range)}`),
+      queryFn: ({ signal }) =>
+        call<FwSeriesPoint[]>(`/series${query(scope, range)}`, {
+          signal: readSignal(signal),
+        }),
       refetchInterval: REFRESH_MS,
     }),
   )
@@ -347,7 +357,10 @@ export function useFirewallTraffic(sel: string | FwSelection) {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.traffic(scope),
-      queryFn: () => call<FwTraffic>(`/traffic${query(scope)}`),
+      queryFn: ({ signal }) =>
+        call<FwTraffic>(`/traffic${query(scope)}`, {
+          signal: readSignal(signal),
+        }),
       refetchInterval: REFRESH_MS,
     }),
   )
@@ -357,7 +370,8 @@ export function useFirewallRules() {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.rules,
-      queryFn: () => call<FwRule[]>('/rules'),
+      queryFn: ({ signal }) =>
+        call<FwRule[]>('/rules', { signal: readSignal(signal) }),
       refetchInterval: REFRESH_MS,
     }),
   )
@@ -367,7 +381,8 @@ export function useFirewallBans() {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.bans,
-      queryFn: () => call<FwBan[]>('/bans'),
+      queryFn: ({ signal }) =>
+        call<FwBan[]>('/bans', { signal: readSignal(signal) }),
       refetchInterval: REFRESH_MS,
     }),
   )
@@ -377,7 +392,8 @@ export function useFirewallScanners() {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.scanners,
-      queryFn: () => call<FwSuspect[]>('/scanners'),
+      queryFn: ({ signal }) =>
+        call<FwSuspect[]>('/scanners', { signal: readSignal(signal) }),
       refetchInterval: REFRESH_MS,
     }),
   )
@@ -393,7 +409,8 @@ export function useFirewallSettings() {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.settings,
-      queryFn: () => call<FwSettings>('/settings'),
+      queryFn: ({ signal }) =>
+        call<FwSettings>('/settings', { signal: readSignal(signal) }),
     }),
   )
 }
@@ -402,7 +419,10 @@ export function useFirewallAudit() {
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.audit,
-      queryFn: () => call<FwAuditEntry[]>('/audit?limit=100'),
+      queryFn: ({ signal }) =>
+        call<FwAuditEntry[]>('/audit?limit=100', {
+          signal: readSignal(signal),
+        }),
     }),
   )
 }

@@ -162,7 +162,7 @@ func runJobsRunImage(prog string, args []string, stdout, stderr io.Writer, looku
 		return fail(fmt.Errorf("run image %q: %w", f.req.Image, err))
 	}
 	if f.detach {
-		return writeScheduledTaskResult(stdout, stderr, of, job, func() {
+		return writeResult(stdout, stderr, of, job, func() {
 			_, _ = fmt.Fprintf(stdout, "started job %s; follow it with: %s jobs image get %s --project %s\n", job.ID, prog, job.ID, f.project)
 		})
 	}
@@ -196,7 +196,7 @@ func runJobsRunImage(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	code = imageJobExitCode(job)
 	if !textOut {
-		if rc := writeScheduledTaskResult(stdout, stderr, of, job, func() {}); rc != exitOK {
+		if rc := writeResult(stdout, stderr, of, job, func() {}); rc != exitOK {
 			return rc
 		}
 		return code
@@ -308,7 +308,7 @@ func runJobsImage(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list image jobs of %q: %w", *project, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, jobs, func() { printImageJobs(stdout, jobs) })
+		return writeResult(stdout, stderr, of, jobs, func() { printImageJobs(stdout, jobs) })
 	}
 	id, call := fs.Arg(0), client.GetImageJob
 	if verb == "cancel" {
@@ -318,7 +318,7 @@ func runJobsImage(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s image job %q: %w", verb, id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, job, func() {
+	return writeResult(stdout, stderr, of, job, func() {
 		if verb == "cancel" {
 			_, _ = fmt.Fprintf(stdout, "cancel requested for job %s\n", job.ID)
 			return
@@ -349,7 +349,14 @@ func printImageJobs(out io.Writer, jobs []apiclient.ImageJob) {
 		if j.ExitCode != nil {
 			exit = fmt.Sprint(*j.ExitCode)
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", j.ID, imageJobStatusText(j.Status), exit, j.Image, j.Command, j.CreatedAt)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", j.ID, imageJobStatusText(j.Status), exit, j.Image, imageJobCommandCell(j.Command, j.CommandWithheld), j.CreatedAt)
 	}
 	_ = tw.Flush()
+}
+
+func imageJobCommandCell(command string, withheld bool) string {
+	if withheld {
+		return "(hidden: needs read_sensitive)"
+	}
+	return command
 }

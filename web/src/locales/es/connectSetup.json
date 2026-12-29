@@ -165,6 +165,24 @@
     "port": {
       "why": "La aplicación escucha en un puerto distinto al guardado.",
       "action": "Usar el puerto {{port}} y redesplegar"
+    },
+    "disk": {
+      "why": "El servidor no tiene espacio en disco. La limpieza quita datos de Docker sin usar y luego el despliegue se ejecuta otra vez.",
+      "action": "Liberar disco y reintentar",
+      "nodeAction": "Liberar espacio en ese servidor",
+      "confirmTitle": "¿Liberar espacio y reintentar?",
+      "confirmBody": "Elimina contenedores detenidos, imágenes huérfanas, volúmenes anónimos sin usar y la caché de compilación. Se conservan los contenedores en ejecución, las imágenes etiquetadas y los volúmenes con nombre. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "working": "Limpiando..."
+    },
+    "swap": {
+      "why": "La compilación se quedó sin memoria y este servidor no tiene swap. Añadir un archivo swap y recompilar puede resolverlo.",
+      "action": "Añadir swap y reintentar",
+      "working": "Añadiendo swap..."
+    },
+    "ratelimit": {
+      "why": "El registro limita las descargas de imágenes. Inicia sesión con un token de Docker Hub para subir el límite.",
+      "action": "Conectar Docker Hub y reintentar"
     }
   },
   "maintenanceDialog": {

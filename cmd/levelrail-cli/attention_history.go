@@ -28,11 +28,7 @@ func runAttentionHistory(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, items, func() { printAttentionHistory(stdout, items) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, items, func() { printAttentionHistory(stdout, items) })
 }
 
 func printAttentionHistory(out io.Writer, items []apiclient.AttentionHistoryEntry) {

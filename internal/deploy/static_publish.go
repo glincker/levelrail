@@ -59,16 +59,21 @@ type StaticTreeStats struct {
 }
 
 // HashStaticTree returns a stable digest of every regular file's path and
-// content under dir, so the same tree always hashes the same.
+// content under dir, so the same tree always hashes the same. Sidecars that
+// publish generated are left out: they are not part of the site's content.
 func HashStaticTree(dir string) (StaticTreeStats, error) {
 	var st StaticTreeStats
 	h := sha256.New()
 	fsys := os.DirFS(dir)
+	generated := map[string]bool{}
+	for _, name := range generatedSidecars(dir) {
+		generated[name] = true
+	}
 	err := fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if !d.Type().IsRegular() {
+		if !d.Type().IsRegular() || generated[p] {
 			return nil
 		}
 		f, err := fsys.Open(p)

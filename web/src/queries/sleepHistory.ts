@@ -3,7 +3,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { IdleLimits, SleepSavings } from './appSleep'
 import { pollMs } from '@/lib/pollTier'
 
@@ -60,20 +60,11 @@ export const sleepHistoryKeys = {
 export function sleepHistoryQueryOptions(appName: string) {
   return queryOptions({
     queryKey: sleepHistoryKeys.detail(appName),
-    queryFn: async (): Promise<SleepHistory> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<SleepHistory> => {
+      return apiRequest<SleepHistory>(
         `/api/v1/apps/${encodeURIComponent(appName)}/sleep/history?since=30d&limit=${HISTORY_LIMIT}`,
+        { fallbackMessage: 'fetch sleep history failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch sleep history failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as SleepHistory
     },
     refetchInterval: HISTORY_REFETCH_MS,
   })

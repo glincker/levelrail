@@ -1,6 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  forgetViewedProject,
+  rememberViewedProject,
+} from '../lib/createProject'
 import { CreateComposeFields } from './CreateComposeFields'
 
 const list = vi.hoisted(() => {
@@ -56,5 +60,32 @@ describe('CreateComposeFields node link param', () => {
     wrap('n1')
     const submit = document.querySelector('button[type="submit"]')
     expect((submit as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe('CreateComposeFields project', () => {
+  it('deploys a new stack into the project being viewed', async () => {
+    rememberViewedProject('prj_1')
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(new Response('{}', { status: 404 })),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    wrap()
+    fireEvent.input(document.querySelector('input[name="name"]') as Element, {
+      target: { value: 'demo' },
+    })
+    fireEvent.input(document.getElementById('compose-yaml') as Element, {
+      target: { value: 'services:\n  web:\n    image: nginx\n' },
+    })
+    fireEvent.submit(document.querySelector('form') as Element)
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/apps/demo/compose?project_id=prj_1',
+        expect.objectContaining({ method: 'POST' }),
+      )
+    })
+    forgetViewedProject('prj_1')
+    vi.unstubAllGlobals()
   })
 })

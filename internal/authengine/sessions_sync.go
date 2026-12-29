@@ -12,6 +12,7 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"github.com/glincker/levelrail/internal/identity"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func parseULID(s string) (theauth.ULID, error) {
@@ -24,11 +25,10 @@ func parseULID(s string) (theauth.ULID, error) {
 
 // LegacyUser is the slice of a platform user the library needs.
 type LegacyUser struct {
-	ID           string
-	Email        string
-	DisplayName  string
-	PasswordHash string
-	CreatedAt    time.Time
+	ID          string
+	Email       string
+	DisplayName string
+	CreatedAt   time.Time
 }
 
 func normEmail(e string) string { return identity.NormalizeEmail(e) }
@@ -73,7 +73,7 @@ func (s *Sessions) SyncUser(ctx context.Context, u LegacyUser) (string, error) {
 		engineID, normEmail(u.Email), u.DisplayName, u.DisplayName, created.UTC().UnixMicro(), now); err != nil {
 		return "", fmt.Errorf("authengine: sync library user %s: %w", u.ID, err)
 	}
-	if err := upsertPassword(ctx, tx, engineID, u.PasswordHash); err != nil {
+	if err := mirrorPassword(ctx, tx, u.ID, engineID); err != nil {
 		return "", err
 	}
 	if err := tx.Commit(); err != nil {
@@ -91,21 +91,21 @@ func dropOrphan(ctx context.Context, tx *sql.Tx, email string) error {
 	return nil
 }
 
-func upsertPassword(ctx context.Context, tx *sql.Tx, engineID, hash string) error {
-	if hash == "" {
-		return nil
-	}
+// mirrorPassword copies the hash the platform holds right now. It is read inside the write: a hash the
+// caller loaded earlier could bring back a password that was replaced meanwhile.
+func mirrorPassword(ctx context.Context, tx *sql.Tx, legacyUserID, engineID string) error {
 	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO theauth_user_passwords (user_id, password_hash) VALUES (?, ?)
-		ON CONFLICT (user_id) DO UPDATE SET password_hash = excluded.password_hash`, engineID, hash); err != nil {
-		return fmt.Errorf("authengine: sync password hash: %w", err)
+		INSERT INTO theauth_user_passwords (user_id, password_hash)
+		SELECT ?, password_hash FROM users WHERE id = ? AND password_hash <> ''
+		ON CONFLICT (user_id) DO UPDATE SET password_hash = excluded.password_hash`, engineID, legacyUserID); err != nil {
+		return fmt.Errorf("authengine: mirror password hash: %w", err)
 	}
 	return nil
 }
 
-// SyncPassword mirrors a new platform password hash into the library and
+// SyncPassword makes the library password the platform's current one and
 // reports the library id so the caller can audit the change.
-func (s *Sessions) SyncPassword(ctx context.Context, legacyUserID, hash string) (string, error) {
+func (s *Sessions) SyncPassword(ctx context.Context, legacyUserID string) (string, error) {
 	engine, err := s.engineID(ctx, legacyUserID)
 	if err != nil || engine == "" {
 		return "", err
@@ -115,18 +115,58 @@ func (s *Sessions) SyncPassword(ctx context.Context, legacyUserID, hash string) 
 		return "", fmt.Errorf("authengine: begin password sync: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	if hash == "" {
-		if _, err := tx.ExecContext(ctx, `DELETE FROM theauth_user_passwords WHERE user_id = ?`, engine); err != nil {
-			return "", fmt.Errorf("authengine: clear password hash: %w", err)
-		}
-	} else if err := upsertPassword(ctx, tx, engine, hash); err != nil {
+	if err := mirrorPassword(ctx, tx, legacyUserID, engine); err != nil {
 		return "", err
-	} else if _, err := tx.ExecContext(ctx, `UPDATE theauth_account_states SET must_change_password = 0 WHERE user_id = ?`, engine); err != nil {
-		// A new password set on the platform side satisfies a forced change, as a library reset does.
-		return "", fmt.Errorf("authengine: clear forced password change: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM theauth_user_passwords WHERE user_id = ?
+		AND NOT EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash <> '')`, engine, legacyUserID); err != nil {
+		return "", fmt.Errorf("authengine: clear password hash: %w", err)
+	}
+	if err := clearMustChange(ctx, tx, engine); err != nil {
+		return "", err
 	}
 	if err := tx.Commit(); err != nil {
 		return "", fmt.Errorf("authengine: commit password sync: %w", err)
+	}
+	return engine, nil
+}
+
+// clearMustChange ends a forced change: a password set on the platform side satisfies it, as a library
+// reset does.
+func clearMustChange(ctx context.Context, tx *sql.Tx, engineID string) error {
+	if _, err := tx.ExecContext(ctx, `UPDATE theauth_account_states SET must_change_password = 0 WHERE user_id = ?`, engineID); err != nil {
+		return fmt.Errorf("authengine: clear forced password change: %w", err)
+	}
+	return nil
+}
+
+// ReplacePassword sets a platform user's password on both sides in one transaction, so the old one can
+// never stay live in the library while the platform says it is gone. See store.ReplaceUserPasswordIn for
+// checked. It reports the library id, "" for a user the library does not know yet.
+func (s *Sessions) ReplacePassword(ctx context.Context, legacyUserID string, checked *string, hash string) (string, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return "", fmt.Errorf("authengine: begin password change: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := store.ReplaceUserPasswordIn(ctx, tx, legacyUserID, checked, hash); err != nil {
+		return "", err
+	}
+	var engine string
+	err = tx.QueryRowContext(ctx, `SELECT engine_id FROM authengine_user_map WHERE legacy_id = ?`, legacyUserID).Scan(&engine)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("authengine: look up user map for %s: %w", legacyUserID, err)
+	}
+	if engine != "" {
+		if err := mirrorPassword(ctx, tx, legacyUserID, engine); err != nil {
+			return "", err
+		}
+		if err := clearMustChange(ctx, tx, engine); err != nil {
+			return "", err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return "", fmt.Errorf("authengine: commit password change: %w", err)
 	}
 	return engine, nil
 }
@@ -173,19 +213,17 @@ func (s *Sessions) LinkUser(ctx context.Context, legacyUserID, engineID string) 
 // none yet (created before the switch, or by a path that skipped the hook).
 func (s *Sessions) ensureSyncedByEmail(ctx context.Context, email string) error {
 	var u LegacyUser
-	var hash sql.NullString
 	var created string
 	err := s.db.QueryRowContext(ctx, `
-		SELECT u.id, u.email, u.display_name, u.password_hash, u.created_at FROM users u
+		SELECT u.id, u.email, u.display_name, u.created_at FROM users u
 		LEFT JOIN authengine_user_map m ON m.legacy_id = u.id
-		WHERE lower(u.email) = lower(?) AND m.legacy_id IS NULL`, strings.TrimSpace(email)).Scan(&u.ID, &u.Email, &u.DisplayName, &hash, &created)
+		WHERE lower(u.email) = lower(?) AND m.legacy_id IS NULL`, strings.TrimSpace(email)).Scan(&u.ID, &u.Email, &u.DisplayName, &created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
 	if err != nil {
 		return fmt.Errorf("authengine: look up unsynced user: %w", err)
 	}
-	u.PasswordHash = hash.String
 	if t, perr := parseLegacyTime(created); perr == nil {
 		u.CreatedAt = t
 	}

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { rollbackImpact } from '../lib/rollbackImpact'
@@ -149,7 +150,7 @@ function AutoDeployWarning({
   )
 }
 
-/** RollbackImpactPanel shows what rolling back to a release would change; it renders nothing while loading or when the comparison fails. */
+/** RollbackImpactPanel shows what rolling back to a release would change; a failed comparison says so and rollback stays allowed. */
 export function RollbackImpactPanel({
   appName,
   targetDeployId,
@@ -160,7 +161,7 @@ export function RollbackImpactPanel({
   enabled: boolean
 }) {
   const { t } = useTranslation('deployDetail')
-  const { data, isPending } = useDeployCompareQuery(
+  const { data, isPending, isError, refetch } = useDeployCompareQuery(
     appName,
     targetDeployId,
     enabled,
@@ -170,6 +171,23 @@ export function RollbackImpactPanel({
   if (enabled && targetDeployId && isPending)
     impact = <Skeleton aria-hidden className="h-24 w-full" />
   else if (data?.from) impact = <RollbackImpactView compare={data} />
+  // Without this an unreadable comparison looks like a rollback that changes nothing.
+  else if (enabled && isError)
+    impact = (
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <p role="status" className="text-muted-foreground">
+          {t('rollbackCompare.failed')}
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => void refetch()}
+        >
+          {t('rollbackCompare.retry')}
+        </Button>
+      </div>
+    )
   return (
     <>
       <AutoDeployWarning appName={appName} enabled={enabled} />

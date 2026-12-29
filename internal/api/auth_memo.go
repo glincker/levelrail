@@ -201,8 +201,8 @@ func (a *memoAuthStore) CreateUser(ctx context.Context, u store.User) error {
 	return a.AuthStore.CreateUser(ctx, u)
 }
 
-func (a *memoAuthStore) UpdateUserPasswordHash(ctx context.Context, id string, hash *string) error {
-	return a.write(ctx, id, func() error { return a.AuthStore.UpdateUserPasswordHash(ctx, id, hash) })
+func (a *memoAuthStore) ReplaceUserPassword(ctx context.Context, id string, checked *string, hash string) error {
+	return a.write(ctx, id, func() error { return a.AuthStore.ReplaceUserPassword(ctx, id, checked, hash) })
 }
 
 func (a *memoAuthStore) UpdateUserLastLogin(ctx context.Context, id string, when time.Time) error {

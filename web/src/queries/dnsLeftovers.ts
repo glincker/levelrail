@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DnsLeftover {
   name: string
@@ -71,8 +72,10 @@ async function saveZoneBackup(zone: string): Promise<void> {
 export function useDnsLeftovers(zone: string) {
   return useQuery({
     queryKey: ['dns', 'leftovers', zone],
-    queryFn: async () =>
-      readJson<DnsLeftovers>(await fetch(`${base(zone)}/leftovers`)),
+    queryFn: async ({ signal }) =>
+      readJson<DnsLeftovers>(
+        await fetch(`${base(zone)}/leftovers`, { signal: readSignal(signal) }),
+      ),
   })
 }
 
@@ -86,12 +89,15 @@ export interface ZoneReleased {
 }
 
 // One zone at a time, so a large account does not hit provider rate limits.
-async function readReleased(zones: string[]): Promise<ZoneReleased[]> {
+async function readReleased(
+  zones: string[],
+  signal?: AbortSignal,
+): Promise<ZoneReleased[]> {
   const out: ZoneReleased[] = []
   for (const zone of zones) {
     try {
       const data = await readJson<DnsLeftovers>(
-        await fetch(`${base(zone)}/leftovers`),
+        await fetch(`${base(zone)}/leftovers`, { signal: readSignal(signal) }),
       )
       out.push({
         zone,
@@ -113,7 +119,7 @@ async function readReleased(zones: string[]): Promise<ZoneReleased[]> {
 export function useReleasedRecords(zones: string[]) {
   return useQuery({
     queryKey: ['dns', 'leftovers', 'released', zones],
-    queryFn: () => readReleased(zones),
+    queryFn: ({ signal }) => readReleased(zones, signal),
   })
 }
 

@@ -92,6 +92,21 @@ async function fill() {
 }
 
 describe('AttachDialog', () => {
+  it('says the app list failed instead of offering an empty picker', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+        ),
+      ),
+    )
+    renderWithQueryI18n(<AttachDialog onClose={vi.fn()} />)
+    expect(
+      await screen.findByRole('button', { name: /retry|try again/i }),
+    ).toBeInTheDocument()
+  })
+
   it('previews first, then applies', async () => {
     const f = stub((b) =>
       b.dry_run

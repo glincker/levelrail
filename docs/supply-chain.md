@@ -81,7 +81,7 @@ The deploy-time scan is the baseline. Critical findings that appear later, and t
 
 ## CVE exceptions
 
-When one finding has no fix yet, add an exception instead of arming an override every deploy. An exception names one vulnerability id for one app and needs an owner, a reason and an expiry that is no later than `supply_chain.exception_max_days` (default 90) from now. While it is live, that finding does not count toward `block_on_critical` or `block_on_high`, and the gate reason on the deploy lists the exception with its owner. After the expiry the exception is ignored and the release blocks again, with the lapsed id named in the reason. Stored scan counts are never reduced. Creating and deleting an exception writes an app timeline event. Scans stored before this feature carry no finding list, so rescan a deploy before relying on an exception for it. Manage them with `GET`, `POST` and `DELETE /api/v1/apps/{name}/supply-chain/exceptions`, or from the CLI:
+When one finding has no fix yet, add an exception instead of arming an override every deploy. An exception names one vulnerability id for one app and needs an owner, a reason and an expiry that is no later than `supply_chain.exception_max_days` (default 90) from now. While it is live, that finding does not count toward `block_on_critical` or `block_on_high`, and the gate reason on the deploy lists the exception with its owner. After the expiry the exception is ignored and the release blocks again, with the lapsed id named in the reason. Stored scan counts are never reduced. Creating and deleting an exception writes an app timeline event. Scans stored before this feature carry no finding list, so rescan a deploy before relying on an exception for it. Manage them with `GET` and `POST /api/v1/apps/{name}/supply-chain/exceptions` and `DELETE /api/v1/apps/{name}/supply-chain/exceptions/{id}`, or from the CLI:
 
 ```bash
 levelrail-cli apps scan exceptions list web
@@ -92,6 +92,8 @@ levelrail-cli supply-chain gate set closed --yes
 ```
 
 `--expires` takes a date (`2026-12-31`), a timestamp or a duration (`30d`, `720h`) and is required. A past date is refused before anything is sent, and an expiry beyond the server cap is refused by the server with its own message. `supply-chain gate set open|closed` writes `supply_chain.gate_on_scan_failure` as a live runtime setting, and `closed` blocks `block_on_critical` and `block_on_high` apps when a scan fails.
+
+`apps scan exceptions export <app>` writes the live exceptions as an OpenVEX document so another scanner can read what was accepted. Expired ones are left out. The status is `affected` (risk accepted) unless you pass `--status not_affected`, which other scanners treat as a reason to hide the finding, so use it only when the reasons show the code cannot be exploited. Set `--product` to the package URL your scanner uses for the image.
 
 ## Project policy
 
@@ -131,6 +133,8 @@ levelrail-cli supply-chain search openssl
 levelrail-cli supply-chain search log4j-core --version 2.14.1
 levelrail-cli supply-chain search CVE-2026-1234
 ```
+
+When a match has a fix version, **Rebuild affected apps** builds the same commit of each affected app on its newest base image, one at a time. Apps that cannot be rebuilt are listed with the reason. From the CLI, `supply-chain search openssl --rebuild` lists them and `--rebuild --yes` queues the builds. A newer base image may not contain the fix, so search again afterwards.
 
 A package name matches exactly, ignoring case. A term shaped like an advisory id (`CVE-`, `GHSA-`, `GO-`, `RUSTSEC-` and similar) is searched as an advisory, and `--kind` overrides the guess. Advisories match only the id the scanner reported, so a CVE and its GHSA alias are separate searches. Each match shows the installed version and, when a scan reported one, the fix version.
 
@@ -173,8 +177,11 @@ SBOM documents live in `DataDir/supplychain/<app>/<deploy>.sbom.json`, never in 
 | `POST /api/v1/apps/{name}/deployments/{id}/scan` | Scan now. |
 | `GET`, `POST /api/v1/apps/{name}/supply-chain/exceptions` | List or add a CVE exception (`vuln_id`, `owner`, `reason`, `expires_at`). |
 | `DELETE /api/v1/apps/{name}/supply-chain/exceptions/{id}` | Remove an exception. |
+| `GET /api/v1/apps/{name}/supply-chain/vex` | Live exceptions as an OpenVEX document (`status`, `product`). |
 
-`GET /api/v1/apps/{name}/deploy-attempts` and `GET /api/v1/deployments` gain two nullable fields: `sbom_packages` and `vuln_counts`. The MCP server exposes `get_deploy_sbom` and `get_deploy_vulnerabilities`, both read only.
+`GET /api/v1/apps/{name}/deploy-attempts` and `GET /api/v1/deployments` gain two nullable fields: `sbom_packages` and `vuln_counts`. The MCP server exposes `get_deploy_sbom` and `get_deploy_vulnerabilities`, both read only. `get_scan_exceptions_vex` returns the OpenVEX document and is read only too.
+
+The Dockerfile check can also warn when `npm install`, `pnpm add` or `uv` may install a just published package. It is off until the runtime setting `builds.lint_min_release_age_days` is set to a number of days, under Settings or with the CLI. `LEVELRAIL_LINT_MIN_RELEASE_AGE_DAYS` seeds it.
 
 ## Settings
 

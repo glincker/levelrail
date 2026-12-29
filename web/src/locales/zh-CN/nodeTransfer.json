@@ -6,5 +6,8 @@
   "billingDay": "账单日",
   "countBoth": "同时计入入站流量",
   "save": "保存",
+  "saved": "已保存额度",
+  "allowanceRule": "请输入 0 到 1000000 的整数。0 会删除额度。",
+  "billingDayRule": "请输入 1 到 28 的整数日期。",
   "failed": "无法保存额度"
 }

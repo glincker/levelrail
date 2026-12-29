@@ -346,8 +346,18 @@ func drainConfigOf(db *store.DB, secretResolver drainSecretResolver) telemetry.D
 	}
 }
 
+const (
+	envDeployLogOrphanGrace     = "APP_DEPLOY_LOG_ORPHAN_GRACE"
+	defaultDeployLogOrphanGrace = 24 * time.Hour
+)
+
+type attemptIDStore interface {
+	ExistingDeployAttemptIDs(ctx context.Context, ids []string) (map[string]bool, error)
+}
+
 // Mirrors runMetricsRetentionSweep; retention is env-configurable, the interval is not.
-func runLogsRetentionSweep(ctx context.Context, db *telemetry.DB, retention func() time.Duration, logger *slog.Logger) {
+func runLogsRetentionSweep(ctx context.Context, db *telemetry.DB, attempts attemptIDStore, retention func() time.Duration, logger *slog.Logger) {
+	orphanGrace := envDurationOrDefault(logger, envDeployLogOrphanGrace, defaultDeployLogOrphanGrace)
 	sweep := func(ctx context.Context) error {
 		cutoff := time.Now().Add(-retention())
 		deleted, err := db.RetainLogs(ctx, cutoff)
@@ -375,6 +385,13 @@ func runLogsRetentionSweep(ctx context.Context, db *telemetry.DB, retention func
 			logger.Error("error tracking retention sweep failed", slog.String("error", eerr.Error()))
 		} else if n > 0 {
 			logger.Info("error tracking retention sweep", slog.Int64("deleted", n), slog.Time("cutoff", cutoff))
+		}
+		if orphanGrace > 0 {
+			if n, derr := db.PruneOrphanDeployLogs(ctx, time.Now().Add(-orphanGrace), attempts.ExistingDeployAttemptIDs); derr != nil {
+				logger.Error("orphaned deploy log sweep failed", slog.String("error", derr.Error()))
+			} else if n > 0 {
+				logger.Info("orphaned deploy log sweep", slog.Int64("deleted", n))
+			}
 		}
 		return nil
 	}

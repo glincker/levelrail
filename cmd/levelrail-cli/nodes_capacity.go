@@ -26,11 +26,7 @@ func runNodesCapacity(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get capacity for node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printNodeCapacity(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printNodeCapacity(stdout, res) })
 }
 
 func printNodeCapacity(out io.Writer, r apiclient.NodeCapacityResource) {
@@ -78,11 +74,7 @@ func runNodesCleanup(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cleanup node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printNodeCleanup(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printNodeCleanup(stdout, res) })
 }
 
 func printNodeCleanup(out io.Writer, r apiclient.NodeCleanupResult) {

@@ -3,18 +3,19 @@ package api
 import (
 	"io"
 	"net/http"
-	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // composePreviewMaxBytes bounds a pasted or uploaded compose file.
 const composePreviewMaxBytes = 1 << 20
 
-var secretEnvKey = regexp.MustCompile(`(?i)(PASSWORD|PASSWD|SECRET|TOKEN|PRIVATE|API_?KEY|_KEY$)`)
+var secretEnvKey = lazyre.New(`(?i)(PASSWORD|PASSWD|SECRET|TOKEN|PRIVATE|API_?KEY|_KEY$)`)
 
 type composePreviewEnv struct {
 	Key       string `json:"key"`
@@ -60,7 +61,9 @@ func (rt *Router) handlePreviewCompose(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusRequestEntityTooLarge, "compose file is larger than 1 MiB")
 		return
 	}
-	writeJSON(w, http.StatusOK, previewCompose(body, splitProfiles(r.URL.Query().Get("profiles"))))
+	out := previewCompose(body, splitProfiles(r.URL.Query().Get("profiles")))
+	out.Notices = append(out.Notices, rt.previewComposeModels(r, previewModelUses(body, out.Skipped))...)
+	writeJSON(w, http.StatusOK, out)
 }
 
 func previewCompose(body []byte, profiles []string) composePreviewResponse {
@@ -96,6 +99,15 @@ func previewCompose(body []byte, profiles []string) composePreviewResponse {
 	}
 	out.Valid = len(out.Errors) == 0
 	return out
+}
+
+// previewModelUses leaves out services the selected profiles skip.
+func previewModelUses(body []byte, skipped []string) []compose.ModelUse {
+	f, err := compose.Parse(body)
+	if err != nil {
+		return nil
+	}
+	return slices.DeleteFunc(f.ModelUses, func(u compose.ModelUse) bool { return slices.Contains(skipped, u.Service) })
 }
 
 func previewService(key string, svc compose.Service, domain string) composePreviewService {

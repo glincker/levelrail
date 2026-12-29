@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -24,29 +25,31 @@ func TestLogBroadcaster_PublishDeliversToSubscriber(t *testing.T) {
 }
 
 func TestLogBroadcaster_PublishOnlyReachesMatchingResourceID(t *testing.T) {
-	b := NewLogBroadcaster()
-	webCh, unsubWeb := b.Subscribe("service:web")
-	defer unsubWeb()
-	workerCh, unsubWorker := b.Subscribe("service:worker")
-	defer unsubWorker()
+	synctest.Test(t, func(t *testing.T) {
+		b := NewLogBroadcaster()
+		webCh, unsubWeb := b.Subscribe("service:web")
+		defer unsubWeb()
+		workerCh, unsubWorker := b.Subscribe("service:worker")
+		defer unsubWorker()
 
-	b.Publish(LogEntry{ResourceID: "service:web", Stream: "stdout", Message: "for web"})
+		b.Publish(LogEntry{ResourceID: "service:web", Stream: "stdout", Message: "for web"})
 
-	select {
-	case got := <-webCh:
-		if got.Message != "for web" {
-			t.Errorf("webCh got %+v, want message 'for web'", got)
+		select {
+		case got := <-webCh:
+			if got.Message != "for web" {
+				t.Errorf("webCh got %+v, want message 'for web'", got)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatal("timed out waiting for service:web's own entry")
 		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("timed out waiting for service:web's own entry")
-	}
 
-	select {
-	case got := <-workerCh:
-		t.Errorf("workerCh received %+v, want nothing (entry was for a different resource)", got)
-	case <-time.After(200 * time.Millisecond):
-		// expected: no cross-resource delivery
-	}
+		select {
+		case got := <-workerCh:
+			t.Errorf("workerCh received %+v, want nothing (entry was for a different resource)", got)
+		case <-time.After(200 * time.Millisecond):
+			// expected: no cross-resource delivery
+		}
+	})
 }
 
 func TestLogBroadcaster_MultipleSubscribersAllReceive(t *testing.T) {
@@ -76,26 +79,28 @@ func TestLogBroadcaster_PublishWithNoSubscribersDoesNotBlockOrPanic(_ *testing.T
 }
 
 func TestLogBroadcaster_UnsubscribeStopsDelivery(t *testing.T) {
-	b := NewLogBroadcaster()
-	ch, unsubscribe := b.Subscribe("service:web")
-	unsubscribe()
+	synctest.Test(t, func(t *testing.T) {
+		b := NewLogBroadcaster()
+		ch, unsubscribe := b.Subscribe("service:web")
+		unsubscribe()
 
-	b.Publish(LogEntry{ResourceID: "service:web", Message: "after unsubscribe"})
+		b.Publish(LogEntry{ResourceID: "service:web", Message: "after unsubscribe"})
 
-	select {
-	case got, open := <-ch:
-		if open {
-			t.Errorf("received %+v on an unsubscribed channel, want no delivery", got)
+		select {
+		case got, open := <-ch:
+			if open {
+				t.Errorf("received %+v on an unsubscribed channel, want no delivery", got)
+			}
+			// A closed-channel zero-value read is also acceptable: unsubscribe
+			// only removes the channel from the subscriber list, it doesn't
+			// close it (Publish is the only writer and it's already been
+			// told to stop), so open=false here would mean something else
+			// closed it, which never happens in this test, but either
+			// outcome proves no live value ever arrives.
+		case <-time.After(200 * time.Millisecond):
+			// No delivery within a reasonable window: the expected outcome.
 		}
-		// A closed-channel zero-value read is also acceptable: unsubscribe
-		// only removes the channel from the subscriber list, it doesn't
-		// close it (Publish is the only writer and it's already been
-		// told to stop), so open=false here would mean something else
-		// closed it, which never happens in this test, but either
-		// outcome proves no live value ever arrives.
-	case <-time.After(200 * time.Millisecond):
-		// No delivery within a reasonable window: the expected outcome.
-	}
+	})
 }
 
 func TestLogBroadcaster_SlowSubscriberIsDroppedNotBlocked(t *testing.T) {

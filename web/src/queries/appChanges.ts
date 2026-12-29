@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export type AppChangeKind =
   | 'deploy'
@@ -50,6 +51,7 @@ export async function fetchAppChanges(
   app: string,
   until: string,
   window = '',
+  signal?: AbortSignal,
 ): Promise<AppChanges | null> {
   const params = new URLSearchParams()
   if (until) params.set('until', until)
@@ -58,6 +60,7 @@ export async function fetchAppChanges(
   const qs = q ? `?${q}` : ''
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(app)}/changes${qs}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 404 || res.status === 501) return null
   if (!res.ok) {
@@ -74,7 +77,7 @@ export async function fetchAppChanges(
 export function useAppChanges(app: string, until: string, enabled = true) {
   return useQuery({
     queryKey: appChangesKeys.one(app, until),
-    queryFn: () => fetchAppChanges(app, until),
+    queryFn: ({ signal }) => fetchAppChanges(app, until, undefined, signal),
     enabled,
     retry: false,
     staleTime: until ? Infinity : NOW_REFETCH_MS,

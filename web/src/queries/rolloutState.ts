@@ -5,6 +5,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { Canary } from './canary'
+import { readSignal } from '../lib/apiRequest'
 
 export type RolloutTraffic = 'held' | 'flipped' | 'reverted'
 
@@ -46,9 +47,11 @@ export const rolloutStateKeys = {
 /** A 404 means an older server without the route: show nothing. */
 export async function fetchRolloutState(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<RolloutState | null> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/rollout/state`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 404) return null
   if (!res.ok) {
@@ -63,7 +66,7 @@ export async function fetchRolloutState(
 export function rolloutStateQueryOptions(appName: string) {
   return queryOptions({
     queryKey: rolloutStateKeys.one(appName),
-    queryFn: () => fetchRolloutState(appName),
+    queryFn: ({ signal }) => fetchRolloutState(appName, signal),
     // Poll only while a hold or gate is still moving.
     refetchInterval: (q) => {
       const s = q.state.data

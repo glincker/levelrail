@@ -51,6 +51,7 @@
     "destination": "Destino dos backups",
     "noDestination": "Ainda não há destino de armazenamento. Adicione primeiro um bucket compatível com S3.",
     "openStorage": "Abrir Configurações, Armazenamento",
+    "addStorage": "Adicionar armazenamento",
     "recipients": "Destinatários (chaves públicas age, uma por linha)",
     "recipientsHelp": "Apenas chaves públicas. Mantenha cada chave privada offline. Adicione a chave de uma segunda pessoa para que qualquer uma possa restaurar.",
     "schedule": "Agenda de backup (cron)",

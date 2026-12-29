@@ -151,7 +151,7 @@ func (rt *Router) handleSetDatabaseLinkLogin(w http.ResponseWriter, r *http.Requ
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) || !rt.authorizeAgentRefs(w, r, appRef(req.App)) {
 		return
 	}
 	defer lockAppName(req.App)()
@@ -296,7 +296,7 @@ func (rt *Router) handleUndoDatabaseLinkLogin(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusBadRequest, "app is not valid")
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) || !rt.authorizeAgentRefs(w, r, appRef(app)) {
 		return
 	}
 	defer lockAppName(app)()

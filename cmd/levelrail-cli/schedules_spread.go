@@ -29,7 +29,7 @@ func runSchedulesPressure(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("schedules pressure: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		writeSchedulePressure(stdout, res)
 	})
 }
@@ -95,7 +95,7 @@ func runSchedulesSpread(prog string, args []string, stdout, stderr io.Writer, lo
 			return fail(err)
 		}
 		if !*yes {
-			return writeScheduledTaskResult(stdout, stderr, of, plan, func() { writeSpreadPlan(stdout, plan) })
+			return writeResult(stdout, stderr, of, plan, func() { writeSpreadPlan(stdout, plan) })
 		}
 		reqs = spreadOneByOne(plan, splitSpreadList(*only))
 	}
@@ -106,7 +106,7 @@ func runSchedulesSpread(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	res, err := applySpreadRows(ctx, client, reqs, dryRun, save)
 	saved := save != "" && len(res.undo) > 0
-	code := writeScheduledTaskResult(stdout, stderr, of, apiclient.SpreadApplyResult{Items: res.items}, func() {
+	code := writeResult(stdout, stderr, of, apiclient.SpreadApplyResult{Items: res.items}, func() {
 		for _, it := range res.items {
 			_, _ = fmt.Fprintf(stdout, "%-8s  %s  %s\n", it.Status, it.ID, it.Message)
 		}

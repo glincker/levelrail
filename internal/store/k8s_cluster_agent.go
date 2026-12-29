@@ -64,7 +64,7 @@ func (db *DB) NodeRole(ctx context.Context, nodeID string) (string, error) {
 
 // ListNodeRoles maps node id to role for every node that has one.
 func (db *DB) ListNodeRoles(ctx context.Context) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id, role FROM nodes WHERE role <> ''`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT id, role FROM nodes WHERE role <> ''`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list node roles: %w", err)
 	}

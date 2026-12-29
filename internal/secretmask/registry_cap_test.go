@@ -27,6 +27,44 @@ func TestCapCountsPrimariesOnlyAndKeepsEarlierOnes(t *testing.T) {
 	}
 }
 
+func TestOwnerQuotaNeverDropsAnotherOwnersValue(t *testing.T) {
+	t.Setenv("APP_SECRETMASK_MAX_VALUES_PER_OWNER", "3")
+	r := secretmask.New()
+	for i := 0; i < 10; i++ {
+		r.AddNamed("noisy", "K", fmt.Sprintf("noisy-secret-%04d", i))
+	}
+	r.AddNamed("quiet", "K", "quiet-secret-value")
+	if got := r.Mask("quiet-secret-value noisy-secret-0009"); strings.Contains(got, "secret") {
+		t.Fatalf("new values not masked: %q", got)
+	}
+	if r.Len() != 4 {
+		t.Fatalf("Len = %d, want the noisy owner's 3 plus 1", r.Len())
+	}
+}
+
+func TestMaskSingleLineOfMultiLineSecret(t *testing.T) {
+	r := secretmask.New()
+	r.Add("-----BEGIN TEST KEY-----\nfirstbodyline0001\nmiddlebodyline0002\n-----END TEST KEY-----\n")
+	if got := r.Mask("log: middlebodyline0002"); got != "log: "+secretmask.Marker {
+		t.Fatalf("middle line = %q", got)
+	}
+	if got := r.Mask("-----BEGIN TEST KEY-----"); got != "-----BEGIN TEST KEY-----" {
+		t.Fatalf("marker line was masked: %q", got)
+	}
+}
+
+func TestMaskLinesOnlyOfCredentialValues(t *testing.T) {
+	r := secretmask.New()
+	r.Add("{\n  \"client_secret\": \"json-body-value\"\n}")
+	r.Add("plain-first-line\nplain-second-line")
+	if got := r.Mask(`"client_secret": "json-body-value"`); got != `"client_secret": "`+secretmask.Marker+`"` {
+		t.Fatalf("json line = %q", got)
+	}
+	if got := r.Mask("plain-first-line"); got != "plain-first-line" {
+		t.Fatalf("lone line of a plain value = %q", got)
+	}
+}
+
 func TestAddAndMaskConcurrently(t *testing.T) {
 	r := secretmask.New()
 	var wg sync.WaitGroup

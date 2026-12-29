@@ -18,6 +18,7 @@ const probe = {
   tlsSkipVerify: false,
   followRedirects: false,
   execCommand: '',
+  headers: [],
   path: '/healthz',
   expectedStatus: '',
   host: '',

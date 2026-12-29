@@ -39,4 +39,11 @@ describe('rebuildApp', () => {
     expect(body.ref).toBe('main')
     expect(body.no_cache).toBe(noCache ? true : undefined)
   })
+  it('builds the given commit as a rerun', async () => {
+    const calls = stubFetch()
+    await rebuildApp('web', { noCache: false, commit: 'abc', rerunOf: 'dep_0' })
+    const body = JSON.parse(calls[1]?.body ?? '{}') as Record<string, unknown>
+    expect(body.ref).toBe('abc')
+    expect(body.rerun_of).toBe('dep_0')
+  })
 })

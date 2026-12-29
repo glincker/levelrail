@@ -28,5 +28,25 @@
   },
   "count": "Résultats : {{total}}",
   "moreIds": "Afficher d’autres identifiants d’avis : {{total}}",
-  "fewerIds": "Afficher moins"
+  "fewerIds": "Afficher moins",
+  "rebuild": {
+    "open": "Reconstruire les apps touchées : {{total}}",
+    "title": "Reconstruire les apps touchées",
+    "subtitle": "Le même commit, construit sur la dernière image de base.",
+    "checking": "Vérification",
+    "ready": "Prête à être reconstruite",
+    "queued": "Reconstruction en file, ouvrir l'app",
+    "running": "Mise en file",
+    "confirm": "Reconstruire maintenant : {{total}}",
+    "after": "Une image de base plus récente peut ne pas contenir le correctif. Relancez la recherche après la reconstruction pour vérifier.",
+    "reasons": {
+      "no_update": "Aucune image de base plus récente connue",
+      "no_builder": "Les builds ne sont pas configurés",
+      "no_git_source": "Pas de source git unique, redéployez-la",
+      "unsupported_source": "Non construite depuis sa source git, redéployez-la",
+      "no_commit": "Commit non enregistré, redéployez-la",
+      "deploy_pending": "Un déploiement est déjà en cours ou en file",
+      "protected": "Approbation requise, poussez sur la branche"
+    }
+  }
 }

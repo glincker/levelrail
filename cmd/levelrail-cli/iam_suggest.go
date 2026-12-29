@@ -24,11 +24,7 @@ func runIAMSuggest(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("iam suggestions: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printSuggestions(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printSuggestions(stdout, res) })
 }
 
 func printSuggestions(out io.Writer, s apiclient.IAMSuggestions) {

@@ -81,3 +81,37 @@ func TestLintEmpty(t *testing.T) {
 		t.Fatalf("empty input should give an empty non-nil list, got %+v", res.Findings)
 	}
 }
+
+func TestLintNpm(t *testing.T) {
+	tests := []struct {
+		name          string
+		src           string
+		install, lock bool
+		replacement   string
+	}{
+		{name: "install after manifest only", src: "FROM node:20\nCOPY package.json ./\nRUN npm install --omit=dev\n",
+			install: true, lock: true, replacement: "RUN npm ci --omit=dev"},
+		{name: "install after lockfile glob", src: "FROM node:20 AS build\nCOPY package*.json ./\nRUN npm i && npm run build\n",
+			install: true, replacement: "RUN npm ci && npm run build"},
+		{name: "lockfile inherited from a stage", src: "FROM node:20 AS deps\nCOPY . .\nFROM deps\nRUN npm install\n", install: true},
+		{name: "lockfile of another stage does not count", src: "FROM node:20 AS a\nCOPY . .\nFROM node:20\nRUN [\"npm\", \"install\"]\n", install: true, lock: true},
+		{name: "npm ci", src: "FROM node:20\nCOPY package.json package-lock.json ./\nRUN npm ci\n"},
+		{name: "global tool", src: "FROM node:20\nRUN npm install -g tool\n"},
+		{name: "named package", src: "FROM node:20\nRUN npm install express\n"},
+		{name: "final stage copies lockfile first", src: "FROM node:20 AS build\nRUN true\nFROM node:20\nCOPY package-lock.json package.json ./\nRUN npm ci --omit=dev\n"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			res := Lint(tc.src, true)
+			got := ruleSet(res)
+			if got[RuleNpmInstall] != tc.install || got[RuleNpmLockfile] != tc.lock {
+				t.Fatalf("install=%v lock=%v, want %v %v", got[RuleNpmInstall], got[RuleNpmLockfile], tc.install, tc.lock)
+			}
+			for _, f := range res.Findings {
+				if f.Rule == RuleNpmInstall && tc.replacement != "" && !strings.HasSuffix(f.Message, tc.replacement) {
+					t.Errorf("message %q, want suffix %q", f.Message, tc.replacement)
+				}
+			}
+		})
+	}
+}

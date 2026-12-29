@@ -209,3 +209,21 @@ func TestOnboardingOSFactsRoundTripAndScrubbed(t *testing.T) {
 		t.Errorf("container must not report its image as the server: %+v", boxed)
 	}
 }
+
+func TestOnboardingPBEngineRuntimeRoundTripAndBounds(t *testing.T) {
+	want := nodepreflight.EngineRuntime{Runc: "1.1.12-0ubuntu3", Containerd: "v1.7.2", OS: "Ubuntu 24.04", Engine: "docker"}
+	got := onboardingFromPB(onboardingToPB(OnboardingReport{Facts: nodepreflight.Facts{Runtime: want}})).Facts.Runtime
+	if got != want {
+		t.Errorf("got %+v", got)
+	}
+	bad := onboardingFromPB(&agentpb.OnboardingReport{
+		RuncVersion: "1.1.1\n" + strings.Repeat("x", 10), ContainerdVersion: "1.2.3" + strings.Repeat("a", 100),
+		OciRuntime: "crun; rm -rf", EngineKind: "other",
+	}).Facts.Runtime
+	if bad != (nodepreflight.EngineRuntime{}) {
+		t.Errorf("hostile fields kept: %+v", bad)
+	}
+	if old := onboardingFromPB(&agentpb.OnboardingReport{}).Facts.Runtime; old != (nodepreflight.EngineRuntime{}) {
+		t.Errorf("old agent: %+v", old)
+	}
+}

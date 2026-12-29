@@ -77,7 +77,7 @@ func runGitProvidersRepos(prog string, args []string, stdout, stderr io.Writer, 
 		res.HasMore, res.NextOffset = next.HasMore, next.NextOffset
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printGitReposHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printGitReposHuman(stdout, res) })
 }
 
 func printGitReposHuman(out io.Writer, res apiclient.GitRepoListResource) {

@@ -36,6 +36,9 @@ func TestStorageRetentionPlanMatchesTheRealPrune(t *testing.T) {
 			for _, id := range targets {
 				must(db.SaveBackupTarget(ctx, store.BackupTarget{ID: id, Name: id, Provider: store.BackupProviderAWS, Bucket: id, CreatedAt: day(90)}))
 			}
+			must(db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "pg", Engine: store.EnginePostgres, Version: "16"}))
+			must(db.SaveApp(ctx, store.App{ID: "shop", Name: "shop"}))
+			must(db.SaveDesiredService(ctx, store.DesiredService{Name: "shop-db", AppID: "shop", Image: "postgres:17"}))
 			size := int64(1)
 			add := func(h store.BackupHistory) {
 				t.Helper()

@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '@/lib/pollTier'
 
 export interface DeveloperStartData {
@@ -16,15 +16,11 @@ export interface DeveloperStartData {
 export function developerStartQueryOptions() {
   return queryOptions({
     queryKey: ['me', 'developer-start'] as const,
-    queryFn: async (): Promise<DeveloperStartData> => {
-      const res = await fetch('/api/v1/me/developer-start')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `developer start failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DeveloperStartData
+    queryFn: async ({ signal }): Promise<DeveloperStartData> => {
+      return apiRequest<DeveloperStartData>('/api/v1/me/developer-start', {
+        fallbackMessage: 'developer start failed',
+        signal,
+      })
     },
     refetchInterval: pollMs('live'),
   })

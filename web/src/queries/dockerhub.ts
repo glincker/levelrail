@@ -8,7 +8,7 @@
 // catalog.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DockerHubRepository {
   repo_name: string
@@ -47,26 +47,21 @@ export function splitDockerHubRepoName(repoName: string): {
 
 export async function fetchDockerHubSearch(
   query: string,
+  signal?: AbortSignal,
 ): Promise<DockerHubRepository[]> {
-  const res = await fetch(
-    `/api/v1/dockerhub/search?q=${encodeURIComponent(query)}`,
-  )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `docker hub search failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as {
+  const body = await apiRequest<{
     results: DockerHubRepository[] | null
-  } | null
+  } | null>(`/api/v1/dockerhub/search?q=${encodeURIComponent(query)}`, {
+    fallbackMessage: 'docker hub search failed',
+    signal,
+  })
   return body?.results ?? []
 }
 
 export function dockerHubSearchQueryOptions(query: string) {
   return queryOptions({
     queryKey: dockerHubKeys.search(query),
-    queryFn: () => fetchDockerHubSearch(query),
+    queryFn: ({ signal }) => fetchDockerHubSearch(query, signal),
   })
 }
 
@@ -86,17 +81,12 @@ export function useDockerHubSearch(query: string) {
 export async function fetchDockerHubTags(
   namespace: string,
   repository: string,
+  signal?: AbortSignal,
 ): Promise<DockerHubTag[]> {
-  const res = await fetch(
+  const body = await apiRequest<{ tags: DockerHubTag[] | null } | null>(
     `/api/v1/dockerhub/repositories/${encodeURIComponent(namespace)}/${encodeURIComponent(repository)}/tags`,
+    { fallbackMessage: 'docker hub list tags failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `docker hub list tags failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { tags: DockerHubTag[] | null } | null
   return body?.tags ?? []
 }
 
@@ -106,7 +96,7 @@ export function dockerHubTagsQueryOptions(
 ) {
   return queryOptions({
     queryKey: dockerHubKeys.tags(namespace, repository),
-    queryFn: () => fetchDockerHubTags(namespace, repository),
+    queryFn: ({ signal }) => fetchDockerHubTags(namespace, repository, signal),
   })
 }
 

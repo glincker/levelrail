@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -203,33 +204,104 @@ func TestHandleGetAppNetwork_NoDomains_PublicHostSet_FallbackURL(t *testing.T) {
 	}
 }
 
-// TestHandleGetAppNetwork_HasDomain_NoFallbackURL proves an app with a
-// real, operator-configured domain never gets a fallback URL alongside
-// it: the domain the operator actually set is the one true address,
-// there's no reason to also compute and show a second, synthetic one.
-func TestHandleGetAppNetwork_HasDomain_NoFallbackURL(t *testing.T) {
-	fake := &fakeExecAppRuntime{inspectState: &docker.ContainerState{ID: "c1", Running: true}}
+// TestAutoURLBesideDomain proves every read model reports the automatic URL of
+// an app with its own domain exactly when the ingress routes it.
+func TestAutoURLBesideDomain(t *testing.T) {
+	const custom, auto = "web.example.com", "https://web.203-0-113-5.sslip.io"
+	ctx := context.Background()
+	cases := map[string]struct {
+		setup func(t *testing.T, db *store.DB)
+		want  string
+	}{
+		"routed": {func(*testing.T, *store.DB) {}, auto},
+		"opted out": {func(t *testing.T, db *store.DB) {
+			if err := db.SetAppAutoHostOptOut(ctx, "web", true); err != nil {
+				t.Fatal(err)
+			}
+		}, ""},
+		"had a domain before": {func(t *testing.T, db *store.DB) {
+			if _, err := db.ExecContext(ctx, `INSERT INTO app_auto_host_beside_off (app_name) VALUES ('web')`); err != nil {
+				t.Fatal(err)
+			}
+		}, ""},
+		"provider protection": {func(t *testing.T, db *store.DB) {
+			now := time.Now()
+			err := db.CreateHubProtectRollout(ctx, cloudflareScope(), store.HubProtectRollout{ID: "r1", PlanID: "p1", State: "confirmed", Hostname: custom, CreatedAt: now, UpdatedAt: now})
+			if err != nil {
+				t.Fatal(err)
+			}
+		}, ""},
+		"another app owns the name": {func(t *testing.T, db *store.DB) {
+			if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "other", Image: "i:1", Port: 80, Domains: []string{"web.203-0-113-5.sslip.io"}}); err != nil {
+				t.Fatal(err)
+			}
+		}, ""},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			db := openTestDB(t)
+			rt := NewRouter(discardLogger(), testBrand(), db, WithPublicHost("203.0.113.5"))
+			cookie := loginTestSession(t, rt, db)
+			svc := store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000, Domains: []string{custom}}
+			if err := db.SaveDesiredService(ctx, svc); err != nil {
+				t.Fatalf("seed app: %v", err)
+			}
+			tc.setup(t, db)
+
+			for _, path := range []string{"/api/v1/apps/web/network", "/api/v1/apps/web"} {
+				rec := httptest.NewRecorder()
+				rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, path, ""))
+				var got struct {
+					FallbackURL string `json:"fallback_url"`
+				}
+				if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+					t.Fatalf("decode %s: %v", path, err)
+				}
+				if got.FallbackURL != tc.want {
+					t.Errorf("%s fallback_url = %q, want %q", path, got.FallbackURL, tc.want)
+				}
+			}
+			var plan exposurePlan
+			rt.fillExposureURLs(ctx, &svc, &plan)
+			exposed := ""
+			for _, u := range plan.URLs {
+				if u.Kind == "fallback" {
+					exposed = u.URL
+				}
+			}
+			if exposed != tc.want {
+				t.Errorf("exposure automatic url = %q, want %q", exposed, tc.want)
+			}
+		})
+	}
+}
+
+func TestAutoHostTurnedOnForAnAppThatHadADomain(t *testing.T) {
 	db := openTestDB(t)
-	resolver := func(string) (docker.Runtime, error) { return fake, nil }
-	rt := NewRouter(discardLogger(), testBrand(), db, WithExecRuntime(resolver), WithPublicHost("203.0.113.5"))
+	rt := NewRouter(discardLogger(), testBrand(), db, WithPublicHost("203.0.113.5"))
 	cookie := loginTestSession(t, rt, db)
-	svc := store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000, Domains: []string{"web.example.com"}}
-	if err := db.SaveDesiredService(context.Background(), svc); err != nil {
-		t.Fatalf("seed app: %v", err)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "i:1", Port: 80, Domains: []string{"web.example.com"}}); err != nil {
+		t.Fatal(err)
 	}
-
-	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/network", ""))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusOK, rec.Body.String())
+	if _, err := db.ExecContext(ctx, `INSERT INTO app_auto_host_beside_off (app_name) VALUES ('web')`); err != nil {
+		t.Fatal(err)
 	}
-
-	var got networkResource
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatalf("decode: %v", err)
+	call := func(method, body string) autoHostResource {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, "/api/v1/apps/web/auto-host", body))
+		var got autoHostResource
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
+			t.Fatalf("%s = %d %s, %v", method, rec.Code, rec.Body.String(), err)
+		}
+		return got
 	}
-	if got.FallbackURL != "" {
-		t.Errorf("FallbackURL = %q, want empty when a real domain is configured", got.FallbackURL)
+	if got := call(http.MethodGet, ""); got.Enabled || got.Hostname != "" {
+		t.Fatalf("before = %+v, want off", got)
+	}
+	if got := call(http.MethodPut, `{"enabled":true}`); !got.Enabled || got.Hostname != "web.203-0-113-5.sslip.io" {
+		t.Fatalf("after turning on = %+v", got)
 	}
 }
 

@@ -13,6 +13,7 @@ import { getStoredUsername } from '../lib/authStore'
 import { takeExpiredAtBoot } from '../lib/authBoot'
 import { readRun } from '../lib/onboardingRun'
 import { ONBOARDING_PATH, onboardingTakesOver } from '../lib/onboardingTakeover'
+import { isPasswordDue, SET_PASSWORD_PATH } from '../lib/passwordDue'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { brandQueryOptions } from '../queries/brand'
 import { demoQueryOptions } from '../queries/demo'
@@ -174,6 +175,22 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         throw: true,
       })
     }
+    // The set password wizard comes before anything else, first-run setup included.
+    if (location.pathname === SET_PASSWORD_PATH) return
+    if (
+      getStoredUsername() !== null &&
+      isPasswordDue() &&
+      !PUBLIC_ROUTE_PATHS.includes(location.pathname) &&
+      !isShareLinkPath(location.pathname)
+    ) {
+      const back = location.pathname + location.searchStr
+      redirect({
+        to: SET_PASSWORD_PATH,
+        hash: location.hash || undefined,
+        search: back === '/' ? {} : { redirect: back },
+        throw: true,
+      })
+    }
     if (
       getStoredUsername() !== null &&
       !PUBLIC_ROUTE_PATHS.includes(location.pathname) &&
@@ -242,6 +259,8 @@ function isShareLinkPath(pathname: string) {
 function AppShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const username = useAuthUsername()
+  const onSetPassword = useOnSetPassword()
+  if (onSetPassword) return <Outlet />
   // Setup owns the whole screen: nothing of the dashboard mounts or fetches behind it.
   if (username && pathname === ONBOARDING_PATH) {
     return (
@@ -255,10 +274,19 @@ function AppShell() {
   return <DashboardShell />
 }
 
+function useOnSetPassword(): boolean {
+  // The match counts too: the wizard stays up while the next page loads.
+  return useRouterState({
+    select: (s) =>
+      s.location.pathname === SET_PASSWORD_PATH ||
+      s.matches.some((m) => m.pathname === SET_PASSWORD_PATH),
+  })
+}
+
 function DashboardShell() {
   const [returning] = React.useState(() => readRun().away !== undefined)
   const username = useAuthUsername()
-  useChangesStream(Boolean(username))
+  useChangesStream(Boolean(username) && !isPasswordDue())
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false)
   const [paletteMounted, setPaletteMounted] = React.useState(false)
   const openPalette = React.useCallback(() => {

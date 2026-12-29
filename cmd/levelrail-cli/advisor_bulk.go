@@ -57,7 +57,7 @@ func runAdvisorApplyAll(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		out = append(out, e)
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	code := writeResult(stdout, stderr, of, out, func() {
 		for _, e := range out {
 			switch {
 			case e.Error != "":

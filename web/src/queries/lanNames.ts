@@ -6,6 +6,7 @@ import { editAppDomains } from './appEnvironmentDomains'
 import { appKeys } from './apps'
 import { domainKeys } from './domains'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type LanNameState =
   | 'off'
@@ -84,7 +85,7 @@ const approve = (names: LanNameHeld[]) =>
 export const lanNamesQueryOptions = () =>
   queryOptions({
     queryKey: lanNamesKeys.all,
-    queryFn: () => request(BASE),
+    queryFn: ({ signal }) => request(BASE, { signal: readSignal(signal) }),
     staleTime: 5_000,
     retry: false,
   })

@@ -1,4 +1,6 @@
 {
+  "bulkSchedule": "Agendar manutenção",
+  "bulkOverlap": "Esses servidores ficarão fora do ar ao mesmo tempo. Os apps podem ter menos lugares para onde ir.",
   "title": "Manutenção",
   "description": "Janelas que isolam este nó, silenciam seus alertas e podem drená-lo antes.",
   "maxDays_one": "Uma janela pode durar até {{count}} dia.",

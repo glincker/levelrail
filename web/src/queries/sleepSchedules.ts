@@ -37,9 +37,10 @@ const BASE = '/api/v1/sleep/schedules'
 export function useSleepSchedules() {
   return useQuery({
     queryKey: sleepScheduleKey,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<SleepSchedule[]>(BASE, {
         fallbackMessage: 'fetch sleep schedules failed',
+        signal,
       }),
     retry: false,
   })

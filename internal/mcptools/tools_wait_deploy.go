@@ -2,7 +2,11 @@ package mcptools
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"time"
@@ -20,6 +24,8 @@ const (
 	defaultWaitInterval = 2 * time.Second
 
 	deployOutcomeFailed = "failed"
+	// deployStillRunning: the server could not be read, so the deploy's state is unknown.
+	deployStillRunning = "still_running"
 )
 
 func envSeconds(key string, def time.Duration) time.Duration {
@@ -32,11 +38,11 @@ func envSeconds(key string, def time.Duration) time.Duration {
 type waitForDeployInput struct {
 	Name           string `json:"name" jsonschema:"the app's name"`
 	DeployID       string `json:"deploy_id,omitempty" jsonschema:"deploy attempt id, or latest (default), resolved once"`
-	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"block at most this long, capped by the server limit (default 55)"`
+	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds, capped by the server limit (default 55)"`
 }
 
 type waitForDeployOutput struct {
-	Status    string                          `json:"status" jsonschema:"in_progress, healthy, failed, canceled, superseded or blocked"`
+	Status    string                          `json:"status" jsonschema:"in_progress, still_running (server unreachable), healthy, failed, canceled, superseded or blocked"`
 	PollAgain bool                            `json:"poll_again" jsonschema:"true when the deploy is still running: call again with the same deploy_id"`
 	DeployID  string                          `json:"deploy_id"`
 	App       string                          `json:"app"`
@@ -52,9 +58,27 @@ func waitDeploy(ctx context.Context, client *apiclient.Client, name, deployID st
 	if maxSeconds > 0 && time.Duration(maxSeconds)*time.Second < limit {
 		limit = time.Duration(maxSeconds) * time.Second
 	}
-	res, err := client.WaitForDeploy(ctx, name, deployID, apiclient.WaitOptions{Interval: envSeconds(EnvWaitInterval, defaultWaitInterval), Window: limit, Progress: deployProgress(ctx)})
-	if err != nil {
-		return waitForDeployOutput{}, err
+	interval := envSeconds(EnvWaitInterval, defaultWaitInterval)
+	deadline := time.Now().Add(limit)
+	var res apiclient.WaitResult
+	for {
+		var err error
+		res, err = client.WaitForDeploy(ctx, name, deployID, apiclient.WaitOptions{Interval: interval, Window: time.Until(deadline), Progress: deployProgress(ctx)})
+		if err == nil {
+			break
+		}
+		if ctx.Err() != nil || !transientWaitError(err) {
+			return waitForDeployOutput{}, err
+		}
+		// WaitForDeploy gives up when its very first read fails, so retry that here.
+		if time.Until(deadline) <= interval {
+			return waitForDeployOutput{Status: deployStillRunning, PollAgain: true, DeployID: deployID, App: name}, nil
+		}
+		select {
+		case <-ctx.Done():
+			return waitForDeployOutput{}, ctx.Err()
+		case <-time.After(interval):
+		}
 	}
 	status := res.Deploy.Outcome
 	if !res.Done {
@@ -68,6 +92,20 @@ func waitDeploy(ctx context.Context, client *apiclient.Client, name, deployID st
 		out.Diagnosis = buildDiagnosis(ctx, client, name, res.Deploy.ID, res.Deploy.Failure)
 	}
 	return out, nil
+}
+
+// transientWaitError is a dropped connection or a gateway answering for a restarting server.
+func transientWaitError(err error) bool {
+	var apiErr *apiclient.APIError
+	if errors.As(err, &apiErr) {
+		switch apiErr.StatusCode {
+		case http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+			return true
+		}
+		return false
+	}
+	var urlErr *url.Error
+	return errors.As(err, &urlErr) || errors.Is(err, io.ErrUnexpectedEOF)
 }
 
 func registerWaitDeployTool(server *mcp.Server, client *apiclient.Client) {

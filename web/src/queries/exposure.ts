@@ -6,6 +6,7 @@ import type {
 } from '../types/exposure'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { systemDoctorKeys } from './systemDoctor'
+import { readSignal } from '../lib/apiRequest'
 
 const BASE = '/api/v1/firewall/exposure'
 
@@ -33,10 +34,10 @@ async function request<T>(
 export function useExposure(probe: boolean) {
   return useQuery({
     queryKey: exposureKeys.report(probe),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ExposureReport>(
         probe ? `${BASE}?probe=true` : BASE,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch exposure',
       ),
     staleTime: 15_000,

@@ -91,7 +91,7 @@ func (db *DB) InsertMaintenanceWindow(ctx context.Context, w MaintenanceWindow) 
 
 // ListMaintenanceWindows returns windows ending at or after since, soonest first.
 func (db *DB) ListMaintenanceWindows(ctx context.Context, since time.Time) ([]MaintenanceWindow, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+maintenanceColumns+` FROM maintenance_windows
 		WHERE ends_at >= ? ORDER BY starts_at ASC, id ASC
 	`, statusTime(since))

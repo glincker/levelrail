@@ -20,5 +20,20 @@
     "passed": "Passed",
     "failed": "Failed",
     "error": "Could not run"
+  },
+  "backup": {
+    "description": "Restore the newest backup of the database with no network. No app code runs.",
+    "start": "Restore newest backup",
+    "taken": "Backup of {{database}}, taken {{when}}.",
+    "restoring": "Restoring",
+    "restored": "The backup restored.",
+    "notRestored": "The backup was not restored.",
+    "rehearseNow": "Rehearse {{database}} now"
+  },
+  "boot": {
+    "description": "Restore the newest backup, migrate it, start the release against it and check its health. It is cut off from every network, and secrets are replaced by random values.",
+    "start": "Start release on newest backup",
+    "taken": "Data from a backup taken {{when}}.",
+    "health": "Health: {{detail}}"
   }
 }

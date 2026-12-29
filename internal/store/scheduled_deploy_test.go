@@ -52,10 +52,10 @@ func TestScheduledDeployLifecycle(t *testing.T) {
 		}
 	}
 
-	if err := db.ClaimScheduledDeploy(ctx, a.ID, base); err != nil {
+	if err := db.ClaimScheduledDeploy(ctx, a.ID, a.UpdatedAt, base); err != nil {
 		t.Fatalf("claim: %v", err)
 	}
-	if err := db.ClaimScheduledDeploy(ctx, a.ID, base); !errors.Is(err, ErrScheduledDeployNotPending) {
+	if err := db.ClaimScheduledDeploy(ctx, a.ID, a.UpdatedAt, base); !errors.Is(err, ErrScheduledDeployNotPending) {
 		t.Fatalf("second claim err = %v, want not pending", err)
 	}
 	if err := db.FinishScheduledDeploy(ctx, a.ID, ScheduledDeployFired, "ok", "", base); err != nil {
@@ -85,7 +85,7 @@ func TestRequeueScheduledDeploy(t *testing.T) {
 	if err := db.RequeueScheduledDeploy(ctx, d.ID, at); !errors.Is(err, ErrScheduledDeployNotPending) {
 		t.Fatalf("requeue of an unclaimed row err = %v, want refused", err)
 	}
-	if err := db.ClaimScheduledDeploy(ctx, d.ID, at); err != nil {
+	if err := db.ClaimScheduledDeploy(ctx, d.ID, d.UpdatedAt, at); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.RequeueScheduledDeploy(ctx, d.ID, at); err != nil {
@@ -105,11 +105,15 @@ func TestScheduledPromotionDropsEnvSnapshotWhenDone(t *testing.T) {
 		SourceApp: "web-staging", EnvironmentID: "env_prod", ReleaseID: "rel_1", IncludeEnv: true, PromoteEnv: `{"added":{"A":"1"}}`, BatchID: "b1"}
 	for _, tc := range []struct {
 		name string
-		end  func(id string) error
+		end  func(created ScheduledDeploy) error
 	}{
-		{"canceled", func(id string) error { _, err := db.CancelScheduledDeploy(ctx, "web-prod", id, at); return err }},
-		{"finished", func(id string) error {
-			if err := db.ClaimScheduledDeploy(ctx, id, at); err != nil {
+		{"canceled", func(d ScheduledDeploy) error {
+			_, err := db.CancelScheduledDeploy(ctx, "web-prod", d.ID, at)
+			return err
+		}},
+		{"finished", func(created ScheduledDeploy) error {
+			id := created.ID
+			if err := db.ClaimScheduledDeploy(ctx, id, created.UpdatedAt, at); err != nil {
 				return err
 			}
 			if d, err := db.GetScheduledDeploy(ctx, "web-prod", id); err != nil || d.PromoteEnv == "" {
@@ -127,11 +131,44 @@ func TestScheduledPromotionDropsEnvSnapshotWhenDone(t *testing.T) {
 			!got.IncludeEnv || got.PromoteEnv != want.PromoteEnv || got.BatchID != want.BatchID {
 			t.Fatalf("%s: round trip = %+v, %v", tc.name, got, err)
 		}
-		if err := tc.end(created.ID); err != nil {
+		if err := tc.end(created); err != nil {
 			t.Fatalf("%s: %v", tc.name, err)
 		}
 		if got, err = db.GetScheduledDeploy(ctx, "web-prod", created.ID); err != nil || got.PromoteEnv != "" || got.SourceApp != want.SourceApp {
 			t.Errorf("%s: after = %+v, %v; want the env diff gone and the rest kept", tc.name, got, err)
 		}
+	}
+}
+
+func TestUpdateScheduledDeployRefusesClaimedAndDue(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	now := time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC)
+	d, err := db.CreateScheduledDeploy(ctx, ScheduledDeploy{ServiceName: "web", Kind: ScheduledDeployKindImage, Image: "img:v2", RunAt: now.Add(time.Hour)})
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	edit := ScheduledDeployEdit{Seen: d.UpdatedAt, Kind: ScheduledDeployKindImage, Image: "img:v3"}
+	if _, err := db.UpdateScheduledDeploy(ctx, "api", d.ID, edit, now); !errors.Is(err, ErrScheduledDeployNotFound) {
+		t.Errorf("cross-app err = %v, want not found", err)
+	}
+	if _, err := db.UpdateScheduledDeploy(ctx, "web", d.ID, edit, now.Add(2*time.Hour)); !errors.Is(err, ErrScheduledDeployNotPending) {
+		t.Errorf("due err = %v, want not pending", err)
+	}
+	got, err := db.UpdateScheduledDeploy(ctx, "web", d.ID, edit, now)
+	if err != nil || got.Image != "img:v3" || !got.RunAt.Equal(d.RunAt) {
+		t.Fatalf("update = %+v, %v", got, err)
+	}
+	if _, err := db.UpdateScheduledDeploy(ctx, "web", d.ID, edit, now); !errors.Is(err, ErrScheduledDeployChanged) {
+		t.Errorf("edit from an old version err = %v, want changed", err)
+	}
+	if err := db.ClaimScheduledDeploy(ctx, d.ID, d.UpdatedAt, now); !errors.Is(err, ErrScheduledDeployNotPending) {
+		t.Errorf("claim of an old version err = %v, want not pending", err)
+	}
+	if err := db.ClaimScheduledDeploy(ctx, d.ID, got.UpdatedAt, now); err != nil {
+		t.Fatalf("claim: %v", err)
+	}
+	if _, err := db.UpdateScheduledDeploy(ctx, "web", d.ID, edit, now); !errors.Is(err, ErrScheduledDeployNotPending) {
+		t.Errorf("claimed err = %v, want not pending", err)
 	}
 }

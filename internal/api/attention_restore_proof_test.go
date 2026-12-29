@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/backup"
@@ -24,6 +25,9 @@ func TestRestoreProofAttentionLinksTheOneApp(t *testing.T) {
 		if it.Kind == kindRestoreUnproven {
 			if it.Link != "/apps/data-app" {
 				t.Fatalf("link = %q", it.Link)
+			}
+			if !strings.Contains(it.Action, "Run restore tests") {
+				t.Fatalf("action = %q", it.Action)
 			}
 			return
 		}

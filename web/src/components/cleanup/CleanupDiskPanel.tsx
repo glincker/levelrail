@@ -34,6 +34,22 @@ export function CleanupDiskPanel({
     forecast && forecast.basis_days >= MIN_FORECAST_DAYS
       ? forecast.days_until_full
       : null
+  const min = forecast?.days_until_full_min ?? null
+  const max = forecast?.days_until_full_max ?? null
+  const whole = (d: number) => Math.max(1, Math.round(d))
+  let fullText = ''
+  if (typeof fullInDays === 'number') {
+    if (min !== null && max === null) {
+      fullText = t('status.forecastAtLeast', { count: whole(min) })
+    } else if (min !== null && max !== null && whole(min) !== whole(max)) {
+      fullText = t('status.forecastRange', {
+        soonest: whole(min),
+        count: whole(max),
+      })
+    } else {
+      fullText = t('status.forecast', { count: whole(fullInDays) })
+    }
+  }
   const settings = useRuntimeSettings([...CLEANUP_SETTING_KEYS])
   const list = settings.data?.settings
   const low = percentSetting(
@@ -54,12 +70,8 @@ export function CleanupDiskPanel({
   return (
     <div className="space-y-4">
       {disk ? <CleanupDiskBar disk={disk} lowFreePercent={low} /> : null}
-      {typeof fullInDays === 'number' ? (
-        <p className="text-sm font-medium text-foreground">
-          {t('status.forecast', {
-            count: Math.max(1, Math.round(fullInDays)),
-          })}
-        </p>
+      {fullText ? (
+        <p className="text-sm font-medium text-foreground">{fullText}</p>
       ) : null}
       <CleanupCategoryBreakdown targets={targets} canEdit={canEdit} />
       <div className="grid gap-4 lg:grid-cols-2">

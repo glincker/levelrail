@@ -28,11 +28,7 @@ func runSecurityReachability(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("security reachability: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rep, func() { printReachability(stdout, rep) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rep, func() { printReachability(stdout, rep) })
 }
 
 func applyReachFix(ctx context.Context, client *apiclient.Client, id string, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
@@ -61,17 +57,13 @@ func applyReachFix(ctx context.Context, client *apiclient.Client, id string, std
 		still = still || f.ID == id
 	}
 	res := map[string]any{"id": id, "fixed": !still, "remaining": len(after.Findings)}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		state := "fixed"
 		if still {
 			state = "still failing"
 		}
 		_, _ = fmt.Fprintf(stdout, "%s: %s (%d findings remain)\n", id, state, len(after.Findings))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printReachability(w io.Writer, rep apiclient.ReachReport) {

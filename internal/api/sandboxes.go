@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/previewnames"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -34,8 +34,8 @@ const (
 )
 
 var (
-	sandboxRefPattern    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$`)
-	sandboxCommitPattern = regexp.MustCompile(`^[0-9a-fA-F]{7,40}$`)
+	sandboxRefPattern    = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$`)
+	sandboxCommitPattern = lazyre.New(`^[0-9a-fA-F]{7,40}$`)
 	sandboxSecretKeys    = []string{gitSourceTokenKey, gitSSHPrivateKey, gitSSHHostKey}
 )
 
@@ -197,6 +197,9 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 	sources, projectID, ok := rt.resolveSandboxSource(w, r, req)
 	if !ok {
 		return
+	}
+	for i := range sources {
+		rt.dropBindMountsUnlessRoot(r, &sources[i])
 	}
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusForbidden, "creating a sandbox needs write on the project"), projectRef(projectID)) {
 		return

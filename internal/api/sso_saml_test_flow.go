@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/authengine"
@@ -175,10 +176,15 @@ func (rt *Router) evaluateSAMLAccount(ctx context.Context, c store.SSOConnection
 		return nil
 	}
 	if ev.Email != "" {
-		_, err := rt.auth.GetUserByEmail(ctx, ev.Email)
+		existing, err := rt.auth.GetUserByEmail(ctx, ev.Email)
 		switch {
 		case err == nil:
 			ev.AccountState = ssoAccountByEmail
+			ev.Issues = append(ev.Issues, ssoIssue{Code: ssoIssueEmailInUse, Fix: ssoFix{Kind: ssoFixManual}})
+			if slices.Contains(existing.Abilities, AbilityRoot) {
+				refuse(samlErrRootLink)
+			}
+			refuse(samlErrEmailInUse)
 			return nil
 		case !errors.Is(err, store.ErrUserNotFound):
 			return err

@@ -354,7 +354,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 		return false
 	}
 	req.ProjectID = defaultProjectFor(r, req.ProjectID)
-	if err := rt.validateProjectID(r.Context(), req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return false
@@ -655,6 +655,21 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Checked before credentials move or a teardown is recorded.
+	if err := store.CheckWriteGuard(r.Context()); err != nil {
+		rt.internalError(w, "api: delete database not run", err, slog.String("name", name))
+		return
+	}
+
+	// Read while the row exists, and before anything moves so a failure refuses the whole delete.
+	var undoSnap databaseUndoSnapshot
+	if !purge {
+		if undoSnap, err = rt.databaseSnapshot(r.Context(), *existing); err != nil {
+			rt.internalError(w, "api: delete database: read environment failed", err, slog.String("name", name))
+			return
+		}
+	}
+
 	// An undo keeps the credentials parked, so a reused name sees nothing; a final delete erases them below.
 	undoKept := !purge && rt.databaseUndoKept(r.Context())
 	parked, rowGone := false, false
@@ -687,8 +702,7 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		rt.logger.Error("api: delete database failed", slog.String("error", err.Error()), slog.String("name", name))
-		writeError(w, http.StatusInternalServerError, "internal error")
+		rt.internalError(w, "api: delete database failed", err, slog.String("name", name))
 		return
 	}
 	rowGone = true
@@ -704,7 +718,7 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !purge {
-		rt.rememberDeleted(context.WithoutCancel(r.Context()), r, store.RecentlyDeletedDatabase, name, existing, rt.lastBackupRef(r.Context(), name))
+		rt.rememberDeleted(context.WithoutCancel(r.Context()), r, store.RecentlyDeletedDatabase, name, undoSnap, rt.lastBackupRef(r.Context(), name))
 		rt.dropOrphanParkedDatabase(context.WithoutCancel(r.Context()), name, parked)
 	}
 	rt.changes.Publish(changeDatabases, name)
@@ -815,6 +829,23 @@ func (rt *Router) handleSetDatabaseNode(w http.ResponseWriter, r *http.Request) 
 	}
 	oldNodeID := existing.NodeID
 
+	// The old node's container is removed below, so no restore, import or move may be using it.
+	if oldNodeID != req.NodeID {
+		release, ok := rt.holdDatabase(w, r, name)
+		if !ok {
+			return
+		}
+		defer release()
+		// Re-read under the hold: a move that finished just before changes which container to remove.
+		current, err := rt.databases.GetDesiredDatabase(r.Context(), name)
+		if err != nil {
+			rt.logger.Error("api: set database node: reload failed", slog.String("error", err.Error()), slog.String("name", name))
+			writeError(w, http.StatusInternalServerError, "internal error")
+			return
+		}
+		oldNodeID = current.NodeID
+	}
+
 	if err := rt.databases.UpdateDatabaseNode(r.Context(), name, req.NodeID); errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")
 		return
@@ -860,7 +891,7 @@ func (rt *Router) handleSetDatabaseProject(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if err := rt.validateProjectID(r.Context(), req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return

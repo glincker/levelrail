@@ -2,7 +2,6 @@ import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
-  ExternalLinkGlassIcon,
   GitBranchGlassIcon,
   LinkGlassIcon,
   LockGlassIcon,
@@ -18,6 +17,7 @@ import type { NormalizedRepoOption } from '../../lib/gitRepoOptions'
 import { filterRepos } from '../../lib/repoFilter'
 import { hostBrand } from '../../lib/repoImport'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { RepoAccessLinks } from '../RepoAccessLinks'
 
 const ROW_HEIGHT = 48
 
@@ -35,27 +35,6 @@ function lastPushLabel(iso: string | undefined, locale: string): string {
 function hostOf(url: string): string {
   const m = /^(?:[a-z+]+:\/\/(?:[^@/]+@)?|[\w.-]+@)([^/:]+)/i.exec(url)
   return m?.[1] ?? ''
-}
-
-function AccessLinks({ links }: { links: GitHubAccessLink[] }) {
-  const { t } = useTranslation('newApp')
-  return (
-    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-      {links.map((link) => (
-        <li key={link.id}>
-          <a
-            href={link.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 underline"
-          >
-            {t('source.repos.addAccess', { account: link.account })}
-            <ExternalLinkGlassIcon className="size-4.5" aria-hidden="true" />
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
 }
 
 /**
@@ -148,7 +127,9 @@ export function RepoList({
             {t('source.git.manage')}
           </Button>
         </div>
-        {accessLinks.length > 0 ? <AccessLinks links={accessLinks} /> : null}
+        {accessLinks.length > 0 ? (
+          <RepoAccessLinks links={accessLinks} />
+        ) : null}
       </div>
     )
   }
@@ -258,7 +239,7 @@ export function RepoList({
       ) : null}
       {accessLinks.length > 0 ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AccessLinks links={accessLinks} />
+          <RepoAccessLinks links={accessLinks} />
           <Button
             type="button"
             size="xs"

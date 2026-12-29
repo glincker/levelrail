@@ -78,6 +78,7 @@ func runSSO(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 func ssoUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s sso saml list|get|add|update|remove|import-metadata|metadata|test   manage SAML identity providers (create and delete also work)
+  %[1]s sso saml bind <id> --email E --name-id ID              connect an account that has no other way to sign in
   %[1]s sso oidc list|get <provider>                          show OAuth and OIDC sign-in policy
   %[1]s sso oidc set <provider> [--jit=BOOL] [--sync-roles=BOOL] [--default-role ID] [--groups-claim NAME] [--allowed-domains a.com,b.com]
   %[1]s sso oidc test <provider>                              print the browser address that runs a test login

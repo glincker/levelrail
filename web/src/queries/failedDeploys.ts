@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import type { DeployAttempt } from '../types/deployAttempt'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import {
   currentScope,
   scopeKey,
@@ -20,22 +20,21 @@ export const failedDeployKeys = {
 // the last 24 hours.
 export async function fetchFailedDeploys(
   scope: ScopeParams = currentScope(),
+  signal?: AbortSignal,
 ): Promise<FailedDeploy[]> {
   const params = withScope(new URLSearchParams({ since: '24h' }), scope)
-  const res = await fetch(`/api/v1/deploys/failed?${params.toString()}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch failed deploys failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as FailedDeploy[] | null) ?? []
+  return (
+    (await apiRequest<FailedDeploy[] | null>(
+      `/api/v1/deploys/failed?${params.toString()}`,
+      { fallbackMessage: 'fetch failed deploys failed', signal },
+    )) ?? []
+  )
 }
 
 export function failedDeploysQueryOptions() {
   const scope = currentScope()
   return queryOptions({
     queryKey: [...failedDeployKeys.all, ...scopeKey(scope)] as const,
-    queryFn: () => fetchFailedDeploys(scope),
+    queryFn: ({ signal }) => fetchFailedDeploys(scope, signal),
   })
 }

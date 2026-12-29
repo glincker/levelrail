@@ -79,5 +79,11 @@
     "apply": "Use tailnet address",
     "saving": "Saving",
     "back": "Back to public access"
+  },
+  "smart": {
+    "suggested": "Suggested",
+    "zone": "Zone",
+    "use": "Use {{host}}",
+    "available": "available"
   }
 }

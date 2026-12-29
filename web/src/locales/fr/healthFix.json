@@ -20,6 +20,9 @@
     "done_one": "{{count}} moniteur ajouté",
     "done_other": "{{count}} moniteurs ajoutés",
     "done_many": "{{count}} moniteurs ajoutés",
-    "failed": "Arrêt à {{name}} : {{message}}"
+    "auto": "Surveiller les nouveaux domaines",
+    "autoFailed": "Moniteurs ajoutés, mais la surveillance des nouveaux domaines n’a pas pu être activée : {{message}}",
+    "failed": "Arrêt à {{name}} : {{message}}",
+    "previews": "Ignorés (aperçu) : {{names}}"
   }
 }

@@ -14,6 +14,9 @@
     "confirm": "添加监控",
     "pending": "添加中",
     "done_other": "已添加 {{count}} 个监控",
-    "failed": "在 {{name}} 处停止：{{message}}"
+    "auto": "监控新域名",
+    "autoFailed": "监控已添加，但无法开启新域名监控：{{message}}",
+    "failed": "在 {{name}} 处停止：{{message}}",
+    "previews": "已跳过（预览）：{{names}}"
   }
 }

@@ -18,6 +18,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface VolumeBackupScheduleRecord {
   service_name: string
@@ -62,18 +63,12 @@ function volumeBackupSchedulePath(appName: string, volumeName: string): string {
 export async function fetchVolumeBackupSchedule(
   appName: string,
   volumeName: string,
+  signal?: AbortSignal,
 ): Promise<VolumeBackupScheduleRecord> {
-  const res = await fetch(volumeBackupSchedulePath(appName, volumeName))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch volume backup schedule failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as VolumeBackupScheduleRecord
+  return apiRequest<VolumeBackupScheduleRecord>(
+    volumeBackupSchedulePath(appName, volumeName),
+    { fallbackMessage: 'fetch volume backup schedule failed', signal },
+  )
 }
 
 export function volumeBackupScheduleQueryOptions(
@@ -82,7 +77,8 @@ export function volumeBackupScheduleQueryOptions(
 ) {
   return queryOptions({
     queryKey: volumeBackupScheduleKeys.detail(appName, volumeName),
-    queryFn: () => fetchVolumeBackupSchedule(appName, volumeName),
+    queryFn: ({ signal }) =>
+      fetchVolumeBackupSchedule(appName, volumeName, signal),
   })
 }
 
@@ -103,21 +99,14 @@ export async function setVolumeBackupSchedule(
   volumeName: string,
   req: SetVolumeBackupScheduleRequest,
 ): Promise<VolumeBackupScheduleRecord> {
-  const res = await fetch(volumeBackupSchedulePath(appName, volumeName), {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set volume backup schedule failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as VolumeBackupScheduleRecord
+  return apiRequest<VolumeBackupScheduleRecord>(
+    volumeBackupSchedulePath(appName, volumeName),
+    {
+      method: 'PUT',
+      body: req,
+      fallbackMessage: 'set volume backup schedule failed',
+    },
+  )
 }
 
 export function useSetVolumeBackupSchedule(

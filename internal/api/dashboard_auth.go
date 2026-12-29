@@ -30,6 +30,8 @@ type shellAuthMeta struct {
 	DisplayName string `json:"display_name,omitempty"`
 	ExpiresAt   string `json:"expires_at,omitempty"`
 	NeedsSetup  *bool  `json:"needs_setup,omitempty"`
+
+	PasswordChangeRequired bool `json:"password_change_required,omitempty"`
 }
 
 // DashboardAuthGate settles sign-in before the app shell is sent. apiHandler
@@ -67,7 +69,7 @@ func (rt *Router) resolveShellAuth(apiHandler http.Handler, w http.ResponseWrite
 	case http.StatusOK:
 		var s sessionInfoResponse
 		if json.Unmarshal(body, &s) == nil {
-			meta = shellAuthMeta{State: authStateAuthenticated, Username: s.Email, DisplayName: s.DisplayName, ExpiresAt: s.ExpiresAt}
+			meta = shellAuthMeta{State: authStateAuthenticated, Username: s.Email, DisplayName: s.DisplayName, ExpiresAt: s.ExpiresAt, PasswordChangeRequired: s.PasswordChangeRequired}
 		}
 	case http.StatusUnauthorized:
 		if r.Header.Get("Sec-Fetch-Dest") == "document" && !dashboardPublicPaths[strings.TrimSuffix(r.URL.Path, "/")] {
@@ -134,7 +136,7 @@ func replayGet(h http.Handler, r *http.Request, path string, limit time.Duration
 func replayGetCapped(h http.Handler, r *http.Request, path string, limit time.Duration, maxBytes int) (status int, header http.Header, body []byte, tooLarge bool) {
 	// Only the ingress hop is carried over, so client IP and TLS are judged as for the outer request.
 	base := carryUserCache(context.WithValue(context.Background(), ingressHopKey{}, ingressHopOf(r)), r)
-	ctx, cancel := context.WithTimeout(base, limit)
+	ctx, cancel := context.WithTimeout(carryListSnapshot(base, r), limit)
 	defer cancel()
 	stop := context.AfterFunc(r.Context(), cancel)
 	defer stop()

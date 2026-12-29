@@ -30,7 +30,7 @@ func (db *DB) SetAPITokenConfirm(ctx context.Context, tokenID string, required b
 // GetAPITokenConfirm reports whether the token requires confirmation.
 func (db *DB) GetAPITokenConfirm(ctx context.Context, tokenID string) (bool, error) {
 	var one int
-	err := db.QueryRowContext(ctx, `SELECT 1 FROM api_token_confirm WHERE token_id = ?`, tokenID).Scan(&one)
+	err := db.reader().QueryRowContext(ctx, `SELECT 1 FROM api_token_confirm WHERE token_id = ?`, tokenID).Scan(&one)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}

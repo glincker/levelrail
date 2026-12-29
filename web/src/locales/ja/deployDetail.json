@@ -1,9 +1,22 @@
 {
+  "rollbackCompare": {
+    "failed": "そのデプロイと比較できませんでした",
+    "retry": "再試行"
+  },
   "stepNav": {
     "label": "他のデプロイ",
     "older": "古い: {{ref}}",
     "newer": "新しい: {{ref}}",
     "target": "戻し先"
+  },
+  "imageSize": {
+    "grew": "イメージが {{from}} から {{to}} に増加しました",
+    "shrank": "イメージが {{from}} から {{to}} に減少しました",
+    "same": "イメージサイズは {{to}} で変化なし",
+    "first": "イメージサイズ {{to}}、比較できる過去の成功デプロイはありません",
+    "previousUnknown": "イメージサイズ {{to}}、前回のサイズは不明",
+    "unknown": "イメージサイズは不明",
+    "overLimit": "（警告しきい値 {{percent}}% を超過）"
   },
   "receipt": {
     "button": "レシート(JSON)",
@@ -390,7 +403,8 @@
     "cache": {
       "hit": "キャッシュヒット",
       "miss": "キャッシュミス",
-      "partial": "キャッシュ {{cached}}/{{total}}"
+      "partial": "キャッシュ {{cached}}/{{total}}",
+      "unknown": "キャッシュ不明"
     },
     "logTitle": "{{stage}}のログ",
     "logLabel": "{{stage}}のログ出力",
@@ -398,7 +412,10 @@
     "logError": "ステージのログストリームが切れました。自動で再接続します。",
     "followOn": "追従中",
     "followOff": "追従",
-    "copy": "コピー"
+    "copy": "コピー",
+    "driver": "ビルダー: {{driver}}",
+    "singleLabel": "ビルド結果",
+    "noStageEvents": "このビルダーはステージを報告しません。"
   },
   "sections": {
     "summary": "概要",
@@ -432,7 +449,8 @@
     "redeployStarted": "再デプロイを開始しました。",
     "redeployFailed": "再デプロイできませんでした。",
     "rollbackStarted": "ロールバックを開始しました。",
-    "rollbackFailed": "ロールバックできませんでした。"
+    "rollbackFailed": "ロールバックできませんでした。",
+    "retryWhy": "失敗したコミットではなく、ブランチの最新コミットを再ビルドします。"
   },
   "repoFix": {
     "title": "リポジトリで修正",
@@ -583,5 +601,15 @@
     "badge": "保持中",
     "hint": "クリーンアップはこのリリースとイメージを削除しないため、いつでもロールバックできます。",
     "error": "このリリースの保持設定を変更できませんでした"
+  },
+  "restart": {
+    "resumed": {
+      "title": "再起動後に再開しました",
+      "body": "このデプロイの切り替え後にコントロールプレーンが再起動しました。ロールアウトは再開されたため、操作は不要です。"
+    },
+    "stopped": {
+      "title": "再起動後に再開されませんでした",
+      "body": "このデプロイの実行中にコントロールプレーンが再起動しました。変更の一部がすでに適用されている可能性があります。再試行してもう一度デプロイしてください。"
+    }
   }
 }

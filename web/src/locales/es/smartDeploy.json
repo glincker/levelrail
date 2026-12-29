@@ -185,7 +185,8 @@
       "failed": "No se pudo programar el despliegue.",
       "canceled": "Despliegue programado cancelado.",
       "cancelFailed": "No se pudo cancelar el despliegue programado.",
-      "retried": "Programado de nuevo. Se ejecuta en unos minutos."
+      "retried": "Programado de nuevo. Se ejecuta en unos minutos.",
+      "updated": "Despliegue programado actualizado."
     },
     "list": {
       "title": "Despliegues programados",
@@ -214,7 +215,18 @@
         "canceled": "Cancelado",
         "failed": "Fallido"
       },
-      "retry": "Ejecutar de nuevo"
+      "retry": "Ejecutar de nuevo",
+      "edit": "Editar"
+    },
+    "edit": {
+      "title": "Editar despliegue programado",
+      "image": "Imagen",
+      "ref": "Rama, etiqueta o commit",
+      "note": "Se ejecutará con tus permisos. Si los despliegues necesitan aprobación, solo quien lo programó puede cambiar la hora. Para lo demás, cancélalo y prográmalo de nuevo.",
+      "confirmTarget": "Otra persona programó este despliegue. Revisa qué despliega y guarda de nuevo para asumirlo.",
+      "save": "Guardar",
+      "saving": "Guardando",
+      "close": "Cerrar"
     }
   },
   "pause": {

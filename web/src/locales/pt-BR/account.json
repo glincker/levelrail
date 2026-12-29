@@ -76,6 +76,7 @@
     "from": "de {{address}}",
     "listLabel": "Sua atividade recente na conta",
     "request": "{{method}} {{path}}",
+    "ssoCallback": "Resposta do provedor de login único",
     "events": {
       "account_sign_in": "Login realizado",
       "account_password_changed": "Senha alterada",
@@ -150,6 +151,8 @@
     "pending": "Desvinculando",
     "done": "{{provider}} foi desvinculado.",
     "failed": "Não foi possível desvincular {{provider}}.",
+    "ssoTitle": "O login único é obrigatório aqui",
+    "ssoDescription": "Sua senha e suas passkeys não podem ser usadas aqui. Vincule outro provedor primeiro e depois desvincule {{provider}}.",
     "lastMethodTitle": "Este é o seu único jeito de entrar",
     "lastMethodDescription": "Defina uma senha ou adicione uma passkey primeiro e depois desvincule {{provider}}.",
     "setPassword": "Definir uma senha",
@@ -182,5 +185,30 @@
     "mismatch": "Esse não é o seu endereço de e-mail.",
     "deleteFailed": "Não foi possível excluir a sua conta.",
     "deleted": "Sua conta foi excluída."
+  },
+  "linked": {
+    "title": "Contas vinculadas",
+    "description": "Entre com um provedor de identidade vinculado a esta conta.",
+    "link": "Vincular",
+    "linkLabel": "Vincular {{provider}}",
+    "since": "Vinculado em {{date}}",
+    "turnedOff": "Desativado por um administrador",
+    "success": "{{provider}} agora está vinculado.",
+    "empty": "Peça a um administrador para ativar um provedor de login.",
+    "emptyAdmin": "Nenhum provedor de login está ativado ainda.",
+    "setUpProviders": "Configurar provedores",
+    "stepUpLink": "Confirme sua identidade antes de vincular {{provider}}. Entrar com um provedor vinculado não pede o código do autenticador deste servidor.",
+    "stepUpUnlink": "Confirme sua identidade antes de desvincular {{provider}}.",
+    "errors": {
+      "alreadyLinked": "Essa conta já está vinculada, aqui ou a outro usuário.",
+      "providerDenied": "O provedor não aprovou o vínculo.",
+      "domainNotAllowed": "Essa conta está fora dos domínios ou do diretório que este servidor permite.",
+      "invalidState": "A solicitação de vínculo expirou ou não corresponde a esta sessão. Tente novamente.",
+      "recentSignIn": "Saia, entre novamente e tente de novo.",
+      "accountBlocked": "Esta conta não pode vincular um provedor agora.",
+      "providerDisabled": "Esse provedor está desativado.",
+      "samlInvalid": "Não foi possível verificar a resposta do provedor de identidade. Tente novamente.",
+      "generic": "Não funcionou. Tente novamente."
+    }
   }
 }

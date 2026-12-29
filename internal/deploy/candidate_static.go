@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 
@@ -82,6 +83,10 @@ func PublishCandidateTree(root, dir, service, commit, digest string) (string, er
 	if err := copyStaticDir(staticRoot, srcRel, staticRoot, stagingRel); err != nil {
 		return "", fmt.Errorf("deploy: publish candidate: %w", err)
 	}
+	// The digest covers the site's own files; sidecars are remade after the swap.
+	if err := removeGeneratedSidecars(staging, generatedSidecars(dir)); err != nil {
+		return "", fmt.Errorf("deploy: publish candidate: %w", err)
+	}
 	stats, err := HashStaticTree(staging)
 	if err != nil {
 		return "", err
@@ -93,6 +98,7 @@ func PublishCandidateTree(root, dir, service, commit, digest string) (string, er
 	if err := swapIntoPlace(staging, dest); err != nil {
 		return "", fmt.Errorf("deploy: publish candidate: %w", err)
 	}
+	precompressStaticTree(context.Background(), dest, slog.Default())
 	if rules == nil {
 		// Rules of an earlier build of this commit must not apply to these files.
 		if err := os.Remove(spec.StaticSidecarPath(dest)); err != nil && !errors.Is(err, os.ErrNotExist) {

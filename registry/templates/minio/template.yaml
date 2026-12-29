@@ -1,6 +1,6 @@
 id: minio
 name: MinIO
-slogan: S3-compatible object storage you run yourself, with a built-in web console.
+slogan: S3-compatible object storage with a web console. Needs a MinIO licence key.
 category: Storage
 documentation_url: https://min.io/docs/minio/linux/index.html
 recommended_memory_bytes: 536870912

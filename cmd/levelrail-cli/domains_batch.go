@@ -73,8 +73,7 @@ func runDomainsBatch(prog string, args []string, stdout, stderr io.Writer, looku
 	if *file != "" {
 		fileReq, err := readDomainBatchFile(*file)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 		req.Items = fileReq.Items
 		req.Confirm = req.Confirm || fileReq.Confirm
@@ -91,8 +90,7 @@ func runDomainsBatch(prog string, args []string, stdout, stderr io.Writer, looku
 			tpl.To, tpl.ToKind = *toSite, "static_site"
 		}
 		if msg := batchFlagProblem(action, tpl, *app != "" && *site != "", (*from != "" && *fromSite != "") || (*to != "" && *toSite != "")); msg != "" {
-			_, _ = fmt.Fprintf(stderr, "%s: %s\n", prog, msg)
-			return exitUsage
+			return usageError(stderr, prog, msg)
 		}
 		for _, d := range fs.Args() {
 			item := tpl
@@ -101,15 +99,14 @@ func runDomainsBatch(prog string, args []string, stdout, stderr io.Writer, looku
 		}
 	}
 	if len(req.Items) == 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: at least one domain (or --file) is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "at least one domain (or --file) is required")
 	}
 	client := apiClientFromFlags(prog, apiURL, token, profile, lookupEnv)
 	res, err := client.DomainsBatch(context.Background(), req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("domains batch %s: %w", verb, err))
 	}
-	code = writeScheduledTaskResult(stdout, stderr, of, res, func() { printDomainBatch(prog, stdout, res) })
+	code = writeResult(stdout, stderr, of, res, func() { printDomainBatch(prog, stdout, res) })
 	if code == exitOK && res.Summary.Failed > 0 {
 		return exitAPIError
 	}

@@ -354,6 +354,7 @@
     "empty": "No models attached. Attach one to give this app its address, name and a key as env vars.",
     "attachLabel": "Attach a model",
     "choose": "Choose a model",
+    "prefixRule": "Start with a letter; use A to Z, 0 to 9 and _ (40 characters at most).",
     "prefixLabel": "Env var prefix",
     "attach": "Attach",
     "attaching": "Attaching...",

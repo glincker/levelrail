@@ -3,13 +3,13 @@ package api
 import (
 	"context"
 	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/registryvendor"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -23,7 +23,7 @@ const (
 	dockerHubTagTimeout          = 20 * time.Second
 )
 
-var dockerHubImageSegment = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
+var dockerHubImageSegment = lazyre.New(`^[a-z0-9][a-z0-9._-]{0,127}$`)
 
 // DockerHubTagBrowser is the surface the tag picker needs beyond the account
 // client. *dockerhub.Client satisfies it; a double that does not makes the

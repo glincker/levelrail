@@ -29,9 +29,16 @@ import { formatDateTime } from '@/lib/formatDate'
 // step: unlike a mesh key, the new value is a secret the operator must
 // paste into the git provider's webhook settings, and it is never shown
 // again once this dialog closes (gitSourceResource's own doc comment).
-export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
+// With onClose the dialog opens at once and has no trigger: the caller owns it.
+export function RotateWebhookSecretDialog({
+  appName,
+  onClose,
+}: {
+  appName: string
+  onClose?: () => void
+}) {
   const { t } = useTranslation('gitSource')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(onClose !== undefined)
   const [graceUntil, setGraceUntil] = useState<string | null>(null)
   const [revealed, setRevealed] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -46,6 +53,7 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
       setGraceUntil(null)
       setCopied(false)
       setRevokeOld(false)
+      onClose?.()
     }
   }
 
@@ -63,12 +71,14 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
       size="sm"
       keepOpenOnOutsidePress={revealed !== null}
       trigger={
-        <DialogTrigger
-          render={<Button type="button" variant="outline" size="sm" />}
-        >
-          <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-          Rotate secret
-        </DialogTrigger>
+        onClose ? undefined : (
+          <DialogTrigger
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
+            Rotate secret
+          </DialogTrigger>
+        )
       }
       focusBody
     >
@@ -144,7 +154,9 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
               {t('connected.rotateRevokeOld')}
             </label>
             {rotate.isError ? (
-              <p className="text-sm text-destructive">{rotate.error.message}</p>
+              <p role="alert" className="text-sm text-destructive">
+                {rotate.error.message}
+              </p>
             ) : null}
             <ModalFooter>
               <Button

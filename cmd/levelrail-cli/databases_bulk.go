@@ -39,27 +39,22 @@ func runDatabasesBulk(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	req := apiclient.BulkDatabasesRequest{Action: rest[0], Names: rest[1:], DryRun: dryRun}
 	if req.Action != "start" && req.Action != "stop" && req.Action != "backup" {
-		_, _ = fmt.Fprintf(stderr, "%s: unknown bulk action %q (use start, stop or backup)\n", prog, req.Action)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown bulk action %q (use start, stop or backup)", req.Action))
 	}
 	if err := applyDatabaseSelector(&req, selector); err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	if len(req.Names) == 0 && selector == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: name the databases or pass --selector\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "name the databases or pass --selector")
 	}
 	if len(req.Names) > 0 && selector != "" {
-		_, _ = fmt.Fprintf(stderr, "%s: pass names or --selector, not both\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pass names or --selector, not both")
 	}
 	if confirmCount >= 0 {
 		req.ConfirmCount = confirmCount
 	}
 	if req.Action == "stop" && !dryRun && confirmCount < 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: stop needs --confirm-count N equal to the number of targets (run with --dry-run to see them)\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "stop needs --confirm-count N equal to the number of targets (run with --dry-run to see them)")
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -67,7 +62,7 @@ func runDatabasesBulk(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("bulk %s: %w", req.Action, err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, resp, func() {
+	code := writeResult(stdout, stderr, of, resp, func() {
 		for _, r := range resp.Results {
 			line := fmt.Sprintf("%-32s %s", r.Name, r.Status)
 			if r.Message != "" {

@@ -41,6 +41,7 @@ var renameTransport http.RoundTripper
 type renameOpts struct {
 	prog, app, from, to        string
 	dryRun, yes, keep, proxied bool
+	keepMonitors               bool
 	timeout, poll              time.Duration
 }
 
@@ -55,6 +56,9 @@ type renameState struct {
 	emails    []string
 	carried   []string
 	stops     []string
+	// monitors check the old name and are repointed once the new one serves.
+	monitors    []renameMonitor
+	monitorNote string
 }
 
 type renameResult struct {
@@ -67,6 +71,9 @@ type renameResult struct {
 	NotChanged []string `json:"email_addresses_not_changed"`
 	NotCopied  []string `json:"settings_not_copied"`
 	Stops      []string `json:"stops"`
+
+	Monitors    []renameMonitor `json:"monitors,omitempty"`
+	MonitorNote string          `json:"monitor_note,omitempty"`
 }
 
 func runDomainsRename(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -77,12 +84,10 @@ func runDomainsRename(prog string, args []string, stdout, stderr io.Writer, look
 	fs.BoolVar(&o.yes, "yes", false, "apply the plan without asking")
 	fs.BoolVar(&o.keep, "keep-old", false, "leave the old name serving instead of redirecting it")
 	fs.BoolVar(&o.proxied, "allow-proxied", false, "go on when <new> resolves to a proxy, after you checked that the proxy sends it to this server")
+	fs.BoolVar(&o.keepMonitors, "keep-monitors", false, "leave uptime monitors on the old name")
 	fs.DurationVar(&o.timeout, "timeout", defaultWaitTimeout, "give up on each wait after this long")
 	fs.DurationVar(&o.poll, "poll", defaultWaitPoll, "how often to ask the control plane while waiting")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains rename <app> <old> <new> [flags]\n\nAdds <new>, waits until it serves over HTTPS, moves the variables that hold <old>,\nrestarts the app, waits until it is healthy, then redirects <old> to <new>.\nIt stops when <old> is protected in a way it cannot prove <new> is too,\nor when it cannot prove that <new> reaches this server.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains rename <app> <old> <new> [flags]\n\nAdds <new>, waits until it serves over HTTPS, moves the variables that hold <old>,\nrestarts the app, waits until it is healthy, then redirects <old> to <new>\nand repoints the uptime monitors on <old>.\nIt stops when <old> is protected in a way it cannot prove <new> is too,\nor when it cannot prove that <new> reaches this server.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -93,8 +98,7 @@ func runDomainsRename(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	o.app, o.from, o.to = rest[0], strings.ToLower(strings.TrimSuffix(rest[1], ".")), strings.ToLower(strings.TrimSuffix(rest[2], "."))
 	if o.from == o.to || strings.Contains(o.from, "*") || strings.Contains(o.to, "*") || o.from == "" || o.to == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: the old and new domain must be two different names, without wildcards\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "the old and new domain must be two different names, without wildcards")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -102,6 +106,9 @@ func runDomainsRename(prog string, args []string, stdout, stderr io.Writer, look
 	st, err := inspectRename(ctx, client, o)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, renameError{err})
+	}
+	if !o.keepMonitors && !st.done && len(st.stops) == 0 {
+		st.monitors, st.monitorNote = planRenameMonitors(ctx, client, o)
 	}
 	res := st.result(o)
 	switch {
@@ -113,7 +120,7 @@ func runDomainsRename(prog string, args []string, stdout, stderr io.Writer, look
 		res.Status = renameStatusPlanned
 	}
 	emit := func(code int) int {
-		if c := writeScheduledTaskResult(stdout, stderr, of, res, func() { printRenameResult(stdout, o, st, res) }); c != exitOK {
+		if c := writeResult(stdout, stderr, of, res, func() { printRenameResult(stdout, o, st, res) }); c != exitOK {
 			return c
 		}
 		return code
@@ -136,6 +143,11 @@ func runDomainsRename(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, renameError{midway(err)})
 	}
 	res.Status = status
+	monitors, moved := moveRenameMonitors(ctx, client, o, st.monitors)
+	res.Monitors = monitors
+	if !moved {
+		return emit(exitCheckFailed)
+	}
 	return emit(exitOK)
 }
 
@@ -164,6 +176,9 @@ func (s renameState) result(o renameOpts) renameResult {
 		NotChanged: sanitizeAll(s.emails),
 		NotCopied:  sanitizeAll(s.carried),
 		Stops:      sanitizeAll(s.stops),
+
+		Monitors:    s.monitors,
+		MonitorNote: s.monitorNote,
 	}
 }
 
@@ -439,6 +454,9 @@ func applyRename(ctx context.Context, c *Client, o renameOpts, shown renameState
 	}
 	if o.proxied {
 		again += " --allow-proxied"
+	}
+	if o.keepMonitors {
+		again += " --keep-monitors"
 	}
 	remove := fmt.Sprintf("%s apps domains remove %s %s", o.prog, o.app, o.to)
 	stop := func(err error) error {
@@ -843,6 +861,10 @@ func printRenamePlan(out io.Writer, o renameOpts, st renameState) {
 	if len(st.carried) > 0 {
 		_, _ = fmt.Fprintf(out, "  settings of %s that %s does not get: %s\n", o.from, o.to, list(st.carried))
 	}
+	printRenameMonitors(out, st.monitors)
+	if st.monitorNote != "" {
+		_, _ = fmt.Fprintf(out, "  %s\n", st.monitorNote)
+	}
 	_, _ = fmt.Fprintf(out, "  change yourself: callback addresses at login providers, webhooks at other services, an app.yaml that names %s, and access rules outside this server\n", o.from)
 }
 
@@ -862,5 +884,8 @@ func printRenameResult(out io.Writer, o renameOpts, st renameState, res renameRe
 		_, _ = fmt.Fprintf(out, "%s serves the app, %s is left as it was\n", o.to, o.from)
 	default:
 		_, _ = fmt.Fprintf(out, "renamed %s to %s\n", o.from, o.to)
+	}
+	if res.Status == renameStatusKept || res.Status == renameStatusRenamed {
+		printRenameMonitors(out, res.Monitors)
 	}
 }

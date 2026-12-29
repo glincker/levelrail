@@ -61,7 +61,10 @@
     "noChannels": "还没有已连接的渠道。请先在“设置 → 通知渠道”中连接一个。",
     "close": "关闭",
     "choose": "选择已连接的渠道",
-    "reuse": "复用“设置 → 通知渠道”中的渠道连接;同一个连接也可用于其他应用。"
+    "reuse": "复用“设置 → 通知渠道”中的渠道连接;同一个连接也可用于其他应用。",
+    "alsoAdd": "同时添加到",
+    "allApps": "其他所有应用（{{total}}）",
+    "partial": "已添加到此应用，但以下应用未添加："
   },
   "quickSetup": {
     "title": "开启全平台告警",
@@ -165,6 +168,10 @@
     "slackSecret": "Slack 签名密钥",
     "discordKey": "Discord 应用公钥",
     "keepSecret": "留空则保留当前密钥",
+    "authToken": "Bearer 令牌（可选）",
+    "authTokenHint": "通过 Authorization 请求头发送，不会出现在请求 URL 中。",
+    "authTokenKeep": "留空则保留当前令牌",
+    "authTokenMasked": "要更改令牌，请重新输入目标 URL。",
     "slackSecretFrom": "来自 Basic Information -> Signing Secret",
     "discordKeyFrom": "来自 General Information -> Public Key",
     "slackInteractiveHint": "在此渠道收到的审批消息中添加真正的批准和拒绝按钮。需先在 Slack 应用中配置对应的 Request URL；见 docs/chat-deploy-approvals.md。",

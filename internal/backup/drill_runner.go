@@ -233,6 +233,10 @@ func (r *DrillRunner) runReserved(ctx context.Context, drillID, backupHistoryID,
 	if runErr != nil {
 		d.Status = store.DrillStatusFailed
 		d.Error = runErr.Error()
+		// A failed restore command's stderr can quote rows of the database.
+		if d.Stage == DrillStageRestore {
+			d.Error = FailureText(runErr)
+		}
 	} else {
 		d.Status = store.DrillStatusPassed
 		d.Stage = DrillStageDone
@@ -245,13 +249,25 @@ func (r *DrillRunner) runReserved(ctx context.Context, drillID, backupHistoryID,
 		return d, fmt.Errorf("restore drill %q: %w", drillID, runErr)
 	}
 	if runErr != nil {
-		r.log().Error("backup: restore drill failed", slog.String("drill_id", drillID), slog.String("backup_id", backupHistoryID), slog.String("stage", d.Stage), slog.String("error", runErr.Error()))
+		r.log().Error("backup: restore drill failed", slog.String("drill_id", drillID), slog.String("backup_id", backupHistoryID), slog.String("stage", d.Stage), slog.String("error", d.Error))
 		if r.OnFailure != nil {
 			r.OnFailure(ctx, d)
+		}
+		if d.Stage == DrillStageRestore {
+			return d, fmt.Errorf("restore drill %q failed at %s: %s", drillID, d.Stage, d.Error)
 		}
 		return d, fmt.Errorf("restore drill %q failed at %s: %w", drillID, d.Stage, runErr)
 	}
 	return d, nil
+}
+
+// FailureText is err as it may be logged: a command that failed gives only its exit code.
+func FailureText(err error) string {
+	var exit *docker.ExecExitError
+	if errors.As(err, &exit) {
+		return fmt.Sprintf("the command exited with code %d", exit.ExitCode)
+	}
+	return err.Error()
 }
 
 func (r *DrillRunner) execute(ctx context.Context, d *store.BackupDrill, bh store.BackupHistory) error {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -300,6 +301,47 @@ func TestReapVolumesOptInAndNeverDatabaseVolumes(t *testing.T) {
 	_, _ = r.Reap(ctx, false)
 	if len(vols.removed) != 1 || vols.removed[0] != "app-old" {
 		t.Fatalf("removed %v, want only app-old", vols.removed)
+	}
+}
+
+func TestReapHonoursTheVolumeKeepList(t *testing.T) {
+	ctx := context.Background()
+	db := storetest.Open(t)
+	seedService(t, db, "web")
+	rt := &fakeRuntime{containers: []docker.ContainerState{ours(application.ContainerName("gone", "img:v1", ""))}}
+	vols := &fakeVolumes{vols: []docker.NamedVolume{{Name: "app-old"}, {Name: "keep-me"}}}
+	now := time.Now()
+	cfg := DefaultConfig()
+	cfg.Grace, cfg.VolumeGrace, cfg.ReapVolumes = 0, 0, true
+	r := newReaper(t, db, rt, vols, &now, cfg)
+
+	r.VolumeKept = func(context.Context) (func(string) bool, error) { return nil, errors.New("unreadable policy") }
+	for range 2 {
+		if _, err := r.Reap(ctx, false); err == nil {
+			t.Fatal("Reap() error = nil, want the unreadable policy to stop the pass")
+		}
+		now = now.Add(time.Second)
+	}
+	if len(vols.removed) != 0 || len(rt.removed) != 0 {
+		t.Fatalf("removed volumes %v and containers %v without a policy", vols.removed, rt.removed)
+	}
+
+	r.VolumeKept = func(context.Context) (func(string) bool, error) {
+		return func(name string) bool { return name == "keep-me" }, nil
+	}
+	var rep Report
+	for range 2 {
+		var err error
+		if rep, err = r.Reap(ctx, false); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(time.Second)
+	}
+	if !slices.Equal(vols.removed, []string{"app-old"}) {
+		t.Fatalf("removed %v, want only app-old", vols.removed)
+	}
+	if !slices.ContainsFunc(rep.Findings, func(f Finding) bool { return f.Name == "keep-me" && f.Skip == SkipKeepList }) {
+		t.Errorf("findings = %+v, want keep-me listed as kept", rep.Findings)
 	}
 }
 

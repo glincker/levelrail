@@ -191,6 +191,10 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/nodes/{id}/security/events", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleListNodeSecurityEvents))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/ssh-host-key", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeSSHHostKey))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/ssh-host-key/accept", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleAcceptNodeSSHHostKey))
+	// Returns a server's latest configuration snapshot compared with the accepted baseline.
+	mux.HandleFunc("GET /api/v1/nodes/{id}/baseline", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeBaseline))
+	// Accepts exactly the snapshot that was shown as the new baseline.
+	mux.HandleFunc("POST /api/v1/nodes/{id}/baseline/accept", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleAcceptNodeBaseline))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cert/renew", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleRenewNodeCert))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cert/drill", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeCertDrill))
 	rt.registerMultiNodeRoutes(mux)

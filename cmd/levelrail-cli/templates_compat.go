@@ -12,10 +12,7 @@ import (
 // runTemplatesCompat lists the local record of templates that could not install on this host.
 func runTemplatesCompat(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates compat", "print the result as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates compat [flags]\n\nLists templates whose install failed on this host, the gap class (capability,\nDocker socket, architecture, port, kernel module, device) and what unlocks it.\nA row clears when the template installs. The record is local and never uploaded.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates compat [flags]\n\nLists templates whose install failed on this host, the gap class (capability,\nDocker socket, architecture, port, kernel module, device) and what unlocks it.\nA row clears when the template installs. The record is local and never uploaded.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -25,7 +22,7 @@ func runTemplatesCompat(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list template compat: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rows, func() { printTemplateCompatTable(stdout, rows) })
+	return writeResult(stdout, stderr, of, rows, func() { printTemplateCompatTable(stdout, rows) })
 }
 
 func printTemplateCompatTable(out io.Writer, rows []apiclient.TemplateCompatItem) {

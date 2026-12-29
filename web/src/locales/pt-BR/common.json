@@ -37,6 +37,7 @@
     "dismiss": "Dispensar"
   },
   "deployHistory": {
+    "note": "Nota",
     "filters": {
       "search": "Buscar mensagem, commit, autor",
       "branch": "Branch",
@@ -234,6 +235,8 @@
     "moreAvailable": "{{count}} carregadas, há mais"
   },
   "appsList": {
+    "showPreviews": "Mostrar prévias ({{total}})",
+    "hidePreviews": "Ocultar prévias",
     "quick": {
       "open": "Abrir {{domain}}",
       "redeploy": "Refazer o deploy de {{name}}",
@@ -416,7 +419,9 @@
     "deleting": "Excluindo...",
     "deleted": "App \"{{name}}\" excluído.",
     "pendingTitle": "App \"{{name}}\" excluído, limpeza pendente.",
-    "pendingDescription": "Os containers dele ainda não foram removidos ({{reason}}). A limpeza tenta novamente automaticamente."
+    "pendingDescription": "Os containers dele ainda não foram removidos ({{reason}}). A limpeza tenta novamente automaticamente.",
+    "dependents": "Estes aplicativos dependem dele e podem parar de funcionar: {{apps}}",
+    "dependentsUnknown": "Não foi possível verificar quais aplicativos dependem dele."
   },
   "cascadeDelete": {
     "label": "Excluir também tudo o que está dentro",
@@ -1043,7 +1048,8 @@
         "exchange_failed": "O login com o provedor falhou. Tente novamente.",
         "userinfo_failed": "Não foi possível ler os detalhes da sua conta no provedor.",
         "domain_not_allowed": "O login é restrito a domínios de e-mail específicos, e sua conta não corresponde a eles.",
-        "email_in_use": "Já existe uma conta com este e-mail. Entre com sua senha e depois conecte este provedor em Configurações.",
+        "email_in_use": "Já existe uma conta com este e-mail. Entre como de costume e depois vincule este provedor nas configurações da sua conta.",
+        "sso_email_in_use": "Já existe uma conta com este e-mail. Entre como de costume e depois vincule o login único nas configurações da sua conta. Se você não tiver outra forma de entrar, fale com um administrador.",
         "already_linked": "Essa identidade já está vinculada a outro usuário.",
         "rate_limited": "Tentativas de login demais. Aguarde um minuto e tente novamente.",
         "saml_unavailable": "O login único não está disponível agora. Peça a um administrador para verificar a conexão SAML.",
@@ -1174,7 +1180,7 @@
       },
       "password": {
         "title": "Redefinir a senha do admin",
-        "body": "Imprime uma nova senha uma vez, encerra as sessões dessa conta em todos os lugares e limpa o bloqueio."
+        "body": "Mostra uma senha temporária uma única vez, encerra todas as sessões dessa conta e remove o bloqueio. Você define uma nova senha no próximo login. A autenticação de dois fatores continua como está, e o comando informa se ela está ativada."
       },
       "token": {
         "title": "Obter um token root de curta duração",
@@ -1182,7 +1188,7 @@
       },
       "twofactor": {
         "title": "Perdeu o autenticador",
-        "body": "Redefine a senha e remove a verificação em duas etapas dessa conta."
+        "body": "Redefine a senha da mesma forma e também remove a autenticação de dois fatores dessa conta."
       }
     },
     "approvalNote": "Para um login aguardando aprovação, a tela de aprovação mostra o comando exato."
@@ -2163,6 +2169,14 @@
     "pending": "Excluindo...",
     "deleted": "Ambiente \"{{name}}\" excluído."
   },
+  "featureFlagSdk": {
+    "summary": "Conectar um SDK OpenFeature",
+    "intro": "SDKs OpenFeature padrão leem estas flags pelo provedor OFREP.",
+    "url": "URL do servidor",
+    "header": "Cabeçalho",
+    "serverOnly": "Mantenha o token no servidor. Ele lê muito mais do que flags: nunca o envie para um navegador ou app móvel.",
+    "docs": "Documentação de feature flags"
+  },
   "featureFlagTargeting": {
     "envTitle": "Ambientes",
     "envHelp": "Um valor aqui substitui a chave Ativado quando o chamador pede esse ambiente.",
@@ -2218,5 +2232,13 @@
       "tls": "O handshake TLS falhou.",
       "unknown": "O teste não chegou a uma conclusão."
     }
-  }
+  },
+  "createDatabaseBackups": {
+    "label": "Backup diário",
+    "hint": "Todos os dias às 3h em {{target}}.",
+    "none": "Ainda não há destino de backup, então este banco não terá backup.",
+    "addTarget": "Adicionar um destino",
+    "failed": "{{name}} foi criado, mas os backups não foram ativados. Ative na aba de backups."
+  },
+  "addChannel": "Adicionar um canal"
 }

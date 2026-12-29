@@ -137,8 +137,7 @@ func runTracesList(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitUsage
 	}
 	if since < 0 || (since > 0 && o.From != "") {
-		_, _ = fmt.Fprintf(stderr, "%s: --since must be positive and cannot be combined with --from\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--since must be positive and cannot be combined with --from")
 	}
 	if since > 0 {
 		o.From = time.Now().Add(-since).UTC().Format(time.RFC3339)
@@ -173,8 +172,7 @@ func runTracesGet(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return code
 	}
 	if c.fs.NArg() != 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: %s needs an app name and a trace id\n", prog, label)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s needs an app name and a trace id", label))
 	}
 	app, id := c.fs.Arg(0), c.fs.Arg(1)
 	spans, err := c.client.GetTrace(context.Background(), app, id)

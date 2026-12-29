@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -17,6 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -36,7 +36,7 @@ type ciGateSetter interface {
 }
 
 // gitSHAPattern accepts a full SHA-1 or SHA-256 object name.
-var gitSHAPattern = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
+var gitSHAPattern = lazyre.New(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
 
 func trimCIChecks(names []string) []string {
 	out := make([]string, 0, len(names))

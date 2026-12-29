@@ -1,6 +1,10 @@
 import { redirect } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 import { devModeQueryOptions } from '../queries/devMode'
+import { safeReturnPath } from './connectionState'
+
+// One check for return targets: same origin, no backslash or control characters.
+export { safeReturnPath }
 
 export type ExperimentalFeature =
   | 'ai-chat'
@@ -51,12 +55,6 @@ export function filterByFeature<T extends { feature?: ExperimentalFeature }>(
   enabled: readonly string[],
 ): T[] {
   return items.filter((i) => isFeatureVisible(i.feature, enabled))
-}
-
-// Only same-origin absolute paths may be carried as a return target.
-export function safeReturnPath(from: string | undefined): string | undefined {
-  if (!from || !from.startsWith('/') || from.startsWith('//')) return undefined
-  return from
 }
 
 export function lockedSearch(

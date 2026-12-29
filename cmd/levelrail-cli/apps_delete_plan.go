@@ -68,11 +68,7 @@ func printRemovalPlan(prog, name string, client *Client, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("removal plan of app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, plan, func() { writeRemovalPlan(stdout, prog, name, plan) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, plan, func() { writeRemovalPlan(stdout, prog, name, plan) })
 }
 
 func writeRemovalPlan(out io.Writer, prog, name string, plan apiclient.AppRemovalPlan) {
@@ -164,11 +160,7 @@ func cleanupExitCode(results []apiclient.RemovalResult) int {
 
 func printDeleteParked(name, approvalID string, stdout, stderr io.Writer, of outputFlags) int {
 	payload := map[string]any{"deleted": false, "pending_approval": approvalID}
-	if err := renderResult(stdout, of.Format, of.Query, payload, func() {
+	return writeResult(stdout, stderr, of, payload, func() {
 		_, _ = fmt.Fprintf(stdout, "nothing deleted yet: deleting app %q waits for approval %s\n", name, sanitizeServerText(approvalID))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

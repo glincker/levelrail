@@ -98,9 +98,8 @@ func (rt *Router) loadForwarders(ctx context.Context, domain string) (trafficpol
 // function at <domain><path> through a forwarder rule on that domain.
 func (rt *Router) handleSetFunctionRoute(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	var req functionRouteRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPolicyBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[functionRouteRequest](w, r, maxPolicyBody)
+	if !ok {
 		return
 	}
 	domain := strings.ToLower(strings.TrimSpace(req.Domain))

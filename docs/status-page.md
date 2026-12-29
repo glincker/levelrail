@@ -52,7 +52,7 @@ The page is then served at `/public/status` on the control plane host, with `/pu
 
 | Kind | Target | How its status is measured |
 | --- | --- | --- |
-| `app` | an app name | the app's reconcile conditions: healthy is operational, reconciling is degraded, attention needed or stopped is an outage |
+| `app` | an app name | the app's reconcile conditions: healthy is operational, reconciling is degraded, attention needed is an outage, stopped on purpose shows as maintenance |
 | `domain` | a hostname | the existing domain DNS check: connected is operational, not resolving or resolving elsewhere is an outage |
 | `check` | an `http` or `https` URL | a `GET` every sample interval: 2xx and 3xx operational, 4xx degraded, 5xx or unreachable an outage |
 | `monitor` | an [uptime monitor](/monitors) | the monitor's confirmed state: up is operational, degraded or recovering is degraded, down is an outage. Monitors must be enabled. |

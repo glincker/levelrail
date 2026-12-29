@@ -70,7 +70,7 @@ func runMetricsCommand(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("query metrics for %s %q: %w", cfg.errNoun, id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, result.Value, func() {
+	return writeResult(stdout, stderr, of, result.Value, func() {
 		if result.Extra != nil {
 			result.Extra(stdout)
 		}
@@ -79,11 +79,7 @@ func runMetricsCommand(prog string, args []string, stdout, stderr io.Writer, loo
 			return
 		}
 		printMetricPointsHuman(stdout, result.Metric, result.Points)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // metricsUsageFlags is factored out of three usage texts so the flag footer is defined once.

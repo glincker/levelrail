@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { EmailDelivery } from './emailSettings'
+import { readSignal } from '../lib/apiRequest'
 
 const raw = Number(import.meta.env.VITE_INVITE_MAIL_POLL_MS)
 const POLL_MS = Number.isFinite(raw) && raw > 0 ? raw : 2000
@@ -18,10 +19,11 @@ export function useInviteDelivery(
     enabled,
     retry: false,
     meta: { errorToast: false },
-    queryFn: async (): Promise<EmailDelivery | null> => {
+    queryFn: async ({ signal }): Promise<EmailDelivery | null> => {
       const params = new URLSearchParams({ q: email, limit: '5' })
       const res = await fetch(
         `/api/v1/settings/email/deliveries?${params.toString()}`,
+        { signal: readSignal(signal) },
       )
       if (!res.ok) {
         throw new ApiError(

@@ -71,7 +71,7 @@ func (db *DB) UpdateScheduledTaskConfig(ctx context.Context, t ScheduledTask, no
 // per-app cap.
 func (db *DB) CountScheduledTasksForService(ctx context.Context, serviceName string) (int, error) {
 	var n int
-	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM scheduled_tasks WHERE service_name = ?`, serviceName).Scan(&n); err != nil {
+	if err := db.reader().QueryRowContext(ctx, `SELECT COUNT(*) FROM scheduled_tasks WHERE service_name = ?`, serviceName).Scan(&n); err != nil {
 		return 0, fmt.Errorf("store: count scheduled tasks for %q: %w", serviceName, err)
 	}
 	return n, nil
@@ -83,6 +83,7 @@ func (db *DB) CountScheduledTasksForService(ctx context.Context, serviceName str
 // is still advanced so the scheduler converges. A run in status running also
 // sets running_since; a missed run bumps consecutive_missed.
 func (db *DB) ClaimScheduledTaskRun(ctx context.Context, run ScheduledTaskRun) (claimed bool, err error) {
+	defer db.noteChange(ChangeScheduledTasks)
 	if run.ScheduledFor == nil {
 		return false, errors.New("store: claim scheduled task run: scheduled_for is required")
 	}
@@ -125,6 +126,7 @@ func (db *DB) ClaimScheduledTaskRun(ctx context.Context, run ScheduledTaskRun) (
 
 // CreateScheduledTaskRun inserts a manual or api run (no occurrence claim).
 func (db *DB) CreateScheduledTaskRun(ctx context.Context, run ScheduledTaskRun) error {
+	defer db.noteChange(ChangeScheduledTasks)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: create scheduled task run %q: %w", run.ID, err)
@@ -164,6 +166,7 @@ func applyRunStartedTx(ctx context.Context, tx *sql.Tx, run ScheduledTaskRun) er
 // task's running_since when no other run of it is still in flight. A
 // success resets consecutive_missed.
 func (db *DB) FinishScheduledTaskRun(ctx context.Context, run ScheduledTaskRun) error {
+	defer db.noteChange(ChangeScheduledTasks)
 	run.Message, run.Output = secretmask.Mask(run.Message), secretmask.Mask(run.Output)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {

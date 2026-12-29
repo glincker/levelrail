@@ -24,16 +24,12 @@ func runModelsCache(prog string, args []string, stdout, stderr io.Writer, lookup
 	case "prune":
 		return runModelsCachePrune(prog, args[1:], stdout, stderr, lookupEnv)
 	}
-	_, _ = fmt.Fprintf(stderr, "%s: unknown models cache subcommand %q\n", prog, args[0])
-	return exitUsage
+	return usageError(stderr, prog, fmt.Sprintf("unknown models cache subcommand %q", args[0]))
 }
 
 func runModelsCacheList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models cache list", "print the cache report as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models cache list [flags]\n\nLists cached model weights per node with size and last use.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models cache list [flags]\n\nLists cached model weights per node with size and last use.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -43,17 +39,14 @@ func runModelsCacheList(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list model cache: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, report, func() { printModelCache(stdout, report) })
+	return writeResult(stdout, stderr, of, report, func() { printModelCache(stdout, report) })
 }
 
 func runModelsCachePrune(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models cache prune", "print the prune result as JSON to stdout and nothing else", stderr)
 	var dryRun bool
 	fs.BoolVar(&dryRun, "dry-run", false, "list what would be removed without removing anything")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models cache prune [--dry-run] [volume...] [flags]\n\nRemoves cached weights that no model uses and that are unused past\nAPP_MODEL_CACHE_UNUSED_DAYS. Volumes mounted by a container or owned by a\nconfigured model are never removed. Run with --dry-run first.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models cache prune [--dry-run] [volume...] [flags]\n\nRemoves cached weights that no model uses and that are unused past\nAPP_MODEL_CACHE_UNUSED_DAYS. Volumes mounted by a container or owned by a\nconfigured model are never removed. Run with --dry-run first.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -63,7 +56,7 @@ func runModelsCachePrune(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("prune model cache: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printCachePrune(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printCachePrune(stdout, res) })
 }
 
 func printModelCache(out io.Writer, r apiclient.ModelCacheReport) {

@@ -62,6 +62,8 @@
     "error": "No se pudo actualizar la política de fallo de análisis."
   },
   "exceptions": {
+    "downloadVex": "Descargar VEX",
+    "vexError": "No se pudo descargar el documento VEX",
     "title": "Excepciones de CVE",
     "hint": "Deja pasar un hallazgo por la puerta en esta app. Cada una necesita responsable, motivo y una caducidad de {{max}} días como máximo.",
     "loading": "Cargando excepciones",

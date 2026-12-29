@@ -218,6 +218,8 @@ type SessionInfo struct {
 	EngineUserID string
 	SessionID    string
 	ExpiresAt    time.Time
+	// PasswordChangeDue limits the session to setting a new password.
+	PasswordChangeDue bool
 }
 
 // Lookup resolves a session token. It fails closed: a pending second-factor
@@ -258,7 +260,8 @@ func (s *Sessions) Resolve(ctx context.Context, token string) (SessionInfo, bool
 	if err != nil || legacy == "" {
 		return SessionInfo{}, false, err
 	}
-	if disabled, err := userDisabled(ctx, s.db, legacy); err != nil || disabled {
+	disabled, passwordDue, err := accountGates(ctx, s.db, legacy)
+	if err != nil || disabled {
 		return SessionInfo{}, false, err
 	}
 	return SessionInfo{
@@ -266,6 +269,8 @@ func (s *Sessions) Resolve(ctx context.Context, token string) (SessionInfo, bool
 		EngineUserID: slot.user.ID.String(),
 		SessionID:    slot.sess.ID.String(),
 		ExpiresAt:    slot.sess.ExpiresAt,
+
+		PasswordChangeDue: passwordDue,
 	}, true, nil
 }
 
@@ -337,6 +342,28 @@ func (s *Sessions) EmitPasswordChanged(ctx context.Context, engineUserID string)
 	if a != nil && engineUserID != "" {
 		a.EmitAudit(ctx, "password.changed", theauth.TargetRef{Type: "user", ID: engineUserID}, nil)
 	}
+}
+
+// EndSessions is Sessions.RevokeAll for a caller with only the database,
+// such as the recover-admin command.
+func EndSessions(ctx context.Context, db *sql.DB, legacyUserID string) error {
+	eng, err := New(db, Config{Directory: NewDirectory(db), BaseURL: "http://localhost"})
+	if err != nil {
+		return fmt.Errorf("authengine: end sessions: %w", err)
+	}
+	defer eng.Close()
+	engine, ok, err := eng.dir.EngineUserID(ctx, legacyUserID)
+	if err != nil || !ok {
+		return err
+	}
+	id, err := parseULID(engine)
+	if err != nil {
+		return err
+	}
+	if err := eng.auth.RevokeUserSessions(ctx, id); err != nil {
+		return fmt.Errorf("authengine: end sessions: %w", err)
+	}
+	return nil
 }
 
 // RecoverAdmin sets a platform user's password through the library, which

@@ -3,6 +3,7 @@
 
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { Ability } from '../types/token'
 import { tokenKeys } from './tokens'
 import { useApiMutation } from './useApiMutation'
@@ -96,21 +97,19 @@ async function send<T>(path: string, body?: unknown): Promise<T> {
   return (await res.json()) as T
 }
 
-export async function fetchAgentIdentities(): Promise<AgentIdentityList> {
-  const res = await fetch('/api/v1/agents')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch agents failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AgentIdentityList
+export async function fetchAgentIdentities(
+  signal?: AbortSignal,
+): Promise<AgentIdentityList> {
+  return apiRequest<AgentIdentityList>('/api/v1/agents', {
+    fallbackMessage: 'fetch agents failed',
+    signal,
+  })
 }
 
 export function agentIdentityListQueryOptions() {
   return queryOptions({
     queryKey: agentIdentityKeys.all,
-    queryFn: fetchAgentIdentities,
+    queryFn: ({ signal }) => fetchAgentIdentities(signal),
   })
 }
 

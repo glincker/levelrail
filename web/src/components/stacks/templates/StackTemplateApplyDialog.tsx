@@ -12,9 +12,10 @@ import {
 } from '@/components/ui/modal-shell'
 import {
   useApplyNewStack,
-  usePlanNewStack,
+  useStackPlan,
   type StackApplyInput,
 } from '../../../queries/stackApply'
+import { ApprovalPendingLink, PlanJobStatus } from '../PlanJobStatus'
 import type { StackTemplateFile } from '../../../types/stackTemplates'
 
 function LabeledInput({
@@ -62,7 +63,7 @@ function ApplyForm({
   onClose,
 }: Readonly<ApplyProps & { onClose: () => void }>) {
   const { t } = useTranslation('stackApply')
-  const plan = usePlanNewStack()
+  const { plan, preview, job, waiting } = useStackPlan()
   const apply = useApplyNewStack()
   const [name, setName] = useState(defaultName)
   const [project, setProject] = useState(defaultName)
@@ -84,7 +85,6 @@ function ApplyForm({
     input.name !== '' &&
     input.project !== '' &&
     secretNames.every((n) => (secrets[n] ?? '') !== '')
-  const preview = plan.data
   const hash = preview?.plan?.hash
   const changes = preview?.plan?.changes?.filter((c) => c.action !== 'noop')
   const error = apply.error ?? plan.error
@@ -132,6 +132,18 @@ function ApplyForm({
         ))}
       </div>
 
+      {plan.data && !preview ? (
+        <div className="text-xs">
+          <PlanJobStatus
+            stack={input.name}
+            job={job.data}
+            error={job.error}
+            onRetry={() => {
+              plan.mutate(input)
+            }}
+          />
+        </div>
+      ) : null}
       {preview ? (
         <div className="space-y-1 text-xs">
           {preview.stack_exists ? (
@@ -142,20 +154,16 @@ function ApplyForm({
               {w}
             </p>
           ))}
-          {preview.plan ? (
-            changes?.length ? (
-              <ul className="max-h-48 overflow-y-auto font-mono">
-                {changes.map((c) => (
-                  <li key={`${c.kind}/${c.name}`}>
-                    {c.action} {c.kind}/{c.name}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p role="status">{t('noChanges')}</p>
-            )
+          {changes?.length ? (
+            <ul className="max-h-48 overflow-y-auto font-mono">
+              {changes.map((c) => (
+                <li key={`${c.kind}/${c.name}`}>
+                  {c.action} {c.kind}/{c.name}
+                </li>
+              ))}
+            </ul>
           ) : (
-            <p role="status">{t('planQueued')}</p>
+            <p role="status">{t('noChanges')}</p>
           )}
         </div>
       ) : null}
@@ -173,6 +181,7 @@ function ApplyForm({
           {error.message}
         </p>
       ) : null}
+      <ApprovalPendingLink stack={input.name} error={plan.error} />
 
       <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>
@@ -181,7 +190,7 @@ function ApplyForm({
         <Button
           type="submit"
           variant="outline"
-          disabled={!ready || plan.isPending || apply.isPending}
+          disabled={!ready || plan.isPending || waiting || apply.isPending}
         >
           {plan.isPending ? t('planning') : t('preview')}
         </Button>

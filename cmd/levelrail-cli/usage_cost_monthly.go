@@ -34,7 +34,7 @@ func runUsageCost(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get monthly costs: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() {
+	return writeResult(stdout, stderr, of, rep, func() {
 		_, _ = fmt.Fprintf(stdout, "Month: %s, total %s\n", rep.Month, formatMoney(rep.Total, rep.Currency))
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PROJECT\tRESOURCE\tCOST")

@@ -281,13 +281,9 @@ func runConfigUseContextNamed(prog, name string, jsonOut bool, of outputFlags, s
 	if err := writeCurrentContext(prog, name); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]string{"current": name}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"current": name}, func() {
 		_, _ = fmt.Fprintf(stdout, "Switched to context %q.\n", name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func configUsage(prog string) string {

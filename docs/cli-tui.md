@@ -36,7 +36,7 @@ The header shows the profile, server host and version, mesh health (`mesh:health
 | `g` / `G` | top / bottom |
 | `ctrl-d` / `ctrl-u` | half page down / up |
 | `1` to `7`, `tab`, `shift-tab` | switch view |
-| `enter` | open the selected app or database (from Deploys and Alerts it opens the related app) |
+| `enter` | open the selected row (from Deploys it opens the related app; an alert opens its detail, and `enter` there opens the app) |
 | `esc`, `q` | back (`q` quits from a top-level view) |
 | `/` | filter rows, `enter` keeps it, `esc` clears it |
 | `:` | command bar |
@@ -45,6 +45,11 @@ The header shows the profile, server host and version, mesh health (`mesh:health
 | `d` | redeploy the app's current image |
 | `b` | roll back to the newest earlier succeeded deploy |
 | `x` / `o` | stop / start the app |
+| `r` / `x` / `o` / `b` in Databases | restart, stop, start, or back up the selected database now |
+| `X` | cancel the selected queued, held or running deploy (Deploys view or an open deploy) |
+| `x` / `o` in Nodes | cordon / uncordon the selected node |
+| `D` in Nodes | show the drain plan of the selected node, then drain it |
+| `a` | deploys waiting for approval |
 | `?` | help |
 | `ctrl-c` | quit |
 
@@ -57,12 +62,33 @@ Press `:` then one of the following. The app name is optional when an app is sel
 ```
 :deploy [app]    :restart [app]    :rollback [app]    :stop [app]    :start [app]
 :logs [name]     :apps  :databases  :deploys  :nodes  :domains  :alerts  :backups
+:approvals
 :help            :q
 ```
 
+## Database actions
+
+In Databases (`2`), from the list or an open database, `r` restarts, `x` stops, `o` starts and `b` backs up now. A backup goes to the database's scheduled target, or to the only backup target if there is just one. With several targets and no schedule, use `backups trigger <database> --target ID`.
+
+## Deploy and node actions
+
+In Deploys (`3`), or on an open deploy, `X` cancels a queued, held or running deploy after you type the app name. A deploy that has already cut over can no longer be canceled; roll back instead.
+
+In Nodes (`4`), from the list or an open node, `x` cordons the node so no new apps are placed on it and `o` uncordons it. Both ask you to type the node name. Cordoning does not move what already runs there.
+
+`D` drains the node: the TUI shows where each app and database would go and which stay, then asks for the node name. Progress and blocked resources stay on that screen; leaving it does not stop the drain.
+
+## Alerts
+
+In Alerts (`6`), `enter` opens an alert with its full text, the suggested action and the CLI command. It is read only.
+
+## Approvals
+
+Press `a` or run `:approvals` to list the deploys waiting for a decision. `y` approves after you type the app name, `n` rejects after you give a reason, `R` reloads the list. The server applies its usual rules: you cannot approve your own request, and when it asks for a step-up confirmation the terminal UI does not collect it and points you to the dashboard's `/approvals` page. `--read-only` lets you list but not decide.
+
 ## Confirmation and read-only mode
 
-Every action that changes state asks you to type the app name before it runs. A mismatch changes nothing, and `esc` cancels. `--read-only` removes the action keys and the mutating commands entirely and shows a `[READ-ONLY]` banner in the header.
+Every action that changes state asks you to type the app, database or node name before it runs. A mismatch changes nothing, and `esc` cancels. `--read-only` removes the action keys and the mutating commands entirely and shows a `[READ-ONLY]` banner in the header.
 
 Secrets, environment values and tokens are never fetched or shown in the TUI. To reveal a value, use the dashboard.
 
@@ -70,7 +96,7 @@ Secrets, environment values and tokens are never fetched or shown in the TUI. To
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `--read-only` | off | disable restart, deploy, rollback, stop and start |
+| `--read-only` | off | disable restart, deploy, rollback, stop, start, cancel, cordon and drain |
 | `--refresh DURATION` | `2s` | refresh interval, minimum `2s` (also `APP_TUI_REFRESH`) |
 | `APP_TUI_LOG_BUFFER` | `2000` | log lines kept in memory per stream |
 | `NO_COLOR` | unset | any non-empty value turns colours off |

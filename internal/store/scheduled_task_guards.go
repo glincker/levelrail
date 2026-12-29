@@ -46,7 +46,7 @@ const (
 func (db *DB) GetScheduledTaskGuards(ctx context.Context, id string) (ScheduledTaskGuards, error) {
 	var g ScheduledTaskGuards
 	var alert int
-	err := db.QueryRowContext(ctx, `SELECT alert_on_failure, keep_runs, keep_days FROM scheduled_tasks WHERE id = ?`, id).
+	err := db.reader().QueryRowContext(ctx, `SELECT alert_on_failure, keep_runs, keep_days FROM scheduled_tasks WHERE id = ?`, id).
 		Scan(&alert, &g.KeepRuns, &g.KeepDays)
 	if errors.Is(err, sql.ErrNoRows) {
 		return g, ErrScheduledTaskNotFound
@@ -110,6 +110,7 @@ func (db *DB) ClaimGuardedScheduledTaskRun(ctx context.Context, run ScheduledTas
 		return ClaimStarted, nil
 	}
 
+	defer db.noteChange(ChangeScheduledTasks)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return "", fmt.Errorf("store: guarded claim %q: %w", run.ID, err)
@@ -210,6 +211,7 @@ func (db *DB) PromoteQueuedScheduledTaskRuns(ctx context.Context, now time.Time,
 				ScheduledTaskStatusMissed, formatTime(now), "queued run expired before the previous run finished", id); err != nil {
 				return out, fmt.Errorf("store: expire queued run %q: %w", id, err)
 			}
+			db.noteChange(ChangeScheduledTasks)
 			continue
 		}
 		run, ok, err := db.promoteOne(ctx, id, now)
@@ -217,6 +219,7 @@ func (db *DB) PromoteQueuedScheduledTaskRuns(ctx context.Context, now time.Time,
 			return out, err
 		}
 		if ok {
+			db.noteChange(ChangeScheduledTasks)
 			out = append(out, run)
 		}
 	}
@@ -265,11 +268,11 @@ func scanScheduledTaskRunsTx(ctx context.Context, tx *sql.Tx, id string) ([]Sche
 // Prune deletes pick runs oldest first, bounded by the trailing LIMIT. Skipped
 // runs have their own cap so a busy overlap never pushes out real history.
 const (
-	pruneSkipped = `DELETE FROM scheduled_task_runs WHERE id IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status IN ('skipped_concurrency', 'skipped_freeze')
-		AND id NOT IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status IN ('skipped_concurrency', 'skipped_freeze') ORDER BY started_at DESC, id DESC LIMIT ?)
+	pruneSkipped = `DELETE FROM scheduled_task_runs WHERE id IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status IN ('skipped_concurrency', 'skipped_freeze', 'skipped_stopped')
+		AND id NOT IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status IN ('skipped_concurrency', 'skipped_freeze', 'skipped_stopped') ORDER BY started_at DESC, id DESC LIMIT ?)
 		ORDER BY started_at ASC, id ASC LIMIT ?)`
-	pruneBeyondKeep = `DELETE FROM scheduled_task_runs WHERE id IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status NOT IN ('running', 'queued', 'skipped_concurrency', 'skipped_freeze')
-		AND id NOT IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status NOT IN ('running', 'queued', 'skipped_concurrency', 'skipped_freeze') ORDER BY started_at DESC, id DESC LIMIT ?)
+	pruneBeyondKeep = `DELETE FROM scheduled_task_runs WHERE id IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status NOT IN ('running', 'queued', 'skipped_concurrency', 'skipped_freeze', 'skipped_stopped')
+		AND id NOT IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status NOT IN ('running', 'queued', 'skipped_concurrency', 'skipped_freeze', 'skipped_stopped') ORDER BY started_at DESC, id DESC LIMIT ?)
 		ORDER BY started_at ASC, id ASC LIMIT ?)`
 	pruneOlderThan = `DELETE FROM scheduled_task_runs WHERE id IN (SELECT id FROM scheduled_task_runs WHERE task_id = ? AND status NOT IN ('running', 'queued')
 		AND started_at < ? ORDER BY started_at ASC, id ASC LIMIT ?)`

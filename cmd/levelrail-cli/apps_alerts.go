@@ -115,11 +115,7 @@ func runAppsAlertsList(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list alert rules for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, rules, func() { printAlertRulesTable(stdout, prog, appName, rules) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rules, func() { printAlertRulesTable(stdout, prog, appName, rules) })
 }
 
 func printAlertRulesTable(out io.Writer, prog, app string, rules []alertRuleResource) {
@@ -395,13 +391,9 @@ func runAppsAlertsCreate(prog string, args []string, stdout, stderr io.Writer, l
 	for _, w := range created.Warnings {
 		_, _ = fmt.Fprintf(stderr, "warning: %s (see %q and --channel-id)\n", w, prog+" channels list")
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "alert rule %q (id %s, kind %s) created for app %q\n", created.Name, created.ID, created.Kind, appName)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsAlertsCreateUsage(prog string) string {
@@ -528,13 +520,9 @@ func runAppsAlertsDelete(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete alert rule %q for app %q: %w", id, appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "alert rule %q deleted\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsAlertsDeleteUsage(prog string) string {

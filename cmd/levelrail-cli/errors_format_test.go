@@ -154,6 +154,18 @@ func TestErrorFormat_StatusPaths(t *testing.T) {
 	}
 }
 
+func TestErrorFormat_LowDiskNamesCleanup(t *testing.T) {
+	got, code := reportText(t, "lrail", &apiError{StatusCode: http.StatusInsufficientStorage, Code: "low_disk", Message: "refused pull: only 10 MiB free"})
+	if code != exitAPIError {
+		t.Errorf("exit = %d", code)
+	}
+	for _, w := range []string{"why:   the control plane refused", "next:  lrail disk gc\n", "next:  lrail disk gc --apply"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in %q", w, got)
+		}
+	}
+}
+
 func TestErrorFormat_RunPaths(t *testing.T) {
 	t.Run("unknown command", func(t *testing.T) {
 		var out, errb bytes.Buffer
@@ -223,5 +235,26 @@ func TestErrorNextStepForNamesACommandThatFits(t *testing.T) {
 		if got := errorNextStepFor(tc.status, tc.msg); !strings.Contains(got, tc.want) {
 			t.Errorf("%d %q: next = %q, want it to name %q", tc.status, tc.msg, got, tc.want)
 		}
+	}
+}
+
+func TestAbilityGuidance_NamesSignInForSameProfile(t *testing.T) {
+	setTestHome(t, t.TempDir())
+	const prog = "levelrail-cli-test-ability"
+	if err := writeCredentialsFile(prog, "lab", credentials{APIURL: "https://lab.example.com", Token: "t"}); err != nil {
+		t.Fatal(err)
+	}
+	oldRaw := rawLookupEnv
+	t.Cleanup(func() { rawLookupEnv = oldRaw })
+	rawLookupEnv = envMap()
+
+	_, next := abilityGuidance(prog, []string{"apps", "delete", "x", "--profile=lab"})
+	want := prog + " login --api-url https://lab.example.com --profile lab --force"
+	if len(next) < 2 || next[0] != prog+" whoami" || next[1] != want {
+		t.Errorf("next = %q, want whoami then %q", next, want)
+	}
+	why, next := abilityGuidance(prog, []string{"--token", "x", "--profile", "lab"})
+	if len(next) != 1 || !strings.Contains(why, "flag --token") {
+		t.Errorf("why = %q next = %q, want token wording and whoami only", why, next)
 	}
 }

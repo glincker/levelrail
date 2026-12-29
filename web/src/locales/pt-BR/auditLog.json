@@ -119,6 +119,16 @@
     "outside_other": "Este intervalo está íntegro, mas a cadeia inteira tem {{count}} problemas fora dele. Verifique sem um intervalo."
   },
   "agentActivity": {
+    "report": {
+      "title": "Por agente, últimos {{days}} dias",
+      "agent": "Agente",
+      "changes": "Alterações",
+      "held": "Retidas",
+      "refused": "Recusadas",
+      "failed": "Com falha",
+      "undone": "Desfeitas",
+      "truncated": "Atividades mais antigas não são contadas."
+    },
     "approvedBy": "Aprovado por {{name}}",
     "emptyDescription": "Ações feitas por tokens de API, clientes MCP e IA aparecerão aqui.",
     "emptyTitle": "Nenhuma atividade de agente",

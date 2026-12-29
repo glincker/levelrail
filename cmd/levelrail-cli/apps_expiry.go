@@ -86,7 +86,7 @@ func runAppsExpiry(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Expiry == nil {
 			_, _ = fmt.Fprintf(stdout, "app %q has no expiry\n", name)
 			return
@@ -101,9 +101,5 @@ func runAppsExpiry(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if res.Expiry.KeptReason != "" {
 			_, _ = fmt.Fprintf(stdout, "kept, not deleted: %s\n", res.Expiry.KeptReason)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

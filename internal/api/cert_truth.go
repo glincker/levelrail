@@ -32,7 +32,15 @@ func (c certTruthRow) RenewalFailed() bool { return c.Failure != nil && c.Kind.A
 
 // NearExpiry is true for an auto-renewed certificate inside the failure window.
 func (c certTruthRow) NearExpiry() bool {
-	return c.Kind.AutoRenewed() && c.DaysLeft < certflow.FailDays()
+	if !c.Kind.AutoRenewed() {
+		return false
+	}
+	// Short lived certificates are judged on their own lifetime, in hours.
+	window := certflow.FailWindow(c.Info.NotBefore, c.Info.NotAfter)
+	if window < time.Duration(certflow.FailDays())*24*time.Hour {
+		return time.Until(c.Info.NotAfter) < window
+	}
+	return c.DaysLeft < certflow.FailDays()
 }
 
 // NeedsRenewal is true for an auto-renewed certificate that expired, stalled,
