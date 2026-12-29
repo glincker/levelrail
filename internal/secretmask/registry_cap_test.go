@@ -57,7 +57,7 @@ func TestMaskLinesOnlyOfCredentialValues(t *testing.T) {
 	r := secretmask.New()
 	r.Add("{\n  \"client_secret\": \"json-body-value\"\n}")
 	r.Add("plain-first-line\nplain-second-line")
-	if got := r.Mask(`"client_secret": "json-body-value"`); got != secretmask.Marker {
+	if got := r.Mask(`"client_secret": "json-body-value"`); got != `"client_secret": "`+secretmask.Marker+`"` {
 		t.Fatalf("json line = %q", got)
 	}
 	if got := r.Mask("plain-first-line"); got != "plain-first-line" {

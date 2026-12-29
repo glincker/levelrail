@@ -21,6 +21,7 @@ export interface Monitor {
   host?: string
   port?: number
   grace_seconds?: number
+  sdk_check_ins?: boolean
   warn_days?: number
   crit_days?: number
   // Secret ping path, returned once by create.
@@ -81,6 +82,7 @@ export interface CreateMonitorInput {
   interval_seconds: number
   timeout_ms: number
   grace_seconds?: number
+  sdk_check_ins?: boolean
   warn_days?: number
   crit_days?: number
   url?: string

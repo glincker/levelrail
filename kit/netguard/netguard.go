@@ -148,7 +148,7 @@ func controlAllowing(allowEnvs ...string) func(address string) error {
 		if slices.ContainsFunc(allowEnvs, Allowed) {
 			return nil
 		}
-		if isOwnAddress(ip) {
+		if OwnAddressRefused(address) {
 			return fmt.Errorf("%w: %s is this server (set %s=true to allow)", ErrBlockedAddress, ip, AllowServerAddressEnv)
 		}
 		if IsBlocked(ip) {

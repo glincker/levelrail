@@ -64,6 +64,8 @@
     "timeout": "超时（毫秒）",
     "statusLink": "开启状态页事件",
     "statusLinkHint": "在此监控宕机期间，于关联的状态组件上开启一个事件，并在恢复后将其解决。默认关闭。",
+    "sdkCheckIns": "接受 Sentry SDK 签到",
+    "sdkCheckInsHint": "允许使用应用 DSN 密钥发送的 cron 签到更新此监控。关闭时签到将被忽略。",
     "save": "创建",
     "saving": "创建中...",
     "created": "监控 {{name}} 已创建",

@@ -147,6 +147,37 @@ describe('MonitorForm edit', () => {
   })
 })
 
+describe('MonitorForm SDK check-ins', () => {
+  it('turns the toggle on and sends only that field', async () => {
+    const calls: { url: string; init?: RequestInit }[] = []
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      calls.push({ url, init })
+      return Promise.resolve(new Response(JSON.stringify(mon)))
+    })
+    const onDone = vi.fn()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MonitorForm
+          monitor={{ ...mon, kind: 'heartbeat', url: undefined }}
+          onDone={onDone}
+        />
+      </QueryClientProvider>,
+    )
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /form\.sdkCheckIns|Sentry SDK check-ins/,
+      }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: /edit\.save|^Save$/ }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalled()
+    })
+    const patch = calls.find((c) => c.init?.method === 'PATCH')
+    expect(patch?.init?.body).toBe('{"sdk_check_ins":true}')
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('latestFailure', () => {
   it('returns the newest failed result only', () => {
     expect(latestFailure(results([false, false, true]))?.at).toBe(2)

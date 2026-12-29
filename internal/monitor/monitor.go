@@ -58,6 +58,8 @@ type Spec struct {
 	LinkRecoverySeconds int  `json:"link_recovery_seconds,omitempty"`
 	// GraceSeconds is the heartbeat grace period; zero uses APP_MONITOR_HEARTBEAT_GRACE.
 	GraceSeconds int `json:"grace_seconds,omitempty"`
+	// SDKCheckIns lets an app's error ingest (DSN) key post cron check-ins to this heartbeat monitor.
+	SDKCheckIns bool `json:"sdk_check_ins,omitempty"`
 	// WarnDays and CritDays override the APP_MONITOR_TLS_* thresholds for one TLS monitor.
 	WarnDays int `json:"warn_days,omitempty"`
 	CritDays int `json:"crit_days,omitempty"`

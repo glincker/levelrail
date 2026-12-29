@@ -216,8 +216,14 @@ schedules search secret-rotation security server-links service-templates setting
 service-map static-sites status-page status-reasons stops storage storage-env-keys supply-chain system tags teams templates tls tokens topology unused-report updates usage users
 proxmox release-groups wallboards device-configs
 overview client-capabilities provider-status mqtt syslog host-config outages reverse-dns
-log-alerts attention client server-context
+log-alerts attention client server-context agent-report
 `)
+
+// orgInstanceRoutes are instance only routes outside /api/v1, named one by one.
+var orgInstanceRoutes = map[string]string{
+	"POST /ofrep/v1/evaluate/flags":       "refused to non-default teams",
+	"POST /ofrep/v1/evaluate/flags/{key}": "refused to non-default teams",
+}
 
 func orgRouteClass(key, pattern string) string {
 	_, path, _ := strings.Cut(key, " ")
@@ -238,7 +244,7 @@ func orgRouteClass(key, pattern string) string {
 	if _, ok := tenantSessionOnly[key]; ok {
 		return "session-only"
 	}
-	if path == "/metrics" || strings.HasPrefix(path, "/api/v2/") {
+	if _, ok := orgInstanceRoutes[key]; ok || path == "/metrics" || strings.HasPrefix(path, "/api/v2/") {
 		return "instance"
 	}
 	if rest, ok := strings.CutPrefix(path, "/api/v1/"); ok {

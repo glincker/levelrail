@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -77,6 +78,10 @@ func New() *Registry {
 // Add registers a secret value; short values are ignored. The cap counts primary
 // unowned values only, other forms ride along, and an unowned value is never evicted.
 func (r *Registry) Add(v string) { r.addFor("", v) }
+
+// AddOwned registers a rotating value (a minted token, a resolved reference) under owner,
+// whose quota drops its oldest values so they do not pile up in the unowned cap.
+func (r *Registry) AddOwned(owner, v string) { r.addFor(owner, v) }
 
 func (r *Registry) addFor(owner, v string) {
 	for _, x := range lineForms(v) {
@@ -185,17 +190,37 @@ func derivedForms(v string) []string {
 	return out
 }
 
-// bodyLines covers a PEM or JSON credential printed one log line at a time; PEM markers are not secret.
-// Other multi-line values are only masked whole, so a lone line of one stays readable.
+// bodyLines are the parts of a credential that show up on their own: the secret strings of a
+// JSON document, or the lines of a PEM block. PEM markers are not secret, and other multi-line
+// values are only masked whole, so a lone line of one stays readable.
 func bodyLines(v string) []string {
-	credential := strings.Contains(v, privateKeyBegin) || strings.HasPrefix(strings.TrimSpace(v), "{")
-	if !credential || !strings.Contains(v, "\n") {
+	trimmed := strings.TrimSpace(v)
+	if strings.HasPrefix(trimmed, "{") || strings.HasPrefix(trimmed, "[") {
+		var doc any
+		if json.Unmarshal([]byte(trimmed), &doc) == nil {
+			var out []string
+			jsonSecrets(doc, false, v, &out)
+			return out
+		}
+		// Unparseable, so which parts are secret is unknown: keep every line masked.
+		if strings.HasPrefix(trimmed, "{") {
+			return splitBody(v, v)
+		}
+	}
+	if !strings.Contains(v, privateKeyBegin) {
+		return nil
+	}
+	return splitBody(v, v)
+}
+
+func splitBody(v, whole string) []string {
+	if !strings.Contains(v, "\n") {
 		return nil
 	}
 	var out []string
 	for _, l := range strings.Split(v, "\n") {
 		l = strings.TrimSpace(l)
-		if len(l) < MinLength || l == v || strings.HasPrefix(l, "-----BEGIN") || strings.HasPrefix(l, "-----END") {
+		if len(l) < MinLength || l == whole || strings.HasPrefix(l, "-----BEGIN") || strings.HasPrefix(l, "-----END") {
 			continue
 		}
 		if !slices.Contains(out, l) {
@@ -203,6 +228,49 @@ func bodyLines(v string) []string {
 		}
 	}
 	return out
+}
+
+// jsonSecrets collects the strings of doc that sit under a sensitive name or look like a secret.
+func jsonSecrets(doc any, sensitive bool, whole string, out *[]string) {
+	switch t := doc.(type) {
+	case map[string]any:
+		for k, child := range t {
+			jsonSecrets(child, sensitive || sensitiveName(k), whole, out)
+		}
+	case []any:
+		for _, child := range t {
+			jsonSecrets(child, sensitive, whole, out)
+		}
+	case string:
+		if len(t) < MinLength || t == whole || !sensitive && !looksSecret(t) {
+			return
+		}
+		// The escaped forms are how the string reads where the document is printed as is.
+		found := append([]string{t}, jsonForms(t)...)
+		if strings.Contains(t, privateKeyBegin) {
+			found = append(found, splitBody(t, whole)...)
+		}
+		for _, f := range found {
+			if len(f) >= MinLength && !slices.Contains(*out, f) {
+				*out = append(*out, f)
+			}
+		}
+	}
+}
+
+var sensitiveKey = regexp.MustCompile(`(?i)authorization|^(?:auth|key|pass|pwd)$|key[_-]?data|` + secretNames)
+
+// sensitiveName leaves out addresses such as token_uri, which are public.
+func sensitiveName(k string) bool {
+	l := strings.ToLower(k)
+	if strings.HasSuffix(l, "uri") || strings.HasSuffix(l, "url") || strings.HasSuffix(l, "endpoint") {
+		return false
+	}
+	return sensitiveKey.MatchString(k)
+}
+
+func looksSecret(s string) bool {
+	return len(DetectShapes(s, -1)) > 0 || RedactText(s) != s
 }
 
 func (r *Registry) snapshot() []string {
@@ -388,6 +456,9 @@ var shared = New()
 
 // Add registers v in the process-wide registry.
 func Add(v string) { shared.Add(v) }
+
+// AddOwned registers v in the process-wide registry under owner.
+func AddOwned(owner, v string) { shared.AddOwned(owner, v) }
 
 // Mask masks s with the process-wide registry.
 func Mask(s string) string { return shared.Mask(s) }

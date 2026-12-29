@@ -71,8 +71,10 @@ type monitorRequest struct {
 	LinkRecoverySeconds int  `json:"link_recovery_seconds"`
 	// GraceSeconds is the heartbeat grace period; WarnDays and CritDays override the TLS thresholds.
 	GraceSeconds int `json:"grace_seconds"`
-	WarnDays     int `json:"warn_days"`
-	CritDays     int `json:"crit_days"`
+	// SDKCheckIns lets the app's DSN key post Sentry cron check-ins; off by default.
+	SDKCheckIns bool `json:"sdk_check_ins"`
+	WarnDays    int  `json:"warn_days"`
+	CritDays    int  `json:"crit_days"`
 	// NodeID runs the probe from that node instead of the control plane.
 	NodeID string `json:"node_id"`
 	// Locations lists vantage points: "cp" and node ids. Naming a node needs the root ability on it.
@@ -104,6 +106,7 @@ type monitorDefinitionPatch struct {
 	Host            *string                `json:"host,omitempty"`
 	Port            *int                   `json:"port,omitempty"`
 	GraceSeconds    *int                   `json:"grace_seconds,omitempty"`
+	SDKCheckIns     *bool                  `json:"sdk_check_ins,omitempty"`
 	WarnDays        *int                   `json:"warn_days,omitempty"`
 	CritDays        *int                   `json:"crit_days,omitempty"`
 	NodeID          *string                `json:"node_id,omitempty"`
@@ -134,6 +137,7 @@ func (p monitorDefinitionPatch) apply(m monitor.Monitor) monitor.Monitor {
 	patchField(&m.Spec.Host, p.Host)
 	patchField(&m.Spec.Port, p.Port)
 	patchField(&m.Spec.GraceSeconds, p.GraceSeconds)
+	patchField(&m.Spec.SDKCheckIns, p.SDKCheckIns)
 	patchField(&m.Spec.WarnDays, p.WarnDays)
 	patchField(&m.Spec.CritDays, p.CritDays)
 	if p.NodeID != nil || p.Locations != nil {
@@ -165,6 +169,7 @@ type monitorResource struct {
 	LinkConfirmFailures int                   `json:"link_confirm_failures,omitempty"`
 	LinkRecoverySeconds int                   `json:"link_recovery_seconds,omitempty"`
 	GraceSeconds        int                   `json:"grace_seconds,omitempty"`
+	SDKCheckIns         bool                  `json:"sdk_check_ins,omitempty"`
 	WarnDays            int                   `json:"warn_days,omitempty"`
 	CritDays            int                   `json:"crit_days,omitempty"`
 	NodeID              string                `json:"node_id,omitempty"`
@@ -184,7 +189,8 @@ func toMonitorResource(m monitor.Monitor) monitorResource {
 		HeaderNames: m.Spec.HeaderNames, Expect: m.Spec.Expect, Contains: m.Spec.Contains,
 		FollowRedirects: m.Spec.FollowRedirects, Host: m.Spec.Host, Port: m.Spec.Port, StatusLink: m.Spec.StatusLink,
 		LinkConfirmFailures: m.Spec.LinkConfirmFailures, LinkRecoverySeconds: m.Spec.LinkRecoverySeconds, GraceSeconds: m.Spec.GraceSeconds,
-		WarnDays: m.Spec.WarnDays, CritDays: m.Spec.CritDays, NodeID: m.Spec.NodeID, Locations: m.Spec.Locations, PingPath: pingPath(m), CreatedAt: m.CreatedAt}
+		SDKCheckIns: m.Spec.SDKCheckIns,
+		WarnDays:    m.Spec.WarnDays, CritDays: m.Spec.CritDays, NodeID: m.Spec.NodeID, Locations: m.Spec.Locations, PingPath: pingPath(m), CreatedAt: m.CreatedAt}
 }
 
 func pingPath(m monitor.Monitor) string {
@@ -275,7 +281,7 @@ func (rt *Router) handleCreateMonitor(w http.ResponseWriter, r *http.Request) {
 		Spec: monitor.Spec{URL: req.URL, Method: req.Method, Expect: req.Expect, Contains: req.Contains,
 			FollowRedirects: req.FollowRedirects, Host: req.Host, Port: req.Port,
 			StatusLink: req.StatusLink, LinkConfirmFailures: req.LinkConfirmFailures, LinkRecoverySeconds: req.LinkRecoverySeconds,
-			GraceSeconds: req.GraceSeconds, WarnDays: req.WarnDays, CritDays: req.CritDays, NodeID: req.NodeID, Locations: req.Locations}}
+			GraceSeconds: req.GraceSeconds, SDKCheckIns: req.SDKCheckIns, WarnDays: req.WarnDays, CritDays: req.CritDays, NodeID: req.NodeID, Locations: req.Locations}}
 	if !rt.authorizeVantagePoints(w, r, req.NodeID, req.Locations) {
 		return
 	}

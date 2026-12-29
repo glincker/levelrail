@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sort"
 
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/secretsource"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -93,6 +94,9 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	}
 	adds := slices.Concat(slices.Collect(maps.Keys(req.Set)), slices.Collect(maps.Keys(req.SecretSet)),
 		slices.Collect(maps.Keys(req.VaultSet)), req.Convert, req.SecretDelete, slices.Collect(maps.Keys(req.Rename)))
+	if rt.refuseBindMountRun(w, r, svc.BindMounts, slices.ContainsFunc(adds, envrules.RunsCode)) {
+		return
+	}
 	if rt.refuseModelOwned(w, r, name, adds...) {
 		return
 	}

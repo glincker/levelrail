@@ -85,3 +85,37 @@ func decodeTracingKey(t *testing.T, rec *httptest.ResponseRecorder) string {
 	}
 	return res.Key
 }
+
+func TestOTLPIngestRateLimitedPerApp(t *testing.T) {
+	rt, db, _ := newTraceRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/tracing", ""))
+	key := decodeTracingKey(t, rec)
+	rt.runtimeSettings = runtimesettings.New(nil, func(k string) (string, bool) {
+		switch k {
+		case "APP_OTLP_INGEST_PER_MIN":
+			return "1", true
+		case "APP_OTLP_INGEST_ENABLED":
+			return "true", true
+		}
+		return "", false
+	})
+	post := func(path string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader("{}"))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+key)
+		w := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(w, req)
+		return w
+	}
+	if w := post("/api/v1/otlp/v1/traces"); w.Code == http.StatusTooManyRequests {
+		t.Fatalf("first request limited: %s", w.Body)
+	}
+	for _, path := range []string{"/api/v1/otlp/v1/traces", "/api/v1/otlp/v1/logs", "/api/v1/otlp/v1/metrics"} {
+		if w := post(path); w.Code != http.StatusTooManyRequests || w.Header().Get("Retry-After") == "" {
+			t.Fatalf("%s = %d %s, want 429 with Retry-After", path, w.Code, w.Body)
+		}
+	}
+}

@@ -100,7 +100,8 @@ func dropStoredHeaders(req, first *http.Request, userAgent string) {
 
 func guardControl(_, address string, _ syscall.RawConn) error {
 	ap, err := netip.ParseAddrPort(address)
-	if err != nil || netguard.Refused(ap.Addr(), netguard.AllowPrivate()) {
+	private := netguard.AllowPrivate()
+	if err != nil || netguard.Refused(ap.Addr(), private) || !private && netguard.OwnAddressRefused(address) {
 		return netguard.ErrBlockedAddress
 	}
 	return nil

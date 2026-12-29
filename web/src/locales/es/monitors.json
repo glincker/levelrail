@@ -49,6 +49,8 @@
     "timeout": "Tiempo límite (ms)",
     "statusLink": "Abrir incidentes en la página de estado",
     "statusLinkHint": "Abre un incidente en el componente vinculado mientras este monitor está caído y lo resuelve tras la recuperación. Desactivado por defecto.",
+    "sdkCheckIns": "Aceptar check-ins del SDK de Sentry",
+    "sdkCheckInsHint": "Permite que los check-ins de cron enviados con la clave DSN de la app actualicen este monitor. Mientras está desactivado, se ignoran.",
     "save": "Crear",
     "saving": "Creando...",
     "created": "Monitor {{name}} creado",

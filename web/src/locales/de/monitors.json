@@ -64,6 +64,8 @@
     "timeout": "Zeitlimit (ms)",
     "statusLink": "Vorfälle der Statusseite öffnen",
     "statusLinkHint": "Öffnet einen Vorfall an der verknüpften Statuskomponente, solange dieser Monitor ausgefallen ist, und löst ihn nach der Erholung auf. Standardmäßig aus.",
+    "sdkCheckIns": "Sentry-SDK-Check-ins annehmen",
+    "sdkCheckInsHint": "Mit dem DSN-Schlüssel der App gesendete Cron-Check-ins aktualisieren diesen Monitor. Ist die Option aus, werden Check-ins ignoriert.",
     "save": "Erstellen",
     "saving": "Wird erstellt...",
     "created": "Monitor {{name}} erstellt",

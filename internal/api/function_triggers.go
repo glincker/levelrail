@@ -442,9 +442,22 @@ func (rt *Router) invocationForCaller(w http.ResponseWriter, r *http.Request) (s
 	return inv, true
 }
 
+// invocationForDeployer also needs deploy on the function itself, not only the route's global ability.
+func (rt *Router) invocationForDeployer(w http.ResponseWriter, r *http.Request) (store.FunctionInvocation, bool) {
+	inv, ok := rt.invocationForCaller(w, r)
+	if !ok {
+		return inv, false
+	}
+	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusNotFound, "invocation not found"), appRef(inv.Function)) ||
+		!rt.authorizeAgentTargets(w, r, refKindApp, AbilityDeploy, inv.Function) {
+		return inv, false
+	}
+	return inv, true
+}
+
 // handleRetryFunctionInvocation handles POST /api/v1/function-invocations/{id}/retry for a dead-lettered call.
 func (rt *Router) handleRetryFunctionInvocation(w http.ResponseWriter, r *http.Request) {
-	inv, ok := rt.invocationForCaller(w, r)
+	inv, ok := rt.invocationForDeployer(w, r)
 	if !ok {
 		return
 	}
@@ -464,7 +477,7 @@ func (rt *Router) handleRetryFunctionInvocation(w http.ResponseWriter, r *http.R
 
 // handleDeleteFunctionInvocation handles DELETE /api/v1/function-invocations/{id}: discard a dead letter.
 func (rt *Router) handleDeleteFunctionInvocation(w http.ResponseWriter, r *http.Request) {
-	inv, ok := rt.invocationForCaller(w, r)
+	inv, ok := rt.invocationForDeployer(w, r)
 	if !ok {
 		return
 	}

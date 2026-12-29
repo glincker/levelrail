@@ -114,6 +114,7 @@ func TestVolumeRetention_SoftDeletePurgeRecreate(t *testing.T) {
 			}
 			app := DesiredService{Name: "wiki", Image: "wiki:1"}
 			member := DesiredService{Name: "shop-db", AppID: "shop", Image: "postgres:16"}
+			must(db.SaveApp(ctx, App{ID: "shop", Name: "shop"}))
 			must(db.SaveDesiredService(ctx, app))
 			must(db.SaveDesiredService(ctx, member))
 			seedOwnedBackup(t, db, BackupHistory{ID: "old", ResourceKind: BackupResourceKindVolume, ServiceName: "wiki", VolumeName: "data",

@@ -168,7 +168,7 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := rt.validateProjectID(r.Context(), req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return

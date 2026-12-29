@@ -199,6 +199,9 @@ func (rt *Router) handleSetAppBuildSettings(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusConflict, "this app deploys from a services map, which does not apply stored build settings; set them in that map instead")
 		return
 	}
+	if (len(settingsChanged) > 0 || len(sourceChanged) > 0) && rt.refuseBindMountApps(w, r, name) {
+		return
+	}
 	if len(sourceChanged) > 0 {
 		if !rt.saveBuildSettingsSource(ctx, w, name, next) {
 			return

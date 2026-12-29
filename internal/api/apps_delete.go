@@ -335,7 +335,13 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		if err := rt.secrets.DeleteAll(ctx, store.TraceIngestSecretsKey(name)); err != nil {
 			rt.logger.Warn("api: delete app: remove trace ingest token failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
+		if err := rt.secrets.DeleteAll(ctx, store.ErrorIngestSecretsKey(name)); err != nil {
+			rt.logger.Warn("api: delete app: remove error ingest key failed", slog.String("error", err.Error()), slog.String("name", name))
+		}
 	}
+	// Cached keys must not authenticate ingest for a later app of this name.
+	rt.traceKeys.drop(name)
+	rt.errTrack.keys.drop(name)
 	if soft == nil {
 		// Under the name lock, so the next app of this name starts unmuted. A soft delete keeps them for undo.
 		rt.forgetAppMutes(ctx, time.Now(), name)

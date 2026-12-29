@@ -99,6 +99,9 @@ func (rt *Router) handleCreateScheduledDeploy(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
+	if rt.refuseBindMountSchedule(w, r, *existing, req.Image, req.Ref) {
+		return
+	}
 	d := store.ScheduledDeploy{ServiceName: name, Kind: kind, Image: req.Image, Ref: req.Ref}
 	runAt, err := parseAppScheduleRunAt(req.RunAt, time.Now())
 	if err != nil {
@@ -127,6 +130,13 @@ func (rt *Router) handleCreateScheduledDeploy(w http.ResponseWriter, r *http.Req
 	out := toScheduledDeployResource(created)
 	out.Warning = warning
 	writeJSON(w, http.StatusCreated, out)
+}
+
+func (rt *Router) refuseBindMountSchedule(w http.ResponseWriter, r *http.Request, svc store.DesiredService, image, ref string) bool {
+	if ref != "" {
+		return rt.refuseBindMountRef(w, r, svc.Name, ref)
+	}
+	return rt.refuseBindMountRun(w, r, svc.BindMounts, image != svc.Image)
 }
 
 // scheduledDeployKind validates a deploy target and writes the refusal itself.
@@ -206,15 +216,20 @@ func (rt *Router) handleUpdateScheduledDeploy(w http.ResponseWriter, r *http.Req
 		}
 	}
 	var warning string
-	if req.Image != "" && req.Image != cur.Image {
+	if e.Kind != "" {
 		existing, err := rt.apps.GetDesiredService(r.Context(), name)
 		if err != nil {
 			rt.internalError(w, "api: update scheduled deploy: load app failed", err, slog.String("name", name))
 			return
 		}
-		var ok bool
-		if warning, ok = rt.admitDeployImage(w, r, *existing, req.Image); !ok {
+		if rt.refuseBindMountSchedule(w, r, *existing, req.Image, req.Ref) {
 			return
+		}
+		if req.Image != "" && req.Image != cur.Image {
+			var ok bool
+			if warning, ok = rt.admitDeployImage(w, r, *existing, req.Image); !ok {
+				return
+			}
 		}
 	}
 	// The run time permission check must apply to whoever last changed the deploy.
@@ -368,6 +383,20 @@ func (rt *Router) ExecuteScheduledDeploy(ctx context.Context, d store.ScheduledD
 	}
 	if !allowed {
 		return scheduledeploy.Outcome{}, errors.New(requesterLostDeployReason)
+	}
+	// Checked again here: a row can predate the gate, or the app's host mounts.
+	var mounts []store.ServiceBindMount
+	if d.Kind == store.ScheduledDeployKindGit {
+		if mounts, err = rt.refBindMounts(ctx, d.ServiceName, d.Ref); err != nil {
+			return scheduledeploy.Outcome{}, err
+		}
+	} else if d.Image != existing.Image {
+		mounts = existing.BindMounts
+	}
+	if msg, err := rt.bindMountRequesterRefusal(withAgentRoute(ctx, deployRoutePattern), mounts, d.ServiceName, d.CreatedByType, d.CreatedBy); err != nil {
+		return scheduledeploy.Outcome{}, err
+	} else if msg != "" {
+		return scheduledeploy.Outcome{}, errors.New(msg)
 	}
 	env, protected, err := rt.scheduledDeployEnvironment(ctx, *existing)
 	if err != nil {

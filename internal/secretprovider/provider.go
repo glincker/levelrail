@@ -544,7 +544,7 @@ func (r *Resolver) Fetch(ctx context.Context, cfg Config, token string, ref Ref,
 	if value == "" {
 		return "", fmt.Errorf("%s: secret %q is empty", cfg.Type, ref.Name)
 	}
-	secretmask.Add(value)
+	secretmask.AddOwned(secretmask.RefNamespace(cfg.Type), value)
 	if t.CacheTTL > 0 {
 		r.mu.Lock()
 		for k, e := range r.cache {

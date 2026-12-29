@@ -1,7 +1,6 @@
 package api
 
 import (
-	"errors"
 	"log/slog"
 	"net/http"
 
@@ -120,11 +119,7 @@ func (rt *Router) attachPagesNotifyChannel(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusNotImplemented, "notification channels are not configured on this control plane")
 		return false
 	}
-	if _, err := rt.notificationChannels.GetNotificationChannel(r.Context(), channelID); errors.Is(err, alerting.ErrNotificationChannelNotFound) {
-		writeError(w, http.StatusBadRequest, "unknown channel_id")
-		return false
-	} else if err != nil {
-		rt.internalError(w, "api: pages notify: look up channel", err, slog.String("channel_id", channelID))
+	if !rt.requireChannelForApp(w, r, channelID, name, "pages notify") {
 		return false
 	}
 	existing, err := rt.deployNotifyTargets.ListDeployTargetsForResource(r.Context(), resourceIDForApp(name))

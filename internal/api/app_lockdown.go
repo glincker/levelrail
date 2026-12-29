@@ -184,8 +184,7 @@ func (rt *Router) handleApplyAppLockdown(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	// No rebase: a change made since the read must not be decided over.
-	next.CheckRev = true
-	err := rt.apps.SaveDesiredService(r.Context(), next)
+	err := rt.apps.SaveDesiredService(r.Context(), next.WithCheckRev())
 	if errors.Is(err, store.ErrStaleDesiredService) {
 		writeCodedError(w, http.StatusPreconditionFailed, codeLockdownChanged, "the app changed while saving, check again")
 		return

@@ -219,6 +219,10 @@ func (rt *Router) handleAttachAppModel(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) saveAppModelAttachment(r *http.Request, db appModelStore, a store.AppModelAttachment, plaintext string) error {
 	// Cleanup must survive a client disconnect, or a live key is left behind.
 	cleanup := context.WithoutCancel(r.Context())
+	if err := secrets.AppNamespace(a.AppName); err != nil {
+		_ = rt.revokeAttachedKey(cleanup, a)
+		return err
+	}
 	if err := rt.secrets.SetValueGuarded(r.Context(), a.AppName, a.SecretKey(), plaintext, false); err != nil {
 		_ = rt.revokeAttachedKey(cleanup, a)
 		return fmt.Errorf("store key: %w", err)

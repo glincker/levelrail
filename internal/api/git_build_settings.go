@@ -146,6 +146,9 @@ func (rt *Router) handleSetGitSourceBuild(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusConflict, "this app deploys from a services map, edit the build settings in that map instead")
 		return
 	}
+	if rt.refuseBindMountApps(w, r, name) {
+		return
+	}
 	if err := rt.gitSources.SetGitSourceBuild(ctx, name, buildType, p, base, req.BuildCommand, req.PublishDir); err != nil {
 		rt.internalError(w, "api: set git source build failed", err, slog.String("name", name))
 		return

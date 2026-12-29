@@ -418,6 +418,12 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: reason}
 		}
 	}
+	if req.Action == bulkActionSetEnvironment && req.Value != "" {
+		status, msg := rt.bulkEnvironmentRefusal(r, req.Value, *svc)
+		if status != bulkStatusOK {
+			return bulkAppResult{Name: name, Status: status, Message: msg}
+		}
+	}
 	releases := false
 	if req.Action == bulkActionStart {
 		refusal, rel, err := rt.startGate(r, *svc)
@@ -518,7 +524,7 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 	case bulkActionSetEnvironment:
 		return rt.bulkSetEnvironment(ctx, req.Value, svc)
 	case bulkActionMoveToProject:
-		return rt.bulkMoveToProject(ctx, req.Value, svc)
+		return rt.bulkMoveToProject(ctx, r, req.Value, svc)
 	case bulkActionDelete:
 		// A bulk delete cannot be held for approval, so it skips what a single delete would refuse or hold.
 		if st, ok := rt.apps.(appProtectionStore); ok {
@@ -550,6 +556,24 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		return rt.bulkScale(ctx, req, svc)
 	case bulkActionRollback:
 		return rt.bulkRollback(ctx, r, svc)
+	}
+	return bulkStatusOK, ""
+}
+
+// bulkEnvironmentRefusal skips a target environment the caller may not write, answering as an unknown one.
+func (rt *Router) bulkEnvironmentRefusal(r *http.Request, value string, svc store.DesiredService) (string, string) {
+	missing := "no environment " + value + " in this app's project"
+	env, ok := rt.resolveEnvironmentForApp(r.Context(), value, svc.ProjectID)
+	if !ok {
+		return bulkStatusSkipped, missing
+	}
+	denied, err := rt.firstDeniedRef(r, AbilityWrite, []resourceRef{environmentRef(env.ID)})
+	if err != nil {
+		rt.logger.Error("api: bulk apps: authorize environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+		return bulkStatusError, "environment check failed"
+	}
+	if denied != nil {
+		return bulkStatusSkipped, missing
 	}
 	return bulkStatusOK, ""
 }
@@ -601,8 +625,8 @@ func (rt *Router) resolveEnvironmentForApp(ctx context.Context, value, projectID
 	return store.Environment{}, false
 }
 
-func (rt *Router) bulkMoveToProject(ctx context.Context, projectID string, svc store.DesiredService) (string, string) {
-	if err := rt.validateProjectID(ctx, projectID); err != nil {
+func (rt *Router) bulkMoveToProject(ctx context.Context, r *http.Request, projectID string, svc store.DesiredService) (string, string) {
+	if err := rt.authorizeProjectRef(r.WithContext(ctx), projectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			return bulkStatusSkipped, "unknown project"
 		}

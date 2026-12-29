@@ -57,6 +57,9 @@ func (rt *Router) ingestOTLP(w http.ResponseWriter, r *http.Request, logs bool) 
 		writeError(w, http.StatusUnauthorized, "missing or invalid ingest key")
 		return
 	}
+	if !rt.allowOTLP(w, r, app) {
+		return
+	}
 	limit := int64(set.Limit(r.Context(), runtimesettings.KeyOTLPIngestMaxBody))
 	var src io.Reader = http.MaxBytesReader(w, r.Body, limit)
 	if strings.EqualFold(r.Header.Get("Content-Encoding"), "gzip") {

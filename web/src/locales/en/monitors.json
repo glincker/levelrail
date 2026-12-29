@@ -64,6 +64,8 @@
     "timeout": "Timeout (ms)",
     "statusLink": "Open status page incidents",
     "statusLinkHint": "Opens an incident on the linked status component while this monitor is down and resolves it after recovery. Off by default.",
+    "sdkCheckIns": "Accept Sentry SDK check-ins",
+    "sdkCheckInsHint": "Lets cron check-ins sent with the app's DSN key update this monitor. Check-ins are ignored while this is off.",
     "save": "Create",
     "saving": "Creating...",
     "created": "Monitor {{name}} created",

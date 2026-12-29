@@ -376,6 +376,9 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if len(existing.BindMounts) > 0 && rt.refuseBindMountRun(w, r, existing.BindMounts, !rt.buildsStoredSource(r.Context(), name, req)) {
+		return
+	}
 	finalRepo := req.ImageRepo
 	if finalRepo == "" {
 		finalRepo = rt.ownImageRepo(r.Context(), name, existing.Image)

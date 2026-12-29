@@ -146,6 +146,9 @@ func (db *DB) PurgeRecentlyDeleted(ctx context.Context, cutoff time.Time) (int, 
 		if err := deleteServiceSecretsTx(ctx, tx, TraceIngestSecretsKey(n)); err != nil {
 			return 0, fmt.Errorf("store: purge recently deleted: %w", err)
 		}
+		if err := deleteServiceSecretsTx(ctx, tx, ErrorIngestSecretsKey(n)); err != nil {
+			return 0, fmt.Errorf("store: purge recently deleted: %w", err)
+		}
 		if err := dropAppRevisions(ctx, tx, n); err != nil {
 			return 0, fmt.Errorf("store: purge recently deleted: %w", err)
 		}
@@ -421,6 +424,9 @@ func deleteNameRows(ctx context.Context, ex execContexter, name string) error {
 // TraceIngestSecretsKey is the secrets namespace of an app's trace ingest token.
 func TraceIngestSecretsKey(app string) string { return "trace-ingest/" + app }
 
+// ErrorIngestSecretsKey is the secrets namespace of an app's error ingest (DSN) key.
+func ErrorIngestSecretsKey(app string) string { return "error-ingest/" + app }
+
 type keepRevisionsKey struct{}
 
 // WithKeptRevisions makes DeleteDesiredService leave the app's env and config history, for a soft delete.
@@ -453,6 +459,9 @@ func (db *DB) PurgeDeletedAppData(ctx context.Context, name string) error {
 			return fmt.Errorf("store: purge deleted app data: %w", err)
 		}
 		if err := deleteServiceSecretsTx(ctx, tx, TraceIngestSecretsKey(name)); err != nil {
+			return fmt.Errorf("store: purge deleted app data: %w", err)
+		}
+		if err := deleteServiceSecretsTx(ctx, tx, ErrorIngestSecretsKey(name)); err != nil {
 			return fmt.Errorf("store: purge deleted app data: %w", err)
 		}
 		if err := dropAppRevisions(ctx, tx, name); err != nil {

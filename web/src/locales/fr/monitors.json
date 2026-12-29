@@ -64,6 +64,8 @@
     "timeout": "Délai d'expiration (ms)",
     "statusLink": "Ouvrir des incidents sur la page de statut",
     "statusLinkHint": "Ouvre un incident sur le composant de statut lié tant que ce moniteur est hors service, et le résout après rétablissement. Désactivé par défaut.",
+    "sdkCheckIns": "Accepter les check-ins du SDK Sentry",
+    "sdkCheckInsHint": "Les check-ins cron envoyés avec la clé DSN de l'application mettent à jour ce moniteur. Ils sont ignorés tant que l'option est désactivée.",
     "save": "Créer",
     "saving": "Création...",
     "created": "Moniteur {{name}} créé",

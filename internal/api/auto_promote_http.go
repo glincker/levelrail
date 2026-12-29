@@ -103,6 +103,9 @@ func (rt *Router) handlePutAutoPromote(w http.ResponseWriter, r *http.Request) {
 		if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusForbidden, "your account lacks the required ability on the target app (needs "+AbilityDeploy+")"), appRef(res.target.Name)) {
 			return
 		}
+		if rt.refuseBindMountRun(w, r, res.target.BindMounts, true) {
+			return
+		}
 		actorType, actorID, actorName, ok := rt.currentActor(r)
 		if !ok || (actorType != store.PrincipalTypeUser && actorType != store.PrincipalTypeToken) {
 			writePromoteRefusal(w, http.StatusForbidden, "auto_promote_credential", res.env.Name, "auto-promote must be turned on by a user or an API token")

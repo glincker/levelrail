@@ -112,6 +112,10 @@ func TestDeleteComposeServiceBackupsForAppKeepsRuns(t *testing.T) {
 	if runs, _ := db.ListComposeServiceBackupRuns(ctx, "shop", "db", 10); len(runs) != 1 {
 		t.Fatalf("runs = %d, want history kept", len(runs))
 	}
+	// The app delete that follows takes the member service with it.
+	if err := db.DeleteApp(ctx, "shop"); err != nil {
+		t.Fatalf("delete app: %v", err)
+	}
 	if ok, err := db.ComposeAppExists(ctx, "shop"); err != nil || ok {
 		t.Fatalf("ComposeAppExists = %v, %v, want false", ok, err)
 	}

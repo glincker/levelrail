@@ -62,23 +62,11 @@ func NewClientPrivateNetworks() *http.Client {
 }
 
 func newClientWithPolicy(allowed func(netip.Addr) bool) *http.Client {
+	check := policyControl(allowed)
 	dialer := &net.Dialer{
 		Timeout:   10 * time.Second,
 		KeepAlive: 30 * time.Second,
-		Control: func(_, address string, _ syscall.RawConn) error {
-			host, _, err := net.SplitHostPort(address)
-			if err != nil {
-				return fmt.Errorf("netguard: parse dial address %q: %w", address, err)
-			}
-			ip, err := netip.ParseAddr(host)
-			if err != nil {
-				return fmt.Errorf("netguard: parse dial address %q: %w", address, err)
-			}
-			if !allowed(ip) {
-				return fmt.Errorf("%w: %s", ErrBlockedAddress, ip)
-			}
-			return nil
-		},
+		Control:   func(_, address string, _ syscall.RawConn) error { return check(address) },
 	}
 	return &http.Client{
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -89,5 +77,28 @@ func newClientWithPolicy(allowed func(netip.Addr) bool) *http.Client {
 			IdleConnTimeout:     90 * time.Second,
 			TLSHandshakeTimeout: 10 * time.Second,
 		},
+	}
+}
+
+// policyControl applies allowed to a dial address. A policy that refuses loopback also
+// refuses this server's own unpublished ports, which lead to the same services.
+func policyControl(allowed func(netip.Addr) bool) func(address string) error {
+	loopback := allowed(netip.AddrFrom4([4]byte{127, 0, 0, 1}))
+	return func(address string) error {
+		host, _, err := net.SplitHostPort(address)
+		if err != nil {
+			return fmt.Errorf("netguard: parse dial address %q: %w", address, err)
+		}
+		ip, err := netip.ParseAddr(host)
+		if err != nil {
+			return fmt.Errorf("netguard: parse dial address %q: %w", address, err)
+		}
+		if !allowed(ip) {
+			return fmt.Errorf("%w: %s", ErrBlockedAddress, ip)
+		}
+		if !loopback && OwnAddressRefused(address) {
+			return fmt.Errorf("%w: %s is this server (set %s=true to allow)", ErrBlockedAddress, ip, AllowServerAddressEnv)
+		}
+		return nil
 	}
 }

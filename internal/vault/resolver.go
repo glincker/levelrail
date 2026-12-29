@@ -88,7 +88,7 @@ func (r *Resolver) Resolve(ctx context.Context, cfg store.VaultSettings, credent
 	cacheKey := fp + "|" + path + "|" + key
 	if tun.CacheTTL > 0 {
 		if v, ok := r.cached(cacheKey); ok {
-			secretmask.Add(v)
+			secretmask.AddOwned(secretmask.RefNamespace("vault"), v)
 			return v, nil
 		}
 	}
@@ -109,7 +109,7 @@ func (r *Resolver) Resolve(ctx context.Context, cfg store.VaultSettings, credent
 	if err != nil {
 		return "", err
 	}
-	secretmask.Add(value)
+	secretmask.AddOwned(secretmask.RefNamespace("vault"), value)
 	if tun.CacheTTL > 0 {
 		r.store(cacheKey, value, tun.CacheTTL)
 	}

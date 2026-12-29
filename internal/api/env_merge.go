@@ -91,6 +91,9 @@ func (rt *Router) handlePutAppEnv(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: env merge: read app failed", err, slog.String("name", name))
 		return
 	}
+	if rt.refuseBindMountRun(w, r, existing.BindMounts, envChoosesRun(req.Set, existing.Env)) {
+		return
+	}
 	if rt.refuseModelOwned(w, r, name, slices.Collect(maps.Keys(req.Set))...) {
 		return
 	}

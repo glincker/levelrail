@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 613 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 614 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -742,6 +742,7 @@ description: The 613 runtime settings in the Observability area, with defaults, 
 | `otlp.ingest_max_body_bytes` | `4194304` | Largest decompressed OTLP logs or metrics request in bytes. From 64 KiB to 64 MiB. Bigger requests get 413. | int; value must be between 65536 and 67108864; seed `APP_OTLP_INGEST_MAX_BODY_BYTES` |
 | `otlp.ingest_max_line_bytes` | `8192` | Longest stored log message in bytes, longer ones are cut. From 256 to 65536. | int; value must be between 256 and 65536; seed `APP_OTLP_INGEST_MAX_LINE_BYTES` |
 | `otlp.ingest_max_records` | `5000` | Most log records or metric points one request may carry. From 100 to 100000. A request over the limit is rejected whole with 413. | int; value must be between 100 and 100000; seed `APP_OTLP_INGEST_MAX_RECORDS` |
+| `otlp.ingest_requests_per_min` | `600` | Most OTLP requests (traces, logs and metrics together) one app may send per minute. From 1 to 1000000. More get 429 with Retry-After. | int; value must be between 1 and 1000000; seed `APP_OTLP_INGEST_PER_MIN` |
 
 ## outage
 

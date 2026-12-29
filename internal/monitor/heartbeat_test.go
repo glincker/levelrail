@@ -302,3 +302,34 @@ func TestConfirmedDownNeedsConfirmationCount(t *testing.T) {
 		}
 	}
 }
+
+type listStore struct{ *memStore }
+
+func (s listStore) ListMonitors(context.Context) ([]Monitor, error) {
+	out := make([]Monitor, 0, len(s.mons))
+	for _, m := range s.mons {
+		out = append(out, m)
+	}
+	return out, nil
+}
+
+func TestSentryCheckInNeedsMonitorOptIn(t *testing.T) {
+	st := &memStore{ResultSink: nopSink{}, mons: map[string]Monitor{
+		"m": {ID: "m", Name: "web/nightly", Kind: KindHeartbeat, Enabled: true},
+	}}
+	hb := &memHB{byID: map[string]*HeartbeatState{"m": {MonitorID: "m"}}}
+	svc := New(Options{Config: testConfig(), Store: listStore{st}, Heartbeats: hb})
+	ctx := context.Background()
+	if err := svc.CheckIn(ctx, "web/nightly", PingOK); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("check-in without opt-in = %v, want ErrNotFound", err)
+	}
+	m := st.mons["m"]
+	m.Spec.SDKCheckIns = true
+	st.mons["m"] = m
+	if err := svc.CheckIn(ctx, "web/nightly", PingOK); err != nil {
+		t.Fatalf("opted-in check-in: %v", err)
+	}
+	if hb.byID["m"].LastOK == 0 {
+		t.Fatal("opted-in check-in was not recorded")
+	}
+}

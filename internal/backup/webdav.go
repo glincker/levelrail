@@ -693,5 +693,8 @@ func davDialControl(_, address string, _ syscall.RawConn) error {
 	if netguard.IsBlocked(ip) {
 		return fmt.Errorf("%w: %s (enable the WebDAV private network setting to allow it)", netguard.ErrBlockedAddress, ip)
 	}
+	if !WebDAVAllowPrivate() && netguard.OwnAddressRefused(address) {
+		return fmt.Errorf("%w: %s is this server (set %s=true to allow)", netguard.ErrBlockedAddress, ip, netguard.AllowServerAddressEnv)
+	}
 	return nil
 }

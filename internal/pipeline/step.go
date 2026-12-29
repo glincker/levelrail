@@ -198,7 +198,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 				return nil, err
 			}
 			env["PIPELINE_OIDC_TOKEN"] = token
-			jr.mask.add(token)
+			jr.mask.addMinted(jr.run.AppName, token)
 		}
 		reqURL, reqToken, err := jr.oidcRequestCreds()
 		if err != nil {
@@ -207,7 +207,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 		if reqURL != "" {
 			env["PIPELINE_OIDC_REQUEST_URL"] = reqURL
 			env["PIPELINE_OIDC_REQUEST_TOKEN"] = reqToken
-			jr.mask.add(reqToken)
+			jr.mask.addMinted(jr.run.AppName, reqToken)
 		}
 	}
 	return env, nil
@@ -481,8 +481,8 @@ func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error 
 	}
 	if origin := httpOrigin(url); token != "" && origin != "" {
 		basic := base64.StdEncoding.EncodeToString([]byte("x-access-token:" + token))
-		jr.mask.add(token)
-		jr.mask.add(basic)
+		jr.mask.addMinted(jr.run.AppName, token)
+		jr.mask.addMinted(jr.run.AppName, basic)
 		// Environment, not -c: argv is visible to process listings. Scoped so no other host gets it.
 		auth = map[string]string{
 			"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http." + origin + ".extraHeader",

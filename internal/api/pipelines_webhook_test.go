@@ -386,7 +386,9 @@ func TestPipelineWebhookForgeSignatures(t *testing.T) {
 	tr := e.createTrigger(t, true)
 	secret := tr.Secret
 	body := `{"ref":"refs/heads/main","after":"` + strings.Repeat("b", 40) + `"}`
-	gitea := strings.TrimPrefix(hookSign(secret, body), "sha256=")
+	// A signed push is deduplicated on its body, so each signed case needs its own commit.
+	giteaBody := `{"ref":"refs/heads/main","after":"` + strings.Repeat("c", 40) + `"}`
+	gitea := strings.TrimPrefix(hookSign(secret, giteaBody), "sha256=")
 	cases := []struct {
 		name   string
 		hdr    map[string]string
@@ -400,8 +402,38 @@ func TestPipelineWebhookForgeSignatures(t *testing.T) {
 		{"no credential", map[string]string{"X-GitHub-Event": "push"}, http.StatusUnauthorized},
 	}
 	for _, c := range cases {
-		if rec := e.do(hookRequest(tr.Path, "application/json", body, c.hdr)); rec.Code != c.status {
+		sent := body
+		if c.name == "gitea signature" {
+			sent = giteaBody
+		}
+		if rec := e.do(hookRequest(tr.Path, "application/json", sent, c.hdr)); rec.Code != c.status {
 			t.Fatalf("%s: %d %s", c.name, rec.Code, rec.Body.String())
 		}
+	}
+}
+
+func TestSignedPipelineWebhookRejectsUnsignedQuery(t *testing.T) {
+	e := newHookEnv(t)
+	tr := e.createTrigger(t, true)
+	sha := strings.Repeat("d", 40)
+	body := `{"ref":"refs/heads/main","after":"` + sha + `"}`
+	send := func(event, key string) *httptest.ResponseRecorder {
+		hdr := map[string]string{"X-Hub-Signature-256": hookSign(tr.Secret, body), "Idempotency-Key": key}
+		if event != "" {
+			hdr["X-GitHub-Event"] = event
+		}
+		return e.do(hookRequest(tr.Path+"?ref=refs/heads/evil&sha="+strings.Repeat("e", 40)+"&environment=production", "application/json", body, hdr))
+	}
+	// No event header: a stripped header must not bring the query back.
+	if rec := send("", "one"); rec.Code != http.StatusAccepted {
+		t.Fatalf("signed push = %d %s", rec.Code, rec.Body.String())
+	}
+	got := e.runner.opts[len(e.runner.opts)-1]
+	if got.Ref != "refs/heads/main" || got.SHA != sha || len(got.Inputs) != 0 {
+		t.Fatalf("unsigned query reached the run: ref=%q sha=%q inputs=%v", got.Ref, got.SHA, got.Inputs)
+	}
+	before := len(e.runner.opts)
+	if rec := send("push", "two"); !strings.Contains(rec.Body.String(), `"duplicate"`) || len(e.runner.opts) != before {
+		t.Fatalf("replayed signature = %d %s", rec.Code, rec.Body.String())
 	}
 }

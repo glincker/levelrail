@@ -2565,7 +2565,7 @@ func (c *Controller) resolveSecretRefEnv(ctx context.Context, envID string, refs
 		if err != nil {
 			return nil, fmt.Errorf("env var %q (secret reference %s): %w", envVar, r.SecretRef(), err)
 		}
-		secretmask.Add(val)
+		secretmask.AddOwned(secretmask.RefNamespace(envID), val)
 		out[envVar] = val
 	}
 	return out, nil

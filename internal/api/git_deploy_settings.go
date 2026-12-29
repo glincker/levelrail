@@ -220,6 +220,10 @@ func (rt *Router) saveTriggerPatterns(w http.ResponseWriter, r *http.Request, na
 		writeError(w, http.StatusNotImplemented, "trigger patterns are not available on this control plane")
 		return false
 	}
+	if (prev.TagPattern != next.TagPattern || prev.BranchPattern != next.BranchPattern) &&
+		rt.refuseBindMountApps(w, r, gitSourceApps(name, prev.AdditionalServices)...) {
+		return false
+	}
 	if err := setter.SetGitSourceTriggerPatterns(r.Context(), name, next.TagPattern, next.BranchPattern); err != nil {
 		rt.internalError(w, "api: set git source trigger patterns failed", err, slog.String("name", name))
 		return false

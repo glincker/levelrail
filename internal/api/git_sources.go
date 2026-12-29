@@ -532,6 +532,9 @@ func (rt *Router) decodeUseAsSourceRequest(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, logPrefix+": load app failed", err, slog.String("app_name", req.AppName))
 		return req, "", "", false
 	}
+	if rt.refuseBindMountApps(w, r, req.AppName) {
+		return req, "", "", false
+	}
 
 	return req, buildType, triggerMode, true
 }
@@ -709,6 +712,9 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := validateGitSourceServices(req.Services, additionalServices); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if rt.refuseBindMountApps(w, r, gitSourceApps(name, additionalServices)...) {
 		return
 	}
 	rootCaller := rt.callerHasAbility(r, AbilityRoot)

@@ -41,9 +41,10 @@ func TestPruneServiceVolume_EmptyNeverPushesOutReal(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			db := openTestDB(t)
 			ctx := context.Background()
+			target := seedBackupTarget(t, db)
 			add := func(id, day string, empty bool) {
 				at := "2026-12-" + day + "T00:00:00Z"
-				if err := db.StartBackupHistory(ctx, BackupHistory{ID: id, ResourceKind: BackupResourceKindVolume, ServiceName: "web", VolumeName: "data", TargetID: "t", ObjectKey: id, StartedAt: at}); err != nil {
+				if err := db.StartBackupHistory(ctx, BackupHistory{ID: id, ResourceKind: BackupResourceKindVolume, ServiceName: "web", VolumeName: "data", TargetID: target.ID, ObjectKey: id, StartedAt: at}); err != nil {
 					t.Fatal(err)
 				}
 				if empty {

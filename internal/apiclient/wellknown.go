@@ -35,9 +35,7 @@ func domainWellKnownPath(name, domain string) string {
 
 // GetDomainWellKnown calls GET /api/v1/apps/{name}/domains/{domain}/well-known.
 func (c *Client) GetDomainWellKnown(ctx context.Context, name, domain string) (DomainWellKnownResource, error) {
-	var out DomainWellKnownResource
-	err := c.do(ctx, http.MethodGet, domainWellKnownPath(name, domain), nil, &out)
-	return out, err
+	return getJSON[DomainWellKnownResource](ctx, c, domainWellKnownPath(name, domain))
 }
 
 // SetDomainWellKnown calls PUT .../well-known/{kind}.

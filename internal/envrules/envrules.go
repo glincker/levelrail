@@ -112,6 +112,23 @@ var loaderKeys = map[string]bool{
 	"BASH_ENV": true, "SHELLOPTS": true, "BASHOPTS": true,
 }
 
+// runKeys make a loader, shell or language runtime load code the image did not choose.
+var runKeys = map[string]bool{
+	"PATH": true, "PROMPT_COMMAND": true, "GCONV_PATH": true, "GLIBC_TUNABLES": true, "OPENSSL_CONF": true,
+	"NODE_OPTIONS": true, "NODE_PATH": true, "BUN_OPTIONS": true, "DENO_FLAGS": true,
+	"PYTHONPATH": true, "PYTHONHOME": true, "PYTHONSTARTUP": true, "PYTHONUSERBASE": true, "PYTHONWARNINGS": true, "PYTHONBREAKPOINT": true,
+	"PERL5LIB": true, "PERLLIB": true, "PERL5OPT": true, "PERL5DB": true, "RUBYLIB": true, "RUBYOPT": true,
+	"JAVA_TOOL_OPTIONS": true, "JDK_JAVA_OPTIONS": true, "_JAVA_OPTIONS": true, "JAVA_OPTS": true, "CATALINA_OPTS": true, "CLASSPATH": true,
+	"PHPRC": true, "PHP_INI_SCAN_DIR": true, "LUA_INIT": true, "LUA_PATH": true, "LUA_CPATH": true,
+	"DOTNET_STARTUP_HOOKS": true, "DOTNET_ADDITIONAL_DEPS": true, "CORECLR_ENABLE_PROFILING": true, "CORECLR_PROFILER_PATH": true,
+	"GIT_SSH_COMMAND": true, "GIT_SSH": true, "ERL_FLAGS": true, "ERL_AFLAGS": true, "ELIXIR_ERL_OPTIONS": true,
+}
+
+// RunsCode reports a key whose value can change which code a process runs.
+func RunsCode(k string) bool {
+	return loaderKeys[k] || runKeys[k] || strings.HasPrefix(k, "LD_") || strings.HasPrefix(k, "DYLD_")
+}
+
 // PreviousSuffix mirrors the secret grace key suffix owned by secret rotation.
 const PreviousSuffix = "_PREVIOUS"
 

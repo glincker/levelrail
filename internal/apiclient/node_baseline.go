@@ -40,9 +40,7 @@ type NodeBaseline struct {
 // GetNodeBaseline returns a server's latest snapshot compared with the accepted one.
 func (c *Client) GetNodeBaseline(ctx context.Context, nodeID string) (NodeBaseline, error) {
 	// ref: 5440a1f3d243
-	var out NodeBaseline
-	err := c.do(ctx, http.MethodGet, "/api/v1/nodes/"+url.PathEscape(nodeID)+"/baseline", nil, &out)
-	return out, err
+	return getJSON[NodeBaseline](ctx, c, "/api/v1/nodes/"+url.PathEscape(nodeID)+"/baseline")
 }
 
 // AcceptNodeBaseline accepts the snapshot shown under this revision as the baseline.

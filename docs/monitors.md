@@ -217,6 +217,8 @@ curl -fsS -m 10 --retry 3 https://cp.example.com/api/v1/heartbeat/<token>
 
 The route needs no auth header. It answers `204`, or `404` for any unknown token, wrong monitor kind, disabled monitor or unknown suffix, after a minimum response time. Requests are rate limited per client address and bodies are capped. Rotate a leaked URL with `levelrail-cli monitors rotate-token <id>` or `POST /api/v1/monitors/{id}/rotate-token`; the old URL stops working at once. The dashboard shows a copyable curl line when the monitor is created.
 
+A Sentry SDK cron check-in reaches a heartbeat monitor named `<app>/<slug>` only when that monitor sets `sdk_check_ins: true` (API field on create and `PATCH`, off by default). The DSN key ships to browsers, so turn it on only for monitors where that is acceptable.
+
 Heartbeats feed the same status page link and `monitor_down` alert rule as the other kinds.
 
 ## TLS expiry

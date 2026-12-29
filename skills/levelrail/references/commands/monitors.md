@@ -10,7 +10,7 @@ Subcommands: create, delete, edit, list, pause, results, resume, rotate-token, u
 Usage (turn monitors on with: settings runtime set monitors.enabled true):
   levelrail-cli monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m] [--location cp|NODE_ID]...
   levelrail-cli monitors create --name N --kind tcp --host HOST --port PORT [--interval 60s] [--timeout 5s] [--status-link]
-  levelrail-cli monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--status-link]
+  levelrail-cli monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--sdk-check-ins] [--status-link]
   levelrail-cli monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   levelrail-cli monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
   levelrail-cli monitors cover [--dry-run] [--yes] [--interval 60s] [--timeout 5s] [--status-link]
@@ -44,7 +44,8 @@ override the APP_MONITOR_LINK_* defaults for this monitor.
 A heartbeat monitor prints a secret ping path once, at create and at rotate-token. A cron job
 calls it with curl: success is the plain URL, then /start before and /fail on error. The monitor
 goes down when no ping arrives within --interval plus --grace (default from APP_MONITOR_HEARTBEAT_GRACE)
-and up on the next ping. A tls monitor reports days left on the certificate: degraded under
+and up on the next ping. --sdk-check-ins lets cron check-ins sent with the app's DSN key update it;
+they are ignored while it is off. A tls monitor reports days left on the certificate: degraded under
 --warn-days and down under --crit-days (defaults APP_MONITOR_TLS_WARN_DAYS and APP_MONITOR_TLS_CRIT_DAYS);
 an invalid chain is reported as a failure. rotate-token replaces the heartbeat URL at once.
 

@@ -58,6 +58,7 @@ func guideFor(status int, msg string) (errorGuide, bool) {
 
 // messageGuides types the most hit plain messages in one place instead of at each call site.
 var messageGuides = map[string]errorGuide{
+	msgBindMountRun:                            {"", "access.ask_root", "Ask someone with the root ability to make this change, or remove the host mounts first."},
 	"app not found":                            {errCodeAppNotFound, "apps.list", "List your apps to find the exact name, then retry."},
 	"database not found":                       {errCodeDatabaseNotFound, "databases.list", "List your databases to find the exact name, then retry."},
 	"node not found":                           {errCodeNodeNotFound, "nodes.list", "List the nodes to find the exact id or name, then retry."},

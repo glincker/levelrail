@@ -1600,6 +1600,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_OTLP_INGEST_MAX_BODY_BYTES` | [`otlp.ingest_max_body_bytes`](/runtime-settings-observability#otlp) | `4194304` |
 | `APP_OTLP_INGEST_MAX_LINE_BYTES` | [`otlp.ingest_max_line_bytes`](/runtime-settings-observability#otlp) | `8192` |
 | `APP_OTLP_INGEST_MAX_RECORDS` | [`otlp.ingest_max_records`](/runtime-settings-observability#otlp) | `5000` |
+| `APP_OTLP_INGEST_PER_MIN` | [`otlp.ingest_requests_per_min`](/runtime-settings-observability#otlp) | `600` |
 | `APP_OUTAGE_INTERVAL` | [`outage.interval`](/runtime-settings-observability#outage) | `1m` |
 | `APP_OUTAGE_MIN_GAP` | [`outage.min_gap`](/runtime-settings-observability#outage) | `3m` |
 | `APP_OUTAGE_PROBE_TARGETS` | [`outage.probe_targets`](/runtime-settings-observability#outage) | empty |
@@ -2687,7 +2688,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_GATE_ALLOW_HTTP` | computed | Allows the auth gate check endpoint to use plain HTTP. Widens which destinations the server may call and sends gate checks unencrypted; leave off unless the gate runs on a trusted private network. Ingress. |
 | `APP_GIT_ALLOW_HTTP_CREDENTIALS` | ``false`` | Lets a git token be sent over plain http, for a git server on a trusted network. Control plane. |
 | `APP_GIT_ALLOW_PRIVATE_NETWORKS` | computed | Lets git fetches reach private network hosts, so repository URLs on internal hosts work. Widens which destinations the server may call; leave off unless your repositories live on an internal host. Control plane. |
-| `APP_OUTBOUND_ALLOW_SERVER_ADDRESS` | ``false`` | Lets outbound requests reach this server's own public addresses (its interfaces and an IP in `APP_PUBLIC_HOST`), which are refused by default. Control plane. |
+| `APP_OUTBOUND_ALLOW_SERVER_ADDRESS` | ``false`` | Outbound requests to this server's own public addresses (its interfaces and an IP in `APP_PUBLIC_HOST`) reach only the ingress ports (80, 443 and the configured ingress ports). Set to `true` to allow every port. Control plane. |
 | `APP_GIT_WEBHOOK_ALLOW_PRIVATE` | computed | Lets git webhook targets resolve to private addresses. Widens which destinations the server may call; leave off unless the webhook receiver is internal. Control plane. |
 | `APP_IMPORT_ALLOW_LOOPBACK` | computed | Lets platform imports reach loopback addresses on the source. Widens which destinations the server may call; leave off unless the source platform runs on this host. Control plane. |
 | `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` | computed | Lets platform imports reach private network addresses. Widens which destinations the server may call; leave off unless the source platform sits on an internal network. Control plane. |

@@ -1433,6 +1433,7 @@ otlp.ingest_enabled
 otlp.ingest_max_body_bytes
 otlp.ingest_max_line_bytes
 otlp.ingest_max_records
+otlp.ingest_requests_per_min
 outage.interval
 outage.min_gap
 outage.probe_targets
