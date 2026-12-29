@@ -290,15 +290,10 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		}
 		writeError(w, status, msg)
 	}
-	if err := rt.environments.SaveEnvironment(ctx, store.Environment{ID: envID, ProjectID: projectID, Name: "sandbox-" + name, CreatedAt: now.Format(time.RFC3339)}); err != nil {
+	sandboxEnv := store.Environment{ID: envID, ProjectID: projectID, Name: "sandbox-" + name, CreatedAt: now.Format(time.RFC3339)}
+	if err := rt.saveClonedEnvironment(ctx, req.SourceEnvironmentID, sandboxEnv, false); err != nil {
 		fail(http.StatusInternalServerError, "", err)
 		return
-	}
-	if req.SourceEnvironmentID != "" {
-		if err := rt.cloneEnvironmentSharedEnv(ctx, req.SourceEnvironmentID, envID, false); err != nil {
-			fail(http.StatusInternalServerError, "", err)
-			return
-		}
 	}
 	domain := rt.previewDomainSetting(ctx)
 	var urls, gitApps []string

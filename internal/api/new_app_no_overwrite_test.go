@@ -56,7 +56,7 @@ func TestRestoreKeepsAppThatTookTheName(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = rt.restoreDeletedApp(ctx, e)
+	err = rt.restoreDeletedApp(ctx, e, nil)
 	var conflict errRestoreConflict
 	if !errors.As(err, &conflict) || !strings.Contains(err.Error(), "web") {
 		t.Fatalf("restore = %v, want a restore conflict", err)

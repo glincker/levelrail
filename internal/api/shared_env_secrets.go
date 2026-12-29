@@ -142,9 +142,6 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 	if !rt.loadSharedEnvScope(w, r, scope, id, "set") {
 		return
 	}
-	if rt.refuseSharedRunKeys(w, r, scope.label, id, []string{key}) {
-		return
-	}
 
 	var req setSharedEnvSecretRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -162,6 +159,11 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if !rt.allowProviderRefs(w, r, req.Value) {
+		return
+	}
+	// After the body is read, so a slow request cannot act on an old answer.
+	defer rt.holdRunKeys(r, []string{key})()
+	if rt.refuseSharedRunKeys(w, r, scope.label, id, []string{key}) {
 		return
 	}
 

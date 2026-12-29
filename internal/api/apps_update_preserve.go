@@ -107,7 +107,52 @@ func (rt *Router) refuseBindMountApps(w http.ResponseWriter, r *http.Request, na
 // envTier is one shared env scope: a sharedKind constant and its id.
 type envTier struct{ kind, id string }
 
+// lockRunKeys orders shared env writes with host mounts joining a tier: each side checks the other and
+// writes under it. Take it after app name locks, never before one.
+func lockRunKeys() func() { return lockAppName("shared-run-keys/") }
+
+// holdRunKeys takes lockRunKeys when the gate can apply: a caller without root writing a code-running key.
+func (rt *Router) holdRunKeys(r *http.Request, keys []string) (release func()) {
+	if !slices.ContainsFunc(keys, envrules.RunsCode) || rt.callerHasAbility(r, AbilityRoot) {
+		return func() {}
+	}
+	return lockRunKeys()
+}
+
+// holdBindMountJoin checks that the caller may bring name's host mounts into a project or environment. The
+// lock is kept until release, so call it after the join is written.
+func (rt *Router) holdBindMountJoin(r *http.Request, name, projectID, environmentID string) (release func(), refused bool, err error) {
+	if rt.callerHasAbility(r, AbilityRoot) {
+		return func() {}, false, nil
+	}
+	release = lockRunKeys()
+	mounts, err := rt.bindMountsOf(r.Context(), name)
+	if err == nil {
+		refused, err = rt.bindMountJoinRefused(r, mounts, projectID, environmentID)
+	}
+	if err != nil || refused {
+		release()
+		return func() {}, refused, err
+	}
+	return release, false, nil
+}
+
+// holdBindMountJoinOrWrite is holdBindMountJoin writing the refusal; false means it answered.
+func (rt *Router) holdBindMountJoinOrWrite(w http.ResponseWriter, r *http.Request, name, projectID, environmentID string) (release func(), ok bool) {
+	release, refused, err := rt.holdBindMountJoin(r, name, projectID, environmentID)
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return nil, false
+	}
+	if refused {
+		writeError(w, http.StatusForbidden, msgBindMountRun)
+		return nil, false
+	}
+	return release, true
+}
+
 // refuseSharedRunKeys refuses code-running keys on a shared tier that an app with host mounts reads.
+// Callers that go on to write hold holdRunKeys around both.
 func (rt *Router) refuseSharedRunKeys(w http.ResponseWriter, r *http.Request, kind, id string, keys []string) bool {
 	if !slices.ContainsFunc(keys, envrules.RunsCode) || rt.callerHasAbility(r, AbilityRoot) {
 		return false

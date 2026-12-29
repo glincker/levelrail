@@ -97,7 +97,15 @@ func (rt *Router) sharedFromPolicyName(name string) (sharedRotationScope, bool) 
 	return rt.sharedRotationScope(kind, id)
 }
 
-var errUnknownSharedScope = errors.New("unknown shared variable scope")
+var (
+	errUnknownSharedScope = errors.New("unknown shared variable scope")
+	errRotationRefused    = errors.New("the caller may not set this shared variable")
+)
+
+// rotationGate checks and locks a requested write of a shared key; false means it answered the request.
+type rotationGate func(key string) (release func(), ok bool)
+
+type rotationGateKey struct{}
 
 func (b rotationBackend) shared(name string) (sharedRotationScope, error) {
 	s, ok := b.rt.sharedFromPolicyName(name)
@@ -119,6 +127,14 @@ func (b rotationBackend) sharedSetValue(ctx context.Context, scope, key, value s
 	s, err := b.shared(scope)
 	if err != nil {
 		return err
+	}
+	// The engine may wait for other rotations first, so a caller's gate runs again here.
+	if gate, ok := ctx.Value(rotationGateKey{}).(rotationGate); ok {
+		release, ok := gate(key)
+		if !ok {
+			return errRotationRefused
+		}
+		defer release()
 	}
 	if err := b.rt.secrets.SetValueGuarded(ctx, s.sec.namespace(s.id), key, value, true); err != nil {
 		return err
@@ -284,7 +300,7 @@ func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Req
 		return
 	}
 	scope, _ := rt.sharedRotationScope(kind, id)
-	if !rt.loadSharedEnvScope(w, r, scope.sec, id, "rotate") || rt.refuseSharedRunKeys(w, r, kind, id, []string{key}) {
+	if !rt.loadSharedEnvScope(w, r, scope.sec, id, "rotate") {
 		return
 	}
 	var req rotateSharedEnvRequest
@@ -293,6 +309,9 @@ func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Req
 			writeError(w, http.StatusBadRequest, "invalid request body")
 			return
 		}
+	}
+	if rt.refuseSharedRunKeys(w, r, kind, id, []string{key}) {
+		return
 	}
 	ns := scope.sec.namespace(id)
 	exists, err := rt.secrets.Exists(r.Context(), ns, key)
@@ -320,7 +339,20 @@ func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Req
 		rt.internalError(w, "api: rotate shared secret: load policy failed", err, slog.String("id", id), slog.String("key", key))
 		return
 	}
-	out, rotErr := state.engine.RotateNow(r.Context(), name, key, req.Value, actor)
+	refused := false
+	ctx := context.WithValue(r.Context(), rotationGateKey{}, rotationGate(func(k string) (func(), bool) {
+		release := rt.holdRunKeys(r, []string{k})
+		if rt.refuseSharedRunKeys(w, r, kind, id, []string{k}) {
+			release()
+			refused = true
+			return nil, false
+		}
+		return release, true
+	}))
+	out, rotErr := state.engine.RotateNow(ctx, name, key, req.Value, actor)
+	if refused {
+		return
+	}
 	p, perr := state.store.GetSecretRotationPolicy(r.Context(), name, key)
 	var conflict *secretrotation.ConflictError
 	var notApplied *secretrotation.NotAppliedError

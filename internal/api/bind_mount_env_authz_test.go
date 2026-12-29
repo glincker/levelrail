@@ -3,7 +3,9 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -131,16 +133,22 @@ func TestRestoreBindMountApp_JoiningRunKeysNeedsRoot(t *testing.T) {
 			if rec.Code != tc.want {
 				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.want, rec.Body.String())
 			}
-			// A parked restore is rechecked against the requester when it is approved.
+			// A parked restore is rechecked against its requester when it is approved.
+			if tc.want == http.StatusOK {
+				if err := db.DeleteDesiredService(ctx, "web"); err != nil {
+					t.Fatalf("delete again: %v", err)
+				}
+			}
 			if err := db.AddRecentlyDeleted(ctx, e); err != nil {
 				t.Fatalf("park again: %v", err)
 			}
-			msg, err := rt.restoreRequesterRefusal(ctx, store.DeployApproval{ServiceName: "web", RequestedByType: store.PrincipalTypeToken, RequestedBy: "bm"})
-			if err != nil {
-				t.Fatalf("recheck: %v", err)
+			_, err = rt.applyRiskyApproval(ctx, store.DeployApproval{ServiceName: "web", Action: store.DeployApprovalActionRestoreApp, RequestedByType: store.PrincipalTypeToken, RequestedBy: "bm"})
+			var refused *deployApprovalDecisionError
+			if tc.want == http.StatusOK && err != nil {
+				t.Fatalf("approved restore: %v", err)
 			}
-			if (msg != "") != (tc.want == http.StatusForbidden) {
-				t.Fatalf("recheck refusal = %q, want refused = %v", msg, tc.want == http.StatusForbidden)
+			if tc.want == http.StatusForbidden && (!errors.As(err, &refused) || !strings.Contains(refused.Error(), msgBindMountRun)) {
+				t.Fatalf("approved restore = %v, want the host mount refusal", err)
 			}
 		})
 	}

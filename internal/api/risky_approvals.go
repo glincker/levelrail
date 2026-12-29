@@ -14,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// riskyApprovedKey carries the approval a handler replays.
 type riskyApprovedKey struct{}
 
 // riskyProject reports whether the project of env opted in to second admin approval.
@@ -109,16 +110,9 @@ func (rt *Router) holdRiskyAction(w http.ResponseWriter, r *http.Request, envID,
 func (rt *Router) applyRiskyApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
 	method, path, h := http.MethodDelete, "/api/v1/apps/"+a.ServiceName+approvedDeleteQuery(a.HeldPath), rt.handleDeleteApp
 	if a.Action == store.DeployApprovalActionRestoreApp {
-		refusal, err := rt.restoreRequesterRefusal(ctx, a)
-		if err != nil {
-			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve restore: %w", err)
-		}
-		if refusal != "" {
-			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusForbidden, refusal}
-		}
 		method, path, h = http.MethodPost, "/api/v1/recently-deleted/app/"+a.ServiceName+"/restore", rt.handleRestoreRecentlyDeleted
 	}
-	req := httptest.NewRequestWithContext(context.WithValue(ctx, riskyApprovedKey{}, true), method, path, nil)
+	req := httptest.NewRequestWithContext(context.WithValue(ctx, riskyApprovedKey{}, a), method, path, nil)
 	req.SetPathValue("name", a.ServiceName)
 	req.SetPathValue("kind", store.RecentlyDeletedApp)
 	rec := httptest.NewRecorder()

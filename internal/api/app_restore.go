@@ -242,27 +242,17 @@ func (rt *Router) restoreJoinsRunKeys(ctx context.Context, svc store.DesiredServ
 	return rt.tiersHoldRunKeys(ctx, tiers...)
 }
 
-// restoreRequesterRefusal re-runs the host mount gate for a parked restore, whose keys may have changed while it waited.
-func (rt *Router) restoreRequesterRefusal(ctx context.Context, a store.DeployApproval) (string, error) {
-	if rt.recentlyDeleted() == nil {
+// restoreMountRefusal says why whoever asked for the restore may not bring these host mounts back beside such
+// keys; "" allows it. A replayed approval answers for its requester, not its approver.
+func (rt *Router) restoreMountRefusal(r *http.Request, mounts []store.ServiceBindMount) (string, error) {
+	if v := r.Context().Value(riskyApprovedKey{}); v != nil {
+		a, _ := v.(store.DeployApproval)
+		return rt.bindMountRequesterRefusal(r.Context(), mounts, a.ServiceName, a.RequestedByType, a.RequestedBy)
+	}
+	if rt.callerHasAbility(r, AbilityRoot) {
 		return "", nil
 	}
-	e, err := rt.liveDeleted(ctx, store.RecentlyDeletedApp, a.ServiceName)
-	if errors.Is(err, store.ErrRecentlyDeletedNotFound) {
-		return "", nil
-	}
-	if err != nil {
-		return "", fmt.Errorf("load deleted app: %w", err)
-	}
-	var svc store.DesiredService
-	if err := json.Unmarshal([]byte(e.Snapshot), &svc); err != nil {
-		return "", fmt.Errorf("read snapshot: %w", err)
-	}
-	holds, err := rt.restoreJoinsRunKeys(ctx, svc)
-	if err != nil || !holds {
-		return "", err
-	}
-	return rt.bindMountRequesterRefusal(ctx, svc.BindMounts, a.ServiceName, a.RequestedByType, a.RequestedBy)
+	return msgBindMountRun, nil
 }
 
 // authorizeDeletedAppWrite is authorizeDeletedWrite for a deleted app.

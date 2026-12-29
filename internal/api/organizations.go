@@ -267,9 +267,6 @@ func (rt *Router) handleSetProjectOrganization(w http.ResponseWriter, r *http.Re
 	if !ok {
 		return
 	}
-	if req.OrgID != "" && req.OrgID != src && rt.refuseTeamMoveMounts(w, r, projectID, req.OrgID) {
-		return
-	}
 	mover, ok := rt.teamDB().(projectTeamMover)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "moving projects is not available on this control plane")
@@ -291,6 +288,12 @@ func (rt *Router) handleSetProjectOrganization(w http.ResponseWriter, r *http.Re
 			return
 		}
 		move.EventIDs[i] = id
+	}
+	if req.OrgID != "" && req.OrgID != src {
+		defer lockRunKeys()()
+		if rt.refuseTeamMoveMounts(w, r, projectID, req.OrgID) {
+			return
+		}
 	}
 	plan, err := mover.MoveProjectTeam(r.Context(), move)
 	switch {

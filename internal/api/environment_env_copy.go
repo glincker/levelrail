@@ -99,6 +99,10 @@ func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	// The whole target is rewritten from what is read here, so the reads are held too.
+	if !req.DryRun && !rt.callerHasAbility(r, AbilityRoot) {
+		defer lockRunKeys()()
+	}
 	srcPlain, err := rt.environments.ListEnvironmentEnvVars(ctx, source.ID)
 	if err != nil {
 		rt.internalError(w, "api: copy environment env: list source vars failed", err, slog.String("environment_id", source.ID))

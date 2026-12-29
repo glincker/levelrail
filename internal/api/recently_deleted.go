@@ -232,7 +232,9 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			writeError(w, http.StatusConflict, "it was deleted again while restoring, check the entry and retry")
 			return
 		}
-		err = rt.restoreDeletedApp(r.Context(), cur)
+		err = rt.restoreDeletedApp(r.Context(), cur, func(mounts []store.ServiceBindMount) (string, error) {
+			return rt.restoreMountRefusal(r, mounts)
+		})
 		if err == nil {
 			restoredNeeds = undoCategoriesFromSnapshot(cur.Snapshot)
 			// The entry stays if the parked copy cannot be erased, so the purge erases it later.
@@ -276,6 +278,11 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			}
 		}
 		unlock()
+	}
+	var forbidden errRestoreForbidden
+	if errors.As(err, &forbidden) {
+		writeError(w, http.StatusForbidden, forbidden.Error())
+		return
 	}
 	var conflict errRestoreConflict
 	if errors.As(err, &conflict) {
@@ -427,6 +434,10 @@ type errRestoreConflict string
 
 func (e errRestoreConflict) Error() string { return string(e) }
 
+type errRestoreForbidden string
+
+func (e errRestoreForbidden) Error() string { return string(e) }
+
 // undecidedRestoreStore brings an app back stopped while the files of a cut off restore may be incomplete.
 type undecidedRestoreStore interface {
 	HasUndecidedRestore(ctx context.Context, name string) (bool, error)
@@ -435,7 +446,8 @@ type undecidedRestoreStore interface {
 	InsertSuspendedDesiredService(ctx context.Context, svc store.DesiredService) error
 }
 
-func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted) (err error) {
+// restoreDeletedApp brings e back. mountRefusal is asked when its host mounts would join shared keys that run code.
+func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted, mountRefusal func([]store.ServiceBindMount) (string, error)) (err error) {
 	if store.IsCanaryService(e.Name) {
 		return errRestoreConflict(msgNameUnavailable)
 	}
@@ -475,6 +487,21 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 	if holds != nil {
 		if held, err = holds.HasUndecidedRestore(ctx, e.Name); err != nil {
 			return err
+		}
+	}
+	if len(svc.BindMounts) > 0 {
+		// Held to the end: shared env writes see the app only once its project and environment are set.
+		defer lockRunKeys()()
+		holds, err := rt.restoreJoinsRunKeys(ctx, svc)
+		if err != nil {
+			return err
+		}
+		if holds {
+			if msg, err := mountRefusal(svc.BindMounts); err != nil {
+				return err
+			} else if msg != "" {
+				return errRestoreForbidden(msg)
+			}
 		}
 	}
 	if err := insertedSaver(rt.apps, held, rt.apps.SaveDesiredService)(rt.undoNameContext(ctx, store.NameKindApp, e.Name), svc); err != nil {

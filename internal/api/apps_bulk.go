@@ -600,12 +600,15 @@ func (rt *Router) bulkSetEnvironment(ctx context.Context, r *http.Request, value
 		}
 	}
 	if envID != svc.EnvironmentID {
-		if refused, err := rt.bindMountJoinRefused(r.WithContext(ctx), svc.BindMounts, "", envID); err != nil {
+		release, refused, err := rt.holdBindMountJoin(r.WithContext(ctx), svc.Name, "", envID)
+		if err != nil {
 			rt.logger.Error("api: bulk apps: check host mounts failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 			return bulkStatusError, "host mount check failed"
-		} else if refused {
+		}
+		if refused {
 			return bulkStatusSkipped, msgBindMountRun
 		}
+		defer release()
 	}
 	if err := rt.environments.SetServiceEnvironment(ctx, svc.Name, envID); err != nil {
 		rt.logger.Error("api: bulk apps: set environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
@@ -641,12 +644,15 @@ func (rt *Router) bulkMoveToProject(ctx context.Context, r *http.Request, projec
 		return bulkStatusError, "project lookup failed"
 	}
 	if projectID != svc.ProjectID {
-		if refused, err := rt.bindMountJoinRefused(r.WithContext(ctx), svc.BindMounts, projectID, ""); err != nil {
+		release, refused, err := rt.holdBindMountJoin(r.WithContext(ctx), svc.Name, projectID, "")
+		if err != nil {
 			rt.logger.Error("api: bulk apps: check host mounts failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 			return bulkStatusError, "host mount check failed"
-		} else if refused {
+		}
+		if refused {
 			return bulkStatusSkipped, msgBindMountRun
 		}
+		defer release()
 	}
 	// Leaving the old project's environment is the same as leaving a protected one.
 	env, leaves, err := rt.environmentLeftByProjectMove(ctx, svc, projectID)
