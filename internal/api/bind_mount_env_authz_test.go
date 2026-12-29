@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -87,6 +89,58 @@ func TestDeployToken_InstallsIntoProject(t *testing.T) {
 			rec := serve(rt, bearerRequest(http.MethodPost, tc.path, tc.body, token))
 			if rec.Code != tc.want {
 				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.want, rec.Body.String())
+			}
+		})
+	}
+}
+
+func TestRestoreBindMountApp_JoiningRunKeysNeedsRoot(t *testing.T) {
+	for name, tc := range map[string]struct {
+		abilities []string
+		key       string
+		want      int
+	}{
+		"writer beside run keys": {[]string{AbilityRead, AbilityWrite}, "NODE_OPTIONS", http.StatusForbidden},
+		"writer beside plain":    {[]string{AbilityRead, AbilityWrite}, "LOG_LEVEL", http.StatusOK},
+		"root beside run keys":   {[]string{AbilityRoot}, "NODE_OPTIONS", http.StatusOK},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt, db := newTestRouter(t)
+			ctx := context.Background()
+			token := seedMountedProjectApp(t, db, tc.abilities)
+			svc, err := db.GetDesiredService(ctx, "web")
+			if err != nil {
+				t.Fatalf("load web: %v", err)
+			}
+			snap, err := json.Marshal(svc)
+			if err != nil {
+				t.Fatalf("snapshot: %v", err)
+			}
+			e := store.RecentlyDeleted{Kind: store.RecentlyDeletedApp, Name: "web", Snapshot: string(snap), DeletedAt: time.Now()}
+			if err := db.AddRecentlyDeleted(ctx, e); err != nil {
+				t.Fatalf("park: %v", err)
+			}
+			if err := db.DeleteDesiredService(ctx, "web"); err != nil {
+				t.Fatalf("delete: %v", err)
+			}
+			if err := db.SetProjectEnvVars(ctx, "proj_s", map[string]string{tc.key: "x"}); err != nil {
+				t.Fatalf("seed env: %v", err)
+			}
+
+			rec := serve(rt, bearerRequest(http.MethodPost, "/api/v1/recently-deleted/app/web/restore", `{"confirm":"web"}`, token))
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.want, rec.Body.String())
+			}
+			// A parked restore is rechecked against the requester when it is approved.
+			if err := db.AddRecentlyDeleted(ctx, e); err != nil {
+				t.Fatalf("park again: %v", err)
+			}
+			msg, err := rt.restoreRequesterRefusal(ctx, store.DeployApproval{ServiceName: "web", RequestedByType: store.PrincipalTypeToken, RequestedBy: "bm"})
+			if err != nil {
+				t.Fatalf("recheck: %v", err)
+			}
+			if (msg != "") != (tc.want == http.StatusForbidden) {
+				t.Fatalf("recheck refusal = %q, want refused = %v", msg, tc.want == http.StatusForbidden)
 			}
 		})
 	}

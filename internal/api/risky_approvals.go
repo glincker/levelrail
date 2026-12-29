@@ -109,6 +109,13 @@ func (rt *Router) holdRiskyAction(w http.ResponseWriter, r *http.Request, envID,
 func (rt *Router) applyRiskyApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
 	method, path, h := http.MethodDelete, "/api/v1/apps/"+a.ServiceName+approvedDeleteQuery(a.HeldPath), rt.handleDeleteApp
 	if a.Action == store.DeployApprovalActionRestoreApp {
+		refusal, err := rt.restoreRequesterRefusal(ctx, a)
+		if err != nil {
+			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve restore: %w", err)
+		}
+		if refusal != "" {
+			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusForbidden, refusal}
+		}
 		method, path, h = http.MethodPost, "/api/v1/recently-deleted/app/"+a.ServiceName+"/restore", rt.handleRestoreRecentlyDeleted
 	}
 	req := httptest.NewRequestWithContext(context.WithValue(ctx, riskyApprovedKey{}, true), method, path, nil)

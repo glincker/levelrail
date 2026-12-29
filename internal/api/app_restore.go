@@ -210,11 +210,59 @@ func (rt *Router) authorizeAppRestore(w http.ResponseWriter, r *http.Request, e 
 		writeError(w, http.StatusBadRequest, "restore needs confirm set to the exact app name")
 		return false
 	}
+	holds, err := rt.restoreJoinsRunKeys(r.Context(), svc)
+	if err != nil {
+		rt.internalError(w, "api: restore app: check host mounts", err, slog.String("name", e.Name))
+		return false
+	}
+	if rt.refuseBindMountRun(w, r, svc.BindMounts, holds) {
+		return false
+	}
 	if missing := rt.missingRestoreVolume(r.Context(), svc); missing != "" {
 		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q is gone from its node, so the app cannot be restored with its data; restore the volume from a backup first", missing))
 		return false
 	}
 	return true
+}
+
+// restoreJoinsRunKeys reports that restoring svc puts its host mounts beside shared keys that run code.
+func (rt *Router) restoreJoinsRunKeys(ctx context.Context, svc store.DesiredService) (bool, error) {
+	if len(svc.BindMounts) == 0 {
+		return false, nil
+	}
+	project, env := svc.ProjectID, svc.EnvironmentID
+	// A removed project or environment is dropped by the restore, so it cannot hand over keys.
+	if err := rt.fitRestoreTargets(ctx, "", &project, &env); err != nil {
+		return false, fmt.Errorf("fit restore targets: %w", err)
+	}
+	tiers, err := rt.joinedTiers(ctx, project, env)
+	if err != nil {
+		return false, err
+	}
+	return rt.tiersHoldRunKeys(ctx, tiers...)
+}
+
+// restoreRequesterRefusal re-runs the host mount gate for a parked restore, whose keys may have changed while it waited.
+func (rt *Router) restoreRequesterRefusal(ctx context.Context, a store.DeployApproval) (string, error) {
+	if rt.recentlyDeleted() == nil {
+		return "", nil
+	}
+	e, err := rt.liveDeleted(ctx, store.RecentlyDeletedApp, a.ServiceName)
+	if errors.Is(err, store.ErrRecentlyDeletedNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("load deleted app: %w", err)
+	}
+	var svc store.DesiredService
+	if err := json.Unmarshal([]byte(e.Snapshot), &svc); err != nil {
+		return "", fmt.Errorf("read snapshot: %w", err)
+	}
+	holds, err := rt.restoreJoinsRunKeys(ctx, svc)
+	if err != nil || !holds {
+		return "", err
+	}
+	return rt.bindMountRequesterRefusal(ctx, svc.BindMounts, a.ServiceName, a.RequestedByType, a.RequestedBy)
 }
 
 // authorizeDeletedAppWrite is authorizeDeletedWrite for a deleted app.
