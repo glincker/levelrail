@@ -564,6 +564,12 @@
           "type": "array",
           "uniqueItems": true
         },
+        "target": {
+          "description": "Dockerfile stage to build; wins over the saved build setting.",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
         "type": {
           "description": "Build input: dockerfile, compose, railpack, static or image.",
           "enum": [
@@ -2598,6 +2604,10 @@
           "pattern": "^[0-9]+(ms|s|m|h)$",
           "type": "string"
         },
+        "selfHeal": {
+          "description": "false stops the platform from recreating or restarting the app on its own.",
+          "type": "boolean"
+        },
         "startup": {
           "$ref": "#/$defs/probe",
           "description": "Probe that holds liveness off until it passes once, for slow starters."
@@ -3293,6 +3303,16 @@
           "description": "Follow HTTP redirects.",
           "type": "boolean"
         },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra request headers, stored in plain text. Credential headers such as Authorization and Cookie are refused.",
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9!#$%\u0026'*+.^_`|~-]+$"
+          },
+          "type": "object"
+        },
         "host": {
           "description": "Host header sent with the request.",
           "pattern": "^[^/\\s]+$",
@@ -3848,6 +3868,14 @@
         "egress": {
           "$ref": "#/$defs/egress",
           "description": "Outbound network allowlist for the container."
+        },
+        "entrypoint": {
+          "description": "Argv that overrides the image's default ENTRYPOINT.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
         },
         "env": {
           "additionalProperties": {

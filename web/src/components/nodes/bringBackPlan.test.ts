@@ -21,8 +21,8 @@ const drain = {
 function stub(preview: object, latest: string, status = 200) {
   vi.stubGlobal(
     'fetch',
-    vi.fn((input: RequestInfo | URL) => {
-      const isPreview = String(input).includes('/move/preview')
+    vi.fn((input: string) => {
+      const isPreview = input.includes('/move/preview')
       return Promise.resolve({
         ok: !isPreview || status < 300,
         status: isPreview ? status : 200,

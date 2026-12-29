@@ -92,7 +92,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `deployments` | ai-summary, list, summary, timeline, watch, why |
 | `describe` |  |
 | `dev` | login, login-link, reset-password, status, stop |
-| `device-configs` | add, delete, diff, list, run, versions |
+| `device-configs` | add, delete, diff, download, list, run, versions |
 | `diagnose` |  |
 | `diff` |  |
 | `dns` | check, health-checks, leftovers, queries, records, stats, who-answers, zone-discover, zones |
@@ -135,7 +135,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `instance` | show |
 | `invites` | create, list, resend, revoke |
 | `janitor` | policy, run, status |
-| `jobs` | cancel, create, delete, disable, enable, get, health, history, import-crontab, list, logs, next, pause, rerun, resume, run, tune, update |
+| `jobs` | cancel, create, delete, disable, enable, get, health, history, import-crontab, list, logs, next, pause, preview-crontab, rerun, resume, run, tune, update |
 | `label` |  |
 | `launchd` | install, print, status, uninstall |
 | `lb` | check, clear, export, history, import, list, set, show, status, upstream |
@@ -232,7 +232,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `status-page` | badge, component, components, domain, get, group, incidents, preview, set, subscriber, subscribers, template, templates, uptime-report, webhook, webhooks |
 | `status-reasons` |  |
 | `storage` | add, buckets, builtin, delete, destinations, list, providers, test |
-| `summary` | app-login-create, app-login-delete, backup-status, backups, backups-fleet, build-farm, changes, client-capabilities, cloud, cloud-resources, cloudflare, connect-info, csp-reports, digitalocean-oauth, existing-databases, expiring-certs, findings, go-live, home, host-readiness, mobile, node-inventory, node-profile, observability, pipelines, security, session-policy-impact, sleep, slo, snmp-history, storage, usage |
+| `summary` | app-login-create, app-login-delete, backup-status, backups, backups-fleet, build-farm, changes, client-capabilities, cloud, cloud-access, cloud-resources, cloudflare, connect-info, csp-reports, digitalocean-oauth, existing-databases, expiring-certs, findings, go-live, home, host-readiness, mobile, node-inventory, node-profile, observability, pipelines, security, session-policy-impact, sleep, slo, snmp-history, storage, usage |
 | `supply-chain` | gate, search |
 | `swap` |  |
 | `system` | address, cli-console-commands, cli-console-session, db-space, disk, dr-key-create, endpoints, engine, health, integrity, local-mode, local-mode-reset, mac-readiness, mirrors, mode-suggestion, mqtt, networks, outages, private-access-apply, processes, provider-status, proxmox, restart, slow-statements, syslog, truenas, unraid, ups, wallboards |
@@ -2039,6 +2039,7 @@ levelrail-cli flags list <app> [flags]
 levelrail-cli flags get <app> <id> [flags]
 levelrail-cli flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [flags]
 levelrail-cli flags delete <app> <id> [flags]
+levelrail-cli flags evaluate [key] [--targeting-key ID] [--environment NAME] [--attr NAME=VALUE] [flags]
 ```
 A boolean, plus an optional gradual rollout percentage, that the app's own code reads live through `GET /api/v1/flags/evaluate/{key}` with a read scoped API token. Changes take effect immediately with no redeploy. The key is globally unique across the control plane and cannot change after create.
 

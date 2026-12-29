@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { addNotifyTargetToApps } from './NotifyOtherApps'
+import { addNotifyTargetToApps } from '../../queries/deployNotify'
 
 afterEach(() => {
   vi.unstubAllGlobals()

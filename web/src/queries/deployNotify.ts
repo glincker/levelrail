@@ -137,3 +137,29 @@ export function useDeleteDeployNotifyTarget(appName: string) {
     },
   })
 }
+
+export interface ApplyFailure {
+  app: string
+  message: string
+}
+
+// One app at a time; an app that already has the channel is left alone.
+export async function addNotifyTargetToApps(
+  apps: string[],
+  req: CreateDeployNotifyTargetRequest,
+): Promise<ApplyFailure[]> {
+  const failed: ApplyFailure[] = []
+  for (const app of apps) {
+    try {
+      const existing = await fetchDeployNotifyTargets(app)
+      if (existing.some((x) => x.channel_id === req.channel_id)) continue
+      await createDeployNotifyTarget(app, req)
+    } catch (err) {
+      failed.push({
+        app,
+        message: err instanceof Error ? err.message : String(err),
+      })
+    }
+  }
+  return failed
+}

@@ -61,6 +61,9 @@ vi.mock('../DomainRedirectControl', () => ({
 vi.mock('../DomainMaintenanceControl', () => ({
   DomainMaintenanceControl: () => null,
 }))
+vi.mock('../DomainWellKnownControl', () => ({
+  DomainWellKnownControl: () => null,
+}))
 vi.mock('../DomainWafControl', () => ({ DomainWafControl: () => null }))
 vi.mock('../DomainErrorPagesControl', () => ({
   DomainErrorPagesControl: () => null,

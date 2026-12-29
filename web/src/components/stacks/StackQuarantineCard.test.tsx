@@ -30,7 +30,9 @@ describe('StackQuarantineCard', () => {
   it('releases only after the stack name is typed', async () => {
     const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
       Promise.resolve(
-        new Response(JSON.stringify(init ? {} : { quarantine: [row] })),
+        new Response(
+          JSON.stringify(init?.method === 'POST' ? {} : { quarantine: [row] }),
+        ),
       ),
     )
     vi.stubGlobal('fetch', fetchMock)

@@ -220,6 +220,7 @@ Prefix scoping is not a security boundary. The injected credentials are the dest
 ```bash
 levelrail-cli storage buckets copy --from <id> --to <id> --dry-run
 levelrail-cli storage buckets copy --from <id> --to <id> --yes
+levelrail-cli storage buckets copy --from <id> --to <id> --server-side --yes  # objects never pass through your machine
 ```
 
 The copy goes through the control plane, so no storage credential reaches your machine, and each copied object is read back and compared by checksum. Keys that exist only in the target are left alone, and objects already there with different content are reported, not replaced, unless you pass `--overwrite`. `--size-only` skips reading equal sized objects, and `--prefix` limits the copy. Only object contents are copied, not content types or other metadata. The command warns when the target is public and the source is not. It exits non-zero when anything is missing or different, and running it again resumes. Uploads follow the same size limit and quota as other uploads through the control plane. A dashboard copy moves several objects at once (`bucket_copy.workers`, default 4).

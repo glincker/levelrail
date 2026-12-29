@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -237,4 +238,43 @@ func printCrontabOutcome(w io.Writer, prog string, res crontabImportResult, o cr
 	for _, name := range res.Created {
 		_, _ = fmt.Fprintf(w, "  %s jobs enable %s %s\n", prog, sanitizeServerText(res.App), name)
 	}
+}
+
+// runJobsPreviewCrontab prints the server's own reading of a crontab, the one the dashboard shows.
+func runJobsPreviewCrontab(prog string, args []string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var file, timezone string
+	var system bool
+	c, code, ok := parseCLICall(prog, "jobs preview-crontab", fmt.Sprintf(jobsUsage, prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.StringVar(&file, "file", "", "crontab file to read, or - for stdin")
+		fs.StringVar(&timezone, "timezone", "", "IANA time zone of the old server (default UTC)")
+		fs.BoolVar(&system, "system", false, "the file is in /etc/crontab format, with a user column")
+	})
+	if !ok {
+		return code
+	}
+	if len(c.fs.Args()) != 1 || file == "" {
+		return c.invalid("jobs preview-crontab needs <app> and --file")
+	}
+	app := c.fs.Args()[0]
+	data, err := readCrontab(file, stdin)
+	if err != nil {
+		return c.fail(err)
+	}
+	res, err := c.client.PreviewCrontabImport(context.Background(), app, data, timezone, system)
+	if err != nil {
+		return c.fail(fmt.Errorf("preview crontab for %q: %w", app, err))
+	}
+	return c.render(res, func() {
+		for _, j := range res.Jobs {
+			state := ""
+			if j.Exists {
+				state = "  (exists)"
+			}
+			_, _ = fmt.Fprintf(stdout, "line %-4d %-20s %s  %s%s\n", j.Line, sanitizeServerText(j.Name), sanitizeServerText(j.Schedule), sanitizeServerText(j.Command), state)
+		}
+		for _, s := range res.Skipped {
+			_, _ = fmt.Fprintf(stdout, "line %-4d skipped: %s\n", s.Line, sanitizeServerText(s.Code))
+		}
+		_, _ = fmt.Fprintf(stdout, "%d jobs, %d lines skipped (%s). Nothing was created.\n", len(res.Jobs), len(res.Skipped), sanitizeServerText(res.Timezone))
+	})
 }

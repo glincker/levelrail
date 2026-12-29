@@ -7,7 +7,9 @@ import { DeployImageSizeLine } from './DeployImageSizeLine'
 function serve(imageSize: object) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify({ image_size: imageSize }))),
+    vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify({ image_size: imageSize }))),
+    ),
   )
 }
 

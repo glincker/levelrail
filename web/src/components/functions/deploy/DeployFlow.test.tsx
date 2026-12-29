@@ -5,6 +5,12 @@ import { NewSurfacesProviders } from '../../../test/NewSurfacesProviders'
 import { jsonResponse } from '../../../test/newSurfacesI18n'
 import { DeployFlow } from './DeployFlow'
 
+// The repo picker links to settings, and there is no router here.
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: () => null,
+}))
+
 function renderFlow(withRepos = false) {
   vi.stubGlobal(
     'fetch',

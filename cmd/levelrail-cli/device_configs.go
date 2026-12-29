@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -22,7 +24,7 @@ func runDeviceConfigs(prog string, args []string, stdout, stderr io.Writer, look
 	name := "device-configs " + sub
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, name, "print the result as JSON to stdout", stderr)
 	var req apiclient.DeviceConfigRequest
-	var confirm string
+	var confirm, out string
 	var hours, retain int
 	fs.StringVar(&req.Name, "name", "", "source name")
 	fs.StringVar(&req.Kind, "kind", "", "opnsense, mikrotik or openwrt")
@@ -33,12 +35,13 @@ func runDeviceConfigs(prog string, args []string, stdout, stderr io.Writer, look
 	fs.IntVar(&hours, "interval-hours", 24, "hours between exports, 0 for manual")
 	fs.IntVar(&retain, "retain", 30, "versions to keep")
 	fs.StringVar(&confirm, "confirm", "", "source name, required to delete")
+	fs.StringVar(&out, "out", "", "file for download (default: stdout)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, deviceConfigsUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
-	want := map[string]int{"list": 0, "add": 0, "run": 1, "versions": 1, "diff": 2, "delete": 1}
+	want := map[string]int{"list": 0, "add": 0, "run": 1, "versions": 1, "diff": 2, "download": 2, "delete": 1}
 	if n, known := want[sub]; !known || fs.NArg() != n {
 		_, _ = fmt.Fprint(stderr, usage)
 		return exitUsage
@@ -46,6 +49,12 @@ func runDeviceConfigs(prog string, args []string, stdout, stderr io.Writer, look
 
 	ctx := context.Background()
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if sub == "download" {
+		if err := downloadDeviceConfig(ctx, client, fs.Arg(0), fs.Arg(1), out, stdout); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", name, err))
+		}
+		return exitOK
+	}
 	var (
 		result any
 		human  func()
@@ -106,6 +115,26 @@ func runDeviceConfigs(prog string, args []string, stdout, stderr io.Writer, look
 	return exitOK
 }
 
+// downloadDeviceConfig writes the export owner only, since it holds device passwords.
+func downloadDeviceConfig(ctx context.Context, client *Client, id, version, out string, stdout io.Writer) (err error) {
+	if out == "" {
+		_, err = client.DownloadDeviceConfigVersionTo(ctx, id, version, stdout)
+		return err
+	}
+	f, err := os.OpenFile(filepath.Clean(out), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		err = errors.Join(err, f.Close())
+		if err != nil {
+			_ = os.Remove(f.Name())
+		}
+	}()
+	_, err = client.DownloadDeviceConfigVersionTo(ctx, id, version, f)
+	return err
+}
+
 func deviceConfigsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s device-configs list
@@ -114,6 +143,7 @@ func deviceConfigsUsage(prog string) string {
   %[1]s device-configs run <id>
   %[1]s device-configs versions <id>
   %[1]s device-configs diff <id> <version>
+  %[1]s device-configs download <id> <version> [--out FILE]
   %[1]s device-configs delete <id> --confirm NAME
 
 The device password, API secret or SSH key is read from %[2]s or --credential.

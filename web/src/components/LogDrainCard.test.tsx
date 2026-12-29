@@ -223,7 +223,7 @@ describe('LogDrainCard existing destinations', () => {
         status: 200,
         json: () =>
           Promise.resolve(
-            String(input) === '/api/v1/export/destinations' && !init?.method
+            input === '/api/v1/export/destinations' && !init?.method
               ? [
                   {
                     id: 'd1',

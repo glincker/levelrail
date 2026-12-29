@@ -215,6 +215,9 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 
 	opts.probe = &abilityProbe{client: client}
 	summary := applyOptions(server, client, opts)
+	if opts.Mode == ModeReadOnly {
+		server.AddReceivingMiddleware(readOnlyArgsMiddleware)
+	}
 	server.AddReceivingMiddleware(aiControlMiddleware(client), abilityMiddleware(opts.probe), confirmMiddleware(client), nameHintMiddleware(client), fieldsProjection)
 	if opts.TagAPICalls {
 		server.AddReceivingMiddleware(tagAPICallsMiddleware())

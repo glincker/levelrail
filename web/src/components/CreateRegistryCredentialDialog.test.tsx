@@ -25,6 +25,13 @@ vi.mock('../hooks/useBrand', () => ({
 // Covered by GitTokenLogin.test.tsx; its lookup would add fetches to the counts here.
 vi.mock('./registry/GitTokenLogin', () => ({ GitTokenLogin: () => null }))
 
+// Field labels come from the server registry; the fallbacks are what these tests read.
+vi.mock('../queries/useBackupTargetFields', () => ({
+  useRegistryCredentialFields: () => ({
+    label: (_id: string, fallback: string) => fallback,
+  }),
+}))
+
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
   if (input instanceof URL) return input.toString()

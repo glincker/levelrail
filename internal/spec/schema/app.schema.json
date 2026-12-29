@@ -636,7 +636,8 @@
         "readiness": { "description": "Probe that gates traffic to a new container.", "$ref": "#/$defs/probe" },
         "liveness": { "description": "Probe that restarts an unhealthy container.", "$ref": "#/$defs/probe" },
         "startup": { "description": "Probe that holds liveness off until it passes once, for slow starters.", "$ref": "#/$defs/probe" },
-        "readyTimeout": { "description": "How long a deploy waits for readiness to pass.", "default": "60s", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" }
+        "readyTimeout": { "description": "How long a deploy waits for readiness to pass.", "default": "60s", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
+        "selfHeal": { "description": "false stops the platform from recreating or restarting the app on its own.", "type": "boolean" }
       }
     },
     "probe": {

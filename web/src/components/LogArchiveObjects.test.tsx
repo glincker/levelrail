@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { LogArchiveObjects } from './LogArchiveObjects'
+import { AllI18n } from '@/test/allI18n'
 
 const object = (key: string) => ({ key, size: 10, last_modified: '' })
 
@@ -24,7 +25,9 @@ describe('LogArchiveObjects', () => {
     )
     render(
       <QueryClientProvider client={createTestQueryClient()}>
-        <LogArchiveObjects appName="api" targetId="bkt" />
+        <AllI18n>
+          <LogArchiveObjects appName="api" targetId="bkt" />
+        </AllI18n>
       </QueryClientProvider>,
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Load more' }))

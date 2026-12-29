@@ -28,7 +28,8 @@ func storageBucketsUsage(prog string) string {
   %[1]s storage buckets put -r <id> <prefix> <folder> [--skip-same-size] [--yes]     upload a folder
   %[1]s storage buckets get -r <id> <prefix> --out <folder> [--skip-same-size] [--yes]  download a folder
   %[1]s storage buckets rm <id> <key>                      delete a file
-  %[1]s storage buckets copy --from ID --to ID [--prefix P] [--overwrite] [--size-only] [--yes]
+  %[1]s storage buckets copy --from ID --to ID [--prefix P] [--overwrite] [--size-only] [--dry-run] [--yes]
+  %[1]s storage buckets copy --from ID --to ID --server-side [--overwrite] [--dry-run] [--yes]
                                                            copy between buckets and check what arrived
   %[1]s storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   %[1]s storage buckets sweep <id>                         run the expire-after-N-days rule now

@@ -45,17 +45,14 @@ func Score(samples []Sample, windowDays, minDays, horizonDays int) *TrackRecord 
 		}
 		to := sorted[j]
 		elapsed := to.At.Sub(from.At).Seconds() / secondsPerDay
-		free := float64(from.FreeBytes)
-		low := 0.0
-		if f.LatestDays != nil && *f.LatestDays > 0 {
-			low = free / *f.LatestDays * elapsed
-		}
+		// The day counts are capped for display, so compare growth rates instead.
+		low := max(f.rate-f.spread, 0) * elapsed
 		grew := float64((to.TotalBytes - to.FreeBytes) - (from.TotalBytes - from.FreeBytes))
 		res.Checks++
-		if grew >= low && grew <= free/f.SoonestDays*elapsed {
+		if grew >= low && grew <= (f.rate+f.spread)*elapsed {
 			res.WithinRange++
 		}
-		sumErr += math.Abs(grew - free/f.DaysUntilFull*elapsed)
+		sumErr += math.Abs(grew - f.rate*elapsed)
 	}
 	if res.Checks == 0 {
 		return nil

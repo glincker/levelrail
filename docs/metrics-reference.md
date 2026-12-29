@@ -57,6 +57,7 @@ levelrail-cli apps metrics web --scraped --scrape-port 9100 --scrape-path /metri
 levelrail-cli apps metrics web --scraped                       # list stored names
 levelrail-cli apps metrics web --scraped --metric http_requests_total --since 6h
 levelrail-cli apps metrics web --scraped --scrape-off
+levelrail-cli apps metrics web --scraped --scrape-detect      # find the /metrics port
 ```
 
 The same target and a metric picker sit at the bottom of the app's Metrics page. **Find metrics** there tries the app's declared port and, when exec is enabled for the app, its listening ports, and saves the first `/metrics` endpoint that answers. It asks before replacing a target you already set. The API for it is `POST /api/v1/apps/{name}/scrape-target/detect` (needs `write`, add `?replace=true` to overwrite a target).

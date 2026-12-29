@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { GitTokenLogin } from './GitTokenLogin'
+import { AllI18n } from '@/test/allI18n'
 
 const sources = vi.hoisted(() => ({ candidates: [] as unknown[] }))
 
@@ -28,12 +29,14 @@ describe('GitTokenLogin', () => {
     ]
     const onUse = vi.fn()
     render(
-      <GitTokenLogin
-        host="ghcr.io"
-        brand="github"
-        pending={false}
-        onUse={onUse}
-      />,
+      <AllI18n>
+        <GitTokenLogin
+          host="ghcr.io"
+          brand="github"
+          pending={false}
+          onUse={onUse}
+        />
+      </AllI18n>,
     )
     fireEvent.click(screen.getByRole('button', { name: /octocat/ }))
     expect(onUse).toHaveBeenCalledWith('gc_1')

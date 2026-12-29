@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/url"
 )
@@ -82,6 +83,11 @@ func (c *Client) RunDeviceConfig(ctx context.Context, id string) (bool, error) {
 // ListDeviceConfigVersions lists versions, newest first.
 func (c *Client) ListDeviceConfigVersions(ctx context.Context, id string) ([]DeviceConfigVersion, error) {
 	return getJSON[[]DeviceConfigVersion](ctx, c, deviceConfigPath(id)+"/versions")
+}
+
+// DownloadDeviceConfigVersionTo streams one export, which holds device passwords, into w.
+func (c *Client) DownloadDeviceConfigVersionTo(ctx context.Context, id, version string, w io.Writer) (int64, error) {
+	return c.downloadTo(ctx, deviceConfigPath(id)+"/versions/"+url.PathEscape(version), w)
 }
 
 // DiffDeviceConfig compares a version with the one before it.

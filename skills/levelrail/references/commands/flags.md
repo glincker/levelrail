@@ -15,6 +15,7 @@ Usage:
   levelrail-cli flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [flags]
   levelrail-cli flags set <app> <id> [--env NAME=on|off|inherit] [--rule RULE] [--clear-rules] [flags]
   levelrail-cli flags delete <app> <id> [flags]
+  levelrail-cli flags evaluate [key] [--targeting-key ID] [--environment NAME] [--attr NAME=VALUE] [flags]
 
 Manage feature flags: a boolean (plus an optional gradual rollout
 percentage) an app's own running code reads live via GET

@@ -405,7 +405,7 @@ describe('CreateAppFromGitFields', () => {
       expect(callsTo(fetchMock, '/api/v1/apps', 'POST')).toHaveLength(1)
     })
     const [call] = callsTo(fetchMock, '/api/v1/apps', 'POST')
-    expect(JSON.parse(String(call?.init?.body))).toMatchObject({
+    expect(JSON.parse(call?.init?.body as string)).toMatchObject({
       project_id: 'prj_1',
     })
     forgetViewedProject('prj_1')

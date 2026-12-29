@@ -1,7 +1,10 @@
 package mcptools
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
+	"net/http"
 	"sort"
 	"strings"
 
@@ -245,4 +248,25 @@ func applyOptions(server *mcp.Server, client *apiclient.Client, opts Options) Su
 		server.AddReceivingMiddleware(omitOutputSchemas)
 	}
 	return sum
+}
+
+// readOnlyArgsMiddleware refuses the writing form of a tool classed read, such as a presigned upload.
+// Anything but an omitted method or GET is refused.
+func readOnlyArgsMiddleware(next mcp.MethodHandler) mcp.MethodHandler {
+	return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+		call, ok := req.(*mcp.CallToolRequest)
+		if method != "tools/call" || !ok || call.Params == nil || call.Params.Name != "presign_bucket_object" {
+			return next(ctx, method, req)
+		}
+		var args map[string]any
+		if err := json.Unmarshal(call.Params.Arguments, &args); err != nil {
+			return refusal(call.Params.Name, "the arguments could not be read"), nil
+		}
+		for k, v := range args {
+			if strings.EqualFold(k, "method") && v != "" && v != http.MethodGet {
+				return refusal(call.Params.Name, "this server is read-only, only GET URLs can be made"), nil
+			}
+		}
+		return next(ctx, method, req)
+	}
 }

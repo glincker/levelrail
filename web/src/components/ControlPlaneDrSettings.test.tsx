@@ -49,7 +49,7 @@ describe('ControlPlaneDrSettings', () => {
     await waitFor(() => {
       expect(
         screen.getByRole('combobox', { name: 'Backup destination' }),
-      ).toHaveTextContent(/one/)
+      ).toHaveTextContent(/name-one/)
     })
   })
 
@@ -58,7 +58,7 @@ describe('ControlPlaneDrSettings', () => {
     const box = await screen.findByRole('combobox', {
       name: 'Backup destination',
     })
-    expect(box).not.toHaveTextContent(/one|two/)
+    expect(box).not.toHaveTextContent(/name-(one|two)/)
   })
 
   it('offers adding storage in place when there is none', async () => {

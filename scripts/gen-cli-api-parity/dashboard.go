@@ -25,6 +25,7 @@ var noScreen = []struct{ pattern, reason string }{
 	{`/callback(/|$)`, "OAuth redirect targets"},
 	{`/saml/(acs|metadata)$`, "SAML identity provider endpoints"},
 	{`/(heartbeat|hooks?)/`, "machine callers hold the URL"},
+	{`^/ofrep/v1/`, "OpenFeature machine protocol for SDKs"},
 	{`/scim/`, "SCIM provisioning by the identity provider"},
 	{`/sentry/`, "Sentry SDK intake"},
 	{`/registry/token$`, "container registry clients"},

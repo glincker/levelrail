@@ -96,6 +96,7 @@ levelrail-cli flags get <app> <id>
 levelrail-cli flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT]
 levelrail-cli flags set <app> <id> [--env NAME=on|off|inherit] [--rule RULE] [--clear-rules]
 levelrail-cli flags delete <app> <id>
+levelrail-cli flags evaluate [key] --targeting-key user-42 --attr plan=pro
 ```
 
 `flags set` replaces the name, description, enabled state and rollout. It requires `--name`, and any of those options you leave out returns to its default (enabled, rollout 100, empty description). Environment values and rules are kept unless you name them. To change only the rollout, repeat the others:

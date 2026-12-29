@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react'
 import type { ComponentType } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-const search = vi.hoisted(() => ({ current: {} as { domain?: string } }))
+const search = vi.hoisted((): { current: { domain?: string } } => ({
+  current: {},
+}))
 
 vi.mock('@tanstack/react-router', () => ({
   createFileRoute: () => (options: object) => ({

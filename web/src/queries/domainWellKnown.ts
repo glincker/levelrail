@@ -1,9 +1,10 @@
 // security.txt and app link files of one app domain
 // (internal/api/domain_wellknown.go).
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 export const WELL_KNOWN_KINDS = [
   'security.txt',
@@ -53,12 +54,12 @@ export function useDomainWellKnown(appName: string, domain: string) {
 // content null removes the file.
 export function useSaveDomainWellKnown(appName: string, domain: string) {
   const queryClient = useQueryClient()
-  return useMutation<
+  return useApiMutation<
     DomainWellKnown,
-    ApiError,
-    { kind: WellKnownKind; content: string | null }
+    { kind: WellKnownKind; content: string | null },
+    ApiError
   >({
-    mutationFn: ({ kind, content }) =>
+    fn: ({ kind, content }) =>
       apiRequest<DomainWellKnown>(
         `${wellKnownPath(appName, domain)}/${encodeURIComponent(kind)}`,
         content === null
@@ -69,6 +70,7 @@ export function useSaveDomainWellKnown(appName: string, domain: string) {
               fallbackMessage: 'save domain file failed',
             },
       ),
+    invalidate: [],
     onSuccess: (updated) => {
       queryClient.setQueryData(
         domainWellKnownKeys.detail(appName, domain),

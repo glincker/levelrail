@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+
+	"github.com/glincker/levelrail/internal/cronimport"
 )
 
 func jobsCollectionPath(app string) string {
@@ -135,5 +137,25 @@ func (c *Client) RerunJobRun(ctx context.Context, app, id, runID string, req Job
 func (c *Client) RerunScheduledTaskRun(ctx context.Context, app, id, runID string, req JobRerunRequest) (map[string]any, error) {
 	var out map[string]any
 	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(app)+"/scheduled-tasks/"+PathEscape(id)+"/runs/"+PathEscape(runID)+"/rerun", req, &out)
+	return out, err
+}
+
+// CrontabPreview is POST /api/v1/apps/{name}/jobs/import-preview.
+type CrontabPreview struct {
+	Timezone string           `json:"timezone"`
+	Jobs     []cronimport.Job `json:"jobs"`
+	Skipped  []struct {
+		Line int    `json:"line"`
+		Code string `json:"code"`
+		Ref  int    `json:"ref_line,omitempty"`
+	} `json:"skipped"`
+	EnvNames []string `json:"env_names"`
+}
+
+// PreviewCrontabImport asks the server which jobs a crontab would create; it writes nothing.
+func (c *Client) PreviewCrontabImport(ctx context.Context, app, crontab, timezone string, system bool) (CrontabPreview, error) {
+	var out CrontabPreview
+	body := map[string]any{"crontab": crontab, "timezone": timezone, "system": system}
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(app)+"/jobs/import-preview", body, &out)
 	return out, err
 }

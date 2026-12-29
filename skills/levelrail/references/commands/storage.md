@@ -63,7 +63,8 @@ Usage:
   levelrail-cli storage buckets put -r <id> <prefix> <folder> [--skip-same-size] [--yes]     upload a folder
   levelrail-cli storage buckets get -r <id> <prefix> --out <folder> [--skip-same-size] [--yes]  download a folder
   levelrail-cli storage buckets rm <id> <key>                      delete a file
-  levelrail-cli storage buckets copy --from ID --to ID [--prefix P] [--overwrite] [--size-only] [--yes]
+  levelrail-cli storage buckets copy --from ID --to ID [--prefix P] [--overwrite] [--size-only] [--dry-run] [--yes]
+  levelrail-cli storage buckets copy --from ID --to ID --server-side [--overwrite] [--dry-run] [--yes]
                                                            copy between buckets and check what arrived
   levelrail-cli storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   levelrail-cli storage buckets sweep <id>                         run the expire-after-N-days rule now

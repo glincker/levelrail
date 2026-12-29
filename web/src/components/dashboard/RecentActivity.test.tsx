@@ -11,6 +11,7 @@ import {
   setProjectScope,
 } from '../../lib/projectScope'
 import {
+  activateEnvironmentScope,
   resetEnvironmentScopeForTests,
   setEnvironmentScope,
 } from '../../lib/environmentScope'
@@ -111,6 +112,7 @@ describe('RecentActivity', () => {
   it('sends the environment and project scope with a limit', async () => {
     stubItems([])
     setProjectScope('p1')
+    activateEnvironmentScope(true)
     setEnvironmentScope('env_production')
     renderCard()
     await screen.findByText('No deploys yet for the apps in this scope.')

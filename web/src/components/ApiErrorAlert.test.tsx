@@ -5,7 +5,8 @@ import { ApiError } from '../lib/apiError'
 import { ApiErrorAlert } from './ApiErrorAlert'
 
 const mutateAsync = vi.fn().mockResolvedValue({})
-vi.mock('../queries/fixit', () => ({
+vi.mock('../queries/fixit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../queries/fixit')>()),
   useApplyFix: () => ({ mutateAsync, isPending: false, isError: false }),
 }))
 vi.mock('@tanstack/react-query', () => ({

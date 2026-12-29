@@ -26,7 +26,7 @@ func TestRenderKeepsReadOnlyVolumesCompletedDepsAndWarnings(t *testing.T) {
 		}
 	}
 	for _, want := range []string{
-		`"shop-web-data:/data:ro"`,
+		`"shop_web_data:/data:ro"`,
 		"condition: service_completed_successfully",
 		"#   - web: sidecar containers are not written",
 	} {

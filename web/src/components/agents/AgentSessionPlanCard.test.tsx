@@ -25,7 +25,9 @@ describe('AgentSessionPlanCard', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('shows each kind of reversal and only reads', async () => {
-    const fetchMock = vi.fn((_url: string, _init?: RequestInit) =>
+    const fetchMock = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >(() =>
       Promise.resolve(new Response(JSON.stringify(PLAN), { status: 200 })),
     )
     vi.stubGlobal('fetch', fetchMock)
@@ -38,7 +40,9 @@ describe('AgentSessionPlanCard', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/grouping is a guess/i)).toBeInTheDocument()
     expect(
-      fetchMock.mock.calls.every(([, init]) => (init?.method ?? 'GET') === 'GET'),
+      fetchMock.mock.calls.every(
+        ([, init]) => (init?.method ?? 'GET') === 'GET',
+      ),
     ).toBe(true)
   })
 })

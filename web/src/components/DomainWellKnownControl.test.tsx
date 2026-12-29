@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DomainWellKnownControl } from './DomainWellKnownControl'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '@/test/allI18n'
 
 describe('DomainWellKnownControl', () => {
   afterEach(() => {
@@ -28,7 +29,9 @@ describe('DomainWellKnownControl', () => {
     vi.stubGlobal('fetch', fetchMock)
     render(
       <QueryClientProvider client={createTestQueryClient()}>
-        <DomainWellKnownControl appName="demo-app" domain="app.example.com" />
+        <AllI18n>
+          <DomainWellKnownControl appName="demo-app" domain="app.example.com" />
+        </AllI18n>
       </QueryClientProvider>,
     )
 
@@ -56,7 +59,9 @@ describe('DomainWellKnownControl', () => {
     )
     render(
       <QueryClientProvider client={createTestQueryClient()}>
-        <DomainWellKnownControl appName="demo-app" domain="app.example.com" />
+        <AllI18n>
+          <DomainWellKnownControl appName="demo-app" domain="app.example.com" />
+        </AllI18n>
       </QueryClientProvider>,
     )
 

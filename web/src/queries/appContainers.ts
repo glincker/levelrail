@@ -1,13 +1,9 @@
 // GET /api/v1/apps/{name}/containers: per-replica details, polled for live stats.
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AppContainer } from '../types/appContainers'
 import { apiRequest } from '../lib/apiRequest'
 import { appKeys } from './apps'
+import { useApiMutation } from './useApiMutation'
 
 const POLL_MS = Number(import.meta.env.VITE_APP_CONTAINERS_POLL_MS) || 15_000
 
@@ -45,17 +41,21 @@ export function replicaIndexOf(containerName: string): number {
 
 export function useRestartAppContainer(name: string) {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) =>
+  // Not awaited, so the button frees up before the list has refetched.
+  const refresh = () => {
+    void queryClient.invalidateQueries({
+      queryKey: appContainersKeys.list(name),
+    })
+  }
+  return useApiMutation({
+    fn: (id: string) =>
       apiRequest<{ id: string; name: string }>(
         `/api/v1/apps/${encodeURIComponent(name)}/containers/${encodeURIComponent(id)}/restart`,
         { method: 'POST', fallbackMessage: 'restart instance failed' },
       ),
-    onSettled: () => {
-      void queryClient.invalidateQueries({
-        queryKey: appContainersKeys.list(name),
-      })
-    },
+    invalidate: [],
+    onSuccess: refresh,
+    onError: refresh,
   })
 }
 

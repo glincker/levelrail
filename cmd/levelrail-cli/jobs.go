@@ -31,6 +31,7 @@ const jobsUsage = `Usage:
   %[1]s jobs resume <app> <job>
   %[1]s jobs next --schedule CRON [--timezone ZONE] [--count N]
   %[1]s jobs import-crontab <app> --file FILE|- [--timezone ZONE] [--system] [--enable] [--dry-run] [--yes]
+  %[1]s jobs preview-crontab <app> --file FILE|- [--timezone ZONE] [--system]
   %[1]s jobs history <app> [<job>] [--status STATUS] [--limit N]
   %[1]s jobs logs <app> <job> [--run RUN_ID]
   %[1]s jobs enable <app> <job>
@@ -115,6 +116,8 @@ func runJobs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runRunRerun(prog, "jobs rerun", (*Client).RerunJobRun, args[1:], stdout, stderr, lookupEnv)
 	case "import-crontab":
 		return runJobsImportCrontab(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "preview-crontab":
+		return runJobsPreviewCrontab(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "health":
 		return runAPICmd(prog, jobsHealthCommand(), args[1:], stdout, stderr, lookupEnv)
 	case "tune":

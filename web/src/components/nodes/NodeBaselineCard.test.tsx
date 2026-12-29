@@ -40,9 +40,9 @@ afterEach(() => {
 
 describe('NodeBaselineCard', () => {
   it('lists differences and accepts the shown revision', async () => {
-    const fetchMock = vi.fn((_url: string, _init?: RequestInit) =>
-      Promise.resolve(new Response(JSON.stringify(baseline))),
-    )
+    const fetchMock = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >(() => Promise.resolve(new Response(JSON.stringify(baseline))))
     vi.stubGlobal('fetch', fetchMock)
     renderCard()
 

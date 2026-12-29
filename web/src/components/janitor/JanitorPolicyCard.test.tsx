@@ -53,9 +53,9 @@ describe('JanitorPolicyCard', () => {
   })
 
   it('saves both keep lists without blank lines', async () => {
-    const fetchSpy = vi.fn((_url: string, _init?: RequestInit) =>
-      Promise.resolve(new Response(JSON.stringify(policy))),
-    )
+    const fetchSpy = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >(() => Promise.resolve(new Response(JSON.stringify(policy))))
     vi.stubGlobal('fetch', fetchSpy)
     renderWithQuery(
       <AllI18n>
@@ -74,7 +74,10 @@ describe('JanitorPolicyCard', () => {
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalled()
     })
-    const body = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))
+    const body = JSON.parse(fetchSpy.mock.calls[0]?.[1]?.body as string) as {
+      keep_images: string[]
+      keep_volumes: string[]
+    }
     expect(body.keep_images).toEqual(['ghcr.io/acme/*'])
     expect(body.keep_volumes).toEqual(['media-*'])
   })

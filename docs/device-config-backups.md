@@ -23,6 +23,7 @@ levelrail-cli device-configs list
 levelrail-cli device-configs run <id>
 levelrail-cli device-configs versions <id>
 levelrail-cli device-configs diff <id> <version>
+levelrail-cli device-configs download <id> <version> --out edge.conf
 ```
 
 `--interval-hours` defaults to 24 (0 means manual only) and `--retain` to 30 versions. In the dashboard the same settings are on the **Homelab** page.

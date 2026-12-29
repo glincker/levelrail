@@ -1435,6 +1435,9 @@ func (e *Engine) revealRuleTarget(ctx context.Context, r *Rule) error {
 
 // A query failure returns nil and is logged: a firing notification without log lines still beats none.
 func (e *Engine) fetchRecentLogLines(ctx context.Context, resourceID string) []string {
+	if e.logs == nil {
+		return nil
+	}
 	now := time.Now()
 	entries, err := e.logs.QueryLogs(ctx, resourceID, now.Add(-crashloopLogLookback), now, "")
 	if err != nil {

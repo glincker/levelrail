@@ -63,7 +63,7 @@ func buildExplainTable() map[string]Explanation {
 		ex("docker_version", "The container engine is older than the oldest version this release is tested with.", "Old engines miss features builds and networks rely on.",
 			"Upgrade the engine through your package manager, then press Re-check. The Docker docs list the supported install steps.", "", KindManual),
 		ex("runtime_cve", "The container runtime has a published escape flaw, or its version cannot be judged.", "A hostile image or container could reach the host.",
-			"Run the command shown in the check on that server, confirm the version with runc --version, then press Re-check.", "", KindManual),
+			"Open the check details, run the command shown there on that server, confirm the version with runc --version, then press Re-check.", "", KindManual),
 		ex("docker_live_restore", "Docker live-restore is off, so a Docker restart or upgrade stops every container on this host.", "Apps go down until the control plane starts them again.",
 			"Set \"live-restore\": true in /etc/docker/daemon.json, then run systemctl reload docker. Levelrail never edits that file for you.", "", KindManual),
 		ex("install_state", "This install is not in a normal released state.", "An unusual build or half finished upgrade can behave differently from what the docs describe.",

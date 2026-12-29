@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
+import i18next from 'i18next'
+import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import storageEn from '../locales/en/storage.json'
 import { LogArchivePanel } from './LogArchivePanel'
 import { StorageProviderPicker } from './StorageProviderPicker'
 import type { StorageProvider } from '../types/storage'
@@ -32,11 +35,22 @@ function mockFetch(routes: Record<string, () => Response>) {
   return fn
 }
 
+// Only the object list is translated; the other assertions read raw keys.
+const i18n = i18next.createInstance()
+void i18n.use(initReactI18next).init({
+  lng: 'en',
+  resources: {
+    en: { storage: { archiveObjects: storageEn.archiveObjects } },
+  },
+})
+
 function renderPanel(app: string) {
   const client = createTestQueryClient()
   return render(
     <QueryClientProvider client={client}>
-      <LogArchivePanel appName={app} />
+      <I18nextProvider i18n={i18n}>
+        <LogArchivePanel appName={app} />
+      </I18nextProvider>
     </QueryClientProvider>,
   )
 }

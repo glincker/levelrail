@@ -19,11 +19,11 @@ import { useCreateDeployNotifyTarget } from '../queries/deployNotify'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
 import { CHANNEL_KIND_LABEL } from './notificationChannelKind'
 import { labelOf } from '@/lib/labelOf'
+import { NotifyOtherApps } from './deploy/NotifyOtherApps'
 import {
-  NotifyOtherApps,
   addNotifyTargetToApps,
   type ApplyFailure,
-} from './deploy/NotifyOtherApps'
+} from '../queries/deployNotify'
 import { NoChannelsLink } from './NoChannelsLink'
 
 const ChannelTestButton = lazy(() => import('./ChannelTestButton'))

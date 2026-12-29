@@ -10,7 +10,7 @@ import { deploymentKeys } from './deployments'
 const cases: [ChangeTopic, QueryKey][] = [
   ['deploys', [...deploymentKeys.all, 'app-actions', 'web']],
   ['deploys', [...deploymentKeys.all, 'project-board']],
-  ['inbox', alertNoiseKeys.history({} as never)],
+  ['inbox', alertNoiseKeys.history({})],
   ['domains', ['maintenance', 'domains']],
   ['builds', ['build-runners', 'farm']],
 ]

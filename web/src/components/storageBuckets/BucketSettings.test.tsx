@@ -27,16 +27,16 @@ const bucket: StorageBucket = {
 
 describe('BucketSettings', () => {
   it('keeps a quota that is not a whole number of MB when untouched', async () => {
-    const fetchMock = vi.fn((_url: string, _init?: RequestInit) =>
-      Promise.resolve(new Response(JSON.stringify(bucket))),
-    )
+    const fetchMock = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >(() => Promise.resolve(new Response(JSON.stringify(bucket))))
     vi.stubGlobal('fetch', fetchMock)
     renderWithQueryI18n(<BucketSettings bucket={bucket} />)
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => {
       const put = fetchMock.mock.calls.find(([, init]) => init?.body)
-      expect(JSON.parse(String(put?.[1]?.body))).toMatchObject({
+      expect(JSON.parse(put?.[1]?.body as string)).toMatchObject({
         quota_bytes: 500000,
       })
     })

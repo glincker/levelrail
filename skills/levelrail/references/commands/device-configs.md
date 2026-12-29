@@ -14,6 +14,7 @@ Usage:
   levelrail-cli device-configs run <id>
   levelrail-cli device-configs versions <id>
   levelrail-cli device-configs diff <id> <version>
+  levelrail-cli device-configs download <id> <version> [--out FILE]
   levelrail-cli device-configs delete <id> --confirm NAME
 
 The device password, API secret or SSH key is read from APP_DEVICE_CREDENTIAL or --credential.

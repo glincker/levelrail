@@ -30,6 +30,9 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
+// Reads the topology when the stop confirm opens; covered by its own tests.
+vi.mock('./apps/AppDependentsNote', () => ({ AppDependentsNote: () => null }))
+
 function makeApp(overrides: Partial<AppListEntry> = {}): AppListEntry {
   return {
     name: 'web',

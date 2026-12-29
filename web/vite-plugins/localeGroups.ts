@@ -9,8 +9,8 @@ export function localeChunkName(id: string): string | null {
   const match = LOCALE_RE.exec(id)
   if (!match) return null
   const [, language, namespace] = match
-  if (BOOT_NAMESPACES.has(namespace!)) return null
-  const word = /^[a-z0-9]+/.exec(namespace!)?.[0]
+  if (BOOT_NAMESPACES.has(namespace)) return null
+  const word = /^[a-z0-9]+/.exec(namespace)?.[0]
   if (!word) return null
   return `locale-${language}-${word.replace(/s$/, '')}`
 }

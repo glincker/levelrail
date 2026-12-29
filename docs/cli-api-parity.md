@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-256 of 3786 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+251 of 3786 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 
@@ -11,8 +11,6 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 | Method | Path | Ability |
 | --- | --- | --- |
 | POST | `/api/v1/apps/{name}/action-links/inspect` | AbilityRead |
-| POST | `/api/v1/apps/{name}/jobs/import-preview` | AbilityRoot |
-| POST | `/api/v1/apps/{name}/scrape-target/detect` | AbilityWrite |
 | POST | `/api/v1/apps/{name}/action-links/mute/redeem` | AbilityWrite |
 | POST | `/api/v1/apps/{name}/action-links/rollback/redeem` | AbilityDeploy |
 | GET | `/api/v1/domains/dns/connect/return` | AbilityRoot |
@@ -30,10 +28,12 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 | GET | `/public/status.atom` | Public |
 | GET | `/public/status.json` | Public |
 | GET | `/public/status.rss` | Public |
+| GET | `/s/{token}` | Public |
+| POST | `/oauth/token` | Public |
 
 ## Dashboard gaps
 
-560 API routes have no dashboard source that names their path. Inbound and machine endpoints (webhooks, callbacks, SCIM and the like) are not counted. Paths built through helpers the generator cannot follow are over-reported. A ratchet test fails when the count grows.
+558 API routes have no dashboard source that names their path. Inbound and machine endpoints (webhooks, callbacks, SCIM and the like) are not counted. Paths built through helpers the generator cannot follow are over-reported. A ratchet test fails when the count grows.
 
 | Method | Path | Ability |
 | --- | --- | --- |

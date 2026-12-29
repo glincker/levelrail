@@ -26,6 +26,7 @@ import (
 
 	"github.com/glincker/levelrail/kit/httpx"
 
+	"github.com/glincker/levelrail/internal/ofrep"
 	"github.com/glincker/levelrail/internal/version"
 )
 
@@ -6218,5 +6219,19 @@ func (c *Client) GetProxyConfig(ctx context.Context, app, node string) (ProxyCon
 	}
 	var out ProxyConfigResource
 	err := c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}
+
+// EvaluateFlag calls POST /ofrep/v1/evaluate/flags/{key}, the OpenFeature evaluation of one flag.
+func (c *Client) EvaluateFlag(ctx context.Context, key string, evalContext map[string]string) (ofrep.Success, error) {
+	var out ofrep.Success
+	err := c.do(ctx, http.MethodPost, "/ofrep/v1/evaluate/flags/"+PathEscape(key), map[string]any{"context": evalContext}, &out)
+	return out, err
+}
+
+// EvaluateFlags calls POST /ofrep/v1/evaluate/flags for every flag the token can read.
+func (c *Client) EvaluateFlags(ctx context.Context, evalContext map[string]string) (ofrep.Bulk, error) {
+	var out ofrep.Bulk
+	err := c.do(ctx, http.MethodPost, "/ofrep/v1/evaluate/flags", map[string]any{"context": evalContext}, &out)
 	return out, err
 }

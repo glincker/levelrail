@@ -23,6 +23,8 @@ type Result struct {
 	// LatestDays is nil when the spread allows for no growth at all.
 	LatestDays *float64
 	BasisDays  int
+	// rate and spread are bytes per day, uncapped, for scoring past forecasts.
+	rate, spread float64
 }
 
 // Forecast fits used bytes over the last DefaultWindowDays with least squares.
@@ -91,7 +93,7 @@ func ForecastWith(samples []Sample, windowDays, minDays int) *Result {
 	}
 	daysAt := func(rate float64) float64 { return math.Min(float64(free)/rate, maxForecastDays) }
 	spread := rangeStdErrors * slopeStdErr(win, origin, slope, (sy-slope*sx)/n, den/n)
-	res := &Result{DaysUntilFull: daysAt(slope), SoonestDays: daysAt(slope + spread), BasisDays: len(days)}
+	res := &Result{DaysUntilFull: daysAt(slope), SoonestDays: daysAt(slope + spread), BasisDays: len(days), rate: slope, spread: spread}
 	if slope > spread {
 		latestDays := daysAt(slope - spread)
 		res.LatestDays = &latestDays

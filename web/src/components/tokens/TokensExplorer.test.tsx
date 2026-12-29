@@ -188,7 +188,8 @@ describe('empty account', () => {
 
 describe('grouped view', () => {
   it('says a group failed to load instead of showing it empty', async () => {
-    server.tokens = [tok(100, 'ci'), tok(101, 'ci')]
+    // Five of one name turns grouping on, and five still opens by itself.
+    server.tokens = Array.from({ length: 5 }, (_, i) => tok(100 + i, 'ci'))
     const served = globalThis.fetch
     vi.stubGlobal('fetch', (input: string, init?: RequestInit) =>
       new URL(input, 'http://x').searchParams.has('name')

@@ -45,6 +45,7 @@ const failed = {
   id: 'dep_1',
   app: 'web',
   image: 'nginx',
+  image_ref: '',
   status: 'failed',
   pr_number: null,
   error_summary: 'the app listens on port 8080 but the configured port is 3000',

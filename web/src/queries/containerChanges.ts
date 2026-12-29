@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   AppContainerChanges,
   LockdownRequest,
@@ -6,6 +6,7 @@ import type {
 } from '../types/containerChanges'
 import { apiRequest } from '../lib/apiRequest'
 import { appKeys, invalidateOneApp } from './apps'
+import { useApiMutation } from './useApiMutation'
 
 export async function fetchContainerChanges(
   name: string,
@@ -19,15 +20,18 @@ export async function fetchContainerChanges(
 
 export function useApplyLockdown(name: string) {
   const queryClient = useQueryClient()
-  return useMutation({
+  // The app spec changed; a later save from a cached detail would undo it.
+  const refresh = () => invalidateOneApp(queryClient, name)
+  return useApiMutation({
     meta: { errorToast: false },
-    mutationFn: (body: LockdownRequest) =>
+    fn: (body: LockdownRequest) =>
       apiRequest<LockdownResult>(
         `/api/v1/apps/${encodeURIComponent(name)}/lockdown`,
         { method: 'POST', body, fallbackMessage: 'apply lock-down' },
       ),
-    // The app spec changed; a later save from a cached detail would undo it.
-    onSettled: () => invalidateOneApp(queryClient, name),
+    invalidate: [],
+    onSuccess: refresh,
+    onError: () => void refresh(),
   })
 }
 

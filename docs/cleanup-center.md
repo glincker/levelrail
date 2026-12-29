@@ -18,7 +18,7 @@ Docker objects (stopped containers, images, build cache, orphaned volumes, old d
 
 ## Disk forecast range
 
-The storage page, cleanup panel and `levelrail system disk history` estimate when the disk fills from a line fitted to recent daily samples. The range shows how uneven that growth was (two standard errors either side of the growth rate, about a 95% band), so plan around the soonest date. The storage page and the CLI also show the track record: how many past forecasts, checked seven days later, landed inside their range.
+The storage page, cleanup panel and `levelrail-cli system disk history` estimate when the disk fills from a line fitted to recent daily samples. The range shows how uneven that growth was (two standard errors either side of the growth rate, about a 95% band), so plan around the soonest date. The storage page and the CLI also show the track record: how many past forecasts, checked seven days later, landed inside their range.
 
 - `20 to 45 days`: steady growth gives a narrow range, uneven growth a wide one.
 - `20 days or later`: usage is so uneven that it may never fill the disk.

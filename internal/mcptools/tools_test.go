@@ -23,6 +23,11 @@ import (
 // subprocess or real stdio.
 func newTestSession(t *testing.T, apiHandler http.HandlerFunc) *mcp.ClientSession {
 	t.Helper()
+	return newTestSessionWithOptions(t, Options{Mode: ModeFull}, apiHandler)
+}
+
+func newTestSessionWithOptions(t *testing.T, opts Options, apiHandler http.HandlerFunc) *mcp.ClientSession {
+	t.Helper()
 
 	// The ability probe is answered 404 (fail open) so handlers only see the tool's own requests.
 	apiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -36,7 +41,7 @@ func newTestSession(t *testing.T, apiHandler http.HandlerFunc) *mcp.ClientSessio
 	t.Cleanup(apiSrv.Close)
 
 	client := apiclient.NewClient(apiSrv.URL, "test-token")
-	server := NewServer(client)
+	server, _ := NewServerWithOptions(client, opts)
 
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 

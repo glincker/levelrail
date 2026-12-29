@@ -70,6 +70,7 @@ Moving from a plain server? Turn its crontab into jobs in one step:
 
 ```bash
 crontab -l > crontab.txt
+levelrail-cli jobs preview-crontab web --file crontab.txt --timezone Europe/Berlin  # the server's reading, writes nothing
 levelrail-cli jobs import-crontab web --file crontab.txt --timezone Europe/Berlin --dry-run
 levelrail-cli jobs import-crontab web --file crontab.txt --timezone Europe/Berlin
 ```

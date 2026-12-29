@@ -122,18 +122,20 @@ describe('DatabasesBulkBar', () => {
   })
 
   it('tags the selected databases through the bulk tag call', async () => {
-    const fetchMock = vi.fn(() =>
+    const fetchMock = vi.fn((url: string) =>
       Promise.resolve(
-        new Response(
-          JSON.stringify({
-            action: 'add',
-            tag: 'prod',
-            dry_run: true,
-            results: [],
-            counts: { would_apply: 2 },
-          }),
-          { headers: { 'Content-Type': 'application/json' } },
-        ),
+        url === '/api/v1/tags'
+          ? Response.json([])
+          : new Response(
+              JSON.stringify({
+                action: 'add',
+                tag: 'prod',
+                dry_run: true,
+                results: [],
+                counts: { would_apply: 2 },
+              }),
+              { headers: { 'Content-Type': 'application/json' } },
+            ),
       ),
     )
     vi.stubGlobal('fetch', fetchMock)

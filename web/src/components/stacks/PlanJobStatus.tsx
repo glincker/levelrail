@@ -11,14 +11,14 @@ export function ApprovalPendingLink({
   stack,
   error,
 }: Readonly<{ stack: string; error: unknown }>) {
-  const { t } = useTranslation('stackApply')
+  const { t: ta } = useTranslation('stackApply')
   if (!(error instanceof ApiError) || error.code !== APPROVAL_PENDING)
     return null
   return (
     <RevisionLink
       stack={stack}
       message={error.message}
-      label={t('reviewApproval')}
+      label={ta('reviewApproval')}
     />
   )
 }
@@ -52,18 +52,18 @@ export function PlanJobStatus({
   error: Error | null
   onRetry: () => void
 }>) {
-  const { t } = useTranslation('stackApply')
+  const { t: ta } = useTranslation('stackApply')
   const status = job?.status
   if (!error && (status === undefined || status === 'queued'))
-    return <p role="status">{t('planQueued')}</p>
+    return <p role="status">{ta('planQueued')}</p>
   if (!error && status === 'running')
-    return <p role="status">{t('planRunning')}</p>
+    return <p role="status">{ta('planRunning')}</p>
   let message = error?.message
   if (!message) {
     message =
       status === 'expired'
-        ? t('planExpired')
-        : t('planFailed', { code: job?.code ?? '-', error: job?.error ?? '' })
+        ? ta('planExpired')
+        : ta('planFailed', { code: job?.code ?? '-', error: job?.error ?? '' })
   }
   return (
     <div className="space-y-2">
@@ -74,11 +74,11 @@ export function PlanJobStatus({
         <RevisionLink
           stack={stack}
           message={job.error ?? ''}
-          label={t('reviewApproval')}
+          label={ta('reviewApproval')}
         />
       ) : null}
       <Button type="button" size="sm" variant="outline" onClick={onRetry}>
-        {t('planRetry')}
+        {ta('planRetry')}
       </Button>
     </div>
   )

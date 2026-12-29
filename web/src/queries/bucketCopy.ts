@@ -1,6 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { bucketKeys } from './storageBuckets'
+import { useApiMutation } from './useApiMutation'
 
 export interface BucketCopyIssue {
   key: string
@@ -33,18 +33,17 @@ export interface BucketCopyRequest {
 }
 
 export function useBucketCopy(bucketId: string) {
-  const client = useQueryClient()
-  return useMutation({
+  const stale = (body: BucketCopyRequest) =>
+    body.dry_run ? [] : [bucketKeys.all]
+  return useApiMutation({
     meta: { errorToast: false },
-    mutationFn: (body: BucketCopyRequest) =>
+    fn: (body: BucketCopyRequest) =>
       apiRequest<BucketCopyResponse>(
         `/api/v1/storage/buckets/${encodeURIComponent(bucketId)}/copy`,
         { method: 'POST', body, fallbackMessage: 'copy bucket' },
       ),
-    onSettled: (_data, _error, body) =>
-      body.dry_run
-        ? undefined
-        : client.invalidateQueries({ queryKey: bucketKeys.all }),
+    invalidate: stale,
+    invalidateOnError: stale,
   })
 }
 

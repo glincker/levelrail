@@ -58,9 +58,9 @@ The dashboard shows it on the timeline page, `apps deploys timeline <deploy-id>`
 An app can have a budget for how long one deploy may take, waits included. It is off by default.
 
 ```sh
-levelrail apps deploys budget set web 5m
-levelrail apps deploys budget get web
-levelrail apps deploys budget set web off
+levelrail-cli apps deploys budget set web 5m
+levelrail-cli apps deploys budget get web
+levelrail-cli apps deploys budget set web off
 ```
 
 The API is `GET` and `PUT /api/v1/apps/{name}/deploy-budget` with `{"budget_seconds": 300}` (0 turns it off), and the timeline page edits it. The deploy duration alert (kind `deploy_duration_regression`) also names each app whose newest successful deploy went over its budget, with the largest wait. You need such an alert rule to be told.

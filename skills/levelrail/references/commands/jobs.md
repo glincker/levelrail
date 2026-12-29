@@ -25,6 +25,7 @@ Usage:
   levelrail-cli jobs resume <app> <job>
   levelrail-cli jobs next --schedule CRON [--timezone ZONE] [--count N]
   levelrail-cli jobs import-crontab <app> --file FILE|- [--timezone ZONE] [--system] [--enable] [--dry-run] [--yes]
+  levelrail-cli jobs preview-crontab <app> --file FILE|- [--timezone ZONE] [--system]
   levelrail-cli jobs history <app> [<job>] [--status STATUS] [--limit N]
   levelrail-cli jobs logs <app> <job> [--run RUN_ID]
   levelrail-cli jobs enable <app> <job>
