@@ -1,6 +1,6 @@
 # Read-only hosted demo as a container: the released binary plus a shell for the reseed entrypoint.
 # Build context is deploy/demo. Each stable release bumps LEVELRAIL_VERSION once its image is published.
-ARG LEVELRAIL_VERSION=2.1.3
+ARG LEVELRAIL_VERSION=2.1.4
 FROM ghcr.io/glincker/levelrail:${LEVELRAIL_VERSION} AS bin
 
 FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
