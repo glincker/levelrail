@@ -6,7 +6,6 @@ import (
 	"github.com/glincker/levelrail/internal/envrules"
 	"log/slog"
 	"net/http"
-	"slices"
 
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/store"
@@ -82,12 +81,16 @@ func (rt *Router) handleSetSharedEnv(w http.ResponseWriter, r *http.Request, sco
 	if !rt.guardSharedKeyRemoval(w, r, scope.label, id, removed) {
 		return
 	}
-	changed := slices.Clone(removed)
+	var changed []string
 	for k, v := range vars {
 		if old, ok := current[k]; !ok || old != v {
 			changed = append(changed, k)
 		}
 	}
+	if rt.refuseSharedRunKeys(w, r, scope.label, id, changed) {
+		return
+	}
+	changed = append(changed, removed...)
 
 	if err := scope.set(r.Context(), id, vars); err != nil {
 		rt.internalError(w, "api: set "+scope.label+" env failed", err, slog.String("id", id))

@@ -104,6 +104,88 @@ func (rt *Router) refuseBindMountApps(w http.ResponseWriter, r *http.Request, na
 	return rt.refuseBindMountRun(w, r, mounts, true)
 }
 
+// envTier is one shared env scope: a sharedKind constant and its id.
+type envTier struct{ kind, id string }
+
+// refuseSharedRunKeys refuses code-running keys on a shared tier that an app with host mounts reads.
+func (rt *Router) refuseSharedRunKeys(w http.ResponseWriter, r *http.Request, kind, id string, keys []string) bool {
+	if !slices.ContainsFunc(keys, envrules.RunsCode) || rt.callerHasAbility(r, AbilityRoot) {
+		return false
+	}
+	scope, ok := rt.sharedRotationScope(kind, id)
+	if !ok {
+		rt.internalError(w, "api: check host mounts failed", errUnknownSharedScope)
+		return true
+	}
+	names, err := scope.consumers(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return true
+	}
+	mounts, err := rt.bindMountsOf(r.Context(), names...)
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return true
+	}
+	return rt.refuseBindMountRun(w, r, mounts, true)
+}
+
+// joinedTiers lists the shared tiers an app starts reading when it joins a project or environment.
+func (rt *Router) joinedTiers(ctx context.Context, projectID, environmentID string) ([]envTier, error) {
+	tiers := []envTier{{sharedKindEnvironment, environmentID}, {sharedKindProject, projectID}}
+	if projectID == "" {
+		return tiers, nil
+	}
+	p, err := rt.projects.GetProject(ctx, projectID)
+	if err != nil {
+		return nil, fmt.Errorf("load project: %w", err)
+	}
+	return append(tiers, envTier{sharedKindOrganization, p.OrgID}), nil
+}
+
+// tiersHoldRunKeys reports a code-running key already stored in any of the tiers.
+func (rt *Router) tiersHoldRunKeys(ctx context.Context, tiers ...envTier) (bool, error) {
+	for _, t := range tiers {
+		if t.id == "" {
+			continue
+		}
+		scope, ok := rt.sharedRotationScope(t.kind, t.id)
+		if !ok {
+			return false, errUnknownSharedScope
+		}
+		vars, err := scope.sec.listAll(ctx, t.id)
+		if err != nil {
+			return false, fmt.Errorf("list %s env: %w", t.kind, err)
+		}
+		if slices.ContainsFunc(vars, func(v store.SharedEnvVar) bool { return envrules.RunsCode(v.Key) }) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// bindMountJoinRefused reports that only root may move these mounts into a project or environment holding such keys.
+func (rt *Router) bindMountJoinRefused(r *http.Request, mounts []store.ServiceBindMount, projectID, environmentID string) (bool, error) {
+	if len(mounts) == 0 || rt.callerHasAbility(r, AbilityRoot) {
+		return false, nil
+	}
+	tiers, err := rt.joinedTiers(r.Context(), projectID, environmentID)
+	if err != nil {
+		return false, err
+	}
+	return rt.tiersHoldRunKeys(r.Context(), tiers...)
+}
+
+// refuseBindMountJoin is bindMountJoinRefused writing the response.
+func (rt *Router) refuseBindMountJoin(w http.ResponseWriter, r *http.Request, mounts []store.ServiceBindMount, projectID, environmentID string) bool {
+	holds, err := rt.bindMountJoinRefused(r, mounts, projectID, environmentID)
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return true
+	}
+	return rt.refuseBindMountRun(w, r, mounts, holds)
+}
+
 // refuseBindMountRef gates a git deploy of ref; the source's own branch is what a push deploys anyway.
 func (rt *Router) refuseBindMountRef(w http.ResponseWriter, r *http.Request, name, ref string) bool {
 	mounts, err := rt.refBindMounts(r.Context(), name, ref)

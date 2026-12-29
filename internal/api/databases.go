@@ -354,7 +354,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 		return false
 	}
 	req.ProjectID = defaultProjectFor(r, req.ProjectID)
-	if err := rt.authorizeProjectRef(r, req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, AbilityWrite, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return false
@@ -891,7 +891,7 @@ func (rt *Router) handleSetDatabaseProject(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if err := rt.authorizeProjectRef(r, req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, AbilityWrite, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return

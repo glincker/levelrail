@@ -50,6 +50,8 @@ Turn on the `monitors.auto_watch` runtime setting (**Watch new domains**, off by
 
 Every connection, including redirects, goes through the outbound address guard. Private, loopback and link local addresses are refused unless the control plane has explicitly allowed private outbound targets. A refused target shows as `blocked_address` and is rejected at create time.
 
+A check that reaches this server's own public IP is limited to the ingress ports (80, 443 and the configured ones). Set `APP_OUTBOUND_ALLOW_SERVER_ADDRESS=true` to check other ports on it. The same limit applies to backup targets and exports.
+
 ## Check from other nodes
 
 An `http` or `tcp` monitor can run from the control plane (`cp`) and from your nodes, so a network problem next to the control plane does not read as an outage. Pick locations in the monitor form, or repeat `--location`:
@@ -217,7 +219,7 @@ curl -fsS -m 10 --retry 3 https://cp.example.com/api/v1/heartbeat/<token>
 
 The route needs no auth header. It answers `204`, or `404` for any unknown token, wrong monitor kind, disabled monitor or unknown suffix, after a minimum response time. Requests are rate limited per client address and bodies are capped. Rotate a leaked URL with `levelrail-cli monitors rotate-token <id>` or `POST /api/v1/monitors/{id}/rotate-token`; the old URL stops working at once. The dashboard shows a copyable curl line when the monitor is created.
 
-A Sentry SDK cron check-in reaches a heartbeat monitor named `<app>/<slug>` only when that monitor sets `sdk_check_ins: true` (API field on create and `PATCH`, off by default). The DSN key ships to browsers, so turn it on only for monitors where that is acceptable.
+A Sentry SDK cron check-in reaches a heartbeat monitor named `<app>/<slug>` only when that monitor sets `sdk_check_ins: true` (API field on create and `PATCH`, off by default). The DSN key ships to browsers, so turn it on only for monitors where that is acceptable. A check-in for a monitor without it is ignored and logged as a warning, so set `--sdk-check-ins` on monitors that relied on SDK check-ins before.
 
 Heartbeats feed the same status page link and `monitor_down` alert rule as the other kinds.
 

@@ -168,7 +168,7 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := rt.authorizeProjectRef(r, req.ProjectID); err != nil {
+	if err := rt.authorizeProjectRef(r, AbilityWrite, req.ProjectID); err != nil {
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return
@@ -193,6 +193,9 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 	env, leaves, err := rt.environmentLeftByProjectMove(r.Context(), *svc, req.ProjectID)
 	if err != nil {
 		rt.internalError(w, "api: set app project: load environment failed", err, slog.String("name", name))
+		return
+	}
+	if req.ProjectID != svc.ProjectID && rt.refuseBindMountJoin(w, r, svc.BindMounts, req.ProjectID, "") {
 		return
 	}
 	if leaves && (env.Protected || rt.riskyDeployGate(r.Context(), env)) {

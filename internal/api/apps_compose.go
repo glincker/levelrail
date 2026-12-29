@@ -127,7 +127,7 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 	opts.createOnly = r.URL.Query().Get("create_only") == "true"
 	if id := r.URL.Query().Get("project_id"); id != "" {
 		// Same check template install uses, so the project's gates and quota apply to this stack.
-		if err := rt.authorizeProjectRef(r, id); err != nil {
+		if err := rt.authorizeProjectRef(r, AbilityDeploy, id); err != nil {
 			if errors.Is(err, store.ErrProjectNotFound) {
 				writeError(w, http.StatusNotFound, "project not found")
 				return

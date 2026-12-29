@@ -177,6 +177,10 @@ The service gets `<KEY>_BASE_URL`, `<KEY>_NAME` and `<KEY>_API_KEY` (see [Attach
 
 The compose preview says what would be attached, or why not, before anything is deployed. A key that is not declared with a `model:` reference is not attached, and `context_size` and `runtime_flags` are reported as not applied. A git push deploy keeps existing attachments but adds none, since it has no signed-in user.
 
+## Who can change an app with bind mounts
+
+Only the `root` ability can choose what an app with host mounts runs: its image, command, hooks, exec probes, and variables such as `NODE_OPTIONS`, `PATH` or `LD_PRELOAD`, whether set on the app or on a shared environment, project or organization it reads. This also covers moving the app into a project or environment that already holds such a variable, and existing scheduled deploys and auto-promotes set up without that ability.
+
 ## Bind mounts on an external disk
 
 If a bind mount points at an external disk and the disk is not mounted, Docker creates an empty folder and the app writes into it. In a compose file, list the host paths on the service with `x-levelrail-require-mount: [/mnt/disk/data]` (each entry must be a bind mount host path of that service). In an app spec, set `requireMount: true` on the `hostPath` volume. The app then refuses to start with `path X is not a mounted disk, mount it or turn off require_mount`, and the same alert appears if the disk is unmounted later (a running app is not stopped). The check is Linux only. It reads the host's mount table through PID 1 and checks every part of the path for symlinks, so a link anywhere in the path fails the check. If Levelrail runs with its own private mount view (the systemd unit's private `/tmp`, or inside Docker) and the host table cannot be read, the app is held back with a message instead of guessing. Apps placed on a remote node are not checked and show a `BindMountRemoteNodeUnchecked` condition.

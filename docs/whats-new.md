@@ -11,6 +11,13 @@ The features from 1.6.0 to 2.1.4 that are worth trying, grouped by what you want
 
 - Heartbeat monitors can accept Sentry SDK cron check-ins sent with the app's DSN key. Turn it on in the monitor form or with `--sdk-check-ins`; check-ins are ignored while it is off.
 
+### Upgrade notes
+
+- **Sentry cron check-ins stop until you opt in.** Existing monitors ignore SDK check-ins until `--sdk-check-ins` is set (`levelrail-cli monitors update <id> --sdk-check-ins`, or the monitor form). The server logs a warning when it ignores one.
+- **Outbound requests to this server's own public IP are limited.** Monitors, backups and exports that reach this server on a port other than the ingress ports now need `APP_OUTBOUND_ALLOW_SERVER_ADDRESS=true`. See [monitors](/monitors#network-safety).
+- **Apps with host mounts need the root ability to change what they run.** This includes existing scheduled deploys and auto-promotes set up by someone without it, and setting variables such as `NODE_OPTIONS` or `PATH` on a shared environment, project or organization such an app reads.
+- **Pipelines with HMAC push webhooks ignore query parameters.** Put anything the pipeline needs in the signed payload.
+
 ## New in 2.1.4
 
 <CardGroup cols={2}>

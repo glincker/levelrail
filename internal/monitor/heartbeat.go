@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 	"time"
 )
 
@@ -98,9 +99,13 @@ func (s *Service) CheckIn(ctx context.Context, name, signal string) error {
 		return err
 	}
 	for _, m := range ms {
-		if m.Kind == KindHeartbeat && m.Enabled && m.Spec.SDKCheckIns && m.Name == name {
+		if m.Kind != KindHeartbeat || !m.Enabled || m.Name != name {
+			continue
+		}
+		if m.Spec.SDKCheckIns {
 			return s.record(ctx, m, signal)
 		}
+		s.logger.Warn("monitors: SDK check-in ignored, turn on --sdk-check-ins for this monitor", slog.String("monitor", m.ID))
 	}
 	return ErrNotFound
 }

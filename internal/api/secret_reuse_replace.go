@@ -27,7 +27,8 @@ func (rt *Router) secretReplaceBlocked(ctx context.Context, st secretReuseStore,
 	if err != nil {
 		return "", err
 	}
-	if !allowed {
+	// Host directories are root's to hand out, so only root may replace what runs beside them.
+	if !allowed || (len(svc.BindMounts) > 0 && envrules.RunsCode(key) && !hasAbility(c.abilities, AbilityRoot)) {
 		return reuseReasonAccess, nil
 	}
 	locked, err := rt.reuseAppLocked(ctx, svc)

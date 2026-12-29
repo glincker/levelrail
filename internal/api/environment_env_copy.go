@@ -200,6 +200,15 @@ func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request
 		merged[k] = v
 	}
 	plainCopied := false
+	var chosen []string
+	for _, res := range results {
+		if res.Action != envCopySkip && (res.Secret || dstPlain[res.Key] != srcPlain[res.Key]) {
+			chosen = append(chosen, res.Key)
+		}
+	}
+	if rt.refuseSharedRunKeys(w, r, sharedKindEnvironment, targetID, chosen) {
+		return nil, nil, false
+	}
 	for _, res := range results {
 		if res.Action != envCopySkip && !res.Secret {
 			if old, ok := dstPlain[res.Key]; !ok || old != srcPlain[res.Key] {

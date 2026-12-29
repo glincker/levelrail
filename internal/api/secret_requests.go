@@ -108,6 +108,9 @@ func (rt *Router) checkSecretRequestKeys(w http.ResponseWriter, r *http.Request,
 	if _, ok := rt.checkEnvWrite(r.Context(), w, probe, existingEnv(app), envrules.Options{Secret: true}); !ok {
 		return false
 	}
+	if rt.refuseBindMountRun(w, r, app.BindMounts, slices.ContainsFunc(keys, envrules.RunsCode)) {
+		return false
+	}
 	if !rt.enforceSecretPolicy(r.Context(), w, app.EnvironmentID, keys) || rt.refuseModelOwned(w, r, app.Name, slices.Clone(keys)...) {
 		return false
 	}
@@ -292,6 +295,14 @@ func (rt *Router) secretRequesterMayWrite(ctx context.Context, s store.SecretReq
 		if policies, err = rt.principalPolicies(ctx, kind, s.OwnerID); err == nil {
 			c := &refCaller{principalType: kind, principalID: s.OwnerID, abilities: abilities, policies: policies}
 			ok, err = rt.refAllowed(ctx, c, AbilityWriteSensitive, appRef(s.App))
+		}
+	}
+	if err == nil && ok && slices.ContainsFunc(s.Fields, envrules.RunsCode) {
+		var mounts []store.ServiceBindMount
+		if mounts, err = rt.bindMountsOf(ctx, s.App); err == nil {
+			var msg string
+			msg, err = rt.bindMountRequesterRefusal(ctx, mounts, s.App, kind, s.OwnerID)
+			ok = msg == ""
 		}
 	}
 	if err != nil {
