@@ -14,3 +14,9 @@ export function localeChunkName(id: string): string | null {
   if (!word) return null
   return `locale-${language}-${word.replace(/s$/, '')}`
 }
+
+// A locale chunk has no dependencies, and listing it in every loader's preload
+// map grew each loader by about 20 kB across 500 namespaces.
+export function withoutLocaleChunks(deps: string[]): string[] {
+  return deps.filter((dep) => !/(^|\/)locale-[^/]+$/.test(dep))
+}

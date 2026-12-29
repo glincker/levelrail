@@ -22,6 +22,7 @@ on:
   pull_request:
     branches:
       - main
+      - 'release/**'
     types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
 
@@ -700,8 +701,10 @@ jobs:
           remote-cache-key-id: ${{ secrets.GOCACHE_KEY_ID }}
           remote-cache-secret: ${{ secrets.GOCACHE_SECRET }}
           remote-cache-endpoint: ${{ vars.GOCACHE_ENDPOINT }}
-          cache-prefix: go-lint
-          save: ${{ env.CI_SAVE_CACHE == 'true' }}
+          # Reuses build-vet's compile cache: a separate go-lint cache was
+          # evicted by the repo quota, and a cold load alone took 14 minutes.
+          cache-prefix: go-build
+          save: 'false'
 
       # The action's own cache is never overwritten, so a partial save froze an empty one.
       # Keyed per run so each full pass saves, else later runs relint a day-old diff.

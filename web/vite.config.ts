@@ -10,7 +10,10 @@ import { docsAssetsPlugin } from './vite-plugins/docsAssets.js'
 import { docsRawSplitPlugin } from './vite-plugins/docsRawSplit.js'
 import { foldColorMixFallbackPlugin } from './vite-plugins/foldColorMixFallback.js'
 import { precompressPlugin } from './vite-plugins/precompress.js'
-import { localeChunkName } from './vite-plugins/localeGroups.js'
+import {
+  localeChunkName,
+  withoutLocaleChunks,
+} from './vite-plugins/localeGroups.js'
 import { mermaidDagreLayoutPlugin } from './vite-plugins/mermaidDagreLayout.js'
 
 // index.html already links the $initial groups, so lazy imports need not list them again.
@@ -25,7 +28,9 @@ export default defineConfig({
       resolveDependencies: (_url, deps, { hostType }) =>
         hostType === 'html'
           ? deps
-          : deps.filter((dep) => !INITIAL_CHUNK_RE.test(dep)),
+          : withoutLocaleChunks(deps).filter(
+              (dep) => !INITIAL_CHUNK_RE.test(dep),
+            ),
     },
     // Off by default (including for release.yml's build): the manifest
     // is only useful to scripts/check-bundle-size.js's mermaid-chunk

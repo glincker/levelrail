@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { localeChunkName } from './localeGroups.js'
+import { localeChunkName, withoutLocaleChunks } from './localeGroups.js'
 
 const id = (lang: string, ns: string) =>
   `/repo/web/src/locales/${lang}/${ns}.json`
@@ -15,5 +15,16 @@ describe('localeChunkName', () => {
     expect(localeChunkName(id('en', 'common'))).toBeNull()
     expect(localeChunkName(id('en', 'dashboard'))).toBeNull()
     expect(localeChunkName('/repo/web/src/lib/utils.ts')).toBeNull()
+  })
+})
+
+describe('withoutLocaleChunks', () => {
+  it('drops only locale chunks from a preload list', () => {
+    expect(
+      withoutLocaleChunks([
+        'assets/locale-de-node-a1.js',
+        'assets/vendor-b2.js',
+      ]),
+    ).toEqual(['assets/vendor-b2.js'])
   })
 })
