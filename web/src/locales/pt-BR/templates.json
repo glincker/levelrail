@@ -535,7 +535,8 @@
       "installing": "Instalando",
       "done": "Instalado",
       "failed": "Falhou",
-      "setup": "Precisa de configuração"
+      "setup": "Precisa de configuração",
+      "held": "Aguardando aprovação"
     },
     "setUp": "Configurar",
     "open": "Abrir app"
@@ -592,5 +593,9 @@
     "title": "Fazer deploy de {{name}}",
     "invalidName": "Use apenas letras minúsculas, números e hifens",
     "cancel": "Cancelar"
+  },
+  "nodeFull": {
+    "freeDisk": "Liberar espaço em disco",
+    "scope": "A limpeza abrange apenas este servidor."
   }
 }

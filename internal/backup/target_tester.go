@@ -2,6 +2,7 @@ package backup
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -65,6 +66,51 @@ func (t *TargetTester) TestTarget(ctx context.Context, targetID string) error {
 		return fmt.Errorf("test backup target %q: %w", targetID, err)
 	}
 	return nil
+}
+
+// ReadChecker reaches a destination without writing to it.
+type ReadChecker interface {
+	Check(ctx context.Context, dest Destination) error
+}
+
+// ErrNoReadCheck means the tester cannot check without writing, so unattended callers skip the target.
+var ErrNoReadCheck = errors.New("backup: no read only check for this target")
+
+// CheckTarget is the unattended TestTarget: it never writes. weaker is true when a pass proves less
+// than TestTarget would, because TestTarget also writes on this kind of destination.
+func (t *TargetTester) CheckTarget(ctx context.Context, targetID string) (weaker bool, err error) {
+	c, ok := t.Tester.(ReadChecker)
+	if !ok {
+		return false, ErrNoReadCheck
+	}
+	dest, err := t.resolve(ctx, targetID)
+	if err != nil {
+		return false, err
+	}
+	if err := c.Check(ctx, dest); err != nil {
+		return false, fmt.Errorf("check backup target %q: %w", targetID, err)
+	}
+	return !isPlainS3(dest), nil
+}
+
+// probeCleanupTimeout bounds removing a test object after the test's own context is gone.
+const probeCleanupTimeout = 10 * time.Second
+
+// probeRemover deletes a test object on a fresh context, so a timed out test leaves nothing behind.
+// Defer cleanup; it does nothing once remove was called.
+func probeRemover(ctx context.Context, del func(context.Context) error) (remove func() error, cleanup func()) {
+	done := false
+	remove = func() error {
+		done = true
+		cctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), probeCleanupTimeout)
+		defer cancel()
+		return del(cctx)
+	}
+	return remove, func() {
+		if !done {
+			_ = remove()
+		}
+	}
 }
 
 // ProbeTarget is TestTarget plus the measured latency and free space when known.

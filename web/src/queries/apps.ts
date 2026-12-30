@@ -35,6 +35,7 @@ import type {
 } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
+import { isHeldBody } from '../lib/heldAction'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
@@ -375,12 +376,15 @@ export function useSetAppProject() {
 // handleSetAppEnvironment): the only way an existing app's environment
 // tag changes, the same node_id/project_id shape setAppNode/setAppProject
 // already establish. Empty environmentId clears the tag.
+// A 202 body: the move waits for a second person, nothing changed yet.
+type PendingMove = { pending_approval: { id: string } }
+
 export async function setAppEnvironment(
   name: string,
   environmentId: string,
   confirm = false,
-): Promise<AppDetail> {
-  return apiRequest<AppDetail>(
+): Promise<AppDetail | PendingMove> {
+  return apiRequest<AppDetail | PendingMove>(
     `/api/v1/apps/${encodeURIComponent(name)}/environment`,
     {
       method: 'PUT',
@@ -407,6 +411,9 @@ export function useSetAppEnvironment() {
       confirm?: boolean
     }) => setAppEnvironment(name, environmentId, confirm),
     onSuccess: (updated) => {
+      if ('pending_approval' in updated) {
+        return
+      }
       queryClient.setQueryData(appKeys.detail(updated.name), updated)
       invalidateAppList(queryClient)
     },
@@ -928,6 +935,8 @@ export interface DeleteAppResult {
   dataKept: string
   /** Chosen cleanup items that are still there, or may be. */
   leftovers?: RemovalResult[]
+  /** The delete waits for a second person, the app is untouched. */
+  pendingApproval?: boolean
 }
 
 export interface DeleteAppInput {
@@ -968,6 +977,14 @@ export async function deleteApp(
     volumes_kept?: unknown[] | null
     cleanup?: RemovalResult[] | null
   }
+  if (isHeldBody(res.status, body)) {
+    return {
+      teardownPending: false,
+      error: '',
+      dataKept: '',
+      pendingApproval: true,
+    }
+  }
   const dataKept = body.volumes_kept?.length ? (body.message ?? '') : ''
   return {
     teardownPending: res.status === 202,
@@ -986,7 +1003,8 @@ export function useDeleteApp() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: deleteApp,
-    onSuccess: (_data, input) => {
+    onSuccess: (data, input) => {
+      if (data.pendingApproval) return
       const name = typeof input === 'string' ? input : input.name
       queryClient.removeQueries({ queryKey: appKeys.detail(name) })
       invalidateAppList(queryClient)

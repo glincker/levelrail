@@ -71,7 +71,7 @@ const TARGETS: Record<string, FailureTarget> = {
   registry_auth_failed: REGISTRY,
   registry_rate_limited: REGISTRY,
   registry_push_failed: REGISTRY,
-  platform_mismatch: NODES,
+  platform_mismatch: BUILD_SETTINGS,
   disk_full: FREE_SPACE,
   image_corrupt: FREE_SPACE,
   docker_unreachable: NODES,

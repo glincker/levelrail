@@ -1,6 +1,9 @@
 package runtimesettings
 
 import (
+	"fmt"
+	"net/url"
+
 	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 )
@@ -20,7 +23,28 @@ const KeyRegistryMirrorCredential = "registry.mirror_credential" //nolint:gosec 
 // KeyRegistryMirrorFallbacks orders the registries tried when pulling the agent image.
 const KeyRegistryMirrorFallbacks = "registry.mirror_fallbacks"
 
+// KeyDownloadsMirrorURL is the https mirror for on-demand plugin and add-on downloads.
+const KeyDownloadsMirrorURL = "downloads.mirror_url"
+
+func downloadsMirrorCheck(v string) error {
+	if v == "" {
+		return nil
+	}
+	u, err := url.Parse(v)
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+		return fmt.Errorf("must be empty or an https URL without credentials or a query")
+	}
+	return nil
+}
+
 func init() {
+	Register(Definition{
+		Key: KeyDownloadsMirrorURL, Category: CategoryDeploys, Kind: KindString, Default: "",
+		Env: "APP_DOWNLOADS_MIRROR_URL", Apply: ApplyLive,
+		CheckValue:  downloadsMirrorCheck,
+		Title:       "Download mirror",
+		Description: "HTTPS base tried first for plugin and add-on downloads, as base/host/path, for example https://art.example.com/generic. The original address is the fallback, signatures are checked as usual and no credentials are sent. A mirror on a private address also needs APP_NOTIFY_ALLOW_PRIVATE_NETWORKS.",
+	})
 	Register(Definition{
 		Key: KeyRegistryMirrorPrefix, Category: CategoryDeploys, Kind: KindString, Default: "",
 		Env: "APP_REGISTRY_MIRROR_PREFIX", Apply: ApplyLive,

@@ -76,7 +76,7 @@ func cloudflareInventoryCommands() map[string]apiCmd {
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 				out, err := c.ListCloudflareInventory(ctx, f)
 				return out, func(w io.Writer) {
-					tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+					tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 					_, _ = fmt.Fprintln(tw, "KIND\tID\tNAME\tMANAGED\tDRIFT\tSYNCED")
 					for _, it := range out.Items {
 						_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", it.Kind, it.CFID, it.Name, it.ManagedBy, it.DriftState, it.LastSyncedAt.Format(time.RFC3339))

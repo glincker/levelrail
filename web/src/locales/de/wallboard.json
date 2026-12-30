@@ -16,5 +16,7 @@
   "servers": "Server",
   "apps": "Apps",
   "backups": "Sicherungen",
-  "alerts": "Aktive Alarme"
+  "alerts": "Aktive Alarme",
+  "revokeTitle": "Link für {{name}} widerrufen?",
+  "revokeBody": "Jeder Bildschirm mit diesem Link wird leer. Der Link lässt sich nicht wiederherstellen."
 }

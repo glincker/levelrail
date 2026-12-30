@@ -182,5 +182,20 @@
     "nameRequired": "Name is required",
     "destinationRequired": "Destination is required",
     "interactiveUnsupported": "Interactive approvals only work for Slack or Discord"
+  },
+  "usage": {
+    "line": "Last 7 days: usual {{usual}}, peak {{peak}}. Suggested: above {{suggested}}",
+    "use": "Use",
+    "tooLittle": "Not enough history yet to suggest a threshold."
+  },
+  "outcome": {
+    "above": "{{app}} {{metric}} goes above {{value}}",
+    "below": "{{app}} {{metric}} goes below {{value}}",
+    "held": "{{when}} and stays there for {{duration}}",
+    "crashloop": "{{app}} restarts {{count}} times within {{window}}",
+    "other": "this rule fires",
+    "message": "You get a message on {{channel}} when {{when}}, and again when it clears.",
+    "noChannel": "No channel is attached, so nobody is told when {{when}}.",
+    "disabled": "The rule is off, so it sends nothing until you enable it."
   }
 }

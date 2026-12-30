@@ -94,7 +94,7 @@ func TestComposePreviewBuildRefusals(t *testing.T) {
 	if _, err := db.ClaimImageRepo(ctx, normalizeImageRepo("stack-pr-7-web"), "holder"); err != nil {
 		t.Fatal(err)
 	}
-	if err := deployPR(two); err == nil || !strings.Contains(err.Error(), "already used by app holder") || len(b.reqs) != 0 || owner("stack-pr-7-api") != "" {
+	if err := deployPR(two); err == nil || !strings.Contains(err.Error(), "already used by another app") || len(b.reqs) != 0 || owner("stack-pr-7-api") != "" {
 		t.Fatalf("foreign repo = %v, builds %d", err, len(b.reqs))
 	}
 	if err := db.ReleaseImageRepos(ctx, "holder"); err != nil {

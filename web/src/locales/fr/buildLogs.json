@@ -14,6 +14,8 @@
   "logSearch": {
     "allTime": "Rechercher sur toute la période",
     "backToHour": "Revenir à la dernière heure",
-    "hint": "Affichage de la dernière heure pour une première recherche rapide."
+    "hint": "Affichage de la dernière heure pour une première recherche rapide.",
+    "sinceDeploy": "Depuis le dernier déploiement",
+    "deploysFailed": "La liste des déploiements n’a pas pu être chargée, « Depuis le dernier déploiement » est donc indisponible : {{error}}"
   }
 }

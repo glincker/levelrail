@@ -4,7 +4,7 @@ import type { TimelineEntry } from '../queries/appTimeline'
 import type { ReconcileCondition } from '../types/deploy'
 import type { AppHealthExplain } from '../types/healthExplain'
 import type { AppHealthScore } from '../types/healthScore'
-import { summarizeAppStatus } from './appStatus'
+import { isAwaitingReadiness, summarizeAppStatus } from './appStatus'
 
 export type VerdictState =
   'asleep' | 'stopped' | 'failing' | 'degraded' | 'healthy' | 'unknown'
@@ -158,6 +158,14 @@ export function healthVerdict(input: VerdictInput): HealthVerdict {
   const summary = summarizeAppStatus(input.conditions).label
   if (summary === 'Stopped') {
     return { state: 'stopped', label: 'stopped', facts: [] }
+  }
+
+  if (
+    isAwaitingReadiness(input.conditions, status?.outcome) &&
+    !explain?.crashloop &&
+    !status?.backoff
+  ) {
+    return { state: 'unknown', label: 'reconciling', facts: [] }
   }
 
   const deployFailed = explain?.last_deploy?.status === 'failed'

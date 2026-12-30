@@ -46,7 +46,15 @@ func runEnvironmentsPromotions(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list promotions: %w", err))
 	}
 	return writeResult(stdout, stderr, of, list, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		if len(list.Items) == 0 && list.NextCursor == "" {
+			if *cursor != "" {
+				_, _ = fmt.Fprintln(stdout, "no more rows")
+			} else {
+				_, _ = fmt.Fprintln(stdout, emptyNextStep("promotions", "environments promote <project-id> --from ENV --to ENV"))
+			}
+			return
+		}
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tAT\tFROM\tAPPS\tBY\tSTATE")
 		for _, p := range list.Items {
 			state := "promoted"
@@ -112,7 +120,7 @@ func runEnvironmentsUndoPromotion(prog string, args []string, stdout, stderr io.
 		}
 	}
 	if idemKey == "" && !req.DryRun {
-		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-undo-promotion", rest[0], rest[1])
+		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-undo-promotion", rest[0], rest[1], requestDigest(req))
 	}
 	if idemKey != "" {
 		ctx = apiclient.WithIdempotencyKey(ctx, idemKey)
@@ -124,7 +132,7 @@ func runEnvironmentsUndoPromotion(prog string, args []string, stdout, stderr io.
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("undo promotion: %w", err))
 	}
 	code := writeResult(stdout, stderr, of, res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tFROM\tTO\tRESULT\tNOTE")
 		for _, a := range res.Apps {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", a.App, a.FromImage, a.ToImage, a.Result, a.Reason)

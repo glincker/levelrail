@@ -1,4 +1,8 @@
 {
+  "targetNameUnknown": "Destination de sauvegarde",
+  "cloneRestore": {
+    "openDatabase": "Ouvrir la base de données"
+  },
   "appVolumes": {
     "title": "Sauvegardes de volumes",
     "volume": "Volume",
@@ -263,6 +267,11 @@
     "singleCopy": "Une seule copie"
   },
   "coverage": {
+    "filter": {
+      "all": "Tout ({{n}})",
+      "unprotected": "Non protégé ({{n}})",
+      "noneUnprotected": "Tout est protégé."
+    },
     "state": {
       "verified": "Protégée et vérifiée",
       "unverified": "Protégée, non vérifiée",
@@ -1008,10 +1017,11 @@
     "lossWindow_many": "Une restauration peut perdre jusqu'à {{count}} minutes d'écritures."
   },
   "scheduleForm": {
+    "targetsError": "Impossible de charger les destinations de sauvegarde, la planification ne peut donc pas être affichée.",
     "formLabel": "Planification des sauvegardes",
     "advanced": "Avancé",
     "timezoneLabel": "Fuseau horaire",
-    "timezoneHint": "Laissez vide pour le fuseau horaire du serveur.",
+    "timezoneHint": "Laissez vide pour utiliser UTC.",
     "scheduleLabel": "Fréquence des sauvegardes",
     "retentionLabel": "Nombre de sauvegardes à garder",
     "presets": {
@@ -1155,6 +1165,25 @@
   },
   "createdTest": {
     "ok": "\"{{name}}\" a réussi le test de connexion.",
-    "failed": "\"{{name}}\" est enregistré, mais le test de connexion a échoué : {{error}}. Utilisez Tester sur la destination pour réessayer."
+    "failed": "\"{{name}}\" est enregistré, mais le test de connexion a échoué : {{error}}. Utilisez Tester sur la destination pour réessayer.",
+    "backUpHere": "Sauvegarder une base de données ici"
+  },
+  "scheduleWords": {
+    "use": "Utiliser {{cron}}",
+    "hint": "Vous pouvez aussi écrire en anglais, par exemple \"weekdays at 9:30\".",
+    "unreadable": "Planification illisible. Essayez \"every 15 minutes\", \"weekdays at 9:30\" ou \"monthly on the 1st at 2am\".",
+    "monthDay": "Ce jour n’existe pas tous les mois. Le plus proche : \"monthly on the 28th\" ou \"monthly on the 1st\".",
+    "interval": "Cron ne peut pas le faire exactement. Le plus proche : {{choices}}."
+  },
+  "outcome": {
+    "base": "Sauvegardera {{name}} vers {{target}}, prochaine fois le {{when}} ({{zone}}).",
+    "count": "Copies conservées : {{retain}}.",
+    "age": "Les copies plus vieilles que ce nombre de jours sont supprimées : {{days}}.",
+    "all": "Toutes les copies sont conservées."
+  },
+  "databaseHistory": {
+    "empty": "Aucune sauvegarde pour cette base de données. Utilisez « {{action}} » pour créer la première.",
+    "backUpNow": "Sauvegarder maintenant",
+    "failedOnly": "Échecs uniquement ({{count}})"
   }
 }

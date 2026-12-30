@@ -4,6 +4,7 @@ import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { LoadError } from '@/components/LoadError'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import {
@@ -18,7 +19,8 @@ const VISIBLE = 50
 /** SuppressionCard shows the opt-out list that announcements honor, with add and remove. */
 export function SuppressionCard() {
   const { t } = useTranslation('mail')
-  const { data: list = [] } = useMailSuppressions()
+  const { data, error, refetch } = useMailSuppressions()
+  const list = data ?? []
   const add = useAddMailSuppression()
   const remove = useRemoveMailSuppression()
   const [email, setEmail] = useState('')
@@ -71,7 +73,9 @@ export function SuppressionCard() {
             {t('audiences.suppressions.add')}
           </Button>
         </form>
-        {list.length === 0 ? (
+        {error && !data ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : list.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('audiences.suppressions.empty')}
           </p>

@@ -54,6 +54,10 @@ type Info struct {
 	// VerifiedAt and VerifiedOK describe the last verification, if any.
 	VerifiedAt *time.Time `json:"verified_at,omitempty"`
 	VerifiedOK *bool      `json:"verified_ok,omitempty"`
+	// Automatic marks a safety snapshot nobody asked for (upgrade, restore).
+	Automatic bool `json:"-"`
+	// Scheduled marks a snapshot the periodic local job took.
+	Scheduled bool `json:"-"`
 }
 
 // Snapshotter is the slice of *store.DB the manager needs.
@@ -231,6 +235,11 @@ func (m *Manager) describe(name string, size int64, sum string) (Info, error) {
 		return Info{}, fmt.Errorf("parse backup name %q: %w", name, err)
 	}
 	info := Info{Name: name, SizeBytes: size, CreatedAt: created.UTC(), SHA256: sum}
+	marked := func(suffix string) bool {
+		marker := filepath.Join(m.dir, name) + suffix
+		return regular(marker) || regular(marker+pruningSuffix)
+	}
+	info.Automatic, info.Scheduled = marked(automaticSuffix), marked(scheduledSuffix)
 	if rec, ok := m.readVerification(name); ok {
 		info.VerifiedAt, info.VerifiedOK = &rec.VerifiedAt, &rec.OK
 	}

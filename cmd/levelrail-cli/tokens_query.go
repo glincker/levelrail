@@ -104,7 +104,7 @@ func printTokenRows(out io.Writer, page tokenPageResponse) {
 		_, _ = fmt.Fprintln(out, "no tokens match")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tSTATUS\tNAME\tABILITIES\tCREATED\tLAST USED\tEXPIRES")
 	for _, t := range page.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", t.ID, t.Status, t.Name, strings.Join(t.Abilities, ","), t.CreatedAt.Local().Format("2006-01-02"), tokenDay(t.LastUsedAt), tokenDay(t.ExpiresAt))
@@ -118,7 +118,7 @@ func printTokenGroups(out io.Writer, page tokenPageResponse) {
 		_, _ = fmt.Fprintln(out, "no tokens match")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tCOUNT\tACTIVE\tEXPIRING\tEXPIRED\tOLDEST\tLAST USED")
 	for _, g := range page.Groups {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\t%d\t%s\t%s\n", g.Name, g.Count, g.Active, g.Expiring, g.Expired, g.OldestCreated.Local().Format("2006-01-02"), tokenDay(g.NewestLastUsedAt))

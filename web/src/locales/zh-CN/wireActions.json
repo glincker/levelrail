@@ -12,6 +12,8 @@
     "confirmBody": "将发布 {{image}},即计划中错过的镜像。"
   },
   "open": {
+    "restore": "打开恢复页面",
+    "move": "打开应用",
     "drive": "打开备份",
     "address": "打开家庭实验室",
     "approval": "打开项目",
@@ -25,6 +27,7 @@
     "repo": "打开源码设置",
     "target": "打开备份目标",
     "disk": "扩展磁盘",
-    "scale": "打开扩缩容"
+    "scale": "打开扩缩容",
+    "promote": "打开应用"
   }
 }

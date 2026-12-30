@@ -34,7 +34,7 @@ func printFleetResourceUsageTable(out io.Writer, usage fleetResourceUsageResourc
 		return
 	}
 
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NODE\tCPU\tHOST BUSY\tSTEAL\tMEMORY\tDISK")
 	for _, n := range usage.Nodes {
 		local := ""

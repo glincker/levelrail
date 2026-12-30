@@ -76,7 +76,8 @@
     "check": "Verifier la connexion",
     "checking": "Verification...",
     "checkNeedsSave": "Enregistrez d'abord l'identifiant, puis verifiez.",
-    "checkOk": "Connecte. Regions disponibles : {{total}}."
+    "checkOk": "Connecte. Regions disponibles : {{total}}.",
+    "needsHttps": "La génération d'une clé nécessite HTTPS ou localhost. Collez plutôt une clé privée existante dans le formulaire."
   },
   "session": {
     "modeLabel": "Type d'identifiants",

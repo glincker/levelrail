@@ -44,7 +44,7 @@ func runMailBroadcasts(prog, group string, args []string, stdout, stderr io.Writ
 			return c.fail(fmt.Errorf("%s: %w", label, err))
 		}
 		return c.result(res, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tSTATUS\tSENT\tFAILED\tSUPPRESSED\tTOTAL\tSUBJECT")
 			for _, b := range res {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%d\t%d\t%s\n", b.ID, b.Status, b.Sent, b.Failed, b.Suppressed, b.Total, b.Subject)
@@ -114,7 +114,7 @@ func runMailBroadcasts(prog, group string, args []string, stdout, stderr io.Writ
 			return c.fail(fmt.Errorf("%s: %w", label, err))
 		}
 		return c.result(res, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tNAME\tDESCRIPTION")
 			for _, g := range res {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", g.ID, g.Name, g.Description)
@@ -131,7 +131,7 @@ func runMailBroadcasts(prog, group string, args []string, stdout, stderr io.Writ
 			return c.fail(fmt.Errorf("%s: %w", label, err))
 		}
 		return c.result(res, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ADDRESS\tREASON\tSINCE")
 			for _, s := range res {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.Email, s.Reason, s.CreatedAt)

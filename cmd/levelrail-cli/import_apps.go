@@ -279,7 +279,7 @@ func printAppImportView(stdout, stderr io.Writer, jsonOut bool, v apiclient.AppI
 		return exitOK
 	}
 	_, _ = fmt.Fprintf(stdout, "%s: %s\n\n", title, v.Platform)
-	tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tPROJECT\tSOURCE\tBUILD\tDOMAINS\tENV\tVOLUMES\tVERDICT\tSTATE")
 	for _, it := range v.Items {
 		e := it.Entry

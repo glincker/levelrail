@@ -37,6 +37,9 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 	if provider == "" {
 		provider = targetType
 	}
+	if err := readBucketAddress("backup-targets create", fs.Args(), func(b bucketURL) string { return b.provider }, stderr, &provider, &endpoint, &bucket, &region, &name); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	if (provider == "sftp" || provider == "share") && bucket == "" {
 		bucket = localPath
 	}
@@ -193,6 +196,8 @@ func backupTargetProviderProblem(provider, endpoint, region string) string {
 
 func backupTargetsCreateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s backup-targets create <bucket url> --access-key-id ID --secret-access-key KEY [flags]   provider, endpoint,
+      bucket and region are read from the address (s3://bucket or the https address of a known provider)
   %[1]s backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [flags]
   %[1]s backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --use-connection REF [flags]
 

@@ -1,0 +1,55 @@
+{
+  "slow": {
+    "title": "遅くなったルート",
+    "state": {
+      "too_few_requests": "比較するにはリクエストが少なすぎます。各ルートには前後それぞれ {{value}} 件以上が必要です。",
+      "waiting": "デプロイ後のリクエストをまだ収集しています。",
+      "unavailable": "リクエストデータがないため、ルートは比較されていません。"
+    },
+    "compared": "比較したルート: {{value}}。リクエスト不足: {{skipped}}。",
+    "noneFound": "比較したルートで遅くなったものはありません。",
+    "percent": "{{value}}% 遅い",
+    "times": "{{before}} ms から {{after}} ms。",
+    "requests": "リクエスト: 前 {{before}}、後 {{after}}。"
+  },
+  "api": {
+    "title": "API の変更",
+    "notRead": "このデプロイの API ドキュメントは読み込まれていません。",
+    "read": "今すぐ読み込む",
+    "reading": "読み込み中",
+    "side": {
+      "no_document": "アプリは API ドキュメントを公開していません。",
+      "unreachable": "アプリに接続できませんでした。",
+      "none": "何も読み込まれませんでした。"
+    },
+    "breakingCount": "破壊的変更: {{value}}",
+    "breaking": "破壊的",
+    "noChanges": "API ドキュメントに変更はありません。",
+    "truncated": "ドキュメントが大きすぎるため、全体は比較されていません。",
+    "kind": {
+      "endpoint_removed": "エンドポイントを削除",
+      "endpoint_added": "エンドポイントを追加",
+      "required_added": "必須入力を追加",
+      "required_removed": "必須入力を削除",
+      "response_removed": "レスポンスを削除",
+      "response_added": "レスポンスを追加"
+    },
+    "download": "API ドキュメントをダウンロード",
+    "downloading": "ダウンロード中"
+  },
+  "page": {
+    "title": "トップページのチェック",
+    "run": "今すぐチェック",
+    "running": "チェック中",
+    "state": {
+      "none": "このデプロイのページチェックはまだありません。",
+      "not_html": "トップページは HTML ページではありません。",
+      "unreachable": "トップページに接続できませんでした。"
+    },
+    "insecure": "https ページ内の安全でない http アドレス: {{value}}",
+    "size": "ページと自身のファイル: 非圧縮で {{total}}、うち HTML {{html}}。",
+    "partial": "一部のファイルは計測されていません。外部: {{external}}、スキップ: {{skipped}}。",
+    "files": "読み込まれるファイル: {{value}}",
+    "notMeasured": "未計測"
+  }
+}

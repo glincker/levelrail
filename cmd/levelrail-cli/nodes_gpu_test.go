@@ -39,7 +39,7 @@ func TestPrintNodesTable_GPUColumn(t *testing.T) {
 
 func TestPrintDrainHuman_Blocked(t *testing.T) {
 	var out bytes.Buffer
-	printDrainHuman(&out, apiclient.NodeDrainResource{ID: "dr1", NodeID: "n1", Status: "failed",
+	printDrainHuman(&out, "lr", apiclient.NodeDrainResource{ID: "dr1", NodeID: "n1", Status: "failed",
 		Blocked: []apiclient.DrainBlocked{{Kind: "app", Name: "llm", Reason: "no GPU node available (n2: not enough free GPUs)"}},
 		Error:   "could not move: app llm"}, true)
 	got := out.String()

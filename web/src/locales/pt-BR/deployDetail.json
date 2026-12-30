@@ -253,6 +253,8 @@
     "source": "Origem",
     "trigger": "Gatilho",
     "rollbackTo": "Rollback para",
+    "restoreSection": "Restaurar banco de dados",
+    "restoreBefore": "Restaurar {{name}} para antes deste deploy",
     "branch": "Branch",
     "commit": "Commit",
     "message": "Mensagem",
@@ -428,7 +430,8 @@
   "sections": {
     "summary": "Resumo",
     "waterfall": "Cascata",
-    "rollout": "Rollout"
+    "rollout": "Rollout",
+    "statements": "Consultas ao banco desde este deploy"
   },
   "run": {
     "progressLabel": "Progresso por etapa",
@@ -618,6 +621,74 @@
     "stopped": {
       "title": "Não retomado após uma reinicialização",
       "body": "O plano de controle reiniciou enquanto este deploy estava em execução. Algumas alterações podem já ter sido aplicadas. Tente novamente para fazer o deploy."
+    }
+  },
+  "rollbackData": {
+    "accept": "Aceito que a versão anterior pode não funcionar com o banco de dados.",
+    "title": "Banco de dados",
+    "checking": "Verificando o banco de dados...",
+    "unreadable": "Não se sabe se a versão anterior consegue usar o banco de dados.",
+    "verdict": {
+      "breaking": "{{name}}: a versão antiga pode quebrar",
+      "additive": "{{name}}: apenas adições desde então, seguro",
+      "none": "{{name}}: sem mudança de esquema desde então, seguro",
+      "unknown": "{{name}}: não se sabe"
+    },
+    "reason": "{{object}} {{path}}: {{change}}",
+    "object": {
+      "table": "tabela",
+      "column": "coluna",
+      "view": "view",
+      "index": "índice",
+      "constraint": "restrição"
+    },
+    "change": {
+      "removed": "removido",
+      "changed": "alterado",
+      "type_changed": "tipo alterado",
+      "now_required": "agora obrigatório",
+      "added_required": "adicionado como obrigatório",
+      "constraint_added": "restrição adicionada"
+    },
+    "hidden": "Os nomes estão ocultos. Quem tem acesso de leitura a este banco e a dados sensíveis pode vê-los.",
+    "checked": "Esquema lido",
+    "neverChecked": "O esquema ainda não foi lido.",
+    "checkNow": "Verificar agora",
+    "checkFailed": "A verificação falhou: {{message}}",
+    "withData": "Reverter com dados",
+    "pointInTime": "Restaurar {{name}} para antes da mudança",
+    "backupFirst": "Faça primeiro um backup de {{name}}: não há de onde restaurar.",
+    "markBreaking": "O esquema mudou depois desta versão e voltar a ela pode quebrar.",
+    "markChanged": "O esquema do banco mudou depois desta versão.",
+    "why": {
+      "no_history": "O histórico de esquema começou depois, não há com o que comparar.",
+      "external": "É um banco externo, o esquema não é acompanhado aqui.",
+      "gone": "Este banco não existe mais.",
+      "unsupported": "Não há histórico de esquema para este mecanismo.",
+      "stopped": "O banco está parado. Inicie-o e clique em Verificar agora.",
+      "busy": "O esquema está sendo lido agora. Clique em Verificar agora em instantes.",
+      "read_failed": "Não foi possível ler o esquema. Clique em Verificar agora para tentar de novo.",
+      "never_checked": "O esquema não foi lido após a última implantação. Clique em Verificar agora.",
+      "stale": "A última leitura do esquema é antiga. Clique em Verificar agora.",
+      "too_old": "Essa versão é mais antiga que o histórico de esquema mantido.",
+      "unlinked": "O app parece usar um banco não vinculado, não é possível verificar.",
+      "no_access": "Você não pode ler este banco."
+    }
+  },
+  "statements": {
+    "none": "Nenhum PostgreSQL gerenciado está vinculado a este app.",
+    "window": "Base {{from}}, medido até {{to}}. Comparadas: {{total}}. Mínimo de chamadas: {{min}}.",
+    "clean": "Nenhuma consulta nova ou mais lenta.",
+    "new": "Nova. {{after}} ms em média, {{calls}} chamadas.",
+    "slower": "Mais lenta. De {{before}} ms para {{after}} ms em média, {{calls}} chamadas.",
+    "unknownTime": "desconhecido",
+    "reason": {
+      "no_access": "Você não tem acesso a este banco.",
+      "no_baseline": "Não há captura anterior a este deploy para comparar.",
+      "statements_unavailable": "Estatísticas de consultas não estão disponíveis.",
+      "stats_reset": "As estatísticas foram zeradas desde a base.",
+      "database_unreachable": "Não foi possível acessar o banco.",
+      "unknown": "A comparação não está disponível."
     }
   }
 }

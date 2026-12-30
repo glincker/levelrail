@@ -31,7 +31,7 @@ func runDomainsDNSZones(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintf(stdout, "no zones (provider: %s)\n", out.Provider)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tID\tPROVIDER\tSTATUS\tDELEGATED\tNAMESERVERS")
 		for _, z := range out.Zones {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", z.Name, z.ID, z.Provider, dashIfEmpty(z.Status), dashIfEmpty(z.Delegated), strings.Join(z.NameServers, ","))
@@ -103,7 +103,7 @@ func runDomainsDNSZoneRecords(prog string, args []string, stdout, stderr io.Writ
 		return c.fail(fmt.Errorf("records of %q: %w", c.rest[0], err))
 	}
 	return c.result(out, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tTYPE\tTTL\tVALUES\tFLAGS")
 		for _, rs := range out.Records {
 			var flags []string

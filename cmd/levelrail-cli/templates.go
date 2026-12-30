@@ -194,7 +194,7 @@ func printTemplatesTableWithSource(out io.Writer, templates []serviceTemplateLis
 		_, _ = fmt.Fprintln(out, "no templates")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	prefix, head := func(string) string { return "" }, ""
 	if len(sourceOf) > 0 {
 		head = "SOURCE\t"
@@ -374,7 +374,7 @@ func printCustomTemplatesTable(out io.Writer, templates []customTemplateListItem
 		_, _ = fmt.Fprintln(out, "no custom templates (see \"apps save-as-template\")")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSOURCE_APP\tNEEDS_CONFIG\tDESCRIPTION")
 	for _, t := range templates {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%s\n", t.ID, t.Name, t.SourceApp, t.RequiresConfiguration, t.Description)

@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
-import { apiRequest, readSignal } from '../lib/apiRequest'
+import { apiRequest } from '../lib/apiRequest'
 import type { DatabaseResource } from '../types/databaseDetail'
 import {
   fetchBackupHistory,
@@ -43,11 +43,10 @@ export interface KeptDatabase {
 export async function fetchUnusedReport(
   signal?: AbortSignal,
 ): Promise<UnusedReport> {
-  const res = await fetch('/api/v1/unused-report', {
-    signal: readSignal(signal),
-  })
-  if (!res.ok) throw new Error(`unused report: ${String(res.status)}`)
-  const body = (await res.json()) as Partial<UnusedReport>
+  const body = await apiRequest<Partial<UnusedReport>>(
+    '/api/v1/unused-report',
+    { signal, fallbackMessage: 'unused report' },
+  )
   return {
     idle_days: body.idle_days ?? 0,
     apps: body.apps ?? [],

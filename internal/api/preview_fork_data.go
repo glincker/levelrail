@@ -20,6 +20,7 @@ import (
 const (
 	forkSharedDatabaseNote = "fork pull request: the production database is never shared with a fork preview"
 	forkSeedDatabaseNote   = "fork pull request: production data is never copied into a fork preview, its database starts empty"
+	forkUpgradeStopReason  = "stopped by an upgrade: redeploy or push a commit"
 
 	// forkDatabaseReason marks a database created empty for a fork. Any other copy may hold production data.
 	forkDatabaseReason = "created empty for a fork pull request"
@@ -30,6 +31,7 @@ const (
 
 // forkSafePreviewPolicy rewrites the database strategy of a fork preview and says why.
 func forkSafePreviewPolicy(fork bool, s store.PreviewAppSettings) (store.PreviewAppSettings, []string) {
+	// ref: 70f715cccc5c
 	if !fork {
 		return s, nil
 	}
@@ -142,36 +144,70 @@ func (rt *Router) eachForkPreview(ctx context.Context, step func(context.Context
 
 // disconnectForkPreview needs no Docker, so it can run before containers start.
 func (rt *Router) disconnectForkPreview(ctx context.Context, p store.PreviewEnvironment) error {
-	if err := rt.stopUnsecuredFork(ctx, p); err != nil {
+	found, stopped, err := rt.stopUnsecuredFork(ctx, p)
+	if err != nil {
 		return err
 	}
-	return rt.detachForkPreview(ctx, p)
+	if err := rt.detachForkPreview(ctx, p); err != nil {
+		return err
+	}
+	if found {
+		// The note is cosmetic, so it never fails the disconnect. The next pass tries again.
+		if err := rt.recordForkUpgradeStop(ctx, p, stopped); err != nil {
+			rt.logger.Warn("api: fork preview stop reason not saved", slog.String("error", err.Error()), slog.String("preview_id", p.ID))
+		}
+	}
+	return nil
 }
 
 // stopUnsecuredFork stops what an earlier version deployed, whose env and secrets were never checked.
-// The records stay and the next deploy of the preview starts it again.
-func (rt *Router) stopUnsecuredFork(ctx context.Context, p store.PreviewEnvironment) error {
+// The records stay and the next deploy of the preview starts it again. found says it has such services,
+// stopped that this call took one down, asleep ones included.
+func (rt *Router) stopUnsecuredFork(ctx context.Context, p store.PreviewEnvironment) (found, stopped bool, err error) {
 	services, err := rt.unsecuredForkServices(ctx, p)
 	if err != nil {
-		return err
+		return false, false, err
 	}
 	for _, svc := range services {
 		if !svc.Suspended {
 			if err := rt.apps.UpdateServiceSuspended(ctx, svc.Name, true); err != nil {
-				return fmt.Errorf("stop %q: %w", svc.Name, err)
+				return false, false, fmt.Errorf("stop %q: %w", svc.Name, err)
 			}
+			stopped = true
 			rt.logger.Info("api: fork preview stopped until its next deploy", slog.String("service", svc.Name))
 		}
 		// A sleeping one would start again on its next request.
+		sleep, err := rt.appSleep.GetAppSleep(ctx, svc.Name)
+		if err != nil {
+			return false, false, fmt.Errorf("load sleep state of %q: %w", svc.Name, err)
+		}
+		stopped = stopped || sleep.Sleeping
 		if err := rt.endSleepOnHandStop(ctx, svc.Name); err != nil {
-			return fmt.Errorf("end sleep of %q: %w", svc.Name, err)
+			return false, false, fmt.Errorf("end sleep of %q: %w", svc.Name, err)
 		}
 		if svc.EnvironmentID == "" {
 			continue
 		}
 		if err := rt.environments.SetServiceEnvironment(ctx, svc.Name, ""); err != nil {
-			return fmt.Errorf("untag %q: %w", svc.Name, err)
+			return false, false, fmt.Errorf("untag %q: %w", svc.Name, err)
 		}
+	}
+	return len(services) > 0, stopped, nil
+}
+
+// recordForkUpgradeStop shows why the preview is down. UpdatedAt is kept, so its expiry does not move.
+// A failed deploy keeps its own reason unless this pass stopped something.
+func (rt *Router) recordForkUpgradeStop(ctx context.Context, p store.PreviewEnvironment, stopped bool) error {
+	cur, err := rt.previewEnvironments.GetPreviewEnvironmentByAppAndPR(ctx, p.AppName, p.PRNumber)
+	if err != nil {
+		return fmt.Errorf("load preview: %w", err)
+	}
+	if cur.StatusReason == forkUpgradeStopReason || (!stopped && cur.Status == store.PreviewStatusFailed) {
+		return nil
+	}
+	cur.StatusReason = forkUpgradeStopReason
+	if err := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, *cur); err != nil {
+		return fmt.Errorf("record why the preview stopped: %w", err)
 	}
 	return nil
 }

@@ -36,7 +36,7 @@ func runNodesCerts(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list node certificates: %w", err))
 		}
 		return finishCertsOutput(stdout, stderr, of, fleet, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "KIND\tNAME\tSTATE\tDAYS LEFT\tRENEWAL\tEXPIRES")
 			for _, c := range fleet.Certificates {
 				days, exp := "-", "-"
@@ -62,7 +62,7 @@ func runNodesCerts(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("renew node certificates: %w", err))
 	}
 	return finishCertsOutput(stdout, stderr, of, res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NODE\tACTION\tREASON")
 		for _, it := range res.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", it.Name, it.Action, it.Reason)

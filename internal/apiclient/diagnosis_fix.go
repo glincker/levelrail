@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -74,6 +75,8 @@ type PreflightCheck struct {
 	Status string `json:"status"`
 	Reason string `json:"reason"`
 	Fix    string `json:"fix,omitempty"`
+	// ImagePorts are the ports the image declares, set on the image check.
+	ImagePorts []int `json:"image_ports,omitempty"`
 }
 
 // PreflightReport mirrors internal/preflight.Report.
@@ -91,14 +94,36 @@ func (c *Client) PreflightApp(ctx context.Context, name string, requiredEnv []st
 	return out, err
 }
 
+// NewAppPreflightRequest describes an app that does not exist yet.
+type NewAppPreflightRequest struct {
+	Name     string   `json:"name,omitempty"`
+	NodeID   string   `json:"node_id,omitempty"`
+	Image    string   `json:"image,omitempty"`
+	Port     int      `json:"port,omitempty"`
+	HostPort int      `json:"host_port,omitempty"`
+	Domains  []string `json:"domains,omitempty"`
+	EnvKeys  []string `json:"env_keys,omitempty"`
+}
+
+// PreflightNewApp calls POST /api/v1/preflight, the checks for an app before it is created.
+func (c *Client) PreflightNewApp(ctx context.Context, req NewAppPreflightRequest) (PreflightReport, error) {
+	var out PreflightReport
+	err := c.do(ctx, http.MethodPost, "/api/v1/preflight", req, &out)
+	return out, err
+}
+
 // ApplyDiagnosisFix applies a patch or input fix to the app through the
 // ordinary GET then PUT path, so the caller's own permissions and the audit
 // log apply. inputs supplies values for changes marked NeedsInput, keyed by
 // field. It returns the fields changed. The app is round-tripped as raw JSON
-// so fields this client does not model are never dropped.
-func (c *Client) ApplyDiagnosisFix(ctx context.Context, name string, fix DiagnosisFix, inputs map[string]string, redeploy bool) ([]string, error) {
+// so fields this client does not model are never dropped. deployID is the attempt the
+// fix was diagnosed for, empty for the latest.
+func (c *Client) ApplyDiagnosisFix(ctx context.Context, name, deployID string, fix DiagnosisFix, inputs map[string]string, redeploy bool) ([]string, error) {
 	if fix.Kind == "manual" || len(fix.Changes) == 0 {
 		return nil, errors.New("this fix is manual: " + fix.Hint)
+	}
+	if err := c.recheckEnvFix(ctx, name, deployID, fix); err != nil {
+		return nil, err
 	}
 	var raw json.RawMessage
 	if err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name), nil, &raw); err != nil {
@@ -131,6 +156,41 @@ func (c *Client) ApplyDiagnosisFix(ctx context.Context, name string, fix Diagnos
 		}
 	}
 	return fields, nil
+}
+
+// recheckEnvFix diagnoses again before a ready-made env value is written: a shared value
+// added since is not on the app, and an app value would shadow it.
+func (c *Client) recheckEnvFix(ctx context.Context, name, deployID string, fix DiagnosisFix) error {
+	var ready []DiagnosisChange
+	for _, ch := range fix.Changes {
+		if strings.HasPrefix(ch.Field, "env.") && !ch.NeedsInput {
+			ready = append(ready, ch)
+		}
+	}
+	if len(ready) == 0 {
+		return nil
+	}
+	now, err := c.DiagnoseApp(ctx, name, deployID)
+	if err != nil {
+		return fmt.Errorf("apiclient: check the fix again: %w", err)
+	}
+	for _, ch := range ready {
+		if !offersChange(now, ch) {
+			return fmt.Errorf("%w: %s is no longer suggested", ErrFixStale, ch.Field)
+		}
+	}
+	return nil
+}
+
+func offersChange(d DiagnosisResource, ch DiagnosisChange) bool {
+	for _, c := range d.Causes {
+		for _, f := range c.Fixes {
+			if slices.Contains(f.Changes, ch) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // PatchAppMap applies changes to a decoded app resource (numbers as
@@ -185,12 +245,21 @@ func patchField(app map[string]any, ch DiagnosisChange, to string) error {
 		app["command"] = []any{"sh", "-c", to}
 		return nil
 	case strings.HasPrefix(ch.Field, "env."):
+		key := strings.TrimPrefix(ch.Field, "env.")
+		for _, source := range []string{"vault_env", "database_env"} {
+			refs, _ := app[source].(map[string]any)
+			if _, linked := refs[key]; linked {
+				return fmt.Errorf("%w: %s now comes from %s", ErrFixStale, key, source)
+			}
+		}
+		if att, _ := app["database_attachment"].(map[string]any); att["env_var"] == key {
+			return fmt.Errorf("%w: %s now comes from database_attachment", ErrFixStale, key)
+		}
 		env, _ := app["env"].(map[string]any)
 		if env == nil {
 			env = map[string]any{}
 			app["env"] = env
 		}
-		key := strings.TrimPrefix(ch.Field, "env.")
 		if cur, _ := env[key].(string); cur != ch.From {
 			return fmt.Errorf("%w: %s changed since the diagnosis", ErrFixStale, key)
 		}

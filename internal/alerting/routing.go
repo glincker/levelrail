@@ -117,7 +117,7 @@ type RouteChannelSource interface {
 // SubjectForRule describes a rule's alert. Callers must not plan routes when it returns an error.
 func SubjectForRule(ctx context.Context, src AlertRouteSource, r Rule) (RouteSubject, error) {
 	s := RouteSubject{Severity: severityOrDefault(r.Severity), Kind: string(r.Kind)}
-	app, ok := strings.CutPrefix(r.ResourceID, "service:")
+	app, ok := strings.CutPrefix(r.subjectResource(), "service:")
 	if !ok || app == "" || IsPlatformKind(r.Kind) || IsDefaultRule(r) {
 		return s, nil
 	}

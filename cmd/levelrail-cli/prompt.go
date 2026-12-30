@@ -192,7 +192,7 @@ func runPrompt(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			out.CheckedAt = c.CheckedAt.UTC().Format(time.RFC3339)
 		}
 		data, _ := json.Marshal(out)
-		_, _ = fmt.Fprintln(stdout, string(data))
+		_, _ = fmt.Fprintln(stdout, string(escapeC1(data)))
 		return exitOK
 	}
 	rl := rawLookupEnv

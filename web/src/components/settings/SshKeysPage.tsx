@@ -19,6 +19,7 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { LoadError } from '@/components/LoadError'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
@@ -32,7 +33,7 @@ import {
 /** SshKeysPage lists, adds and removes account SSH public keys. */
 export function SshKeysPage() {
   const { t } = useTranslation('sshKeys')
-  const { data: keys } = useSshKeys()
+  const { data: keys, error, refetch } = useSshKeys()
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<SshKey | null>(null)
 
@@ -46,7 +47,9 @@ export function SshKeysPage() {
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {keys && keys.length === 0 ? (
+        {error && !keys ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : keys && keys.length === 0 ? (
           <EmptyState
             compact
             icon={<KeyGlassIcon className="size-5" />}

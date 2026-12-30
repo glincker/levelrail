@@ -20,7 +20,7 @@ func runNetworkDevicesScan(prog string, args []string, stdout, stderr io.Writer,
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			got, err := c.ScanNetworkDevices(ctx, cidr)
 			return got, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ADDRESS\tNAME\tPORTS\tADDED")
 				for _, h := range got.Hosts {
 					ports := make([]string, len(h.Ports))

@@ -56,8 +56,8 @@ func runEnvironmentsHours(prog string, args []string, stdout, stderr io.Writer, 
 	label := "environments hours"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	var f envHoursFlags
-	fs.StringVar(&f.sleep, "sleep", "", "cron expression to sleep on")
-	fs.StringVar(&f.wake, "wake", "", "cron expression to wake on")
+	fs.StringVar(&f.sleep, "sleep", "", "cron expression to sleep on"+scheduleWordsHelp)
+	fs.StringVar(&f.wake, "wake", "", "cron expression to wake on"+scheduleWordsHelp)
 	fs.StringVar(&f.timezone, "timezone", "", "IANA zone for both")
 	fs.BoolVar(&f.clear, "clear", false, "delete the schedule")
 	fs.BoolVar(&f.dryRun, "dry-run", false, "list what would be covered and change nothing")
@@ -78,11 +78,25 @@ func runEnvironmentsHours(prog string, args []string, stdout, stderr io.Writer, 
 	if f.timezone != "" && !setting {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s: --timezone needs --sleep or --wake", label))
 	}
+	sleepWords, werr := scheduleFromWords("sleep", &f.sleep)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
+	wakeWords, werr := scheduleFromWords("wake", &f.wake)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	res, err := applyEnvHours(context.Background(), client, env, f)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, env, err))
 	}
+	zone := f.timezone
+	if res.Schedule != nil {
+		zone = res.Schedule.Timezone
+	}
+	sleepWords.print(stderr, zone)
+	wakeWords.print(stderr, zone)
 	return writeResult(stdout, stderr, of, res, func() { printEnvHours(stdout, res) })
 }
 

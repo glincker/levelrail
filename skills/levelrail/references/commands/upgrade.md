@@ -119,7 +119,7 @@ Flags:
   -token string
     	API token (overrides LEVELRAIL_TOKEN or APP_API_TOKEN and the credentials file)
   -window-cron expression
-    	maintenance window start as a cron expression, for example "0 3 * * *"
+    	maintenance window start as a cron expression, for example "0 3 * * *", or words such as "weekdays at 9:30"
   -window-duration duration
     	how long the window stays open, for example 2h
 ```

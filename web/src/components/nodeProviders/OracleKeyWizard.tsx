@@ -59,6 +59,9 @@ export function OracleKeyWizard({
   const [checked, setChecked] = useState(false)
   const regions = useNodeProviderRegions('oracle', checked && connected)
 
+  // Key generation uses WebCrypto, which browsers only expose over HTTPS or localhost.
+  const insecure = window.isSecureContext === false
+
   async function generate() {
     setBusy(true)
     setFailed(false)
@@ -145,7 +148,7 @@ export function OracleKeyWizard({
               type="button"
               variant="outline"
               size="sm"
-              disabled={busy}
+              disabled={busy || insecure}
               onClick={() => void generate()}
             >
               {busy
@@ -162,6 +165,11 @@ export function OracleKeyWizard({
               </Button>
             ) : null}
           </div>
+          {insecure ? (
+            <p className="text-xs text-muted-foreground">
+              {t('nodeOracle:wizard.needsHttps')}
+            </p>
+          ) : null}
           {failed ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon

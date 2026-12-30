@@ -30,7 +30,7 @@ func (r *followRenderer) handle(ev apiclient.PipelineStreamEvent) error {
 	}
 	switch {
 	case ev.Line != nil:
-		_, err := fmt.Fprintf(r.out, "[%s] %s\n", ev.Line.Job, ev.Line.Line)
+		_, err := fmt.Fprintf(r.out, "[%s] %s\n", ev.Line.Job, safeLogText(ev.Line.Line))
 		return err
 	case ev.Stage != nil:
 		return r.stage(*ev.Stage)

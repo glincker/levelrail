@@ -14,6 +14,9 @@ const LABEL_KEY: Record<string, string> = {
   wal_ship_failing: 'drive',
   forge_status_failing: 'repo',
   autoscale_stuck: 'scale',
+  restore_failed: 'restore',
+  move_failed: 'move',
+  auto_promote_failed: 'promote',
 }
 
 // These need a human judgment, so the button goes to the page where it is made.

@@ -98,7 +98,7 @@ func printDiagnosis(out io.Writer, rep apiclient.DomainDoctorReport) {
 }
 
 func printRecords(out io.Writer, recs []apiclient.DoctorRecord, indent string) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	for _, r := range recs {
 		_, _ = fmt.Fprintf(tw, "%s%s\t%s\t%s\n", indent, r.Type, r.Name, r.Value)
 	}
@@ -138,7 +138,7 @@ func runDomainsAdd(prog string, args []string, stdout, stderr io.Writer, lookupE
 		fs.Usage()
 		return exitUsage
 	}
-	app, wanted := rest[0], normalizeDomains(rest[1:])
+	app, wanted := rest[0], normalizeDomains(rest[1:], stderr)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 	edited, err := client.EditAppDomains(ctx, app, apiclient.EditDomainsRequest{Add: wanted, DNS: dnsFlag})

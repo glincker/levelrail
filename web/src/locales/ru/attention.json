@@ -64,6 +64,8 @@
     "allRead": "Нет непрочитанных элементов"
   },
   "items": {
+    "restoreFailedTitle": "Не удалось восстановить {{name}}",
+    "moveFailedTitle": "Не удалось переместить {{name}}",
     "cloudReconnectTitle": "Нужно переподключить облачный диск {{name}}",
     "cloudReconnectDetail": "Вход истёк или был отозван. Переподключите диск до следующего резервного копирования.",
     "pluginDownTitle": "Плагин {{name}} не работает",
@@ -122,6 +124,8 @@
     "resourceAdviceSummaryTitle_many": "{{count}} рекомендаций по ресурсам",
     "resourceAdviceSummaryTitle_other": "{{count}} рекомендации по ресурсам",
     "resourceAdviceSummaryDetail": "Подберите лимиты, усыпите простаивающие приложения или настройте базы данных. Ничего не изменится, пока вы не примените рекомендацию.",
+    "backupTargetTitle": "Хранилище резервных копий {{name}} не работает",
+    "backupTargetDetail": "Последняя проверка подключения не прошла, поэтому резервные копии туда, скорее всего, не дойдут.",
     "channelFailingTitle": "Канал оповещений {{name}} не работает",
     "channelFailingDetail": "Неудачных доставок подряд: {{count}}. Оповещения через этот канал не доходят.",
     "pipelineApprovalTitle": "Пайплайн приложения {{name}} ждёт подтверждения",
@@ -220,7 +224,19 @@
     "sqlFailingDetail_one": "\"{{name}}\": {{count}} неудачный запуск подряд.",
     "sqlFailingDetail_few": "\"{{name}}\": неудачных запусков подряд: {{count}}.",
     "sqlFailingDetail_many": "\"{{name}}\": неудачных запусков подряд: {{count}}.",
-    "sqlFailingDetail_other": "\"{{name}}\": неудачных запусков подряд: {{count}}."
+    "sqlFailingDetail_other": "\"{{name}}\": неудачных запусков подряд: {{count}}.",
+    "webhookSilentTitle": "Git-вебхук приложения {{name}} ни разу не сработал",
+    "webhookSilentDetail": "Добавьте вебхук у git-провайдера со значениями со страницы источника или зарегистрируйте его заново.",
+    "lbBackendDownTitle": "Бэкенд приложения {{name}} не работает",
+    "redisMemoryTitle": "{{name}} близка к лимиту памяти",
+    "backupPausedTitle": "Резервное копирование {{name}} приостановлено",
+    "backupPausedNever": "Приостановлено, успешных копий нет. Возобновите расписание.",
+    "backupPausedSince": "Последняя успешная копия: {{date}}. Возобновите расписание.",
+    "monitorPausedTitle": "Монитор {{name}} приостановлен",
+    "monitorPausedDetail": "Проверки не выполнялись с {{date}}. Возобновите или удалите монитор.",
+    "taskDisabledTitle": "Запланированная задача приложения {{name}} выключена",
+    "taskDisabledDetail": "{{task}} не запускалась с {{date}}. Включите или удалите ее.",
+    "taskDisabledNever": "{{task}} создана {{date}} и ни разу не запускалась. Включите или удалите ее."
   },
   "channel": {
     "notifyDeviceLogin": "Уведомлять, когда вход через CLI ожидает",

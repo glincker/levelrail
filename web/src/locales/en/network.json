@@ -169,6 +169,31 @@
       "deniedCount": "Denied connections: {{total}}",
       "deniedHint": "Dropped by destination address, whatever the app uses to resolve names.",
       "deniedTitle": "Denied connections"
+    },
+    "proposal": {
+      "toggle": "Propose an allowlist from seen hosts",
+      "off": {
+        "query_log_off": "The DNS query log is off, so there are no hosts to propose.",
+        "privacy_counters_only": "The query log keeps counters only, so host names are not stored.",
+        "persistence_off": "The query log is not saved, so there is no history to read.",
+        "unavailable": "The DNS query log is not available."
+      },
+      "noData": "No outside hosts seen yet.",
+      "window": "Seen over {{hours}} hours of the last {{days}} days.",
+      "cannotSee": "Connections to bare IP addresses, ports, lookups outside the mesh DNS and other servers are not visible.",
+      "watching": "Still watching. The proposal is ready {{when}}.",
+      "unknown": "later",
+      "retentionShort": "The log keeps only {{hours}} hours, so rarely used hosts can be missing.",
+      "tick": "Allow {{host}}",
+      "portFor": "Ports for {{host}}",
+      "allowed": "Already allowed",
+      "lookups": "DNS lookups: {{total}}",
+      "truncated": "{{hidden}} more hosts are not shown.",
+      "skipped": "Left out: {{names}}",
+      "saveNote": "Port 443 is a guess, so check each port. Saving switches the policy to allowlist: anything not listed is blocked.",
+      "early": "Save although observation is not finished",
+      "save": "Allow ticked hosts",
+      "saved": "Egress allowlist saved"
     }
   },
   "serviceMap": {

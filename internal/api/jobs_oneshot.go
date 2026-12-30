@@ -222,20 +222,37 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "app and command are required")
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) || !rt.authorizeAgentRefs(w, r, appRef(req.App)) {
-		return
-	}
-	if !rt.requireJobApp(w, r, req.App, "start one-shot job") || !rt.requireJobExecAccess(w, r, req.App) {
+	if !rt.authorizeOneShot(w, r, req.App) {
 		return
 	}
 	if msg := rt.bundleEnvRefusal(r.Context(), req.Env, nil); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	resp, ok := rt.startOneShot(w, r, req, sparkPlan)
+	if !ok {
+		return
+	}
+	rt.auditOneShot(r, auditActionOneShotStart, req.App, resp.ID, req.Command, http.StatusAccepted)
+	writeJSON(w, http.StatusAccepted, resp)
+}
+
+// authorizeOneShot is the access a one-off command on app needs, beyond the route's own.
+func (rt *Router) authorizeOneShot(w http.ResponseWriter, r *http.Request, app string) bool {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) || !rt.authorizeAgentRefs(w, r, appRef(app)) {
+		return false
+	}
+	return rt.requireJobApp(w, r, app, "start one-shot job") && rt.requireJobExecAccess(w, r, app)
+}
+
+// startOneShot records and launches an already authorized one-off job. It writes its own errors;
+// the caller audits, so that it decides how much of the command is recorded.
+func (rt *Router) startOneShot(w http.ResponseWriter, r *http.Request, req oneShotRequest, sparkPlan *scheduledtask.SparkPlan) (oneShotResponse, bool) {
+	var none oneShotResponse
 	attempter, ok := rt.scheduledTaskRunner.(oneShotAttempter)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "scheduled task execution is not configured on this control plane")
-		return
+		return none, false
 	}
 	spec := scheduledtask.OneShotSpec{
 		Completions: req.Completions, Parallelism: req.Parallelism, BackoffLimit: oneShotLimits.BackoffLimit,
@@ -249,7 +266,7 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 	}
 	if err := spec.Validate(oneShotLimits); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
-		return
+		return none, false
 	}
 	timeout := int(oneShotLimits.Timeout.Seconds())
 	if req.TimeoutSeconds > 0 {
@@ -258,7 +275,7 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 	timeout = rt.clampOneShotTimeout(r.Context(), timeout)
 	release, ok := rt.acquireOneShotSlot(w, r, req.App)
 	if !ok {
-		return
+		return none, false
 	}
 	launched := false
 	defer func() {
@@ -270,12 +287,12 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 	jobID, err := randomOneShotID()
 	if err != nil {
 		rt.internalError(w, "api: start one-shot job: generate id failed", err)
-		return
+		return none, false
 	}
 	taskID, err := randomScheduledTaskID()
 	if err != nil {
 		rt.internalError(w, "api: start one-shot job: generate task id failed", err)
-		return
+		return none, false
 	}
 	now := time.Now().UTC()
 	task := store.ScheduledTask{
@@ -289,7 +306,7 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 	}
 	if err := rt.scheduledTasks.SaveScheduledTask(r.Context(), task); err != nil {
 		rt.internalError(w, "api: start one-shot job: save task failed", err, slog.String("app", req.App))
-		return
+		return none, false
 	}
 
 	entry := &scheduledtask.OneShotEntry{ID: jobID, App: req.App, TaskID: taskID, Spec: spec, Job: &scheduledtask.OneShot{}}
@@ -299,7 +316,7 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 		if err := p.SaveOneShotJob(bg, storedOneShotJob(entry, entry.Job.Snapshot())); err != nil {
 			_ = rt.scheduledTasks.DeleteScheduledTask(bg, taskID)
 			rt.internalError(w, "api: start one-shot job: persist job failed", err, slog.String("app", req.App))
-			return
+			return none, false
 		}
 		entry.Job.OnUpdate = func(s scheduledtask.OneShotSnapshot) {
 			if err := p.SaveOneShotJob(bg, storedOneShotJob(entry, s)); err != nil {
@@ -332,10 +349,9 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 			return out
 		})
 	}()
-	rt.auditOneShot(r, auditActionOneShotStart, req.App, jobID, req.Command, http.StatusAccepted)
 	resp := toOneShotResponse(entry)
 	resp.OtherRunning = others
-	writeJSON(w, http.StatusAccepted, resp)
+	return resp, true
 }
 
 // handleGetOneShotJob handles GET /api/v1/jobs/runs/{id}.

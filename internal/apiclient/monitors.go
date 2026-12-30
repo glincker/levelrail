@@ -42,6 +42,46 @@ type Monitor struct {
 	Locations           []string          `json:"locations,omitempty"`
 	PingPath            string            `json:"ping_path,omitempty"`
 	CreatedAt           time.Time         `json:"created_at,omitempty"`
+	Steps               []MonitorStep     `json:"steps,omitempty"`
+	// JSON and ResponseHeaders are reply checks of an http monitor.
+	JSON            []MonitorJSONCheck   `json:"json,omitempty"`
+	ResponseHeaders []MonitorHeaderCheck `json:"response_headers,omitempty"`
+	// State is the confirmed state, empty before the first probe.
+	State string `json:"state,omitempty"`
+}
+
+// MonitorHeaderCheck requires a reply header to be present, or to equal Equals.
+type MonitorHeaderCheck struct {
+	Name   string  `json:"name"`
+	Equals *string `json:"equals,omitempty"`
+}
+
+// MonitorStep is one api monitor step. Headers and Body are sent, HeaderNames and HasBody come back.
+type MonitorStep struct {
+	Name        string             `json:"name"`
+	Method      string             `json:"method,omitempty"`
+	URL         string             `json:"url"`
+	Headers     map[string]string  `json:"headers,omitempty"`
+	Body        *string            `json:"body,omitempty"`
+	HeaderNames []string           `json:"header_names,omitempty"`
+	HasBody     bool               `json:"has_body,omitempty"`
+	Expect      []MonitorRange     `json:"expect,omitempty"`
+	Contains    string             `json:"contains,omitempty"`
+	JSON        []MonitorJSONCheck `json:"json,omitempty"`
+	Capture     []MonitorCapture   `json:"capture,omitempty"`
+}
+
+// MonitorJSONCheck requires a dot path to exist, or to equal Equals.
+type MonitorJSONCheck struct {
+	Path   string  `json:"path"`
+	Equals *string `json:"equals,omitempty"`
+}
+
+// MonitorCapture keeps a response value for later steps.
+type MonitorCapture struct {
+	Name string `json:"name"`
+	From string `json:"from"`
+	Key  string `json:"key"`
 }
 
 // MonitorResult is one raw probe outcome.
@@ -86,6 +126,32 @@ func (c *Client) ListMonitors(ctx context.Context) ([]Monitor, error) {
 	return getJSON[[]Monitor](ctx, c, "/api/v1/monitors")
 }
 
+// MonitorTest is one unstored run of a definition. It never carries reply bodies or header values.
+type MonitorTest struct {
+	OK        bool                    `json:"ok"`
+	LatencyMS int                     `json:"latency_ms"`
+	Code      int                     `json:"code,omitempty"`
+	Reason    string                  `json:"reason,omitempty"`
+	Degraded  bool                    `json:"degraded,omitempty"`
+	Locations []MonitorTestedLocation `json:"locations,omitempty"`
+}
+
+// MonitorTestedLocation is one vantage point's answer in a test run.
+type MonitorTestedLocation struct {
+	Location  string `json:"location"`
+	Status    string `json:"status"`
+	LatencyMS int    `json:"latency_ms"`
+	Code      int    `json:"code,omitempty"`
+	Reason    string `json:"reason,omitempty"`
+}
+
+// TestMonitor calls POST /api/v1/monitors/test.
+func (c *Client) TestMonitor(ctx context.Context, m Monitor) (MonitorTest, error) {
+	var out MonitorTest
+	err := c.do(ctx, http.MethodPost, "/api/v1/monitors/test", m, &out)
+	return out, err
+}
+
 // CreateMonitor calls POST /api/v1/monitors.
 func (c *Client) CreateMonitor(ctx context.Context, m Monitor) (Monitor, error) {
 	var out Monitor
@@ -113,10 +179,13 @@ type MonitorPatch struct {
 	CritDays        *int               `json:"crit_days,omitempty"`
 	NodeID          *string            `json:"node_id,omitempty"`
 	Locations       *[]string          `json:"locations,omitempty"`
+	Steps           *[]MonitorStep     `json:"steps,omitempty"`
 	// StatusLink replaces the two link settings below with it.
-	StatusLink          *bool `json:"status_link,omitempty"`
-	LinkConfirmFailures int   `json:"link_confirm_failures,omitempty"`
-	LinkRecoverySeconds int   `json:"link_recovery_seconds,omitempty"`
+	StatusLink          *bool                 `json:"status_link,omitempty"`
+	LinkConfirmFailures int                   `json:"link_confirm_failures,omitempty"`
+	LinkRecoverySeconds int                   `json:"link_recovery_seconds,omitempty"`
+	JSON                *[]MonitorJSONCheck   `json:"json,omitempty"`
+	ResponseHeaders     *[]MonitorHeaderCheck `json:"response_headers,omitempty"`
 }
 
 // UpdateMonitor calls PATCH /api/v1/monitors/{id}.

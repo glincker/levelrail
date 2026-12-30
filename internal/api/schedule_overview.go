@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -54,7 +55,10 @@ type scheduleEntry struct {
 	EndsAt       string   `json:"ends_at,omitempty"`
 	// Timezone is the zone the cron is read in, set where it is not one the user picked.
 	Timezone string `json:"timezone,omitempty"`
-	at       time.Time
+	// RunPath is the endpoint that runs this schedule now, only where the caller may call it.
+	RunPath string `json:"run_path,omitempty"`
+	run     scheduleRun
+	at      time.Time
 	// id keys calendar events; it is not part of the response.
 	id string
 }
@@ -174,6 +178,10 @@ func (rt *Router) handleScheduleOverview(w http.ResponseWriter, r *http.Request)
 	if b.items == nil {
 		b.items = []scheduleEntry{}
 	}
+	if err := rt.offerScheduleRuns(r, b.items); err != nil {
+		rt.internalError(w, "api: schedules: run access", err)
+		return
+	}
 	writeJSON(w, http.StatusOK, scheduleOverviewResponse{From: now.Format(time.RFC3339),
 		To: b.end.Format(time.RFC3339), Days: days, Items: b.items, Truncated: b.truncated})
 }
@@ -190,7 +198,7 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 			if zone == "" {
 				zone = backupCronZone
 			}
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Timezone: zone}, d.BackupSchedule, scheduleLocation(zone), time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Timezone: zone, run: databaseScheduleRun(d.Name, "/backups")}, d.BackupSchedule, scheduleLocation(zone), time.Time{})
 		}
 	}
 	base, err := st.ListBaseBackupScheduledDatabases(ctx)
@@ -199,7 +207,7 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	}
 	for _, d := range base {
 		if canDB(d.Name) && !d.BackupPaused {
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Label: "base", Timezone: backupCronZone}, d.BaseBackupSchedule, time.UTC, time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Label: "base", Timezone: backupCronZone, run: databaseScheduleRun(d.Name, "/base-backups")}, d.BaseBackupSchedule, time.UTC, time.Time{})
 		}
 	}
 	vols, err := st.ListScheduledServiceVolumes(ctx)
@@ -209,7 +217,8 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	for _, v := range vols {
 		if canApp(v.ServiceName) && !v.BackupPaused {
 			zone := cmp.Or(v.BackupTimezone, backupCronZone)
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{v.ServiceName}, Label: v.VolumeName, Timezone: zone}, v.BackupSchedule, scheduleLocation(zone), time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{v.ServiceName}, Label: v.VolumeName, Timezone: zone,
+				run: appScheduleRun(AbilityWriteSensitive, v.ServiceName, "/volumes/"+url.PathEscape(v.VolumeName)+"/backups")}, v.BackupSchedule, scheduleLocation(zone), time.Time{})
 		}
 	}
 	compose, err := st.ListScheduledComposeServices(ctx)
@@ -219,7 +228,8 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	for _, c := range compose {
 		if canApp(c.App) && c.Enabled && !c.BackupPaused {
 			zone := cmp.Or(c.BackupTimezone, backupCronZone)
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{c.App}, Label: c.Service, Timezone: zone}, c.BackupSchedule, scheduleLocation(zone), time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{c.App}, Label: c.Service, Timezone: zone,
+				run: appScheduleRun(AbilityWriteSensitive, c.App, "/compose-db-services/"+url.PathEscape(c.Service)+"/backups")}, c.BackupSchedule, scheduleLocation(zone), time.Time{})
 		}
 	}
 	return nil
@@ -232,7 +242,8 @@ func (rt *Router) addAppSchedules(ctx context.Context, b *scheduleBuilder, st sc
 	}
 	for _, t := range tasks {
 		if canApp(t.ServiceName) {
-			b.cron(scheduleEntry{Kind: scheduleKindTask, ResourceType: "app", Targets: []string{t.ServiceName}, Label: t.Name}, t.Schedule, scheduleLocation(t.Timezone), time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindTask, ResourceType: "app", Targets: []string{t.ServiceName}, Label: t.Name,
+				run: appScheduleRun(AbilityRoot, t.ServiceName, "/scheduled-tasks/"+url.PathEscape(t.ID)+"/run")}, t.Schedule, scheduleLocation(t.Timezone), time.Time{})
 		}
 	}
 	restarts, err := st.ListDueAppRestartSchedules(ctx, b.end.Format(time.RFC3339), 10000)

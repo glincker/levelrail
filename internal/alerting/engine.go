@@ -43,6 +43,7 @@ const crashloopLogLookback = 15 * time.Minute
 // Engine evaluates enabled rules each tick and notifies only on firing or resolved transitions, never on repeats.
 type Engine struct {
 	domainRules domainRuleDeps
+	dbRules     databaseRuleDeps
 	routing     *alertRouting
 	actions     *ruleActions
 
@@ -74,6 +75,7 @@ type Engine struct {
 	monitorDowns     MonitorDownSource
 	monitorUnknowns  MonitorDownSource
 	appHealth        AppHealthSource
+	queues           QueueSource
 	services         ServiceLister
 	defaultsOn       func(context.Context) bool
 	defaultLimits    func(context.Context) DefaultThresholds
@@ -123,17 +125,21 @@ type Engine struct {
 
 	logArchive LogArchiveSource
 
-	exportHealth      ExportHealthSource
-	backupCopy        BackupCopySource
-	backupCopyDefault time.Duration
-	backupSize        BackupSizeSource
-	backupSizePolicy  func(context.Context) BackupSizePolicy
-	costAnomaly       CostAnomalySource
-	anomalyTracker    *budgetTracker
-	unprotected       UnprotectedBackupSource
-	unprotectedPolicy func(context.Context) UnprotectedBackupPolicy
-	durations         DurationSource
-	durationsPolicy   func(context.Context) DurationRegressionPolicy
+	exportHealth         ExportHealthSource
+	backupCopy           BackupCopySource
+	backupCopyDefault    time.Duration
+	backupSize           BackupSizeSource
+	backupSizePolicy     func(context.Context) BackupSizePolicy
+	costAnomaly          CostAnomalySource
+	anomalyTracker       *budgetTracker
+	unprotected          UnprotectedBackupSource
+	unprotectedPolicy    func(context.Context) UnprotectedBackupPolicy
+	replicaLag           ReplicaLagSource
+	replicaLagLimit      func(context.Context) int
+	backupDuration       BackupDurationSource
+	backupDurationPolicy func(context.Context) BackupDurationPolicy
+	durations            DurationSource
+	durationsPolicy      func(context.Context) DurationRegressionPolicy
 
 	registryRefresh RegistryRefreshSource
 	dnsCredentials  DNSCredentialSource
@@ -359,6 +365,9 @@ func (e *Engine) SetMeshLinks(src MeshLinkSource, hold func(context.Context) tim
 	e.meshLinks, e.meshLinkHold = src, hold
 }
 
+// SetQueues wires the source the queue rules read; unset keeps them inert.
+func (e *Engine) SetQueues(src QueueSource) { e.queues = src }
+
 // SetAppHealth wires the source the app_unhealthy rule reads; unset keeps the rule inert.
 func (e *Engine) SetAppHealth(src AppHealthSource) { e.appHealth = src }
 
@@ -533,6 +542,14 @@ func (e *Engine) Tick(ctx context.Context) error {
 		}
 		switch r.Kind {
 		case KindThreshold:
+			retired, rerr := e.retireOrphanDatabaseRule(ctx, r, now)
+			if rerr != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, rerr))
+			}
+			// An unknown link state does not notify either.
+			if retired || rerr != nil {
+				continue
+			}
 			if r.ID == DefaultErrorRateRuleID && r.ResourceID == DefaultRuleResource {
 				if e.services == nil {
 					continue
@@ -756,6 +773,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
 			}
+		case KindQueueBacklog, KindQueueFailures:
+			if e.queues == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateQueueRule(ctx, e.queues, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
 		case KindAppUnhealthy:
 			if e.appHealth == nil {
 				continue
@@ -847,6 +873,24 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 			next, backupMissingNoticeText, err = EvaluateBackupSizeAnomaly(ctx, e.backupSize, e.backupSizePolicy(ctx), r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
+		case KindReplicaLag:
+			if e.replicaLag == nil || e.replicaLagLimit == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateReplicaLag(ctx, e.replicaLag, e.replicaLagLimit(ctx), r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
+		case KindBackupDuration:
+			if e.backupDuration == nil || e.backupDurationPolicy == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateBackupDuration(ctx, e.backupDuration, e.backupDurationPolicy(ctx), r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
@@ -1110,10 +1154,10 @@ func (e *Engine) Tick(ctx context.Context) error {
 				e.onFiring(ctx, next)
 			}
 			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource && e.tracker.webCrashlooping(r, now) {
-				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
+				e.sendRollbackWarning(ctx, next, MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger))
 			}
 			if r.Kind == KindSLOBurn && e.sloAutoRollback != nil {
-				MaybeAutoRollbackOnSLOBurn(ctx, e.sloAutoRollback, e.sloAutoRollbackHistory, e.sloAutoRollbackNudger, e.sloAutoRollbackTracker, next, sloNotice, e.logger)
+				e.sendRollbackWarning(ctx, next, MaybeAutoRollbackOnSLOBurn(ctx, e.sloAutoRollback, e.sloAutoRollbackHistory, e.sloAutoRollbackNudger, e.sloAutoRollbackTracker, next, sloNotice, e.logger))
 			}
 		case becameResolved:
 			e.renotifyMark(r.ID, now, false)
@@ -1175,11 +1219,11 @@ func (e *Engine) Tick(ctx context.Context) error {
 			// A rule a worker set firing still owes web its first check once web loops too.
 			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource && e.tracker.webCrashlooping(r, now) &&
 				(e.autoRollbackTracker.armed(next.ResourceID) || e.tracker.workerCrashlooping(r, now)) {
-				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
+				e.sendRollbackWarning(ctx, next, MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger))
 			}
 			// Same as the crashloop check above, for SLO-burn rules.
 			if r.Kind == KindSLOBurn && e.sloAutoRollback != nil && e.sloAutoRollbackTracker.armed(next.ResourceID) {
-				MaybeAutoRollbackOnSLOBurn(ctx, e.sloAutoRollback, e.sloAutoRollbackHistory, e.sloAutoRollbackNudger, e.sloAutoRollbackTracker, next, sloNotice, e.logger)
+				e.sendRollbackWarning(ctx, next, MaybeAutoRollbackOnSLOBurn(ctx, e.sloAutoRollback, e.sloAutoRollbackHistory, e.sloAutoRollbackNudger, e.sloAutoRollbackTracker, next, sloNotice, e.logger))
 			}
 		}
 	}
@@ -1275,7 +1319,7 @@ func (e *Engine) buildEvent(r Rule, resolved bool, certNotices, patchNotices, di
 	if (r.Kind == KindDomainHealth || r.Kind == KindDomainNotResolving || r.Kind == KindDomainTrafficDrop) && !resolved {
 		ev.DomainHealthNotices = domainHealthNotices
 	}
-	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || r.Kind == KindMeshLinkDown || r.Kind == KindCrashloop || IsDefaultRule(r)) && !resolved {
+	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindReplicaLag || r.Kind == KindBackupDuration || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || r.Kind == KindMeshLinkDown || r.Kind == KindCrashloop || IsQueueKind(r.Kind) || IsDefaultRule(r)) && !resolved {
 		ev.BackupMissingNotice = backupMissingNotice
 	}
 	if r.Kind == KindVersionSkew && !resolved {
@@ -1389,8 +1433,8 @@ func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
 	sendErr := e.revealRuleTarget(ctx, &r)
 	if sendErr == nil {
 		if r.NotifyKind == NotifyWebpush {
-			ctx = WithPushAudience(ctx, withChannelProject(ctx, e.rules, r.ChannelID, resolvePushAudience(ctx, e.domainApps, r.ResourceID)))
-			ctx = resolvePushApp(ctx, e.domainApps, r.ResourceID)
+			ctx = WithPushAudience(ctx, withChannelProject(ctx, e.rules, r.ChannelID, resolvePushAudience(ctx, e.domainApps, r.subjectResource())))
+			ctx = resolvePushApp(ctx, e.domainApps, r.subjectResource())
 		}
 		if ts, ok := e.rules.(channelTemplateSource); ok {
 			if tpl := ts.ChannelMessageTemplate(ctx, r.ChannelID); tpl != "" {

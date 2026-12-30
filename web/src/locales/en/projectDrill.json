@@ -1,0 +1,109 @@
+{
+  "title": "Recovery drill",
+  "run": "Run a recovery drill",
+  "never": "No drill has run yet.",
+  "nothing": "Nothing to prove yet: this project has nothing that can be brought back from a backup.",
+  "limits": "Apps are tested one after another, not together. DNS, certificates and outside services are not part of it. The live project is not touched.",
+  "unknown": "not known yet",
+  "steps": "Drill steps",
+  "history": "Earlier drills",
+  "historyRow": "{{when}}: {{status}}, {{proven}} proven, {{failed}} failed, {{notProven}} not proven",
+  "copy": "Copy report",
+  "copied": "Copied",
+  "status": {
+    "running": "running",
+    "passed": "passed",
+    "failed": "failed",
+    "cancelled": "cancelled",
+    "interrupted": "interrupted"
+  },
+  "itemState": {
+    "waiting": "waiting",
+    "running": "running",
+    "proven": "proven",
+    "failed": "failed",
+    "not_proven": "not proven"
+  },
+  "kind": {
+    "app": "app",
+    "database": "database",
+    "volume": "volume"
+  },
+  "reason": {
+    "unknown": "reason not given",
+    "no_backup": "no backup",
+    "backup_target_not_drillable": "backup target cannot be tested",
+    "no_health_check": "no health check",
+    "external_database": "external database",
+    "other_server": "runs on another server",
+    "no_access": "you may not run this",
+    "engine_unsupported": "engine not supported",
+    "nothing_to_restore": "nothing to restore",
+    "rehearsal_unavailable": "the app cannot be test started on this server",
+    "low_disk": "not enough free disk space",
+    "busy": "another drill was using the server",
+    "restore_failed": "the backup could not be restored",
+    "unhealthy": "started but did not become healthy",
+    "run_error": "the drill hit an error",
+    "timed_out": "took too long",
+    "cancelled": "cancelled",
+    "interrupted": "interrupted by a restart"
+  },
+  "hours_one": "{{count}} hour",
+  "hours_other": "{{count}} hours",
+  "sentence": {
+    "running": "Drill running: {{done}} of {{total}} done.",
+    "back": "{{back}} of {{total}} came back in {{time}}, measured one after another.",
+    "backUnknownTime": "{{back}} of {{total}} came back, time not known yet.",
+    "age": "Newest data would be {{age}} old.",
+    "ageUnknown": "Data age not known yet.",
+    "cancelled": "The last drill was cancelled after {{back}} of {{total}} came back.",
+    "interrupted": "The last drill was interrupted after {{back}} of {{total}} came back.",
+    "failed": "Failed: {{names}}.",
+    "notProven": "Not proven: {{names}}.",
+    "allProven": "Nothing was left unproven.",
+    "hidden": "Items you cannot see: {{count}}."
+  },
+  "report": {
+    "title": "Recovery drill: {{project}}",
+    "restore": "restore {{time}}",
+    "start": "start {{time}}",
+    "backup": "backup from {{at}}"
+  },
+  "plan": {
+    "title": "Recovery drill plan",
+    "subtitle": "What will be proven, and what cannot be.",
+    "cost": "Disk needed: {{disk}}. Rough time: {{time}}.",
+    "method": {
+      "rehearsal": "Proven by booting a sealed copy from the newest backup.",
+      "backup_drill": "Proven by a backup drill."
+    },
+    "notProven": "Not proven: {{reason}}",
+    "start": "Start drill",
+    "cancel": "Close"
+  },
+  "blocked": {
+    "nothing_to_prove": "Nothing can be proven yet. Set up a backup or a health check first.",
+    "drill_running": "A drill is already running for this project.",
+    "drill_running_elsewhere": "Another drill is running on this server.",
+    "no_access": "You may not run every item of this drill. Ask an administrator to start it."
+  },
+  "schedule": {
+    "label": "Repeat",
+    "off": "Off",
+    "7d": "Every 7 days",
+    "30d": "Every 30 days",
+    "next": "Next run: {{when}}",
+    "stopped": "Last scheduled run: {{reason}}"
+  },
+  "cancel": {
+    "button": "Cancel drill",
+    "title": "Cancel this drill?",
+    "body": "It stops after or during the current item. What was not reached counts as not proven.",
+    "keep": "Keep running"
+  },
+  "fix": {
+    "healthCheck": "Add a health check to {{name}}",
+    "backup": "Set up a backup for {{name}}"
+  }
+}

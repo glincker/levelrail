@@ -67,7 +67,8 @@
     "notAllowed": "你可以查看此建议,但无法更改 {{name}}。",
     "reclaimable": "Reclaims {{mb}} MB",
     "monthly": "Saves about {{amount}} a month",
-    "evidenceShow": "显示依据（{{n}} 个样本）"
+    "evidenceShow": "显示依据（{{n}} 个样本）",
+    "openNode": "打开服务器页面"
   },
   "kinds": {
     "memory_limit_missing": "为 {{name}} 设置内存限制",

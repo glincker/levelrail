@@ -17,7 +17,11 @@
     "slo_burn": "SLO 消耗速率",
     "version_skew": "有可用的版本更新",
     "budget_threshold": "预算阈值",
-    "deploy_duration_regression": "部署耗时变慢"
+    "deploy_duration_regression": "部署耗时变慢",
+    "queue_backlog": "队列积压",
+    "queue_failures": "队列失败",
+    "replica_lag": "数据库副本延迟",
+    "backup_duration": "备份耗时过长"
   },
   "comparators": {
     "gt": "> (大于)",
@@ -48,6 +52,20 @@
     "addressRequired": "目标地址为必填项",
     "destinationRequired": "目标为必填项",
     "email": "必须是有效的邮箱地址",
-    "url": "必须是有效的 URL"
+    "url": "必须是有效的 URL",
+    "chooseQueue": "请选择队列",
+    "zeroOrMore": "请输入不小于 0 的整数"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}}：等待任务超过 {{count}} 持续 {{window}}",
+    "queue_failures": "{{queue}}：{{window}} 内失败超过 {{count}}",
+    "replica_lag": "某个数据库只读副本超过了延迟上限（整个平台）",
+    "backup_duration": "某个备份耗时远超平常（整个平台）"
+  },
+  "value": {
+    "queue_backlog": "等待 {{count}}",
+    "queue_failures": "失败 {{count}}",
+    "replica_lag": "落后的副本：{{count}}",
+    "backup_duration": "缓慢的备份：{{count}}"
   }
 }

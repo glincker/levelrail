@@ -53,6 +53,8 @@ const (
 	importCodeConfirmation      = "confirmation_required"
 	importCodeSourceFailed      = "git_source_failed"
 	importCodeEnvironmentFailed = "environment_failed"
+	// The app exists and its move waits for approval.
+	importCodeEnvironmentPending = "environment_pending_approval"
 )
 
 var importAppNameRe = lazyre.New(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
@@ -416,7 +418,20 @@ func (rt *Router) createImportApp(r *http.Request, plan repoplan.Plan, row repop
 	}
 	if p.EnvironmentID != "" {
 		body, _ = json.Marshal(setAppEnvironmentRequest{EnvironmentID: p.EnvironmentID})
-		if status, out = rt.callImportHandler(r, rt.handleSetAppEnvironment, http.MethodPut, "/api/v1/apps/"+res.Name+"/environment", res.Name, body); status != http.StatusOK {
+		if status, out = rt.callImportHandler(r, rt.handleSetAppEnvironment, http.MethodPut, "/api/v1/apps/"+res.Name+"/environment", res.Name, body); status == http.StatusAccepted {
+			// Only the approval id of our own handler's reply is needed.
+			var held struct {
+				PendingApproval *struct {
+					ID string `json:"id"`
+				} `json:"pending_approval"`
+			}
+			_ = json.Unmarshal(out, &held)
+			res.Code, res.Message = importCodeEnvironmentPending, "the app was created but its move into the environment is waiting for approval, so nothing was deployed"
+			if held.PendingApproval != nil {
+				res.Message += " (approval " + held.PendingApproval.ID + ")"
+			}
+			return
+		} else if status != http.StatusOK {
 			res.Status, res.Code, res.Message = importStatusFailed, importCodeEnvironmentFailed, "the app was created but assigning the environment failed: "+importErrorText(out)
 			return
 		}

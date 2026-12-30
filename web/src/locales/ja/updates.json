@@ -14,6 +14,11 @@
     "copied": "コピーしました"
   },
   "preflight": {
+    "localCommand": "この Mac で実行",
+    "local": {
+      "mac_vm": "Mac アプリで更新するか、ターミナルでこれを実行してください。",
+      "local_dev": "この Mac の CLI を更新してください。"
+    },
     "cardTitle": "アップグレードのプリフライト",
     "cardDescription": "アップグレードする前の、読み取り専用のチェックです。",
     "running": "プリフライトチェックを実行中...",

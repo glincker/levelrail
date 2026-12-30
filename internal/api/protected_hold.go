@@ -133,13 +133,13 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 		ComposeVariablesSealed: sealed,
 	}
 	actor := ApprovalActor{Type: actorType, ID: actorID, Name: actorName}
-	_, status, msg := rt.holdIfProtected(r.Context(), name, hr, name+":compose", store.DeployAttemptSourceCompose, actor)
+	approvalID, _, status, msg := rt.holdResolvedProtected(r.Context(), env, name, hr, name+":compose", store.DeployAttemptSourceCompose, actor, time.Time{})
 	msg = strings.TrimSpace(msg)
 	if status != http.StatusAccepted {
 		writeError(w, status, msg)
 		return false
 	}
-	writeJSON(w, http.StatusAccepted, map[string]string{"status": "held", "message": msg})
+	writeJSON(w, http.StatusAccepted, heldActionResponse{Held: true, ApprovalID: approvalID, Status: "held", Message: msg})
 	return false
 }
 
@@ -287,22 +287,16 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 // starts. handled is false when the environment is not protected, so callers
 // proceed exactly as before.
 func (rt *Router) holdIfProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor) (handled bool, status int, msg string) {
-	_, handled, status, msg = rt.holdProtected(ctx, name, hr, image, source, actor, time.Time{})
-	return handled, status, msg
-}
-
-// holdProtected is holdIfProtected that also returns the approval id it filed; a non-zero
-// supersedeBefore keeps approvals filed after it decidable.
-func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
 	env, protected, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
-		return "", true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
+		return true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
 	}
 	if !protected {
-		return "", false, 0, ""
+		return false, 0, ""
 	}
-	return rt.holdResolvedProtected(ctx, env, name, hr, image, source, actor, supersedeBefore)
+	_, handled, status, msg = rt.holdResolvedProtected(ctx, env, name, hr, image, source, actor, time.Time{})
+	return handled, status, msg
 }
 
 // holdResolvedProtected parks for approval using an environment the caller already read as protected,

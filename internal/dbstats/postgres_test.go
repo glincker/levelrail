@@ -132,7 +132,7 @@ func TestCollectOnceDeltasAndIsolation(t *testing.T) {
 	c := newTest(ex, w,
 		Target{Name: "main", Engine: store.EnginePostgres, ContainerID: "c1"},
 		Target{Name: "broken", Engine: store.EnginePostgres, ContainerID: "bad"},
-		Target{Name: "cache", Engine: store.EngineValkey, ContainerID: "c2"})
+		Target{Name: "cache", Engine: store.EngineMySQL, ContainerID: "c2"})
 	c.CollectOnce(context.Background())
 	if has(w, telemetry.MetricDBXactCommit) {
 		t.Fatal("first sample must not write counter deltas")
@@ -142,7 +142,7 @@ func TestCollectOnceDeltasAndIsolation(t *testing.T) {
 	}
 	for _, id := range ex.calls {
 		if id == "c2" {
-			t.Fatal("non postgres database was probed")
+			t.Fatal("unsampled engine was probed")
 		}
 	}
 	ex.scalar = strings.Replace(scalarFixture, "db=5|100|900|100|10|4|1|0|50|2", "db=5|100|950|100|10|4|1|0|60|2", 1)

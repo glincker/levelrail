@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -92,7 +93,7 @@ func TestCIExamples_CommandsAndFlagsExist(t *testing.T) {
 		if filepath.Base(filepath.Dir(f)) != "token" && !strings.Contains(string(guide), "ci-examples/"+name) {
 			t.Errorf("docs/use-any-ci.md does not link %s", name)
 		}
-		var sawDeploy, sawWait bool
+		var sawWaitedDeploy, sawBareWait bool
 		for _, inv := range ciExampleCommands(t, f) {
 			path, rest, ok := commandPath(inv)
 			if !ok {
@@ -100,8 +101,8 @@ func TestCIExamples_CommandsAndFlagsExist(t *testing.T) {
 				continue
 			}
 			joined := strings.Join(path, " ")
-			sawDeploy = sawDeploy || joined == "apps deploy"
-			sawWait = sawWait || joined == "apps wait"
+			sawWaitedDeploy = sawWaitedDeploy || joined == "apps deploy" && slices.Contains(rest, "--wait")
+			sawBareWait = sawBareWait || joined == "apps wait"
 			var out, errOut bytes.Buffer
 			_ = run("levelrail-cli-test", append(append([]string{}, path...), "--help"), &out, &errOut, envMap())
 			help := out.String() + errOut.String()
@@ -115,8 +116,9 @@ func TestCIExamples_CommandsAndFlagsExist(t *testing.T) {
 				}
 			}
 		}
-		if !sawDeploy || !sawWait {
-			t.Errorf("%s: want both apps deploy and apps wait, deploy=%v wait=%v", name, sawDeploy, sawWait)
+		// A bare wait after deploy can follow the previous deploy and go green on a bad image.
+		if !sawWaitedDeploy || sawBareWait {
+			t.Errorf("%s: want apps deploy --wait and no apps wait, waitedDeploy=%v bareWait=%v", name, sawWaitedDeploy, sawBareWait)
 		}
 	}
 }

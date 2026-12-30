@@ -56,7 +56,7 @@ func TestFetchReleaseSchema(t *testing.T) {
 		wantMsg string
 	}{
 		{name: "signed manifest", rel: schemaRelease{manifest: good, bundle: true}, signer: okSigner(), want: 1010},
-		{name: "unsigned release in auto mode is checksum only", rel: schemaRelease{manifest: good}, signer: Signer{Mode: VerifyAuto, Run: okSigner().Run}, want: 1010},
+		{name: "unsigned release in auto mode is checksum only", rel: schemaRelease{manifest: good}, signer: Signer{Mode: VerifyAuto, Version: "v0.1.0", Run: okSigner().Run}, want: 1010},
 		{name: "unsigned release on a pinned host", rel: schemaRelease{manifest: good}, signer: Signer{Mode: VerifyAuto, Pinned: true, Run: okSigner().Run}, wantErr: ErrSignaturePinned},
 		{name: "invalid signature", rel: schemaRelease{manifest: good, bundle: true},
 			signer: Signer{Mode: VerifyAuto, Run: func(context.Context, string, ...string) ([]byte, error) {

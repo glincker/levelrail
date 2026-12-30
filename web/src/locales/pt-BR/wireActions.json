@@ -12,6 +12,8 @@
     "confirmBody": "Publica {{image}}, a imagem que o agendamento perdeu."
   },
   "open": {
+    "restore": "Abrir restauração",
+    "move": "Abrir aplicativo",
     "drive": "Abrir backups",
     "address": "Abrir homelab",
     "approval": "Abrir projetos",
@@ -25,6 +27,7 @@
     "repo": "Abrir origem",
     "target": "Abrir destinos de backup",
     "disk": "Expandir disco",
-    "scale": "Abrir escalonamento"
+    "scale": "Abrir escalonamento",
+    "promote": "Abrir app"
   }
 }

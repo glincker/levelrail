@@ -8,6 +8,8 @@ import { CopyButton } from '@/components/ui/copy-button'
 import { appPagePath } from '../../lib/appPins'
 import { usePinnedPages } from '../../hooks/usePinnedPages'
 import { useDomainUrl } from '../overview/useAppUrl'
+import { useUsageReport } from '../../queries/usage'
+import { formatMoney } from '../../lib/usageFormat'
 import {
   ROW_LINK_OVERLAY,
   ResponsiveTable,
@@ -99,6 +101,32 @@ export function AppsTable({
   onSelect: (name: string, checked: boolean) => void
 }) {
   const { t } = useTranslation('common')
+  const { data: usage } = useUsageReport('mtd')
+  // No column until prices exist, so an unconfigured instance shows no zeroes.
+  const costColumns = useMemo<ResponsiveColumn<AppListEntry>[]>(() => {
+    if (!usage?.configured) return []
+    const totals = new Map(
+      usage.resources
+        .filter((g) => g.kind === 'app')
+        .map((g) => [g.name, g.total]),
+    )
+    return [
+      {
+        id: 'cost',
+        header: t('appsList.colCost'),
+        priority: 3,
+        width: 'w-24',
+        cell: (app) => {
+          const total = totals.get(app.name)
+          return (
+            <span className="text-sm tabular-nums">
+              {total === undefined ? '-' : formatMoney(total, usage.currency)}
+            </span>
+          )
+        },
+      },
+    ]
+  }, [t, usage])
   const columns = useMemo<ResponsiveColumn<AppListEntry>[]>(
     () => [
       {
@@ -174,7 +202,9 @@ export function AppsTable({
             />
           ) : (
             <span className="text-sm text-muted-foreground">
-              {t('appsList.tlsNone')}
+              {app.domains?.length
+                ? t('appsList.tlsNoCert')
+                : t('appsList.tlsNone')}
             </span>
           ),
       },
@@ -209,8 +239,9 @@ export function AppsTable({
         width: 'w-28',
         cell: (app) => <MetricCell app={app} kind="deployed" />,
       },
+      ...costColumns,
     ],
-    [t, staticNames, certsByApp],
+    [t, staticNames, certsByApp, costColumns],
   )
   return (
     <ResponsiveTable

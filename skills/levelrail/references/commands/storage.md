@@ -10,6 +10,8 @@ Subcommands: add, buckets, builtin, delete, destinations, list, providers, test
 Usage:
   levelrail-cli storage providers                       list provider presets (aws, r2, b2, minio, wasabi, gcs, custom)
   levelrail-cli storage list                            list connected storage destinations
+  levelrail-cli storage add <bucket url> --access-key-id ID --secret-access-key KEY [flags]   provider, endpoint, bucket and
+      region are read from the address (s3://bucket or the https address of a known provider)
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
   levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object
@@ -57,7 +59,7 @@ Usage:
   levelrail-cli storage buckets bind <id> --app NAME [--env-prefix P]   inject its S3 env vars into an app at next container start
   levelrail-cli storage buckets unbind <id> --app NAME
   levelrail-cli storage buckets usage <id>                         stored size against the quota
-  levelrail-cli storage buckets ls <id> [--prefix P]               list files
+  levelrail-cli storage buckets ls <id> [--prefix P] [--all]       list files, --all reads every page
   levelrail-cli storage buckets put <id> <key> <file>              upload a file
   levelrail-cli storage buckets get <id> <key> [--out FILE]        download a file
   levelrail-cli storage buckets put -r <id> <prefix> <folder> [--skip-same-size] [--yes]     upload a folder
@@ -179,6 +181,8 @@ Subcommands: add, default, ls, test
 Usage:
   levelrail-cli storage providers                       list provider presets (aws, r2, b2, minio, wasabi, gcs, custom)
   levelrail-cli storage list                            list connected storage destinations
+  levelrail-cli storage add <bucket url> --access-key-id ID --secret-access-key KEY [flags]   provider, endpoint, bucket and
+      region are read from the address (s3://bucket or the https address of a known provider)
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
   levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object
@@ -221,6 +225,8 @@ Subcommands: clear, set
 Usage:
   levelrail-cli storage providers                       list provider presets (aws, r2, b2, minio, wasabi, gcs, custom)
   levelrail-cli storage list                            list connected storage destinations
+  levelrail-cli storage add <bucket url> --access-key-id ID --secret-access-key KEY [flags]   provider, endpoint, bucket and
+      region are read from the address (s3://bucket or the https address of a known provider)
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
   levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object

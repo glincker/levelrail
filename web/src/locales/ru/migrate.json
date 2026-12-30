@@ -126,7 +126,9 @@
     "targetCommand": "Целевая команда",
     "sourceResult": "Файлы и байты источника",
     "targetResult": "Файлы и байты цели",
-    "resultPlaceholder": "12 34567"
+    "resultPlaceholder": "12 34567",
+    "linkedDatabases": "Связанные базы данных",
+    "extraDatabases": "Другие базы данных для проверки"
   },
   "agent": {
     "safetyTitle": "Только чтение, но он видит всё, что видит Docker",

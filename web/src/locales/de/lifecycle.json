@@ -1,5 +1,7 @@
 {
   "recentlyDeleted": {
+    "undo": "Rückgängig",
+    "canRestore": "{{name}} kann noch wiederhergestellt werden.",
     "title": "Kürzlich gelöscht",
     "description": "Gelöschte Apps und Datenbanken lassen sich zurückholen, bis die Frist zum Rückgängigmachen endet. Secret-Werte kommen beim Wiederherstellen zurück, Deploy-Quelle, Deploy-Token, Log-Drain und Integrationen nicht.",
     "kind": {
@@ -23,7 +25,8 @@
       "name": "Name",
       "deleted": "Gelöscht",
       "until": "Wiederherstellbar bis"
-    }
+    },
+    "restoreHeld": "Die Wiederherstellung von {{name}} wartet auf Genehmigung"
   },
   "oom": {
     "title": "Wegen Speichermangel beendet",

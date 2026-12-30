@@ -118,6 +118,17 @@ func deploymentStateFor(status int, message string) githubapp.DeploymentState {
 	return githubapp.DeploymentSuccess
 }
 
+// gitDeployError is the failure for callers that only get an error. A partial fan-out (207) counts as one.
+func gitDeployError(status int, message string) error {
+	if status < http.StatusBadRequest && status != http.StatusMultiStatus {
+		return nil
+	}
+	if message = strings.TrimSpace(message); message == "" {
+		message = fmt.Sprintf("deploy failed with status %d", status)
+	}
+	return errors.New(message)
+}
+
 func newForgeDeploymentID() string {
 	buf := make([]byte, 9)
 	_, _ = rand.Read(buf)

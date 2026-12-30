@@ -103,7 +103,7 @@ func runIAMPoliciesList(prog string, args []string, stdout, stderr io.Writer, lo
 }
 
 func printPoliciesTable(out io.Writer, policies []policyResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tDESCRIPTION\tUPDATED")
 	for _, p := range policies {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", p.ID, p.Name, p.Description, p.UpdatedAt.Format(timestampDisplayFormat))
@@ -382,7 +382,7 @@ func runIAMPoliciesAttachments(prog string, args []string, stdout, stderr io.Wri
 	}
 
 	return writeResult(stdout, stderr, of, attachments, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PRINCIPAL_TYPE\tPRINCIPAL_ID\tATTACHED")
 		for _, a := range attachments {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", a.PrincipalType, a.PrincipalID, a.CreatedAt.Format(timestampDisplayFormat))

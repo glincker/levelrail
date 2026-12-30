@@ -27,6 +27,8 @@
 import type { Severity } from './alertNoise'
 
 export type AlertRuleKind =
+  | 'queue_backlog'
+  | 'queue_failures'
   | 'cpu_pressure'
   | 'threshold'
   | 'crashloop'
@@ -82,6 +84,8 @@ export type AlertRuleKind =
   | 'secret_expiring'
   | 'cost_anomaly'
   | 'cert_served_mismatch'
+  | 'replica_lag'
+  | 'backup_duration'
 
 // log_pattern and log_level_rate only (internal/alerting.LogRuleConfig).
 export interface LogRuleConfig {
@@ -216,7 +220,7 @@ export interface AlertRule {
 export interface CreateAlertRuleRequest {
   name: string
   kind: AlertRuleKind
-  // Only domain_traffic_drop sends it: service:<app> or domain:<name>.
+  // service:<app>, domain:<name> or, on a threshold rule, database:<name>.
   resource_id?: string
   metric?: string
   comparator?: Comparator

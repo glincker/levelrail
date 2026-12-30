@@ -4,6 +4,7 @@
 // reads the same way in the alert rule picker as it does on the chart.
 
 import type { MetricName } from '../types/metrics'
+import type { ChartUnit } from '../lib/metricChart'
 
 export const METRIC_NAME_LABEL: Record<MetricName, string> = {
   cpu_percent: 'CPU usage (%)',
@@ -19,6 +20,17 @@ export const METRIC_NAME_LABEL: Record<MetricName, string> = {
   db_connections_max: 'Database max connections',
   db_cache_hit_percent: 'Database cache hit ratio (%)',
   db_long_running_queries: 'Database long running queries',
+}
+
+export const METRIC_UNITS: Partial<Record<MetricName, ChartUnit>> = {
+  cpu_percent: 'cpu',
+  memory_usage_bytes: 'bytes',
+  memory_limit_bytes: 'bytes',
+  network_rx_bytes: 'bytes',
+  network_tx_bytes: 'bytes',
+  disk_read_bytes: 'bytes',
+  disk_write_bytes: 'bytes',
+  build_duration_seconds: 'seconds',
 }
 
 export const METRIC_NAME_OPTIONS: MetricName[] = [

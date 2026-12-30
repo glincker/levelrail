@@ -97,6 +97,14 @@
       "title": "Exigir orçamento de erros",
       "hint": "Segura os lançamentos enquanto uma regra de alerta SLO do app tiver esgotado o orçamento de erros. Informe o percentual mínimo que deve restar ou deixe vazio para usar o padrão do servidor. Apps sem SLO não são afetados.",
       "placeholder": "0"
+    },
+    "require_read_only_root": {
+      "title": "Exigir sistema de arquivos somente leitura",
+      "hint": "O contêiner não grava no próprio sistema de arquivos. /tmp, /run e volumes continuam graváveis."
+    },
+    "require_egress_policy": {
+      "title": "Exigir política de saída",
+      "hint": "Os apps devem limitar o tráfego de saída com uma lista permitida."
     }
   },
   "save": "Salvar política",
@@ -156,5 +164,98 @@
   "history": {
     "summary": "Últimos {{days}} dias: {{flagged}} de {{deploys}} deploys teriam sido sinalizados.",
     "scope": "Deploys anteriores são avaliados apenas pelas regras de imagem: registro, tag latest e digest."
+  },
+  "presets": {
+    "title": "Começar com um predefinido",
+    "note": "O predefinido preenche as regras e faz um teste. Nada muda até salvar.",
+    "start_safe": {
+      "title": "Começar com segurança",
+      "hint": "Tudo apenas avisa, nada é bloqueado."
+    },
+    "production": {
+      "title": "Produção",
+      "hint": "Bloqueia os riscos comuns e avisa sobre o resto."
+    },
+    "strict": {
+      "title": "Rigoroso",
+      "hint": "Bloqueia a maioria dos riscos. Apps novos passam a precisar de limites, uma sonda de prontidão e uma lista de saída permitida desde o início."
+    },
+    "confirmTitle": "Substituir as regras por {{name}}?",
+    "confirmBody": "Estas regras mudam no rascunho. Salvar continua sendo outro passo.",
+    "replace": "Substituir rascunho",
+    "change": "{{rule}}: de {{from}} para {{to}}"
+  },
+  "compliance": {
+    "title": "Apps em relação às suas regras",
+    "project": "Filtrar por projeto",
+    "allProjects": "Todos os projetos",
+    "failed": "Não foi possível verificar os apps.",
+    "counts": "{{checked}} apps verificados, {{failing}} bloqueados, {{warning}} com avisos, {{excepted}} permitidos por exceção.",
+    "rootOnly": "Somente administradores podem permitir uma exceção.",
+    "state": {
+      "enforce": "Bloqueia a próxima implantação",
+      "warn": "Aviso",
+      "unknown": "Não verificado",
+      "allowed": "Permitido por enquanto"
+    },
+    "allowed": "Permitido até {{until}} por {{who}}: {{reason}}",
+    "noFix": "Sem correção automática: {{reason}}",
+    "fix": "Corrigir",
+    "fixNamed": "Corrigir {{app}}: {{fix}}",
+    "tick": "Selecionar {{app}} para {{fix}}",
+    "probe": "Configurar uma sonda para {{app}}",
+    "allow": "Permitir até",
+    "allowNamed": "Permitir que {{app}} ignore: {{rule}}",
+    "remove": "Remover exceção",
+    "removeTitle": "Remover esta exceção?",
+    "removeBody": "A regra volta a valer imediatamente.",
+    "fixTicked_one": "Corrigir {{count}} app marcado",
+    "fixTicked_other": "Corrigir {{count}} apps marcados",
+    "fixTicked_many": "Corrigir {{count}} apps marcados",
+    "noRules": "Nenhuma regra está ativa, então nada é verificado.",
+    "usePreset": "Comece com um predefinido abaixo.",
+    "none_one": "Nenhuma pendência, verificado com {{count}} regra.",
+    "none_other": "Nenhuma pendência, verificado com {{count}} regras.",
+    "none_many": "Nenhuma pendência, verificado com {{count}} regras.",
+    "egress": "Configurar o tráfego de saída de {{app}}"
+  },
+  "fix": {
+    "subtitle": "Confira as mudanças antes de aplicar.",
+    "kind": {
+      "limits": "definir limites de recursos",
+      "read_only_root": "tornar o sistema de arquivos somente leitura",
+      "pin_digest": "fixar o digest da imagem em execução",
+      "readiness": "adicionar uma sonda de prontidão"
+    },
+    "checking": "Verificando...",
+    "change": "{{field}}: de {{from}} para {{to}}",
+    "unset": "não definido",
+    "writable": "/tmp, /run e volumes continuam graváveis. Um loop de falhas após a implantação é revertido.",
+    "restarts": "Reinicia o app.",
+    "failed": "Falhou: {{message}}",
+    "applied": "Aplicado.",
+    "appliedDeploy": "Aplicado, uma implantação foi iniciada.",
+    "applying": "Aplicando...",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "title_one": "Corrigir {{count}} app",
+    "title_other": "Corrigir {{count}} apps",
+    "title_many": "Corrigir {{count}} apps",
+    "apply_one": "Aplicar a {{count}} app",
+    "apply_other": "Aplicar a {{count}} apps",
+    "apply_many": "Aplicar a {{count}} apps",
+    "someFailed_one": "{{count}} app falhou.",
+    "someFailed_other": "{{count}} apps falharam.",
+    "someFailed_many": "{{count}} apps falharam.",
+    "changed": "A alteração não é mais a que você pré-visualizou. Revise a nova prévia e aplique novamente."
+  },
+  "allow": {
+    "title": "Permitir {{app}} até uma data",
+    "reason": "Motivo",
+    "until": "Termina em",
+    "submit": "Permitir",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "days_many": "{{count}} dias"
   }
 }

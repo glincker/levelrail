@@ -123,6 +123,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		many("network", doctorGroupNetwork, func(ctx context.Context) []doctorCheckResource {
 			return rt.doctorRunNetworkChecks(ctx, httpPort, httpsPort)
 		}),
+		one("dns_resolver", doctorGroupNetwork, rt.doctorCheckResolver),
 		one("dns_domains", doctorGroupNetwork, rt.doctorCheckDomainDNS),
 		one("dashboard_https", doctorGroupNetwork, rt.doctorCheckDashboardHTTPS),
 		one("ingress_peer", doctorGroupNetwork, func(context.Context) doctorCheckResource { return rt.doctorCheckIngressPeer() }),
@@ -280,7 +281,8 @@ func (rt *Router) runDoctorChecks(ctx context.Context) systemDoctorResponse {
 		checks = append(checks, b.res...)
 	}
 	rt.attachDoctorFixes(ctx, checks)
-	return systemDoctorResponse{OK: doctorAllOK(checks), Checks: checks}
+	checks, hidden := splitMacVMChecks(checks)
+	return systemDoctorResponse{OK: doctorAllOK(checks), Checks: checks, NotApplicable: hidden}
 }
 
 func doctorAllOK(checks []doctorCheckResource) bool {
@@ -348,8 +350,8 @@ func (rt *Router) handleRunDoctorCheck(w http.ResponseWriter, r *http.Request) {
 		}
 		res := runDoctorDef(r.Context(), d, rt.logger)
 		rt.attachDoctorFixes(r.Context(), res)
-		res = filter.keep(res)
-		writeJSON(w, http.StatusOK, map[string]any{"id": d.ID, "checks": res})
+		res, hidden := splitMacVMChecks(filter.keep(res))
+		writeJSON(w, http.StatusOK, map[string]any{"id": d.ID, "checks": res, "not_applicable": hidden})
 		return
 	}
 	writeError(w, http.StatusNotFound, "unknown doctor check")
@@ -362,6 +364,8 @@ type doctorStreamEvent struct {
 	Checks []doctorCheckResource `json:"checks,omitempty"`
 	OK     *bool                 `json:"ok,omitempty"`
 	Total  int                   `json:"total,omitempty"`
+	// NotApplicable mirrors systemDoctorResponse for a finished check.
+	NotApplicable []doctorCheckResource `json:"not_applicable,omitempty"`
 }
 
 // handleStreamDoctor streams each check as it finishes so the page paints
@@ -396,10 +400,11 @@ func (rt *Router) handleStreamDoctor(w http.ResponseWriter, r *http.Request) {
 	// The overall flag names nothing, so it covers hidden checks too, as in GET.
 	okAll := true
 	rt.runDoctorDefs(r.Context(), defs, func(d doctorCheckDef, res []doctorCheckResource) {
-		okAll = okAll && doctorAllOK(res)
-		res = filter.keep(res)
-		all = append(all, res...)
-		send(doctorStreamEvent{Type: "check", ID: d.ID, Checks: res})
+		kept, hidden := splitMacVMChecks(res)
+		okAll = okAll && doctorAllOK(kept)
+		kept, hidden = filter.keep(kept), filter.keep(hidden)
+		all = append(all, kept...)
+		send(doctorStreamEvent{Type: "check", ID: d.ID, Checks: kept, NotApplicable: hidden})
 	})
 	rt.attachDoctorFixes(r.Context(), all)
 	fixed := make([]doctorCheckResource, 0)

@@ -37,7 +37,7 @@ func runFwBreakdown(prog string, args []string, stdout, stderr io.Writer, lookup
 }
 
 func printFwBreakdown(out io.Writer, b apiclient.FirewallEdgeBreakdown) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SOURCE\tREQUESTS\tBLOCKED\tBOTS\tERRORS\tCACHED\tORIGIN\tCACHE HITS")
 	line := func(name string, n apiclient.FirewallEdgeNumbers, cacheOn bool) {
 		hits := "off"

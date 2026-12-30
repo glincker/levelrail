@@ -83,7 +83,7 @@ func printCostExploration(out io.Writer, res apiclient.CostExploration) {
 	if f := res.Forecast; f != nil {
 		_, _ = fmt.Fprintf(out, "Forecast month end: %s (range %.2f to %.2f, %s confidence)\n", formatMoney(f.Mid, res.Currency), f.Low, f.High, f.Confidence)
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintf(w, "\n%s\tCOST\tPREVIOUS\tCHANGE\n", strings.ToUpper(res.GroupBy))
 	for _, s := range res.Series {
 		label := s.Key
@@ -107,7 +107,7 @@ func printCostExploration(out io.Writer, res apiclient.CostExploration) {
 func printServerShares(out io.Writer, res apiclient.CostExploration) {
 	for _, srv := range res.Servers {
 		_, _ = fmt.Fprintf(out, "\nServer %s, monthly price %s\n", srv.NodeID, serverPriceText(srv, res.Currency))
-		w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+		w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(w, "  APP\tSHARE\tPCT\tSAVINGS")
 		for _, a := range srv.Apps {
 			pct := "-"
@@ -235,7 +235,7 @@ func printCostBudgets(out io.Writer, res apiclient.CostBudgets) {
 		_, _ = fmt.Fprintln(out, "no cost budgets set")
 		return
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "ID\tNAME\tSCOPE\tBUDGET\tSPENT\tFORECAST\tACTION\tSTATE")
 	for _, b := range res.Budgets {
 		state := b.Level

@@ -117,7 +117,14 @@ describe('CreateDeployNotifyTargetDialog', () => {
 
   it('submits the chosen channel and enabled flag', async () => {
     const bodies: unknown[] = []
-    stubFetch([{ id: 'c1', name: 'Team Slack', kind: 'slack' }], bodies)
+    // Two channels, so the choice is not made for the reader.
+    stubFetch(
+      [
+        { id: 'c1', name: 'Team Slack', kind: 'slack' },
+        { id: 'c2', name: 'Ops mail', kind: 'email' },
+      ],
+      bodies,
+    )
     const user = userEvent.setup()
     renderDialog()
 

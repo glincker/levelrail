@@ -249,6 +249,8 @@
     "source": "Quelle",
     "trigger": "Auslöser",
     "rollbackTo": "Rollback auf",
+    "restoreSection": "Datenbank wiederherstellen",
+    "restoreBefore": "{{name}} auf den Stand vor diesem Deployment zurücksetzen",
     "branch": "Branch",
     "commit": "Commit",
     "message": "Nachricht",
@@ -424,7 +426,8 @@
   "sections": {
     "summary": "Zusammenfassung",
     "waterfall": "Wasserfall",
-    "rollout": "Ausrollen"
+    "rollout": "Ausrollen",
+    "statements": "Datenbankabfragen seit diesem Deploy"
   },
   "run": {
     "progressLabel": "Fortschritt nach Stufe",
@@ -614,6 +617,74 @@
     "stopped": {
       "title": "Nach einem Neustart nicht fortgesetzt",
       "body": "Die Steuerungsebene wurde während dieses Deployments neu gestartet. Einige Änderungen sind möglicherweise bereits angewendet. Wiederholen Sie es, um erneut zu deployen."
+    }
+  },
+  "rollbackData": {
+    "accept": "Ich akzeptiere, dass das ältere Release mit der Datenbank möglicherweise nicht funktioniert.",
+    "title": "Datenbank",
+    "checking": "Datenbank wird geprüft...",
+    "unreadable": "Unbekannt, ob die ältere Version die Datenbank nutzen kann.",
+    "verdict": {
+      "breaking": "{{name}}: Die alte Version kann fehlschlagen",
+      "additive": "{{name}}: seitdem nur Ergänzungen, sicher",
+      "none": "{{name}}: keine Schemaänderung seitdem, sicher",
+      "unknown": "{{name}}: unbekannt"
+    },
+    "reason": "{{object}} {{path}}: {{change}}",
+    "object": {
+      "table": "Tabelle",
+      "column": "Spalte",
+      "view": "View",
+      "index": "Index",
+      "constraint": "Constraint"
+    },
+    "change": {
+      "removed": "entfernt",
+      "changed": "geändert",
+      "type_changed": "Typ geändert",
+      "now_required": "jetzt erforderlich",
+      "added_required": "als Pflichtfeld hinzugefügt",
+      "constraint_added": "Einschränkung hinzugefügt"
+    },
+    "hidden": "Namen sind ausgeblendet. Wer Lesezugriff auf diese Datenbank und auf sensible Daten hat, kann sie sehen.",
+    "checked": "Schema gelesen",
+    "neverChecked": "Das Schema wurde noch nicht gelesen.",
+    "checkNow": "Jetzt prüfen",
+    "checkFailed": "Prüfung fehlgeschlagen: {{message}}",
+    "withData": "Mit Daten zurücksetzen",
+    "pointInTime": "{{name}} auf den Stand vor der Änderung wiederherstellen",
+    "backupFirst": "Sichern Sie zuerst {{name}}: Es gibt nichts zum Wiederherstellen.",
+    "markBreaking": "Das Datenbankschema wurde nach dieser Version geändert; ein Zurücksetzen kann fehlschlagen.",
+    "markChanged": "Das Datenbankschema wurde nach dieser Version geändert.",
+    "why": {
+      "no_history": "Die Schema-Historie begann erst später, es gibt nichts zum Vergleichen.",
+      "external": "Dies ist eine externe Datenbank, ihr Schema wird hier nicht verfolgt.",
+      "gone": "Diese Datenbank existiert nicht mehr.",
+      "unsupported": "Für diese Engine gibt es keine Schema-Historie.",
+      "stopped": "Die Datenbank ist gestoppt. Starten Sie sie und wählen Sie Jetzt prüfen.",
+      "busy": "Das Schema wird gerade gelesen. Wählen Sie gleich Jetzt prüfen.",
+      "read_failed": "Das Schema konnte nicht gelesen werden. Wählen Sie Jetzt prüfen für einen neuen Versuch.",
+      "never_checked": "Das Schema wurde nach dem neuesten Deployment nicht gelesen. Wählen Sie Jetzt prüfen.",
+      "stale": "Das letzte Schema-Lesen ist alt. Wählen Sie Jetzt prüfen.",
+      "too_old": "Diese Version ist älter als die aufbewahrte Schema-Historie.",
+      "unlinked": "Die App nutzt offenbar eine nicht verknüpfte Datenbank, sie kann nicht geprüft werden.",
+      "no_access": "Du darfst diese Datenbank nicht lesen."
+    }
+  },
+  "statements": {
+    "none": "Mit dieser App ist keine verwaltete PostgreSQL-Datenbank verknüpft.",
+    "window": "Vergleichsbasis {{from}}, gemessen bis {{to}}. Verglichen: {{total}}. Mindestaufrufe: {{min}}.",
+    "clean": "Keine neuen oder langsameren Abfragen.",
+    "new": "Neu. Im Schnitt {{after}} ms, {{calls}} Aufrufe.",
+    "slower": "Langsamer. Im Schnitt von {{before}} ms auf {{after}} ms, {{calls}} Aufrufe.",
+    "unknownTime": "unbekannt",
+    "reason": {
+      "no_access": "Sie haben keinen Zugriff auf diese Datenbank.",
+      "no_baseline": "Es gibt keinen Stand von vor diesem Deploy zum Vergleich.",
+      "statements_unavailable": "Abfragestatistiken sind in dieser Datenbank nicht verfügbar.",
+      "stats_reset": "Die Statistiken wurden seit der Vergleichsbasis zurückgesetzt.",
+      "database_unreachable": "Die Datenbank war nicht erreichbar.",
+      "unknown": "Der Vergleich ist nicht verfügbar."
     }
   }
 }

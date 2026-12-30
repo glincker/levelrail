@@ -75,6 +75,7 @@ func (rt *Router) isolateFunctionPreviewKV(ctx context.Context, appName string, 
 	if err == nil && !enabled {
 		return nil
 	}
+	defer lockAppName(svc.Name)()
 	kvURL := ""
 	if live, lerr := rt.apps.GetDesiredService(ctx, appName); err == nil && lerr == nil && rt.secrets != nil {
 		var token string

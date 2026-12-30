@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -262,8 +261,7 @@ func runSecretsGenerateMasterKey(prog string, args []string, stdout, stderr io.W
 		return exitUsage
 	}
 	if jsonOut {
-		enc := json.NewEncoder(stdout)
-		if err := enc.Encode(map[string]string{"path": out}); err != nil {
+		if err := writeJSONLine(stdout, map[string]string{"path": out}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitUsage
 		}

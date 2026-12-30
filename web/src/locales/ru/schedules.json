@@ -31,6 +31,11 @@
   "next": "Следующий запуск: {{kind}} {{target}}, {{when}}",
   "edit": "Изменить",
   "editLabel": "Изменить расписание «{{kind}}» для {{target}}",
+  "runNow": "Запустить сейчас",
+  "runNowLabel": "Запустить сейчас: {{kind}}, {{target}}",
+  "runStarted": "Запущено",
+  "viewResult": "Посмотреть результат",
+  "resultLabel": "Посмотреть результат: {{kind}}, {{target}}",
   "cronZone": "Расписание в {{zone}}",
   "imageJobs": {
     "title": "Задания из образа",

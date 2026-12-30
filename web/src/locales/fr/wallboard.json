@@ -17,5 +17,7 @@
   "apps": "Applications",
   "backups": "Sauvegardes",
   "count_many": "{{count}} liens",
-  "alerts": "Alertes actives"
+  "alerts": "Alertes actives",
+  "revokeTitle": "Révoquer le lien de {{name}} ?",
+  "revokeBody": "Tout écran utilisant ce lien devient vide. Le lien ne peut pas être rétabli."
 }

@@ -249,8 +249,10 @@
     "colP95": "p95",
     "colErrors": "Erreurs",
     "colDeployed": "Déployée",
+    "colCost": "Coût du mois",
     "colTls": "TLS",
     "tlsNone": "Aucun domaine",
+    "tlsNoCert": "Pas encore de certificat",
     "selectApp": "Sélectionner {{name}}",
     "count_one": "{{count}} application",
     "count_other": "{{count}} applications",
@@ -416,7 +418,12 @@
     "pendingTitle": "Application « {{name}} » supprimée, nettoyage en attente.",
     "pendingDescription": "Ses conteneurs ne sont pas encore retirés ({{reason}}). Le nettoyage réessaie automatiquement.",
     "dependents": "Ces applications en dépendent et pourraient cesser de fonctionner : {{apps}}",
-    "dependentsUnknown": "Impossible de vérifier quelles applications en dépendent."
+    "dependentsUnknown": "Impossible de vérifier quelles applications en dépendent.",
+    "cliNote": "Exportez d’abord une copie, ou supprimez depuis le terminal.",
+    "cliTitle": "Supprimer depuis la CLI",
+    "cliExport": "Exporter d’abord l’application",
+    "cliDelete": "Supprimer l’application",
+    "heldTitle": "La suppression de {{name}} attend une approbation"
   },
   "cascadeDelete": {
     "label": "Supprimer aussi tout ce qu'il contient",
@@ -578,7 +585,8 @@
         "team": "Équipe",
         "auditLog": "Journal d'audit",
         "incidents": "Incidents",
-        "recover": "Reprise"
+        "recover": "Reprise",
+        "timeMachine": "Machine à remonter le temps"
       }
     },
     "pins": {
@@ -2022,7 +2030,10 @@
     "replace": "Nouveau lien",
     "revoke": "Révoquer",
     "linkLabel": "Lien du flux de calendrier",
-    "shownOnce": "Copiez-le maintenant, il n'est affiché qu'une fois. Toute personne disposant de ce lien peut lire votre flux."
+    "shownOnce": "Copiez-le maintenant, il n'est affiché qu'une fois. Toute personne disposant de ce lien peut lire votre flux.",
+    "replaceTitle": "Remplacer le lien du calendrier ?",
+    "revokeTitle": "Révoquer le lien du calendrier ?",
+    "breaksSubscribers": "Tous les calendriers abonnés au lien actuel ne seront plus mis à jour."
   },
   "sheet": {
     "minimize": "Réduire",
@@ -2232,5 +2243,61 @@
     "addTarget": "Ajouter une destination",
     "failed": "{{name}} a été créée, mais les sauvegardes n’ont pas été activées. Activez-les dans son onglet Sauvegardes."
   },
-  "addChannel": "Ajouter un canal"
+  "addChannel": "Ajouter un canal",
+  "whyDisabled": {
+    "name": "Saisissez un nom.",
+    "nameTaken": "Ce nom est déjà pris.",
+    "nameInvalid": "Corrigez d’abord le nom.",
+    "url": "Saisissez une URL.",
+    "port": "Corrigez d’abord le port.",
+    "env": "Corrigez d’abord les variables d’environnement.",
+    "database": "Corrigez d’abord les réglages de la base de données.",
+    "values": "Renseignez les valeurs obligatoires.",
+    "acknowledge": "Confirmez d’abord les prérequis.",
+    "loading": "Chargement en cours.",
+    "recipients": "Personne de nouveau à inviter."
+  },
+  "createCommand": {
+    "button": "Copier en commande",
+    "copy": "Copier",
+    "notInCommand": "Absent de cette commande, à régler dans le tableau de bord :",
+    "notes": {
+      "env": "variables d’environnement {{detail}}",
+      "secret": "secret {{detail}}",
+      "health": "autres réglages du contrôle de santé",
+      "project": "projet {{detail}}",
+      "domains": "autres domaines : {{detail}}",
+      "https": "un certificat HTTPS (nécessite un domaine)",
+      "database": "une nouvelle base de données liée : {{detail}}",
+      "link": "lien avec l’application {{detail}}",
+      "repoConnection": "la connexion du dépôt pour les déploiements automatiques",
+      "timeZone": "fuseau horaire {{detail}}",
+      "buildType": "builds {{detail}}",
+      "httpOrChained": "tâches HTTP et chaînées",
+      "setVariable": "avant de l’exécuter, définissez la variable {{detail}}",
+      "field": "{{detail}}",
+      "name": "le nom",
+      "publishedPorts": "ports publiés supplémentaires",
+      "command": "la commande de démarrage",
+      "resources": "limites de ressources",
+      "registryCredential": "connexion au registre",
+      "timeout": "limite de durée",
+      "retries": "nouvelles tentatives",
+      "catchUp": "rattrapage après interruption",
+      "memory": "limite de mémoire",
+      "cpu": "limite CPU",
+      "warnAfter": "alerte d’exécution lente",
+      "alertOnFailure": "alerte en cas d’échec",
+      "retention": "conservation de l’historique",
+      "heartbeat": "adresses de heartbeat",
+      "scheduledTask": "la tâche planifiée surveillée",
+      "resource": "la ressource surveillée",
+      "backupResource": "la sauvegarde surveillée",
+      "slo": "l’objectif de niveau de service"
+    }
+  },
+  "held": {
+    "message": "En attente d'approbation. Rien n'a encore changé.",
+    "link": "Voir les approbations"
+  }
 }

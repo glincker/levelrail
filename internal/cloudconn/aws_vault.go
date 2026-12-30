@@ -16,8 +16,8 @@ import (
 )
 
 var (
-	vaultRoleRe  = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`)
-	vaultMountRe = regexp.MustCompile(`^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$`)
+	vaultRoleRe  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`) })
+	vaultMountRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$`) })
 )
 
 var (
@@ -43,10 +43,10 @@ func validateVaultConfig(cfg Config) error {
 	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
 		return invalid("vault_address must be an http or https URL for vault_aws")
 	}
-	if !vaultRoleRe.MatchString(cfg.VaultRole) {
+	if !vaultRoleRe().MatchString(cfg.VaultRole) {
 		return invalid("vault_role is required for vault_aws")
 	}
-	if cfg.VaultMount != "" && !vaultMountRe.MatchString(cfg.VaultMount) {
+	if cfg.VaultMount != "" && !vaultMountRe().MatchString(cfg.VaultMount) {
 		return invalid("vault_mount is not a valid mount path")
 	}
 	if cfg.VaultTokenRef != "" {

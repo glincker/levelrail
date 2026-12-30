@@ -14,6 +14,11 @@
     "copied": "Kopiert"
   },
   "preflight": {
+    "localCommand": "Auf diesem Mac ausführen",
+    "local": {
+      "mac_vm": "Aktualisiere in der Mac-App oder führe dies im Terminal aus.",
+      "local_dev": "Aktualisiere die CLI auf diesem Mac."
+    },
     "cardTitle": "Vorabprüfung für das Upgrade",
     "cardDescription": "Nur lesende Prüfungen vor dem Upgrade.",
     "running": "Vorabprüfungen laufen...",

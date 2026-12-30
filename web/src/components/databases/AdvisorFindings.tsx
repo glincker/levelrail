@@ -21,6 +21,8 @@ const SEVERITY_VARIANT = {
   critical: 'destructive',
 } as const
 
+const SUPPORTED_ENGINES = new Set(['postgres', 'mysql', 'mariadb', 'mongodb'])
+
 function evidenceText(value: unknown): string {
   return typeof value === 'string' ? value : JSON.stringify(value)
 }
@@ -28,12 +30,14 @@ function evidenceText(value: unknown): string {
 function Finding({
   finding,
   databaseName,
+  postgres,
 }: {
   finding: AdvisorFinding
   databaseName: string
+  postgres: boolean
 }) {
   const { t } = useTranslation('dbAdvisor')
-  const sql = advisorStatement(finding)
+  const sql = postgres ? advisorStatement(finding) : ''
   return (
     <li className="space-y-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -58,11 +62,13 @@ function Finding({
       {finding.suggestion ? (
         <p className="text-sm text-muted-foreground">{finding.suggestion}</p>
       ) : null}
-      <IndexFixButton database={databaseName} finding={finding} />
-      {finding.kind === 'dead_tuples' && finding.object ? (
+      {postgres ? (
+        <IndexFixButton database={databaseName} finding={finding} />
+      ) : null}
+      {postgres && finding.kind === 'dead_tuples' && finding.object ? (
         <MaintenanceActions database={databaseName} object={finding.object} />
       ) : null}
-      {finding.kind === 'connections_near_limit' ? (
+      {postgres && finding.kind === 'connections_near_limit' ? (
         <Button
           size="sm"
           variant="outline"
@@ -104,11 +110,16 @@ function Finding({
   )
 }
 
-/** AdvisorFindings lists what the Postgres advisor found. It never runs SQL itself. */
+/** AdvisorFindings lists what the database advisor found. It never runs SQL itself. */
 export function AdvisorFindings({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('dbAdvisor')
   const { data: database } = useDatabase(databaseName)
-  const supported = database?.engine === 'postgres'
+  const engine = database?.engine ?? ''
+  const postgres = engine === 'postgres'
+  // MongoDB is only advised when managed.
+  const supported =
+    SUPPORTED_ENGINES.has(engine) &&
+    !(engine === 'mongodb' && database?.external)
   const { data, isLoading, error } = useDatabaseAdvisor(databaseName, supported)
   if (!supported) return null
   const findings = data?.findings ?? []
@@ -133,14 +144,19 @@ export function AdvisorFindings({ databaseName }: { databaseName: string }) {
         {findings.length > 0 ? (
           <ul className="divide-y divide-border">
             {findings.map((f) => (
-              <Finding key={f.id} finding={f} databaseName={databaseName} />
+              <Finding
+                key={f.id}
+                finding={f}
+                databaseName={databaseName}
+                postgres={postgres}
+              />
             ))}
           </ul>
         ) : null}
         {data?.truncated ? (
           <p className="text-sm text-muted-foreground">{t('truncated')}</p>
         ) : null}
-        <IndexFixHistory database={databaseName} />
+        {postgres ? <IndexFixHistory database={databaseName} /> : null}
       </CardContent>
     </Card>
   )

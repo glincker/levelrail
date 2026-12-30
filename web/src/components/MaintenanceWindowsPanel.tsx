@@ -7,6 +7,7 @@ import { CalendarGlassIcon, CirclePlusGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CommandBlock } from '@/components/ui/code-block'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   DialogDescription,
   DialogTitle,
@@ -371,6 +372,22 @@ function CalendarFeedRow() {
   const link = made ? made.url || serverUrl(base, made.path) : undefined
   const active = feed.data?.active ?? false
   const failure = feed.error ?? create.error ?? revoke.error
+  // Replacing or revoking breaks every subscribed calendar, so both ask first.
+  const [confirming, setConfirming] = useState<'replace' | 'revoke' | null>(
+    null,
+  )
+
+  function confirm() {
+    if (confirming === 'replace') create.mutate()
+    if (confirming === 'revoke') {
+      revoke.mutate(undefined, {
+        onSuccess: () => {
+          create.reset()
+        },
+      })
+    }
+    setConfirming(null)
+  }
 
   return (
     <div className="space-y-2 rounded-lg border border-border p-3">
@@ -389,9 +406,10 @@ function CalendarFeedRow() {
             type="button"
             size="sm"
             variant="outline"
-            disabled={create.isPending || feed.isLoading}
+            disabled={create.isPending || feed.isLoading || feed.isError}
             onClick={() => {
-              create.mutate()
+              if (active) setConfirming('replace')
+              else create.mutate()
             }}
           >
             {t(active ? 'calendarFeed.replace' : 'calendarFeed.create')}
@@ -403,11 +421,7 @@ function CalendarFeedRow() {
               variant="destructive"
               disabled={revoke.isPending}
               onClick={() => {
-                revoke.mutate(undefined, {
-                  onSuccess: () => {
-                    create.reset()
-                  },
-                })
+                setConfirming('revoke')
               }}
             >
               {t('calendarFeed.revoke')}
@@ -433,6 +447,25 @@ function CalendarFeedRow() {
           {failure.message}
         </p>
       ) : null}
+      <ConfirmDialog
+        open={confirming !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirming(null)
+        }}
+        title={t(
+          confirming === 'revoke'
+            ? 'calendarFeed.revokeTitle'
+            : 'calendarFeed.replaceTitle',
+        )}
+        description={t('calendarFeed.breaksSubscribers')}
+        confirmLabel={t(
+          confirming === 'revoke'
+            ? 'calendarFeed.revoke'
+            : 'calendarFeed.replace',
+        )}
+        tone="destructive"
+        onConfirm={confirm}
+      />
     </div>
   )
 }

@@ -33,7 +33,7 @@ func runPipelinesCache(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintf(stdout, "no step cache entries for %s\n", res.App)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "FAMILY\tKEY\tSIZE\tUPDATED")
 		for _, e := range res.Entries {
 			key := e.Key
@@ -90,7 +90,7 @@ func runPipelinesCacheVolumes(prog string, args []string, stdout, stderr io.Writ
 			_, _ = fmt.Fprintln(stdout, "no job cache volumes")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "VOLUME\tPR\tSIZE\tIN USE\tCREATED")
 		for _, v := range res.Volumes {
 			_, _ = fmt.Fprintf(tw, "%s\t%t\t%d\t%t\t%s\n", v.Name, v.PR, v.SizeBytes, v.InUse, v.CreatedAt)

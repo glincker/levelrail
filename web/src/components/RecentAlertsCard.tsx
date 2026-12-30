@@ -76,6 +76,7 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
               appName={entry.app}
               ruleId={entry.rule_id}
               ruleName={entry.rule_name}
+              resourceId={entry.resource_id}
             />
           ) : null}
         </div>

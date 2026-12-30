@@ -1,5 +1,9 @@
+import { isHeld } from '../lib/heldAction'
+import { PendingApprovalNotice } from './PendingApprovalNotice'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { appNameProblem, isAppName } from '../lib/appName'
+import { AppNameHint } from './AppNameHint'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -27,8 +31,6 @@ import {
   storageRowsSchema,
   volumesPayload,
 } from '../lib/createAppVolumes'
-
-const APP_NAME_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
 function requiredKeys(services: ImportService[]): string[] {
   const keys = new Set<string>()
@@ -79,7 +81,7 @@ export function ImportPlanPreview({
   const missing = requiredKeys(plan.services).filter(
     (k) => (values[k] ?? '').trim() === '',
   )
-  const nameValid = APP_NAME_PATTERN.test(name)
+  const nameValid = isAppName(name)
   const portNumber = Number.parseInt(port, 10)
   const portInvalid =
     single !== undefined &&
@@ -241,21 +243,24 @@ export function ImportPlanPreview({
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1 text-sm">
-          <span className="font-medium">{t('importPlan.appName')}</span>
-          <Input
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value)
-            }}
-            aria-invalid={!nameValid}
-          />
-          {!nameValid ? (
-            <span className="text-xs text-destructive">
-              {t('importPlan.nameInvalid')}
-            </span>
-          ) : null}
-        </label>
+        <div className="space-y-1">
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium">{t('importPlan.appName')}</span>
+            <Input
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+              }}
+              aria-invalid={!nameValid}
+            />
+            {!nameValid && !appNameProblem(name) ? (
+              <span className="text-xs text-destructive">
+                {t('importPlan.nameInvalid')}
+              </span>
+            ) : null}
+          </label>
+          <AppNameHint value={name} onUse={setName} />
+        </div>
         {single && plan.deploy !== 'compose' ? (
           <label className="space-y-1 text-sm">
             <span className="font-medium">{t('importPlan.containerPort')}</span>
@@ -362,7 +367,9 @@ export function ImportPlanPreview({
           {t('importPlan.required', { keys: missing.join(', ') })}
         </p>
       ) : null}
-      {deploy.isError ? (
+      {isHeld(deploy.error) ? (
+        <PendingApprovalNotice />
+      ) : deploy.isError ? (
         <Alert variant="destructive">
           <AlertDescription>{deploy.error.message}</AlertDescription>
         </Alert>

@@ -17,6 +17,7 @@ func runAppsDeployCompose(prog string, args []string, stdout, stderr io.Writer, 
 	var file, envFile string
 	fs.StringVar(&file, "file", "", "path to a Docker Compose YAML file (required)")
 	fs.StringVar(&envFile, "env-file", "", composeEnvFileHelp)
+	wf := bindStackWaitFlags(fs)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsDeployComposeUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -48,6 +49,9 @@ func runAppsDeployCompose(prog string, args []string, stdout, stderr io.Writer, 
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	if err := wf.snapshot(client, name); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	result, err := client.DeployComposeWithVariables(context.Background(), name, data, variables)
 	if err != nil {
 		printComposeFileWarnings(stderr, file, data)
@@ -65,7 +69,11 @@ func runAppsDeployCompose(prog string, args []string, stdout, stderr io.Writer, 
 		printComposeFileWarnings(stderr, file, data)
 	}
 
-	return writeResult(stdout, stderr, of, result, func() { printComposeDeployResultHuman(stdout, result) })
+	human := func() { printComposeDeployResultHuman(stdout, result) }
+	if *wf.on {
+		return renderStackWait(client, wf, result.Services, result, of, jsonOut, stdout, stderr, lookupEnv, human)
+	}
+	return writeResult(stdout, stderr, of, result, human)
 }
 
 // printComposeFileWarnings names every compose key the deploy will ignore, so
@@ -108,6 +116,8 @@ member service per compose service.
 Flags:
   --file string           path to a Docker Compose YAML file (required)
   --env-file string       KEY=VALUE file with values for the ${VAR} forms in the compose file
+  --wait                  wait until every service is running; exit 5 if one fails, is stopped or times out
+  --timeout duration      how long --wait polls (default 5m)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type {
   Control,
   FieldValues,
@@ -19,7 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useTranslation } from 'react-i18next'
 import { WEEKDAY_LABEL, type CronFieldsValues } from '../lib/cronSchedule'
+import { scheduleToCron } from '../lib/scheduleWords'
+import { CronWordsOffer } from './schedule/CronWordsOffer'
 
 // The frequency/time/weekday/custom-cron builder fields, extracted out of
 // BackupScheduleFormView so ScheduledTaskDialog can present the exact same
@@ -31,13 +35,18 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
   register,
   formState,
   frequency,
+  timezone,
 }: {
   idPrefix: string
   control: Control<T>
   register: UseFormRegister<T>
   formState: FormState<T>
   frequency: CronFieldsValues['frequency']
+  /** Set by forms that know their zone; enables a run preview for typed words. */
+  timezone?: string
 }) {
+  const { t } = useTranslation('backups', { useSuspense: false })
+  const [blurred, setBlurred] = useState(false)
   return (
     <>
       <Field>
@@ -109,14 +118,46 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
       ) : (
         <Field className="sm:col-span-2">
           <FieldLabel htmlFor={`${idPrefix}-cron`}>Cron expression</FieldLabel>
-          <Input
-            id={`${idPrefix}-cron`}
-            placeholder="0 3 * * *"
-            className="font-mono"
-            {...register('customCron' as never)}
+          <Controller
+            control={control}
+            name={'customCron' as never}
+            render={({ field }) => {
+              const text = (field.value as string | undefined) ?? ''
+              return (
+                <>
+                  <Input
+                    id={`${idPrefix}-cron`}
+                    placeholder="0 3 * * *"
+                    className="font-mono"
+                    {...field}
+                    value={text}
+                    onFocus={() => {
+                      setBlurred(false)
+                    }}
+                    onBlur={() => {
+                      setBlurred(true)
+                      field.onBlur()
+                    }}
+                    onKeyDown={(e) => {
+                      const words = scheduleToCron(text)
+                      if (e.key !== 'Enter' || words.type !== 'cron') return
+                      e.preventDefault()
+                      field.onChange(words.cron)
+                    }}
+                  />
+                  <CronWordsOffer
+                    text={text}
+                    blurred={blurred}
+                    timezone={timezone}
+                    onUse={field.onChange}
+                  />
+                </>
+              )
+            }}
           />
           <FieldDescription>
-            Standard 5-field cron: minute hour day-of-month month day-of-week.
+            Standard 5-field cron: minute hour day-of-month month day-of-week.{' '}
+            {t('scheduleWords.hint')}
           </FieldDescription>
           <FieldError
             errors={[

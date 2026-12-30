@@ -592,6 +592,25 @@ func TestHandleTestExistingNotificationChannel_RecordsFailedDelivery(t *testing.
 	}
 }
 
+func TestToNotificationDeliveryResource_RetryKeepsFirstDelivery(t *testing.T) {
+	first, err := alerting.NewRetryDeliveryID("ndl_first")
+	if err != nil {
+		t.Fatalf("first retry id: %v", err)
+	}
+	second, err := alerting.NewRetryDeliveryID(first)
+	if err != nil {
+		t.Fatalf("second retry id: %v", err)
+	}
+	for _, id := range []string{first, second} {
+		if got := toNotificationDeliveryResource(alerting.NotificationDelivery{ID: id}).RetryOf; got != "ndl_first" {
+			t.Errorf("RetryOf of %q = %q, want ndl_first", id, got)
+		}
+	}
+	if got := toNotificationDeliveryResource(alerting.NotificationDelivery{ID: "ndl_first"}).RetryOf; got != "" {
+		t.Errorf("RetryOf of a first attempt = %q, want empty", got)
+	}
+}
+
 func TestHandleListNotificationDeliveries_NewestFirst(t *testing.T) {
 	rt, db, adb := newTestRouterWithNotificationChannels(t)
 	cookie := loginTestSession(t, rt, db)

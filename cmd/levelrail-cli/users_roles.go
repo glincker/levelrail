@@ -29,7 +29,7 @@ func runUsersRoles(prog string, args []string, stdout, stderr io.Writer, lookupE
 }
 
 func printRolesTable(out io.Writer, roles []roleResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tABILITIES\tDESCRIPTION")
 	for _, r := range roles {
 		_, _ = fmt.Fprintf(tw, "%s\t%v\t%s\n", r.Name, r.Abilities, r.Description)

@@ -165,7 +165,7 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	}
 	switch verb {
 	case "invocations":
-		return listFunctionInvocations(ctx, client, name, *limit, of, stdout, stderr, jsonOut)
+		return listFunctionInvocations(ctx, client, prog, name, *limit, of, stdout, stderr, jsonOut)
 	case "deploy":
 		if *routeDomain != "" && (*path == "/" || *path == "") {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--domain needs --path below /, for example --path /hello"))
@@ -196,18 +196,51 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		_, _ = fmt.Fprintf(stderr, "route: %s%s -> %s\n", domainURLBuilder(ctx, client)(route.Domain), route.Path, name)
 		return exitOK
 	case "delete":
-		_ = client.DeleteFunctionRoutes(ctx, name, "", "")
-		if err := client.DeleteApp(ctx, name); err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete function %q: %w", name, err))
-		}
-		_, _ = fmt.Fprintf(stdout, "function %q deleted\n", name)
-		return exitOK
+		return deleteFunction(ctx, client, prog, name, of, stdout, stderr, jsonOut)
 	default:
 		if *replay != "" {
 			return replayFunction(ctx, client, name, *replay, stdout, stderr, jsonOut)
 		}
 		return invokeFunction(ctx, client, name, *method, *path, *data, *insecure, stdout, stderr, jsonOut)
 	}
+}
+
+// deleteFunction removes the routes only once the app is really gone, so a refused or parked delete leaves it serving.
+func deleteFunction(ctx context.Context, client *Client, prog, name string, of outputFlags, stdout, stderr io.Writer, jsonOut bool) int {
+	// Read first so the removed ones can be named; a failed read must not block the delete.
+	routes, _ := client.ListFunctionRoutes(ctx, name)
+	res, err := client.DeleteAppCleaning(ctx, name, apiclient.DeleteAppOptions{})
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete function %q: %w", name, err))
+	}
+	manual := fmt.Sprintf("find it with: %[1]s domains forwarders show <app> <domain>\n"+
+		"remove it with: %[1]s domains forwarders remove <app> <domain> <number>\n", prog)
+	if res.ApprovalID != "" {
+		_, _ = fmt.Fprintf(stderr, "the function and its routes are unchanged; once the delete is approved, remove any route it had\n%s", manual)
+		return printDeleteParked(name, res.ApprovalID, stdout, stderr, of)
+	}
+	if err := client.DeleteFunctionRoutes(ctx, name, "", ""); err != nil {
+		_, _ = fmt.Fprintf(stderr, "warning: the route of function %q could not be removed: %v\n%s", name, err, manual)
+	} else {
+		printRemovedRoutes(stderr, prog, name, routes.Routes)
+	}
+	if res.Pending {
+		_, _ = fmt.Fprintf(stdout, "function %q deleted, but its containers are not removed yet (%s); teardown retries automatically\n", name, res.Error)
+		return exitOK
+	}
+	_, _ = fmt.Fprintf(stdout, "function %q deleted\n", name)
+	return exitOK
+}
+
+// printRemovedRoutes names what an undo of the function delete does not bring back.
+func printRemovedRoutes(w io.Writer, prog, name string, routes []apiclient.FunctionRoute) {
+	if len(routes) == 0 {
+		return
+	}
+	for _, r := range routes {
+		_, _ = fmt.Fprintf(w, "removed route: %s%s\n", sanitizeServerText(r.Domain), sanitizeServerText(r.Path))
+	}
+	_, _ = fmt.Fprintf(w, "an undo of this delete does not bring routes back; add one again with: %s functions deploy %s --image <image> --domain <domain> --path <path>\n", prog, name)
 }
 
 func deployFunction(ctx context.Context, client *Client, name, image string, port int, idle time.Duration, envs map[string]string, of outputFlags, stdout, stderr io.Writer, jsonOut bool) int {
@@ -301,7 +334,7 @@ func replayFunction(ctx context.Context, client *Client, name, id string, stdout
 	return exitOK
 }
 
-func listFunctionInvocations(ctx context.Context, client *Client, name string, limit int, of outputFlags, stdout, stderr io.Writer, jsonOut bool) int {
+func listFunctionInvocations(ctx context.Context, client *Client, prog, name string, limit int, of outputFlags, stdout, stderr io.Writer, jsonOut bool) int {
 	res, err := client.ListFunctionInvocations(ctx, name, limit)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list invocations of %q: %w", name, err))
@@ -321,7 +354,26 @@ func listFunctionInvocations(ctx context.Context, client *Client, name string, l
 			}
 			_, _ = fmt.Fprintf(stdout, "%-16s %s %-6s %-24s %d %6.0fms%s%s\n", inv.ID, inv.Time.Format(time.RFC3339), inv.Method, inv.Path, inv.Status, inv.DurationMs, cold, replay)
 		}
+		printFunctionFailureHint(stdout, prog, name, res.Invocations)
 	})
+}
+
+// printFunctionFailureHint names the next command for the newest 5xx call, if any.
+func printFunctionFailureHint(w io.Writer, prog, name string, calls []apiclient.FunctionInvocation) {
+	var newest *apiclient.FunctionInvocation
+	for i := range calls {
+		if calls[i].Status >= 500 && (newest == nil || calls[i].Time.After(newest.Time)) {
+			newest = &calls[i]
+		}
+	}
+	if newest == nil {
+		return
+	}
+	if newest.Replayable {
+		_, _ = fmt.Fprintf(w, "\nrepeat the newest failure: %s functions invoke %s --replay %s\n", prog, name, sanitizeServerText(newest.ID))
+		return
+	}
+	_, _ = fmt.Fprintf(w, "\nstore inputs for replay: %[1]s functions capture %[2]s on\nread the logs: %[1]s apps logs %[2]s\n", prog, name)
 }
 
 // preflightFunctionDeploy refuses a deploy that would stop half way: it checks the token abilities

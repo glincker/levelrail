@@ -31,7 +31,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Cloud firewall rules](/cloud-firewall-rules): Copy-paste cloud firewall rules for DigitalOcean, Hetzner, AWS, Google Cloud, Oracle Cloud and Azure: ports 80 and 443, and optionally 8080 from your own IP.
 - [Install on Oracle Cloud Always Free (Arm)](/install-on-oracle-cloud): Create an Always Free Arm VM on Oracle Cloud, open both firewall layers, install Levelrail, and what to know about capacity and idle reclamation.
 - [Run it on your laptop](/local-development): Start a private Levelrail instance on macOS, Windows or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
-- [Desktop runtime (managed VM)](/desktop-runtime): Run Levelrail in a private Linux VM on your Mac. Experimental, Apple silicon first. Apps run isolated from your files, with no host Docker install.
+- [Container engines on macOS](/macos-engines): Which container engines levelrail-cli finds on a Mac, in what order, and how much each one has been tested.
+- [Desktop runtime (managed VM)](/desktop-runtime): Run Levelrail in a private Linux VM on your Mac. Beta, Apple silicon. Apps run isolated from your files, with no host Docker install.
 - [Desktop app](/desktop-app): A macOS app for Apple silicon that runs Levelrail on your Mac, watches your other Levelrail servers from the menu bar and opens their dashboards.
 - [Getting started](/getting-started): Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS.
 - [First week checklist](/first-week): Seven things to set up in your first week with Levelrail before you rely on it: master key backup, HTTPS, a domain, secrets, a database with backups, an alert and a control plane backup.
@@ -143,6 +144,24 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [How to add another server (node) to Levelrail](/how-to/add-another-server): Enroll a second server as a Levelrail node so it can run apps. Mint a join token, run the installer on the server and confirm it shows online.
 - [How to install a one-click template in Levelrail](/how-to/install-a-one-click-template): Install a service such as Postgres or an app starter from the Levelrail template catalog in one step, then find its generated credentials.
 - [How to let an app sleep when idle in Levelrail](/how-to/let-an-app-sleep-when-idle): Turn on sleep when idle for a Levelrail app so it stops after a quiet period and uses no memory or CPU, then wakes on the next request.
+- [How to fix a failed deploy in Levelrail](/how-to/fix-a-failed-deploy): Find out why a deploy failed, read the failure code and suggested fix, then retry it once the cause is gone.
+- [How to free up disk space in Levelrail](/how-to/free-up-disk-space): See what takes the most disk, preview what a cleanup would remove, then run the cleanup for each kind of data.
+- [How to upgrade Levelrail safely](/how-to/upgrade-safely): Preview an upgrade, take a backup, apply it and check the result. The upgrade rolls back by itself if the new release is not healthy.
+- [How to sign in when you are locked out of Levelrail](/how-to/sign-in-when-locked-out): Use the recovery path that still works when a password, authenticator or browser is lost, and check your recovery paths before you need them.
+- [How to restore a database in Levelrail](/how-to/restore-a-database): Restore a database from a backup as a new database, which leaves live data alone, or in place, which overwrites it.
+- [How to use a private registry](/how-to/use-a-private-registry): Save a login for a private container registry, deploy an image that needs it, and read the pull error when the login is wrong.
+- [How to preview each pull request](/how-to/preview-each-pull-request): Turn on previews for an app built from Git, open the preview URL for a pull request, and clean it up when the pull request closes.
+- [How to deploy a Compose app](/how-to/deploy-a-compose-app): Check a Docker Compose file, deploy it as one app with several services, and read each service's status and logs.
+- [How to keep files between deploys](/how-to/keep-files-between-deploys): Add a named volume to an app, redeploy it, confirm the file is still there, and back the volume up to a backup target.
+- [How to run a scheduled job in Levelrail](/how-to/run-a-scheduled-job): Preview the run times of a cron schedule, create a recurring job for an app, run it once to check it, and read its history and logs with levelrail-cli.
+- [How to monitor a website in Levelrail](/how-to/monitor-a-website): Turn on monitors, create an HTTP monitor for a site, send down alerts to a channel and read the check results with levelrail-cli.
+- [How to add a teammate with limited access in Levelrail](/how-to/add-a-teammate-with-limited-access): Choose a team role, invite a teammate by email, check what they can do and remove access later, with levelrail-cli.
+- [How to fix a 502 Bad Gateway on your app in Levelrail](/how-to/app-shows-502): Find why the proxy in front of your app cannot reach it, then check the app is running, listening on the right port and passing its health check.
+- [How to fix a certificate that never arrives in Levelrail](/how-to/fix-a-certificate): Work through DNS, open ports, a proxy in front of the server and the certificate authority's rate limit, then retry the request once the cause is gone.
+- [How to move Levelrail apps and data to a bigger server](/how-to/move-to-a-new-server): Enroll the bigger server, copy databases and volumes, check the copy matches the old server, then switch the domain over with a rollback path.
+- [How to connect to a database from your laptop in Levelrail](/how-to/connect-to-a-database-from-your-laptop): Open an encrypted tunnel from your computer to a Levelrail Postgres database with the CLI and connect with psql, without exposing the database to the internet.
+- [How to deploy from CI in Levelrail](/how-to/deploy-from-ci): Deploy a Levelrail app from GitHub Actions with a least-privilege token: build and push an image, deploy it and check that the rollout worked.
+- [How to promote to production in Levelrail](/how-to/promote-to-production): Move the image that runs on staging to production without rebuilding it, check the preview, and roll back from the dashboard or the CLI.
 
 ### Essentials
 
@@ -299,6 +318,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 ### Databases and storage
 
 - [Managing databases](/managing-databases): Create, back up, restore, upgrade and delete Postgres, MySQL, MongoDB, Redis and other databases from the dashboard, CLI or API.
+- [Workers and queues](/queues): See the job queues of an app linked to a managed Redis or Valkey: waiting, active and failed jobs, workers, and why a queue has stopped moving.
+- [Load check](/load-check): Run a short, capped capacity check of one app through this server's own ingress and read the result as one sentence.
 - [Back up and restore databases](/database-backup-and-restore): Back up now or on a schedule, restore in place or as new, branch, verify backups, recover to a point in time and create masked preview branches.
 - [Database settings and version upgrades](/database-settings): Public access, resource limits, TLS, engine parameters, version changes, Postgres major upgrades, engine notes and the slow query log.
 - [Database API and CLI reference](/database-api): Endpoints and levelrail-cli commands for creating, backing up, restoring and changing managed databases, with the known limits of each.
@@ -339,12 +360,14 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Traffic export](/traffic-export): Stream one record per finished edge request to PostHog, an OpenTelemetry collector or your own webhook, without visitor identity by default.
 - [Audit event schema](/audit-event-schema): The fields of an exported audit event and how Splunk, syslog and OpenTelemetry sinks map them.
 - [Audit log](/audit-log): Search the audit log by time, actor, method and status, verify its hash chain, and export what you filtered.
+- [Time machine](/time-machine): See every version of your server, what changed between two moments and who did it, then put one resource or everything back after showing the plan.
 - [Control plane backup and restore](/control-plane-backup): Back up the Levelrail control plane SQLite database with a verified snapshot taken while the server runs, and restore it offline.
 - [Server config snapshots](/host-config-snapshots): Capture the server configuration files that matter, compare them with what is on disk now, and restore one file.
 - [Whole-server recovery](/whole-server-recovery): After restoring the control plane, pull every app volume and database back from its latest backup, with a dry-run plan and a per-resource report.
 - [Archives](/archives): Move cold audit events, deploy attempts and pipeline runs into compressed bundles instead of deleting them.
 - [Recover after an outage](/recovery): See every backup, job, function call, webhook delivery, deploy and pipeline run that failed in a time window, and rerun them with one command.
 - [Disaster recovery](/disaster-recovery): Encrypted off-box backups of the control plane database, master key escrow, offline restore and scheduled restore drills, with the threat model.
+- [Get your data back without Levelrail](/manual-restore): Decrypt and load Postgres, MySQL and volume backups from your storage bucket with psql, mysql, tar and age, with no control plane running.
 - [Control plane recovery](/control-plane-recovery): What happens when the single control plane machine is lost, what survives, and how to recover onto a new host.
 - [Upgrade safely](/upgrade-safely): Upgrade a running Levelrail server with pre-flight checks, a data snapshot, a migration dry run and an automatic rollback if the new release is unhealthy.
 - [Upgrade to 2.0](/upgrade-to-2-0): Back up, upgrade a server from 1.8 to 2.0, find the new beta Canvas switch and runtime settings, and roll back with the data backup.
@@ -433,6 +456,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Resilience: what survives a control plane crash](/resilience): What survives when the control plane process crashes, what does not, and why, measured with a real SIGKILL against a real control plane, not assumed.
 - [Resilience, in short](/resilience-summary): A short answer to what survives a control plane crash, with a link to the full measured page.
 - [Host pressure guard (beta)](/host-pressure): How Levelrail notices a host running out of CPU or memory, holds new builds until it recovers, and tells you what to change.
+- [Server facts after a crash](/server-facts): Find failed system services, a full connection tracking table, zombie processes and the biggest folders on the server.
 - [Chaos test coverage](/chaos-coverage): Which failure scenarios have a test, what each test asserts, and whether it runs under -short with a fake Docker client or live against a real daemon.
 - [Observability: metrics, logs, and alerts](/observability): Node-local metrics, logs, and alerts with federated queries, no central ingestion.
 - [Log archive](/log-archive): Ship container logs to a storage destination as gzip compressed NDJSON on a schedule, per app or for every app, so logs outlive the node-local store.
@@ -461,6 +485,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [Working with AI agents](/agents): Connect an AI coding agent to your instance, scope its token, and give it the instructions it needs to deploy safely.
 - [Set up your coding agent](/coding-agents): MCP config and a paste-ready deploy prompt for Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Zed and Grok.
+- [CLI guide for coding agents](/coding-agents-cli): How a coding agent with a shell uses levelrail-cli: a limited token, command search, JSON output, what needs a person, and when MCP fits better.
 - [Agent runtimes](/agent-runtimes): How the OpenClaw and Hermes Agent templates run private by default, what guardrails they carry, and how an agent gets a scoped Docker socket for its own sandbox containers.
 - [AI control](/ai-control): Set what AI agents and agent tokens may do on your instance, from off to admin, with a server-side limit by environment kind, plus pause and revoke controls.
 
@@ -583,9 +608,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
 - [Security runtime settings](/runtime-settings-security): The 318 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 - [Networking runtime settings](/runtime-settings-networking): The 299 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
-- [Deploys runtime settings](/runtime-settings-deploys): The 683 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 614 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
-- [Data retention runtime settings](/runtime-settings-data-retention): The 160 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+- [Deploys runtime settings](/runtime-settings-deploys): The 715 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 624 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Data retention runtime settings](/runtime-settings-data-retention): The 164 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 - [Experimental runtime settings](/runtime-settings-experimental): The 95 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [Client compatibility](/client-compatibility): How a client learns what a Levelrail server supports, which client versions a server accepts, and what an app sees when it is too old.

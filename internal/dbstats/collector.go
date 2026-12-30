@@ -141,7 +141,7 @@ func (c *Collector) Run(ctx context.Context) {
 	}
 }
 
-// CollectOnce samples each running Postgres database with a small worker pool and a per tick budget.
+// CollectOnce samples each running Postgres and Redis compatible database with a small worker pool and a per tick budget.
 func (c *Collector) CollectOnce(ctx context.Context) {
 	ctx, cancel := context.WithTimeout(ctx, max(c.every(), minTimeout))
 	defer cancel()
@@ -155,7 +155,7 @@ func (c *Collector) CollectOnce(ctx context.Context) {
 	sem := make(chan struct{}, workers)
 	var wg sync.WaitGroup
 	for _, t := range targets {
-		if t.Engine != store.EnginePostgres || t.ContainerID == "" {
+		if !Sampled(t.Engine) || t.ContainerID == "" {
 			continue
 		}
 		live[t.Name] = true
@@ -170,7 +170,11 @@ func (c *Collector) CollectOnce(ctx context.Context) {
 		go func(t Target) {
 			defer wg.Done()
 			defer func() { <-sem }()
-			c.collectOne(ctx, cfg, t)
+			if t.Engine == store.EnginePostgres {
+				c.collectOne(ctx, cfg, t)
+				return
+			}
+			c.collectMemory(ctx, cfg, t)
 		}(t)
 	}
 	wg.Wait()

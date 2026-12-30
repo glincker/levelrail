@@ -339,5 +339,65 @@
     "name": "Nome da variável",
     "target": "Escolha um endereço de app",
     "add": "Adicionar"
+  },
+  "cli": {
+    "title": "Comandos da CLI para variáveis",
+    "export": "Exportar para um arquivo",
+    "import": "Importar um arquivo",
+    "edit": "Editar no seu editor",
+    "history": "Ver o histórico de alterações"
+  },
+  "check": {
+    "quotes": "As aspas fazem parte do valor.",
+    "whitespace": "Espaços ou quebras de linha no início ou no fim fazem parte do valor.",
+    "localhost": "Dentro do contêiner isso é o próprio app. Use o endereço do outro serviço ou vincule um banco de dados gerenciado.",
+    "port": "O app está configurado para a porta {{port}}, este PORT não corresponde.",
+    "placeholder": "Parece um texto de exemplo que não foi preenchido.",
+    "clean": "Limpar",
+    "url_unencoded": "A senha nesta URL precisa de codificação por porcentagem.",
+    "encode": "Codificar URL"
+  },
+  "delivery": {
+    "label": "Entregar como",
+    "env": "Variável de ambiente",
+    "file": "Arquivo",
+    "path": "Caminho do arquivo:",
+    "variable": "{{variable}} contém esse caminho, a menos que você a defina.",
+    "nextDeployFile": "A partir do próximo deploy ou reinício, {{key}} não fica mais no ambiente. O app precisa ler o arquivo.",
+    "nextDeployEnv": "A partir do próximo deploy ou reinício, {{key}} volta a ser uma variável de ambiente.",
+    "requirements": "O deploy falha se o servidor não tiver um tmpfs gravável para arquivos secretos, se o app rodar em um servidor remoto ou se o Docker for rootless ou usar namespaces de usuário. O erro do deploy informa a causa.",
+    "docs": "Sobre segredos entregues como arquivos"
+  },
+  "warning": {
+    "title": "Salvo com avisos",
+    "loopback_host": "Endereço de loopback. {{message}}",
+    "placeholder": "Parece um texto de exemplo. Ele é salvo como está.",
+    "quoted": "Está entre aspas. Elas são salvas como parte do valor.",
+    "url_unencoded": "A senha nesta URL precisa de codificação por porcentagem."
+  },
+  "lock": {
+    "badge": "Bloqueado",
+    "lock": "Bloquear",
+    "unlock": "Desbloquear",
+    "confirmTitle": "Desbloquear {{key}}?",
+    "confirmDescription": "Depois ele poderá ser substituído ou excluído sem confirmação extra.",
+    "confirm": "Desbloquear segredo",
+    "pending": "Desbloqueando..."
+  },
+  "vaultRef": {
+    "open": "Do Vault",
+    "saveFirst": "Salve ou descarte suas alterações primeiro",
+    "title": "Variável do Vault",
+    "description": "O valor é lido do Vault quando o app inicia. Aqui ficam salvos apenas o caminho e o campo.",
+    "name": "Nome da variável",
+    "checking": "Verificando a conexão com o Vault...",
+    "notConnected": "O Vault não está conectado.",
+    "connect": "Conectar o Vault",
+    "saving": "Adicionando...",
+    "done": "{{key}} agora é lida do Vault.",
+    "removeTitle": "Remover a referência do Vault de {{key}}?",
+    "removeDescription": "O app deixa de receber esta variável após reiniciar ou reimplantar. Nada muda no Vault.",
+    "removeConfirm": "Remover referência",
+    "removing": "Removendo..."
   }
 }

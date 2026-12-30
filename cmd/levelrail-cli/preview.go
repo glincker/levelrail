@@ -156,7 +156,7 @@ func runPreviewHistory(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintln(stdout, "no previews")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DEPLOYMENT\tCAPTURED\tSTATUS\tSIZE\tREASON")
 		for _, r := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", safeTerminalText(r.DeploymentID), r.CapturedAt.Local().Format("2006-01-02 15:04:05"), safeTerminalText(r.Status), diskspace.HumanBytes(r.Bytes), safeTerminalText(r.Reason))

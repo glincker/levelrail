@@ -107,17 +107,30 @@ func envPlanKeys(req apiclient.EnvApplyRequest) []string {
 	return out
 }
 
-// changedPlanKeys compares only the plan's keys (plain value and secret membership), never other keys.
+// changedPlanKeys compares only the plan's keys (plain value, vault or database reference and secret membership), never other keys.
 func changedPlanKeys(before, after apiclient.AppResource, keys []string) []string {
 	var out []string
 	for _, k := range keys {
 		bv, bok := before.Env[k]
 		av, aok := after.Env[k]
-		if bok != aok || bv != av || slices.Contains(before.SecretEnv, k) != slices.Contains(after.SecretEnv, k) {
+		bref, bvault := before.VaultEnv[k]
+		aref, avault := after.VaultEnv[k]
+		if bok != aok || bv != av || bvault != avault || bref != aref || databaseSource(before, k) != databaseSource(after, k) || slices.Contains(before.SecretEnv, k) != slices.Contains(after.SecretEnv, k) {
 			out = append(out, k)
 		}
 	}
 	return out
+}
+
+// databaseSource is the managed database value behind key, from a connection or the attachment; empty when none.
+func databaseSource(app apiclient.AppResource, key string) apiclient.AppDatabaseEnvRef {
+	if ref, ok := app.DatabaseEnv[key]; ok {
+		return ref
+	}
+	if att := app.DatabaseAttachment; att != nil && att.EnvVar == key {
+		return apiclient.AppDatabaseEnvRef{Database: att.DatabaseName, Field: att.Field}
+	}
+	return apiclient.AppDatabaseEnvRef{}
 }
 
 // checkEnvValueSizes refuses an oversized value before it is sent; some proxies drop the connection instead of answering.

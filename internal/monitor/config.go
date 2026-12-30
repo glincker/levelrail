@@ -40,6 +40,8 @@ const (
 	DefaultTLSWarnDays          = 21
 	DefaultTLSCritDays          = 7
 	DefaultTLSTimeout           = 10 * time.Second
+	DefaultMaxSteps             = 10
+	DefaultStepBodyMaxBytes     = 8 * 1024
 	DefaultMaxLocations         = 5
 )
 
@@ -79,6 +81,9 @@ type Config struct {
 	TLSWarnDays          int
 	TLSCritDays          int
 	MaxLocations         int
+	// MaxSteps and StepBodyMaxBytes cap api monitors.
+	MaxSteps         int
+	StepBodyMaxBytes int
 }
 
 type envReader struct {
@@ -154,6 +159,8 @@ func ConfigFromEnv(lookup func(string) (string, bool)) (Config, error) {
 		HeartbeatMinResponse: e.dur("APP_MONITOR_HEARTBEAT_MIN_RESPONSE", DefaultHeartbeatMinResponse),
 		TLSWarnDays:          e.num("APP_MONITOR_TLS_WARN_DAYS", DefaultTLSWarnDays, 1),
 		TLSCritDays:          e.num("APP_MONITOR_TLS_CRIT_DAYS", DefaultTLSCritDays, 0),
+		MaxSteps:             e.num("APP_MONITOR_API_MAX_STEPS", DefaultMaxSteps, 1),
+		StepBodyMaxBytes:     e.num("APP_MONITOR_API_BODY_MAX_BYTES", DefaultStepBodyMaxBytes, 1),
 		MaxLocations:         e.num("APP_MONITOR_MAX_LOCATIONS", DefaultMaxLocations, 1),
 	}
 	if cfg.TLSCritDays >= cfg.TLSWarnDays {
@@ -178,7 +185,7 @@ func ConfigFromEnv(lookup func(string) (string, bool)) (Config, error) {
 // MinInterval is the per-kind floor, or zero for an unknown kind.
 func (c Config) MinInterval(kind string) time.Duration {
 	switch kind {
-	case KindHTTP:
+	case KindHTTP, KindAPI, KindWebSocket:
 		return c.MinIntervalHTTP
 	case KindTCP, KindDNS, KindPing:
 		// dns and ping share the tcp floor so no new tunable is needed.

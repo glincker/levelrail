@@ -442,7 +442,7 @@ func (rt *Router) deployPolicyRefusal(ctx context.Context, candidate store.Desir
 	if err != nil {
 		return "", fmt.Errorf("load deploy policy: %w", err)
 	}
-	if blocking := policy.Blocking(policy.Evaluate(set, rt.subjectWithBackup(ctx, set, candidate))); len(blocking) > 0 {
+	if blocking := policy.Blocking(rt.evaluatePolicy(ctx, candidate.Name, set, rt.subjectWithBackup(ctx, set, candidate))); len(blocking) > 0 {
 		return "blocked by deploy policy: " + blocking[0].Message, nil
 	}
 	return "", nil

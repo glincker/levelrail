@@ -17,7 +17,7 @@ Each rule tracks its own pending and firing state and notifies only on transitio
 
 | Kind | Scope | What it watches | Key fields |
 | --- | --- | --- | --- |
-| `threshold` | one app's own metric | latest value of `metric` vs `threshold`, debounced by `for_duration` | `metric`, `comparator` (`>`, `<`, `>=`, `<=`), `threshold`, `for_duration` |
+| `threshold` | one app's own metric, or a linked database's | latest value of `metric` vs `threshold`, debounced by `for_duration` | `metric`, `comparator` (`>`, `<`, `>=`, `<=`), `threshold`, `for_duration`, optional `resource_id` `database:<name>` |
 | `crashloop` | one app | container restarts within a rolling window | `restart_count_threshold`, `restart_window` |
 | `slo_burn` | one app | error budget burn rate over the app's ingress request metrics, see [SLO burn-rate alerts](#slo-burn-rate-alerts) | `slo` (target, optional latency limit) |
 | `scheduled_task_failure` | one app's own scheduled task | consecutive failed runs of one task | `scheduled_task_id`, `restart_count_threshold` (reused as the failure-count threshold) |
@@ -29,6 +29,8 @@ Each rule tracks its own pending and firing state and notifies only on transitio
 | `parked_domain_cert_expiry` | platform-wide | a parked domain whose certificate has fewer days left than the threshold | `threshold` (days, default 14) |
 | `domain_registration_expiry` | platform-wide | a domain you serve is within the threshold of its registrar expiration (public RDAP lookup) | `threshold` (days, default 30) |
 | `backup_missing` | one database (platform-wide) or one app's own volume | last successful backup trailing its own cron schedule's expected interval by more than a grace period | `backup_resource_kind` (`database` or `volume`), `backup_database_name` or `backup_service_name`/`backup_volume_name`, `for_duration` (reused as the overdue grace period, default 6h) |
+| `backup_duration` (**Backup taking too long**) | databases and volumes (platform-wide) | the newest successful backup took much longer than the median of the ones before it | settings `backup.duration_regression_percent` (100, 0 off), `backup.duration_regression_min_seconds` (60), `backup.duration_regression_baseline` (5) |
+| `replica_lag` (**Database copy lag**) | every read copy (platform-wide) | a copy's replay lag is past the limit (an unknown lag does not count) | setting `databases.replica_lag_alert_seconds` (300, 0 off) |
 | `volume_usage` | every app volume on every node, one rule seeded by default | any of: used at or above `volumes.usage_alert_percent` of its budget (else of the node disk); projected full within `volumes.forecast_warn_days`; growth above `volumes.growth_alert_per_day`; no fresh sample; a scheduled volume backup older than `volumes.backup_stale_intervals` intervals. Fires once, resolves when all clear | none; the thresholds are runtime settings |
 | `cert_expiry` | platform-wide | every stored TLS certificate approaching or past expiry, or stuck mid-renewal | none required |
 | `cert_expiring` | platform-wide, or one hostname | any certificate whose expiry falls within the window | `threshold` (days, default 14), `resource_id` `domain:<name>` to watch one hostname |
@@ -52,6 +54,18 @@ Each rule tracks its own pending and firing state and notifies only on transitio
 <Note>
 Three more domain kinds are planned and not evaluated yet: `dns_drift` (records differ from the last known state), `zone_not_delegated` (a zone's delegation is not active after a window) and `proxy_route_error` (a proxy route write or reachability check fails). A rule with one of these kinds is rejected today.
 </Note>
+
+### Threshold rules on a linked database
+
+The `db_` metrics (`db_connections_total`, `db_connections_max`, `db_cache_hit_percent`, `db_long_running_queries`) are recorded for databases, not apps, so a plain app rule on one never fires. Point the rule at a database the app links. In the dashboard, pick a `db_` metric and then choose the database under **Watch**. From the CLI:
+
+```bash
+levelrail-cli apps alerts create web --name db-connections --kind threshold \
+  --database pg --metric db_connections_total --comparator ">" --threshold 80 --for-duration 5m
+levelrail-cli apps alerts update web <rule-id> --database ""   # watch the app again
+```
+
+In the API, set `resource_id` to `database:<name>`. A database the app does not link is rejected.
 
 ### Copy rules to other apps
 
@@ -386,6 +400,7 @@ Sends an OS-level notification to every registered browser using the Web Push pr
 | `GET`, `DELETE` on `/api/v1/settings/push-subscriptions` | List and revoke the caller's own registered browsers |
 
 - All of these routes, and any `webpush`-kind send, return 501 ("not configured") when the control plane has no master key set.
+- Dashboard: the browser push field of the channel dialog lists **Devices with push enabled**, each with its browser, the date it was added and **Remove**.
 - CLI: `levelrail-cli push-subscriptions list` and `revoke <id>`. There is no `register` subcommand, since a subscription's endpoint and keys only ever come from a real browser's Push API.
 
 ### After a channel is repaired
@@ -430,6 +445,7 @@ From the CLI, list a channel's deliveries, then retry a failed one by its ID (ne
 ```bash
 levelrail-cli channels deliveries <channel>
 levelrail-cli channels deliveries retry <channel> <delivery>
+levelrail-cli channels deliveries retry <channel> --failed
 ```
 
 <Note>

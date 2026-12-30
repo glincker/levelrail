@@ -260,6 +260,9 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 	if err := txCarryRenames(ctx, conn, name, plan); err != nil {
 		return EnvApplyResult{}, wrap("rename", err)
 	}
+	if err := txRenameSecretFileEnv(ctx, conn, name, plan.Rename); err != nil {
+		return EnvApplyResult{}, wrap("rename", err)
+	}
 	for _, k := range deleteKeys {
 		if _, err := conn.ExecContext(ctx, `DELETE FROM service_secret_values WHERE service_name = ? AND env_key = ?`, name, k); err != nil {
 			return EnvApplyResult{}, wrap("delete secret "+k, err)

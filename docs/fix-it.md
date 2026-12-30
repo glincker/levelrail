@@ -84,8 +84,11 @@ Turn it on from the switch beside the fix, or with the CLI:
 ```bash
 levelrail-cli fixes auto list
 levelrail-cli fixes auto enable docker.network_pool.prune
+levelrail-cli fixes auto enable --all
 levelrail-cli fixes auto disable docker.network_pool.prune
 ```
+
+`enable --all` lists every safe fix that is still off, what each does and its hourly limit, then asks. Without a terminal it needs `--yes`. It exits non-zero and names the ones that could not be turned on.
 
 ## CLI
 

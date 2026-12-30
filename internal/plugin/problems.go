@@ -109,14 +109,14 @@ func manifestProblems(raw []byte, m Manifest) []ManifestProblem {
 		}
 	}
 	for _, h := range m.OutboundHosts {
-		if !hostPattern.MatchString(strings.ToLower(strings.TrimSpace(h))) {
+		if !hostPattern().MatchString(strings.ToLower(strings.TrimSpace(h))) {
 			add("outbound_hosts", invalid("outbound host %q is not a bare hostname", h))
 		} else if m.Kind == KindCloudProvider {
 			add("outbound_hosts", CheckCloudHost(h))
 		}
 	}
 	for _, f := range m.OutboundHostsFromConfig {
-		if !configFieldPattern.MatchString(strings.TrimSpace(f)) {
+		if !configFieldPattern().MatchString(strings.TrimSpace(f)) {
 			add("outbound_hosts_from_config", invalid("outbound_hosts_from_config name %q is not a valid config field name", f))
 		}
 	}

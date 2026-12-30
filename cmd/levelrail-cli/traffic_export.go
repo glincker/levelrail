@@ -153,7 +153,7 @@ var promptTrafficSecret = func(stderr io.Writer, label string) (string, error) {
 		return "", errors.New("--prompt-secret needs a terminal; use --secret-stdin to pipe the credentials")
 	}
 	_, _ = fmt.Fprintf(stderr, "%s (input hidden): ", label)
-	b, err := term.ReadPassword(fd)
+	b, err := readHidden(fd)
 	_, _ = fmt.Fprintln(stderr)
 	return string(b), err
 }
@@ -186,7 +186,7 @@ func readTrafficSecrets(f *trafficExportFlags, promptByDefault bool, s *apiclien
 	case f.secretStdin:
 		r := bufio.NewReader(stdin)
 		for i := range labels {
-			line, err := r.ReadString('\n')
+			line, err := typedLine(r)
 			if err != nil && !errors.Is(err, io.EOF) {
 				return fmt.Errorf("read credential from stdin: %w", err)
 			}
@@ -330,7 +330,7 @@ func printTrafficExportSinks(out io.Writer, l apiclient.TrafficExportSinkList) {
 		_, _ = fmt.Fprintln(out, "no traffic export sinks configured")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tENABLED\tTARGET\tFIELDS\tCREDENTIALS")
 	for _, s := range l.Sinks {
 		creds := "missing"
@@ -351,7 +351,7 @@ func printTrafficExportStatus(out io.Writer, st apiclient.TrafficExportStatus) {
 		_, _ = fmt.Fprintln(out, "no traffic export sinks configured")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tKIND\tSTATE\tLAST OK\tLAST ERROR\tQUEUED\tSENT\tDROPPED\tFAILED")
 	for _, s := range st.Sinks {
 		state := "idle"

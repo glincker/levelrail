@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"flag"
 	"fmt"
@@ -31,7 +30,7 @@ func protectedEnvironmentError(err error) (*apiclient.APIError, bool) {
 // Fails closed on EOF so a script with no terminal never proceeds or hangs.
 func resolveProtectedEnvironmentConfirmation(message string, stdin io.Reader, stderr io.Writer) (bool, error) {
 	_, _ = fmt.Fprintf(stderr, "%s\nType \"yes\" to proceed: ", message)
-	line, err := bufio.NewReader(stdin).ReadString('\n')
+	line, err := readTyped(stdin)
 	if err != nil && line == "" {
 		return false, newValidationError("read confirmation: %v", err)
 	}

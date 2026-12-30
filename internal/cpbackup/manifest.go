@@ -48,6 +48,8 @@ type Manifest struct {
 	IncludesMasterKey      bool `json:"includes_master_key"`
 	// MasterKeyFP is the fingerprint of the master key that wraps the snapshot's data keys; older manifests omit it.
 	MasterKeyFP string `json:"master_key_fp,omitempty"`
+	// MAC authenticates the manifest under the master key; older manifests omit it.
+	MAC string `json:"mac,omitempty"`
 	// Bundle is "tar" when the payload holds levelrail.db and alerting.db; empty means a bare database.
 	Bundle           string `json:"bundle,omitempty"`
 	IncludesAlerting bool   `json:"includes_alerting,omitempty"`

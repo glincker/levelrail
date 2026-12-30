@@ -72,6 +72,21 @@ afterEach(() => {
 })
 
 describe('UpgradePreflight', () => {
+  it('points a Mac VM at the app instead of a server command', async () => {
+    renderWith({
+      ...base,
+      install_kind: 'mac_vm',
+      upgrade_command: 'levelrail-cli vm upgrade',
+      rollback_command: '',
+    })
+    expect(
+      await screen.findByText(updatesEn.preflight.local.mac_vm),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(updatesEn.preflight.rollbackCommand),
+    ).not.toBeInTheDocument()
+  })
+
   it('shows checks and the copyable command when an update is available', async () => {
     renderWith(base)
     expect(await screen.findByText('Free disk space')).toBeInTheDocument()

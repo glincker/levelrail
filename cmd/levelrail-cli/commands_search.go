@@ -150,8 +150,31 @@ func searchCommandNodes(prog string, nodes []docsNode, words []string) []command
 	return out
 }
 
+// preferTeamInvite puts the invite that an API token can send first; the search only sees "teams invites" as a group.
+func preferTeamInvite(prog string, words []string, hits []commandHit) []commandHit {
+	invite := false
+	for _, t := range searchTerms(words) {
+		switch t {
+		case "list", "revoke", "resend", "accept":
+			return hits
+		}
+		invite = invite || strings.HasPrefix(t, "invit")
+	}
+	if !invite {
+		return hits
+	}
+	const path = "teams invites create"
+	out := []commandHit{{path: path, usage: prog + " " + path + " <team> --role ROLE --email EMAIL"}}
+	for _, h := range hits {
+		if h.path != path && len(out) < 3 {
+			out = append(out, h)
+		}
+	}
+	return out
+}
+
 func runCommandSearch(prog string, words []string, stdout io.Writer) int {
-	hits := searchCommandNodes(prog, collectDocs(), words)
+	hits := preferTeamInvite(prog, words, searchCommandNodes(prog, collectDocs(), words))
 	if len(hits) == 0 {
 		_, _ = fmt.Fprintf(stdout, "no command matches %q, try \"%s help all\"\n", strings.Join(words, " "), prog)
 		return exitOK

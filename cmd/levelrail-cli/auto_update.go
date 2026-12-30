@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -82,7 +81,7 @@ func autoUpdateActive(prog string, lookupEnv func(string) (string, bool)) bool {
 }
 
 func readAnswer() string {
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+	line, _ := readTyped(stdinSource)
 	return strings.ToLower(strings.TrimSpace(line))
 }
 

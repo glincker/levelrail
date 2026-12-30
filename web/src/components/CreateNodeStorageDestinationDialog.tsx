@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { rememberChoice, useDefaultChoice } from '../hooks/useDefaultChoice'
 import { ServerGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
@@ -31,6 +32,8 @@ export function CreateNodeStorageDestinationDialog() {
   const nodes = useNodeListOptional().data ?? []
   const create = useCreateNodeStorageDestination()
 
+  useDefaultChoice('nodeStorage', nodes, nodeId, setNodeId, open)
+
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
@@ -48,6 +51,7 @@ export function CreateNodeStorageDestinationDialog() {
     name.trim() === '' || nodeId === '' || !Number.isFinite(quota) || quota < 0
 
   function submit() {
+    rememberChoice('nodeStorage', nodeId)
     create.mutate(
       {
         kind: 'agent',

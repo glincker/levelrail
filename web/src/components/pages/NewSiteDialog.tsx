@@ -13,7 +13,8 @@ import { useDropPublish } from '../../hooks/useDropPublish'
 import { ApiError } from '../../lib/apiError'
 import { SelectionSummary } from './SelectionSummary'
 import { SiteSuccess } from './SiteSuccess'
-import { APP_NAME_PATTERN } from '../../lib/newApp'
+import { isAppName } from '../../lib/appName'
+import { AppNameHint } from '../AppNameHint'
 import { siteNameFrom, type DropSelection } from '../../lib/zipSite'
 import { createPagesSite } from '../../queries/pagesSites'
 import { suggestSiteName } from './pageHelpers'
@@ -60,7 +61,7 @@ export function NewSiteDialog({
         ? siteNameFrom(selection.label) || suggestSiteName(existingNames)
         : suggestSiteName(existingNames))
   const taken = existingNames.includes(name)
-  const nameInvalid = !APP_NAME_PATTERN.test(name) || taken
+  const nameInvalid = !isAppName(name) || taken
   const busy = creating || gitBusy || phase.state === 'busy'
   const ready = mode === 'blank' || selection !== null
   const failure =
@@ -149,6 +150,7 @@ export function NewSiteDialog({
             >
               {taken ? t('new.nameTaken') : t('new.nameHint')}
             </p>
+            <AppNameHint value={name} onUse={setTypedName} />
             {mode === 'git' ? (
               <Suspense fallback={<Skeleton className="h-32 w-full" />}>
                 <GitSiteMode

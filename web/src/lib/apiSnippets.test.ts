@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { curlForRequest, listAppsSnippets } from './apiSnippets'
+import {
+  ciDeploySnippet,
+  curlForRequest,
+  listAppsSnippets,
+} from './apiSnippets'
 
 const BASE = 'https://cp.example.com'
 
@@ -12,6 +16,24 @@ describe('listAppsSnippets', () => {
       if (s.id !== 'cli') expect(s.code).toContain('LEVELRAIL_TOKEN')
       expect(s.code).toContain(BASE)
     }
+  })
+})
+
+describe('ciDeploySnippet', () => {
+  it.each(['deploy', 'root'] as const)(
+    'gives a %s token a waited deploy without the token',
+    (ability) => {
+      const code = ciDeploySnippet(BASE, [ability])
+      expect(code).toContain(`LEVELRAIL_API_URL='${BASE}'`)
+      expect(code).toContain('LEVELRAIL_TOKEN')
+      expect(code).toContain('--image "$DEPLOY_IMAGE" --wait')
+      expect(code).not.toContain('levelrail_sk_')
+      expect(code).not.toContain('LEVELRAIL_TOKEN=')
+    },
+  )
+
+  it('offers nothing to a token that cannot deploy', () => {
+    expect(ciDeploySnippet(BASE, ['read', 'write'])).toBeNull()
   })
 })
 

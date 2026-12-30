@@ -2,11 +2,13 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -209,5 +211,18 @@ func TestHandleCreatePreviewFromImage_SharedStrategyKeepsNoDatabase(t *testing.T
 		if _, ok := env[k]; ok {
 			t.Errorf("image preview got the app's database setting %q", k)
 		}
+	}
+}
+
+func TestHandleCreatePreviewFromImage_MissingImageIs422(t *testing.T) {
+	rt, db, _, builder := setUpPreviewApp(t)
+	cookie := loginTestSession(t, rt, db)
+	builder.errs = []error{fmt.Errorf("deploy: resolve: %w: registry.internal said no", docker.ErrImageNotFound)}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews", `{"pr_number":7,"image":"org/web:nope"}`))
+	body := rec.Body.String()
+	if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(body, "org/web:nope") || strings.Contains(body, "registry.internal") {
+		t.Fatalf("status = %d, body = %s, want 422 naming only the image", rec.Code, body)
 	}
 }

@@ -58,7 +58,7 @@ func printStaleSecretsHuman(out io.Writer, res apiclient.StaleSecretsResponse) {
 		_, _ = fmt.Fprintf(out, "no secrets older than %d days\n", res.MaxAgeDays)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SCOPE\tOWNER\tKEY\tAGE")
 	for _, s := range res.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", s.Scope, s.Owner, s.Key, formatSecretAge(s.UpdatedAt))

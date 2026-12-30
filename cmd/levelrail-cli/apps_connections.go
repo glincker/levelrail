@@ -165,7 +165,7 @@ func printAppConnectionsHuman(out io.Writer, prog, app string, connections []app
 		_, _ = fmt.Fprintf(out, "no database connections\nsee what can be connected: %[1]s apps connections suggest %[2]s\nthen: %[1]s apps connect %[2]s DATABASE\n", prog, app)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ENV_VAR\tDATABASE\tFIELD\tHOST\tMESH_DNS\tCROSS_NODE")
 	for _, c := range connections {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%v\t%v\n", c.EnvVar, c.DatabaseName, c.Field, c.Host, c.MeshDNS, c.CrossNode)
@@ -178,7 +178,7 @@ func printConnectableDatabasesHuman(out io.Writer, prog string, candidates []con
 		_, _ = fmt.Fprintf(out, "no managed databases to connect to\ncreate one: %s databases create --interactive\n", prog)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tENGINE\tCROSS_NODE\tALREADY_CONNECTED\tCONNECTED_ENV_VARS")
 	for _, d := range candidates {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%v\t%v\t%s\n", d.Name, d.Engine, d.CrossNode, d.AlreadyConnected, strings.Join(d.ConnectedEnvVars, ","))

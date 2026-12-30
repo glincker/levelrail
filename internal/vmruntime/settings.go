@@ -24,7 +24,8 @@ const SchemaVersion = 1
 
 // Env names. Env only seeds the file at init; the stored value wins afterwards.
 const (
-	EnvExperimental    = "APP_VM_EXPERIMENTAL"
+	EnvExperimental    = "APP_VM_EXPERIMENTAL" // gates the build-only node
+	EnvEnabled         = "APP_VM_ENABLED"      // the vm commands are on unless this is off
 	EnvMemoryMiB       = "APP_VM_MEMORY_MIB"
 	EnvCPUs            = "APP_VM_CPUS"
 	EnvDiskGiB         = "APP_VM_DISK_GIB"
@@ -123,7 +124,13 @@ type Settings struct {
 	FirstBootStall   string `json:"first_boot_stall,omitempty"`
 	SetupAttempts    int    `json:"setup_attempts,omitempty"`
 	// Setup is set while setup is unfinished.
-	Setup         *Setup         `json:"setup,omitempty"`
+	Setup *Setup `json:"setup,omitempty"`
+	// Rebuilt means the file was rebuilt and it is unknown what the VM holds, until a start completes.
+	Rebuilt bool `json:"rebuilt,omitempty"`
+	// PackageMirror replaces the guest's Ubuntu package source, seeded from env at init.
+	PackageMirror string `json:"package_mirror,omitempty"`
+	// PortChange is the last automatic port change, cleared by the next start that keeps its ports.
+	PortChange    *PortChange    `json:"port_change,omitempty"`
 	UpgradeBackup *UpgradeBackup `json:"upgrade_backup,omitempty"`
 	// ServerVersion is the release installed in the guest, empty when not known.
 	ServerVersion string `json:"server_version,omitempty"`
@@ -206,6 +213,9 @@ func TokenExists(ctx context.Context, r Runner) bool {
 	return err == nil
 }
 
+// ErrNoAccount means the server has no admin yet, so there is nobody to sign in as.
+var ErrNoAccount = errors.New("no account exists yet")
+
 // Exchange trades the token for a dashboard session on the loopback port. The Host header is
 // the desktop name, which is all the control plane serves.
 func Exchange(ctx context.Context, client *http.Client, port int, token string) (*http.Cookie, string, error) {
@@ -221,6 +231,9 @@ func Exchange(ctx context.Context, client *http.Client, port int, token string) 
 		return nil, "", fmt.Errorf("exchange: %w", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode == http.StatusConflict {
+		return nil, "", ErrNoAccount
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, "", fmt.Errorf("exchange refused: HTTP %d", resp.StatusCode)
 	}
@@ -291,6 +304,12 @@ func SeedFromEnv(env Lookup) (Settings, error) {
 	}
 	if err := s.seedNetwork(env); err != nil {
 		return s, err
+	}
+	if v, _ := env(EnvPackageMirror); strings.TrimSpace(v) != "" {
+		s.PackageMirror = strings.TrimSpace(v)
+		if err := guest.CheckPackageMirror(s.PackageMirror); err != nil {
+			return s, fmt.Errorf("%s: %w", EnvPackageMirror, err)
+		}
 	}
 	return s, nil
 }
@@ -383,6 +402,7 @@ func (s Settings) ToLima() lima.Settings {
 	}
 	// The upgrade path renders the check script from here, without Render.
 	l.Guest.ExpectedShares = len(l.Shares)
+	l.Guest.PackageMirror = s.PackageMirror
 	l.Guest.DockerSocket, l.Guest.RecheckSec = s.DockerSocket, s.RecheckInterval()
 	l.Guest.Network = guest.Network{Allowed: s.AllowedPairs(), NoProxy: s.guestNoProxy()}
 	return l
@@ -486,4 +506,16 @@ func Save(path string, s Settings) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), path)
+}
+
+// EnvPackageMirror seeds Settings.PackageMirror.
+const EnvPackageMirror = "APP_VM_PACKAGE_MIRROR"
+
+// PortChange records that a taken port was replaced.
+type PortChange struct {
+	FromDashboard int    `json:"from_dashboard"`
+	ToDashboard   int    `json:"to_dashboard"`
+	FromIngress   int    `json:"from_ingress"`
+	ToIngress     int    `json:"to_ingress"`
+	At            string `json:"at"`
 }

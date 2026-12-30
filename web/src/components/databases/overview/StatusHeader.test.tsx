@@ -47,10 +47,10 @@ const database: DatabaseResource = {
   backup_skip_reason: 'the database is stopped',
 }
 
-function show() {
+function show(db: DatabaseResource = database) {
   render(
     <I18nextProvider i18n={testI18n}>
-      <StatusHeader database={database} conditions={[]} />
+      <StatusHeader database={db} conditions={[]} />
     </I18nextProvider>,
   )
 }
@@ -73,5 +73,12 @@ describe('skipped backup banner', () => {
     allowed.value = false
     show()
     expect(screen.queryByRole('button', { name: 'Back up now' })).toBeNull()
+  })
+})
+
+describe('paused schedule', () => {
+  it('says the backups are paused', () => {
+    show({ ...database, backup_schedule: '0 3 * * *', backup_paused: true })
+    expect(screen.getByText('Backups paused')).toBeTruthy()
   })
 })

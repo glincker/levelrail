@@ -74,7 +74,54 @@
     "controlPlane": "Control plane",
     "locations": "Check from",
     "locationsHint": "Down only when most locations that answer fail. Unknown when half or fewer answer.",
-    "locationsRequired": "Pick at least one location."
+    "locationsRequired": "Pick at least one location.",
+    "api": "API steps",
+    "steps": {
+      "name": "Step name",
+      "method": "Method",
+      "headers": "Headers, one \"Name: value\" per line",
+      "body": "Request body",
+      "expect": "Expected status, for example 200-299, 404",
+      "contains": "Body contains",
+      "json": "JSON checks, one \"path = value\" per line",
+      "capture": "Capture, one \"name = json|header|cookie:key\" per line",
+      "stored": "Stored, leave empty to keep",
+      "headerNames": "Stored headers: {{names}}. New lines replace all of them.",
+      "clearHeaders": "Remove stored headers",
+      "clearBody": "Remove stored body",
+      "step": "Step {{n}}",
+      "add": "Add step",
+      "remove": "Remove step {{n}}",
+      "hint": "Steps run in order. Use {{example}} to reuse a captured value in the URL path or query, headers, body or JSON value. Renaming a step drops its stored headers and body.",
+      "error": {
+        "header": "Step {{n}}: write each header as Name: value.",
+        "expect": "Step {{n}}: write statuses like 200-299, 404.",
+        "json": "Step {{n}}: every JSON check needs a path.",
+        "capture": "Step {{n}}: write captures as name = json:path, header:key or cookie:key."
+      }
+    },
+    "websocket": "WebSocket",
+    "websocketHeadersError": "Write each header as Name: value.",
+    "checks": {
+      "match": "Match",
+      "present": "Is present",
+      "equals": "Equals",
+      "value": "Expected value",
+      "remove": "Remove {{list}} row {{n}}",
+      "jsonTitle": "JSON field checks",
+      "path": "Field path",
+      "addJson": "Add JSON check",
+      "headerTitle": "Response header checks",
+      "headerName": "Header name",
+      "addHeader": "Add header check",
+      "noSecrets": "Expected values are readable by anyone who can view the monitor. Do not enter secrets."
+    },
+    "test": "Test now",
+    "testing": "Testing...",
+    "testOk": "Check passed in {{ms}} ms.",
+    "testFailed": "Check failed after {{ms}} ms.",
+    "testCode": "Code {{code}}.",
+    "testError": "Could not test: {{message}}"
   },
   "delete": {
     "action": "Delete {{name}}",
@@ -197,7 +244,10 @@
         "root_cause": "Root cause",
         "resolution": "Resolution",
         "action_items": "Action items"
-      }
+      },
+      "downloadCase": "Download as test case",
+      "copyMarkdown": "Copy as Markdown",
+      "copied": "Incident copied"
     },
     "page": {
       "allStates": "All states",

@@ -68,7 +68,7 @@ func runServiceTemplatesList(prog string, args []string, stdout, stderr io.Write
 			_, _ = fmt.Fprintln(stdout, "no templates")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tCATEGORY\tSLOGAN")
 		for _, t := range items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", t.ID, t.Name, t.Category, t.Slogan)

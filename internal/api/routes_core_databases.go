@@ -92,6 +92,8 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/redis/info", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetRedisInfo))
 	mux.HandleFunc("GET /api/v1/databases/{name}/redis/slowlog", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetRedisSlowlog))
 	mux.HandleFunc("GET /api/v1/databases/{name}/redis/clients", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetRedisClients))
+	// Sampled memory report: key names and sizes, never values.
+	mux.HandleFunc("GET /api/v1/databases/{name}/redis/usage", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetRedisUsage))
 	mux.HandleFunc("POST /api/v1/databases/{name}/redis/write", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleRedisWrite))
 	mux.HandleFunc("GET /api/v1/databases/{name}/mongo/collections", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetMongoCollections))
 	mux.HandleFunc("POST /api/v1/databases/{name}/mongo/find", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleMongoFind))

@@ -371,6 +371,10 @@
       "own-certificates": {
         "title": "Certificados propios",
         "description": "Tus certificados comodín y de CA interna, servidos a todos los hosts que cubren."
+      },
+      "time-machine": {
+        "title": "Máquina del tiempo",
+        "description": "Cada versión de este servidor, con restauración."
       }
     },
     "search": "Buscar en la configuración",
@@ -695,7 +699,9 @@
     },
     "expires": "caduca {{when}}",
     "revoke": "Revocar",
-    "revoked": "Emparejamiento revocado"
+    "revoked": "Emparejamiento revocado",
+    "revokeTitle": "¿Revocar este código de emparejamiento?",
+    "revokeBody": "El código {{id}} dejará de funcionar. Quien fuera a usarlo necesitará uno nuevo."
   },
   "securityPage": {
     "banner": {
@@ -2018,6 +2024,9 @@
     }
   },
   "doctorPage": {
+    "notApplicable_one": "{{count}} comprobación no se aplica a este Mac",
+    "notApplicable_many": "{{count}} comprobaciones no se aplican a este Mac",
+    "notApplicable_other": "{{count}} comprobaciones no se aplican a este Mac",
     "allPassedTitle": "Todas las comprobaciones pasaron",
     "checking": "Comprobando...",
     "copyDiagnostics": "Copiar diagnóstico",
@@ -2564,7 +2573,7 @@
     }
   },
   "agentsPage": {
-    "description": "Conecte un agente de IA a esta instancia mediante MCP y administre los tokens que utiliza.",
+    "description": "Conecte un agente de IA a esta instancia con la CLI o MCP y administre los tokens que utiliza.",
     "title": "Agentes",
     "connector": {
       "title": "Conectar un agente de IA",
@@ -3368,7 +3377,9 @@
     "url": "URL del registro",
     "urlHelp": "Sin credenciales en la URL. Use los campos de usuario y token.",
     "username": "Usuario (opcional)",
-    "usernameHelp": "Déjelo vacío para un registro con token bearer."
+    "usernameHelp": "Déjelo vacío para un registro con token bearer.",
+    "pickProject": "Selecciona un proyecto",
+    "pickApp": "Selecciona una app"
   },
   "rehydrate": {
     "actionsDescription": "Planificar es una simulación. Ejecutar sobrescribe las bases de datos y los volúmenes en vivo con su copia más reciente.",
@@ -4098,6 +4109,8 @@
     "credentialHint": "Una credencial guardada para el host del espejo. Usa una cuenta de solo lectura limitada a los repositorios replicados.",
     "anonymous": "Anónimo",
     "save": "Guardar espejo",
+    "downloadLabel": "Espejo de descargas para plugins y complementos",
+    "downloadHint": "Se prueba primero como base/host/ruta y después la dirección original. Solo HTTPS, no se envían credenciales.",
     "saved": "Espejo de imágenes guardado",
     "error": "No se pudo guardar el espejo de imágenes"
   },
@@ -4107,6 +4120,8 @@
     "description": "Intentos de envío recientes por este canal, los más nuevos primero.",
     "delivered": "Entregado",
     "failed": "Fallido",
+    "retryAll": "Reintentar todos los fallidos ({{n}})",
+    "retryAllDone": "Reenviados: {{sent}}. Fallaron de nuevo: {{failed}}.",
     "failedOnly": "Solo fallidos ({{n}})",
     "empty": "Aún no hay envíos. Envía una prueba.",
     "sendTest": "Enviar prueba",

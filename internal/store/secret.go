@@ -444,6 +444,23 @@ func (db *DB) ReplaceSecretCiphertext(ctx context.Context, serviceName, envKey s
 	return n == 1, nil
 }
 
+// DeleteSecretValueIfCiphertext deletes one value only if its ciphertext still
+// equals ciphertext, reporting whether it did.
+func (db *DB) DeleteSecretValueIfCiphertext(ctx context.Context, serviceName, envKey string, ciphertext []byte) (bool, error) {
+	res, err := db.ExecContext(ctx, `
+		DELETE FROM service_secret_values
+		WHERE service_name = ? AND env_key = ? AND ciphertext = ?
+	`, serviceName, envKey, ciphertext)
+	if err != nil {
+		return false, fmt.Errorf("store: delete secret value for %q/%q: %w", serviceName, envKey, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: delete secret value for %q/%q: %w", serviceName, envKey, err)
+	}
+	return n == 1, nil
+}
+
 // GetSecretBuildTime reports whether (serviceName, envKey) has a value and
 // is enabled for build.secrets. exists is false when no value is set.
 func (db *DB) GetSecretBuildTime(ctx context.Context, serviceName, envKey string) (exists, buildTime bool, err error) {

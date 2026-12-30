@@ -85,9 +85,9 @@ The dashboard shows a banner on every page of a local instance with the data dir
 
 Stopping or resetting does not remove containers that apps already started. Remove them with `docker rm -f` when you are done.
 
-## Experimental: managed VM on macOS
+## Beta: managed VM on macOS
 
-On Apple silicon Macs, an experimental private Linux VM can run Levelrail instead of `dev`, so apps run isolated from your files. It is not yet proven outside one test Mac. See [Desktop runtime](/desktop-runtime).
+On Apple silicon Macs, a private Linux VM (`vm init`, beta) can run Levelrail instead of `dev`, so apps run isolated from your files. It is not yet proven outside one test Mac. See [Desktop runtime](/desktop-runtime).
 
 ## What it is not
 

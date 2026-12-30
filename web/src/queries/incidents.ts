@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { apiRequest, readSignal } from '../lib/apiRequest'
+import { apiRequest } from '../lib/apiRequest'
 import type {
   Incident,
   IncidentChanges,
@@ -19,22 +19,45 @@ export const incidentKeys = {
 export async function fetchIncidents(
   signal?: AbortSignal,
 ): Promise<Incident[] | null> {
-  const res = await fetch('/api/v1/incidents', { signal: readSignal(signal) })
-  if (res.status === 403 || res.status === 404 || res.status === 501)
-    return null
-  if (!res.ok) throw new Error(`fetch incidents failed: ${res.status}`)
-  return ((await res.json()) as Incident[] | null) ?? []
+  try {
+    const body = await apiRequest<Incident[] | null>('/api/v1/incidents', {
+      signal,
+      fallbackMessage: 'fetch incidents failed',
+    })
+    return body ?? []
+  } catch (err) {
+    if (err instanceof ApiError && [403, 404, 501].includes(err.status))
+      return null
+    throw err
+  }
 }
 
 export async function fetchIncident(
   id: string,
   signal?: AbortSignal,
 ): Promise<Incident> {
-  const res = await fetch(`/api/v1/incidents/${encodeURIComponent(id)}`, {
-    signal: readSignal(signal),
+  return apiRequest<Incident>(`/api/v1/incidents/${encodeURIComponent(id)}`, {
+    signal,
+    fallbackMessage: 'fetch incident failed',
   })
-  if (!res.ok) throw new Error(`fetch incident failed: ${res.status}`)
-  return (await res.json()) as Incident
+}
+
+// Saves the masked case view of a resolved incident; needs read:sensitive.
+export async function downloadIncidentCase(id: string): Promise<void> {
+  const res = await fetch(`/api/v1/incidents/${encodeURIComponent(id)}/case`)
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `export failed: ${String(res.status)}`),
+    )
+  }
+  const url = URL.createObjectURL(await res.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `incident-${id}-case.json`
+  link.click()
+  // Revoking at once can cancel the download in some browsers.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
 export function useIncidents() {

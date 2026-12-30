@@ -1,5 +1,7 @@
 // Drop deploy: upload a zip to POST /api/v1/apps/{name}/uploads, then build it.
 
+import i18n from 'i18next'
+import { HeldCleanupError } from '../lib/dropError'
 import { PENDING_IMAGE_TAG } from '../lib/newApp'
 import { xhrUpload } from '../lib/xhrUpload'
 import { createApp, deleteApp } from './apps'
@@ -75,7 +77,12 @@ export async function publishDroppedSite(
     return { deployId: built.id ?? '', upload }
   } catch (err) {
     if (input.create) {
-      await deleteApp(appName).catch(() => undefined)
+      const cleanup = await deleteApp(appName).catch(() => undefined)
+      if (cleanup?.pendingApproval)
+        throw new HeldCleanupError(
+          err,
+          i18n.t('common:deleteApp.heldTitle', { name: appName }),
+        )
     }
     throw err
   }

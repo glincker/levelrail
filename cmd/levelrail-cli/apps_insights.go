@@ -53,7 +53,7 @@ func printAppChangesHuman(out io.Writer, res *apiclient.RecentChangesResource) {
 		_, _ = fmt.Fprintln(out, "no changes in the window")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "WHEN\tKIND\tACTOR\tWHAT\tLIKELY CAUSE")
 	for _, c := range res.Changes {
 		what := c.Title
@@ -97,7 +97,7 @@ func printProbeAttemptsHuman(out io.Writer, attempts []apiclient.ProbeAttempt) {
 		_, _ = fmt.Fprintln(out, "no probe attempts recorded")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "WHEN\tTARGET\tRESULT\tCODE\tLATENCY\tERROR")
 	for _, a := range attempts {
 		result := "fail"

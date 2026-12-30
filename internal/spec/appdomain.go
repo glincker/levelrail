@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
+	"regexp"
 	"strings"
 	"unicode"
 
@@ -14,6 +15,23 @@ const (
 	maxDomainBytes = 253
 	maxLabelBytes  = 63
 )
+
+var (
+	domainScheme   = regexp.MustCompile(`^[a-z]+://`)
+	domainPath     = regexp.MustCompile(`[/?#].*$`)
+	domainUserInfo = regexp.MustCompile(`^[^@]*@`)
+	domainPort     = regexp.MustCompile(`:\d+$`)
+)
+
+// HostnameFromInput lowercases a typed domain and strips what a pasted URL
+// adds (scheme, path, user info, port, trailing dot). It does not validate.
+func HostnameFromInput(value string) string {
+	h := strings.ToLower(strings.TrimSpace(value))
+	for _, re := range []*regexp.Regexp{domainScheme, domainPath, domainUserInfo, domainPort} {
+		h = re.ReplaceAllString(h, "")
+	}
+	return strings.TrimSuffix(h, ".")
+}
 
 // ValidateAppDomain returns the canonical form of an app domain: lowercase,
 // no trailing dot, Unicode converted to its A-label. Only new input is
@@ -27,7 +45,14 @@ func ValidateAppDomain(domain string) (string, error) {
 	}
 	for _, r := range d {
 		if unicode.IsSpace(r) || unicode.IsControl(r) || strings.ContainsRune("{}/:\\@%", r) {
-			return "", fmt.Errorf("domain %q contains a forbidden character", domain)
+			err := fmt.Errorf("domain %q contains a forbidden character", domain)
+			// Recursing only on a changed value terminates: each pass strips more.
+			if host := HostnameFromInput(d); host != d {
+				if valid, verr := ValidateAppDomain(host); verr == nil {
+					err = fmt.Errorf("%w, use the hostname %q", err, valid)
+				}
+			}
+			return "", err
 		}
 	}
 	if _, err := netip.ParseAddr(strings.Trim(d, "[]")); err == nil {

@@ -65,7 +65,6 @@ type reachabilityInput struct {
 	Domain      string
 	AppRunning  bool
 	HeldBack    bool
-	Routed      bool
 	CheckStatus string
 	Upstream    bool
 	LinkPort    int
@@ -79,8 +78,6 @@ func computeReachability(in reachabilityInput) (url, reason string) {
 		return "", reachableReasonHeldBack
 	case !in.AppRunning:
 		return "", reachableReasonStopped
-	case !in.Routed:
-		return "", reachableReasonNotRouted
 	case in.CheckStatus == domainCheckStatusNotResolving,
 		in.CheckStatus == domainCheckStatusResolvesElsewhere && !in.Upstream:
 		return "", reachableReasonNotResolving
@@ -92,21 +89,19 @@ func computeReachability(in reachabilityInput) (url, reason string) {
 type reachabilityContext struct {
 	settings store.IngressSettings
 	linkPort int
-	routed   bool
 	running  map[string]bool
 	heldBack map[string]bool
 	traffic  *trafficState
 }
 
-// publicLinkPort is the port a public link carries and whether a standard
-// public link exists at all: an ingress stuck on a non-standard listen
-// port with no public port configured has none.
-func (rt *Router) publicLinkPort(s store.IngressSettings) (port int, routed bool) {
+// publicLinkPort is the port a link to this ingress carries: the public
+// HTTPS port setting when set (or 443 behind an upstream TLS proxy), else
+// the ingress listen port.
+func (rt *Router) publicLinkPort(s store.IngressSettings) int {
 	if p := s.PublicLinkPort(); p != 0 {
-		return p, true
+		return p
 	}
-	listen := rt.doctorHTTPSPort
-	return 0, listen == 0 || listen == defaultDoctorHTTPSPort
+	return rt.linkHTTPSPort()
 }
 
 // loadReachability reads ingress settings, app run state and held back
@@ -118,7 +113,7 @@ func (rt *Router) loadReachability(ctx context.Context, apps []string) reachabil
 	} else {
 		rt.logger.Warn("api: reachability: ingress settings unavailable", slog.String("error", err.Error()))
 	}
-	rc.linkPort, rc.routed = rt.publicLinkPort(rc.settings)
+	rc.linkPort = rt.publicLinkPort(rc.settings)
 	rc.running = rt.appsRunning(ctx, apps)
 	return rc
 }
@@ -200,7 +195,6 @@ func (rc reachabilityContext) forDomain(domain, app string) (url, reason string)
 		Domain:      domain,
 		AppRunning:  rc.isRunning(app),
 		HeldBack:    rc.heldBack[strings.ToLower(domain)],
-		Routed:      rc.routed,
 		CheckStatus: status,
 		Upstream:    rc.settings.TLSTerminatedUpstream,
 		LinkPort:    rc.linkPort,

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -31,7 +30,7 @@ func confirmDatabaseName(name, flag, warning string, stdin io.Reader, stderr io.
 		return newValidationError("this needs confirmation but input is disabled: pass --confirm %s, or --yes where the command has it", name)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s\nType %q to confirm: ", warning, name)
-	line, err := bufio.NewReader(stdin).ReadString('\n')
+	line, err := readTyped(stdin)
 	if err != nil && line == "" {
 		return newValidationError("read confirmation: %v", err)
 	}
@@ -136,7 +135,7 @@ func runDatabasesMajorUpgrades(prog string, args []string, stdout, stderr io.Wri
 }
 
 func printMajorUpgrades(out io.Writer, list []apiclient.MajorUpgradeResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tFROM\tTO\tSTATUS\tPHASE\tSNAPSHOT\tERROR")
 	for _, u := range list {
 		snap, errText := u.SnapshotVolume, u.Error

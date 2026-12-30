@@ -69,7 +69,7 @@ func runModelsCatalog(prog string, args []string, stdout, stderr io.Writer, look
 }
 
 func printLocalCatalog(out io.Writer, c apiclient.LocalModelCatalog) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTIER\tDOWNLOAD\tMIN RAM\tLICENCE\tEST. TOK/S\tON THIS SERVER")
 	for _, m := range c.Models {
 		speed := "n/a"

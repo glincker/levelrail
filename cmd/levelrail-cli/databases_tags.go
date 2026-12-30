@@ -134,7 +134,7 @@ func runTagsDatabases(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintln(stdout, "no databases tagged")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME")
 		for _, d := range dbs {
 			_, _ = fmt.Fprintln(tw, d.Name)

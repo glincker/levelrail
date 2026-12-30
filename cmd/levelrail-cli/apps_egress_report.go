@@ -36,7 +36,7 @@ func printEgressReport(w io.Writer, r apiclient.EgressReport) {
 		printEgressWindow(w, r)
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tCOUNT\tFIRST SEEN\tLAST SEEN\tVERDICT")
 	for _, n := range r.Names {
 		verdict := "allowed"

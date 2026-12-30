@@ -58,6 +58,8 @@
     "allRead": "No unread items"
   },
   "items": {
+    "restoreFailedTitle": "Restore of {{name}} failed",
+    "moveFailedTitle": "Move of {{name}} failed",
     "cloudReconnectTitle": "Cloud drive {{name}} needs to be reconnected",
     "cloudReconnectDetail": "The sign-in expired or was revoked. Reconnect it before the next backup.",
     "pluginDownTitle": "Plugin {{name}} is down",
@@ -110,6 +112,8 @@
     "resourceAdviceSummaryTitle_one": "{{count}} resource suggestion",
     "resourceAdviceSummaryTitle_other": "{{count}} resource suggestions",
     "resourceAdviceSummaryDetail": "Right-size limits, sleep idle apps or tune databases. Nothing changes until you apply one.",
+    "backupTargetTitle": "Backup target {{name}} is failing",
+    "backupTargetDetail": "The last connection test failed, so backups sent there are likely to fail.",
     "channelFailingTitle": "Alert channel {{name}} is failing",
     "channelFailingDetail": "Failed deliveries in a row: {{count}}. Alerts sent here are not arriving.",
     "pipelineApprovalTitle": "Pipeline approval waiting for {{name}}",
@@ -194,7 +198,19 @@
       "stuck": "A rotation started and it is not known yet which password the database holds."
     },
     "sqlFailingDetail_one": "\"{{name}}\" failed {{count}} time.",
-    "sqlFailingDetail_other": "\"{{name}}\" failed {{count}} times in a row."
+    "sqlFailingDetail_other": "\"{{name}}\" failed {{count}} times in a row.",
+    "webhookSilentTitle": "The git webhook of {{name}} has never delivered",
+    "webhookSilentDetail": "Add the webhook on the git provider with the values from the source page, or register it again.",
+    "lbBackendDownTitle": "A backend of {{name}} is down",
+    "redisMemoryTitle": "{{name}} is close to its memory limit",
+    "backupPausedTitle": "Backups of {{name}} are paused",
+    "backupPausedNever": "Paused and no successful backup is on record. Resume the schedule.",
+    "backupPausedSince": "Last successful backup {{date}}. Resume the schedule.",
+    "monitorPausedTitle": "Monitor {{name}} is paused",
+    "monitorPausedDetail": "Nothing has been checked since {{date}}. Resume it or delete it.",
+    "taskDisabledTitle": "A scheduled task of {{name}} is turned off",
+    "taskDisabledDetail": "{{task}} has not run since {{date}}. Enable it or delete it.",
+    "taskDisabledNever": "{{task}} was created {{date}} and has never run. Enable it or delete it."
   },
   "channel": {
     "notifyDeviceLogin": "Notify when a CLI login is waiting",

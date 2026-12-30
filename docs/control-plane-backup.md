@@ -66,7 +66,15 @@ levelrail-cli control-plane-backups standby show
 levelrail-cli control-plane-backups standby set --off
 ```
 
-The same card is under Settings, Control plane backup. Each copy is a consistent snapshot, encrypted before upload, written to two alternating objects under `cp-standby/` so storage does not grow. The master key and key files are never included. The status is `fresh` only after the destination was confirmed to hold the current database, and `stale` or `failed` otherwise. Restore with `levelrail restore --from s3://<bucket>/<object> --identity <file>`, using the object shown in the status. The settings are `cp_standby.target`, `cp_standby.interval` and `cp_standby.stale_after`. Built-in buckets cannot hold the copy, and only root can change or remove a target while it holds it. After a target or recipient change the status is `pending` until both objects are rewritten.
+The same card is under Settings, Control plane backup. Each copy is a consistent snapshot, encrypted before upload, written to two alternating objects under `cp-standby/` so storage does not grow. The master key and key files are never included. The status is `fresh` only after the destination was confirmed to hold the current database, and `stale` or `failed` otherwise. `levelrail-cli control-plane-backups standby show` prints the restore command. Keep it off the server, with the age identity: the status is gone when the server is. The settings are `cp_standby.target`, `cp_standby.interval` and `cp_standby.stale_after`. Built-in buckets cannot hold the copy, and only root can change or remove a target while it holds it. After a target or recipient change the status is `pending` until both objects are rewritten.
+
+To restore with only the bucket and the identity, set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` and run:
+
+```sh
+levelrail restore --from s3://<bucket>/cp-standby/ --identity identity.txt --dry-run
+```
+
+It picks the newest copy that passes every restore check and prints its claimed time. Copies are signed with the master key: with that key in place a signed copy wins over a newer unsigned one, and without it the output says origin and time are unverified. A real restore from a prefix also needs `--yes`, `--install-id <id>` on a server with no database, `--allow-skipped` when a copy was passed over, and `--allow-unsigned` when the pick is marked NOT SIGNED although a master key is in place. Backups made before signing still restore by their full key. If the bucket holds copies from more than one install it refuses and names them: add the install id to the prefix. `cp-replica/` works the same way. A restore from the bucket root or `cp-backups/` says when a copy is newer than the newest full backup.
 
 Turning the standby copy off or pointing it at another target does not delete copies already written to the old target. Remove them there if you no longer want them.
 

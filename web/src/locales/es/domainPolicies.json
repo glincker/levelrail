@@ -322,5 +322,20 @@
       "custom_one": "{{count}} entrada de tu archivo de lista",
       "custom_other": "{{count}} entradas de tu archivo de lista"
     }
+  },
+  "securityReport": {
+    "set": "Configurar",
+    "setLabel": "Configurar {{name}} en el formulario de cabeceras",
+    "inForm": "En el formulario. Guarda para aplicar.",
+    "title": "Comprobación de cabeceras de seguridad",
+    "help": "Cabeceras que este dominio devuelve ahora por HTTPS.",
+    "present": "Presente",
+    "missing": "Falta",
+    "copy": "Copiar el comando que añade {{name}}",
+    "copied": "Comando copiado",
+    "recheck": "Comprobar de nuevo",
+    "blocked": "Sin comprobar: el dominio resuelve a una dirección bloqueada.",
+    "failed": "Sin comprobar: la solicitud HTTPS a {{url}} falló.",
+    "loadError": "No se pudieron comprobar las cabeceras: {{message}}"
   }
 }

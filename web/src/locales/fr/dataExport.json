@@ -193,5 +193,14 @@
     "failed": "Enregistré, mais le test de {{name}} a échoué",
     "retry": "Retester",
     "close": "Fermer"
+  },
+  "paste": {
+    "label": "Coller les réglages de l'exportateur",
+    "accepts": "des variables OTEL_EXPORTER_OTLP ou un bloc remote_write de Prometheus",
+    "what": "réglages {{kind}}",
+    "headers": "en-têtes de requête",
+    "signal": "Pour les traces ou les métriques, choisissez d'abord cette destination.",
+    "passwordFile": "Le mot de passe est dans un fichier, saisissez-le ci-dessous.",
+    "several": "Plusieurs destinations sont indiquées, n'en collez qu'une."
   }
 }

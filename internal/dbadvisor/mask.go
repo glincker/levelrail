@@ -240,3 +240,8 @@ func isDigit(c byte) bool { return c >= '0' && c <= '9' }
 func isWordByte(c byte) bool {
 	return c == '_' || c == '$' || c >= 0x80 || isDigit(c) || (c|0x20 >= 'a' && c|0x20 <= 'z')
 }
+
+// MaskStatement hides the literals and comments of a PostgreSQL statement before it is stored or shown.
+func MaskStatement(s string) string {
+	return maskSQL(maskKnown(s), dbviewer.DialectPostgres)
+}

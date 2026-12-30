@@ -31,6 +31,20 @@ type TelemetryQuerier interface {
 	LatestByMetric(ctx context.Context, metric string) ([]telemetry.Sample, error)
 }
 
+// telemetrySink finds a write interface on the querier or on the local store
+// behind it: a Federator only answers queries.
+func telemetrySink[T any](q TelemetryQuerier) (T, bool) {
+	if s, ok := q.(T); ok {
+		return s, true
+	}
+	if f, ok := q.(interface{ Local() *telemetry.DB }); ok && f.Local() != nil {
+		s, ok := any(f.Local()).(T)
+		return s, ok
+	}
+	var none T
+	return none, false
+}
+
 // resourceIDForApp is telemetry's stable identifier for one app's
 // metrics/logs, matching cmd/levelrail/main.go's telemetryTargets,
 // which is what actually writes samples under this key. A rename here
@@ -201,7 +215,16 @@ func (rt *Router) metricMarkers(ctx context.Context, app string, from, to time.T
 	if rt.deployAttempts == nil {
 		return nil
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, app)
+	// Newest first, so reading stops once past the window. Whole seconds, as stored timestamps sort as text.
+	oldest := from.Truncate(time.Second)
+	var attempts []store.DeployAttempt
+	err := rt.walkDeployAttempts(ctx, app, func(a store.DeployAttempt) bool {
+		if a.StartedAt.Before(oldest) {
+			return true
+		}
+		attempts = append(attempts, a)
+		return false
+	})
 	if err != nil {
 		rt.logger.Warn("api: metrics: markers unavailable", slog.String("error", err.Error()), slog.String("name", app))
 		return nil

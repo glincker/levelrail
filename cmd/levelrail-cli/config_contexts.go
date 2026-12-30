@@ -207,7 +207,7 @@ func runConfigGetContexts(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("list contexts: %w", err))
 	}
 	if err := renderResult(stdout, format, *queryFlag, rows, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "CURRENT\tNAME\tAPI URL\tTEAM\tPROJECT")
 		for _, r := range rows {
 			mark := ""

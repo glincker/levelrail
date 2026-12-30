@@ -714,6 +714,10 @@
       "own-certificates": {
         "title": "自有证书",
         "description": "您的通配符证书和内部 CA 证书，用于其覆盖的所有主机。"
+      },
+      "time-machine": {
+        "title": "时光机",
+        "description": "此服务器的每个版本，支持恢复。"
       }
     },
     "search": "搜索设置",
@@ -986,7 +990,9 @@
     },
     "expires": "{{when}} 过期",
     "revoke": "Revoke",
-    "revoked": "配对已撤销"
+    "revoked": "配对已撤销",
+    "revokeTitle": "要撤销此配对码吗？",
+    "revokeBody": "代码 {{id}} 将失效。原本要使用它的人需要新的代码。"
   },
   "securityPage": {
     "eyebrow": "账户",
@@ -2371,7 +2377,7 @@
   },
   "agentsPage": {
     "title": "Agent",
-    "description": "通过 MCP 将 AI agent 连接到此实例，并管理它所使用的令牌。",
+    "description": "通过 CLI 或 MCP 将 AI agent 连接到此实例，并管理它所使用的令牌。",
     "connector": {
       "title": "连接 AI 代理",
       "description": "三步完成: 选择工具, 创建受限令牌, 查看连接。",
@@ -2672,7 +2678,9 @@
     "saved": "已添加软件包仓库“{{name}}”。",
     "test": "测试",
     "remove": "移除 {{name}}",
-    "mountAs": "密钥 ID {{id}}"
+    "mountAs": "密钥 ID {{id}}",
+    "pickProject": "选择项目",
+    "pickApp": "选择应用"
   },
   "storagePage": {
     "gcsHmacHint": "请使用 HMAC 密钥，而不是服务账户 JSON。在 Google Cloud 中，打开 Cloud Storage、设置、互操作性，然后为一个可以写入该存储桶的服务账户创建密钥。",
@@ -2686,6 +2694,7 @@
     "logArchiveBody": "按计划将节点本地日志发送到目标位置。拥有自己策略的应用（应用日志中的“归档”标签页）则单独保存。"
   },
   "doctorPage": {
+    "notApplicable_other": "有 {{count}} 项检查不适用于这台 Mac",
     "title": "诊断",
     "description": "对此服务器进行一次健康检查：Docker、磁盘、端口、证书、备份、节点等。CLI 的 doctor 命令运行的是同样的检查。",
     "guide": "诊断指南",
@@ -4094,6 +4103,8 @@
     "credentialHint": "为镜像源主机保存的凭据。请使用仅限镜像仓库的只读账号。",
     "anonymous": "匿名",
     "save": "保存镜像源",
+    "downloadLabel": "插件和附加组件下载镜像",
+    "downloadHint": "优先按 基础地址/主机/路径 尝试，然后使用原始地址。仅支持 HTTPS，不发送任何凭据。",
     "saved": "镜像源已保存",
     "error": "无法保存镜像源"
   },
@@ -4103,6 +4114,8 @@
     "description": "此渠道最近的发送记录，最新的在前。",
     "delivered": "已送达",
     "failed": "失败",
+    "retryAll": "重试全部失败项（{{n}}）",
+    "retryAllDone": "重发成功：{{sent}}。再次失败：{{failed}}。",
     "failedOnly": "仅失败（{{n}}）",
     "empty": "暂无投递记录。请发送测试消息。",
     "sendTest": "发送测试",

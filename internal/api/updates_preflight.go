@@ -34,6 +34,8 @@ type updatePreflightResource struct {
 	Waiting         bool   `json:"waiting"`
 	UpgradeCommand  string `json:"upgrade_command"`
 	RollbackCommand string `json:"rollback_command"`
+	// InstallKind is set for a local install: mac_vm or local_dev.
+	InstallKind string `json:"install_kind,omitempty"`
 	// ReleaseKind is "release" or "edge_image". Edge carries guidance for
 	// this install instead of a release upgrade command, and is never
 	// applied by Upgrade now, a schedule or the automatic policy.
@@ -198,6 +200,13 @@ func (rt *Router) evaluatePreflight(ctx context.Context, release *upgrade.Releas
 		}
 		out.RollbackCommand = ""
 	}
+	// The install script would run on the wrong machine for a local instance.
+	switch out.InstallKind = localInstallKind(); out.InstallKind {
+	case installKindMacVM:
+		out.UpgradeCommand, out.RollbackCommand, out.Edge = macVMUpgradeCommand, "", nil
+	case installKindLocalDev:
+		out.UpgradeCommand, out.RollbackCommand, out.Edge = localDevUpdateCommand, "", nil
+	}
 	out.Blocked = upgrade.Blocked(out.Checks)
 	out.Waiting = out.Blocked && onlyRetryableBlockers(out.Checks)
 	out.Blockers = buildBlockers(out.Checks)
@@ -309,6 +318,9 @@ func (rt *Router) dockerEngineVersion() func(context.Context) (string, error) {
 // Docker socket; in a container, rootless or elsewhere the command is unknown.
 func (rt *Router) dockerStartCommand() string {
 	if rt.selfUpgrade != nil && rt.selfUpgrade.container != nil {
+		return ""
+	}
+	if localInstallKind() != "" {
 		return ""
 	}
 	if _, set := os.LookupEnv("DOCKER_HOST"); set {

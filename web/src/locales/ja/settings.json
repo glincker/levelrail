@@ -714,6 +714,10 @@
       "own-certificates": {
         "title": "独自の証明書",
         "description": "独自のワイルドカード証明書と社内 CA 証明書を対象の全ホストに配信します。"
+      },
+      "time-machine": {
+        "title": "タイムマシン",
+        "description": "このサーバーの全バージョンと復元。"
       }
     },
     "search": "設定を検索",
@@ -986,7 +990,9 @@
     },
     "expires": "{{when}} に期限切れ",
     "revoke": "Revoke",
-    "revoked": "ペアリングを取り消しました"
+    "revoked": "ペアリングを取り消しました",
+    "revokeTitle": "このペアリングコードを取り消しますか？",
+    "revokeBody": "コード {{id}} は使えなくなります。使う予定だった人には新しいコードが必要です。"
   },
   "securityPage": {
     "eyebrow": "アカウント",
@@ -2371,7 +2377,7 @@
   },
   "agentsPage": {
     "title": "エージェント",
-    "description": "MCP を通じて AI エージェントをこのインスタンスに接続し、そのエージェントが使うトークンを管理します。",
+    "description": "CLI または MCP で AI エージェントをこのインスタンスに接続し、そのエージェントが使うトークンを管理します。",
     "connector": {
       "title": "AI エージェントを接続",
       "description": "3 つの手順: ツールを選び、制限付きトークンを作成し、接続を確認します。",
@@ -2672,7 +2678,9 @@
     "saved": "パッケージレジストリ「{{name}}」を追加しました。",
     "test": "テスト",
     "remove": "{{name}} を削除",
-    "mountAs": "シークレット ID {{id}}"
+    "mountAs": "シークレット ID {{id}}",
+    "pickProject": "プロジェクトを選択",
+    "pickApp": "アプリを選択"
   },
   "storagePage": {
     "gcsHmacHint": "サービスアカウントの JSON ではなく、HMAC キーを使ってください。Google Cloud で、Cloud Storage、設定、相互運用性を開き、バケットに書き込めるサービスアカウント用のキーを作成してください。",
@@ -2686,6 +2694,7 @@
     "logArchiveBody": "ノードのローカルログを、スケジュールに従って保存先に送ります。独自のポリシー（アプリのログ、アーカイブタブ）があるアプリは、別々に管理されます。"
   },
   "doctorPage": {
+    "notApplicable_other": "この Mac には該当しないチェックが {{count}} 件あります",
     "title": "Doctor",
     "description": "このサーバーの総合的なヘルスチェックです。Docker、ディスク、ポート、証明書、バックアップ、ノードなどを確認します。CLI の doctor コマンドも同じチェックを実行します。",
     "guide": "Doctor のガイド",
@@ -4094,6 +4103,8 @@
     "credentialHint": "ミラーのホスト用に保存した認証情報です。ミラー対象のリポジトリに限定した読み取り専用アカウントを使ってください。",
     "anonymous": "匿名",
     "save": "ミラーを保存",
+    "downloadLabel": "プラグインとアドオンのダウンロードミラー",
+    "downloadHint": "最初にベース/ホスト/パスの形式で試し、次に元のアドレスを使います。HTTPS のみで、認証情報は送信されません。",
     "saved": "イメージミラーを保存しました",
     "error": "イメージミラーを保存できませんでした"
   },
@@ -4103,6 +4114,8 @@
     "description": "このチャンネルの最近の送信試行（新しい順）。",
     "delivered": "配信済み",
     "failed": "失敗",
+    "retryAll": "失敗分をすべて再試行 ({{n}})",
+    "retryAllDone": "再送成功: {{sent}}。再失敗: {{failed}}。",
     "failedOnly": "失敗のみ（{{n}}）",
     "empty": "配信記録はまだありません。テストを送信してください。",
     "sendTest": "テスト送信",

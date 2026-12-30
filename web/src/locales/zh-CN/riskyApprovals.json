@@ -39,7 +39,7 @@
     "approve": "批准",
     "reject": "拒绝",
     "approved": "已批准: {{app}} 现在指向 {{image}}。",
-    "rejected": "部署审批已拒绝。",
+    "rejected": "审批请求已拒绝。",
     "approveError": "无法批准。",
     "rejectError": "无法拒绝。",
     "decidedBy": "处理人: {{name}}",

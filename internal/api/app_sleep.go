@@ -755,3 +755,36 @@ func ignorePathsLabel(paths []string) string {
 	}
 	return strings.Join(paths, " ")
 }
+
+// undoAppSleep is the sleep setting a delete keeps for undo, nil when the app never sleeps.
+func (rt *Router) undoAppSleep(ctx context.Context, name string) *store.AppSleep {
+	s, err := rt.appSleep.GetAppSleep(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: delete app: read sleep setting for undo failed", slog.String("name", name), slog.String("error", err.Error()))
+		return nil
+	}
+	if s.IdleMinutes <= 0 {
+		return nil
+	}
+	return &s
+}
+
+// restoreAppSleep puts a deleted app's sleep and function mode settings back, awake.
+func (rt *Router) restoreAppSleep(ctx context.Context, name string, s *store.AppSleep) {
+	if s == nil {
+		return
+	}
+	now := time.Now()
+	err := rt.appSleep.SetAppSleepIdle(ctx, name, s.IdleMinutes, now)
+	if err == nil {
+		err = errors.Join(
+			rt.appSleep.SetAppSleepHold(ctx, name, s.HoldRequests, now),
+			rt.appSleep.SetAppSleepWakingScreen(ctx, name, s.WakingScreen, now),
+			rt.appSleep.SetAppSleepMode(ctx, name, s.Mode, now),
+			rt.appSleep.SetAppSleepOptions(ctx, name, s.IgnorePaths, &s.PortWake, now),
+		)
+	}
+	if err != nil {
+		rt.logger.Warn("api: restore app: sleep settings were not restored", slog.String("name", name), slog.String("error", err.Error()))
+	}
+}

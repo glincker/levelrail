@@ -30,6 +30,7 @@ export function AppPaletteActions({
   const [active, setActive] = useState<ConfirmAction | null>(null)
   const power = useAppPower(app)
   const rollbackTo = useRollbackToDeploy(app.name)
+  const [schemaBlocked, setSchemaBlocked] = useState(false)
   const { data: targets } = useRollbackTargets(app.name)
   const previous = targets?.find((target) => !target.live)
 
@@ -107,6 +108,7 @@ export function AppPaletteActions({
         pendingLabel={t('paletteAction.pending')}
         tone="destructive"
         pending={rollbackTo.isPending}
+        confirmDisabled={schemaBlocked}
         onConfirm={() => {
           if (!previous) return
           rollbackTo.mutate(
@@ -132,6 +134,7 @@ export function AppPaletteActions({
         }}
       >
         <RollbackImpactPanel
+          onBlockedChange={setSchemaBlocked}
           appName={app.name}
           targetDeployId={previous?.deploy_id}
           enabled={active === 'rollback'}

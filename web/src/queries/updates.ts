@@ -118,6 +118,8 @@ export interface UpdatePreflight {
   release_published_at?: string
   upgrade_command: string
   rollback_command: string
+  /** Set for a local install, where no server command applies. */
+  install_kind?: 'mac_vm' | 'local_dev'
   release_kind?: ReleaseKind
   channel?: UpdateChannel
   edge?: EdgeGuidance

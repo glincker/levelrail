@@ -85,5 +85,6 @@
     "zone": "Zona",
     "use": "Usar {{host}}",
     "available": "disponível"
-  }
+  },
+  "addToApp": "Adicionar domínio ao app"
 }

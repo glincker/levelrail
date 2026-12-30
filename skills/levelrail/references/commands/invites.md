@@ -8,7 +8,7 @@ Subcommands: create, list, revoke
 
 ```
 Usage:
-  levelrail-cli invites create --email EMAIL --role ROLE [flags]   invite a new teammate
+  levelrail-cli invites create                                      how to invite someone (needs the dashboard)
   levelrail-cli invites list [flags]                                list pending invites
   levelrail-cli invites resend <id> [flags]                         how to renew an invite (needs the dashboard)
   levelrail-cli invites revoke <id> [flags]                         revoke a pending invite

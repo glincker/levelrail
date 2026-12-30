@@ -26,7 +26,7 @@ func runBuildsRunners(prog string, args []string, stdout, stderr io.Writer, look
 
 func printBuildRunners(stdout io.Writer, rs apiclient.BuildRunners) {
 	_, _ = fmt.Fprintf(stdout, "Runner choice: %s\n", rs.Strategy)
-	tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSTATUS\tSLOTS\tWAITING\tPRESSURE\tARCH\tLABELS\tLAST BUILD")
 	for _, r := range rs.Runners {
 		slots := "-"

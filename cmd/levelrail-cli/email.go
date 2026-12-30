@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"flag"
 	"fmt"
@@ -85,7 +84,7 @@ func runEmailTokens(prog string, args []string, stdout, stderr io.Writer, lookup
 		return c.fail(fmt.Errorf("list tokens: %w", err))
 	}
 	return c.result(toks, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TOKEN\tSCOPE\tSAMPLE\tMEANING")
 		for _, t := range toks {
 			_, _ = fmt.Fprintf(tw, "{{%s}}\t%s\t%s\t%s\n", t.Name, t.Scope, t.Sample, t.Description)
@@ -112,7 +111,7 @@ func runEmailTemplates(prog string, args []string, stdout, stderr io.Writer, loo
 			return c.fail(fmt.Errorf("list templates: %w", err))
 		}
 		return c.result(list, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "KEY\tKIND\tCUSTOMIZED\tSUBJECT")
 			for _, t := range list {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%v\t%s\n", t.Key, t.Category, t.Customized, t.Current.Subject)
@@ -232,7 +231,7 @@ func runEmailGroups(prog string, args []string, stdout, stderr io.Writer, lookup
 			return c.fail(fmt.Errorf("list groups: %w", err))
 		}
 		return c.result(groups, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "NAME\tID\tRECIPIENTS")
 			for _, g := range groups {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", g.Name, g.ID, apiclient.MailGroupCountLabel(g))
@@ -356,7 +355,7 @@ func runEmailSend(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			return c.fail(newValidationError("%s Sending needs confirmation but input is disabled: pass --yes", summary))
 		}
 		_, _ = fmt.Fprintf(stderr, "%s\nSend now? [y/N] ", summary)
-		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+		line, _ := readTyped(os.Stdin)
 		if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 			_, _ = fmt.Fprintln(stderr, "aborted")
 			return exitUsage

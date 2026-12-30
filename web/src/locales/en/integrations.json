@@ -418,6 +418,20 @@
     "unusable": "Browser did not return a usable push subscription.",
     "hint": "Notifies this browser even when no dashboard tab is open or focused. Works only over HTTPS (or localhost)."
   },
+  "pushDevices": {
+    "title": "Devices with push enabled",
+    "loading": "Loading devices...",
+    "loadError": "Could not load devices.",
+    "empty": "No devices yet. Open this dashboard on the browser or phone that should get alerts, then enable browser push there.",
+    "unknown": "Unknown device",
+    "added": "Added {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{device}}",
+    "confirmTitle": "Remove this device?",
+    "confirmBody": "{{device}} will stop getting push alerts. Enable browser push on it again to add it back.",
+    "confirm": "Remove device",
+    "removing": "Removing..."
+  },
   "pushPrefs": {
     "events": "Notify me about",
     "event": {

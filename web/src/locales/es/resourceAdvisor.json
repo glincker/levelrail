@@ -71,7 +71,8 @@
     "notAllowed": "Puedes ver esta sugerencia pero no cambiar {{name}}.",
     "reclaimable": "Reclaims {{mb}} MB",
     "monthly": "Saves about {{amount}} a month",
-    "evidenceShow": "Mostrar evidencia ({{n}} muestras)"
+    "evidenceShow": "Mostrar evidencia ({{n}} muestras)",
+    "openNode": "Abrir la página del servidor"
   },
   "kinds": {
     "memory_limit_missing": "Define un límite de memoria en {{name}}",

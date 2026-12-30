@@ -61,7 +61,7 @@ func runMailDNSDomains(prog string, args []string, stdout, stderr io.Writer, loo
 		return c.fail(fmt.Errorf("list mail dns domains: %w", err))
 	}
 	return c.result(res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DOMAIN\tSOURCES\tPROVIDER")
 		for _, d := range res.Domains {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", d.Domain, strings.Join(d.Sources, ","), d.Provider)
@@ -83,7 +83,7 @@ func runMailDNSApplied(prog string, args []string, stdout, stderr io.Writer, loo
 		return c.fail(fmt.Errorf("list applied mail dns for %s: %w", c.rest[0], err))
 	}
 	return c.result(res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APPLIED\tPROVIDER\tACTION\tNAME\tTYPE\tIDS")
 		for _, e := range res.Entries {
 			for _, r := range e.Records {

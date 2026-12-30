@@ -44,7 +44,7 @@ func printReplicaMetricsHuman(out io.Writer, metric string, series []apiclient.R
 		_, _ = fmt.Fprintln(out, "no per replica data in range (only apps with more than one replica store it)")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "REPLICA\tTIMESTAMP\tVALUE\tCOUNT")
 	for _, s := range series {
 		for _, p := range s.Points {

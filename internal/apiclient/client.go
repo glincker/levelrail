@@ -1157,18 +1157,32 @@ type KeptVolume struct {
 	Reason   string `json:"reason"`
 }
 
+type pendingApproval struct {
+	ID string `json:"id"`
+}
+
+// parkedDelete is the error for a delete that waits for approval, so no caller reports it as done.
+func parkedDelete(name, approvalID string) error {
+	return &APIError{StatusCode: http.StatusAccepted, Code: CodeHeldForApproval, Message: fmt.Sprintf(
+		"nothing deleted yet: deleting app %q waits for approval %s; approve it with: deploy-approvals approve %s", name, approvalID, approvalID)}
+}
+
 // DeleteAppResult calls DELETE /api/v1/apps/{name} and reports whether
-// container teardown is still pending (HTTP 202).
+// container teardown is still pending (HTTP 202). A parked delete is an error.
 func (c *Client) DeleteAppResult(ctx context.Context, name string) (DeleteAppResult, error) {
 	var body struct {
 		Status  string `json:"status"`
 		Message string `json:"message"`
 		Error   string `json:"error"`
 
-		WillNotRestore []string `json:"will_not_restore"`
+		WillNotRestore  []string         `json:"will_not_restore"`
+		PendingApproval *pendingApproval `json:"pending_approval"`
 	}
 	if err := c.do(ctx, http.MethodDelete, "/api/v1/apps/"+PathEscape(name), nil, &body); err != nil {
 		return DeleteAppResult{}, err
+	}
+	if body.PendingApproval != nil {
+		return DeleteAppResult{}, parkedDelete(name, body.PendingApproval.ID)
 	}
 	return DeleteAppResult{Pending: body.Status == "teardown_pending", Message: body.Message, Error: body.Error, WillNotRestore: body.WillNotRestore}, nil
 }
@@ -1358,6 +1372,20 @@ func (c *Client) QueryDatabaseLogs(ctx context.Context, name string, from, to ti
 // the total count before limit/offset truncation. limit <= 0 omits the
 // ?limit param, letting the server apply its own default.
 func (c *Client) QueryDatabaseSlowQueries(ctx context.Context, name string, from, to time.Time, limit, offset int) ([]SlowQueryEntryResource, int, error) {
+	var out slowQueriesResponse
+	err := c.do(ctx, http.MethodGet, slowQueriesPath(name, from, to, limit, offset, false), nil, &out)
+	return out.Entries, out.Total, err
+}
+
+// QueryDatabaseSlowQueryGroups is QueryDatabaseSlowQueries with group=true: one
+// row per statement shape, largest total time first, and the number of shapes.
+func (c *Client) QueryDatabaseSlowQueryGroups(ctx context.Context, name string, from, to time.Time, limit, offset int) ([]SlowQueryGroup, int, error) {
+	var out slowQueryGroupsResponse
+	err := c.do(ctx, http.MethodGet, slowQueriesPath(name, from, to, limit, offset, true), nil, &out)
+	return out.Groups, out.Total, err
+}
+
+func slowQueriesPath(name string, from, to time.Time, limit, offset int, group bool) string {
 	query := url.Values{}
 	query.Set("from", from.UTC().Format(time.RFC3339))
 	query.Set("to", to.UTC().Format(time.RFC3339))
@@ -1367,9 +1395,10 @@ func (c *Client) QueryDatabaseSlowQueries(ctx context.Context, name string, from
 	if offset > 0 {
 		query.Set("offset", strconv.Itoa(offset))
 	}
-	var out slowQueriesResponse
-	err := c.do(ctx, http.MethodGet, "/api/v1/databases/"+PathEscape(name)+"/slow-queries?"+query.Encode(), nil, &out)
-	return out.Entries, out.Total, err
+	if group {
+		query.Set("group", "true")
+	}
+	return "/api/v1/databases/" + PathEscape(name) + "/slow-queries?" + query.Encode()
 }
 
 // CreateDatabase calls POST /api/v1/databases.
@@ -4330,14 +4359,15 @@ type SharedRotationResult struct {
 }
 
 // SetAppEnvironment calls PUT /api/v1/apps/{name}/environment. An empty
-// environmentID clears the assignment. Returns the updated app.
-func (c *Client) SetAppEnvironment(ctx context.Context, name, environmentID string) (AppResource, error) {
+// environmentID clears the assignment. Returns the updated app, or only
+// PendingApproval when the move waits for one.
+func (c *Client) SetAppEnvironment(ctx context.Context, name, environmentID string) (DeployTriggerResult, error) {
 	return c.SetAppEnvironmentConfirmed(ctx, name, environmentID, false)
 }
 
 // SetAppEnvironmentConfirmed is SetAppEnvironment with the protected-environment confirmation sent along.
-func (c *Client) SetAppEnvironmentConfirmed(ctx context.Context, name, environmentID string, confirm bool) (AppResource, error) {
-	var out AppResource
+func (c *Client) SetAppEnvironmentConfirmed(ctx context.Context, name, environmentID string, confirm bool) (DeployTriggerResult, error) {
+	var out DeployTriggerResult
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/environment", SetAppEnvironmentRequest{EnvironmentID: environmentID, Confirm: confirm}, &out)
 	return out, err
 }

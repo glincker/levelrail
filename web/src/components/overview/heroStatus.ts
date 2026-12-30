@@ -1,4 +1,8 @@
-import { ASLEEP_LABEL, summarizeAppStatus } from '../../lib/appStatus'
+import {
+  ASLEEP_LABEL,
+  isAwaitingReadiness,
+  summarizeAppStatus,
+} from '../../lib/appStatus'
 import type { ReconcileCondition } from '../../types/deploy'
 import type { DeployAttemptStatus } from '../../types/deployAttempt'
 import type { Tone } from '@/components/kit'
@@ -39,6 +43,9 @@ export function deriveHeroStatus(input: HeroStatusInput): HeroStatus {
         : 'Deploying',
       live: true,
     }
+  }
+  if (isAwaitingReadiness(input.conditions, input.serverOutcome?.outcome)) {
+    return { tone: 'info', label: 'Deploying: rolling out', live: true }
   }
   const summary = summarizeAppStatus(input.conditions)
   // Without this branch an offline host fell through to the Healthy default.

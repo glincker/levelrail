@@ -249,8 +249,10 @@
     "colP95": "p95",
     "colErrors": "Fehler",
     "colDeployed": "Deployt",
+    "colCost": "Kosten (Monat)",
     "colTls": "TLS",
     "tlsNone": "Keine Domain",
+    "tlsNoCert": "Noch kein Zertifikat",
     "selectApp": "{{name}} auswählen",
     "count_one": "{{count}} App",
     "count_other": "{{count}} Apps",
@@ -416,7 +418,12 @@
     "pendingTitle": "App \"{{name}}\" gelöscht, Bereinigung ausstehend.",
     "pendingDescription": "Ihre Container wurden noch nicht entfernt ({{reason}}). Die Bereinigung wird automatisch wiederholt.",
     "dependents": "Diese Apps hängen davon ab und funktionieren danach möglicherweise nicht mehr: {{apps}}",
-    "dependentsUnknown": "Es konnte nicht geprüft werden, welche Apps davon abhängen."
+    "dependentsUnknown": "Es konnte nicht geprüft werden, welche Apps davon abhängen.",
+    "cliNote": "Zuerst eine Kopie exportieren oder im Terminal löschen.",
+    "cliTitle": "Über die CLI löschen",
+    "cliExport": "App zuerst exportieren",
+    "cliDelete": "App löschen",
+    "heldTitle": "Das Löschen von {{name}} wartet auf Genehmigung"
   },
   "cascadeDelete": {
     "label": "Auch alles darin löschen",
@@ -578,7 +585,8 @@
         "team": "Team",
         "auditLog": "Audit-Log",
         "incidents": "Vorfälle",
-        "recover": "Wiederherstellen"
+        "recover": "Wiederherstellen",
+        "timeMachine": "Zeitmaschine"
       }
     },
     "pins": {
@@ -2019,7 +2027,10 @@
     "replace": "Neuer Link",
     "revoke": "Widerrufen",
     "linkLabel": "Link zum Kalender-Feed",
-    "shownOnce": "Kopieren Sie ihn jetzt, er wird nur einmal angezeigt. Wer diesen Link hat, kann Ihren Feed lesen."
+    "shownOnce": "Kopieren Sie ihn jetzt, er wird nur einmal angezeigt. Wer diesen Link hat, kann Ihren Feed lesen.",
+    "replaceTitle": "Kalender-Link ersetzen?",
+    "revokeTitle": "Kalender-Link widerrufen?",
+    "breaksSubscribers": "Alle Kalender, die den aktuellen Link abonniert haben, werden nicht mehr aktualisiert."
   },
   "sheet": {
     "minimize": "Verkleinern",
@@ -2229,5 +2240,61 @@
     "addTarget": "Sicherungsziel hinzufügen",
     "failed": "{{name}} wurde angelegt, die Sicherungen aber nicht aktiviert. Aktivieren Sie sie im Tab Sicherungen."
   },
-  "addChannel": "Kanal hinzufügen"
+  "addChannel": "Kanal hinzufügen",
+  "whyDisabled": {
+    "name": "Gib einen Namen ein.",
+    "nameTaken": "Dieser Name ist schon vergeben.",
+    "nameInvalid": "Korrigiere zuerst den Namen.",
+    "url": "Gib eine URL ein.",
+    "port": "Korrigiere zuerst den Port.",
+    "env": "Korrigiere zuerst die Umgebungsvariablen.",
+    "database": "Korrigiere zuerst die Datenbankeinstellungen.",
+    "values": "Fülle die Pflichtwerte aus.",
+    "acknowledge": "Bestätige zuerst die Anforderungen.",
+    "loading": "Wird noch geladen.",
+    "recipients": "Niemand Neues zum Einladen."
+  },
+  "createCommand": {
+    "button": "Als Befehl kopieren",
+    "copy": "Kopieren",
+    "notInCommand": "Nicht in diesem Befehl, im Dashboard einstellen:",
+    "notes": {
+      "env": "Umgebungsvariablen {{detail}}",
+      "secret": "Geheimnis {{detail}}",
+      "health": "weitere Einstellungen der Zustandsprüfung",
+      "project": "Projekt {{detail}}",
+      "domains": "weitere Domains: {{detail}}",
+      "https": "ein HTTPS-Zertifikat (braucht eine Domain)",
+      "database": "eine neue, verknüpfte Datenbank: {{detail}}",
+      "link": "Verknüpfung mit der App {{detail}}",
+      "repoConnection": "die Repository-Verbindung für automatische Deployments",
+      "timeZone": "Zeitzone {{detail}}",
+      "buildType": "{{detail}}-Builds",
+      "httpOrChained": "HTTP- und verkettete Jobs",
+      "setVariable": "vor dem Ausführen die Variable {{detail}} setzen",
+      "field": "{{detail}}",
+      "name": "der Name",
+      "publishedPorts": "weitere veröffentlichte Ports",
+      "command": "der Startbefehl",
+      "resources": "Ressourcenlimits",
+      "registryCredential": "Registry-Anmeldung",
+      "timeout": "Zeitlimit",
+      "retries": "Wiederholungen",
+      "catchUp": "Nachholen nach Ausfall",
+      "memory": "Speicherlimit",
+      "cpu": "CPU-Limit",
+      "warnAfter": "Warnung bei langsamem Lauf",
+      "alertOnFailure": "Alarm bei Fehler",
+      "retention": "Aufbewahrung des Verlaufs",
+      "heartbeat": "Heartbeat-Adressen",
+      "scheduledTask": "der überwachte geplante Job",
+      "resource": "die überwachte Ressource",
+      "backupResource": "das überwachte Backup",
+      "slo": "das Service-Level-Ziel"
+    }
+  },
+  "held": {
+    "message": "Wartet auf Genehmigung. Es wurde noch nichts geändert.",
+    "link": "Genehmigungen ansehen"
+  }
 }

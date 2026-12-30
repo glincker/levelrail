@@ -16,6 +16,8 @@ Usage:
   levelrail-cli doctor selftest [--yes] [flags]
   levelrail-cli doctor node [--agent-addr host:port] [--ca-fingerprint SHA256] [flags]
   levelrail-cli doctor cloud [--json]
+  levelrail-cli doctor --always-on [--json]   (on a Mac: what stops it coming back after a power cut)
+  levelrail-cli doctor --security-tools   (on a Mac: security tools and network filters that can slow or block the VM)
   levelrail-cli doctor macos [--json]   (offline: Lima, virtualization, disk and ports for the macOS VM runtime)
   levelrail-cli doctor explain <check-id> [flags]
 

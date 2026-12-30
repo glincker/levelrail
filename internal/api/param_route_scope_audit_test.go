@@ -94,6 +94,19 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"DELETE /api/v1/deploy-policies/exceptions/{id}":                                        "root only; handler checks scope: authorizeRefs on the exception's app",
+	"GET /api/v1/projects/{id}/drill-schedule":                                              "requireAbility, handler checks scope: requireProjectAccess",
+	"PUT /api/v1/projects/{id}/drill-schedule":                                              "requireAbility, handler checks scope: requireProjectAccess",
+	"GET /api/v1/projects/{id}/drills":                                                      "requireAbility, handler checks scope: requireProjectAccess",
+	"POST /api/v1/projects/{id}/drills":                                                     "requireAbility, handler checks scope: requireProjectAccess",
+	"GET /api/v1/projects/{id}/drills/plan":                                                 "requireAbility, handler checks scope: requireProjectAccess",
+	"GET /api/v1/projects/{id}/drills/{drillId}":                                            "requireAbility, handler checks scope: requireProjectAccess",
+	"POST /api/v1/projects/{id}/drills/{drillId}/cancel":                                    "requireAbility, handler checks scope: requireProjectAccess",
+	"GET /api/v1/time-machine/{id}":                                                         "root only; a saved state of the whole server, not of one app or project",
+	"PATCH /api/v1/time-machine/{id}":                                                       "root only; a saved state of the whole server, not of one app or project",
+	"GET /api/v1/time-machine/{id}/diff":                                                    "root only; a saved state of the whole server, not of one app or project",
+	"POST /api/v1/time-machine/{id}/plan":                                                   "root only; a saved state of the whole server, not of one app or project",
+	"POST /api/v1/time-machine/{id}/restore":                                                "root only; a saved state of the whole server, not of one app or project",
 	"POST /api/v1/sso/saml/connections/{id}/metadata":                                       "root only; an instance sign-in connection, not owned by a team",
 	"POST /api/v1/storage/buckets/{id}/copy":                                                "agents refused; handler checks read:sensitive on the source and write on the target",
 	"POST /api/v1/auth/sign-in-requests/codes/{id}/deny":                                    "requireAbilityDecided wrapper, handler checks scope: handleDenyLoginCode only finds the signInOwner user's codes",

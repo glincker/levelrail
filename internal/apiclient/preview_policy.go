@@ -8,9 +8,13 @@ import (
 
 // PreviewLimitsResource mirrors internal/api's previewLimitsResource.
 type PreviewLimitsResource struct {
-	MaxPerApp int `json:"max_per_app"`
-	MaxTotal  int `json:"max_total"`
-	LiveTotal int `json:"live_total"`
+	MaxPerApp       int   `json:"max_per_app"`
+	MaxTotal        int   `json:"max_total"`
+	LiveTotal       int   `json:"live_total"`
+	BudgetMemoryMiB int64 `json:"budget_memory_mib"`
+	BudgetCPUMillis int64 `json:"budget_cpu_millis"`
+	UsedMemoryMiB   int64 `json:"used_memory_mib"`
+	UsedCPUMillis   int64 `json:"used_cpu_millis"`
 }
 
 // PreviewsOverview is GET /api/v1/previews's body.

@@ -160,7 +160,15 @@ func cleanupExitCode(results []apiclient.RemovalResult) int {
 
 func printDeleteParked(name, approvalID string, stdout, stderr io.Writer, of outputFlags) int {
 	payload := map[string]any{"deleted": false, "pending_approval": approvalID}
-	return writeResult(stdout, stderr, of, payload, func() {
+	return parkedExit(writeResult(stdout, stderr, of, payload, func() {
 		_, _ = fmt.Fprintf(stdout, "nothing deleted yet: deleting app %q waits for approval %s\n", name, sanitizeServerText(approvalID))
-	})
+	}))
+}
+
+// parkedExit keeps a delete or restore that waits for approval from reading as done to a script.
+func parkedExit(written int) int {
+	if written != exitOK {
+		return written
+	}
+	return exitAPIError
 }

@@ -56,7 +56,7 @@ func printFleetSummary(out io.Writer, s apiclient.FleetSummary) {
 		}
 		_, _ = fmt.Fprintf(out, "Monthly cost: %s\n", amount)
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintf(tw, "Open risks: %d\n", len(s.Risks))
 	for _, r := range s.Risks {
 		_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\n", r.Kind, r.ResourceKind, r.Resource)

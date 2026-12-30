@@ -226,7 +226,7 @@ func (rt *Router) parkDomain(w http.ResponseWriter, r *http.Request, st parkedDo
 		return
 	}
 	err := st.ParkDomainFrom(r.Context(), side.target, req.Domain, rt.callerDisplayName(r), strings.TrimSpace(req.Note))
-	if !rt.writeLifecycleError(w, err, req.Domain) {
+	if !rt.writeLifecycleError(w, r, err, req.Domain) {
 		return
 	}
 	detail, _ := json.Marshal(map[string]string{"kind": side.target.Kind, "environment": side.envName})
@@ -297,7 +297,7 @@ func (rt *Router) moveDomain(w http.ResponseWriter, r *http.Request, st parkedDo
 	if rt.refuseIfProtected(w, r, req.From) || rt.refuseIfProtected(w, r, req.To) {
 		return
 	}
-	if !rt.writeLifecycleError(w, st.MoveDomainBetweenTargets(r.Context(), req.Domain, from.target, to.target), req.Domain) {
+	if !rt.writeLifecycleError(w, r, st.MoveDomainBetweenTargets(r.Context(), req.Domain, from.target, to.target), req.Domain) {
 		return
 	}
 	detail, _ := json.Marshal(map[string]string{"from": req.From, "to": req.To, "from_kind": fromKind, "to_kind": toKind, "from_environment": from.envName, "to_environment": to.envName})
@@ -369,7 +369,7 @@ func (rt *Router) attachParkedDomain(w http.ResponseWriter, r *http.Request, st 
 		}
 	}
 	restored, err := st.AttachParkedDomainTo(r.Context(), domain, side.target, !req.DiscardSettings)
-	if !rt.writeLifecycleError(w, err, domain) {
+	if !rt.writeLifecycleError(w, r, err, domain) {
 		return
 	}
 	detail, _ := json.Marshal(map[string]any{"kind": kind, "environment": side.envName, "settings_discarded": req.DiscardSettings, "settings_restored": restored})
@@ -392,7 +392,7 @@ func (rt *Router) deleteParkedDomain(w http.ResponseWriter, r *http.Request, st 
 	if !rt.authorizeParkedOrigin(w, r, st, domain) {
 		return
 	}
-	if !rt.writeLifecycleError(w, st.DeleteParkedDomain(r.Context(), domain), domain) {
+	if !rt.writeLifecycleError(w, r, st.DeleteParkedDomain(r.Context(), domain), domain) {
 		return
 	}
 	rt.recordDomainLifecycleAudit(r, auditActionParkedDeleted, domain)
@@ -409,7 +409,7 @@ func (rt *Router) appDomainList(ctx context.Context, app string) []string {
 }
 
 // writeLifecycleError maps store errors and reports whether err was nil.
-func (rt *Router) writeLifecycleError(w http.ResponseWriter, err error, domain string) bool {
+func (rt *Router) writeLifecycleError(w http.ResponseWriter, r *http.Request, err error, domain string) bool {
 	var taken *store.ErrDomainTaken
 	switch {
 	case err == nil:
@@ -425,7 +425,7 @@ func (rt *Router) writeLifecycleError(w http.ResponseWriter, err error, domain s
 	case errors.Is(err, store.ErrDomainOnApp):
 		writeError(w, http.StatusConflict, "that app already has domain "+domain)
 	case errors.As(err, &taken):
-		writeError(w, http.StatusConflict, taken.Error())
+		writeError(w, http.StatusConflict, rt.domainTakenMessage(r, taken))
 	default:
 		rt.internalError(w, "api: domain lifecycle", err, slog.String("domain", domain))
 	}

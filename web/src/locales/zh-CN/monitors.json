@@ -74,7 +74,54 @@
     "controlPlane": "控制平面",
     "locations": "检查来源",
     "locationsHint": "仅当多数已响应的位置失败时才判定为故障。响应数不超过一半时为未知。",
-    "locationsRequired": "请至少选择一个位置。"
+    "locationsRequired": "请至少选择一个位置。",
+    "api": "API 步骤",
+    "steps": {
+      "name": "步骤名称",
+      "method": "方法",
+      "headers": "请求头，每行一个 \"名称: 值\"",
+      "body": "请求体",
+      "expect": "期望状态码，例如 200-299, 404",
+      "contains": "响应体包含",
+      "json": "JSON 检查，每行一个 \"路径 = 值\"",
+      "capture": "捕获，每行一个 \"名称 = json|header|cookie:键\"",
+      "stored": "已保存，留空则保留",
+      "headerNames": "已保存的请求头：{{names}}。新内容将全部替换。",
+      "clearHeaders": "删除已保存的请求头",
+      "clearBody": "删除已保存的请求体",
+      "step": "步骤 {{n}}",
+      "add": "添加步骤",
+      "remove": "删除步骤 {{n}}",
+      "hint": "步骤按顺序执行。使用 {{example}} 可在 URL 路径或查询、请求头、请求体或 JSON 值中复用捕获的值。重命名步骤会丢弃其已保存的请求头和请求体。",
+      "error": {
+        "header": "步骤 {{n}}：请按 名称: 值 的格式填写请求头。",
+        "expect": "步骤 {{n}}：请按 200-299, 404 的格式填写状态码。",
+        "json": "步骤 {{n}}：每项 JSON 检查都需要路径。",
+        "capture": "步骤 {{n}}：请按 名称 = json:路径、header:键 或 cookie:键 的格式填写捕获。"
+      }
+    },
+    "websocket": "WebSocket",
+    "websocketHeadersError": "请按“名称: 值”的格式填写每个标头。",
+    "checks": {
+      "match": "匹配方式",
+      "present": "存在",
+      "equals": "等于",
+      "value": "期望值",
+      "remove": "删除{{list}}的第 {{n}} 行",
+      "jsonTitle": "JSON 字段检查",
+      "path": "字段路径",
+      "addJson": "添加 JSON 检查",
+      "headerTitle": "响应标头检查",
+      "headerName": "标头名称",
+      "addHeader": "添加标头检查",
+      "noSecrets": "能查看该监控的人都可以读取期望值。请勿填写机密信息。"
+    },
+    "test": "立即测试",
+    "testing": "测试中...",
+    "testOk": "检查通过，用时 {{ms}} ms。",
+    "testFailed": "检查在 {{ms}} ms 后失败。",
+    "testCode": "代码 {{code}}。",
+    "testError": "无法测试：{{message}}"
   },
   "delete": {
     "action": "删除 {{name}}",
@@ -197,7 +244,10 @@
         "root_cause": "根本原因",
         "resolution": "解决方案",
         "action_items": "行动项"
-      }
+      },
+      "downloadCase": "下载为测试用例",
+      "copyMarkdown": "复制为 Markdown",
+      "copied": "事件已复制"
     },
     "page": {
       "allStates": "所有状态",

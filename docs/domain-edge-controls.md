@@ -224,6 +224,10 @@ Consoles, staging sites and internal tools should not show up in search results.
 This is a request that well-behaved crawlers honour. It is not access control: use basic auth or an [auth gate](#auth-gate-forward-auth) to keep people out. It takes effect on the next ingress reconcile pass, and a crawler that already indexed the page drops it on its next visit. Domains are open to search engines by default.
 </Note>
 
+## Security header check
+
+`levelrail-cli domains security-headers <app> <domain>` (or `GET /api/v1/apps/{name}/domains/{domain}/security-headers`) requests `https://<domain>/` and lists which of HSTS, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy it sends. Each missing header comes with the `domains headers add` command that sets it. The check changes nothing and keeps no header values. A `frame-ancestors` policy counts as X-Frame-Options. Review a suggested value before you apply it: HSTS in particular is remembered by browsers. The request is given up after `APP_DOMAIN_DOCTOR_PROBE_TIMEOUT` (default 4 seconds), and a result is reused for `APP_DOMAIN_SECURITY_HEADERS_CACHE_TTL` (a duration, default 10 seconds).
+
 ## Public files: security.txt and app links
 
 The ingress can serve these files on a domain, so the app needs no code for them:

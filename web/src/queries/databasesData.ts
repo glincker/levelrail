@@ -10,6 +10,7 @@ export interface DatabaseImportCheck {
   database: string
   engine: string
   empty: boolean
+  max_bytes: number
 }
 
 export interface DatabaseImportResult {

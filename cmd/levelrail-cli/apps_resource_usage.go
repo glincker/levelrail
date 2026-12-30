@@ -41,7 +41,7 @@ func printAppResourceUsageTable(out io.Writer, usage []appResourceUsageResource)
 		return cpuPercentOrZero(ranked[i]) > cpuPercentOrZero(ranked[j])
 	})
 
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tCPU\tMEMORY\tNET RX\tNET TX\tDISK R\tDISK W")
 	for _, u := range ranked {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n",

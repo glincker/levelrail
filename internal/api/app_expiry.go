@@ -730,6 +730,14 @@ func (rt *Router) deleteExpiredApp(ctx context.Context, st appExpiryStore, e sto
 		if kerr != nil {
 			return kerr
 		}
+		if reason == "" {
+			// A cluster app is never removed on a timer, keep it instead of failing every sweep.
+			if berr := rt.clusterDeleteBlock(ctx, e.AppName); errors.Is(berr, errAppOnCluster) {
+				reason = "app runs on a Kubernetes cluster"
+			} else if berr != nil {
+				return berr
+			}
+		}
 		if reason != "" {
 			if _, err := rt.keepAppExpiry(ctx, st, e, reason); err != nil {
 				return err

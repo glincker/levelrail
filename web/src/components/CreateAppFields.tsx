@@ -1,8 +1,13 @@
 // id: 5fd764997dc4
 
+import { CopyCommandButton } from './CopyCommandButton'
+import type { CreateAppRequest } from '../queries/apps'
+import { activeClient } from '../lib/cliCommand'
+import { createAppCommand } from '../lib/createCommands'
 import { NewAppPreflight } from './PreflightPanel'
 import { lazy, Suspense, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { WhyDisabled } from './WhyDisabled'
 import i18n from 'i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
@@ -365,80 +370,102 @@ export function CreateAppFields({
     portRaw === '' ? t('fields.port') : null,
   ].filter((m): m is string => m !== null)
 
-  const onSubmit = handleSubmit((values) => {
+  const requestFrom = (values: CreateAppFormOutput): CreateAppRequest => {
     const image = normalizeImageInput(values.image.trim())
     const nodeId = values.node ?? LOCAL_NODE_VALUE
-    createApp.mutate(
-      {
-        name: values.name.trim(),
-        image,
-        port: values.port,
-        domains: values.domain ? [values.domain] : undefined,
-        volumes: volumesPayload(values.volumes),
-        ...envPayloadFrom(envRows),
-        registry_credential:
-          login && login.host === imageRegistryHost(image)
-            ? login.name
-            : undefined,
-        // Both left undefined (omitted from the request body entirely,
-        // rather than sent as "" / 0) when the operator didn't touch
-        // them, so the server's own default-fallthrough applies exactly
-        // as it does for a service saved with no strategy/replicas at
-        // all.
-        strategy:
-          values.strategy === STRATEGY_DEFAULT_VALUE
-            ? undefined
-            : values.strategy,
-        replicas: values.replicas === '' ? undefined : Number(values.replicas),
-        health: healthCheckFrom(
-          values.healthCheckEnabled,
-          values.healthCheckPath,
-        ),
-        project_id: resolveSubmittedProjectId(values.project),
-        // Only sent once the operator has actually opened the advanced
-        // panel: leaving node_id undefined (dropped from the JSON body
-        // entirely) whenever they never touched it lets the server
-        // auto-place this app via simple spread scheduling, see
-        // CreateAppRequest's own doc comment (queries/apps.ts). Opening
-        // advanced and submitting "Local node" (the field's own default)
-        // still counts as an explicit choice here, sent as '', so it's
-        // never silently overridden by that auto-placement.
-        node_id: resolveSubmittedNodeId(showAdvanced || multiNode, nodeId),
-        target:
-          k8sTarget.enabled && k8sTarget.cluster !== ''
-            ? {
-                kind: 'kubernetes',
-                cluster: k8sTarget.cluster,
-                namespace: k8sTarget.namespace.trim() || 'default',
-              }
-            : undefined,
+    return {
+      name: values.name.trim(),
+      image,
+      port: values.port,
+      domains: values.domain ? [values.domain] : undefined,
+      volumes: volumesPayload(values.volumes),
+      ...envPayloadFrom(envRows),
+      registry_credential:
+        login && login.host === imageRegistryHost(image)
+          ? login.name
+          : undefined,
+      // Both left undefined (omitted from the request body entirely,
+      // rather than sent as "" / 0) when the operator didn't touch
+      // them, so the server's own default-fallthrough applies exactly
+      // as it does for a service saved with no strategy/replicas at
+      // all.
+      strategy:
+        values.strategy === STRATEGY_DEFAULT_VALUE
+          ? undefined
+          : values.strategy,
+      replicas: values.replicas === '' ? undefined : Number(values.replicas),
+      health: healthCheckFrom(
+        values.healthCheckEnabled,
+        values.healthCheckPath,
+      ),
+      project_id: resolveSubmittedProjectId(values.project),
+      // Only sent once the operator has actually opened the advanced
+      // panel: leaving node_id undefined (dropped from the JSON body
+      // entirely) whenever they never touched it lets the server
+      // auto-place this app via simple spread scheduling, see
+      // CreateAppRequest's own doc comment (queries/apps.ts). Opening
+      // advanced and submitting "Local node" (the field's own default)
+      // still counts as an explicit choice here, sent as '', so it's
+      // never silently overridden by that auto-placement.
+      node_id: resolveSubmittedNodeId(showAdvanced || multiNode, nodeId),
+      target:
+        k8sTarget.enabled && k8sTarget.cluster !== ''
+          ? {
+              kind: 'kubernetes',
+              cluster: k8sTarget.cluster,
+              namespace: k8sTarget.namespace.trim() || 'default',
+            }
+          : undefined,
+    }
+  }
+
+  const parsed = createAppSchema.safeParse(watch())
+  const command =
+    parsed.success &&
+    !nameTaken &&
+    !portOutOfRange &&
+    !envBlocked &&
+    (k8sTarget.enabled || database.problem === null)
+      ? createAppCommand(activeClient(), requestFrom(parsed.data), {
+          https: parsed.data.https,
+          notes:
+            database.draft.enabled && !k8sTarget.enabled
+              ? [
+                  {
+                    key: 'database',
+                    detail: `${database.draft.engine} ${database.name}`,
+                  },
+                ]
+              : [],
+        })
+      : null
+
+  const onSubmit = handleSubmit((values) => {
+    createApp.mutate(requestFrom(values), {
+      onSuccess: (created) => {
+        if (values.https) requestHttps(values.domain)
+        const finish = () => {
+          buildCreateResourceSuccessHandler({
+            resourceLabel: 'App',
+            clearDraft,
+            onCreated,
+            onNavigate: openCreatedApp,
+          })(created)
+        }
+        if (!database.draft.enabled || k8sTarget.enabled) {
+          finish()
+          return
+        }
+        void addDatabase
+          .add(
+            created,
+            { engine: database.draft.engine, name: database.name },
+            // An image app can be running before the link exists.
+            { restart: true },
+          )
+          .then(finish)
       },
-      {
-        onSuccess: (created) => {
-          if (values.https) requestHttps(values.domain)
-          const finish = () => {
-            buildCreateResourceSuccessHandler({
-              resourceLabel: 'App',
-              clearDraft,
-              onCreated,
-              onNavigate: openCreatedApp,
-            })(created)
-          }
-          if (!database.draft.enabled || k8sTarget.enabled) {
-            finish()
-            return
-          }
-          void addDatabase
-            .add(
-              created,
-              { engine: database.draft.engine, name: database.name },
-              // An image app can be running before the link exists.
-              { restart: true },
-            )
-            .then(finish)
-        },
-      },
-    )
+    })
   })
 
   return (
@@ -571,6 +598,17 @@ export function CreateAppFields({
                 port: portRaw,
               })}
             </p>
+          ) : null}
+          {imagePort.mismatch ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="self-start"
+              onClick={imagePort.useFirst}
+            >
+              {t('fields.useImagePort', { port: imagePort.first })}
+            </Button>
           ) : null}
           <FieldError errors={[formState.errors.port]} />
           {portOutOfRange && !formState.errors.port ? (
@@ -820,7 +858,21 @@ export function CreateAppFields({
         </Alert>
       ) : null}
 
-      <ModalFooter>
+      <ModalFooter
+        status={
+          <WhyDisabled
+            reasons={[
+              !k8sTarget.enabled && database.problem !== null && 'database',
+              nameTaken && 'nameTaken',
+              appNameProblem(nameValue) !== null &&
+                (nameValue.trim() === '' ? 'name' : 'nameInvalid'),
+              portOutOfRange && 'port',
+              envBlocked && 'env',
+            ]}
+          />
+        }
+      >
+        <CopyCommandButton command={command} />
         <Button
           type="submit"
           form={formId}

@@ -193,7 +193,9 @@
       "view_spend": "Ausgaben sehen",
       "manage_budget": "Budget verwalten",
       "share": "Teilen"
-    }
+    },
+    "revokeTitle": "Zugriff für {{name}} widerrufen?",
+    "revokeBody": "{{name}} verliert den durch diese Freigabe erteilten Zugriff auf das Konto."
   },
   "spend": {
     "title": "Kosten diesen Monat",

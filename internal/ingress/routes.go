@@ -526,6 +526,9 @@ type RoutesOptions struct {
 	// host gets Caddy's automatic ACME/internal issuance as before this
 	// field existed.
 	TLSCertificates []TLSCertificateOverride
+	// ClientCerts maps an exact host to the base64 DER CAs a visitor's
+	// certificate must chain to. A host with an empty list is refused.
+	ClientCerts map[string][]string
 	// TLSLibrary is every served own library certificate; hosts are matched by SAN
 	// unless the host has its own TLSCertificates entry.
 	TLSLibrary []LibraryCert
@@ -766,6 +769,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	stableRouted, stableHosts := stable.routes()
 	routes = append(routes, stableRouted...)
 	allHosts = append(allHosts, stableHosts...)
+	// Two routes may share a host (a site and its app's hold page), but Caddy
+	// rejects the whole config if a TLS policy subject repeats.
+	allHosts = uniqueHosts(allHosts)
 
 	// Under the LAN and firewall guards prepended below, above every app gate.
 	// Sorted together, so a wildcard's file never answers for another exact host.
@@ -927,6 +933,8 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		cfg.Apps.HTTP.Servers[opts.ServerName+"-plain"] = plainServer(server, net.JoinHostPort(opts.HTTPBindHost, strconv.Itoa(opts.HTTPPort)))
 	}
 
+	applyClientCerts(cfg, opts, opts.TLS && len(allHosts) > 0)
+
 	return cfg, nil
 }
 
@@ -949,6 +957,17 @@ func plainServer(main *Server, listen string) *Server {
 		ClientIPHeaders:      main.ClientIPHeaders,
 		Errors:               main.Errors,
 	}
+}
+
+// uniqueHosts drops later repeats of a host, ignoring case, keeping order.
+func uniqueHosts(hosts []string) []string {
+	seen := make(map[string]bool, len(hosts))
+	return slices.DeleteFunc(hosts, func(h string) bool {
+		k := strings.ToLower(h)
+		dup := seen[k]
+		seen[k] = true
+		return dup
+	})
 }
 
 func safeMatcherHosts(hosts []string) []string {

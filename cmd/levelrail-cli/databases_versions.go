@@ -53,7 +53,7 @@ func runDatabasesVersions(prog string, args []string, stdout, stderr io.Writer, 
 }
 
 func printDBVersions(out io.Writer, r apiclient.DBVersions) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "VERSION\tCHANNEL\tEOL\tRECOMMENDED")
 	for _, v := range r.Versions {
 		rec := ""

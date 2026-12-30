@@ -300,5 +300,25 @@
     "warn": "Avertissement",
     "fail": "Échec",
     "unknown": "Non vérifié"
+  },
+  "actions": {
+    "redeploy": "Redéployer",
+    "redeployStarted": "Redéploiement lancé.",
+    "addLogin": "Ajouter un identifiant de registre",
+    "loginSet": "Identifiant de registre {{name}} appliqué à cette application.",
+    "loginReplaces": "Ceci remplace l’identifiant {{current}} de cette application.",
+    "loginChanged": "L’identifiant {{name}} a été enregistré mais pas appliqué : celui de l’application a changé entre-temps.",
+    "loginNotSet": "L’identifiant {{name}} a été enregistré mais pas appliqué à cette application : {{error}}",
+    "poolerButton": "Activer le pooler",
+    "poolerTitle": "Activer le pooler pour {{database}} ?",
+    "poolerBody": "De nombreux clients partageront quelques connexions serveur. Redéployez ensuite l’application.",
+    "poolerConfirm": "Activer",
+    "poolerOn": "Pooler activé pour {{database}}.",
+    "poolerAlready": "Le pooler est déjà activé pour {{database}}.",
+    "cancel": "Annuler",
+    "generateKey": "Générer {{name}} et l’enregistrer comme secret",
+    "keySaved": "{{name}} enregistré comme secret. Conservez-le : le changer plus tard invalide les sessions et les données chiffrées.",
+    "keyExists": "{{name}} est déjà défini et n’a pas été remplacé.",
+    "addVolume": "Ajouter un volume sur {{path}}"
   }
 }

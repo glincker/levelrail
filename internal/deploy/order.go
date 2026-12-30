@@ -109,7 +109,12 @@ type PolicyAdmitter interface {
 }
 
 // ErrGainedMounts refuses a save that adds host mounts beside env that chooses what runs.
-var ErrGainedMounts = errors.New("this deploy adds host mounts to an app whose variables choose what it runs: deploy it with the root ability")
+var ErrGainedMounts = errors.New("this deploy adds host mounts to an app whose variables choose what it runs: a user with the root ability must run one deploy with the spec")
+
+// GainedMountsFor is ErrGainedMounts naming the service it refused.
+func GainedMountsFor(service string) error {
+	return fmt.Errorf("service %q: %w", service, ErrGainedMounts)
+}
 
 // MountAdmitter checks host mounts a save adds when no live root caller is behind it.
 type MountAdmitter interface {
@@ -281,6 +286,9 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 		// Every attempt is judged, since a retry carries env another writer saved meanwhile.
 		save = func(ctx context.Context, svc store.DesiredService) error {
 			release, err := p.mounts.AdmitGainedMounts(ctx, svc, approved)
+			if errors.Is(err, ErrGainedMounts) {
+				return GainedMountsFor(svc.Name)
+			}
 			if err != nil {
 				return err
 			}

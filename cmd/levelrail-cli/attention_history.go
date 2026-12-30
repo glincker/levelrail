@@ -36,7 +36,7 @@ func printAttentionHistory(out io.Writer, items []apiclient.AttentionHistoryEntr
 		_, _ = fmt.Fprintln(out, "No warnings recorded.")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STARTED\tCLEARED\tLASTED\tSEVERITY\tWARNING\tSILENCED BY")
 	for _, it := range items {
 		cleared := "open"

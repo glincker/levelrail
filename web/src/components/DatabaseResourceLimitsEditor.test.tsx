@@ -1,4 +1,4 @@
-import '@/test/allI18n'
+import { AllI18n } from '@/test/allI18n'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -54,9 +54,11 @@ function renderEditor(
   vi.stubGlobal('fetch', fetchMock)
   const queryClient = createTestQueryClient()
   return render(
-    <QueryClientProvider client={queryClient}>
-      <DatabaseResourceLimitsEditor database={database} />
-    </QueryClientProvider>,
+    <AllI18n>
+      <QueryClientProvider client={queryClient}>
+        <DatabaseResourceLimitsEditor database={database} />
+      </QueryClientProvider>
+    </AllI18n>,
   )
 }
 

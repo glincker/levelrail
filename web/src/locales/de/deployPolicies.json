@@ -97,6 +97,14 @@
       "title": "Fehlerbudget erforderlich",
       "hint": "Hält Releases zurück, solange eine SLO-Alarmregel der App ihr Fehlerbudget verbraucht hat. Gib den kleinsten erlaubten Restanteil in Prozent an oder lass das Feld leer für den Serverstandard. Apps ohne SLO sind nicht betroffen.",
       "placeholder": "0"
+    },
+    "require_read_only_root": {
+      "title": "Schreibgeschütztes Dateisystem verlangen",
+      "hint": "Der Container kann nicht in sein Dateisystem schreiben. /tmp, /run und Volumes bleiben beschreibbar."
+    },
+    "require_egress_policy": {
+      "title": "Egress-Richtlinie verlangen",
+      "hint": "Apps müssen ausgehenden Verkehr mit einer Zulassungsliste begrenzen."
     }
   },
   "save": "Richtlinie speichern",
@@ -156,5 +164,92 @@
   "history": {
     "summary": "Letzte {{days}} Tage: {{flagged}} von {{deploys}} Bereitstellungen wären beanstandet worden.",
     "scope": "Frühere Bereitstellungen werden nur nach Image-Regeln geprüft: Registry, latest-Tag und Digest."
+  },
+  "presets": {
+    "title": "Mit einer Vorlage beginnen",
+    "note": "Eine Vorlage füllt die Regeln unten und startet einen Probelauf. Erst beim Speichern ändert sich etwas.",
+    "start_safe": {
+      "title": "Sanfter Einstieg",
+      "hint": "Alles warnt, nichts wird blockiert."
+    },
+    "production": {
+      "title": "Produktion",
+      "hint": "Blockiert häufige Risiken und warnt beim Rest."
+    },
+    "strict": {
+      "title": "Streng",
+      "hint": "Blockiert die meisten Risiken. Neue Apps brauchen dann von Anfang an Limits, eine Readiness-Prüfung und eine Zulassungsliste für ausgehenden Verkehr."
+    },
+    "confirmTitle": "Regeln durch {{name}} ersetzen?",
+    "confirmBody": "Diese Regeln ändern sich im Entwurf. Speichern bleibt ein eigener Schritt.",
+    "replace": "Entwurf ersetzen",
+    "change": "{{rule}}: {{from}} zu {{to}}"
+  },
+  "compliance": {
+    "title": "Apps im Vergleich zu Ihren Regeln",
+    "project": "Nach Projekt filtern",
+    "allProjects": "Alle Projekte",
+    "failed": "Die Apps konnten nicht geprüft werden.",
+    "counts": "{{checked}} Apps geprüft, {{failing}} blockiert, {{warning}} mit Warnungen, {{excepted}} per Ausnahme erlaubt.",
+    "rootOnly": "Nur Instanzadministratoren können Ausnahmen erlauben.",
+    "state": {
+      "enforce": "Blockiert das nächste Deployment",
+      "warn": "Warnung",
+      "unknown": "Nicht geprüft",
+      "allowed": "Vorerst erlaubt"
+    },
+    "allowed": "Erlaubt bis {{until}} von {{who}}: {{reason}}",
+    "noFix": "Keine automatische Korrektur: {{reason}}",
+    "fix": "Beheben",
+    "fixNamed": "{{app}} beheben: {{fix}}",
+    "tick": "{{app}} für {{fix}} auswählen",
+    "probe": "Prüfung für {{app}} einrichten",
+    "allow": "Erlauben bis",
+    "allowNamed": "{{app}} ausnehmen von: {{rule}}",
+    "remove": "Ausnahme entfernen",
+    "removeTitle": "Diese Ausnahme entfernen?",
+    "removeBody": "Die Regel gilt sofort wieder.",
+    "fixTicked_one": "{{count}} ausgewählte App beheben",
+    "fixTicked_other": "{{count}} ausgewählte Apps beheben",
+    "noRules": "Keine Regel ist aktiv, daher wird nichts geprüft.",
+    "usePreset": "Beginnen Sie unten mit einer Vorlage.",
+    "none_one": "Keine offenen Befunde, geprüft gegen {{count}} Regel.",
+    "none_other": "Keine offenen Befunde, geprüft gegen {{count}} Regeln.",
+    "egress": "Ausgehenden Verkehr für {{app}} einstellen"
+  },
+  "fix": {
+    "subtitle": "Prüfen Sie die Änderungen vor dem Anwenden.",
+    "kind": {
+      "limits": "Ressourcenlimits setzen",
+      "read_only_root": "Dateisystem schreibschützen",
+      "pin_digest": "laufenden Image-Digest festlegen",
+      "readiness": "Readiness-Prüfung hinzufügen"
+    },
+    "checking": "Wird geprüft...",
+    "change": "{{field}}: {{from}} zu {{to}}",
+    "unset": "nicht gesetzt",
+    "writable": "/tmp, /run und Volumes bleiben beschreibbar. Eine Absturzschleife nach dem Deployment wird zurückgerollt.",
+    "restarts": "Startet die App neu.",
+    "failed": "Fehlgeschlagen: {{message}}",
+    "applied": "Angewendet.",
+    "appliedDeploy": "Angewendet, ein Deployment wurde gestartet.",
+    "applying": "Wird angewendet...",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "title_one": "{{count}} App beheben",
+    "title_other": "{{count}} Apps beheben",
+    "apply_one": "Auf {{count}} App anwenden",
+    "apply_other": "Auf {{count}} Apps anwenden",
+    "someFailed_one": "{{count}} App fehlgeschlagen.",
+    "someFailed_other": "{{count}} Apps fehlgeschlagen.",
+    "changed": "Die Änderung entspricht nicht mehr Ihrer Vorschau. Prüfen Sie die neue Vorschau und wenden Sie sie dann erneut an."
+  },
+  "allow": {
+    "title": "{{app}} bis zu einem Datum erlauben",
+    "reason": "Begründung",
+    "until": "Endet am",
+    "submit": "Erlauben",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage"
   }
 }

@@ -87,7 +87,7 @@ func printBackupPosture(out io.Writer, p apiclient.BackupPosture) {
 		return
 	}
 	_, _ = fmt.Fprintf(out, "\nRecovery posture: %d ok, %d over target, %d unprotected, %d not measured yet\n", p.Summary.OK, p.Summary.OverTarget, p.Summary.Unprotected, p.Summary.NoData)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESOURCE\tPOSTURE\tRPO (DATA AT RISK)\tRTO (LAST DRILL)")
 	for _, r := range p.Resources {
 		name := r.Name
@@ -115,7 +115,7 @@ func printBackupHealth(out io.Writer, h apiclient.BackupHealthResponse) {
 		_, _ = fmt.Fprintln(out, "no backed up resources")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESOURCE\tSTATE\tLAST BACKUP\tLAST VERIFIED RESTORE\tSIZE\tENCRYPTED\tNEXT RUN")
 	for _, r := range h.Resources {
 		name := r.ResourceName
@@ -191,7 +191,7 @@ func runBackupsProtection(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintln(stdout, "no backup targets probed yet (use --refresh)")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TARGET\tLEVEL\tOBJECT LOCK\tVERSIONING\tKEY CAN DELETE\tCHECKED")
 		for _, t := range targets {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%s\t%t\t%s\n", t.TargetID, t.Level, t.ObjectLock, orDash(t.Versioning), t.CanDelete, t.CheckedAt)
@@ -327,7 +327,7 @@ func runBackupsDrillList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no drills yet")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tRESOURCE\tTRIGGER\tSTATUS\tSTAGE\tFILES\tSTARTED\tERROR")
 		for _, d := range drills {
 			res := d.DatabaseName
@@ -571,7 +571,7 @@ func runBackupsRestoreApp(prog string, args []string, stdout, stderr io.Writer, 
 		}
 	}
 	if rc := c.render(out, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tSOURCE\tNEW NAME\tBACKUP\tSTATUS\tNOTE")
 		for _, it := range out.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", it.Kind, it.Source, it.NewName, it.BackupID, it.Status, it.Reason)

@@ -1,11 +1,16 @@
 // build: b34c59f110b7
 
+import { CopyCommandButton } from './CopyCommandButton'
+import type { CreateAppRequest } from '../queries/apps'
+import { activeClient } from '../lib/cliCommand'
+import { createAppCommand, createGitAppCommand } from '../lib/createCommands'
 import { lazy, Suspense, useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { WhyDisabled } from './WhyDisabled'
 import { ModalFooter } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -55,7 +60,10 @@ import {
 import { CreateAppFromGitNetworkFields } from './CreateAppFromGitNetworkFields'
 import { CreateHttpsOption } from './CreateHttpsOption'
 import { CreateAppStorageFields } from './CreateAppStorageFields'
-import { volumesPayload } from '../lib/createAppVolumes'
+import { storagePaths, volumesPayload } from '../lib/createAppVolumes'
+import { normalizeDomainInput } from '../lib/domainWizard'
+import { NewAppPreflight } from './PreflightPanel'
+import type { PreflightRequest } from '../types/preflight'
 import { useRequestHttps } from '../hooks/useRequestHttps'
 import { GitSourceWebhookBanner } from './GitSourceWebhookBanner'
 import { GitRepoEnvFields } from './GitRepoEnvFields'
@@ -378,6 +386,51 @@ export function CreateAppFromGitFields({
     return buildType === 'image' ? envRows.filter((r) => r.custom) : envRows
   }
 
+  const requestFrom = (values: FormOutput): CreateAppRequest => {
+    return {
+      name: values.name.trim(),
+      image: `${values.name.trim()}:${PENDING_BUILD_TAG}`,
+      port: values.port,
+      domains: values.domain.trim() ? [values.domain.trim()] : undefined,
+      volumes: volumesPayload(values.volumes),
+      health: healthCheckFrom(
+        values.healthCheckEnabled,
+        values.healthCheckPath,
+      ),
+      ...envPayloadFrom(rowsFor(values.buildType)),
+      // Outside the current project the app is filtered out of the list.
+      project_id: resolveSubmittedProjectId(defaultCreateProject()),
+      target:
+        k8sTarget.enabled && k8sTarget.cluster !== ''
+          ? {
+              kind: 'kubernetes',
+              cluster: k8sTarget.cluster,
+              namespace: k8sTarget.namespace.trim() || 'default',
+            }
+          : undefined,
+    }
+  }
+
+  // What create would send, read from the form without rewriting it.
+  const preflightRequest = (): PreflightRequest => {
+    const buildType = watch('buildType')
+    const domain = normalizeDomainInput(watch('domain'))
+    const fromGit = buildType !== 'image'
+    return {
+      name: watch('name')?.trim() || undefined,
+      image: fromGit ? undefined : watch('image').trim() || undefined,
+      port: Number(watch('port')) || undefined,
+      domains: domain ? [domain] : undefined,
+      volume_paths: storagePaths(watch('volumes')),
+      env_keys: rowsFor(buildType)
+        .map((r) => r.name.trim())
+        .filter(Boolean),
+      git_url: fromGit ? watch('repoUrl').trim() || undefined : undefined,
+      git_branch: fromGit ? watch('ref').trim() || undefined : undefined,
+      project_id: resolveSubmittedProjectId(defaultCreateProject()),
+    }
+  }
+
   const onSubmit = handleSubmit((values) => {
     if (createdName) {
       // Retry after a previous build failure: the app record already
@@ -387,48 +440,24 @@ export function CreateAppFromGitFields({
       proceedAfterCreate(createdName, values)
       return
     }
-    createApp.mutate(
-      {
-        name: values.name.trim(),
-        image: `${values.name.trim()}:${PENDING_BUILD_TAG}`,
-        port: values.port,
-        domains: values.domain.trim() ? [values.domain.trim()] : undefined,
-        volumes: volumesPayload(values.volumes),
-        health: healthCheckFrom(
-          values.healthCheckEnabled,
-          values.healthCheckPath,
-        ),
-        ...envPayloadFrom(rowsFor(values.buildType)),
-        // Outside the current project the app is filtered out of the list.
-        project_id: resolveSubmittedProjectId(defaultCreateProject()),
-        target:
-          k8sTarget.enabled && k8sTarget.cluster !== ''
-            ? {
-                kind: 'kubernetes',
-                cluster: k8sTarget.cluster,
-                namespace: k8sTarget.namespace.trim() || 'default',
-              }
-            : undefined,
-      },
-      {
-        onSuccess: (created) => {
-          if (wantsHttps) requestHttps(values.domain)
-          if (!database.draft.enabled || k8sTarget.enabled) {
+    createApp.mutate(requestFrom(values), {
+      onSuccess: (created) => {
+        if (wantsHttps) requestHttps(values.domain)
+        if (!database.draft.enabled || k8sTarget.enabled) {
+          proceedAfterCreate(created.name, values)
+          return
+        }
+        // Linked before the first build, so it starts with the variable.
+        void addDatabase
+          .add(created, {
+            engine: database.draft.engine,
+            name: database.name,
+          })
+          .then(() => {
             proceedAfterCreate(created.name, values)
-            return
-          }
-          // Linked before the first build, so it starts with the variable.
-          void addDatabase
-            .add(created, {
-              engine: database.draft.engine,
-              name: database.name,
-            })
-            .then(() => {
-              proceedAfterCreate(created.name, values)
-            })
-        },
+          })
       },
-    )
+    })
   })
 
   const envBlocked =
@@ -453,6 +482,44 @@ export function CreateAppFromGitFields({
   // user can act on the "fix the fields above and submit again" error
   // below. Re-lock them while a request is actually in flight.
   const buildFieldsLocked = busy || (locked && !buildMutation.isError)
+
+  const parsed = createAppFromGitSchema.safeParse(watch())
+  const commandValid =
+    parsed.success &&
+    !locked &&
+    !nameTaken &&
+    !envBlocked &&
+    (k8sTarget.enabled || database.problem === null)
+  const command = commandValid
+    ? parsed.data.buildType === 'image'
+      ? createAppCommand(
+          activeClient(),
+          {
+            ...requestFrom(parsed.data),
+            image: parsed.data.image.trim(),
+          },
+          { https: wantsHttps },
+        )
+      : createGitAppCommand(
+          activeClient(),
+          requestFrom(parsed.data),
+          buildInputFrom(parsed.data, detectedFramework),
+          {
+            https: wantsHttps,
+            notes: [
+              { key: 'repoConnection' },
+              ...(database.draft.enabled && !k8sTarget.enabled
+                ? [
+                    {
+                      key: 'database',
+                      detail: `${database.draft.engine} ${database.name}`,
+                    },
+                  ]
+                : []),
+            ],
+          },
+        )
+    : null
 
   return (
     <form
@@ -573,6 +640,7 @@ export function CreateAppFromGitFields({
         register={register}
         formState={formState}
         setValue={setValue}
+        domain={watch('domain')}
         healthCheckEnabled={healthCheckEnabled}
         locked={locked}
         portSource={detectedPort ? (detectedPort.source ?? '') : null}
@@ -652,7 +720,33 @@ export function CreateAppFromGitFields({
         />
       ) : null}
 
-      <ModalFooter>
+      {locked ? null : (
+        <NewAppPreflight
+          request={preflightRequest()}
+          onAddStorage={(path) => {
+            setValue(
+              'volumes',
+              [...(getValues('volumes') ?? []), { name: '', path }],
+              { shouldDirty: true },
+            )
+          }}
+        />
+      )}
+
+      <ModalFooter
+        status={
+          <WhyDisabled
+            reasons={[
+              envBlocked && 'env',
+              !locked &&
+                !k8sTarget.enabled &&
+                database.problem !== null &&
+                'database',
+            ]}
+          />
+        }
+      >
+        <CopyCommandButton command={command} />
         <Button
           type="submit"
           form={formId}

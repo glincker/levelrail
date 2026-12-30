@@ -13,9 +13,9 @@ Usage:
   levelrail-cli oncall cover <schedule> --user NAME [--from RFC3339] [--for 8h] [--dry-run] [--yes]
   levelrail-cli oncall schedules list
   levelrail-cli oncall schedules create --name NAME --members ann,bob[:CHANNEL] [--handoff weekly|daily] [--weekday 1] [--time 09:00]
-        [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID] [--steps 0:oncall,10:next,30:channel=ID]
+        [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID|NAME] [--steps 0:oncall,10:next,30:channel=ID]
   levelrail-cli oncall schedules delete <schedule-id>
-  levelrail-cli oncall override add <schedule-id> --user NAME --start RFC3339 --end RFC3339 [--channel ID]
+  levelrail-cli oncall override add <schedule-id> --user NAME --start RFC3339 --end RFC3339 [--channel ID|NAME]
   levelrail-cli oncall override remove <schedule-id> <override-id>
 
 A schedule rotates through its members at the handoff time. Steps escalate an alert
@@ -37,9 +37,9 @@ Usage:
   levelrail-cli oncall cover <schedule> --user NAME [--from RFC3339] [--for 8h] [--dry-run] [--yes]
   levelrail-cli oncall schedules list
   levelrail-cli oncall schedules create --name NAME --members ann,bob[:CHANNEL] [--handoff weekly|daily] [--weekday 1] [--time 09:00]
-        [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID] [--steps 0:oncall,10:next,30:channel=ID]
+        [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID|NAME] [--steps 0:oncall,10:next,30:channel=ID]
   levelrail-cli oncall schedules delete <schedule-id>
-  levelrail-cli oncall override add <schedule-id> --user NAME --start RFC3339 --end RFC3339 [--channel ID]
+  levelrail-cli oncall override add <schedule-id> --user NAME --start RFC3339 --end RFC3339 [--channel ID|NAME]
   levelrail-cli oncall override remove <schedule-id> <override-id>
 
 A schedule rotates through its members at the handoff time. Steps escalate an alert
@@ -61,9 +61,9 @@ Usage:
   levelrail-cli oncall cover <schedule> --user NAME [--from RFC3339] [--for 8h] [--dry-run] [--yes]
   levelrail-cli oncall schedules list
   levelrail-cli oncall schedules create --name NAME --members ann,bob[:CHANNEL] [--handoff weekly|daily] [--weekday 1] [--time 09:00]
-        [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID] [--steps 0:oncall,10:next,30:channel=ID]
+        [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID|NAME] [--steps 0:oncall,10:next,30:channel=ID]
   levelrail-cli oncall schedules delete <schedule-id>
-  levelrail-cli oncall override add <schedule-id> --user NAME --start RFC3339 --end RFC3339 [--channel ID]
+  levelrail-cli oncall override add <schedule-id> --user NAME --start RFC3339 --end RFC3339 [--channel ID|NAME]
   levelrail-cli oncall override remove <schedule-id> <override-id>
 
 A schedule rotates through its members at the handoff time. Steps escalate an alert

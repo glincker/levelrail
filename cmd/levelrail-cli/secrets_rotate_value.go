@@ -2,15 +2,13 @@ package main
 
 import (
 	"context"
-	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"strings"
 )
 
 func runRotationReplace(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps secrets rotation replace", "unused for this subcommand", stderr)
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps secrets rotation replace", "print the result as JSON to stdout and nothing else", stderr)
 	var (
 		yes       bool
 		apply     bool
@@ -23,11 +21,9 @@ func runRotationReplace(prog string, args []string, stdout, stderr io.Writer, lo
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets rotation replace <name> <key> [--value-file PATH|-] --yes [--apply] [flags]\n\nWrites a new value and keeps the old one as <key>_PREVIOUS for the grace\nwindow. The app gets the value on its next restart; --apply restarts it now.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
-	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitUsage
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
 	}
 	rest, ok := requireArgs(fs, stderr, prog, "apps secrets rotation replace", "an app name and a key", 2)
 	if !ok {
@@ -41,27 +37,32 @@ func runRotationReplace(prog string, args []string, stdout, stderr io.Writer, lo
 	if valueFile != "" {
 		v, err := readSecretFileOrStdin(valueFile)
 		if err != nil {
-			return reportError(stdout, stderr, false, fmt.Errorf("read new value: %w", err))
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read new value: %w", err))
 		}
 		if value = strings.TrimRight(v, "\r\n"); value == "" {
 			_, _ = fmt.Fprintln(stderr, "the new value is empty")
 			return exitUsage
 		}
 	}
-	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 	p, err := client.RotateSecretValue(ctx, rest[0], rest[1], value)
 	if err != nil {
-		return reportError(stdout, stderr, false, fmt.Errorf("rotate %q on app %q: %w", rest[1], rest[0], err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate %q on app %q: %w", rest[1], rest[0], err))
 	}
-	_, _ = fmt.Fprintf(stdout, "secret %q on app %q rotated at %s\n", p.Key, rest[0], p.LastRotatedAt)
+	if code := writeResult(stdout, stderr, of, p, func() {
+		_, _ = fmt.Fprintf(stdout, "secret %q on app %q rotated at %s\n", p.Key, rest[0], p.LastRotatedAt)
+	}); code != exitOK {
+		return code
+	}
+	notes := noteWriter(stdout, stderr)
 	if !apply {
-		_, _ = fmt.Fprintf(stdout, "pending: %s picks it up on its next restart; apply now with %s (or pass --apply)\n", rest[0], applyCommand(ctx, client, prog, rest[0]))
+		_, _ = fmt.Fprintf(notes, "pending: %s picks it up on its next restart; apply now with %s (or pass --apply)\n", rest[0], applyCommand(ctx, client, prog, rest[0]))
 		return exitOK
 	}
 	msg, _, code := restartAfterWrite(ctx, client, prog, rest[0], "", stderr)
 	if msg != "" {
-		_, _ = fmt.Fprintln(stdout, msg)
+		_, _ = fmt.Fprintln(notes, msg)
 	}
 	return code
 }

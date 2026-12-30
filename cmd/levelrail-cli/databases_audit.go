@@ -57,7 +57,7 @@ func runDatabasesAudit(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintln(stdout, "no audit rows")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "WHEN\tWHO\tACTION\tKIND\tOUTCOME\tROWS\tMS\tFINGERPRINT")
 		for _, e := range page.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\n", safeTerminalText(e.At), safeTerminalText(e.PrincipalName), safeTerminalText(e.Action), safeTerminalText(e.OpKind), safeTerminalText(e.Outcome), e.Rows, e.DurationMs, safeTerminalText(e.Fingerprint))

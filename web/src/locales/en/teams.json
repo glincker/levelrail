@@ -53,6 +53,7 @@
     "removeTitle": "Remove member",
     "removeConfirm": "Remove {{email}} from this team? They lose access to its projects.",
     "leaveConfirm": "Leave this team? You lose access to its projects until someone invites you again.",
+    "lastOwner": "You are the only owner. Make someone else an owner before you leave.",
     "search": "Search by email or name",
     "filterLabel": "Filter members",
     "all": "All",

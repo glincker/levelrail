@@ -120,7 +120,7 @@ func (rt *Router) migrationTargetIPs(ctx context.Context, r *http.Request) ([]st
 	if endpoint == "" {
 		endpoint = defaultDoctorPublicIPEndpoint
 	}
-	ip, err := doctorFetchPublicIP(ctx, rt.doctorHTTPClientOrDefault(), endpoint)
+	ip, err := doctorFetchPublicIP(ctx, rt.doctorPublicIPClient(), endpoint)
 	if err != nil {
 		return nil, ""
 	}

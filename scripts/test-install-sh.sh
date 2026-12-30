@@ -201,7 +201,7 @@ mirror_upgrade() {
 	dir="$1"
 	shift
 	docker exec "$name" env LEVELRAIL_VERSION=v9.9.9 LEVELRAIL_RELEASE_BASE_URL="http://127.0.0.1:8099/v9.9.9/$dir" \
-		LEVELRAIL_INSECURE_MIRROR=1 LEVELRAIL_HEALTH_WAIT=1 LEVELRAIL_NO_COSIGN=1 "$@" sh /root/install.sh upgrade 2>&1 || true
+		LEVELRAIL_INSECURE_MIRROR=1 LEVELRAIL_HEALTH_WAIT=1 LEVELRAIL_NO_COSIGN=1 LEVELRAIL_SIGNED_FROM=99.0.0 "$@" sh /root/install.sh upgrade 2>&1 || true
 }
 
 out="$(mirror_upgrade tampered)"
@@ -217,7 +217,8 @@ echo "$out" | grep -q "Checksum verified" || { echo "good checksum was not accep
 echo "$out" | grep -q "cosign not found" || { echo "auto mode should say the signature was not checked: $out"; exit 1; }
 
 echo "== mirror base reads /latest, verification still runs"
-in_ct 'echo v9.9.9 > /srv/rel/v9.9.9/good/latest; echo v9.9.9 > /srv/rel/v9.9.9/tampered/latest'
+# shellcheck disable=SC2016 # runs inside the container, expands there
+in_ct 'for d in good tampered; do echo v9.9.9 > /srv/rel/v9.9.9/$d/latest; echo "{}" > /srv/rel/v9.9.9/$d/checksums.txt.sigstore.json; done'
 out="$(mirror_upgrade good LEVELRAIL_VERSION=)"
 echo "$out" | grep -q "Checksum verified" || { echo "mirror /latest version was not resolved and verified: $out"; exit 1; }
 echo "$out" | grep -q "api.github.com" && { echo "mirror install must not touch the GitHub API: $out"; exit 1; }
@@ -225,6 +226,8 @@ out="$(mirror_upgrade tampered LEVELRAIL_VERSION=)"
 echo "$out" | grep -q "checksum mismatch" || { echo "tampered mirror was not rejected after /latest: $out"; exit 1; }
 out="$(mirror_upgrade good LEVELRAIL_VERSION= APP_INSTALL_VERIFY=require)"
 echo "$out" | grep -q "APP_INSTALL_VERIFY=require but cosign is not installed" || { echo "require mode skipped for a mirror: $out"; exit 1; }
+
+in_ct 'rm /srv/rel/v9.9.9/good/checksums.txt.sigstore.json /srv/rel/v9.9.9/tampered/checksums.txt.sigstore.json'
 
 echo "== mirror values are validated"
 for bad in "x y" "https://m.daocloud.io" 'm.daocloud.io;id' 'a//b' '/abs' 'host/'; do
@@ -266,7 +269,7 @@ out="$(cosign_mirror good LEVELRAIL_NO_COSIGN=1)"
 echo "$out" | grep -q "Installing cosign" && { echo "LEVELRAIL_NO_COSIGN=1 still installed cosign: $out"; exit 1; }
 in_ct 'test ! -e /usr/local/bin/cosign' || { echo "opt-out left a cosign binary"; exit 1; }
 out="$(docker exec "$name" env LEVELRAIL_VERSION=v9.9.9 LEVELRAIL_RELEASE_BASE_URL="http://127.0.0.1:8099/v9.9.9/good" \
-	LEVELRAIL_INSECURE_MIRROR=1 LEVELRAIL_HEALTH_WAIT=1 LEVELRAIL_COSIGN_URL="$cosign_url" LEVELRAIL_COSIGN_SHA256="$cosign_sha" \
+	LEVELRAIL_INSECURE_MIRROR=1 LEVELRAIL_HEALTH_WAIT=1 LEVELRAIL_SIGNED_FROM=99.0.0 LEVELRAIL_COSIGN_URL="$cosign_url" LEVELRAIL_COSIGN_SHA256="$cosign_sha" \
 	sh /root/install.sh upgrade --no-cosign 2>&1 || true)"
 in_ct 'test ! -e /usr/local/bin/cosign' || { echo "--no-cosign installed cosign: $out"; exit 1; }
 echo "$out" | grep -q "Checksum verified" || { echo "--no-cosign broke the install: $out"; exit 1; }

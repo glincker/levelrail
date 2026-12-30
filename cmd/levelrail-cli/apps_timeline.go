@@ -38,7 +38,7 @@ func printTimelineHuman(out io.Writer, resp apiclient.TimelineResponse) {
 		_, _ = fmt.Fprintln(out, "no events recorded yet")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "WHEN\tKIND\tSTATUS\tACTOR\tWHAT")
 	for _, it := range resp.Items {
 		what := it.Title

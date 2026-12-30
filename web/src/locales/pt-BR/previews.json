@@ -265,6 +265,8 @@
     "title": "Prévias abertas",
     "liveOfLimit": "{{live}} de {{max}} prévias ativas",
     "liveNoLimit": "{{live}} prévias ativas, sem limite da plataforma",
+    "budgetMemory": "Orçamento de memória das prévias: {{used}} de {{budget}} MiB reservados",
+    "budgetCpu": "Orçamento de CPU das prévias: {{used}} de {{budget}} millicores reservados",
     "emptyTitle": "Nenhuma prévia aberta",
     "emptyDescription": "Abra um pull request em um repositório conectado com prévias ativadas.",
     "row": "{{app}} PR #{{number}}",
@@ -358,7 +360,8 @@
         "remove_many": "{{count}} prévias removidas",
         "remove_other": "{{count}} prévias removidas"
       }
-    }
+    },
+    "budgetChange": "Alterar os orçamentos de prévia"
   },
   "share": {
     "button": "Compartilhar",

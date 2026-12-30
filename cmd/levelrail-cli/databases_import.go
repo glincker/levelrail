@@ -38,6 +38,22 @@ func runDatabasesImport(prog string, args []string, stdin io.Reader, stdout, std
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("check database %q before import: %w", name, err))
 	}
+	src := stdin
+	if in != "-" {
+		f, err := os.Open(in) //nolint:gosec // the operator names the local dump to import
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("open %s: %w", in, err))
+		}
+		defer func() { _ = f.Close() }()
+		info, err := f.Stat()
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("stat %s: %w", in, err))
+		}
+		if check.MaxBytes > 0 && info.Mode().IsRegular() && info.Size() > check.MaxBytes {
+			return reportError(stdout, stderr, jsonOut, newValidationError("%s is %d bytes, over the %d byte import limit; raise the databases.import_max_bytes setting", in, info.Size(), check.MaxBytes))
+		}
+		src = f
+	}
 	confirm := ""
 	if !check.Empty {
 		if !force {
@@ -56,15 +72,6 @@ func runDatabasesImport(prog string, args []string, stdin io.Reader, stdout, std
 		confirm = name
 	}
 
-	src := stdin
-	if in != "-" {
-		f, err := os.Open(in) //nolint:gosec // the operator names the local dump to import
-		if err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("open %s: %w", in, err))
-		}
-		defer func() { _ = f.Close() }()
-		src = f
-	}
 	res, err := client.ImportDatabase(ctx, name, src, !check.Empty, confirm)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("import into database %q: %w", name, err))
@@ -80,10 +87,12 @@ func databasesImportUsage(prog string) string {
 
 Restores a dump into a managed database, the reverse of "databases export".
 The dump must come from the same engine (postgres, mysql, mariadb, mongodb,
-redis or valkey). A database that already holds data is refused unless you pass
+redis or valkey). A gzip or zstd compressed dump is decompressed by the
+server. A pg_dump custom format archive is refused. A database that already holds data is refused unless you pass
 --force, which also asks you to type the database name; --yes skips that
 prompt (needed with --in -). The dump is streamed, never printed or logged,
-and its size is capped by the databases.import_max_bytes setting.
+and its size, compressed and decompressed, is capped by the
+databases.import_max_bytes setting.
 
 Flags:
   --in string        dump file to import, or - for stdin

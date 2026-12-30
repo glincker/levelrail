@@ -35,6 +35,11 @@
   "legend": {
     "used": "Utilisé"
   },
+  "grew": {
+    "line": "Plus forte croissance : {{category}}, plus {{amount}} depuis le {{date}}.",
+    "cleanup": "Voir le nettoyage",
+    "volumes": "Les volumes contiennent des données d'applications, vérifiez ce qu'elles écrivent."
+  },
   "states": {
     "loading": "Chargement de l'historique du disque",
     "collecting": "Collecte des données en cours, la première tendance apparaît après deux jours.",

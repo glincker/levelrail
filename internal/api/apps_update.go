@@ -168,6 +168,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		gate.ProjectID, gate.EnvironmentID = existing.ProjectID, existing.EnvironmentID
 		// The request carries no data; the saved volumes and database decide the backup rule.
 		gate.Volumes, gate.DatabaseAttachment = existing.Volumes, existing.DatabaseAttachment
+		gate.Egress = existing.Egress
 		if !rt.policyAdmit(w, r, gate) {
 			return
 		}
@@ -268,7 +269,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		}
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
-			writeError(w, http.StatusConflict, domainTaken.Error())
+			writeError(w, http.StatusConflict, rt.domainTakenMessage(r, domainTaken))
 			return
 		}
 		rt.internalError(w, "api: update app failed", err, slog.String("name", name))

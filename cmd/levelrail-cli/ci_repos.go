@@ -70,7 +70,7 @@ func runCI(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 				_, _ = fmt.Fprintln(stdout, "no build only repositories")
 				return
 			}
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "NAME\tREPOSITORY\tBRANCH")
 			for _, r := range list {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", r.Name, r.RepoURL, r.Branch)

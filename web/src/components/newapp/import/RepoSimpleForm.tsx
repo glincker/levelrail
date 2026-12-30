@@ -41,6 +41,8 @@ import {
   type DeployOptionsValue,
 } from '../../../lib/deployOptions'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { appNameProblem } from '../../../lib/appName'
+import { AppNameHint } from '../../AppNameHint'
 
 const EnvPaste = lazy(() => import('../EnvPaste'))
 
@@ -183,10 +185,18 @@ export function RepoSimpleForm({
           }}
         />
         <FieldDescription id="repo-app-name-msg">
-          {nameError !== null && (submitted || name !== '')
-            ? t(`import.form.nameError.${nameError}`)
-            : t('import.form.nameFree')}
+          {appNameProblem(name)
+            ? null
+            : nameError !== null && (submitted || name !== '')
+              ? t(`import.form.nameError.${nameError}`)
+              : t('import.form.nameFree')}
         </FieldDescription>
+        <AppNameHint
+          value={name}
+          onUse={(next) => {
+            draft.update({ name: next })
+          }}
+        />
       </Field>
 
       {needed.length > 0 || extra.length > 0 ? (

@@ -137,9 +137,7 @@ func runNextDoctor(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 	rep := checkNextProject(dir, *minMajor, int64(*largeMB)*1024*1024)
 	if jsonOut {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		_ = enc.Encode(rep)
+		_ = writeJSONValue(stdout, rep)
 	} else {
 		printNextDoctor(stdout, rep)
 	}

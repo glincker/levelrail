@@ -28,6 +28,7 @@
     "traffic": "Tráfego",
     "vault": "Cofre",
     "trustedCas": "CAs confiáveis",
-    "ownCertificates": "Certificados próprios"
+    "ownCertificates": "Certificados próprios",
+    "timeMachine": "Máquina do tempo"
   }
 }

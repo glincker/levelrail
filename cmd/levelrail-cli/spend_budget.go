@@ -109,7 +109,7 @@ func printSpendBudgets(w io.Writer, items []apiclient.SpendBudget) {
 		_, _ = fmt.Fprintln(w, "no spend budgets set")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tSCOPE\tPROVIDER\tAMOUNT\tMODE\tVERSION")
 	for _, b := range items {
 		scope := b.ScopeType
@@ -126,7 +126,7 @@ func printSpendBudgets(w io.Writer, items []apiclient.SpendBudget) {
 }
 
 func printSpendSummary(w io.Writer, sum apiclient.SpendBudgetSummary) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SCOPE\tPROVIDER\tCOMMITTED\tLIMIT\tREMAINING\tUSED\tSTATE")
 	for _, r := range sum.Scopes {
 		scope := r.ScopeType

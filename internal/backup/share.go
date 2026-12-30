@@ -285,18 +285,23 @@ func (r Routed) shareProbe(ctx context.Context, d Destination) (TestReport, erro
 		return TestReport{}, err
 	}
 	key := shareProbeName + "-" + suffix
-	if err := s.put(ctx, key, strings.NewReader("ok")); err != nil {
-		return TestReport{}, fmt.Errorf("backup: write to the share: %w", err)
-	}
 	full, err := s.path(key)
 	if err != nil {
 		return TestReport{}, err
+	}
+	remove, cleanup := probeRemover(ctx, func(ctx context.Context) error {
+		_, err := s.exec(ctx, []string{"rm", "-f", "--", full})
+		return err
+	})
+	defer cleanup()
+	if err := s.put(ctx, key, strings.NewReader("ok")); err != nil {
+		return TestReport{}, fmt.Errorf("backup: write to the share: %w", err)
 	}
 	got, err := s.exec(ctx, []string{"cat", "--", full})
 	if err != nil || got != "ok" {
 		return TestReport{}, errors.New("backup: the share did not read back what was written")
 	}
-	if _, err := s.exec(ctx, []string{"rm", "-f", "--", full}); err != nil {
+	if err := remove(); err != nil {
 		return TestReport{}, fmt.Errorf("backup: delete from the share: %w", err)
 	}
 	report := TestReport{OK: true, LatencyMs: time.Since(start).Milliseconds()}
@@ -304,6 +309,19 @@ func (r Routed) shareProbe(ctx context.Context, d Destination) (TestReport, erro
 		report.FreeBytes = dfFreeBytes(df)
 	}
 	return report, nil
+}
+
+// shareCheck mounts the share and lists the folder; a folder not created yet is fine.
+func (r Routed) shareCheck(ctx context.Context, d Destination) error {
+	s, err := r.openShare(ctx, d)
+	if err != nil {
+		return err
+	}
+	defer s.close()
+	if _, err := s.exec(ctx, []string{"sh", "-c", `test ! -e "$1" || ls -- "$1" >/dev/null`, "sh", s.root}); err != nil {
+		return fmt.Errorf("backup: read the share: %w", err)
+	}
+	return nil
 }
 
 func dfFreeBytes(out string) *int64 {

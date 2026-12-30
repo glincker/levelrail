@@ -525,7 +525,13 @@ func (rt *Router) handleDeleteStorageDestination(w http.ResponseWriter, r *http.
 		return
 	}
 	id := r.PathValue("id")
-	if n, err := d.Archive.CountLogArchivePoliciesForTarget(r.Context(), id); err == nil && n > 0 {
+	// An unreadable count must not retire a destination a policy still writes to.
+	n, err := d.Archive.CountLogArchivePoliciesForTarget(r.Context(), id)
+	if err != nil {
+		rt.internalError(w, "api: delete storage destination: count policies failed", err, slog.String("id", id))
+		return
+	}
+	if n > 0 {
 		writeError(w, http.StatusConflict, "storage destination is used by a log archive policy; remove the policy first")
 		return
 	}

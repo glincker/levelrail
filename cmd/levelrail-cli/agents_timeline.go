@@ -95,7 +95,7 @@ func runAgentsTimeline(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintln(stdout, "no activity")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TIME\tMETHOD\tPATH\tSTATUS\tRISK\tUNDO")
 		for _, e := range out {
 			undo := "-"

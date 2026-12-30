@@ -71,7 +71,7 @@ func printExposure(out io.Writer, rep apiclient.ExposureReport) {
 			_, _ = fmt.Fprintln(out, "  Nothing of yours is published on this node.")
 			continue
 		}
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "  SEVERITY\tPORT\tCONTAINER\tOWNER\tBIND\tSTATE\tOUTSIDE CHECK")
 		for _, f := range n.Findings {
 			owner := f.Owner.Kind

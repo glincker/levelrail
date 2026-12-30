@@ -403,11 +403,7 @@ func (rt *Router) replayGitDeploy(ctx context.Context, attemptID, name string, r
 	}
 	// A released hold builds under its own row, so boot recovery needs this one marked when the deploy is done.
 	ctx = withReplayAttempt(ctx, attemptID)
-	status, msg := rt.deployFromGitSource(ctx, name, *gs, req.CheckoutRef, req.CommitLabel, order)
-	if status >= http.StatusBadRequest {
-		return errors.New(strings.TrimSpace(msg))
-	}
-	return nil
+	return gitDeployError(rt.deployFromGitSource(ctx, name, *gs, req.CheckoutRef, req.CommitLabel, order))
 }
 
 // isSystemDeployOrigin is true for paths nobody personally starts.

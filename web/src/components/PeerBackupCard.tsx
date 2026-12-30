@@ -19,6 +19,7 @@ import {
 } from '../queries/peerBackups'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useServerBase } from '../lib/serverAddress'
+import { LoadError } from './LoadError'
 
 // Both halves of server to server backups: add another server as a copy
 // target, or hand out a code so another server can store its copies here.
@@ -142,6 +143,12 @@ export function PeerBackupCard() {
                   })}
                 </p>
               </div>
+            ) : null}
+            {!clients.data && clients.error ? (
+              <LoadError
+                error={clients.error}
+                onRetry={() => void clients.refetch()}
+              />
             ) : null}
             <ul className="space-y-2">
               {(clients.data ?? []).map((client) => (

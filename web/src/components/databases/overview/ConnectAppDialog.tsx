@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -21,14 +21,22 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useAbilities } from '@/hooks/useAbilities'
 import { offerRestart } from '@/lib/offerRestart'
-import { useAppListOptional } from '../../../queries/apps'
+import {
+  appDetailQueryOptions,
+  useAppListOptional,
+} from '../../../queries/apps'
 import { useConnectDatabaseApp } from '../../../queries/databaseLinks'
+
+const SQL_ENGINES = new Set(['postgres', 'mysql', 'mariadb'])
+const SQL_ENV_VAR = 'DATABASE_URL'
 
 export function ConnectAppDialog({
   database,
+  engine,
   onOpenChange,
 }: Readonly<{
   database: string
+  engine?: string
   onOpenChange: (open: boolean) => void
 }>) {
   const { t } = useTranslation('dbOverview')
@@ -41,6 +49,22 @@ export function ConnectAppDialog({
   const [envVar, setEnvVar] = useState('')
   const names = (apps.data ?? []).map((a) => a.name)
   const noApps = apps.isSuccess && names.length === 0
+  const selected = app || (names.length === 1 ? (names[0] ?? '') : '')
+  const sql = SQL_ENGINES.has(engine ?? '')
+  const target = useQuery({
+    ...appDetailQueryOptions(selected),
+    enabled: allowed && sql && selected !== '',
+    retry: false,
+  })
+  const suggestDatabaseUrl =
+    sql &&
+    envVar !== SQL_ENV_VAR &&
+    target.data !== undefined &&
+    !target.data.env?.[SQL_ENV_VAR] &&
+    !target.data.secret_env?.includes(SQL_ENV_VAR) &&
+    !target.data.database_env?.[SQL_ENV_VAR] &&
+    !target.data.vault_env?.[SQL_ENV_VAR] &&
+    target.data.database_attachment?.env_var !== SQL_ENV_VAR
   // Mirrors defaultConnectionEnvVar in internal/api/apps_connections.go.
   const defaultEnvVar = `${database
     .toUpperCase()
@@ -49,7 +73,7 @@ export function ConnectAppDialog({
 
   function submit() {
     connect.mutate(
-      { app, envVar: envVar.trim() || undefined },
+      { app: selected, envVar: envVar.trim() || undefined },
       {
         onSuccess: (link) => {
           onOpenChange(false)
@@ -71,7 +95,7 @@ export function ConnectAppDialog({
         className="grid gap-4"
         onSubmit={(e) => {
           e.preventDefault()
-          if (app) submit()
+          if (selected) submit()
         }}
       >
         <ModalHeader>
@@ -87,7 +111,7 @@ export function ConnectAppDialog({
             <div className="space-y-1.5">
               <Label htmlFor="connect-app">{t('appPick')}</Label>
               <Select
-                value={app || null}
+                value={selected || null}
                 onValueChange={(v) => {
                   setApp(v ?? '')
                   connect.reset()
@@ -119,6 +143,18 @@ export function ConnectAppDialog({
               <p className="text-xs text-muted-foreground">
                 {t('appDialogEnv', { name: defaultEnvVar })}
               </p>
+              {suggestDatabaseUrl ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEnvVar(SQL_ENV_VAR)
+                  }}
+                >
+                  {t('appUseEnvVar', { name: SQL_ENV_VAR })}
+                </Button>
+              ) : null}
             </div>
           </>
         )}
@@ -145,7 +181,7 @@ export function ConnectAppDialog({
               {t('appDialogLink')}
             </Link>
           ) : allowed ? (
-            <Button type="submit" disabled={!app || connect.isPending}>
+            <Button type="submit" disabled={!selected || connect.isPending}>
               {t('appConnect')}
             </Button>
           ) : null}

@@ -2,41 +2,45 @@
 title: "Desktop runtime (managed VM)"
 icon: "/assets/icons/download-simple.svg"
 sidebarTitle: "Desktop runtime"
-description: Run Levelrail in a private Linux VM on your Mac. Experimental, Apple silicon first. Apps run isolated from your files, with no host Docker install.
+description: Run Levelrail in a private Linux VM on your Mac. Beta, Apple silicon. Apps run isolated from your files, with no host Docker install.
 "og:url": "https://docs.levelrail.com/desktop-runtime"
 ---
 
 The managed VM is a private, lightweight Linux virtual machine on your Mac that runs Levelrail, so the apps you deploy run isolated from your files. Widget-style apps such as OpenClaw are the intended use, and the VM has no access to your home directory by default.
 
-This is experimental and not yet proven outside one test Mac. Every number and claim on this page is unverified beyond the test runs described below.
+This is a beta and not yet proven outside one test Mac. Every number and claim on this page is unverified beyond the test runs described below.
 
 ## Requirements
 
-- macOS on Apple silicon (arm64). Intel Macs are not tested.
+- macOS 13 or newer on Apple silicon (arm64), 8 GiB of memory and 10 GiB of free disk. `vm init` checks these first. Intel Macs are not tested and need `APP_VM_ALLOW_INTEL=on`.
 - Lima. A `limactl` on your `PATH` is used as is. Without one, `levelrail-cli vm lima install --yes` (the desktop app asks first) downloads the pinned Lima release into the Levelrail data folder and checks it against a checksum built into the CLI. An interrupted download resumes. `APP_LIMA_DOWNLOAD_BASE` points at a mirror (https only), and `APP_LIMA_DOWNLOAD_TIMEOUT` (30m) and `APP_LIMA_DOWNLOAD_STALL_TIMEOUT` (60s) bound the download.
 - Hardware virtualization and a macOS version that supports the `vz` backend.
 - An 8 GB laptop is the smallest budget we plan for. The default VM memory is 3 GiB (3072 MiB), which leaves macOS about 5 GB.
 
 Docker does not need to be installed on the Mac. The Docker engine runs inside the VM.
 
-## Turn it on
+Setup downloads a guest image of about 900 MB and the VM uses about 6 GB of disk afterwards. The download stays on the Mac until you remove it with `vm clean --yes`.
 
-The `vm` commands stay closed until you set the experimental flag.
+## Availability
 
-```bash
-export APP_VM_EXPERIMENTAL=on
-```
+The `vm` commands are on by default on macOS. To turn them off, set `APP_VM_ENABLED=off`.
 
-Without it, every `vm` command stops with a message that names the flag.
+If this Mac cannot run the VM, use a remote server: install it on a Linux machine, then run `levelrail-cli login https://<your-server>`.
 
 ## First run
 
-Create the VM from the pinned guest image. Init boots it, installs Docker inside it, runs the isolation self-check and copies the control plane in. The control plane must be a Linux build for arm64. Pass its path with `--control-plane-bin`.
+Create the VM and start it:
 
 ```bash
-export APP_VM_EXPERIMENTAL=on
-levelrail-cli vm init --control-plane-bin /path/to/levelrail-linux-arm64
+levelrail-cli vm init
+levelrail-cli vm open
+levelrail-cli vm login
+levelrail-cli deploy --profile this-mac
 ```
+
+Init checks this Mac, creates the VM from the pinned guest image, installs Docker inside it, runs the isolation self-check and installs the signed server release that matches your CLI. Without a `limactl` it asks to download the pinned Lima (`--yes` does not ask). `vm open` opens the dashboard and `vm login` saves a token as the profile `this-mac`.
+
+To install your own Linux arm64 build of the server instead, pass `--control-plane-bin /path/to/levelrail-linux-arm64`.
 
 Init creates these files and folders, all under `~/Library/Application Support/Levelrail/vm/`:
 
@@ -75,7 +79,90 @@ When the dashboard answers, `vm start` and `vm status` print its address:
 http://levelrail.localhost:<port>/
 ```
 
-The port is chosen at init as described under [Ports](#ports). The host name is `levelrail.localhost` on purpose. Desktop mode serves only that host name, so the session cookie stays host-only and does not leak to other apps on other localhost ports. Browsers resolve `*.localhost` to your own machine, so no DNS is needed.
+The port is chosen at init as described under [Ports](#ports). The host name is `levelrail.localhost` on purpose. Desktop mode serves only that host name, so the session cookie stays host-only and does not leak to other apps on other localhost ports. Most current browsers resolve `*.localhost` to your own machine by themselves. Safari, scripts and older macOS versions ask the system, which may not answer; `doctor --local` checks this and shows the choices.
+
+## Daily use
+
+```bash
+levelrail-cli vm start
+levelrail-cli vm status
+levelrail-cli vm open
+levelrail-cli vm status --json
+levelrail-cli vm shell
+levelrail-cli vm stop
+```
+
+Only one of `vm init`, `start`, `stop`, `upgrade`, `export`, `reset`, `uninstall` and `ports set` runs at a time, also across terminals and the desktop app. A second one is refused and changes nothing. `vm stop --force` is the exception: it stops the VM anyway and the running command fails. While one runs, `vm status --json` reports `operation`, `operation_since` and, during a boot, `starting_until`, and gives no dashboard address.
+
+`vm shell` opens a shell inside the guest. The guest user has passwordless sudo, because the VM is the security boundary, not the user inside it. `vm shell -- CMD ARGS` runs one command and exits with its code.
+
+`vm --help` lists the commands by task, `vm <command> --help` shows one with its flags, and `vm help all` prints every limit and setting. `vm start` warns when this Mac has little free disk and refuses when it is nearly full (`--allow-low-disk`, limits `APP_VM_START_WARN_FREE_GIB` and `APP_VM_START_MIN_FREE_GIB`).
+
+### Start at login
+
+`levelrail-cli vm autostart on` starts the VM when you log in, `off` removes that and `status` shows it.
+
+### Restart
+
+`levelrail-cli vm restart` stops and starts the VM and applies saved settings.
+
+### Reclaim disk space
+
+`levelrail-cli vm reclaim` gives the Mac back the space the VM no longer uses. `vm clean` lists unused downloads, and `vm clean --yes` removes them.
+
+### After an upgrade that did not finish
+
+`levelrail-cli vm recover` shows what happened. `--restore --yes` puts the backup back and `--keep` keeps what runs now.
+
+### Remove the VM
+
+`levelrail-cli vm uninstall --yes` deletes the VM and all its data (`vm destroy --yes` is the same). `vm reset --yes` does that and keeps credentials on request.
+
+### Sign in from this Mac
+
+`levelrail-cli vm login` saves a short lived token as the profile `this-mac`.
+
+### A lost or damaged settings file
+
+If `settings.json` is gone or damaged while the VM still exists, stop the VM (`vm stop`) and run `vm init`. It offers to rebuild the file from the VM's own config: memory, CPUs, disk and ports. Host Docker access, private hosts, the proxy, the company CA and shared folders come back off. A damaged file is kept under another name and nothing is deleted. A config that Levelrail did not write is refused. Until one start has completed, `vm recreate` and `vm upgrade` are refused and the server is not replaced; that start keeps every upgrade backup it finds.
+
+## Looking inside the VM
+
+`vm top` shows what uses the processor and memory, `vm speed` times the same small jobs on the Mac and in the VM, `vm os-updates status` lists waiting security updates, and `vm clean` lists unused downloads (`--yes` removes them), including the guest image this install downloaded once setup has finished. It also shows old data kept inside the VM, which `--yes` never removes. `vm reset-password [--user NAME]` sets a temporary password for a forgotten one and shows it once, on a terminal only. `vm status` may suggest another memory size from recent readings; it never changes it. `vm init`, `vm start` and `vm recreate` take `--json` for scripts: one object per line, then a result with a fixed code.
+
+## Backup, network and recovery
+
+- `vm export <file>` copies the server's database and settings. App volumes and databases are included only with `--with-data`, which stops apps briefly, asks first (`--yes` skips the question) and starts them again. Free space margin: `APP_VM_BACKUP_SPACE_MARGIN_PERCENT` (10). Restart limit: `APP_VM_BACKUP_RESTART_TIMEOUT` (5m).
+- `vm set time-machine exclude` keeps the VM disk out of Time Machine, `include` puts it back and `status` shows which applies.
+- `vm egress test <host:port>` says whether a listed private host answers from this Mac and from the VM (`APP_VM_EGRESS_TEST_TIMEOUT`, 5s).
+- `vm start` and `vm status` warn when a route on this Mac, often from a VPN or home network, overlaps the addresses the VM uses.
+- After a crash or power cut, `vm start` clears a VM reported as broken with one forced stop. It changes nothing while a process of the VM may still be running and never deletes the VM.
+- `doctor --always-on` shows what would stop this Mac coming back after a power cut.
+- `uninstall --plan` lists every part on this Mac; `uninstall` asks about each.
+
+## Restore an export
+
+`levelrail-cli vm import archive.tar` puts a `vm export` archive back into an existing, running VM. It restores the server's data and, for `--with-data` archives, app volumes and databases. Host settings in the archive (ports, shared folders, private hosts) are not applied.
+
+It checks the whole archive first, shows what will be replaced and asks. Without a terminal pass `--yes --sha256 SUM` with the checksum that export printed. An encrypted archive needs `--identity KEYFILE`. The checksum only proves the file is the one you meant, so import only archives you made.
+
+Apps and databases stop while it runs. If anything fails, the restored server does not answer, or the network isolation check does not pass, the previous data is put back (a failed isolation check also stops the VM).
+
+If the Mac loses power or the command is killed during the swap, the server stays stopped. Run `levelrail-cli vm recover`, then `vm recover --restore --yes` to put the old data back, or `vm recover --keep` if the swap had finished.
+
+The archive's desktop token is not restored, but API tokens and sessions from the time of the export work again. After a successful import the previous data stays in `/var/lib/levelrail/replaced-<time>` in the VM until you delete it.
+
+The size limits are `APP_VM_RESTORE_MAX_GIB` (200) and `APP_VM_RESTORE_MAX_ENTRIES`. `APP_VM_RESTORE_RESERVE_GIB` (5) is Mac disk space an import never uses (it needs about twice the unpacked data free on top of that), and sparse files are refused. Volumes are restored without their labels when the VM did not have them, and file capabilities inside volumes are not kept.
+
+An archive with anything `vm export` would not write is refused, including a link in the server data that points outside it.
+
+## Before a deploy
+
+`deploy` warns about names that differ only by case (fine on a Mac, broken on Linux), downloads files that are only in iCloud before packing them, and `deploy --build-local` says when the server's processor differs from this one. `doctor --security-tools` lists the security tools and network filters macOS has loaded. A server with only ssh open: `connect --ssh user@host`.
+
+## Shared setup file
+
+One person can export proxy, company certificate, allowed private hosts and sizes with `levelrail-cli vm config export team.json`. A colleague applies it with `levelrail-cli vm config apply team.json`, which shows every change and asks first. Without a terminal, pass `--yes --sha256 SUM`. The file never holds a password, token or shared folder. The download mirror is only printed as an environment line.
 
 ## Ports
 
@@ -97,66 +184,6 @@ The managed VM forwards the dashboard and app HTTP only, on ports 1024 and above
 Developer mode saves its ports in `local-ports.json` in its data directory. These variables seed a first start: `APP_LOCAL_DASHBOARD_PORT` (8080), `APP_LOCAL_HTTP_PORT` (80), `APP_LOCAL_HTTPS_PORT` (443), `APP_LOCAL_AGENT_PORT` (9443), `APP_LOCAL_HTTP_FALLBACK_PORT` (8081), `APP_LOCAL_HTTPS_FALLBACK_PORT` (8443) and `APP_LOCAL_PORT_SCAN` (ports searched, 20). `APP_LOCAL_PORT_CHANGE_TIMEOUT` (5m) limits how long `ports set` waits for developer mode.
 
 In the managed VM, apps listen on port 80 in the guest and your Mac reaches them on the ingress port, so the VM sets `APP_LOCAL_PUBLIC_HTTP_PORT` and app links carry that port. A VM created earlier picks this up with `vm upgrade --control-plane-bin PATH` using a build that includes the setting.
-
-## Daily use
-
-```bash
-levelrail-cli vm start
-levelrail-cli vm status
-levelrail-cli vm status --json
-levelrail-cli vm shell
-levelrail-cli vm stop
-```
-
-Only one of `vm init`, `start`, `stop`, `upgrade`, `export`, `reset`, `uninstall` and `ports set` runs at a time, also across terminals and the desktop app. A second one is refused and changes nothing. `vm stop --force` is the exception: it stops the VM anyway and the running command fails. While one runs, `vm status --json` reports `operation`, `operation_since` and, during a boot, `starting_until`, and gives no dashboard address.
-
-`vm shell` opens a shell inside the guest. The guest user has passwordless sudo, because the VM is the security boundary, not the user inside it.
-
-## OpenClaw
-
-The `openclaw` template (`ghcr.io/openclaw/openclaw:2026.10.5`) runs natively on arm64 in the VM. Give the VM at least 4096 MiB (`levelrail-cli vm set memory 4096`, 2 CPUs): the container uses about 0.9 to 1.27 GiB and the guest about 1.6 GiB of 3.9 GiB, so a 2048 MiB VM is too tight. The template's container limit stays at 2 GiB.
-
-Apps are reached from your Mac through the ingress forward, at:
-
-```text
-http://<app>.levelrail.localhost:<ingress port>
-```
-
-Give the app that host name with this line in its compose file:
-
-```yaml
-x-levelrail-domains:
-  openclaw-gateway: openclaw.levelrail.localhost
-```
-
-The install form does this when you set the domain. OpenClaw refuses proxied requests until `gateway.trustedProxies` lists the ingress network, so the template writes it on first start to `openclaw.json` from its `TRUSTED_PROXY_CIDR` setting (default `172.30.0.0/15`, the VM app network pool). Keep that setting equal to `APP_NETWORK_POOL`.
-
-## Host Docker CLI access
-
-Off by default. When on, the `docker` command on your Mac can use the engine inside the VM through a private unix socket in the VM's Lima folder.
-
-<Warning>
-Isolation is reduced while this is on. Containers started from your Mac skip Levelrail's deploy rules. A privileged one can read VM data (including the control plane database), remove the firewall that keeps the VM away from your Mac and your network, and fake the result of the checks below.
-</Warning>
-
-```bash
-levelrail-cli vm set docker-socket on
-levelrail-cli vm stop
-levelrail-cli vm start
-levelrail-cli vm docker-context --apply
-docker --context levelrail ps
-```
-
-`vm docker-context` without `--apply` only prints the socket path and the command. Neither form changes your current docker context. The desktop app has the same switch.
-
-While it is on, the isolation check is repeated every 300 seconds (`vm set isolation-recheck <60 to 3600>`). `vm start` starts a background `vm watch` process on your Mac before the VM boots, and `vm status` and `vm recheck` start one again if none is running. It runs a fresh copy of the check, and the desktop app does the same while it is open. If the Mac cannot list the VM several times in a row (`APP_VM_WATCH_LIST_ERRORS`, 3, stored at `vm init`), the watcher stops the VM. Interrupting `vm start` during the boot stops the VM. If a check fails, or cannot run, the VM is stopped from the Mac side. `vm recheck` runs one now, and `vm status` shows the last result. Something that breaks isolation and repairs it between two checks is not seen.
-
-- Ports published by these containers are not forwarded to your Mac.
-- Publishing on `0.0.0.0` (for example `-p 0.0.0.0:8080:80`) fails the check and stops the VM. A container with a restart policy that does this keeps the VM from starting.
-- `-v` paths refer to folders inside the VM, not on your Mac.
-- After using privileged containers you do not trust, `vm reset` is the only way back to a clean VM.
-
-Turn it off with `levelrail-cli vm set docker-socket off`, restart the VM, and remove the context with `docker context rm levelrail`. This has not been tried on a real Mac yet.
 
 ## Work network: private hosts, proxy and company CA
 
@@ -201,6 +228,14 @@ To set these before the first boot, run `vm init --no-start`, set them, then `vm
 
 These settings live on your Mac, and neither the dashboard nor the API in the VM can change them. The list is enforced by the firewall inside the VM, so the `private_hosts` check fails when an address is open that you did not name. A program that gains root in the VM could still change that firewall, and fake the check.
 
+## Ubuntu package mirror
+
+On a network that allows only a company mirror, set `APP_VM_PACKAGE_MIRROR` to an https address before `vm init`. It replaces the guest's Ubuntu package source, and package signatures are still checked. Security updates still come from Ubuntu. Change or remove it later with `vm set package-mirror <url|off>`. Point it at the `ubuntu-ports` tree on Apple silicon and at the `ubuntu` tree on Intel. A private mirror address must also be allowed with `vm egress add <host:443>`. The VM image itself still comes from `cloud-images.ubuntu.com`, or `APP_DOWNLOAD_MIRROR`.
+
+## Blocked downloads
+
+`APP_DOWNLOAD_MIRROR` (https) is tried before the official address for Lima and the server binary, as `<mirror>/<original host and path>`. `APP_LIMA_DOWNLOAD_FILE` installs a Lima archive you already have and `APP_VM_IMAGE_FILE` uses a guest image file you already have. Checksums and signatures still apply.
+
 ## Shared folders
 
 Nothing is shared until you add a folder. Every share is read-only, and writable shares do not exist.
@@ -230,6 +265,52 @@ If a shared folder is moved, deleted, replaced by a symlink or replaced by a dif
 The folder is checked right before the VM configuration is written and again after boot. A program running as you that swaps the folder and swaps it back between those two checks is not detected.
 
 Using a shared folder as an app bind mount is not verified yet.
+
+## Host Docker CLI access
+
+Off by default. When on, the `docker` command on your Mac can use the engine inside the VM through a private unix socket in the VM's Lima folder.
+
+<Warning>
+Isolation is reduced while this is on. Containers started from your Mac skip Levelrail's deploy rules. A privileged one can read VM data (including the control plane database), remove the firewall that keeps the VM away from your Mac and your network, and fake the result of the checks below.
+</Warning>
+
+```bash
+levelrail-cli vm set docker-socket on
+levelrail-cli vm stop
+levelrail-cli vm start
+levelrail-cli vm docker-context --apply
+docker --context levelrail ps
+```
+
+`vm docker-context` without `--apply` only prints the socket path and the command. Neither form changes your current docker context. The desktop app has the same switch.
+
+While it is on, the isolation check is repeated every 300 seconds (`vm set isolation-recheck <60 to 3600>`). `vm start` starts a background `vm watch` process on your Mac before the VM boots, and `vm status` and `vm recheck` start one again if none is running. It runs a fresh copy of the check, and the desktop app does the same while it is open. If the Mac cannot list the VM several times in a row (`APP_VM_WATCH_LIST_ERRORS`, 3, stored at `vm init`), the watcher stops the VM. Interrupting `vm start` during the boot stops the VM. If a check fails, or cannot run, the VM is stopped from the Mac side. `vm recheck` runs one now, and `vm status` shows the last result. Something that breaks isolation and repairs it between two checks is not seen.
+
+- Ports published by these containers are not forwarded to your Mac.
+- Publishing on `0.0.0.0` (for example `-p 0.0.0.0:8080:80`) fails the check and stops the VM. A container with a restart policy that does this keeps the VM from starting.
+- `-v` paths refer to folders inside the VM, not on your Mac.
+- After using privileged containers you do not trust, `vm reset` is the only way back to a clean VM.
+
+Turn it off with `levelrail-cli vm set docker-socket off`, restart the VM, and remove the context with `docker context rm levelrail`. This has not been tried on a real Mac yet.
+
+## OpenClaw
+
+The `openclaw` template (`ghcr.io/openclaw/openclaw:2026.10.5`) runs natively on arm64 in the VM. Give the VM at least 4096 MiB (`levelrail-cli vm set memory 4096`, 2 CPUs): the container uses about 0.9 to 1.27 GiB and the guest about 1.6 GiB of 3.9 GiB, so a 2048 MiB VM is too tight. The template's container limit stays at 2 GiB.
+
+Apps are reached from your Mac through the ingress forward, at:
+
+```text
+http://<app>.levelrail.localhost:<ingress port>
+```
+
+Give the app that host name with this line in its compose file:
+
+```yaml
+x-levelrail-domains:
+  openclaw-gateway: openclaw.levelrail.localhost
+```
+
+The install form does this when you set the domain. OpenClaw refuses proxied requests until `gateway.trustedProxies` lists the ingress network, so the template writes it on first start to `openclaw.json` from its `TRUSTED_PROXY_CIDR` setting (default `172.30.0.0/15`, the VM app network pool). Keep that setting equal to `APP_NETWORK_POOL`.
 
 ## Resources and limits
 
@@ -346,9 +427,19 @@ levelrail-cli vm start
 
 ### Other messages
 
-- `not initialised; run lrail vm init first`: run `vm init` with the experimental flag set.
+- `not initialised; run lrail vm init first`: run `vm init`.
 - `the VM already exists`: use `vm set` to change settings.
 - `the VM is not running`: run `vm start` before `vm shell`.
+
+## When something does not work
+
+- `vm logs` also takes `--follow`, `--since 10m`, `--errors` and `--unit engine`. While the VM is stopped it prints the copy saved at the last stop.
+- `dev` stops if your data is in another container engine, waits while the engine restarts, and warns when the engine is small. `dev --fresh-engine` starts empty.
+- Run `vm` and `dev` without `sudo`.
+- `deploy` warns about lock files that list only macOS builds, and about variables that point at `localhost`.
+- "No route to host" for a server on your network can mean your terminal app lacks the Local Network permission.
+
+The sign-in saved by `connect --ssh` is sent only while your own ssh holds the local port (checked with `lsof`; without it the sign-in is not sent).
 
 ## Not yet proven
 
@@ -358,7 +449,9 @@ levelrail-cli vm start
 - Builds behind the proxy and with the company CA on a real VM.
 - Private hosts, the proxy and the company CA on a real VM. The firewall rules were tested in a Linux container only.
 - Shared folders on a real Mac: the mounts, read-only enforcement by the Mac side, switching an existing VM out of plain mode and back, and symlinks inside a shared folder.
-- Upgrading an existing VM. The old guest unit stays until provisioning runs again, and only a fresh `vm init` was tested.
+- Upgrading an existing VM. The old guest unit stays until provisioning runs again, and no upgrade has run on a real VM.
+- `vm restart` on a real VM.
+- Apps that are running while an automatic security update installs, and a reboot after one.
 - Amd64 images, and Rosetta.
 - Host Docker CLI access on a real Mac: the socket forward, the permissions on the socket, the periodic recheck, and stopping the VM when it fails.
 - Rejecting `network_mode: host` at deploy time.

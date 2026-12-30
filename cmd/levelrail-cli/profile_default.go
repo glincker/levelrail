@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"io"
 	"net/url"
@@ -31,7 +30,7 @@ func offerProfileDefault(prog, profile string, info *instanceInfo, stderr io.Wri
 	_, _ = fmt.Fprintf(stderr, "Profile %q still points at %q, so commands go there unless you add --profile %s.\n", current, saved.ServerName, profile)
 	if promptDefaultOK(stderr) {
 		_, _ = fmt.Fprintf(stderr, "Make %q the default profile? [y/N] ", profile)
-		line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+		line, _ := readTyped(stdinSource)
 		if a := strings.ToLower(strings.TrimSpace(line)); a == "y" || a == "yes" {
 			if err := writeCurrentContext(prog, profile); err != nil {
 				_, _ = fmt.Fprintf(stderr, "could not save the default: %v\n", err)

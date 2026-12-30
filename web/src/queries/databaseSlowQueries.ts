@@ -6,10 +6,14 @@
 // response type differ.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import type { SlowQueryEntry, SlowQueriesResponse } from '../types/slowQueries'
+import type {
+  SlowQueryEntry,
+  SlowQueriesResponse,
+  SlowQueryGroupsResponse,
+} from '../types/slowQueries'
 import { databaseKeys } from './databases'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export interface SlowQueryParams {
   from: Date
@@ -87,16 +91,21 @@ export function databaseSlowQueriesQueryOptions(
   databaseName: string,
   params: SlowQueryParams,
 ) {
+  const { from, to, limit, offset } = params
   return queryOptions({
     queryKey: databaseSlowQueryKeys.list(
       databaseName,
-      params.from.toISOString(),
-      params.to.toISOString(),
-      params.limit,
-      params.offset,
+      from.toISOString(),
+      to.toISOString(),
+      limit,
+      offset,
     ),
     queryFn: ({ signal }) =>
-      fetchDatabaseSlowQueries(databaseName, params, signal),
+      fetchDatabaseSlowQueries(
+        databaseName,
+        { from, to, limit, offset },
+        signal,
+      ),
   })
 }
 
@@ -105,4 +114,30 @@ export function useDatabaseSlowQueries(
   params: SlowQueryParams,
 ) {
   return useQuery(databaseSlowQueriesQueryOptions(databaseName, params))
+}
+
+export function useDatabaseSlowQueryGroups(
+  databaseName: string,
+  params: SlowQueryParams,
+  enabled: boolean,
+) {
+  const query = new URLSearchParams({
+    group: 'true',
+    from: params.from.toISOString(),
+    to: params.to.toISOString(),
+  })
+  if (params.limit !== undefined) query.set('limit', String(params.limit))
+  return useQuery({
+    queryKey: [
+      ...databaseSlowQueryKeys.all(databaseName),
+      'groups',
+      query.toString(),
+    ] as const,
+    queryFn: ({ signal }) =>
+      apiRequest<SlowQueryGroupsResponse>(
+        `/api/v1/databases/${encodeURIComponent(databaseName)}/slow-queries?${query.toString()}`,
+        { fallbackMessage: 'fetch slow queries failed', signal },
+      ),
+    enabled,
+  })
 }

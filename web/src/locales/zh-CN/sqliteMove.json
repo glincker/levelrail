@@ -1,5 +1,5 @@
 {
-  "intro": "此应用可能将数据保存在 SQLite 文件中。可以将其迁移到托管的 Postgres 数据库。",
+  "intro": "如果此应用将数据保存在 SQLite 文件中，可以将其迁移到托管的 Postgres 数据库。",
   "open": "迁移到 Postgres",
   "title": "将 SQLite 迁移到 Postgres",
   "description": "先查看计划，向空数据库试迁移一份，然后切换。原文件不会被修改。",

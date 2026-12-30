@@ -40,6 +40,8 @@ func TestRun_FunctionsDeployListInvokeDelete(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(map[string]any{"enabled": false})
 		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/apps/fn":
 			_ = json.NewEncoder(w).Encode(appResource{Name: "fn", FallbackURL: fnSrv.URL})
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/functions/fn/route":
+			_, _ = io.WriteString(w, `{"routes":[]}`)
 		case r.Method == http.MethodDelete && r.URL.Path == "/api/v1/functions/fn/route":
 			w.WriteHeader(http.StatusNoContent)
 		case r.Method == http.MethodDelete && r.URL.Path == "/api/v1/apps/fn":
@@ -142,5 +144,112 @@ func TestFunctionsDeployChecksIdleBeforeCreating(t *testing.T) {
 	abilities = []string{"write", "deploy"}
 	if code := deploy("2m"); code == exitOK || created {
 		t.Fatalf("idle under the server minimum must be refused before create: code %d created %v", code, created)
+	}
+}
+
+func TestRun_FunctionsDeleteWarnsWhenTheRouteStays(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		routeStatus int
+		wantWarning bool
+	}{
+		{name: "removal failed", routeStatus: http.StatusInternalServerError, wantWarning: true},
+		{name: "nothing to remove", routeStatus: http.StatusNoContent},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/api/v1/functions/fn/route" {
+					w.WriteHeader(tc.routeStatus)
+					return
+				}
+				w.WriteHeader(http.StatusNoContent)
+			}))
+			t.Cleanup(api.Close)
+
+			var stdout, stderr bytes.Buffer
+			code := run("levelrail-cli-test", []string{"functions", "delete", "fn", "--token", "t", "--api-url", api.URL}, &stdout, &stderr, envMap())
+			if code != exitOK || !strings.Contains(stdout.String(), "deleted") {
+				t.Fatalf("delete = %d %q %q", code, stdout.String(), stderr.String())
+			}
+			warned := strings.Contains(stderr.String(), "levelrail-cli-test domains forwarders remove")
+			if warned != tc.wantWarning {
+				t.Errorf("warning = %v, want %v: %q", warned, tc.wantWarning, stderr.String())
+			}
+		})
+	}
+}
+
+func TestRun_FunctionsDeleteNamesTheRoutesAnUndoLeavesOut(t *testing.T) {
+	for name, tc := range map[string]struct {
+		deleteStatus int
+		want         bool
+	}{
+		"removed":        {http.StatusNoContent, true},
+		"removal failed": {http.StatusInternalServerError, false},
+	} {
+		api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch {
+			case r.Method == http.MethodGet:
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = io.WriteString(w, `{"routes":[{"domain":"api.example.com","path":"/hi"}]}`)
+			case r.URL.Path == "/api/v1/functions/fn/route":
+				w.WriteHeader(tc.deleteStatus)
+			default:
+				w.WriteHeader(http.StatusNoContent)
+			}
+		}))
+		var stdout, stderr bytes.Buffer
+		code := run("levelrail-cli-test", []string{"functions", "delete", "fn", "--token", "t", "--api-url", api.URL}, &stdout, &stderr, envMap())
+		api.Close()
+		got := strings.Contains(stderr.String(), "removed route: api.example.com/hi") && strings.Contains(stderr.String(), "undo of this delete does not bring routes back")
+		if code != exitOK || got != tc.want {
+			t.Errorf("%s: delete = %d, routes named = %v, want %v: %q", name, code, got, tc.want, stderr.String())
+		}
+	}
+}
+
+func TestRun_FunctionsDeleteKeepsRoutesUntilTheAppIsGone(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		status   int
+		body     string
+		wantCode int
+		want     []string
+	}{
+		{name: "parked", status: http.StatusAccepted, body: `{"pending_approval":{"id":"ap1"}}`, wantCode: exitAPIError, want: []string{"app"}},
+		{name: "refused", status: http.StatusForbidden, body: `{"error":"protected"}`, wantCode: -1, want: []string{"app"}},
+		{name: "deleted", status: http.StatusNoContent, wantCode: exitOK, want: []string{"app", "route"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls []string
+			api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodDelete {
+					w.WriteHeader(http.StatusNotFound)
+					return
+				}
+				if r.URL.Path == "/api/v1/functions/fn/route" {
+					calls = append(calls, "route")
+					w.WriteHeader(http.StatusNoContent)
+					return
+				}
+				calls = append(calls, "app")
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(tc.status)
+				_, _ = io.WriteString(w, tc.body)
+			}))
+			t.Cleanup(api.Close)
+
+			var stdout, stderr bytes.Buffer
+			code := run("levelrail-cli-test", []string{"functions", "delete", "fn", "--token", "t", "--api-url", api.URL}, &stdout, &stderr, envMap())
+			if tc.wantCode >= 0 && code != tc.wantCode || tc.wantCode < 0 && code == exitOK {
+				t.Fatalf("delete = %d %q %q", code, stdout.String(), stderr.String())
+			}
+			if strings.Join(calls, ",") != strings.Join(tc.want, ",") {
+				t.Errorf("calls = %v, want %v", calls, tc.want)
+			}
+			if tc.name == "parked" && !strings.Contains(stdout.String(), "waits for approval ap1") {
+				t.Errorf("parked delete not reported: %q", stdout.String())
+			}
+		})
 	}
 }

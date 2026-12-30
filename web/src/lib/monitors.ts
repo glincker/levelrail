@@ -44,7 +44,8 @@ export function latestByLocation(
 export function lastCheckAt(results?: MonitorResults): number | undefined {
   const raw = results?.raw ?? []
   if (raw.length === 0) return undefined
-  return Math.max(...raw.map((r) => r.at))
+  // Result times are unix seconds, callers want milliseconds.
+  return Math.max(...raw.map((r) => r.at)) * 1000
 }
 
 export function latestFailure(

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -155,6 +156,42 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.changes.Publish(changeCompose, name)
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// refuseComposeNodeFull writes one 507 naming the node when any member lands on a critical one.
+// Members that already exist also get a refused attempt in their history.
+func (rt *Router) refuseComposeNodeFull(w http.ResponseWriter, r *http.Request, services []store.DesiredService, pins map[string]string, previous []store.DesiredService, revisionSource string) bool {
+	ctx := r.Context()
+	existing := make(map[string]store.DesiredService, len(previous))
+	for _, p := range previous {
+		existing[p.Name] = p
+	}
+	source := store.DeployAttemptSourceManual
+	if revisionSource == store.ComposeRevisionSourceGit {
+		source = store.DeployAttemptSourceWebhook
+	}
+	first := ""
+	for _, svc := range services {
+		prev, had := existing[svc.Name]
+		nodeID := cmp.Or(svc.NodeID, prev.NodeID)
+		if pin, pinned := pins[svc.Name]; pinned {
+			nodeID = pin
+		}
+		why := rt.nodeBlockReason(ctx, nodeID)
+		if why == "" {
+			continue
+		}
+		why = rt.nodeDisplayName(ctx, nodeID) + ": " + why
+		if had {
+			rt.recordRefusedAttempt(ctx, prev, svc.Image, source, errCodeNodeCapacity, "this node is out of room ("+why+")")
+		}
+		first = cmp.Or(first, why)
+	}
+	if first == "" {
+		return false
+	}
+	writeNodeFull(w, first)
+	return true
 }
 
 // deployComposeBody is the compose.yaml-to-running-services core both
@@ -419,6 +456,12 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		if rt.refuseForeignAppVolumes(w, r, svc.Name, nodeID, svc.Volumes, composeHadService(previousServices, svc.Name)) {
 			return composeDeployResponse{}, false
 		}
+	}
+
+	// Suspended imports start nothing and a rollback is the way out, so neither is blocked.
+	if !opts.suspended && opts.source != store.ComposeRevisionSourceRollback &&
+		rt.refuseComposeNodeFull(w, r, services, nodePins, previousServices, opts.source) {
+		return composeDeployResponse{}, false
 	}
 
 	// After the foreign volume check, so teardown never records a volume this preview may not touch.
@@ -775,7 +818,7 @@ func (rt *Router) pruneStaleComposeServices(ctx context.Context, appName string,
 			continue
 		}
 		rt.dropRotationPolicies(ctx, svc.Name)
-		rt.removePrunedService(svc.Name, svc.NodeID)
+		rt.removePrunedService(svc)
 		// A removed service must not leave encrypted values or its key behind.
 		if rt.secrets != nil && secrets.AppNamespace(svc.Name) == nil {
 			if err := rt.secrets.DeleteAll(ctx, svc.Name); err != nil {

@@ -3,6 +3,7 @@ package k8srelay
 import (
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // Target is a parsed, canonical API path.
@@ -17,11 +18,11 @@ type Target struct {
 }
 
 var (
-	reDNSLabel = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
-	reName     = regexp.MustCompile(`^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$`)
-	reResource = regexp.MustCompile(`^[a-z]{1,63}$`)
-	reGroup    = regexp.MustCompile(`^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$`)
-	reVersion  = regexp.MustCompile(`^v[0-9]{1,3}((alpha|beta)[0-9]{1,3})?$`)
+	reDNSLabel = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`) })
+	reName     = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$`) })
+	reResource = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z]{1,63}$`) })
+	reGroup    = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$`) })
+	reVersion  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^v[0-9]{1,3}((alpha|beta)[0-9]{1,3})?$`) })
 )
 
 // Path rebuilds the canonical path; ParsePath(t.Path()) round-trips.
@@ -90,12 +91,12 @@ func ParsePath(p string) (Target, error) {
 	default:
 		return Target{}, deny("path_unknown")
 	}
-	if !reVersion.MatchString(t.Version) || (t.Group != "" && !reGroup.MatchString(t.Group)) {
+	if !reVersion().MatchString(t.Version) || (t.Group != "" && !reGroup().MatchString(t.Group)) {
 		return Target{}, deny("path_unknown")
 	}
 	if len(rest) >= 3 && rest[0] == "namespaces" {
 		t.Namespace = rest[1]
-		if !reDNSLabel.MatchString(t.Namespace) {
+		if !reDNSLabel().MatchString(t.Namespace) {
 			return Target{}, deny("namespace_form")
 		}
 		rest = rest[2:]
@@ -104,18 +105,18 @@ func ParsePath(p string) (Target, error) {
 		return Target{}, deny("path_unknown")
 	}
 	t.Resource = rest[0]
-	if !reResource.MatchString(t.Resource) {
+	if !reResource().MatchString(t.Resource) {
 		return Target{}, deny("resource_form")
 	}
 	if len(rest) > 1 {
 		t.Name = rest[1]
-		if !reName.MatchString(t.Name) {
+		if !reName().MatchString(t.Name) {
 			return Target{}, deny("name_form")
 		}
 	}
 	if len(rest) > 2 {
 		t.Subresource = rest[2]
-		if !reResource.MatchString(t.Subresource) {
+		if !reResource().MatchString(t.Subresource) {
 			return Target{}, deny("subresource_form")
 		}
 	}

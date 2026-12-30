@@ -265,6 +265,13 @@ func TestMoveAppEnvironment_ProtectedTargetNeedsConfirmThenApproval(t *testing.T
 		t.Fatalf("app moved before approval: %+v", ref)
 	}
 
+	retry := envReq(rt, requester, http.MethodPut, "/api/v1/apps/web/environment", `{"environment_id":"env_production","confirm":true}`)
+	var again deployTriggerResult
+	_ = json.Unmarshal(retry.Body.Bytes(), &again)
+	if retry.Code != http.StatusAccepted || again.PendingApproval == nil || again.PendingApproval.ID != res.PendingApproval.ID {
+		t.Fatalf("retry filed another approval: %d %s", retry.Code, retry.Body.String())
+	}
+
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
 	approverCookie := sessionCookieForTest(t, rt, approver.ID)
 	grantApprovalStepUp(t, rt, approverCookie, "web")

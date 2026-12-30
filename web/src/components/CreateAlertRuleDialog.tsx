@@ -1,5 +1,8 @@
 // spec: 203d9f11dd8a
 
+import { CopyCommandButton } from './CopyCommandButton'
+import { activeClient } from '../lib/cliCommand'
+import { alertRequestCommand } from '../lib/createCommands'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -25,6 +28,7 @@ import {
   CUSTOM_PRESET_ID,
   matchAlertPreset,
   type AlertPreset,
+  DB_SIZE_METRIC_PREFIX,
 } from '@/lib/alertRulePresets'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -49,6 +53,14 @@ import { useScheduledTasks } from '../queries/scheduledTasks'
 import { useDatabases } from '../queries/databases'
 import { useMonitors } from '../queries/monitors'
 import { DatabaseRuleFields } from './DatabaseRuleFields'
+import { QueueRuleFields } from './QueueRuleFields'
+import {
+  ThresholdDatabaseField,
+  type ThresholdDatabaseShape,
+} from './ThresholdDatabaseField'
+import { useQuery } from '@tanstack/react-query'
+import { appDetailQueryOptions } from '../queries/apps'
+import { linkedDatabases } from './overview/wiringModel'
 import {
   TrafficRuleFields,
   type TrafficRuleFormShape,
@@ -75,6 +87,7 @@ import {
 import type {} from '../types/alerts'
 import { isScheduledTaskKind } from '../types/alerts'
 import { AlertPreviewChart } from './AlertPreviewChart'
+import { AlertOutcomeLine, AlertUsageSuggestion } from './AlertRuleHints'
 import { SloRuleFields, type SloFormShape } from './SloRuleFields'
 import {
   ALERT_COMPARATOR_OPTIONS,
@@ -85,6 +98,7 @@ import {
   type AlertRuleFormInput,
   type AlertRuleFormOutput,
 } from '@/lib/alertRuleForm'
+import { alertLibT } from '@/lib/notificationChannelForm'
 import type { AppVolume } from '../types/appDetail'
 import { labelOf } from '@/lib/labelOf'
 
@@ -138,6 +152,11 @@ export function CreateAlertRuleDialog({
   // null data means the monitors API is off, so the kind is not offered.
   const monitorsEnabled = Boolean(useMonitors().data)
   const databases = databasesQuery.data ?? []
+  const appQuery = useQuery({
+    ...appDetailQueryOptions(appName),
+    enabled: open,
+  })
+  const linked = appQuery.data ? linkedDatabases(appQuery.data) : []
   const {
     control,
     register,
@@ -199,7 +218,10 @@ export function CreateAlertRuleDialog({
     restartWindow: presetFields[6],
   })
   const presetCards: PresetCard[] = [
-    ...ALERT_PRESETS.map((preset) => ({
+    // The database size rule needs a linked database to watch.
+    ...ALERT_PRESETS.filter(
+      (preset) => !preset.metricPrefix || linked.length > 0,
+    ).map((preset) => ({
       id: preset.id,
       label: tPreset(`presets.items.${preset.id}.label`),
       caption: tPreset(`presets.items.${preset.id}.caption`),
@@ -219,6 +241,7 @@ export function CreateAlertRuleDialog({
       const d = ALERT_RULE_DEFAULT_VALUES
       setValue('kind', d.kind)
       setValue('metric', d.metric)
+      setValue('thresholdDatabase', d.thresholdDatabase)
       setValue('comparator', d.comparator)
       setValue('threshold', d.threshold)
       setValue('forDuration', d.forDuration)
@@ -236,6 +259,10 @@ export function CreateAlertRuleDialog({
     const v = preset.values
     if (v.kind !== undefined) setValue('kind', v.kind)
     if (v.metric !== undefined) setValue('metric', v.metric)
+    const database = preset.metricPrefix ? (linked[0] ?? '') : ''
+    setValue('thresholdDatabase', database)
+    if (preset.metricPrefix)
+      setValue('metric', DB_SIZE_METRIC_PREFIX + database)
     if (v.comparator !== undefined) setValue('comparator', v.comparator)
     if (v.threshold !== undefined) setValue('threshold', v.threshold)
     if (v.forDuration !== undefined) setValue('forDuration', v.forDuration)
@@ -261,6 +288,15 @@ export function CreateAlertRuleDialog({
       createRule.reset()
     }
   }
+
+  const ruleDraft = alertRuleFormSchema.safeParse(watch())
+  const command = ruleDraft.success
+    ? alertRequestCommand(
+        activeClient(),
+        appName,
+        buildAlertRuleRequest(ruleDraft.data, appName),
+      )
+    : null
 
   const onSubmit = handleSubmit(
     (values) => {
@@ -331,6 +367,15 @@ export function CreateAlertRuleDialog({
                   onChange={applyPreset}
                   cards={presetCards}
                 />
+                {selectedPreset === 'db_size' && !advancedOpen ? (
+                  <ThresholdDatabaseField
+                    idPrefix="rule-preset"
+                    appName={appName}
+                    control={
+                      control as unknown as Control<ThresholdDatabaseShape>
+                    }
+                  />
+                ) : null}
                 <Field>
                   <FieldLabel htmlFor="rule-name">
                     {tUi('ruleForm.name')}
@@ -448,6 +493,16 @@ export function CreateAlertRuleDialog({
                           }
                           if (next === PARKED_CERT_KIND)
                             setValue('threshold', PARKED_CERT_DEFAULT_DAYS)
+                          if (next === 'queue_backlog') {
+                            setValue('metric', '')
+                            setValue('threshold', 100)
+                            setValue('forDuration', '5m')
+                          }
+                          if (next === 'queue_failures') {
+                            setValue('metric', '')
+                            setValue('threshold', 0)
+                            setValue('forDuration', '10m')
+                          }
                           if (next === 'database_disk_high')
                             setValue('threshold', 85)
                           if (next === 'database_connections_high')
@@ -495,7 +550,28 @@ export function CreateAlertRuleDialog({
                   />
                 </Field>
 
-                {isTrafficKind(kind) ? (
+                {kind === 'queue_backlog' || kind === 'queue_failures' ? (
+                  <QueueRuleFields
+                    idPrefix="rule"
+                    appName={appName}
+                    kind={kind}
+                    metric={watch('metric')}
+                    forDuration={watch('forDuration')}
+                    threshold={String(
+                      (watch('threshold') as string | number | undefined) ?? '',
+                    )}
+                    errors={formState.errors}
+                    onMetric={(v) => {
+                      setValue('metric', v, { shouldDirty: true })
+                    }}
+                    onForDuration={(v) => {
+                      setValue('forDuration', v, { shouldDirty: true })
+                    }}
+                    onThreshold={(v) => {
+                      setValue('threshold', v, { shouldDirty: true })
+                    }}
+                  />
+                ) : isTrafficKind(kind) ? (
                   <TrafficRuleFields
                     idPrefix="rule"
                     kind={kind}
@@ -517,6 +593,10 @@ export function CreateAlertRuleDialog({
                     {tUi('ruleForm.patchStatusHint', {
                       threshold: DEFAULT_PATCH_STATUS_THRESHOLD,
                     })}
+                  </p>
+                ) : kind === 'replica_lag' || kind === 'backup_duration' ? (
+                  <p className="text-sm text-muted-foreground">
+                    {alertLibT(`summary.${kind}`)}
                   </p>
                 ) : kind === 'node_disk_space' ? (
                   <AlertKindGuidance kind="node_disk_space" />
@@ -635,6 +715,13 @@ export function CreateAlertRuleDialog({
                       />
                       <FieldError errors={[formState.errors.metric]} />
                     </Field>
+                    <ThresholdDatabaseField
+                      idPrefix="rule"
+                      appName={appName}
+                      control={
+                        control as unknown as Control<ThresholdDatabaseShape>
+                      }
+                    />
 
                     <div className="flex gap-2">
                       <Field className="w-40 shrink-0">
@@ -682,6 +769,23 @@ export function CreateAlertRuleDialog({
                         <FieldError errors={[formState.errors.threshold]} />
                       </Field>
                     </div>
+
+                    <AlertUsageSuggestion
+                      appName={appName}
+                      metric={previewMetric}
+                      comparator={previewComparator}
+                      autoFill={
+                        !formState.dirtyFields.threshold &&
+                        prefill?.threshold === undefined &&
+                        selectedPreset === CUSTOM_PRESET_ID
+                      }
+                      onFill={(value, typed) => {
+                        setValue('threshold', value, {
+                          shouldDirty: typed,
+                          shouldValidate: true,
+                        })
+                      }}
+                    />
 
                     {prefill ? null : previewChart}
 
@@ -861,6 +965,7 @@ export function CreateAlertRuleDialog({
                     {createRule.error.message}
                   </p>
                 ) : null}
+                <CopyCommandButton command={command} />
                 <Button type="submit" disabled={createRule.isPending}>
                   {createRule.isPending
                     ? tUi('ruleForm.creating')
@@ -868,6 +973,11 @@ export function CreateAlertRuleDialog({
                 </Button>
               </>
             }
+          />
+          <AlertOutcomeLine
+            appName={appName}
+            values={watch()}
+            channel={channels.find((c) => c.id === selectedChannelId)}
           />
         </form>
       </div>

@@ -824,7 +824,14 @@
     }
   },
   "approvalPrompt": {
-    "title": "Aprovação de deploy",
+    "title": "Solicitação de aprovação",
+    "titleByAction": {
+      "deploy": "Aprovação de deploy",
+      "promote": "Aprovação de promoção",
+      "delete_app": "Aprovação de exclusão",
+      "restore_app": "Aprovação de restauração",
+      "release_group": "Aprovação de release"
+    },
     "checking": "Carregando a solicitação...",
     "loadError": "Não foi possível carregar esta solicitação. Talvez você não tenha acesso.",
     "decided": "Esta solicitação já foi decidida ou expirou.",
@@ -836,8 +843,9 @@
     "askedBy": "Solicitado por",
     "changes": "Alterações",
     "done": "Concluído",
-    "stepUpReason": "Aprovar um deploy de {{app}} exige uma verificação rápida de que é você.",
+    "stepUpReason": "Aprovar esta solicitação para {{app}} exige uma verificação rápida de que é você.",
     "change": {
+      "release_group": "Liberar o grupo",
       "deploy": "Fazer deploy de {{image}}",
       "promote": "Promover {{image}}",
       "delete_app": "Excluir o app",
@@ -853,12 +861,18 @@
   "approvalBanner": {
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",
     "approveError": "Não foi possível aprovar.",
-    "rejected": "Aprovação de deploy rejeitada.",
+    "rejected": "Solicitação de aprovação rejeitada.",
     "rejectError": "Não foi possível rejeitar.",
     "titleDeploy": "Deploy para",
     "titlePromote": "Promoção para",
     "awaiting": "está aguardando aprovação.",
     "requestedBy": "Solicitado por {{name}}. Este ambiente é protegido: um usuário diferente, com privilégios suficientes, precisa aprová-lo antes de ele fazer deploy.",
+    "requestedByAction": {
+      "delete_app": "Solicitado por {{name}}. Este ambiente é protegido: um usuário diferente, com privilégios suficientes, precisa aprová-lo antes de o app ser excluído.",
+      "restore_app": "Solicitado por {{name}}. Este ambiente é protegido: um usuário diferente, com privilégios suficientes, precisa aprová-lo antes de o app ser restaurado."
+    },
+    "progressAction": "{{received}} de {{required}} aprovadores distintos até agora. A ação executa quando o último aprovar.",
+    "approvedRestore": "Aprovado: {{app}} foi restaurado e está parado. Inicie quando quiser.",
     "reject": "Rejeitar",
     "approve": "Aprovar",
     "approving": "Aprovando...",
@@ -1321,5 +1335,13 @@
     "placeholder": "Adicione uma nota curta, ex.: não reverter para este",
     "save": "Salvar nota",
     "failed": "Não foi possível salvar a nota."
+  },
+  "perDay": {
+    "title": "Deploys por dia (UTC)",
+    "day": "{{date}}: {{succeeded}} com sucesso, {{failed}} com falha"
+  },
+  "specResult": {
+    "failed": "Falhou",
+    "started": "Iniciado"
   }
 }

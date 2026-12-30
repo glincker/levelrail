@@ -1,4 +1,5 @@
-import { shellQuote } from './cliCommand'
+import type { TokenAbility } from '../types/token'
+import { activeClient, shellQuote } from './cliCommand'
 import { cliSnippets } from './cliSnippets'
 
 // The token is only ever referenced by variable name, never inlined.
@@ -51,6 +52,19 @@ export function listAppsSnippets(base: string): ApiSnippet[] {
       ].join('\n'),
     },
   ]
+}
+
+/** The CI deploy step for a new token, or null when the token cannot deploy. */
+export function ciDeploySnippet(
+  base: string,
+  abilities: readonly TokenAbility[],
+): string | null {
+  if (!abilities.includes('deploy') && !abilities.includes('root')) return null
+  return [
+    `export LEVELRAIL_API_URL=${shellQuote(base)}`,
+    '# LEVELRAIL_TOKEN comes from your CI secret of the same name.',
+    `${activeClient()} apps deploy YOUR_APP --image "$DEPLOY_IMAGE" --wait --timeout 5m`,
+  ].join('\n')
 }
 
 /** curlForRequest renders one API call as a paste-ready curl command. */

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { WhyDisabled } from './WhyDisabled'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   PlusGlassIcon,
@@ -189,7 +190,9 @@ export function CreateOrganizationDialog() {
             </Alert>
           ) : null}
 
-          <ModalFooter>
+          <ModalFooter
+            status={<WhyDisabled reasons={[name.trim() === '' && 'name']} />}
+          >
             <Button
               type="submit"
               disabled={

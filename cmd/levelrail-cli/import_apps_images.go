@@ -142,7 +142,7 @@ func printAppImportImages(stdout, stderr io.Writer, jsonOut bool, v apiclient.Ap
 		_, _ = fmt.Fprintln(stdout, "No selected app has an image built on the source host.")
 		return exitOK
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tIMAGE\tSTATE\tBYTES\tVERIFIED")
 	for _, img := range v.Images {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\n", img.App, img.Image, img.State, humanBytes(img.Bytes), img.Verified)

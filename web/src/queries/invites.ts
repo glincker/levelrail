@@ -45,6 +45,8 @@ export interface CreateInviteRequest {
 // usable through this field.
 export interface CreateInviteResponse extends InviteResource {
   link: string
+  // Absent from older servers.
+  email_queued?: boolean
 }
 
 export const inviteKeys = {

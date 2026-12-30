@@ -46,7 +46,7 @@ func runBackupsRetention(prog string, args []string, stdout, stderr io.Writer, l
 		if !out.Active {
 			_, _ = fmt.Fprintln(stdout, "no retention policy is set: nothing would be deleted")
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "BACKUP\tAT\tSIZE\tACTION\tWHY KEPT")
 		for _, it := range out.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%v\n", it.ID, it.At, humanBytes(it.SizeBytes), it.Action, it.Reasons)

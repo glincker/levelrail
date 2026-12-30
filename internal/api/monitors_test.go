@@ -20,6 +20,7 @@ func TestMonitors_OffReturns404(t *testing.T) {
 	for _, c := range []struct{ method, path string }{
 		{http.MethodGet, "/api/v1/monitors"},
 		{http.MethodPost, "/api/v1/monitors"},
+		{http.MethodPost, "/api/v1/monitors/test"},
 		{http.MethodDelete, "/api/v1/monitors/mon_x"},
 		{http.MethodGet, "/api/v1/monitors/mon_x/results"},
 	} {
@@ -203,4 +204,90 @@ func TestMonitors_CreateRefusesNodeTheCallerCannotReach(t *testing.T) {
 		{"unknown node answers the same", http.MethodPost, "/api/v1/monitors", `{"name":"m2","kind":"http","url":"https://example.com","interval_seconds":60,"timeout_ms":1000,"node_id":"n-nope"}`, http.StatusBadRequest, "node not found"},
 		{"allowed node", http.MethodPost, "/api/v1/monitors", `{"name":"m3","kind":"http","url":"https://example.com","interval_seconds":60,"timeout_ms":1000,"node_id":"n-ok"}`, http.StatusCreated, `"m3"`},
 	})
+}
+
+func TestMonitors_TestRefusesInternalTargetsAndStoresNothing(t *testing.T) {
+	t.Setenv(netguard.AllowPrivateEnv, "true")
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	cfg, err := monitor.ConfigFromEnv(func(string) (string, bool) { return "", false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt.SetMonitors(monitor.New(monitor.Options{Config: cfg, Store: db, Logger: slog.New(slog.NewTextHandler(discardWriter{}, nil))}))
+	test := func(body string) (int, string) {
+		rec := apiDo(t, rt, cookie, http.MethodPost, "/api/v1/monitors/test", body)
+		return rec.Code, rec.Body.String()
+	}
+
+	for name, body := range map[string]string{
+		"loopback": `{"kind":"tcp","host":"127.0.0.1","port":80,"interval_seconds":60,"timeout_ms":1000}`,
+		"metadata": `{"kind":"http","url":"http://169.254.169.254/latest","interval_seconds":60,"timeout_ms":1000}`,
+	} {
+		if code, out := test(body); code == http.StatusOK && !strings.Contains(out, `"ok":false`) {
+			t.Errorf("%s was reached: %s", name, out)
+		}
+	}
+	for name, body := range map[string]string{
+		"heartbeat":    `{"kind":"heartbeat","interval_seconds":3600}`,
+		"below floor":  `{"kind":"http","url":"https://example.com","interval_seconds":1,"timeout_ms":500}`,
+		"unknown node": `{"kind":"http","url":"https://example.com","interval_seconds":60,"timeout_ms":1000,"node_id":"no-such-node"}`,
+	} {
+		if code, out := test(body); code != http.StatusBadRequest {
+			t.Errorf("%s = %d, want 400 (%s)", name, code, out)
+		}
+	}
+	list, err := db.ListMonitors(context.Background())
+	if err != nil || len(list) != 0 {
+		t.Fatalf("stored monitors = %v, %v", list, err)
+	}
+	for range monitorTestsPerMinute {
+		test(`{"kind":"heartbeat"}`)
+	}
+	if code, _ := test(`{"kind":"heartbeat"}`); code != http.StatusTooManyRequests {
+		t.Fatalf("over the limit = %d, want 429", code)
+	}
+}
+
+func TestMonitors_TestLimitsFollowThePerson(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cfg, err := monitor.ConfigFromEnv(func(string) (string, bool) { return "", false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt.SetMonitors(monitor.New(monitor.Options{Config: cfg, Store: db, Logger: slog.New(slog.NewTextHandler(discardWriter{}, nil))}))
+	const path, body = "/api/v1/monitors/test", `{"kind":"heartbeat"}`
+	owner := storeUserWithAbilitiesForTest(t, db, "owner@example.com", []string{AbilityRoot})
+	other := storeUserWithAbilitiesForTest(t, db, "other@example.com", []string{AbilityRoot})
+	cookie, otherCookie := sessionCookieForTest(t, rt, owner.ID), sessionCookieForTest(t, rt, other.ID)
+	token := rootOwnedToken(t, db, owner.ID)
+
+	caller := store.PrincipalTypeUser + ":" + owner.ID
+	var release []func()
+	for range monitorTestsInFlight {
+		done, ok := rt.beginMonitorTest(caller)
+		if !ok {
+			t.Fatal("a slot under the cap was refused")
+		}
+		release = append(release, done)
+	}
+	if rec := serve(rt, bearerRequest(http.MethodPost, path, body, token)); rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("test over the in-flight cap = %d, want 429", rec.Code)
+	}
+	if rec := apiDo(t, rt, otherCookie, http.MethodPost, path, body); rec.Code == http.StatusTooManyRequests {
+		t.Fatal("one person's open tests blocked another")
+	}
+	for _, done := range release {
+		done()
+	}
+	if len(rt.monitorTestsOpen) != 0 {
+		t.Fatalf("slots left open = %v", rt.monitorTestsOpen)
+	}
+
+	for range monitorTestsPerMinute {
+		apiDo(t, rt, cookie, http.MethodPost, path, body)
+	}
+	if rec := serve(rt, bearerRequest(http.MethodPost, path, body, token)); rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("the same person's token after the limit = %d, want 429", rec.Code)
+	}
 }

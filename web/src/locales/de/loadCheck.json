@@ -1,0 +1,25 @@
+{
+  "title": "Lasttest",
+  "description": "Ein kurzer, begrenzter Schwall echter Anfragen, um zu sehen, wie die App standhält.",
+  "caps": "Bis zu {{rate}} Anfragen pro Sekunde, {{concurrency}} gleichzeitig, für {{seconds}} Sekunden.",
+  "none": "Seit dem Start des Servers gab es keinen Test.",
+  "domain": "Zu prüfende Domain",
+  "run": "Lasttest starten",
+  "noDomain": "Fügen Sie dieser App eine Domain hinzu, um einen Lasttest auszuführen.",
+  "confirm": {
+    "title": "Lasttest für {{domain}} ausführen?",
+    "traffic": "Dies sendet echten Datenverkehr an die App unter {{domain}}, den Besucher und Logs sehen.",
+    "limits": "Bis zu {{rate}} Anfragen pro Sekunde, {{concurrency}} gleichzeitig, für {{seconds}} Sekunden.",
+    "start": "Datenverkehr senden",
+    "anyway": "Trotzdem Datenverkehr senden",
+    "starting": "Wird gestartet..."
+  },
+  "running": "Anfragen werden an {{url}} gesendet",
+  "progress": "Fortschritt des Lasttests",
+  "elapsed": "{{elapsed}} von {{total}} Sekunden",
+  "cancel": "Abbrechen",
+  "median": "Median",
+  "p95": "95. Perzentil",
+  "slowest": "Langsamste",
+  "ms": "{{value}} ms"
+}

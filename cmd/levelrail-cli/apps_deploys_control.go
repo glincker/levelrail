@@ -97,6 +97,9 @@ func runAppsDeploysRollbackTo(prog string, args []string, stdout, stderr io.Writ
 			printDeployApprovalPendingHuman(stderr, prog, approval)
 		})
 	}
+	if result.AppResource == nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("roll back app %q to deploy %q: the server sent no app", name, deployID))
+	}
 	updated := *result.AppResource
 	if watch {
 		_, _ = fmt.Fprintf(stderr, "app %q now targets image %q; following its readiness gate\n", updated.Name, updated.Image)

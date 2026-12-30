@@ -14,7 +14,7 @@ func runDatabasesLink(prog string, args []string, stdout, stderr io.Writer, look
 	var envVar, field string
 	var apply bool
 	fs.BoolVar(&apply, "apply", false, "restart the app now so it gets the connection")
-	fs.StringVar(&envVar, "env-var", "", "env var name to inject (default depends on the engine, DATABASE_URL for most)")
+	fs.StringVar(&envVar, "env-var", "", "env var name to inject (default: <NAME>_DATABASE_URL for SQL and document databases, a conventional name such as REDIS_URL for caches, search and queues)")
 	fs.StringVar(&field, "field", "", "database field to resolve (default \"url\")")
 	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases link <name> <app> [--apply] [flags]\n\nConnects <app> to the database: its connection env var is injected the\nnext time the app's container is created, and follows credential rotation\nthen. An app can link many databases. The app shows it as a pending change; --apply restarts it now.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -69,7 +69,7 @@ func runDatabasesLinks(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintf(stdout, "no apps connected to %q\n", name)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tENV VAR\tFIELD")
 		for _, l := range links {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", l.App, l.EnvVar, l.Field)

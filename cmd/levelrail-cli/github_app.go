@@ -134,7 +134,7 @@ func printGitHubAppReposTable(out io.Writer, list gitHubAppRepoListResource) {
 	if len(list.Repos) == 0 {
 		_, _ = fmt.Fprintln(out, "no repositories")
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "FULL_NAME\tPRIVATE\tDEFAULT_BRANCH\tACCOUNT_TYPE")
 		for _, r := range list.Repos {
 			_, _ = fmt.Fprintf(tw, "%s\t%v\t%s\t%s\n", r.FullName, r.Private, r.DefaultBranch, r.AccountType)
@@ -165,7 +165,7 @@ func printGitAppBranchesTable(out io.Writer, branches []gitAppBranchResource) {
 		_, _ = fmt.Fprintln(out, "no branches")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tCOMMIT_SHA")
 	for _, b := range branches {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", b.Name, b.CommitSHA)
@@ -252,7 +252,7 @@ func printGitHubAppInstallationsTable(out io.Writer, list gitHubAppInstallationL
 		_, _ = fmt.Fprintln(out, "no connected accounts")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tACCOUNT_LOGIN\tACCOUNT_TYPE\tCONNECTED_AT")
 	for _, inst := range list.Installations {
 		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\n", inst.ID, inst.AccountLogin, inst.AccountType, inst.ConnectedAt)

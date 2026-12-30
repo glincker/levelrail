@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { IncidentPostmortem } from './IncidentPostmortem'
-import type { IncidentPostmortem as Postmortem } from '../../types/incident'
+import type {
+  Incident,
+  IncidentPostmortem as Postmortem,
+} from '../../types/incident'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 const published: Postmortem = {
@@ -20,12 +23,17 @@ const published: Postmortem = {
   updated_at: '2026-10-29T11:00:00Z',
 }
 
-function renderSection() {
+function renderSection(incident?: Incident) {
   render(
     <QueryClientProvider client={createTestQueryClient()}>
-      <IncidentPostmortem id="si_1" />
+      <IncidentPostmortem id="si_1" incident={incident} />
     </QueryClientProvider>,
   )
+}
+
+// A published postmortem also loads the app picker, which expects a list.
+function publishedResponse(url: string): Response {
+  return Response.json(url.startsWith('/api/v1/apps') ? [] : published)
 }
 
 describe('IncidentPostmortem', () => {
@@ -52,10 +60,30 @@ describe('IncidentPostmortem', () => {
     expect(calls).toContain('POST /api/v1/incidents/si_1/postmortem/draft')
   })
 
+  it('shows the server error when the test case download is refused', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.endsWith('/case')
+            ? Response.json({ error: 'needs read:sensitive' }, { status: 403 })
+            : publishedResponse(url),
+        ),
+      ),
+    )
+    renderSection()
+    await userEvent.setup().click(
+      screen.getByRole('button', {
+        name: 'incidents.postmortem.downloadCase',
+      }),
+    )
+    expect(await screen.findByText('needs read:sensitive')).toBeInTheDocument()
+  })
+
   it('renders a published postmortem as read-only text', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(Response.json(published))),
+      vi.fn((url: string) => Promise.resolve(publishedResponse(url))),
     )
     renderSection()
     expect(
@@ -64,5 +92,20 @@ describe('IncidentPostmortem', () => {
     expect(document.querySelector('img')).toBeNull()
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(screen.getByText('mon1')).toBeInTheDocument()
+  })
+
+  it('copies the incident as Markdown', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => Promise.resolve(publishedResponse(url))),
+    )
+    const user = userEvent.setup()
+    renderSection({ title: 'API down', timeline: [] } as unknown as Incident)
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'incidents.postmortem.copyMarkdown',
+      }),
+    )
+    expect(await navigator.clipboard.readText()).toContain('# API down')
   })
 })

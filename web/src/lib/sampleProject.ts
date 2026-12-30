@@ -1,4 +1,5 @@
 import { ApiError } from './apiError'
+import { HeldError } from './heldAction'
 import { healthCheckFrom } from './healthCheckDefaults'
 import { SAMPLE_APP } from './firstApp'
 import {
@@ -191,7 +192,10 @@ export async function removeSampleProject(): Promise<void> {
       'This project was not created by the sample here, so nothing was removed.',
     )
   }
-  if (state.app) await deleteApp(SAMPLE_PROJECT.app)
+  if (state.app) {
+    const result = await deleteApp(SAMPLE_PROJECT.app)
+    if (result.pendingApproval) throw new HeldError()
+  }
   if (state.database) {
     await deleteDatabase({ name: SAMPLE_PROJECT.database, deleteData: true })
   }

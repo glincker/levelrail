@@ -109,7 +109,7 @@ func orNone(s string) string {
 }
 
 func printDRStatus(out io.Writer, st drStatus) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	row := func(k, v string) { _, _ = fmt.Fprintf(tw, "%s\t%s\n", k, v) }
 	row("Enabled", fmt.Sprint(st.Enabled))
 	row("Destination", orNone(st.TargetID))
@@ -135,6 +135,9 @@ func printDRStatus(out io.Writer, st drStatus) {
 		row("Last error", st.LastBackupError)
 	}
 	row("Next backup", orNone(st.NextBackupAt))
+	if st.Readiness != "" {
+		row("Recovery readiness", st.Readiness)
+	}
 	row("Last drill", orNone(st.LastDrill.At))
 	if st.LastDrill.At != "" {
 		row("Drill result", drillLine(st.LastDrill))
@@ -175,8 +178,8 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	copyDest := fs.String("copy-destination", "", "second storage destination ID every new backup is also copied to (empty turns it off)")
 	includeCerts := fs.Bool("include-certs", false, "keep the certificate store and ACME account in backups (default on)")
 	excludeCerts := fs.Bool("exclude-certs", false, "leave the certificate store and ACME account out of backups")
-	schedule := fs.String("schedule", "", "backup cron expression (5 fields)")
-	drillSchedule := fs.String("drill-schedule", "", "restore drill cron expression (5 fields)")
+	schedule := fs.String("schedule", "", "backup cron expression (5 fields)"+scheduleWordsHelp)
+	drillSchedule := fs.String("drill-schedule", "", "restore drill cron expression (5 fields)"+scheduleWordsHelp)
 	daily := fs.Int("retain-daily", 0, "daily backups to keep")
 	weekly := fs.Int("retain-weekly", 0, "weekly backups to keep")
 	monthly := fs.Int("retain-monthly", 0, "monthly backups to keep")
@@ -193,6 +196,14 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	if *includeCerts && *excludeCerts {
 		_, _ = fmt.Fprintln(stderr, "--include-certs and --exclude-certs cannot be combined")
 		return exitValidation
+	}
+	words, werr := scheduleFromWords("schedule", schedule)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
+	drillWords, derr := scheduleFromWords("drill-schedule", drillSchedule)
+	if derr != nil {
+		return reportError(stdout, stderr, jsonOut, derr)
 	}
 	ctx := context.Background()
 	cur, err := client.GetControlPlaneDR(ctx)
@@ -233,6 +244,8 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update disaster recovery settings: %w", err))
 	}
+	words.print(stderr, "")
+	drillWords.print(stderr, "")
 	return writeResult(stdout, stderr, of, st, func() { printDRStatus(stdout, st) })
 }
 
@@ -343,7 +356,7 @@ func listOffbox(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 			_, _ = fmt.Fprintln(stdout, "no off-box backups yet")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tSIZE\tCREATED\tCOMPLETE")
 		for _, b := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%v\n", b.Key, b.SizeBytes, b.CreatedAt, b.Complete)

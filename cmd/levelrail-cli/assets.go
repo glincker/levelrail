@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -306,7 +305,7 @@ func assetsConfirmName(stderr io.Writer, bucketName, given string) (string, erro
 		return "", newValidationError("making a bucket public needs --confirm-name %s", bucketName)
 	}
 	_, _ = fmt.Fprintf(stderr, "Anyone with the URL can read a public bucket. Type the bucket name (%s) to confirm: ", bucketName)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+	line, _ := readTyped(stdinSource)
 	typed := strings.TrimSpace(line)
 	if typed != bucketName {
 		return "", errors.New("cancelled: the name did not match")

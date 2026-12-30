@@ -68,7 +68,7 @@ func printModelCache(out io.Writer, r apiclient.ModelCacheReport) {
 		if len(n.Entries) == 0 {
 			continue
 		}
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "  VOLUME\tMODEL\tSIZE\tUNUSED\tSTATE")
 		for _, e := range n.Entries {
 			state := "prunable"

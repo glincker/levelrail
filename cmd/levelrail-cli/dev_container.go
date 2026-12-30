@@ -49,6 +49,8 @@ type devContainer struct {
 	// id ties every container, network and volume to one data directory.
 	id, name string
 	out      io.Writer
+	// freshEngine accepts an engine that does not hold this instance's data.
+	freshEngine bool
 }
 
 var devImageRef = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/@-]*$`)
@@ -85,9 +87,9 @@ func newDevContainer(prog, dataDir, sock, image string, out io.Writer) (*devCont
 	if !strings.HasPrefix(host, "unix://") && !strings.HasPrefix(host, "npipe://") {
 		return nil, fmt.Errorf("the engine at %s is on another machine, and its ports would open there; unset DOCKER_HOST or pass --bin", host)
 	}
-	cli, err := dockerCLI()
+	cli, err := engineCLI(host)
 	if err != nil {
-		return nil, err
+		return nil, macNoDocker(err, runtime.GOOS, os.LookupEnv)
 	}
 	abs, err := filepath.Abs(dataDir)
 	if err != nil {
@@ -99,7 +101,7 @@ func newDevContainer(prog, dataDir, sock, image string, out io.Writer) (*devCont
 	return &devContainer{cli: cli, host: host, image: image, id: id, name: stem + "-dev-" + id, out: out}, nil
 }
 
-// dockerCLI finds the docker command a containerized local instance is driven with.
+// dockerCLI finds the docker command.
 func dockerCLI() (string, error) {
 	bin, err := exec.LookPath("docker")
 	if err != nil {
@@ -108,13 +110,33 @@ func dockerCLI() (string, error) {
 	return bin, nil
 }
 
+// engineCLI finds the command a containerized local instance is driven with. podman only
+// speaks to a Podman engine, so it stands in for docker on those alone.
+func engineCLI(host string) (string, error) {
+	bin, err := dockerCLI()
+	if err != nil && strings.Contains(strings.ToLower(host), "podman") {
+		if podman, perr := exec.LookPath("podman"); perr == nil {
+			return podman, nil
+		}
+	}
+	return bin, err
+}
+
+// engineFlag is the global option that points the command at an engine.
+func engineFlag(cli string) string {
+	if strings.HasPrefix(filepath.Base(cli), "podman") {
+		return "--url"
+	}
+	return "--host"
+}
+
 func (c *devContainer) dataVolume() string  { return c.name + "-data" }
 func (c *devContainer) relayVolume() string { return c.name + "-relay" }
 func (c *devContainer) publisher() string   { return c.name + "-ports" }
 func (c *devContainer) label() string       { return devInstanceLabel + "=" + c.id }
 
 func (c *devContainer) docker(ctx context.Context, args ...string) (string, error) {
-	out, errOut, err := devLoginLinkRun(ctx, c.cli, os.Environ(), append([]string{"--host", c.host}, args...))
+	out, errOut, err := devLoginLinkRun(ctx, c.cli, os.Environ(), append([]string{engineFlag(c.cli), c.host}, args...))
 	if err != nil {
 		return "", fmt.Errorf("docker %s: %w", args[0], engineReason(errOut, err))
 	}
@@ -143,15 +165,26 @@ func (c *devContainer) prepare(ctx context.Context, dataDir string, reset bool) 
 	if engineOS != "linux" {
 		return fmt.Errorf("the engine runs %s containers; switch Docker Desktop to Linux containers", engineOS)
 	}
+	if !reset {
+		if err := c.checkLastEngine(ctx, dataDir); err != nil {
+			return err
+		}
+	}
 	if err := c.cleanup(ctx); err != nil {
 		return err
 	}
+	_, _ = fmt.Fprintf(c.out, "Engine: %s\n", c.host)
 	_, _ = fmt.Fprintf(c.out, "Running %s in Docker.\nIt gets the Docker socket, which controls every container on this machine. Its ports open on 127.0.0.1 only.\n", c.image)
 	imageID, err := c.imageID(ctx)
 	if err != nil {
 		_, _ = fmt.Fprintln(c.out, "Downloading the image, the first time takes a minute...")
+		for _, h := range missingHelpers(os.LookupEnv) {
+			_, _ = fmt.Fprintln(c.out, "warning: "+h)
+		}
 		if _, err := c.docker(ctx, "pull", c.image); err != nil {
-			return fmt.Errorf("download the server image: %w", err)
+			// The cause goes above the engine's own message.
+			hint := strings.TrimSuffix(localmode.ExplainPull(err.Error()), err.Error())
+			return fmt.Errorf("%sdownload the server image: %w", hint, err)
 		}
 		if imageID, err = c.imageID(ctx); err != nil {
 			return err
@@ -278,7 +311,7 @@ func (c *devContainer) command(ctx context.Context, p localmode.Ports) (*exec.Cm
 	if err != nil {
 		return nil, "", fmt.Errorf("open the local ports: %w", err)
 	}
-	cmd := exec.CommandContext(ctx, c.cli, append([]string{"--host", c.host}, c.serverArgs(p)...)...) //nolint:gosec // docker from PATH, argv built here from checked values
+	cmd := exec.CommandContext(ctx, c.cli, append([]string{engineFlag(c.cli), c.host}, c.serverArgs(p)...)...) //nolint:gosec // docker or podman from PATH, argv built from checked values
 	cmd.Env = os.Environ()
 	cmd.Cancel = func() error {
 		sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), devStopTimeout)
@@ -318,11 +351,11 @@ func (c *devContainer) resetRequested(ctx context.Context) bool {
 // runInstanceCommand runs a control plane host command against the instance st describes, in its container when it has one.
 func runInstanceCommand(ctx context.Context, prog string, o devOptions, st localmode.State, lookupEnv func(string) (string, bool), args []string) ([]byte, []byte, error) {
 	if st.Container != "" {
-		cli, err := dockerCLI()
+		cli, err := engineCLI(st.Engine)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, macNoDocker(err, runtime.GOOS, lookupEnv)
 		}
-		return devLoginLinkRun(ctx, cli, os.Environ(), append([]string{"--host", st.Engine, "exec", st.Container, devServerPath}, args...))
+		return devLoginLinkRun(ctx, cli, os.Environ(), append([]string{engineFlag(cli), st.Engine, "exec", st.Container, devServerPath}, args...))
 	}
 	self, _ := os.Executable()
 	bin, err := controlPlaneBinary(prog, o.bin, lookupEnv, self, func(p string) bool { _, e := os.Stat(p); return e == nil }, exec.LookPath)
@@ -353,6 +386,9 @@ func (s *devSupervisor) devServerCommand(ctx context.Context, admin localmode.Ad
 	if s.box != nil {
 		cmd, publisherID, err := s.box.command(ctx, s.ports)
 		st.Container, st.Engine, st.PublisherID = s.box.name, s.box.host, publisherID
+		if err == nil {
+			rememberEngine(s.opts.dataDir, s.box.host, s.box.dataVolume())
+		}
 		return cmd, err
 	}
 	cmd := exec.CommandContext(ctx, s.bin) //nolint:gosec // the binary is the operator's own control plane
@@ -376,5 +412,6 @@ func devServerFor(prog string, o devOptions, sock string, stdout io.Writer, look
 	if err != nil || box == nil {
 		return bin, nil, err
 	}
+	box.freshEngine = o.freshEngine
 	return "", box, box.prepare(context.Background(), o.dataDir, o.reset)
 }

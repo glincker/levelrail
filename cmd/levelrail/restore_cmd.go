@@ -27,10 +27,16 @@ const restoreUsage = `usage: levelrail restore --from <s3://bucket/key | s3://bu
 
 Restores an encrypted off-box control plane backup into the data directory.
 Stop the control plane first. The current database is kept as levelrail.db.pre-restore.
+A standby copy needs only the bucket: --from s3://bucket/cp-standby/ picks the newest copy that verifies.
 
 Flags:
-  --from string          backup to restore: an s3:// key, an s3:// prefix ending in / (newest backup), or a local .db.age file
+  --from string          backup to restore: an s3:// key, an s3:// prefix ending in / (newest backup or copy), or a local .db.age file
   --identity string      age identity file (the private key matching a backup recipient)
+  --yes                  confirm a real restore from a cp-standby/ or cp-replica/ prefix
+  --install-id string    install to restore from a copy prefix; needed when this server has no database
+  --allow-skipped        restore from a prefix although some copies were passed over
+  --allow-unsigned       restore a picked copy that the master key in place did not sign
+  --clock-skew duration  how far in the future a backup time may be (default 10m)
   --dry-run              download, verify and decrypt only; never touch the live database
   --force-install-id     accept a backup taken by a different install
   --endpoint string      S3 endpoint URL (default: AWS_ENDPOINT_URL, then the AWS default)
@@ -55,6 +61,11 @@ func runRestore(ctx context.Context, args []string, dataDir string, stdout io.Wr
 	region := fs.String("region", "", "")
 	pathStyle := fs.Bool("path-style", false, "")
 	asJSON := fs.Bool("json", false, "")
+	yes := fs.Bool("yes", false, "")
+	installID := fs.String("install-id", "", "")
+	allowSkipped := fs.Bool("allow-skipped", false, "")
+	allowUnsigned := fs.Bool("allow-unsigned", false, "")
+	skew := fs.Duration("clock-skew", cpbackup.DefaultClockSkew, "")
 	if err := fs.Parse(args); err != nil {
 		_, _ = fmt.Fprint(stdout, restoreUsage)
 		return errors.New("invalid flags")
@@ -67,12 +78,51 @@ func runRestore(ctx context.Context, args []string, dataDir string, stdout io.Wr
 	if err != nil {
 		return err
 	}
-	src, err := restoreSource(ctx, *from, *endpoint, *region, *pathStyle, lookup)
+	cpbackup.SweepRestoreWork(dataDir)
+	unlock, err := lockRestore(dataDir)
 	if err != nil {
 		return err
 	}
-	keyCheck := restoreKeyCheck(ctx, dataDir)
+	defer unlock()
 	live := filepath.Join(dataDir, storeFilename)
+	opts := cpbackup.RestoreOptions{LivePath: live, Identities: ids, DryRun: *dryRun, ForceInstallID: *force, MasterKey: restoreKeyCheck(ctx, dataDir), ClockSkew: *skew}
+	pick, err := restoreSource(ctx, *from, *endpoint, *region, *pathStyle, *installID, lookup, opts)
+	if !*asJSON {
+		for _, n := range pick.notes {
+			_, _ = fmt.Fprintln(stdout, n)
+		}
+	}
+	if err == nil && pick.copy != nil && !*dryRun {
+		err = confirmCopy(ctx, *pick.copy, live, confirmation{named: pick.named, yes: *yes, allowSkipped: *allowSkipped, allowUnsigned: *allowUnsigned, keyLoaded: opts.MasterKey.MAC != nil})
+	}
+	if err != nil {
+		if *asJSON {
+			refused := cpbackup.RestoreReport{DryRun: *dryRun, Skipped: pick.skipped}
+			if pick.copy != nil {
+				refused.Source = pick.copy.Key
+			}
+			err = errors.Join(err, json.NewEncoder(stdout).Encode(refused))
+		}
+		return err
+	}
+	src := pick.src
+	if pick.copy != nil {
+		opts.Pin = pick.copy.Pin
+	} else if !*dryRun {
+		// Warn before the swap, and hold the restore to the manifest just described.
+		m, err := src.ReadManifest(ctx)
+		if err != nil {
+			return err
+		}
+		_, signed, err := cpbackup.Origin(m, opts.MasterKey)
+		if err != nil {
+			return err
+		}
+		opts.Pin = cpbackup.PinOf(m)
+		if !signed && !*asJSON {
+			_, _ = fmt.Fprintln(stdout, "WARNING: NOT SIGNED by a master key in place: its origin and time are unverified.")
+		}
+	}
 	if !*dryRun {
 		if inUse(ctx, live) {
 			return errors.New("the control plane database is in use: stop the control plane before restoring, or use --dry-run")
@@ -80,14 +130,16 @@ func runRestore(ctx context.Context, args []string, dataDir string, stdout io.Wr
 		_, _ = fmt.Fprintln(stdout, "WARNING: the control plane must be stopped while restoring.")
 	}
 	var hold *restoreHold
-	rep, err := cpbackup.Restore(ctx, src, cpbackup.RestoreOptions{LivePath: live, Identities: ids, DryRun: *dryRun, ForceInstallID: *force, MasterKey: keyCheck, BeforeInstall: func() error {
+	opts.BeforeInstall = func() error {
 		if inUse(ctx, live) {
 			return errors.New("the control plane database became busy during the restore: stop the control plane and retry")
 		}
 		var holdErr error
 		hold, holdErr = openRestoreHold(ctx, dataDir, orphans.HoldKindRestore, src)
 		return holdErr
-	}})
+	}
+	rep, err := cpbackup.Restore(ctx, src, opts)
+	rep.Skipped = pick.skipped
 	if err != nil {
 		err = errors.Join(err, hold.failed())
 	}
@@ -133,31 +185,130 @@ func printRestoreReport(w io.Writer, rep cpbackup.RestoreReport, ok bool) {
 			_, _ = fmt.Fprintf(w, "previous alerting database kept as %s\n", rep.PreRestoreAlerting)
 		}
 		_, _ = fmt.Fprintln(w, "restored. Make sure the master key is in place (master.key in the data directory or APP_MASTER_KEY), then start the control plane.")
+		_, _ = fmt.Fprintf(w, "source %s, taken %s\n", rep.Source, rep.Manifest.CreatedAt.UTC().Format(time.RFC3339))
+		_, _ = fmt.Fprintln(w, "warning: tokens, sessions and users removed after that time are valid again. Rotate or revoke them after the server starts.")
 	}
 }
 
-func restoreSource(ctx context.Context, from, endpoint, region string, pathStyle bool, lookup func(string) (string, bool)) (cpbackup.Source, error) {
+// restorePick is what --from resolved to.
+type restorePick struct {
+	src cpbackup.Source
+	// notes tell the operator what was picked and what else exists.
+	notes   []string
+	skipped []string
+	// copy is set when a standby or replica copy was chosen from a prefix.
+	copy *cpbackup.SlotCopy
+	// named is true when the operator named the install, in the prefix or by flag.
+	named bool
+}
+
+func restoreSource(ctx context.Context, from, endpoint, region string, pathStyle bool, installID string, lookup func(string) (string, bool), opts cpbackup.RestoreOptions) (restorePick, error) {
 	if !strings.HasPrefix(from, "s3://") {
-		return cpbackup.NewFileSource(from), nil
+		return restorePick{src: cpbackup.NewFileSource(from)}, nil
 	}
 	u, err := url.Parse(from)
 	if err != nil || u.Host == "" {
-		return nil, fmt.Errorf("invalid s3 URL %q", from)
+		return restorePick{}, fmt.Errorf("invalid s3 URL %q", from)
 	}
 	client, err := openRestoreBucket(u.Host, endpoint, region, pathStyle, lookup)
 	if err != nil {
-		return nil, err
+		return restorePick{}, err
 	}
 	key := strings.TrimPrefix(u.Path, "/")
-	if key == "" || strings.HasSuffix(key, "/") {
-		if key == "" {
-			key = cpbackup.Prefix + "/"
-		}
-		if key, err = cpbackup.LatestKey(ctx, client, key); err != nil {
-			return nil, err
-		}
+	if key != "" && !strings.HasSuffix(key, "/") {
+		return restorePick{src: cpbackup.NewBucketSource(client, key)}, nil
 	}
-	return cpbackup.NewBucketSource(client, key), nil
+	if cpbackup.IsSlotPrefix(key) {
+		return pickCopy(ctx, client, key, installID, opts)
+	}
+	if key == "" {
+		key = cpbackup.Prefix + "/"
+	}
+	latest, err := cpbackup.LatestKey(ctx, client, key)
+	if errors.Is(err, cpbackup.ErrNoBackups) {
+		return restorePick{notes: newerCopyNotes(ctx, client, u.Host, "", time.Time{})}, err
+	}
+	if err != nil {
+		return restorePick{}, err
+	}
+	pick := restorePick{src: cpbackup.NewBucketSource(client, latest)}
+	if id, ts, err := cpbackup.ParseKey(latest); err == nil {
+		pick.notes = newerCopyNotes(ctx, client, u.Host, id, ts)
+	}
+	return pick, nil
+}
+
+func pickCopy(ctx context.Context, b cpbackup.Bucket, prefix, installID string, opts cpbackup.RestoreOptions) (restorePick, error) {
+	parts := strings.Split(strings.TrimSuffix(prefix, "/"), "/")
+	named := len(parts) > 1 || installID != ""
+	if installID != "" {
+		if len(parts) > 1 && parts[1] != installID {
+			return restorePick{}, fmt.Errorf("--install-id %s differs from the install in the prefix", installID)
+		}
+		prefix = parts[0] + "/" + installID + "/"
+	}
+	slot, err := cpbackup.LatestSlot(ctx, b, prefix, opts)
+	pick := restorePick{skipped: slot.Skipped, named: named}
+	for _, why := range slot.Skipped {
+		pick.notes = append(pick.notes, "skipped a copy: "+why)
+	}
+	if err != nil {
+		return pick, err
+	}
+	pick.copy, pick.src = &slot, cpbackup.NewBucketSource(b, slot.Key)
+	signed := "signed by this master key"
+	if !slot.Authenticated {
+		signed = "NOT SIGNED"
+	}
+	pick.notes = append(pick.notes, "install id: "+slot.InstallID,
+		fmt.Sprintf("source: %s, claimed time %s (%s ago), %s", slot.Key, slot.CreatedAt.UTC().Format(time.RFC3339), time.Since(slot.CreatedAt).Round(time.Second), signed))
+	return pick, nil
+}
+
+// confirmation is what the operator agreed to on the command line.
+type confirmation struct {
+	named, yes, allowSkipped, allowUnsigned, keyLoaded bool
+}
+
+// lockRestore takes the restore lock of dataDir, creating the directory on a fresh server.
+func lockRestore(dataDir string) (func(), error) {
+	if err := os.MkdirAll(dataDir, 0o750); err != nil {
+		return nil, fmt.Errorf("create data dir: %w", err)
+	}
+	return cpbackup.LockRestore(dataDir)
+}
+
+// confirmCopy refuses a real restore of a picked copy until the operator has confirmed the pick.
+func confirmCopy(ctx context.Context, slot cpbackup.SlotCopy, live string, c confirmation) error {
+	switch {
+	case c.keyLoaded && !slot.Authenticated && !c.allowUnsigned:
+		return fmt.Errorf("%s is NOT SIGNED by the master key in place: rerun with --allow-unsigned only if you trust the bucket", slot.Key)
+	case !c.named && cpbackup.LocalInstallID(ctx, live) == "":
+		return fmt.Errorf("this server has no database to compare with: check the install id and rerun with --install-id %s", slot.InstallID)
+	case len(slot.Skipped) > 0 && !c.allowSkipped:
+		return fmt.Errorf("%d copies were passed over (listed by --dry-run): rerun with --allow-skipped to restore %s anyway", len(slot.Skipped), slot.Key)
+	case !c.yes:
+		return fmt.Errorf("nothing was changed: check the source %s and its claimed time, then rerun with --yes", slot.Key)
+	}
+	return nil
+}
+
+// newerCopyNotes names standby or replica copies taken after the backup about to be used.
+// It only informs, so a listing error says nothing.
+func newerCopyNotes(ctx context.Context, b cpbackup.Bucket, bucket, installID string, after time.Time) []string {
+	var notes []string
+	for _, prefix := range []string{cpbackup.StandbyPrefix + "/", cpbackup.ReplicaPrefix + "/"} {
+		if installID != "" {
+			prefix += installID + "/"
+		}
+		copies, _, err := cpbackup.ListSlots(ctx, b, prefix)
+		if err != nil || len(copies) == 0 || !copies[0].CreatedAt.After(after) {
+			continue
+		}
+		notes = append(notes, fmt.Sprintf("note: a copy claiming time %s is newer than the newest full backup; to use it run with --from s3://%s/%s",
+			copies[0].CreatedAt.UTC().Format(time.RFC3339), bucket, prefix))
+	}
+	return notes
 }
 
 // openRestoreBucket opens an s3 bucket with credentials from the environment, for offline restores.
@@ -234,5 +385,5 @@ func restoreKeyCheck(ctx context.Context, dataDir string) *cpbackup.KeyCheck {
 	if err != nil {
 		return &cpbackup.KeyCheck{Problem: fmt.Sprintf("load the key from %s: %v", source, err)}
 	}
-	return &cpbackup.KeyCheck{Source: source, Fingerprint: mk.Fingerprint(), Unwraps: mk.CountUnwrappable}
+	return &cpbackup.KeyCheck{Source: source, Fingerprint: mk.Fingerprint(), Unwraps: mk.CountUnwrappable, MAC: mk.ManifestMAC}
 }

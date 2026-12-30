@@ -159,12 +159,12 @@ export function ImageDeployPanel({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="font-mono"
+                className="h-auto min-h-7 max-w-full min-w-0 py-1 font-mono whitespace-normal max-sm:h-auto max-sm:min-h-9"
                 onClick={() => {
                   setImage(withTag(current, s.tag))
                 }}
               >
-                {s.tag.split(':').pop()}
+                <span className="break-all">{s.tag.split(':').pop()}</span>
               </Button>
             ))}
           </div>

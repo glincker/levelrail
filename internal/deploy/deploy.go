@@ -447,6 +447,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		cacheDone()
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
+	emitBrowserSecretWarnings(progress, req.Service.Env)
 	emitBuildEnvKeys(progress, "dockerfile", buildArgs, len(req.Service.Env))
 	buildReq := build.Request{
 		ContextDir:     buildRoot,
@@ -532,6 +533,7 @@ func (p *Pipeline) deployRailpack(ctx context.Context, req Request, progress fun
 		buildEnv[nextDeploymentIDEnvVar] = id
 		req.nextDeploymentID = id
 	}
+	emitBrowserSecretWarnings(progress, req.Service.Env)
 	emitBuildEnvKeys(progress, "railpack", buildEnv, len(req.Service.Env))
 	railpackReq := build.RailpackRequest{
 		SourceDir: buildRoot,

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 func appsDomainsUsage(prog string) string {
@@ -64,7 +65,7 @@ func runAppsDomainsList(prog string, args []string, stdout, stderr io.Writer, lo
 		return exitCode
 	}
 	if envFlag != "" {
-		return runAppsDomainsListEnvironment(client, name, envFlag, jsonOut, of, stdout, stderr)
+		return runAppsDomainsListEnvironment(prog, client, name, envFlag, jsonOut, of, stdout, stderr)
 	}
 	app, err := client.GetApp(context.Background(), name)
 	if err != nil {
@@ -76,13 +77,22 @@ func runAppsDomainsList(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	return writeResult(stdout, stderr, of, domains, func() {
 		if len(domains) == 0 {
-			_, _ = fmt.Fprintf(stdout, "app %q has no domains\n", name)
+			_, _ = fmt.Fprintf(stdout, "app %q has no domains\n%s", name, domainAddHint(prog, name, ""))
 			return
 		}
 		for _, d := range domains {
 			_, _ = fmt.Fprintln(stdout, d)
 		}
 	})
+}
+
+// domainAddHint is the line naming how to add a first domain.
+func domainAddHint(prog, name, env string) string {
+	cmd := prog + " apps domains add " + shellWord(name) + " <domain>"
+	if env != "" {
+		cmd += " --env " + shellWord(env)
+	}
+	return "add one: " + cmd + "\n"
 }
 
 type appsDomainsResult struct {
@@ -122,7 +132,7 @@ func runAppsDomainsChange(prog, verb string, args []string, stdout, stderr io.Wr
 		fs.Usage()
 		return exitUsage
 	}
-	name, wanted := rest[0], normalizeDomains(rest[1:])
+	name, wanted := rest[0], normalizeDomains(rest[1:], stderr)
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	req := apiclient.EditDomainsRequest{Add: wanted, Environment: envFlag, DNS: dnsFlag, Replace: replace}
@@ -187,10 +197,21 @@ func domainUndoArgs(verb, name, env string, domains []string) []string {
 	return out
 }
 
-func normalizeDomains(in []string) []string {
+// cleanDomain keeps the hostname of a pasted URL and says so on stderr.
+func cleanDomain(typed string, stderr io.Writer) string {
+	plain := strings.ToLower(strings.TrimSpace(typed))
+	host := spec.HostnameFromInput(plain)
+	if host == "" || host == plain {
+		return plain
+	}
+	_, _ = fmt.Fprintf(stderr, "using domain %q (from %q)\n", host, typed)
+	return host
+}
+
+func normalizeDomains(in []string, stderr io.Writer) []string {
 	out := make([]string, 0, len(in))
 	for _, d := range in {
-		d = strings.ToLower(strings.TrimSpace(d))
+		d = cleanDomain(d, stderr)
 		if d != "" && !slices.Contains(out, d) {
 			out = append(out, d)
 		}

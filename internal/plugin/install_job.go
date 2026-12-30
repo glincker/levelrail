@@ -212,7 +212,7 @@ func (j *InstallJobs) snapshot(e *jobEntry) InstallJob {
 }
 
 func (j *InstallJobs) begin(sourceID, pluginID, version, actor string) (*jobEntry, error) {
-	if sourceID == "" || !namePattern.MatchString(pluginID) {
+	if sourceID == "" || !namePattern().MatchString(pluginID) {
 		return nil, invalid("source and a valid plugin_id are required")
 	}
 	if j.mk.mgr == nil {

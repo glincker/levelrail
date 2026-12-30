@@ -25,6 +25,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { BrandIcon } from '@/components/BrandIcon'
+import { Badge } from '@/components/ui/badge'
+import { AgentCliSteps } from '../cli/AgentCliSteps'
 import { AGENT_CLIENTS, buildClientConfig } from '../../lib/agentClients'
 import {
   AGENT_MODES,
@@ -69,6 +71,7 @@ export function AgentConnectCard({
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('common')
   const { t: ta } = useTranslation('agentIdentities')
+  const { t: tw } = useTranslation('agentWay', { useSuspense: false })
   const n = (v: number) => formatNumber(v)
   const [client, setClient] = useState(AGENT_CLIENTS[0]!)
   const [mode, setMode] = useState<AgentModeId>('agent-core')
@@ -83,6 +86,25 @@ export function AgentConnectCard({
 
   const content = (
     <>
+      <section className="space-y-2">
+        <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          {tw('cli.title')}
+          <Badge variant="success">{tw('cli.badge')}</Badge>
+        </h3>
+        <p className="text-xs text-muted-foreground">{tw('cli.tradeoff')}</p>
+        <AgentCliSteps cli={cli} serverUrl={apiURL} withSetup />
+      </section>
+
+      <div className="space-y-1 border-t border-border pt-4">
+        <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          {tw('mcp.title')}
+          <Badge variant="outline">{tw('mcp.badge')}</Badge>
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          {tw('mcp.localBody', { binary })}
+        </p>
+      </div>
+
       <AgentAccessNotice preset={preset.id} />
 
       <section className="space-y-2">

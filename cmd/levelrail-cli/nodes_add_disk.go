@@ -48,7 +48,7 @@ func runNodesAddDisk(prog string, args []string, stdout, stderr io.Writer, looku
 			if !list.Supported {
 				_, _ = fmt.Fprintln(stdout, list.Reason)
 			}
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "DISK\tGIB\tEMPTY\tNOTE")
 			for _, d := range list.Disks {
 				_, _ = fmt.Fprintf(tw, "%s\t%d\t%t\t%s\n", d.Name, d.SizeBytes>>30, d.Empty, d.Reason)

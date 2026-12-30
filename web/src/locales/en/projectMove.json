@@ -90,7 +90,8 @@
     "save": "Save",
     "confirmSave": "Confirm and save",
     "saving": "Saving...",
-    "saved": "App \"{{name}}\" environment updated."
+    "saved": "App \"{{name}}\" environment updated.",
+    "pending": "\"{{name}}\" has not moved yet. A different user must approve the move."
   },
   "toProject": {
     "trigger": "Move",

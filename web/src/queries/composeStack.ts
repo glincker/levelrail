@@ -21,6 +21,7 @@ import type {
 } from '../types/compose'
 import { pollMs } from '../lib/pollTier'
 import { readSignal } from '../lib/apiRequest'
+import { throwIfHeld } from '../lib/heldAction'
 
 export const composeKeys = {
   all: ['compose'] as const,
@@ -40,7 +41,9 @@ async function request<T>(
   if (!res.ok) {
     throw new ApiError(res.status, await readErrorMessage(res, fallback))
   }
-  return (await res.json()) as T
+  const body = (await res.json()) as T
+  throwIfHeld(res.status, body)
+  return body
 }
 
 const appPath = (appId: string) =>

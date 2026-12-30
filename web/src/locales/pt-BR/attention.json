@@ -61,6 +61,8 @@
     "allRead": "Nenhum item não lido"
   },
   "items": {
+    "restoreFailedTitle": "Falha ao restaurar {{name}}",
+    "moveFailedTitle": "Falha ao mover {{name}}",
     "cloudReconnectTitle": "O drive {{name}} precisa ser reconectado",
     "cloudReconnectDetail": "O login expirou ou foi revogado. Reconecte antes do próximo backup.",
     "pluginDownTitle": "O plugin {{name}} está fora do ar",
@@ -115,6 +117,8 @@
     "resourceAdviceSummaryTitle_many": "{{count}} sugestões de recursos",
     "resourceAdviceSummaryTitle_other": "{{count}} sugestões de recursos",
     "resourceAdviceSummaryDetail": "Ajuste limites, faça apps ociosos hibernarem ou otimize bancos de dados. Nada muda até você aplicar uma.",
+    "backupTargetTitle": "O destino de backup {{name}} está falhando",
+    "backupTargetDetail": "O último teste de conexão falhou, então os backups enviados para lá provavelmente vão falhar.",
     "channelFailingTitle": "O canal de alerta {{name}} está falhando",
     "channelFailingDetail": "Entregas com falha em sequência: {{count}}. Os alertas enviados aqui não chegam.",
     "pipelineApprovalTitle": "Aprovação de pipeline pendente para {{name}}",
@@ -203,7 +207,19 @@
       "stuck": "Uma rotação começou e ainda não se sabe qual senha o banco de dados tem."
     },
     "sqlFailingDetail_one": "\"{{name}}\" falhou {{count}} vez.",
-    "sqlFailingDetail_other": "\"{{name}}\" falhou {{count}} vezes seguidas."
+    "sqlFailingDetail_other": "\"{{name}}\" falhou {{count}} vezes seguidas.",
+    "webhookSilentTitle": "O webhook git de {{name}} nunca entregou",
+    "webhookSilentDetail": "Adicione o webhook no provedor git com os valores da página de origem ou registre-o novamente.",
+    "lbBackendDownTitle": "Um backend de {{name}} está fora do ar",
+    "redisMemoryTitle": "{{name}} está perto do limite de memória",
+    "backupPausedTitle": "Os backups de {{name}} estão pausados",
+    "backupPausedNever": "Pausado e sem nenhum backup bem-sucedido registrado. Retome o agendamento.",
+    "backupPausedSince": "Último backup bem-sucedido: {{date}}. Retome o agendamento.",
+    "monitorPausedTitle": "O monitor {{name}} está pausado",
+    "monitorPausedDetail": "Nada é verificado desde {{date}}. Retome ou exclua.",
+    "taskDisabledTitle": "Uma tarefa agendada de {{name}} está desativada",
+    "taskDisabledDetail": "{{task}} não é executada desde {{date}}. Ative ou exclua.",
+    "taskDisabledNever": "{{task}} foi criada em {{date}} e nunca foi executada. Ative ou exclua."
   },
   "channel": {
     "notifyDeviceLogin": "Notificar quando um login da CLI estiver aguardando",

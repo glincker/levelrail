@@ -15,6 +15,9 @@ repo_root="$(git rev-parse --show-toplevel)"
 dir="${LOCAL_DATA_DIR:-$HOME/levelrail-local-data}"
 api_port="${LOCAL_API_PORT:-8080}"
 web_port="${LOCAL_WEB_PORT:-5173}"
+# Distinct ports: equal ingress addresses give one plain HTTP listener, and https app links fail.
+ingress_http_port="${LOCAL_INGRESS_HTTP_PORT:-$((api_port + 1000))}"
+ingress_https_port="${LOCAL_INGRESS_HTTPS_PORT:-$((api_port + 2000))}"
 mkdir -p "$dir"
 
 listening() { lsof -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null; }
@@ -107,7 +110,7 @@ start_api() {
 	(cd "$repo_root" && APP_EXPERIMENTAL="${LOCAL_EXPERIMENTAL:-load-balancer,ai-models,iac,access-roles,global-environments,ai-control,mail}" \
 		APP_DEV_MODE=1 APP_MAIL_DEMO="${LOCAL_MAIL_DEMO:-1}" APP_DEV_FIXTURES_FILE="$repo_root/test/fixtures/dev-fixtures.yml" \
 		APP_DATA_DIR="$dir/data" APP_HTTP_ADDR="127.0.0.1:$api_port" APP_AGENT_ADDR="127.0.0.1:0" \
-		APP_INGRESS_HTTP_ADDR="127.0.0.1:0" APP_INGRESS_HTTPS_ADDR="127.0.0.1:0" \
+		APP_INGRESS_HTTP_ADDR="127.0.0.1:$ingress_http_port" APP_INGRESS_HTTPS_ADDR="127.0.0.1:$ingress_https_port" \
 		APP_PLUGIN_EGRESS_IMAGE="$egress_image" APP_PLUGIN_EGRESS_CONTROL="$egress_control" APP_PLUGIN_RPC_CONTROL="$rpc_control" \
 		APP_PUBLIC_HOST="${LOCAL_PUBLIC_HOST:-localhost}" APP_DEV_LOGIN_TOKEN="$(dev_login_token)" \
 		nohup "$dir/levelrail" >"$dir/server.log" 2>&1 &)

@@ -3,7 +3,8 @@ import { sourcesIncomplete } from '../lib/attentionIncomplete'
 import { useTranslation } from 'react-i18next'
 import { liveMs } from '../lib/pollTier'
 import { useNow } from '../hooks/useNow'
-import { buildAttentionItems } from '../lib/attention'
+import { buildAttentionItems, coverDisk, dropCovered } from '../lib/attention'
+import { useSnoozed } from '../components/shell/snoozeStore'
 import { buildWaitingItems, rankAttentionItems } from '../lib/attentionWaiting'
 import { useEnvironmentScope } from '../lib/environmentScope'
 import { useDeviceActivity, useLiveDeviceAuthRequests } from './deviceAuth'
@@ -58,6 +59,7 @@ export function useAttentionItems() {
   const now = useNow(NOW_TICK_MS)
 
   const diskFloors = useDiskFloors()
+  const { isSnoozed } = useSnoozed()
 
   const base = buildAttentionItems({
     apps: apps.data,
@@ -78,7 +80,11 @@ export function useAttentionItems() {
     now,
     t,
   })
-  const items = rankAttentionItems([...base, ...waiting])
+  // Silences decide which repeat stays, so muting one never hides the other.
+  const items = dropCovered(
+    rankAttentionItems([...coverDisk(base, feed.data), ...waiting]),
+    isSnoozed,
+  )
 
   // The oldest of the core sources, so the page never claims to be fresher than it is.
   const core = [apps, nodes, failed]

@@ -8,7 +8,7 @@ Subcommands: backtest, committer, defaults, digest, history, inbox, log-rules, m
 
 ```
 Usage:
-  levelrail-cli alerts silences list|create|delete [flags]     mute matching alerts for a while
+  levelrail-cli alerts silences list|create|delete|extend      mute matching alerts for a while
   levelrail-cli alerts silence <app> <rule-id> [--for 1h]      silence one rule (quick action)
   levelrail-cli alerts test <app> <rule-id>                    send one test message through the rule's channel now
   levelrail-cli alerts committer <app> [--on|--off]            mail the pusher when their deploy fails
@@ -115,11 +115,14 @@ Usage:
   levelrail-cli alerts silences create --for DURATION [--rule ID] [--app NAME] [--node NAME] [--kind KIND] [--severity S] [--metric M] [--label k=v] [--reason TEXT]
   levelrail-cli alerts silences create --dry-run [filters]     count the rules it would cover, save nothing
   levelrail-cli alerts silences delete <id>
+  levelrail-cli alerts silences extend <id> --for DURATION
 
 A silence keeps matching alerts evaluating and recorded in history but
 stops them notifying. Every filter given must match (AND); repeat a
 flag to accept any of several values. "delete" ends a silence now and
-keeps it in history ("list --all").
+keeps it in history ("list --all"). "extend" creates a silence with the same
+filters and reason that ends that much later, then ends the old one. Silences
+owned by maintenance cannot be extended.
 
 You can silence alerts of apps you can change. A silence without --app or
 --rule reaches every app, so it needs the root ability.

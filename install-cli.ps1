@@ -183,6 +183,8 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $Dest -TimeoutSec $TimeoutSec | Out-Null
     }
 
+    $script:versionFromMirror = $false
+
     function Resolve-Version([string]$Asset) {
         $pinned = if ($Version) { $Version } else { Get-EnvValue 'LEVELRAIL_VERSION' }
         if ($pinned) { return $pinned }
@@ -210,6 +212,7 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
             if ($latest -notmatch '^[A-Za-z0-9._+-]+$') {
                 Stop-Install "$mirror/latest returned something that is not a version tag"
             }
+            $script:versionFromMirror = $true
             return $latest
         }
         try {
@@ -237,11 +240,16 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         return [string]$pick.tag_name
     }
 
-    # True for a plain x.y.z tag at or above $signedFrom; anything else is unknown and stays lenient.
+    # True for a plain x.y.z tag at or above $signedFrom, or any tag a mirror chose.
     function Test-SignedEra([string]$Tag) {
+        if ($script:versionFromMirror) { return $true }
         $core = ($Tag.TrimStart('v') -split '[-+]')[0]
         $floor = ($signedFrom.TrimStart('v') -split '[-+]')[0]
-        try { return ([version]$core) -ge ([version]$floor) } catch { return $false }
+        $prerelease = ($Tag -split '\+')[0].Contains('-')
+        try {
+            if (([version]$core) -eq ([version]$floor)) { return -not $prerelease }
+            return ([version]$core) -gt ([version]$floor)
+        } catch { return $false }
     }
 
     function Confirm-Signature([string]$SumsFile, [string]$BaseUrl, [string]$VersionTag) {
@@ -250,18 +258,21 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
             return
         }
         $cosign = Get-Command cosign -ErrorAction SilentlyContinue
-        if (-not $cosign) {
-            if ($verifyMode -eq 'require') {
-                Stop-Install 'APP_INSTALL_VERIFY=require but cosign is not installed. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ or unset APP_INSTALL_VERIFY.'
-            }
-            Write-Info 'cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature).'
-            return
+        if (-not $cosign -and $verifyMode -eq 'require') {
+            Stop-Install 'APP_INSTALL_VERIFY=require but cosign is not installed. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ or unset APP_INSTALL_VERIFY.'
         }
+        # Mirrors on hosts without cosign keep working, but say the signature went unchecked.
+        $mirrorUnverified = (-not $cosign) -and (Get-EnvValue 'LEVELRAIL_RELEASE_BASE_URL')
+        $unverified = "the release signature was NOT verified: cosign is not installed and $VersionTag comes from a mirror, so only the SHA-256 checksum is checked. Install cosign to verify it."
         $bundle = "$SumsFile.sigstore.json"
         try {
             Invoke-Download "$BaseUrl/checksums.txt.sigstore.json" $bundle 60
         } catch {
             if ($verifyMode -eq 'require') { Stop-Install "APP_INSTALL_VERIFY=require but $VersionTag publishes no checksums.txt.sigstore.json" }
+            if ($mirrorUnverified) {
+                Write-Warn $unverified
+                return
+            }
             if (Test-SignedEra $VersionTag) {
                 if ((Get-EnvValue 'LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE') -eq '1') {
                     Write-Warn "UNSAFE: LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE=1, $VersionTag should publish checksums.txt.sigstore.json but it could not be fetched. Installing on the checksum alone, the release signature was NOT verified."
@@ -270,6 +281,14 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
                 Stop-Install "$VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry in a moment or pick another release with LEVELRAIL_VERSION."
             }
             Write-Warn "$VersionTag publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
+            return
+        }
+        if ($mirrorUnverified) {
+            Write-Warn $unverified
+            return
+        }
+        if (-not $cosign) {
+            Write-Info 'cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature).'
             return
         }
         # Windows PowerShell 5.1 turns native stderr into a terminating error under Stop, so relax it for this call only.
@@ -321,6 +340,17 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
             }
         } elseif ($baseUrl -notlike 'https://*') {
             Stop-Install 'LEVELRAIL_RELEASE_BASE_URL must start with https://'
+        }
+
+        # A mirror uses the documented <base>/<tag>/<asset> layout; a flat <base>/<asset> still works.
+        if (Get-EnvValue 'LEVELRAIL_RELEASE_BASE_URL') {
+            try {
+                Invoke-Download "$baseUrl/$tag/checksums.txt" "$Dest.probe" 60
+                $baseUrl = "$baseUrl/$tag"
+            } catch {
+                Write-Verbose "no $tag directory on the mirror, using the flat layout"
+            }
+            Remove-Item -LiteralPath "$Dest.probe" -Force -ErrorAction SilentlyContinue
         }
 
         Write-Info "Downloading $Asset $tag..."

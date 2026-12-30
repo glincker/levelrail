@@ -9,6 +9,7 @@ import { useDomainMaintenance } from '../../queries/domainMaintenance'
 import { useDomainSearchVisibility } from '../../queries/domainSearchVisibility'
 import { DomainAuthGateControl } from '../DomainAuthGateControl'
 import { DomainBasicAuthControl } from '../DomainBasicAuthControl'
+import { DomainClientCertControl } from '../DomainClientCertControl'
 import { DomainErrorPagesControl } from '../DomainErrorPagesControl'
 import { DomainMaintenanceControl } from '../DomainMaintenanceControl'
 import { DomainSearchVisibilityControl } from '../DomainSearchVisibilityControl'
@@ -74,6 +75,9 @@ export function ProtectionCard({
       </SettingRow>
       <SettingRow label={t('moreOptions.chip.waf')}>
         <DomainWafControl appName={appName} domain={domain} />
+      </SettingRow>
+      <SettingRow label={t('clientCert.row')}>
+        <DomainClientCertControl appName={appName} domain={domain} />
       </SettingRow>
     </CardShell>
   )

@@ -604,3 +604,94 @@ the drain turned off the same test loses requests at cutover.
 
 For all failure codes and their meanings, see [Deploy failures](deploy-failures.md). Run `levelrail-cli apps diagnose <name>` for system details.
 
+
+## What a deploy changed
+
+These are reports. None of them fails a deploy or rolls one back.
+
+### Slower routes
+
+```sh
+levelrail-cli apps deploys slow-routes APP [DEPLOY]
+```
+
+Compares the average response time of each route in the hour before a deploy
+with the hour after it. Route names never include query strings. A route with
+too few requests on either side is counted as such and not judged.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_DEPLOY_SLOW_ROUTES_WINDOW` | `1h` | Time compared on each side |
+| `APP_DEPLOY_SLOW_ROUTES_MIN_REQUESTS` | `20` | Requests needed on each side |
+| `APP_DEPLOY_SLOW_ROUTES_PERCENT` | `50` | How much slower counts |
+| `APP_DEPLOY_SLOW_ROUTES_MIN_MS` | `100` | Smallest rise that counts |
+
+### API changes
+
+```sh
+levelrail-cli apps api-changes APP
+levelrail-cli apps api-changes APP --capture
+```
+
+After a deploy the control plane reads the app's OpenAPI or Swagger JSON from
+`APP_API_CONTRACT_PATHS` (`/openapi.json,/swagger.json,/v3/api-docs,/api/openapi.json`).
+It keeps only methods, paths, required parameter names and status codes. A
+removed endpoint, a new required parameter and a removed success status are
+breaking. An app with no document is left alone. `APP_API_CONTRACT_MAX_BYTES`
+(2 MiB) limits the document. `APP_API_CONTRACT_MAX_OPERATIONS` (2000),
+`APP_API_CONTRACT_MAX_REQUIRED` (200 names per operation) and
+`APP_API_CONTRACT_MAX_NAMES` (20000 in total) limit what is kept, and the result
+says so when something was left out. `APP_DEPLOY_CHECK_MAX_BYTES` (2 MiB) limits
+one stored result.
+
+### Start page check
+
+```sh
+levelrail-cli apps deploys page-check APP [DEPLOY]
+levelrail-cli apps deploys page-check APP --run
+```
+
+Reads the start page only, from the app's own container. It lists `http://`
+addresses when the app has a domain, and adds up the uncompressed size of the
+page and the scripts, stylesheets and images the app serves itself
+(`APP_PAGE_CHECK_MAX_ASSETS`, 30). Files on other hosts are counted and not
+requested.
+
+Both readings happen once, within `APP_DEPLOY_CHECK_WINDOW` (10m) of a deploy.
+Apps on a server that is only reachable through its agent cannot be read.
+One app may take `APP_DEPLOY_CHECK_BUDGET` (1m) in all, and
+`APP_DEPLOY_CHECK_CONCURRENCY` (2) apps are read at once. A run by hand answers
+409 while the same app is being read and 429 while all places are taken.
+
+Both read the container directly, so a password or access rule set on the app's
+domain does not apply to them. Anyone with `read` on the app can then see its
+endpoint paths, parameter and field names, status codes, asset paths and sizes,
+even without that password. Page text, values and tokens in paths are not
+stored: a path segment that looks like an id or a token is shown as `:id`.
+Deleting an app for good removes its results.
+
+### Queue history
+
+```sh
+levelrail-cli apps queues history APP DATABASE QUEUE --window 6h
+```
+
+Depth and oldest waiting age of each linked queue, recorded every
+`APP_QUEUE_HISTORY_INTERVAL` (1m). A minute without a reading is a gap, not zero.
+A queue is left out when its name is longer than `APP_QUEUE_HISTORY_MAX_ID_BYTES`
+(200, prefix included) or when `APP_QUEUE_HISTORY_MAX_SERIES` (200) queues of
+that database were already recorded that day.
+
+### Secrets with a browser prefix
+
+A build warns when a variable stored as a secret has a name such as
+`NEXT_PUBLIC_` or `VITE_`. Secrets are not passed to the build, so it would be
+empty in the browser. The warning names the variable, never the value.
+
+### Export the API as a request collection
+
+```bash
+levelrail-cli apps api-collection APP --out app.postman_collection.json
+```
+
+Writes the stored document as a Postman v2.1 collection for common API clients. It holds paths and required names only, no tokens or example values. Set the `baseUrl` variable and add credentials in your client. Reading it needs the `read` ability (`GET /api/v1/apps/{name}/api-document`).

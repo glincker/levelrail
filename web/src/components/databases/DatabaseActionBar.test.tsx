@@ -35,7 +35,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 vi.mock('../../queries/backupHistory', () => ({
   useTriggerBackup: () => ({ mutate: backupMutate, isPending: false }),
 }))
-vi.mock('../../queries/databases', () => ({
+vi.mock('../../queries/databases', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../queries/databases')>()),
   useStartDatabase: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),
   useStopDatabase: () => ({ mutate: stopMutate, mutateAsync: vi.fn() }),
   useRestartDatabase: () => ({ mutate: restartMutate, isPending: false }),

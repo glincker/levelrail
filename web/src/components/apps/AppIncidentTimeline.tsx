@@ -1,13 +1,51 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Display } from '@/components/ui/typography'
 import { formatDateTime } from '@/lib/formatDate'
-import { useAppIncidentTimeline } from '../../queries/appIncidentTimeline'
+import {
+  useAppIncidentTimeline,
+  type TimelineEntry,
+} from '../../queries/appIncidentTimeline'
 import { LoadError } from '../LoadError'
+import { useDiagnosisShown } from '../overview/useDiagnosisShown'
 
 const WINDOWS = ['1h', '6h', '24h', '7d'] as const
 const WIDEST = '7d'
+
+// A deploy cause opens the deploys; any other cause opens the diagnosis card,
+// only while the overview actually shows one.
+function CauseAction({
+  appName,
+  cause,
+}: {
+  appName: string
+  cause: TimelineEntry
+}) {
+  const { t } = useTranslation('alertSetup')
+  const diagnosisShown = useDiagnosisShown(appName)
+  const deploy = cause.source === 'deploy'
+  if (!deploy && !diagnosisShown) return null
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      render={
+        <Link
+          to={deploy ? '/apps/$name/deploys' : '/apps/$name/overview'}
+          params={{ name: appName }}
+        />
+      }
+    >
+      {t(
+        deploy
+          ? 'incidentTimeline.viewDeploys'
+          : 'incidentTimeline.openDiagnosis',
+      )}
+    </Button>
+  )
+}
 
 // One sorted view of alerts, deploys, events and node changes, to read what changed first.
 export function AppIncidentTimeline({ appName }: { appName: string }) {
@@ -60,10 +98,13 @@ export function AppIncidentTimeline({ appName }: { appName: string }) {
       ) : (
         <>
           {data.probable_cause ? (
-            <p className="text-sm">
-              {t('incidentTimeline.probable')}{' '}
-              <span className="font-medium">{data.probable_cause.title}</span>
-            </p>
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <p>
+                {t('incidentTimeline.probable')}{' '}
+                <span className="font-medium">{data.probable_cause.title}</span>
+              </p>
+              <CauseAction appName={appName} cause={data.probable_cause} />
+            </div>
           ) : null}
           <ol className="space-y-1 text-sm">
             {data.entries.map((e) => (

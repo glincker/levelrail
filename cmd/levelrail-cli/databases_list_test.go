@@ -18,7 +18,7 @@ func TestPrintDatabasesTableStateAndBackups(t *testing.T) {
 		{Name: "nightly", BackupSchedule: "0 3 * * *", Status: healthy},
 	})
 	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
-	want := [][]string{{"STATE", "BACKUPS"}, {"stopped", "off"}, {"sleeping", "off"}, {"failed", "off"}, {"Healthy", "0 3 * * *"}}
+	want := [][]string{{"STATE", "BACKUPS"}, {"stopped", "off"}, {"sleeping", "off"}, {"failed", "off"}, {"Healthy", "0 3 * * *"}, {"broken: ", "databases provision-retry broken"}}
 	if len(lines) != len(want) {
 		t.Fatalf("lines = %d, want %d:\n%s", len(lines), len(want), out.String())
 	}
@@ -28,5 +28,20 @@ func TestPrintDatabasesTableStateAndBackups(t *testing.T) {
 				t.Errorf("line %d = %q, want it to contain %q", i, lines[i], f)
 			}
 		}
+	}
+}
+
+func TestPrintDatabaseHumanState(t *testing.T) {
+	var out bytes.Buffer
+	printDatabaseHuman(&out, databaseResource{Name: "halted", Suspended: true})
+	for _, want := range []string{"state:    stopped", "databases start halted"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output = %q, want %q", out.String(), want)
+		}
+	}
+	out.Reset()
+	printDatabaseHuman(&out, databaseResource{Name: "broken", ProvisionState: "failed"})
+	if n := strings.Count(out.String(), "state:"); n != 1 {
+		t.Errorf("state lines = %d, want 1:\n%s", n, out.String())
 	}
 }

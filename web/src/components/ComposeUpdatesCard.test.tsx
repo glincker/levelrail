@@ -48,4 +48,30 @@ describe('ComposeUpdatesCard', () => {
       revision: 3,
     })
   })
+
+  it('blocks Save on an invalid update window and allows an empty one', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ ...updates, policy: { auto: true } })),
+        ),
+      ),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ComposeUpdatesCard appId="shop" />
+      </QueryClientProvider>,
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Check for updates' }),
+    )
+    const save = await screen.findByRole('button', { name: 'Save' })
+    expect(save).toBeEnabled()
+    const field = screen.getByPlaceholderText('0 3 * * *')
+    await userEvent.type(field, 'nope')
+    expect(save).toBeDisabled()
+    await userEvent.clear(field)
+    expect(save).toBeEnabled()
+  })
 })

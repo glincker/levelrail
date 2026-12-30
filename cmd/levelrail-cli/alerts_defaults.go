@@ -57,7 +57,7 @@ func printDefaultAlerts(out io.Writer, list []apiclient.DefaultAlert) {
 		_, _ = fmt.Fprintln(out, "no default alerts")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSEVERITY\tENABLED\tFIRING")
 	for _, a := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%t\n", a.ID, a.Name, a.Severity, a.Enabled, a.Firing)

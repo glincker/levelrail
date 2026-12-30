@@ -10,7 +10,7 @@ import (
 )
 
 const sqlReportUsage = `usage: %[1]s databases sql-report DATABASE SCHEDULE_ID [--json]                        show the delivery
-       %[1]s databases sql-report DATABASE SCHEDULE_ID --channel ID [--when always|rows|match]
+       %[1]s databases sql-report DATABASE SCHEDULE_ID --channel ID|NAME [--when always|rows|match]
               [--format table|csv] [--column C --op '>' --value V]                 send results to a channel
        %[1]s databases sql-report DATABASE SCHEDULE_ID --off                             stop sending
 `
@@ -23,7 +23,7 @@ func runDatabasesSQLReport(prog string, args []string, stdout, stderr io.Writer,
 	fs.SetOutput(stderr)
 	f.register(fs)
 	var rep apiclient.SQLReport
-	fs.StringVar(&rep.ChannelID, "channel", "", "notification channel id")
+	fs.StringVar(&rep.ChannelID, "channel", "", "notification channel id or name")
 	fs.StringVar(&rep.When, "when", "rows", "always, rows or match")
 	fs.StringVar(&rep.Format, "format", "table", "table or csv")
 	fs.StringVar(&rep.MatchColumn, "column", "", "column to match")
@@ -33,6 +33,9 @@ func runDatabasesSQLReport(prog string, args []string, stdout, stderr io.Writer,
 	pos, code, ok := parseInterspersed(fs, args)
 	if !ok {
 		return code
+	}
+	if err := resolveRefFlags(prog, fs, f.jsonOut, stderr); err != nil {
+		return reportError(stdout, stderr, f.jsonOut, err)
 	}
 	if len(pos) != 2 {
 		_, _ = fmt.Fprintf(stderr, sqlReportUsage, prog)

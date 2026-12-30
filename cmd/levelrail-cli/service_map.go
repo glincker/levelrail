@@ -37,7 +37,7 @@ func runServiceMap(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintf(stdout, "no calls between apps seen in the last %s. This is not a health signal: edges need tracing on both apps and propagated trace context.\n", over)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "FROM\tTO\tCALLS\tERRORS\tERROR %\tP95 MS\tSTATE")
 		for _, e := range res.Edges {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%.1f\t%.1f\t%s\n", e.From, e.To, e.Calls, e.Errors, e.ErrorShare*100, e.P95Ms, e.State)

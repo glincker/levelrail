@@ -19,6 +19,7 @@ type cloudflareR2StorageRequest struct {
 
 // handleCreateCloudflareR2StorageDestination saves a bucket as a storage destination with keys minted here.
 func (rt *Router) handleCreateCloudflareR2StorageDestination(w http.ResponseWriter, r *http.Request) {
+	// ref: 1afc2ebdf5b6
 	d, ok := rt.storageOrNotImplemented(w)
 	if !ok {
 		return

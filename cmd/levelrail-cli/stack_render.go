@@ -13,7 +13,9 @@ import (
 	"github.com/glincker/levelrail/internal/iac"
 )
 
-func newStackTable(w io.Writer) *tabwriter.Writer { return tabwriter.NewWriter(w, 0, 4, 2, ' ', 0) }
+func newStackTable(w io.Writer) *tabwriter.Writer {
+	return tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
+}
 
 func stackDash(s string) string {
 	if s == "" {

@@ -373,7 +373,8 @@
       "move": "In eine andere App verschieben",
       "park": "Trennen (parken)",
       "delete": "Domain löschen",
-      "primary": "Primär"
+      "primary": "Primär",
+      "rename": "Umbenennen"
     },
     "flag": {
       "waf": "WAF aktiv",
@@ -1155,6 +1156,13 @@
     "target": {
       "apps": "Apps",
       "staticSites": "Statische Websites"
+    },
+    "rename": {
+      "title": "{{domain}} umbenennen",
+      "body": "Der Befehl fügt den neuen Namen hinzu, wartet, bis er über HTTPS erreichbar ist, verschiebt die Variablen mit dem alten Namen, startet die App neu, wartet, bis sie fehlerfrei läuft, leitet dann den alten Namen um und stellt seine Uptime-Monitore um. Er bricht ab, wenn er nicht belegen kann, dass der neue Name so geschützt ist wie der alte oder diesen Server erreicht.",
+      "newLabel": "Neue Domain",
+      "dryRun": "Der Befehl unten enthält --dry-run: Er zeigt den Plan und ändert nichts. Zum Umbenennen entfernen.",
+      "copy": "Befehl kopieren"
     }
   },
   "parked": {
@@ -1816,5 +1824,57 @@
     "save": "Datei speichern",
     "remove": "Datei entfernen",
     "removed": "{{file}} entfernt"
+  },
+  "dnsHint": {
+    "label": "DNS-Status",
+    "checking": "DNS wird geprüft…",
+    "here": "Zeigt auf diesen Server.",
+    "elsewhere": "Zeigt auf {{actual}}, dieser Server ist aber {{expected}}.",
+    "missing": "Noch kein Eintrag. Hinzufügen:",
+    "unknown": "Unklar: Die DNS-Abfrage ist fehlgeschlagen.",
+    "proxied": "Unklar: Vor diesem Namen steht ein Proxy.",
+    "noAddress": "Unklar: Die Adresse dieses Servers ist unbekannt.",
+    "copy": "{{value}} kopieren",
+    "copied": "Kopiert",
+    "more_one": "{{count}} weiterer Name nicht geprüft.",
+    "more_other": "{{count}} weitere Namen nicht geprüft."
+  },
+  "expiry": {
+    "today": "Heute",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "label": "Zertifikatsablauf über {{days}} Tage",
+    "summary_one": "Zertifikatsablauf: {{count}} Zertifikat, {{expiring}} laufen bald ab oder sind abgelaufen",
+    "summary_other": "Zertifikatsablauf: {{count}} Zertifikate, {{expiring}} laufen bald ab oder sind abgelaufen",
+    "mark": {
+      "ok_one": "{{domain}}: noch {{count}} Tag",
+      "ok_other": "{{domain}}: noch {{count}} Tage",
+      "expiring_one": "{{domain}}: läuft bald ab, noch {{count}} Tag",
+      "expiring_other": "{{domain}}: läuft bald ab, noch {{count}} Tage",
+      "expired_one": "{{domain}}: seit {{count}} Tag abgelaufen",
+      "expired_other": "{{domain}}: seit {{count}} Tagen abgelaufen"
+    },
+    "group": "{{count}} Zertifikate, {{expired}} abgelaufen, {{expiring}} laufen bald ab",
+    "more": "und {{count}} weitere"
+  },
+  "clientCert": {
+    "row": "Client-Zertifikat",
+    "on": "Client-Zertifikat erforderlich",
+    "off": "Kein Client-Zertifikat",
+    "refused": "CA nicht lesbar, alle Besucher werden abgewiesen",
+    "add": "Client-Zertifikat verlangen",
+    "manage": "Verwalten",
+    "close": "Ausblenden",
+    "caLabel": "CA-Zertifikat (PEM)",
+    "help": "Nur Besucher mit einem von dieser CA signierten Zertifikat können sich verbinden. Fügen Sie nur öffentliche Zertifikate ein, nie einen privaten Schlüssel. Andere Adressen der App sind nicht abgedeckt.",
+    "keyPasted": "Das enthält einen privaten Schlüssel. Fügen Sie nur das CA-Zertifikat ein.",
+    "save": "Speichern",
+    "saving": "Wird gespeichert...",
+    "remove": "Anforderung entfernen",
+    "removeTitle": "Zertifikat für {{domain}} nicht mehr verlangen?",
+    "removeBody": "Alle, die {{domain}} erreichen, können die Seite dann ohne Zertifikat öffnen.",
+    "confirmTitle": "Client-Zertifikat für {{domain}} verlangen?",
+    "confirmBody": "Dadurch gilt striktes SNI für alle Domains auf diesem Server. Eine Anfrage, deren TLS-Servername vom Host-Header abweicht oder die keinen sendet (manche externe Proxys und Health-Checks), wird mit 421 abgewiesen.",
+    "pending": "Gespeichert, aber am Edge noch nicht angewendet."
   }
 }

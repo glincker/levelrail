@@ -162,7 +162,7 @@ func printAlertRoutes(out io.Writer, prog string, list []apiclient.AlertRoute) {
 		_, _ = fmt.Fprintf(out, "no alert routes\ncreate one: %s alerts routes create --name NAME --channel ID\n", prog)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tPOS\tNAME\tAPP\tPROJECT\tTEAM\tSEVERITY\tKIND\tCHANNEL\tDEFAULT\tENABLED")
 	for _, r := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%t\t%t\n", r.ID, r.Position, r.Name, r.App, r.ProjectID, r.TeamID, r.Severity, r.Kind, r.ChannelID, r.Default, r.Enabled)
@@ -171,7 +171,7 @@ func printAlertRoutes(out io.Writer, prog string, list []apiclient.AlertRoute) {
 }
 
 func printAlertRoutePreview(out io.Writer, p apiclient.AlertRoutePreview) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SENDS\tROUTE\tCHANNEL\tREASON")
 	for _, e := range p.Deliver {
 		_, _ = fmt.Fprintf(tw, "yes\t%s\t%s\t%s\n", e.RouteName, e.ChannelName, e.Reason)

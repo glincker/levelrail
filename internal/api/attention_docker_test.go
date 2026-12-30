@@ -37,4 +37,10 @@ func TestAttentionDockerDown(t *testing.T) {
 	if got := rt.dockerDownAttentionItems(admin, []string{AbilityRead}); got != nil {
 		t.Fatalf("reader saw %+v", got)
 	}
+
+	fakeManagedVM(t)
+	got = rt.dockerDownAttentionItems(admin, root)
+	if len(got) != 1 || !strings.Contains(got[0].Detail, "vm restart") || strings.Contains(got[0].Detail, "sudo") {
+		t.Fatalf("managed VM: %+v", got)
+	}
 }

@@ -4,7 +4,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query'
-import { loadInstalledAddons, resetAddonCache } from '../i18n/addons'
+import { loadInstalledAddonsStrict, resetAddonCache } from '../i18n/addons'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
@@ -17,12 +17,12 @@ export const addonsKeys = {
 
 const STALE_MS = 5 * 60_000
 
-// Data is null when add-ons are off (the API answers 404) or the request failed.
+// Data is null when add-ons are off (the API answers 404); a failed request is an error.
 // A null answer stays fresh: the loader remembers a 404 for the session, so polling would only repeat it.
 export function addonsQueryOptions(enabled = true) {
   return queryOptions({
     queryKey: addonsKeys.all,
-    queryFn: () => loadInstalledAddons(),
+    queryFn: () => loadInstalledAddonsStrict(),
     staleTime: (q) => (q.state.data === null ? Infinity : STALE_MS),
     enabled,
   })

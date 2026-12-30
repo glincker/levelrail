@@ -14,6 +14,11 @@
     "copied": "Copié"
   },
   "preflight": {
+    "localCommand": "Exécutez ceci sur ce Mac",
+    "local": {
+      "mac_vm": "Mettez à jour dans l'application Mac ou exécutez ceci dans le Terminal.",
+      "local_dev": "Mettez à jour la CLI sur ce Mac."
+    },
     "cardTitle": "Contrôles préalables à la mise à niveau",
     "cardDescription": "Vérifications en lecture seule avant de mettre à niveau.",
     "running": "Exécution des contrôles préalables...",

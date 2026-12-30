@@ -82,6 +82,20 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 			// The flag as typed, so a retried "in 2h" is refused instead of scheduled twice.
 			parts = append(parts, "at", at)
 		}
+		// Every flag that changes the request body: other flags must not reuse the key.
+		for _, fl := range []struct {
+			name string
+			on   bool
+		}{{"confirm", confirm}, {"include-env", includeEnv}, {"force", force}, {"override-soak", overrideSoak}, {"override-freeze", overrideFreeze}} {
+			if fl.on {
+				parts = append(parts, fl.name)
+			}
+		}
+		for _, v := range []string{releaseID, overrideReason} {
+			if v != "" {
+				parts = append(parts, v)
+			}
+		}
 		idemKey = idempotencyKey(lookupEnv, time.Now(), "promote", parts...)
 	}
 	var replayed bool
@@ -121,6 +135,9 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 		})
 	}
 
+	if result.AppResource == nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote app %q: the server sent no app", name))
+	}
 	updated := *result.AppResource
 	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
 		_, _ = fmt.Fprintf(stderr, "app %q promoted onto %q (now image %q); reconcile is asynchronous, check \"%s apps status %s\"\n", name, updated.Name, updated.Image, prog, updated.Name)

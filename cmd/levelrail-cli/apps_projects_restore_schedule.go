@@ -21,7 +21,7 @@ func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr i
 	var keep int
 	var disable bool
 	if sub == "set" {
-		fs.StringVar(&cron, "cron", "", "5 field cron expression, for example \"0 3 * * *\"")
+		fs.StringVar(&cron, "cron", "", "5 field cron expression, for example \"0 3 * * *\""+scheduleWordsHelp)
 		fs.IntVar(&keep, "keep", 0, "scheduled points to keep")
 		fs.BoolVar(&disable, "disable", false, "save the schedule switched off")
 	}
@@ -61,6 +61,13 @@ func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr i
 	if sub == "set" && (cron == "" || keep < 1) {
 		return usageError(stderr, prog, "--cron and --keep are required")
 	}
+	words, werr := scheduleFromWords("cron", &cron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
+	if !flagWasSet(fs, "cron") {
+		words = scheduleNote{}
+	}
 	if sub == "get" {
 		out, err = client.GetProjectRestoreSchedule(ctx, project)
 	} else {
@@ -69,6 +76,7 @@ func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr i
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore schedule %s: %w", sub, err))
 	}
+	words.print(stderr, "")
 	return writeResult(stdout, stderr, of, out, func() {
 		_, _ = fmt.Fprintf(stdout, "enabled=%t cron=%q keep=%d next=%s last=%s %s\n", out.Enabled, out.Cron, out.Keep, out.NextRunAt, out.LastStatus, out.LastError)
 	})

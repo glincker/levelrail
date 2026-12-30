@@ -278,3 +278,33 @@ func TestChannelWatch_FallbackPushGoesToAdminsOnly(t *testing.T) {
 		t.Fatalf("sent %v, audience %+v, link %+v", f.sender.sent, f.sender.audience, f.sender.link)
 	}
 }
+
+func TestChannelCatchup_DatabaseRuleFollowsItsOwnerApp(t *testing.T) {
+	for _, tt := range []struct {
+		name, project, owner string
+		want                 int
+	}{{"own project", "p2", "web", 1}, {"other project", "p1", "web", 0}, {"no owner", "p2", "", 0}} {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := context.Background()
+			f := newCatchupFixture(t)
+			f.setChannel(NotifySlack, tt.project)
+			f.watch.WithAppOwners(fakeRoutes{})
+			r := Rule{ID: "db", Name: "DB", Kind: KindThreshold, ResourceID: "database:main", OwnerApp: tt.owner, ChannelID: "chn_a", Enabled: true}
+			if err := f.db.SaveRule(ctx, r); err != nil {
+				t.Fatal(err)
+			}
+			for range 3 {
+				e := HistoryEntry{At: time.Now(), RuleID: r.ID, RuleName: r.Name, RuleKind: string(r.Kind), ResourceID: r.ResourceID,
+					Event: EventFired, Outcome: OutcomeFailed, ChannelID: "chn_a"}
+				if err := f.db.RecordHistory(ctx, e); err != nil {
+					t.Fatal(err)
+				}
+				f.deliver(false)
+			}
+			f.deliver(true)
+			if len(f.sender.sent) != tt.want {
+				t.Fatalf("want %d summaries, got %v", tt.want, f.sender.sent)
+			}
+		})
+	}
+}

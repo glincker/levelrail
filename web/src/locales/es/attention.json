@@ -58,6 +58,8 @@
     "allRead": "No hay elementos sin leer"
   },
   "items": {
+    "restoreFailedTitle": "Falló la restauración de {{name}}",
+    "moveFailedTitle": "Falló el traslado de {{name}}",
     "cloudReconnectTitle": "Hay que volver a conectar la unidad {{name}}",
     "cloudReconnectDetail": "El inicio de sesión caducó o fue revocado. Vuelve a conectarla antes de la próxima copia.",
     "pluginDownTitle": "El plugin {{name}} está caído",
@@ -110,6 +112,8 @@
     "resourceAdviceSummaryTitle_one": "{{count}} sugerencia de recursos",
     "resourceAdviceSummaryTitle_other": "{{count}} sugerencias de recursos",
     "resourceAdviceSummaryDetail": "Ajusta los límites, suspende aplicaciones inactivas u optimiza bases de datos. Nada cambia hasta que apliques una.",
+    "backupTargetTitle": "El destino de copias {{name}} está fallando",
+    "backupTargetDetail": "La última prueba de conexión falló, por lo que es probable que las copias enviadas allí fallen.",
     "channelFailingTitle": "El canal de alerta {{name}} está fallando",
     "channelFailingDetail": "Entregas fallidas seguidas: {{count}}. Las alertas enviadas aquí no llegan.",
     "pipelineApprovalTitle": "Aprobación de pipeline pendiente para {{name}}",
@@ -194,7 +198,19 @@
       "stuck": "Se inició una rotación y aún no se sabe qué contraseña tiene la base de datos."
     },
     "sqlFailingDetail_one": "\"{{name}}\" falló {{count}} vez.",
-    "sqlFailingDetail_other": "\"{{name}}\" falló {{count}} veces seguidas."
+    "sqlFailingDetail_other": "\"{{name}}\" falló {{count}} veces seguidas.",
+    "webhookSilentTitle": "El webhook de git de {{name}} nunca ha entregado",
+    "webhookSilentDetail": "Añade el webhook en el proveedor de git con los valores de la página de origen o vuelve a registrarlo.",
+    "lbBackendDownTitle": "Un backend de {{name}} está caído",
+    "redisMemoryTitle": "{{name}} está cerca de su límite de memoria",
+    "backupPausedTitle": "Las copias de {{name}} están en pausa",
+    "backupPausedNever": "En pausa y sin ninguna copia correcta registrada. Reanude la programación.",
+    "backupPausedSince": "Última copia correcta: {{date}}. Reanude la programación.",
+    "monitorPausedTitle": "El monitor {{name}} está en pausa",
+    "monitorPausedDetail": "No se ha comprobado nada desde {{date}}. Reanúdelo o elimínelo.",
+    "taskDisabledTitle": "Una tarea programada de {{name}} está desactivada",
+    "taskDisabledDetail": "{{task}} no se ejecuta desde {{date}}. Actívela o elimínela.",
+    "taskDisabledNever": "{{task}} se creó el {{date}} y nunca se ha ejecutado. Actívela o elimínela."
   },
   "channel": {
     "notifyDeviceLogin": "Notificar cuando un inicio de sesión de CLI esté en espera",

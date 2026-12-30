@@ -9,19 +9,25 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/dbauthz"
+	"github.com/glincker/levelrail/internal/dbstats"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/telemetry"
 )
 
 // AlertRules is the narrow surface the alert-rule handlers need from alerting.DB.
 type AlertRules interface {
 	SaveRule(ctx context.Context, r alerting.Rule) error
+	ReplaceRule(ctx context.Context, prev, next alerting.Rule) (bool, error)
 	GetRule(ctx context.Context, id string) (*alerting.Rule, error)
 	ListRulesForResource(ctx context.Context, resourceID string) ([]alerting.Rule, error)
 	DeleteRule(ctx context.Context, id string) error
+	ListRulesByOwnerApp(ctx context.Context, app string) ([]alerting.Rule, error)
 }
 
 // ruleResource is the wire shape for an alert rule, with durations as strings such as 2m.
@@ -161,10 +167,14 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 	if a.Name == "" {
 		return alerting.Rule{}, errors.New("name is required")
 	}
+	if strings.ContainsFunc(a.Name, unicode.IsControl) {
+		return alerting.Rule{}, errors.New(msgRuleNameControlChars)
+	}
 
 	kind := alerting.Kind(a.Kind)
 	switch kind {
-	case alerting.KindThreshold, alerting.KindBudgetThreshold, alerting.KindCrashloop, alerting.KindOOMKilled, alerting.KindCertExpiry, alerting.KindPatchStatus, alerting.KindScheduledTaskFailure, alerting.KindJobFailing, alerting.KindScheduledTaskMissed, alerting.KindScheduledTaskRunningLong, alerting.KindNodeDiskSpace, alerting.KindNodeHostGuardrail, alerting.KindNodeResourceUsage, alerting.KindNodeCPU, alerting.KindNodeMemory, alerting.KindCPUPressure, alerting.KindDockerLogHazard, alerting.KindDomainHealth, alerting.KindBackupMissing, alerting.KindDatabaseConnections, alerting.KindDatabaseDisk, alerting.KindDatabaseBackupFailing, alerting.KindDatabaseDown, alerting.KindDatabaseBackupStale, alerting.KindPoolerSaturated, alerting.KindNodeOffline, alerting.KindMeshLinkDown, alerting.KindNodeCertExpiring, alerting.KindControlPlaneBackupStale, alerting.KindLogArchiveStale, alerting.KindExportBehind, alerting.KindBackupCopyBehind, alerting.KindBackupSizeAnomaly, alerting.KindCostAnomaly, alerting.KindBackupUnprotected, alerting.KindDeployDurationRegression, alerting.KindRegistryRefreshFailing, alerting.KindDNSCredentialFailing, alerting.KindRestoreDrillFailed, alerting.KindReconcilerLagging, alerting.KindAuditChainBroken, alerting.KindSecretRefFailing, alerting.KindSecretExpiring, alerting.KindCertWriteFailing, alerting.KindCertServedMismatch, alerting.KindDatabaseCrashLoop, alerting.KindDatabaseDiskGrowth, alerting.KindDatabaseConnectionsSaturated, alerting.KindDatabaseBackupMissing, alerting.KindDatabaseCacheHitLow, alerting.KindDatabaseLongQueries, alerting.KindSLOBurn, alerting.KindVersionSkew, alerting.KindEmailDeliveryFailing, alerting.KindCleanupFailing, alerting.KindUPSOnBattery, alerting.KindQueryWatch, alerting.KindBackupFailed, alerting.KindDeployFailed, alerting.KindMonitorDown, alerting.KindMonitorUnknown, alerting.KindAppUnhealthy, alerting.KindAdvisoryMatch, alerting.KindVulnNewCritical, alerting.KindVolumeUsage,
+	case alerting.KindThreshold, alerting.KindBudgetThreshold, alerting.KindCrashloop, alerting.KindOOMKilled, alerting.KindCertExpiry, alerting.KindPatchStatus, alerting.KindScheduledTaskFailure, alerting.KindJobFailing, alerting.KindScheduledTaskMissed, alerting.KindScheduledTaskRunningLong, alerting.KindNodeDiskSpace, alerting.KindNodeHostGuardrail, alerting.KindNodeResourceUsage, alerting.KindNodeCPU, alerting.KindNodeMemory, alerting.KindCPUPressure, alerting.KindDockerLogHazard, alerting.KindDomainHealth, alerting.KindBackupMissing, alerting.KindDatabaseConnections, alerting.KindDatabaseDisk, alerting.KindDatabaseBackupFailing, alerting.KindDatabaseDown, alerting.KindDatabaseBackupStale, alerting.KindPoolerSaturated, alerting.KindNodeOffline, alerting.KindMeshLinkDown, alerting.KindNodeCertExpiring, alerting.KindControlPlaneBackupStale, alerting.KindLogArchiveStale, alerting.KindExportBehind, alerting.KindBackupCopyBehind, alerting.KindBackupSizeAnomaly, alerting.KindReplicaLag, alerting.KindBackupDuration, alerting.KindCostAnomaly, alerting.KindBackupUnprotected, alerting.KindDeployDurationRegression, alerting.KindRegistryRefreshFailing, alerting.KindDNSCredentialFailing, alerting.KindRestoreDrillFailed, alerting.KindReconcilerLagging, alerting.KindAuditChainBroken, alerting.KindSecretRefFailing, alerting.KindSecretExpiring, alerting.KindCertWriteFailing, alerting.KindCertServedMismatch, alerting.KindDatabaseCrashLoop, alerting.KindDatabaseDiskGrowth, alerting.KindDatabaseConnectionsSaturated, alerting.KindDatabaseBackupMissing, alerting.KindDatabaseCacheHitLow, alerting.KindDatabaseLongQueries, alerting.KindSLOBurn, alerting.KindVersionSkew, alerting.KindEmailDeliveryFailing, alerting.KindCleanupFailing, alerting.KindUPSOnBattery, alerting.KindQueryWatch, alerting.KindBackupFailed, alerting.KindDeployFailed, alerting.KindMonitorDown, alerting.KindMonitorUnknown, alerting.KindAppUnhealthy, alerting.KindAdvisoryMatch, alerting.KindVulnNewCritical, alerting.KindVolumeUsage,
+		alerting.KindQueueBacklog, alerting.KindQueueFailures,
 		alerting.KindLogPattern, alerting.KindLogLevelRate,
 		alerting.KindCertExpiring, alerting.KindCertRenewalStalled, alerting.KindDomainNotResolving,
 		alerting.KindDomainTrafficDrop, alerting.KindParkedDomainCertExpiry, alerting.KindDomainRegistrationExpiry:
@@ -240,9 +250,17 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 	}
 
 	switch kind {
+	case alerting.KindQueueBacklog, alerting.KindQueueFailures:
+		if err := alerting.ValidateQueueRule(r); err != nil {
+			return alerting.Rule{}, err
+		}
 	case alerting.KindThreshold:
 		if r.Metric == "" {
 			return alerting.Rule{}, errors.New("metric is required for a threshold rule")
+		}
+		// Database size series exist only on the database's resource, so any other scope reads nothing.
+		if db, ok := strings.CutPrefix(r.Metric, telemetry.MetricDBSizePrefix); ok && r.ResourceID != dbstats.ResourceID(db) {
+			return alerting.Rule{}, fmt.Errorf("metric %s%s needs resource_id %q, a database this app links", telemetry.MetricDBSizePrefix, db, dbstats.ResourceID(db))
 		}
 		switch r.Comparator {
 		case alerting.GreaterThan, alerting.LessThan, alerting.GreaterOrEqual, alerting.LessOrEqual:
@@ -349,6 +367,8 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 	return r, nil
 }
 
+const msgRuleNameControlChars = "name must not contain control characters"
+
 // parseOptionalDuration parses a Go duration string, treating an empty string as zero.
 func parseOptionalDuration(raw string) (time.Duration, error) {
 	if raw == "" {
@@ -378,6 +398,17 @@ func (rt *Router) validateAlertRuleReferences(w http.ResponseWriter, r *http.Req
 			return false
 		} else if err != nil {
 			rt.internalError(w, "api: "+op+": look up scheduled task failed", err, slog.String("scheduled_task_id", rule.ScheduledTaskID))
+			return false
+		}
+	}
+
+	if alerting.IsQueueKind(rule.Kind) {
+		svc, err := rt.apps.GetDesiredService(r.Context(), appName)
+		if err != nil {
+			rt.internalError(w, "api: "+op+": load app failed", err, slog.String("name", appName))
+			return false
+		}
+		if !rt.checkQueueRef(w, r, svc, rule.Metric) {
 			return false
 		}
 	}
@@ -488,11 +519,12 @@ func (rt *Router) handleCreateAlertRule(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	ownDatabaseRule(&rule, name)
 
 	if !rt.validateAlertRuleReferences(w, r, name, "create alert rule", rule) {
 		return
 	}
-	if !rt.authorizeRuleAction(w, r, name, rule, "") {
+	if !rt.authorizeRuleAction(w, r, name, rule, nil) {
 		return
 	}
 
@@ -561,6 +593,10 @@ func (rt *Router) handleUpdateAlertRule(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	if !rt.authorizeStoredDatabaseRule(w, r, *existing) {
+		return
+	}
+
 	req, ok := decodeAlertRuleUpdate(w, r, *existing)
 	if !ok {
 		return
@@ -576,16 +612,22 @@ func (rt *Router) handleUpdateAlertRule(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	ownDatabaseRule(&rule, name)
 
 	if !rt.validateAlertRuleReferences(w, r, name, "update alert rule", rule) {
 		return
 	}
-	if !rt.authorizeRuleAction(w, r, name, rule, existing.Action) {
+	if !rt.authorizeRuleAction(w, r, name, rule, existing) {
 		return
 	}
 
-	if err := rt.alertRules.SaveRule(r.Context(), rule); err != nil {
+	replaced, err := rt.alertRules.ReplaceRule(r.Context(), *existing, rule)
+	if err != nil {
 		rt.internalError(w, "api: update alert rule failed", err, slog.String("name", name), slog.String("rule_id", id))
+		return
+	}
+	if !replaced {
+		writeError(w, http.StatusConflict, "This rule was changed since it was loaded. Load it again and retry.")
 		return
 	}
 
@@ -625,6 +667,12 @@ func (rt *Router) handleListAlertRules(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rules = append(rules, rt.domainScopedAlertRules(r.Context(), svc)...)
+	dbRules, err := rt.databaseScopedAlertRules(r, name)
+	if err != nil {
+		rt.internalError(w, "api: list alert rules: database rules", err, slog.String("name", name))
+		return
+	}
+	rules = append(rules, dbRules...)
 
 	out := make([]ruleResource, 0, len(rules))
 	for _, rl := range rules {
@@ -669,6 +717,10 @@ func (rt *Router) handleDeleteAlertRule(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	if !rt.authorizeStoredDatabaseRule(w, r, *rule) {
+		return
+	}
+
 	if err := rt.alertRules.DeleteRule(r.Context(), id); err != nil {
 		rt.internalError(w, "api: delete alert rule failed", err, slog.String("rule_id", id))
 		return
@@ -677,12 +729,22 @@ func (rt *Router) handleDeleteAlertRule(w http.ResponseWriter, r *http.Request) 
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// ownDatabaseRule records the URL app as owner of a database scoped rule.
+func ownDatabaseRule(rule *alerting.Rule, app string) {
+	if strings.HasPrefix(rule.ResourceID, dbauthz.ResourcePrefix) {
+		rule.OwnerApp = app
+	}
+}
+
 const domainScopePrefix = "domain:"
 
-// alertScopeFor picks the stored resource_id. Only domain_traffic_drop may narrow to a domain,
-// and only one the URL app owns, so the body can never reach another app's resources.
+// alertScopeFor picks the stored resource_id. domain_traffic_drop may narrow to a domain the URL app
+// owns, threshold to a database it links, so the body can never reach another app's resources.
 func (rt *Router) alertScopeFor(w http.ResponseWriter, r *http.Request, name string, svc *store.DesiredService, req ruleResource) (string, bool) {
 	app := resourceIDForApp(name)
+	if db, ok := strings.CutPrefix(req.ResourceID, dbauthz.ResourcePrefix); ok && req.Kind == string(alerting.KindThreshold) {
+		return rt.databaseAlertScope(w, r, svc, db)
+	}
 	if req.Kind != string(alerting.KindDomainTrafficDrop) || strings.TrimSpace(req.ResourceID) == "" {
 		return app, true
 	}
@@ -701,13 +763,40 @@ func (rt *Router) alertScopeFor(w http.ResponseWriter, r *http.Request, name str
 	return domainScopePrefix + host, true
 }
 
-// alertRuleOwnedByApp accepts the app-wide resource, or a domain_traffic_drop rule scoped to a host the app still owns.
+// alertRuleOwnedByApp accepts the app-wide resource, a database threshold rule the app owns, or a domain_traffic_drop rule scoped to a host the app still owns.
 func (rt *Router) alertRuleOwnedByApp(ctx context.Context, name string, svc *store.DesiredService, rule *alerting.Rule) bool {
-	if rule.ResourceID == resourceIDForApp(name) {
+	if rule.ResourceID == resourceIDForApp(name) || databaseScopedRule(name, *rule) {
 		return true
 	}
 	host, ok := strings.CutPrefix(rule.ResourceID, domainScopePrefix)
 	return ok && rule.Kind == alerting.KindDomainTrafficDrop && host != "" && rt.domainBelongsTo(ctx, svc, host, nil)
+}
+
+// loadOwnedAlertRule loads the {id} rule of the {name} app. It writes the response on refusal.
+func (rt *Router) loadOwnedAlertRule(w http.ResponseWriter, r *http.Request, failed string) (*alerting.Rule, bool) {
+	name := r.PathValue("name")
+	rule, err := rt.alertRules.GetRule(r.Context(), r.PathValue("id"))
+	if errors.Is(err, alerting.ErrRuleNotFound) {
+		writeError(w, http.StatusNotFound, "alert rule not found")
+		return nil, false
+	}
+	if err != nil {
+		rt.internalError(w, failed, err)
+		return nil, false
+	}
+	if rule.ResourceID == resourceIDForApp(name) {
+		return rule, true
+	}
+	svc, err := rt.apps.GetDesiredService(r.Context(), name)
+	if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		rt.internalError(w, failed, err)
+		return nil, false
+	}
+	if err != nil || !rt.alertRuleOwnedByApp(r.Context(), name, svc, rule) {
+		writeError(w, http.StatusNotFound, "alert rule not found")
+		return nil, false
+	}
+	return rule, rt.authorizeStoredDatabaseRule(w, r, *rule)
 }
 
 type resourceRulesLister interface {

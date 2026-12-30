@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/spec"
 )
 
@@ -121,7 +122,7 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	var tokenFlag, apiURLFlag, profileFlag, name, engine, version, nodeID, existingVolume, tlsMode, authMode string
 	var jsonOut, interactive, wait, noWait bool
 	var backup createBackupFlags
-	fs.StringVar(&backup.schedule, "backup-schedule", "", "cron schedule for automatic backups, e.g. \"0 3 * * *\"")
+	fs.StringVar(&backup.schedule, "backup-schedule", "", "cron schedule for automatic backups, e.g. \"0 3 * * *\""+scheduleWordsHelp)
 	fs.StringVar(&backup.target, "backup-target", "", "backup target id for --backup-schedule (default: the only target)")
 	fs.StringVar(&name, "name", "", "database name (required)")
 	fs.StringVar(&engine, "engine", "", "database engine: "+strings.Join(supportedEngineParams, ", ")+" (required)")
@@ -141,7 +142,7 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.BoolVar(&interactive, "i", false, "shorthand for --interactive")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, databasesCreateUsage(prog)) }
 
-	if err := fs.Parse(args); err != nil {
+	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
 		}
@@ -155,14 +156,21 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	of := outputFlags{format, *queryFlagP}
 
 	if interactive {
-		if name != "" || engine != "" || version != "" || backup != (createBackupFlags{}) {
+		if fs.NArg() > 0 || name != "" || engine != "" || version != "" || backup != (createBackupFlags{}) {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--interactive runs its own step-by-step prompts and cannot be combined with --name, --engine, --version or the backup flags"))
 		}
 		return runDatabasesCreateWizard(stdin, stdout, stderr, credentialFlags{Token: tokenFlag, APIURL: apiURLFlag, Profile: profileFlag}, of, lookupEnv, prog)
 	}
 
-	if fs.NArg() > 0 {
-		return reportError(stdout, stderr, jsonOut, newValidationError("unexpected argument %q: the name is a flag, e.g. %s databases create --name %s --engine postgres --version 16", fs.Arg(0), prog, fs.Arg(0)))
+	if fs.NArg() > 1 || (fs.NArg() == 1 && name != "" && name != fs.Arg(0)) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("databases create takes one name, got %q as an extra argument", fs.Arg(fs.NArg()-1)))
+	}
+	if fs.NArg() == 1 {
+		name = fs.Arg(0)
+	}
+
+	if err := resolveRefFlags(prog, fs, jsonOut, stderr); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 
 	var nodeIDSet bool
@@ -175,6 +183,10 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	plan, err := planDatabaseCreate(createDatabaseFlags{name: name, engine: engine, version: version, nodeID: nodeID, nodeIDSet: nodeIDSet, existingVolume: existingVolume, tls: tlsMode, auth: authMode})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
+	}
+	words, werr := scheduleFromWords("backup-schedule", &backup.schedule)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
 	}
 	if err := backup.check(); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
@@ -198,6 +210,7 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 		_, _ = fmt.Fprintf(stderr, "database %q auto-placed on node %q (simple spread scheduling)\n", created.Name, created.NodeID)
 	}
 
+	words.print(stderr, "")
 	next := nextCommand(prog, "databases", "status", created.Name)
 	if err := renderResult(stdout, of.Format, of.Query, withNext{created, next}, func() {
 		_, _ = fmt.Fprintf(stderr, "database %q created\n", created.Name)
@@ -224,13 +237,47 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	return code
 }
 
+// wantsDatabaseURL is true when a SQL database is about to be linked to an app with no DATABASE_URL,
+// whose default name would be <NAME>_DATABASE_URL. Any failed lookup says no.
+func wantsDatabaseURL(ctx context.Context, client *Client, database, app string) bool {
+	const key = "DATABASE_URL"
+	db, err := client.GetDatabase(ctx, database)
+	if err != nil {
+		return false
+	}
+	switch db.Engine {
+	case engineParamPostgres, engineParamMySQL, engineParamMariaDB:
+	default:
+		return false
+	}
+	links, err := client.ListAppConnections(ctx, app)
+	if err != nil {
+		return false
+	}
+	if slices.ContainsFunc(links, func(l apiclient.AppConnectionResource) bool { return l.EnvVar == key }) {
+		return false
+	}
+	res, err := client.GetApp(ctx, app)
+	if err != nil {
+		return false
+	}
+	_, plain := res.Env[key]
+	_, vault := res.VaultEnv[key]
+	attached := res.DatabaseAttachment != nil && res.DatabaseAttachment.EnvVar == key
+	return !plain && !vault && !attached && !slices.Contains(res.SecretEnv, key)
+}
+
 // printLinkNext names the command that connects a ready database, filling in the app when there is only one.
 func printLinkNext(ctx context.Context, client *Client, prog, database string, w io.Writer) {
 	app := "APP"
 	if apps, err := client.ListApps(ctx); err == nil && len(apps) == 1 {
 		app = apps[0].Name
 	}
-	printNext(w, nextCommand(prog, "databases", "link", database, app, "--apply"))
+	words := []string{"databases", "link", database, app, "--apply"}
+	if app != "APP" && wantsDatabaseURL(ctx, client, database, app) {
+		words = append(words, "--env-var", "DATABASE_URL")
+	}
+	printNext(w, nextCommand(prog, words...))
 }
 
 func databasesCreateUsage(prog string) string {
@@ -245,7 +292,7 @@ until secrets exist, and reports that as a real condition, check
 directly.
 
 Flags:
-  --name string           database name (required)
+  --name string           database name (required; or pass it as an argument)
   --engine string        database engine: %[5]s (required)
   --version string      engine version, e.g. "16" (optional: omitted picks the newest stable). postgres also takes
                                     "<major>-pgvector", "<major>-timescaledb" or "<major>-postgis", e.g. "17-pgvector";

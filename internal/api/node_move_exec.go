@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
-	"sort"
 	"strings"
 	"time"
 
@@ -114,7 +113,7 @@ func (e *moveExecutor) Preflight(ctx context.Context, m store.NodeMove) error {
 		if err := e.checkImageDelivery(ctx, svc, m.ToNodeID); err != nil {
 			return err
 		}
-		for _, dbName := range serviceDatabaseRefs(svc) {
+		for _, dbName := range svc.DatabaseRefs() {
 			db, err := e.rt.databases.GetDesiredDatabase(ctx, dbName)
 			if errors.Is(err, store.ErrDatabaseNotFound) {
 				continue
@@ -286,22 +285,6 @@ func (e *moveExecutor) meshPort(ctx context.Context, dbName string) error {
 	return err
 }
 
-func serviceDatabaseRefs(svc *store.DesiredService) []string {
-	seen := map[string]bool{}
-	var out []string
-	for _, ref := range svc.DatabaseEnv {
-		if !seen[ref.Database] {
-			seen[ref.Database] = true
-			out = append(out, ref.Database)
-		}
-	}
-	if att := svc.DatabaseAttachment; att != nil && !seen[att.DatabaseName] {
-		out = append(out, att.DatabaseName)
-	}
-	sort.Strings(out)
-	return out
-}
-
 func (e *moveExecutor) dependents(ctx context.Context, dbName string) ([]store.DesiredService, error) {
 	all, err := e.rt.apps.ListDesiredServices(ctx)
 	if err != nil {
@@ -309,7 +292,7 @@ func (e *moveExecutor) dependents(ctx context.Context, dbName string) ([]store.D
 	}
 	var out []store.DesiredService
 	for i := range all {
-		for _, ref := range serviceDatabaseRefs(&all[i]) {
+		for _, ref := range all[i].DatabaseRefs() {
 			if ref == dbName {
 				out = append(out, all[i])
 				break
@@ -737,7 +720,7 @@ func (e *moveExecutor) decideTarget(ctx context.Context, res nodemove.Resource, 
 // databaseNodes lists where the app's databases run, leaving out the node being drained.
 func (e *moveExecutor) databaseNodes(ctx context.Context, svc *store.DesiredService, fromNodeID string) []string {
 	var out []string
-	for _, dbName := range serviceDatabaseRefs(svc) {
+	for _, dbName := range svc.DatabaseRefs() {
 		db, err := e.rt.databases.GetDesiredDatabase(ctx, dbName)
 		if err != nil || e.sameNode(db.NodeID, fromNodeID) {
 			continue

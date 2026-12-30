@@ -135,7 +135,7 @@ func printMailJob(stdout io.Writer, j apiclient.MailBackupJob) {
 
 func printMailBackups(stdout io.Writer, res apiclient.MailBackups) {
 	_, _ = fmt.Fprintf(stdout, "app: %s\nfolder: %s\nused: %d of %d bytes\nencrypted: %t\n\n", res.App, res.Folder, res.UsedBytes, res.CapBytes, res.Encrypted)
-	tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCREATED\tSIZE\tMOX\tVERIFIED\tWHERE")
 	for _, b := range res.Backups {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%t\t%s\n", b.ID, b.CreatedAt.Format(time.RFC3339), b.StoredBytes, b.MoxVersion, b.Verified, b.Where)

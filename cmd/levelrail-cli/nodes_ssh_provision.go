@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -194,7 +193,7 @@ func defaultConfirmSSHHostKey(stderr io.Writer, key string) error {
 		return newValidationError("not a terminal: pass --host-key-fingerprint (from ssh-keygen -lf on the server) or --insecure-skip-host-key-check")
 	}
 	_, _ = fmt.Fprintf(stderr, "Trust %s and send the credential to this server? [y/N] ", key)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+	line, _ := readTyped(stdinSource)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		return errors.New("cancelled: host key not confirmed")
 	}

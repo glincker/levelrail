@@ -31,8 +31,7 @@ pipeline {
         '''
         sh '''
           export PATH="$LEVELRAIL_CLI_INSTALL_DIR:$PATH"
-          levelrail-cli apps deploy my-app --image "$IMAGE" --idempotency-key "jenkins-$BUILD_TAG"
-          levelrail-cli apps wait my-app --timeout 5m
+          levelrail-cli apps deploy my-app --image "$IMAGE" --idempotency-key "jenkins-$BUILD_TAG" --wait --timeout 5m
         '''
       }
     }

@@ -1,4 +1,8 @@
 import { useId, useState } from 'react'
+import { CopyCommandButton } from './CopyCommandButton'
+import { activeClient } from '../lib/cliCommand'
+import { createDatabaseCommand } from '../lib/createCommands'
+import { WhyDisabled } from './WhyDisabled'
 import { Trans, useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -106,6 +110,17 @@ export function QuickDatabaseDialog({
   }
 
   const expected = expectedEnvVar(engine, 'url')
+  const command =
+    createdName === null && !problem && version
+      ? createDatabaseCommand(activeClient(), {
+          name: name.trim(),
+          engine,
+          version,
+          nodeId: app.node_id,
+          projectId: app.project_id,
+          notes: [{ key: 'link', detail: app.name }],
+        })
+      : null
   const overrides =
     link === 'attachment' &&
     createdName === null &&
@@ -180,7 +195,16 @@ export function QuickDatabaseDialog({
         {envVar && !ready && blocked ? (
           <Banner variant="warning" title={blocked.Message} />
         ) : null}
-        <ModalFooter>
+        <ModalFooter
+          status={
+            <WhyDisabled
+              reasons={[
+                createdName === null && !version && 'loading',
+                !!problem && 'nameInvalid',
+              ]}
+            />
+          }
+        >
           {envVar ? (
             <>
               <Button
@@ -207,6 +231,7 @@ export function QuickDatabaseDialog({
               >
                 {t('cancel')}
               </Button>
+              <CopyCommandButton command={command} />
               <Button
                 type="submit"
                 form={formId}

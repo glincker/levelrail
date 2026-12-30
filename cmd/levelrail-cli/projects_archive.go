@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -37,14 +36,14 @@ func archivePassphrase(passFile string, lookupEnv func(string) (string, bool), s
 		return "", fmt.Errorf("a passphrase is needed: use --passphrase-file, set %s, or run in a terminal", envArchivePassphrase)
 	}
 	_, _ = fmt.Fprint(stderr, "Archive passphrase: ")
-	b, err := term.ReadPassword(fd)
+	b, err := readHidden(fd)
 	_, _ = fmt.Fprintln(stderr)
 	if err != nil {
 		return "", err
 	}
 	if confirm {
 		_, _ = fmt.Fprint(stderr, "Repeat passphrase: ")
-		again, err := term.ReadPassword(fd)
+		again, err := readHidden(fd)
 		_, _ = fmt.Fprintln(stderr)
 		if err != nil || string(again) != string(b) {
 			return "", errors.New("passphrases do not match")
@@ -82,8 +81,7 @@ func runProjectArchiveExport(client *Client, name, outFile, passFile string, inc
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("export project %q: %w", name, err))
 	}
 	if jsonOut {
-		b, _ := json.Marshal(map[string]any{"file": outFile, "bytes": n})
-		_, _ = fmt.Fprintln(stdout, string(b))
+		_ = writeJSONLine(stdout, map[string]any{"file": outFile, "bytes": n})
 		return exitOK
 	}
 	_, _ = fmt.Fprintf(stdout, "wrote %s (%d bytes)\n", outFile, n)
@@ -139,8 +137,7 @@ func runAppsProjectsImport(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan import: %w", err))
 	}
 	if jsonOut && planOnly {
-		b, _ := json.MarshalIndent(planResp, "", "  ")
-		_, _ = fmt.Fprintln(stdout, string(b))
+		_ = writeJSONValue(stdout, planResp)
 		return exitOK
 	}
 	if !jsonOut {
@@ -158,8 +155,7 @@ func runAppsProjectsImport(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("import: %w", err))
 	}
 	if jsonOut {
-		b, _ := json.MarshalIndent(res, "", "  ")
-		_, _ = fmt.Fprintln(stdout, string(b))
+		_ = writeJSONValue(stdout, res)
 	} else if res.Result != nil {
 		_, _ = fmt.Fprintf(stdout, "imported %s: %d applied, %d failed\n", res.Plan.Project, res.Result.Applied, res.Result.Failed)
 	}

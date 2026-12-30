@@ -276,7 +276,10 @@ func (rt *Router) handleListNodes(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	} else if len(sel) > 0 {
-		nodes = rt.filterNodesByLabels(r.Context(), nodes, sel)
+		if nodes, err = rt.filterNodesByLabels(r.Context(), nodes, sel); err != nil {
+			rt.internalError(w, "api: list nodes failed", err)
+			return
+		}
 		total = len(nodes)
 	}
 	gpus := rt.nodeGPUResources(r.Context())

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import type { DialogControl } from './dialogControl'
 import { RocketGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -96,6 +97,7 @@ export function PromoteAppDialog({
     control?.onOpenChange?.(next)
   }
   const tx = useUntypedNamespaceT('envDialogs')
+  const navigate = useNavigate()
   const [chosenEnvironmentId, setChosenEnvironmentId] = useState<string | null>(
     null,
   )
@@ -193,6 +195,14 @@ export function PromoteAppDialog({
             image: result.image,
           }),
           type: 'success',
+          actionProps: {
+            children: tx('promote.watchDeploy'),
+            onClick: () =>
+              void navigate({
+                to: '/apps/$name/deploys',
+                params: { name: result.name },
+              }),
+          },
         })
       },
     })

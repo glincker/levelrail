@@ -159,7 +159,7 @@ func printInboxEntries(out io.Writer, rows []inboxEntry) {
 		_, _ = fmt.Fprintln(out, "inbox is empty")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tKIND\tSEVERITY\tTIME\tTITLE\t")
 	for _, r := range rows {
 		mark, when := "*", "-"

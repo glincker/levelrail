@@ -31,9 +31,9 @@ type Entry struct {
 }
 
 // postgresLogPattern matches a log_min_duration_statement log line, e.g.
-// `... LOG:  duration: 1234.567 ms  statement: SELECT 1`. A query
-// wrapped across multiple lines is not stitched back together.
-var postgresLogPattern = regexp.MustCompile(`duration:\s*([0-9.]+)\s*ms\s+(?:statement|execute\s+\S+):\s*(.*)$`)
+// `... LOG:  duration: 1234.567 ms  statement: SELECT 1`. (?s) covers a
+// message a log pipeline already joined into one.
+var postgresLogPattern = regexp.MustCompile(`(?s)duration:\s*([0-9.]+)\s*ms\s+(?:statement|execute\s+\S+):\s*(.*)$`)
 
 // ParsePostgres extracts every slow-statement entry from lines, in the
 // order given. Non-matching lines (ordinary Postgres log output that
@@ -42,7 +42,8 @@ var postgresLogPattern = regexp.MustCompile(`duration:\s*([0-9.]+)\s*ms\s+(?:sta
 // writes to stderr.
 func ParsePostgres(lines []LogLine) []Entry {
 	var out []Entry
-	for _, l := range lines {
+	for i := 0; i < len(lines); i++ {
+		l := lines[i]
 		m := postgresLogPattern.FindStringSubmatch(l.Message)
 		if m == nil {
 			continue
@@ -51,7 +52,14 @@ func ParsePostgres(lines []LogLine) []Entry {
 		if err != nil {
 			continue
 		}
-		query := strings.TrimSpace(m[2])
+		// Postgres writes a statement's further lines tab-prefixed. Newlines
+		// are kept so a "--" comment does not swallow the rest of the SQL.
+		query := strings.ReplaceAll(m[2], "\n\t", "\n")
+		for i+1 < len(lines) && strings.HasPrefix(lines[i+1].Message, "\t") {
+			i++
+			query += "\n" + lines[i].Message[1:]
+		}
+		query = strings.TrimSpace(query)
 		if query == "" {
 			continue
 		}

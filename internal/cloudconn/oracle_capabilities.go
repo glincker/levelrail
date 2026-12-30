@@ -236,14 +236,14 @@ type OraclePolicyKit struct {
 // BuildOraclePolicyKit renders compute in one compartment plus the two tenancy reads
 // (usage and budgets). Levelrail never creates IAM, so this is text only.
 func BuildOraclePolicyKit(in OraclePolicyKitInput) (OraclePolicyKit, error) {
-	if !policyNameRe.MatchString(in.Group) {
+	if !policyNameRe().MatchString(in.Group) {
 		return OraclePolicyKit{}, invalid("group must be a plain OCI group name")
 	}
 	name := in.PolicyName
 	if name == "" {
 		name = "levelrail-access"
 	}
-	if !policyNameRe.MatchString(name) {
+	if !policyNameRe().MatchString(name) {
 		return OraclePolicyKit{}, invalid("policy name must be a plain name")
 	}
 	scope, err := oracleScope(in.Compartment)

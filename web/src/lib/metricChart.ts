@@ -42,7 +42,7 @@ export interface ChartMarker {
   color: string
   tooltip: string
   /** What the marker stands for; drives the click behaviour. */
-  kind?: 'deploy' | 'restart'
+  kind?: 'deploy' | 'restart' | 'note'
 }
 
 // Deliberately not lib/format.ts's formatBytes: that formatter treats 0

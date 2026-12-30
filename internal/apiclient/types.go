@@ -203,9 +203,11 @@ type AppResource struct {
 	// whose values resolve live from an external HashiCorp Vault
 	// instance, never a value this platform stores. Settable at create
 	// time, response-mirrors the store otherwise.
-	VaultEnv  map[string]AppVaultEnvRef `json:"vault_env,omitempty"`
-	Resources *ServiceResources         `json:"resources,omitempty"`
-	Health    *ServiceHealth            `json:"health,omitempty"`
+	VaultEnv map[string]AppVaultEnvRef `json:"vault_env,omitempty"`
+	// DatabaseEnv is response-only: set it through the app's connections endpoints.
+	DatabaseEnv map[string]AppDatabaseEnvRef `json:"database_env,omitempty"`
+	Resources   *ServiceResources            `json:"resources,omitempty"`
+	Health      *ServiceHealth               `json:"health,omitempty"`
 	// Hooks mirrors internal/api's appResource.Hooks: settable on create
 	// and update, like Resources/Health above.
 	Hooks *ServiceHooks `json:"hooks,omitempty"`
@@ -569,6 +571,8 @@ type DeployTriggerRequest struct {
 	QueueWhileOffline bool `json:"queue_while_offline,omitempty"`
 	// ReleaseID deploys that release of the app (see "releases list").
 	ReleaseID string `json:"release_id,omitempty"`
+	// RerunOf names the failed attempt being retried.
+	RerunOf string `json:"rerun_of,omitempty"`
 }
 
 // DeployTriggerResult mirrors internal/api's deployTriggerResult
@@ -657,6 +661,10 @@ type DeployApprovalDecisionResult struct {
 	App      AppResource            `json:"app"`
 	// Cleanup reports what an approved delete removed or kept outside the app.
 	Cleanup []RemovalResult `json:"cleanup,omitempty"`
+	// VolumesKept lists data an approved delete was asked to destroy but could not.
+	VolumesKept []KeptVolume `json:"volumes_kept,omitempty"`
+	// TeardownPending means the app is gone but its containers are still being removed.
+	TeardownPending bool `json:"teardown_pending,omitempty"`
 }
 
 // PublishedPort is one host-published port, protocol tcp or udp.
@@ -777,6 +785,19 @@ type SlowQueryEntryResource struct {
 type slowQueriesResponse struct {
 	Entries []SlowQueryEntryResource `json:"entries"`
 	Total   int                      `json:"total"`
+}
+
+// SlowQueryGroup is one statement shape, literals removed, with its totals.
+type SlowQueryGroup struct {
+	Query   string  `json:"query"`
+	Count   int     `json:"count"`
+	TotalMs float64 `json:"total_ms"`
+	MaxMs   float64 `json:"max_ms"`
+}
+
+type slowQueryGroupsResponse struct {
+	Groups []SlowQueryGroup `json:"groups"`
+	Total  int              `json:"total"`
 }
 
 // ExecRequest mirrors internal/api's execRequest (internal/api/exec.go).
@@ -2436,6 +2457,7 @@ type SetSecretRequest struct {
 	OverwriteLocked bool   `json:"overwrite_locked"`
 	BuildTime       *bool  `json:"build_time,omitempty"`
 	DeclareEnv      *bool  `json:"declare_env,omitempty"`
+	OnlyIfAbsent    bool   `json:"only_if_absent,omitempty"`
 }
 
 // SecretKeyResource mirrors internal/api's secretKeyResource
@@ -2525,11 +2547,14 @@ type SetSharedEnvSecretRequest struct {
 }
 
 // GitSourceResource mirrors internal/api's gitSourceResource
-// (internal/api/git_sources.go). AdditionalServices/Services (the
-// multi-service fan-out fields) are deliberately not carried here: this
-// client's SetGitSourceRequest only covers the single-service connect
-// flow "apps deploy-spec" already handles for the multi-service case.
+// (internal/api/git_sources.go). Services (the deploy-spec fan-out) is
+// not carried here. AdditionalServices is read only by name, to wait on
+// the sibling deploys.
 type GitSourceResource struct {
+	AdditionalServices map[string]json.RawMessage `json:"additional_services,omitempty"`
+	// Services fan out from this source as <app>-<key>.
+	Services map[string]json.RawMessage `json:"services,omitempty"`
+
 	ServiceName string `json:"service_name"`
 	RepoURL     string `json:"repo_url"`
 	Branch      string `json:"branch"`
@@ -2858,6 +2883,8 @@ type NotificationDeliveryResource struct {
 	Success   bool   `json:"success"`
 	Error     string `json:"error,omitempty"`
 	CreatedAt string `json:"created_at"`
+	// RetryOf is the first failed delivery this row sends again.
+	RetryOf string `json:"retry_of,omitempty"`
 }
 
 // PushSubscriptionResource mirrors internal/api's
@@ -3080,17 +3107,18 @@ type EvaluateFlagResource struct {
 }
 
 // CreateAlertRuleRequest mirrors the fields internal/api's ruleResource
-// actually reads from a create request body; id and resource_id always
-// come from the server (alerting.NewRuleID, the app name in the URL),
-// never the body, so this type has no fields for either. A
+// actually reads from a create request body; id always comes from the
+// server. resource_id defaults to the app in the URL. A
 // kind=cert_expiry rule needs none of the threshold or crashloop fields
 // below: it watches every stored certificate platform-wide, not this
 // rule's own resource_id.
 type CreateAlertRuleRequest struct {
-	Name                  string  `json:"name"`
-	Kind                  string  `json:"kind"`
-	Metric                string  `json:"metric,omitempty"`
-	Comparator            string  `json:"comparator,omitempty"`
+	Name       string `json:"name"`
+	Kind       string `json:"kind"`
+	Metric     string `json:"metric,omitempty"`
+	Comparator string `json:"comparator,omitempty"`
+	// ResourceID is "database:<name>" for a threshold rule on a linked database, or "domain:<host>".
+	ResourceID            string  `json:"resource_id,omitempty"`
 	Threshold             float64 `json:"threshold,omitempty"`
 	ForDuration           string  `json:"for_duration,omitempty"`
 	RestartCountThreshold int     `json:"restart_count_threshold,omitempty"`
@@ -3917,6 +3945,12 @@ type SetAppDatabaseRequest struct {
 	Field        string `json:"field,omitempty"`
 }
 
+// AppDatabaseEnvRef mirrors internal/api's appDatabaseEnvRef: one env var's managed database value.
+type AppDatabaseEnvRef struct {
+	Database string `json:"database"`
+	Field    string `json:"field"`
+}
+
 // AppDatabaseResource mirrors internal/api's appDatabaseResource:
 // PUT /api/v1/apps/{name}/database's response body.
 type AppDatabaseResource struct {
@@ -4168,6 +4202,8 @@ type DoctorCheckResource struct {
 	Group    string `json:"group,omitempty"`
 	CheckID  string `json:"check_id,omitempty"`
 	Evidence string `json:"evidence,omitempty"`
+	// NotApplicable is set by the CLI for a server finding that means nothing on the Mac's VM.
+	NotApplicable bool `json:"not_applicable,omitempty"`
 	// FixID and FixKind name the typed fix (auto, guided or manual) for a failing check.
 	FixID   string `json:"fix_id,omitempty"`
 	FixKind string `json:"fix_kind,omitempty"`
@@ -4180,6 +4216,8 @@ type DoctorCheckResource struct {
 type SystemDoctorResource struct {
 	OK     bool                  `json:"ok"`
 	Checks []DoctorCheckResource `json:"checks"`
+	// NotApplicable holds server findings the Mac VM sets aside.
+	NotApplicable []DoctorCheckResource `json:"not_applicable,omitempty"`
 	// Silenced counts muted failing or warning checks; they stay in Checks.
 	Silenced int `json:"silenced,omitempty"`
 }

@@ -158,7 +158,7 @@ func printR2Done(w io.Writer, dry bool, verb, name string) {
 }
 
 func printCloudflareR2(w io.Writer, l apiclient.CloudflareR2List) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "BUCKET\tLOCATION\tCLASS\tOBJECTS\tSIZE\tPUBLIC\tBACKUP TARGETS")
 	for _, b := range l.Buckets {
 		objects, size := "-", "-"

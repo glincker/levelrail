@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/firewall"
 )
@@ -106,6 +107,12 @@ func (rt *Router) handleGetDomainPorts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	holders, detected := rt.containersPublishing(ctx)
+	canSee := rt.appCanSee(r)
+	canRead, filtered, err := rt.callerAppVisibility(r)
+	if err != nil {
+		rt.internalError(w, "api: domain ports visibility failed", err)
+		return
+	}
 	out := domainPortsResource{App: app, Domain: domain, PublicHTTPSPort: settings.PublicLinkPort(), Streams: []portStreamRow{}}
 	if !detected {
 		out.DetectionNote = "container port detection is unavailable on this instance, so ports held by other containers are not shown"
@@ -114,21 +121,28 @@ func (rt *Router) handleGetDomainPorts(w http.ResponseWriter, r *http.Request) {
 		row := portStreamRow{
 			ID: s.ID, Protocol: s.Protocol, HostPort: s.HostPort, ContainerPort: s.ContainerPort,
 			Target: fmt.Sprintf("%s:%d", app, s.ContainerPort), OpenToAll: true,
-			AllowedSources: []string{}, Conflicts: []string{}, Holders: holders[s.HostPort],
+			AllowedSources: []string{}, Conflicts: []string{}, Holders: []portHolderRow{},
 		}
 		for _, other := range all {
 			if other.ID != s.ID && other.HostPort == s.HostPort && other.Protocol == s.Protocol {
-				row.Conflicts = append(row.Conflicts, fmt.Sprintf("stream %s of app %s uses the same port", other.ID, other.ServiceName))
+				msg := hiddenAppLabel + " uses the same port"
+				if other.ServiceName == app || (canSee != nil && canSee(other.ServiceName)) {
+					msg = fmt.Sprintf("stream %s of app %s uses the same port", other.ID, other.ServiceName)
+				}
+				row.Conflicts = append(row.Conflicts, msg)
 			}
 		}
 		if s.HostPort == 80 || s.HostPort == 443 || s.HostPort == settings.PublicLinkPort() {
 			row.Conflicts = append(row.Conflicts, "the HTTP ingress listens on this port")
 		}
-		for _, h := range row.Holders {
+		for _, h := range holders[s.HostPort] {
+			// A restricted caller sees only containers of apps it can read.
+			if owner, ok := application.ParseContainerName(h.Container); filtered && (!ok || !canRead(owner)) {
+				row.Conflicts = append(row.Conflicts, "another container already publishes this port")
+				continue
+			}
+			row.Holders = append(row.Holders, h)
 			row.Conflicts = append(row.Conflicts, fmt.Sprintf("container %s already publishes this port", h.Container))
-		}
-		if row.Holders == nil {
-			row.Holders = []portHolderRow{}
 		}
 		for _, rule := range rules {
 			if rule.Port != s.HostPort || rule.Protocol != s.Protocol {

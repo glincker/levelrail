@@ -241,6 +241,7 @@ func (rt *Router) handleDeleteFunctionKVValue(w http.ResponseWriter, r *http.Req
 func (rt *Router) handleRotateFunctionKVToken(w http.ResponseWriter, r *http.Request) {
 	w, auditDone := rt.auditRotationScope(w, r, auditActionFunctionKVRotate, r.PathValue("name"))
 	defer auditDone()
+	defer lockAppName(r.PathValue("name"))()
 	svc, _, ok := rt.loadFunction(w, r)
 	if !ok {
 		return

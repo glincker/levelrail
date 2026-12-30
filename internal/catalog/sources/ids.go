@@ -3,22 +3,23 @@ package sources
 import (
 	"fmt"
 	"regexp"
+	"sync"
 )
 
 var (
-	sourceNamePattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$`)
-	refPattern        = regexp.MustCompile(`^[A-Za-z0-9._/-]{1,100}$`)
+	sourceNamePattern = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$`) })
+	refPattern        = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9._/-]{1,100}$`) })
 )
 
 // ValidName reports whether name can namespace a source's templates.
-func ValidName(name string) bool { return sourceNamePattern.MatchString(name) }
+func ValidName(name string) bool { return sourceNamePattern().MatchString(name) }
 
 // ValidRef reports whether ref is a plain branch name (tags are not supported).
 func ValidRef(ref string) bool {
 	if ref == "" {
 		return true
 	}
-	return refPattern.MatchString(ref) && !containsDotDot(ref) && ref[0] != '-'
+	return refPattern().MatchString(ref) && !containsDotDot(ref) && ref[0] != '-'
 }
 
 func containsDotDot(s string) bool {

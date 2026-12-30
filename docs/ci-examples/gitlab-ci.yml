@@ -37,5 +37,4 @@ deploy:
     - sh install-cli.sh
     - LEVELRAIL_TOKEN=$(levelrail-cli apps ci token "$APP" --provider gitlab)
     - export LEVELRAIL_TOKEN
-    - levelrail-cli apps deploy "$APP" --image "$PINNED"
-    - levelrail-cli apps wait "$APP" --timeout 5m
+    - levelrail-cli apps deploy "$APP" --image "$PINNED" --wait --timeout 5m

@@ -126,7 +126,7 @@ func repoApplyPackages(plan apiclient.RepoPlan, f repoApplyFlags) ([]apiclient.I
 }
 
 func printRepoApply(out io.Writer, r apiclient.ImportRepoApplyResponse) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tDIRECTORY\tSTATUS\tDETAIL")
 	for _, x := range r.Results {
 		detail := strings.TrimSpace(x.Code + " " + x.Message)

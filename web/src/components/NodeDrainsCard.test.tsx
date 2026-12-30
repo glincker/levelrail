@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
@@ -9,6 +10,10 @@ import { NodeDrainsCard } from './NodeDrainsCard'
 import type { NodeDrain } from '../types/nodeMoves'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  Link: ({ children }: { children?: ReactNode }) => <a href="/">{children}</a>,
+}))
 vi.mock('@/hooks/useAbilities', () => ({
   useAbilities: () => ({ role: 'owner', can: () => true }),
 }))

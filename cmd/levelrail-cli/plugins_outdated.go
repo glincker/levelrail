@@ -66,7 +66,7 @@ func runPluginsOutdated(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintln(stdout, "no plugin updates waiting")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tINSTALLED\tLATEST\tNEW ABILITIES\tNEW HOSTS")
 		for _, o := range list {
 			abilities, hosts := joinOrNone(o.AddedAbilities), joinOrNone(o.AddedHosts)

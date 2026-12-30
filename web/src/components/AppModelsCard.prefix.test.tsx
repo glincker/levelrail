@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithQueryI18n } from '../test/renderWithQuery'
 import { AppModelsCard } from './AppModelsCard'
@@ -36,5 +36,30 @@ describe('AppModelsCard env prefix', () => {
     await user.type(input, 'my_llm')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(attach).toBeEnabled()
+  })
+})
+
+describe('AppModelsCard model choice', () => {
+  it.each([
+    [['llm'], true],
+    [['llm', 'other'], false],
+  ])('with models %j, Attach is ready: %s', async (names, ready) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          Response.json(
+            url === '/api/v1/models'
+              ? names.map((name) => ({ name, status: { ready: true } }))
+              : [],
+          ),
+        ),
+      ),
+    )
+    renderWithQueryI18n(<AppModelsCard appName="web" />)
+    const attach = await screen.findByRole('button', { name: 'Attach' })
+    await waitFor(() => {
+      expect(attach.hasAttribute('disabled')).toBe(!ready)
+    })
   })
 })

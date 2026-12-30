@@ -296,7 +296,7 @@ function ActiveFlow({
   if (run.app) done.add('app')
   // An app that runs has answered the first question too.
   if (run.intent || done.has('app')) done.add('intent')
-  if (extras.some((s) => done.has(s))) done.add('extras')
+  if (extras.length > 0 && extras.every((s) => done.has(s))) done.add('extras')
   if (runApp.live) done.add('live')
   // Nothing to set up there: having seen it is all.
   if (path.includes('tour') && index > path.indexOf('tour')) done.add('tour')

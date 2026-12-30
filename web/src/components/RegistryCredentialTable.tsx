@@ -28,6 +28,7 @@ import type {
   RegistryCredentialExpiryStatus,
 } from '../types/registryCredential'
 import { formatDate, formatDateTime } from '@/lib/formatDate'
+import { LoadError } from './LoadError'
 
 // Mirrors settings/general.tsx's certStatusMeta for the same three-state
 // signal (alerting.CertExpiryStatus), reused server-side for this
@@ -73,6 +74,11 @@ function UsedByCell({ credential }: { credential: RegistryCredential }) {
   const usage = useRegistryCredentialUsage(credential.id)
   const services = usage.data?.services ?? []
   if (usage.isLoading) return <span className="text-muted-foreground">...</span>
+  if (!usage.data && usage.error) {
+    return (
+      <LoadError error={usage.error} onRetry={() => void usage.refetch()} />
+    )
+  }
   if (services.length === 0) {
     return (
       <span className="text-muted-foreground">

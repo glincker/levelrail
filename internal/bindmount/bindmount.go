@@ -9,8 +9,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
+
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 // ForbiddenPaths are host paths a bind mount may never target, enforced
@@ -42,6 +45,7 @@ var ForbiddenPaths = []string{
 	"/var/lib/kubelet",
 	"/var/lib/levelrail-data",
 	"/var/lib/levelrail-agent-data",
+	"/var/lib/levelrail-secrets",
 	"/bin",
 	"/sbin",
 	"/lib",
@@ -101,12 +105,14 @@ func currentSettings() Settings {
 	return s
 }
 
-// forbiddenPaths is ForbiddenPaths plus the data directory this process was
-// actually configured with, since the default path is only one possibility.
+// forbiddenPaths is ForbiddenPaths plus the brand's secret root and the directories
+// this process was configured with, since the listed paths are only one possibility.
 func forbiddenPaths() []string {
-	out := ForbiddenPaths
-	if d := strings.TrimSpace(os.Getenv("APP_DATA_DIR")); d != "" && filepath.IsAbs(d) {
-		out = append(append([]string(nil), out...), filepath.Clean(d))
+	out := append(slices.Clone(ForbiddenPaths), brand.DefaultSecretFilesDir())
+	for _, env := range []string{"APP_DATA_DIR", "APP_SECRET_FILES_DIR"} {
+		if d := strings.TrimSpace(os.Getenv(env)); d != "" && filepath.IsAbs(d) {
+			out = append(out, filepath.Clean(d))
+		}
 	}
 	return out
 }

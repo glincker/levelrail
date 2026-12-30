@@ -36,7 +36,7 @@ describe('randomId without crypto.randomUUID', () => {
     vi.stubGlobal('fetch', send)
     await promoteApp('web', {
       to: 'prod',
-      target: 'web-prod',
+      target: '',
       runAt: '2030-01-01T00:00:00Z',
     })
     const headers = send.mock.calls[0]?.[1]?.headers as Record<string, string>

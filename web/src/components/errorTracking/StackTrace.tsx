@@ -17,11 +17,26 @@ function location(f: {
   return at
 }
 
-function FrameRow({ frame }: { frame: ErrorFrame }) {
+type FrameLink = (frame: ErrorFrame) => string | null
+
+function FrameRow({ frame, href }: { frame: ErrorFrame; href: string | null }) {
   const { t } = useTranslation('errors')
   return (
     <li className={frame.in_app ? 'break-all text-foreground' : 'break-all'}>
-      {frame.function ?? '?'} ({location(frame)})
+      {frame.function ?? '?'} (
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          {location(frame)}
+        </a>
+      ) : (
+        location(frame)
+      )}
+      )
       {frame.source_mapped ? (
         <Badge
           variant="outline"
@@ -42,7 +57,13 @@ function FrameRow({ frame }: { frame: ErrorFrame }) {
 }
 
 /** StackTrace lists each exception's frames, innermost first. */
-export function StackTrace({ exceptions }: { exceptions: ErrorException[] }) {
+export function StackTrace({
+  exceptions,
+  frameLink,
+}: {
+  exceptions: ErrorException[]
+  frameLink?: FrameLink
+}) {
   const { t } = useTranslation('errors')
   if (exceptions.length === 0) {
     return (
@@ -63,6 +84,7 @@ export function StackTrace({ exceptions }: { exceptions: ErrorException[] }) {
           <FrameRow
             key={`${f.filename ?? f.module ?? ''}-${f.function ?? ''}-${String(n)}`}
             frame={f}
+            href={frameLink?.(f) ?? null}
           />
         ))}
       </ol>

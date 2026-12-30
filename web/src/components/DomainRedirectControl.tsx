@@ -19,6 +19,7 @@ import {
   useSetDomainRedirect,
   type SetDomainRedirectRequest,
 } from '../queries/domainRedirect'
+import { LoadError } from './LoadError'
 import { SettingSummary } from './domains/SettingSummary'
 import { EnforcedBadge, EnforcementNote } from './domains/EnforcementGate'
 
@@ -38,7 +39,12 @@ export function DomainRedirectControl({
   appName: string
   domain: string
 }) {
-  const { data: redirect, isLoading } = useDomainRedirect(appName, domain)
+  const {
+    data: redirect,
+    isLoading,
+    error,
+    refetch,
+  } = useDomainRedirect(appName, domain)
   const [open, setOpen] = useState(false)
   const [targetURL, setTargetURL] = useState<string | null>(null)
   const [statusCode, setStatusCode] = useState<string | null>(null)
@@ -55,6 +61,10 @@ export function DomainRedirectControl({
         <Skeleton className="h-7 w-32" />
       </div>
     )
+  }
+
+  if (!redirect && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   const active = redirect?.enabled ?? false

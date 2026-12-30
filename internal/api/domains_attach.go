@@ -224,10 +224,31 @@ func (rt *Router) attachContent(ctx context.Context, req domainAttachRequest) (s
 	if req.Target == attachTargetCustom {
 		return req.CustomTarget, true
 	}
-	if ips := rt.serverPublicIPs(ctx); len(ips) > 0 {
-		return ips[0], true
+	ip := rt.attachServerIP(ctx)
+	return ip, ip != ""
+}
+
+// attachServerIP is the address visitors can reach: the operator's override,
+// else a public one of this server, IPv4 first. The dashboard host is not
+// looked up, since it may answer with a proxy's addresses.
+func (rt *Router) attachServerIP(ctx context.Context) string {
+	if ips := rt.serverAddressOverrideIPs(ctx); len(ips) > 0 {
+		return ips[0]
 	}
-	return "", false
+	var v6 string
+	for _, raw := range append(slices.Clone(rt.probedPublicIPs(ctx)), rt.publicHost) {
+		ip, err := netip.ParseAddr(raw)
+		if err != nil || !ciPublicAddr(ip) {
+			continue
+		}
+		if ip.Unmap().Is4() {
+			return ip.Unmap().String()
+		}
+		if v6 == "" {
+			v6 = ip.String()
+		}
+	}
+	return v6
 }
 
 // handleAttachDomain points a hostname at an app in one step: DNS record, tunnel route, app domain and certificate.

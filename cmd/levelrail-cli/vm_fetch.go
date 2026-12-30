@@ -6,15 +6,19 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/version"
 	"github.com/glincker/levelrail/internal/vmruntime"
+	"github.com/glincker/levelrail/internal/vmruntime/limadist"
+	"github.com/glincker/levelrail/internal/vmruntime/mirror"
 )
 
 // vmControlPlaneDir keeps a fetched binary so a cut off setup can resume with it.
@@ -44,12 +48,20 @@ func guestArchSuffix(arch string) (string, error) {
 	return "", fmt.Errorf("no control plane release for guest arch %q", arch)
 }
 
-// fetchControlPlane downloads this CLI's release of the control plane and returns it only after
-// the signature and checksum pass. The caller runs cleanup when done with the file.
-func (e *vmEnv) fetchControlPlane(ctx context.Context, lookupEnv vmruntime.Lookup, stdout io.Writer) (path string, cleanup func(), err error) {
-	tag, ok := releaseTag()
-	if !ok {
-		return "", nil, errors.New("--control-plane-bin PATH is required (a linux build)")
+// tagIdentity accepts only the release workflow run for this exact tag.
+func tagIdentity(repo, tag string) string {
+	return strings.TrimSuffix(selfupgrade.ReleaseIdentityRegexp(repo), "v.*") + regexp.QuoteMeta(tag) + "$"
+}
+
+// fetchControlPlane downloads the control plane release tag, or this CLI's own when tag is empty,
+// and returns it only after the signature and checksum pass. The caller runs cleanup when done.
+func (e *vmEnv) fetchControlPlane(ctx context.Context, tag string, lookupEnv vmruntime.Lookup, stdout io.Writer) (path string, cleanup func(), err error) {
+	if tag == "" {
+		own, ok := releaseTag()
+		if !ok {
+			return "", nil, errors.New("--control-plane-bin PATH is required (a linux build)")
+		}
+		tag = own
 	}
 	suffix, err := guestArchSuffix(e.arch)
 	if err != nil {
@@ -80,8 +92,8 @@ func (e *vmEnv) fetchControlPlane(ctx context.Context, lookupEnv vmruntime.Looku
 		}
 	}()
 	_, _ = fmt.Fprintf(stdout, "Downloading the control plane %s (%s)...\n", tag, asset)
-	got, err := selfupgrade.Fetcher{BaseURL: src.DownloadBase, Client: src.Client, AllowHTTP: src.AllowHTTP}.
-		Fetch(ctx, tag, asset, work)
+	configured, _ := lookupEnv(mirror.Env)
+	bases, err := mirror.Candidates(configured, src.DownloadBase)
 	if err != nil {
 		return "", cleanup, err
 	}
@@ -90,25 +102,65 @@ func (e *vmEnv) fetchControlPlane(ctx context.Context, lookupEnv vmruntime.Looku
 		// Pinned to this tag: the binary cannot run on this host to prove its version.
 		verify = selfupgrade.Signer{
 			Mode:           selfupgrade.VerifyRequire,
-			IdentityRegexp: strings.TrimSuffix(selfupgrade.ReleaseIdentityRegexp(src.Repo), "v.*") + regexp.QuoteMeta(tag) + "$",
+			IdentityRegexp: tagIdentity(src.Repo, tag),
 			Issuer:         selfupgrade.CosignOIDCIssuer,
 			TUFCacheDir:    filepath.Join(e.dataDir, tufCacheDirName),
 		}.Verify
 	}
-	detail, err := verify(ctx, got.ChecksumsPath, got.BundlePath)
-	if err != nil {
-		return "", cleanup, err
+	// Each source is fetched and verified on its own, the mirror first, so a bad mirror never
+	// hides a good original. Nothing unverified is ever returned.
+	try := func(base string, n int) (string, string, error) {
+		dir := filepath.Join(work, strconv.Itoa(n))
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			return "", "", err
+		}
+		fetcher := selfupgrade.Fetcher{BaseURL: base, Client: src.Client,
+			AllowHTTP: src.AllowHTTP || strings.HasPrefix(base, "http://")}
+		got, err := fetcher.Fetch(ctx, tag, asset, dir)
+		if err != nil {
+			return "", "", err
+		}
+		// A sign-in page saved as the file fails verification; say that instead.
+		explain := func(cause error) error {
+			host := base
+			if u, perr := url.Parse(base); perr == nil && u.Host != "" {
+				host = u.Host
+			}
+			if page := limadist.CheckWebPage(got.BinaryPath, host); errors.Is(page, limadist.ErrWebPage) {
+				return page
+			}
+			return cause
+		}
+		detail, err := verify(ctx, got.ChecksumsPath, got.BundlePath)
+		if err != nil {
+			return "", "", explain(err)
+		}
+		if err := selfupgrade.VerifyChecksum(got.BinaryPath, got.ChecksumsPath, asset); err != nil {
+			return "", "", explain(err)
+		}
+		return got.BinaryPath, detail, nil
 	}
-	if err := selfupgrade.VerifyChecksum(got.BinaryPath, got.ChecksumsPath, asset); err != nil {
-		return "", cleanup, err
+	var binary, detail string
+	var failures []error
+	for n, base := range bases {
+		if binary, detail, err = try(base, n); err == nil {
+			break
+		}
+		failures = append(failures, err)
+		if ctx.Err() != nil {
+			break
+		}
+	}
+	if err != nil {
+		return "", cleanup, errors.Join(failures...)
 	}
 	_, _ = fmt.Fprintf(stdout, "Verified: %s\n", detail)
-	return got.BinaryPath, cleanup, nil
+	return binary, cleanup, nil
 }
 
 // keepControlPlane fetches into a stable path that outlives this run.
 func (e *vmEnv) keepControlPlane(ctx context.Context, lookupEnv vmruntime.Lookup, stdout io.Writer) (string, error) {
-	got, cleanup, err := e.fetchControlPlane(ctx, lookupEnv, stdout)
+	got, cleanup, err := e.fetchControlPlane(ctx, "", lookupEnv, stdout)
 	if err != nil {
 		return "", err
 	}
@@ -141,7 +193,7 @@ func (e *vmEnv) fetchForFreshGuest(ctx context.Context, setup bool, lookupEnv vm
 	case err == nil && have:
 		return "", none, nil
 	}
-	return e.fetchControlPlane(ctx, lookupEnv, stdout)
+	return e.fetchControlPlane(ctx, "", lookupEnv, stdout)
 }
 
 // dropKept removes the kept binary once the guest has it; other paths are left alone.

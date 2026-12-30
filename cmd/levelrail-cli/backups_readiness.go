@@ -123,7 +123,7 @@ func printBackupReadiness(out io.Writer, prog string, res apiclient.BackupReadin
 		return
 	}
 	_, _ = fmt.Fprintln(out)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESOURCE\tVERDICT\tLOSS WINDOW\tOFF BOX\tLAST VERIFIED\tWHY\tNEXT")
 	for _, r := range res.Resources {
 		why := make([]string, 0, len(r.Reasons))

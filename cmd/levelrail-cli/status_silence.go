@@ -69,14 +69,14 @@ func runStatusSilences(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintln(stdout, "No silences.")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tISSUE\tUNTIL\tBY\tREASON")
 		for _, s := range list {
 			until := silenceUntilLabel(s.Until)
 			if s.Expired {
 				until += " (expired)"
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", s.ID, s.IssueKey, until, s.CreatedBy, s.Reason)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", s.ID, s.IssueKey, until, s.CreatedBy, flattenCell(s.Reason))
 		}
 		_ = tw.Flush()
 	})

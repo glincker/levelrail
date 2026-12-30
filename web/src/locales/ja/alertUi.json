@@ -182,5 +182,20 @@
     "nameRequired": "名前は必須です",
     "destinationRequired": "送信先は必須です",
     "interactiveUnsupported": "対話式の承認は Slack または Discord でのみ利用できます"
+  },
+  "usage": {
+    "line": "過去7日間: 通常 {{usual}}、ピーク {{peak}}。推奨: {{suggested}} 超",
+    "use": "使う",
+    "tooLittle": "しきい値を提案するには履歴がまだ足りません。"
+  },
+  "outcome": {
+    "above": "{{app}} の{{metric}}が {{value}} を超えた",
+    "below": "{{app}} の{{metric}}が {{value}} を下回った",
+    "held": "{{when}}状態が {{duration}} 続いた",
+    "crashloop": "{{app}} が {{window}} 以内に {{count}} 回再起動した",
+    "other": "このルールが発火した",
+    "message": "{{when}}ときに {{channel}} へ通知し、解消時にも通知します。",
+    "noChannel": "チャンネルが未設定のため、{{when}}ときも誰にも通知されません。",
+    "disabled": "ルールは無効です。有効にするまで何も送信しません。"
   }
 }

@@ -1,0 +1,107 @@
+{
+  "title": "Files d'attente",
+  "unknown": "inconnu",
+  "pausedUnknown": "En pause : inconnu",
+  "addWorker": "Ajouter un worker",
+  "declare": "Pour ajouter un worker, déclarez-le sous processes dans le fichier de l'application.",
+  "count": {
+    "waiting": "En attente : {{value}}",
+    "active": "Actives : {{value}}",
+    "delayed": "Différées : {{value}}",
+    "failed": "Échouées : {{value}}",
+    "waiting_children": "En attente de sous-tâches : {{value}}",
+    "kept_completed": "Terminées conservées : {{value}}",
+    "workers": "Workers : {{value}}",
+    "oldest": "Plus ancienne attente : {{value}}"
+  },
+  "status": {
+    "paused": "En pause, aucune tâche n'est prise.",
+    "no_worker": "Aucun worker n'est actif.",
+    "not_processing": "Aucune tâche n'est en cours.",
+    "has_failures": "Des tâches ont échoué."
+  },
+  "state": {
+    "partial": "Seule une partie des clés a été lue, des files ou des chiffres peuvent manquer.",
+    "suspended": "La base est suspendue, ses files ne sont pas lues.",
+    "unreachable": "La base est injoignable.",
+    "unreadable": "Les files n'ont pas pu être lues.",
+    "no_access": "Vous n'avez pas accès à cette base.",
+    "external": "C'est une base externe, ses files ne sont pas lues."
+  },
+  "failures": {
+    "title": "Tâches échouées dans {{queue}}",
+    "none": "Aucune tâche échouée.",
+    "hidden": "Vous n'êtes pas autorisé à voir le détail des échecs.",
+    "noReason": "Raison inconnue",
+    "meta": "Tentatives : {{attempts}}, échec : {{when}}"
+  },
+  "failedKept_one": "{{count}} tâche échouée conservée",
+  "failedKept_other": "{{count}} tâches échouées conservées",
+  "failedKept_many": "{{count}} tâches échouées conservées",
+  "picker": {
+    "label": "File",
+    "choose": "Choisir une file",
+    "none": "Cette application n'a pas encore de file à choisir."
+  },
+  "actions": {
+    "scale": "Ajuster selon cette file",
+    "scaleNamed": "Ajuster selon la file {{queue}}",
+    "scaleSaved": "Mise à l'échelle enregistrée",
+    "alert": "M'alerter",
+    "alertNamed": "M'alerter sur la file {{queue}}"
+  },
+  "alert": {
+    "queue_backlog": {
+      "threshold": "Tâches en attente au-delà de",
+      "duration": "Pendant"
+    },
+    "queue_failures": {
+      "threshold": "Nouveaux échecs au-delà de",
+      "duration": "Comptés sur"
+    }
+  },
+  "retry": {
+    "all": "Relancer les échecs",
+    "allNamed": "Relancer les tâches échouées de {{queue}}",
+    "one": "Relancer",
+    "oneNamed": "Relancer la tâche {{id}}",
+    "titleOne": "Relancer la tâche {{id}}",
+    "titleAll": "Relancer les tâches échouées de {{queue}}",
+    "subtitle": "La commande ci-dessous s'exécute dans une copie ponctuelle de l'application. Rien ne s'exécute sans confirmation.",
+    "cap": "Relance au plus {{count}} tâches échouées par exécution.",
+    "env": "Variables de connexion : {{names}}",
+    "command": "Commande",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "confirm": "Lancer la relance",
+    "running": "Relance en cours...",
+    "run": "Exécution {{id}}",
+    "numbers": "Relancées : {{retried}}. Erreurs : {{errors}}. Encore en échec : {{remaining}}.",
+    "result": {
+      "done": "Relance terminée.",
+      "nothing_failed": "Aucune tâche n'était en échec.",
+      "library_missing": "L'image de l'application n'a pas la bibliothèque de files ; rien n'a été relancé.",
+      "job_not_found": "La tâche n'existe plus.",
+      "job_not_failed": "La tâche n'est plus en échec.",
+      "connect_failed": "L'application n'a pas pu se connecter à la base de la file.",
+      "failed": "La relance a échoué.",
+      "unknown": "L'exécution s'est terminée sans résultat. Vérifiez-la avant de réessayer."
+    }
+  },
+  "history": {
+    "title": "Historique",
+    "window": "Période",
+    "windows": {
+      "1h": "1 heure",
+      "6h": "6 heures",
+      "24h": "24 heures",
+      "168h": "7 jours"
+    },
+    "empty": "Aucune mesure pour le moment.",
+    "depth": "Tâches au fil du temps",
+    "waiting": "En attente",
+    "active": "Actives",
+    "failed": "En échec",
+    "age": "Attente la plus ancienne (secondes)"
+  }
+}

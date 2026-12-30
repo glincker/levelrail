@@ -16,6 +16,8 @@ export type DoctorGroupId = (typeof DOCTOR_GROUPS)[number] | 'other'
 export interface DoctorState {
   /** Results keyed by the registered check that produced them. */
   byCheck: Record<string, DoctorCheck[]>
+  /** Server findings set aside on a Mac, keyed like byCheck. */
+  hiddenByCheck: Record<string, DoctorCheck[]>
   total: number
   finished: number
   running: boolean
@@ -24,6 +26,7 @@ export interface DoctorState {
 
 export const initialDoctorState: DoctorState = {
   byCheck: {},
+  hiddenByCheck: {},
   total: 0,
   finished: 0,
   running: false,
@@ -46,6 +49,10 @@ export function reduceDoctor(
       return {
         ...state,
         byCheck: { ...state.byCheck, [ev.id ?? '']: ev.checks ?? [] },
+        hiddenByCheck: {
+          ...state.hiddenByCheck,
+          [ev.id ?? '']: ev.not_applicable ?? [],
+        },
         finished: state.finished + 1,
       }
     case 'fixes': {
@@ -66,6 +73,10 @@ export function reduceDoctor(
 
 export function allChecks(state: DoctorState): DoctorCheck[] {
   return Object.values(state.byCheck).flat()
+}
+
+export function hiddenChecks(state: DoctorState): DoctorCheck[] {
+  return Object.values(state.hiddenByCheck).flat()
 }
 
 const STATUS_RANK: Record<DoctorCheck['status'], number> = {

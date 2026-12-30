@@ -248,6 +248,12 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
             canRun: p.can_run === 'true',
           },
         }
+      case 'backup_target_failing':
+        return {
+          ...base,
+          title: t('items.backupTargetTitle', { name }),
+          detail: t('items.backupTargetDetail'),
+        }
       case 'notification_channel_failing':
         return {
           ...base,
@@ -270,6 +276,38 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
       case 'event_webhook_dead':
       case 'webhook_rejected':
         return { ...base, ...failureCopy(f.kind, f.subject, p, t) }
+      case 'webhook_silent':
+        return {
+          ...base,
+          title: t('items.webhookSilentTitle', { name: p.app ?? f.subject }),
+          detail: t('items.webhookSilentDetail'),
+        }
+      case 'lb_backend_down':
+        return {
+          ...base,
+          title: t('items.lbBackendDownTitle', { name: p.app ?? f.subject }),
+          detail: f.detail,
+        }
+      case 'restore_failed':
+        return {
+          ...base,
+          title: t('items.restoreFailedTitle', { name }),
+          detail: f.detail,
+        }
+      case 'move_failed':
+        return {
+          ...base,
+          title: t('items.moveFailedTitle', { name }),
+          detail: f.detail,
+        }
+      case 'redis_memory_high':
+        return {
+          ...base,
+          title: t('items.redisMemoryTitle', {
+            name: p.database ?? f.subject,
+          }),
+          detail: f.detail,
+        }
       case 'plugin_down':
         return {
           ...base,
@@ -497,6 +535,31 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
             p.oom_likely === 'true'
               ? `${detail} ${t('items.uncleanRestartOom')}`
               : detail,
+        }
+      }
+      case 'backup_paused':
+        return {
+          ...base,
+          title: t('items.backupPausedTitle', { name: f.subject }),
+          detail: p.since
+            ? t('items.backupPausedSince', { date: shortDate(p.since) })
+            : t('items.backupPausedNever'),
+        }
+      case 'monitor_paused':
+        return {
+          ...base,
+          title: t('items.monitorPausedTitle', { name }),
+          detail: t('items.monitorPausedDetail', { date: shortDate(p.since) }),
+        }
+      case 'task_disabled': {
+        const task = { task: name, date: shortDate(p.since) }
+        return {
+          ...base,
+          title: t('items.taskDisabledTitle', { name: p.app ?? f.subject }),
+          detail:
+            p.ran === 'true'
+              ? t('items.taskDisabledDetail', task)
+              : t('items.taskDisabledNever', task),
         }
       }
       default:

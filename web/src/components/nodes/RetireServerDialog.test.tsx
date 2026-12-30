@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -20,6 +21,7 @@ const router = vi.hoisted(() => ({
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => router.navigate,
   useBlocker: router.blocker,
+  Link: ({ children }: { children?: ReactNode }) => <a href="/">{children}</a>,
 }))
 
 const cloud = {

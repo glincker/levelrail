@@ -426,7 +426,7 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		if err != nil {
 			var domainTaken *store.ErrDomainTaken
 			if errors.As(err, &domainTaken) {
-				writeError(w, http.StatusConflict, domainTaken.Error())
+				writeError(w, http.StatusConflict, rt.domainTakenMessage(r, domainTaken))
 				return
 			}
 			if errors.Is(err, errAppNameTaken) || errors.Is(err, errCloneVolumeHeld) {
@@ -824,6 +824,7 @@ func cloneDesiredService(source store.DesiredService, newName string, domains []
 		PullPolicy:           source.PullPolicy,
 		RegistryCredentialID: source.RegistryCredentialID,
 		SecretEnv:            secretEnv,
+		SecretFileEnv:        slices.Clone(source.SecretFileEnv),
 		VaultEnv:             vaultEnv,
 		Resources:            resources,
 		Health:               health,

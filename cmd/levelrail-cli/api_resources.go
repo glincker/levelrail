@@ -56,7 +56,7 @@ func runAPIResources(prog string, args []string, stdout, stderr io.Writer, _ fun
 	}
 	rows := doc.apiResources()
 	if err := renderResult(stdout, format, *queryFlag, rows, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tVERSION\tSPEC FIELDS\tSPEC REQUIRED")
 		for _, r := range rows {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%s\n", r.Kind, r.Version, r.SpecFields, r.Required)

@@ -141,7 +141,9 @@
     "ready": "« {{name}} » est prêt à l’emploi.",
     "copyNow": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
     "tryIt": "Pour tester : placez le jeton dans LEVELRAIL_TOKEN, puis exécutez ceci.",
-    "done": "Terminé"
+    "done": "Terminé",
+    "ciTab": "Déployer depuis la CI",
+    "ciNote": "Enregistrez le jeton comme secret de CI nommé LEVELRAIL_TOKEN, puis ajoutez cette étape. Remplacez YOUR_APP et définissez DEPLOY_IMAGE avec l’image publiée par votre build."
   },
   "offboarding": {
     "title": "Retirer {{email}}",

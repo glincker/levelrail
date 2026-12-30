@@ -19,6 +19,9 @@ vi.mock('../queries/registryCredentials', () => ({
     isError: false,
   }),
 }))
+vi.mock('../hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: null, can: () => false }),
+}))
 vi.mock('../hooks/useUnsavedGuard', () => ({ useUnsavedGuard: () => null }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children?: ReactNode }) => <a href="/">{children}</a>,

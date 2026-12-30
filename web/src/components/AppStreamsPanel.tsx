@@ -1,11 +1,14 @@
 import { type FormEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import { PlugGlassIcon, PlusGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import {
   useAppStreams,
   useCreateAppStream,
   useDeleteAppStream,
 } from '../queries/appStreams'
+import { appDetailQueryOptions } from '../queries/apps'
+import { PortHolderHint } from './PortHolderHint'
 import type { AppStream } from '../types/appStream'
 import { DataTableCard } from '@/components/ui/data-table-card'
 import {
@@ -180,7 +183,11 @@ function StreamsTable({
 function AddStreamForm({ appName }: { appName: string }) {
   const { t } = useTranslation('streams')
   const [hostPort, setHostPort] = useState('')
-  const [containerPort, setContainerPort] = useState('')
+  // null until typed, so the app's own port can fill the untouched field.
+  const [typedContainerPort, setContainerPort] = useState<string | null>(null)
+  const app = useQuery({ ...appDetailQueryOptions(appName), retry: false }).data
+  const containerPort =
+    typedContainerPort ?? (app?.port ? String(app.port) : '')
   const createStream = useCreateAppStream(appName)
 
   function handleSubmit(e: FormEvent) {
@@ -200,7 +207,7 @@ function AddStreamForm({ appName }: { appName: string }) {
             type: 'success',
           })
           setHostPort('')
-          setContainerPort('')
+          setContainerPort(null)
         },
         onError: (error) => {
           toast.add({
@@ -264,6 +271,14 @@ function AddStreamForm({ appName }: { appName: string }) {
         <PlusGlassIcon size="1.4em" aria-hidden="true" />
         {createStream.isPending ? t('add.submitting') : t('add.submit')}
       </Button>
+
+      <div className="w-full empty:hidden">
+        <PortHolderHint
+          port={hostPort}
+          appName={appName}
+          nodeId={app?.node_id}
+        />
+      </div>
 
       {createStream.isError ? (
         <div className="w-full">

@@ -505,7 +505,13 @@ export function ComposeDbBackupsCard({ appName }: { appName: string }) {
         <CardTitle>{t('composeDb.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {canWrite && targets.length === 0 ? (
+        {canWrite && targetsQuery.isError && !targetsQuery.data ? (
+          <LoadError
+            error={targetsQuery.error}
+            onRetry={() => void targetsQuery.refetch()}
+          />
+        ) : null}
+        {canWrite && targetsQuery.data?.length === 0 ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span>{t('composeDb.noTargets')}</span>
             <Suspense fallback={null}>

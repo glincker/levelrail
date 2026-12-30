@@ -1,3 +1,4 @@
+import { useEnvWarningToast } from './useEnvWarningToast'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AppDetail } from '../types/appDetail'
@@ -108,6 +109,7 @@ function useInheritedLayers(app: AppDetail) {
 // through the right write for each type (plain env, secret, vault ref).
 export function useEnvEditorState(app: AppDetail) {
   const queryClient = useQueryClient()
+  const showWarnings = useEnvWarningToast()
   const secretsQuery = useSecretKeys(app.name)
   const layers = useInheritedLayers(app)
   const secretNames = useMemo(
@@ -252,6 +254,7 @@ export function useEnvEditorState(app: AppDetail) {
       if (plan.vaultToClear.length > 0) body.vault_clear = plan.vaultToClear
       try {
         const saved = await applyEnv(app.name, body)
+        showWarnings(saved.warnings)
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: appKeys.detail(app.name) }),
           queryClient.invalidateQueries({
@@ -272,7 +275,15 @@ export function useEnvEditorState(app: AppDetail) {
         throw error
       }
     },
-    [rows, app, queryClient, draftVersion, serverVersion, lockedPending],
+    [
+      rows,
+      app,
+      queryClient,
+      draftVersion,
+      serverVersion,
+      lockedPending,
+      showWarnings,
+    ],
   )
 
   // Keep mine for the chosen keys, take theirs for the rest, then save on the live version.

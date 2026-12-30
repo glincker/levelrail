@@ -63,7 +63,7 @@ func printOAuthSettingsTable(out io.Writer, settings []oauthProviderSettingsReso
 		_, _ = fmt.Fprintln(out, "no oauth providers")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PROVIDER\tENABLED\tCLIENT_ID\tHAS_CLIENT_SECRET\tDISPLAY_NAME")
 	for _, s := range settings {
 		_, _ = fmt.Fprintf(tw, "%s\t%v\t%s\t%v\t%s\n", s.Provider, s.Enabled, s.ClientID, s.HasClientSecret, s.DisplayName)

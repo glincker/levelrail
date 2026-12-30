@@ -222,6 +222,12 @@ type Tunables struct {
 // maxIdentityLifeSeconds bounds a provider supplied expiresIn so it cannot overflow or pin a token.
 const maxIdentityLifeSeconds int64 = 24 * 60 * 60
 
+// cloudTokenMaskOwner owns one provider's rotating cloud tokens, so a busy one evicts only its own.
+func cloudTokenMaskOwner(cfg Config) string { return "minted:cloud-token:" + cfg.Name }
+
+// refMaskOwner gives each configured provider its own quota, so a busy one cannot evict another's values.
+func refMaskOwner(cfg Config) string { return secretmask.RefNamespace("provider:" + cfg.Name) }
+
 type cacheEntry struct {
 	value   string
 	expires time.Time
@@ -498,7 +504,7 @@ func (r *Resolver) identityToken(ctx context.Context, cfg Config, cred string, t
 	if out.AccessToken == "" || out.ExpiresIn <= 0 {
 		return "", fmt.Errorf("infisical: machine identity login returned no usable token")
 	}
-	secretmask.Add(out.AccessToken)
+	secretmask.AddOwned(cloudTokenMaskOwner(cfg), out.AccessToken)
 	// Refresh at 90 percent of the lifetime so a read never starts on a token about to lapse.
 	secs := min(out.ExpiresIn, maxIdentityLifeSeconds)
 	life := time.Duration(secs) * time.Second * 9 / 10
@@ -544,7 +550,7 @@ func (r *Resolver) Fetch(ctx context.Context, cfg Config, token string, ref Ref,
 	if value == "" {
 		return "", fmt.Errorf("%s: secret %q is empty", cfg.Type, ref.Name)
 	}
-	secretmask.AddOwned(secretmask.RefNamespace(cfg.Type), value)
+	secretmask.AddOwned(refMaskOwner(cfg), value)
 	if t.CacheTTL > 0 {
 		r.mu.Lock()
 		for k, e := range r.cache {

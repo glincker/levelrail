@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"io"
 	"os"
@@ -202,7 +201,7 @@ func guardProtectedContext(prog string, args []string, confirm string, lookupEnv
 		return newValidationError("context %q is protected: pass --yes --context-confirm %s to run %q without a terminal", name, name, strings.Join(args[:min(len(args), 3)], " "))
 	}
 	_, _ = fmt.Fprintf(stderr, "Context %q is protected. Type %q to run \"%s\": ", name, name, strings.Join(args[:min(len(args), 3)], " "))
-	line, _ := bufio.NewReader(stdin).ReadString('\n')
+	line, _ := readTyped(stdin)
 	if strings.TrimSpace(line) != name {
 		return newValidationError("cancelled: the typed name did not match context %q", name)
 	}

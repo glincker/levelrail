@@ -14,6 +14,7 @@ export type NavTabId =
   | 'assets'
   | 'nas'
   | 'auditLog'
+  | 'timeMachine'
   | 'backups'
   | 'bootstrapScripts'
   | 'buildServer'
@@ -189,6 +190,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
       { id: 'keys', to: at('settings-tokens') },
       { id: 'team', to: at('settings-users') },
       { id: 'auditLog', to: at('settings-audit-log') },
+      { id: 'timeMachine', to: at('time-machine') },
       { id: 'imageScanning', to: '/security/image-scanning' },
       { id: 'iam', to: at('iam-policies') },
     ],

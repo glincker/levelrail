@@ -290,3 +290,42 @@ func TestDockerSocketCheckMatchesSetting(t *testing.T) {
 		}
 	}
 }
+
+func TestProvisionSkipsPackagesWhenInstalled(t *testing.T) {
+	script, err := ProvisionScript(DefaultOptions(), Sidecar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	check, index := strings.Index(script, "LR_READY=1"), strings.Index(script, "apt-get update")
+	firewall, docker := strings.Index(script, "systemctl restart "+IsolationUnit), strings.Index(script, "apt-get install -y --no-install-recommends docker.io")
+	if check < 0 || index < check || firewall < index || docker < firewall || strings.Index(script, "systemctl enable --now docker.service") < docker {
+		t.Fatalf("order: check %d index %d firewall %d docker %d", check, index, firewall, docker)
+	}
+	if !strings.Contains(script, `if [ "$LR_READY" = 0 ]; then apt-get install -y --no-install-recommends docker.io; fi`) {
+		t.Error("docker install must be skipped when present")
+	}
+}
+
+func TestPackageMirror(t *testing.T) {
+	o := DefaultOptions()
+	o.PackageMirror = "https://mirror.corp/ubuntu-ports"
+	script, err := ProvisionScript(o, Sidecar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if at := strings.Index(script, "awk -v m='https://mirror.corp/ubuntu-ports'"); at < 0 || at > strings.Index(script, "apt-get update") {
+		t.Fatal("the mirror must be set before the first index")
+	}
+	if !strings.Contains(script, "/^Suites:.*-security/) sec=1") {
+		t.Fatal("the security source must be left alone")
+	}
+	if !strings.Contains(script, `APT::Periodic::Unattended-Upgrade "1";`) {
+		t.Fatal("unattended upgrades must be on")
+	}
+	for _, bad := range []string{"http://m/x", "https://u:p@m/x", "https://m/x?a=1", "https://m/x'; rm -rf /", "https://m/x#y", "https://m/a b"} {
+		o.PackageMirror = bad
+		if _, err := ProvisionScript(o, Sidecar{}); err == nil {
+			t.Errorf("%q was accepted", bad)
+		}
+	}
+}

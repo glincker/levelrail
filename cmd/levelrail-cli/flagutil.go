@@ -12,8 +12,6 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/term"
-
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
@@ -241,7 +239,7 @@ type sessionFlags struct {
 // Returns the login response too, since callers like auth login print the username from it.
 func loggedInSessionClient(ctx context.Context, sf sessionFlags, prog string, lookupEnv func(string) (string, bool), stdin io.Reader, stderr io.Writer) (*authSessionClient, loginResponse, error) {
 	readPassword := func() (string, error) {
-		b, err := term.ReadPassword(int(os.Stdin.Fd()))
+		b, err := readHidden(int(os.Stdin.Fd()))
 		return string(b), err
 	}
 	resolvedUsername, resolvedPassword, err := resolveLoginCredentials(sf.username, sf.password, stdin, stderr, readPassword)
@@ -344,6 +342,9 @@ func parseAPIFlags(fs *flag.FlagSet, args []string, flags apiFlagPtrs, prog stri
 		format = outputJSON
 	}
 	structuredOutput = *flags.jsonOut || jsonFields != "" || format == outputJSON || format == outputNDJSON || format == outputYAML
+	if err := resolveRefFlags(prog, fs, structuredOutput, stderr); err != nil {
+		return "", "", "", false, outputFlags{}, reportError(os.Stdout, stderr, structuredOutput, err), false
+	}
 	// --output json must report errors as JSON exactly like --json does.
 	return *flags.token, *flags.apiURL, *flags.profile, *flags.jsonOut || jsonFields != "" || format == outputJSON, outputFlags{format, query}, 0, true
 }

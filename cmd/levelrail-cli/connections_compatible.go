@@ -46,7 +46,7 @@ func printCompatibleConnections(out io.Writer, res apiclient.CompatibleConnectio
 		}
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "REF\tPROVIDER\tLABEL\tSCOPE\tHEALTH\tVERIFIED\tWARNINGS")
 	for _, c := range res.Candidates {
 		verified := connectionTime(c.LastVerified)

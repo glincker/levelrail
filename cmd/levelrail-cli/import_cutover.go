@@ -193,7 +193,7 @@ func emitJSON(stdout, stderr io.Writer, v any) int {
 
 func printCutoverPlan(w io.Writer, p apiclient.ImportCutoverPlan) {
 	_, _ = fmt.Fprintf(w, "Cutover plan for %s: %s\n\n", p.App, p.Verdict)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATUS\tCHECK\tDETAIL")
 	for _, c := range p.Checks {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", c.Status, c.Title, c.Detail)
@@ -231,7 +231,7 @@ func printCutoverRun(stdout, stderr io.Writer, jsonOut bool, r apiclient.ImportC
 	if r.Error != "" {
 		_, _ = fmt.Fprintf(stdout, "  %s\n", r.Error)
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STEP\tSTATE\tTIME\tDETAIL")
 	for _, s := range r.Steps {
 		name := s.Name

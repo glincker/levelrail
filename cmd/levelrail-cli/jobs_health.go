@@ -144,7 +144,7 @@ func printJobHealth(out io.Writer, h apiclient.JobHealth) {
 		_, _ = fmt.Fprintln(out, "no scheduled jobs")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tJOB\tRUNS\tSINCE\tMEDIAN\tP95\tLONGEST\tFINDING\tSUGGESTED")
 	for _, r := range h.Jobs {
 		since, next := "-", "-"

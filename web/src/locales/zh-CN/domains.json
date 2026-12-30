@@ -369,7 +369,8 @@
       "move": "移到另一个应用",
       "park": "断开连接(暂放)",
       "delete": "删除域名",
-      "primary": "主域名"
+      "primary": "主域名",
+      "rename": "重命名"
     },
     "flag": {
       "waf": "已启用 WAF",
@@ -1142,6 +1143,13 @@
     "target": {
       "apps": "应用",
       "staticSites": "静态站点"
+    },
+    "rename": {
+      "title": "重命名 {{domain}}",
+      "body": "该命令会添加新名称，等待其通过 HTTPS 提供服务，迁移包含旧名称的变量，重启应用并等待其运行正常，然后将旧名称重定向到新名称，并更新其可用性监控。如果无法证明新名称受到与旧名称同等的保护，或无法证明它能到达此服务器，命令会停止。",
+      "newLabel": "新域名",
+      "dryRun": "下面的命令带有 --dry-run：只显示计划，不做任何更改。去掉它即可重命名。",
+      "copy": "复制命令"
     }
   },
   "parked": {
@@ -1786,5 +1794,57 @@
     "save": "保存文件",
     "remove": "删除文件",
     "removed": "已删除 {{file}}"
+  },
+  "dnsHint": {
+    "label": "DNS 状态",
+    "checking": "正在检查 DNS…",
+    "here": "指向本服务器。",
+    "elsewhere": "指向 {{actual}},但本服务器是 {{expected}}。",
+    "missing": "尚无记录。请添加:",
+    "unknown": "无法判断:DNS 查询失败。",
+    "proxied": "无法判断:该域名前面有代理。",
+    "noAddress": "无法判断:本服务器地址未知。",
+    "copy": "复制 {{value}}",
+    "copied": "已复制",
+    "more_one": "另有 {{count}} 个域名未检查。",
+    "more_other": "另有 {{count}} 个域名未检查。"
+  },
+  "expiry": {
+    "today": "今天",
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天",
+    "label": "{{days}} 天内的证书到期情况",
+    "summary_one": "证书到期:共 {{count}} 张,{{expiring}} 张即将或已经过期",
+    "summary_other": "证书到期:共 {{count}} 张,{{expiring}} 张即将或已经过期",
+    "mark": {
+      "ok_one": "{{domain}}:剩余 {{count}} 天",
+      "ok_other": "{{domain}}:剩余 {{count}} 天",
+      "expiring_one": "{{domain}}:即将过期,剩余 {{count}} 天",
+      "expiring_other": "{{domain}}:即将过期,剩余 {{count}} 天",
+      "expired_one": "{{domain}}:已过期 {{count}} 天",
+      "expired_other": "{{domain}}:已过期 {{count}} 天"
+    },
+    "group": "{{count}} 张证书,{{expired}} 张已过期,{{expiring}} 张即将过期",
+    "more": "另有 {{count}} 个"
+  },
+  "clientCert": {
+    "row": "客户端证书",
+    "on": "需要客户端证书",
+    "off": "无需客户端证书",
+    "refused": "无法读取 CA，所有访客均被拒绝",
+    "add": "要求客户端证书",
+    "manage": "管理",
+    "close": "收起",
+    "caLabel": "CA 证书 (PEM)",
+    "help": "只有持有该 CA 签发证书的访客才能连接。请只粘贴公开证书，切勿粘贴私钥。应用的其他地址不受保护。",
+    "keyPasted": "内容中包含私钥。请只粘贴 CA 证书。",
+    "save": "保存",
+    "saving": "正在保存...",
+    "remove": "取消要求",
+    "removeTitle": "不再要求 {{domain}} 提供证书？",
+    "removeBody": "任何能访问 {{domain}} 的人都可以无需证书打开它。",
+    "confirmTitle": "要求 {{domain}} 提供客户端证书？",
+    "confirmBody": "这会为此服务器上的所有域名启用严格 SNI。TLS 服务器名称与 Host 请求头不一致或未发送该名称的请求（部分外部代理和健康检查）将以 421 拒绝。",
+    "pending": "已保存，但边缘尚未应用。"
   }
 }

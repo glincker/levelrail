@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 )
 
 func runBackupsDownload(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -21,6 +22,11 @@ func runBackupsDownload(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	name, backupID := rest[0], rest[1]
 
+	if stdoutIsTerminal(stdout) {
+		return reportError(stdout, stderr, jsonOut, downloadToTerminalError(prog, name+"-"+backupID+".dump",
+			apiURLFlag, profileFlag, "backups", "download", name, backupID))
+	}
+
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	data, err := client.DownloadBackup(context.Background(), name, backupID)
@@ -29,6 +35,21 @@ func runBackupsDownload(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	_, _ = stdout.Write(data)
 	return exitOK
+}
+
+// downloadToTerminalError refuses to dump a raw backup on a terminal and prints
+// the same command redirected to file. The token is never repeated.
+func downloadToTerminalError(prog, file, apiURL, profile string, words ...string) error {
+	if apiURL != "" {
+		words = append(words, "--api-url", apiURL)
+	}
+	if profile != "" {
+		words = append(words, "--profile", profile)
+	}
+	for i, w := range words {
+		words[i] = shellWord(w)
+	}
+	return newValidationError("refusing to write a backup to a terminal; redirect it: %s %s > %s", prog, strings.Join(words, " "), shellWord(file))
 }
 
 func backupsDownloadUsage(prog string) string {

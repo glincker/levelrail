@@ -106,7 +106,7 @@ func stackTrustList(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintf(c.stdout, "stack %s has no OIDC trusts\n", pos[0])
 			return
 		}
-		tw := tabwriter.NewWriter(c.stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tREPOSITORY\tREF\tENVIRONMENT\tVERBS")
 		for _, t := range trusts {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", t.ID, t.Repository, t.RefPattern, t.Environment, strings.Join(t.Verbs, ","))

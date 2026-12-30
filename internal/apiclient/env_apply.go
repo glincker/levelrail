@@ -69,6 +69,18 @@ func (c *Client) SetSecretReplacing(ctx context.Context, name, key, value string
 	return out.ReplacedPlainEnv, err
 }
 
+// SecretExistsCode is the error code of a 409 from CreateSecret when the key already has a value.
+const SecretExistsCode = "secret_exists"
+
+// CreateSecret is PUT /apps/{name}/secrets/{key} with only_if_absent: the server answers 409 when the
+// key already has a value from any source. buildTime nil leaves build access unchanged.
+func (c *Client) CreateSecret(ctx context.Context, name, key, value string, buildTime *bool) error {
+	if err := PrecheckEnv(map[string]string{key: value}, true); err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/secrets/"+PathEscape(key), SetSecretRequest{Value: value, BuildTime: buildTime, OnlyIfAbsent: true}, nil)
+}
+
 // ApplyAppEnv calls POST /api/v1/apps/{name}/env/apply: plain, secret and vault changes in one transaction.
 func (c *Client) ApplyAppEnv(ctx context.Context, name string, req EnvApplyRequest) (EnvApplyResult, error) {
 	var out EnvApplyResult

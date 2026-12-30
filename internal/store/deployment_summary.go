@@ -24,11 +24,12 @@ type DeploymentBrief struct {
 	FinishedAt   *time.Time
 }
 
-// DeploymentDay is one bucket of the per-day sparkline.
+// DeploymentDay is one UTC day of the per-day series.
 type DeploymentDay struct {
-	Date   string `json:"date"`
-	Total  int    `json:"total"`
-	Failed int    `json:"failed"`
+	Date      string `json:"date"`
+	Total     int    `json:"total"`
+	Succeeded int    `json:"succeeded"`
+	Failed    int    `json:"failed"`
 }
 
 // DeploymentSummary aggregates deployments for the summary endpoint.
@@ -263,8 +264,11 @@ func BuildDeploymentSummary(briefs []DeploymentBrief, now time.Time, window time
 			idx := int(started.Sub(firstDay) / (24 * time.Hour))
 			if idx >= 0 && idx < DeploymentSummaryDays {
 				s.PerDay[idx].Total++
-				if b.Status == DeploymentFailed {
+				switch b.Status {
+				case DeploymentFailed:
 					s.PerDay[idx].Failed++
+				case DeploymentReady, DeploymentRolledBack:
+					s.PerDay[idx].Succeeded++
 				}
 			}
 		}

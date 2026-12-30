@@ -77,6 +77,9 @@ type Request struct {
 	HasReadiness bool
 	Privileged   bool
 	Labels       map[string]string
+	// Nil means not checked, see policy.Subject.
+	ReadOnlyRootfs *bool
+	EgressMode     *string
 }
 
 // Env holds the probes a Run uses. A nil probe skips its check, so a
@@ -92,9 +95,13 @@ type Env struct {
 	// ImageVolumes lists the VOLUME paths of a locally present image, never pulling.
 	ImageVolumes func(ctx context.Context, ref string) ([]string, error)
 	GPUFit       func(ctx context.Context, nodeID string) error
-	Limits       Limits
+	// NodeBlocked is why the node refuses new builds and deploys, "" when it does not.
+	NodeBlocked func(ctx context.Context, nodeID string) string
+	Limits      Limits
 	// Policy is the effective guardrail rule set; empty skips the check.
 	Policy policy.Set
+	// PolicyExceptions waive rules for the app under check.
+	PolicyExceptions []policy.Exception
 }
 
 // Limits are the tunable thresholds, all overridable by environment.

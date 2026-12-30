@@ -12,6 +12,7 @@ import {
   type EnvVarType,
 } from '../../lib/envRows'
 import { pastedEnv } from '../../lib/envPaste'
+import { EnvValueWarning } from './EnvValueWarning'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -25,6 +26,7 @@ export interface AddVariableRowProps {
   onAdd: (row: EnvRow) => void
   onCancel: () => void
   onPasteBlock?: (text: string) => void
+  appPort?: number
 }
 
 export function AddVariableRow({
@@ -34,6 +36,7 @@ export function AddVariableRow({
   onAdd,
   onCancel,
   onPasteBlock,
+  appPort,
 }: AddVariableRowProps) {
   const { t } = useTranslation('envEditor')
   const [key, setKey] = useState(initialKey ?? '')
@@ -184,6 +187,14 @@ export function AddVariableRow({
           })}
         </div>
       </div>
+      {type === 'vault' ? null : (
+        <EnvValueWarning
+          envKey={trimmed}
+          value={value}
+          appPort={appPort}
+          onClean={setValue}
+        />
+      )}
       {keyError ? <p className="text-xs text-destructive">{keyError}</p> : null}
       {suggestSecret ? (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

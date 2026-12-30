@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 )
 
 // ErrEmptyInput is returned for blank input.
@@ -23,11 +24,15 @@ var ErrUnclassified = errors.New("importplan: could not tell what this input is"
 const MaxInputBytes = 512 * 1024
 
 var (
-	imageRefRe  = regexp.MustCompile(`^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$`)
-	scpGitRe    = regexp.MustCompile(`^git@([a-z0-9.-]+):(.+?)(\.git)?$`)
-	dockerfileR = regexp.MustCompile(`(?im)^\s*FROM\s+\S+`)
-	composeR    = regexp.MustCompile(`(?m)^services:\s*$`)
-	repoHostRe  = regexp.MustCompile(`^(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[^/\s]+/[^/\s]+`)
+	imageRefRe = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$`)
+	})
+	scpGitRe    = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^git@([a-z0-9.-]+):(.+?)(\.git)?$`) })
+	dockerfileR = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`(?im)^\s*FROM\s+\S+`) })
+	composeR    = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`(?m)^services:\s*$`) })
+	repoHostRe  = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[^/\s]+/[^/\s]+`)
+	})
 )
 
 // knownForgeHosts are the hosts repoParts requires a real owner/repo path
@@ -62,19 +67,19 @@ func Classify(in Input) (SourceKind, error) {
 			return SourceDockerRun, nil
 		}
 	}
-	if composeR.MatchString(t) {
+	if composeR().MatchString(t) {
 		return SourceCompose, nil
 	}
-	if dockerfileR.MatchString(t) && (strings.Contains(t, "\n") || strings.HasPrefix(strings.ToUpper(t), "FROM ")) {
+	if dockerfileR().MatchString(t) && (strings.Contains(t, "\n") || strings.HasPrefix(strings.ToUpper(t), "FROM ")) {
 		return SourceDockerfile, nil
 	}
 	if strings.ContainsAny(t, " \t\n") {
 		return "", ErrUnclassified
 	}
-	if strings.HasPrefix(t, "http://") || strings.HasPrefix(t, "https://") || scpGitRe.MatchString(t) || repoHostRe.MatchString(t) {
+	if strings.HasPrefix(t, "http://") || strings.HasPrefix(t, "https://") || scpGitRe().MatchString(t) || repoHostRe().MatchString(t) {
 		return SourceRepo, nil
 	}
-	if imageRefRe.MatchString(t) {
+	if imageRefRe().MatchString(t) {
 		return SourceImage, nil
 	}
 	return "", ErrUnclassified
@@ -164,10 +169,10 @@ func imageBaseName(ref string) string {
 	return slugify(name)
 }
 
-var nonSlugRe = regexp.MustCompile(`[^a-z0-9]+`)
+var nonSlugRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`[^a-z0-9]+`) })
 
 func slugify(s string) string {
-	s = strings.Trim(nonSlugRe.ReplaceAllString(strings.ToLower(s), "-"), "-")
+	s = strings.Trim(nonSlugRe().ReplaceAllString(strings.ToLower(s), "-"), "-")
 	if s == "" {
 		return "app"
 	}
@@ -195,7 +200,7 @@ func imageWarnings(ref string) []Warning {
 
 func planImage(in Input) (*DeploymentPlan, error) {
 	ref := strings.TrimSpace(in.Text)
-	if !imageRefRe.MatchString(ref) {
+	if !imageRefRe().MatchString(ref) {
 		return nil, fmt.Errorf("importplan: %q is not a valid image reference", ref)
 	}
 	name := imageBaseName(ref)
@@ -243,7 +248,9 @@ func planDockerRun(in Input) (*DeploymentPlan, error) {
 	return &DeploymentPlan{Source: SourceDockerRun, SuggestedName: name, Deploy: deploy, Services: []ServicePlan{svc}, Warnings: warns}, nil
 }
 
-var varRefRe = regexp.MustCompile(`\$(?:\{([A-Za-z_][A-Za-z0-9_]*)(?:(:?-)([^}]*))?\}|([A-Za-z_][A-Za-z0-9_]*))`)
+var varRefRe = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`\$(?:\{([A-Za-z_][A-Za-z0-9_]*)(?:(:?-)([^}]*))?\}|([A-Za-z_][A-Za-z0-9_]*))`)
+})
 
 // parseDockerfile extracts ports and ENV entries; the text is never executed.
 func parseDockerfile(text string) (ports []int, env []EnvVar) {
@@ -367,8 +374,8 @@ func dockerfileLines(text string) []string {
 // expandVars substitutes $VAR, ${VAR}, ${VAR-d} and ${VAR:-d}; false if anything stays unknown.
 func expandVars(s string, vars map[string]string) (string, bool) {
 	ok := true
-	out := varRefRe.ReplaceAllStringFunc(s, func(ref string) string {
-		m := varRefRe.FindStringSubmatch(ref)
+	out := varRefRe().ReplaceAllStringFunc(s, func(ref string) string {
+		m := varRefRe().FindStringSubmatch(ref)
 		v, set := vars[m[1]+m[4]]
 		if m[2] != "" && (!set || (v == "" && m[2] == ":-")) {
 			v, set = expandVars(m[3], vars)
@@ -436,9 +443,9 @@ func domainHint(name string) string {
 // repoParts parses a repo URL into a normalized https URL, owner and repo name.
 func repoParts(raw string) (normalized, repo string, err error) {
 	raw = strings.TrimSpace(raw)
-	if m := scpGitRe.FindStringSubmatch(raw); m != nil {
+	if m := scpGitRe().FindStringSubmatch(raw); m != nil {
 		raw = "https://" + m[1] + "/" + m[2]
-	} else if repoHostRe.MatchString(raw) {
+	} else if repoHostRe().MatchString(raw) {
 		raw = "https://" + raw
 	}
 	u, perr := url.Parse(raw)

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   EllipsisGlassIcon,
@@ -13,6 +14,7 @@ import {
 import { MASKED_VALUE, isBuildTimeKey, type EnvRow } from '../../lib/envRows'
 import type { EnvTier } from '../../lib/envProvenance'
 import { EnvVarValue } from './EnvVarValue'
+import { EnvValueWarning } from './EnvValueWarning'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -50,6 +52,14 @@ export interface EnvVarRowProps {
   onRename?: () => void
   note?: string
   onNote?: () => void
+  appPort?: number
+  /** Full-width line under the row for how a stored secret is delivered. */
+  delivery?: ReactNode
+  locked?: boolean
+  /** Absent without write:sensitive. */
+  onToggleLock?: () => void
+  /** Removes a saved Vault reference at once, after a confirm. */
+  onRemoveVault?: () => void
 }
 
 export function EnvVarRow(props: EnvVarRowProps) {
@@ -89,6 +99,12 @@ export function EnvVarRow(props: EnvVarRowProps) {
           <Badge variant="outline" className="gap-1">
             <LockGlassIcon size="1.4em" aria-hidden />
             {t('sensitive.badge')}
+          </Badge>
+        ) : null}
+        {props.locked ? (
+          <Badge variant="outline" className="gap-1">
+            <LockGlassIcon size="1.4em" aria-hidden />
+            {t('lock.badge')}
           </Badge>
         ) : null}
         {props.note ? (
@@ -139,6 +155,19 @@ export function EnvVarRow(props: EnvVarRowProps) {
             onReveal={props.onReveal}
             onHide={props.onHide}
             onCopy={props.onCopy}
+          />
+        )}
+        {inherited ||
+        row.removed ||
+        row.type === 'vault' ||
+        row.value === MASKED_VALUE ? null : (
+          <EnvValueWarning
+            envKey={row.key}
+            value={row.value}
+            appPort={props.appPort}
+            onClean={(value) => {
+              props.onChange({ ...row, value })
+            }}
           />
         )}
       </div>
@@ -226,9 +255,20 @@ export function EnvVarRow(props: EnvVarRowProps) {
                   {props.note ? t('note.edit') : t('note.add')}
                 </DropdownMenuItem>
               ) : null}
+              {props.onToggleLock ? (
+                <DropdownMenuItem onClick={props.onToggleLock}>
+                  {props.locked ? (
+                    <ShieldOffGlassIcon size="1.4em" />
+                  ) : (
+                    <LockGlassIcon size="1.4em" />
+                  )}
+                  {props.locked ? t('lock.unlock') : t('lock.lock')}
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem
                 onClick={() => {
-                  props.onChange({ ...row, removed: true })
+                  if (props.onRemoveVault) props.onRemoveVault()
+                  else props.onChange({ ...row, removed: true })
                 }}
               >
                 <TrashGlassIcon size="1.4em" />
@@ -238,6 +278,10 @@ export function EnvVarRow(props: EnvVarRowProps) {
           </DropdownMenu>
         )}
       </div>
+
+      {props.delivery ? (
+        <div className="min-w-0 @xl:col-span-full">{props.delivery}</div>
+      ) : null}
     </div>
   )
 }

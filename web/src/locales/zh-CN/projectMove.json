@@ -88,7 +88,8 @@
     "save": "保存",
     "confirmSave": "确认并保存",
     "saving": "正在保存...",
-    "saved": "应用“{{name}}”的环境已更新。"
+    "saved": "应用“{{name}}”的环境已更新。",
+    "pending": "\"{{name}}\" 尚未移动。需要另一位用户批准此次移动。"
   },
   "toProject": {
     "trigger": "移动",

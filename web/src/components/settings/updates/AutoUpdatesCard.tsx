@@ -94,39 +94,41 @@ function ScheduleForm({
     ? AGE_CHOICES
     : [...AGE_CHOICES, age].sort((a, b) => a - b)
 
-  function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault()
     if (!clock) return
-    savePolicy.mutate(
-      policyInput(policy, {
-        mode: level,
-        window_cron: buildWindowCron({ ...clock, days }, policy.window_cron),
-        window_duration_minutes: minutes,
-        timezone: zone.trim(),
-        min_release_age_days: age,
-      }),
-      {
-        onSuccess: () => {
-          toast.add({ title: t('quick.scheduleSaved'), type: 'success' })
-          onSaved()
-        },
-        onError: (err) =>
-          toast.add({
-            title: t('quick.error', { message: err.message }),
-            type: 'error',
-          }),
-      },
-    )
-    if (channel !== settings.channel) {
-      saveSettings.mutate({
-        channel,
-        auto_update_enabled: settings.auto_update_enabled,
+    try {
+      await savePolicy.mutateAsync(
+        policyInput(policy, {
+          mode: level,
+          window_cron: buildWindowCron({ ...clock, days }, policy.window_cron),
+          window_duration_minutes: minutes,
+          timezone: zone.trim(),
+          min_release_age_days: age,
+        }),
+      )
+      if (channel !== settings.channel) {
+        await saveSettings.mutateAsync({
+          channel,
+          auto_update_enabled: settings.auto_update_enabled,
+        })
+      }
+    } catch (err) {
+      toast.add({
+        title: t('quick.error', { message: errorMessage(err) }),
+        type: 'error',
       })
+      return
     }
+    toast.add({ title: t('quick.scheduleSaved'), type: 'success' })
+    onSaved()
   }
 
   return (
-    <form className="space-y-3 rounded-lg bg-muted/40 p-3" onSubmit={save}>
+    <form
+      className="space-y-3 rounded-lg bg-muted/40 p-3"
+      onSubmit={(e) => void save(e)}
+    >
       <fieldset className="space-y-1.5">
         <legend className="text-sm font-medium">
           {t('quick.level.label')}
@@ -276,11 +278,19 @@ function ScheduleForm({
           ? t('quick.zoneHelp', { zone: policy.server_timezone })
           : t('quick.zoneInvalid')}
       </p>
-      <Button type="submit" size="sm" disabled={!valid || savePolicy.isPending}>
+      <Button
+        type="submit"
+        size="sm"
+        disabled={!valid || savePolicy.isPending || saveSettings.isPending}
+      >
         {t('quick.save')}
       </Button>
     </form>
   )
+}
+
+function errorMessage(err: unknown) {
+  return err instanceof Error ? err.message : String(err)
 }
 
 function summaryParts(policy: UpgradePolicy) {
@@ -367,43 +377,43 @@ function AutoUpdatesBody({
   const on = optimistic ?? policy.mode !== 'off'
   const win = summaryParts(policy)
 
-  function apply(next: boolean, withUndo: boolean) {
+  async function apply(next: boolean, withUndo: boolean) {
     setOptimistic(next)
     const mode: PolicyMode = next
       ? policy.mode === 'any'
         ? 'any'
         : 'patch'
       : 'off'
-    savePolicy.mutate(policyInput(policy, { mode }), {
-      onSuccess: () => {
-        setOptimistic(null)
-        toast.add({
-          title: t(next ? 'quick.savedOn' : 'quick.savedOff'),
-          type: 'success',
-          ...(withUndo
-            ? {
-                actionProps: toastAction(t('quick.undo'), () =>
-                  apply(!next, false),
-                ),
-              }
-            : {}),
+    try {
+      await savePolicy.mutateAsync(policyInput(policy, { mode }))
+      // Background checks must be on for a window to ever find a release.
+      if (next && !settings.auto_update_enabled) {
+        await saveSettings.mutateAsync({
+          channel: settings.channel,
+          auto_update_enabled: true,
         })
-      },
-      onError: (err) => {
-        setOptimistic(null)
-        toast.add({
-          title: t('quick.error', { message: err.message }),
-          type: 'error',
-        })
-      },
-    })
-    // Background checks must be on for a window to ever find a release.
-    if (next && !settings.auto_update_enabled) {
-      saveSettings.mutate({
-        channel: settings.channel,
-        auto_update_enabled: true,
+      }
+    } catch (err) {
+      toast.add({
+        title: t('quick.error', { message: errorMessage(err) }),
+        type: 'error',
       })
+      return
+    } finally {
+      setOptimistic(null)
     }
+    toast.add({
+      title: t(next ? 'quick.savedOn' : 'quick.savedOff'),
+      type: 'success',
+      ...(withUndo
+        ? {
+            actionProps: toastAction(
+              t('quick.undo'),
+              () => void apply(!next, false),
+            ),
+          }
+        : {}),
+    })
   }
 
   return (
@@ -447,9 +457,9 @@ function AutoUpdatesBody({
         </div>
         <Switch
           checked={on}
-          disabled={savePolicy.isPending}
+          disabled={savePolicy.isPending || saveSettings.isPending}
           aria-label={t('quick.title')}
-          onCheckedChange={(v) => apply(v, true)}
+          onCheckedChange={(v) => void apply(v, true)}
         />
       </div>
       <div id={formId} hidden={!on || !editing}>

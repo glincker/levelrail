@@ -418,6 +418,20 @@
     "unusable": "El navegador no devolvió una suscripción push utilizable.",
     "hint": "Avisa a este navegador aunque no haya ninguna pestaña del panel abierta o activa. Solo funciona con HTTPS (o localhost)."
   },
+  "pushDevices": {
+    "title": "Dispositivos con push activado",
+    "loading": "Cargando dispositivos...",
+    "loadError": "No se pudieron cargar los dispositivos.",
+    "empty": "Aún no hay dispositivos. Abre este panel en el navegador o teléfono que deba recibir alertas y activa allí las notificaciones push del navegador.",
+    "unknown": "Dispositivo desconocido",
+    "added": "Añadido el {{date}}",
+    "remove": "Quitar",
+    "removeLabel": "Quitar {{device}}",
+    "confirmTitle": "¿Quitar este dispositivo?",
+    "confirmBody": "{{device}} dejará de recibir alertas push. Activa de nuevo las notificaciones push en él para volver a añadirlo.",
+    "confirm": "Quitar dispositivo",
+    "removing": "Quitando..."
+  },
   "pushPrefs": {
     "events": "Avisarme de",
     "event": {

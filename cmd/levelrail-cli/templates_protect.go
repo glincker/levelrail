@@ -21,7 +21,7 @@ func (f *templateProtectFlags) register(fs *flag.FlagSet) {
 	fs.BoolVar(&f.protect, "protect", false, "schedule backups for the template's volumes and databases")
 	fs.BoolVar(&f.dryRun, "dry-run", false, "install nothing; list the backups --protect would create (without --name, permissions are predicted for a generated name)")
 	fs.StringVar(&f.target, "backup-target", "", "backup target id for --protect (default: the auto protect target, or the only one)")
-	fs.StringVar(&f.schedule, "backup-schedule", "", "cron schedule for --protect (default: the server's backup default)")
+	fs.StringVar(&f.schedule, "backup-schedule", "", "cron schedule for --protect (default: the server's backup default)"+scheduleWordsHelp)
 	fs.IntVar(&f.retain, "backup-retain", 0, "backups to keep for --protect (default: the server's backup default)")
 	fs.IntVar(&f.retainDays, "backup-retain-days", 0, "days to keep backups for --protect (default: the server's backup default)")
 }

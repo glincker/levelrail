@@ -7,6 +7,7 @@ import (
 	"html"
 	"io"
 	"net/url"
+	"os"
 	"text/tabwriter"
 	"time"
 
@@ -72,7 +73,7 @@ func statusPageUsage(prog string) string {
   %[1]s status-page group move <id> --position N
   %[1]s status-page group delete <id>
   %[1]s status-page incidents list
-  %[1]s status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  %[1]s status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   %[1]s status-page incidents update <id> --status S --body TEXT
   %[1]s status-page incidents delete <id>
   %[1]s status-page templates list
@@ -110,7 +111,7 @@ func statusUptimeReportCommand() apiCmd {
 					_, _ = fmt.Fprintf(w, "no uptime data for %s yet\n", rep.Month)
 					return
 				}
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "COMPONENT\tKIND\tUPTIME\tPROBES\tDOWN")
 				for _, r := range rep.Rows {
 					up := "-"
@@ -203,7 +204,7 @@ func statusPreviewCommand() apiCmd {
 			v, err := c.StatusPagePreview(ctx)
 			return v, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "%s: %s\n", v.Title, v.StatusText)
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				for _, comp := range v.Components {
 					up := "no data"
 					if comp.Uptime90 != nil {
@@ -221,7 +222,7 @@ func statusComponentsListCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListStatusComponents(ctx)
 			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ID\tKIND\tTARGET\tPUBLIC NAME\tGROUP")
 				for _, comp := range list {
 					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", comp.ID, comp.Kind, comp.Target, comp.DisplayName, orDash(comp.GroupID))
@@ -261,10 +262,10 @@ func statusIncidentsListCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListStatusIncidents(ctx)
 			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ID\tKIND\tSTATUS\tIMPACT\tTITLE")
 				for _, i := range list {
-					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", i.ID, i.Kind, i.Status, i.Impact, i.Title)
+					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", i.ID, i.Kind, i.Status, i.Impact, flattenCell(i.Title))
 				}
 				_ = tw.Flush()
 			}, err
@@ -285,7 +286,7 @@ func statusIncidentCreateCommand() apiCmd {
 			fs.StringVar(&title, "title", "", "headline (required)")
 			fs.StringVar(&impact, "impact", "none", "none, minor, major or critical (colors affected components)")
 			fs.StringVar(&body, "body", "", "first update text (markdown-lite: **bold**, `code`, - lists, [text](https://url))")
-			fs.Var(&components, "component", "affected component ID (repeatable)")
+			fs.Var(&components, "component", "affected component, by id or public name (repeatable)")
 			fs.StringVar(&starts, "starts", "", "RFC 3339 start (maintenance requires it)")
 			fs.StringVar(&ends, "ends", "", "RFC 3339 end (maintenance requires it)")
 		},
@@ -300,6 +301,9 @@ func statusIncidentCreateCommand() apiCmd {
 				return nil, nil, newValidationError("--title or --template is required")
 			}
 			var err error
+			if inc.ComponentIDs, err = resolveRefValues(ctx, c, refStatusComponent, "component", inc.ComponentIDs, os.Stderr); err != nil {
+				return nil, nil, err
+			}
 			if inc.StartsAt, err = parseOptionalTime(starts); err != nil {
 				return nil, nil, newValidationError("--starts: %v", err)
 			}
@@ -405,7 +409,7 @@ func statusGroupListCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListStatusGroups(ctx)
 			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ID\tPOSITION\tNAME")
 				for _, g := range list {
 					_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\n", g.ID, g.Position, g.Name)

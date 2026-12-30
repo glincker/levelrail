@@ -121,7 +121,7 @@ func printDatabaseParams(w io.Writer, res apiclient.DatabaseParams) {
 		_, _ = fmt.Fprintf(w, "database %q (%s) takes no tuning parameters\n", res.Database, res.Engine)
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tDEFAULT\tCURRENT\tPENDING")
 	for _, p := range res.Params {
 		cur, pend := p.Current, ""

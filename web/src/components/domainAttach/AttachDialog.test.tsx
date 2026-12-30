@@ -71,6 +71,14 @@ function stub(
         ),
       )
     }
+    if (init?.method === 'PATCH') {
+      return Promise.resolve(
+        new Response(JSON.stringify({ app: 'web', domains: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+    }
     if (url.startsWith('/api/v1/apps')) {
       return Promise.resolve(
         new Response(JSON.stringify([{ name: 'web' }]), { status: 200 }),
@@ -149,7 +157,7 @@ describe('AttachDialog', () => {
   })
 
   it('shows copyable records for the manual fallback', async () => {
-    stub(() => [
+    const f = stub(() => [
       200,
       { manual: true, records: [record], steps: [], status: 'planned' },
     ])
@@ -158,7 +166,14 @@ describe('AttachDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
     await screen.findByText('Create this record at your DNS provider')
     expect(screen.getByRole('button', { name: 'Copy 1.2.3.4' })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Add domain to app' }))
+    expect(await screen.findByRole('button', { name: 'Done' })).toBeVisible()
+    const patch = f.mock.calls.find(([, i]) => i?.method === 'PATCH')
+    expect(patch?.[0]).toBe('/api/v1/apps/web/domains')
+    expect(bodyOf(patch?.[1])).toMatchObject({
+      add: ['api.example.com'],
+      dns: 'off',
+    })
   })
 
   it('renders the steps strip from a 502 body', async () => {

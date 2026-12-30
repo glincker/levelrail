@@ -34,7 +34,7 @@ in_ct 'command -v cosign' >/dev/null 2>&1 && { echo "test expects no cosign in t
 in_ct 'goarch=amd64; [ "$(uname -m)" = x86_64 ] || goarch=arm64
 	asset=levelrail-cli-linux-$goarch
 	mkdir -p /srv/rel/v9.9.9/good /srv/rel/v9.9.9/tampered
-	for d in good tampered; do printf "#!/bin/sh\nexit 1\n" > /srv/rel/v9.9.9/$d/$asset; done
+	for d in good tampered; do printf "#!/bin/sh\nexit 1\n" > /srv/rel/v9.9.9/$d/$asset; echo "{}" > /srv/rel/v9.9.9/$d/checksums.txt.sigstore.json; done
 	(cd /srv/rel/v9.9.9/good && sha256sum "$asset" > checksums.txt)
 	printf "%064d  %s\n" 0 "$asset" > /srv/rel/v9.9.9/tampered/checksums.txt
 	nohup python3 -m http.server 8099 --bind 127.0.0.1 --directory /srv/rel >/dev/null 2>&1 &

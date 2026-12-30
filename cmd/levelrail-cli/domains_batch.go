@@ -146,7 +146,7 @@ func readDomainBatchFile(path string) (apiclient.DomainBatchRequest, error) {
 }
 
 func printDomainBatch(prog string, out io.Writer, res apiclient.DomainBatchResponse) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DOMAIN\tRESULT\tDETAIL")
 	for _, r := range res.Results {
 		state, detail := "ok", strings.Join(r.RestoredSettings, ", ")

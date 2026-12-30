@@ -120,7 +120,7 @@ func reusePrompt(stderr io.Writer, label string) (string, error) {
 	}
 	defer func() { _ = tty.Close() }()
 	_, _ = fmt.Fprint(stderr, label)
-	line, err := term.ReadPassword(int(tty.Fd())) //nolint:gosec // a terminal file descriptor always fits an int
+	line, err := readHidden(int(tty.Fd())) //nolint:gosec // a terminal file descriptor always fits an int
 	_, _ = fmt.Fprintln(stderr)
 	if err != nil {
 		return "", fmt.Errorf("read %s: %w", strings.TrimSuffix(label, ": "), err)
@@ -262,7 +262,7 @@ func printReuseSharedCopies(w io.Writer, prog string, rows []apiclient.SecretReu
 }
 
 func printReuseRows(w io.Writer, rows []apiclient.SecretReuseRow) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	for _, row := range rows {
 		note, name := "", row.App
 		if row.Shared != nil {

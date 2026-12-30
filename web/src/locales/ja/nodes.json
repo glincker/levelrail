@@ -63,13 +63,16 @@
       "docker": "Docker",
       "podman": "Podman",
       "binary": "エージェントのバイナリ",
-      "cloudInit": "Cloud-init"
+      "cloudInit": "Cloud-init",
+      "service": "サービス"
     },
     "podmanLabel": "Podmanで実行",
     "podmanHint": "rootfulのPodmanです。エージェントは/run/podman/podman.sockをマウントするため、先にソケットを有効にする必要があります(下のコマンド)。",
     "podmanSocketLabel": "Podmanの前提条件(新しいマシンで1回実行)",
     "binaryLabel": "またはエージェントのバイナリを実行",
     "binaryHint": "エージェントのコンテナがDockerを実行できないマシンや、サービスを自分で管理する場合向けです。",
+    "serviceLabel": "systemdサービスとしてインストール",
+    "serviceHint": "新しいLinuxマシンで2行とも実行してください。スクリプトはDockerがなければインストールし、エージェントをダウンロードして起動します。",
     "tokenLabel": "参加トークン",
     "fallbackLabel": "登録コマンド",
     "fallbackHint": "このコントロールプレーンは、あらかじめ用意されたコマンドを返さなかったため、これは上のアドレスから作成しています。",
@@ -1155,6 +1158,7 @@
       "fault": "ハードウェア障害:",
       "ok": "ハードウェア障害は見つかりません。",
       "notRead": "ハードウェアの状態は未取得です",
+      "okPartial": "読み取れた範囲では障害は見つかりませんでした。一部のドライブは確認できませんでした。",
       "partial": "確認範囲は一部にとどまります (ディスクの SMART がないか、エージェントがコンテナ内で動作しています)。"
     },
     "title": "ヘルスタイムライン",
@@ -1589,5 +1593,17 @@
     "unreadable": "現在は読み取れません。",
     "keptPrevious": "現在は読み取れません。承認済みの内容は保持されます。",
     "same": "ベースラインとの差異はありません。"
+  },
+  "paste": {
+    "ssh": {
+      "label": "SSH コマンドを貼り付け",
+      "accepts": "ssh コマンド、ssh:// アドレス、SSH 設定の Host ブロック 1 つ",
+      "what": "SSH の接続先",
+      "key": "鍵ファイルのパスは無視しました。次の手順で鍵を選択するか貼り付けてください。",
+      "refused": {
+        "route": "ProxyJump や ProxyCommand などは接続経路を変えるため対応していません。",
+        "several": "Host ブロックが複数あります。1 つだけ貼り付けてください。"
+      }
+    }
   }
 }

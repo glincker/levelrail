@@ -9,6 +9,7 @@ import onboardingEn from '../../locales/en/onboarding.json'
 import updatesEn from '../../locales/en/updates.json'
 import { resetDismissedForTests } from '../../lib/updateDismiss'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { toast } from '@/components/ui/toast'
 import { DashboardNotices } from './DashboardNotices'
 
 const i18n = i18next.createInstance()
@@ -165,5 +166,28 @@ describe('DashboardNotices', () => {
     show()
     await screen.findByText('Automatic updates on')
     expect(screen.queryByText('Update available')).toBeNull()
+  })
+
+  it('says so when dismissing the auto update notice fails', async () => {
+    const add = vi.spyOn(toast, 'add')
+    stubApi({ notice: true })
+    const read = vi.mocked(fetch).getMockImplementation()
+    vi.mocked(fetch).mockImplementation((url, init) =>
+      init?.method === 'POST'
+        ? Promise.resolve(new Response('{}', { status: 500 }))
+        : (read?.(url, init) ?? Promise.reject(new Error('unstubbed'))),
+    )
+    show()
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Dismiss the automatic updates notice',
+      }),
+    )
+    await waitFor(() =>
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'error' }),
+      ),
+    )
+    add.mockRestore()
   })
 })

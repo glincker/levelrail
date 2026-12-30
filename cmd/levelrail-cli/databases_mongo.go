@@ -74,7 +74,7 @@ func runMongoCollections(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no collections")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DATABASE\tCOLLECTION\tTYPE\tDOCS\tSIZE\tINDEXES")
 		for _, raw := range res.Collections {
 			var r mongoCollectionRow
@@ -151,7 +151,7 @@ func runMongoFind(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			_, _ = fmt.Fprintln(stdout, "no documents")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "#\tDOCUMENT")
 		for i, d := range res.Documents {
 			_, _ = fmt.Fprintf(tw, "%d\t%s\n", i+1, oneLine(string(d), width))

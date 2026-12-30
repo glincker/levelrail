@@ -85,5 +85,6 @@
     "zone": "Zone",
     "use": "{{host}} verwenden",
     "available": "frei"
-  }
+  },
+  "addToApp": "Domain zur App hinzufügen"
 }

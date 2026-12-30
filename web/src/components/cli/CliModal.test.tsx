@@ -405,4 +405,15 @@ describe('CliModal', () => {
     expect(screen.getByRole('tab', { name: '2 CLIs' })).toBeInTheDocument()
     expect(screen.getByText(/Last activity/)).toBeInTheDocument()
   })
+
+  it('leads with the CLI and swaps in the MCP setup on choice', async () => {
+    stubFetch({ [CREDS]: { body: { sessions: [], tokens: [] } } })
+    renderCli(<CliModal />)
+    open()
+    const [cli, mcp] = await screen.findAllByRole('radio')
+    expect(cli).toBeChecked()
+    fireEvent.click(mcp!)
+    expect(screen.getByLabelText('mcp.localLabel')).toBeInTheDocument()
+    expect(screen.queryByText(cmdLine(CLI_INSTALL_COMMAND))).toBeNull()
+  })
 })

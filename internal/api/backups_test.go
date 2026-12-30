@@ -607,3 +607,30 @@ func TestHandleSetBackupSchedule_AppliesDefaultRetain(t *testing.T) {
 		t.Errorf("retain = %d, want the runtime default 9", got.Retain)
 	}
 }
+
+func TestHandleTriggerBackup_NoBodyUsesScheduleTarget(t *testing.T) {
+	runner := newFakeBackupRunner()
+	rt, db := newTestRouterWithBackupRunner(t, runner)
+	cookie := loginTestSession(t, rt, db)
+	seedBackupTargetForAPI(t, db)
+	if err := db.SaveDesiredDatabase(context.Background(), store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	post := func(body string) int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/backups", body))
+		return rec.Code
+	}
+	if code := post(""); code != http.StatusBadRequest {
+		t.Fatalf("no body, no schedule: status = %d, want 400", code)
+	}
+	if code := post("{"); code != http.StatusBadRequest {
+		t.Fatalf("malformed body: status = %d, want 400", code)
+	}
+	if err := db.SetDatabaseBackupSchedule(context.Background(), "main", "bkt_test1", "0 3 * * *", 7, 0); err != nil {
+		t.Fatalf("schedule: %v", err)
+	}
+	if code := post(""); code != http.StatusAccepted {
+		t.Fatalf("no body with schedule: status = %d, want 202", code)
+	}
+}

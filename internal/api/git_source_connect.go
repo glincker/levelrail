@@ -97,7 +97,11 @@ func (rt *Router) handleGitSourcePlan(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: git source plan: load app failed", err, slog.String("name", name))
 		return
 	}
-	req.RepoURL = strings.TrimSpace(req.RepoURL)
+	req.RepoURL, err = rt.unmaskRepoURL(ctx, name, strings.TrimSpace(req.RepoURL))
+	if err != nil {
+		rt.internalError(w, "api: git source plan: load git source failed", err, slog.String("name", name))
+		return
+	}
 	if req.RepoURL != "" {
 		if err := requireHTTPOrHTTPSScheme(req.RepoURL); err != nil && !gitsshkey.IsSSHURL(req.RepoURL) {
 			writeError(w, http.StatusBadRequest, "repo_url must use http, https or ssh")
@@ -122,7 +126,7 @@ func (rt *Router) handleGitSourcePlan(w http.ResponseWriter, r *http.Request) {
 		out.Warnings = append(out.Warnings, gitConnectWarnUploads)
 	}
 	if gs, gerr := rt.gitSources.GetGitSource(ctx, name); gerr == nil {
-		out.CurrentSource, out.CurrentRepo = gitConnectSourceGit, redactURLCredentials(gs.RepoURL)
+		out.CurrentSource, out.CurrentRepo = gitConnectSourceGit, maskRepoURL(gs.RepoURL)
 		out.Warnings = append(out.Warnings, gitConnectWarnReplace)
 	} else if !errors.Is(gerr, store.ErrGitSourceNotFound) {
 		rt.internalError(w, "api: git source plan: load git source failed", gerr, slog.String("name", name))
@@ -365,6 +369,10 @@ func (rt *Router) handleGitSourceDeploy(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusConflict, "a deploy for this app is already running or queued")
 		return
 	}
+	if rt.refuseMissingBranch(ctx, w, name, gs.RepoURL, branch) {
+		release()
+		return
+	}
 	freezeNote, ok := rt.freezeGate(w, r, name, req.freezeOverride)
 	if !ok {
 		release()
@@ -384,4 +392,21 @@ func (rt *Router) handleGitSourceDeploy(w http.ResponseWriter, r *http.Request) 
 	}()
 	rt.logger.Info("api: git source deploy started", slog.String("name", name), slog.String("branch", branch))
 	writeJSON(w, http.StatusAccepted, gitSourceDeployResponse{App: name, Branch: branch, Started: true})
+}
+
+// refuseMissingBranch fails the deploy request when the remote answers without the branch.
+// Other lookup errors are left to the background deploy.
+func (rt *Router) refuseMissingBranch(ctx context.Context, w http.ResponseWriter, name, repoURL, branch string) bool {
+	token, err := rt.resolveGitSourceDeployToken(ctx, name)
+	if err != nil {
+		return false
+	}
+	lookupCtx, cancel := context.WithTimeout(ctx, gitAccessTimeout)
+	defer cancel()
+	if _, err := rt.resolveBranchSHA(rt.gitAuthCtx(lookupCtx, name, repoURL), repoURL, branch, token); !errors.Is(err, errRemoteBranchNotFound) {
+		return false
+	}
+	rt.recordMissingBranch(ctx, name, branch, store.DeployAttemptSourceManual)
+	writeError(w, http.StatusBadRequest, missingBranchMessage(branch))
+	return true
 }

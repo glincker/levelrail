@@ -97,6 +97,14 @@
       "title": "Require error budget",
       "hint": "Holds releases while an SLO alert rule on the app has spent its error budget. Set the lowest percent that may be left, or leave empty to use the server default. Apps with no SLO are not affected.",
       "placeholder": "0"
+    },
+    "require_read_only_root": {
+      "title": "Require a read only filesystem",
+      "hint": "The container cannot write to its own filesystem. /tmp, /run and volumes stay writable."
+    },
+    "require_egress_policy": {
+      "title": "Require an egress policy",
+      "hint": "Apps must limit outbound traffic with an allowlist."
     }
   },
   "save": "Save policy",
@@ -156,5 +164,92 @@
   "history": {
     "summary": "Past {{days}} days: {{flagged}} of {{deploys}} deploys would have been flagged.",
     "scope": "Past deploys are judged by image rules only: registry, latest tag and digest."
+  },
+  "presets": {
+    "title": "Start from a preset",
+    "note": "A preset fills the rules below and runs a dry run. Nothing changes until you save.",
+    "start_safe": {
+      "title": "Start safe",
+      "hint": "Everything warns, nothing is blocked."
+    },
+    "production": {
+      "title": "Production",
+      "hint": "Blocks the common risks and warns about the rest."
+    },
+    "strict": {
+      "title": "Strict",
+      "hint": "Blocks most risks. New apps then need limits, a readiness probe and an outbound allowlist from the start."
+    },
+    "confirmTitle": "Replace the rules with {{name}}?",
+    "confirmBody": "These rules change in the draft. Saving is still a separate step.",
+    "replace": "Replace draft",
+    "change": "{{rule}}: {{from}} to {{to}}"
+  },
+  "compliance": {
+    "title": "Apps against your rules",
+    "project": "Filter by project",
+    "allProjects": "All projects",
+    "failed": "Could not check the apps.",
+    "counts": "{{checked}} apps checked, {{failing}} blocked, {{warning}} with warnings, {{excepted}} allowed by exception.",
+    "rootOnly": "Only instance admins can allow an exception.",
+    "state": {
+      "enforce": "Blocks the next deploy",
+      "warn": "Warning",
+      "unknown": "Not checked",
+      "allowed": "Allowed for now"
+    },
+    "allowed": "Allowed until {{until}} by {{who}}: {{reason}}",
+    "noFix": "No automatic fix: {{reason}}",
+    "fix": "Fix",
+    "fixNamed": "Fix {{app}}: {{fix}}",
+    "tick": "Select {{app}} for {{fix}}",
+    "probe": "Set up a probe for {{app}}",
+    "allow": "Allow until",
+    "allowNamed": "Allow {{app}} to skip: {{rule}}",
+    "remove": "Remove exception",
+    "removeTitle": "Remove this exception?",
+    "removeBody": "The rule applies again at once.",
+    "fixTicked_one": "Fix {{count}} ticked app",
+    "fixTicked_other": "Fix {{count}} ticked apps",
+    "noRules": "No rules are on, so nothing is checked.",
+    "usePreset": "Start with a preset below.",
+    "none_one": "No open findings, checked against {{count}} rule.",
+    "none_other": "No open findings, checked against {{count}} rules.",
+    "egress": "Set outbound traffic for {{app}}"
+  },
+  "fix": {
+    "subtitle": "Check what changes before applying.",
+    "kind": {
+      "limits": "set resource limits",
+      "read_only_root": "make the filesystem read only",
+      "pin_digest": "pin the running image digest",
+      "readiness": "add a readiness probe"
+    },
+    "checking": "Checking...",
+    "change": "{{field}}: {{from}} to {{to}}",
+    "unset": "not set",
+    "writable": "/tmp and /run stay writable, as do volumes. A crash loop after the deploy is rolled back.",
+    "restarts": "Restarts the app.",
+    "failed": "Failed: {{message}}",
+    "applied": "Applied.",
+    "appliedDeploy": "Applied, a deploy was started.",
+    "applying": "Applying...",
+    "cancel": "Cancel",
+    "close": "Close",
+    "title_one": "Fix {{count}} app",
+    "title_other": "Fix {{count}} apps",
+    "apply_one": "Apply to {{count}} app",
+    "apply_other": "Apply to {{count}} apps",
+    "someFailed_one": "{{count}} app failed.",
+    "someFailed_other": "{{count}} apps failed.",
+    "changed": "The change is no longer the one you previewed. Review the new preview, then apply again."
+  },
+  "allow": {
+    "title": "Allow {{app}} until a date",
+    "reason": "Reason",
+    "until": "Ends on",
+    "submit": "Allow",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   }
 }

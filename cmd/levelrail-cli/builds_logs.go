@@ -174,7 +174,7 @@ func followBuildLogs(ctx context.Context, client *Client, app, id, stage string,
 		if jsonOut {
 			return writeJSONLine(stdout, e)
 		}
-		_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, e.Line)
+		_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, safeLogText(e.Line))
 		return err
 	})
 	if err != nil && !errors.Is(err, context.Canceled) {
@@ -195,10 +195,10 @@ func streamBuildStage(ctx context.Context, client *Client, app, id, stage, prefi
 			return writeJSONLine(stdout, e)
 		}
 		if prefix != "" {
-			_, err := fmt.Fprintf(stdout, "[%s] %s\n", prefix, e.Line)
+			_, err := fmt.Fprintf(stdout, "[%s] %s\n", prefix, safeLogText(e.Line))
 			return err
 		}
-		_, err := fmt.Fprintln(stdout, e.Line)
+		_, err := fmt.Fprintln(stdout, safeLogText(e.Line))
 		return err
 	})
 	if err != nil && !errors.Is(err, context.Canceled) {

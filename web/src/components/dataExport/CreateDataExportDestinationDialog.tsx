@@ -47,6 +47,12 @@ import { useStorageDestinationsOptional } from '../../queries/storage'
 import { useTestDataExportDestination } from '../../queries/dataExport'
 import { SavedConnectionTest } from '../SavedConnectionTest'
 import { toast } from '@/components/ui/toast'
+import { PasteToFill, type PasteFilled } from '../forms/PasteToFill'
+import {
+  exportPasteHasSeveral,
+  parseExportPaste,
+  type ExportPaste,
+} from './exportPaste'
 
 const OTLP_KINDS = new Set<DataExportKind>([
   'logs_otlp',
@@ -183,6 +189,62 @@ export function CreateDataExportDestinationDialog({
     setPicked(true)
   }
 
+  function otlpKind(
+    signal: 'logs' | 'traces' | 'metrics' | null,
+  ): DataExportKind {
+    const current = picked && OTLP_KINDS.has(kind) ? kind : null
+    if (!signal) return current ?? 'logs_otlp'
+    // Audit events are sent as logs, so that tile stays.
+    if (signal === 'logs' && current === 'audit_otlp') return current
+    return `${signal}_otlp`
+  }
+
+  function fillFromPaste(paste: ExportPaste): PasteFilled {
+    const before = { kind, name, picked, endpoint, headers, username, apiKey }
+    const next =
+      paste.type === 'remoteWrite'
+        ? 'metrics_remote_write'
+        : otlpKind(paste.signal)
+    pick(next)
+    let filled: string[]
+    let note: string | undefined
+    if (paste.type === 'otlp') {
+      if (paste.endpoint) setEndpoint(paste.endpoint)
+      // Headers carry the credential, so old ones never follow a new endpoint.
+      setHeaders(paste.headers)
+      filled = [
+        paste.endpoint && t('form.endpoint'),
+        paste.headers && t('paste.headers'),
+      ].filter((f): f is string => Boolean(f))
+      if (!paste.signal && !(picked && OTLP_KINDS.has(kind)))
+        note = t('paste.signal')
+    } else {
+      setEndpoint(paste.endpoint)
+      setUsername(paste.username)
+      setApiKey(paste.password)
+      filled = [
+        t('form.endpoint'),
+        paste.username && t('form.username'),
+        paste.password && t('form.remoteWriteKey'),
+      ].filter((f): f is string => Boolean(f))
+      if (paste.passwordFile) note = t('paste.passwordFile')
+    }
+    return {
+      what: t('paste.what', { kind: t(KIND_KEYS[next]) }),
+      fields: filled,
+      note,
+      undo: () => {
+        setKind(before.kind)
+        setName(before.name)
+        setPicked(before.picked)
+        setEndpoint(before.endpoint)
+        setHeaders(before.headers)
+        setUsername(before.username)
+        setApiKey(before.apiKey)
+      },
+    }
+  }
+
   function close() {
     setOpen(false)
     reset()
@@ -203,6 +265,20 @@ export function CreateDataExportDestinationDialog({
       focusBody
     >
       <div className="grid gap-4">
+        {/* One instance across both steps, so Undo survives the step change. */}
+        {saved ? null : (
+          <PasteToFill
+            secret
+            label={t('paste.label')}
+            accepts={t('paste.accepts')}
+            placeholder="OTEL_EXPORTER_OTLP_ENDPOINT=..."
+            parse={parseExportPaste}
+            explain={(text) =>
+              exportPasteHasSeveral(text) ? t('paste.several') : null
+            }
+            fill={fillFromPaste}
+          />
+        )}
         {saved ? (
           <SavedConnectionTest
             error={testError}

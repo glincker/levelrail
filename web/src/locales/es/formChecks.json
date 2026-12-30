@@ -62,5 +62,81 @@
   },
   "dav": {
     "pem": "El paquete CA debe contener uno o más certificados PEM"
+  },
+  "paste": {
+    "status": "Reconocido: {{what}}. Campos rellenados: {{fields}}.",
+    "undo": "Deshacer",
+    "fill": "Rellenar",
+    "failed": "No reconocido. Se aceptan {{accepts}}.",
+    "undone": "Deshecho. El formulario está como antes.",
+    "field": {
+      "engine": "motor",
+      "host": "host",
+      "port": "puerto",
+      "user": "usuario",
+      "password": "contraseña",
+      "database": "base de datos",
+      "tls": "modo TLS",
+      "name": "nombre",
+      "url": "URL",
+      "kind": "tipo de comprobación",
+      "bucket": "bucket",
+      "region": "región",
+      "endpoint": "endpoint",
+      "provider": "proveedor",
+      "accessKey": "clave de acceso",
+      "secretKey": "clave secreta",
+      "accountId": "ID de cuenta",
+      "type": "tipo",
+      "ttl": "TTL",
+      "values": "valores",
+      "destination": "destino"
+    },
+    "db": {
+      "label": "Pega una cadena de conexión",
+      "accepts": "URL de postgres, mysql, mariadb, mongodb, mongodb+srv, redis y rediss",
+      "what": "cadena de conexión de {{engine}}",
+      "firstHost": "Solo se usó el primer host de la lista.",
+      "why": {
+        "scheme": "El esquema no corresponde a una base de datos compatible.",
+        "host": "No se pudo leer el host.",
+        "malformed": "La URL no es válida. Codifica con porcentaje los caracteres especiales de la contraseña."
+      }
+    },
+    "bucket": {
+      "label": "Pega la URL de un bucket",
+      "accepts": "direcciones s3:// y URL de buckets de AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr o MinIO",
+      "what": "URL de bucket de {{provider}}",
+      "preview": "Proveedor {{provider}}, endpoint {{endpoint}}, bucket {{bucket}}, región {{region}}",
+      "split": "Separar en campos"
+    },
+    "storage": {
+      "label": "Pega la URL de un bucket o credenciales",
+      "accepts": "líneas como AWS_ACCESS_KEY_ID, un bloque de credenciales de AWS o la URL de un bucket de un proveedor de esta lista",
+      "what": "credenciales de almacenamiento"
+    },
+    "monitor": {
+      "label": "Pega una dirección",
+      "accepts": "URL http y https, host:puerto, direcciones tcp:// y tls://, y nombres de host o direcciones IP",
+      "what": "destino {{kind}}",
+      "offer": "Esto parece un destino {{kind}}.",
+      "apply": "Usarlo"
+    },
+    "channel": {
+      "label": "Pega la URL de un webhook",
+      "accepts": "URL de webhook de Slack, Discord, Telegram, ntfy y otros",
+      "what": "webhook de {{kind}}",
+      "whatUrl": "URL de webhook"
+    },
+    "dns": {
+      "label": "Pega un registro",
+      "accepts": "una línea de archivo de zona, una fila de tabla copiada, una dirección IP o un valor SPF, DKIM o de verificación",
+      "what": "registro {{type}}",
+      "refused": {
+        "ttl": "Este proveedor no permite ese TTL y se dejó como estaba.",
+        "apexCname": "Este proveedor no permite un CNAME en la raíz de la zona.",
+        "apexNs": "Los registros NS de la raíz de la zona no se pueden editar."
+      }
+    }
   }
 }

@@ -141,7 +141,9 @@
     "ready": "\"{{name}}\" is ready to use.",
     "copyNow": "Copy this token now. It will not be shown again.",
     "tryIt": "Test it: put the token in LEVELRAIL_TOKEN, then run this.",
-    "done": "Done"
+    "done": "Done",
+    "ciTab": "Deploy from CI",
+    "ciNote": "Save the token as a CI secret named LEVELRAIL_TOKEN, then add this step. Replace YOUR_APP and set DEPLOY_IMAGE to the image your build pushed."
   },
   "offboarding": {
     "title": "Remove {{email}}",

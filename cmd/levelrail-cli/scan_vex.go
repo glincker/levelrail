@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -37,8 +36,6 @@ func runScanExceptionsExport(prog string, args []string, stdout, stderr io.Write
 		return c.fail(fmt.Errorf("apps scan exceptions export for %q: %w", c.fs.Arg(0), err))
 	}
 	return c.render(doc, func() {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		_ = enc.Encode(doc)
+		_ = writeJSONValue(stdout, doc)
 	})
 }

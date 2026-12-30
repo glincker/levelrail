@@ -189,7 +189,7 @@ func printUndoPlan(out io.Writer, plan []undoItem) (removes, dataRemoves int) {
 
 func confirmDataCount(stdin io.Reader, stderr io.Writer, n int) bool {
 	_, _ = fmt.Fprintf(stderr, "This deletes %d app(s) together with their volume data. Type %d to confirm: ", n, n)
-	line, _ := bufio.NewReader(stdin).ReadString('\n')
+	line, _ := typedLine(bufio.NewReader(stdin))
 	return strings.TrimSpace(line) == strconv.Itoa(n)
 }
 
@@ -212,6 +212,12 @@ func executeUndo(ctx context.Context, client *Client, f migrateUndoFlags, j *mig
 			_, err = client.DeleteAppAndData(ctx, it.r.Name)
 		} else {
 			_, err = client.DeleteAppResult(ctx, it.r.Name)
+		}
+		if isHeldForApproval(err) {
+			// The step stays open, so a later undo checks the app again.
+			code = exitAPIError
+			_, _ = fmt.Fprintf(stderr, "waiting %s %s: %v\n", it.r.Kind, it.r.Name, err)
+			continue
 		}
 		state := stateDone
 		if err != nil {

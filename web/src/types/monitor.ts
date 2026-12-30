@@ -3,7 +3,49 @@ export interface MonitorStatusRange {
   max: number
 }
 
-export type MonitorKind = 'http' | 'tcp' | 'heartbeat' | 'tls' | 'dns' | 'ping'
+export type MonitorKind =
+  'http' | 'tcp' | 'heartbeat' | 'tls' | 'dns' | 'ping' | 'api' | 'websocket'
+
+export type MonitorStepMethod =
+  'GET' | 'HEAD' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+export interface MonitorJsonCheck {
+  path: string
+  equals?: string
+}
+
+// An omitted equals only requires presence; "" means equal to empty.
+export interface MonitorHeaderCheck {
+  name: string
+  equals?: string
+}
+
+export interface MonitorCapture {
+  name: string
+  from: 'json' | 'header' | 'cookie'
+  key: string
+}
+
+interface MonitorStepBase {
+  name: string
+  method?: MonitorStepMethod
+  url: string
+  expect?: MonitorStatusRange[]
+  contains?: string
+  json?: MonitorJsonCheck[]
+  capture?: MonitorCapture[]
+}
+
+// headers and body are write only; reads report header_names and has_body.
+export interface MonitorStepInput extends MonitorStepBase {
+  headers?: Record<string, string>
+  body?: string
+}
+
+export interface MonitorStep extends MonitorStepBase {
+  header_names?: string[]
+  has_body?: boolean
+}
 
 export interface Monitor {
   id: string
@@ -13,8 +55,11 @@ export interface Monitor {
   timeout_ms: number
   enabled: boolean
   url?: string
+  steps?: MonitorStep[]
   method?: string
   header_names?: string[]
+  json?: MonitorJsonCheck[]
+  response_headers?: MonitorHeaderCheck[]
   expect?: MonitorStatusRange[]
   contains?: string
   follow_redirects?: boolean
@@ -86,6 +131,10 @@ export interface CreateMonitorInput {
   warn_days?: number
   crit_days?: number
   url?: string
+  steps?: MonitorStepInput[]
+  headers?: Record<string, string>
+  json?: MonitorJsonCheck[]
+  response_headers?: MonitorHeaderCheck[]
   host?: string
   port?: number
   status_link?: boolean

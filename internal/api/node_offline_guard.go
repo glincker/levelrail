@@ -69,7 +69,7 @@ func (rt *Router) refuseOfflineNode(ctx context.Context, w http.ResponseWriter, 
 		return false
 	}
 	writeCodedError(w, http.StatusConflict, errCodeNodeOffline,
-		offlineNodeSummary(n)+", so this change would not be applied: bring the node back, or move the app with `apps move` / `nodes drain`. "+
+		offlineNodeSummary(n)+", so this change would not be applied: bring the node back, or move the app with `apps set-node <app> <node-id>` / `nodes drain`. "+
 			"To let it wait and apply when the node returns, retry with queue_while_offline (CLI --queue-while-offline).")
 	return true
 }
@@ -86,11 +86,13 @@ func (rt *Router) recordPendingAttempt(ctx context.Context, svc store.DesiredSer
 	if n, nerr := rt.offlineNodeFor(ctx, svc); nerr == nil && n != nil {
 		reason = "queued while node " + n.Name + " is offline; applies when it reconnects"
 	}
-	if err := rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
+	attempt := store.DeployAttempt{
 		ID: id, ServiceName: svc.Name, Image: image, Source: source,
 		Status: store.DeployAttemptStatusPending, StartedAt: time.Now(),
 		Snapshot: store.NewDeployAttemptSnapshot(svc), Reason: reason,
-	}); err != nil {
+	}
+	rt.inheritCommit(ctx, &attempt)
+	if err := rt.deployAttempts.SaveDeployAttempt(ctx, attempt); err != nil {
 		rt.logger.Error("api: record pending attempt failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 		return ""
 	}

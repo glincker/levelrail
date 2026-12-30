@@ -67,7 +67,7 @@ func runDatabasesUsersList(prog string, args []string, stdout, stderr io.Writer,
 }
 
 func printDatabaseUsers(out io.Writer, users []apiclient.DatabaseUser) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tKIND\tPRESET\tLOGIN\tCONNECTIONS\tLIMIT\tVALID UNTIL")
 	for _, u := range users {
 		login, limit, until := "yes", "unlimited", "never"

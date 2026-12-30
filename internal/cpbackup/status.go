@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
@@ -65,6 +66,8 @@ type Status struct {
 	DrillRunning            bool        `json:"drill_running"`
 	Checklist               Checklist   `json:"checklist"`
 	Warnings                []Warning   `json:"warnings"`
+	// Readiness is off, stale, unproven or ready.
+	Readiness string `json:"readiness"`
 	// Copy is set only when a second destination is configured.
 	Copy *CopyStatus `json:"copy,omitempty"`
 	// IncludeCerts says whether backups carry the certificate store and ACME account.
@@ -169,6 +172,7 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 		rs := s.Replica.Status()
 		st.Replica = &rs
 	}
+	st.Readiness = s.readiness(cfg, eff, st.Configured, now)
 	return st, nil
 }
 
@@ -280,6 +284,19 @@ func (s *Service) Problem(now time.Time) string {
 		return "control plane restore drill is overdue"
 	}
 	return ""
+}
+
+// readiness gathers the facts the recovery judge reads.
+func (s *Service) readiness(cfg store.CPDRSettings, eff Effective, configured bool, now time.Time) string {
+	return core.Recovery().Readiness(core.RecoveryFacts{
+		Enabled: cfg.Enabled && configured,
+		Behind: cfg.LastBackupAt.IsZero() || cfg.LastBackupError != "" ||
+			overdue(eff.Schedule, cfg.LastBackupAt, now, s.Opts.Grace) ||
+			s.copyProblem(cfg, now) != "" || s.replicaProblem(now) != "",
+		DrillPassed: !cfg.LastDrillAt.IsZero() && cfg.LastDrillOK && !cfg.LastDrillPartial &&
+			!overdue(eff.DrillSchedule, cfg.LastDrillAt, now, s.Opts.Grace),
+		EscrowStored: !cfg.EscrowAckedAt.IsZero() && !s.escrowStale(cfg),
+	})
 }
 
 // replicaProblem reports changes the replica still lacks after one interval plus the grace.

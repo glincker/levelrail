@@ -19,11 +19,15 @@ func runComposeUpdates(prog string, args []string, stdout, stderr io.Writer, loo
 	cmd, code, ok := parseComposeCmd(prog, "compose updates", "compose updates <app> [--apply web,db|all] [--auto on|off [--window-cron C --window-minutes N]]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&apply, "apply", "", "comma separated services to update now, or all")
 		fs.StringVar(&auto, "auto", "", "on or off: update this stack unattended")
-		fs.StringVar(&window, "window-cron", "", "with --auto on, when the update window opens (cron, UTC)")
+		fs.StringVar(&window, "window-cron", "", "with --auto on, when the update window opens (cron, UTC)"+scheduleWordsHelp)
 		fs.IntVar(&minutes, "window-minutes", 0, "with --window-cron, how long the window stays open")
 	})
 	if !ok {
 		return code
+	}
+	words, werr := scheduleFromWords("window-cron", &window)
+	if werr != nil {
+		return reportError(stdout, stderr, cmd.json, werr)
 	}
 	ctx, app := context.Background(), cmd.args[0]
 	if auto != "" {
@@ -34,6 +38,7 @@ func runComposeUpdates(prog string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return reportError(stdout, stderr, cmd.json, fmt.Errorf("set update policy: %w", err))
 		}
+		words.print(stderr, "")
 		return renderOrFail(stdout, stderr, cmd.of, p, func() {
 			_, _ = fmt.Fprintf(stdout, "unattended updates for %s: %s\n", app, auto)
 		})
@@ -77,7 +82,7 @@ func runComposeUpdates(prog string, args []string, stdout, stderr io.Writer, loo
 }
 
 func printComposeUpdates(w io.Writer, u apiclient.ComposeUpdates) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SERVICE\tIMAGE\tUPDATE\tCHANGELOG")
 	for _, s := range u.Services {
 		state := "up to date"

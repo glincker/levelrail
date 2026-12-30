@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -146,6 +147,31 @@ func TestPlacementSelector(t *testing.T) {
 	rec = mnDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/move", `{}`)
 	if rec.Code != http.StatusAccepted || !strings.Contains(rec.Body.String(), `"to_node_id":"n1"`) {
 		t.Fatalf("auto move = %d %s, want 202 to n1", rec.Code, rec.Body.String())
+	}
+}
+
+// The dashboard's Move uses this route, so it must carry the data volumes itself.
+func TestStartMove_AppWithVolumesCopiesThem(t *testing.T) {
+	rt, db, cookie := newMultiNodeRouter(t)
+	seedMNNode(t, db, "n1", nil)
+	seedMNNode(t, db, "n2", nil)
+	svc := store.DesiredService{Name: "web", Image: "img:1", Volumes: []store.ServiceVolume{{Name: "web-data", ContainerPath: "/data"}}}
+	if err := db.SaveDesiredService(context.Background(), svc); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceNode(context.Background(), "web", "n1"); err != nil {
+		t.Fatal(err)
+	}
+	rec := mnDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/move", `{"node_id":"n2"}`)
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("move = %d %s, want 202", rec.Code, rec.Body.String())
+	}
+	var got nodeMoveResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if !got.Stateful || !slices.Equal(got.Volumes, []string{"web-data"}) {
+		t.Fatalf("move = %+v, want stateful with web-data", got)
 	}
 }
 

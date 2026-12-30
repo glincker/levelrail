@@ -244,7 +244,9 @@
     "duplicateTitle": "Dupliquer la tâche",
     "duplicateHint": "La copie est désactivée au départ : elle ne s'exécute pas en parallèle de l'originale tant que vous ne l'activez pas.",
     "duplicateApp": "Créer dans l'application",
-    "duplicatedTo": "Tâche copiée dans {{app}}."
+    "duplicatedTo": "Tâche copiée dans {{app}}.",
+    "savedCommands": "Commandes enregistrées",
+    "useSavedCommand": "Utiliser la commande enregistrée {{name}}"
   },
   "delete": {
     "trigger": "Supprimer",
@@ -446,5 +448,26 @@
     "label": "Exécutions récentes de {{name}}",
     "run": "{{status}}, {{time}}. Voir le journal"
   },
-  "commandWithheld": "Commande masquée : l'accès aux valeurs sensibles est requis"
+  "commandWithheld": "Commande masquée : l'accès aux valeurs sensibles est requis",
+  "whatHappens": {
+    "next": "{{app}} exécutera \"{{command}}\" le {{when}} ({{zone}}) ; {{overlap}}, et {{missed}}.",
+    "after": "{{app}} exécute \"{{command}}\" après la fin de {{job}} ; {{overlap}}.",
+    "off": "{{app}} n'exécutera pas \"{{command}}\" tant que la tâche n'est pas activée.",
+    "overlap": {
+      "allow": "une exécution qui se chevauche démarre en parallèle de la précédente",
+      "forbid": "une exécution est ignorée tant que la précédente est en cours",
+      "replace": "une nouvelle exécution remplace celle en cours",
+      "queue": "les exécutions qui se chevauchent attendent leur tour",
+      "queue-one": "une seule exécution en chevauchement attend"
+    },
+    "missed": {
+      "skip": "les exécutions manquées sont ignorées",
+      "run_once": "une exécution manquée est rattrapée une fois"
+    }
+  },
+  "created": {
+    "title": "La tâche {{name}} est prête.",
+    "seeRuns": "Voir les exécutions",
+    "dismiss": "Masquer"
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "intro": "Este app pode guardar os dados em um arquivo SQLite. Você pode movê-los para um banco Postgres gerenciado.",
+  "intro": "Se este app guarda os dados em um arquivo SQLite, você pode movê-los para um banco Postgres gerenciado.",
   "open": "Mover para Postgres",
   "title": "Mover SQLite para Postgres",
   "description": "Planeje, ensaie uma cópia em um banco vazio e depois troque. O arquivo nunca é alterado.",

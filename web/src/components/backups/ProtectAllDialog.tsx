@@ -25,6 +25,8 @@ import type {
   ProtectPlanItem,
 } from '../../types/backupCoverage'
 import { ControlPlaneProtectRow } from './ControlPlaneProtectRow'
+import { CronPreview } from '../CronPreview'
+import { parseCron } from '../../lib/cronNext'
 import { TargetSetupForm } from './TargetSetupForm'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -292,6 +294,10 @@ export function ProtectAllDialog({
                   />
                 </div>
               </div>
+              {/* New schedules get no zone, which the scheduler reads as UTC. */}
+              {parseCron(effectiveSchedule) ? (
+                <CronPreview cron={effectiveSchedule} timezone="UTC" />
+              ) : null}
               {scratchCount > 0 ? (
                 <div className="flex items-start gap-2">
                   <Checkbox

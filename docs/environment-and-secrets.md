@@ -226,7 +226,10 @@ levelrail-cli apps secrets set my-app --env-file ./secrets.env   # one secret pe
 levelrail-cli apps secrets lock my-app DATABASE_PASSWORD --locked=true
 levelrail-cli apps secrets build-time my-app NPM_TOKEN --enabled=true
 levelrail-cli apps secrets delete my-app OLD_TOKEN --force
+levelrail-cli apps secrets set my-app APP_KEY --generate laravel --apply
 ```
+
+`--generate laravel|hex|base64` creates a random value, stores it and never prints it. It does not replace an existing key unless you add `--force`.
 
 A value typed on the command line can end up in shell history, so prefer `--env-file` for real credentials. `build-time` is off by default, and an enabled secret can be read by anyone who can change the Dockerfile.
 
@@ -244,6 +247,41 @@ levelrail-cli apps secrets rotation rotate my-app SESSION_KEY --yes             
 ```
 
 See [Secret rotation policies](/secret-rotation) for schedules and status. Scan a directory or an app's plain values with `levelrail-cli secrets scan --path ./repo` and `levelrail-cli secrets scan my-app --policy-show`, described in [Secret scanning](/secret-scanning). Per-app data keys and the master key are covered by `levelrail-cli secrets key-status`, `secrets rotate-dek <app>` and `secrets key-policy --max-age-days 90 --remind-every-days 7`, in [Master key rotation](/master-key-rotation).
+
+## Secrets delivered as files
+
+By default a secret reaches the app as an environment variable, which `docker inspect` on the host shows. You can ask for a single secret variable to arrive as a file instead. Apps and keys you do not change behave as before.
+
+```bash
+levelrail-cli apps secrets delivery my-app DATABASE_PASSWORD             # as a file
+levelrail-cli apps secrets delivery my-app DATABASE_PASSWORD --file=false # back to env
+levelrail-cli apps secrets delivery my-app                               # list, names only
+```
+
+The API is `PUT /api/v1/apps/{name}/secrets/{key}/delivery` with `{"file": true}` (needs `write:sensitive`), and `GET /api/v1/apps/{name}/secret-files`. The change applies from the next deploy or restart.
+
+Only a secret or Vault variable of the app can be delivered this way, not a shared project or environment variable.
+
+With it on:
+
+- `DATABASE_PASSWORD` is not in the container's environment. The value is in `/run/secrets/DATABASE_PASSWORD`, read only, mode `0400`, owned by the user the app's image runs as.
+- `DATABASE_PASSWORD_FILE` holds that path, unless you set the variable yourself. The app has to read the file.
+- Jobs, scheduled tasks, init containers, sidecars and the release command get the same. Commands that expect `$DATABASE_PASSWORD` in the environment must read the file.
+- The setting stays through redeploys, rollbacks, renames of the variable and clones of the app or environment. Project export, platform import and `app.yaml` do not carry it, so set it again after an import.
+
+### Host setup
+
+The files must live in memory. Mount a `tmpfs` once on the host, at `/var/lib/levelrail-secrets` or at the path in `APP_SECRET_FILES_DIR`:
+
+```bash
+sudo mkdir -p /var/lib/levelrail-secrets
+echo 'tmpfs /var/lib/levelrail-secrets tmpfs rw,nosuid,nodev,noexec,mode=0700,size=16m 0 0' | sudo tee -a /etc/fstab
+sudo mount /var/lib/levelrail-secrets
+```
+
+Keep the control plane running as root, so that it can give each file to the app's user. After a host reboot the files are gone and the app containers are created again. A `tmpfs` can be written to swap, so turn swap off or encrypt it if that matters to you.
+
+A deploy fails, and never falls back to an environment variable, when the directory is not a `tmpfs` or cannot be written, when the file cannot be handed to the app's user, when the app runs on a remote node, when Docker is rootless or uses user namespaces, when the host is not Linux, or when the control plane runs in a container that does not share the directory with the host at the same path.
 
 ## One value in several apps
 

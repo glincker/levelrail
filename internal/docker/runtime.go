@@ -343,6 +343,8 @@ type ContainerSpec struct {
 	HostNetworkGranted bool
 	// Files are inline files written into the container before it starts.
 	Files []FileMount
+	// SecretFiles are mounted read-only from host memory. Local nodes only.
+	SecretFiles []SecretFile `json:"-"`
 	// Tmpfs is "path:opts" in-memory mounts; the spec layer requires a size.
 	Tmpfs []string
 	// Ulimits are per-process resource limits.
@@ -485,6 +487,9 @@ type ExitState struct {
 	Running   bool
 	OOMKilled bool
 	ExitCode  int
+	// Restarting is set between a crash and Docker's restart, when Running is still true. The remote
+	// agent protocol does not carry it yet.
+	Restarting bool
 	// RestartCount and StartedAt are zero when the transport cannot report
 	// them (the remote agent protocol does not carry them yet).
 	RestartCount int

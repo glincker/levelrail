@@ -36,7 +36,7 @@ func printPropagation(out io.Writer, p apiclient.DNSPropagation) {
 	if len(p.Expected) > 0 {
 		_, _ = fmt.Fprintf(out, "zone says: %s\n", strings.Join(p.Expected, " | "))
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SERVER\tSOURCE\tTTL\tANSWER\tMATCHES")
 	for _, a := range p.Answers {
 		ans := strings.Join(a.Values, " | ")
@@ -72,7 +72,7 @@ func runDNSHealthChecks(prog string, args []string, stdout, stderr io.Writer, lo
 			return c.fail(fmt.Errorf("list health checks: %w", err))
 		}
 		return c.result(list, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tTYPE\tTARGET\tPORT\tPATH")
 			for _, h := range list {
 				target := h.FQDN

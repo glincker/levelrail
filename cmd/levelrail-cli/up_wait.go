@@ -42,7 +42,7 @@ func waitUpDeploy(ctx context.Context, client *Client, result *upResult, timeout
 			defer close(logDone)
 			_ = client.StreamDeployLog(followCtx, name, deployID, func(e apiclient.LogStreamEntry) error {
 				touch()
-				_, _ = fmt.Fprintln(stderr, stampTrace(e.Line, time.Since(start)))
+				_, _ = fmt.Fprintln(stderr, stampTrace(safeLogText(e.Line), time.Since(start)))
 				return nil
 			})
 		}()
@@ -70,11 +70,29 @@ func waitUpDeploy(ctx context.Context, client *Client, result *upResult, timeout
 		result.URL = publicURL(ctx, client, final)
 		if domain := primaryDomain(final); domain != "" && result.Status == apiclient.DeployOutcomeHealthy {
 			result.Certificate, result.CertificateKind = domainCertInfo(ctx, client, domain)
+			if result.Certificate == certPending {
+				result.Certificate = awaitUpCert(ctx, client, domain, result.URL, stderr, jsonOut)
+			}
 		} else if result.Status == apiclient.DeployOutcomeHealthy && result.URL != "" {
 			result.CertificateKind = fallbackCertKind(ctx, client, result.URL)
 		}
 	}
 	return nil
+}
+
+// awaitUpCert holds the URL back until it can answer, within the same window as an upload's --wait-url.
+func awaitUpCert(ctx context.Context, client *Client, domain, liveURL string, stderr io.Writer, jsonOut bool) string {
+	window, err := deployURLWait(rawLookupEnv)
+	if err != nil {
+		if !jsonOut {
+			_, _ = fmt.Fprintf(stderr, "not waiting for the certificate: %v\n", err)
+		}
+		return certPending
+	}
+	if !jsonOut {
+		_, _ = fmt.Fprintln(stderr, "waiting for the certificate on "+liveURL)
+	}
+	return waitForDomainCert(ctx, client, domain, window)
 }
 
 // upWaitExit maps the waited deploy's verdict to the same exit codes "deploy" uses.

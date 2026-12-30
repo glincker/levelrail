@@ -182,5 +182,20 @@
     "nameRequired": "Name ist erforderlich",
     "destinationRequired": "Ziel ist erforderlich",
     "interactiveUnsupported": "Interaktive Freigaben funktionieren nur mit Slack oder Discord"
+  },
+  "usage": {
+    "line": "Letzte 7 Tage: üblich {{usual}}, Spitze {{peak}}. Vorschlag: über {{suggested}}",
+    "use": "Übernehmen",
+    "tooLittle": "Noch nicht genug Verlauf für einen Vorschlag."
+  },
+  "outcome": {
+    "above": "{{app}} {{metric}} über {{value}} steigt",
+    "below": "{{app}} {{metric}} unter {{value}} fällt",
+    "held": "{{when}} und {{duration}} so bleibt",
+    "crashloop": "{{app}} {{count}}-mal innerhalb von {{window}} neu startet",
+    "other": "diese Regel auslöst",
+    "message": "Du bekommst eine Nachricht auf {{channel}}, wenn {{when}}, und noch eine, wenn es vorbei ist.",
+    "noChannel": "Kein Kanal verknüpft, niemand wird informiert, wenn {{when}}.",
+    "disabled": "Die Regel ist aus und sendet nichts, bis du sie aktivierst."
   }
 }

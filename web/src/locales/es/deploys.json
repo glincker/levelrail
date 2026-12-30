@@ -818,7 +818,14 @@
     }
   },
   "approvalPrompt": {
-    "title": "Aprobación de despliegue",
+    "title": "Solicitud de aprobación",
+    "titleByAction": {
+      "deploy": "Aprobación de despliegue",
+      "promote": "Aprobación de promoción",
+      "delete_app": "Aprobación de eliminación",
+      "restore_app": "Aprobación de restauración",
+      "release_group": "Aprobación de lanzamiento"
+    },
     "checking": "Cargando la solicitud...",
     "loadError": "No se pudo cargar esta solicitud. Puede que no tengas acceso.",
     "decided": "Esta solicitud ya se resolvió o ha caducado.",
@@ -830,8 +837,9 @@
     "askedBy": "Solicitado por",
     "changes": "Cambios",
     "done": "Listo",
-    "stepUpReason": "Aprobar un despliegue de {{app}} requiere una comprobación rápida de que eres tú.",
+    "stepUpReason": "Aprobar esta solicitud para {{app}} requiere una comprobación rápida de que eres tú.",
     "change": {
+      "release_group": "Publicar el grupo",
       "deploy": "Desplegar {{image}}",
       "promote": "Promover {{image}}",
       "delete_app": "Eliminar la app",
@@ -847,12 +855,18 @@
   "approvalBanner": {
     "approved": "Aprobado: {{app}} ahora apunta a {{image}}.",
     "approveError": "No se pudo aprobar.",
-    "rejected": "Aprobación de despliegue rechazada.",
+    "rejected": "Solicitud de aprobación rechazada.",
     "rejectError": "No se pudo rechazar.",
     "titleDeploy": "Despliegue de",
     "titlePromote": "Promoción de",
     "awaiting": "está esperando aprobación.",
     "requestedBy": "Solicitado por {{name}}. Este entorno está protegido: otro usuario con permisos suficientes debe aprobarlo antes de desplegar.",
+    "requestedByAction": {
+      "delete_app": "Solicitado por {{name}}. Este entorno está protegido: otro usuario con permisos suficientes debe aprobarlo antes de eliminar la app.",
+      "restore_app": "Solicitado por {{name}}. Este entorno está protegido: otro usuario con permisos suficientes debe aprobarlo antes de restaurar la app."
+    },
+    "progressAction": "{{received}} de {{required}} aprobadores distintos por ahora. La acción se ejecuta cuando apruebe el último.",
+    "approvedRestore": "Aprobado: {{app}} está restaurada y detenida. Iníciala cuando quieras.",
     "reject": "Rechazar",
     "approve": "Aprobar",
     "approving": "Aprobando...",
@@ -1315,5 +1329,13 @@
     "placeholder": "Añade una nota breve, p. ej. no revertir a este",
     "save": "Guardar nota",
     "failed": "No se pudo guardar la nota."
+  },
+  "perDay": {
+    "title": "Despliegues por día (UTC)",
+    "day": "{{date}}: {{succeeded}} correctos, {{failed}} fallidos"
+  },
+  "specResult": {
+    "failed": "Fallido",
+    "started": "Iniciado"
   }
 }

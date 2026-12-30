@@ -82,9 +82,20 @@ func TestRun_SystemPrune_JSON(t *testing.T) {
 }
 
 func TestRun_SystemPrune_ReportsErrors(t *testing.T) {
-	stdout, _, _ := runSystemPruneCommand(t, systemPruneResult{Errors: []string{"prune volumes: permission denied"}})
-	if !strings.Contains(stdout, "prune volumes: permission denied") {
-		t.Errorf("stdout = %q, want the stage error reported", stdout)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(systemPruneResult{Errors: []string{"prune volumes: permission denied"}})
+	}))
+	defer srv.Close()
+
+	for _, extra := range [][]string{nil, {"--json"}} {
+		var out, errOut bytes.Buffer
+		args := append([]string{"system-prune", "--yes", "--api-url", srv.URL}, extra...)
+		if got := run("levelrail-cli-test", args, &out, &errOut, envMap()); got != exitCheckFailed {
+			t.Fatalf("%v: exit = %d, want %d (stderr=%q)", extra, got, exitCheckFailed, errOut.String())
+		}
+		if !strings.Contains(out.String(), "prune volumes: permission denied") {
+			t.Errorf("%v: stdout = %q, want the stage error reported", extra, out.String())
+		}
 	}
 }
 

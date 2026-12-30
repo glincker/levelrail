@@ -155,3 +155,14 @@ func TestPrintBackupFailureHint(t *testing.T) {
 		t.Errorf("hint = %q, want nothing once a newer attempt succeeded", out.String())
 	}
 }
+
+func TestPrintBackupFailureHint_Volume(t *testing.T) {
+	var out bytes.Buffer
+	printBackupFailureHint(&out, "lr", []backupHistoryResource{{
+		ID: "bkp_3", ResourceKind: "volume", ServiceName: "web", VolumeName: "data", TargetID: "tgt_1",
+		Status: "failed", Guidance: "Free some space.", StartedAt: "2026-08-16T00:00:00Z",
+	}})
+	if want := "lr app-volume-backups trigger web data --target tgt_1"; !strings.Contains(out.String(), want) {
+		t.Errorf("hint = %q, missing %q", out.String(), want)
+	}
+}

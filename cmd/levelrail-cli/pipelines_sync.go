@@ -40,7 +40,7 @@ func runPipelinesSync(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintln(stdout, "no pipeline files found")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "FILE\tPIPELINE\tOUTCOME\tNOTE")
 		for _, it := range res.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", it.File, it.Name, it.Outcome, it.Message)
@@ -64,7 +64,7 @@ func runPipelinesTriggers(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintln(stdout, "no trigger decisions recorded")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TIME\tEVENT\tPIPELINE\tDECISION\tREASON")
 		for _, e := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", e.CreatedAt.Local().Format(time.DateTime), e.Event, e.Pipeline, e.Decision, e.Reason)

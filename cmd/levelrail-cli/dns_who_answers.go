@@ -24,7 +24,7 @@ func runDNSWhoAnswers(prog string, args []string, stdout, stderr io.Writer, look
 
 func printDNSAuthority(out io.Writer, a apiclient.DNSAuthority) {
 	_, _ = fmt.Fprintf(out, "%s\n", a.Domain)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME SERVER\tPROVIDER")
 	for _, ns := range a.NameServers {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", ns.Name, providerLabel(ns.Provider))

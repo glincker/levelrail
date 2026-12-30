@@ -20,6 +20,11 @@ export function appNameProblem(value: string): AppNameProblem | null {
   return null
 }
 
+// Ready to send as is: empty and padded names are not.
+export function isAppName(name: string): boolean {
+  return name !== '' && name === name.trim() && appNameProblem(name) === null
+}
+
 // Returns a valid name close to the typed one, or undefined when nothing is left.
 export function suggestAppName(value: string): string | undefined {
   const name = value
@@ -33,15 +38,14 @@ export function suggestAppName(value: string): string | undefined {
   return name === '' ? undefined : name
 }
 
+export const APP_NAME_MESSAGE_KEYS = {
+  format: 'fields.nameFormat',
+  tooLong: 'fields.nameTooLong',
+  previewSuffix: 'fields.namePreviewSuffix',
+  canarySuffix: 'fields.nameCanarySuffix',
+} as const satisfies Record<AppNameProblem, string>
+
+// For validators outside React; components translate the key with their own t.
 export function appNameMessage(problem: AppNameProblem): string {
-  switch (problem) {
-    case 'format':
-      return i18n.t('newApp:fields.nameFormat')
-    case 'tooLong':
-      return i18n.t('newApp:fields.nameTooLong')
-    case 'previewSuffix':
-      return i18n.t('newApp:fields.namePreviewSuffix')
-    case 'canarySuffix':
-      return i18n.t('newApp:fields.nameCanarySuffix')
-  }
+  return i18n.t(`newApp:${APP_NAME_MESSAGE_KEYS[problem]}`)
 }

@@ -54,7 +54,7 @@ func runIAMTemplatesList(prog string, args []string, stdout, stderr io.Writer, l
 }
 
 func printPolicyTemplatesTable(out io.Writer, templates []apiclient.PolicyTemplate) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tPARAMS\tDESCRIPTION")
 	for _, t := range templates {
 		params := make([]string, 0, len(t.Params))

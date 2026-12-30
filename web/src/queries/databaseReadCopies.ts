@@ -85,4 +85,49 @@ export function useRemoveDatabaseReadCopy(name: string) {
   })
 }
 
+export type FenceProof = 'holder-stopped' | 'holder-lost'
+
+interface Promotion {
+  node_id: string
+  state: string
+}
+
+// Records the request, then carries it out.
+export function usePromoteDatabaseReadCopy(name: string) {
+  const base = `/api/v1/databases/${encodeURIComponent(name)}`
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: async ({
+      nodeId,
+      proof,
+    }: {
+      nodeId: string
+      proof: FenceProof
+    }): Promise<void> => {
+      try {
+        await apiRequest(
+          `${path(name)}/${encodeURIComponent(nodeId)}/promote`,
+          {
+            method: 'POST',
+            body: { fence_proof: proof },
+            fallbackMessage: 'promote read copy failed',
+          },
+        )
+      } catch (err) {
+        // A request left open by an earlier failed run is carried out, not repeated.
+        const open = await apiRequest<Promotion>(`${base}/replica/status`, {
+          fallbackMessage: 'load promotion failed',
+        }).catch(() => null)
+        if (open?.state !== 'requested' || open.node_id !== nodeId) throw err
+      }
+      await apiRequest(`${base}/replica/run`, {
+        method: 'POST',
+        fallbackMessage: 'run promotion failed',
+      })
+    },
+    invalidate: [databaseKeys.all],
+    invalidateOnError: [key(name)],
+  })
+}
+
 // ref: 48a976c5ef27

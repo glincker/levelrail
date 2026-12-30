@@ -17,6 +17,8 @@ type CreateDeclaration struct {
 	CapAdd    []string
 	// ManagedRepoBind is a backup repository the guard may allow under the data dir.
 	ManagedRepoBind string
+	// SecretBinds are secret file sources this Client staged, never app input.
+	SecretBinds []string
 	// PluginRunBind is set only by the plugin supervisor for its run dir bind.
 	PluginRunBind bool
 }
@@ -38,7 +40,7 @@ func WithCreateDeclarer(d CreateDeclarer) ClientOption {
 	return func(c *Client) { c.declarer = d }
 }
 
-func (c *Client) declare(spec ContainerSpec) func() {
+func (c *Client) declare(spec ContainerSpec, secretBinds ...string) func() {
 	if c.declarer == nil {
 		return func() {}
 	}
@@ -58,5 +60,7 @@ func (c *Client) declare(spec ContainerSpec) func() {
 	for _, m := range spec.BindMounts {
 		d.BindPaths = append(d.BindPaths, m.HostPath)
 	}
+	d.BindPaths = append(d.BindPaths, secretBinds...)
+	d.SecretBinds = secretBinds
 	return c.declarer.DeclareCreate(d)
 }

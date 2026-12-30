@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"text/tabwriter"
@@ -107,7 +105,7 @@ func printRotationHuman(out io.Writer, policies []apiclient.SecretRotationPolicy
 		_, _ = fmt.Fprintln(out, "no rotation policies")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tKEY\tEVERY\tAUTO\tSTATUS\tSTATE\tNEXT DUE\tOWNER")
 	for _, p := range policies {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%dd\t%t\t%s\t%s\t%s\t%s\n", p.App, p.Key, p.IntervalDays, p.AutoRotate, p.Status, p.State, p.NextDueAt, p.Owner)
@@ -116,7 +114,7 @@ func printRotationHuman(out io.Writer, policies []apiclient.SecretRotationPolicy
 }
 
 func runRotationSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps secrets rotation set", "unused for this subcommand", stderr)
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps secrets rotation set", "print the result as JSON to stdout and nothing else", stderr)
 	var req apiclient.SetSecretRotationPolicyRequest
 	fs.IntVar(&req.IntervalDays, "interval-days", 0, "rotate every N days (required)")
 	fs.IntVar(&req.GraceHours, "grace-hours", 0, "keep the previous value under <KEY>_PREVIOUS for N hours")
@@ -126,11 +124,9 @@ func runRotationSet(prog string, args []string, stdout, stderr io.Writer, lookup
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets rotation set <name> <key> --interval-days N [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
-	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitUsage
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
 	}
 	rest, ok := requireArgs(fs, stderr, prog, "apps secrets rotation set", "an app name and a key", 2)
 	if !ok {
@@ -140,12 +136,12 @@ func runRotationSet(prog string, args []string, stdout, stderr io.Writer, lookup
 		_, _ = fmt.Fprintln(stderr, "--interval-days is required and must be positive")
 		return exitUsage
 	}
-	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	// The PUT replaces the policy, so keep the stored values not passed.
 	if anyUnset(fs, "grace-hours", "owner", "auto") {
 		policies, gerr := client.ListSecretRotation(context.Background(), rest[0])
 		if gerr != nil && !isAPINotFound(gerr) {
-			return reportError(stdout, stderr, false, fmt.Errorf("read rotation policies of app %q: %w", rest[0], gerr))
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read rotation policies of app %q: %w", rest[0], gerr))
 		}
 		for _, cur := range policies {
 			if cur.Key != rest[1] {
@@ -164,49 +160,47 @@ func runRotationSet(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	p, err := client.SetSecretRotation(context.Background(), rest[0], rest[1], req)
 	if err != nil {
-		return reportError(stdout, stderr, false, fmt.Errorf("set rotation policy for %q on app %q: %w", rest[1], rest[0], err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set rotation policy for %q on app %q: %w", rest[1], rest[0], err))
 	}
-	_, _ = fmt.Fprintf(stdout, "rotation policy for %q on app %q saved, next due %s\n", p.Key, rest[0], p.NextDueAt)
-	return exitOK
+	return writeResult(stdout, stderr, of, p, func() {
+		_, _ = fmt.Fprintf(stdout, "rotation policy for %q on app %q saved, next due %s\n", p.Key, rest[0], p.NextDueAt)
+	})
 }
 
 func runRotationRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps secrets rotation remove", "unused for this subcommand", stderr)
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps secrets rotation remove", "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets rotation remove <name> <key> [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
-	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitUsage
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
 	}
 	rest, ok := requireArgs(fs, stderr, prog, "apps secrets rotation remove", "an app name and a key", 2)
 	if !ok {
 		return exitUsage
 	}
-	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	if err := client.DeleteSecretRotation(context.Background(), rest[0], rest[1]); err != nil {
-		return reportError(stdout, stderr, false, fmt.Errorf("remove rotation policy for %q on app %q: %w", rest[1], rest[0], err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove rotation policy for %q on app %q: %w", rest[1], rest[0], err))
 	}
-	_, _ = fmt.Fprintf(stdout, "rotation policy for %q on app %q removed\n", rest[1], rest[0])
-	return exitOK
+	return writeResult(stdout, stderr, of, map[string]any{"app": rest[0], "key": rest[1], "removed": true}, func() {
+		_, _ = fmt.Fprintf(stdout, "rotation policy for %q on app %q removed\n", rest[1], rest[0])
+	})
 }
 
 func runRotationRotate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps secrets rotation rotate", "unused for this subcommand", stderr)
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps secrets rotation rotate", "print the result as JSON to stdout and nothing else", stderr)
 	var yes bool
 	fs.BoolVar(&yes, "yes", false, "confirm: replace the value now and restart the app")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets rotation rotate <name> <key> --yes [flags]\n\nReplaces the value with a generated one and restarts the app. A failed\nrestart leaves the policy in restart_failed, rerun to retry only the restart.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
-	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitUsage
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
 	}
 	rest, ok := requireArgs(fs, stderr, prog, "apps secrets rotation rotate", "an app name and a key", 2)
 	if !ok {
@@ -216,11 +210,12 @@ func runRotationRotate(prog string, args []string, stdout, stderr io.Writer, loo
 		_, _ = fmt.Fprintln(stderr, "rotating replaces the stored value and restarts the app, pass --yes to confirm")
 		return exitUsage
 	}
-	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	p, err := client.RotateSecretNow(context.Background(), rest[0], rest[1])
 	if err != nil {
-		return reportError(stdout, stderr, false, fmt.Errorf("rotate %q on app %q: %w", rest[1], rest[0], err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate %q on app %q: %w", rest[1], rest[0], err))
 	}
-	_, _ = fmt.Fprintf(stdout, "secret %q on app %q rotated, next due %s\n", p.Key, rest[0], p.NextDueAt)
-	return exitOK
+	return writeResult(stdout, stderr, of, p, func() {
+		_, _ = fmt.Fprintf(stdout, "secret %q on app %q rotated, next due %s\n", p.Key, rest[0], p.NextDueAt)
+	})
 }

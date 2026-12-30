@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -169,7 +168,7 @@ func tailscaleKey(fromStdin bool, stdin io.Reader, lookupEnv func(string) (strin
 		v, _ := lookupEnv(tailscaleKeyEnv)
 		return strings.TrimSpace(v), nil
 	}
-	line, err := bufio.NewReader(stdin).ReadString('\n')
+	line, err := readTyped(stdin)
 	if err != nil && !errors.Is(err, io.EOF) {
 		return "", fmt.Errorf("read auth key from stdin: %w", err)
 	}

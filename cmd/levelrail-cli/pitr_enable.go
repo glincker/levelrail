@@ -11,7 +11,7 @@ import (
 func runPITREnable(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "pitr enable", `print {"status": "enabled"} as JSON to stdout on success and nothing else`, stderr)
 	var baseCron, baseTarget string
-	fs.StringVar(&baseCron, "base-backup-cron", "", "cron expression for base backups taken independently of the dump schedule (empty clears it)")
+	fs.StringVar(&baseCron, "base-backup-cron", "", "cron expression for base backups taken independently of the dump schedule (empty clears it)"+scheduleWordsHelp)
 	fs.StringVar(&baseTarget, "base-backup-target", "", "backup target for scheduled base backups (default: the database backup target)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, pitrEnableUsage(prog)) }
 
@@ -33,6 +33,10 @@ func runPITREnable(prog string, args []string, stdout, stderr io.Writer, lookupE
 			baseCronSet = true
 		}
 	})
+	words, werr := scheduleFromWords("base-backup-cron", &baseCron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
 	var err error
 	if baseCronSet {
 		err = client.SetBaseBackupSchedule(context.Background(), name, baseCron, baseTarget)
@@ -43,6 +47,7 @@ func runPITREnable(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("enable pitr for database %q: %w", name, err))
 	}
 
+	words.print(stderr, "")
 	if baseCronSet && baseCron == "" {
 		return writeResult(stdout, stderr, of, map[string]string{"status": "schedule cleared, PITR unchanged"}, func() {
 			_, _ = fmt.Fprintf(stdout, "base backup schedule cleared, PITR unchanged for database %q\n", name)

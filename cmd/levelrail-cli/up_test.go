@@ -13,6 +13,8 @@ import (
 
 	"github.com/go-git/go-git/v5"
 	gitconfig "github.com/go-git/go-git/v5/config"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func writeTree(t *testing.T, root string, files map[string]string) {
@@ -231,6 +233,7 @@ func TestRelUnderRoot(t *testing.T) {
 }
 
 type fakeUp struct {
+	preflight   *apiclient.PreflightReport
 	mu          sync.Mutex
 	app         *appResource
 	dbs         map[string]bool
@@ -290,6 +293,8 @@ func (f *fakeUp) serve(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewDecoder(r.Body).Decode(&a)
 		f.app = &a
 		reply(http.StatusOK, a)
+	case strings.HasSuffix(key, "/preflight") && f.preflight != nil:
+		reply(http.StatusOK, f.preflight)
 	case strings.HasSuffix(key, "/builds"):
 		f.order = append(f.order, "build")
 		reply(http.StatusAccepted, map[string]string{"id": "b1"})
@@ -501,6 +506,37 @@ func TestUpConnectFailureIsReportedBeforeBuild(t *testing.T) {
 	}
 	if f.calls["POST /api/v1/apps"] != 1 || f.calls["POST /api/v1/databases"] != 1 || len(f.conns) != 1 {
 		t.Errorf("retry duplicated work: %v conns=%v", f.calls, f.conns)
+	}
+}
+
+func TestUpPreflightBeforeBuild(t *testing.T) {
+	check := func(id, status string) *apiclient.PreflightReport {
+		return &apiclient.PreflightReport{Checks: []apiclient.PreflightCheck{{ID: id, Name: id, Status: status, Reason: "because", Fix: "do this"}}}
+	}
+	tests := []struct {
+		name   string
+		report *apiclient.PreflightReport
+		builds int
+		want   string
+		extra  []string
+	}{
+		{"skip flag builds anyway", check("host_port", "fail"), 1, "", []string{"--skip-preflight"}},
+		{"pending image is ignored", check("image", "fail"), 1, "", nil},
+		{"warning continues", check("disk", "warn"), 1, "warning: disk: because Fix: do this", nil},
+		{"dns mismatch continues", check("dns:shop.example.com", "fail"), 1, "warning: dns:shop.example.com", nil},
+		{"failure stops", check("host_port", "fail"), 0, "it continues with this app. To build anyway", nil},
+		{"no report never blocks", nil, 1, "", nil},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			f, srv := newFakeUp(t)
+			f.preflight = tc.report
+			dir := newUpProject(t)
+			code, _, stderr := runUpCLI(t, srv, dir, tc.extra...)
+			if (code == exitOK) != (tc.builds == 1) || f.calls["POST /api/v1/apps/"+dirName(dir)+"/builds"] != tc.builds || !strings.Contains(stderr, tc.want) {
+				t.Errorf("code = %d, calls = %v\n%s", code, f.calls, stderr)
+			}
+		})
 	}
 }
 

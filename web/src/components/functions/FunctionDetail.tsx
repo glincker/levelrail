@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react'
+import { Suspense, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
@@ -25,11 +25,17 @@ interface FunctionDetailProps {
 /** FunctionDetail is the per-function page; extraTabs append more tabs after the built-in ones. */
 export function FunctionDetail({ name, extraTabs = [] }: FunctionDetailProps) {
   const { t } = useTranslation('functions')
+  const [active, setActive] = useState('overview')
+  const [errorsOnly, setErrorsOnly] = useState(false)
+  const showErrors = () => {
+    setErrorsOnly(true)
+    setActive('test')
+  }
   const builtIn: FunctionDetailTab[] = [
     {
       id: 'overview',
       label: t('detail.tabs.overview'),
-      render: (n) => <FunctionOverviewTab name={n} />,
+      render: (n) => <FunctionOverviewTab name={n} onShowErrors={showErrors} />,
     },
     {
       id: 'test',
@@ -37,7 +43,7 @@ export function FunctionDetail({ name, extraTabs = [] }: FunctionDetailProps) {
       render: (n) => (
         <div className="space-y-6">
           <FunctionConsole key={n} name={n} />
-          <InvocationsTable name={n} />
+          <InvocationsTable name={n} initialErrorsOnly={errorsOnly} />
         </div>
       ),
     },
@@ -76,7 +82,13 @@ export function FunctionDetail({ name, extraTabs = [] }: FunctionDetailProps) {
         </Link>
         <h1 className="text-xl font-semibold">{name}</h1>
       </div>
-      <Tabs defaultValue="overview">
+      <Tabs
+        value={active}
+        onValueChange={(value) => {
+          setErrorsOnly(false)
+          setActive(String(value))
+        }}
+      >
         <TabsList variant="line">
           {tabs.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id}>

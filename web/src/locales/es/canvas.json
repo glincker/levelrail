@@ -697,7 +697,8 @@
     "headline": {
       "empty": "Aún no hay nada desplegado",
       "ok": "Todo parece en buen estado",
-      "attention": "Cosas que requieren atención: {{total}}"
+      "attention": "Cosas que requieren atención: {{total}}",
+      "unknown": "Algunas comprobaciones no están disponibles"
     },
     "running": "En ejecución: {{running}} de {{total}} apps y bases de datos",
     "loading": "Cargando el resumen...",
@@ -741,6 +742,7 @@
       "memory": "Memoria",
       "disk": "Disco",
       "hint": "Los porcentajes muestran el servidor más lleno de cada lugar."
-    }
+    },
+    "retry": "Reintentar"
   }
 }

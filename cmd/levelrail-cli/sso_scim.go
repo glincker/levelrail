@@ -11,7 +11,7 @@ import (
 
 func (c cliCtx) printSCIMTokens(toks ...apiclient.SCIMToken) func() {
 	return func() {
-		tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tPREFIX\tCREATED\tLAST USED\tREVOKED")
 		for _, t := range toks {
 			used, revoked := "-", "-"

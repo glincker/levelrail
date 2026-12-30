@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -11,6 +12,25 @@ const deployAttemptWalkPage = 20
 
 type attemptPageStore interface {
 	ListDeployAttemptsPage(ctx context.Context, serviceName string, after *store.DeployAttemptKey, limit int) ([]store.DeployAttempt, error)
+}
+
+// latestAttempt reads only the newest attempt, without its snapshot; ok is false when there is none.
+func (rt *Router) latestAttempt(ctx context.Context, name string) (store.DeployAttempt, bool, error) {
+	if p, ok := rt.deployAttempts.(deployAttemptPager); ok {
+		a, err := p.LatestDeployAttempt(ctx, name)
+		if errors.Is(err, store.ErrDeployAttemptNotFound) {
+			return store.DeployAttempt{}, false, nil
+		}
+		if err != nil {
+			return store.DeployAttempt{}, false, err
+		}
+		return *a, true, nil
+	}
+	all, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	if err != nil || len(all) == 0 {
+		return store.DeployAttempt{}, false, err
+	}
+	return all[0], true, nil
 }
 
 // walkDeployAttempts visits an app's attempts newest first until visit returns true, reading a

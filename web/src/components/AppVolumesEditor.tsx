@@ -11,6 +11,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { VolumeGauge } from './VolumeGauge'
+import { DeclaredVolumeHint } from './DeclaredVolumeHint'
 import { VolumeActions } from './VolumeActions'
 import { VolumeLastBackup } from './VolumeLastBackup'
 import { useVolumeUsage } from '../queries/volumeUsage'
@@ -44,6 +45,8 @@ import { useSetAppVolumes } from '../queries/appVolumes'
 import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
 import type { AppVolume } from '../types/appDetail'
 import { showVolumesEditor } from '../lib/appTabState'
+import { SaveEffect } from './SaveEffect'
+import { isMountPath, suggestVolumeName } from '../lib/volumeSuggestion'
 
 // Mirrors internal/api/apps_volumes_attach.go's own volumeNameRe: lowercase
 // alphanumeric and hyphens, starting with a letter, the same convention
@@ -160,20 +163,39 @@ function DetachVolumeButton({
 export function AppVolumesEditor({
   appName,
   volumes,
+  initialPath,
 }: {
   appName: string
   volumes: AppVolume[] | undefined
+  initialPath?: string
 }) {
   const { t } = useTranslation('appFiles')
-  const [adding, setAdding] = useState(false)
+  const prefill =
+    initialPath && isMountPath(initialPath) ? initialPath : undefined
+  const [adding, setAdding] = useState(Boolean(prefill))
   const setVolumes = useSetAppVolumes(appName)
   const { data: usageList } = useVolumeUsage()
   const notifyRestartRequired = useRestartRequiredToast()
-  const { register, handleSubmit, formState, reset, setError, setFocus } =
-    useForm<NewVolumeFormValues>({
-      resolver: zodResolver(newVolumeSchema(t)),
-      defaultValues: { name: '', path: '' },
-    })
+  const {
+    register,
+    handleSubmit,
+    formState,
+    reset,
+    setError,
+    setFocus,
+    setValue,
+  } = useForm<NewVolumeFormValues>({
+    resolver: zodResolver(newVolumeSchema(t)),
+    defaultValues: prefill
+      ? {
+          name: suggestVolumeName(
+            prefill,
+            (volumes ?? []).map((v) => v.name),
+          ),
+          path: prefill,
+        }
+      : { name: '', path: '' },
+  })
 
   const current = volumes ?? []
   const editorShown = showVolumesEditor(current.length, adding)
@@ -216,10 +238,23 @@ export function AppVolumesEditor({
     )
   }
 
+  const hint = (
+    <DeclaredVolumeHint
+      appName={appName}
+      volumes={current}
+      onPick={(name, path) => {
+        setValue('name', name, { shouldDirty: true })
+        setValue('path', path, { shouldDirty: true })
+        setAdding(true)
+      }}
+    />
+  )
+
   if (!editorShown) {
     return (
       <Card>
         <CardContent>
+          {hint}
           <EmptyState
             compact
             icon={<ServerGlassIcon className="size-5" />}
@@ -295,6 +330,7 @@ export function AppVolumesEditor({
             {t('volumes.actions.noLimit')}
           </p>
         ) : null}
+        <div className="mb-3 empty:hidden">{hint}</div>
         <form
           onSubmit={(e) => {
             void onSubmit(e)
@@ -349,6 +385,7 @@ export function AppVolumesEditor({
                 : t('volumes.editor.attach')}
             </Button>
           </FieldGroup>
+          <SaveEffect setting="appVolumes" dirty={formState.isDirty} />
           {setVolumes.isError ? (
             <Alert variant="destructive" className="mt-3">
               <AlertDescription>{setVolumes.error.message}</AlertDescription>

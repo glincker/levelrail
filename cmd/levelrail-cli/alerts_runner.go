@@ -15,9 +15,13 @@ type apiCmd struct {
 	label string
 	usage func(prog string) string
 	args  int
-	setup func(fs *flag.FlagSet)
+	// optional is how many more arguments may follow.
+	optional int
+	setup    func(fs *flag.FlagSet)
 	// run returns the value for --json/--output plus a table printer for the default view.
 	run func(ctx context.Context, c *Client, pos []string) (data any, table func(io.Writer), err error)
+	// after, when set, writes notes to stderr once run succeeded.
+	after func(stderr io.Writer)
 }
 
 func runAPICmd(prog string, cmd apiCmd, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -31,7 +35,10 @@ func runAPICmd(prog string, cmd apiCmd, args []string, stdout, stderr io.Writer,
 	if !ok {
 		return code
 	}
-	pos, ok := requireArgs(fs, stderr, prog, cmd.label, fmt.Sprintf("%d argument(s)", cmd.args), cmd.args)
+	pos, ok := fs.Args(), true
+	if n := len(pos); n <= cmd.args || n > cmd.args+cmd.optional {
+		pos, ok = requireArgs(fs, stderr, prog, cmd.label, fmt.Sprintf("%d argument(s)", cmd.args), cmd.args)
+	}
 	if !ok {
 		return exitUsage
 	}
@@ -40,6 +47,9 @@ func runAPICmd(prog string, cmd apiCmd, args []string, stdout, stderr io.Writer,
 	data, table, err := cmd.run(context.Background(), client, pos)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", cmd.label, err))
+	}
+	if cmd.after != nil {
+		cmd.after(stderr)
 	}
 	return writeResult(stdout, stderr, of, data, func() { table(stdout) })
 }

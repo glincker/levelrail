@@ -45,6 +45,12 @@ describe('failureActionFor', () => {
     expect(isUnknownFailure('unknown')).toBe(true)
   })
 
+  it('sends a platform mismatch to the build settings', () => {
+    expect(failureActionFor('platform_mismatch', 'web', 'd')?.href).toBe(
+      '/apps/web/source#build-settings',
+    )
+  })
+
   it('returns nothing without an app', () => {
     expect(failureActionFor('missing_env', '', 'dep_1')).toBeNull()
   })

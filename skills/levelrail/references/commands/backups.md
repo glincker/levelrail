@@ -165,7 +165,7 @@ Subcommands: clear, pause, resume, set
 
 ```
 Usage:
-  levelrail-cli backups schedule set <database> --target ID --cron EXPR [flags]   configure a recurring backup
+  levelrail-cli backups schedule set <database> [--target ID] --cron EXPR [flags]   configure a recurring backup
   levelrail-cli backups schedule clear <database> [flags]                        remove a recurring backup
   levelrail-cli backups schedule pause <database> [flags]                        stop running it, keep the config
   levelrail-cli backups schedule resume <database> [flags]                       run it again

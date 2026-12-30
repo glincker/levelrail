@@ -196,7 +196,7 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 
 func printPreviewSettings(out io.Writer, appName string, p apiclient.PreviewPolicyResource) {
 	yes := map[bool]string{true: "yes", false: "no"}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintf(tw, "app\t%s\n", appName)
 	_, _ = fmt.Fprintf(tw, "live previews (this app)\t%d of %s\n", p.LiveCount, limitLabel(p.MaxPerApp))
 	_, _ = fmt.Fprintf(tw, "when the limit is full\t%s\n", p.OnLimit)

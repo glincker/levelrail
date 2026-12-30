@@ -155,7 +155,7 @@ export function MetricChartCard({
     const columns = series.map((s) => ({ key: s.key, label: s.label }))
     const cell = (v: number | undefined) => (v === undefined ? '' : String(v))
     downloadCsv(`${title.toLowerCase().replace(/\W+/g, '-')}.csv`, [
-      ['time', ...columns.map((c) => c.label)],
+      ['time', ...columns.map((c) => `${c.label} (${unit})`)],
       ...rows.map((r) => [
         new Date(r.t).toISOString(),
         ...columns.map((c) => cell(r[c.key])),

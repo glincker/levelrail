@@ -37,7 +37,7 @@ type monitorSpec struct {
 
 var monitorKinds = map[string]bool{
 	monitor.KindHTTP: true, monitor.KindTCP: true, monitor.KindHeartbeat: true,
-	monitor.KindTLS: true, monitor.KindDNS: true, monitor.KindPing: true,
+	monitor.KindTLS: true, monitor.KindDNS: true, monitor.KindPing: true, monitor.KindWebSocket: true,
 }
 
 var monitorHeaderRe = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
@@ -47,12 +47,16 @@ func buildMonitor(d *Document, r *Resource, s *issueSink) {
 	var sp monitorSpec
 	decodeSpec(d, &sp, s)
 	if !monitorKinds[sp.Type] {
-		s.at("spec.type", "type must be http, tcp, heartbeat, tls, dns or ping")
+		s.at("spec.type", "type must be http, tcp, heartbeat, tls, dns, ping or websocket")
 	}
 	switch sp.Type {
 	case monitor.KindHTTP:
 		if !strings.HasPrefix(sp.URL, "http://") && !strings.HasPrefix(sp.URL, "https://") {
 			s.at("spec.url", "an http monitor needs a url starting with http:// or https://")
+		}
+	case monitor.KindWebSocket:
+		if !strings.HasPrefix(sp.URL, "ws://") && !strings.HasPrefix(sp.URL, "wss://") {
+			s.at("spec.url", "a websocket monitor needs a url starting with ws:// or wss://")
 		}
 	case monitor.KindTCP:
 		if sp.Host == "" || sp.Port < 1 || sp.Port > 65535 {
@@ -328,6 +332,10 @@ func (e *exporter) monitorDocs(ctx context.Context, l loader) error {
 		m := e.st.monitors[name]
 		if e.st.monitorDupes[name] || !channelNameRe.MatchString(name) {
 			e.warns = append(e.warns, fmt.Sprintf("monitor %q was not exported: its name is repeated or not usable in a file", name))
+			continue
+		}
+		if m.Kind == monitor.KindAPI {
+			e.warns = append(e.warns, fmt.Sprintf("monitor %q was not exported: api monitors cannot be written to files yet", name))
 			continue
 		}
 		if m.NodeID != "" || len(m.Locations) > 0 {

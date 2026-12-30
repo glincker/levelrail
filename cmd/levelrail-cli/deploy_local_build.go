@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 
@@ -119,6 +120,13 @@ func runDeployLocalBuild(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return fail(err)
 	}
+	tool := "docker"
+	if build.Builder == "docker" {
+		tool = localImageTool(exec.LookPath)
+		if tool == "podman" {
+			build.Args = podmanBuildArgs(build.Args)
+		}
+	}
 	res := localDeployResult{App: app, Platform: platform, Builder: build.Builder, Command: build.Args}
 	if build.Builder == "docker" {
 		dockerfile := file
@@ -131,18 +139,33 @@ func runDeployLocalBuild(prog string, args []string, stdout, stderr io.Writer, l
 		}
 	}
 	if !dryRun {
+		if build.Builder == "docker" && tool == "docker" {
+			if _, err := dockerCLI(); err != nil {
+				return fail(macNoDocker(err, runtime.GOOS, lookupEnv))
+			}
+			if bin, err := dockerCLI(); err == nil && !localbuild.HasBuildx(ctx, bin) {
+				return fail(fmt.Errorf("%s. Or leave out --build-local to build on the server", localbuild.BuildxHelp))
+			}
+		}
 		cmd := exec.CommandContext(ctx, build.Args[0], build.Args[1:]...) //nolint:gosec // fixed tools, the operator's own directory
 		cmd.Stdout, cmd.Stderr = stderr, stderr
+		// Output is copied only when needed: a copy costs the builder its terminal progress view.
+		var tail outputTail
+		if foreign := foreignPlatforms(platform, runtime.GOARCH); len(foreign) > 0 {
+			noteForeignBuild(stderr, foreign, runtime.GOARCH)
+			both := io.MultiWriter(stderr, &tail)
+			cmd.Stdout, cmd.Stderr = both, both
+		}
 		if err := cmd.Run(); err != nil {
-			return fail(fmt.Errorf("%s build: %w", build.Builder, err))
+			return fail(tail.explain(fmt.Errorf("%s build: %w", build.Builder, err)))
 		}
 		defer func() {
-			_ = exec.CommandContext(context.WithoutCancel(ctx), "docker", "rmi", tag).Run() //nolint:gosec // the tag made above
+			_ = exec.CommandContext(context.WithoutCancel(ctx), tool, "rmi", tag).Run() //nolint:gosec // docker or podman, the tag made above
 		}()
 		if !c.jsonO {
 			_, _ = fmt.Fprintln(stderr, "uploading the image")
 		}
-		res.Image, err = uploadLocalImage(ctx, c.client, app, tag, stderr)
+		res.Image, err = uploadLocalImage(ctx, c.client, tool, app, tag, stderr)
 		if err != nil {
 			return fail(err)
 		}
@@ -165,18 +188,39 @@ func runDeployLocalBuild(prog string, args []string, stdout, stderr io.Writer, l
 	})
 }
 
-// uploadLocalImage pipes docker save through gzip into the server.
-func uploadLocalImage(ctx context.Context, client *Client, app, tag string, stderr io.Writer) (string, error) {
+// localImageTool picks podman only where there is no docker command.
+func localImageTool(lookPath func(string) (string, error)) string {
+	if _, err := lookPath("docker"); err != nil {
+		if _, perr := lookPath("podman"); perr == nil {
+			return "podman"
+		}
+	}
+	return "docker"
+}
+
+// podmanBuildArgs turns the buildx plan into podman build, which has no buildx flags.
+func podmanBuildArgs(args []string) []string {
+	out := []string{"podman", "build"}
+	for _, a := range args[min(len(args), 3):] {
+		if a != "--provenance=false" && a != "--load" {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// uploadLocalImage pipes an image save through gzip into the server.
+func uploadLocalImage(ctx context.Context, client *Client, tool, app, tag string, stderr io.Writer) (string, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	save := exec.CommandContext(ctx, "docker", "save", tag) //nolint:gosec // the tag made by the caller
+	save := exec.CommandContext(ctx, tool, "save", tag) //nolint:gosec // docker or podman, the tag made by the caller
 	save.Stderr = stderr
 	tarOut, err := save.StdoutPipe()
 	if err != nil {
-		return "", fmt.Errorf("docker save: %w", err)
+		return "", fmt.Errorf("%s save: %w", tool, err)
 	}
 	if err := save.Start(); err != nil {
-		return "", fmt.Errorf("docker save: %w", err)
+		return "", fmt.Errorf("%s save: %w", tool, err)
 	}
 	pr, pw := io.Pipe()
 	saved := make(chan error, 1)
@@ -187,7 +231,7 @@ func uploadLocalImage(ctx context.Context, client *Client, app, tag string, stde
 			err = gz.Close()
 		}
 		if werr := save.Wait(); err == nil && werr != nil {
-			err = fmt.Errorf("docker save: %w", werr)
+			err = fmt.Errorf("%s save: %w", tool, werr)
 		}
 		_ = pw.CloseWithError(err)
 		saved <- err

@@ -106,10 +106,10 @@ func drillOneResource(ctx context.Context, client *apiclient.Client, r apiclient
 }
 
 func printAppDrill(prog string, out io.Writer, res appDrillResult) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESOURCE\tBACKUP\tRESULT\tTIME\tDETAIL")
 	for _, r := range res.Rows {
-		_, _ = fmt.Fprintf(tw, "%s %s\t%s\t%s\t%d ms\t%s\n", r.Kind, r.Name, r.BackupID, r.Status, r.DurationMS, r.Error)
+		_, _ = fmt.Fprintf(tw, "%s %s\t%s\t%s\t%d ms\t%s\n", r.Kind, r.Name, r.BackupID, r.Status, r.DurationMS, errorCell(r.Error))
 	}
 	_ = tw.Flush()
 	for _, r := range res.Rows {

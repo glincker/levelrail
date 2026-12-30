@@ -27,6 +27,23 @@ func (s *Service) hostAllowed(r *http.Request) bool {
 	return s.hosts[strings.ToLower(r.Host)]
 }
 
+// hostRefusal names the right address to a browser that used a loopback one. API clients keep
+// the bare text they match on, and the reply holds nothing the caller did not already send.
+func (s *Service) hostRefusal(r *http.Request) string {
+	const bare = "host not allowed"
+	if (r.Method != http.MethodGet && r.Method != http.MethodHead) || !strings.Contains(r.Header.Get("Accept"), "text/html") {
+		return bare
+	}
+	name, port, err := net.SplitHostPort(r.Host)
+	if err != nil || !s.hosts[Host+":"+port] {
+		return bare
+	}
+	if ip := net.ParseIP(name); !strings.EqualFold(name, "localhost") && (ip == nil || !ip.IsLoopback()) {
+		return bare
+	}
+	return bare + "\n\nOpen the dashboard at http://" + Host + ":" + port + "/"
+}
+
 // originAllowed accepts a missing Origin (native clients send none) but
 // never a foreign, opaque or malformed one.
 func (s *Service) originAllowed(r *http.Request) bool {

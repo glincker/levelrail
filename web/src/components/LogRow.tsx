@@ -15,6 +15,7 @@ import { highlightStyled } from '../lib/logHighlight'
 import { groupByLinks } from '../lib/logLinks'
 import { detectLogLevel, prettyJsonLine } from '../lib/logLevel'
 import { formatLogAbsolute, formatLogRelative } from '../lib/logTime'
+import { logTone } from '../lib/logTone'
 import { LogLevelTag } from './LogLevelTag'
 import type { LogLine } from '../hooks/useLogStream'
 
@@ -65,10 +66,10 @@ export function LogRow({
     [logLine.line, ansiStart, highlight],
   )
   const level = detectLogLevel(logLine.line)
-  const isStderr = logLine.stream === 'stderr'
-  // Level-detected errors on stdout (build tools often print to stdout) get the same highlight.
-  const isError = isStderr || level === 'error'
-  const isSystem = logLine.stream === 'system'
+  const tone = logTone(logLine.stream, logLine.line)
+  const isWarning = tone === 'warning'
+  const isError = tone === 'error'
+  const isSystem = tone === 'system'
   // Only JSON lines have anything more to show when expanded; parse once per line.
   const prettyAll = useMemo(() => prettyJsonLine(logLine.line), [logLine.line])
   const expandable = prettyAll !== null
@@ -122,7 +123,9 @@ export function LogRow({
             ? `border-state-accent bg-glinr-code-match ${isError ? 'text-glinr-code-log-error' : 'text-glinr-code-fg'}`
             : isError
               ? 'border-glinr-code-log-error-border bg-glinr-code-log-error-bg text-glinr-code-log-error'
-              : 'border-transparent text-glinr-code-fg hover:bg-glinr-code-line-highlight'
+              : isWarning
+                ? 'border-glinr-code-log-warn bg-glinr-code-log-warn-bg text-glinr-code-log-warn'
+                : 'border-transparent text-glinr-code-fg hover:bg-glinr-code-line-highlight'
         }`}
       >
         {onLineNumber ? (

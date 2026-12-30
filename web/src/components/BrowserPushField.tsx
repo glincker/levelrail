@@ -12,6 +12,7 @@ import {
   usePushSubscriptions,
   usePushVAPIDPublicKey,
 } from '../queries/pushSubscriptions'
+import { PushDevicesList } from './PushDevicesList'
 
 // urlBase64ToUint8Array converts the VAPID public key (base64url, as
 // internal/webpush.EnsureVAPIDKeys produces it) into the raw bytes
@@ -166,6 +167,7 @@ export function BrowserPushField({
         </span>
       ) : null}
       <FieldHint>{t('browserPush.hint')}</FieldHint>
+      <PushDevicesList onRemoved={createSubscription.reset} />
     </Field>
   )
 }

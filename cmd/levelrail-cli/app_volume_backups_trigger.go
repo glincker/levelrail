@@ -14,7 +14,7 @@ import (
 func runAppVolumeBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "app-volume-backups trigger", "print the started backup attempt as JSON to stdout and nothing else", stderr)
 	var targetID string
-	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required; see the backup target the control plane's own UI or store already has configured)")
+	fs.StringVar(&targetID, "target", "", "backup target id to back up to (default: the only target)")
 	var includeExcluded bool
 	fs.BoolVar(&includeExcluded, "include-excluded", false, "also back up the paths the volume policy excludes")
 	waitP, timeoutP := opWaitFlags(fs, "backup")
@@ -93,7 +93,7 @@ func runAppVolumeBackupsTrigger(prog string, args []string, stdout, stderr io.Wr
 
 func appVolumeBackupsTriggerUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s app-volume-backups trigger <app> <volume> --target ID [flags]
+  %[1]s app-volume-backups trigger <app> <volume> [--target ID] [flags]
 
 Starts a manual backup of an app's named volume and returns as soon as
 the attempt is recorded and under way (asynchronous; the real archive
@@ -102,7 +102,7 @@ Check "%[1]s app-volume-backups list <app> <volume>" to see whether it
 succeeded.
 
 Flags:
-  --target string          backup target id to back up to (required)
+  --target string          backup target id to back up to (default: the only target)
   --include-excluded       also back up the paths the volume policy excludes
   --wait                   block until the backup finishes; exit 0 succeeded, 5 failed, 6 timed out
   --timeout string         with --wait, give up and exit 6 after this long (default 5m)

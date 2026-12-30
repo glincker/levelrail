@@ -142,7 +142,7 @@ func orOff(s string) string {
 
 func (c cliCtx) printSessionPolicies(ps ...apiclient.SessionPolicy) func() {
 	return func() {
-		tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TEAM\tIDLE\tMAX AGE\tMFA\tSESSIONS\tALLOWLIST")
 		for _, p := range ps {
 			list := strings.Join(p.IPAllowlist, ",")

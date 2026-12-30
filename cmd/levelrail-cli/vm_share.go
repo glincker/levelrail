@@ -2,17 +2,18 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
+	iofs "io/fs"
 	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/vmruntime"
 	"github.com/glincker/levelrail/internal/vmruntime/lima"
+	"github.com/glincker/levelrail/internal/vmruntime/shareaccess"
 )
 
 const (
@@ -181,6 +182,10 @@ func (e *vmEnv) shareAdd(ctx context.Context, hostPath, guestPath string, stdout
 		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "Sharing %s read-only at %s. Everything in that folder, including hidden files, is readable in the VM.\n", hostPath, guestPath)
+	// The VM mounts it only after a restart, so only the Mac side can be checked now.
+	if _, err := macEntries(ctx, hostPath); errors.Is(err, iofs.ErrPermission) {
+		warnShare(stdout, hostPath, shareaccess.MacRefused)
+	}
 	e.printRestartHint(ctx, stdout)
 	return nil
 }
@@ -223,9 +228,7 @@ func (e *vmEnv) shareShow(ctx context.Context, jsonOut bool, stdout io.Writer, l
 	}
 	entries := shareEntries(s, e.isRunning(ctx))
 	if jsonOut {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		return enc.Encode(vmShareList{Shares: entries, Max: limit})
+		return writeJSONValue(stdout, vmShareList{Shares: entries, Max: limit})
 	}
 	if len(entries) == 0 {
 		_, _ = fmt.Fprintln(stdout, "Shares: none")

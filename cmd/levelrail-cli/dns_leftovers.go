@@ -99,7 +99,7 @@ func printDNSLeftovers(w io.Writer, zone string, rows []apiclient.DNSLeftover, t
 	if len(rows) == 0 {
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tTYPE\tVALUE\tWHY")
 	for _, r := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.Name, r.Type, strings.Join(r.Values, ","), leftoverReason(r.Reason))

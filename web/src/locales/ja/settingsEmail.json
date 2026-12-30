@@ -494,5 +494,11 @@
     "rejected": "{{service}} は {{domain}} からのメールを拒否します。このドメインは確認できません。",
     "verify": "{{service}} でドメインを確認する",
     "preview": "受信トレイでの表示"
+  },
+  "paste": {
+    "label": "SMTP 設定を貼り付け",
+    "accepts": "SMTP_HOST 形式の行、または smtp:// か smtps:// の URL",
+    "what": "SMTP 設定",
+    "fromLater": "差出人アドレスは次の手順で入力します。"
   }
 }

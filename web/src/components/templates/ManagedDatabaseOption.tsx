@@ -1,3 +1,5 @@
+import { isHeld } from '../../lib/heldAction'
+import { PendingApprovalNotice } from '../PendingApprovalNotice'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -142,7 +144,9 @@ export function ManagedDatabaseDeploy({
         {t('managedDb.managedHint', { service: database.service })}
       </p>
       <DatabaseNameField value={name} onChange={setName} />
-      {install.isError ? (
+      {isHeld(install.error) ? (
+        <PendingApprovalNotice />
+      ) : install.isError ? (
         <Alert variant="destructive">
           <AlertDescription>{install.error.message}</AlertDescription>
         </Alert>

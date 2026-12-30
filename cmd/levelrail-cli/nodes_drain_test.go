@@ -178,3 +178,30 @@ func TestPrintDrainPreview_NextCommands(t *testing.T) {
 		}
 	}
 }
+
+func TestPrintDrainHuman_BlockedNextCommand(t *testing.T) {
+	var out bytes.Buffer
+	printDrainHuman(&out, "lr", apiclient.NodeDrainResource{ID: "dr_1", NodeID: "nd_1", Status: "failed",
+		Blocked: []apiclient.DrainBlocked{
+			{Kind: "model", Name: "llm", Reason: "models cannot be moved"},
+			{Kind: "app", Name: "web", Reason: "needs mesh networking"},
+		}}, true)
+	for _, want := range []string{
+		"blocked: model llm: models cannot be moved\n  lr models delete llm\n",
+		"blocked: app web: needs mesh networking\n  lr nodes mesh\n",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output = %q, want %q", out.String(), want)
+		}
+	}
+}
+
+func TestPrintUndrainHint(t *testing.T) {
+	for status, want := range map[string]bool{"succeeded": true, "running": false, "failed": false} {
+		var out bytes.Buffer
+		printUndrainHint(&out, "cli", apiclient.NodeDrainResource{NodeID: "nd_1", Status: status})
+		if got := strings.Contains(out.String(), "nodes undrain nd_1 --bring-back"); got != want {
+			t.Errorf("%s: hint = %v, want %v", status, got, want)
+		}
+	}
+}

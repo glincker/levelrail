@@ -22,6 +22,8 @@ import { certNoticeFromItem } from './certNotice'
 import { InboxAlertActions } from './inbox/InboxAlertActions'
 import { buildInboxEntries } from '../lib/inboxEntries'
 import { RunbookLine } from './RunbookLine'
+import { SilenceRuleMenu } from './SilenceRuleMenu'
+import { RoleGate } from '@/components/ui/RoleGate'
 import {
   useInbox,
   useInboxPrefs,
@@ -174,6 +176,18 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
         {firing ? (
           <div className="mt-2">
             <InboxAlertActions key={item.id} entry={firing} />
+          </div>
+        ) : null}
+        {!firing && item.app && item.rule_id ? (
+          <div className="mt-2">
+            <RoleGate ability="write">
+              <SilenceRuleMenu
+                appName={item.app}
+                ruleId={item.rule_id}
+                ruleName={item.rule_name}
+                resourceId={item.resource_id}
+              />
+            </RoleGate>
           </div>
         ) : null}
         {certNotice && item.event === 'fired' ? (

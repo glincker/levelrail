@@ -27,6 +27,11 @@
   "legend": {
     "used": "已用"
   },
+  "grew": {
+    "line": "增长最多:{{category}},自 {{date}} 起增加 {{amount}}。",
+    "cleanup": "查看清理",
+    "volumes": "卷中保存应用数据,请检查应用写入的内容。"
+  },
   "states": {
     "loading": "正在加载磁盘历史",
     "collecting": "正在收集数据，两天后会出现首个趋势。",

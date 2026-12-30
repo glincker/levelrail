@@ -426,7 +426,7 @@ func printSSHGuardPlan(out io.Writer, prog string, r sshGuardEveryReport, g *api
 }
 
 func writeSSHGuardTable(out io.Writer, servers []sshGuardServer) {
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "SERVER\tID\tSTATE\tBLOCKS\tALLOWLIST\tNOTE")
 	for _, s := range servers {
 		list := strings.Join(s.Allowlist, ",")

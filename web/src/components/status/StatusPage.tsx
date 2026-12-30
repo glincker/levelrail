@@ -34,6 +34,9 @@ import { hasKindIcon } from '@/lib/attentionKindIcon'
 import { CopyItemControls } from '@/components/attention/CopyItemControls'
 import { useSnoozed } from '@/components/shell/snoozeStore'
 import { SilenceMenu } from '@/components/attention/SilenceMenu'
+import { useQueryClient } from '@tanstack/react-query'
+import { DriftSection } from '@/components/drift/DriftSection'
+import { driftQueryOptions } from '@/queries/drift'
 import { IncidentsSection } from '@/components/incidents/IncidentsSection'
 import { MonitorsSection } from '@/components/monitors/MonitorsSection'
 import { SilencedSection } from '@/components/attention/SilencedSection'
@@ -350,6 +353,7 @@ export function StatusPage() {
     checkedAt,
     refresh,
   } = useAttentionItems()
+  const queryClient = useQueryClient()
   const { t } = useTranslation('attention')
   const { t: td } = useTranslation('dashboard')
   const { isSnoozed: baseSnoozed, silences, now } = useSnoozed()
@@ -392,7 +396,16 @@ export function StatusPage() {
               time: formatAbsolute(new Date(checkedAt)),
             })}
           </span>
-          <Button size="sm" variant="ghost" onClick={refresh}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              refresh()
+              void queryClient.invalidateQueries({
+                queryKey: driftQueryOptions.queryKey,
+              })
+            }}
+          >
             {td('statusCheck.refresh')}
           </Button>
         </div>
@@ -424,6 +437,7 @@ export function StatusPage() {
           renderItem={(item) => <StatusRow key={item.id} item={item} />}
         />
       </WebhookSecretHost>
+      <DriftSection />
       <AttentionHistory />
       <MonitorsSection />
       <IncidentsSection />

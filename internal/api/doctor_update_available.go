@@ -25,6 +25,9 @@ func (rt *Router) doctorCheckUpdateAvailable(ctx context.Context) []doctorCheckR
 	if !upgrade.UpdateAvailable(version.Version, &upgrade.Release{Tag: release.TagName}) {
 		return []doctorCheckResource{{Code: code, Name: name, Status: doctorStatusOK, Message: "Running the latest release " + version.Version}}
 	}
+	if releaseIncomplete(githubAssetNames(release)) {
+		return []doctorCheckResource{{Code: code, Name: name, Status: doctorStatusOK, Message: release.TagName + ": " + releaseIncompleteNote}}
+	}
 	return []doctorCheckResource{{
 		Code: code, Name: name, Status: doctorStatusWarn,
 		Message: fmt.Sprintf("Release %s is available (running %s)", release.TagName, version.Version),

@@ -20,11 +20,11 @@ void i18next.use(initReactI18next).init({
 
 const TARGET = { id: 't1', name: 'Offsite', provider: 'local' } as BackupTarget
 
-function renderForm(cron: string, onSubmit = vi.fn(), timeZone?: string) {
+function renderForm(cron: string, onSubmit = vi.fn(), savedZone = '') {
   render(
     <BackupScheduleFormView
       idPrefix="bs"
-      timeZone={timeZone}
+      savedZone={savedZone}
       values={{
         targetId: 't1',
         retain: '7',
@@ -77,7 +77,13 @@ describe('BackupScheduleFormView presets', () => {
     expect(screen.getByLabelText('Cron expression')).toHaveValue('*/10 * * * *')
   })
 
-  it('previews next runs in the server zone and follows the chosen cron', async () => {
+  it('previews an empty zone as UTC, as the scheduler reads it', () => {
+    renderForm('0 3 * * *')
+
+    expect(screen.getByText('Next runs (UTC)')).toBeInTheDocument()
+  })
+
+  it('previews next runs in the saved zone and follows the chosen cron', async () => {
     const user = userEvent.setup()
     renderForm('0 3 * * *', vi.fn(), 'Asia/Tokyo')
 

@@ -116,7 +116,11 @@ func (c *Client) RunOneShot(ctx context.Context, spec OneShotSpec) (OneShotResul
 func (c *Client) removeQuietly(id string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	_, _ = c.cli.ContainerRemove(ctx, id, dockerclient.ContainerRemoveOptions{Force: true, RemoveVolumes: true}) // best effort; the orphan sweep is the backstop
+	secretDir := c.secretDirOf(ctx, id)
+	if _, err := c.cli.ContainerRemove(ctx, id, dockerclient.ContainerRemoveOptions{Force: true, RemoveVolumes: true}); err != nil {
+		return // best effort; the orphan sweep is the backstop
+	}
+	dropSecretDir(secretDir)
 }
 
 func singleFileTar(path string, data []byte) (io.Reader, error) {

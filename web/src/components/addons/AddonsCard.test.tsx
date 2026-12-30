@@ -100,4 +100,20 @@ describe('AddonsCard', () => {
       await screen.findByRole('button', { name: 'Update lang-nl' }),
     ).toBeInTheDocument()
   })
+
+  it('offers a retry when the installed list fails to load', async () => {
+    setStoredUsername('ada')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => json({ error: 'registry down' }, 500)),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <AddonsCard />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    expect(await screen.findByText(/registry down/)).toBeInTheDocument()
+  })
 })

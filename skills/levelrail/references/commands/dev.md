@@ -33,6 +33,7 @@ Flags:
   --data-dir DIR    data directory (default: per-user, env APP_DEV_DATA_DIR)
   --no-open         do not open the dashboard in a browser
   --reset           delete the local instance's data first
+  --fresh-engine    start empty on an engine that does not hold this instance's data
   --bin PATH        control plane binary (default: next to this binary, then PATH, env APP_DEV_CONTROL_PLANE_BIN)
   --image REF       run this server image in Docker (macOS and Windows, env APP_DEV_IMAGE)
   --json            status, login, login-link and reset-password: print JSON

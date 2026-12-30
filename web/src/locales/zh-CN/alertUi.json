@@ -182,5 +182,20 @@
     "nameRequired": "名称为必填项",
     "destinationRequired": "目标为必填项",
     "interactiveUnsupported": "交互式审批仅适用于 Slack 或 Discord"
+  },
+  "usage": {
+    "line": "最近 7 天:通常 {{usual}},峰值 {{peak}}。建议:高于 {{suggested}}",
+    "use": "使用",
+    "tooLittle": "历史数据还不够,无法建议阈值。"
+  },
+  "outcome": {
+    "above": "{{app}} 的{{metric}}高于 {{value}}",
+    "below": "{{app}} 的{{metric}}低于 {{value}}",
+    "held": "{{when}}并持续 {{duration}}",
+    "crashloop": "{{app}} 在 {{window}} 内重启 {{count}} 次",
+    "other": "此规则触发",
+    "message": "当{{when}}时,你会在 {{channel}} 收到消息,恢复时也会收到。",
+    "noChannel": "未绑定渠道,{{when}}时不会通知任何人。",
+    "disabled": "规则已关闭,启用前不会发送任何消息。"
   }
 }

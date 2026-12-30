@@ -90,7 +90,8 @@
     "save": "Speichern",
     "confirmSave": "Bestätigen und speichern",
     "saving": "Wird gespeichert...",
-    "saved": "Umgebung der App \"{{name}}\" aktualisiert."
+    "saved": "Umgebung der App \"{{name}}\" aktualisiert.",
+    "pending": "\"{{name}}\" wurde noch nicht verschoben. Eine andere Person muss die Verschiebung genehmigen."
   },
   "toProject": {
     "trigger": "Verschieben",

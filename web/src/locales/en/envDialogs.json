@@ -79,7 +79,8 @@
     "envDiffer": "Env keys that differ",
     "secretSource": "Secrets only on source",
     "secretTarget": "Secrets only on target",
-    "envSame": "Env keys match."
+    "envSame": "Env keys match.",
+    "watchDeploy": "Watch deploy"
   },
   "autoPromote": {
     "title": "Auto-promote after soak",

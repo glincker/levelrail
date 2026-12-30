@@ -47,6 +47,17 @@ func TestExportCarriesRedisLoginOnlyAfterStepUp(t *testing.T) {
 	}
 }
 
+func TestBoundEnvWithoutLinksIsAnEmptyList(t *testing.T) {
+	f := newEnvFixture(t)
+	if err := f.db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "img:v1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	rec := f.do(t, f.cookie, http.MethodGet, "/api/v1/apps/web/env/bound", "", http.StatusOK)
+	if got := strings.TrimSpace(rec.Body.String()); got != "[]" {
+		t.Fatalf("body = %s, want []", got)
+	}
+}
+
 func TestRevealedExportNeedsRootOnEachLinkedDatabase(t *testing.T) {
 	t.Setenv(envSecretReveal, revealPolicyAllow)
 	t.Setenv(envSecretRevealTokens, "on")

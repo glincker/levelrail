@@ -59,7 +59,7 @@ func runAppsContextsList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no context overrides")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "CONTEXT\tENV VARS\tBUILD COMMAND\tPUBLISH\tBUILD ARGS")
 		for _, r := range rows {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\t%d\n", r.Context, len(r.Env), r.BuildCommand, r.PublishDir, len(r.BuildArgs))
@@ -154,7 +154,7 @@ func runAppsContextsShow(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("effective config for app %q: %w", name, err))
 	}
 	return writeResult(stdout, stderr, of, eff, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tVALUE\tSOURCE")
 		for _, e := range eff.Env {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", e.Key, e.Value, e.Source)

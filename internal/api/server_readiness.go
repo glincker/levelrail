@@ -73,5 +73,12 @@ func (rt *Router) handleServerReadiness(w http.ResponseWriter, r *http.Request) 
 		MinDockerMajor:  int(envFloat("APP_READINESS_MIN_DOCKER_MAJOR", 24)),
 		InstallerPrefix: "curl -fsSL https://raw.githubusercontent.com/" + githubRepo + "/main/install.sh | sudo",
 	})
+	// An installed local instance has no installer to run; a failed check keeps its own fix.
+	if kind := localInstallKind(); kind != "" && strings.Contains(report.NextStep, "install.sh") {
+		report.NextStep, report.Summary = localDevUpdateCommand, "Already installed on this Mac. To update, run the command shown."
+		if kind == installKindMacVM {
+			report.NextStep = macVMUpgradeCommand
+		}
+	}
 	writeJSON(w, http.StatusOK, report)
 }

@@ -250,8 +250,10 @@
     "colP95": "p95",
     "colErrors": "Erros",
     "colDeployed": "Implantado",
+    "colCost": "Custo no mês",
     "colTls": "TLS",
     "tlsNone": "Sem domínio",
+    "tlsNoCert": "Ainda sem certificado",
     "selectApp": "Selecionar {{name}}",
     "count_one": "{{count}} app",
     "count_many": "{{count}} apps",
@@ -421,7 +423,12 @@
     "pendingTitle": "App \"{{name}}\" excluído, limpeza pendente.",
     "pendingDescription": "Os containers dele ainda não foram removidos ({{reason}}). A limpeza tenta novamente automaticamente.",
     "dependents": "Estes aplicativos dependem dele e podem parar de funcionar: {{apps}}",
-    "dependentsUnknown": "Não foi possível verificar quais aplicativos dependem dele."
+    "dependentsUnknown": "Não foi possível verificar quais aplicativos dependem dele.",
+    "cliNote": "Exporte uma cópia antes, ou exclua pelo terminal.",
+    "cliTitle": "Excluir pela CLI",
+    "cliExport": "Exportar o app primeiro",
+    "cliDelete": "Excluir o app",
+    "heldTitle": "A exclusão de {{name}} aguarda aprovação"
   },
   "cascadeDelete": {
     "label": "Excluir também tudo o que está dentro",
@@ -583,7 +590,8 @@
         "team": "Equipe",
         "auditLog": "Log de auditoria",
         "incidents": "Incidentes",
-        "recover": "Recuperar"
+        "recover": "Recuperar",
+        "timeMachine": "Máquina do tempo"
       }
     },
     "pins": {
@@ -2030,7 +2038,10 @@
     "replace": "Novo link",
     "revoke": "Revogar",
     "linkLabel": "Link do feed de calendário",
-    "shownOnce": "Copie agora, ele é exibido apenas uma vez. Qualquer pessoa com este link pode ler seu feed."
+    "shownOnce": "Copie agora, ele é exibido apenas uma vez. Qualquer pessoa com este link pode ler seu feed.",
+    "replaceTitle": "Substituir o link do calendário?",
+    "revokeTitle": "Revogar o link do calendário?",
+    "breaksSubscribers": "Todos os calendários inscritos no link atual deixarão de ser atualizados."
   },
   "sheet": {
     "minimize": "Minimizar",
@@ -2240,5 +2251,61 @@
     "addTarget": "Adicionar um destino",
     "failed": "{{name}} foi criado, mas os backups não foram ativados. Ative na aba de backups."
   },
-  "addChannel": "Adicionar um canal"
+  "addChannel": "Adicionar um canal",
+  "whyDisabled": {
+    "name": "Digite um nome.",
+    "nameTaken": "Esse nome já está em uso.",
+    "nameInvalid": "Corrija o nome primeiro.",
+    "url": "Digite uma URL.",
+    "port": "Corrija a porta primeiro.",
+    "env": "Corrija as variáveis de ambiente primeiro.",
+    "database": "Corrija as configurações do banco primeiro.",
+    "values": "Preencha os valores obrigatórios.",
+    "acknowledge": "Confirme os requisitos primeiro.",
+    "loading": "Ainda carregando.",
+    "recipients": "Ninguém novo para convidar."
+  },
+  "createCommand": {
+    "button": "Copiar como comando",
+    "copy": "Copiar",
+    "notInCommand": "Fora deste comando, configure no painel:",
+    "notes": {
+      "env": "variáveis de ambiente {{detail}}",
+      "secret": "segredo {{detail}}",
+      "health": "outras opções da verificação de saúde",
+      "project": "projeto {{detail}}",
+      "domains": "mais domínios: {{detail}}",
+      "https": "um certificado HTTPS (exige um domínio)",
+      "database": "um novo banco de dados vinculado: {{detail}}",
+      "link": "vincular ao app {{detail}}",
+      "repoConnection": "a conexão do repositório para deploys automáticos",
+      "timeZone": "fuso horário {{detail}}",
+      "buildType": "builds {{detail}}",
+      "httpOrChained": "jobs HTTP e encadeados",
+      "setVariable": "antes de executar, defina a variável {{detail}}",
+      "field": "{{detail}}",
+      "name": "o nome",
+      "publishedPorts": "portas publicadas extras",
+      "command": "o comando de inicialização",
+      "resources": "limites de recursos",
+      "registryCredential": "login no registro",
+      "timeout": "limite de tempo",
+      "retries": "novas tentativas",
+      "catchUp": "recuperação após indisponibilidade",
+      "memory": "limite de memória",
+      "cpu": "limite de CPU",
+      "warnAfter": "aviso de execução lenta",
+      "alertOnFailure": "alerta em caso de falha",
+      "retention": "retenção do histórico",
+      "heartbeat": "endereços de heartbeat",
+      "scheduledTask": "o job agendado monitorado",
+      "resource": "o recurso monitorado",
+      "backupResource": "o backup monitorado",
+      "slo": "o objetivo de nível de serviço"
+    }
+  },
+  "held": {
+    "message": "Aguardando aprovação. Nada mudou ainda.",
+    "link": "Ver aprovações"
+  }
 }

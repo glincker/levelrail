@@ -11,6 +11,7 @@ func runAppVolumeBackupsVerify(prog string, args []string, stdout, stderr io.Wri
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "app-volume-backups verify", "print the started verification attempt as JSON to stdout and nothing else", stderr)
 	var backupID string
 	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to verify (required)")
+	waitP, timeoutP := opWaitFlags(fs, "verification")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appVolumeBackupsVerifyUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -30,9 +31,21 @@ func runAppVolumeBackupsVerify(prog string, args []string, stdout, stderr io.Wri
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	waitTimeout, terr := opWaitLimit(waitP, timeoutP)
+	if terr != nil {
+		return reportError(stdout, stderr, jsonOut, terr)
+	}
+
 	started, err := client.VerifyVolumeBackup(context.Background(), name, volume, backupID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("verify backup %q for %s/%s: %w", backupID, name, volume, err))
+	}
+
+	if *waitP {
+		return finishVerificationWait(stdout, stderr, jsonOut, of, waitTimeout, started, prog+" app-volume-backups verifications "+name+" "+volume+" --backup "+backupID,
+			func(ctx context.Context) ([]backupVerificationResource, error) {
+				return client.ListVolumeBackupVerifications(ctx, name, volume, backupID)
+			})
 	}
 
 	return writeResult(stdout, stderr, of, started, func() {
@@ -52,6 +65,8 @@ to see whether it passed.
 
 Flags:
   --backup string          id of a previously succeeded backup to verify (required)
+  --wait                   block until the check finishes; exit 0 passed, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

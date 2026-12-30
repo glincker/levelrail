@@ -113,7 +113,7 @@ func runExternalApps(prog string, args []string, stdout, stderr io.Writer, looku
 	case "logs":
 		var logs apiclient.ExternalAppLogs
 		logs, err = client.ExternalAppLogs(ctx, name, container, lines)
-		data, show = logs, func() { _, _ = fmt.Fprint(stdout, logs.Logs) }
+		data, show = logs, func() { _, _ = fmt.Fprint(stdout, safeLogText(logs.Logs)) }
 	case "volumes":
 		var volumes []apiclient.ExternalAppVolume
 		volumes, err = client.ExternalAppVolumes(ctx, name)
@@ -173,7 +173,7 @@ func externalAppCall(ctx context.Context, client *apiclient.Client, sub, name, p
 }
 
 func printExternalApps(out io.Writer, apps []apiclient.ExternalApp) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSTATUS\tRUNNING\tPROJECT")
 	for _, a := range apps {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d/%d\t%s\n", a.Name, a.Status, a.Running, len(a.Containers), a.ProjectID)
@@ -182,7 +182,7 @@ func printExternalApps(out io.Writer, apps []apiclient.ExternalApp) {
 }
 
 func printExternalVolumes(out io.Writer, volumes []apiclient.ExternalAppVolume) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "VOLUME\tPATH\tBACKUP\tSTATUS\tSTARTED")
 	var skipped []apiclient.ExternalAppVolume
 	for _, v := range volumes {
@@ -232,7 +232,7 @@ func printExternalGetNext(out io.Writer, prog string, a apiclient.ExternalApp) {
 func printExternalApp(out io.Writer, a apiclient.ExternalApp) {
 	printExternalApps(out, []apiclient.ExternalApp{a})
 	_, _ = fmt.Fprintln(out)
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CONTAINER\tSTATE\tIMAGE")
 	for _, c := range a.Containers {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", c.Name, c.State, c.Image)

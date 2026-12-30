@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -10,10 +11,11 @@ import (
 
 // Never touches the source database's data, so no --confirm gate is needed.
 // The worst case is an extra database the operator can delete.
-func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backups restore-as-new", "print the started clone-restore attempt as JSON to stdout and nothing else", stderr)
 	var backupID, newName, version, projectID string
-	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required)")
+	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required unless --latest or picked on a terminal)")
+	latest := fs.Bool("latest", false, "restore from the newest succeeded backup instead of naming one")
 	fs.StringVar(&newName, "new-name", "", "name for the brand-new database this backup is restored into (required)")
 	fs.StringVar(&version, "version", "", "engine version for the new database (default: the source database's own current version)")
 	fs.StringVar(&projectID, "project", "", "project id to assign the new database to")
@@ -34,8 +36,12 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 	}
 	name := rest[0]
 
-	if backupID == "" {
-		return reportError(stdout, stderr, jsonOut, newValidationError("--backup is required"))
+	if backupID != "" && *latest {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--backup and --latest are mutually exclusive"))
+	}
+	pick := backupID == "" && !*latest
+	if pick && (ciMode || wantsMachineOutput(fs) || jsonOut || !restorePickIsTTY(stdin)) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--backup is required (or --latest)"))
 	}
 	if newName == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--new-name is required"))
@@ -46,6 +52,25 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	switch {
+	case *latest:
+		history, err := client.ListBackups(context.Background(), name, apiclient.ListBackupsOptions{Limit: 50})
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list backups for database %q: %w", name, err))
+		}
+		id, ok := newestSucceededBackup(history)
+		if !ok {
+			return reportError(stdout, stderr, jsonOut, newValidationError("database %q has no succeeded backup to restore from", name))
+		}
+		backupID = id
+	case pick:
+		id, err := pickRestoreBackup(context.Background(), client, prog, name, bufio.NewReader(stdin), stderr)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		backupID = id
+	}
 
 	started, err := client.TriggerCloneRestore(context.Background(), name, triggerCloneRestoreRequest{
 		BackupID:     backupID,
@@ -58,11 +83,15 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore database %q as new database %q: %w", name, newName, err))
 	}
 	if waitLimit > 0 {
-		return finishListedWait(stdout, stderr, jsonOut, of, "clone-restore", started, waitLimit,
+		code := finishListedWait(stdout, stderr, jsonOut, of, "clone-restore", started, waitLimit,
 			func(r apiclient.CloneRestoreResource) listedAttempt { return listedAttempt{r.ID, r.Status, r.Error} },
 			func(ctx context.Context) ([]apiclient.CloneRestoreResource, error) {
 				return client.ListCloneRestores(ctx, name)
 			})
+		if code == exitOK && !jsonOut && !wantsMachineOutput(fs) {
+			printLinkNext(context.Background(), client, prog, newName, stderr)
+		}
+		return code
 	}
 
 	return writeResult(stdout, stderr, of, started, func() {
@@ -72,15 +101,17 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 
 func backupsRestoreAsNewUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s backups restore-as-new <database> --backup ID --new-name NAME [flags]
+  %[1]s backups restore-as-new <database> [--backup ID | --latest] --new-name NAME [flags]
 
 Creates a brand-new database and restores a previously succeeded backup
 of <database> into it. Never touches <database>'s own live data: the
 safe alternative to "backups restore" for testing a migration against
-real data or standing up a staging copy.
+real data or standing up a staging copy. On a terminal, leaving off both
+--backup and --latest lists the succeeded backups to pick from.
 
 Flags:
-  --backup string          id of a previously succeeded backup to restore from (required)
+  --backup string          id of a previously succeeded backup to restore from (required unless --latest or picked on a terminal)
+  --latest                   restore from the newest succeeded backup instead of naming one
   --new-name string        name for the brand-new database (required)
   --version string         engine version for the new database (default: the source database's own current version)
   --project string         project id to assign the new database to

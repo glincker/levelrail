@@ -40,6 +40,9 @@ import { DeployExitCard } from '../../../../../components/DeployExitCard'
 import { DeployCauseBanner } from '../../../../../components/DeployCauseBanner'
 import { CacheWarningNote } from '../../../../../components/CacheWarningNote'
 import { DeployNewErrorTypes } from '../../../../../components/DeployNewErrorTypes'
+import { ApiChangesCard } from '../../../../../components/deployChanges/ApiChangesCard'
+import { PageCheckCard } from '../../../../../components/deployChanges/PageCheckCard'
+import { SlowRoutesCard } from '../../../../../components/deployChanges/SlowRoutesCard'
 import { DeployQuickLinks } from '../../../../../components/DeployQuickLinks'
 import { SecretScanSection } from '../../../../../components/SecretScanSection'
 import { useProbeAttempts } from '../../../../../queries/probeAttempts'
@@ -457,6 +460,21 @@ function DeployLogsPage() {
 
       <SecretScanSection appName={name} deploymentId={deployId} />
       <DeployNewErrorTypes appName={name} startedAt={attempt.started_at} />
+      {attempt.status === 'succeeded' ? (
+        <>
+          <SlowRoutesCard appName={name} deployId={deployId} />
+          <ApiChangesCard
+            appName={name}
+            to={deployId}
+            canRead={attempt.rollout_state === 'serving'}
+          />
+          <PageCheckCard
+            appName={name}
+            deployId={deployId}
+            canRun={attempt.rollout_state === 'serving'}
+          />
+        </>
+      ) : null}
       <DeployMoreSections
         appName={name}
         deployId={deployId}

@@ -122,3 +122,27 @@ func TestUnusedApps_LegacyVaultRefCountsAsVaultConnection(t *testing.T) {
 		t.Fatalf("vault listed as unused: %+v", got)
 	}
 }
+
+func TestUnusedReport_LiveDatabaseSecretsAreNotOrphaned(t *testing.T) {
+	rt, db, m, cookie := newDatabaseSecretsRouter(t)
+	WithStaleSecretCounter(db)(rt)
+	ctx := context.Background()
+	for _, k := range [][2]string{{"orders", "tls_cert"}, {"orders", "tls_key"}, {"preview-db-isolation:p1:K", "password"}, {"gone-app", "API_KEY"}} {
+		if err := m.SetValue(ctx, k[0], k[1], "dummy"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := getUnusedDatabases(t, rt, cookie)
+	if len(got.Secrets) != 1 || got.Secrets[0].Owner != "gone-app" {
+		t.Fatalf("orphaned secrets = %+v, want only gone-app", got.Secrets)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/apps/orders/secrets/DB_PASSWORD?force=true", ""))
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("delete of a database secret = %d, want 404: %s", rec.Code, rec.Body.String())
+	}
+	if ok, err := db.HasSecretValue(ctx, "orders", "DB_PASSWORD"); err != nil || !ok {
+		t.Fatalf("database secret kept = %v, %v", ok, err)
+	}
+}

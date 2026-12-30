@@ -300,5 +300,25 @@
     "warn": "Aviso",
     "fail": "Falhou",
     "unknown": "Não verificado"
+  },
+  "actions": {
+    "redeploy": "Reimplantar",
+    "redeployStarted": "Reimplantação iniciada.",
+    "addLogin": "Adicionar login do registro",
+    "loginSet": "Login do registro {{name}} definido neste app.",
+    "loginReplaces": "Isto substitui o login {{current}} neste app.",
+    "loginChanged": "O login {{name}} foi salvo, mas não definido: o login do app mudou nesse meio tempo.",
+    "loginNotSet": "O login {{name}} foi salvo, mas não definido neste app: {{error}}",
+    "poolerButton": "Ativar pooler",
+    "poolerTitle": "Ativar o pooler para {{database}}?",
+    "poolerBody": "Muitos clientes compartilharão poucas conexões do servidor. Reimplante o app depois.",
+    "poolerConfirm": "Ativar",
+    "poolerOn": "Pooler ativado para {{database}}.",
+    "poolerAlready": "O pooler já está ativado para {{database}}.",
+    "cancel": "Cancelar",
+    "generateKey": "Gerar {{name}} e salvar como segredo",
+    "keySaved": "{{name}} salvo como segredo. Guarde-o: alterá-lo depois invalida sessões e dados criptografados.",
+    "keyExists": "{{name}} já está definido, então não foi substituído.",
+    "addVolume": "Adicionar um volume em {{path}}"
   }
 }

@@ -38,7 +38,10 @@
       "emptyBody": "我们目前在你已连接的账户中看不到任何仓库。请在授予访问权限后刷新列表，或在上方粘贴仓库 URL。",
       "failedTitle": "无法列出你的仓库",
       "failedBody": "提供商没有响应。请刷新重试，在“设置”中检查连接，或在上方粘贴仓库 URL。",
-      "crashed": "无法显示仓库列表。请在上方粘贴仓库 URL。"
+      "crashed": "无法显示仓库列表。请在上方粘贴仓库 URL。",
+      "deployedAs": "已部署为",
+      "openApp": "打开 {{name}}",
+      "moreApps": "另有 {{count}} 个:{{names}}"
     },
     "git": {
       "title": "从 Git 导入",
@@ -236,7 +239,8 @@
       "image": "请输入镜像，例如 ghcr.io/you/app:latest。",
       "port": "请输入 1 到 65535 之间的端口。",
       "health": "路径必须以单个斜杠开头。"
-    }
+    },
+    "blockedName": "请换一个名称后再部署。"
   },
   "detection": {
     "title": "我们如何读取此仓库",
@@ -441,6 +445,7 @@
     },
     "portFromImage": "镜像声明的端口是 {{ports}}。",
     "portNotExposed": "镜像声明的端口是 {{ports}}，而不是 {{port}}。请确认应用监听的是 {{port}}。",
+    "useImagePort": "使用 {{port}}",
     "registryAdd": "添加镜像仓库登录",
     "registryAttached": "拉取此镜像时将使用登录 {{name}}。此检查以匿名方式读取，因此警告可能仍然存在。",
     "nameFormat": "请使用小写字母、数字和连字符，并以字母开头。",
@@ -850,6 +855,26 @@
       "blocker": "阻断",
       "changes-behavior": "会改变行为",
       "ignored-safe": "可安全忽略"
+    }
+  },
+  "bulk": {
+    "action": "导入多个仓库",
+    "title": "导入多个仓库",
+    "hint": "每行一个仓库，分支可选（默认 main）。最多 {{max}} 个。",
+    "repos": "仓库",
+    "tooMany": "最多提交 {{max}} 个仓库。",
+    "deploy": "创建后构建并部署",
+    "port": "端口",
+    "name": "应用名称",
+    "open": "打开应用",
+    "close": "关闭",
+    "check": "检查",
+    "create": "创建应用",
+    "retry": "重试失败项",
+    "status": {
+      "would_create": "可创建",
+      "created": "已创建",
+      "failed": "失败"
     }
   }
 }

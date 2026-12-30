@@ -55,7 +55,7 @@ type alertTuningStore interface {
 	AlertRules
 	ListRules(ctx context.Context) ([]alerting.Rule, error)
 	RuleStatsSince(ctx context.Context, from time.Time) (map[string]alerting.RuleStats, error)
-	SetRuleLimit(ctx context.Context, id string, was, now alerting.Limit) (bool, error)
+	SetRuleLimit(ctx context.Context, id, action string, was, now alerting.Limit) (bool, error)
 }
 
 type ruleLimitResource struct {
@@ -328,8 +328,12 @@ func (c *tuningCheck) row(ctx context.Context, rule alerting.Rule, only string) 
 	if err != nil {
 		return nil, false, err
 	}
+	hidden, err := c.reader.databaseHidden(&rule)
+	if err != nil {
+		return nil, false, err
+	}
 	app := ruleAppName(rule)
-	if !rule.Enabled || !c.reader.sees(apps, len(apps) > 0) || (only != "" && !strings.EqualFold(only, app)) {
+	if hidden || !rule.Enabled || !c.reader.sees(apps, len(apps) > 0) || (only != "" && !strings.EqualFold(only, app)) {
 		return nil, false, nil
 	}
 	facts := alerting.TuningFacts{Rule: rule, Stats: c.stats[rule.ID]}
@@ -631,13 +635,8 @@ func (rt *Router) handleBacktestAlertRule(w http.ResponseWriter, r *http.Request
 	if _, ok := rt.alertTuning(w); !ok {
 		return
 	}
-	rule, err := rt.alertRules.GetRule(r.Context(), r.PathValue("id"))
-	if errors.Is(err, alerting.ErrRuleNotFound) || (err == nil && rule.ResourceID != resourceIDForApp(r.PathValue("name"))) {
-		writeError(w, http.StatusNotFound, "alert rule not found")
-		return
-	}
-	if err != nil {
-		rt.internalError(w, "api: backtest alert rule: load rule", err)
+	rule, ok := rt.loadOwnedAlertRule(w, r, "api: backtest alert rule: load rule")
+	if !ok {
 		return
 	}
 	days, err := rt.tuningDays(r)
@@ -806,7 +805,11 @@ func (rt *Router) applyTuningItem(ctx context.Context, s alertTuningStore, reade
 	if err != nil {
 		return res, err
 	}
-	if !reader.sees(apps, len(apps) > 0) {
+	hidden, err := reader.databaseHidden(rule)
+	if err != nil {
+		return res, err
+	}
+	if hidden || !reader.sees(apps, len(apps) > 0) {
 		return end(tuneNotFound, "This alert rule no longer exists.")
 	}
 	res.RuleName, res.App = rule.Name, ruleAppName(*rule)
@@ -824,6 +827,12 @@ func (rt *Router) applyTuningItem(ctx context.Context, s alertTuningStore, reade
 	}
 	switch item.Action {
 	case tuneSetLimit:
+		// A new limit changes when the rule's action runs.
+		if why, err := rt.ruleActionRefusal(reader.r, res.App, rule.Action); err != nil {
+			return res, err
+		} else if why != "" {
+			return end(tuneRefused, why)
+		}
 		return rt.applyRuleLimit(ctx, s, *rule, item, res, done)
 	case tuneEndMute:
 		return rt.applyEndMute(ctx, reader, item, res, done)
@@ -858,7 +867,7 @@ func (rt *Router) applyRuleLimit(ctx context.Context, s alertTuningStore, rule a
 			current := alerting.RuleLimit(rule)
 			same := current == was
 			if same && done == tuneApplied {
-				if same, err = s.SetRuleLimit(ctx, rule.ID, was, next); err != nil {
+				if same, err = s.SetRuleLimit(ctx, rule.ID, rule.Action, was, next); err != nil {
 					return res, err
 				}
 			}

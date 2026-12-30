@@ -206,6 +206,37 @@ func TestHostAndOriginRejected(t *testing.T) {
 	}
 }
 
+func TestHostRefusalNamesAddressOnlyToLoopbackBrowser(t *testing.T) {
+	r := newRig(t)
+	const hint = "http://levelrail.localhost:8080/"
+	for _, c := range []struct {
+		method, host, accept string
+		hinted               bool
+	}{
+		{"GET", "localhost:8080", "text/html,*/*", true},
+		{"GET", "127.0.0.1:8080", "text/html", true},
+		{"HEAD", "[::1]:8080", "text/html", true},
+		{"GET", "127.0.0.1:8080", "application/json", false},
+		{"GET", "127.0.0.1:8080", "", false},
+		{"POST", "127.0.0.1:8080", "text/html", false},
+		{"GET", "127.0.0.1:9999", "text/html", false},
+		{"GET", "localhost", "text/html", false},
+		{"GET", "evil.example:8080", "text/html", false},
+		{"GET", "localhost.evil.example:8080", "text/html", false},
+		{"GET", "192.168.1.10:8080", "text/html", false},
+	} {
+		req := httptest.NewRequest(c.method, "/", nil)
+		req.Host = c.host
+		req.Header.Set("Accept", c.accept)
+		w := httptest.NewRecorder()
+		r.h.ServeHTTP(w, req)
+		body := strings.TrimSpace(w.Body.String())
+		if w.Code != http.StatusForbidden || strings.Contains(body, hint) != c.hinted || (!c.hinted && body != "host not allowed") {
+			t.Fatalf("%s %q accept %q: %d %q", c.method, c.host, c.accept, w.Code, body)
+		}
+	}
+}
+
 func TestSecFetchSiteCrossSiteRefusedWithoutOrigin(t *testing.T) {
 	r := newRig(t)
 	req := httptest.NewRequest("POST", "/api/x", nil)

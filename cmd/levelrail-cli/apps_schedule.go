@@ -58,7 +58,7 @@ func runAppsScheduleSet(prog string, args []string, stdout, stderr io.Writer, lo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps schedule set", "print the saved schedule as JSON to stdout and nothing else", stderr)
 	var cron, runAt, branch, timezone string
 	var disable bool
-	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (one of --cron or --run-at is required)")
+	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (one of --cron or --run-at is required)"+scheduleWordsHelp)
 	fs.StringVar(&runAt, "run-at", "", "deploy once at an RFC 3339 timestamp or in a relative duration such as 2h or 30m (mutually exclusive with --cron)")
 	fs.StringVar(&branch, "branch", "", "branch to redeploy the latest commit of when the schedule fires (required)")
 	fs.StringVar(&timezone, "timezone", "UTC", "IANA timezone the cron expression is evaluated in")
@@ -81,6 +81,10 @@ func runAppsScheduleSet(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	if cron == "" && runAt == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("one of --cron or --run-at is required"))
+	}
+	words, werr := scheduleFromWords("cron", &cron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
 	}
 	var runAtTS string
 	if runAt != "" {
@@ -118,6 +122,7 @@ func runAppsScheduleSet(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set schedule for %s: %w", name, err))
 	}
 
+	words.print(stderr, schedule.Timezone)
 	return writeResult(stdout, stderr, of, schedule, func() {
 		if runAtTS != "" {
 			_, _ = fmt.Fprintf(stdout, "one-time deploy set for %s at %s (branch %s, enabled %v)\n", name, runAtTS, schedule.Branch, schedule.Enabled)

@@ -190,14 +190,7 @@ func (rt *Router) managedCheckConn(ctx context.Context, d *store.DesiredDatabase
 		if err != nil {
 			return c, err
 		}
-		modes, ok := rt.databases.(interface {
-			GetDatabaseTLSMode(ctx context.Context, database string) (string, error)
-		})
-		optional := false
-		if tls && ok {
-			mode, merr := modes.GetDatabaseTLSMode(ctx, d.Name)
-			optional = merr == nil && mode == store.DatabaseTLSModeOptional
-		}
+		optional := tls && rt.databaseTLSOptional(ctx, d.Name)
 		if tlsPort, has := database.TLSContainerPort(d.Engine); tls && !optional && has {
 			c.TLSMode = "require"
 			if tlsPort != 0 {

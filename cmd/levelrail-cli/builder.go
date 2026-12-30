@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -253,7 +252,7 @@ func runBuilderStatus(ctx context.Context, dir string, store buildernode.CredSto
 	}
 	remote := fetchBuilderView(ctx, s, lookup)
 	if asJSON {
-		return json.NewEncoder(stdout).Encode(builderStatusView{Status: s, Remote: remote})
+		return writeJSONLine(stdout, builderStatusView{Status: s, Remote: remote})
 	}
 	if !s.Joined {
 		_, _ = fmt.Fprintln(stdout, "Not joined. Run `builder join` first.")
@@ -314,7 +313,7 @@ func runBuilderDoctor(ctx context.Context, dir string, asJSON bool, stdout io.Wr
 		return err
 	}
 	if asJSON {
-		if err := json.NewEncoder(stdout).Encode(checks); err != nil {
+		if err := writeJSONLine(stdout, checks); err != nil {
 			return err
 		}
 	} else {

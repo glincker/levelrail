@@ -23,6 +23,18 @@ func TestHelpWords_Search(t *testing.T) {
 	}
 }
 
+func TestHelpWords_InviteShowsTeamInviteFirst(t *testing.T) {
+	for _, words := range [][]string{{"invite"}, {"invite", "a", "teammate"}} {
+		var out, errb bytes.Buffer
+		if code := run("lr", append([]string{"help"}, words...), &out, &errb, envMap()); code != exitOK {
+			t.Fatalf("help %v: exit = %d", words, code)
+		}
+		if !strings.HasPrefix(out.String(), "lr teams invites create ") {
+			t.Errorf("help %v = %q", words, out.String())
+		}
+	}
+}
+
 func TestHelpTopics(t *testing.T) {
 	var out, errb bytes.Buffer
 	if code := run("lr", []string{"help", "topics"}, &out, &errb, envMap()); code != exitOK {

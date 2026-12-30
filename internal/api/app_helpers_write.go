@@ -262,7 +262,7 @@ func (rt *Router) AdmitHelperImages(ctx context.Context, svc store.DesiredServic
 			image, candidate.Image = pinned, pinned
 		}
 		subject := policy.Subject{Image: image, Signature: rt.signatureVerdict(ctx, rules, image), Provenance: rt.provenanceVerdict(ctx, rules, candidate)}
-		if blocking := policy.Blocking(policy.Evaluate(rules, subject)); len(blocking) > 0 {
+		if blocking := policy.Blocking(rt.evaluatePolicy(ctx, svc.Name, rules, subject)); len(blocking) > 0 {
 			return svc, fmt.Errorf("image %s: blocked by deploy policy: %s", image, blocking[0].Message)
 		}
 		if st, msg := rt.checkRunImage(ctx, svc.Name, image); st != 0 {

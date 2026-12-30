@@ -181,6 +181,24 @@ describe('deriveHeroStatus asleep', () => {
   })
 })
 
+describe('deriveHeroStatus during the readiness wait', () => {
+  const pending = [cond({ Status: 'False', Reason: 'ReadinessPending' })]
+  const serverOutcome = { outcome: 'in_progress' }
+
+  it('reads as rolling out only', () => {
+    const s = deriveHeroStatus({ ...base, conditions: pending, serverOutcome })
+    expect(s.label).toBe('Deploying: rolling out')
+    expect(appIsDown(pending, serverOutcome)).toBe(false)
+  })
+
+  it('keeps a real failure', () => {
+    const failed = [cond({ Status: 'False', Reason: 'ReadinessFailed' })]
+    expect(appIsDown(failed, serverOutcome)).toBe(true)
+    expect(appIsDown(pending, { outcome: 'failed' })).toBe(true)
+    expect(appIsDown(pending)).toBe(true)
+  })
+})
+
 describe('appIsDown', () => {
   it('follows the hero: failing readiness is down, healthy is not', () => {
     expect(appIsDown([cond({})])).toBe(false)

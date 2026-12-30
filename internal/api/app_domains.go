@@ -151,7 +151,7 @@ func (rt *Router) handleEditAppDomains(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	case errors.As(err, &taken):
-		writeError(w, http.StatusConflict, taken.Error())
+		writeError(w, http.StatusConflict, rt.domainTakenMessage(r, taken))
 		return
 	case err != nil:
 		rt.internalError(w, "api: edit app domains failed", err, slog.String("name", name))

@@ -74,7 +74,54 @@
     "controlPlane": "コントロールプレーン",
     "locations": "確認元",
     "locationsHint": "応答した拠点の過半数が失敗した場合のみダウンです。応答が半数以下の場合は不明です。",
-    "locationsRequired": "場所を 1 つ以上選択してください。"
+    "locationsRequired": "場所を 1 つ以上選択してください。",
+    "api": "API ステップ",
+    "steps": {
+      "name": "ステップ名",
+      "method": "メソッド",
+      "headers": "ヘッダー（1行に \"名前: 値\"）",
+      "body": "リクエスト本文",
+      "expect": "期待するステータス（例: 200-299, 404）",
+      "contains": "本文に含む文字列",
+      "json": "JSON チェック（1行に \"パス = 値\"）",
+      "capture": "キャプチャ（1行に \"名前 = json|header|cookie:キー\"）",
+      "stored": "保存済み。保持するには空のままにします",
+      "headerNames": "保存済みヘッダー: {{names}}。新しい行はすべてを置き換えます。",
+      "clearHeaders": "保存済みヘッダーを削除",
+      "clearBody": "保存済み本文を削除",
+      "step": "ステップ {{n}}",
+      "add": "ステップを追加",
+      "remove": "ステップ {{n}} を削除",
+      "hint": "ステップは順に実行されます。{{example}} でキャプチャした値を URL のパスやクエリ、ヘッダー、本文、JSON の値に再利用できます。ステップ名を変えると保存済みのヘッダーと本文は破棄されます。",
+      "error": {
+        "header": "ステップ {{n}}: ヘッダーは「名前: 値」の形式で入力してください。",
+        "expect": "ステップ {{n}}: ステータスは 200-299, 404 の形式で入力してください。",
+        "json": "ステップ {{n}}: JSON チェックにはパスが必要です。",
+        "capture": "ステップ {{n}}: キャプチャは 名前 = json:パス、header:キー、cookie:キー の形式で入力してください。"
+      }
+    },
+    "websocket": "WebSocket",
+    "websocketHeadersError": "各ヘッダーは 名前: 値 の形式で入力してください。",
+    "checks": {
+      "match": "照合方法",
+      "present": "存在する",
+      "equals": "一致する",
+      "value": "期待する値",
+      "remove": "{{list}}の{{n}}行目を削除",
+      "jsonTitle": "JSONフィールドのチェック",
+      "path": "フィールドのパス",
+      "addJson": "JSONチェックを追加",
+      "headerTitle": "レスポンスヘッダーのチェック",
+      "headerName": "ヘッダー名",
+      "addHeader": "ヘッダーチェックを追加",
+      "noSecrets": "期待する値はモニターを閲覧できる人なら誰でも読めます。シークレットは入力しないでください。"
+    },
+    "test": "今すぐテスト",
+    "testing": "テスト中...",
+    "testOk": "{{ms}} ms でチェックに成功しました。",
+    "testFailed": "{{ms}} ms 後にチェックに失敗しました。",
+    "testCode": "コード {{code}}。",
+    "testError": "テストできませんでした: {{message}}"
   },
   "delete": {
     "action": "{{name}}を削除",
@@ -197,7 +244,10 @@
         "root_cause": "根本原因",
         "resolution": "対処",
         "action_items": "アクション項目"
-      }
+      },
+      "downloadCase": "テストケースとしてダウンロード",
+      "copyMarkdown": "Markdownとしてコピー",
+      "copied": "インシデントをコピーしました"
     },
     "page": {
       "allStates": "すべての状態",

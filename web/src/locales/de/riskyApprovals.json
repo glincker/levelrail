@@ -39,7 +39,7 @@
     "approve": "Freigeben",
     "reject": "Ablehnen",
     "approved": "Freigegeben: {{app}} nutzt jetzt {{image}}.",
-    "rejected": "Deploy-Freigabe abgelehnt.",
+    "rejected": "Anfrage abgelehnt.",
     "approveError": "Freigabe nicht möglich.",
     "rejectError": "Ablehnung nicht möglich.",
     "decidedBy": "Von {{name}}",

@@ -268,7 +268,10 @@
     "pgvectorHint": "pgvector 数据库使用类似“17-pgvector”的版本。不允许在普通版本和 pgvector 之间原地切换：请使用下方受保护的主版本升级，或将备份恢复到新数据库。",
     "documentdbHint": "DocumentDB 更改版本需要近期已验证的备份，且无法原地撤销。",
     "dropIntro": "以下引擎参数在该版本上无效：",
-    "dropContinue": "删除这些参数并继续"
+    "dropContinue": "删除这些参数并继续",
+    "downtime": "{{name}} 会停止并以 {{version}} 重新启动，恢复之前不可用。",
+    "majorRefused": "这是主版本变更，无法原地执行。请规划主版本升级，或将备份恢复到新数据库。",
+    "planMajor": "规划主版本升级"
   },
   "existingVolume": {
     "title": "同名的已删除数据库遗留了数据",
@@ -919,6 +922,7 @@
     "colNode": "节点",
     "backupsOn": "备份已开启",
     "backupsOff": "无备份",
+    "backupsPaused": "备份已暂停",
     "emptyTitle": "还没有数据库",
     "emptyBody": "创建托管的 Postgres、MySQL 或 Redis 数据库，并将应用连接到它。凭据会为你注入。",
     "errorTitle": "无法加载数据库",
@@ -1060,8 +1064,16 @@
     "noProject": "无项目"
   },
   "slowQueries": {
+    "viewList": "列表",
+    "viewGrouped": "分组",
+    "count": "执行次数",
+    "totalMs": "总耗时",
+    "maxMs": "最慢",
+    "query": "查询",
+    "noGroups": "所选时间范围内没有慢查询",
     "tableLabel": "慢查询",
-    "sortBy": "排序方式"
+    "sortBy": "排序方式",
+    "openInConsole": "在查询控制台中打开"
   },
   "wizard": {
     "back": "所有起点",
@@ -1459,6 +1471,8 @@
     "needsBackupWrite": "备份需要 write:sensitive 能力。",
     "needsRoot": "导入转储需要 root 能力。",
     "backup": {
+      "loadingTargets": "正在加载备份目标...",
+      "targetsError": "无法加载备份目标：{{message}}",
       "title": "立即备份",
       "target": "备份目标",
       "action": "立即备份",
@@ -1472,7 +1486,10 @@
       "title": "下载转储",
       "action": "下载最新转储",
       "source": "最新的成功备份，创建于 {{when}}。如需当前数据，请先进行一次新的备份。",
-      "none": "还没有成功的备份。请先运行一次备份。"
+      "none": "还没有成功的备份。请先运行一次备份。",
+      "fresh": "下载最新副本",
+      "freshRunning": "正在备份，完成后下载...",
+      "freshFailed": "备份失败，未下载任何内容。"
     },
     "clone": {
       "title": "克隆",
@@ -1485,6 +1502,8 @@
       "failed": "无法开始克隆。"
     },
     "import": {
+      "limit": "上传上限：{{size}}",
+      "tooLarge": "此文件超过上传上限 {{size}}。",
       "title": "导入转储",
       "label": "转储文件",
       "action": "导入",
@@ -1560,7 +1579,11 @@
     "open": "打开",
     "copyConnection": "复制连接字符串",
     "copied": "已复制连接字符串，不含密码。",
-    "noBackupTarget": "请先设置备份"
+    "noBackupTarget": "请先设置备份",
+    "start": "启动",
+    "wake": "唤醒",
+    "retrySetup": "重试设置",
+    "retryStarted": "正在重试 \"{{name}}\" 的设置。"
   },
   "params": {
     "title": "引擎参数",
@@ -1706,6 +1729,7 @@
         "upgrades": "升级"
       },
       "backupsOn": "已启用,计划 {{schedule}}",
+      "backupsPaused": "已暂停，计划 {{schedule}}",
       "backupsOff": "未设置计划",
       "backupsNone": "此引擎不支持",
       "networkPublic": "已发布在端口 {{port}}",
@@ -1786,5 +1810,34 @@
     "stops": "新的更改将不再归档，因此无法恢复到此后的任何时间点。",
     "keeps": "现有的基础备份和归档日志会保留。",
     "confirm": "关闭"
+  },
+  "redisUsage": {
+    "title": "内存报告",
+    "run": "运行报告",
+    "running": "运行中...",
+    "intro": "读取部分键，显示哪些内容占用内存。可能需要几秒钟。",
+    "sample": "抽样：读取了 {{total}} 个键中的 {{scanned}} 个。合计仅涵盖这些键。",
+    "sampleUnknownTotal": "抽样：读取了 {{scanned}} 个键，总数未知。合计仅涵盖这些键。",
+    "complete": "已读取全部键：{{scanned}} 个。",
+    "measured": "测得大小：{{size}}。",
+    "dbZero": "仅扫描数据库 0。",
+    "memory": "已用内存：{{used}}。上限：{{max}}。淘汰策略：{{policy}}。",
+    "noLimit": "无",
+    "unknown": "未知",
+    "prefixes": "键前缀",
+    "prefix": "前缀",
+    "keys": "键数",
+    "size": "大小",
+    "noExpiryColumn": "无过期时间",
+    "others": "其他前缀：{{prefixes}}。键数：{{keys}}。大小：{{size}}。",
+    "biggest": "最大的键",
+    "noExpiry": "无过期时间的键：{{keys}} 个，{{size}}。",
+    "noExpiryLargest": "无过期时间的最大键",
+    "suggested": "建议的淘汰策略：{{policy}}。",
+    "fix": "将淘汰策略设为 {{policy}}",
+    "confirmTitle": "将淘汰策略设为 {{policy}}？",
+    "confirmRestart": "这会重启 {{name}}。重启期间连接会断开。",
+    "cancel": "取消",
+    "staged": "已有一项暂存的参数更改。请先应用或丢弃："
   }
 }

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -23,16 +22,17 @@ var composeRestoreIsTTY = func(r io.Reader) bool {
 func appsBackupsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps backups services <app> [flags]
-  %[1]s apps backups schedule set <app> <service> --target ID --cron EXPR [--retain N] [--retain-days N] [--timezone ZONE] [--disable] [flags]
+  %[1]s apps backups schedule set <app> <service> [--target ID] --cron EXPR [--retain N] [--retain-days N] [--timezone ZONE] [--disable] [flags]
   %[1]s apps backups schedule clear <app> <service> [flags]
   %[1]s apps backups schedule pause <app> <service> [flags]
   %[1]s apps backups schedule resume <app> <service> [flags]
   %[1]s apps backups runs <app> <service> [flags]
-  %[1]s apps backups run <app> <service> --target ID [--wait] [--timeout 5m] [flags]
+  %[1]s apps backups run <app> <service> [--target ID] [--wait] [--timeout 5m] [flags]
   %[1]s apps backups restore <app> <service> <run> [--yes] [--wait] [--timeout 5m] [flags]
 
 services lists detected database services and their schedules. schedule
-clear keeps existing backup objects. run --wait blocks until the backup
+clear keeps existing backup objects. --target defaults to the only target.
+run --wait blocks until the backup
 finishes and exits 0 succeeded, 5 failed or 6 timed out.
 
 Replaces a compose database service's live data from one succeeded backup
@@ -141,7 +141,7 @@ func runAppsBackupsRestore(prog string, args []string, stdout, stderr io.Writer,
 			return reportError(stdout, stderr, jsonOut, newValidationError("not a terminal: pass --yes to restore, nothing was sent"))
 		}
 		_, _ = fmt.Fprintf(stderr, "Type %q to confirm: ", pv.ConfirmPhrase)
-		line, rerr := bufio.NewReader(stdin).ReadString('\n')
+		line, rerr := readTyped(stdin)
 		if rerr != nil && line == "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("read confirmation: %v", rerr))
 		}

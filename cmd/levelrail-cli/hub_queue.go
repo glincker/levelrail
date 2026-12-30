@@ -50,7 +50,7 @@ func runHubQueue(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 func printHubQueue(prog string, stdout io.Writer, q apiclient.HubQueue) {
 	_, _ = fmt.Fprintf(stdout, "Running %d, waiting %d. Build queue %s, %d of %d slots in use.\n", q.Running, q.Waiting, q.QueueState, q.Slots.Used, q.Slots.Total)
 	if len(q.Items) > 0 {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "\nSTATE\tKIND\tAPP\tID\tAGE\tBLOCKER\tRUNNER")
 		for _, it := range q.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.State, it.Kind, it.App, hubQueueRef(it),
@@ -59,7 +59,7 @@ func printHubQueue(prog string, stdout io.Writer, q apiclient.HubQueue) {
 		_ = tw.Flush()
 	}
 	if len(q.Runners) > 0 {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "\nRUNNER\tSTATUS\tSLOTS\tBUILDS WAITING\tPIPELINE JOBS\tPRESSURE")
 		for _, r := range q.Runners {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d/%d\t%d\t%d\t%s\n", r.Name, r.Status, r.SlotsUsed, r.SlotsTotal, r.BuildsWaiting, r.PipelineJobs, r.Pressure)

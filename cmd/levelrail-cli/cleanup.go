@@ -209,7 +209,7 @@ func writeCleanupRunsCSV(stdout, stderr io.Writer, runs []apiclient.CleanupRunRe
 }
 
 func printCleanupTargetsTable(out io.Writer, list apiclient.CleanupListResource) {
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCATEGORY\tDAYS\tMODE\tROWS\tLAST RUN")
 	for _, t := range list.Targets {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\n", t.ID, t.Category, cleanupDaysLabel(t.Days), t.Mode, t.Usage.Rows, cleanupLastRunLabel(t.LastRun))
@@ -223,10 +223,10 @@ func printCleanupTargetsTable(out io.Writer, list apiclient.CleanupListResource)
 }
 
 func printCleanupRunsTable(out io.Writer, runs []apiclient.CleanupRunResource) {
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTARGET\tSTARTED\tDAYS\tDRY RUN\tROWS\tBYTES\tTRIGGER\tERROR")
 	for _, r := range runs {
-		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\n", r.ID, r.Target, r.StartedAt, cleanupDaysLabel(r.Days), runtimeYesNo(r.DryRun), r.Rows, r.Bytes, r.Trigger, r.Error)
+		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\n", r.ID, r.Target, r.StartedAt, cleanupDaysLabel(r.Days), runtimeYesNo(r.DryRun), r.Rows, r.Bytes, r.Trigger, errorCell(r.Error))
 	}
 	_ = tw.Flush()
 }

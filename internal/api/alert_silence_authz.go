@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/dbauthz"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -34,6 +35,8 @@ type muteAuthority struct {
 	owners map[string][]string
 	// agent is the caller's agent token, nil for people and plain tokens.
 	agent *store.APIToken
+	// readable answers database reads, built on first use.
+	readable func(resourceRef) (bool, error)
 }
 
 func (rt *Router) newMuteAuthority(r *http.Request) (*muteAuthority, error) {
@@ -126,6 +129,29 @@ func (m *muteAuthority) rule(ctx context.Context, id string) (*alerting.Rule, er
 	return rule, nil
 }
 
+// databaseHidden reports whether rule watches a database the caller may not read.
+func (m *muteAuthority) databaseHidden(rule *alerting.Rule) (bool, error) {
+	if rule == nil {
+		return false, nil
+	}
+	db, ok := strings.CutPrefix(rule.ResourceID, dbauthz.ResourcePrefix)
+	if !ok {
+		return false, nil
+	}
+	if m.readable == nil {
+		readable, err := m.rt.authorizeRefPredicate(m.r, AbilityRead)
+		if err != nil {
+			return false, fmt.Errorf("api: mute authority: database access: %w", err)
+		}
+		m.readable = readable
+	}
+	ok, err := m.readable(databaseRef(db))
+	if err != nil {
+		return false, fmt.Errorf("api: mute authority: database access: %w", err)
+	}
+	return !ok, nil
+}
+
 // ruleApps names the apps a rule belongs to, none for a rule that watches more than one app.
 func (m *muteAuthority) ruleApps(ctx context.Context, rule *alerting.Rule) ([]string, error) {
 	if rule == nil || alerting.WatchesWholeServer(*rule) {
@@ -133,6 +159,12 @@ func (m *muteAuthority) ruleApps(ctx context.Context, rule *alerting.Rule) ([]st
 	}
 	if app, ok := strings.CutPrefix(rule.ResourceID, "service:"); ok {
 		return m.names[strings.ToLower(app)], nil
+	}
+	if databaseScopedRule(rule.OwnerApp, *rule) {
+		if hidden, err := m.databaseHidden(rule); err != nil || hidden {
+			return nil, err
+		}
+		return m.names[strings.ToLower(rule.OwnerApp)], nil
 	}
 	host, ok := strings.CutPrefix(rule.ResourceID, domainScopePrefix)
 	if !ok {
@@ -185,6 +217,9 @@ func (m *muteAuthority) ruleTargetGone(rule *alerting.Rule) bool {
 		return true
 	}
 	app, ok := strings.CutPrefix(rule.ResourceID, "service:")
+	if databaseScopedRule(rule.OwnerApp, *rule) {
+		app, ok = rule.OwnerApp, true
+	}
 	return ok && !alerting.WatchesWholeServer(*rule) && len(m.names[strings.ToLower(app)]) == 0
 }
 
@@ -419,6 +454,11 @@ func (rt *Router) countMutedRules(ctx context.Context, reader *muteReader, sm al
 	n := 0
 	for i := range rules {
 		rule := rules[i]
+		if hidden, err := reader.databaseHidden(&rule); err != nil {
+			return 0, err
+		} else if hidden {
+			continue
+		}
 		apps, err := reader.ruleApps(ctx, &rule)
 		if err != nil {
 			return 0, err

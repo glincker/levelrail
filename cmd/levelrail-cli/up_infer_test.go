@@ -68,3 +68,18 @@ func TestUpStaticGeneratorKeepsBuildCommand(t *testing.T) {
 		}
 	}
 }
+
+func TestUpInferenceSaysWhyItDetected(t *testing.T) {
+	root := t.TempDir()
+	initRepo(t, root, "https://example.com/a/b.git")
+	writeTree(t, root, map[string]string{"package.json": `{"dependencies":{"next":"15"},"scripts":{"start":"next start"}}`})
+	inf, err := inferUp(root, upFlags{}, detectGitAt(root))
+	if err != nil {
+		t.Fatalf("inferUp: %v", err)
+	}
+	var out strings.Builder
+	printUpInference(&out, "levelrail-cli", inf, false)
+	if got := strings.Count(out.String(), "(detected: package.json lists next)"); got != 2 {
+		t.Errorf("framework and port must say why, got %d:\n%s", got, out.String())
+	}
+}

@@ -83,8 +83,9 @@
 #   LEVELRAIL_BINARY_FILE    install this local binary instead of downloading
 #   LEVELRAIL_CLI_BINARY_FILE  install this local levelrail-cli, for a CLI from the
 #                            same build as LEVELRAIL_BINARY_FILE or _URL
-#   LEVELRAIL_BINARY_URL     download the binary from this URL instead of a
-#                            GitHub release (no checksum verification)
+#   LEVELRAIL_BINARY_URL     download the binary from this https URL instead of a
+#                            GitHub release; needs LEVELRAIL_BINARY_SHA256
+#   LEVELRAIL_BINARY_SHA256  sha256 the LEVELRAIL_BINARY_URL download must match
 #   LEVELRAIL_SKIP_CHECKSUM=1  install even when checksums.txt is missing or
 #                            does not list the binary (unverified; opt-out only)
 #   LEVELRAIL_NO_COSIGN=1    never install cosign (see --no-cosign)
@@ -93,8 +94,10 @@
 #                            for tests and air-gapped mirrors)
 #   LEVELRAIL_COSIGN_BIN     where cosign is installed (default: /usr/local/bin/cosign)
 #   APP_INSTALL_VERIFY       signature check on checksums.txt (cosign keyless):
-#                            auto (default) verifies when cosign is installed
-#                            and the release ships a signature; require fails
+#                            auto (default) refuses a release from
+#                            LEVELRAIL_SIGNED_FROM (default 0.2.0) up, or one named
+#                            by a mirror's /latest, that has no signature bundle, and
+#                            verifies it when cosign is installed; require fails
 #                            unless the signature verifies; off skips it. The
 #                            SHA-256 checksum is always verified. Once a
 #                            signature has verified on this host, a pin under
@@ -240,6 +243,9 @@ LOG_LINES="${LEVELRAIL_LOG_LINES:-40}"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
 SIGNATURE_PIN="${DATA_DIR}/release-signature.pin"
 FIREWALL_RECORD="${DATA_DIR}/installer-firewall-rules"
+# First release that publishes checksums.txt.sigstore.json, same cut as install-cli.sh.
+SIGNED_FROM="${LEVELRAIL_SIGNED_FROM:-0.2.0}"
+VERSION_FROM_MIRROR=0
 PIN_ESCAPE="Install cosign and retry, override once with APP_INSTALL_VERIFY=off, or clear the pin with: sudo ${BINARY_NAME} self-upgrade --unpin-signature"
 
 # Defined early: the offline bundle check runs before the rest of the script.
@@ -824,6 +830,7 @@ resolve_version_from_mirror() {
 	case "$VERSION" in
 	*[!A-Za-z0-9._+-]*) fatal "${mirror_base}/latest returned something that is not a version tag" ;;
 	esac
+	VERSION_FROM_MIRROR=1
 }
 
 # resolve_version picks the newest release on the channel that actually
@@ -1378,8 +1385,20 @@ fetch_binary() {
 		return
 	fi
 	if [ -n "${LEVELRAIL_BINARY_URL:-}" ]; then
+		case "$LEVELRAIL_BINARY_URL" in
+		https://*) url_proto="$HTTPS_ONLY" ;;
+		http://*)
+			[ "${LEVELRAIL_INSECURE_MIRROR:-}" = "1" ] || fatal "LEVELRAIL_BINARY_URL must be https (LEVELRAIL_INSECURE_MIRROR=1 allows http for tests)"
+			url_proto="=http"
+			;;
+		*) fatal "LEVELRAIL_BINARY_URL must start with https:// (use LEVELRAIL_BINARY_FILE for a local file)" ;;
+		esac
+		url_sha="$(printf '%s' "${LEVELRAIL_BINARY_SHA256:-}" | tr 'A-F' 'a-f')"
+		[ -n "$url_sha" ] || fatal "LEVELRAIL_BINARY_URL needs LEVELRAIL_BINARY_SHA256, the sha256 of that binary"
 		log "Downloading ${LEVELRAIL_BINARY_URL}..."
-		curl -fsSL --connect-timeout 10 --max-time 300 -o "$dest" "$LEVELRAIL_BINARY_URL" || fatal "download failed: $LEVELRAIL_BINARY_URL"
+		curl -fsSL --proto "$url_proto" --tlsv1.2 --connect-timeout 10 --max-time 300 -o "$dest" "$LEVELRAIL_BINARY_URL" || fatal "download failed: $LEVELRAIL_BINARY_URL"
+		url_actual="$(sha256sum "$dest" | awk '{ print $1 }')"
+		[ "$url_sha" = "$url_actual" ] || fatal "checksum mismatch for LEVELRAIL_BINARY_URL: expected ${url_sha}, got ${url_actual}"
 		VERSION="${LEVELRAIL_VERSION:-custom build}"
 		return
 	fi
@@ -1395,7 +1414,7 @@ fetch_binary() {
 	# Ordered sources: the operator mirror, GitHub, the npm package, then a
 	# second git host. Only a network failure moves to the next one.
 	sources=""
-	[ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || sources="${LEVELRAIL_RELEASE_BASE_URL}"
+	[ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || sources="$(mirror_release_base)"
 	if [ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || [ "${LEVELRAIL_SOURCE_FALLBACK:-}" = "1" ]; then
 		sources="${sources} https://github.com/${REPO}/releases/download/${VERSION} npm:"
 		[ -z "${LEVELRAIL_FALLBACK_RELEASE_BASE_URL:-}" ] || sources="${sources} ${LEVELRAIL_FALLBACK_RELEASE_BASE_URL%/}/${VERSION}"
@@ -1409,6 +1428,20 @@ fetch_binary() {
 		SOURCE_INDEX=$((SOURCE_INDEX + 1))
 	done
 	fatal "download failed from every source (${sources}). The release may not ship this binary; pick another with LEVELRAIL_VERSION, or set LEVELRAIL_RELEASE_BASE_URL to a mirror."
+}
+
+# A mirror uses the documented <base>/<tag>/<asset> layout; a flat <base>/<asset> still works.
+mirror_release_base() {
+	mb="${LEVELRAIL_RELEASE_BASE_URL%/}"
+	mb_proto="$HTTPS_ONLY"
+	case "$mb" in
+	http://*) [ "${LEVELRAIL_INSECURE_MIRROR:-}" != "1" ] || mb_proto="=http" ;;
+	esac
+	if curl -fsSL --proto "$mb_proto" --tlsv1.2 --connect-timeout 10 --max-time 60 -o /dev/null "${mb}/${VERSION}/checksums.txt" 2>/dev/null; then
+		printf '%s/%s' "$mb" "$VERSION"
+	else
+		printf '%s' "$mb"
+	fi
 }
 
 # npm_source_dir unpacks the release's npm platform package into $1 and prints
@@ -1572,9 +1605,41 @@ write_signature_pin() {
 	log "This host now only accepts signed releases (${SIGNATURE_PIN})."
 }
 
+# True when VERSION must ship a signature: a plain x.y.z at or above SIGNED_FROM,
+# or any tag a mirror chose for us (it could name an old one to skip the check).
+release_needs_signature() {
+	[ "$VERSION_FROM_MIRROR" -eq 0 ] || return 0
+	full="${VERSION#v}"
+	full="${full%%+*}"
+	core="${full%%-*}"
+	pre=0
+	[ "$core" = "$full" ] || pre=1
+	case "$core" in
+	[0-9]*.[0-9]*.[0-9]*) ;;
+	*) return 1 ;;
+	esac
+	awk -v a="$core" -v b="${SIGNED_FROM#v}" -v pre="$pre" 'BEGIN {
+		split(a, x, "."); split(b, y, ".")
+		for (i = 1; i <= 3; i++) {
+			if (x[i] + 0 > y[i] + 0) exit 0
+			if (x[i] + 0 < y[i] + 0) exit 1
+		}
+		exit pre
+	}'
+}
+
+# Mirrors on hosts without cosign keep working, but say the signature went unchecked.
+mirror_without_cosign() {
+	[ -n "${LEVELRAIL_RELEASE_BASE_URL:-}" ] && ! command -v cosign >/dev/null 2>&1
+}
+
+warn_mirror_unverified() {
+	warn "the release signature was NOT verified: cosign is not installed and ${VERSION} comes from a mirror, so only the SHA-256 checksum is checked. Install cosign to verify it."
+}
+
 # verify_signature checks the cosign keyless bundle over checksums.txt. A
-# failed verification is always fatal; a missing cosign or bundle is
-# tolerated only in auto mode on a host that has never verified a signature.
+# failed verification or a signed-era release without a bundle is fatal; a
+# missing cosign is tolerated in auto mode on a host that never verified one.
 verify_signature() {
 	sums="$1"
 	base_url="$2"
@@ -1586,14 +1651,26 @@ verify_signature() {
 	if ! command -v cosign >/dev/null 2>&1; then
 		signature_unavailable "cosign is not installed"
 		[ "$mode" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ or unset APP_INSTALL_VERIFY."
-		log "cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature)."
-		return 0
 	fi
 	bundle="${sums}.sigstore.json"
 	if ! curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 60 -o "$bundle" "${base_url}/checksums.txt.sigstore.json" 2>/dev/null; then
 		signature_unavailable "${VERSION} publishes no checksums.txt.sigstore.json"
 		[ "$mode" != "require" ] || fatal "a signature is required for ${src_label} but ${VERSION} publishes no checksums.txt.sigstore.json there"
+		if mirror_without_cosign; then
+			warn_mirror_unverified
+			return 0
+		fi
+		! release_needs_signature ||
+			fatal "${VERSION} should publish checksums.txt.sigstore.json but ${src_label:-${base_url}} does not serve it, refusing to install. Retry, add the file to your mirror, or override with APP_INSTALL_VERIFY=off (checksum only)."
 		warn "${VERSION} publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
+		return 0
+	fi
+	if mirror_without_cosign; then
+		warn_mirror_unverified
+		return 0
+	fi
+	if ! command -v cosign >/dev/null 2>&1; then
+		log "cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature)."
 		return 0
 	fi
 	cosign_verify_blob --bundle "$bundle" \
@@ -2733,12 +2810,13 @@ CLI_SITE_URL="https://github.com/glincker/levelrail/releases/latest/download/ins
 CLI_INSTALLER_URL="${LEVELRAIL_CLI_INSTALLER_URL:-$CLI_SITE_URL}"
 
 # verify_cli_script checks the downloaded CLI installer against the release
-# checksums.txt (signature checked first). A missing entry blocks the run in
-# require mode and only warns in auto mode; a mismatch always blocks.
+# checksums.txt (signature checked first). A missing entry or a mismatch blocks
+# the run; LEVELRAIL_SKIP_CHECKSUM=1 allows a missing entry outside require mode.
 verify_cli_script() {
 	script="$1"
 	[ "$VERIFY_MODE" != "off" ] || return 0
-	cli_base="${LEVELRAIL_RELEASE_BASE_URL:-https://github.com/${REPO}/releases/download/${VERSION}}"
+	cli_base="https://github.com/${REPO}/releases/download/${VERSION}"
+	[ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || cli_base="$(mirror_release_base)"
 	cli_proto="$HTTPS_ONLY"
 	case "$cli_base" in
 	https://*) ;;
@@ -2756,12 +2834,12 @@ verify_cli_script() {
 	fi
 	rm -f "$cli_sums" "${cli_sums}.sigstore.json"
 	if [ -z "$cli_expected" ]; then
-		if [ "$VERIFY_MODE" = "require" ]; then
-			warn "APP_INSTALL_VERIFY=require and install-cli.sh has no checksum entry for ${VERSION}, not running it"
-			return 1
+		if [ "${LEVELRAIL_SKIP_CHECKSUM:-}" = "1" ] && [ "$VERIFY_MODE" != "require" ]; then
+			warn "install-cli.sh has no checksum entry for ${VERSION}, running it unverified because LEVELRAIL_SKIP_CHECKSUM=1"
+			return 0
 		fi
-		warn "install-cli.sh has no checksum entry for ${VERSION}, running it unverified"
-		return 0
+		warn "install-cli.sh has no checksum entry for ${VERSION}, not running it"
+		return 1
 	fi
 	if [ "$(sha256sum "$script" | awk '{ print $1 }')" != "$cli_expected" ]; then
 		warn "install-cli.sh does not match the release checksum, not running it"
@@ -2780,7 +2858,8 @@ fetch_cli_script() {
 		curl -fsSL --proto "$HTTPS_ONLY" --tlsv1.2 --connect-timeout 10 --max-time 30 -o "$dest" "$CLI_INSTALLER_URL" 2>/dev/null
 		return
 	fi
-	asset_base="${LEVELRAIL_RELEASE_BASE_URL:-https://github.com/${REPO}/releases/download/${VERSION}}"
+	asset_base="https://github.com/${REPO}/releases/download/${VERSION}"
+	[ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || asset_base="$(mirror_release_base)"
 	asset_proto="$HTTPS_ONLY"
 	case "$asset_base" in
 	http://*) [ "${LEVELRAIL_INSECURE_MIRROR:-}" != "1" ] || asset_proto="=http" ;;

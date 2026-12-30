@@ -22,6 +22,7 @@ import {
   type Plugin,
   type PluginPreview,
 } from '../../queries/plugins'
+import { LoadError } from '../LoadError'
 import { PluginReview } from './PluginReview'
 
 const AUTO_KEY = 'auto'
@@ -41,7 +42,8 @@ export function InstallPluginDialog({
   const inspect = useInspectPlugin()
   const install = useInstallPlugin()
   const upgrade = useUpgradePlugin()
-  const { data: keys = [] } = usePluginKeys()
+  const keysQuery = usePluginKeys()
+  const keys = keysQuery.data ?? []
   const [source, setSource] = useState<'manifest' | 'url'>('manifest')
   const [manifest, setManifest] = useState('')
   const [url, setUrl] = useState('')
@@ -218,8 +220,14 @@ export function InstallPluginDialog({
                   ))}
                 </SelectContent>
               </Select>
-              {keys.length === 0 ? (
+              {keysQuery.data && keys.length === 0 ? (
                 <FieldDescription>{t('installDialog.noKeys')}</FieldDescription>
+              ) : null}
+              {!keysQuery.data && keysQuery.error ? (
+                <LoadError
+                  error={keysQuery.error}
+                  onRetry={() => void keysQuery.refetch()}
+                />
               ) : null}
             </Field>
           </div>

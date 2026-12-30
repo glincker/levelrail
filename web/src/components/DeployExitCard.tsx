@@ -1,3 +1,4 @@
+import { logTone } from '../lib/logTone'
 import { useTranslation } from 'react-i18next'
 import { useDeployDetail } from '../queries/deployDetail'
 import type { ContainerExit } from '../types/containerExit'
@@ -42,7 +43,7 @@ export function DeployExitBody({ exit }: { exit: ContainerExit }) {
               <span
                 key={`${l.timestamp}-${i}`}
                 className={`block border-l-2 pl-2 whitespace-pre-wrap ${
-                  l.stream === 'stderr'
+                  logTone(l.stream, l.message) === 'error'
                     ? 'border-glinr-code-log-error-border bg-glinr-code-log-error-bg text-glinr-code-log-error'
                     : 'border-transparent'
                 }`}

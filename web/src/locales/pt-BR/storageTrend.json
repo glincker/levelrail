@@ -35,6 +35,11 @@
   "legend": {
     "used": "Usado"
   },
+  "grew": {
+    "line": "Maior crescimento: {{category}}, mais {{amount}} desde {{date}}.",
+    "cleanup": "Revisar limpeza",
+    "volumes": "Volumes guardam dados dos apps, verifique o que seus apps gravam."
+  },
   "states": {
     "loading": "Carregando o histórico de disco",
     "collecting": "Coletando dados, a primeira tendência aparece após dois dias.",

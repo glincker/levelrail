@@ -494,5 +494,11 @@
     "rejected": "{{service}} refusera les e-mails de {{domain}} : ce domaine ne peut pas y être vérifié.",
     "verify": "Vérifier votre domaine chez {{service}}",
     "preview": "Affichage dans la boîte de réception"
+  },
+  "paste": {
+    "label": "Coller les réglages SMTP",
+    "accepts": "des lignes du type SMTP_HOST ou une URL smtp:// ou smtps://",
+    "what": "réglages SMTP",
+    "fromLater": "L'adresse d'expéditeur est demandée à l'étape suivante."
   }
 }

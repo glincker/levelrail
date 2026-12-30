@@ -66,6 +66,29 @@ func TestRun_DeployApprovals_DeleteCleanup(t *testing.T) {
 	}
 }
 
+func TestRun_DeployApprovals_DeleteSaysWhatIsLeft(t *testing.T) {
+	const approval = `{"id":"a1","service_name":"web","action":"delete_app","status":"approved"}`
+	for name, tc := range map[string]struct {
+		extra    string
+		want     string
+		wantCode int
+	}{
+		"data kept":        {`,"volumes_kept":[{"name":"data","node_name":"node-b","reason":"node offline"}]`, "data NOT removed: volume data on node-b (node offline)", exitPartial},
+		"teardown pending": {`,"teardown_pending":true`, "containers are not removed yet", exitOK},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"approval":` + approval + tc.extra + `}`))
+		}))
+		var out, errOut strings.Builder
+		code := run("levelrail-cli-test", []string{"deploy-approvals", "approve", "a1", "--api-url", srv.URL}, &out, &errOut, envMap())
+		srv.Close()
+		if code != tc.wantCode || !strings.Contains(out.String(), tc.want) {
+			t.Errorf("%s: approve = %d %q %q, want %d and %q", name, code, out.String(), errOut.String(), tc.wantCode, tc.want)
+		}
+	}
+}
+
 func TestRun_AppsDelete_Cleanup(t *testing.T) {
 	const removed = `{"status":"deleted","cleanup":[{"app":"web","kind":"alerts","id":"r1","name":"cpu","state":"removed"}]}`
 	const unclear = `{"status":"deleted","cleanup":[{"app":"web","kind":"webhook","name":"https://x.example.com/hook","state":"unclear","message":"check it"}]}`

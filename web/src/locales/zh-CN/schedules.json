@@ -29,6 +29,11 @@
   "next": "下一个: {{kind}} {{target}}，{{when}}",
   "edit": "编辑",
   "editLabel": "编辑 {{target}} 的{{kind}}计划",
+  "runNow": "立即运行",
+  "runNowLabel": "立即运行 {{target}} 的{{kind}}",
+  "runStarted": "已启动",
+  "viewResult": "查看结果",
+  "resultLabel": "查看 {{target}} 的{{kind}}结果",
   "cronZone": "按 {{zone}} 时间",
   "imageJobs": {
     "title": "镜像任务",

@@ -208,7 +208,7 @@ func runMail(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 }
 
 func printMailPlan(out io.Writer, p mailrecords.PlanResult) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ACTION\tKIND\tNAME\tTYPE\tVALUE")
 	for _, c := range p.Changes {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.Action, c.Kind, c.Set.Name, c.Set.Type, strings.Join(c.Set.Values, " | "))
@@ -231,7 +231,7 @@ func printMailPlan(out io.Writer, p mailrecords.PlanResult) {
 }
 
 func printMailReport(out io.Writer, r mailrecords.Report) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CHECK\tSTATUS\tDETAIL")
 	for _, it := range r.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", it.ID, it.Status, it.Message)

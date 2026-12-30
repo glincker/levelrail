@@ -79,7 +79,7 @@ func New(cfg Config) *Service {
 func (s *Service) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !s.hostAllowed(r) {
-			http.Error(w, "host not allowed", http.StatusForbidden)
+			http.Error(w, s.hostRefusal(r), http.StatusForbidden)
 			return
 		}
 		if stateChanging(r) && !s.originAllowed(r) {

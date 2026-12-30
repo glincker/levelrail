@@ -180,3 +180,14 @@ func TestRun_DomainsAdd_ReportsAutomaticDNS(t *testing.T) {
 		})
 	}
 }
+
+func TestPrintDiagnosis_ShowsPassingRegistration(t *testing.T) {
+	rep := diagnoseReport(true)
+	rep.Checks = append(rep.Checks, apiclient.DoctorCheck{ID: "domain.registration", Title: "Domain registration", State: "pass",
+		Detail: "registration of example.com ends in 200 days (2027-07-18)"})
+	var out bytes.Buffer
+	printDiagnosis(&out, rep)
+	if want := "Domain registration: registration of example.com ends in 200 days"; !strings.Contains(out.String(), want) {
+		t.Errorf("output missing %q: %q", want, out.String())
+	}
+}

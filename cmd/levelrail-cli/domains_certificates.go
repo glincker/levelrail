@@ -26,7 +26,7 @@ func printCertificatesTable(out io.Writer, certs []certificateResource) {
 		_, _ = fmt.Fprintln(out, "no certificates")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DOMAIN\tOWNER\tSTATUS\tRENEWAL\tOCSP\tISSUER\tNOT_AFTER")
 	for _, c := range certs {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", c.Domain, c.TLSOwner, c.Status, c.Renewal, ocspCell(c.OCSPStatus), c.Issuer, c.NotAfter.Format("2006-01-02T15:04:05Z07:00"))

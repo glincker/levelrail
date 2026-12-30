@@ -18,3 +18,10 @@ func TestApprovalIntroText_NamesWhatADeleteRemoves(t *testing.T) {
 		t.Errorf("deploy text changed: %s", deploy)
 	}
 }
+
+func TestApprovalRemovesText_NamesAFunction(t *testing.T) {
+	text := approvalIntroText(NotifySlack, ApprovalRequestInfo{ServiceName: "fn", Action: store.DeployApprovalActionDeleteApp, Function: true})
+	if !strings.Contains(text, "only the function") || strings.Contains(text, "only the app") {
+		t.Errorf("function delete text: %s", text)
+	}
+}

@@ -137,7 +137,7 @@ func printOrganizationsTable(out io.Writer, orgs []organizationResource) {
 		_, _ = fmt.Fprintln(out, "no organizations")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tCREATED")
 	for _, o := range orgs {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", o.ID, o.Name, o.CreatedAt)
@@ -399,7 +399,7 @@ func printEnvVarsTable(out io.Writer, vars map[string]string) {
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KEY\tVALUE")
 	for _, k := range keys {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", k, vars[k])

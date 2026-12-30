@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -94,8 +93,6 @@ func runSchema(prog string, args []string, stdout, stderr io.Writer, _ func(stri
 		_, _ = fmt.Fprintf(stderr, "unknown command %q\n", want)
 		return exitUsage
 	}
-	enc := json.NewEncoder(stdout)
-	enc.SetIndent("", "  ")
-	_ = enc.Encode(doc)
+	_ = writeJSONValue(stdout, doc)
 	return exitOK
 }

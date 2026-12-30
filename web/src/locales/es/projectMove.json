@@ -92,7 +92,8 @@
     "save": "Guardar",
     "confirmSave": "Confirmar y guardar",
     "saving": "Guardando...",
-    "saved": "Entorno de la app \"{{name}}\" actualizado."
+    "saved": "Entorno de la app \"{{name}}\" actualizado.",
+    "pending": "\"{{name}}\" aún no se ha movido. Otro usuario debe aprobar el traslado."
   },
   "toProject": {
     "trigger": "Mover",

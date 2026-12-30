@@ -199,11 +199,12 @@ func (failingAuditList) ListAuditEntries(context.Context, int, *time.Time, store
 
 type fakeSecurityPinger struct {
 	sec docker.DaemonSecurity
+	err error
 }
 
 func (f fakeSecurityPinger) Ping(context.Context) error { return nil }
 func (f fakeSecurityPinger) DaemonSecurity(context.Context) (docker.DaemonSecurity, error) {
-	return f.sec, nil
+	return f.sec, f.err
 }
 
 func TestDoctorCheckDockerPrivilege(t *testing.T) {

@@ -62,5 +62,81 @@
   },
   "dav": {
     "pem": "Набор CA должен состоять из одного или нескольких PEM-сертификатов"
+  },
+  "paste": {
+    "status": "Распознано: {{what}}. Заполнено: {{fields}}.",
+    "undo": "Отменить",
+    "fill": "Заполнить",
+    "failed": "Не распознано. Принимаются {{accepts}}.",
+    "undone": "Отменено. Форма в прежнем виде.",
+    "field": {
+      "engine": "движок",
+      "host": "хост",
+      "port": "порт",
+      "user": "пользователь",
+      "password": "пароль",
+      "database": "база данных",
+      "tls": "режим TLS",
+      "name": "имя",
+      "url": "URL",
+      "kind": "вид проверки",
+      "bucket": "бакет",
+      "region": "регион",
+      "endpoint": "эндпоинт",
+      "provider": "провайдер",
+      "accessKey": "ключ доступа",
+      "secretKey": "секретный ключ",
+      "accountId": "ID аккаунта",
+      "type": "тип",
+      "ttl": "TTL",
+      "values": "значения",
+      "destination": "получатель"
+    },
+    "db": {
+      "label": "Вставьте строку подключения",
+      "accepts": "URL postgres, mysql, mariadb, mongodb, mongodb+srv, redis и rediss",
+      "what": "строка подключения {{engine}}",
+      "firstHost": "Использован только первый хост из списка.",
+      "why": {
+        "scheme": "Схема не соответствует поддерживаемой базе данных.",
+        "host": "Не удалось прочитать хост.",
+        "malformed": "Неверный URL. Закодируйте специальные символы пароля через проценты."
+      }
+    },
+    "bucket": {
+      "label": "Вставьте URL бакета",
+      "accepts": "адреса s3:// и URL бакетов AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr или MinIO",
+      "what": "URL бакета {{provider}}",
+      "preview": "Провайдер {{provider}}, эндпоинт {{endpoint}}, бакет {{bucket}}, регион {{region}}",
+      "split": "Разложить по полям"
+    },
+    "storage": {
+      "label": "Вставьте URL бакета или ключи",
+      "accepts": "строки вида AWS_ACCESS_KEY_ID, блок учётных данных AWS или URL бакета провайдера из этого списка",
+      "what": "учётные данные хранилища"
+    },
+    "monitor": {
+      "label": "Вставьте адрес",
+      "accepts": "URL http и https, host:port, адреса tcp:// и tls://, имена хостов и IP-адреса",
+      "what": "цель {{kind}}",
+      "offer": "Похоже на цель {{kind}}.",
+      "apply": "Применить"
+    },
+    "channel": {
+      "label": "Вставьте URL вебхука",
+      "accepts": "URL вебхуков Slack, Discord, Telegram, ntfy и других",
+      "what": "вебхук {{kind}}",
+      "whatUrl": "URL вебхука"
+    },
+    "dns": {
+      "label": "Вставьте запись",
+      "accepts": "строку файла зоны, скопированную строку таблицы, IP-адрес или значение SPF, DKIM или подтверждения сайта",
+      "what": "запись {{type}}",
+      "refused": {
+        "ttl": "Провайдер не допускает такой TTL, он не изменён.",
+        "apexCname": "Провайдер не допускает CNAME в корне зоны.",
+        "apexNs": "Записи NS в корне зоны нельзя изменить."
+      }
+    }
   }
 }

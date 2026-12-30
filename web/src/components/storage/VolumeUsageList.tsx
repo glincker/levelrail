@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input'
 import { formatBytes } from '../../lib/format'
 import { useVolumeUsage, type VolumeUsage } from '../../queries/volumeUsage'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LoadError } from '@/components/LoadError'
+import { isHiddenLoadError } from '../../lib/apiError'
 
 // The server sends the live alert limit; without it no level is claimed.
 type LevelKey =
@@ -138,9 +140,18 @@ function compare(sort: VolumeSort) {
 // Size, growth and days until full of every app volume, on any node.
 export function VolumeUsageList() {
   const { t } = useTranslation('storage')
-  const { data } = useVolumeUsage()
+  const { data, error, refetch } = useVolumeUsage()
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<VolumeSort>('fullest')
+  if (!data && error && !isHiddenLoadError(error)) {
+    return (
+      <LoadError
+        title={t('volumeUsage.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (!Array.isArray(data) || data.length === 0) return null
   const needle = query.trim().toLowerCase()
   const shown = data

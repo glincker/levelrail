@@ -75,7 +75,7 @@ func runNodesProvidersCatalog(prog string, args []string, stdout, stderr io.Writ
 }
 
 func printNodeProviderRegions(out io.Writer, regions []nodeProviderRegionResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME")
 	for _, r := range regions {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", r.ID, r.Name)
@@ -84,7 +84,7 @@ func printNodeProviderRegions(out io.Writer, regions []nodeProviderRegionResourc
 }
 
 func printNodeProviderSizes(out io.Writer, sizes []nodeProviderSizeResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tVCPUS\tMEMORY MB\tDISK GB\tPRICE")
 	for _, s := range sizes {
 		price := "not listed"

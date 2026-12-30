@@ -20,6 +20,8 @@ const (
 	ErrorCodeApplyDisabled ErrorCode = "apply_disabled"
 	// ErrorCodeApprovalPending: The deploy is waiting for an approval before it can proceed.
 	ErrorCodeApprovalPending ErrorCode = "approval_pending"
+	// ErrorCodeBackupFolderUnusable: Backup folder unusable.
+	ErrorCodeBackupFolderUnusable ErrorCode = "backup_folder_unusable"
 	// ErrorCodeBackupNotFound: Backup not found.
 	ErrorCodeBackupNotFound ErrorCode = "backup_not_found"
 	// ErrorCodeBuildConfigError: The build could not work out what to build or run: a script the build calls is missing, or no start command was detected.

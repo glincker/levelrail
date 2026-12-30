@@ -1,6 +1,11 @@
 // Section ids, remembered open state and hash routing for the run page.
 
-export const RUN_SECTIONS = ['waterfall', 'summary', 'rollout'] as const
+export const RUN_SECTIONS = [
+  'waterfall',
+  'summary',
+  'rollout',
+  'statements',
+] as const
 
 export type RunSectionId = (typeof RUN_SECTIONS)[number]
 

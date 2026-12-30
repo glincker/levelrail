@@ -96,7 +96,7 @@ func runSecretsRequestList(prog string, args []string, stdout, stderr io.Writer,
 			_, _ = fmt.Fprintln(stdout, "no open requests")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tFIELDS\tASKED BY\tEXPIRES")
 		for _, s := range res.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", s.ID, strings.Join(s.Fields, ","), s.RequestedBy, s.ExpiresAt)

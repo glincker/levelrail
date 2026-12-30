@@ -4,7 +4,15 @@ import { apiRequest } from '../lib/apiRequest'
 import { previewEnvironmentKeys } from './previewEnvironmentKeys'
 
 export interface PreviewsOverviewData {
-  limits: { max_per_app: number; max_total: number; live_total: number }
+  limits: {
+    max_per_app: number
+    max_total: number
+    live_total: number
+    budget_memory_mib?: number
+    budget_cpu_millis?: number
+    used_memory_mib?: number
+    used_cpu_millis?: number
+  }
   previews: PreviewEnvironment[]
 }
 

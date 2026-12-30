@@ -6,6 +6,7 @@ import (
 	"io"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 func databasesReplicaUsage(prog string) string {
@@ -53,10 +54,23 @@ func runDatabasesReplica(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for database %q: %w", cmd, name, err))
 	}
-	return writeResult(stdout, stderr, of, res, func() { printPromoteResult(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() {
+		printPromoteResult(stdout, res, prog+" databases replica status "+name)
+		printPromoteExecuteOff(context.Background(), stdout, client, prog)
+	})
 }
 
-func printPromoteResult(w io.Writer, res apiclient.PromoteReplicaResult) {
+// printPromoteExecuteOff says that a recorded request will not run yet. An unreadable setting is not reported.
+func printPromoteExecuteOff(ctx context.Context, w io.Writer, client *apiclient.Client, prog string) {
+	s, err := client.GetRuntimeSetting(ctx, runtimesettings.KeyDatabasePromoteExecute)
+	if err != nil || s.Value != false {
+		return
+	}
+	_, _ = fmt.Fprintf(w, "carrying out promotions is turned off, a request is only recorded; turn it on with: %s settings runtime set %s true\n",
+		prog, runtimesettings.KeyDatabasePromoteExecute)
+}
+
+func printPromoteResult(w io.Writer, res apiclient.PromoteReplicaResult, check string) {
 	for _, c := range res.Checks {
 		mark := "ok  "
 		if !c.OK {
@@ -66,7 +80,7 @@ func printPromoteResult(w io.Writer, res apiclient.PromoteReplicaResult) {
 	}
 	switch {
 	case res.PromotionID != "":
-		_, _ = fmt.Fprintf(w, "promotion %s requested for node %s\n", res.PromotionID, res.NodeID)
+		_, _ = fmt.Fprintf(w, "promotion %s requested for node %s; check it with: %s\n", res.PromotionID, res.NodeID, check)
 	case res.Ready:
 		_, _ = fmt.Fprintln(w, "ready: the replica can be promoted")
 	}

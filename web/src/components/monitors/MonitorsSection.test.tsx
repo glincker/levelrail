@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import {
   deriveMonitorState,
+  lastCheckAt,
   latestFailure,
   uptimePercent,
   suggestMonitorName,
@@ -51,6 +52,9 @@ describe('monitor helpers', () => {
       deriveMonitorState({ enabled: true, state: 'app_asleep' }, undefined),
     ).toBe('app_asleep')
     expect(deriveMonitorState({ enabled: true }, results([false]))).toBe('down')
+  })
+  it('gives the last check in milliseconds', () => {
+    expect(lastCheckAt(results([true, false]))).toBe(2000)
   })
   it('computes uptime and name suggestion', () => {
     expect(uptimePercent(results([true]))).toBe(75)

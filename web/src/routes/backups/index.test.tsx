@@ -211,6 +211,16 @@ function renderPage() {
   )
 }
 
+describe('recovery readiness anchor', () => {
+  it('exists on the empty state, where the command palette links', async () => {
+    stubFetch(coverage({ targets: [], resources: [] }))
+    renderPage()
+    await waitFor(() => {
+      expect(document.getElementById('readiness-title')).not.toBeNull()
+    })
+  })
+})
+
 describe('shouldPromptForBackupTarget', () => {
   it('is false while loading, true only with zero loaded targets', () => {
     expect(shouldPromptForBackupTarget(true, 0)).toBe(false)

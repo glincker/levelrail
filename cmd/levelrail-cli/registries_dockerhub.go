@@ -65,7 +65,7 @@ func printDockerHubTagBrowse(out io.Writer, r apiclient.DockerHubTagBrowseResour
 	if len(r.Tags) == 0 {
 		_, _ = fmt.Fprintln(out, "no tags")
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TAG\tSIZE\tUPDATED")
 		for _, t := range r.Tags {
 			_, _ = fmt.Fprintf(tw, "%s\t%.1f MB\t%s\n", t.Name, float64(t.SizeBytes)/1e6, t.UpdatedAt)

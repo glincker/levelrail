@@ -72,15 +72,22 @@ type advisorResponse struct {
 // ?refresh=1 skips the cached report and runs the checks again.
 func (rt *Router) handleGetDatabaseAdvisor(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	if desired, err := rt.databases.GetDesiredDatabase(r.Context(), name); err == nil && desired.Engine != store.EnginePostgres {
-		writeError(w, http.StatusBadRequest, "performance advisor supports Postgres only (MySQL and MongoDB are not available yet), not "+desired.Engine)
-		return
+	resolve := func() (dbviewer.Target, *store.DesiredDatabase, bool) { return rt.viewerTarget(w, r, false) }
+	if desired, err := rt.databases.GetDesiredDatabase(r.Context(), name); err == nil {
+		switch desired.Engine {
+		case store.EnginePostgres, store.EngineMySQL, store.EngineMariaDB:
+		case store.EngineMongoDB:
+			resolve = func() (dbviewer.Target, *store.DesiredDatabase, bool) { return rt.mongoViewerTarget(w, r) }
+		default:
+			writeError(w, http.StatusBadRequest, dbadvisor.ErrUnsupported.Error()+", not "+desired.Engine)
+			return
+		}
 	}
-	target, desired, ok := rt.viewerTarget(w, r, false)
+	target, desired, ok := resolve()
 	if !ok {
 		return
 	}
-	if target.Dialect != dbviewer.DialectPostgres {
+	if target.Dialect == dbviewer.DialectClickHouse {
 		writeError(w, http.StatusBadRequest, dbadvisor.ErrUnsupported.Error())
 		return
 	}
@@ -88,7 +95,8 @@ func (rt *Router) handleGetDatabaseAdvisor(w http.ResponseWriter, r *http.Reques
 	th := dbadvisor.Thresholds{
 		UnusedIndexMinBytes: cfg.UnusedIndexMinBytes, SeqScanMinRows: cfg.SeqScanMinRows, SeqScanRatioPercent: cfg.SeqScanPercent,
 		DeadTuplePercent: cfg.DeadTuplePercent, CacheHitMinPercent: cfg.CacheHitMinPercent, IdleInTxMinutes: cfg.IdleInTxMinutes,
-		SlowStatementMs: cfg.SlowStatementMs, ConnectionPercent: cfg.ConnectionPercent, SlotWALBytes: cfg.SlotWALBytes, MaxFindings: cfg.MaxFindings, Timeout: cfg.Timeout,
+		SlowStatementMs: cfg.SlowStatementMs, ConnectionPercent: cfg.ConnectionPercent, SlotWALBytes: cfg.SlotWALBytes,
+		TxidPercent: cfg.TxidPercent, IDUsedPercent: cfg.IDUsedPercent, MaxFindings: cfg.MaxFindings, Timeout: cfg.Timeout,
 	}
 	label := desired.Name
 	key := rt.advisorCacheKey(r, label, target.ContainerID)

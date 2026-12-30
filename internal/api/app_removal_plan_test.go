@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // TestAppRemovalPlan_TeamCaller: another team's app is a count, and instance resources stay closed.
@@ -46,6 +49,19 @@ func TestAppRemovalPlan_TeamCaller(t *testing.T) {
 	}
 	if code, body := teamDo(t, f.rt, http.MethodGet, "/api/v1/apps/"+appB+"/removal-plan", "", withCookie(f.cookies["admin"])); code == http.StatusOK {
 		t.Errorf("plan of another team's app = %d %s, want refused", code, body)
+	}
+}
+
+// TestAppRemovalPlan_MasksRepoURL: a reader of the plan must not see the git password.
+func TestAppRemovalPlan_MasksRepoURL(t *testing.T) {
+	f := newTeamFixture(t)
+	repo := (&url.URL{Scheme: "https", User: url.UserPassword("bot", "hidden-value"), Host: "git.example.com", Path: "/g/p.git"}).String()
+	if err := f.db.SaveGitSource(context.Background(), store.GitSource{ServiceName: appA, RepoURL: repo, Branch: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	code, body := teamDo(t, f.rt, http.MethodGet, "/api/v1/apps/"+appA+"/removal-plan", "", withCookie(f.cookies["admin"]))
+	if code != http.StatusOK || !strings.Contains(body, "git.example.com") || strings.Contains(body, "hidden-value") {
+		t.Errorf("plan = %d %s, want the repo without its password", code, body)
 	}
 }
 

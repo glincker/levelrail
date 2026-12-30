@@ -53,7 +53,7 @@ func TestOfflineNodeRefusesLifecycleRequests(t *testing.T) {
 			if rec.Code != http.StatusConflict {
 				t.Fatalf("status = %d, want 409, body = %s", rec.Code, rec.Body.String())
 			}
-			for _, want := range []string{"node_offline", "worker-b", "apps move", "nodes drain", "5m"} {
+			for _, want := range []string{"node_offline", "worker-b", "apps set-node", "nodes drain", "5m"} {
 				if !strings.Contains(rec.Body.String(), want) {
 					t.Errorf("body missing %q: %s", want, rec.Body.String())
 				}

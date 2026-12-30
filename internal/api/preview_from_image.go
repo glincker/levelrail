@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/diskguard"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
@@ -271,6 +272,13 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 		var refusal previewRefusal
 		if errors.As(err, &refusal) {
 			reason, code, answer = refusal.Error(), http.StatusConflict, refusal.Error()
+		} else if errors.Is(err, docker.ErrImageNotFound) {
+			// Names only the caller's own reference, never the registry's error text.
+			answer = "an image was not found in its registry, check the name and tag"
+			if req.Image != "" {
+				answer = fmt.Sprintf("image %q was not found in its registry, check the name and tag", req.Image)
+			}
+			reason, code = answer, http.StatusUnprocessableEntity
 		}
 		preview.Status, preview.StatusReason = store.PreviewStatusFailed, reason
 		preview.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)

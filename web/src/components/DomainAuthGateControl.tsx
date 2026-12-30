@@ -28,6 +28,7 @@ import {
 import { useAppLoginGate } from '../queries/appLoginGate'
 import { type AllowDraft, AuthGateAllowEditor } from './AuthGateAllowEditor'
 import { AuthGateAccessLog } from './AuthGateAccessLog'
+import { LoadError } from './LoadError'
 import { SettingSummary } from './domains/SettingSummary'
 import { EnforcedBadge, EnforcementNote } from './domains/EnforcementGate'
 
@@ -66,7 +67,12 @@ export function DomainAuthGateControl({
 }) {
   const { t } = useTranslation('domains')
   const brand = useBrand()
-  const { data: gate, isLoading } = useDomainAuthGate(appName, domain)
+  const {
+    data: gate,
+    isLoading,
+    error,
+    refetch,
+  } = useDomainAuthGate(appName, domain)
   const [open, setOpen] = useState(false)
   const [showLog, setShowLog] = useState(false)
   const [draft, setDraft] = useState<GateForm | null>(null)
@@ -87,6 +93,10 @@ export function DomainAuthGateControl({
         <Skeleton className="h-7 w-32" />
       </div>
     )
+  }
+
+  if (!gate && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   const form = draft ?? formFrom(gate)

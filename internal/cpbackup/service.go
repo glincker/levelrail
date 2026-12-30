@@ -153,6 +153,9 @@ type Service struct {
 	// MasterFingerprint returns the live master key fingerprint; nil skips the
 	// escrow staleness check and the manifest fingerprint.
 	MasterFingerprint func() string
+	// ManifestSigner returns one master key's fingerprint and MAC, so a rotation cannot
+	// split them; nil leaves manifests unsigned.
+	ManifestSigner func() (fingerprint string, mac func([]byte) string)
 	// MasterKeyMissing reports that the live master key was generated while
 	// encrypted secrets already existed; nil skips the check.
 	MasterKeyMissing func(ctx context.Context) bool

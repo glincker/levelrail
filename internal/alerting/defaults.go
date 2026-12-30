@@ -114,6 +114,8 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		{"node-cert-expiring", "Node certificate expiring", KindNodeCertExpiring, SeverityWarning},
 		{"backup-copy-behind", "Backup copy is behind", KindBackupCopyBehind, SeverityWarning},
 		{"backup-size-anomaly", "A backup is far smaller than usual", KindBackupSizeAnomaly, SeverityWarning},
+		{"backup-duration", "A backup is taking far longer than usual", KindBackupDuration, SeverityWarning},
+		{"replica-lag", "A database read copy is behind", KindReplicaLag, SeverityWarning},
 		{"cost-anomaly", "Daily cost far above the usual", KindCostAnomaly, SeverityWarning},
 		{"export-behind", "Export destination failing", KindExportBehind, SeverityWarning},
 		{"registry-refresh-failing", "Registry credential refresh failing", KindRegistryRefreshFailing, SeverityWarning},
@@ -260,16 +262,18 @@ func (db *DB) SetDefaultRuleEnabled(ctx context.Context, id string, enabled bool
 	if !strings.HasPrefix(id, defaultRulePrefix) {
 		return nil, ErrRuleNotFound
 	}
-	r, err := db.GetRule(ctx, id)
+	r, saved, err := db.editRule(ctx, id, func(r *Rule) bool {
+		if r.ResourceID != DefaultRuleResource {
+			return false
+		}
+		r.Enabled = enabled
+		return true
+	})
 	if err != nil {
 		return nil, err
 	}
-	if r.ResourceID != DefaultRuleResource {
+	if !saved {
 		return nil, ErrRuleNotFound
-	}
-	r.Enabled = enabled
-	if err := db.SaveRule(ctx, *r); err != nil {
-		return nil, err
 	}
 	return r, nil
 }

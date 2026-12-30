@@ -105,7 +105,7 @@ func printGitCommitsHuman(out io.Writer, cs apiclient.GitSourceCommits) {
 		state = fmt.Sprintf("%d commit(s) ahead of what is deployed", *cs.AheadBy)
 	}
 	_, _ = fmt.Fprintf(out, "branch: %s (%s)\nbuild:  %s\nstatus: %s\n\n", cs.Branch, cs.Provider, cs.Build.Summary, state)
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SHA\tAGE\tAUTHOR\tDEPLOY\tMESSAGE")
 	for _, c := range cs.Commits {
 		age := "-"

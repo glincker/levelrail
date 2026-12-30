@@ -188,7 +188,7 @@ func printAbuseDryRun(out io.Writer, r apiclient.AbuseDryRun) {
 	if len(r.TopClients) == 0 {
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "\nCLIENT\tREQUESTS\tWOULD BLOCK\tREASON")
 	for _, c := range r.TopClients {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%s\n", c.Client, c.Requests, c.WouldBlock, c.TopReason)

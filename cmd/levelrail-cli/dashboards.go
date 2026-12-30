@@ -117,7 +117,7 @@ func printDashboardsTable(out io.Writer, rows []apiclient.DashboardResource) {
 		_, _ = fmt.Fprintln(out, "no dashboards")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSCOPE\tPROJECT\tDEFAULT\tUPDATED")
 	for _, d := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\n", d.ID, d.Name, d.Scope, d.ProjectID, d.IsDefault, d.UpdatedAt.Format("2006-01-02 15:04"))

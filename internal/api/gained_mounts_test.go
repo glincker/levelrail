@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -108,6 +109,9 @@ func TestSpecDeploy_GainedMountsBesideRunKeys(t *testing.T) {
 			if got := mountsOf(t, db, "shop-web"); (got == 0) != tc.refused {
 				t.Fatalf("stored mounts = %d, want refused %v", got, tc.refused)
 			}
+			if tc.refused && !strings.Contains(out[0].Err.Error(), `service "shop-web"`) {
+				t.Fatalf("error does not name the service: %v", out[0].Err)
+			}
 			svc, err := db.GetDesiredService(ctx, "shop-web")
 			must(t, err)
 			if tc.env != nil && svc.Env["NODE_OPTIONS"] != own["NODE_OPTIONS"].Value {
@@ -121,6 +125,39 @@ func TestSpecDeploy_GainedMountsBesideRunKeys(t *testing.T) {
 
 func errorsIsGained(err error) bool {
 	return err != nil && strings.Contains(err.Error(), deploy.ErrGainedMounts.Error())
+}
+
+// A push that is refused says which service and who can unblock it, on the response and the deploy record.
+func TestGitPushFanout_GainedMountsRefusalIsVisible(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	seedScopeProject(t, db)
+	must(t, db.SaveDesiredService(ctx, store.DesiredService{Name: "shop-web", Image: "shop-web:1", Port: 3000}))
+	must(t, db.UpdateServiceProject(ctx, "shop-web", "proj_s"))
+	must(t, db.SetProjectEnvVars(ctx, "proj_s", map[string]string{"NODE_OPTIONS": preloadValue}))
+	dir := t.TempDir()
+	must(t, os.WriteFile(filepath.Join(dir, "Dockerfile"), []byte("FROM scratch\n"), 0o600))
+	p := deploy.New(builtImages{}, db, deploy.WithAppStore(db))
+	p.SetPortAdmitter(rt)
+	p.SetMountAdmitter(rt)
+	rt.builder = p
+
+	gs := store.GitSource{ServiceName: "shop-web", BindMountsApproved: true, Services: map[string]spec.Service{
+		"web": {Port: 3000, Build: spec.Build{Type: spec.BuildDockerfile}, Volumes: []spec.Volume{{HostPath: "/srv/data", Path: "/data"}}},
+	}}
+	failed, warnings, refusal := rt.deployServicesSpecFanout(ctx, "shop-web", "shop", "", gs, dir, builtTag, store.DeployAttemptSourceWebhook)
+	want := deploy.GainedMountsFor("shop-web").Error()
+	if failed != 1 || refusal != "" || !slices.Contains(warnings, want) {
+		t.Fatalf("failed = %d, refusal = %q, warnings = %q", failed, refusal, warnings)
+	}
+	attempts, err := db.ListDeployAttempts(ctx, "shop-web")
+	must(t, err)
+	if len(attempts) != 1 || attempts[0].Status != store.DeployAttemptStatusFailed || attempts[0].Error != want {
+		t.Fatalf("attempts = %+v", attempts)
+	}
+	if strings.Contains(want, "NODE_OPTIONS") || strings.Contains(want, preloadValue) {
+		t.Fatalf("refusal names env: %q", want)
+	}
 }
 
 // The save holds the app's name lock, which the name admission of a secret file also wants.

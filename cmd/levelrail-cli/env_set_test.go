@@ -211,3 +211,12 @@ func TestEnvSetPrintsPendingVariableCount(t *testing.T) {
 		t.Errorf("missing pending count hint in %q", errOut)
 	}
 }
+
+func TestClosestEnvName(t *testing.T) {
+	names := []string{"DATABASE_URL", "PORT"}
+	for key, want := range map[string]string{"DATABSE_URL": "DATABASE_URL", "port": "PORT", "REDIS_URL": "", "X": ""} {
+		if got := closestEnvName(key, names); got != want {
+			t.Errorf("closestEnvName(%q) = %q, want %q", key, got, want)
+		}
+	}
+}

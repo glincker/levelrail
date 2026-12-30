@@ -52,5 +52,4 @@ jobs:
           LEVELRAIL_TOKEN=$(levelrail-cli apps ci token "$APP" --provider github)
           echo "::add-mask::$LEVELRAIL_TOKEN"
           export LEVELRAIL_TOKEN
-          levelrail-cli apps deploy "$APP" --image "$IMAGE@$DIGEST"
-          levelrail-cli apps wait "$APP" --timeout 5m
+          levelrail-cli apps deploy "$APP" --image "$IMAGE@$DIGEST" --wait --timeout 5m

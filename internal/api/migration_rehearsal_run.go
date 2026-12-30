@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"regexp"
 	"strings"
 	"time"
@@ -87,7 +88,8 @@ func (j *rehearsalJob) run(ctx context.Context) {
 	if err != nil && errors.Is(runCtx.Err(), context.DeadlineExceeded) {
 		err = rehearsalRefusal("the rehearsal did not finish within %s", j.total)
 	}
-	j.finish(ctx, err)
+	// A cancelled run still saves its result.
+	j.finish(context.WithoutCancel(ctx), err)
 }
 
 func (j *rehearsalJob) finish(ctx context.Context, err error) {
@@ -341,14 +343,12 @@ func (j *rehearsalJob) containerSpec(ctx context.Context) (docker.ContainerSpec,
 	if err != nil {
 		return docker.ContainerSpec{}, err
 	}
-	env := make(map[string]string, len(spec.Env))
-	for k, v := range spec.Env {
-		env[k] = v
-	}
+	spec.Env = maps.Clone(spec.Env)
+	env := checkedRehearsalEnv(&spec, j.skipEnv)
 	if refusal := checkRehearsalEnv(env, j.service, id, j.skipEnv); refusal != "" {
 		return docker.ContainerSpec{}, rehearsalRefusal("%s", refusal)
 	}
-	spec.Env, j.mask = env, rehearsalMasker(env, j.service)
+	j.mask = rehearsalMasker(env, j.service)
 	j.row.Command = j.mask.Mask(j.row.Command)
 	return spec, nil
 }

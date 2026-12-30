@@ -10,18 +10,69 @@ description: "Experimental http, tcp, heartbeat, tls, dns and ping uptime monito
 
 Use monitors to probe an endpoint, a TCP port or a certificate from the control plane. They are experimental and off by default. To learn whether the whole server is down, use the [off-host heartbeat](/heartbeat), which an outside service watches. [External monitoring](/external-monitoring) compares the two and the public status page.
 
-A monitor probes an endpoint on a schedule from the control plane and records the result. The monitor kinds are `http`, `tcp`, `heartbeat` and `tls`, with a result history and hourly rollups. A down monitor is reported by the `monitor_down` alert rule. Internal incidents and the status page link are opt-in.
+A monitor probes an endpoint on a schedule from the control plane and records the result. The monitor kinds are `http`, `tcp`, `heartbeat`, `tls` and `api`, with a result history and hourly rollups. A down monitor is reported by the `monitor_down` alert rule. Internal incidents and the status page link are opt-in.
 
-The feature is off by default. Turn it on in Settings, Runtime settings (`monitors.enabled`, seeded by `APP_MONITORS_ENABLED`); it starts and stops without a restart. While it is off, the `/api/v1/monitors` routes answer 404 and no scheduler runs. The `dns` kind passes when the host resolves, and the `ping` kind sends one ICMP echo over IPv4 (it needs the unprivileged ping socket or a raw socket right on the control plane host). Both use the tcp minimum interval.
+The feature is off by default. Turn it on in Settings, Runtime settings (`monitors.enabled`, seeded by `APP_MONITORS_ENABLED`); it starts and stops without a restart. While it is off, the `/api/v1/monitors` routes answer 404 and no scheduler runs. The `dns` kind passes when the host resolves to at least one allowed address: a name that resolves only to internal addresses is refused and reports `blocked_address` (for private network names, see `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS` in [Upgrading safely](/upgrade-safely#breaking-defaults)), and the `ping` kind sends one ICMP echo over IPv4 (it needs the unprivileged ping socket or a raw socket right on the control plane host). Both use the tcp minimum interval.
 
 ## Kinds
 
 - `http`: method (`GET`, `HEAD`, `POST`, `PUT`), optional headers, accepted status codes or ranges (default 200 to 399), an optional `contains` keyword searched in the first bytes of the body, and a timeout. Redirects are not followed unless asked for, up to a server limit.
+- `websocket`: a `ws` or `wss` URL, optionally with headers. It passes when the endpoint accepts the upgrade handshake, then closes the connection. A refused upgrade reports `websocket_handshake`. It runs on the control plane only.
+- `api`: several HTTP requests in order, for flows such as log in and then call. See [Multi step API checks](#multi-step-api-checks).
 - `tcp`: a host and port. The check passes when the connection completes within the timeout.
 - `heartbeat`: a cron job pings the monitor instead of the other way round. See [Cron heartbeat](#cron-heartbeat).
 - `tls`: a certificate expiry check on a host and port. See [TLS expiry](#tls-expiry).
 
 Header values are stored encrypted with the same secret store as app secrets. They are never returned by the API or the CLI, and results keep only a short failure class such as `timeout` or `status_mismatch`, never a body or header value.
+
+## Reply checks
+
+An `http` monitor can also check the reply itself:
+
+```
+levelrail-cli monitors create --name health --kind http --url https://app.example.com/health \
+  --json-field status=ok --response-header Cache-Control=no-store --response-header Strict-Transport-Security
+```
+
+- `--json-field PATH[=VALUE]` requires a dot path (numbers index arrays) in the JSON body, and optionally that text, number, boolean or `null`. A failure reads `json_field: <path>`. A body that is not JSON reads `json`, and one above `APP_MONITOR_BODY_MAX_BYTES` reads `response_too_large`.
+- `--response-header NAME[=VALUE]` requires a reply header, and optionally that exact value. A failure reads `header_check: <name>`.
+- Neither the body nor a header value is stored in results. The expected values you enter are part of the monitor definition and are readable, so do not put secrets there.
+- Counts are capped by `APP_MONITOR_HEADER_MAX_COUNT`. These checks run on the control plane only and are not included in IaC export.
+
+## Multi step API checks
+
+An `api` monitor runs its steps in order and stops at the first failure. The result names that step, for example `step 2 me: status_mismatch`. The timeout applies to each request, and the whole run must finish within the interval.
+
+Save the steps as `steps.json`:
+
+```json
+[
+  {
+    "name": "login",
+    "method": "POST",
+    "url": "https://app.example.com/api/login",
+    "body": "{\"email\":\"probe@example.com\",\"password\":\"REPLACE\"}",
+    "capture": [{ "name": "token", "from": "json", "key": "data.token" }]
+  },
+  {
+    "name": "me",
+    "url": "https://app.example.com/api/me",
+    "headers": { "Authorization": "Bearer {{token}}" },
+    "json": [{ "path": "active", "equals": "true" }]
+  }
+]
+```
+
+```
+levelrail-cli monitors create --name login-flow --kind api --steps-file steps.json
+levelrail-cli monitors results <id>
+```
+
+- `capture` keeps a value from `json` (a dot path, numbers index arrays), a response `header` or a `cookie`. Later steps use it as `{{name}}` in the URL path or query, header values, the body and `equals`. It never sets the scheme, host or port, and it is held in memory for that run only.
+- `expect` (status ranges, default 200 to 399), `contains` and `json` checks are optional per step.
+- Every step URL goes through the [outbound address guard](#network-safety). Redirects are never followed.
+- Header values and bodies are encrypted and never returned. When you edit, leaving `headers` or `body` out keeps what the step of the same name has, but only on the same origin, and adding a new origin needs every value sent again.
+- `api` monitors run on the control plane only and are not included in IaC export.
 
 ## Cover every domain
 
@@ -79,10 +130,13 @@ On each node, `APP_AGENT_MONITOR_PROBE_CONCURRENCY` (default `4`) limits checks 
 Results are written in batches, with the hourly rollup updated in the same transaction. Raw results are kept for a short window and rollups for much longer. Pruning runs in small batches so it does not hold the database write lock.
 
 ```
+levelrail-cli monitors create https://example.com/health
 levelrail-cli monitors create --name "Site" --kind http --url https://example.com/health
 levelrail-cli monitors results mon_1a2b3c4d5e6f7a8b --window 6h
 levelrail-cli monitors edit mon_1a2b3c4d5e6f7a8b --url https://example.com/ready --interval 30s
 ```
+
+To try a check before saving it, run `levelrail-cli monitors test <target>` (it takes the create flags) or use **Test now** in the dashboard (not for heartbeat monitors). The check runs once, nothing is stored and redirects are not followed.
 
 **Recent checks** on a monitor lists the newest checks from the last 24 hours with failures and latency.
 
@@ -118,6 +172,8 @@ All limits are environment variables on the control plane. Durations use Go synt
 | `APP_MONITOR_BODY_MAX_BYTES` | `65536` | Body bytes searched for `contains` |
 | `APP_MONITOR_HEADER_MAX_COUNT` | `16` | Headers per monitor |
 | `APP_MONITOR_HEADER_MAX_BYTES` | `4096` | Bytes per header value |
+| `APP_MONITOR_API_MAX_STEPS` | `10` | Steps in one `api` monitor |
+| `APP_MONITOR_API_BODY_MAX_BYTES` | `8192` | Bytes per step request body |
 | `APP_MONITOR_MAX_REDIRECTS` | `5` | Redirect hops when following |
 | `APP_MONITOR_FLUSH_INTERVAL` | `5s` | How often results are written |
 | `APP_MONITOR_BUFFER_MAX` | `10000` | Results held in memory, oldest dropped first |
@@ -140,6 +196,7 @@ All limits are environment variables on the control plane. Durations use Go synt
 ## API
 
 - `GET /api/v1/monitors`, `POST /api/v1/monitors`, `DELETE /api/v1/monitors/{id}`
+- `POST /api/v1/monitors/test` runs one check without storing it.
 - `GET /api/v1/monitors/{id}/results?window=24h&limit=100` returns recent raw results and hourly rollups.
 
 Reading needs read access and changing needs write access on the `monitors` resource. Creating and deleting are recorded in the audit log.
@@ -234,6 +291,8 @@ levelrail-cli monitors create --name site-cert --kind tls --host example.com --i
 ## Pause and resume
 
 `PATCH /api/v1/monitors/{id}` accepts `{"enabled": false}` to pause a monitor and `{"enabled": true}` to resume it. A paused monitor is not probed and the schedule changes at once. Fields left out of the body are unchanged.
+
+A monitor that stays paused for more than 7 days shows up as a needs attention item (`schedules.paused_monitor_days` runtime setting).
 
 ## Stopped and sleeping apps
 

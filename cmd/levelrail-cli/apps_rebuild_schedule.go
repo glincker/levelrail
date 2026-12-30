@@ -26,9 +26,11 @@ Deploy freezes and approvals apply.
 func runAppsRebuildSchedule(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var cron, timezone string
 	var weekly, off bool
+	var words scheduleNote
 	return runAPICmd(prog, apiCmd{label: "apps rebuild-schedule", usage: appsRebuildScheduleUsage, args: 1,
+		after: func(w io.Writer) { words.print(w, timezone) },
 		setup: func(fs *flag.FlagSet) {
-			fs.StringVar(&cron, "cron", "", "cron expression")
+			fs.StringVar(&cron, "cron", "", "cron expression"+scheduleWordsHelp)
 			fs.StringVar(&timezone, "timezone", "", "IANA timezone, default UTC")
 			fs.BoolVar(&weekly, "weekly", false, "every Sunday at 04:00")
 			fs.BoolVar(&off, "off", false, "remove the schedule")
@@ -39,6 +41,10 @@ func runAppsRebuildSchedule(prog string, args []string, stdout, stderr io.Writer
 			}
 			if off && cron != "" {
 				return nil, nil, newValidationError("use --off or a schedule, not both")
+			}
+			var werr error
+			if words, werr = scheduleFromWords("cron", &cron); werr != nil {
+				return nil, nil, werr
 			}
 			var got apiclient.RebuildSchedule
 			var err error

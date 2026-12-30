@@ -155,13 +155,13 @@ func (rt *Router) fillLastDeploy(r *http.Request, row *appMetricsSummary) {
 	if rt.deployAttempts == nil {
 		return
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), row.Name)
-	if err != nil || len(attempts) == 0 {
+	latest, ok, err := rt.latestAttempt(r.Context(), row.Name)
+	if err != nil || !ok {
 		return
 	}
-	t := attempts[0].StartedAt
-	if attempts[0].FinishedAt != nil {
-		t = *attempts[0].FinishedAt
+	t := latest.StartedAt
+	if latest.FinishedAt != nil {
+		t = *latest.FinishedAt
 	}
 	row.LastDeployAt = &t
 }

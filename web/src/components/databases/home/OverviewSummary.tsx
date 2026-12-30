@@ -23,7 +23,12 @@ function useRows(db: DatabaseResource): Row[] {
   const { t } = useTranslation('databases')
   const backups = engineHasBackups(db.engine)
     ? db.backup_schedule
-      ? t('home.overview.backupsOn', { schedule: db.backup_schedule })
+      ? t(
+          db.backup_paused
+            ? 'home.overview.backupsPaused'
+            : 'home.overview.backupsOn',
+          { schedule: db.backup_schedule },
+        )
       : t('home.overview.backupsOff')
     : t('home.overview.backupsNone')
   const network = db.publicly_accessible

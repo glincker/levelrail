@@ -76,6 +76,7 @@ func logsQueryCommand(lookupEnv func(string) (string, bool)) apiCmd {
 }
 
 func printLogExcerpt(w io.Writer, ex apiclient.LogExcerpt) {
+	w = termWriter(w)
 	for _, l := range ex.Lines {
 		_, _ = fmt.Fprintln(w, l)
 	}

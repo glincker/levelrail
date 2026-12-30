@@ -15,6 +15,7 @@ import {
   useScanEnvCode,
   type EnvCodeFix,
 } from '../../queries/envCodeScan'
+import { useEnvWarningToast } from '../../hooks/useEnvWarningToast'
 
 export function CodeEnvCard({ appName }: Readonly<{ appName: string }>) {
   const { t } = useTranslation('envEditor')
@@ -23,12 +24,14 @@ export function CodeEnvCard({ appName }: Readonly<{ appName: string }>) {
   const [values, setValues] = useState<Record<string, string>>({})
   const [done, setDone] = useState<string[]>([])
   const data = scan.data
+  const showWarnings = useEnvWarningToast()
   const missing = data?.missing.filter((m) => !done.includes(m.key)) ?? []
   const unused = data?.unused.filter((u) => !done.includes(u.key)) ?? []
 
   const apply = (change: EnvCodeFix) => {
     fix.mutate(change, {
-      onSuccess: () => {
+      onSuccess: (warnings) => {
+        showWarnings(warnings)
         setDone((d) => [...d, change.key])
         setValues((v) => ({ ...v, [change.key]: '' }))
         fix.reset()

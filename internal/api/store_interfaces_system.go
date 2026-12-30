@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -74,6 +75,16 @@ func (rt *Router) nudgeReconciler() {
 	if rt.reconcileNudger != nil {
 		rt.reconcileNudger.Nudge()
 	}
+}
+
+// settleRollout makes the reconciler rewrite serviceName's status after a
+// successful deploy. An unchanged verdict is otherwise not restamped until the
+// next full resync, so the new attempt reads as rolling out until then.
+func (rt *Router) settleRollout(serviceName string) {
+	if f, ok := rt.reconcileNudger.(interface{ ForgetStatus(string) }); ok {
+		f.ForgetStatus(application.ControllerName(serviceName))
+	}
+	rt.nudgeReconciler()
 }
 
 // nudgeController also drops name's failure backoff, for a retry or a change its desired row does not record.

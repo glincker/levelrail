@@ -34,7 +34,7 @@ func printNotificationChannelsTable(out io.Writer, channels []notificationChanne
 		_, _ = fmt.Fprintln(out, emptyNextStep("notification channels", "channels create --name NAME --kind KIND --notify-url URL"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tENABLED\tFAILING\tCREATED")
 	failingID := ""
 	for _, c := range channels {

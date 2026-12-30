@@ -1,0 +1,43 @@
+{
+  "open": "Redirecciones CSV",
+  "title": "CSV de redirecciones de dominios",
+  "description": "Exporta las redirecciones de todos los dominios de apps o importa un archivo y revísalo antes de aplicarlo. Las redirecciones que no estén en el archivo se conservan.",
+  "export": "Exportar CSV",
+  "exporting": "Exportando...",
+  "choose": "Elegir archivo CSV",
+  "reading": "Leyendo...",
+  "exported_one": "{{count}} redirección exportada",
+  "exported_other": "{{count}} redirecciones exportadas",
+  "blocked": "No se puede aplicar nada mientras alguna línea tenga un problema.",
+  "tableLabel": "Cambios de redirección",
+  "line": "Línea",
+  "change": "Cambio",
+  "domain": "Dominio",
+  "target": "URL de destino",
+  "status": "Estado",
+  "action": {
+    "add": "Añadir",
+    "change": "Cambiar",
+    "unchanged": "Sin cambios"
+  },
+  "nothing": "El archivo coincide con las redirecciones guardadas. No hay nada que aplicar.",
+  "apply_one": "Aplicar {{count}} cambio",
+  "apply_other": "Aplicar {{count}} cambios",
+  "applying": "Aplicando...",
+  "applied_one": "{{count}} redirección aplicada",
+  "applied_other": "{{count}} redirecciones aplicadas",
+  "applyFailed": "La línea {{line}} falló después de aplicar {{applied}}: {{message}}",
+  "needDeploy": "Para aplicar redirecciones se necesita acceso de despliegue.",
+  "problem": {
+    "header": "La primera línea debe ser app,domain,target_url,status_code",
+    "columns": "Línea {{line}}: se esperaban 4 columnas y hay {{got}}",
+    "status": "Línea {{line}}: status_code debe ser 301, 302, 307 o 308",
+    "required": "Línea {{line}}: app y domain son obligatorios",
+    "target": "Línea {{line}}: target_url debe ser una URL http o https absoluta",
+    "repeated": "Línea {{line}}: {{domain}} ya aparece en la línea {{first}}",
+    "notOwned": "Línea {{line}}: {{domain}} no es un dominio de la app {{app}}",
+    "self": "Línea {{line}}: {{domain}} no puede redirigir a sí mismo",
+    "loop": "Línea {{line}}: {{target}} ya redirige de vuelta a {{domain}}, lo que crearía un bucle",
+    "tooLong": "Línea {{line}}: la cadena de redirecciones desde {{domain}} es demasiado larga"
+  }
+}

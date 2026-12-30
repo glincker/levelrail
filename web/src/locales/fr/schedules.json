@@ -29,6 +29,11 @@
   "next": "Prochain : {{kind}} {{target}}, {{when}}",
   "edit": "Modifier",
   "editLabel": "Modifier la planification {{kind}} de {{target}}",
+  "runNow": "Exécuter maintenant",
+  "runNowLabel": "Exécuter maintenant : {{kind}} de {{target}}",
+  "runStarted": "Lancé",
+  "viewResult": "Voir le résultat",
+  "resultLabel": "Voir le résultat : {{kind}} de {{target}}",
   "cronZone": "Horaire en {{zone}}",
   "imageJobs": {
     "title": "Tâches d'image",

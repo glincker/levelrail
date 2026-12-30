@@ -1,0 +1,25 @@
+{
+  "choose": "Como seu agente de código deve se conectar?",
+  "cli": {
+    "title": "CLI",
+    "badge": "Recomendado",
+    "tradeoff": "Alcança todos os comandos e não adiciona memória no servidor. Funciona com um token limitado ou somente leitura."
+  },
+  "mcp": {
+    "title": "MCP",
+    "badge": "Opcional",
+    "tradeoff": "Ferramentas tipadas com confirmações.",
+    "client": "Cliente MCP",
+    "localTitle": "MCP local",
+    "localBody": "{{binary}} roda no seu computador e não adiciona memória no servidor. Não há nada para ativar. Defina o token em APP_API_TOKEN.",
+    "localLabel": "Configuração do MCP local"
+  },
+  "steps": {
+    "login": "Entre com sua conta. Este token tem o seu acesso, então dê ao agente um próprio abaixo.",
+    "loginLabel": "Comando de login",
+    "agent": "O agente pede um token somente leitura. Uma pessoa aprova no painel.",
+    "agentLabel": "Comando de login do agente",
+    "skills": "Instale as habilidades do agente para ele conhecer os comandos.",
+    "skillsLabel": "Comando para instalar habilidades"
+  }
+}

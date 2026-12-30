@@ -855,6 +855,7 @@ func singleHop(client *http.Client) *http.Client {
 // notifyHTTPError carries the status so retries apply only to 5xx and 429, not to permanent 4xx errors.
 type notifyHTTPError struct {
 	statusCode int
+	retryAfter time.Duration
 }
 
 func (e *notifyHTTPError) Error() string {
@@ -894,7 +895,11 @@ func postJSONWithAuth(ctx context.Context, client *http.Client, url string, payl
 		if attempt == notifyMaxAttempts || !isRetryableNotifyError(lastErr) {
 			return lastErr
 		}
-		timer := time.NewTimer(delay)
+		wait, ok := notifyRetryDelay(lastErr, delay)
+		if !ok {
+			return lastErr
+		}
+		timer := time.NewTimer(wait)
 		select {
 		case <-ctx.Done():
 			timer.Stop()
@@ -925,7 +930,7 @@ func postJSONAttempt(ctx context.Context, client *http.Client, url string, body 
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return &notifyHTTPError{statusCode: resp.StatusCode}
+		return &notifyHTTPError{statusCode: resp.StatusCode, retryAfter: parseRetryAfter(resp.Header)}
 	}
 	return nil
 }

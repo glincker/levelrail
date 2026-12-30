@@ -255,6 +255,10 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "a canary is already being built for this app, wait for it or abort it first")
 		return
 	}
+	// A canary is a second copy, so it needs room before anything is built or created.
+	if rt.refuseNodeFull(r.Context(), w, source.NodeID) {
+		return
+	}
 	canaryName := store.CanaryServiceName(name)
 	rel := store.CanaryRelease{ServiceName: name, CanaryService: canaryName, Image: req.Image, Weight: weight, GitRef: req.Ref, BaseImage: source.Image}
 	if staged {
@@ -597,6 +601,10 @@ func (rt *Router) promoteCanary(ctx context.Context, c store.CanaryRelease, reas
 		return fmt.Errorf("load app: %w", err)
 	}
 	if svc.Image != c.Image {
+		// Refused here only: abort and weight changes must stay open on a full node.
+		if why := rt.nodeBlockReason(ctx, svc.NodeID); why != "" {
+			return canaryRefusedError(nodeFullMessage(why))
+		}
 		if why := rt.canaryDeployBlock(ctx, c, *svc); why != "" {
 			return canaryRefusedError(why)
 		}

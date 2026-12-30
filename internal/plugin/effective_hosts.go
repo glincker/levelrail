@@ -86,7 +86,7 @@ func parseConfigHost(v string) (string, error) {
 		return "", invalid("only http and https URLs are accepted")
 	}
 	host := strings.ToLower(u.Hostname())
-	if net.ParseIP(host) == nil && !hostPattern.MatchString(host) {
+	if net.ParseIP(host) == nil && !hostPattern().MatchString(host) {
 		return "", invalid("not a valid hostname")
 	}
 	port := u.Port()

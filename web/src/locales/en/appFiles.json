@@ -125,6 +125,10 @@
       "close": "Close",
       "submit": "Upload",
       "uploading": "Uploading..."
+    },
+    "declared": {
+      "warning": "This image keeps data in a path with no volume, so it is lost on the next deploy.",
+      "keeps": "this image keeps its data here"
     }
   },
   "copy": {

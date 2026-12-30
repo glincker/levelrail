@@ -134,9 +134,21 @@ func (rt *Router) requestMoveApproval(w http.ResponseWriter, r *http.Request, m 
 	if m.kind == environmentMoveDatabase {
 		action = store.DeployApprovalActionMoveDatabase
 	}
-	approval, ok := rt.requestDeployApproval(w, r, gate, m.name, "", action, m.targetID, deployApprovalOptions{freezeOverride: note})
-	if !ok {
+	// Two identical requests at once must not both find nothing pending and file twice.
+	defer lockAppName("approval/" + m.name)()
+	approval, found, err := rt.pendingOwnApproval(r, store.DeployApproval{
+		Action: action, ServiceName: m.name, EnvironmentID: gate.ID, Image: m.targetID, FreezeOverride: note,
+	})
+	if err != nil {
+		rt.internalError(w, "api: move to environment: find pending approval failed", err, slog.String("name", m.name))
 		return
+	}
+	if !found {
+		var ok bool
+		approval, ok = rt.requestDeployApproval(w, r, gate, m.name, "", action, m.targetID, deployApprovalOptions{freezeOverride: note})
+		if !ok {
+			return
+		}
 	}
 	writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 }
@@ -159,7 +171,7 @@ func (rt *Router) applyEnvironmentMove(ctx context.Context, kind environmentMove
 		return err
 	}
 	// The environment of an app decides whether the branches it uses may be refreshed.
-	release, err := rt.holdBranches(ctx, serviceDatabaseRefs(svc)...)
+	release, err := rt.holdBranches(ctx, svc.DatabaseRefs()...)
 	if err != nil {
 		return err
 	}

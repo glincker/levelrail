@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"reflect"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -155,6 +156,8 @@ type Rule struct {
 	Name       string
 	Kind       Kind
 	ResourceID string
+	// OwnerApp is the app that owns a database scoped rule; empty for every other rule.
+	OwnerApp string
 	// Subject is the app a platform-wide rule is firing for right now; never stored.
 	Subject string
 	// firing lists the apps a rule that watches every app fires for right now, worst first; never stored.
@@ -246,8 +249,77 @@ func NewRuleID() (string, error) {
 
 // SaveRule creates or replaces a rule's configuration. It never touches evaluation state, which only UpdateState writes.
 func (db *DB) SaveRule(ctx context.Context, r Rule) error {
+	return saveRule(ctx, db, r)
+}
+
+// ReplaceRule saves next only while the stored rule still is prev, evaluation state aside.
+// It returns false when the rule changed or is gone.
+func (db *DB) ReplaceRule(ctx context.Context, prev, next Rule) (bool, error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("alerting: replace rule %q: %w", next.ID, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	cur, err := scanRule(tx.QueryRowContext(ctx, ruleSelectColumns+` WHERE r.id = ?`, prev.ID).Scan)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("alerting: replace rule %q: %w", next.ID, err)
+	}
+	if !reflect.DeepEqual(ruleConfig(*cur), ruleConfig(prev)) {
+		return false, nil
+	}
+	if err := saveRule(ctx, tx, next); err != nil {
+		return false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("alerting: replace rule %q: %w", next.ID, err)
+	}
+	return true, nil
+}
+
+// ErrRuleChanged is returned when a rule kept changing while a background edit tried to save it.
+var ErrRuleChanged = errors.New("alerting: rule changed while saving")
+
+const editRuleAttempts = 3
+
+// editRule applies edit to the stored rule without overwriting a concurrent change or re-creating a
+// deleted rule. edit returns false to leave the rule alone, and saved is then false.
+func (db *DB) editRule(ctx context.Context, id string, edit func(*Rule) bool) (rule *Rule, saved bool, err error) {
+	for range editRuleAttempts {
+		cur, err := db.GetRule(ctx, id)
+		if err != nil {
+			return nil, false, err
+		}
+		next := *cur
+		if !edit(&next) {
+			return cur, false, nil
+		}
+		ok, err := db.ReplaceRule(ctx, *cur, next)
+		if err != nil {
+			return nil, false, err
+		}
+		if ok {
+			return &next, true, nil
+		}
+	}
+	return nil, false, ErrRuleChanged
+}
+
+// ruleConfig drops what evaluation writes, so a pass between load and save is not a change.
+func ruleConfig(r Rule) Rule {
+	r.PendingSince, r.Firing, r.FiringSince, r.LastEvaluatedAt, r.LastValue = nil, false, nil, nil, nil
+	return r
+}
+
+type execer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+func saveRule(ctx context.Context, ex execer, r Rule) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	_, err := db.ExecContext(ctx, `
+	_, err := ex.ExecContext(ctx, `
 		INSERT INTO alert_rules (
 			id, name, kind, resource_id,
 			metric, comparator, threshold, for_duration_seconds,
@@ -255,8 +327,8 @@ func (db *DB) SaveRule(ctx context.Context, r Rule) error {
 			backup_resource_kind, backup_database_name, backup_service_name, backup_volume_name,
 			channel_id, notify_url, notify_kind, enabled,
 			severity, labels_json, consecutive_failures, flap_threshold, flap_window_seconds,
-			slo_json, log_rule_json, escalate_channel_id, escalate_after_seconds, runbook, action, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			slo_json, log_rule_json, escalate_channel_id, escalate_after_seconds, runbook, action, owner_app, created_at, updated_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET
 			name = excluded.name,
 			kind = excluded.kind,
@@ -287,6 +359,7 @@ func (db *DB) SaveRule(ctx context.Context, r Rule) error {
 			escalate_after_seconds = excluded.escalate_after_seconds,
 			runbook = excluded.runbook,
 			action = excluded.action,
+			owner_app = excluded.owner_app,
 			updated_at = excluded.updated_at
 	`,
 		r.ID, r.Name, string(r.Kind), r.ResourceID,
@@ -295,7 +368,7 @@ func (db *DB) SaveRule(ctx context.Context, r Rule) error {
 		r.BackupResourceKind, r.BackupDatabaseName, r.BackupServiceName, r.BackupVolumeName,
 		nullIfEmpty(r.ChannelID), r.NotifyURL, string(r.NotifyKind), boolToInt(r.Enabled),
 		severityOrDefault(r.Severity), encodeLabels(r.Labels), r.ConsecutiveFailures, r.FlapThreshold, int64(r.FlapWindow.Seconds()),
-		encodeSLO(r.SLO), encodeLogRule(r.LogRule), r.EscalateChannelID, int64(r.EscalateAfter.Seconds()), r.Runbook, nullIfEmpty(r.Action), now, now,
+		encodeSLO(r.SLO), encodeLogRule(r.LogRule), r.EscalateChannelID, int64(r.EscalateAfter.Seconds()), r.Runbook, nullIfEmpty(r.Action), r.OwnerApp, now, now,
 	)
 	if err != nil {
 		return fmt.Errorf("alerting: save rule %q: %w", r.ID, err)
@@ -382,6 +455,27 @@ func (db *DB) ListRulesForResource(ctx context.Context, resourceID string) ([]Ru
 	return out, nil
 }
 
+// ListRulesByOwnerApp returns the rules app owns, including ones on a resource it no longer links.
+func (db *DB) ListRulesByOwnerApp(ctx context.Context, app string) ([]Rule, error) {
+	if app == "" {
+		return nil, nil
+	}
+	rows, err := db.QueryContext(ctx, ruleSelectColumns+` WHERE r.owner_app = ? ORDER BY r.name`, app)
+	if err != nil {
+		return nil, fmt.Errorf("alerting: list rules of app %q: %w", app, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []Rule
+	for rows.Next() {
+		r, err := scanRule(rows.Scan)
+		if err != nil {
+			return nil, fmt.Errorf("alerting: scan rule of app %q: %w", app, err)
+		}
+		out = append(out, *r)
+	}
+	return out, rows.Err()
+}
+
 // DeleteRule removes a rule by ID. Deleting a rule that doesn't exist is
 // not an error, matching internal/store.DeleteDesiredService's own
 // idempotent-delete convention.
@@ -425,7 +519,7 @@ const ruleSelectColumns = `
 		r.channel_id, COALESCE(c.notify_url, r.notify_url), COALESCE(c.kind, r.notify_kind),
 		r.enabled, c.enabled,
 		r.severity, r.labels_json, r.consecutive_failures, r.flap_threshold, r.flap_window_seconds,
-		r.slo_json, r.log_rule_json, r.escalate_channel_id, r.escalate_after_seconds, r.runbook, r.action,
+		r.slo_json, r.log_rule_json, r.escalate_channel_id, r.escalate_after_seconds, r.runbook, r.action, r.owner_app,
 		r.pending_since, r.firing, r.firing_since, r.last_evaluated_at, r.last_value
 	FROM alert_rules r
 	LEFT JOIN notification_channels c ON c.id = r.channel_id`
@@ -456,7 +550,7 @@ func scanRule(scan func(dest ...any) error) (*Rule, error) {
 		&channelID, &r.NotifyURL, &notifyKind,
 		&enabledInt, &channelEnabled,
 		&r.Severity, &labelsJSON, &r.ConsecutiveFailures, &r.FlapThreshold, &flapWindowSeconds,
-		&sloJSON, &logRuleJSON, &r.EscalateChannelID, &escalateAfterSeconds, &r.Runbook, &action,
+		&sloJSON, &logRuleJSON, &r.EscalateChannelID, &escalateAfterSeconds, &r.Runbook, &action, &r.OwnerApp,
 		&pendingSince, &firingInt, &firingSince, &lastEvaluatedAt, &lastValue,
 	)
 	if err != nil {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import {
   ChevronDownGlassIcon,
   ChevronUpGlassIcon,
@@ -7,16 +8,21 @@ import {
   XGlassIcon,
 } from '@thesvg/ui-react'
 import { useDatabase } from '../queries/databases'
-import { useDatabaseSlowQueries } from '../queries/databaseSlowQueries'
+import {
+  useDatabaseSlowQueries,
+  useDatabaseSlowQueryGroups,
+} from '../queries/databaseSlowQueries'
 import {
   DEFAULT_TIME_RANGE_KEY,
   resolveTimeRange,
   type TimeRangeKey,
 } from '../lib/timeRange'
 import type { SlowQueryEntry } from '../types/slowQueries'
+import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { EmptyState } from './ui/empty-state'
 import { Skeleton } from './ui/skeleton'
+import { SlowQueryGroupsTable } from './SlowQueryGroupsTable'
 import { TimeRangeControls } from './TimeRangeControls'
 import { ResponsiveTable, type ResponsiveColumn } from './ui/responsive-table'
 import { formatDateTime, formatNumber } from '@/lib/formatDate'
@@ -71,6 +77,7 @@ export function DatabaseSlowQueriesPanel({
   const [minDurationMs, setMinDurationMs] = useState('')
   const [sortField, setSortField] = useState<SortField>('duration_ms')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
+  const [grouped, setGrouped] = useState(false)
 
   const range = useMemo(
     () => resolveTimeRange(rangeKey),
@@ -84,6 +91,11 @@ export function DatabaseSlowQueriesPanel({
     limit: MAX_FETCH_LIMIT,
   })
   const total = data?.total ?? 0
+  const groups = useDatabaseSlowQueryGroups(
+    databaseName,
+    { from: range.from, to: range.to, limit: MAX_FETCH_LIMIT },
+    supported && grouped,
+  )
 
   const minDurationNum =
     minDurationMs.trim() === '' ? undefined : Number(minDurationMs)
@@ -115,7 +127,13 @@ export function DatabaseSlowQueriesPanel({
       filtered.map((entry, i) => ({ id: `${entry.timestamp}-${i}`, entry })),
     [filtered],
   )
-  const columns = buildColumns(sortField, sortDir, toggleSort)
+  const columns = buildColumns(
+    sortField,
+    sortDir,
+    toggleSort,
+    databaseName,
+    t('slowQueries.openInConsole'),
+  )
 
   return (
     <section id="slow-queries" className="rounded-lg border border-border p-4">
@@ -157,82 +175,116 @@ export function DatabaseSlowQueriesPanel({
         />
       ) : (
         <>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <div className="relative w-40">
-              <Input
-                type="number"
-                min={0}
-                value={minDurationMs}
-                onChange={(e) => {
-                  setMinDurationMs(e.target.value)
+          <div className="mt-3 flex gap-1">
+            {[false, true].map((value) => (
+              <Button
+                key={String(value)}
+                size="xs"
+                variant={grouped === value ? 'secondary' : 'ghost'}
+                aria-pressed={grouped === value}
+                onClick={() => {
+                  setGrouped(value)
                 }}
-                placeholder="Min duration (ms)"
-                aria-label="Minimum duration in milliseconds"
-              />
-              {minDurationMs ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMinDurationMs('')
-                  }}
-                  aria-label="Clear minimum duration filter"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <XGlassIcon className="size-5" aria-hidden="true" />
-                </button>
-              ) : null}
-            </div>
+              >
+                {t(value ? 'slowQueries.viewGrouped' : 'slowQueries.viewList')}
+              </Button>
+            ))}
           </div>
-
-          <div className="mt-3">
-            {isLoading ? (
-              <SlowQueriesSkeleton />
-            ) : error ? (
-              <p className="px-1 py-2 text-sm text-destructive">
-                {error.message}
-              </p>
-            ) : filtered.length === 0 ? (
-              <EmptyState
-                icon={<GaugeGlassIcon className="size-6" />}
-                title="No slow queries in range"
-                description="No statement in the selected time range crossed this engine's configured slow-query threshold."
-              />
-            ) : (
-              <>
-                <p className="mb-1.5 px-1 text-xs text-muted-foreground">
-                  {formatNumber(filtered.length)} of {formatNumber(total)}{' '}
-                  {total === 1 ? 'entry' : 'entries'} in range
-                  {minDurationNum !== undefined
-                    ? ` at or above ${minDurationNum}ms`
-                    : ''}
+          {grouped ? (
+            <div className="mt-3">
+              {groups.isLoading ? (
+                <SlowQueriesSkeleton />
+              ) : groups.error ? (
+                <p className="px-1 py-2 text-sm text-destructive">
+                  {groups.error.message}
                 </p>
-                <div className="mb-2 flex items-center gap-3 text-xs text-muted-foreground md:hidden">
-                  <span>{t('slowQueries.sortBy')}</span>
-                  <SortHeader
-                    field="timestamp"
-                    label="Timestamp"
-                    sortField={sortField}
-                    sortDir={sortDir}
-                    onToggle={toggleSort}
-                  />
-                  <SortHeader
-                    field="duration_ms"
-                    label="Duration"
-                    sortField={sortField}
-                    sortDir={sortDir}
-                    onToggle={toggleSort}
-                  />
-                </div>
-                <ResponsiveTable
-                  rows={rows}
-                  columns={columns}
-                  getRowId={(r) => r.id}
-                  ariaLabel={t('slowQueries.tableLabel')}
-                  scrollHeightClass="max-h-[60vh]"
+              ) : (
+                <SlowQueryGroupsTable
+                  databaseName={databaseName}
+                  groups={groups.data?.groups ?? []}
                 />
-              </>
-            )}
-          </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="relative w-40">
+                  <Input
+                    type="number"
+                    min={0}
+                    value={minDurationMs}
+                    onChange={(e) => {
+                      setMinDurationMs(e.target.value)
+                    }}
+                    placeholder="Min duration (ms)"
+                    aria-label="Minimum duration in milliseconds"
+                  />
+                  {minDurationMs ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMinDurationMs('')
+                      }}
+                      aria-label="Clear minimum duration filter"
+                      className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      <XGlassIcon className="size-5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="mt-3">
+                {isLoading ? (
+                  <SlowQueriesSkeleton />
+                ) : error ? (
+                  <p className="px-1 py-2 text-sm text-destructive">
+                    {error.message}
+                  </p>
+                ) : filtered.length === 0 ? (
+                  <EmptyState
+                    icon={<GaugeGlassIcon className="size-6" />}
+                    title="No slow queries in range"
+                    description="No statement in the selected time range crossed this engine's configured slow-query threshold."
+                  />
+                ) : (
+                  <>
+                    <p className="mb-1.5 px-1 text-xs text-muted-foreground">
+                      {formatNumber(filtered.length)} of {formatNumber(total)}{' '}
+                      {total === 1 ? 'entry' : 'entries'} in range
+                      {minDurationNum !== undefined
+                        ? ` at or above ${minDurationNum}ms`
+                        : ''}
+                    </p>
+                    <div className="mb-2 flex items-center gap-3 text-xs text-muted-foreground md:hidden">
+                      <span>{t('slowQueries.sortBy')}</span>
+                      <SortHeader
+                        field="timestamp"
+                        label="Timestamp"
+                        sortField={sortField}
+                        sortDir={sortDir}
+                        onToggle={toggleSort}
+                      />
+                      <SortHeader
+                        field="duration_ms"
+                        label="Duration"
+                        sortField={sortField}
+                        sortDir={sortDir}
+                        onToggle={toggleSort}
+                      />
+                    </div>
+                    <ResponsiveTable
+                      rows={rows}
+                      columns={columns}
+                      getRowId={(r) => r.id}
+                      ariaLabel={t('slowQueries.tableLabel')}
+                      scrollHeightClass="max-h-[60vh]"
+                    />
+                  </>
+                )}
+              </div>
+            </>
+          )}
         </>
       )}
     </section>
@@ -290,6 +342,8 @@ function buildColumns(
   sortField: SortField,
   sortDir: SortDir,
   onToggle: (field: SortField) => void,
+  databaseName: string,
+  openLabel: string,
 ): ResponsiveColumn<SlowRow>[] {
   return [
     {
@@ -354,14 +408,24 @@ function buildColumns(
       header: 'Query',
       primary: true,
       cell: ({ entry }) => (
-        <span
-          className="block font-mono text-xs break-words whitespace-pre-wrap"
-          title={entry.query}
-        >
-          {entry.query.length > MAX_QUERY_PREVIEW_CHARS
-            ? entry.query.slice(0, MAX_QUERY_PREVIEW_CHARS) + '...'
-            : entry.query}
-        </span>
+        <div className="space-y-1">
+          <span
+            className="block font-mono text-xs break-words whitespace-pre-wrap"
+            title={entry.query}
+          >
+            {entry.query.length > MAX_QUERY_PREVIEW_CHARS
+              ? entry.query.slice(0, MAX_QUERY_PREVIEW_CHARS) + '...'
+              : entry.query}
+          </span>
+          <Link
+            to="/databases/$name/console"
+            params={{ name: databaseName }}
+            search={{ sql: entry.query }}
+            className="text-xs text-primary underline-offset-4 hover:underline"
+          >
+            {openLabel}
+          </Link>
+        </div>
       ),
     },
   ]

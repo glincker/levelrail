@@ -88,3 +88,22 @@ func TestRun_UpgradePlanApplyAndAttempts(t *testing.T) {
 		}
 	})
 }
+
+func TestRun_UpgradeApplyStopsWhenRunningWorkUnreadable(t *testing.T) {
+	var started string
+	inner := selfUpgradeServer(t, apiclient.SelfUpgradePlan{CurrentVersion: "v1.0.0", TargetVersion: "v1.1.0", CanApply: true}, &started, nil)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/updates/running-work" {
+			http.Error(w, "down", http.StatusInternalServerError)
+			return
+		}
+		inner.Config.Handler.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+
+	var outBuf, errBuf bytes.Buffer
+	code := run("levelrail-cli-test", []string{"upgrade", "--apply", "--no-wait", "--api-url", srv.URL}, &outBuf, &errBuf, envMap())
+	if code == exitOK || started != "" {
+		t.Fatalf("exit = %d, started = %q, want a refusal", code, started)
+	}
+}

@@ -85,6 +85,32 @@ These versions can refuse every upgrade with `the restored copy differs from the
 3. Upgrade once. The backup is still taken and kept as the restore point.
 4. When the new version is healthy, turn the check back on.
 
+## Changes for scripts
+
+`levelrail-cli volumes rm` now asks before it destroys a volume. Scripts and CI jobs must add `--yes`, or the command refuses and removes nothing.
+
+These commands now exit 1 when part of the work failed, where they exited 0 before: `apps projects start`, `stop` and `restart`, preview group `teardown`, `environments promote --approve-batch`, `certs digest test`, `system-prune` and `volumes-orphaned-cleanup`.
+
+These commands now honor `--json` and `--output`, so stdout holds one structured result (and errors are reported as JSON) where it held text before: `volumes rm`, `apps secrets set`, `delete`, `build-time`, `lock`, `expiry`, `rotation set`, `rotation rotate`, `rotation replace` and `rotation remove`, `apps integrations remove`, `shared-env set`, `delete` and `rotate`, and `apps env export`. Follow-up notes, such as the restart hint, go to stderr. `apps env export --format json` prints the same output as before.
+
+`apps git-source deploy` and `apps git-source set --deploy` now wait for the deploy and exit with its result: 0 when healthy, non-zero when the deploy failed, was canceled, superseded or blocked, or timed out (`--timeout`, default 10m). Add `--wait=false` to keep the old behaviour. When waiting, `git-source deploy --json` prints the deploy result (`app`, `deploy_id`, `status`, `deploy`) where it printed `app`, `branch` and `started`, and `git-source set --deploy --json` adds a `deploy` field (or `deploy_error`) to the git source. `set --deploy` with only build flags now deploys, where it skipped the deploy before.
+
+`apps git-source compose-deploy --wait` now waits until every service is running, not only until the compose file is applied, and exits 5 when a service fails, is stopped or times out (`--timeout`, default 5m). Its `--json` output is now `{"result": ..., "wait": [...]}`. `apps deploy-compose`, `compose rollback`, `stack rollback`, `apps deploy-spec` and `apps create` gained an opt-in `--wait`; without it their output and exit codes are unchanged.
+
+The API now returns an error where it treated unreadable data as empty:
+
+- `nodes list -l` (`GET /api/v1/nodes` with a label selector) fails when node labels cannot be read.
+- Choosing a deploy target and scaling in nodes fail when labels, pools or workload counts cannot be read.
+- The app incident timeline fails when any of its sources cannot be read.
+
+`app-volume-backups trigger`, `apps backups run` and `pitr base-backups trigger` no longer need `--target` when exactly one backup target exists: they use it and name it on stderr, where they exited with a usage error before. With none or several they still fail.
+
+The `command` of attention items for a paused monitor, paused backup schedule, disabled scheduled task, failing bucket webhook, failing sleep schedule and new errors after a deploy is now `attention fix <id>`.
+
+Every `levelrail-cli` command that saves a schedule now prints a `schedule:` line with the zone and next run on stderr, for a cron expression as well as for words. stdout and `--json` output are unchanged.
+
+`apps domains add`, `remove` and `diagnose`, `apps create --domain` and the create wizard keep only the hostname of a pasted URL and name it on stderr, where the server rejected the value before. The API still rejects it, and its error now names the hostname to use.
+
 ## Where it lives on the host
 
 From the host, `levelrail-cli upgrade` is the entry point: it runs the preflight and shows the upgrade command, `--dry-run` previews it and `--apply` runs it. `install.sh upgrade` remains the minimal path that only swaps the binary.
@@ -282,12 +308,18 @@ Settings > Updates lists them under the rollback section with a **Restore** butt
 
 ## Breaking defaults
 
-Two defaults became stricter. Each has an override, so a deployment that relied on the old behavior can keep it until it is ready.
+Some behaviour became stricter. Where an override exists, a deployment that relied on the old behavior can keep it until it is ready. Nothing is opted in for you.
 
-| Default | Was | Is now | Keep the old behavior |
+| Default | Was | Is now | Keep the old behavior, or fix |
 | --- | --- | --- | --- |
 | Agent enrollment without a CSR | accepted: the control plane generated the agent's key | refused for good: the agent must be upgraded. Nodes holding a control-plane key show "re-enroll required" and are not renewed. | None. Upgrade the agent, then Re-enroll the node. |
 | Dashboard listener (`APP_HTTP_ADDR`) | `:8080`, all interfaces | `127.0.0.1:8080` only for a bare binary outside a container whose `APP_DASHBOARD_URL` is an `https://` URL; `:8080` everywhere else, with a one-time warning when it is reachable beyond this host | `APP_HTTP_ADDR=:8080` |
+| DNS monitors | passed when the name resolved to any address | a name that resolves only to internal addresses reports `blocked_address`: the monitor goes down, alerts and shows on the status page. The dashboard lists each one under needs attention. | For private network names, set `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true` on the control plane and restart. It applies to all guarded outbound targets, not only this monitor. Loopback and link local stay refused. |
+| Fork previews deployed by an earlier release | kept running | stopped at the first start; the preview list says why | Redeploy the preview or push a commit. |
+| `levelrail-cli upgrade rollback` | ran without confirmation | needs `--yes` | Add `--yes`, including in scripts. |
+| Alert rules with an action | a write token could change when the action fires | needs the deploy ability on the app, or root for a server wide rule or cleanup | Make the change with a token or user that has that ability. |
+| Non-root deploy that adds host mounts to an app whose variables choose what it runs | accepted | refused | A user with the root ability runs one deploy with the spec. |
+| Compose apply to a server whose disk is critical | accepted | answers 507 and names the server | Free disk space or grow the disk, then apply again. |
 
 `install.sh` and the container image set `APP_HTTP_ADDR` themselves, so neither changes. After upgrading, `levelrail-cli doctor` shows the guard mode and any request it denied.
 

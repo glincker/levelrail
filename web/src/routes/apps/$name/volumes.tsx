@@ -33,14 +33,19 @@ const InterruptedWorkPanel = lazy(
 // feature existed for every app that doesn't use it.
 export const Route = createFileRoute('/apps/$name/volumes')({
   // Optional: preselects the volume in the files and growth sections.
-  validateSearch: (search: Record<string, unknown>): { volume?: string } =>
-    typeof search.volume === 'string' ? { volume: search.volume } : {},
+  // mount: a path that prefills the add form without attaching anything.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { volume?: string; mount?: string } => ({
+    ...(typeof search.volume === 'string' ? { volume: search.volume } : {}),
+    ...(typeof search.mount === 'string' ? { mount: search.mount } : {}),
+  }),
   component: VolumesSection,
 })
 
 function VolumesSection() {
   const { name } = Route.useParams()
-  const { volume } = Route.useSearch()
+  const { volume, mount } = Route.useSearch()
   const { data: app } = useApp(name)
 
   return (
@@ -49,7 +54,12 @@ function VolumesSection() {
         <InterruptedWorkPanel appName={name} />
         <UnsavedDataCard appName={name} />
       </Suspense>
-      <AppVolumesEditor appName={name} volumes={app.volumes} />
+      <AppVolumesEditor
+        key={`editor-${mount ?? ''}`}
+        appName={name}
+        volumes={app.volumes}
+        initialPath={mount}
+      />
       <div id="volume-backups" className="scroll-mt-24">
         <AppVolumeBackupsSection
           key={`backups-${volume ?? ''}`}

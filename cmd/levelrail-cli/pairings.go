@@ -56,7 +56,7 @@ func runPairingsList(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintln(stdout, "no pending pairings")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tID\tCREATED BY\tCREATED\tEXPIRES")
 		for _, p := range rows {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", p.Kind, p.ID, p.CreatedBy, p.CreatedAt.Local().Format(time.DateTime), p.ExpiresAt.Local().Format(time.DateTime))

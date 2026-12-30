@@ -12,6 +12,7 @@ export interface ConfirmActionProps {
   /** Irreversible actions: the user types this exact value to enable confirm. */
   typedConfirm?: string
   pending?: boolean
+  confirmDisabled?: boolean
   error?: string | null
   /** Call `close` once the action succeeded. */
   onConfirm: (close: () => void) => void
@@ -30,6 +31,7 @@ export function ConfirmAction({
   pendingLabel,
   typedConfirm,
   pending,
+  confirmDisabled,
   error,
   onConfirm,
   onOpenChange,
@@ -58,6 +60,7 @@ export function ConfirmAction({
         tone="destructive"
         requireTyped={typedConfirm}
         pending={pending}
+        confirmDisabled={confirmDisabled}
         error={error}
         onConfirm={() => {
           onConfirm(() => {

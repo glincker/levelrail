@@ -455,8 +455,18 @@ const requesterLostDeployReason = "the person who requested this deploy no longe
 
 var errRequesterLostAccess = &deployApprovalDecisionError{http.StatusConflict, requesterLostDeployReason}
 
+const requesterLostWriteReason = "the person who requested this no longer has write access to the app, so it was not run"
+
+var errRequesterLostWrite = &deployApprovalDecisionError{http.StatusConflict, requesterLostWriteReason}
+
 // deployRoutePattern is the route the agent gates are replayed against for a stored plain deploy.
 const deployRoutePattern = "POST /api/v1/apps/{name}/deploys"
+
+// deleteRoutePattern is the same for a stored app delete.
+const deleteRoutePattern = "DELETE /api/v1/apps/{name}"
+
+// restoreRoutePattern is the same for a stored restore.
+const restoreRoutePattern = "POST /api/v1/recently-deleted/{kind}/{name}/restore"
 
 // approvalRequesterMayStillRun rechecks the requester of a deploy, replay or promote approval.
 // A promote needs access to both apps; an undo has no source app and is checked on its target.
@@ -499,23 +509,72 @@ func (rt *Router) requesterMayStillRun(ctx context.Context, s store.AppAutoPromo
 		return false, fmt.Errorf("load app for requester recheck: %w", err)
 	}
 	// A freeze release parks under the requester and is rechecked at approval, so only strict callers refuse the gone.
-	gone := false
-	if reqType == store.PrincipalTypeToken {
-		if _, err := rt.tokens.GetAPITokenByID(ctx, reqID); errors.Is(err, store.ErrAPITokenNotFound) {
-			gone = true
-		}
-	} else if rt.auth != nil {
-		if _, err := rt.auth.GetUserByID(ctx, reqID); errors.Is(err, store.ErrUserNotFound) {
-			gone = true
-		}
-	}
-	if gone {
+	if rt.requesterGone(ctx, reqType, reqID) {
 		return !strict || ownerless, nil
 	}
 	if envID == "" && s.AppName != s.TargetApp {
 		envID = svc.EnvironmentID
 	}
 	return rt.principalMayPromote(ctx, s, envID, true)
+}
+
+// requesterGone reports a deleted user or purged token.
+func (rt *Router) requesterGone(ctx context.Context, reqType, reqID string) bool {
+	if reqType == store.PrincipalTypeToken {
+		_, err := rt.tokens.GetAPITokenByID(ctx, reqID)
+		return errors.Is(err, store.ErrAPITokenNotFound)
+	}
+	if rt.auth == nil {
+		return false
+	}
+	_, err := rt.auth.GetUserByID(ctx, reqID)
+	return errors.Is(err, store.ErrUserNotFound)
+}
+
+// requesterMayStillRemoveOrRestore rechecks write on the app for a delete or restore approval, which
+// is what requesting it needed. A deleted app is checked against its snapshot.
+func (rt *Router) requesterMayStillRemoveOrRestore(ctx context.Context, a store.DeployApproval) (bool, error) {
+	reqType, reqID, name := a.RequestedByType, a.RequestedBy, a.ServiceName
+	if reqType != store.PrincipalTypeUser && reqType != store.PrincipalTypeToken {
+		return true, nil
+	}
+	if rt.requesterGone(ctx, reqType, reqID) {
+		return a.RequesterRecorded && a.RequesterUserID == "" && reqType == store.PrincipalTypeToken, nil
+	}
+	restore := a.Action == store.DeployApprovalActionRestoreApp
+	pattern := deleteRoutePattern
+	if restore {
+		pattern = restoreRoutePattern
+	}
+	abilities, _, ok, err := rt.principalAbilities(withAgentRoute(ctx, pattern), store.AppAutoPromote{
+		AppName: name, TargetApp: name, EnabledByType: reqType, EnabledByID: reqID,
+	}, true)
+	if err != nil || !ok {
+		return false, err
+	}
+	if !restore {
+		policies, err := rt.principalPolicies(ctx, reqType, reqID)
+		if err != nil {
+			return false, fmt.Errorf("load requester policies: %w", err)
+		}
+		c := refCaller{principalType: reqType, principalID: reqID, abilities: abilities, policies: policies}
+		return rt.refAllowed(ctx, &c, AbilityWrite, appRef(name))
+	}
+	e, err := rt.liveDeleted(ctx, store.RecentlyDeletedApp, name)
+	if err != nil {
+		return false, fmt.Errorf("load deleted app for requester recheck: %w", err)
+	}
+	var svc store.DesiredService
+	if err := json.Unmarshal([]byte(e.Snapshot), &svc); err != nil {
+		return false, fmt.Errorf("read deleted app for requester recheck: %w", err)
+	}
+	scope, err := rt.principalTeamScope(ctx, reqType, reqID)
+	if err != nil {
+		return false, fmt.Errorf("resolve requester team: %w", err)
+	}
+	caller := deletedWriteCaller{principalType: reqType, principalID: reqID, abilities: abilities, scope: scope}
+	status, _, err := rt.deletedWriteRefusal(ctx, caller, svc, "app:"+name, "", "restoring")
+	return err == nil && status == 0, err
 }
 
 // loadDecidableApproval is loadDecidableApprovalAs for a session/token
@@ -649,10 +708,10 @@ func (rt *Router) applyAndDecideApproval(ctx context.Context, a store.DeployAppr
 	if gate.multi {
 		rt.auditRelease(ctx, a, deciderType, deciderID, err)
 	}
-	if errors.Is(err, errRequesterLostAccess) {
+	if errors.Is(err, errRequesterLostAccess) || errors.Is(err, errRequesterLostWrite) {
 		// Reopening it would let a later approve run it once the requester is deleted.
 		rt.releaseApprovalClaim(ctx, a.ID, claimedAt, "requester lost access")
-		if _, rerr := rt.rejectApproval(context.WithoutCancel(ctx), a.ID, "system", "system", "system", requesterLostDeployReason); rerr != nil {
+		if _, rerr := rt.rejectApproval(context.WithoutCancel(ctx), a.ID, "system", "system", "system", err.Error()); rerr != nil {
 			rt.logger.Warn("api: close approval of a requester without access failed", slog.String("id", a.ID), slog.String("error", rerr.Error()))
 		}
 		return deployApprovalDecisionResponse{}, err
@@ -704,8 +763,17 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 	if err := rt.checkApprovalTarget(ctx, a); err != nil {
 		return deployApprovalDecisionResponse{}, err
 	}
-	if a.Action != store.DeployApprovalActionMoveApp && a.Action != store.DeployApprovalActionMoveDatabase &&
-		a.Action != store.DeployApprovalActionDeleteApp && a.Action != store.DeployApprovalActionRestoreApp {
+	switch a.Action {
+	case store.DeployApprovalActionMoveApp, store.DeployApprovalActionMoveDatabase:
+	case store.DeployApprovalActionDeleteApp, store.DeployApprovalActionRestoreApp:
+		ok, err := rt.requesterMayStillRemoveOrRestore(ctx, a)
+		if err != nil {
+			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: %w", err)
+		}
+		if !ok {
+			return deployApprovalDecisionResponse{}, errRequesterLostWrite
+		}
+	default:
 		ok, err := rt.approvalRequesterMayStillRun(ctx, a)
 		if err != nil {
 			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: %w", err)
@@ -870,6 +938,10 @@ type deployApprovalDecisionResponse struct {
 	App      appResource            `json:"app"`
 	// Cleanup reports what an approved delete removed or kept outside the app.
 	Cleanup []removalResult `json:"cleanup,omitempty"`
+	// VolumesKept lists data an approved delete was asked to remove but could not.
+	VolumesKept []unremovedVolume `json:"volumes_kept,omitempty"`
+	// TeardownPending says the approved delete still has containers to remove; teardown retries on its own.
+	TeardownPending bool `json:"teardown_pending,omitempty"`
 }
 
 // handleRejectDeployApproval handles

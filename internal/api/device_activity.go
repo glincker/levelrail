@@ -316,6 +316,10 @@ func (rt *Router) handleAttentionDismiss(w http.ResponseWriter, r *http.Request)
 		rt.dismissDataCopyItem(w, r, userID, req.ItemKey)
 		return
 	}
+	if parts[0] == attention.KindRestoreFailed || parts[0] == attention.KindMoveFailed {
+		rt.dismissRestoreFailedItem(w, r, userID, req.ItemKey)
+		return
+	}
 	switch out, err := rt.dismissDeviceLogin(r, userID, req.ItemKey); {
 	case err != nil:
 		rt.internalError(w, "api: dismiss attention item failed", err)

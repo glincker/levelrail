@@ -16,6 +16,7 @@ import (
 
 const connectUsage = `Usage:
   %[1]s connect <url> [flags]
+  %[1]s connect --ssh <[user@]host> [flags]   tunnel over your own ssh, then sign in; runs until Control C
 
 Connects this computer to a server: shows its fingerprints, asks you to compare them with
 "Connect another computer" in the dashboard, then opens device sign-in. An internal
@@ -23,6 +24,7 @@ certificate is trusted only by the fingerprint you confirm. After sign-in the se
 is pinned for this address, so a renewed certificate keeps working.
 
 Flags:
+  --ssh string               reach a server that only has ssh open (dashboard port: APP_CONNECT_SSH_REMOTE_PORT, 8080)
   --access string            what to ask for: read (default), deploy or full
   --profile string           credentials profile to save under (overrides APP_PROFILE, default "default")
   --tls-fingerprint string   SHA-256 of the certificate shown in the dashboard, required without a terminal
@@ -43,9 +45,11 @@ type connectOptions struct {
 func runConnectServer(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	// ref: 2a12bb6f5ce3
 	var o connectOptions
+	var sshHost string
 	fs := flag.NewFlagSet(prog+" connect", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprintf(stderr, connectUsage, prog) }
+	fs.StringVar(&sshHost, "ssh", "", "")
 	fs.StringVar(&o.access, "access", "read", "")
 	fs.StringVar(&o.profile, "profile", "", "")
 	fs.StringVar(&o.fingerprint, "tls-fingerprint", "", "")
@@ -69,6 +73,9 @@ func runConnectServer(prog string, args []string, stdout, stderr io.Writer, look
 		return exitUsage
 	}
 	access, ok := connectAccess[o.access]
+	if sshHost != "" && ok && o.url == "" {
+		return runConnectSSH(prog, sshHost, o, access, stdout, stderr, lookupEnv, stdin)
+	}
 	if o.url == "" || !ok {
 		fs.Usage()
 		return exitUsage
@@ -83,6 +90,7 @@ func runConnectServer(prog string, args []string, stdout, stderr io.Writer, look
 	if err := apiclient.CheckCleartextHTTP(apiURL, false, lookupEnv); err != nil {
 		return reportError(stdout, stderr, o.jsonOut, err)
 	}
+	printLANHint(context.Background(), stderr, apiURL, lookupEnv)
 	if err := confirmConnection(prog, o, bufio.NewReader(stdin), stderr); err != nil {
 		return reportError(stdout, stderr, o.jsonOut, err)
 	}
@@ -208,7 +216,7 @@ func choosePin(prog string, o connectOptions, saved credentials, cert *apiclient
 
 func askMatch(in *bufio.Reader, stderr io.Writer, question string) error {
 	_, _ = fmt.Fprintf(stderr, "%s [y/N] ", question)
-	line, _ := in.ReadString('\n')
+	line, _ := typedLine(in)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		return errors.New("not confirmed, nothing was sent to the server")
 	}

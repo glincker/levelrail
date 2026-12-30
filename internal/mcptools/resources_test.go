@@ -206,3 +206,30 @@ func TestResourceReadsCarryScopeHeader(t *testing.T) {
 		}
 	}
 }
+
+func TestReadDeployByIDAsksEachAppOnce(t *testing.T) {
+	var paths []string
+	s := newOptsSession(t, Options{Mode: ModeReadOnly}, func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/api/v1/apps":
+			_ = json.NewEncoder(w).Encode([]apiclient.AppResource{{Name: "api"}, {Name: "web"}, {Name: "worker"}})
+		case "/api/v1/apps/web/deploys/dep_1":
+			_ = json.NewEncoder(w).Encode(apiclient.DeployAttemptResource{ID: "dep_1", Status: "failed"})
+		default:
+			http.NotFound(w, r)
+		}
+	})
+	c, err := readRes(t, s, "levelrail://deploys/dep_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(c.Text, "dep_1") {
+		t.Errorf("text = %s", c.Text)
+	}
+	want := "/api/v1/apps,/api/v1/apps/api/deploys/dep_1,/api/v1/apps/web/deploys/dep_1"
+	if got := strings.Join(paths, ","); got != want {
+		t.Errorf("requests = %s, want %s", got, want)
+	}
+}

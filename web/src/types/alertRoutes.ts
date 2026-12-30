@@ -89,6 +89,8 @@ export const ALERT_ROUTE_KINDS = Object.keys({
   oom_killed: 0,
   parked_domain_cert_expiry: 0,
   patch_status: 0,
+  queue_backlog: 0,
+  queue_failures: 0,
   registry_refresh_failing: 0,
   scheduled_task_failure: 0,
   scheduled_task_missed: 0,
@@ -96,6 +98,8 @@ export const ALERT_ROUTE_KINDS = Object.keys({
   slo_burn: 0,
   threshold: 0,
   version_skew: 0,
+  replica_lag: 0,
+  backup_duration: 0,
 } satisfies Record<AlertRuleKind, 0>)
 
 // ref: e6599c0108db

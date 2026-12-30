@@ -99,6 +99,7 @@ describe('NavTabStrip', () => {
       'Keys and tokens',
       'Team',
       'Audit log',
+      'Time machine',
       'Image scanning',
       'IAM policies',
     ])

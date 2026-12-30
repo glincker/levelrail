@@ -28,7 +28,7 @@ func appsAutoscaleUsage(prog string) string {
 set flags:
   --min N                     fewest replicas (default 1)
   --max N                     most replicas (required for a new policy)
-  --metric NAME               cpu_percent, memory_percent, requests_per_replica or gauge:NAME from the app metrics path (required for a new policy)
+  --metric NAME               cpu_percent, memory_percent, requests_per_replica, gauge:NAME from the app metrics path or queue:DATABASE/QUEUE, waiting plus active jobs per replica (required for a new policy)
   --target N                  value to hold the metric at (required for a new policy)
   --scale-up-tolerance PCT    scale up only above target plus this percent (default 10)
   --scale-down-tolerance PCT  scale down only below target minus this percent (default 30)
@@ -148,7 +148,7 @@ func bindAutoscaleFlags(fs *flag.FlagSet) autoscaleFlags {
 		clearSchedules: fs.Bool("clear-schedules", false, "remove every scheduled window (set)"),
 		min:            fs.Int("min", 0, "fewest replicas (set)"),
 		max:            fs.Int("max", 0, "most replicas (set)"),
-		metric:         fs.String("metric", "", "cpu_percent, memory_percent, requests_per_replica or gauge:NAME (set)"),
+		metric:         fs.String("metric", "", "cpu_percent, memory_percent, requests_per_replica, gauge:NAME or queue:DATABASE/QUEUE (set)"),
 		target:         fs.Float64("target", 0, "value to hold the metric at (set)"),
 		upTol:          fs.Int("scale-up-tolerance", 0, "scale up only above target plus this percent (set)"),
 		downTol:        fs.Int("scale-down-tolerance", 0, "scale down only below target minus this percent (set)"),
@@ -310,7 +310,7 @@ func printAutoscaleHistory(out io.Writer, h apiclient.AppAutoscaleHistory) {
 		_, _ = fmt.Fprintln(out, "no history yet")
 		return
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "WHEN\tEVENT\tREPLICAS\tREASON\tBLOCKED BY\tDETAIL")
 	for _, e := range h.Events {
 		_, _ = fmt.Fprintf(w, "%s\t%s\t%d to %d\t%s\t%s\t%s\n", e.At.Format("2006-01-02 15:04"), e.Kind, e.Current, e.Desired, e.Reason, strings.TrimSpace(e.BlockedBy), e.Detail)

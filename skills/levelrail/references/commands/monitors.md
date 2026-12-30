@@ -8,20 +8,25 @@ Subcommands: create, delete, edit, list, pause, results, resume, rotate-token, u
 
 ```
 Usage (turn monitors on with: settings runtime set monitors.enabled true):
-  levelrail-cli monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m] [--location cp|NODE_ID]...
+  levelrail-cli monitors create <target> [any create flag]   the target picks the kind: https://host/path (http), wss://host/path (websocket), host:443 (tls),
+      host:port or tcp://host:port (tcp), a bare host or IP (ping). The name defaults to the host.
+  levelrail-cli monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--json-field PATH[=VALUE]]... [--response-header NAME[=VALUE]]... [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m] [--location cp|NODE_ID]...
+  levelrail-cli monitors create --name N --kind websocket --url wss://HOST/path [--header NAME=VALUE]... [--interval 60s] [--timeout 5s] [--status-link]
+  levelrail-cli monitors create --name N --kind api --steps-file steps.json [--interval 60s] [--timeout 10s] [--status-link]
   levelrail-cli monitors create --name N --kind tcp --host HOST --port PORT [--interval 60s] [--timeout 5s] [--status-link]
   levelrail-cli monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--sdk-check-ins] [--status-link]
   levelrail-cli monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   levelrail-cli monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
+  levelrail-cli monitors test <target> | [any create flag]   run the check once without storing it; redirects are not followed
   levelrail-cli monitors cover [--dry-run] [--yes] [--interval 60s] [--timeout 5s] [--status-link]
   levelrail-cli monitors import <export.json> [--dry-run] [--yes]
   levelrail-cli monitors rotate-token <id>
-  levelrail-cli monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--status-link=true|false]
-  levelrail-cli monitors pause <id>
-  levelrail-cli monitors resume <id>
+  levelrail-cli monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--clear-json-fields] [--clear-response-headers] [--status-link=true|false]
+  levelrail-cli monitors pause <id|name>
+  levelrail-cli monitors resume <id|name>
   levelrail-cli monitors list
-  levelrail-cli monitors results <id> [--window 24h] [--limit N]
-  levelrail-cli monitors delete <id>
+  levelrail-cli monitors results <id|name> [--window 24h] [--limit N]
+  levelrail-cli monitors delete <id|name>
 
 cover adds one http monitor for each public domain that has none. A monitor on the same scheme,
 host and port counts. It skips, and says why, automatic, wildcard, maintenance, unreachable and
@@ -51,6 +56,19 @@ an invalid chain is reported as a failure. rotate-token replaces the heartbeat U
 
 --location (http and tcp, no --header) runs the check from several places. It is down only when
 most locations that answered fail, and unknown when half or fewer answer.
+
+--json-field (http) requires a dot path such as data.items.0.id in the JSON reply, and with =VALUE that
+text, number, boolean or null. --response-header requires a reply header, and with =VALUE that exact
+value. A failure names the field or header, never its value, and the reply body is not stored. On edit
+they replace the stored checks. These checks run from the control plane only.
+
+--kind websocket passes when the endpoint accepts the upgrade handshake, then closes the connection.
+
+--kind api reads a JSON array of steps run in order. A step has name and url, and may have method,
+headers, body, expect ([{"min":200,"max":299}]), contains, json ([{"path":"a.0.id","equals":"7"}]) and
+capture ([{"name":"token","from":"json|header|cookie","key":"data.token"}]). Later steps use {{token}} in
+url path or query, header values, body and equals. Redirects are not followed. The failing step is named.
+edit --steps-file replaces every step; leave out headers or body to keep the stored ones of that step name.
 
 Header values are stored encrypted and are never shown again. Interval floors
 and limits come from the APP_MONITOR_* settings on the control plane.

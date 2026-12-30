@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -176,13 +175,11 @@ type devicePendingLine struct {
 }
 
 func writeDevicePendingLine(w io.Writer, approvalURL string, started deviceStartResponse, expiresAt time.Time) error {
-	b, err := json.Marshal(devicePendingLine{
+	if err := writeJSONLine(w, devicePendingLine{
 		Event: "device_login_pending", VerificationURL: approvalURL, UserCode: started.UserCode,
 		ExpiresIn: started.ExpiresIn, ExpiresAt: expiresAt,
-	})
-	if err != nil {
-		return fmt.Errorf("encode pending line: %w", err)
+	}); err != nil {
+		return fmt.Errorf("write pending line: %w", err)
 	}
-	_, err = fmt.Fprintf(w, "%s\n", b)
-	return err
+	return nil
 }

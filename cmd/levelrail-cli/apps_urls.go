@@ -32,7 +32,7 @@ func runAppsURLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			state = "running"
 		}
 		_, _ = fmt.Fprintf(stdout, "%s: %s, container port %d, host port %d, bind %s\n", res.App, state, res.ContainerPort, res.HostPort, res.BindAddress)
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tADDRESS\tSTATE\tVIA")
 		ownDomain := slices.ContainsFunc(res.Addresses, func(a apiclient.AppURLAddress) bool {
 			return a.Via == "custom_domain" || a.Via == "apps_domain"

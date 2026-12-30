@@ -35,7 +35,8 @@ export interface KeyStore {
 export interface DraftDeps {
   local: Storage
   session: Storage
-  subtle: SubtleCrypto
+  /** Undefined off HTTPS: timed choices then behave as tab only. */
+  subtle?: SubtleCrypto
   keys: KeyStore
   now: () => number
   user: () => string | null
@@ -106,7 +107,7 @@ function defaultDeps(): DraftDeps {
   return {
     local: localStorage,
     session: sessionStorage,
-    subtle: crypto.subtle,
+    subtle: globalThis.crypto?.subtle,
     keys: idbKeyStore(),
     now: () => Date.now(),
     user: readPersistedUsername,
@@ -118,7 +119,7 @@ export function createDraftStore(deps: DraftDeps = defaultDeps()) {
 
   async function aesKey(create: boolean): Promise<CryptoKey | null> {
     const have = await deps.keys.get()
-    if (have || !create) return have
+    if (have || !create || !deps.subtle) return have
     const key = await deps.subtle.generateKey(
       { name: 'AES-GCM', length: 256 },
       false,
@@ -171,7 +172,9 @@ export function createDraftStore(deps: DraftDeps = defaultDeps()) {
       // Drafts belong to one account; with nobody signed in there is no owner.
       const user = deps.user()
       if (!user) return remove(provider)
-      if (choice === 'tab') {
+      // Without WebCrypto nothing can be encrypted, so secrets are never stored.
+      if (choice === 'tab' || !deps.subtle) {
+        deps.local.removeItem(keyOf(provider))
         const fields = Object.fromEntries(
           Object.entries(values).filter(([k]) => !sensitive.has(k)),
         )
@@ -236,7 +239,8 @@ export function createDraftStore(deps: DraftDeps = defaultDeps()) {
       }
       try {
         const key = await aesKey(false)
-        if (!key || !rec.iv || !rec.ct) throw new Error('no key')
+        if (!key || !rec.iv || !rec.ct || !deps.subtle)
+          throw new Error('no key')
         const plain = await deps.subtle.decrypt(
           { name: 'AES-GCM', iv: unb64(rec.iv) },
           key,

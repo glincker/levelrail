@@ -560,3 +560,163 @@ func TestHandleSecretBuildTime_RoundTripAndAudit(t *testing.T) {
 		t.Errorf("ghost status = %d, want 404", rec.Code)
 	}
 }
+
+func TestHandleSetSecret_OnlyIfAbsent(t *testing.T) {
+	base := store.DesiredService{Name: "web", Image: "img:v1", Port: 80}
+	with := func(edit func(*store.DesiredService)) store.DesiredService {
+		svc := base
+		edit(&svc)
+		return svc
+	}
+	tests := []struct {
+		name   string
+		app    store.DesiredService
+		setter *fakeSecretSetter
+		want   int
+	}{
+		{"absent", base, &fakeSecretSetter{}, http.StatusNoContent},
+		{"declared without a value", with(func(s *store.DesiredService) { s.SecretEnv = []store.SecretEnvRef{{Name: "APP_KEY"}} }), &fakeSecretSetter{}, http.StatusNoContent},
+		{"stored but not declared", base, &fakeSecretSetter{keys: []fakeSecretKeyInfo{{key: "APP_KEY"}}}, http.StatusConflict},
+		{"plain value", with(func(s *store.DesiredService) { s.Env = map[string]string{"APP_KEY": "old"} }), &fakeSecretSetter{}, http.StatusConflict},
+		{"vault reference", with(func(s *store.DesiredService) {
+			s.VaultEnv = map[string]store.VaultEnvRef{"APP_KEY": {Path: "kv/web", Key: "k"}}
+		}), &fakeSecretSetter{}, http.StatusConflict},
+		{"database link", with(func(s *store.DesiredService) {
+			s.DatabaseEnv = map[string]store.DatabaseEnvRef{"APP_KEY": {Database: "main", Field: "url"}}
+		}), &fakeSecretSetter{}, http.StatusConflict},
+		{"keys cannot be listed", base, &fakeSecretSetter{listErr: errors.New("db down")}, http.StatusInternalServerError},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db := newTestRouterWithSecrets(t, tc.setter)
+			cookie := loginTestSession(t, rt, db)
+			if err := db.SaveDesiredService(context.Background(), tc.app); err != nil {
+				t.Fatalf("seed: %v", err)
+			}
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/secrets/APP_KEY", `{"value":"generated-value","only_if_absent":true}`))
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.want, rec.Body.String())
+			}
+			if wrote := tc.setter.calls == 1; wrote != (tc.want == http.StatusNoContent) {
+				t.Errorf("SetValueGuarded calls = %d", tc.setter.calls)
+			}
+			if tc.want == http.StatusConflict && !strings.Contains(rec.Body.String(), `"secret_exists"`) {
+				t.Errorf("body = %s, want code secret_exists", rec.Body.String())
+			}
+			if strings.Contains(rec.Body.String(), "generated-value") {
+				t.Error("the value was echoed back")
+			}
+		})
+	}
+}
+
+type undeclarableStore struct{ *store.DB }
+
+func (undeclarableStore) SetServiceSecretEnvDeclared(context.Context, string, string, bool) (bool, error) {
+	return false, errors.New("disk")
+}
+
+// A create-only write that cannot declare its key must not leave a value that blocks the retry.
+func TestHandleSetSecret_DeclareFailureKeepsRetryPossible(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		wantStored bool
+	}{
+		{"create only", `{"value":"v1","only_if_absent":true}`, false},
+		{"plain write", `{"value":"v1"}`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db := openTestDB(t)
+			mk, err := secrets.GenerateMasterKey()
+			if err != nil {
+				t.Fatal(err)
+			}
+			manager := secrets.NewManager(db, mk)
+			rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithSecretSetter(manager))
+			cookie := loginTestSession(t, rt, db)
+			seedApp(t, db, "web")
+			put := func() int {
+				rec := httptest.NewRecorder()
+				rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/secrets/API_KEY", tc.body))
+				return rec.Code
+			}
+
+			rt.apps = undeclarableStore{db}
+			if code := put(); code != http.StatusInternalServerError {
+				t.Fatalf("failed declare = %d, want 500", code)
+			}
+			keys, err := manager.ListKeys(context.Background(), "web")
+			if err != nil || (len(keys) == 1) != tc.wantStored {
+				t.Fatalf("stored keys = %+v, %v, want stored %v", keys, err, tc.wantStored)
+			}
+
+			rt.apps = db
+			if code := put(); code != http.StatusNoContent {
+				t.Fatalf("retry = %d, want 204", code)
+			}
+			app, err := db.GetDesiredService(context.Background(), "web")
+			if err != nil || len(app.SecretEnv) != 1 || app.SecretEnv[0].Name != "API_KEY" {
+				t.Fatalf("declared = %+v, %v", app, err)
+			}
+		})
+	}
+}
+
+// racingDeclareStore lets another writer replace the value before the declare fails.
+type racingDeclareStore struct {
+	*store.DB
+	race func(ctx context.Context) error
+}
+
+func (s racingDeclareStore) SetServiceSecretEnvDeclared(ctx context.Context, _, _ string, _ bool) (bool, error) {
+	if err := s.race(ctx); err != nil {
+		return false, err
+	}
+	return false, errors.New("disk")
+}
+
+func TestHandleSetSecret_UndoKeepsAnotherWritersValue(t *testing.T) {
+	for _, theirs := range []string{"theirs", "mine"} {
+		db := openTestDB(t)
+		mk, err := secrets.GenerateMasterKey()
+		if err != nil {
+			t.Fatal(err)
+		}
+		manager := secrets.NewManager(db, mk)
+		rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithSecretSetter(manager))
+		cookie := loginTestSession(t, rt, db)
+		seedApp(t, db, "web")
+		raced := false
+		rt.apps = racingDeclareStore{DB: db, race: func(ctx context.Context) error {
+			raced = true
+			return manager.SetValueGuarded(ctx, "web", "API_KEY", theirs, true)
+		}}
+
+		rec := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/secrets/API_KEY", `{"value":"mine","only_if_absent":true}`))
+		if rec.Code != http.StatusInternalServerError || !raced {
+			t.Fatalf("failed declare = %d, raced %v, want 500 after the race", rec.Code, raced)
+		}
+		if got, err := manager.Resolve(context.Background(), "web", "API_KEY"); err != nil || got != theirs {
+			t.Fatalf("value after undo = %q, %v, want the other writer's %q", got, err, theirs)
+		}
+	}
+}
+
+// embeds AppStore only, so the plain-key remover is not promoted.
+type noPlainRemoverStore struct{ AppStore }
+
+func TestHandleSetSecret_PlainKeyWithoutRemoverNamesEnvUnset(t *testing.T) {
+	rt, db := newTestRouterWithSecrets(t, &fakeSecretSetter{})
+	rt.apps = noPlainRemoverStore{rt.apps}
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Env: map[string]string{"API_KEY": "old"}}); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/secrets/API_KEY", `{"value":"sk-abc"}`))
+	if rec.Code != http.StatusNotImplemented || !strings.Contains(rec.Body.String(), "env unset") || strings.Contains(rec.Body.String(), "apps env") {
+		t.Fatalf("status = %d, body = %s, want 501 naming env unset", rec.Code, rec.Body.String())
+	}
+}

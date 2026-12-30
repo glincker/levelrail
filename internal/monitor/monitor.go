@@ -23,6 +23,8 @@ const (
 	KindDNS = "dns"
 	// KindPing sends an ICMP echo to a host and waits for the reply.
 	KindPing = "ping"
+	// KindWebSocket passes when a ws or wss endpoint accepts the upgrade handshake.
+	KindWebSocket = "websocket"
 )
 
 // Location labels the control plane as a vantage point; other locations are node ids.
@@ -67,6 +69,18 @@ type Spec struct {
 	NodeID string `json:"node_id,omitempty"`
 	// Locations lists vantage points ("cp" or node ids); empty means the control plane only.
 	Locations []string `json:"locations,omitempty"`
+	// Steps are the requests of an api monitor; URL then mirrors the first step.
+	Steps []Step `json:"steps,omitempty"`
+	// JSON checks fields of an http reply. The body is read for the check and never stored.
+	JSON []JSONCheck `json:"json,omitempty"`
+	// ResponseHeaders are headers an http reply must carry.
+	ResponseHeaders []HeaderCheck `json:"response_headers,omitempty"`
+}
+
+// HeaderCheck requires a reply header to be present, or to equal a value.
+type HeaderCheck struct {
+	Name   string  `json:"name"`
+	Equals *string `json:"equals,omitempty"`
 }
 
 // Monitor is one check definition.
@@ -130,13 +144,31 @@ func Normalize(m Monitor) Monitor {
 	if len(m.Spec.Locations) == 0 && m.Spec.NodeID != "" {
 		m.Spec.Locations = []string{m.Spec.NodeID}
 	}
+	if m.Kind != KindAPI {
+		m.Spec.Steps = nil
+	} else {
+		m.Spec.HeaderNames, m.Spec.URL = nil, ""
+		steps := append([]Step(nil), m.Spec.Steps...)
+		for i := range steps {
+			steps[i].Method = strings.ToUpper(steps[i].Method)
+			if steps[i].Method == "" {
+				steps[i].Method = http.MethodGet
+			}
+			if len(steps[i].Expect) == 0 {
+				steps[i].Expect = defaultExpect()
+			}
+		}
+		if m.Spec.Steps = steps; len(steps) > 0 {
+			m.Spec.URL = steps[0].URL
+		}
+	}
 	if m.Kind == KindHTTP {
 		if m.Spec.Method == "" {
 			m.Spec.Method = http.MethodGet
 		}
 		m.Spec.Method = strings.ToUpper(m.Spec.Method)
 		if len(m.Spec.Expect) == 0 {
-			m.Spec.Expect = []StatusRange{{Min: 200, Max: 399}}
+			m.Spec.Expect = defaultExpect()
 		}
 	}
 	return m
@@ -154,11 +186,17 @@ func Validate(m Monitor, cfg Config) error {
 	}
 	floor := cfg.MinInterval(m.Kind)
 	envName := "APP_MONITOR_MIN_INTERVAL_" + strings.ToUpper(m.Kind)
+	if m.Kind == KindAPI {
+		envName = "APP_MONITOR_MIN_INTERVAL_HTTP"
+	}
+	if m.Kind == KindWebSocket {
+		envName = "APP_MONITOR_MIN_INTERVAL_HTTP"
+	}
 	if m.Kind == KindDNS || m.Kind == KindPing {
 		envName = "APP_MONITOR_MIN_INTERVAL_TCP"
 	}
 	if floor == 0 {
-		return bad("kind must be http, tcp, heartbeat, tls, dns or ping")
+		return bad("kind must be http, api, tcp, heartbeat, tls, dns, ping or websocket")
 	}
 	if m.Interval < floor {
 		return bad("interval %s is below the minimum %s (%s)", m.Interval, floor, envName)
@@ -173,6 +211,9 @@ func Validate(m Monitor, cfg Config) error {
 		if !nodeIDRe.MatchString(m.Spec.NodeID) {
 			return bad("node id must be 1 to 64 letters, digits, dot, dash or underscore")
 		}
+	}
+	if m.Kind != KindHTTP && (len(m.Spec.JSON) > 0 || len(m.Spec.ResponseHeaders) > 0) {
+		return bad("json field and response header checks need an http monitor")
 	}
 	if err := validateLocations(m, cfg, bad); err != nil {
 		return err
@@ -190,12 +231,16 @@ func Validate(m Monitor, cfg Config) error {
 		return bad("timeout must be shorter than the interval")
 	}
 	switch m.Kind {
+	case KindAPI:
+		return validateSteps(m.Spec, cfg, bad)
 	case KindTCP:
 		return validateTCP(m.Spec, bad)
 	case KindTLS:
 		return validateTLS(m.Spec, bad)
 	case KindDNS, KindPing:
 		return validateHostOnly(m.Spec, bad)
+	case KindWebSocket:
+		return validateWebSocket(m.Spec, cfg, bad)
 	}
 	return validateHTTP(m.Spec, cfg, bad)
 }
@@ -248,13 +293,8 @@ func validateHTTP(s Spec, cfg Config, bad func(string, ...any) error) error {
 	default:
 		return bad("method must be GET, HEAD, POST or PUT")
 	}
-	if len(s.HeaderNames) > cfg.MaxHeaders {
-		return bad("at most %d headers (APP_MONITOR_HEADER_MAX_COUNT)", cfg.MaxHeaders)
-	}
-	for _, n := range s.HeaderNames {
-		if !headerNameRe.MatchString(n) {
-			return bad("header name %q is not valid", n)
-		}
+	if err := validateHeaderNames(s, cfg, bad); err != nil {
+		return err
 	}
 	for _, r := range s.Expect {
 		if r.Min < 100 || r.Max > 599 || r.Min > r.Max {
@@ -267,5 +307,57 @@ func validateHTTP(s Spec, cfg Config, bad func(string, ...any) error) error {
 	if s.Contains != "" && s.Method == http.MethodHead {
 		return bad("contains needs a method that returns a body")
 	}
+	return validateReplyChecks(s, cfg, bad)
+}
+
+func validateHeaderNames(s Spec, cfg Config, bad func(string, ...any) error) error {
+	if len(s.HeaderNames) > cfg.MaxHeaders {
+		return bad("at most %d headers (APP_MONITOR_HEADER_MAX_COUNT)", cfg.MaxHeaders)
+	}
+	for _, n := range s.HeaderNames {
+		if !headerNameRe.MatchString(n) {
+			return bad("header name %q is not valid", n)
+		}
+	}
 	return nil
+}
+
+func validateReplyChecks(s Spec, cfg Config, bad func(string, ...any) error) error {
+	if len(s.JSON) > cfg.MaxHeaders || len(s.ResponseHeaders) > cfg.MaxHeaders {
+		return bad("at most %d json field checks and %d response header checks (APP_MONITOR_HEADER_MAX_COUNT)", cfg.MaxHeaders, cfg.MaxHeaders)
+	}
+	if len(s.JSON) > 0 && s.Method == http.MethodHead {
+		return bad("a json field check needs a method that returns a body")
+	}
+	for _, c := range s.JSON {
+		if c.Path == "" || len(c.Path) > 200 {
+			return bad("a json field path is required and at most 200 characters")
+		}
+		if c.Equals != nil && len(*c.Equals) > cfg.HeaderMaxBytes {
+			return bad("json field %q expects a value above APP_MONITOR_HEADER_MAX_BYTES", c.Path)
+		}
+	}
+	for _, c := range s.ResponseHeaders {
+		if !headerNameRe.MatchString(c.Name) {
+			return bad("response header name %q is not valid", c.Name)
+		}
+		if c.Equals != nil && len(*c.Equals) > cfg.HeaderMaxBytes {
+			return bad("response header %q expects a value above APP_MONITOR_HEADER_MAX_BYTES", c.Name)
+		}
+	}
+	return nil
+}
+
+func validateWebSocket(s Spec, cfg Config, bad func(string, ...any) error) error {
+	u, err := url.Parse(s.URL)
+	if err != nil || (u.Scheme != "ws" && u.Scheme != "wss") || u.Hostname() == "" {
+		return bad("url must be an absolute ws or wss URL")
+	}
+	if u.User != nil {
+		return bad("url must not embed credentials, use a header")
+	}
+	if s.Contains != "" || s.FollowRedirects || len(s.Expect) > 0 || s.Method != "" {
+		return bad("a websocket monitor checks only the handshake, so it takes no method, expect, contains or follow redirects")
+	}
+	return validateHeaderNames(s, cfg, bad)
 }

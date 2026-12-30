@@ -105,14 +105,17 @@ func mongoOverviewScript(database string) string {
 	if database != "" {
 		dbs = `[` + jsLit(database) + `]`
 	}
-	return `var left=SR,DBS=db.getMongo().getDBs().databases;` + dbs + `.forEach(function(dn){if(left<=0){return;}var d=db.getSiblingDB(dn);` +
+	// One deadline for the whole script, like the advisor: MS is lowered to the time left before each operation, LATE stops the loops.
+	return `var END=Date.now()+MS,cut=false;var LEFT=function(){return Math.max(1,END-Date.now());};var LATE=function(){if(Date.now()>=END){cut=true;}return cut;};` +
+		`var left=SR,DBS=db.getMongo().getDBs().databases;` + dbs + `.forEach(function(dn){if(LATE()){return;}if(left<=0){return;}var d=db.getSiblingDB(dn);` +
 		`print(JSON.stringify({kind:"db",name:dn,sizeOnDisk:Number((DBS.filter(function(x){return x.name===dn;})[0]||{}).sizeOnDisk||0)}));` +
-		`d.runCommand({listCollections:1,nameOnly:true,maxTimeMS:MS,cursor:{batchSize:1048576}}).cursor.firstBatch.forEach(function(ci){if(left<=0||ci.name.toLowerCase().indexOf("system.")===0){return;}left--;` +
+		`var cs;MS=LEFT();try{cs=d.runCommand({listCollections:1,nameOnly:true,maxTimeMS:MS,cursor:{batchSize:1048576}}).cursor.firstBatch;}catch(e){if(LATE()){return;}throw e;}` +
+		`cs.forEach(function(ci){if(left<=0||LATE()||ci.name.toLowerCase().indexOf("system.")===0){return;}left--;` +
 		`var o={kind:"collection",db:dn,name:ci.name,type:ci.type,count:0,size:0,storageSize:0,indexes:[]};` +
-		`try{if(ci.type==="collection"){var c=d.getCollection(ci.name);o.count=Number(c.estimatedDocumentCount({maxTimeMS:MS}));` +
-		`var s=d.runCommand({collStats:ci.name,maxTimeMS:MS});o.size=Number(s.size||0);o.storageSize=Number(s.storageSize||0);` +
+		`try{if(ci.type==="collection"){var c=d.getCollection(ci.name);MS=LEFT();o.count=Number(c.estimatedDocumentCount({maxTimeMS:MS}));` +
+		`MS=LEFT();var s=d.runCommand({collStats:ci.name,maxTimeMS:MS});o.size=Number(s.size||0);o.storageSize=Number(s.storageSize||0);` +
 		`o.indexes=c.getIndexes().map(function(x){return {name:x.name,key:x.key,unique:!!x.unique};});}}catch(e){o.error=String(e.message||e);}` +
-		`print(JSON.stringify(o));});});if(left<=0){print("` + mongoMoreMark + `");}`
+		`print(JSON.stringify(o));});});if(left<=0||cut){print("` + mongoMoreMark + `");}`
 }
 
 // invocation picks the command and script for the target; DocumentDB connects to its gateway from inside the script.

@@ -129,7 +129,7 @@ func runTemplatesPinned(prog, verb string, args []string, stdout, stderr io.Writ
 			_, _ = fmt.Fprintf(stdout, "no starred templates, add one with \"%s templates star <id>\"\n", prog)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tCATEGORY\tSTARRED")
 		for _, r := range rows {
 			name, star := r.Name, "no"

@@ -53,19 +53,19 @@ func standaloneConflictMessage(domain, owner string) string {
 	return fmt.Sprintf("domain %q is already used by %s; remove it there first", domain, owner)
 }
 
-func describeOwner(owner string) string {
+func describeOwner(canSee func(string) bool, owner string) string {
 	if owner == store.StandaloneDomainOwner {
 		return "another standalone domain"
 	}
-	return fmt.Sprintf("app %q", owner)
+	return visibleAppLabel(canSee, owner, fmt.Sprintf("app %q", owner))
 }
 
-// standaloneDomainOwner names whatever already serves domain, "" when free.
-func (rt *Router) standaloneDomainOwner(ctx context.Context, domain string) string {
+// standaloneDomainOwner describes whatever already serves domain, "" when free. An app or site canSee hides stays unnamed.
+func (rt *Router) standaloneDomainOwner(ctx context.Context, domain string, canSee func(string) bool) string {
 	if rows, err := rt.domains.ListServiceDomains(ctx); err == nil {
 		for _, d := range rows {
 			if strings.EqualFold(d.Domain, domain) {
-				return fmt.Sprintf("app %q", d.ServiceName)
+				return describeOwner(canSee, d.ServiceName)
 			}
 		}
 	}
@@ -73,7 +73,7 @@ func (rt *Router) standaloneDomainOwner(ctx context.Context, domain string) stri
 		for _, s := range sites {
 			for _, d := range s.Domains {
 				if strings.EqualFold(d, domain) {
-					return fmt.Sprintf("static site %q", s.Name)
+					return visibleAppLabel(canSee, s.Name, fmt.Sprintf("static site %q", s.Name))
 				}
 			}
 		}
@@ -85,7 +85,7 @@ func (rt *Router) standaloneDomainOwner(ctx context.Context, domain string) stri
 	}
 	if svcs, err := rt.apps.ListDesiredServices(ctx); err == nil {
 		if app := automaticHostOwner(rt.servedResolvers(ctx), svcs, domain); app != "" {
-			return fmt.Sprintf("app %q (its automatic hostname)", app)
+			return visibleAppLabel(canSee, app, fmt.Sprintf("app %q (its automatic hostname)", app))
 		}
 	}
 	return rt.platformDomainOwner(ctx, domain)
@@ -195,7 +195,7 @@ func (rt *Router) refusePlatformDomains(w http.ResponseWriter, r *http.Request, 
 }
 
 func (rt *Router) checkStandaloneConflict(w http.ResponseWriter, r *http.Request, domain string) bool {
-	if owner := rt.standaloneDomainOwner(r.Context(), domain); owner != "" {
+	if owner := rt.standaloneDomainOwner(r.Context(), domain, rt.appCanSee(r)); owner != "" {
 		writeError(w, http.StatusConflict, standaloneConflictMessage(domain, owner))
 		return false
 	}

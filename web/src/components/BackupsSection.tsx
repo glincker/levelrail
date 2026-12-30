@@ -148,6 +148,7 @@ export function TriggerBackupRowView({
   trigger: UseMutationResult<unknown, ApiError, string>
   defaultTargetId?: string
 }) {
+  const { t } = useTranslation('backups')
   const targetsQuery = useBackupTargetsOptional()
   const targets = targetsQuery.data ?? []
   const [picked, setTargetId] = useState<string>('')
@@ -235,7 +236,7 @@ export function TriggerBackupRowView({
           disabled={!targetId || trigger.isPending}
         >
           <UploadGlassIcon size="1.4em" aria-hidden="true" />
-          {trigger.isPending ? 'Starting...' : 'Back up now'}
+          {trigger.isPending ? 'Starting...' : t('databaseHistory.backUpNow')}
         </Button>
       </div>
       {notConfigured ? (
@@ -406,6 +407,7 @@ export function BackupHistoryTableView({
 }) {
   const { t } = useTranslation('backups')
   const { t: tCommon } = useTranslation('common')
+  const [failedOnly, setFailedOnly] = useState(false)
   const columns: ResponsiveColumn<BackupHistoryRecord>[] = [
     {
       id: 'status',
@@ -485,11 +487,27 @@ export function BackupHistoryTableView({
   const running = history.some((r) => r.status === 'running')
   const retryId =
     !running && history[0]?.status === 'failed' ? history[0].id : null
+  const failed = history.filter((r) => r.status === 'failed')
+  const showFailed = failedOnly && failed.length > 0
 
   return (
     <div className="flex flex-col gap-2">
+      {failed.length > 0 ? (
+        <Button
+          type="button"
+          variant={showFailed ? 'secondary' : 'outline'}
+          size="sm"
+          className="self-start"
+          aria-pressed={showFailed}
+          onClick={() => {
+            setFailedOnly(!showFailed)
+          }}
+        >
+          {t('databaseHistory.failedOnly', { count: failed.length })}
+        </Button>
+      ) : null}
       <ResponsiveTable
-        rows={history}
+        rows={showFailed ? failed : history}
         columns={columns}
         getRowId={(record) => record.id}
         ariaLabel={t('tables.snapshots')}
@@ -558,11 +576,14 @@ function BackupHistoryTable({
     BACKUP_HISTORY_PAGE_SIZE,
   )
 
+  const { t } = useTranslation('backups')
   const targetName = useMemo(() => {
-    const targets = targetsQuery.data ?? []
-    const byId = new Map(targets.map((t) => [t.id, t.name]))
-    return (targetId: string) => byId.get(targetId) ?? 'Deleted target'
-  }, [targetsQuery.data])
+    const targets = targetsQuery.data
+    const byId = new Map(targets?.map((x) => [x.id, x.name]))
+    // Only a list that loaded can say a target was deleted.
+    const missing = targets ? 'Deleted target' : t('targetNameUnknown')
+    return (targetId: string) => byId.get(targetId) ?? missing
+  }, [targetsQuery.data, t])
 
   return (
     <>
@@ -570,7 +591,9 @@ function BackupHistoryTable({
         isLoading={isLoading}
         error={error}
         history={pagination.history}
-        emptyMessage="No backups triggered yet for this database."
+        emptyMessage={t('databaseHistory.empty', {
+          action: t('databaseHistory.backUpNow'),
+        })}
         exhausted={pagination.exhausted}
         loadingMore={pagination.loadingMore}
         loadMoreError={pagination.loadMoreError}
@@ -579,7 +602,8 @@ function BackupHistoryTable({
         }}
         targetName={targetName}
         renderRetry={(record) =>
-          targetsQuery.data?.some((t) => t.id === record.target_id) ? (
+          !targetsQuery.data ||
+          targetsQuery.data.some((t) => t.id === record.target_id) ? (
             <RetryBackupButton
               targetId={record.target_id}
               trigger={triggerBackup}

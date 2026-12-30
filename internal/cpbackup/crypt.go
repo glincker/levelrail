@@ -119,6 +119,8 @@ type sealed struct {
 	SHA256      string
 	PlainSize   int64
 	PlainSHA256 string
+	// Comment is the binding read from inside the encrypted payload.
+	Comment string
 }
 
 type hashCounter struct {
@@ -136,7 +138,7 @@ func newHashCounter() *hashCounter { return &hashCounter{h: sha256.New()} }
 func (c *hashCounter) sum() string { return hex.EncodeToString(c.h.Sum(nil)) }
 
 // seal gzips plainPath and encrypts it to recipients at outPath, hashing both sides.
-func seal(plainPath, outPath string, recipients []age.Recipient) (sealed, error) {
+func seal(plainPath, outPath string, recipients []age.Recipient, comment ...string) (sealed, error) {
 	in, err := os.Open(plainPath) //nolint:gosec // path built by this package
 	if err != nil {
 		return sealed{}, fmt.Errorf("open snapshot: %w", err)
@@ -153,6 +155,7 @@ func seal(plainPath, outPath string, recipients []age.Recipient) (sealed, error)
 		return sealed{}, fmt.Errorf("start encryption: %w", err)
 	}
 	gz := gzip.NewWriter(enc)
+	gz.Comment = strings.Join(comment, "")
 	if _, err := io.Copy(io.MultiWriter(gz, plainHash), in); err != nil {
 		_ = out.Close()
 		return sealed{}, fmt.Errorf("encrypt snapshot: %w", err)
@@ -213,5 +216,5 @@ func open(cipherPath, outPath string, identities []age.Identity, maxPlain int64)
 	if err := out.Close(); err != nil {
 		return sealed{}, fmt.Errorf("close restored database: %w", err)
 	}
-	return sealed{PlainSize: n, PlainSHA256: plainHash.sum()}, nil
+	return sealed{PlainSize: n, PlainSHA256: plainHash.sum(), Comment: gz.Comment}, nil
 }

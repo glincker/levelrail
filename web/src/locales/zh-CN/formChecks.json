@@ -62,5 +62,81 @@
   },
   "dav": {
     "pem": "CA 证书包必须是一个或多个 PEM 证书"
+  },
+  "paste": {
+    "status": "已识别：{{what}}。已填写 {{fields}}。",
+    "undo": "撤销",
+    "fill": "填写",
+    "failed": "无法识别。支持 {{accepts}}。",
+    "undone": "已撤销，表单已恢复原状。",
+    "field": {
+      "engine": "引擎",
+      "host": "主机",
+      "port": "端口",
+      "user": "用户名",
+      "password": "密码",
+      "database": "数据库",
+      "tls": "TLS 模式",
+      "name": "名称",
+      "url": "URL",
+      "kind": "类型",
+      "bucket": "存储桶",
+      "region": "区域",
+      "endpoint": "端点",
+      "provider": "服务商",
+      "accessKey": "访问密钥",
+      "secretKey": "私有密钥",
+      "accountId": "账户 ID",
+      "type": "记录类型",
+      "ttl": "TTL",
+      "values": "值",
+      "destination": "目标地址"
+    },
+    "db": {
+      "label": "粘贴连接字符串",
+      "accepts": "postgres、mysql、mariadb、mongodb、mongodb+srv、redis 和 rediss URL",
+      "what": "{{engine}} 连接字符串",
+      "firstHost": "仅使用了列表中的第一个主机。",
+      "why": {
+        "scheme": "该协议不是受支持的数据库。",
+        "host": "无法读取主机。",
+        "malformed": "URL 无效。请对密码中的特殊字符进行百分号编码。"
+      }
+    },
+    "bucket": {
+      "label": "粘贴存储桶 URL",
+      "accepts": "s3:// 地址，以及 AWS、R2、B2、Wasabi、Google Cloud Storage、DigitalOcean、Hetzner、Scaleway、OVHcloud、Vultr 或 MinIO 的存储桶 URL",
+      "what": "{{provider}} 存储桶 URL",
+      "preview": "服务商 {{provider}}，端点 {{endpoint}}，存储桶 {{bucket}}，区域 {{region}}",
+      "split": "拆分到各字段"
+    },
+    "storage": {
+      "label": "粘贴存储桶 URL 或凭据",
+      "accepts": "AWS_ACCESS_KEY_ID 形式的行、AWS 凭据块，或此处所列服务商的存储桶 URL",
+      "what": "存储凭据"
+    },
+    "monitor": {
+      "label": "粘贴地址",
+      "accepts": "http 和 https URL、host:port、tcp:// 和 tls:// 地址，以及主机名或 IP 地址",
+      "what": "{{kind}} 监控目标",
+      "offer": "这看起来是 {{kind}} 监控目标。",
+      "apply": "使用"
+    },
+    "channel": {
+      "label": "粘贴 Webhook URL",
+      "accepts": "Slack、Discord、Telegram、ntfy 等的 Webhook URL",
+      "what": "{{kind}} Webhook",
+      "whatUrl": "Webhook URL"
+    },
+    "dns": {
+      "label": "粘贴记录",
+      "accepts": "一行区域文件、复制的表格行、IP 地址，或 SPF、DKIM、站点验证值",
+      "what": "{{type}} 记录",
+      "refused": {
+        "ttl": "该服务商不允许此 TTL，保持原值。",
+        "apexCname": "该服务商不允许在根域上使用 CNAME。",
+        "apexNs": "根域上的 NS 记录无法编辑。"
+      }
+    }
   }
 }

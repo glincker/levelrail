@@ -194,7 +194,9 @@
       "servers": "Servidores que cuentan en este presupuesto ({{total}})",
       "serverPrice": "{{price}} al mes",
       "serversRestricted": "Solo un administrador puede ver qué servidores forman el presupuesto de la instancia.",
-      "unpriced": "Servidores sin precio conocido, fuera del total: {{total}}"
+      "unpriced": "Servidores sin precio conocido, fuera del total: {{total}}",
+      "pickTeam": "Selecciona un equipo",
+      "pickUser": "Selecciona un usuario"
     },
     "guidance": {
       "estimate": "Estimado {{hourly}}/h, unos {{monthly}} al mes",

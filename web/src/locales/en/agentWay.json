@@ -1,0 +1,25 @@
+{
+  "choose": "How should your coding agent connect?",
+  "cli": {
+    "title": "CLI",
+    "badge": "Recommended",
+    "tradeoff": "Reaches every command and adds no server memory. Works with a limited or read-only token."
+  },
+  "mcp": {
+    "title": "MCP",
+    "badge": "Optional",
+    "tradeoff": "Typed tools with confirmation prompts.",
+    "client": "MCP client",
+    "localTitle": "Local MCP",
+    "localBody": "{{binary}} runs on your computer and adds no server memory. Nothing to enable. Set the token in APP_API_TOKEN.",
+    "localLabel": "Local MCP config"
+  },
+  "steps": {
+    "login": "Sign yourself in. This token has your own access, so give the agent its own token below.",
+    "loginLabel": "Sign in command",
+    "agent": "The agent asks for a read-only token. A person approves it in the dashboard.",
+    "agentLabel": "Agent sign in command",
+    "skills": "Install the agent skills so it knows the commands.",
+    "skillsLabel": "Install skills command"
+  }
+}

@@ -267,5 +267,20 @@
     "memory": "{{node}} hat insgesamt {{total}} Arbeitsspeicher, weniger als dieses Limit.",
     "cpu": "{{node}} hat {{total}} CPU-Kerne, weniger als dieses Limit.",
     "useMax": "Maximal passenden Wert verwenden"
+  },
+  "limitBar": {
+    "line": "Jetzt {{now}}. Höchster 30-Minuten-Mittelwert in 7 Tagen: {{peak}}.",
+    "limit": "Dein Limit: {{limit}}.",
+    "free": "Frei auf dem Server: {{free}}.",
+    "belowPeakMemory": "Dieses Limit liegt unter dem 7-Tage-Höchstwert von {{peak}}. Der Container kann beendet werden, wenn er wieder so viel braucht.",
+    "belowPeakCpu": "Dieses Limit liegt unter dem 7-Tage-Höchstwert von {{peak}}. Der Container wird zu solchen Zeiten gebremst."
+  },
+  "saveEffect": {
+    "live": "Gilt sofort, ohne Neustart.",
+    "liveWhenPossible": "Gilt nach Möglichkeit sofort für die laufenden Container, ohne Neustart.",
+    "replaceOne": "Beim Speichern kann der laufende Container sofort ersetzt werden. Bei nur einer Kopie entsteht eine kurze Lücke.",
+    "replaceMany": "Beim Speichern können die laufenden Container sofort ersetzt werden.",
+    "nextRestart": "Gilt nach dem nächsten Neustart oder Deploy.",
+    "nextDeploy": "Gilt beim nächsten Deploy."
   }
 }

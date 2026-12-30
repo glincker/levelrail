@@ -24,7 +24,10 @@ func (c *Client) ListRecentlyDeleted(ctx context.Context) ([]RecentlyDeleted, er
 
 // RestoreRecentlyDeleted calls POST /api/v1/recently-deleted/{kind}/{name}/restore; apps need confirm set to the name.
 func (c *Client) RestoreRecentlyDeleted(ctx context.Context, kind, name string) error {
-	_, err := c.RestoreRecentlyDeletedResult(ctx, kind, name)
+	res, err := c.RestoreRecentlyDeletedResult(ctx, kind, name)
+	if err == nil && res.ApprovalID != "" {
+		return &APIError{StatusCode: http.StatusAccepted, Code: CodeHeldForApproval, Message: "nothing restored yet: the restore waits for approval " + res.ApprovalID}
+	}
 	return err
 }
 
@@ -34,17 +37,25 @@ type RestoreAttention struct {
 	Fix      string `json:"fix"`
 }
 
-// RestoreResult is the restore response; NeedsAttention is only set for apps.
+// RestoreResult is the restore response; NeedsAttention is only set for apps. ApprovalID is set when the
+// restore waits for approval and nothing was restored yet.
 type RestoreResult struct {
 	Status         string             `json:"status"`
 	NeedsAttention []RestoreAttention `json:"needs_attention,omitempty"`
+	ApprovalID     string             `json:"approval_id,omitempty"`
 }
 
 // RestoreRecentlyDeletedResult is RestoreRecentlyDeleted that also returns what needs attention.
 func (c *Client) RestoreRecentlyDeletedResult(ctx context.Context, kind, name string) (RestoreResult, error) {
-	var out RestoreResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/recently-deleted/"+PathEscape(kind)+"/"+PathEscape(name)+"/restore", map[string]string{"confirm": name}, &out)
-	return out, err
+	var body struct {
+		RestoreResult
+		PendingApproval *pendingApproval `json:"pending_approval"`
+	}
+	err := c.do(ctx, http.MethodPost, "/api/v1/recently-deleted/"+PathEscape(kind)+"/"+PathEscape(name)+"/restore", map[string]string{"confirm": name}, &body)
+	if err == nil && body.PendingApproval != nil {
+		body.ApprovalID = body.PendingApproval.ID
+	}
+	return body.RestoreResult, err
 }
 
 // PurgeResult is the purge response; DNSFailed lists domains whose DNS records could not be removed.

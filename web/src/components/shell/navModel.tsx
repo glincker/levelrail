@@ -82,6 +82,7 @@ export type GlobalTo =
   | '/settings/tokens'
   | '/settings/users'
   | '/settings/audit-log'
+  | '/time-machine'
   | '/settings/registry'
   | '/settings/registry-credentials'
   | '/settings/network-shares'

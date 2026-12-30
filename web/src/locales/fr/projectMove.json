@@ -92,7 +92,8 @@
     "save": "Enregistrer",
     "confirmSave": "Confirmer et enregistrer",
     "saving": "Enregistrement...",
-    "saved": "Environnement de l'application \"{{name}}\" mis à jour."
+    "saved": "Environnement de l'application \"{{name}}\" mis à jour.",
+    "pending": "\"{{name}}\" n'a pas encore été déplacée. Un autre utilisateur doit approuver le déplacement."
   },
   "toProject": {
     "trigger": "Déplacer",

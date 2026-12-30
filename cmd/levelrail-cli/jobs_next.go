@@ -37,6 +37,10 @@ func jobsNext(schedule, timezone string, count int, from time.Time, stdout, stde
 	for i := 0; i < count; i++ {
 		t = cronexpr.NextInLocation(sched, t, loc)
 		if t.IsZero() {
+			if i == 0 {
+				_, _ = fmt.Fprintf(stderr, "jobs next: schedule %q never runs, no date matches it\n", schedule)
+				return exitUsage
+			}
 			break
 		}
 		_, _ = fmt.Fprintln(stdout, t.In(loc).Format(time.RFC3339))

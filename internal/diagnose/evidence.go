@@ -34,8 +34,16 @@ func ApplyHostFacts(res Result, in Input) Result {
 			causes, added = append(causes, c), true
 		}
 	}
-	if !added && len(removed) == 0 {
+	old, updated := nameRealDatabaseHosts(causes, in.Facts.Databases)
+	oldFix, newFix := applyVerifiedOrigin(causes, in)
+	if newFix != "" && res.Suggestion == oldFix {
+		res.Suggestion = newFix
+	}
+	if !added && len(removed) == 0 && updated == "" && newFix == "" {
 		return res
+	}
+	if updated != "" && res.Explanation == old {
+		res.Explanation = updated
 	}
 	res.Causes = orderCauses(causes)
 	return settle(res, removed)

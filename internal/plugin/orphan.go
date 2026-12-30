@@ -86,7 +86,7 @@ func (m *Manager) startAndCheck(ctx context.Context, name string, replace bool) 
 
 // RemoveOrphans deletes files and containers for an id that has no installed record.
 func (m *Manager) RemoveOrphans(ctx context.Context, id, actor string) ([]string, error) {
-	if !namePattern.MatchString(id) {
+	if !namePattern().MatchString(id) {
 		return nil, invalid("not a valid plugin id")
 	}
 	// Every start takes opMu, so no container or run dir can appear between the record check and the delete.
@@ -148,7 +148,7 @@ func (m *Manager) SweepOrphans(ctx context.Context, minAge time.Duration) []stri
 	var cleaned []string
 	for _, e := range entries {
 		id := e.Name()
-		if !e.IsDir() || !namePattern.MatchString(id) {
+		if !e.IsDir() || !namePattern().MatchString(id) {
 			continue
 		}
 		info, err := e.Info()

@@ -74,3 +74,24 @@ func TestHandleBatchAppMetrics_NotConfigured(t *testing.T) {
 		t.Errorf("status = %d, want 501", rec.Code)
 	}
 }
+
+func TestFillLastDeployReadsOnlyTheNewestAttempt(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	seedDeployHistory(t, db, "web", 40)
+	want, err := db.ListDeployAttempts(context.Background(), "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	counter := &countingAttempts{DB: db}
+	rt.deployAttempts = counter
+
+	row := &appMetricsSummary{Name: "web"}
+	rt.fillLastDeploy(httptest.NewRequest(http.MethodGet, "/", nil), row)
+	if row.LastDeployAt == nil || !row.LastDeployAt.Equal(want[0].StartedAt) {
+		t.Fatalf("last deploy = %v, want %v", row.LastDeployAt, want[0].StartedAt)
+	}
+	if n := counter.full.Load(); n != 0 {
+		t.Fatalf("read the whole history %d times", n)
+	}
+}

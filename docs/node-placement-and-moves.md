@@ -240,7 +240,7 @@ A move or drain with no explicit target uses the same eligibility rules as auto-
 
 `POST /api/v1/apps/{name}/move-with-volumes` does a proper migration.
 
-- Dashboard: the "Take its volumes with it" checkbox. The dialog previews the plan before you confirm: stop the app, copy each named volume, switch placement, start it on the destination, with the expected downtime and rollback story spelled out.
+- Dashboard: **Move** on the app's Placement card, then pick **Move to**. When the app has data volumes the dialog names them and says it is stopped while they are copied. The move is verified at each step and rolled back if the target cannot run the app.
 - CLI: `levelrail-cli apps set-node <name> <node-id> --with-volumes`. It polls `GET /apps/{name}/moves/{id}` until complete, then prints the finished move record (or the failure reason and the step it reached). `apps clear-node <name> [--with-volumes]` is the counterpart for returning to the local node.
 
 </Tab>

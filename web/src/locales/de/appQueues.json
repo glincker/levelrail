@@ -1,0 +1,106 @@
+{
+  "title": "Warteschlangen",
+  "unknown": "unbekannt",
+  "pausedUnknown": "Pausiert: unbekannt",
+  "addWorker": "Worker hinzufügen",
+  "declare": "Um einen Worker hinzuzufügen, deklarieren Sie ihn unter processes in der App-Datei.",
+  "count": {
+    "waiting": "Wartend: {{value}}",
+    "active": "Aktiv: {{value}}",
+    "delayed": "Verzögert: {{value}}",
+    "failed": "Fehlgeschlagen: {{value}}",
+    "waiting_children": "Wartet auf Unterjobs: {{value}}",
+    "kept_completed": "Behaltene erledigte: {{value}}",
+    "workers": "Worker: {{value}}",
+    "oldest": "Ältester wartender: {{value}}"
+  },
+  "status": {
+    "paused": "Pausiert, es wird kein Job angenommen.",
+    "no_worker": "Kein Worker ist aktiv.",
+    "not_processing": "Es wird kein Job bearbeitet.",
+    "has_failures": "Einige Jobs sind fehlgeschlagen."
+  },
+  "state": {
+    "partial": "Nur ein Teil der Schlüssel wurde gelesen, Warteschlangen oder Zahlen können fehlen.",
+    "suspended": "Die Datenbank ist ausgesetzt, ihre Warteschlangen werden nicht gelesen.",
+    "unreachable": "Die Datenbank war nicht erreichbar.",
+    "unreadable": "Die Warteschlangen konnten nicht gelesen werden.",
+    "no_access": "Sie haben keinen Zugriff auf diese Datenbank.",
+    "external": "Dies ist eine externe Datenbank, ihre Warteschlangen werden nicht gelesen."
+  },
+  "failures": {
+    "title": "Fehlgeschlagene Jobs in {{queue}}",
+    "none": "Keine fehlgeschlagenen Jobs.",
+    "hidden": "Sie dürfen die Fehlerdetails nicht sehen.",
+    "noReason": "Grund unbekannt",
+    "meta": "Versuche: {{attempts}}, fehlgeschlagen: {{when}}"
+  },
+  "failedKept_one": "{{count}} fehlgeschlagener Job aufbewahrt",
+  "failedKept_other": "{{count}} fehlgeschlagene Jobs aufbewahrt",
+  "picker": {
+    "label": "Warteschlange",
+    "choose": "Warteschlange wählen",
+    "none": "Diese App hat noch keine Warteschlange zur Auswahl."
+  },
+  "actions": {
+    "scale": "Nach dieser Warteschlange skalieren",
+    "scaleNamed": "Nach Warteschlange {{queue}} skalieren",
+    "scaleSaved": "Skalierung gespeichert",
+    "alert": "Benachrichtigen",
+    "alertNamed": "Über Warteschlange {{queue}} benachrichtigen"
+  },
+  "alert": {
+    "queue_backlog": {
+      "threshold": "Wartende Jobs über",
+      "duration": "So lange"
+    },
+    "queue_failures": {
+      "threshold": "Neue fehlgeschlagene Jobs über",
+      "duration": "Gezählt innerhalb"
+    }
+  },
+  "retry": {
+    "all": "Fehlgeschlagene wiederholen",
+    "allNamed": "Fehlgeschlagene Jobs in {{queue}} wiederholen",
+    "one": "Wiederholen",
+    "oneNamed": "Job {{id}} wiederholen",
+    "titleOne": "Job {{id}} wiederholen",
+    "titleAll": "Fehlgeschlagene Jobs in {{queue}} wiederholen",
+    "subtitle": "Der Befehl unten läuft in einer einmaligen Kopie der App. Ohne Bestätigung passiert nichts.",
+    "cap": "Wiederholt höchstens {{count}} fehlgeschlagene Jobs pro Lauf.",
+    "env": "Verbindungsvariablen: {{names}}",
+    "command": "Befehl",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "confirm": "Wiederholung starten",
+    "running": "Wiederholung läuft...",
+    "run": "Lauf {{id}}",
+    "numbers": "Wiederholt: {{retried}}. Fehler: {{errors}}. Weiter fehlgeschlagen: {{remaining}}.",
+    "result": {
+      "done": "Wiederholung abgeschlossen.",
+      "nothing_failed": "Es gab keine fehlgeschlagenen Jobs.",
+      "library_missing": "Das App-Image enthält keine Queue-Bibliothek; nichts wurde wiederholt.",
+      "job_not_found": "Der Job existiert nicht mehr.",
+      "job_not_failed": "Der Job ist nicht mehr fehlgeschlagen.",
+      "connect_failed": "Die App konnte sich nicht mit der Queue-Datenbank verbinden.",
+      "failed": "Die Wiederholung ist fehlgeschlagen.",
+      "unknown": "Der Lauf endete ohne Ergebnis. Prüfen Sie den Lauf vor einem neuen Versuch."
+    }
+  },
+  "history": {
+    "title": "Verlauf",
+    "window": "Zeitraum",
+    "windows": {
+      "1h": "1 Stunde",
+      "6h": "6 Stunden",
+      "24h": "24 Stunden",
+      "168h": "7 Tage"
+    },
+    "empty": "Noch keine Messwerte.",
+    "depth": "Jobs im Zeitverlauf",
+    "waiting": "Wartend",
+    "active": "Aktiv",
+    "failed": "Fehlgeschlagen",
+    "age": "Älteste Wartezeit (Sekunden)"
+  }
+}

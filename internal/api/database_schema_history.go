@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -16,6 +17,12 @@ import (
 )
 
 const schemaHistoryList = 100
+
+// A schema read that did not happen, so the stored check says nothing about now.
+var (
+	errSchemaReadBusy   = errors.New("the schema is already being read")
+	errSchemaNotRunning = errors.New("the database is not running")
+)
 
 // SchemaHistoryStore persists schema snapshots and the changes between them.
 type SchemaHistoryStore interface {
@@ -72,7 +79,10 @@ func (rt *Router) handleGetSchemaHistory(w http.ResponseWriter, r *http.Request)
 			rt.internalError(w, "api: schema history: decode deploys failed", err, slog.String("name", name))
 			return
 		}
-		out.Changes = append(out.Changes, c)
+		// An empty entry only marks where the history begins.
+		if len(c.Changes) > 0 {
+			out.Changes = append(out.Changes, c)
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -135,7 +145,7 @@ func (rt *Router) schemaHistoryPass(ctx context.Context, st SchemaHistoryStore, 
 				}
 			}
 		}
-		previous, checked, err := st.GetDatabaseSchemaState(ctx, d.Name)
+		_, checked, err := st.GetDatabaseSchemaState(ctx, d.Name)
 		if err != nil {
 			return err
 		}
@@ -143,11 +153,25 @@ func (rt *Router) schemaHistoryPass(ctx context.Context, st SchemaHistoryStore, 
 		if !dbschema.SnapshotDue(checked, now, interval, deployed) {
 			continue
 		}
-		if err := rt.recordSchema(ctx, st, d, previous, deployed); err != nil {
+		if err := rt.readSchema(ctx, st, d, apps, activity); err != nil && !errors.Is(err, errSchemaReadBusy) && !errors.Is(err, errSchemaNotRunning) {
 			rt.logger.Warn("api: schema history: read failed", slog.String("database", d.Name), slog.String("error", err.Error()))
 		}
 	}
 	return nil
+}
+
+// readSchema reads d now and records what changed. A database already being read
+// is left to that read and returns errSchemaReadBusy.
+func (rt *Router) readSchema(ctx context.Context, st SchemaHistoryStore, d store.DesiredDatabase, apps []string, activity map[string]time.Time) error {
+	if _, busy := rt.schemaReads.LoadOrStore(d.Name, true); busy {
+		return errSchemaReadBusy
+	}
+	defer rt.schemaReads.Delete(d.Name)
+	previous, checked, err := st.GetDatabaseSchemaState(ctx, d.Name)
+	if err != nil {
+		return err
+	}
+	return rt.recordSchema(ctx, st, d, previous, dbschema.DeploysSince(apps, activity, checked))
 }
 
 func (rt *Router) recordSchema(ctx context.Context, st SchemaHistoryStore, d store.DesiredDatabase, previous string, deployed []string) error {
@@ -160,7 +184,7 @@ func (rt *Router) recordSchema(ctx context.Context, st SchemaHistoryStore, d sto
 		return err
 	}
 	if state == nil || !state.Running {
-		return nil
+		return errSchemaNotRunning
 	}
 	timeout := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyDatabasesSchemaDiffTimeoutSeconds)) * time.Second
 	limits := rt.databaseViewerLimits(ctx)
@@ -201,6 +225,16 @@ func (rt *Router) recordSchema(ctx context.Context, st SchemaHistoryStore, d sto
 			}
 			change = &store.DatabaseSchemaChange{Changes: string(changes), Deploys: string(deploys)}
 			dropped = dbschema.DroppedData(diff.Changes)
+		}
+	}
+	if change == nil {
+		rows, err := st.ListDatabaseSchemaChanges(ctx, d.Name, 1)
+		if err != nil {
+			return err
+		}
+		if len(rows) == 0 {
+			// The first entry proves from when on "no change" means something.
+			change = &store.DatabaseSchemaChange{Changes: "[]", Deploys: "[]"}
 		}
 	}
 	if err := st.SaveDatabaseSchemaState(ctx, d.Name, string(raw), change, rt.runtimeSettings.Int(ctx, runtimesettings.KeyDatabasesSchemaHistoryKeep)); err != nil {

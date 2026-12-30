@@ -13,19 +13,33 @@ func runAppsDiagnose(prog string, args []string, stdout, stderr io.Writer, looku
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps diagnose", "print the diagnosis as JSON to stdout and nothing else", stderr)
 	var deployFlag string
 	var applyFix int
-	var redeploy bool
+	var redeploy, fixFlag, yes bool
+	var timeoutStr string
 	inputs := stringMapFlag{}
 	fs.StringVar(&deployFlag, "deploy", "", "diagnose a specific past deploy attempt ID instead of the newest one")
 	fs.IntVar(&applyFix, "apply-fix", 0, "apply fix number N from the diagnosis by updating the app")
 	fs.BoolVar(&redeploy, "redeploy", false, "with --apply-fix, redeploy after the change when the fix calls for it")
-	fs.Var(inputs, "input", "with --apply-fix, a value the fix needs, as FIELD=VALUE (e.g. env.DATABASE_URL=...), repeatable")
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps diagnose <name> [--deploy ID] [--apply-fix N [--input FIELD=VALUE] [--redeploy]] [flags]\n\nExplains why an app's most recent deploy attempt failed, or why it's\ncrashlooping, using deterministic rules over already-collected signals.\nNever calls an external model. Without --apply-fix nothing is changed.\n\nFlags:\n", prog))
+	fs.Var(inputs, "input", "with --apply-fix or --fix, a value the fix needs, as FIELD=VALUE (e.g. env.DATABASE_URL=...), repeatable")
+	fs.BoolVar(&fixFlag, "fix", false, "explain the failure, preview the best fix, ask, then apply it, redeploy and follow the deploy")
+	fs.BoolVar(&yes, "yes", false, "with --fix: apply without asking")
+	fs.StringVar(&timeoutStr, "timeout", "10m", "with --fix: how long to follow the redeploy")
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps diagnose <name> [--deploy ID] [--fix [--yes] [--timeout D]] [--apply-fix N [--redeploy]] [--input FIELD=VALUE] [flags]\n\nExplains why an app's most recent deploy attempt failed, or why it's\ncrashlooping, using deterministic rules over already-collected signals.\nNever calls an external model. Without --fix or --apply-fix nothing is changed.\n--fix only previews when there is no terminal to ask on and no --yes. It exits\n0 when fixed, previewed or healthy, non-zero when no fix exists or the deploy still fails.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps diagnose", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 
+	if fixFlag && (applyFix != 0 || redeploy) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--fix cannot be combined with --apply-fix or --redeploy, it redeploys on its own"))
+	}
+	if yes && !fixFlag {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--yes needs --fix"))
+	}
+	timeout, terr := parseDurationOrZero(timeoutStr)
+	if fixFlag && (terr != nil || timeout <= 0) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--timeout must be a valid positive duration, got %q", timeoutStr))
+	}
 	if redeploy && applyFix == 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--redeploy needs --apply-fix N"))
 	}
@@ -35,6 +49,11 @@ func runAppsDiagnose(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("diagnose app %q: %w", name, err))
 	}
 
+	if fixFlag {
+		run := &diagnoseFixRun{client: client, prog: prog, app: name, deployFlag: deployFlag, inputs: inputs, yes: yes, timeout: timeout,
+			stdout: stdout, stderr: stderr, jsonOut: jsonOut, of: of}
+		return run.run(ctx, diagnosis)
+	}
 	if applyFix > 0 {
 		return applyDiagnosisFix(ctx, client, prog, name, diagnosis, applyFix, inputs, redeploy, stdout, stderr, jsonOut)
 	}
@@ -59,7 +78,7 @@ func applyDiagnosisFix(ctx context.Context, client *Client, prog, name string, d
 	if err := checkFixInputs(prog, name, n, fix, inputs); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	fields, err := client.ApplyDiagnosisFix(ctx, name, fix, inputs, false)
+	fields, err := client.ApplyDiagnosisFix(ctx, name, d.DeployAttemptID, fix, inputs, false)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply fix %d to %q: %w", n, name, err))
 	}

@@ -73,7 +73,7 @@ func fmtLimit(n int) string {
 }
 
 func printModelKeysTable(out io.Writer, keys []apiclient.ModelKeyResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tPREFIX\tSTATUS\tRPM\tTPM\tTPD\tPARALLEL\tEXPIRES\tLAST USED\tCREATED BY")
 	for _, k := range keys {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", k.ID, k.Name, k.KeyPrefix, k.Status,
@@ -185,7 +185,7 @@ func printModelUsage(out io.Writer, r apiclient.ModelUsageReport) {
 	_, _ = fmt.Fprintf(out, "requests: %d (2xx %d, 4xx %d, 5xx %d, rate limited %d)\n", t.Requests, t.Status2xx, t.Status4xx, t.Status5xx, t.RateLimited)
 	_, _ = fmt.Fprintf(out, "tokens:   %d in, %d out (from %d requests that reported usage)\n", t.InputTokens, t.OutputTokens, t.UsageRequests)
 	_, _ = fmt.Fprintf(out, "latency:  avg %d ms, avg time to first byte %d ms\n\n", t.AvgDurationMs, t.AvgTTFTMs)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KEY\tSTATUS\tREQUESTS\tERRORS\tIN\tOUT")
 	for _, k := range r.Keys {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%d\t%d\n", k.Name, k.Status, k.Requests, k.Status4xx+k.Status5xx, k.InputTokens, k.OutputTokens)

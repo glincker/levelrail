@@ -187,7 +187,7 @@ func applyHealthRow(ctx context.Context, client *Client, row *healthPlanRow) {
 }
 
 func printHealthPlan(out io.Writer, plan healthPlan) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tNOW\tNEW READINESS\tRESULT\tDETAIL")
 	for _, r := range plan.Apps {
 		now := "no check"

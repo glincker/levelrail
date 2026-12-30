@@ -61,7 +61,7 @@ func printMailPorts(stdout io.Writer, res apiclient.MailPorts) {
 		_, _ = fmt.Fprintln(stdout, res.NextStep)
 		return
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PORT\tBIND\tFIREWALL\tPURPOSE")
 	for _, p := range res.Ports {
 		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\n", p.Port, p.Bind, p.Firewall, p.Purpose)

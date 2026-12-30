@@ -78,7 +78,7 @@ func runQueryHistoryList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no query history")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "WHEN\tMODE\tOK\tROWS\tMS\tSQL")
 		for _, h := range rows {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%v\t%d\t%d\t%s\n", safeTerminalText(h.CreatedAt), safeTerminalText(h.Mode), h.OK, h.RowCount, h.DurationMs, oneLine(h.SQL, width))
@@ -152,7 +152,7 @@ func runSavedQueriesList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no saved queries")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tSQL")
 		for _, q := range rows {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", safeTerminalText(q.ID), oneLine(q.Name, 40), oneLine(q.SQL, width))

@@ -35,6 +35,7 @@ import { SecretBuildTimeToggle } from './SecretBuildTimeToggle'
 import { RotateValueDialog } from './RotateValueDialog'
 import { RotationPolicyDialog } from './RotationPolicyDialog'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LoadError } from '../LoadError'
 
 const PREVIOUS_SUFFIX = '_PREVIOUS'
 const EXPIRY_WARN_KEY = 'secrets.expiry_warn_days'
@@ -108,6 +109,13 @@ export function SecretRotationSection({ appName }: { appName: string }) {
       title: t('toast.rotated', { key, app: appName }),
       type: 'success',
     })
+
+  const failed = [keys, policies].find((q) => !q.data && q.error)
+  if (failed) {
+    return (
+      <LoadError error={failed.error} onRetry={() => void failed.refetch()} />
+    )
+  }
 
   return (
     <Card>

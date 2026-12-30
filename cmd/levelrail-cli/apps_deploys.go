@@ -36,6 +36,12 @@ func runAppsDeploys(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsDeploysExplain(prog, args[1:], stdout, stderr, lookupEnv)
 	case "bisect":
 		return runAppsDeploysBisect(prog, args[1:], stdout, stderr, lookupEnv)
+	case "queries":
+		return runAppsDeploysQueries(prog, args[1:], stdout, stderr, lookupEnv)
+	case "slow-routes":
+		return runAppsDeploysSlowRoutes(prog, args[1:], stdout, stderr, lookupEnv)
+	case "page-check":
+		return runAppsDeploysPageCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "compare":
 		return runAppsDeploysCompare(prog, args[1:], stdout, stderr, lookupEnv)
 	case "release-notes":
@@ -93,7 +99,10 @@ func appsDeploysUsage(prog string) string {
   %[1]s apps deploys explain <name> [deploy-id] [flags]          why a deploy failed, the evidence and a fix as a diff (nothing applied)
   %[1]s apps deploys show <name> [deploy-id] [flags]              one deploy attempt with its structured failure (newest by default)
   %[1]s apps deploys bisect <name> --good ID --bad ID [flags]      suggest the next release to try to find the one that broke it
+  %[1]s apps deploys slow-routes <name> [deploy-id] [flags]        routes slower after a deploy
+  %[1]s apps deploys page-check <name> [deploy-id] [--run] [flags]  http links and page weight of the start page
   %[1]s apps deploys compare <name> --from ID [--to ID] [flags]   diff two deploy attempts, or one against the current live state
+  %[1]s apps deploys queries <name> [deploy-id] [--fail-on-regression]  database statements new or slower since a deploy
   %[1]s apps deploys release-notes <name> --from ID [--to ID]   markdown release notes from the commits between two deploys
   %[1]s apps deploys receipt <name> <deploy-id> [--out file]       downloadable deploy receipt: commit, digest, approver, gate timeline
   %[1]s apps deploys url <name> <deploy-id> [flags]               the deploy's own URL, to open a past deploy without rolling back
@@ -335,7 +344,7 @@ func runAppsDeploysLogsFollow(client *Client, name, deployID string, stdout, std
 		if jsonOut {
 			return writeJSONLine(stdout, e)
 		}
-		_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, e.Line)
+		_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, safeLogText(e.Line))
 		return err
 	})
 	if err != nil && !errors.Is(err, context.Canceled) {

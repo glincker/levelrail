@@ -41,6 +41,11 @@ func isLocalDashboardURL(raw string) bool {
 	return err == nil && isLocalDashboardHost(u.Hostname())
 }
 
+// CheckPinnedCleartext is the cleartext check for a request sent through GuardLocalLogin.
+func CheckPinnedCleartext(rawURL string, lookupEnv func(string) (string, bool)) error {
+	return checkClientCleartext(rawURL, lookupEnv)
+}
+
 // checkClientCleartext is CheckCleartextHTTP for requests that go through LocalPinTransport.
 func checkClientCleartext(rawURL string, lookupEnv func(string) (string, bool)) error {
 	if isLocalDashboardURL(rawURL) {
@@ -97,6 +102,11 @@ type localPinRoute struct{ base http.RoundTripper }
 func (r localPinRoute) RoundTrip(req *http.Request) (*http.Response, error) {
 	if err := misdirectedLocalToken(req); err != nil {
 		return nil, err
+	}
+	if b, ok := tokenBinding(req); ok && b.ssh {
+		return newCheckedTransport(http.DefaultTransport, func(ctx context.Context, port string) error {
+			return CheckSSHForward(ctx, port, 0)
+		}).RoundTrip(req)
 	}
 	if dir, ok := devDataDirFor(req); ok {
 		return newDevTransport(dir).RoundTrip(req)

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { InfoTip, SkeletonLine } from '@/components/kit'
 import { toast } from '@/components/ui/toast'
+import { useNodeFullToast } from '../hooks/useNodeFullToast'
 import {
   defaultCanaryService,
   useCanary,
@@ -111,6 +112,7 @@ function CanaryControls({
   })
   const isStaged = staged.stages.trim() !== ''
 
+  const nodeFullToast = useNodeFullToast()
   const busy =
     start.isPending ||
     setWeight.isPending ||
@@ -129,6 +131,7 @@ function CanaryControls({
           title: t('canary.toast.errorTitle'),
           description: error.message,
           type: 'error',
+          ...nodeFullToast(error),
         }),
     })
   }

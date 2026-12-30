@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -79,6 +78,7 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	fs.StringVar(&f.ref, "ref", "", "git branch to build (default: the current branch, then main)")
 	f.env.bind(fs)
 	fs.BoolVar(&dryRun, "dry-run", false, "print the inferred settings and the exact commands, change nothing")
+	fs.BoolVar(&f.skipPreflight, "skip-preflight", false, "build even when the app preflight reports a failure")
 	fs.BoolVar(&allowUnpushed, "allow-unpushed", false, "build even when the remote branch lacks your local commit")
 	fs.BoolVar(&noUpload, "no-upload", false, "never upload the folder; require a git remote or --repo instead")
 	fs.BoolVar(&noWait, "no-wait", false, "return once the build is started instead of waiting for the deploy to become healthy")
@@ -397,7 +397,7 @@ func confirmUp(stdin io.Reader, stderr io.Writer) bool {
 		return true
 	}
 	_, _ = fmt.Fprint(stderr, "Proceed? [Y/n] ")
-	line, _ := bufio.NewReader(stdin).ReadString('\n')
+	line, _ := readTyped(stdin)
 	switch strings.ToLower(strings.TrimSpace(line)) {
 	case "", "y", "yes":
 		return true
@@ -431,6 +431,9 @@ func printUpInference(w io.Writer, prog string, inf upInference, exists bool) {
 		src := inf.Sources[r[0]]
 		if src == "" {
 			src = srcDefault
+		}
+		if why := inf.Evidence[r[0]]; src == srcDetected && why != "" {
+			src += ": " + why
 		}
 		_, _ = fmt.Fprintf(w, "  %-15s %-40s (%s)\n", r[0], r[1], src)
 	}
@@ -600,10 +603,23 @@ func executeUp(ctx context.Context, client *Client, prog string, inf upInference
 	switch {
 	case plan.DeploySpec != nil:
 		say("deploying static site %q from %s (ref %s)", name, plan.DeploySpec.Request.RepoURL, plan.DeploySpec.Request.Ref)
-		if _, err := client.DeploySpec(ctx, name, plan.DeploySpec.Request); err != nil {
+		res, err := client.DeploySpec(ctx, name, plan.DeploySpec.Request)
+		if err == nil {
+			err = deploySpecFailure(res)
+		}
+		if err != nil {
 			return fmt.Errorf("deploy static site %q: %w", name, err)
 		}
 	case plan.Build != nil:
+		image := plan.CreateBody.Image
+		if exists {
+			image = desiredImage(existing)
+		}
+		if !inf.skipPreflight {
+			if err := preflightBeforeBuild(ctx, client, prog, name, image, say); err != nil {
+				return err
+			}
+		}
 		say("building %q from %s (ref %s)", name, plan.Build.RepoURL, plan.Build.Ref)
 		trig, err := client.TriggerBuild(ctx, name, *plan.Build)
 		if err != nil {
@@ -806,6 +822,7 @@ Flags:
   --allow-missing-env deploy even when a variable the project needs has no value
   --no-upload         never upload the folder; require a git remote or --repo
   --allow-unpushed    build even when the remote branch lacks your local commit
+  --skip-preflight    build even when the app preflight reports a failure
   --no-wait           return once the build is started instead of waiting for a healthy deploy
   --watch             redeploy after every change, to a preview of an existing app
   --live              with --watch: deploy to the app itself

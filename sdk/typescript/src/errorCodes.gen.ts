@@ -10,6 +10,7 @@ export const ErrorCode = {
   app_not_found: "app_not_found",
   apply_disabled: "apply_disabled",
   approval_pending: "approval_pending",
+  backup_folder_unusable: "backup_folder_unusable",
   backup_not_found: "backup_not_found",
   build_config_error: "build_config_error",
   build_engine_unsupported: "build_engine_unsupported",

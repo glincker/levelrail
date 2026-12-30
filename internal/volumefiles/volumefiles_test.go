@@ -239,3 +239,10 @@ func TestStore_WriteCreatesNestedDirectories(t *testing.T) {
 		t.Fatalf("nested dir missing: %v", err)
 	}
 }
+
+func TestOpenMissingVolumeFolderSaysNoHostAccess(t *testing.T) {
+	_, err := Open(t.TempDir() + "/gone")
+	if !errors.Is(err, ErrNoHostAccess) || !errors.Is(Classify(errors.New(err.Error())), ErrNoHostAccess) {
+		t.Fatalf("err = %v", err)
+	}
+}

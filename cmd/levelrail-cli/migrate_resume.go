@@ -235,7 +235,7 @@ var nextWords = map[string]string{
 
 func printMigrationJob(w io.Writer, prog string, job apiclient.MigrationJob) {
 	_, _ = fmt.Fprintf(w, "Job %s from %s (%s): %s, %d of %d done, %d failed\n\n", job.ID, job.SourceURL, job.Platform, job.Phase, job.Done, job.Total, job.Failed)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ITEM\tSTATE\tVOLUMES LEFT\tNOTE")
 	for _, it := range job.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\n", it.Name, it.State, it.VolumesPending, it.Reason)

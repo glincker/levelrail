@@ -14,6 +14,7 @@ import { RequestMetricsSection } from '../RequestMetricsSection'
 import { deployAttemptsQueryOptions } from '../../queries/deployAttempts'
 import { useTrafficDetail } from '../../queries/trafficDetail'
 import { deployMarkers } from '../../lib/chartMarkers'
+import { useChartNoteMarkers } from '../../queries/chartNotes'
 import type { ChartMarker } from '../../lib/metricChart'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import type { AbuseCounters } from '../../types/abuse'
@@ -140,7 +141,8 @@ export function TrafficDetailPanel({
   const { t: tObs } = useTranslation('observability')
   const attempts = useQuery(deployAttemptsQueryOptions(app))
   const [detail, setDetail] = useState<DeployAttempt | null>(null)
-  const markers = useMemo<ChartMarker[]>(
+  const noteMarkers = useChartNoteMarkers(app, range)
+  const deployList = useMemo<ChartMarker[]>(
     () =>
       range
         ? deployMarkers(attempts.data ?? [], range, (a, at) =>
@@ -152,6 +154,10 @@ export function TrafficDetailPanel({
           )
         : [],
     [attempts.data, range, tObs],
+  )
+  const markers = useMemo(
+    () => [...noteMarkers, ...deployList].sort((a, b) => a.t - b.t),
+    [noteMarkers, deployList],
   )
 
   return (

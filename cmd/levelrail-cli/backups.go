@@ -60,7 +60,7 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	case "restore-app":
 		return runBackupsRestoreApp(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-as-new":
-		return runBackupsRestoreAsNew(prog, args[1:], stdout, stderr, lookupEnv)
+		return runBackupsRestoreAsNew(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "restore-table":
 		return runBackupsRestoreTable(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "table-restores":

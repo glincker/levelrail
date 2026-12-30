@@ -69,7 +69,7 @@ func printRestoreHistoryTable(out io.Writer, history []restoreHistoryResource) {
 		_, _ = fmt.Fprintln(out, "no restores")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tBACKUP\tSTATUS\tSTARTED\tFINISHED\tERROR")
 	for _, h := range history {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.BackupHistoryID, h.Status, h.StartedAt, dashIfEmpty(h.FinishedAt), dashIfEmpty(h.Error))
@@ -103,7 +103,7 @@ func runPITRRestores(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintln(stdout, "no point-in-time restores")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tBASE BACKUP\tTARGET TIME\tSTATUS\tSTARTED\tERROR")
 		for _, h := range history {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.BaseBackupHistoryID, h.TargetTimestamp, h.Status, h.StartedAt, dashIfEmpty(h.Error))

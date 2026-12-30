@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -82,7 +81,7 @@ func runManagedUpdate(prog, method, exe, target string, dryRun, yes bool, format
 			return renderUpdate(stdout, stderr, format, query, report, show)
 		}
 		_, _ = fmt.Fprintf(stderr, "Run %q to upgrade? [y/N] ", cmdline)
-		line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+		line, _ := readTyped(stdinSource)
 		if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 			return renderUpdate(stdout, stderr, format, query, report, show)
 		}
@@ -200,6 +199,7 @@ func runUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			printUpdateLogo(prog, res.Target, stdout, lookupEnv)
 		}
 		printUpdateResult(stdout, res)
+		noteOtherCopies(stderr, lookupEnv)
 	})
 }
 
@@ -239,7 +239,7 @@ func confirmRollback(stderr io.Writer, prog, current, target string) error {
 		return newValidationError("%s update --rollback needs confirmation but CI mode never prompts: pass --yes", prog)
 	}
 	_, _ = fmt.Fprintf(stderr, "Roll %s back from %s to %s? [y/N] ", prog, current, target)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+	line, _ := readTyped(stdinSource)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		return errors.New("cancelled, nothing changed")
 	}
@@ -287,7 +287,7 @@ func confirmUpdate(stderr io.Writer, prog, current, target string) error {
 		return newValidationError("%s update needs confirmation but CI mode never prompts: pass --yes", prog)
 	}
 	_, _ = fmt.Fprintf(stderr, "Replace %s %s with %s? [y/N] ", prog, current, target)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+	line, _ := readTyped(stdinSource)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		return errors.New("cancelled, nothing changed")
 	}

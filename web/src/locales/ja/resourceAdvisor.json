@@ -67,7 +67,8 @@
     "notAllowed": "この提案は表示できますが、{{name}} を変更することはできません。",
     "reclaimable": "Reclaims {{mb}} MB",
     "monthly": "Saves about {{amount}} a month",
-    "evidenceShow": "根拠を表示 (サンプル {{n}} 件)"
+    "evidenceShow": "根拠を表示 (サンプル {{n}} 件)",
+    "openNode": "サーバーページを開く"
   },
   "kinds": {
     "memory_limit_missing": "{{name}} にメモリ上限を設定してください",

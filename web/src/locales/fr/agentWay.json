@@ -1,0 +1,25 @@
+{
+  "choose": "Comment votre agent de code doit-il se connecter ?",
+  "cli": {
+    "title": "CLI",
+    "badge": "Recommandé",
+    "tradeoff": "Accède à toutes les commandes et n'ajoute aucune mémoire serveur. Fonctionne avec un jeton limité ou en lecture seule."
+  },
+  "mcp": {
+    "title": "MCP",
+    "badge": "Facultatif",
+    "tradeoff": "Outils typés avec demandes de confirmation.",
+    "client": "Client MCP",
+    "localTitle": "MCP local",
+    "localBody": "{{binary}} s'exécute sur votre ordinateur et n'ajoute aucune mémoire serveur. Rien à activer. Placez le jeton dans APP_API_TOKEN.",
+    "localLabel": "Configuration MCP locale"
+  },
+  "steps": {
+    "login": "Connectez-vous vous-même. Ce jeton a vos droits, donnez donc à l'agent le sien ci-dessous.",
+    "loginLabel": "Commande de connexion",
+    "agent": "L'agent demande un jeton en lecture seule. Une personne l'approuve dans le tableau de bord.",
+    "agentLabel": "Commande de connexion de l'agent",
+    "skills": "Installez les compétences de l'agent pour qu'il connaisse les commandes.",
+    "skillsLabel": "Commande d'installation des compétences"
+  }
+}

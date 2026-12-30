@@ -30,6 +30,16 @@ Put the app name right after the verb. Starting a running capture again extends 
 
 For an app with several services, name one service (`<app>-<service>`).
 
+## Forward to your machine
+
+```bash
+levelrail-cli apps requests forward web --to localhost:3000
+```
+
+Each new request is sent on to the local server until you press Ctrl+C or the capture ends. Only `localhost`, `127.0.0.1` and `::1` are accepted. A capture that this command started is stopped, and its requests discarded, on exit. The app still answers the original sender.
+
+Masked values stay masked: masked headers are left out, so webhook signature checks fail on your machine. Upgrades and requests whose body was not stored whole are skipped. It needs the same access as `start` and `list`.
+
 ## What is recorded
 
 Method, host, path, query, headers, the request body up to a size limit, the response status and the duration. The body is copied while the app reads it, so streaming and large uploads pass through unchanged. A body that is over the limit, or that the app did not read to the end, is marked truncated.

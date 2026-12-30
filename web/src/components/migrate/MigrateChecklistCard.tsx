@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { CopyButton } from '@/components/ui/copy-button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,6 +18,7 @@ import {
   type MigrateChecklist,
   type VolumeStat,
 } from '../../queries/migrateWizard'
+import { useAppConnections } from '../../queries/appConnections'
 
 function parsePair(raw: string): [number, number] | null {
   const parts = raw.trim().split(/[\s:,]+/)
@@ -48,6 +50,22 @@ function StepRow({
   const [dns, setDns] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const done = step.status === 'done'
+  const [unticked, setUnticked] = useState<string[]>([])
+  const connections = useAppConnections(
+    current && step.id === 'data_verified' ? app : '',
+  ).data
+  const linked = Array.isArray(connections)
+    ? [...new Set(connections.map((c) => c.database_name))]
+    : []
+  const checkedDatabases = () => [
+    ...new Set([
+      ...linked.filter((d) => !unticked.includes(d)),
+      ...databases
+        .split(',')
+        .map((d) => d.trim())
+        .filter(Boolean),
+    ]),
+  ]
 
   function send(
     action: 'complete' | 'reset',
@@ -63,12 +81,7 @@ function StepRow({
           confirm: extra.confirm,
           volumes: extra.volumes,
           databases:
-            step.id === 'data_verified'
-              ? databases
-                  .split(',')
-                  .map((d) => d.trim())
-                  .filter(Boolean)
-              : undefined,
+            step.id === 'data_verified' ? checkedDatabases() : undefined,
         },
       },
       {
@@ -159,8 +172,33 @@ function StepRow({
 
       {current && step.id === 'data_verified' ? (
         <div className="space-y-3 pl-7">
+          {linked.length > 0 ? (
+            <fieldset className="space-y-1">
+              <legend className="text-sm font-medium">
+                {t('verify.linkedDatabases')}
+              </legend>
+              {linked.map((d) => (
+                <div key={d} className="flex items-center gap-2">
+                  <Checkbox
+                    id={`${app}-db-${d}`}
+                    checked={!unticked.includes(d)}
+                    onCheckedChange={(on) => {
+                      setUnticked((prev) =>
+                        on ? prev.filter((x) => x !== d) : [...prev, d],
+                      )
+                    }}
+                  />
+                  <Label htmlFor={`${app}-db-${d}`}>{d}</Label>
+                </div>
+              ))}
+            </fieldset>
+          ) : null}
           <div className="space-y-1">
-            <Label htmlFor={`${app}-dbs`}>{t('verify.databases')}</Label>
+            <Label htmlFor={`${app}-dbs`}>
+              {linked.length > 0
+                ? t('verify.extraDatabases')
+                : t('verify.databases')}
+            </Label>
             <Input
               id={`${app}-dbs`}
               value={databases}

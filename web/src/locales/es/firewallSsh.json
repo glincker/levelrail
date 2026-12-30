@@ -1,5 +1,14 @@
 {
   "closeBody": "El tráfico a este puerto se descartará. Solo se rechazan las reglas que cerrarían la API de gestión, las conexiones de agentes o el ingreso. SSH no está protegido.",
   "restrictBody": "El tráfico desde fuera de este CIDR ya no llegará a este puerto. Solo se rechazan las reglas que cerrarían la API de gestión, las conexiones de agentes o el ingreso. SSH no está protegido.",
-  "confirm": "Esta regla puede bloquear SSH (TCP {{port}}) y dejarme sin acceso al servidor. Añadirla de todos modos."
+  "confirm": "Esta regla puede bloquear SSH (TCP {{port}}) y dejarme sin acceso al servidor. Añadirla de todos modos.",
+  "kept": "El servidor mantiene abierto el puerto {{port}} para SSH, el panel o el tráfico de las aplicaciones. Una regla que lo cierre puede dejarte fuera, y en los puertos del panel y de tráfico se rechaza.",
+  "confirmKept": "Esta regla puede cerrar el puerto {{port}}, que el servidor mantiene abierto, y dejarme fuera. Añadirla de todos modos.",
+  "outcome": {
+    "unmanaged": "El firewall de este servidor no se gestiona aquí, así que la regla no se aplicará.",
+    "off": "ufw está desactivado en este servidor, así que nada cambia hasta que se active.",
+    "defaultAllow": "ufw permite el tráfico entrante por defecto, así que otras direcciones aún pueden llegar al puerto {{port}}.",
+    "stillOpen": "Una regla guardada ya permite a cualquiera llegar al puerto {{port}}, así que esta no lo restringe.",
+    "only": "Según las reglas guardadas, solo {{sources}} pueden llegar al puerto {{port}} de este servidor. No se cuentan las reglas añadidas fuera del panel."
+  }
 }

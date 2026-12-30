@@ -41,7 +41,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintln(stderr, "--zone takes no node id")
 			return exitUsage
 		}
-		return runRollingZoneDrain(ctx, client, zone, minAvailable, dryRun, timeout, interval, jsonOut, stdout, stderr, prog+" nodes drains")
+		return runRollingZoneDrain(ctx, client, zone, minAvailable, dryRun, timeout, interval, jsonOut, stdout, stderr, prog)
 	}
 	id, ok := requireOneArg(fs, stderr, prog, "nodes drain", "node id")
 	if !ok {
@@ -69,9 +69,9 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 	}
 	if err := renderResult(stdout, of.Format, of.Query, d, func() {
-		printDrainHuman(stdout, d, wait)
-		if wait && len(d.Moves) > 0 {
-			_, _ = fmt.Fprintf(stdout, "after maintenance, undo with: %s nodes undrain %s --bring-back\n", prog, d.NodeID)
+		printDrainHuman(stdout, prog, d, wait)
+		if wait {
+			printUndrainHint(stdout, prog, d)
 		}
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
@@ -85,7 +85,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 // runRollingZoneDrain drains a zone one node at a time, waiting for each
 // drain to finish and stopping at the first failure so the rest stay serving.
-func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone string, minAvailable int, dryRun bool, timeout, interval time.Duration, jsonOut bool, stdout, stderr io.Writer, resume string) int {
+func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone string, minAvailable int, dryRun bool, timeout, interval time.Duration, jsonOut bool, stdout, stderr io.Writer, prog string) int {
 	z, err := client.GetZones(ctx)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list zones: %w", err))
@@ -119,9 +119,10 @@ func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone str
 			return client.GetNodeDrain(ctx, d.ID)
 		}, apiclient.NodeDrainResource.Done)
 		if err != nil {
-			return reportError(stdout, stderr, jsonOut, withResume(fmt.Errorf("wait for drain %s: %w", d.ID, err), resume))
+			return reportError(stdout, stderr, jsonOut, withResume(fmt.Errorf("wait for drain %s: %w", d.ID, err), prog+" nodes drains"))
 		}
-		printDrainHuman(stdout, d, true)
+		printDrainHuman(stdout, prog, d, true)
+		printUndrainHint(stdout, prog, d)
 		if d.Status != "succeeded" {
 			_, _ = fmt.Fprintf(stderr, "stopping: drain of %s ended %s, %d node(s) not drained\n", id, d.Status, len(order)-i-1)
 			return exitAPIError
@@ -132,7 +133,7 @@ func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone str
 
 func printDrainPreview(out io.Writer, prog string, p apiclient.NodeDrainPlan) {
 	_, _ = fmt.Fprintf(out, "dry run: draining node %s would move %d item(s) and leave %d; nothing changed\n", p.NodeID, p.Moves, p.Stays)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tNAME\tMOVES TO")
 	for _, it := range p.Items {
 		to := "stays: " + it.Reason
@@ -174,13 +175,13 @@ func drainStayCommand(it apiclient.NodeDrainPlanItem) string {
 	}
 }
 
-func printDrainHuman(out io.Writer, d apiclient.NodeDrainResource, waited bool) {
+func printDrainHuman(out io.Writer, prog string, d apiclient.NodeDrainResource, waited bool) {
 	_, _ = fmt.Fprintf(out, "drain %s of node %s: %s\n", d.ID, d.NodeID, d.Status)
 	if d.Status == "running" && !waited {
 		_, _ = fmt.Fprintln(out, "the node is cordoned; follow progress with: nodes drains "+d.NodeID)
 	}
 	if len(d.Moves) > 0 {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tNAME\tTO\tSTATUS\tPHASE")
 		for _, m := range d.Moves {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", m.Kind, m.Resource, nodeLabel(m.ToNodeID), m.Status, m.Phase)
@@ -189,9 +190,17 @@ func printDrainHuman(out io.Writer, d apiclient.NodeDrainResource, waited bool) 
 	}
 	for _, b := range d.Blocked {
 		_, _ = fmt.Fprintf(out, "blocked: %s %s: %s\n", b.Kind, b.Name, b.Reason)
+		_, _ = fmt.Fprintf(out, "  %s %s\n", prog, drainStayCommand(apiclient.NodeDrainPlanItem{Kind: b.Kind, Name: b.Name, Reason: b.Reason}))
 	}
 	if d.Error != "" {
 		_, _ = fmt.Fprintf(out, "error: %s\n", d.Error)
+	}
+}
+
+// printUndrainHint says how to reopen a node a drain left cordoned.
+func printUndrainHint(out io.Writer, prog string, d apiclient.NodeDrainResource) {
+	if d.Done() && (len(d.Moves) > 0 || d.Status == "succeeded") {
+		_, _ = fmt.Fprintf(out, "after maintenance, undo with: %s nodes undrain %s --bring-back\n", prog, d.NodeID)
 	}
 }
 
@@ -260,7 +269,7 @@ func runNodesDrains(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintln(stdout, "this node has never been drained")
 		}
 		for _, d := range drains {
-			printDrainHuman(stdout, d, true)
+			printDrainHuman(stdout, prog, d, true)
 		}
 	})
 }

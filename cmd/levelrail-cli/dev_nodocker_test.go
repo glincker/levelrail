@@ -15,8 +15,8 @@ func TestDevNoDockerHint(t *testing.T) {
 		name, goos, gate, want string
 		err                    error
 	}{
-		{"mac gate off", "darwin", "", "APP_VM_EXPERIMENTAL=on app vm init", noDocker},
-		{"mac gate on", "darwin", "on", ": app vm init", noDocker},
+		{"mac vm off", "darwin", "off", "APP_VM_ENABLED=on app vm init", noDocker},
+		{"mac default", "darwin", "", ": app vm init", noDocker},
 		{"linux", "linux", "", "", noDocker},
 		{"other error", "darwin", "", "", errors.New("boom")},
 	}

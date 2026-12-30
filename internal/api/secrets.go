@@ -22,6 +22,30 @@ type setSecretRequest struct {
 	BuildTime *bool `json:"build_time,omitempty"`
 	// DeclareEnv false stores the value without injecting it, for a key only a credential broker reads.
 	DeclareEnv *bool `json:"declare_env,omitempty"`
+	// OnlyIfAbsent refuses with 409 secret_exists when the app already has its own value for the key. Shared variables are not checked.
+	OnlyIfAbsent bool `json:"only_if_absent,omitempty"`
+}
+
+// codeSecretExists marks the 409 of a create-only write whose key already has a value.
+const codeSecretExists = "secret_exists"
+
+// appHasEnvValue reports whether key already has a value on app: stored secret (declared or not),
+// plain, vault or database. A declared key with no stored value counts as absent.
+func (rt *Router) appHasEnvValue(ctx context.Context, app *store.DesiredService, key string) (bool, error) {
+	_, plain := app.Env[key]
+	_, vault := app.VaultEnv[key]
+	_, database := app.DatabaseEnv[key]
+	if plain || vault || database || (app.DatabaseAttachment != nil && app.DatabaseAttachment.EnvVar == key) {
+		return true, nil
+	}
+	if err := secrets.AppNamespace(app.Name); err != nil {
+		return false, err
+	}
+	keys, err := rt.secrets.ListKeys(ctx, app.Name)
+	if err != nil {
+		return false, fmt.Errorf("list secret keys: %w", err)
+	}
+	return slices.ContainsFunc(keys, func(k store.SecretKeyInfo) bool { return k.Key == key }), nil
 }
 
 // handleSetSecret handles PUT /api/v1/apps/{name}/secrets/{key}. It sets
@@ -82,7 +106,8 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseBindMountRun(w, r, app.BindMounts, envrules.RunsCode(key)) {
 		return
 	}
-	if _, ok := rt.checkEnvWrite(r.Context(), w, map[string]string{key: req.Value}, existingEnv(app), envrules.Options{Secret: true, Multiline: true}); !ok {
+	warnings, ok := rt.checkEnvWrite(r.Context(), w, map[string]string{key: req.Value}, rt.appExistingEnv(r.Context(), app), envrules.Options{Secret: true, Multiline: true})
+	if !ok {
 		return
 	}
 	if !rt.enforceSecretPolicy(r.Context(), w, app.EnvironmentID, []string{key}) {
@@ -98,6 +123,17 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "this key exists as a plain variable, unset it before storing it undeclared")
 		return
 	}
+	if req.OnlyIfAbsent {
+		exists, err := rt.appHasEnvValue(r.Context(), app, key)
+		if err != nil {
+			rt.internalError(w, "api: set secret: check existing value failed", err, slog.String("name", name), slog.String("key", key))
+			return
+		}
+		if exists {
+			writeCodedError(w, http.StatusConflict, codeSecretExists, "this key already has a value, it was not replaced")
+			return
+		}
+	}
 	err = rt.secrets.SetValueGuarded(r.Context(), name, key, req.Value, req.OverwriteLocked)
 	if errors.Is(err, secrets.ErrSecretLocked) {
 		writeError(w, http.StatusConflict, "this key is locked, set overwrite_locked to confirm replacing it")
@@ -108,8 +144,15 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var written []byte
+	if req.OnlyIfAbsent {
+		written = rt.writtenSecret(r.Context(), name, key, req.Value)
+	}
 	if req.BuildTime != nil {
 		if !rt.applySecretBuildTime(w, r, name, key, *req.BuildTime) {
+			if req.OnlyIfAbsent {
+				rt.undoCreatedSecret(r.Context(), name, key, written)
+			}
 			return
 		}
 	}
@@ -118,7 +161,14 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		rt.logger.Error("api: set secret: declare failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("key", key))
-		writeError(w, http.StatusInternalServerError, "the secret value was saved but declaring the key failed, retry the request")
+		msg := "the secret value was saved but declaring the key failed, retry the request"
+		if req.OnlyIfAbsent {
+			msg = "the secret value was saved but declaring the key failed, retry without only_if_absent"
+			if rt.undoCreatedSecret(r.Context(), name, key, written) {
+				msg = "declaring the key failed, nothing was saved, retry the request"
+			}
+		}
+		writeError(w, http.StatusInternalServerError, msg)
 		return
 	}
 	if declare {
@@ -132,7 +182,7 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 		// Store and declare come first so a failure here never loses the old plain value.
 		remover, ok := rt.apps.(plainEnvKeyRemover)
 		if !ok {
-			writeError(w, http.StatusNotImplemented, "this key exists as a plain variable and this control plane cannot convert it; run apps env unset first")
+			writeError(w, http.StatusNotImplemented, "this key exists as a plain variable and this control plane cannot convert it; run env unset <app> <KEY> first")
 			return
 		}
 		if _, err := remover.RemoveServicePlainEnvKey(r.Context(), name, key); err != nil {
@@ -146,16 +196,18 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventSecretChange, Keys: []string{key}, Title: title})
 	rt.nudgeReconciler()
-	if hadPlain {
-		writeJSON(w, http.StatusOK, setSecretResponse{ReplacedPlainEnv: true})
+	if hints := envrules.HintWarnings(warnings); hadPlain || len(hints) > 0 {
+		writeJSON(w, http.StatusOK, setSecretResponse{ReplacedPlainEnv: hadPlain, Warnings: hints})
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// setSecretResponse is sent only when the key also existed as a plain variable.
+// setSecretResponse is sent only when the key also existed as a plain variable or the value drew a warning.
 type setSecretResponse struct {
 	ReplacedPlainEnv bool `json:"replaced_plain_env"`
+	// Warnings never contain the value.
+	Warnings []envrules.Issue `json:"warnings,omitempty"`
 }
 
 // secretEnvDeclarer and secretValueDeleter are the narrow store writes behind
@@ -167,6 +219,46 @@ type secretEnvDeclarer interface {
 
 type secretValueDeleter interface {
 	DeleteSecretValue(ctx context.Context, serviceName, envKey string) (bool, error)
+}
+
+// secretValueUndoer reads a stored ciphertext and deletes the value only while it is still that one.
+type secretValueUndoer interface {
+	GetSecretValue(ctx context.Context, serviceName, envKey string) ([]byte, error)
+	DeleteSecretValueIfCiphertext(ctx context.Context, serviceName, envKey string, ciphertext []byte) (bool, error)
+}
+
+// writtenSecret returns the ciphertext this request just stored, or nil when another writer
+// may already have replaced it.
+func (rt *Router) writtenSecret(ctx context.Context, name, key, value string) []byte {
+	u, ok := rt.apps.(secretValueUndoer)
+	if !ok || secrets.AppNamespace(name) != nil {
+		return nil
+	}
+	ctx = context.WithoutCancel(ctx)
+	ciphertext, err := u.GetSecretValue(ctx, name, key)
+	if err != nil {
+		return nil
+	}
+	if stored, err := rt.secrets.Resolve(ctx, name, key); err != nil || stored != value {
+		return nil
+	}
+	return ciphertext
+}
+
+// undoCreatedSecret removes the value a failed create-only write just stored, so a retry is not
+// refused as already set. Not every writer takes the app lock, so any other value is kept.
+func (rt *Router) undoCreatedSecret(ctx context.Context, name, key string, written []byte) bool {
+	u, ok := rt.apps.(secretValueUndoer)
+	if !ok || len(written) == 0 {
+		return false
+	}
+	// The caller may have gone away, which can be why the write failed.
+	deleted, err := u.DeleteSecretValueIfCiphertext(context.WithoutCancel(ctx), name, key, written)
+	if err != nil {
+		rt.logger.Error("api: set secret: undo failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("key", key))
+		return false
+	}
+	return deleted
 }
 
 // declareSecretEnv makes key a secret-backed env name on the app, so its

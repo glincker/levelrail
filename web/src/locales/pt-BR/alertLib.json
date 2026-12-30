@@ -17,7 +17,11 @@
     "slo_burn": "Taxa de consumo do SLO",
     "version_skew": "Atualização de versão disponível",
     "budget_threshold": "Limite de orçamento",
-    "deploy_duration_regression": "Regressão na duração do deploy"
+    "deploy_duration_regression": "Regressão na duração do deploy",
+    "queue_backlog": "Fila acumulada",
+    "queue_failures": "Falhas na fila",
+    "replica_lag": "Atraso da cópia do banco de dados",
+    "backup_duration": "Backup demorando demais"
   },
   "comparators": {
     "gt": "> (maior que)",
@@ -48,6 +52,20 @@
     "addressRequired": "O endereço de destino é obrigatório",
     "destinationRequired": "O destino é obrigatório",
     "email": "Deve ser um endereço de e-mail válido",
-    "url": "Deve ser uma URL válida"
+    "url": "Deve ser uma URL válida",
+    "chooseQueue": "Escolha uma fila",
+    "zeroOrMore": "Informe um inteiro a partir de 0"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}}: mais de {{count}} jobs aguardando por {{window}}",
+    "queue_failures": "{{queue}}: mais de {{count}} jobs com falha em {{window}}",
+    "replica_lag": "Uma cópia de leitura de um banco de dados passou do limite de atraso (toda a plataforma)",
+    "backup_duration": "Um backup está demorando muito mais que o normal (toda a plataforma)"
+  },
+  "value": {
+    "queue_backlog": "{{count}} aguardando",
+    "queue_failures": "{{count}} com falha",
+    "replica_lag": "Cópias atrasadas: {{count}}",
+    "backup_duration": "Backups lentos: {{count}}"
   }
 }

@@ -28,6 +28,10 @@ func runDomainsRedirects(prog string, args []string, stdout, stderr io.Writer, l
 			return runRedirectsLowercase
 		case "clear":
 			return runRedirectsClear
+		case "export":
+			return runRedirectsExport
+		case "import":
+			return runRedirectsImport
 		}
 		return nil
 	}, domainsRedirectsUsage(prog))
@@ -42,6 +46,8 @@ func domainsRedirectsUsage(prog string) string {
   %[1]s domains redirects slash <app> <domain> add|remove|off
   %[1]s domains redirects lowercase <app> <domain> on|off
   %[1]s domains redirects clear <app> <domain>
+  %[1]s domains redirects export [--out FILE]         target redirects of all app domains as CSV
+  %[1]s domains redirects import <file.csv> [--yes]   dry run unless --yes
 
 Path and query are kept on every redirect. Behind a TLS terminating proxy,
 force HTTPS trusts X-Forwarded-Proto only from APP_INGRESS_TRUSTED_PROXIES and

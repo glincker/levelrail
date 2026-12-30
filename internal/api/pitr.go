@@ -437,8 +437,11 @@ func (rt *Router) handleTriggerBaseBackup(w http.ResponseWriter, r *http.Request
 	}
 
 	var req triggerBaseBackupRequest
-	if !decodeReq(w, r, &req) {
+	if !decodeOptionalReq(w, r, &req) {
 		return
+	}
+	if req.TargetID == "" {
+		req.TargetID = cmp.Or(db.BaseBackupTargetID, db.BackupTargetID)
 	}
 
 	if rt.refuseAzureTarget(w, r, req.TargetID, "a base backup") {

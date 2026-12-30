@@ -119,6 +119,40 @@ func (s *secondSaveFails) SaveRule(ctx context.Context, r alerting.Rule) error {
 	return s.AlertRules.SaveRule(ctx, r)
 }
 
+// editedAfterLoad saves an admin edit right after the first load, as a concurrent request would.
+type editedAfterLoad struct {
+	AlertRules
+	edit   alerting.Rule
+	edited bool
+}
+
+func (s *editedAfterLoad) GetRule(ctx context.Context, id string) (*alerting.Rule, error) {
+	r, err := s.AlertRules.GetRule(ctx, id)
+	if err != nil || s.edited {
+		return r, err
+	}
+	s.edited = true
+	return r, s.SaveRule(ctx, s.edit)
+}
+
+func TestAlertRuleUpdate_ConcurrentEditIsKept(t *testing.T) {
+	t.Parallel()
+	rt, db, adb := newTestRouterWithAlerting(t)
+	cookie := loginTestSession(t, rt, db)
+	seedApp(t, db, "web")
+	if err := adb.SaveRule(t.Context(), actionRule("r1", alerting.ActionRestartApp)); err != nil {
+		t.Fatal(err)
+	}
+	WithAlertRules(&editedAfterLoad{AlertRules: adb, edit: actionRule("r1", "")})(rt)
+	rec := apiDo(t, rt, cookie, http.MethodPut, "/api/v1/apps/web/alerts/r1", actionRuleBody(alerting.ActionRestartApp))
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("status = %d, body = %s, want 409", rec.Code, rec.Body.String())
+	}
+	if got, err := adb.GetRule(t.Context(), "r1"); err != nil || got.Action != "" {
+		t.Fatalf("rule = %+v, %v, want the admin edit kept", got, err)
+	}
+}
+
 func copyToAPI(t *testing.T, rt *Router, cookie *http.Cookie) {
 	t.Helper()
 	rec := httptest.NewRecorder()

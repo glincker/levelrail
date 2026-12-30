@@ -149,7 +149,7 @@ func runUpgradeAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "upgrade auto", "print the result as JSON to stdout and nothing else", stderr)
 	mode := fs.String("mode", "", "off, patch (same minor version only) or any (any new release on the channel)")
-	cron := fs.String("window-cron", "", "maintenance window start as a cron `expression`, for example \"0 3 * * *\"")
+	cron := fs.String("window-cron", "", "maintenance window start as a cron `expression`, for example \"0 3 * * *\""+scheduleWordsHelp)
 	duration := fs.Duration("window-duration", 0, "how long the window stays open, for example 2h")
 	tz := fs.String("timezone", "", "IANA timezone the window cron is evaluated in")
 	minAge := fs.Int("min-age-days", 0, "wait this many `days` after a release is published")
@@ -207,10 +207,18 @@ func runUpgradeAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 	if *resume {
 		req.Paused = false
 	}
+	words, werr := scheduleFromWords("window-cron", &req.WindowCron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
+	if !set["window-cron"] {
+		words = scheduleNote{}
+	}
 	got, err := client.SetUpgradePolicy(ctx, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set upgrade policy: %w", err))
 	}
+	words.print(stderr, req.Timezone)
 	return renderUpgradeResult(stdout, stderr, of, got, func() { printUpgradePolicy(stdout, got) })
 }
 

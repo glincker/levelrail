@@ -80,6 +80,8 @@ type doctorCheckResource struct {
 type systemDoctorResponse struct {
 	OK     bool                  `json:"ok"`
 	Checks []doctorCheckResource `json:"checks"`
+	// NotApplicable holds server findings set aside on the managed VM; OK ignores them.
+	NotApplicable []doctorCheckResource `json:"not_applicable,omitempty"`
 	// Silenced counts failing or warning checks an operator muted; they stay in Checks.
 	Silenced int `json:"silenced,omitempty"`
 }

@@ -22,18 +22,25 @@ interface PITRPostgresRestoreDialogProps {
   databaseName: string
   pitrWindow: PITRStatus | undefined
   succeededBackups: BaseBackupHistoryRecord[]
+  // Opens the dialog with this time filled in, from a deploy's restore link.
+  restoreAt?: string
 }
 
 export function PITRPostgresRestoreDialog({
   databaseName,
   pitrWindow,
   succeededBackups,
+  restoreAt,
 }: PITRPostgresRestoreDialogProps) {
   const { t } = useTranslation('databases')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(
+    Boolean(restoreAt && pitrWindow?.has_base_backup),
+  )
   const [chosenMode, setChosenMode] = useState<RestoreMode | null>(null)
   const [confirmText, setConfirmText] = useState('')
-  const [targetLocal, setTargetLocal] = useState('')
+  const [targetLocal, setTargetLocal] = useState(
+    restoreAt ? isoToLocalInputValue(restoreAt) : '',
+  )
   const [newName, setNewName] = useState(`${databaseName}-restore`)
   const triggerRestore = useTriggerPITRRestore(databaseName)
 

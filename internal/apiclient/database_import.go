@@ -12,6 +12,8 @@ type DatabaseImportCheck struct {
 	Database string `json:"database"`
 	Engine   string `json:"engine"`
 	Empty    bool   `json:"empty"`
+	// MaxBytes is the server's import limit, zero from a server that does not report it.
+	MaxBytes int64 `json:"max_bytes,omitempty"`
 }
 
 // DatabaseImportResult is what a finished import reports; it never carries the dump.

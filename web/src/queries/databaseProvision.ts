@@ -2,7 +2,12 @@
 
 import { invalidateOneDatabase } from './databases'
 import { useEffect, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  skipToken,
+} from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { readSignal } from '../lib/apiRequest'
 
@@ -104,6 +109,14 @@ function useProvisionStream(name: string): boolean {
     }
   }, [name, enabled, qc])
   return live
+}
+
+/** The attempt the progress panel keeps current; never fetches on its own. */
+export function useCachedProvision(name: string) {
+  return useQuery<ProvisionAttempt | null>({
+    queryKey: provisionKeys.one(name),
+    queryFn: skipToken,
+  }).data
 }
 
 export function useDatabaseProvision(name: string) {

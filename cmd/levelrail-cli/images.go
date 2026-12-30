@@ -158,7 +158,7 @@ func runImagesList(prog string, args []string, stdout, stderr io.Writer, lookupE
 	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%d images, %s total, %s reclaimable by retention (keeping the newest %d deploys per app)\n",
 			res.Totals.Count, humanBytes(res.Totals.SizeBytes), reclaimText(res.Totals.ReclaimBytes, res.Totals.ReclaimMaxBytes, res.Totals.ReclaimExact), res.Retention.KeepPerApp)
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tTAG\tSIZE\tAPPS\tSTATUS")
 		for _, e := range res.Images {
 			tag := "<none>"
@@ -203,7 +203,7 @@ func runImagesLayers(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image layers: %w", err))
 	}
 	return writeResult(stdout, stderr, c.of, res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SIZE\tSHARE\tCREATED BY")
 		for _, l := range res.Layers {
 			share := 0.0

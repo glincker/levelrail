@@ -404,7 +404,13 @@ func (rt *Router) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "cannot remove the last remaining user")
 		return
 	}
-	if target, err := rt.auth.GetUserByID(r.Context(), id); err == nil && slices.Contains(target.Abilities, AbilityRoot) {
+	// An unreadable user could be the last root, so the delete stops here.
+	target, err := rt.auth.GetUserByID(r.Context(), id)
+	if err != nil && !errors.Is(err, store.ErrUserNotFound) {
+		rt.internalError(w, "api: delete user: load failed", err, slog.String("user_id", id))
+		return
+	}
+	if err == nil && slices.Contains(target.Abilities, AbilityRoot) {
 		covered, err := rt.anotherRootCanSignIn(r.Context(), id)
 		if err != nil {
 			rt.internalError(w, "api: delete user: count root users failed", err)

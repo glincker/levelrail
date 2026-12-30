@@ -27,6 +27,8 @@ func runAppsPreviews(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsPreviewsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "create":
 		return runAppsPreviewsCreate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "wait":
+		return runAppsPreviewsWait(prog, args[1:], stdout, stderr, lookupEnv)
 	case "teardown", "delete", "rm":
 		return runAppsPreviewsTeardown(prog, args[1:], stdout, stderr, lookupEnv)
 	case "open":
@@ -80,6 +82,7 @@ func appsPreviewsUsage(prog string) string {
   %[1]s apps previews redeploy <app-name> <pr-number> [--sha S] [--wait] [flags]   rebuild one preview at its recorded commit
   %[1]s apps previews stop <app-name> <pr-number> [flags]    stop one preview without removing it
   %[1]s apps previews wake <app-name> <pr-number> [flags]    start a stopped preview again
+  %[1]s apps previews wait <app-name> <pr-number> [--sha S]    wait for a preview to be healthy and print its URL
   %[1]s apps previews open <app-name> <pr-number> [--print]   open one PR's preview URL in the browser
   %[1]s apps previews compare <app-name> <pr-number> [flags]   commit, image size, variables and limits next to production
   %[1]s apps previews logs <app-name> <pr-number> [--follow]   print or stream one preview's container logs
@@ -168,8 +171,8 @@ func printPreviewEnvironmentsTable(out io.Writer, prog string, previews []previe
 		_, _ = fmt.Fprintln(out, "no active preview environments")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "PR\tPREVIEW APP\tBRANCH\tSTATUS\tDOMAIN\tGATED\tUPDATED\tEXPIRES\tSTALE\tEPHEMERAL DATABASES\tISOLATED DATABASES")
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "PR\tPREVIEW APP\tBRANCH\tSTATUS\tDOMAIN\tGATED\tUPDATED\tEXPIRES\tSTALE\tEPHEMERAL DATABASES\tISOLATED DATABASES\tREASON")
 	for _, p := range previews {
 		domain := p.Domain
 		if domain == "" {
@@ -187,13 +190,13 @@ func printPreviewEnvironmentsTable(out io.Writer, prog string, previews []previe
 		if expires == "" {
 			expires = "-"
 		}
-		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.PRNumber, p.PreviewAppID, p.Branch, previewStateText(p), domain, gated, p.UpdatedAt, expires, stale,
-			previewEphemeralDatabasesSummary(p.EphemeralDatabases), previewDatabaseIsolationsSummary(p.DatabaseIsolations))
+		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.PRNumber, p.PreviewAppID, p.Branch, previewStateText(p), domain, gated, p.UpdatedAt, expires, stale,
+			previewEphemeralDatabasesSummary(p.EphemeralDatabases), previewDatabaseIsolationsSummary(p.DatabaseIsolations), orDash(flattenCell(p.StatusReason)))
 	}
 	_ = tw.Flush()
 	for _, p := range previews {
 		if p.State == "removal_failed" {
-			_, _ = fmt.Fprintf(out, "%s: %s. next: the preview sweep retries it, or run %s apps previews teardown %s %d\n", p.PreviewAppID, p.StatusReason, prog, p.AppName, p.PRNumber)
+			_, _ = fmt.Fprintf(out, "%s: next: the preview sweep retries it, or run %s apps previews teardown %s %d\n", p.PreviewAppID, prog, p.AppName, p.PRNumber)
 		}
 		if p.MailURL != "" {
 			_, _ = fmt.Fprintf(out, "%s: caught mail at %s in the dashboard\n", p.PreviewAppID, p.MailURL)
@@ -492,7 +495,7 @@ func runAppsPreviewsCompare(prog string, args []string, stdout, stderr io.Writer
 
 func printPreviewComparison(out io.Writer, res apiclient.PreviewComparison) {
 	a, b := res.Production, res.Preview
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "\tPRODUCTION\tPREVIEW")
 	_, _ = fmt.Fprintf(tw, "commit\t%s\t%s\n", orDash(a.CommitSHA), orDash(b.CommitSHA))
 	_, _ = fmt.Fprintf(tw, "image\t%s\t%s\n", orDash(a.Image), orDash(b.Image))

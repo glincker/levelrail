@@ -35,6 +35,7 @@ import { ImageSigningCard } from '../../../components/projects/ImageSigningCard'
 import { ScanPolicyCard } from '../../../components/projects/ScanPolicyCard'
 import { ProjectActivity } from '../../../components/projects/ProjectActivity'
 import { RestorePointsCard } from '../../../components/projects/RestorePointsCard'
+import { RecoveryDrillCard } from '../../../components/projects/drill/RecoveryDrillCard'
 import { MoveToOrganizationDialog } from '../../../components/MoveToOrganizationDialog'
 import { PendingDraftChip } from '../../../components/canvas/PendingDraftChip'
 import { CanvasLink } from '../../../components/canvas/CanvasLink'
@@ -370,6 +371,9 @@ function ProjectDetailPage() {
       <QuotaCard scope="project" scopeId={project.id} />
       <ProjectSpendCard projectId={project.id} projectName={project.name} />
       <RestorePointsCard projectId={project.id} projectName={project.name} />
+      {isEmpty ? null : (
+        <RecoveryDrillCard projectId={project.id} projectName={project.name} />
+      )}
       <ArtifactRetentionCard projectId={project.id} />
       <ImageSigningCard projectId={project.id} />
       <ScanPolicyCard projectId={project.id} />

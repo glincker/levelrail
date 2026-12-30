@@ -47,7 +47,7 @@ func tuneCommand(stderr io.Writer) apiCmd {
 		setup: func(fs *flag.FlagSet) {
 			fs.IntVar(&f.days, "days", 7, "days of history to look at")
 			fs.StringVar(&f.app, "app", "", "only rules of this app")
-			fs.Var(&f.rules, "rule", "only this rule ID (repeatable)")
+			fs.Var(&f.rules, "rule", "only this rule, by id or name (repeatable)")
 			fs.BoolVar(&f.apply, "apply", false, "set the suggested limits")
 			fs.BoolVar(&f.remove, "remove", false, "remove the rule named with --rule")
 			fs.BoolVar(&f.dryRun, "dry-run", false, "with --apply or --remove, change nothing")
@@ -67,7 +67,17 @@ func tuneCommand(stderr io.Writer) apiCmd {
 			if err != nil {
 				return nil, nil, err
 			}
-			tuning.Rows = pickRules(tuning.Rows, f.rules)
+			ids := slices.Clone([]string(f.rules))
+			named := make([]namedRef, len(tuning.Rows))
+			for i, r := range tuning.Rows {
+				named[i] = namedRef{r.RuleID, r.RuleName}
+			}
+			for i, v := range ids {
+				if ids[i], err = matchRef("rule", "alert rule", v, named, stderr); err != nil {
+					return nil, nil, err
+				}
+			}
+			tuning.Rows = pickRules(tuning.Rows, ids)
 			if !f.apply && !f.remove {
 				return tuning, func(w io.Writer) { printTuning(w, tuning) }, nil
 			}
@@ -145,7 +155,7 @@ func printTuning(out io.Writer, t apiclient.AlertTuning) {
 		_, _ = fmt.Fprintf(out, "%d alert rules checked over %d days, nothing to tune\n", t.Checked, t.Days)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RULE\tAPP\tNAME\tFINDING\tFIRINGS\tWHY\tNEXT")
 	for _, r := range t.Rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\t%s\n", r.RuleID, orDash(r.App), r.RuleName, r.Finding, r.Firings, r.Reason, tuningNext(r))

@@ -124,3 +124,36 @@ func TestRun_BackupsRestoreAsNew_JSONOutput(t *testing.T) {
 		t.Errorf("decoded stdout = %+v, want id=clr_1 new_database_name=main-staging", got2)
 	}
 }
+
+func TestRunBackupsRestoreAsNewLatestWaitsThenNamesLink(t *testing.T) {
+	var restored string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodPost:
+			var body triggerCloneRestoreRequest
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			restored = body.BackupID
+			w.WriteHeader(http.StatusAccepted)
+			_ = json.NewEncoder(w).Encode(cloneRestoreResource{ID: "clr_1", Status: "running"})
+		case r.URL.Path == "/api/v1/databases/main/backups":
+			_, _ = w.Write([]byte(`[{"id":"bkh_old","status":"succeeded","started_at":"2026-01-01T00:00:00Z"},{"id":"bkh_new","status":"succeeded","started_at":"2026-01-02T00:00:00Z"}]`))
+		case r.URL.Path == "/api/v1/databases/main/clone-restores":
+			_, _ = w.Write([]byte(`[{"id":"clr_1","status":"succeeded"}]`))
+		case r.URL.Path == "/api/v1/apps":
+			_, _ = w.Write([]byte(`[]`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"backups", "restore-as-new", "main", "--latest", "--new-name", "main-staging", "--wait", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got != exitOK || restored != "bkh_new" {
+		t.Fatalf("exit %d, restored %q (stderr %q)", got, restored, stderr.String())
+	}
+	if !strings.Contains(stderr.String(), "databases link main-staging APP --apply") {
+		t.Errorf("stderr = %q, want the link command", stderr.String())
+	}
+}

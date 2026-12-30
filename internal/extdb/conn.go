@@ -13,6 +13,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -50,14 +51,16 @@ const AllowLinkLocalEnv = "APP_EXTERNAL_DB_ALLOW_LINK_LOCAL"
 const defaultAuthDB = "admin"
 
 var (
-	nameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
-	hostRe = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$`)
+	nameRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`) })
+	hostRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$`) })
 	// No leading dash: values reach client programs as option arguments.
-	identRe = regexp.MustCompile(`^[A-Za-z0-9_.@$][A-Za-z0-9_.@$-]{0,127}$`)
+	identRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9_.@$][A-Za-z0-9_.@$-]{0,127}$`) })
 	// Numeric host spellings (decimal, hex, octal, short dotted forms) that
 	// some resolvers read as an IPv4 address.
-	numericHostRe = regexp.MustCompile(`(?i)^(0x[0-9a-f]+|[0-9]+)(\.(0x[0-9a-f]+|[0-9]+))*$`)
-	netRe         = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`)
+	numericHostRe = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`(?i)^(0x[0-9a-f]+|[0-9]+)(\.(0x[0-9a-f]+|[0-9]+))*$`)
+	})
+	netRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`) })
 
 	metadataPrefixes = []netip.Prefix{
 		netip.MustParsePrefix("169.254.0.0/16"),
@@ -133,7 +136,7 @@ func DefaultTLSMode(engine string) string {
 }
 
 // ValidName reports whether name is usable as a record name.
-func ValidName(name string) bool { return nameRe.MatchString(name) }
+func ValidName(name string) bool { return nameRe().MatchString(name) }
 
 // Validate normalizes c in place and reports the first problem. It is pure:
 // no DNS lookups happen here, see CheckResolved.
@@ -159,14 +162,14 @@ func (c *Conn) Validate(p Policy) error {
 		return fmt.Errorf("tls_mode %q is not valid, use disable, prefer, require, verify-ca or verify-full", c.TLSMode)
 	}
 	for field, v := range map[string]string{"user": c.User, "database": c.Database, "auth_database": c.AuthDatabase} {
-		if v != "" && !identRe.MatchString(v) {
+		if v != "" && !identRe().MatchString(v) {
 			return fmt.Errorf("%s contains characters that are not allowed", field)
 		}
 	}
-	if c.Network != "" && !netRe.MatchString(c.Network) {
+	if c.Network != "" && !netRe().MatchString(c.Network) {
 		return errors.New("network contains characters that are not allowed")
 	}
-	if c.SourceContainer != "" && !netRe.MatchString(c.SourceContainer) {
+	if c.SourceContainer != "" && !netRe().MatchString(c.SourceContainer) {
 		return errors.New("source container contains characters that are not allowed")
 	}
 	if strings.ContainsAny(c.Password, "\x00\r\n") {
@@ -192,10 +195,10 @@ func checkHost(host string, p Policy) error {
 	if addr, err := netip.ParseAddr(strings.Trim(host, "[]")); err == nil {
 		return checkAddr(addr, p)
 	}
-	if !hostRe.MatchString(host) {
+	if !hostRe().MatchString(host) {
 		return errors.New("host must be a hostname or IP address")
 	}
-	if numericHostRe.MatchString(host) {
+	if numericHostRe().MatchString(host) {
 		return fmt.Errorf("%w: %s is a numeric address form, write the IP address as a dotted IPv4 address", ErrBlockedAddress, host)
 	}
 	if metadataNames[lower] && !p.AllowLinkLocal {

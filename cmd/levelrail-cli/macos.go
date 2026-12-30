@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -52,9 +51,11 @@ func macLookPath(dataDir string, lookPath func(string) (string, error)) func(str
 func hostMacDeps(lookup func(string) (string, bool)) macosrt.Deps {
 	data := ""
 	var ports []int
+	exists := false
 	if p, err := vmruntime.DefaultPath(); err == nil {
 		data = filepath.Dir(p)
 		if s, err := vmruntime.Load(p); err == nil {
+			exists = true
 			for _, port := range []int{s.DashboardPort, s.IngressPort} {
 				if port > 0 {
 					ports = append(ports, port)
@@ -70,19 +71,20 @@ func hostMacDeps(lookup func(string) (string, bool)) macosrt.Deps {
 		return strings.TrimSpace(string(b)), err
 	}
 	vmEnvPrefix := ""
-	if !vmExperimental(lookup) {
-		vmEnvPrefix = vmruntime.EnvExperimental + "=on "
+	if !vmEnabled(lookup) {
+		vmEnvPrefix = vmruntime.EnvEnabled + "=on "
 	}
 	return macosrt.Deps{
-		VMEnvPrefix: vmEnvPrefix,
-		GOOS:        runtime.GOOS, GOARCH: runtime.GOARCH, DataDir: data, Ports: ports,
+		VMExists: exists, VMEnvPrefix: vmEnvPrefix,
+		GOOS: runtime.GOOS, GOARCH: runtime.GOARCH, DataDir: data, Ports: ports,
 		LookPath:      macLookPath(data, exec.LookPath),
 		Sysctl:        func(n string) (string, error) { return out("sysctl", "-n", n) },
 		Version:       func() (string, error) { return out("sw_vers", "-productVersion") },
 		FreeBytes:     diskspace.Free,
 		PortFree:      localmode.LoopbackFree,
-		MinFreeGiB:    envInt(lookup, envMacMinFreeGiB, defMacMinFreeGiB),
+		MinFreeGiB:    minFreeGiB(lookup, defMacMinFreeGiB),
 		MinMacOSMajor: envInt(lookup, envMacMinVersion, defMacMinVersion),
+		AllowIntel:    envOn(lookup, envVMAllowIntel),
 	}
 }
 
@@ -230,8 +232,7 @@ func runLaunchd(prog string, args []string, stdout, stderr io.Writer, lookup fun
 			states = append(states, mgr.Status(ctx, r))
 		}
 		if f.asJSON {
-			b, _ := json.MarshalIndent(states, "", "  ")
-			_, _ = fmt.Fprintln(stdout, string(b))
+			_ = writeJSONValue(stdout, states)
 			return exitOK
 		}
 		for _, s := range states {

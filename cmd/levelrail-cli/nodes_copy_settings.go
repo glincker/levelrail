@@ -688,7 +688,7 @@ func printCopySettings(out io.Writer, res copyResult) {
 	default:
 		_, _ = fmt.Fprintf(out, "running on the target (label and taint changes can affect where these run): %s\n", strings.Join(res.AppsOnTarget, ", "))
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "SETTING\tNAME\tNOW\tAFTER\tSTATUS\tNOTE")
 	for _, it := range res.Changes {
 		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\n", it.Setting, it.Name, it.Before, it.After, it.Status, it.Detail)

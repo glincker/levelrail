@@ -28,6 +28,7 @@ import {
   type SaveResult,
   type Waiting,
 } from '../../lib/replaceExpiringSecret'
+import { EnvOverrideWarnings } from '../EnvOverrideWarnings'
 import { minExpiryDate } from '../../lib/secretExpiry'
 import { appKeys } from '../../queries/apps'
 import { secretKeys } from '../../queries/secrets'
@@ -381,6 +382,7 @@ export default function ReplaceExpiringSecretDialog({
             {saved.readBack ? (
               <p>{t(`expiry.replace.readBack.${saved.readBack}`)}</p>
             ) : null}
+            <EnvOverrideWarnings warnings={saved.warnings} />
           </Alert>
         ) : null}
         {restarted && !busy ? (

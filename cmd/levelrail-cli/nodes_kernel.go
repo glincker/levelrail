@@ -36,7 +36,7 @@ func runNodesKernelEvents(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintf(stdout, "no kernel faults since %s\n", res.Since.Format(time.RFC3339))
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TIME\tFAULT\tAFFECTED\tCOUNT")
 		for _, e := range res.Events {
 			affected := e.Device

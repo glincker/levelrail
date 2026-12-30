@@ -84,6 +84,8 @@ type Options struct {
 	LoopbackRelayPorts []int
 	// Network is the opt-in access to named private hosts, a proxy and a company CA.
 	Network Network
+	// PackageMirror replaces the Ubuntu package source. Package signatures are still checked.
+	PackageMirror string
 }
 
 // DefaultOptions returns the ADR baseline.
@@ -121,6 +123,11 @@ type File struct {
 func (o Options) Validate() error {
 	if err := plainIPv4(o.HostGateway); err != nil {
 		return fmt.Errorf("host gateway: %w", err)
+	}
+	if o.PackageMirror != "" {
+		if err := CheckPackageMirror(o.PackageMirror); err != nil {
+			return err
+		}
 	}
 	if len(o.DNSServers) == 0 {
 		return fmt.Errorf("at least one DNS server is required")
@@ -347,6 +354,46 @@ func ensureTrailingNewline(s string) string {
 	return s + "\n"
 }
 
+// installedCheck sets LR_READY when every package of the baseline is fully installed.
+const installedCheck = `LR_READY=1
+for p in nftables iproute2 docker.io; do
+  [ "$(dpkg-query -W -f='${db:Status-Status}' "$p" 2>/dev/null)" = installed ] || LR_READY=0
+done
+`
+
+const aptSources = "/etc/apt/sources.list.d/ubuntu.sources"
+
+// The characters exclude quotes, spaces and the sed delimiter, so the value is inert in the script.
+var packageMirrorRe = regexp.MustCompile(`^https://[A-Za-z0-9.\-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~\-/]*)?$`)
+
+// CheckPackageMirror accepts a plain https address.
+func CheckPackageMirror(v string) error {
+	if !packageMirrorRe.MatchString(v) {
+		return fmt.Errorf("the package mirror must be a plain https address without credentials or a query")
+	}
+	return nil
+}
+
+// packageSource points apt at the mirror, or puts the original source back when it is unset.
+func packageSource(mirror string) string {
+	orig := aptSources + ".lr-orig"
+	if mirror == "" {
+		return "if [ -e " + orig + " ]; then mv " + orig + " " + aptSources + "; fi\n"
+	}
+	// Stanzas for the security pocket keep their own source: a stale mirror must not withhold fixes.
+	return "[ -e " + orig + " ] || cp " + aptSources + " " + orig + "\n" +
+		"awk -v m='" + mirror + "' '" + mirrorAwk + "' " + orig + " > " + aptSources + "\n"
+}
+
+const mirrorAwk = `BEGIN{RS="";FS="\n";OFS="\n";ORS="\n\n"} {sec=0; for(i=1;i<=NF;i++) if($i ~ /^Suites:.*-security/) sec=1; if(!sec) for(i=1;i<=NF;i++) if($i ~ /^URIs:/) $i="URIs: " m; print}`
+
+// autoUpgrades turns unattended security upgrades on whatever the image ships.
+const autoUpgrades = `cat > /etc/apt/apt.conf.d/20auto-upgrades <<'LR_APT'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+LR_APT
+`
+
 // ProvisionScript returns one root shell script: files first, then the firewall,
 // then Docker (so Docker can only start behind the baseline), then the sidecar.
 func ProvisionScript(o Options, sc Sidecar) (string, error) {
@@ -373,14 +420,20 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 	// A boot that was cut off mid install leaves dpkg half done, which blocks every later apt run.
 	// The units are loaded first, so a package configured here still starts behind the baseline.
 	b.WriteString("lr_stage repair\nsystemctl daemon-reload\ndpkg --configure -a || true\n")
+	// A finished setup needs no package download, so it also starts without internet.
+	b.WriteString(installedCheck)
+	b.WriteString(packageSource(o.PackageMirror))
+	b.WriteString(autoUpgrades)
+	b.WriteString("if [ \"$LR_READY\" = 0 ]; then\n")
 	b.WriteString("lr_stage index\napt-get update -y\n")
 	b.WriteString("lr_stage repair\napt-get install -y -f --no-install-recommends\n")
 	b.WriteString("lr_stage firewall\napt-get install -y --no-install-recommends nftables iproute2\n")
+	b.WriteString("fi\n")
 	// restart, not enable --now: an already active unit would keep stale rules.
 	b.WriteString("systemctl daemon-reload\nsystemctl enable " + IsolationUnit + "\nsystemctl restart " + IsolationUnit + "\n")
 	b.WriteString(loadAllowed(o, false))
 	b.WriteString("systemctl try-restart " + ClockService + " || true\n")
-	b.WriteString("lr_stage docker\napt-get install -y --no-install-recommends docker.io\n")
+	b.WriteString("lr_stage docker\nif [ \"$LR_READY\" = 0 ]; then apt-get install -y --no-install-recommends docker.io; fi\n")
 	b.WriteString("systemctl enable --now docker.service\n")
 	b.WriteString(restartForNetwork(sc))
 	b.WriteString(socketAccess(o))

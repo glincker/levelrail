@@ -86,7 +86,9 @@ func (db *DB) GetLatestMaskingRuleset(ctx context.Context, name string) (Masking
 			return rs, nil, false, fmt.Errorf("store: scan masking ruleset: %w", err)
 		}
 	}
-	_ = rows.Close()
+	if err := closeRows(rows); err != nil {
+		return rs, nil, false, fmt.Errorf("store: read masking ruleset: %w", err)
+	}
 	if !found {
 		return rs, nil, false, nil
 	}

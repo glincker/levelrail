@@ -210,6 +210,11 @@ export const settingsNavSections: SettingsNavSection[] = [
         to: registryPath('settings-audit-log'),
         icon: RestoreGlassIcon,
       },
+      {
+        id: 'time-machine',
+        to: registryPath('time-machine'),
+        icon: RestoreGlassIcon,
+      },
     ],
   },
   {

@@ -193,7 +193,9 @@
       "view_spend": "Ver gasto",
       "manage_budget": "Gestionar presupuesto",
       "share": "Compartir"
-    }
+    },
+    "revokeTitle": "¿Revocar el acceso de {{name}}?",
+    "revokeBody": "{{name}} pierde el acceso a la cuenta que daba este permiso."
   },
   "spend": {
     "title": "Gasto de este mes",

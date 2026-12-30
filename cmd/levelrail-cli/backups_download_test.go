@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -23,6 +24,30 @@ func TestRun_BackupsDownload(t *testing.T) {
 	}
 	if stdout != "pg_dump binary content" {
 		t.Errorf("stdout = %q, want the raw backup body written through unmodified", stdout)
+	}
+}
+
+func TestRun_BackupDownloadsRefuseTerminal(t *testing.T) {
+	prev := stdoutIsTerminal
+	stdoutIsTerminal = func(io.Writer) bool { return true }
+	t.Cleanup(func() { stdoutIsTerminal = prev })
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("request sent before the terminal check")
+	}))
+	defer srv.Close()
+
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"backups", "download", "mydb", "bkh_1"}, "> mydb-bkh_1.dump"},
+		{[]string{"app-volume-backups", "download", "web", "data", "bkh_1"}, "> web-bkh_1.tar"},
+	} {
+		var stdout, stderr strings.Builder
+		got := run("lr", append(tc.args, "--api-url", srv.URL), &stdout, &stderr, envMap())
+		if got == exitOK || stdout.Len() != 0 || !strings.Contains(stderr.String(), tc.want) {
+			t.Errorf("args=%v exit=%d stdout=%q stderr=%q", tc.args, got, stdout.String(), stderr.String())
+		}
 	}
 }
 

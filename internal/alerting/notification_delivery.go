@@ -42,6 +42,29 @@ func NewNotificationDeliveryID() (string, error) {
 	return notificationDeliveryIDPrefix + hex.EncodeToString(b), nil
 }
 
+const retryIDMarker = "_r_"
+
+// NewRetryDeliveryID keeps the first failed delivery's id inside the retry's own, linking them without a column.
+func NewRetryDeliveryID(retried string) (string, error) {
+	id, err := NewNotificationDeliveryID()
+	if err != nil {
+		return "", err
+	}
+	if origin := RetryOrigin(retried); origin != "" {
+		retried = origin
+	}
+	return id + retryIDMarker + strings.TrimPrefix(retried, notificationDeliveryIDPrefix), nil
+}
+
+// RetryOrigin is the delivery a retry's id points back to, empty for a first attempt.
+func RetryOrigin(id string) string {
+	_, origin, ok := strings.Cut(id, retryIDMarker)
+	if !ok {
+		return ""
+	}
+	return notificationDeliveryIDPrefix + origin
+}
+
 // RecordNotificationDelivery persists one delivery attempt. Insert-only:
 // a delivery record is never updated once written.
 func (db *DB) RecordNotificationDelivery(ctx context.Context, d NotificationDelivery) error {

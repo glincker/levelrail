@@ -164,7 +164,7 @@ func printDNSZones(out io.Writer, l apiclient.DNSZonesList) {
 		_, _ = fmt.Fprintf(out, "no zones (provider: %s)\n", l.Provider)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tID\tPROVIDER\tSTATUS\tRECORDS\tNAME SERVERS")
 	for _, z := range l.Zones {
 		count := "-"
@@ -178,7 +178,7 @@ func printDNSZones(out io.Writer, l apiclient.DNSZonesList) {
 
 func printDelegation(out io.Writer, d apiclient.DNSDelegation) {
 	_, _ = fmt.Fprintf(out, "%s: %s\nexpected: %s\n", d.Delegation.Domain, d.Delegation.State, strings.Join(d.Delegation.Expected, ", "))
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESOLVER\tVERDICT\tNAME SERVERS")
 	for _, r := range d.Delegation.Resolvers {
 		ns := strings.Join(r.NameServers, ",")

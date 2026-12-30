@@ -211,7 +211,7 @@ func (rt *Router) checkGainedMounts(ctx context.Context, next, approved store.De
 // writeGainedMounts answers a failed checkGainedMounts.
 func (rt *Router) writeGainedMounts(w http.ResponseWriter, err error, name string) {
 	if errors.Is(err, deploy.ErrGainedMounts) {
-		writeError(w, http.StatusForbidden, err.Error())
+		writeError(w, http.StatusForbidden, deploy.GainedMountsFor(name).Error())
 		return
 	}
 	rt.internalError(w, "api: check host mounts failed", err, slog.String("name", name))

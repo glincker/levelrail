@@ -114,7 +114,7 @@ func printDeploymentsTable(out io.Writer, list apiclient.DeploymentList) {
 		_, _ = fmt.Fprintln(out, "no deployments")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tAPP\tSTATUS\tTRIGGER\tENV\tCOMMIT\tBRANCH\tDURATION\tSTARTED")
 	for _, d := range list.Items {
 		status := d.Status
@@ -165,6 +165,26 @@ func printDeploymentsSummary(out io.Writer, s apiclient.DeploymentSummary) {
 		_, _ = fmt.Fprintln(out, "failure rate 24h: -")
 	}
 	_, _ = fmt.Fprintf(out, "duration median: %s, p95: %s\n", formatDurationMS(s.Duration.MedianMS), formatDurationMS(s.Duration.P95MS))
+	if len(s.PerDay) > 0 {
+		_, _ = fmt.Fprintf(out, "per day (UTC, %s to %s): %s\n", s.PerDay[0].Date, s.PerDay[len(s.PerDay)-1].Date, deploySpark(s.PerDay))
+	}
+}
+
+// deploySpark draws one bar per day, scaled to the busiest one; a day with none is a dot.
+func deploySpark(days []apiclient.DeploymentDay) string {
+	bars := []rune("▁▂▃▄▅▆▇█")
+	peak := 0
+	for _, d := range days {
+		peak = max(peak, d.Total)
+	}
+	out := make([]rune, len(days))
+	for i, d := range days {
+		out[i] = '.'
+		if d.Total > 0 {
+			out[i] = bars[(d.Total*len(bars)-1)/peak]
+		}
+	}
+	return string(out)
 }
 
 func runDeploymentsWatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

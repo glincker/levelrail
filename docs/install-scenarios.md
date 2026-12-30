@@ -29,7 +29,8 @@ sudo sh install.sh --force                         # ignore a failed preflight c
 | `LEVELRAIL_INSTALL_CLI` | `1` | Set to `0` to skip installing `levelrail-cli` to `/usr/local/bin` |
 | `LEVELRAIL_BINARY_FILE` | unset | Install a local binary instead of downloading one |
 | `LEVELRAIL_CLI_BINARY_FILE` | unset | Install a local `levelrail-cli`. With a local server binary the installer downloads no CLI, so pass the one from the same build |
-| `LEVELRAIL_BINARY_URL` | unset | Download the binary from this URL instead (no checksum verification) |
+| `LEVELRAIL_BINARY_URL` | unset | Download the binary from this https URL instead. Needs `LEVELRAIL_BINARY_SHA256` |
+| `LEVELRAIL_BINARY_SHA256` | unset | sha256 the `LEVELRAIL_BINARY_URL` download must match |
 | `LEVELRAIL_SKIP_CHECKSUM` | unset | Set to `1` to install even when the release publishes no `checksums.txt` (or omits the binary from it) |
 | `LEVELRAIL_RELEASE_BASE_URL` | `https://github.com/glincker/levelrail/releases/download` | Download release files from `<base>/<tag>/<asset>` instead. https only, checksums and signatures are still verified. See [Install from mainland China](/install-from-china) |
 | `LEVELRAIL_DOCKER_MIRROR` | unset | `Aliyun` or `AzureChinaCloud`, from v0.9.4. Passed to get.docker.com `--mirror` when Docker is installed for you |

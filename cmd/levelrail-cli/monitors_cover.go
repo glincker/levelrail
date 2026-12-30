@@ -99,6 +99,15 @@ func runMonitorsCover(prog string, args []string, stdout, stderr io.Writer, look
 	return exitOK
 }
 
+// monitorsError names the switch when the API is off, which the server answers as a bare 404.
+func monitorsError(prog, what string, err error) error {
+	var apiErr *apiError
+	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound {
+		return fmt.Errorf("monitors are off, turn them on with: %s settings runtime set monitors.enabled true: %w", prog, err)
+	}
+	return fmt.Errorf("%s: %w", what, err)
+}
+
 // coverKey is scheme, host and port, so a hand-made monitor on any path counts.
 func coverKey(raw string) (string, bool) {
 	u, err := url.Parse(raw)
@@ -119,11 +128,7 @@ func planCover(ctx context.Context, client *apiclient.Client, o coverOptions, pr
 	var report coverReport
 	monitors, err := client.ListMonitors(ctx)
 	if err != nil {
-		var apiErr *apiError
-		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound {
-			return report, fmt.Errorf("monitors are off, turn them on with: %s settings runtime set monitors.enabled true: %w", o.prog, err)
-		}
-		return report, fmt.Errorf("list monitors: %w", err)
+		return report, monitorsError(o.prog, "list monitors", err)
 	}
 	domains, err := client.ListDomains(ctx)
 	if err != nil {
@@ -256,7 +261,7 @@ func printCoverReport(out io.Writer, r coverReport) {
 		_, _ = fmt.Fprintln(out, "every public domain already has an uptime monitor")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESULT\tDOMAIN\tDETAIL")
 	for _, group := range []struct {
 		label string

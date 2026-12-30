@@ -42,7 +42,7 @@ func printEgressLog(w io.Writer, r apiclient.EgressLog) {
 	if len(r.Records) == 0 {
 		_, _ = fmt.Fprintln(w, egressLogResolverNote)
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	if len(r.Records) > 0 {
 		_, _ = fmt.Fprintln(tw, "SEEN\tNAME\tREASON")
 		for _, rec := range r.Records {

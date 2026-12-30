@@ -147,3 +147,7 @@ Every change is audited, and the history records who changed the policy.
 - **Hold on the unknown.** Missing data, an unreadable spend cap state and a failed capacity check all hold the count rather than guess. Capacity that cannot be told at all (single node with no reported capacity) does not block.
 - **Why proportional with a dead band, not a PID loop.** It is predictable, explainable in one line per decision, and replayable from a recorded metric trace, which the decision tests do.
 - **Not in scope.** Predictive or learned scaling, scaling to zero (see [sleep when idle](/sleep-when-idle)), custom metrics, and scheduling replicas across several nodes.
+
+## Scale on a job queue
+
+`--metric queue:DATABASE/QUEUE --target N` holds N waiting plus active jobs per replica. See [Queues](/queues).

@@ -116,7 +116,7 @@ func runEmailLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			_, _ = fmt.Fprintln(stdout, "no deliveries")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TIME\tSTATUS\tPROVIDER\tTO\tKIND\tDETAIL")
 		for _, d := range res.Deliveries {
 			detail := d.MessageID

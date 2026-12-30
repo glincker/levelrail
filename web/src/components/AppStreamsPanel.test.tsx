@@ -10,6 +10,36 @@ afterEach(() => {
 })
 
 describe('AppStreamsPanel', () => {
+  it('prefills the container port and names who holds the host port', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const body = url.endsWith('/preflight')
+          ? {
+              checks: [
+                { id: 'host_port', status: 'fail', reason: 'held by db' },
+              ],
+            }
+          : url.endsWith('/apps/web')
+            ? { name: 'web', port: 3000 }
+            : []
+        return Promise.resolve(new Response(JSON.stringify(body)))
+      }),
+    )
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <Suspense fallback={null}>
+          <AppStreamsPanel appName="web" />
+        </Suspense>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByDisplayValue('3000')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(/hostPort/), {
+      target: { value: '5432' },
+    })
+    expect(await screen.findByText('held by db')).toBeTruthy()
+  })
+
   it('asks before it removes a stream', async () => {
     const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
       Promise.resolve(

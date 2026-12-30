@@ -17,6 +17,8 @@ func (rt *Router) registerIaCRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/export", rt.requireAbility(AbilityRead, rt.handleIaCExport))
 	// Apps and databases that no stack owns, limited to what the caller can read. Previews are left out.
 	mux.HandleFunc("GET /api/v1/iac/unmanaged", rt.requireAbility(AbilityRead, rt.handleIaCUnmanaged))
+	// Saved changes not yet live and proxy routes that differ, limited to what the caller can read. Values are never included.
+	mux.HandleFunc("GET /api/v1/drift", rt.requireAbility(AbilityRead, rt.handleDrift))
 	// JSON schema of the declarative document kinds.
 	mux.HandleFunc("GET /api/v1/apply/schema", rt.requireAbility(AbilityRead, rt.handleIaCSchema))
 }

@@ -1,0 +1,105 @@
+{
+  "title": "时光机",
+  "description": "此服务器的每个版本：改了什么、谁改的、如何改回来。",
+  "search": "按资源名称搜索",
+  "noMatch": "已加载的时间点中没有该名称。",
+  "older": "加载更早记录",
+  "pick": "选择一个时间点查看变更。",
+  "loadFailed": "无法加载历史记录。",
+  "accountFailed": "无法验证您的账户。",
+  "denied": {
+    "title": "仅限管理员",
+    "body": "历史记录涵盖整个服务器，因此只有管理员可以查看。"
+  },
+  "empty": {
+    "title": "暂无时间点",
+    "body": "每次变更后会保存一个时间点，也可以现在手动保存。"
+  },
+  "disabled": {
+    "title": "时光机已关闭",
+    "body": "新的变更不会被保存。",
+    "action": "打开设置"
+  },
+  "row": {
+    "server": "服务器",
+    "added": "新增 {{name}}",
+    "changed": "修改 {{name}}",
+    "removed": "删除 {{name}}",
+    "noChanges": "无资源变更",
+    "pinned": "已固定",
+    "pin": "保留 {{time}} 的时间点",
+    "moreActors_one": "{{who}} 及另外 {{count}} 人",
+    "moreActors_other": "{{who}} 及另外 {{count}} 人",
+    "moreChanges_one": "另有 {{count}} 项",
+    "moreChanges_other": "另有 {{count}} 项"
+  },
+  "detail": {
+    "title": "所选时间点",
+    "loadFailed": "无法加载该时间点。",
+    "diffFailed": "无法比较。",
+    "thisChange": "本次变更",
+    "withNow": "与当前比较",
+    "firstPoint": "这是最早的时间点，之前没有内容。",
+    "noDifference": "资源没有差异。",
+    "sameAsNow": "与当前状态一致。",
+    "restoreAll": "全部恢复",
+    "restoreOne": "恢复 {{name}}",
+    "close": "关闭",
+    "fewer": "收起",
+    "warning": "未记录：{{message}}",
+    "more_one": "再显示 {{count}} 条",
+    "more_other": "再显示 {{count}} 条",
+    "putBack": "将 {{name}} 恢复到本次变更前"
+  },
+  "restore": {
+    "undone": "已从最近删除中找回: {{names}}",
+    "titleAll": "全部恢复",
+    "titleOne": "恢复 {{name}}",
+    "subtitle": "请先检查计划。不会删除任何内容，环境变量值也不会更改。",
+    "planning": "正在生成计划",
+    "planFailed": "无法生成计划。",
+    "replanned": "阅读期间内容已变化，计划已重新生成。请检查后确认。",
+    "matches": "已与当前状态一致。",
+    "notes": "确认前请注意",
+    "stays": "此后创建、保持不变的资源",
+    "confirm": "确认恢复",
+    "restoring": "正在恢复...",
+    "done": "已恢复。",
+    "partly": "部分资源未能恢复。",
+    "goBack": "回到本次恢复前的时间点",
+    "cancel": "取消",
+    "close": "关闭",
+    "keptTitle": "保持现状",
+    "kept": {
+      "domain": "域名 {{value}}",
+      "volume": "存储卷 {{value}}",
+      "label": "标签 {{value}}",
+      "tag": "Tag {{value}}",
+      "env": "变量 {{value}}",
+      "secretRef": "密钥引用 {{value}}",
+      "connection": "连接 {{value}}"
+    },
+    "titleOneAt": "将 {{name}} 恢复到 {{when}}",
+    "titleAllAt": "将全部内容恢复到 {{when}}"
+  },
+  "notes": {
+    "undo_restore": "{{name}} 最近被删除。恢复会撤销删除，变量和数据一并返回，然后应用保存的设置。",
+    "data_not_included": "{{name}} 仅恢复定义，不包含数据，请从备份恢复数据。",
+    "env_missing": "{{name}} 当时有环境变量 {{key}}，现在没有了，请自行重新设置。",
+    "other": "{{name}}：{{detail}}"
+  },
+  "save": {
+    "open": "立即保存时间点",
+    "title": "保存时间点",
+    "subtitle": "手动保存的时间点会固定，不会被清理。",
+    "label": "标签（可选）",
+    "submit": "保存",
+    "done": "时间点已保存。"
+  },
+  "label": {
+    "add": "添加标签",
+    "edit": "编辑标签",
+    "save": "保存标签"
+  },
+  "recordingFailed": "自 {{when}} 起记录失败：{{message}}。此后的变更尚未进入历史记录。"
+}

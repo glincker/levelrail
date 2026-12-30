@@ -61,6 +61,8 @@
     "allRead": "Aucun élément non lu"
   },
   "items": {
+    "restoreFailedTitle": "La restauration de {{name}} a échoué",
+    "moveFailedTitle": "Le déplacement de {{name}} a échoué",
     "cloudReconnectTitle": "Le drive {{name}} doit être reconnecté",
     "cloudReconnectDetail": "La connexion a expiré ou a été révoquée. Reconnectez-le avant la prochaine sauvegarde.",
     "pluginDownTitle": "Le plugin {{name}} est arrêté",
@@ -115,6 +117,8 @@
     "resourceAdviceSummaryTitle_many": "{{count}} suggestions de ressources",
     "resourceAdviceSummaryTitle_other": "{{count}} suggestions de ressources",
     "resourceAdviceSummaryDetail": "Ajustez les limites, mettez en veille les apps inactives ou réglez les bases de données. Rien ne change tant que vous n'en appliquez pas une.",
+    "backupTargetTitle": "La destination de sauvegarde {{name}} est en échec",
+    "backupTargetDetail": "Le dernier test de connexion a échoué, les sauvegardes envoyées là échoueront probablement.",
     "channelFailingTitle": "Le canal d'alerte {{name}} est en échec",
     "channelFailingDetail": "Envois échoués d'affilée : {{count}}. Les alertes envoyées ici n'arrivent pas.",
     "pipelineApprovalTitle": "Approbation de pipeline en attente pour {{name}}",
@@ -203,7 +207,19 @@
       "stuck": "Un renouvellement a commencé et on ne sait pas encore quel mot de passe la base de données utilise."
     },
     "sqlFailingDetail_one": "\"{{name}}\" a échoué {{count}} fois.",
-    "sqlFailingDetail_other": "\"{{name}}\" a échoué {{count}} fois de suite."
+    "sqlFailingDetail_other": "\"{{name}}\" a échoué {{count}} fois de suite.",
+    "webhookSilentTitle": "Le webhook git de {{name}} n'a jamais été reçu",
+    "webhookSilentDetail": "Ajoutez le webhook chez le fournisseur git avec les valeurs de la page source, ou enregistrez-le à nouveau.",
+    "lbBackendDownTitle": "Un backend de {{name}} est hors service",
+    "redisMemoryTitle": "{{name}} approche de sa limite de mémoire",
+    "backupPausedTitle": "Les sauvegardes de {{name}} sont en pause",
+    "backupPausedNever": "En pause et aucune sauvegarde réussie enregistrée. Reprenez la planification.",
+    "backupPausedSince": "Dernière sauvegarde réussie : {{date}}. Reprenez la planification.",
+    "monitorPausedTitle": "Le moniteur {{name}} est en pause",
+    "monitorPausedDetail": "Rien n'a été vérifié depuis le {{date}}. Reprenez-le ou supprimez-le.",
+    "taskDisabledTitle": "Une tâche planifiée de {{name}} est désactivée",
+    "taskDisabledDetail": "{{task}} n'a pas été exécutée depuis le {{date}}. Activez-la ou supprimez-la.",
+    "taskDisabledNever": "{{task}} a été créée le {{date}} et n'a jamais été exécutée. Activez-la ou supprimez-la."
   },
   "channel": {
     "notifyDeviceLogin": "Notifier quand une connexion CLI est en attente",

@@ -192,7 +192,11 @@ func TestRestoreBindMountApp_JoiningRunKeysNeedsRoot(t *testing.T) {
 			if err := db.AddRecentlyDeleted(ctx, e); err != nil {
 				t.Fatalf("park again: %v", err)
 			}
-			_, err = rt.applyRiskyApproval(ctx, store.DeployApproval{ServiceName: "web", Action: store.DeployApprovalActionRestoreApp, RequestedByType: store.PrincipalTypeToken, RequestedBy: "bm"})
+			target, err := rt.approvalTarget(ctx, store.DeployApprovalActionRestoreApp, "web")
+			if err != nil {
+				t.Fatalf("restore target: %v", err)
+			}
+			_, err = rt.applyRiskyApproval(ctx, store.DeployApproval{ServiceName: "web", Action: store.DeployApprovalActionRestoreApp, RequestedByType: store.PrincipalTypeToken, RequestedBy: "bm", HeldState: target})
 			var refused *deployApprovalDecisionError
 			if tc.want == http.StatusOK && err != nil {
 				t.Fatalf("approved restore: %v", err)

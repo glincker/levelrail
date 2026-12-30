@@ -221,6 +221,10 @@ func (rt *Router) handleStartApp(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		releases = rel
+		// A start that releases saved changes is a deploy; a plain start may be the fix.
+		if releases && rt.refuseNodeFull(r.Context(), w, svc.NodeID) {
+			return
+		}
 	} else if !errors.Is(err, store.ErrServiceNotFound) {
 		rt.internalError(w, "api: start app: load app failed", err, slog.String("name", name))
 		return

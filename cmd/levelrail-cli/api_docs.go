@@ -28,7 +28,7 @@ func runAPIDocs(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 }
 
 func printAPIDocsHuman(out io.Writer, spec openAPISpecResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "METHOD\tPATH\tABILITY\tGROUP")
 	for _, r := range spec.Routes {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.Method, r.Path, r.Ability, r.Group)

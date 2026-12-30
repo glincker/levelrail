@@ -12,12 +12,18 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PromoteAppDialog } from './PromoteAppDialog'
+import { toast } from '@/components/ui/toast'
 import type { AppListEntry } from '../types/appDetail'
 import type { EnvironmentResource } from '../types/environment'
 import type { PromotePreviewResource } from '../types/promote'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import envDialogsEn from '../locales/en/envDialogs.json'
 import smartDeployEn from '../locales/en/smartDeploy.json'
+
+vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => vi.fn(),
+  Link: () => null,
+}))
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
@@ -236,6 +242,7 @@ describe('PromoteAppDialog', () => {
   })
 
   it('preselects the next environment and promotes it with one click', async () => {
+    const toastAdd = vi.spyOn(toast, 'add')
     const fetchMock = mockFetchRoutes({
       'GET /api/v1/projects/proj1/environments': jsonRoute(environments),
       'GET /api/v1/apps': jsonRoute([
@@ -275,6 +282,15 @@ describe('PromoteAppDialog', () => {
       expect(postedBody(fetchMock)).toMatchObject({
         to: 'env-prod',
       })
+    })
+    await waitFor(() => {
+      expect(toastAdd).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actionProps: expect.objectContaining({
+            children: 'Watch deploy',
+          }) as unknown,
+        }),
+      )
     })
   })
 

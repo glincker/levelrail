@@ -26,6 +26,7 @@ import {
   useSetDomainWaf,
   type SetDomainWafRequest,
 } from '../queries/domainWaf'
+import { LoadError } from './LoadError'
 import { SettingSummary } from './domains/SettingSummary'
 import { EnforcedBadge, EnforcementNote } from './domains/EnforcementGate'
 
@@ -41,7 +42,7 @@ export function DomainWafControl({
   domain: string
 }) {
   const { t } = useTranslation('domains')
-  const { data: waf, isLoading } = useDomainWaf(appName, domain)
+  const { data: waf, isLoading, error, refetch } = useDomainWaf(appName, domain)
   const [open, setOpen] = useState(false)
   const [wafEnabled, setWafEnabled] = useState<boolean | null>(null)
   const [wafMode, setWafMode] = useState<'detect' | 'block' | null>(null)
@@ -60,6 +61,10 @@ export function DomainWafControl({
         <Skeleton className="h-7 w-32" />
       </div>
     )
+  }
+
+  if (!waf && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   const active =

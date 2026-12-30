@@ -92,6 +92,11 @@ func scanEnvFile(data []byte) ([]envFileEntry, envImportReport) {
 			rep.Accepted = append(rep.Accepted, e.Key)
 		}
 	}
+	for _, k := range rep.Accepted {
+		if note := loopbackNote(k, set[k]); note != "" {
+			rep.Warnings = append(rep.Warnings, envLineIssue{Line: lineOf[k], Key: k, Reason: note})
+		}
+	}
 	sort.Strings(rep.Accepted)
 	sort.SliceStable(rep.Rejected, func(i, j int) bool { return rep.Rejected[i].Line < rep.Rejected[j].Line })
 	sort.SliceStable(rep.Warnings, func(i, j int) bool { return rep.Warnings[i].Line < rep.Warnings[j].Line })

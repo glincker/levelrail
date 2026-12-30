@@ -126,7 +126,9 @@
     "targetCommand": "Target command",
     "sourceResult": "Source files and bytes",
     "targetResult": "Target files and bytes",
-    "resultPlaceholder": "12 34567"
+    "resultPlaceholder": "12 34567",
+    "linkedDatabases": "Linked databases",
+    "extraDatabases": "Other databases to check"
   },
   "agent": {
     "safetyTitle": "Read only, but it sees everything Docker sees",

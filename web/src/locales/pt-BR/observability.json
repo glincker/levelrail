@@ -237,6 +237,9 @@
     "noContainer": "Nenhum container"
   },
   "databaseRule": {
+    "scope": "Monitorar",
+    "scopeApp": "Este aplicativo",
+    "scopeHint": "As métricas de banco de dados só existem para um banco vinculado a este aplicativo. Escolha-o aqui, ou a regra nunca disparará.",
     "kind": {
       "database_disk_high": "Disco do banco de dados alto",
       "database_connections_high": "Conexões do banco de dados altas",
@@ -591,5 +594,21 @@
   "grafanaBundle": {
     "download": "Baixar arquivos do Grafana",
     "hint": "Fontes de dados, um trecho de leitura remota do Prometheus e um painel do app. Eles não contêm token."
+  },
+  "export": {
+    "csv": "Exportar CSV",
+    "json": "Exportar JSON",
+    "empty": "Não há dados neste intervalo para exportar.",
+    "failed": "Falha na exportação."
+  },
+  "chartNotes": {
+    "label": "Nota do gráfico",
+    "placeholder": "Nota sobre estes gráficos, por exemplo: a promoção começou",
+    "addNow": "Adicionar nota agora",
+    "addSelected": "Adicionar nota no horário selecionado",
+    "tooltip": "Nota: {{text}} ({{author}}, {{time}})",
+    "byline": "{{author}}, {{time}}",
+    "delete": "Excluir",
+    "deleteNote": "Excluir nota: {{text}}"
   }
 }

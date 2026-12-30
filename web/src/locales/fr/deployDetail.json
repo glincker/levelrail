@@ -253,6 +253,8 @@
     "source": "Source",
     "trigger": "Déclencheur",
     "rollbackTo": "Rollback vers",
+    "restoreSection": "Restauration de la base",
+    "restoreBefore": "Restaurer {{name}} à l'état d'avant ce déploiement",
     "branch": "Branche",
     "commit": "Commit",
     "message": "Message",
@@ -428,7 +430,8 @@
   "sections": {
     "summary": "Résumé",
     "waterfall": "Cascade",
-    "rollout": "Déploiement"
+    "rollout": "Déploiement",
+    "statements": "Requêtes de base de données depuis ce déploiement"
   },
   "run": {
     "progressLabel": "Progression par étape",
@@ -618,6 +621,74 @@
     "stopped": {
       "title": "Non repris après un redémarrage",
       "body": "Le plan de contrôle a redémarré pendant ce déploiement. Certaines modifications sont peut-être déjà appliquées. Réessayez pour déployer à nouveau."
+    }
+  },
+  "rollbackData": {
+    "accept": "J'accepte que l'ancienne version puisse ne pas fonctionner avec la base de données.",
+    "title": "Base de données",
+    "checking": "Vérification de la base de données...",
+    "unreadable": "On ignore si l'ancienne version peut utiliser la base de données.",
+    "verdict": {
+      "breaking": "{{name}} : l'ancienne version risque de planter",
+      "additive": "{{name}} : uniquement des ajouts depuis, sans risque",
+      "none": "{{name}} : aucun changement de schéma depuis, sans risque",
+      "unknown": "{{name}} : inconnu"
+    },
+    "reason": "{{object}} {{path}} : {{change}}",
+    "object": {
+      "table": "table",
+      "column": "colonne",
+      "view": "vue",
+      "index": "index",
+      "constraint": "contrainte"
+    },
+    "change": {
+      "removed": "supprimé",
+      "changed": "modifié",
+      "type_changed": "type modifié",
+      "now_required": "désormais obligatoire",
+      "added_required": "ajouté comme obligatoire",
+      "constraint_added": "contrainte ajoutée"
+    },
+    "hidden": "Les noms sont masqués. Une personne ayant accès en lecture à cette base et aux données sensibles peut les voir.",
+    "checked": "Schéma lu",
+    "neverChecked": "Le schéma n'a pas encore été lu.",
+    "checkNow": "Vérifier maintenant",
+    "checkFailed": "La vérification a échoué : {{message}}",
+    "withData": "Restaurer avec les données",
+    "pointInTime": "Restaurer {{name}} à avant le changement",
+    "backupFirst": "Sauvegardez d'abord {{name}} : il n'y a rien à restaurer.",
+    "markBreaking": "Le schéma a changé après cette version ; y revenir risque de planter.",
+    "markChanged": "Le schéma de la base a changé après cette version.",
+    "why": {
+      "no_history": "L'historique du schéma a commencé plus tard, il n'y a rien à comparer.",
+      "external": "C'est une base externe, son schéma n'est pas suivi ici.",
+      "gone": "Cette base n'existe plus.",
+      "unsupported": "Aucun historique de schéma pour ce moteur.",
+      "stopped": "La base est arrêtée. Démarrez-la puis cliquez sur Vérifier maintenant.",
+      "busy": "Le schéma est en cours de lecture. Cliquez sur Vérifier maintenant dans un instant.",
+      "read_failed": "Le schéma n'a pas pu être lu. Cliquez sur Vérifier maintenant pour réessayer.",
+      "never_checked": "Le schéma n'a pas été lu après le dernier déploiement. Cliquez sur Vérifier maintenant.",
+      "stale": "La dernière lecture du schéma est ancienne. Cliquez sur Vérifier maintenant.",
+      "too_old": "Cette version est antérieure à l'historique de schéma conservé.",
+      "unlinked": "L'application semble utiliser une base non reliée, elle ne peut pas être vérifiée.",
+      "no_access": "Vous ne pouvez pas lire cette base."
+    }
+  },
+  "statements": {
+    "none": "Aucune base PostgreSQL gérée n'est liée à cette application.",
+    "window": "Référence {{from}}, mesuré jusqu'à {{to}}. Comparées : {{total}}. Appels minimum : {{min}}.",
+    "clean": "Aucune requête nouvelle ou plus lente.",
+    "new": "Nouvelle. {{after}} ms en moyenne, {{calls}} appels.",
+    "slower": "Plus lente. De {{before}} ms à {{after}} ms en moyenne, {{calls}} appels.",
+    "unknownTime": "inconnu",
+    "reason": {
+      "no_access": "Vous n'avez pas accès à cette base.",
+      "no_baseline": "Aucun relevé antérieur à ce déploiement pour comparer.",
+      "statements_unavailable": "Les statistiques de requêtes ne sont pas disponibles.",
+      "stats_reset": "Les statistiques ont été réinitialisées depuis la référence.",
+      "database_unreachable": "La base de données est injoignable.",
+      "unknown": "La comparaison n'est pas disponible."
     }
   }
 }

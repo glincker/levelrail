@@ -359,7 +359,8 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	for _, s := range targets {
-		if rt.refuseRestartNow(w, r, s) {
+		// A redeploy releases saved changes, so a full node refuses the whole stack before any restart.
+		if rt.refuseRestartNow(w, r, s) || rt.refuseNodeFull(r.Context(), w, s.NodeID) {
 			return
 		}
 	}
@@ -440,7 +441,7 @@ func (rt *Router) refuseComposeDownHeld(w http.ResponseWriter, r *http.Request, 
 		return true
 	}
 	for _, m := range members {
-		if _, held := rt.riskyAppGate(r.Context(), m.EnvironmentID); held {
+		if _, held, _ := rt.riskyAppGate(r.Context(), m.EnvironmentID); held {
 			writeError(w, http.StatusConflict, "this stack is in a project that holds deletes for approval: delete its apps with DELETE /api/v1/apps/{name} so each is held for approval")
 			return true
 		}
@@ -486,6 +487,16 @@ func (rt *Router) handleComposeDown(w http.ResponseWriter, r *http.Request) {
 	} else if denied != "" {
 		writeError(w, http.StatusForbidden, deniedSiteMessage(denied))
 		return
+	}
+	// Checked for every member before the first delete, so a cluster app never leaves a half removed stack.
+	for _, s := range services {
+		if err := rt.clusterDeleteBlock(r.Context(), s.Name); errors.Is(err, errAppOnCluster) {
+			writeError(w, http.StatusConflict, s.Name+": "+err.Error())
+			return
+		} else if err != nil {
+			rt.internalError(w, "api: compose: down: check cluster target failed", err, slog.String("service", s.Name))
+			return
+		}
 	}
 	resp := map[string]any{"app_id": appID}
 	var removed, pending, volumes, volumeErrors []string

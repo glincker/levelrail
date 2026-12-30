@@ -15,13 +15,14 @@ import {
   ModalHeader,
   ModalShell,
 } from '@/components/ui/modal-shell'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
 import {
   useTestRegistryCredential,
   useUpdateRegistryCredential,
 } from '../queries/registryCredentials'
 import type { RegistryCredential } from '../types/registryCredential'
 import { ProbeCredentialButton } from './registry/ProbeCredentialButton'
+import { RedeployAfterLogin } from './registry/RedeployAfterLogin'
 
 function initialValues(c: RegistryCredential) {
   return {
@@ -37,7 +38,8 @@ export function UpdateRegistryCredentialDialog({
 }: {
   credential: RegistryCredential
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'registryCredentials'])
+  const [redeployOpen, setRedeployOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState(() => initialValues(credential))
   const update = useUpdateRegistryCredential()
@@ -60,6 +62,10 @@ export function UpdateRegistryCredentialDialog({
         toast.add({
           title: t('registryPage.table.testOk', { name }),
           type: 'success',
+          actionProps: toastAction(
+            t('registryCredentials:redeploy.toastAction'),
+            () => setRedeployOpen(true),
+          ),
         })
       },
       onError: (error) => {
@@ -123,63 +129,70 @@ export function UpdateRegistryCredentialDialog({
   )
 
   return (
-    <ModalShell
-      open={open}
-      onOpenChange={change}
-      size="sm"
-      trigger={
-        <DialogTrigger render={<Button variant="outline" size="sm" />}>
-          <PencilGlassIcon className="size-5" aria-hidden="true" />
-          {t('registryPage.update.action')}
-        </DialogTrigger>
-      }
-      focusBody
-    >
-      <ModalHeader>
-        <DialogTitle>
-          {t('registryPage.update.title', { name: credential.name })}
-        </DialogTitle>
-        <DialogDescription>
-          {t('registryPage.update.description')}
-        </DialogDescription>
-      </ModalHeader>
-      <form onSubmit={submit} className="grid gap-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {field('name', t('registryPage.table.name'))}
-          {field('username', t('registryPage.table.username'))}
-        </div>
-        {field('registry_host', t('registryPage.table.host'))}
-        {field('password', t('registryPage.update.password'))}
-        {values.password ? (
-          <ProbeCredentialButton
-            host={values.registry_host}
-            username={values.username}
-            password={values.password}
-          />
-        ) : null}
-        {update.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>{update.error.message}</AlertDescription>
-          </Alert>
-        ) : null}
-        <ModalFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              change(false)
-            }}
-          >
-            {t('registryPage.update.cancel')}
-          </Button>
-          <Button type="submit" disabled={update.isPending || !complete}>
-            {update.isPending
-              ? t('registryPage.update.saving')
-              : t('registryPage.update.save')}
-          </Button>
-        </ModalFooter>
-      </form>
-    </ModalShell>
+    <>
+      <RedeployAfterLogin
+        credentialId={credential.id}
+        open={redeployOpen}
+        onOpenChange={setRedeployOpen}
+      />
+      <ModalShell
+        open={open}
+        onOpenChange={change}
+        size="sm"
+        trigger={
+          <DialogTrigger render={<Button variant="outline" size="sm" />}>
+            <PencilGlassIcon className="size-5" aria-hidden="true" />
+            {t('registryPage.update.action')}
+          </DialogTrigger>
+        }
+        focusBody
+      >
+        <ModalHeader>
+          <DialogTitle>
+            {t('registryPage.update.title', { name: credential.name })}
+          </DialogTitle>
+          <DialogDescription>
+            {t('registryPage.update.description')}
+          </DialogDescription>
+        </ModalHeader>
+        <form onSubmit={submit} className="grid gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {field('name', t('registryPage.table.name'))}
+            {field('username', t('registryPage.table.username'))}
+          </div>
+          {field('registry_host', t('registryPage.table.host'))}
+          {field('password', t('registryPage.update.password'))}
+          {values.password ? (
+            <ProbeCredentialButton
+              host={values.registry_host}
+              username={values.username}
+              password={values.password}
+            />
+          ) : null}
+          {update.isError ? (
+            <Alert variant="destructive">
+              <AlertDescription>{update.error.message}</AlertDescription>
+            </Alert>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                change(false)
+              }}
+            >
+              {t('registryPage.update.cancel')}
+            </Button>
+            <Button type="submit" disabled={update.isPending || !complete}>
+              {update.isPending
+                ? t('registryPage.update.saving')
+                : t('registryPage.update.save')}
+            </Button>
+          </ModalFooter>
+        </form>
+      </ModalShell>
+    </>
   )
 }
 

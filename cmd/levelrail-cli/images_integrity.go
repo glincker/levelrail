@@ -41,7 +41,7 @@ func printImageIntegrity(w io.Writer, r apiclient.ImageIntegrity, repair bool) {
 	if repair {
 		_, _ = fmt.Fprintf(w, "tags restored: %d  holders created: %d  removed: %d  not readable: %d\n", r.Repaired, r.HoldersCreated, r.HoldersRemoved, r.Unchecked)
 	}
-	tw := tabwriter.NewWriter(w, 0, 8, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 8, 2, ' ', 0)
 	for _, i := range r.Images {
 		if i.Present {
 			continue

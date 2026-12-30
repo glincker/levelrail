@@ -4,7 +4,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -185,7 +184,7 @@ func runBuildsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%d queued, %d running, %d finished (%d failed). Up to %d at once per node, target %s.\n",
 			res.Counts.Queued, res.Counts.Running, res.Counts.Finished, res.Counts.Failed, res.Limit, res.Platforms.Host)
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tAPP\tSTATUS\tDURATION\tCACHE\tIMAGE\tNODE\tPLATFORM")
 		for _, b := range res.Rows {
 			st := b.Status
@@ -314,24 +313,17 @@ func runBuildsCache(prog string, args []string, stdout, stderr io.Writer, lookup
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "%d records, %s total, %s in use, %s reclaimable\n", res.RecordCount, humanBytes(res.TotalBytes), humanBytes(res.InUseBytes), humanBytes(res.ReclaimableBytes))
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tTYPE\tSIZE\tUSES\tSTATE\tDESCRIPTION")
 		for _, r := range res.Records {
 			state := "idle"
 			if r.InUse {
 				state = "in use"
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", shortImageID(r.ID), r.Type, humanBytes(r.SizeBytes), r.UsageCount, state, buildTruncate(strings.TrimSpace(r.Description), 60))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", shortImageID(r.ID), r.Type, humanBytes(r.SizeBytes), r.UsageCount, state, cutRunes(flattenCell(r.Description), 60, "..."))
 		}
 		_ = tw.Flush()
 	})
-}
-
-func buildTruncate(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n-1] + "..."
 }
 
 func runBuildsPrune(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -401,7 +393,7 @@ func runBuildsCacheQuota(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no reclaims yet")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tTRIGGER\tWHEN\tFREED\tREMOVED\tIN USE\tNOTE")
 		for _, r := range res.Reclaims {
 			note := r.Skipped

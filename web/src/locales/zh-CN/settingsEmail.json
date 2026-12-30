@@ -494,5 +494,11 @@
     "rejected": "{{service}} 会拒绝来自 {{domain}} 的邮件：无法在该服务中验证此域名。",
     "verify": "在 {{service}} 验证你的域名",
     "preview": "收件箱中的显示效果"
+  },
+  "paste": {
+    "label": "粘贴 SMTP 设置",
+    "accepts": "SMTP_HOST 形式的行，或 smtp:// 与 smtps:// URL",
+    "what": "SMTP 设置",
+    "fromLater": "发件人地址将在下一步填写。"
   }
 }

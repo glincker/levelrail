@@ -59,6 +59,7 @@ import { SmartHostname } from './domainAttach/SmartHostname'
 import { DomainConnectButton } from './platform/DomainConnectButton'
 import { ServerAddressLine } from './domains/ServerAddressCard'
 import { AddDomainWizard } from './domains/AddDomainWizard'
+import { LiveDnsHint } from './domains/LiveDnsHint'
 import { StandaloneAddBody } from './domains/StandaloneAddBody'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
@@ -501,6 +502,7 @@ function AddDomainsBody({
         <FieldHint id="add-domains-hint">
           {t('page.addDialog.domainsHint')}
         </FieldHint>
+        <LiveDnsHint domains={analysis.domains} />
         <div>
           {emptyError ? (
             <FieldError>{t('page.addDialog.errors.empty')}</FieldError>

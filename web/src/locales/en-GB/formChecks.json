@@ -1,0 +1,6 @@
+{
+  "paste": {
+    "status": "Recognised: {{what}}. Filled {{fields}}.",
+    "failed": "Not recognised. Accepts {{accepts}}."
+  }
+}

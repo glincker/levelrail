@@ -16,6 +16,9 @@
     "available": "Disponible"
   },
   "databaseRule": {
+    "scope": "Vigilar",
+    "scopeApp": "Esta aplicación",
+    "scopeHint": "Las métricas de base de datos solo existen para una base de datos vinculada a esta aplicación. Elígela aquí o la regla nunca se disparará.",
     "kind": {
       "database_disk_high": "Disco de la base de datos casi lleno",
       "database_connections_high": "Conexiones de la base de datos altas",
@@ -587,5 +590,21 @@
   "grafanaBundle": {
     "download": "Descargar archivos de Grafana",
     "hint": "Fuentes de datos, un fragmento de lectura remota de Prometheus y un panel de la app. No contienen ningún token."
+  },
+  "export": {
+    "csv": "Exportar CSV",
+    "json": "Exportar JSON",
+    "empty": "No hay datos en este intervalo para exportar.",
+    "failed": "La exportación falló."
+  },
+  "chartNotes": {
+    "label": "Nota del gráfico",
+    "placeholder": "Nota sobre estos gráficos, por ejemplo: empezó la oferta",
+    "addNow": "Añadir nota ahora",
+    "addSelected": "Añadir nota en la hora seleccionada",
+    "tooltip": "Nota: {{text}} ({{author}}, {{time}})",
+    "byline": "{{author}}, {{time}}",
+    "delete": "Eliminar",
+    "deleteNote": "Eliminar nota: {{text}}"
   }
 }

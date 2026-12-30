@@ -11,6 +11,7 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
+import { WhyDisabled } from './WhyDisabled'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -366,7 +367,16 @@ export function InviteMemberDialog({
               </Alert>
             ) : null}
           </form>
-          <ModalFooter>
+          <ModalFooter
+            status={
+              <WhyDisabled
+                reasons={[
+                  many && looking && 'loading',
+                  many && !looking && known.send.length === 0 && 'recipients',
+                ]}
+              />
+            }
+          >
             <Button
               type="submit"
               form="invite-member-form"

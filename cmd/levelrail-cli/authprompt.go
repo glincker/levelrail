@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"io"
 	"strings"
@@ -12,7 +11,7 @@ import (
 // line from stdin. Used only when --username is omitted.
 func promptUsername(stdin io.Reader, stderr io.Writer) (string, error) {
 	_, _ = fmt.Fprint(stderr, "Username: ")
-	line, err := bufio.NewReader(stdin).ReadString('\n')
+	line, err := readTyped(stdin)
 	if err != nil && line == "" {
 		// Refuse at EOF instead of hanging; this is a usage error, not a network failure.
 		return "", newValidationError("read username: %v", err)

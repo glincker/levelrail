@@ -33,7 +33,7 @@ func runNodesIO(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 			_, _ = fmt.Fprintln(stdout, "no disk or network readings for this server")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SIGNAL\tLATEST\tAVG 15M\tSTATE")
 		for _, m := range res.Metrics {
 			state := "ok"

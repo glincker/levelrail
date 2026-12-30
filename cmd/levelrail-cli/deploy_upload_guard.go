@@ -91,6 +91,9 @@ func rollbackCreatedApp(ctx context.Context, client *Client, prog string, res *d
 		return createdAppNote(prog, res, err)
 	}
 	if delErr := client.DeleteApp(ctx, res.App); delErr != nil {
+		if isHeldForApproval(delErr) {
+			return fmt.Errorf("%w\napp %q was created by this run and is still there: %w", err, res.App, delErr)
+		}
 		return createdAppNote(prog, res, err)
 	}
 	res.Created = false

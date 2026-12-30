@@ -287,6 +287,7 @@ func (rt *Router) recordAuditDetail(ctx context.Context, r *http.Request, requir
 		rt.emitAuditEvent(entry)
 	}
 	rt.recordConfigRevisionAfterWrite(ctx, r, actorType, actorName, status)
+	rt.markTimeMachineDirty(r, actorType, actorName, status)
 }
 
 // auditLogEntryResource is GET /api/v1/audit-log's wire shape, mirroring

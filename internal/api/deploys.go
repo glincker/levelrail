@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -499,6 +500,9 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	// A rollback is the way out of a bad release, so no gate may hold it.
 	var gate *gateAnswer
 	if !opts.rollback && !opts.claimedRollback {
+		if err := rt.blockNodeDeploy(ctx, existing, image, cmp.Or(opts.source, store.DeployAttemptSourceImage)); err != nil {
+			return store.DesiredService{}, err
+		}
 		var err error
 		if gate, err = rt.askExternalGate(ctx, existing.Name, "", image, ""); err != nil {
 			return store.DesiredService{}, err
@@ -788,6 +792,9 @@ func (rt *Router) setDesiredImage(ctx context.Context, existing store.DesiredSer
 
 // promoteImage makes image live on target after its snapshot policy ran, and records the attempt.
 func (rt *Router) promoteImage(ctx context.Context, target store.DesiredService, image string) (store.DesiredService, error) {
+	if err := rt.blockNodeDeploy(ctx, target, image, store.DeployAttemptSourcePromote); err != nil {
+		return store.DesiredService{}, err
+	}
 	if err := rt.checkExternalGate(ctx, target.Name, "", image, ""); err != nil {
 		return store.DesiredService{}, err
 	}
@@ -866,23 +873,33 @@ func (rt *Router) recordResolvedDeployAttempt(ctx context.Context, svc store.Des
 	if reason == "" && source == store.DeployAttemptSourceImage {
 		reason = imageUpdateReviewLine(svc.Image, res.Digest, image)
 	}
-	now := time.Now()
-	if err := rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
+	attempt := store.DeployAttempt{
 		ID: id, ServiceName: serviceName, Image: image,
 		Source: source,
-		Status: store.DeployAttemptStatusRunning, StartedAt: now,
+		Status: store.DeployAttemptStatusRunning, StartedAt: time.Now(),
 		Snapshot:    store.NewDeployAttemptSnapshot(svc),
 		ImageDigest: res.Digest, DigestReason: digestReason, Reason: reason,
-	}); err != nil {
+	}
+	rt.inheritCommit(ctx, &attempt)
+	if err := rt.deployAttempts.SaveDeployAttempt(ctx, attempt); err != nil {
 		rt.logger.Error("api: record deploy attempt: save failed", slog.String("error", err.Error()), slog.String("attempt_id", id))
 		return ""
 	}
 	rt.traceInstantDeploy(ctx, id, svc, image, source, res, pre)
-	if err := rt.deployAttempts.FinishDeployAttempt(ctx, id, store.DeployAttemptStatusSucceeded, time.Now(), ""); err != nil {
+	status, failMsg := store.DeployAttemptStatusSucceeded, ""
+	// Known to fail at create: the reconciler can report it before this row exists.
+	if len(svc.SecretFileEnv) > 0 && !svc.Suspended {
+		if err := rt.secretFilesHostErr(); err != nil {
+			status, failMsg = store.DeployAttemptStatusFailed, fmt.Sprintf("create %q: %v", serviceName, err)
+		}
+	}
+	if err := rt.deployAttempts.FinishDeployAttempt(ctx, id, status, time.Now(), failMsg); err != nil {
 		rt.logger.Error("api: record deploy attempt: finish failed", slog.String("error", err.Error()), slog.String("attempt_id", id))
 		return id
 	}
-	rt.attestFinishedAttempt(ctx, id)
+	if status == store.DeployAttemptStatusSucceeded {
+		rt.attestFinishedAttempt(ctx, id)
+	}
 	return id
 }
 
@@ -1128,8 +1145,8 @@ func (rt *Router) redeployNeedsRecreate(ctx context.Context, existing store.Desi
 		sig.failingReason, _ = rt.failingReadyCondition(ctx, existing.Name)
 	}
 	if rt.deployAttempts != nil {
-		if list, err := rt.deployAttempts.ListDeployAttempts(ctx, existing.Name); err == nil && len(list) > 0 {
-			sig.latestFailed = list[0].Status == store.DeployAttemptStatusFailed
+		if last, ok, err := rt.latestAttempt(ctx, existing.Name); err == nil && ok {
+			sig.latestFailed = last.Status == store.DeployAttemptStatusFailed
 		}
 	}
 	if sig.needed() {

@@ -1,6 +1,6 @@
 import { ListKeyboardHint } from './ListKeyboardHint'
 import { useListKeyboard } from '../hooks/useListKeyboard'
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CountdownGlassIcon } from '@thesvg/ui-react'
 import {
@@ -23,6 +23,7 @@ import { cronWords } from '../lib/cronWords'
 import { jobErrorMessage } from '../lib/jobAccess'
 import { HistoryKeptCard } from './HistoryKeptCard'
 import { JobDialog } from './JobDialog'
+import { JobCreatedNotice } from './JobDialogExtras'
 import { JobRunDots } from './JobRunDots'
 import { JobRunsPanel, LoadError } from './JobRunsPanel'
 import { guardsSummaryParts } from '../lib/jobGuards'
@@ -78,7 +79,13 @@ function GuardsSummary({ task }: { task: ScheduledTask }) {
   )
 }
 
-function LastRunCell({ task }: { task: ScheduledTask }) {
+function LastRunCell({
+  task,
+  onOpenHistory,
+}: {
+  task: ScheduledTask
+  onOpenHistory: () => void
+}) {
   const { t } = useTranslation('jobs')
   if (task.running_since) {
     return <JobStatusBadge status="running" />
@@ -98,9 +105,13 @@ function LastRunCell({ task }: { task: ScheduledTask }) {
         {formatDateTime(new Date(task.last_run_at))}
       </span>
       {task.consecutive_failures > 0 ? (
-        <span className="text-xs text-destructive">
+        <button
+          type="button"
+          className="w-fit cursor-pointer rounded-sm text-left text-xs text-destructive underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          onClick={onOpenHistory}
+        >
           {t('failedInARow', { count: task.consecutive_failures })}
-        </span>
+        </button>
       ) : null}
       {(task.consecutive_missed ?? 0) > 0 ? (
         <span className="text-xs text-warning">
@@ -206,12 +217,28 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
   // Keyed by app, so an open dialog never carries over to another one.
   const [bulk, setBulk] = useState<{ app: string; mode: BulkJobsMode }>()
   const runsRef = useRef<HTMLDivElement>(null)
+  // Held here, so the notice survives the empty state's dialog unmounting.
+  const [created, setCreated] = useState<{
+    from: string
+    app: string
+    task: ScheduledTask
+  }>()
+  const onCreated = (task: ScheduledTask, app: string) => {
+    setCreated({ from: appName, app, task })
+  }
   const {
     setContainer: setListContainer,
     hintOpen,
     closeHint,
   } = useListKeyboard<HTMLDivElement>()
   const [historyJob, setHistoryJob] = useState<{ app: string; id: string }>()
+  const openHistory = useCallback(
+    (id: string) => {
+      setHistoryJob({ app: appName, id })
+      runsRef.current?.scrollIntoView({ block: 'start' })
+    },
+    [appName],
+  )
   const columns = useMemo<ResponsiveColumn<ScheduledTask>[]>(
     () => [
       {
@@ -240,7 +267,9 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
       {
         id: 'lastRun',
         header: t('columns.lastRun'),
-        cell: (task) => <LastRunCell task={task} />,
+        cell: (task) => (
+          <LastRunCell task={task} onOpenHistory={() => openHistory(task.id)} />
+        ),
       },
       {
         id: 'recent',
@@ -285,7 +314,7 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
         ),
       },
     ],
-    [appName, t],
+    [appName, t, openHistory],
   )
 
   return (
@@ -332,11 +361,27 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
             >
               {tImport('open')}
             </Button>
-            <JobDialog appName={appName} jobs={tasks} />
+            <JobDialog appName={appName} jobs={tasks} onCreated={onCreated} />
           </div>
         </div>
 
-        <div className="mt-3">
+        <div className="mt-3 space-y-3">
+          {created?.from === appName ? (
+            <JobCreatedNotice
+              key={created.task.id}
+              app={created.app}
+              task={created.task}
+              onSeeRuns={
+                created.app === appName
+                  ? () => {
+                      setHistoryJob({ app: appName, id: created.task.id })
+                      runsRef.current?.scrollIntoView({ block: 'start' })
+                    }
+                  : undefined
+              }
+              onDismiss={() => setCreated(undefined)}
+            />
+          ) : null}
           {isLoading ? (
             <TableSkeleton columnCount={7} rowCount={3} />
           ) : error && !data ? (
@@ -346,7 +391,13 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
               icon={<CountdownGlassIcon className="size-6" />}
               title={t('empty.title')}
               description={t('empty.description')}
-              action={<JobDialog appName={appName} jobs={tasks} />}
+              action={
+                <JobDialog
+                  appName={appName}
+                  jobs={tasks}
+                  onCreated={onCreated}
+                />
+              }
             />
           ) : (
             <div ref={setListContainer}>
@@ -364,10 +415,7 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      onClick={() => {
-                        setHistoryJob({ app: appName, id: task.id })
-                        runsRef.current?.scrollIntoView({ block: 'start' })
-                      }}
+                      onClick={() => openHistory(task.id)}
                     >
                       {t('history.forJob')}
                     </Button>
@@ -376,6 +424,7 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
                       appName={appName}
                       duplicateOf={task}
                       jobs={tasks}
+                      onCreated={onCreated}
                     />
                     <DeleteScheduledTaskDialog appName={appName} task={task} />
                   </span>
@@ -396,7 +445,11 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
         <div ref={runsRef}>
           <JobRunsPanel
             appName={appName}
-            jobs={tasks.map((task) => ({ id: task.id, label: jobLabel(task) }))}
+            jobs={tasks.map((task) => ({
+              id: task.id,
+              label: jobLabel(task),
+              task,
+            }))}
             jobId={historyJob?.app === appName ? historyJob.id : ''}
             onJobChange={(id) => setHistoryJob({ app: appName, id })}
           />

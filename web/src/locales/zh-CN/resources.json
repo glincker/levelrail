@@ -263,5 +263,20 @@
     "memory": "{{node}} 的内存总量为 {{total}}，小于此限制。",
     "cpu": "{{node}} 有 {{total}} 个 CPU 核心，少于此限制。",
     "useMax": "使用可容纳的最大值"
+  },
+  "limitBar": {
+    "line": "当前 {{now}}。7 天内最高的 30 分钟平均值：{{peak}}。",
+    "limit": "你的上限：{{limit}}。",
+    "free": "服务器可用：{{free}}。",
+    "belowPeakMemory": "此上限低于 7 天峰值 {{peak}}。当容器再次需要这么多时可能被终止。",
+    "belowPeakCpu": "此上限低于 7 天峰值 {{peak}}。在这类时段容器会变慢。"
+  },
+  "saveEffect": {
+    "live": "立即生效，无需重启。",
+    "liveWhenPossible": "在可行时立即应用到运行中的容器，无需重启。",
+    "replaceOne": "保存后可能立即替换运行中的容器。只有一个副本时会有短暂中断。",
+    "replaceMany": "保存后可能立即替换运行中的容器。",
+    "nextRestart": "下次重启或部署后生效。",
+    "nextDeploy": "下次部署时生效。"
   }
 }

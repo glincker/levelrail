@@ -411,7 +411,7 @@ func (rt *Router) checkApplyPending(w http.ResponseWriter, r *http.Request, name
 	res.Changes = rt.nameInheritedChanges(r.Context(), *svc, res.Changes)
 	// A stopped app has nothing pending and was answered above; one stopped just now still gets its nonce.
 	svc, ok = rt.loadRestartable(w, r, name)
-	if !ok || rt.refuseRestartNow(w, r, *svc) {
+	if !ok || rt.refuseRestartNow(w, r, *svc) || rt.refuseNodeFull(r.Context(), w, svc.NodeID) {
 		return res, false
 	}
 	return res, true

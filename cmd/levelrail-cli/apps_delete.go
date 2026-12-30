@@ -78,13 +78,7 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	if err := renderResult(stdout, of.Format, of.Query, payload, func() {
 		defer printRemovalResults(stdout, res.Cleanup)
-		for _, k := range res.VolumesKept {
-			where := k.NodeName
-			if where == "" {
-				where = "the control plane server"
-			}
-			_, _ = fmt.Fprintf(stdout, "data NOT removed: volume %s on %s (%s)\n", k.Name, where, k.Reason)
-		}
+		printVolumesKept(stdout, res.VolumesKept)
 		if res.Pending {
 			_, _ = fmt.Fprintf(stdout, "app %q deleted, but its containers are not removed yet (%s); teardown retries automatically\n", name, res.Error)
 			return
@@ -105,6 +99,17 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitPartial
 	}
 	return cleanupExitCode(res.Cleanup)
+}
+
+// printVolumesKept lists the volumes a data delete was asked to destroy but could not.
+func printVolumesKept(out io.Writer, vols []apiclient.KeptVolume) {
+	for _, k := range vols {
+		where := k.NodeName
+		if where == "" {
+			where = "the control plane server"
+		}
+		_, _ = fmt.Fprintf(out, "data NOT removed: volume %s on %s (%s)\n", sanitizeServerText(k.Name), sanitizeServerText(where), sanitizeServerText(k.Reason))
+	}
 }
 
 // deleteUndoHint names the restore command and, when the recently-deleted list knows it, the undo deadline.

@@ -75,7 +75,7 @@ func TestDetectRuntimeSocket(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.name == "detects rootless docker socket on disk" && os.Getuid() == 0 {
-				t.Skip("candidateSockets only probes /run/user/<uid> for a non-root uid")
+				t.Skip("SocketCandidates only probes /run/user/<uid> for a non-root uid")
 			}
 			exists := func(path string) bool { return tt.existing[path] }
 			got := detectRuntimeSocket(lookupFrom(tt.env), exists)
@@ -200,11 +200,13 @@ func TestDetectRuntimeSocket_LimaOnlyOnDarwin(t *testing.T) {
 		t.Fatal(err)
 	}
 	env := lookupFrom(map[string]string{"HOME": home})
-	got := detectRuntimeSocketOS(env, socketExists, "darwin")
+	// Only sockets under the fake home: the host may have a real Docker socket.
+	exists := func(p string) bool { return strings.HasPrefix(p, home) && socketExists(p) }
+	got := detectRuntimeSocketOS(env, exists, "darwin")
 	if got.Kind != RuntimeKindLima || got.Host != "unix://"+sock {
 		t.Errorf("darwin got %+v, want lima socket", got)
 	}
-	if got := detectRuntimeSocketOS(env, socketExists, "linux"); got.Kind == RuntimeKindLima {
+	if got := detectRuntimeSocketOS(env, exists, "linux"); got.Kind == RuntimeKindLima {
 		t.Errorf("linux must ignore lima, got %+v", got)
 	}
 }

@@ -1,4 +1,5 @@
 import { ApiError } from '../lib/apiError'
+import type { EnvWarning } from './appPreviewEnv'
 
 export interface EnvApplyBody {
   expected_version?: number
@@ -18,6 +19,7 @@ export interface EnvApplyResult {
   changed: boolean
   env_version: number
   plan: Array<{ key: string; action: string }>
+  warnings?: EnvWarning[]
 }
 
 // A stale expected_version: nothing was written, the caller keeps its draft.

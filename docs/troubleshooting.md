@@ -372,9 +372,18 @@ Apply from the CLI with `levelrail-cli apps diagnose <name> --apply-fix N [--inp
 | `EXEC_FORMAT_ERROR` | "exec format error", "no matching manifest for", platform mismatch (a deploy is refused before start with a `PlatformMismatch` trace reason when the node has no emulation, see `APP_PLATFORM_MISMATCH`) | manual: rebuild for the node architecture or publish a multi-arch image |
 | `COMMAND_NOT_FOUND` | "executable file not found in $PATH", "not found" from sh, exit code 127, entrypoint "no such file" | manual: fix the entrypoint, shebang, line endings or executable bit |
 | `HEALTHCHECK_FAILING` | readiness probe timeout, refused connection, or a 404 | patch `health.readiness.path` to a candidate (`/healthz`, `/health`, `/`, ...) on a 404, otherwise a manual hint |
-| `IMAGE_PULL_FAILED` | manifest unknown (not found), unauthorized (credentials) | manual: fix the reference or add a registry credential |
+| `IMAGE_PULL_FAILED` | manifest unknown (not found), unauthorized (credentials) | manual: fix the reference or add a registry credential (`levelrail-cli apps registry-login <app> --username USER`, or **Add registry login** on the dashboard) |
 | `REGISTRY_RATE_LIMITED` | Docker Hub `toomanyrequests` or HTTP 429 on pull | manual: add or fix a docker.io credential, check remaining pulls in the registry credential limits view, or wait for the window to reset |
 | `BUILD_OUT_OF_DISK` | "no space left on device", `ENOSPC` | manual: prune images and build cache or add disk |
+| `APP_KEY_MISSING` | the app reports that `APP_KEY`, `SECRET_KEY_BASE` or `SECRET_KEY` is not set | manual: `levelrail-cli apps secrets set <app> <KEY> --generate laravel\|hex\|base64 --apply`, or **Generate ... and save as secret** on the dashboard |
+| `CSRF_ORIGIN_REFUSED` | the app refuses a request origin | patch `ORIGIN` or `CSRF_TRUSTED_ORIGINS` to the app's own verified domain when it is unset, otherwise a manual hint |
+| `READ_ONLY_FILESYSTEM` | a write failed on a read-only file system | manual: add a volume at that path (`levelrail-cli apps volumes attach <app> --name N --path /dir`). **Add a volume at ...** only opens the form |
+| `UNTRUSTED_CERTIFICATE` | TLS verification of an outgoing connection failed | manual: add the CA certificate to the image and point `NODE_EXTRA_CA_CERTS` or `SSL_CERT_FILE` at it |
+| `DATABASE_TOO_MANY_CONNECTIONS` | the database refused a connection because its limit is used up | manual: turn on the [connection pooler](/postgres-pooler). **Turn on pooler** shows when the app has exactly one linked PostgreSQL database |
+| `HOST_NOT_RESOLVED` | a host name the app connects to does not resolve | manual: correct the host name |
+| `LIBC_MISMATCH` | a compiled module does not match the base image's C library | manual: match the base image to the module |
+| `ILLEGAL_CPU_INSTRUCTION` | a program stopped with SIGILL | manual: build for the node's CPU |
+| `NATIVE_CRASH` | a compiled module or program hit a segmentation fault | manual: rebuild native modules for this image |
 | `CRASHLOOP_GENERIC` | crashloop alert firing or a non-zero exit, with no more specific cause | manual: read the logs right after startup |
 
 Log text is untrusted: every excerpt is cleaned and secret-redacted before it leaves the server, and the MCP tools mark their output as untrusted.

@@ -1,4 +1,8 @@
 {
+  "targetNameUnknown": "Destino de backup",
+  "cloneRestore": {
+    "openDatabase": "Abrir banco de dados"
+  },
   "appVolumes": {
     "title": "Backups de volumes",
     "volume": "Volume",
@@ -263,6 +267,11 @@
     "singleCopy": "Apenas uma cópia"
   },
   "coverage": {
+    "filter": {
+      "all": "Todos ({{n}})",
+      "unprotected": "Sem proteção ({{n}})",
+      "noneUnprotected": "Tudo está protegido."
+    },
     "state": {
       "verified": "Protegido e verificado",
       "unverified": "Protegido, não verificado",
@@ -1008,10 +1017,11 @@
     "lossWindow_many": "Uma restauração pode perder até {{count}} minutos de gravações."
   },
   "scheduleForm": {
+    "targetsError": "Não foi possível carregar os destinos de backup, então o agendamento não pode ser exibido.",
     "formLabel": "Agenda de backups",
     "advanced": "Avançado",
     "timezoneLabel": "Fuso horário",
-    "timezoneHint": "Deixe em branco para usar o fuso horário do servidor.",
+    "timezoneHint": "Deixe em branco para usar UTC.",
     "scheduleLabel": "Frequência dos backups",
     "retentionLabel": "Quantos backups manter",
     "presets": {
@@ -1155,6 +1165,25 @@
   },
   "createdTest": {
     "ok": "\"{{name}}\" passou no teste de conexão.",
-    "failed": "\"{{name}}\" foi salvo, mas o teste de conexão falhou: {{error}}. Use Testar no destino para tentar de novo."
+    "failed": "\"{{name}}\" foi salvo, mas o teste de conexão falhou: {{error}}. Use Testar no destino para tentar de novo.",
+    "backUpHere": "Fazer backup de um banco aqui"
+  },
+  "scheduleWords": {
+    "use": "Usar {{cron}}",
+    "hint": "Você também pode escrever em inglês, como \"weekdays at 9:30\".",
+    "unreadable": "Não foi possível ler esse agendamento. Tente \"every 15 minutes\", \"weekdays at 9:30\" ou \"monthly on the 1st at 2am\".",
+    "monthDay": "Nem todo mês tem esse dia. Mais próximo: \"monthly on the 28th\" ou \"monthly on the 1st\".",
+    "interval": "O cron não faz isso exatamente. Mais próximo: {{choices}}."
+  },
+  "outcome": {
+    "base": "Fará backup de {{name}} em {{target}}, a próxima vez em {{when}} ({{zone}}).",
+    "count": "Cópias mantidas: {{retain}}.",
+    "age": "Cópias com mais dias que isto são apagadas: {{days}}.",
+    "all": "Todas as cópias são mantidas."
+  },
+  "databaseHistory": {
+    "empty": "Este banco de dados ainda não tem backups. Use \"{{action}}\" para criar o primeiro.",
+    "backUpNow": "Fazer backup agora",
+    "failedOnly": "Somente com falha ({{count}})"
   }
 }

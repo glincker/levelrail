@@ -22,6 +22,7 @@ import {
   useDomainErrorPages,
   useSetDomainErrorPage,
 } from '../queries/domainErrorPages'
+import { LoadError } from './LoadError'
 import { SettingSummary } from './domains/SettingSummary'
 import { EnforcedBadge, EnforcementNote } from './domains/EnforcementGate'
 
@@ -39,7 +40,10 @@ export function DomainErrorPagesControl({
   appName: string
   domain: string
 }) {
-  const { data, isLoading } = useDomainErrorPages(appName, domain)
+  const { data, isLoading, error, refetch } = useDomainErrorPages(
+    appName,
+    domain,
+  )
   const [open, setOpen] = useState(false)
   const [draftCode, setDraftCode] = useState<string | null>(null)
   const [draftBody, setDraftBody] = useState('')
@@ -58,6 +62,10 @@ export function DomainErrorPagesControl({
         <Skeleton className="h-7 w-32" />
       </div>
     )
+  }
+
+  if (!data && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   const pages = data?.pages ?? []

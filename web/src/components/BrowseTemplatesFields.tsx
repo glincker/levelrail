@@ -1,9 +1,12 @@
+import { isHeld } from '../lib/heldAction'
+import { PendingApprovalNotice } from './PendingApprovalNotice'
 import { useEffect, useMemo, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { WhyDisabled } from './WhyDisabled'
 import {
   ArrowLeftGlassIcon,
   CircleCheckGlassIcon,
@@ -36,6 +39,8 @@ import { TemplateNameDialog } from './templates/TemplateNameDialog'
 import { CreateProjectSelect } from './projects/CreateProjectSelect'
 import { useDeployCompose } from '../queries/compose'
 import { findGeneratedNames, findSecretPrompts } from '../lib/composeVariables'
+import { appNameProblem } from '../lib/appName'
+import { AppNameHint } from './AppNameHint'
 import { TemplateComposeVariables } from './templates/TemplateComposeVariables'
 import {
   useServiceTemplate,
@@ -45,17 +50,13 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Same app-name shape CreateComposeFields validates against
 // (validateAppResource, internal/api/apps.go).
-const APP_NAME_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
-
 const deployTemplateSchema = z.object({
   name: z
     .string()
     .trim()
     .min(1, 'Name is required')
-    .regex(
-      APP_NAME_PATTERN,
-      'Use lowercase letters, numbers, and hyphens only',
-    ),
+    // AppNameHint shows the reason, so the issue needs no message of its own.
+    .refine((name) => name === '' || appNameProblem(name) === null),
   compose: z.string().trim().min(1, 'A compose.yaml body is required'),
 })
 
@@ -366,7 +367,15 @@ export function BrowseTemplatesFields({
                 {...register('name')}
               />
               <FieldHint>{t('wizard.nameHint')}</FieldHint>
-              <FieldError errors={[formState.errors.name]} />
+              <AppNameHint
+                value={watch('name')}
+                onUse={(name) => {
+                  setValue('name', name, { shouldValidate: true })
+                }}
+              />
+              {appNameProblem(watch('name')) ? null : (
+                <FieldError errors={[formState.errors.name]} />
+              )}
             </Field>
 
             <CreateProjectSelect
@@ -396,7 +405,9 @@ export function BrowseTemplatesFields({
               <FieldError errors={[formState.errors.compose]} />
             </Field>
 
-            {deployCompose.isError ? (
+            {isHeld(deployCompose.error) ? (
+              <PendingApprovalNotice />
+            ) : deployCompose.isError ? (
               <Alert variant="destructive">
                 <TriangleAlertGlassIcon
                   className="text-tone-warning"
@@ -408,7 +419,19 @@ export function BrowseTemplatesFields({
               </Alert>
             ) : null}
 
-            <ModalFooter>
+            <ModalFooter
+              status={
+                <WhyDisabled
+                  reasons={[
+                    composePrompts.some((p) => !promptValues[p.key]) &&
+                      'values',
+                    needsAcknowledgement(templateDetail.data.requirements) &&
+                      !acknowledged &&
+                      'acknowledge',
+                  ]}
+                />
+              }
+            >
               <Button
                 type="submit"
                 form={formId}

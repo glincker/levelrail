@@ -1,0 +1,55 @@
+{
+  "slow": {
+    "title": "Rutas más lentas",
+    "state": {
+      "too_few_requests": "Hay muy pocas solicitudes para comparar. Una ruta necesita al menos {{value}} antes y después.",
+      "waiting": "Aún se recogen solicitudes tras el despliegue.",
+      "unavailable": "No hay datos de solicitudes, así que no se compararon las rutas."
+    },
+    "compared": "Rutas comparadas: {{value}}. Con pocas solicitudes: {{skipped}}.",
+    "noneFound": "Ninguna ruta comparada se volvió más lenta.",
+    "percent": "{{value}} % más lenta",
+    "times": "De {{before}} ms a {{after}} ms.",
+    "requests": "Solicitudes: {{before}} antes, {{after}} después."
+  },
+  "api": {
+    "title": "Cambios de la API",
+    "notRead": "No se leyó ningún documento de API para este despliegue.",
+    "read": "Leer ahora",
+    "reading": "Leyendo",
+    "side": {
+      "no_document": "La aplicación no publica un documento de API.",
+      "unreachable": "No se pudo acceder a la aplicación.",
+      "none": "No se leyó nada."
+    },
+    "breakingCount": "Incompatibles: {{value}}",
+    "breaking": "Incompatible",
+    "noChanges": "El documento de la API no cambió.",
+    "truncated": "El documento era demasiado grande para compararlo entero.",
+    "kind": {
+      "endpoint_removed": "Endpoint eliminado",
+      "endpoint_added": "Endpoint añadido",
+      "required_added": "Entrada obligatoria añadida",
+      "required_removed": "Entrada obligatoria eliminada",
+      "response_removed": "Respuesta eliminada",
+      "response_added": "Respuesta añadida"
+    },
+    "download": "Descargar documento de la API",
+    "downloading": "Descargando"
+  },
+  "page": {
+    "title": "Revisión de la página de inicio",
+    "run": "Revisar ahora",
+    "running": "Revisando",
+    "state": {
+      "none": "Este despliegue aún no tiene revisión de página.",
+      "not_html": "La página de inicio no es una página HTML.",
+      "unreachable": "No se pudo acceder a la página de inicio."
+    },
+    "insecure": "Direcciones http no seguras en una página https: {{value}}",
+    "size": "Página y sus archivos propios: {{total}} sin comprimir, de ello HTML {{html}}.",
+    "partial": "No se midieron todos los archivos. Externos: {{external}}, omitidos: {{skipped}}.",
+    "files": "Archivos cargados: {{value}}",
+    "notMeasured": "sin medir"
+  }
+}

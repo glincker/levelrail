@@ -27,6 +27,8 @@ type ApprovalRequestInfo struct {
 	Image         string
 	RequestedBy   string
 	EnvironmentID string
+	// Function says ServiceName is a function, so the text names it as one.
+	Function bool
 	// AlsoRemoves says in words what an approved delete removes besides the app.
 	AlsoRemoves []string
 	// ComposePath and ProfilesChange describe a held compose deploy, empty for any other.
@@ -48,12 +50,16 @@ func ApprovalVerb(action string) string {
 }
 
 // ApprovalRemovesText tells an approver everything a parked delete takes along; empty for other actions.
-func ApprovalRemovesText(action string, alsoRemoves []string) string {
+func ApprovalRemovesText(action string, function bool, alsoRemoves []string) string {
 	if action != store.DeployApprovalActionDeleteApp {
 		return ""
 	}
 	if len(alsoRemoves) == 0 {
-		return "This removes only the app. Its data volumes are kept."
+		noun := "app"
+		if function {
+			noun = "function"
+		}
+		return "This removes only the " + noun + ". Its data volumes are kept."
 	}
 	return "This also removes: " + strings.Join(alsoRemoves, ", ") + ". Its data volumes are kept."
 }
@@ -80,7 +86,7 @@ func approvalIntroText(kind NotifyKind, info ApprovalRequestInfo) string {
 	verb := ApprovalVerb(info.Action)
 	switch info.Action {
 	case store.DeployApprovalActionDeleteApp:
-		return fmt.Sprintf("*%s approval requested*\n%s\n%s\nRequested by %s", verb, info.ServiceName, ApprovalRemovesText(info.Action, info.AlsoRemoves), info.RequestedBy)
+		return fmt.Sprintf("*%s approval requested*\n%s\n%s\nRequested by %s", verb, info.ServiceName, ApprovalRemovesText(info.Action, info.Function, info.AlsoRemoves), info.RequestedBy)
 	case store.DeployApprovalActionRestoreApp:
 		return fmt.Sprintf("*%s approval requested*\n%s\nRequested by %s", verb, info.ServiceName, info.RequestedBy)
 	}

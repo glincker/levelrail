@@ -78,6 +78,11 @@ func deployPolicySubject(svc store.DesiredService) policy.Subject {
 	for _, bm := range svc.BindMounts {
 		subj.HostMounts = append(subj.HostMounts, bm.HostPath)
 	}
+	readOnly, egress := effectiveReadOnlyRootfs(svc), ""
+	if svc.Egress != nil {
+		egress = svc.Egress.Mode
+	}
+	subj.ReadOnlyRootfs, subj.EgressMode = &readOnly, &egress
 	return subj
 }
 
@@ -165,7 +170,10 @@ func (rt *Router) policyBlocking(ctx context.Context, svc store.DesiredService, 
 	}
 	subj.Backup = rt.backupState(ctx, set, svc)
 	subj.Budget = rt.errorBudgetState(ctx, set, svc.Name, time.Now())
-	vs := policy.Evaluate(set, subj)
+	vs, excepted := rt.splitPolicy(ctx, svc.Name, set, subj)
+	if waived := policy.Blocking(excepted); len(waived) > 0 {
+		record(exceptionEvent(svc.Name, waived))
+	}
 	for _, v := range vs {
 		if !v.Blocks() {
 			rt.logger.Warn("api: deploy policy warning", slog.String("name", svc.Name), slog.String("code", v.Code))
@@ -243,7 +251,7 @@ func (rt *Router) iacAppPolicy(r *http.Request) iac.AppPolicyFunc {
 			subj.Signature = rt.signatureVerdict(r.Context(), set, in.Image)
 		}
 		var out []iac.PolicyFinding
-		for _, v := range policy.Evaluate(set, subj) {
+		for _, v := range rt.evaluatePolicy(r.Context(), in.Name, set, subj) {
 			// A plan has no app to look up rehearsals for; the apply gate judges it.
 			blocking := v.Blocks() && v.Rule != policy.RuleRequireRehearsal
 			out = append(out, iac.PolicyFinding{Code: v.Code, Message: v.Message, NextAction: v.NextAction, Blocking: blocking})
@@ -462,7 +470,7 @@ func (rt *Router) handleCheckDeployPolicy(w http.ResponseWriter, r *http.Request
 		subj := deployPolicySubject(svc)
 		subj.Backup = rt.backupState(r.Context(), set, svc)
 		subj.Budget = rt.errorBudgetState(r.Context(), set, svc.Name, time.Now())
-		vs := policy.Evaluate(set, subj)
+		vs := rt.evaluatePolicy(r.Context(), svc.Name, set, subj)
 		if len(vs) == 0 {
 			continue
 		}

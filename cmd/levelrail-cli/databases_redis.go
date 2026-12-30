@@ -129,7 +129,7 @@ func readRedisValueFile(flagName, path string) (string, error) {
 }
 
 func printRedisInfo(out io.Writer, v apiclient.RedisInfo) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	for _, s := range v.Sections {
 		_, _ = fmt.Fprintf(tw, "\n[%s]\n", safeTerminalText(s.Name))
 		for _, f := range s.Fields {
@@ -140,7 +140,7 @@ func printRedisInfo(out io.Writer, v apiclient.RedisInfo) {
 }
 
 func printRedisSlowlog(out io.Writer, v apiclient.RedisSlowlog) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTIME\tMICROSECONDS\tCOMMAND\tARGS\tCLIENT")
 	for _, e := range v.Entries {
 		_, _ = fmt.Fprintf(tw, "%d\t%d\t%d\t%s\t%d\t%s\n", e.ID, e.Time, e.DurationUS, safeTerminalText(e.Command), e.ArgCount, safeTerminalText(e.Client))
@@ -149,7 +149,7 @@ func printRedisSlowlog(out io.Writer, v apiclient.RedisSlowlog) {
 }
 
 func printRedisClients(out io.Writer, v apiclient.RedisClients) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tADDR\tAGE\tIDLE\tFLAGS\tDB\tCMD\tUSER")
 	for _, cl := range v.Clients {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%s\t%s\t%s\t%s\n", safeTerminalText(cl.ID), safeTerminalText(cl.Addr), cl.Age, cl.Idle, safeTerminalText(cl.Flags), safeTerminalText(cl.DB), safeTerminalText(cl.Cmd), safeTerminalText(cl.User))

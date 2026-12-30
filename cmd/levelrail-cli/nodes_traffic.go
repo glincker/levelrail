@@ -37,7 +37,7 @@ func printNetworkProxyHuman(out io.Writer, s networkProxyResource) {
 		_, _ = fmt.Fprintln(out, "no domains configured")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DOMAIN\tAPP\tNODE\tREACHABLE\tTLS STATUS\tFIX")
 	for _, d := range s.Domains {
 		reachable := "yes"

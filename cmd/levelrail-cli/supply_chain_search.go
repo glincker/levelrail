@@ -63,7 +63,7 @@ func printSupplyChainSearch(out io.Writer, res apiclient.SupplyChainSearchResult
 	if len(res.Matches) == 0 {
 		_, _ = fmt.Fprintf(out, "no match for %s %s in the searched apps\n", asciiOnly(res.Kind), clip(res.Query, 80))
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tPACKAGE\tINSTALLED\tFIXED IN\tADVISORIES")
 		for _, m := range res.Matches {
 			ids := make([]string, 0, len(m.Advisories))

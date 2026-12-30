@@ -83,7 +83,7 @@ func printSSHNodeProvisionsTable(out io.Writer, provisions []sshNodeProvisionRes
 		_, _ = fmt.Fprintln(out, "no provisions")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tROLE\tSTATUS\tNODE ID\tCREATED")
 	for _, p := range provisions {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", p.ID, p.Name, p.Role, p.Status, p.NodeID, p.CreatedAt.Format(time.RFC3339))
@@ -140,6 +140,7 @@ Flags:
 }
 
 func printSSHNodeProvisionHuman(out io.Writer, p sshNodeProvisionResource) {
+	out = termWriter(out)
 	_, _ = fmt.Fprintf(out, "id:              %s\n", p.ID)
 	_, _ = fmt.Fprintf(out, "name:            %s\n", p.Name)
 	_, _ = fmt.Fprintf(out, "role:            %s\n", p.Role)
@@ -160,6 +161,6 @@ func printSSHNodeProvisionHuman(out io.Writer, p sshNodeProvisionResource) {
 	_, _ = fmt.Fprintf(out, "created at:      %s\n", p.CreatedAt.Format(time.RFC3339))
 	_, _ = fmt.Fprintf(out, "updated at:      %s\n", p.UpdatedAt.Format(time.RFC3339))
 	if p.Log != "" {
-		_, _ = fmt.Fprintf(out, "log:\n%s\n", p.Log)
+		_, _ = fmt.Fprintf(out, "log:\n%s\n", safeLogText(p.Log))
 	}
 }

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
   accessExportUrl,
+  fetchAccessExport,
   useAccessSearch,
   type AccessSearchFilters,
 } from '../../queries/accessLogSearch'
@@ -14,6 +15,8 @@ import { UpstreamErrorNote } from '../trafficDetail/UpstreamErrorNote'
 import { RefusedNote } from '../trafficDetail/RefusedNote'
 import { isRefused } from '../trafficDetail/refused'
 import { formatTime } from '@/lib/formatDate'
+import { toast } from '@/components/ui/toast'
+import { saveBlobAs } from '../../lib/visitorsExport'
 
 const EMPTY: AccessSearchFilters = {
   status: '',
@@ -42,6 +45,7 @@ export default function AccessLogSearchPanel({
   onFiltersChange?: (filters: AccessSearchFilters) => void
 }) {
   const { t } = useTranslation('observability')
+  const { t: tl } = useTranslation('logSearchAll')
   const [start] = useState<AccessSearchFilters>(() => ({
     status: initial?.status ?? EMPTY.status,
     method: initial?.method ?? EMPTY.method,
@@ -61,6 +65,22 @@ export default function AccessLogSearchPanel({
   const refusedRow = data?.records.find((r) => isRefused(r.status))
   const upstreamApp = upstreamRow ? (appName ?? upstreamRow.app) : undefined
   const refusedApp = refusedRow ? (appName ?? refusedRow.app) : undefined
+
+  // Fetched, not navigated to, so a file cut at the export limit can be reported.
+  const download = async (url: string, format: 'csv' | 'ndjson') => {
+    try {
+      const file = await fetchAccessExport(url, format)
+      saveBlobAs(file.blob, file.filename)
+      if (file.truncated) {
+        toast.add({ title: tl('exportTruncated'), type: 'info' })
+      }
+    } catch (err) {
+      toast.add({
+        title: err instanceof Error ? err.message : String(err),
+        type: 'error',
+      })
+    }
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -139,6 +159,10 @@ export default function AccessLogSearchPanel({
             key={format}
             href={accessExportUrl(appName, applied, format)}
             download
+            onClick={(e) => {
+              e.preventDefault()
+              void download(accessExportUrl(appName, applied, format), format)
+            }}
             className={buttonVariants({ size: 'sm', variant: 'outline' })}
           >
             {t(

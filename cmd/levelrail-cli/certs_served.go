@@ -32,7 +32,7 @@ func runCertsServed(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintf(stdout, "no check has run yet, run: %s certs served --run\n", prog)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "HOST\tEXPECTED\tSERVED\tSTATUS\tDETAIL")
 		for _, h := range res.Hosts {
 			expected := h.Expected

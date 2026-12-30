@@ -418,6 +418,20 @@
     "unusable": "Le navigateur n'a pas renvoyé d'abonnement push exploitable.",
     "hint": "Prévient ce navigateur même sans onglet du tableau de bord ouvert ou actif. Fonctionne uniquement en HTTPS (ou localhost)."
   },
+  "pushDevices": {
+    "title": "Appareils avec push activé",
+    "loading": "Chargement des appareils...",
+    "loadError": "Impossible de charger les appareils.",
+    "empty": "Aucun appareil pour le moment. Ouvrez ce tableau de bord dans le navigateur ou sur le téléphone qui doit recevoir les alertes, puis activez-y les notifications push.",
+    "unknown": "Appareil inconnu",
+    "added": "Ajouté le {{date}}",
+    "remove": "Retirer",
+    "removeLabel": "Retirer {{device}}",
+    "confirmTitle": "Retirer cet appareil ?",
+    "confirmBody": "{{device}} ne recevra plus d'alertes push. Réactivez-y les notifications push pour l'ajouter de nouveau.",
+    "confirm": "Retirer l'appareil",
+    "removing": "Retrait..."
+  },
   "pushPrefs": {
     "events": "Me notifier pour",
     "event": {

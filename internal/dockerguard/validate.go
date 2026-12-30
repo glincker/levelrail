@@ -171,7 +171,7 @@ func (p Policy) checkHostPath(hostPath string, grant docker.CreateDeclaration) [
 	if !filepath.IsAbs(hostPath) {
 		return []Violation{violation(RuleBindUndeclared, "bind source %q is not absolute", hostPath)}
 	}
-	if p.sensitiveHostPath(hostPath) && !p.managedRepo(hostPath, grant.ManagedRepoBind) && !p.pluginEgressDir(hostPath, grant.Name) && !p.pluginRunDir(hostPath, grant) {
+	if p.sensitiveHostPath(hostPath) && !p.managedRepo(hostPath, grant.ManagedRepoBind) && !p.pluginEgressDir(hostPath, grant.Name) && !p.pluginRunDir(hostPath, grant) && !stagedSecret(hostPath, grant.SecretBinds) {
 		return []Violation{violation(RuleBindSensitive, "bind source %s is a protected host path", filepath.Clean(hostPath))}
 	}
 	clean := filepath.Clean(hostPath)
@@ -179,6 +179,12 @@ func (p Policy) checkHostPath(hostPath string, grant docker.CreateDeclaration) [
 		return []Violation{violation(RuleBindUndeclared, "bind source %s was not declared by the app volume model", clean)}
 	}
 	return nil
+}
+
+// stagedSecret allows exactly the secret files the Client staged for this create.
+func stagedSecret(hostPath string, declared []string) bool {
+	clean := filepath.Clean(hostPath)
+	return strings.HasPrefix(clean, filepath.Clean(docker.SecretFilesDir())+"/") && slices.Contains(declared, clean)
 }
 
 // bindDriverOpts spots the local driver's type=none,o=bind trick that turns

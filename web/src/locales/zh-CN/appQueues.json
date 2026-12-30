@@ -1,0 +1,106 @@
+{
+  "title": "队列",
+  "unknown": "未知",
+  "pausedUnknown": "是否暂停：未知",
+  "addWorker": "添加 worker",
+  "declare": "要添加 worker，请在应用文件的 processes 下声明。",
+  "count": {
+    "waiting": "等待：{{value}}",
+    "active": "进行中：{{value}}",
+    "delayed": "延迟：{{value}}",
+    "failed": "失败：{{value}}",
+    "waiting_children": "等待子任务：{{value}}",
+    "kept_completed": "保留的已完成：{{value}}",
+    "workers": "Worker：{{value}}",
+    "oldest": "最长等待：{{value}}"
+  },
+  "status": {
+    "paused": "已暂停，不会领取任务。",
+    "no_worker": "没有活动的 worker。",
+    "not_processing": "没有任务正在处理。",
+    "has_failures": "有任务失败。"
+  },
+  "state": {
+    "partial": "仅读取了部分键，部分队列或数字可能缺失。",
+    "suspended": "数据库已暂停，不读取其队列。",
+    "unreachable": "无法连接数据库。",
+    "unreadable": "无法读取队列。",
+    "no_access": "您无权访问该数据库。",
+    "external": "这是外部数据库，不读取其队列。"
+  },
+  "failures": {
+    "title": "{{queue}} 中的失败任务",
+    "none": "没有失败任务。",
+    "hidden": "您无权查看失败详情。",
+    "noReason": "原因未知",
+    "meta": "尝试次数：{{attempts}}，失败时间：{{when}}"
+  },
+  "failedKept_one": "保留了 {{count}} 个失败任务",
+  "failedKept_other": "保留了 {{count}} 个失败任务",
+  "picker": {
+    "label": "队列",
+    "choose": "选择队列",
+    "none": "此应用暂无可选队列。"
+  },
+  "actions": {
+    "scale": "按此队列扩缩容",
+    "scaleNamed": "按队列 {{queue}} 扩缩容",
+    "scaleSaved": "扩缩容已保存",
+    "alert": "提醒我",
+    "alertNamed": "提醒队列 {{queue}}"
+  },
+  "alert": {
+    "queue_backlog": {
+      "threshold": "等待任务超过",
+      "duration": "持续时间"
+    },
+    "queue_failures": {
+      "threshold": "新失败任务超过",
+      "duration": "统计时间窗"
+    }
+  },
+  "retry": {
+    "all": "重试失败任务",
+    "allNamed": "重试 {{queue}} 中的失败任务",
+    "one": "重试",
+    "oneNamed": "重试任务 {{id}}",
+    "titleOne": "重试任务 {{id}}",
+    "titleAll": "重试 {{queue}} 中的失败任务",
+    "subtitle": "下面的命令在应用的一次性副本中运行。确认之前不会执行任何操作。",
+    "cap": "每次运行最多重试 {{count}} 个失败任务。",
+    "env": "连接变量：{{names}}",
+    "command": "命令",
+    "cancel": "取消",
+    "close": "关闭",
+    "confirm": "执行重试",
+    "running": "正在重试...",
+    "run": "运行 {{id}}",
+    "numbers": "已重试：{{retried}}。错误：{{errors}}。仍失败：{{remaining}}。",
+    "result": {
+      "done": "重试完成。",
+      "nothing_failed": "没有失败任务。",
+      "library_missing": "应用镜像中没有队列库，未重试任何任务。",
+      "job_not_found": "该任务已不存在。",
+      "job_not_failed": "该任务已不处于失败状态。",
+      "connect_failed": "应用无法连接到队列数据库。",
+      "failed": "重试失败。",
+      "unknown": "运行结束但没有结果。请先检查该运行再重试。"
+    }
+  },
+  "history": {
+    "title": "历史",
+    "window": "时间范围",
+    "windows": {
+      "1h": "1 小时",
+      "6h": "6 小时",
+      "24h": "24 小时",
+      "168h": "7 天"
+    },
+    "empty": "暂无读数。",
+    "depth": "任务数量变化",
+    "waiting": "等待中",
+    "active": "进行中",
+    "failed": "失败",
+    "age": "最长等待（秒）"
+  }
+}

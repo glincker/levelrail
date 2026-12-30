@@ -36,7 +36,7 @@ func runHubInventory(prog string, args []string, stdout, stderr io.Writer, looku
 }
 
 func printHubInventory(w io.Writer, p apiclient.HubInventoryPage) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "HUB\tKIND\tNAME\tREGION\tSTATE\tADDRESS\tCOST\tLINKED")
 	for _, r := range p.Items {
 		addr := r.PublicIP

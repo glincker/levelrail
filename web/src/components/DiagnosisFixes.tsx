@@ -12,6 +12,10 @@ import { toast } from '@/components/ui/toast'
 import { StatusPill, Timeline } from '@/components/kit'
 import { PlatformRebuild } from './PlatformRebuild'
 import { VolumeOwnerFix } from './VolumeOwnerFix'
+import { AppKeyFix } from './diagnosis/AppKeyFix'
+import { ImagePullFix } from './diagnosis/ImagePullFix'
+import { PoolerFix } from './diagnosis/PoolerFix'
+import { VolumeMountFix } from './diagnosis/VolumeMountFix'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import type { AppChange } from '../queries/appChanges'
 import { toTimelineItems } from './recentChangesItems'
@@ -36,12 +40,15 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 export function DiagnosisFixes({
   appName,
   deployId,
+  hide,
 }: {
   appName: string
   deployId?: string
+  /** Cause codes the surrounding card already offers its own button for. */
+  hide?: string[]
 }) {
   const { data } = useDiagnosis(appName, deployId, true)
-  const causes = data?.causes ?? []
+  const causes = (data?.causes ?? []).filter((c) => !hide?.includes(c.code))
   const changes = data?.recent_changes?.changes ?? []
   if (causes.length === 0 && changes.length === 0) {
     return null
@@ -49,7 +56,12 @@ export function DiagnosisFixes({
   return (
     <div className="space-y-3" data-testid="diagnosis-causes">
       {causes.map((cause) => (
-        <CauseCard key={cause.code} appName={appName} cause={cause} />
+        <CauseCard
+          key={cause.code}
+          appName={appName}
+          deployId={deployId}
+          cause={cause}
+        />
       ))}
       {changes.length > 0 ? <ChangesBefore changes={changes} /> : null}
     </div>
@@ -73,18 +85,40 @@ function ChangesBefore({ changes }: { changes: AppChange[] }) {
 
 function CauseCard({
   appName,
+  deployId,
   cause,
 }: {
   appName: string
+  deployId?: string
   cause: DiagnosisCause
 }) {
   const fixes = (
     <ul className="mt-3 space-y-2">
       {cause.fixes.map((fix) => (
         <li key={fix.n}>
-          <FixRow appName={appName} fix={fix} />
+          <FixRow appName={appName} deployId={deployId} fix={fix} />
         </li>
       ))}
+      {cause.code === 'IMAGE_PULL_FAILED' ? (
+        <li>
+          <ImagePullFix appName={appName} />
+        </li>
+      ) : null}
+      {cause.code === 'DATABASE_TOO_MANY_CONNECTIONS' ? (
+        <li>
+          <PoolerFix appName={appName} />
+        </li>
+      ) : null}
+      {cause.code === 'READ_ONLY_FILESYSTEM' ? (
+        <li>
+          <VolumeMountFix appName={appName} fixes={cause.fixes} />
+        </li>
+      ) : null}
+      {cause.code === 'APP_KEY_MISSING' ? (
+        <li>
+          <AppKeyFix appName={appName} fixes={cause.fixes} />
+        </li>
+      ) : null}
       {cause.code === 'BUILD_OUT_OF_DISK' ? (
         <li>
           <FreeSpaceLink />
@@ -125,7 +159,9 @@ function CauseCard({
               key={`${e.source}-${i}`}
               className="truncate font-mono text-xs text-muted-foreground"
             >
-              <ClipReveal text={e.excerpt} />[{e.source}] {e.excerpt}
+              <ClipReveal text={e.excerpt} />
+              {e.source === 'logs' ? '[logs] ' : null}
+              {e.excerpt}
             </li>
           ))}
         </ul>
@@ -321,7 +357,15 @@ function ConnectForm({
   )
 }
 
-function FixRow({ appName, fix }: { appName: string; fix: DiagnosisFix }) {
+function FixRow({
+  appName,
+  deployId,
+  fix,
+}: {
+  appName: string
+  deployId?: string
+  fix: DiagnosisFix
+}) {
   const [open, setOpen] = useState(false)
   // A server suggestion starts in the field, where it can be edited before applying.
   const [inputs, setInputs] = useState<Record<string, string>>(() =>
@@ -333,7 +377,7 @@ function FixRow({ appName, fix }: { appName: string; fix: DiagnosisFix }) {
   )
   const [redeploy, setRedeploy] = useState(true)
   const redeployId = useId()
-  const apply = useApplyDiagnosisFix(appName)
+  const apply = useApplyDiagnosisFix(appName, deployId)
 
   const connectEnv = connectionEnvVar(fix.changes)
   if (connectEnv) {

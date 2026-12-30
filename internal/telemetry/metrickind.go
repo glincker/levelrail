@@ -40,6 +40,9 @@ const (
 	MetricDBCacheHitPct = "db_cache_hit_percent"
 	// MetricDBSizePrefix is followed by the database name: one gauge series per database.
 	MetricDBSizePrefix = "db_size_bytes."
+	// Redis compatible servers: bytes used and the maxmemory limit, 0 meaning no limit.
+	MetricDBMemoryUsed = "db_memory_used_bytes"
+	MetricDBMemoryMax  = "db_memory_max_bytes"
 )
 
 // dbMetricKinds registers every fixed db_* metric; counters are written as per tick deltas, the rest are gauges.
@@ -58,6 +61,8 @@ var dbMetricKinds = map[string]MetricKind{
 	MetricDBXactRollback: KindDelta,
 	MetricDBLocksWaiting: KindGauge,
 	MetricDBLongQueries:  KindGauge,
+	MetricDBMemoryUsed:   KindGauge,
+	MetricDBMemoryMax:    KindGauge,
 	MetricDBCacheHitPct:  KindGauge,
 }
 

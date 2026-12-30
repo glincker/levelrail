@@ -238,7 +238,9 @@
     "duplicateTitle": "Job duplizieren",
     "duplicateHint": "Die Kopie ist zunächst ausgeschaltet und läuft erst neben dem Original, wenn du sie aktivierst.",
     "duplicateApp": "In App erstellen",
-    "duplicatedTo": "Job nach {{app}} kopiert."
+    "duplicatedTo": "Job nach {{app}} kopiert.",
+    "savedCommands": "Gespeicherte Befehle",
+    "useSavedCommand": "Gespeicherten Befehl {{name}} verwenden"
   },
   "delete": {
     "trigger": "Löschen",
@@ -438,5 +440,26 @@
     "label": "Letzte Läufe von {{name}}",
     "run": "{{status}}, {{time}}. Log ansehen"
   },
-  "commandWithheld": "Befehl ausgeblendet: du brauchst Zugriff auf vertrauliche Werte"
+  "commandWithheld": "Befehl ausgeblendet: du brauchst Zugriff auf vertrauliche Werte",
+  "whatHappens": {
+    "next": "{{app}} führt \"{{command}}\" das nächste Mal am {{when}} ({{zone}}) aus; {{overlap}}, und {{missed}}.",
+    "after": "{{app}} führt \"{{command}}\" aus, nachdem {{job}} fertig ist; {{overlap}}.",
+    "off": "{{app}} führt \"{{command}}\" erst aus, wenn der Job aktiviert ist.",
+    "overlap": {
+      "allow": "ein überlappender Lauf startet parallel zum früheren",
+      "forbid": "ein Lauf wird übersprungen, solange der vorige noch läuft",
+      "replace": "ein neuer Lauf ersetzt den noch laufenden",
+      "queue": "überlappende Läufe warten, bis sie an der Reihe sind",
+      "queue-one": "nur ein überlappender Lauf wartet"
+    },
+    "missed": {
+      "skip": "verpasste Läufe werden übersprungen",
+      "run_once": "ein verpasster Lauf wird einmal nachgeholt"
+    }
+  },
+  "created": {
+    "title": "Job {{name}} ist bereit.",
+    "seeRuns": "Läufe ansehen",
+    "dismiss": "Ausblenden"
+  }
 }

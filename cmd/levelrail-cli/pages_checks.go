@@ -66,7 +66,7 @@ func printPagesChecks(w io.Writer, res apiclient.StaticSiteChecks) {
 		_, _ = fmt.Fprintln(w, "no findings")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATUS\tFINDING\tPATH\tDETAIL")
 	for _, c := range findings {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", sanitizeServerText(c.Status), sanitizeServerText(c.Title), orStr(sanitizeServerText(c.Path), "-"), sanitizeServerText(c.Detail))

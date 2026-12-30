@@ -9,6 +9,24 @@ description: "How to roll the control plane back to a previous release: what the
 - **App rollback (image):** put an older image back on one app, see [Roll back an app](/deploying-apps-deploy-and-roll-back#roll-back).
 - **Config revert:** undo an env, scale, resources, domains or health change with `levelrail-cli apps changes <name>` to list revisions and `levelrail-cli apps revert <name> [--to N]` to return to one. It never touches database data, volumes or the image, and secret values are not restored from history. Env changes apply on the next restart or deploy.
 
+## Rolling back an app and its databases
+
+An older release can fail on a schema that a later migration changed. `levelrail-cli apps rollback` checks each linked database first and prints what needs attention on stderr. `GET /api/v1/apps/{name}/deploys/{deployId}/rollback-data` returns the same result from the last check.
+
+| Verdict | Meaning |
+| --- | --- |
+| `none` | The schema was checked since the newest deploy and has not changed since that release. |
+| `additive` | Only new tables, nullable or defaulted columns and plain indexes. |
+| `breaking` | A table, column or view was removed or changed, a column became required, or a unique or check constraint was added. |
+| `unknown` | It cannot be told: no schema history for the engine or for an external database, a stopped or unreadable database, one being read right now, no check since the newest deploy, history that starts after that release, a database no longer linked, or one you may not read. Never read this as safe. |
+
+- Rolling back stays allowed. On a terminal a `breaking` result asks again. In scripts it only warns. With `--data-check` a `breaking` or `unknown` result, or a check that fails, stops the rollback until you add `--accept-schema-risk`.
+- An automatic rollback (crash loop or SLO burn) still rolls back. When the stored history says the older release may break, the audit entry and a follow-up notification say so with counts only.
+- Table and column names need `read:sensitive` and read access to the database. Without it the database shows as `unknown` with no name, verdict or recovery point. These are the same permissions the schema history page needs.
+- `POST /api/v1/apps/{name}/deploys/{deployId}/rollback-data/refresh` reads the schema before answering. It needs `write` on the app and the same access to the database. A database checked in the last `APP_ROLLBACK_CHECK_MIN_SECONDS` (30) and since the newest deploy is not read again. The CLI uses it, and falls back to the last check when the token has no `write`.
+- To put the data back, use the snapshot taken before the deploy (`apps rollback <name> --with-data`), point in time restore, or a backup.
+- Schema history exists for managed PostgreSQL, MySQL and MariaDB.
+
 ## Which rollback command do I use?
 
 | You want to | Command | Where it runs | Data |
@@ -16,7 +34,7 @@ description: "How to roll the control plane back to a previous release: what the
 | Put an older image back on one app | `levelrail-cli apps rollback <name>` (alias `levelrail-cli rollback <name>`) | Anywhere with the CLI | The control plane is untouched. |
 | Preview a control plane rollback | `levelrail-cli upgrade --rollback-plan <version>` | Anywhere with the CLI | Read only. |
 | Roll the control plane back to a release this host kept, binary only | `levelrail-cli upgrade --rollback <version> --yes`, or **Roll back now** in Settings > Updates | Anywhere with the CLI, applied on the host | Your data is untouched. |
-| Undo one failed or unwanted upgrade attempt | `levelrail-cli upgrade rollback <attempt>`, or `levelrail-cli updates restore-points restore <id> --yes` | Anywhere with the CLI, applied on the host | Restores the pre-upgrade restore point. See [Upgrade safely](/upgrade-safely#restore-points). |
+| Undo one failed or unwanted upgrade attempt | `levelrail-cli upgrade rollback <attempt> --yes`, or `levelrail-cli updates restore-points restore <id> --yes` | Anywhere with the CLI, applied on the host | Restores the pre-upgrade restore point. See [Upgrade safely](/upgrade-safely#restore-points). |
 | Roll back when the dashboard or CLI cannot do it, or the release is not kept on the host | `sudo levelrail rollback --to <version>` | On the server, as root | Binary only, unless the release is older than your database. |
 | Go back to a release older than your database schema | `sudo levelrail rollback --to <version> --restore-backup <name> --confirm-data-loss <name>` | On the server, as root | Replaces the database. Everything written after the backup is lost. |
 

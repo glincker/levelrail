@@ -268,7 +268,10 @@
     "pgvectorHint": "Una base de datos pgvector usa una versión como \"17-pgvector\". Cambiar en el lugar entre normal y pgvector se rechaza: usa la actualización mayor guiada de abajo, o restaura una copia de seguridad en una base de datos nueva.",
     "documentdbHint": "Los cambios de versión de DocumentDB requieren una copia de seguridad verificada reciente y no se pueden deshacer en el mismo sitio.",
     "dropIntro": "Estos parámetros del motor no funcionan en esa versión:",
-    "dropContinue": "Eliminar y continuar"
+    "dropContinue": "Eliminar y continuar",
+    "downtime": "{{name}} se detiene y vuelve a arrancar en {{version}}, así que no estará disponible hasta que vuelva.",
+    "majorRefused": "Este es un cambio de versión principal, que no se puede hacer in situ. Planifique una actualización principal o restaure una copia de seguridad en una base de datos nueva.",
+    "planMajor": "Planificar actualización principal"
   },
   "existingVolume": {
     "title": "Una base de datos eliminada con este nombre dejó sus datos",
@@ -927,6 +930,7 @@
     "colNode": "Nodo",
     "backupsOn": "Copias activas",
     "backupsOff": "Sin copias",
+    "backupsPaused": "Copias en pausa",
     "emptyTitle": "Aún no hay bases de datos",
     "emptyBody": "Crea una base de datos administrada de Postgres, MySQL o Redis y conéctale una aplicación. Las credenciales se inyectan por ti.",
     "errorTitle": "No se pudieron cargar las bases de datos",
@@ -1068,8 +1072,16 @@
     "noProject": "Sin proyecto"
   },
   "slowQueries": {
+    "viewList": "Lista",
+    "viewGrouped": "Agrupadas",
+    "count": "Ejecuciones",
+    "totalMs": "Tiempo total",
+    "maxMs": "Más lenta",
+    "query": "Consulta",
+    "noGroups": "No hay consultas lentas en el intervalo",
     "tableLabel": "Consultas lentas",
-    "sortBy": "Ordenar por"
+    "sortBy": "Ordenar por",
+    "openInConsole": "Abrir en la consola de consultas"
   },
   "wizard": {
     "back": "Todos los puntos de partida",
@@ -1467,6 +1479,8 @@
     "needsBackupWrite": "Hacer una copia requiere la habilidad write:sensitive.",
     "needsRoot": "Importar un volcado requiere la habilidad root.",
     "backup": {
+      "loadingTargets": "Cargando destinos de copia...",
+      "targetsError": "No se pudieron cargar los destinos de copia: {{message}}",
       "title": "Copia ahora",
       "target": "Destino de copia",
       "action": "Copiar ahora",
@@ -1480,7 +1494,10 @@
       "title": "Descargar volcado",
       "action": "Descargar el último volcado",
       "source": "Última copia correcta, hecha el {{when}}. Haz una copia nueva antes para tener datos actuales.",
-      "none": "Aún no hay copias correctas. Haz una copia primero."
+      "none": "Aún no hay copias correctas. Haz una copia primero.",
+      "fresh": "Descargar copia nueva",
+      "freshRunning": "Creando la copia y descargando...",
+      "freshFailed": "La copia de seguridad falló, así que no se descargó nada."
     },
     "clone": {
       "title": "Clonar",
@@ -1493,6 +1510,8 @@
       "failed": "No se pudo iniciar el clon."
     },
     "import": {
+      "limit": "Límite de subida: {{size}}",
+      "tooLarge": "Este archivo supera el límite de subida de {{size}}.",
       "title": "Importar volcado",
       "label": "Archivo de volcado",
       "action": "Importar",
@@ -1574,7 +1593,11 @@
     "open": "Abrir",
     "copyConnection": "Copiar cadena de conexión",
     "copied": "Cadena de conexión copiada, sin la contraseña.",
-    "noBackupTarget": "Configura las copias primero"
+    "noBackupTarget": "Configura las copias primero",
+    "start": "Iniciar",
+    "wake": "Despertar",
+    "retrySetup": "Reintentar configuración",
+    "retryStarted": "Reintentando la configuración de \"{{name}}\"."
   },
   "params": {
     "title": "Parámetros del motor",
@@ -1720,6 +1743,7 @@
         "upgrades": "Actualizaciones"
       },
       "backupsOn": "Activas, programación {{schedule}}",
+      "backupsPaused": "En pausa, programación {{schedule}}",
       "backupsOff": "Sin programación",
       "backupsNone": "No compatible con este motor",
       "networkPublic": "Publicada en el puerto {{port}}",
@@ -1800,5 +1824,34 @@
     "stops": "Los cambios nuevos dejan de archivarse, así que no podrá restaurar a ningún momento posterior.",
     "keeps": "Se conservan las copias base y los registros archivados.",
     "confirm": "Desactivar"
+  },
+  "redisUsage": {
+    "title": "Informe de memoria",
+    "run": "Generar informe",
+    "running": "Generando...",
+    "intro": "Lee una muestra de claves para mostrar qué ocupa memoria. Puede tardar unos segundos.",
+    "sample": "Muestra: se leyeron {{scanned}} de {{total}} claves. Los totales solo incluyen esas.",
+    "sampleUnknownTotal": "Muestra: se leyeron {{scanned}} claves de un total desconocido. Los totales solo incluyen esas.",
+    "complete": "Se leyeron todas las claves: {{scanned}}.",
+    "measured": "Tamaño medido: {{size}}.",
+    "dbZero": "Solo se analiza la base de datos 0.",
+    "memory": "Memoria usada: {{used}}. Límite: {{max}}. Política de expulsión: {{policy}}.",
+    "noLimit": "ninguno",
+    "unknown": "desconocida",
+    "prefixes": "Prefijos de claves",
+    "prefix": "Prefijo",
+    "keys": "Claves",
+    "size": "Tamaño",
+    "noExpiryColumn": "Sin caducidad",
+    "others": "Otros prefijos: {{prefixes}}. Claves: {{keys}}. Tamaño: {{size}}.",
+    "biggest": "Claves más grandes",
+    "noExpiry": "Claves sin caducidad: {{keys}}, {{size}}.",
+    "noExpiryLargest": "Las mayores sin caducidad",
+    "suggested": "Política de expulsión sugerida: {{policy}}.",
+    "fix": "Cambiar la expulsión a {{policy}}",
+    "confirmTitle": "¿Cambiar la política de expulsión a {{policy}}?",
+    "confirmRestart": "Esto reinicia {{name}}. Las conexiones se cortan durante el reinicio.",
+    "cancel": "Cancelar",
+    "staged": "Ya hay un cambio de parámetros preparado. Aplíquelo o descártelo primero:"
   }
 }

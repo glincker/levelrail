@@ -42,6 +42,7 @@ import {
   secretKeyValueSchema,
   type SecretKeyValueFormValues,
 } from '@/lib/secretKeyValueSchema'
+import { LoadError } from './LoadError'
 
 const SharedSecretRotation = lazy(() =>
   import('./env/SharedSecretRotation').then((m) => ({
@@ -167,6 +168,14 @@ function ScopedCard({ scope, id, bare = false }: CardProps) {
         </CardHeader>
       )}
       <CardContent className={bare ? 'px-0' : undefined}>
+        {!allQuery.data && allQuery.error ? (
+          <div className="mb-4">
+            <LoadError
+              error={allQuery.error}
+              onRetry={() => void allQuery.refetch()}
+            />
+          </div>
+        ) : null}
         {canFilter ? (
           <Input
             type="search"

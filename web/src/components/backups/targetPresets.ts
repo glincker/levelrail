@@ -235,3 +235,107 @@ export function buildTargetRequest(
     },
   }
 }
+
+export interface BucketUrl {
+  preset: PresetId
+  /** Empty for AWS, which needs none. */
+  endpoint: string
+  bucket: string
+  region: string
+  /** R2 account id, empty for a jurisdiction endpoint. */
+  accountId: string
+}
+
+// Anchored on the whole host, so a look-alike domain never matches. Group 1 is a virtual-hosted bucket.
+const BUCKET_HOSTS: [PresetId, RegExp][] = [
+  [
+    'aws',
+    /^(?:(.+)\.)?s3(?:[.-](?:dualstack\.)?([a-z]{2}(?:-[a-z]+)+-\d))?\.amazonaws\.com$/,
+  ],
+  ['b2', /^(?:(.+)\.)?s3\.([a-z]+-[a-z]+-\d{3})\.backblazeb2\.com$/],
+  ['wasabi', /^(?:(.+)\.)?s3(?:\.([a-z0-9-]+))?\.wasabisys\.com$/],
+  ['spaces', /^(?:(.+)\.)?([a-z]{3}\d)(?:\.cdn)?\.digitaloceanspaces\.com$/],
+  ['hetzner', /^(?:(.+)\.)?([a-z]{3}\d)\.your-objectstorage\.com$/],
+  ['scaleway', /^(?:(.+)\.)?s3\.([a-z]{2}-[a-z]{3})\.scw\.cloud$/],
+  ['ovh', /^(?:(.+)\.)?s3\.([a-z-]+)\.io\.cloud\.ovh\.net$/],
+  ['vultr', /^(?:(.+)\.)?([a-z]{3}\d)\.vultrobjects\.com$/],
+  ['gcs', /^(?:(.+)\.)?storage\.googleapis\.com$/],
+]
+
+const R2_HOST = /^(?:(.+)\.)?r2\.cloudflarestorage\.com$/
+const R2_JURISDICTIONS = ['eu', 'fedramp']
+const BUCKET_NAME = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/i
+
+function r2Url(labels: string[], path: string): BucketUrl | null {
+  const jurisdiction = R2_JURISDICTIONS.includes(labels.at(-1) ?? '')
+    ? labels.pop()
+    : undefined
+  const account = labels.pop()
+  if (!account) return null
+  const host = [account, jurisdiction, 'r2.cloudflarestorage.com']
+  return {
+    preset: 'r2',
+    endpoint: `https://${host.filter(Boolean).join('.')}`,
+    bucket: labels.join('.') || path,
+    region: 'auto',
+    accountId: jurisdiction ? '' : account,
+  }
+}
+
+function matchBucketHost(url: URL, path: string): BucketUrl | null {
+  const host = url.hostname.toLowerCase()
+  const r2 = R2_HOST.exec(host)
+  if (r2) return r2Url(r2[1]?.split('.') ?? [], path)
+  for (const [preset, pattern] of BUCKET_HOSTS) {
+    const m = pattern.exec(host)
+    if (!m) continue
+    const virtual = m[1] ?? ''
+    const origin = virtual ? host.slice(virtual.length + 1) : host
+    let region = m[2] ?? ''
+    if (preset === 'gcs') region = 'auto'
+    if (preset === 'wasabi' && !region) region = 'us-east-1'
+    return {
+      preset,
+      endpoint:
+        preset === 'aws' ? '' : `https://${origin.replace('.cdn.', '.')}`,
+      bucket: virtual || path,
+      region,
+      accountId: '',
+    }
+  }
+  // A self-hosted MinIO is only recognized by its host name.
+  if (/(^|[.-])minio([.-]|$)/.test(host)) {
+    return {
+      preset: 'minio',
+      endpoint: url.origin,
+      bucket: path,
+      region: '',
+      accountId: '',
+    }
+  }
+  return null
+}
+
+/** parseBucketUrl splits a pasted bucket URL of a known provider, or returns null. */
+export function parseBucketUrl(text: string): BucketUrl | null {
+  const raw = text.trim()
+  if (raw === '' || raw.length > 2048 || /\s/.test(raw)) return null
+  let out: BucketUrl | null
+  if (/^s3:\/\//i.test(raw)) {
+    const bucket = raw.slice(5).split('/')[0] ?? ''
+    out = bucket
+      ? { preset: 'aws', endpoint: '', bucket, region: '', accountId: '' }
+      : null
+  } else {
+    try {
+      const url = new URL(raw.includes('://') ? raw : `https://${raw}`)
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password)
+        return null
+      out = matchBucketHost(url, url.pathname.split('/').find(Boolean) ?? '')
+    } catch {
+      return null
+    }
+  }
+  if (out?.bucket && !BUCKET_NAME.test(out.bucket)) return null
+  return out
+}

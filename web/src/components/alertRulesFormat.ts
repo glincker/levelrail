@@ -1,3 +1,4 @@
+import { alertLibT } from '../lib/notificationChannelForm'
 import type { VariantProps } from 'class-variance-authority'
 import type { badgeVariants } from '@/components/ui/badge'
 import type { AlertRule } from '../types/alerts'
@@ -129,6 +130,16 @@ export function formatCondition(rule: AlertRule): string {
   if (rule.kind === 'database_connections_high') {
     return `${rule.backup_database_name ?? '?'} connections at or above ${rule.threshold || 80}% of the limit`
   }
+  if (rule.kind === 'queue_backlog' || rule.kind === 'queue_failures') {
+    return alertLibT(`summary.${rule.kind}`, {
+      queue: (rule.metric ?? '').replace('queue:', ''),
+      count: rule.threshold,
+      window: rule.for_duration || '0s',
+    })
+  }
+  if (rule.kind === 'replica_lag' || rule.kind === 'backup_duration') {
+    return alertLibT(`summary.${rule.kind}`)
+  }
   if (rule.kind === 'database_down') {
     return `${rule.backup_database_name ?? '?'} not accepting connections`
   }
@@ -240,6 +251,12 @@ export function formatLastValue(rule: AlertRule): string {
   }
   if (rule.kind === 'backup_missing') {
     return `${rule.last_value.toFixed(1)}h since last successful backup`
+  }
+  if (rule.kind === 'queue_backlog' || rule.kind === 'queue_failures') {
+    return alertLibT(`value.${rule.kind}`, { count: rule.last_value })
+  }
+  if (rule.kind === 'replica_lag' || rule.kind === 'backup_duration') {
+    return alertLibT(`value.${rule.kind}`, { count: rule.last_value })
   }
   return String(rule.last_value)
 }

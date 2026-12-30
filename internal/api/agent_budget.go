@@ -228,6 +228,9 @@ func (rt *Router) heldRequestHash(r *http.Request) (string, error) {
 
 // holdOrRelease lets an approved hold through once, reuses a pending one, or parks a new one.
 func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req agentRequest, r *http.Request, kind, reason string) (agentBudgetVerdict, error) {
+	if req.beforeHold != nil {
+		req.beforeHold()
+	}
 	hash, err := rt.heldRequestHash(r)
 	if errors.Is(err, errHeldRequestTooLarge) {
 		return agentBudgetVerdict{Reason: "this request is too large to hold for approval: shrink it or ask the agent's owner to raise the cap"}, nil

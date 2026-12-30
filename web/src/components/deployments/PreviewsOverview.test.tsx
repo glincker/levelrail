@@ -51,7 +51,13 @@ describe('PreviewsOverview', () => {
           status: 200,
           json: () =>
             Promise.resolve({
-              limits: { max_per_app: 3, max_total: 10, live_total: 1 },
+              limits: {
+                max_per_app: 3,
+                max_total: 10,
+                live_total: 1,
+                budget_memory_mib: 1024,
+                used_memory_mib: 512,
+              },
               previews: [
                 {
                   app_name: 'shop',
@@ -77,6 +83,9 @@ describe('PreviewsOverview', () => {
       await screen.findByRole('link', { name: 'shop PR #7' }),
     ).toHaveAttribute('href', '/apps/shop/previews')
     expect(screen.getByText('1 of 10 previews live')).toBeInTheDocument()
+    expect(
+      screen.getByText('Preview memory budget: 512 of 1024 MiB reserved'),
+    ).toBeInTheDocument()
     expect(screen.getByText('Awaiting approval')).toBeInTheDocument()
     expect(screen.getByText(/^Created/)).toBeInTheDocument()
   })

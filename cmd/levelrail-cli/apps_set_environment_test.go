@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -121,5 +122,26 @@ func TestRun_AppsSetEnvironment_ProtectedConfirmFlagAndFailClosed(t *testing.T) 
 	got = runAppsSetEnvironment("levelrail-cli-test", []string{"web", "env_prod", "--api-url", srv.URL}, &stdout, &stderr, envMap(), strings.NewReader(""))
 	if got == exitOK || *calls != 1 {
 		t.Fatalf("no terminal: exit = %d calls = %d, want a refusal after one call", got, *calls)
+	}
+}
+
+func TestRun_AppsClearEnvironmentConfirm(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		if !strings.Contains(string(body), `"confirm":true`) {
+			w.WriteHeader(http.StatusConflict)
+			_, _ = io.WriteString(w, `{"error":"this environment is protected, set confirm to proceed"}`)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = io.WriteString(w, `{"pending_approval":{"id":"dap_9"}}`)
+	}))
+	defer srv.Close()
+
+	for _, flagName := range []string{"--confirm", "--yes"} {
+		stdout, _ := runCLIExpectOK(t, []string{"apps", "clear-environment", "web", flagName, "--api-url", srv.URL})
+		if !strings.Contains(stdout, "dap_9") || strings.Contains(stdout, "untagged") {
+			t.Errorf("%s stdout = %q", flagName, stdout)
+		}
 	}
 }

@@ -182,5 +182,20 @@
     "nameRequired": "El nombre es obligatorio",
     "destinationRequired": "El destino es obligatorio",
     "interactiveUnsupported": "Las aprobaciones interactivas solo funcionan con Slack o Discord"
+  },
+  "usage": {
+    "line": "Últimos 7 días: habitual {{usual}}, máximo {{peak}}. Sugerido: por encima de {{suggested}}",
+    "use": "Usar",
+    "tooLittle": "Aún no hay historial suficiente para sugerir un umbral."
+  },
+  "outcome": {
+    "above": "{{app}} {{metric}} supere {{value}}",
+    "below": "{{app}} {{metric}} baje de {{value}}",
+    "held": "{{when}} y se mantenga así {{duration}}",
+    "crashloop": "{{app}} se reinicie {{count}} veces en {{window}}",
+    "other": "se active esta regla",
+    "message": "Recibirás un mensaje en {{channel}} cuando {{when}}, y otro cuando se resuelva.",
+    "noChannel": "No hay canal asignado: nadie recibirá aviso cuando {{when}}.",
+    "disabled": "La regla está desactivada y no envía nada hasta que la actives."
   }
 }

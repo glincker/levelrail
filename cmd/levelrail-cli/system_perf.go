@@ -30,7 +30,7 @@ func runSystemSlowStatements(prog string, args []string, stdout, stderr io.Write
 			_, _ = fmt.Fprintln(stdout, "no slow statements recorded")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "MAX_MS\tLAST_MS\tCOUNT\tSTATEMENT")
 		for _, s := range res.Statements {
 			_, _ = fmt.Fprintf(tw, "%.1f\t%.1f\t%d\t%s\n", s.MaxMS, s.LastMS, s.Count, s.SQL)

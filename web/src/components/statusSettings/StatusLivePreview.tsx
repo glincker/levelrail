@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '@/components/ui/segmented-control'
+import { LoadError } from '@/components/LoadError'
+import { isHiddenLoadError } from '../../lib/apiError'
 import { isValidAccent, isValidLogoUrl } from '../../lib/statusPageHelpers'
 import {
   useStatusPreview,
@@ -45,7 +47,7 @@ export function StatusLivePreview({
   settings: StatusPageSettings
 }) {
   const { t } = useTranslation('statusPage')
-  const { data } = useStatusPreview()
+  const { data, error, refetch } = useStatusPreview()
   const [mode, setMode] = useState<'light' | 'dark'>('light')
   const [size, setSize] = useState<'phone' | 'desktop'>('desktop')
   const p = PREVIEW
@@ -58,6 +60,15 @@ export function StatusLivePreview({
     ...(data?.incidents ?? []),
     ...(data?.maintenance ?? []),
   ].filter((i) => i.status !== 'resolved' && i.status !== 'completed')
+  if (!data && error && !isHiddenLoadError(error)) {
+    return (
+      <LoadError
+        title={t('preview.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   return (
     <section aria-label={t('preview.title')} className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">

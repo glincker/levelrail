@@ -41,7 +41,7 @@ func printSleepHistory(out io.Writer, h apiclient.SleepHistory, now time.Time) {
 		_, _ = fmt.Fprintln(out, "no sleep events in this range")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "WHEN\tEVENT\tREASON\tDURATION/LATENCY\tDETAIL")
 	for _, e := range h.Events {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", humanAgo(e.At, now), e.Kind, dashIfEmpty(e.Reason), sleepEventMeasure(e), sleepEventDetail(e))

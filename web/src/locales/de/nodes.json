@@ -65,13 +65,16 @@
       "docker": "Docker",
       "podman": "Podman",
       "binary": "Agent-Binary",
-      "cloudInit": "Cloud-init"
+      "cloudInit": "Cloud-init",
+      "service": "Dienst"
     },
     "podmanLabel": "Mit Podman ausführen",
     "podmanHint": "Rootful Podman. Der Agent bindet /run/podman/podman.sock ein, daher muss der Socket zuerst aktiviert werden (Befehl unten).",
     "podmanSocketLabel": "Podman-Voraussetzung (einmal auf dem neuen Rechner ausführen)",
     "binaryLabel": "Oder das Agent-Binary ausführen",
     "binaryHint": "Für einen Rechner, auf dem der Agent-Container kein Docker ausführen kann, oder wenn Sie den Dienst selbst verwalten.",
+    "serviceLabel": "Als systemd-Dienst installieren",
+    "serviceHint": "Führen Sie beide Zeilen auf dem neuen Linux-Rechner aus. Das Skript installiert Docker, falls es fehlt, lädt den Agent herunter und startet ihn.",
     "tokenLabel": "Join-Token",
     "fallbackLabel": "Registrierungsbefehl",
     "fallbackHint": "Diese Control Plane hat keine fertigen Befehle geliefert, daher wird dieser aus der obigen Adresse gebildet.",
@@ -1172,6 +1175,7 @@
       "fault": "Hardwarefehler:",
       "ok": "Keine Hardwarefehler gefunden.",
       "notRead": "Hardwarezustand nicht gelesen",
+      "okPartial": "In den gelesenen Daten wurden keine Fehler gefunden. Einige Laufwerke konnten nicht geprüft werden.",
       "partial": "Die Abdeckung ist unvollständig (kein Festplatten-SMART oder Agent im Container)."
     },
     "title": "Gesundheitsverlauf",
@@ -1607,5 +1611,17 @@
     "unreadable": "Kann derzeit nicht gelesen werden.",
     "keptPrevious": "Kann derzeit nicht gelesen werden. Die übernommene Kopie bleibt erhalten.",
     "same": "Keine Abweichung vom Referenzstand."
+  },
+  "paste": {
+    "ssh": {
+      "label": "SSH-Befehl einfügen",
+      "accepts": "ssh-Befehle, ssh://-Adressen und ein Host-Block aus einer SSH-Konfiguration",
+      "what": "SSH-Ziel",
+      "key": "Der Pfad zur Schlüsseldatei wurde ignoriert, bitte den Schlüssel im nächsten Schritt wählen oder einfügen.",
+      "refused": {
+        "route": "ProxyJump, ProxyCommand und ähnliche Optionen ändern den Weg, das wird nicht unterstützt.",
+        "several": "Es gibt mehrere Host-Blöcke, bitte nur einen einfügen."
+      }
+    }
   }
 }

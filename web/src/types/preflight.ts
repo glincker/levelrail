@@ -34,4 +34,5 @@ export interface PreflightRequest {
   gpu?: boolean
   git_url?: string
   git_branch?: string
+  project_id?: string
 }

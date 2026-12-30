@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -96,9 +95,7 @@ func runAppsDetect(prog string, args []string, stdout, stderr io.Writer, _ func(
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("detect stack in %s: %w", dir, err))
 	}
 	if *jsonOut {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		_ = enc.Encode(res)
+		_ = writeJSONValue(stdout, res)
 		return exitOK
 	}
 	if !res.Detected {

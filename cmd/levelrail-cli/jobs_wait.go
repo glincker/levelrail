@@ -66,7 +66,7 @@ func printJobRun(run apiclient.JobRunResource, stdout, stderr io.Writer) {
 	if run.Message != "" {
 		_, _ = fmt.Fprintf(stderr, "%s\n", run.Message)
 	}
-	_, _ = fmt.Fprint(stdout, run.Output)
+	_, _ = fmt.Fprint(stdout, safeLogText(run.Output))
 	if run.Output != "" && !strings.HasSuffix(run.Output, "\n") {
 		_, _ = fmt.Fprintln(stdout)
 	}

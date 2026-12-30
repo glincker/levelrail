@@ -59,6 +59,10 @@ func (rt *Router) registerDockerGuardRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/system/db-space/compact", rt.requireAbility(AbilityRoot, rt.handleCompactDB))
 	// Process names and memory of the control plane host are admin only.
 	mux.HandleFunc("GET /api/v1/system/processes", rt.requireAbility(AbilityRoot, rt.handleGetSystemProcesses))
+	// Service and process names of the host are admin only.
+	mux.HandleFunc("GET /api/v1/system/host-facts", rt.requireAbility(AbilityRoot, rt.handleGetHostFacts))
+	// Walks the host disk and returns folder names, so AbilityRoot.
+	mux.HandleFunc("GET /api/v1/system/disk/folders", rt.requireAbility(AbilityRoot, rt.handleGetDiskFolders))
 	mux.HandleFunc("GET /api/v1/system/networks", rt.requireAbility(AbilityRead, rt.handleGetSystemNetworks))
 	// Removes Docker networks, so AbilityRoot.
 	mux.HandleFunc("POST /api/v1/system/networks/prune", rt.requireAbility(AbilityRoot, rt.handlePruneSystemNetworks))

@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -31,9 +32,9 @@ const safeRules = `Safe operating rules (apply to the whole conversation):
 - Prefer the smallest reversible action, and verify the result with a read tool afterwards.`
 
 var (
-	appNamePattern  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
-	deployIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$`)
-	imagePattern    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9./:@_+-]{0,255}$`)
+	appNamePattern  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`) })
+	deployIDPattern = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$`) })
+	imagePattern    = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9./:@_+-]{0,255}$`) })
 )
 
 type argKind int
@@ -124,15 +125,15 @@ func validatePromptArgs(spec promptSpec, in map[string]string) (map[string]strin
 func checkArg(a promptArg, v string) error {
 	switch a.kind {
 	case argApp:
-		if !appNamePattern.MatchString(v) {
+		if !appNamePattern().MatchString(v) {
 			return fmt.Errorf("not a valid app name")
 		}
 	case argDeployID:
-		if v != "latest" && !deployIDPattern.MatchString(v) {
+		if v != "latest" && !deployIDPattern().MatchString(v) {
 			return fmt.Errorf("not a valid deploy id")
 		}
 	case argImage:
-		if !imagePattern.MatchString(v) {
+		if !imagePattern().MatchString(v) {
 			return fmt.Errorf("not a valid image reference")
 		}
 	case argEnum:

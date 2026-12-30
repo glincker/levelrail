@@ -133,7 +133,7 @@ func printUsageReport(out io.Writer, rep apiclient.UsageReport, by string) {
 	default:
 		by = "project"
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintf(w, "\n%s\tCOST\tPREVIOUS\tCHANGE\n", strings.ToUpper(by))
 	for _, g := range groups {
 		_, _ = fmt.Fprintf(w, "%s\t%.2f\t%.2f\t%s\n", usageGroupLabel(rep.Labels, by, g), g.Total, g.Previous, formatDeltaPct(g.DeltaPct))
@@ -233,7 +233,7 @@ func printUsageSettings(out io.Writer, u apiclient.UsageSettings) {
 	_, _ = fmt.Fprintf(out, "cpu per core hour: %g   memory per GiB hour: %g   storage per GiB month: %g   egress per GiB: %g\n",
 		s.CPUCoreHour, s.MemGiBHour, s.StorageGiBMonth, s.EgressGiB)
 	_, _ = fmt.Fprintf(out, "idle spread: %g%%   cpu weight: %g%%\n", s.IdleSpreadPct, s.CPUWeightPct)
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "\nNODE\tMONTHLY\tVCPUS\tMEMORY GIB")
 	for _, n := range u.Nodes {
 		_, _ = fmt.Fprintf(w, "%s\t%.2f\t%g\t%.1f\n", n.NodeID, n.MonthlyPrice, n.VCPUs, n.MemoryGiB)
@@ -292,7 +292,7 @@ func printUsageBudgets(out io.Writer, res apiclient.UsageBudgets) {
 		_, _ = fmt.Fprintln(out, "no budgets set")
 		return
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "ID\tSCOPE\tNAME\tBUDGET\tSPENT\tFORECAST\tSTATE")
 	for _, b := range res.Budgets {
 		state := b.Level

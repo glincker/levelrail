@@ -1,0 +1,105 @@
+{
+  "title": "Time machine",
+  "description": "Every version of this server: what changed, who did it, and how to put it back.",
+  "search": "Search by resource name",
+  "noMatch": "No loaded point mentions that name.",
+  "older": "Load older",
+  "pick": "Pick a point to see what changed.",
+  "loadFailed": "Could not load the history.",
+  "accountFailed": "Your account could not be checked.",
+  "denied": {
+    "title": "Administrators only",
+    "body": "The history covers the whole server, so only an administrator can open it."
+  },
+  "empty": {
+    "title": "No points yet",
+    "body": "A point is saved after each change. You can also save one now."
+  },
+  "disabled": {
+    "title": "Time machine is off",
+    "body": "New changes are not being saved.",
+    "action": "Open the setting"
+  },
+  "row": {
+    "server": "The server",
+    "added": "{{name}} added",
+    "changed": "{{name}} changed",
+    "removed": "{{name}} removed",
+    "noChanges": "no resource changes",
+    "pinned": "Pinned",
+    "pin": "Keep the point from {{time}}",
+    "moreActors_one": "{{who}} and {{count}} other",
+    "moreActors_other": "{{who}} and {{count}} others",
+    "moreChanges_one": "{{count}} more",
+    "moreChanges_other": "{{count}} more"
+  },
+  "detail": {
+    "title": "Selected point",
+    "loadFailed": "Could not load this point.",
+    "diffFailed": "Could not compare.",
+    "thisChange": "This change",
+    "withNow": "Compared with now",
+    "firstPoint": "This is the oldest point, so there is nothing before it.",
+    "noDifference": "No resource differences.",
+    "sameAsNow": "This matches what is running now.",
+    "restoreAll": "Restore everything",
+    "restoreOne": "Restore {{name}}",
+    "close": "Close",
+    "fewer": "Show fewer",
+    "warning": "Not captured: {{message}}",
+    "more_one": "Show {{count}} more",
+    "more_other": "Show {{count}} more",
+    "putBack": "Put {{name}} back to before this change"
+  },
+  "restore": {
+    "undone": "Brought back from recently deleted: {{names}}",
+    "titleAll": "Restore everything",
+    "titleOne": "Restore {{name}}",
+    "subtitle": "Check the plan first. Nothing is deleted and environment values are not changed.",
+    "planning": "Making the plan",
+    "planFailed": "Could not make the plan.",
+    "replanned": "Things changed while you were reading, so the plan was made again. Check it and confirm.",
+    "matches": "This already matches what is running now.",
+    "notes": "Before you confirm",
+    "stays": "Created since then, and left as it is",
+    "confirm": "Restore",
+    "restoring": "Restoring...",
+    "done": "Restored.",
+    "partly": "Some resources could not be restored.",
+    "goBack": "Go back to the point before this restore",
+    "cancel": "Cancel",
+    "close": "Close",
+    "keptTitle": "Stays as it is now",
+    "kept": {
+      "domain": "domain {{value}}",
+      "volume": "volume {{value}}",
+      "label": "label {{value}}",
+      "tag": "tag {{value}}",
+      "env": "variable {{value}}",
+      "secretRef": "secret reference {{value}}",
+      "connection": "connection {{value}}"
+    },
+    "titleOneAt": "Restore {{name}} to {{when}}",
+    "titleAllAt": "Restore everything to {{when}}"
+  },
+  "notes": {
+    "undo_restore": "{{name}} was deleted recently. Restoring undoes the delete, so it comes back with its variables and data, then the saved settings are applied.",
+    "data_not_included": "{{name}} comes back as its definition only. Its data is not included, restore that from backups.",
+    "env_missing": "{{name}} had the environment variable {{key}} then and does not now. Set it again yourself.",
+    "other": "{{name}}: {{detail}}"
+  },
+  "save": {
+    "open": "Save a point now",
+    "title": "Save a point",
+    "subtitle": "Saved points are pinned, so they are not cleaned up.",
+    "label": "Label (optional)",
+    "submit": "Save point",
+    "done": "Point saved."
+  },
+  "label": {
+    "add": "Add label",
+    "edit": "Edit label",
+    "save": "Save label"
+  },
+  "recordingFailed": "Recording is failing since {{when}}: {{message}}. Changes made since then are not in the history yet."
+}

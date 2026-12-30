@@ -14,6 +14,11 @@
     "copied": "Copied"
   },
   "preflight": {
+    "localCommand": "Run this on this Mac",
+    "local": {
+      "mac_vm": "Update in the Mac app, or run this in Terminal.",
+      "local_dev": "Update the CLI on this Mac."
+    },
     "cardTitle": "Upgrade preflight",
     "cardDescription": "Read-only checks before you upgrade.",
     "running": "Running preflight checks...",

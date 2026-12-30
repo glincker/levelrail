@@ -63,7 +63,7 @@ func sameReleasePolicySubject(row, next store.DesiredService) bool {
 	}
 	a, b := deployPolicySubject(row), deployPolicySubject(next)
 	return max(a.Replicas, 1) == max(b.Replicas, 1) && a.MemoryBytes == b.MemoryBytes && a.NanoCPUs == b.NanoCPUs &&
-		a.HasReadiness == b.HasReadiness && slices.Equal(a.HostMounts, b.HostMounts) && maps.Equal(a.Labels, b.Labels)
+		a.HasReadiness == b.HasReadiness && sameHardening(a, b) && slices.Equal(a.HostMounts, b.HostMounts) && maps.Equal(a.Labels, b.Labels)
 }
 
 func (rt *Router) recordPolicyEvent(ctx context.Context, e store.AppEvent) {

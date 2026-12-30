@@ -272,7 +272,7 @@ func recoverExitCode(report recoverReport) int {
 func printRecoverReport(prog string, out io.Writer, report recoverReport) {
 	switch {
 	case len(report.Items) > 0:
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tRESOURCE\tFAILED AT\tRESULT")
 		for _, it := range report.Items {
 			name := it.Name

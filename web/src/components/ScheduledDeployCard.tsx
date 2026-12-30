@@ -12,6 +12,9 @@ import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/components/ui/toast'
 import { InfoTip } from './kit'
+import { LoadError } from './LoadError'
+import { CronPreview } from './CronPreview'
+import { parseCron } from '../lib/cronNext'
 import { formatDate } from '../lib/format'
 import { formatRelativeTime } from '../lib/relativeTime'
 import {
@@ -245,6 +248,9 @@ export function ScheduledDeployCard({ appName }: { appName: string }) {
                 />
               </Field>
             </div>
+            {parseCron(values.cron) ? (
+              <CronPreview cron={values.cron} timezone={values.timezone} />
+            ) : null}
           </TabsContent>
 
           <TabsContent value="once" className="space-y-2">
@@ -378,6 +384,11 @@ function ScheduleHistoryList({ appName }: { appName: string }) {
       : undefined
 
   if (history.isLoading) return <ListSkeleton rows={1} />
+  if (history.isError && !history.data) {
+    return (
+      <LoadError error={history.error} onRetry={() => void history.refetch()} />
+    )
+  }
   if (entries.length === 0) {
     return <p className="text-sm text-muted-foreground italic">{t('noRuns')}</p>
   }

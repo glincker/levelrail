@@ -29,7 +29,7 @@ func printJSONHuman(stdout io.Writer, v any) {
 		_, _ = fmt.Fprintln(stdout, v)
 		return
 	}
-	_, _ = fmt.Fprintln(stdout, string(b))
+	_, _ = fmt.Fprintln(stdout, string(escapeC1(b)))
 }
 
 func runParityVerb(prog string, v parityVerb, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -199,17 +199,25 @@ func runDatabasesPendingSettings(prog string, args []string, stdout, stderr io.W
 			fs.StringVar(&existing, "existing-volume", "", "reuse or discard a leftover volume")
 			fs.StringVar(&confirm, "confirm-volume", "", "volume name, required to discard a leftover volume")
 			fs.StringVar(&target, "backup-target", "", "backup target id")
-			fs.StringVar(&schedule, "backup-schedule", "", "backup cron schedule")
+			fs.StringVar(&schedule, "backup-schedule", "", "backup cron schedule"+scheduleWordsHelp)
 			fs.IntVar(&retain, "backup-retain", 0, "backups to keep")
 			fs.IntVar(&retainDays, "backup-retain-days", 0, "days to keep backups")
 		},
 		call: func(ctx context.Context, c *Client, pos []string) (any, error) {
+			words, werr := scheduleFromWords("backup-schedule", &schedule)
+			if werr != nil {
+				return nil, werr
+			}
 			body := map[string]any{
 				"version": version, "existing_volume": existing, "confirm_volume": confirm,
 				"backup_target_id": target, "backup_schedule": schedule,
 				"backup_retain": retain, "backup_retain_days": retainDays,
 			}
-			return map[string]bool{"updated": true}, c.UpdatePendingDatabaseSettings(ctx, pos[0], body)
+			if err := c.UpdatePendingDatabaseSettings(ctx, pos[0], body); err != nil {
+				return nil, err
+			}
+			words.print(stderr, "")
+			return map[string]bool{"updated": true}, nil
 		},
 		human: doneHuman("updated pending settings of"),
 	}

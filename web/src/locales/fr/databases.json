@@ -268,7 +268,10 @@
     "pgvectorHint": "Une base de données pgvector utilise une version comme \"17-pgvector\". Passer sur place entre simple et pgvector est refusé : utilisez la mise à niveau majeure protégée ci-dessous, ou restaurez une sauvegarde dans une nouvelle base de données.",
     "documentdbHint": "Un changement de version DocumentDB exige une sauvegarde vérifiée récente et ne peut pas être annulé sur place.",
     "dropIntro": "Ces paramètres du moteur ne fonctionnent pas avec cette version :",
-    "dropContinue": "Les supprimer et continuer"
+    "dropContinue": "Les supprimer et continuer",
+    "downtime": "{{name}} s'arrête puis redémarre en {{version}}, elle est donc indisponible jusqu'à son retour.",
+    "majorRefused": "Il s'agit d'un changement de version majeure, impossible sur place. Planifiez une mise à niveau majeure ou restaurez une sauvegarde dans une nouvelle base.",
+    "planMajor": "Planifier la mise à niveau majeure"
   },
   "existingVolume": {
     "title": "Une base de données supprimée portant ce nom a laissé ses données",
@@ -935,6 +938,7 @@
     "colNode": "Node",
     "backupsOn": "Sauvegardes activées",
     "backupsOff": "Aucune sauvegarde",
+    "backupsPaused": "Sauvegardes suspendues",
     "emptyTitle": "Aucune base de données pour l'instant",
     "emptyBody": "Créez une base de données Postgres, MySQL ou Redis gérée et connectez-y une app. Les identifiants sont injectés pour vous.",
     "errorTitle": "Impossible de charger les bases de données",
@@ -1076,8 +1080,16 @@
     "noProject": "Aucun projet"
   },
   "slowQueries": {
+    "viewList": "Liste",
+    "viewGrouped": "Groupées",
+    "count": "Exécutions",
+    "totalMs": "Temps total",
+    "maxMs": "La plus lente",
+    "query": "Requête",
+    "noGroups": "Aucune requête lente sur la période",
     "tableLabel": "Requêtes lentes",
-    "sortBy": "Trier par"
+    "sortBy": "Trier par",
+    "openInConsole": "Ouvrir dans la console de requêtes"
   },
   "wizard": {
     "back": "Tous les points de départ",
@@ -1475,6 +1487,8 @@
     "needsBackupWrite": "Sauvegarder nécessite la capacité write:sensitive.",
     "needsRoot": "Importer un dump nécessite la capacité root.",
     "backup": {
+      "loadingTargets": "Chargement des destinations de sauvegarde...",
+      "targetsError": "Impossible de charger les destinations de sauvegarde : {{message}}",
       "title": "Sauvegarder maintenant",
       "target": "Cible de sauvegarde",
       "action": "Sauvegarder maintenant",
@@ -1488,7 +1502,10 @@
       "title": "Télécharger un dump",
       "action": "Télécharger le dernier dump",
       "source": "Dernière sauvegarde réussie, prise {{when}}. Faites d'abord une nouvelle sauvegarde pour avoir les données actuelles.",
-      "none": "Aucune sauvegarde réussie pour l'instant. Lancez d'abord une sauvegarde."
+      "none": "Aucune sauvegarde réussie pour l'instant. Lancez d'abord une sauvegarde.",
+      "fresh": "Télécharger une copie à jour",
+      "freshRunning": "Sauvegarde puis téléchargement...",
+      "freshFailed": "La sauvegarde a échoué, rien n'a été téléchargé."
     },
     "clone": {
       "title": "Cloner",
@@ -1501,6 +1518,8 @@
       "failed": "Impossible de démarrer le clone."
     },
     "import": {
+      "limit": "Limite d'envoi : {{size}}",
+      "tooLarge": "Ce fichier dépasse la limite d'envoi de {{size}}.",
       "title": "Importer un dump",
       "label": "Fichier de dump",
       "action": "Importer",
@@ -1588,7 +1607,11 @@
     "open": "Ouvrir",
     "copyConnection": "Copier la chaîne de connexion",
     "copied": "Chaîne de connexion copiée, mot de passe exclu.",
-    "noBackupTarget": "Configurez d'abord les sauvegardes"
+    "noBackupTarget": "Configurez d'abord les sauvegardes",
+    "start": "Démarrer",
+    "wake": "Réveiller",
+    "retrySetup": "Relancer la configuration",
+    "retryStarted": "Nouvelle tentative de configuration de \"{{name}}\"."
   },
   "params": {
     "title": "Paramètres du moteur",
@@ -1734,6 +1757,7 @@
         "upgrades": "Mises à niveau"
       },
       "backupsOn": "Activées, planification {{schedule}}",
+      "backupsPaused": "Suspendues, planification {{schedule}}",
       "backupsOff": "Aucune planification",
       "backupsNone": "Non pris en charge par ce moteur",
       "networkPublic": "Publié sur le port {{port}}",
@@ -1814,5 +1838,34 @@
     "stops": "Les nouvelles modifications ne sont plus archivées : impossible de restaurer à un moment ultérieur.",
     "keeps": "Les sauvegardes de base et les journaux archivés sont conservés.",
     "confirm": "Désactiver"
+  },
+  "redisUsage": {
+    "title": "Rapport mémoire",
+    "run": "Lancer le rapport",
+    "running": "Analyse...",
+    "intro": "Lit un échantillon de clés pour montrer ce qui occupe la mémoire. Cela peut prendre quelques secondes.",
+    "sample": "Échantillon : {{scanned}} clés lues sur {{total}}. Les totaux ne portent que sur celles-ci.",
+    "sampleUnknownTotal": "Échantillon : {{scanned}} clés lues, total inconnu. Les totaux ne portent que sur celles-ci.",
+    "complete": "Toutes les clés ont été lues : {{scanned}}.",
+    "measured": "Taille mesurée : {{size}}.",
+    "dbZero": "Seule la base 0 est analysée.",
+    "memory": "Mémoire utilisée : {{used}}. Limite : {{max}}. Politique d’éviction : {{policy}}.",
+    "noLimit": "aucune",
+    "unknown": "inconnue",
+    "prefixes": "Préfixes de clés",
+    "prefix": "Préfixe",
+    "keys": "Clés",
+    "size": "Taille",
+    "noExpiryColumn": "Sans expiration",
+    "others": "Autres préfixes : {{prefixes}}. Clés : {{keys}}. Taille : {{size}}.",
+    "biggest": "Plus grandes clés",
+    "noExpiry": "Clés sans expiration : {{keys}}, {{size}}.",
+    "noExpiryLargest": "Les plus grandes sans expiration",
+    "suggested": "Politique d’éviction suggérée : {{policy}}.",
+    "fix": "Passer l’éviction à {{policy}}",
+    "confirmTitle": "Passer la politique d’éviction à {{policy}} ?",
+    "confirmRestart": "Cela redémarre {{name}}. Les connexions sont coupées pendant le redémarrage.",
+    "cancel": "Annuler",
+    "staged": "Un changement de paramètre est déjà préparé. Appliquez-le ou annulez-le d’abord :"
   }
 }

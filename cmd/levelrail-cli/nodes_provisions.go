@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -95,7 +94,7 @@ func printNodeProvisionsTable(out io.Writer, provisions []nodeProvisionResource)
 		_, _ = fmt.Fprintln(out, "no provisions")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tPROVIDER\tNAME\tROLE\tSTATUS\tSTATE\tNODE ID\tCREATED")
 	for _, p := range provisions {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.ID, p.Provider, p.Name, p.Role, p.Status, lifecycleLabel(p.Lifecycle), p.NodeID, p.CreatedAt.Format(time.RFC3339))
@@ -210,7 +209,7 @@ func runNodesProvisionsDestroy(prog string, args []string, in io.Reader, interac
 
 	if !*yes {
 		_, _ = fmt.Fprint(stderr, "Destroy it? This cannot be undone. [y/N] ")
-		line, _ := bufio.NewReader(in).ReadString('\n')
+		line, _ := readTyped(in)
 		if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 			_, _ = fmt.Fprintln(stderr, "aborted")
 			return exitUsage

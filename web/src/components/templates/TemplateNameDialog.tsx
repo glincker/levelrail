@@ -1,12 +1,16 @@
+import { isHeld } from '../../lib/heldAction'
+import { PendingApprovalNotice } from '../PendingApprovalNotice'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { NodeFullHint } from '../NodeFullHint'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import type { useNamedTemplateDeploy } from '../../hooks/useDeployTemplateNow'
-import { APP_NAME_PATTERN } from '../../lib/newApp'
+import { appNameProblem, isAppName } from '../../lib/appName'
+import { AppNameHint } from '../AppNameHint'
 import {
   useServiceTemplate,
   type ServiceTemplateListItem,
@@ -46,7 +50,7 @@ function NameForm({
   const detail = useServiceTemplate(template.id)
   const [name, setName] = useState(template.id.slice(0, 63))
   const trimmed = name.trim()
-  const valid = APP_NAME_PATTERN.test(trimmed)
+  const valid = isAppName(trimmed)
   const error = detail.error ?? deploy.error
 
   return (
@@ -70,11 +74,19 @@ function NameForm({
           }}
         />
         <FieldHint>{t('wizard.nameHint')}</FieldHint>
-        {valid ? null : <FieldError>{t('nameDialog.invalidName')}</FieldError>}
+        <AppNameHint value={name} onUse={setName} />
+        {valid || appNameProblem(name) ? null : (
+          <FieldError>{t('nameDialog.invalidName')}</FieldError>
+        )}
       </Field>
-      {error ? (
+      {isHeld(error) ? (
+        <PendingApprovalNotice />
+      ) : error ? (
         <Alert variant="destructive">
-          <AlertDescription>{error.message}</AlertDescription>
+          <AlertDescription>
+            {error.message}
+            <NodeFullHint error={error} />
+          </AlertDescription>
         </Alert>
       ) : null}
       <ModalFooter>

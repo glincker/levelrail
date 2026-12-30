@@ -166,5 +166,61 @@
   "capacity": {
     "open": "Open server",
     "label": "Open server {{name}}"
+  },
+  "restartPending": {
+    "button": "Restart to apply",
+    "label": "Restart {{name}} to apply its saved changes",
+    "started": "Restart started"
+  },
+  "rehearsal": {
+    "button": "Run rehearsal",
+    "started": "Rehearsal started",
+    "running": "A rehearsal is already running"
+  },
+  "unusedToken": {
+    "button": "Revoke",
+    "label": "Revoke the unused token {{name}}",
+    "confirmTitle": "Revoke token {{name}}?",
+    "confirmBody": "Token {{id}} stops working at once. Anything still using it is rejected."
+  },
+  "pausedBackup": {
+    "button": "Resume backups",
+    "label": "Resume backups of {{name}}"
+  },
+  "pausedMonitor": {
+    "button": "Resume monitor",
+    "label": "Resume monitor {{name}}"
+  },
+  "disabledTask": {
+    "button": "Enable task",
+    "label": "Enable the task of {{name}}"
+  },
+  "sleepRun": {
+    "button": "Run again",
+    "label": "Run {{name}} again",
+    "title": "Run {{name}} again?",
+    "description": "This stops the apps in the schedule now. They stay stopped until they are woken."
+  },
+  "bucketResend": {
+    "button": "Resend failed",
+    "label": "Resend failed deliveries to {{name}}"
+  },
+  "logBudget": {
+    "button": "Double the budget",
+    "label": "Double the log budget of {{name}}",
+    "title": "Double the log budget of {{name}}?",
+    "description": "The budget changes from {{from}} MiB to {{to}} MiB. No logs are trimmed."
+  },
+  "swap": {
+    "button": "Add swap"
+  },
+  "missedLogs": {
+    "button": "Send missed lines",
+    "label": "Send the missed lines of {{name}}",
+    "title": "Send the missed lines of {{name}}?",
+    "description_one": "{{count}} line will be sent to {{host}}. Some lines may arrive twice.",
+    "description_other": "{{count}} lines will be sent to {{host}}. Some lines may arrive twice.",
+    "descriptionNoHost_one": "{{count}} line will be sent to the drain. Some lines may arrive twice.",
+    "descriptionNoHost_other": "{{count}} lines will be sent to the drain. Some lines may arrive twice."
   }
 }

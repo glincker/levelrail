@@ -3,7 +3,6 @@ package api
 import (
 	"log/slog"
 	"net/http"
-	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploysafety"
@@ -49,23 +48,27 @@ func (rt *Router) handleGetRolloutState(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	out := rolloutStateResource{App: svc.Name, Strategy: svc.Strategy, Settings: toSafetySettingsResource(effective)}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
+	// A refused deploy never started a rollout, so it must not show as a held release.
+	var newest *store.DeployAttempt
+	err = rt.walkDeployAttempts(ctx, svc.Name, func(a store.DeployAttempt) bool {
+		if a.Status == store.DeployAttemptStatusRefused {
+			return false
+		}
+		newest = &a
+		return true
+	})
 	if err != nil {
 		rt.internalError(w, "api: rollout state: list attempts", err, slog.String("name", svc.Name))
 		return
 	}
-	// A refused deploy never started a rollout, so it must not show as a held release.
-	attempts = slices.DeleteFunc(slices.Clone(attempts), func(a store.DeployAttempt) bool {
-		return a.Status == store.DeployAttemptStatusRefused
-	})
 	var gate []store.DeployGateEvent
-	if len(attempts) > 0 {
-		gate, err = rt.deployGate.ListGateEvents(ctx, attempts[0].ID)
+	if newest != nil {
+		gate, err = rt.deployGate.ListGateEvents(ctx, newest.ID)
 		if err != nil {
-			rt.internalError(w, "api: rollout state: list events", err, slog.String("deploy_id", attempts[0].ID))
+			rt.internalError(w, "api: rollout state: list events", err, slog.String("deploy_id", newest.ID))
 			return
 		}
-		out.DeployID, out.Image = attempts[0].ID, attempts[0].Image
+		out.DeployID, out.Image = newest.ID, newest.Image
 	}
 	out.fill(deploysafety.RolloutStateOf(gate, effective, time.Now()))
 	if c, found, err := rt.canaries.GetCanaryRelease(ctx, svc.Name); err == nil && found {

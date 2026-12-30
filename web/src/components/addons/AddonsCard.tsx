@@ -21,12 +21,14 @@ import {
   useRefreshAddonIndex,
   useRollbackAddon,
 } from '../../queries/addons'
+import { LoadError } from '../LoadError'
 import { InstallAddonDialog } from './InstallAddonDialog'
 
 /** AddonsCard lists installed packs and, for root, installs, refreshes and rolls back. */
 export function AddonsCard() {
   const { t } = useTranslation('addons')
-  const { data, isLoading } = useAddons()
+  const list = useAddons()
+  const { data, isLoading } = list
   const isRoot = useIsRoot()
   const on = Array.isArray(data)
   const index = useAddonIndex(on)
@@ -37,6 +39,16 @@ export function AddonsCard() {
   const [rollbackId, setRollbackId] = useState<string | null>(null)
 
   if (isLoading) return <TableSkeleton columnCount={3} rowCount={3} />
+  if (list.isError && data === undefined) {
+    return (
+      <LoadError
+        error={list.error}
+        onRetry={() => {
+          void list.refetch()
+        }}
+      />
+    )
+  }
   if (data === null || data === undefined) {
     return (
       <EmptyState

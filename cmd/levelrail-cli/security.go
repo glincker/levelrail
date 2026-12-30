@@ -137,7 +137,7 @@ func printPostureItems(w io.Writer, prog, heading string, items []apiclient.Post
 		return
 	}
 	_, _ = fmt.Fprintf(w, "\n%s:\n", heading)
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATUS\tSEVERITY\tCHECK\tCOUNT\tFIX")
 	for _, it := range items {
 		fix := ""
@@ -226,7 +226,7 @@ func boundLabel(b *apiclient.SessionBinding) string {
 }
 
 func printSessions(w io.Writer, s apiclient.SecuritySessions) {
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SESSION\tCLASS\tBROWSER\tNETWORK\tBOUND\tCREATED\tLAST SEEN\tCURRENT")
 	for _, x := range s.Sessions {
 		cur := ""
@@ -329,7 +329,7 @@ func runSecurityPolicy(prog string, args []string, stdout, stderr io.Writer, loo
 }
 
 func printPolicy(w io.Writer, p apiclient.SecurityPolicy) {
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SETTING\tVALUE\tSOURCE")
 	_, _ = fmt.Fprintf(tw, "approval_scope\t%s\t%s\n", p.ApprovalScope, p.Sources["approval_scope"])
 	_, _ = fmt.Fprintf(tw, "max_token_lifetime_days\t%d\t%s\n", p.MaxTokenLifetimeDays, p.Sources["max_token_lifetime_days"])

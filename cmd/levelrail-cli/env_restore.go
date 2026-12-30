@@ -120,7 +120,7 @@ func runEnvRevisions(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintln(stdout, "no revisions")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "REV\tAT\tACTOR\tVARIABLES")
 		for _, r := range revs {
 			_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%d\n", r.Rev, safeTerminalText(r.At), safeTerminalText(r.Actor), len(r.Names))

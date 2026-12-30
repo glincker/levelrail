@@ -1,0 +1,25 @@
+{
+  "title": "Test de charge",
+  "description": "Une courte rafale limitée de vraies requêtes pour voir comment l'app tient le coup.",
+  "caps": "Jusqu'à {{rate}} requêtes par seconde, {{concurrency}} à la fois, pendant {{seconds}} secondes.",
+  "none": "Aucun test depuis le démarrage du serveur.",
+  "domain": "Domaine à tester",
+  "run": "Lancer le test de charge",
+  "noDomain": "Ajoutez un domaine à cette app pour lancer un test de charge.",
+  "confirm": {
+    "title": "Lancer un test de charge sur {{domain}} ?",
+    "traffic": "Cela envoie un trafic réel à l'app sur {{domain}}, que les visiteurs et les journaux verront.",
+    "limits": "Jusqu'à {{rate}} requêtes par seconde, {{concurrency}} à la fois, pendant {{seconds}} secondes.",
+    "start": "Envoyer le trafic",
+    "anyway": "Envoyer le trafic quand même",
+    "starting": "Démarrage..."
+  },
+  "running": "Envoi de requêtes vers {{url}}",
+  "progress": "Progression du test de charge",
+  "elapsed": "{{elapsed}} sur {{total}} secondes",
+  "cancel": "Annuler",
+  "median": "Médiane",
+  "p95": "95e centile",
+  "slowest": "La plus lente",
+  "ms": "{{value}} ms"
+}

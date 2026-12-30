@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -53,7 +52,7 @@ func runBackupTargetsConnectDrive(prog string, args []string, stdout, stderr io.
 	code := ""
 	if start.PasteCode {
 		_, _ = fmt.Fprint(stderr, "Paste the code shown there: ")
-		line, err := bufio.NewReader(os.Stdin).ReadString('\n')
+		line, err := readTyped(os.Stdin)
 		if err != nil && strings.TrimSpace(line) == "" {
 			return reportError(stdout, stderr, jsonOut, errors.New("no code entered"))
 		}

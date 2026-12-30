@@ -73,8 +73,13 @@ describe('EnvironmentEnvCompareView copy', () => {
       name: 'compare.copyDialog.apply',
     })
     await userEvent.click(apply)
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    const second = fetchMock.mock.calls[1] as [string, RequestInit]
+    // Usage reads also go through fetch, so count only the copy calls.
+    const copies = () =>
+      (fetchMock.mock.calls as [string, RequestInit][]).filter(([url]) =>
+        url.endsWith('/env/copy'),
+      )
+    await waitFor(() => expect(copies()).toHaveLength(2))
+    const second = copies()[1]!
     expect(JSON.parse(bodyText(second[1]))).toMatchObject({
       dry_run: false,
     })

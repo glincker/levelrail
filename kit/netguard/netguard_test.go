@@ -30,6 +30,8 @@ func TestIsBlocked(t *testing.T) {
 		{"::ffff:127.0.0.1", true},
 		{"::ffff:169.254.169.254", true},
 		{"64:ff9b::a9fe:a9fe", true},
+		{"64:ff9b:1::808:808", true},
+		{"64:ff9b:1:a9fe:a9:fe00::", true},
 		{"2002:a9fe:a9fe::1", true},
 		{"100.64.0.1", true},
 		{"100.127.255.254", true},

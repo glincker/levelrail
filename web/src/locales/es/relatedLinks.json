@@ -28,6 +28,7 @@
     "traffic": "Tráfico",
     "vault": "Bóveda",
     "trustedCas": "CA de confianza",
-    "ownCertificates": "Certificados propios"
+    "ownCertificates": "Certificados propios",
+    "timeMachine": "Máquina del tiempo"
   }
 }

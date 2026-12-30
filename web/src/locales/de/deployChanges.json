@@ -1,0 +1,55 @@
+{
+  "slow": {
+    "title": "Langsamere Routen",
+    "state": {
+      "too_few_requests": "Zu wenige Anfragen zum Vergleichen. Eine Route braucht vorher und nachher mindestens {{value}}.",
+      "waiting": "Nach dem Deployment werden noch Anfragen gesammelt.",
+      "unavailable": "Keine Anfragedaten verfügbar, daher wurden die Routen nicht verglichen."
+    },
+    "compared": "Verglichene Routen: {{value}}. Zu wenige Anfragen: {{skipped}}.",
+    "noneFound": "Keine verglichene Route wurde langsamer.",
+    "percent": "{{value}} % langsamer",
+    "times": "{{before}} ms auf {{after}} ms.",
+    "requests": "Anfragen: {{before}} vorher, {{after}} nachher."
+  },
+  "api": {
+    "title": "API-Änderungen",
+    "notRead": "Für dieses Deployment wurde kein API-Dokument gelesen.",
+    "read": "Jetzt lesen",
+    "reading": "Wird gelesen",
+    "side": {
+      "no_document": "Die App stellt kein API-Dokument bereit.",
+      "unreachable": "Die App war nicht erreichbar.",
+      "none": "Es wurde nichts gelesen."
+    },
+    "breakingCount": "Inkompatibel: {{value}}",
+    "breaking": "Inkompatibel",
+    "noChanges": "Das API-Dokument ist unverändert.",
+    "truncated": "Das Dokument war zu groß für einen vollständigen Vergleich.",
+    "kind": {
+      "endpoint_removed": "Endpunkt entfernt",
+      "endpoint_added": "Endpunkt hinzugefügt",
+      "required_added": "Pflichteingabe hinzugefügt",
+      "required_removed": "Pflichteingabe entfernt",
+      "response_removed": "Antwort entfernt",
+      "response_added": "Antwort hinzugefügt"
+    },
+    "download": "API-Dokument herunterladen",
+    "downloading": "Wird heruntergeladen"
+  },
+  "page": {
+    "title": "Prüfung der Startseite",
+    "run": "Jetzt prüfen",
+    "running": "Wird geprüft",
+    "state": {
+      "none": "Für dieses Deployment gibt es noch keine Seitenprüfung.",
+      "not_html": "Die Startseite ist keine HTML-Seite.",
+      "unreachable": "Die Startseite war nicht erreichbar."
+    },
+    "insecure": "Unsichere http-Adressen auf einer https-Seite: {{value}}",
+    "size": "Seite und eigene Dateien: {{total}} unkomprimiert, davon HTML {{html}}.",
+    "partial": "Nicht alle Dateien wurden gemessen. Extern: {{external}}, übersprungen: {{skipped}}.",
+    "files": "Geladene Dateien: {{value}}",
+    "notMeasured": "nicht gemessen"
+  }
+}

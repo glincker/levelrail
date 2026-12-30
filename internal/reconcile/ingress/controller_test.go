@@ -23,6 +23,7 @@ import (
 // internal/reconcile/application's tests already established: stateful
 // enough for realistic multi-service scenarios, not just a call counter.
 type fakeStore struct {
+	clientCerts        []store.DomainClientCert
 	services           []store.DesiredService
 	err                error
 	staticSites        []store.StaticSite
@@ -200,6 +201,10 @@ func (f *fakeStore) ListDomainWAF(_ context.Context) ([]store.DomainWAF, error) 
 		return nil, f.wafErr
 	}
 	return f.waf, nil
+}
+
+func (f *fakeStore) ListDomainClientCerts(_ context.Context) ([]store.DomainClientCert, error) {
+	return f.clientCerts, nil
 }
 
 // ListDomainRedirects mirrors ListDomainMaintenance's own "empty unless

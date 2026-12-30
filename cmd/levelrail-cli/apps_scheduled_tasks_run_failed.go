@@ -434,7 +434,7 @@ func jobRFPrint(w io.Writer, res jobRFResult) {
 		_, _ = fmt.Fprintln(w, "no failed jobs to run")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tJOB\tCOMMAND\tFAILED AT\tSTATUS\tRESULT\tDETAIL")
 	for _, r := range res.Jobs {
 		at := ""

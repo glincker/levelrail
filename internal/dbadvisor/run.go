@@ -102,7 +102,11 @@ ORDER BY 2 DESC LIMIT ` + itoa(int64(th.MaxFindings)) + `) t`
 
 // Run executes every check and always returns a report: a failing check becomes a check_failed finding.
 func Run(ctx context.Context, t dbviewer.Target, th Thresholds, now time.Time) (Report, error) {
-	if t.Dialect != dbviewer.DialectPostgres {
+	switch t.Dialect {
+	case dbviewer.DialectPostgres:
+	case dbviewer.DialectMySQL, dbviewer.DialectMariaDB, dbviewer.DialectMongo:
+		return runOther(ctx, t, th, now)
+	default:
 		return Report{}, ErrUnsupported
 	}
 	parent := ctx
@@ -166,6 +170,8 @@ func Run(ctx context.Context, t dbviewer.Target, th Thresholds, now time.Time) (
 		all = append(all, BuildReplicationSlots(slots, th)...)
 	}
 
+	all = append(all, headroomFindings(ctx, t, th)...)
+
 	// A caller that went away must not leave a report of failed checks in the cache.
 	if err := parent.Err(); err != nil {
 		return Report{}, err
@@ -178,7 +184,34 @@ func Run(ctx context.Context, t dbviewer.Target, th Thresholds, now time.Time) (
 }
 
 // checkCount scales the overall deadline: each check may use up to one timeout.
-const checkCount = 9
+const checkCount = 11
+
+func runOther(ctx context.Context, t dbviewer.Target, th Thresholds, now time.Time) (Report, error) {
+	parent := ctx
+	if th.Timeout > 0 {
+		t.Limits.Timeout = th.Timeout
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, th.Timeout*checkCount)
+		defer cancel()
+	}
+	var all []Finding
+	partial := false
+	engine := string(t.Dialect)
+	if t.Dialect == dbviewer.DialectMongo {
+		docs, more, failed := mongoFindings(ctx, t)
+		all, partial = append(failed, buildMongo(docs, th)...), more
+	} else {
+		all = mysqlFindings(ctx, t, th)
+	}
+	if err := parent.Err(); err != nil {
+		return Report{}, err
+	}
+	out, truncated := Order(all, th.MaxFindings)
+	if out == nil {
+		out = []Finding{}
+	}
+	return Report{Engine: engine, CheckedAt: now.UTC(), Findings: out, Truncated: truncated || partial}, nil
+}
 
 func statementFindings(ctx context.Context, t dbviewer.Target, th Thresholds, fail func(string, error)) []Finding {
 	var st StatementsState
@@ -239,7 +272,8 @@ func SafeReason(err error) string {
 	case errors.As(err, &qe):
 		msg := strings.ToLower(qe.Message)
 		switch {
-		case strings.Contains(msg, "permission denied"), strings.Contains(msg, "insufficient privilege"):
+		case strings.Contains(msg, "permission denied"), strings.Contains(msg, "insufficient privilege"),
+			strings.Contains(msg, "command denied"), strings.Contains(msg, "not authorized"):
 			return "permission denied"
 		case strings.Contains(msg, "does not exist"):
 			return "not available on this server version"

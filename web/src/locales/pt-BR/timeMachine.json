@@ -1,0 +1,108 @@
+{
+  "title": "Máquina do tempo",
+  "description": "Cada versão deste servidor: o que mudou, quem fez e como voltar atrás.",
+  "search": "Buscar por nome de recurso",
+  "noMatch": "Nenhum ponto carregado cita esse nome.",
+  "older": "Carregar anteriores",
+  "pick": "Escolha um ponto para ver o que mudou.",
+  "loadFailed": "Não foi possível carregar o histórico.",
+  "accountFailed": "Não foi possível verificar sua conta.",
+  "denied": {
+    "title": "Somente para administradores",
+    "body": "O histórico cobre o servidor inteiro, por isso só um administrador pode abri-lo."
+  },
+  "empty": {
+    "title": "Ainda não há pontos",
+    "body": "Um ponto é salvo após cada alteração. Você também pode salvar um agora."
+  },
+  "disabled": {
+    "title": "A máquina do tempo está desativada",
+    "body": "Novas alterações não estão sendo salvas.",
+    "action": "Abrir a configuração"
+  },
+  "row": {
+    "server": "O servidor",
+    "added": "{{name}} adicionado",
+    "changed": "{{name}} alterado",
+    "removed": "{{name}} removido",
+    "noChanges": "sem alterações em recursos",
+    "pinned": "Fixado",
+    "pin": "Manter o ponto de {{time}}",
+    "moreActors_one": "{{who}} e mais {{count}}",
+    "moreActors_other": "{{who}} e mais {{count}}",
+    "moreActors_many": "{{who}} e mais {{count}}",
+    "moreChanges_one": "mais {{count}}",
+    "moreChanges_other": "mais {{count}}",
+    "moreChanges_many": "mais {{count}}"
+  },
+  "detail": {
+    "title": "Ponto selecionado",
+    "loadFailed": "Não foi possível carregar este ponto.",
+    "diffFailed": "Não foi possível comparar.",
+    "thisChange": "Esta alteração",
+    "withNow": "Comparado com agora",
+    "firstPoint": "Este é o ponto mais antigo, não há nada antes.",
+    "noDifference": "Sem diferenças nos recursos.",
+    "sameAsNow": "É igual ao que existe agora.",
+    "restoreAll": "Restaurar tudo",
+    "restoreOne": "Restaurar {{name}}",
+    "close": "Fechar",
+    "fewer": "Mostrar menos",
+    "warning": "Não capturado: {{message}}",
+    "more_one": "Mostrar mais {{count}}",
+    "more_other": "Mostrar mais {{count}}",
+    "more_many": "Mostrar mais {{count}}",
+    "putBack": "Voltar {{name}} para antes desta alteração"
+  },
+  "restore": {
+    "undone": "Recuperado dos excluídos recentemente: {{names}}",
+    "titleAll": "Restaurar tudo",
+    "titleOne": "Restaurar {{name}}",
+    "subtitle": "Confira o plano primeiro. Nada é excluído e os valores de ambiente não mudam.",
+    "planning": "Criando o plano",
+    "planFailed": "Não foi possível criar o plano.",
+    "replanned": "Algo mudou enquanto você lia, então o plano foi refeito. Confira e confirme.",
+    "matches": "Já é igual ao que existe agora.",
+    "notes": "Antes de confirmar",
+    "stays": "Criado desde então e mantido como está",
+    "confirm": "Restaurar",
+    "restoring": "Restaurando...",
+    "done": "Restaurado.",
+    "partly": "Alguns recursos não puderam ser restaurados.",
+    "goBack": "Voltar ao ponto anterior a esta restauração",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "keptTitle": "Permanece como está agora",
+    "kept": {
+      "domain": "domínio {{value}}",
+      "volume": "volume {{value}}",
+      "label": "rótulo {{value}}",
+      "tag": "tag {{value}}",
+      "env": "variável {{value}}",
+      "secretRef": "referência de segredo {{value}}",
+      "connection": "conexão {{value}}"
+    },
+    "titleOneAt": "Restaurar {{name}} para {{when}}",
+    "titleAllAt": "Restaurar tudo para {{when}}"
+  },
+  "notes": {
+    "undo_restore": "{{name}} foi excluído há pouco. A restauração desfaz a exclusão: ele volta com as variáveis e os dados, e depois as configurações salvas são aplicadas.",
+    "data_not_included": "{{name}} volta apenas como definição. Os dados não estão incluídos, restaure-os pelos backups.",
+    "env_missing": "{{name}} tinha a variável {{key}} e agora não tem. Defina-a novamente.",
+    "other": "{{name}}: {{detail}}"
+  },
+  "save": {
+    "open": "Salvar um ponto agora",
+    "title": "Salvar um ponto",
+    "subtitle": "Pontos salvos ficam fixados e não são limpos.",
+    "label": "Rótulo (opcional)",
+    "submit": "Salvar ponto",
+    "done": "Ponto salvo."
+  },
+  "label": {
+    "add": "Adicionar rótulo",
+    "edit": "Editar rótulo",
+    "save": "Salvar rótulo"
+  },
+  "recordingFailed": "A gravação está falhando desde {{when}}: {{message}}. As mudanças desde então ainda não estão no histórico."
+}

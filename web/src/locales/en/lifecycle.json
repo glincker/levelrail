@@ -1,5 +1,7 @@
 {
   "recentlyDeleted": {
+    "undo": "Undo",
+    "canRestore": "{{name}} can still be restored.",
     "title": "Recently deleted",
     "description": "Deleted apps and databases can be brought back until the undo window ends. Secret values come back with a restore; the deploy source, deploy token, log drain and integrations do not.",
     "kind": {
@@ -23,7 +25,8 @@
       "name": "Name",
       "deleted": "Deleted",
       "until": "Restorable until"
-    }
+    },
+    "restoreHeld": "Restoring {{name}} waits for approval"
   },
   "oom": {
     "title": "Killed for running out of memory",

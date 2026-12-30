@@ -145,7 +145,7 @@ func printPlugins(out io.Writer, plugins []apiclient.Plugin) {
 		_, _ = fmt.Fprintln(out, "no plugins installed")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tVERSION\tKIND\tSTATE\tRUNNING\tAPPROVED\tREQUESTED")
 	for _, p := range plugins {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\n", p.Name, p.Version, p.Kind, p.State, p.Running, joinOrNone(p.ApprovedAbilities), joinOrNone(p.RequestedAbilities))
@@ -318,7 +318,7 @@ func runPluginsTrustList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no trusted keys, so no third-party plugin can be installed")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY ID\tNAME\tADDED")
 		for _, k := range keys {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", k.KeyID, k.Name, k.AddedAt)

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/brand"
 )
 
@@ -102,5 +103,17 @@ func TestAttentionCommandsUseTheBrandClient(t *testing.T) {
 	items := buildAttentionItems(attentionInput{Failed: []failedDeployResource{{DeployAttemptResource: deployAttemptResource{ServiceName: "api"}}}})
 	if want := brand.DefaultClientCommand() + " attention fix deploy:api"; len(items) != 1 || items[0].Command != want {
 		t.Fatalf("items = %+v, want command %q", items, want)
+	}
+}
+
+func TestAttentionCommandsUseTheTypedName(t *testing.T) {
+	prev := attention.ClientCommand
+	t.Cleanup(func() { attention.ClientCommand = prev })
+	for _, prog := range []string{canonicalProg, shortProg} {
+		useCommandName(prog)
+		items := buildAttentionItems(attentionInput{Failed: []failedDeployResource{{DeployAttemptResource: deployAttemptResource{ServiceName: "api"}}}})
+		if want := prog + " attention fix deploy:api"; len(items) != 1 || items[0].Command != want {
+			t.Fatalf("items = %+v, want command %q", items, want)
+		}
 	}
 }

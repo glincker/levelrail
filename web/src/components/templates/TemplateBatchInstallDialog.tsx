@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { useFileUnderProject } from '../../hooks/useDeployTemplateNow'
+import { isHeld } from '../../lib/heldAction'
 import { landingService } from '../../lib/templateLanding'
 import {
   useDeployServiceTemplateNow,
@@ -23,7 +24,7 @@ import { TemplateLogoTile } from '../TemplateLogoTile'
 export type BatchPhase = 'idle' | 'running' | 'done'
 
 interface Progress {
-  state: 'waiting' | 'installing' | 'done' | 'failed' | 'setup'
+  state: 'waiting' | 'installing' | 'done' | 'failed' | 'setup' | 'held'
   app?: string
   error?: string
 }
@@ -40,6 +41,7 @@ const STATE_ICON = {
   },
   done: { Icon: CircleCheckGlassIcon, tone: 'text-tone-success' },
   failed: { Icon: CircleAlertGlassIcon, tone: 'text-destructive' },
+  held: { Icon: ClockGlassIcon, tone: 'text-tone-warning' },
   setup: { Icon: CircleAlertGlassIcon, tone: 'text-tone-warning' },
 }
 
@@ -57,7 +59,7 @@ export function TemplateBatchInstallDialog({
   onProjectChange: (projectId: string) => void
   onClose: (phase: BatchPhase) => void
 }) {
-  const { t } = useTranslation('templates')
+  const { t } = useTranslation(['templates', 'common'])
   const queryClient = useQueryClient()
   const { mutateAsync } = useDeployServiceTemplateNow()
   const fileUnder = useFileUnderProject()
@@ -75,7 +77,9 @@ export function TemplateBatchInstallDialog({
     tpl,
     ...(progress[tpl.id] ?? { state: 'waiting' as const }),
   }))
-  const pending = rows.filter((r) => r.state !== 'done' && r.state !== 'setup')
+  const pending = rows.filter(
+    (r) => !['done', 'setup', 'held'].includes(r.state),
+  )
   const done = rows.filter((r) => r.state === 'done').length
 
   const update = (id: string, next: Progress) => {
@@ -98,7 +102,7 @@ export function TemplateBatchInstallDialog({
         })
       } catch (error) {
         update(tpl.id, {
-          state: 'failed',
+          state: isHeld(error) ? 'held' : 'failed',
           error: error instanceof Error ? error.message : undefined,
         })
       }
@@ -134,7 +138,11 @@ export function TemplateBatchInstallDialog({
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{tpl.name}</p>
                   {error ? (
-                    <p className="break-words text-destructive">{error}</p>
+                    <p
+                      className={`break-words ${state === 'held' ? 'text-muted-foreground' : 'text-destructive'}`}
+                    >
+                      {error}
+                    </p>
                   ) : null}
                 </div>
                 <span className="flex shrink-0 items-center gap-1.5">
@@ -149,6 +157,14 @@ export function TemplateBatchInstallDialog({
                     className="shrink-0 font-medium underline"
                   >
                     {t('batch.setUp')}
+                  </Link>
+                ) : null}
+                {state === 'held' ? (
+                  <Link
+                    to="/approvals"
+                    className="shrink-0 font-medium underline"
+                  >
+                    {t('common:held.link')}
                   </Link>
                 ) : null}
                 {app ? (

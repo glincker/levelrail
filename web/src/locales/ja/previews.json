@@ -263,6 +263,8 @@
     "title": "開いているプレビュー",
     "liveOfLimit": "プレビュー {{live}} / {{max}} 件が稼働中",
     "liveNoLimit": "プレビュー {{live}} 件が稼働中（プラットフォーム上限なし）",
+    "budgetMemory": "プレビューのメモリ予算: {{budget}} MiB 中 {{used}} MiB を予約済み",
+    "budgetCpu": "プレビューの CPU 予算: {{budget}} ミリコア中 {{used}} を予約済み",
     "emptyTitle": "開いているプレビューはありません",
     "emptyDescription": "プレビューを有効にした接続済みリポジトリでプルリクエストを開いてください。",
     "row": "{{app}} PR #{{number}}",
@@ -338,7 +340,8 @@
         "stop_other": "{{count}} 件を停止しました",
         "remove_other": "{{count}} 件を削除しました"
       }
-    }
+    },
+    "budgetChange": "プレビューの予算を変更"
   },
   "share": {
     "button": "共有",

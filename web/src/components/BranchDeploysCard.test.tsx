@@ -3,7 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from 'vitest'
 import branchDeploysEn from '../locales/en/branchDeploys.json'
 import previewsEn from '../locales/en/previews.json'
 import { BranchDeploysCard } from './BranchDeploysCard'
@@ -95,7 +103,7 @@ function renderCard() {
 }
 
 describe('BranchDeploysCard', () => {
-  let fetchMock: ReturnType<typeof vi.fn>
+  let fetchMock: Mock<typeof fetch>
   let current: BranchDeploys
 
   beforeEach(() => {
@@ -160,6 +168,29 @@ describe('BranchDeploysCard', () => {
     })
   })
 
+  it('refetches when retry is clicked after a failed load', async () => {
+    const user = userEvent.setup()
+    const serve = fetchMock.getMockImplementation() as typeof fetch
+    let failed = false
+    fetchMock.mockImplementation((input, init) => {
+      if (!failed && urlOf(input).endsWith('/branch-deploys')) {
+        failed = true
+        return Promise.resolve(fakeJson({ error: 'boom' }, 500))
+      }
+      return serve(input, init)
+    })
+    renderCard()
+    await user.click(
+      await screen.findByRole('button', { name: /actions\.retry|Retry/ }),
+    )
+    expect(
+      await screen.findByText('staging', { selector: 'span' }),
+    ).toBeTruthy()
+    expect(
+      screen.queryByRole('button', { name: /actions\.retry|Retry/ }),
+    ).toBeNull()
+  })
+
   it('shows the empty state with guidance when nothing is deployed', async () => {
     current = fixture({
       settings: { ...fixture().settings, mode: 'off', patterns: [] },
@@ -180,10 +211,10 @@ describe('BranchDeploysCard', () => {
 
     await waitFor(() => {
       const put = fetchMock.mock.calls.find(
-        ([, init]) => (init as RequestInit | undefined)?.method === 'PUT',
+        ([, init]) => init?.method === 'PUT',
       )
       expect(put).toBeTruthy()
-      expect(JSON.parse(bodyOf(put?.[1] as RequestInit | undefined))).toEqual({
+      expect(JSON.parse(bodyOf(put?.[1]))).toEqual({
         mode: 'patterns',
         patterns: ['feature/*'],
         database_strategy: 'none',
@@ -203,9 +234,11 @@ describe('BranchDeploysCard', () => {
 
     await waitFor(() => {
       const del = fetchMock.mock.calls.find(
-        ([, init]) => (init as RequestInit | undefined)?.method === 'DELETE',
+        ([, init]) => init?.method === 'DELETE',
       )
-      expect(String(del?.[0])).toBe('/api/v1/apps/web/branch-deploys/staging')
+      expect(del && urlOf(del[0])).toBe(
+        '/api/v1/apps/web/branch-deploys/staging',
+      )
     })
   })
 

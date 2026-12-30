@@ -1,8 +1,11 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
 import { ListKeyboardHint } from '@/components/ListKeyboardHint'
+import { ListFilterInput } from '@/components/ListFilterInput'
+import { useListFilter } from '@/components/useListFilter'
+import { Button } from '@/components/ui/button'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { Badge } from '@/components/ui/badge'
 import { formatBytes, formatDate } from '../../lib/format'
@@ -11,6 +14,7 @@ import { CoverageRowActions } from './CoverageRowActions'
 import {
   coverageBadgeVariant,
   rowKey,
+  rowLabel,
   VIRTUALIZE_AFTER,
 } from './coverageHelpers'
 import { useDrillRefusedTargetIds } from './drillRefusal'
@@ -160,6 +164,10 @@ function VirtualRows({
   const parentRef = useRef<HTMLDivElement>(null)
   const virtualizer = useVirtualizer({
     count: rows.length,
+    getItemKey: (index) => {
+      const row = rows[index]
+      return row ? rowKey(row) : index
+    },
     getScrollElement: () => parentRef.current,
     estimateSize: () => ROW_ESTIMATE_PX,
     overscan: 6,
@@ -202,23 +210,66 @@ export function CoverageList({
     hintOpen,
     closeHint,
   } = useListKeyboard<HTMLDivElement>()
+  const { t } = useTranslation('backups')
+  const [onlyUnprotected, setOnlyUnprotected] = useState(false)
+  const unprotected = rows.filter((row) => row.state === 'unprotected')
+  const { query, setQuery, shown } = useListFilter(
+    onlyUnprotected ? unprotected : rows,
+    rowLabel,
+  )
+  const filters = [
+    { only: false, label: t('coverage.filter.all', { n: rows.length }) },
+    {
+      only: true,
+      label: t('coverage.filter.unprotected', { n: unprotected.length }),
+    },
+  ]
   return (
     <>
       <ListKeyboardHint open={hintOpen} onClose={closeHint} />
+      {rows.length > 1 ? (
+        <div className="mb-2 flex flex-wrap items-start gap-2">
+          {shown.length > 0 || query ? (
+            <ListFilterInput
+              value={query}
+              onChange={setQuery}
+              matched={shown.length}
+            />
+          ) : null}
+          {filters.map((f) => (
+            <Button
+              key={String(f.only)}
+              variant={onlyUnprotected === f.only ? 'secondary' : 'outline'}
+              aria-pressed={onlyUnprotected === f.only}
+              onClick={() => {
+                setOnlyUnprotected(f.only)
+              }}
+            >
+              {f.label}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {shown.length === 0 && !query ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('coverage.filter.noneUnprotected')}
+        </p>
+      ) : null}
       <div
         ref={setListContainer}
+        hidden={shown.length === 0}
         id="coverage-list"
         className="overflow-hidden rounded-lg border border-border"
       >
-        {rows.length > VIRTUALIZE_AFTER ? (
+        {shown.length > VIRTUALIZE_AFTER ? (
           <VirtualRows
-            rows={rows}
+            rows={shown}
             targets={targets}
             onNeedTarget={onNeedTarget}
           />
         ) : (
           <ul>
-            {rows.map((row) => (
+            {shown.map((row) => (
               <Row
                 key={rowKey(row)}
                 row={row}

@@ -89,12 +89,19 @@ export function AppModelsCard({ appName }: Readonly<{ appName: string }>) {
     (m) => !attached.some((a) => a.model === m.name),
   )
 
+  // The only candidate is preselected; attaching still takes a click.
+  const chosen = candidates.some((m) => m.name === selected)
+    ? selected
+    : candidates.length === 1
+      ? (candidates[0]?.name ?? '')
+      : ''
+
   function handleAttach() {
-    if (!selected || prefixInvalid) {
+    if (!chosen || prefixInvalid) {
       return
     }
     attach.mutate(
-      { model: selected, envPrefix: prefix || undefined },
+      { model: chosen, envPrefix: prefix || undefined },
       {
         onSuccess: (result) => {
           setSelected('')
@@ -173,7 +180,7 @@ export function AppModelsCard({ appName }: Readonly<{ appName: string }>) {
               </FieldLabel>
               <div className="flex flex-wrap items-center gap-2">
                 <Select
-                  value={selected}
+                  value={chosen}
                   onValueChange={(value) => {
                     if (value) {
                       setSelected(value)
@@ -205,7 +212,7 @@ export function AppModelsCard({ appName }: Readonly<{ appName: string }>) {
                 <Button
                   type="button"
                   size="sm"
-                  disabled={attach.isPending || !selected || prefixInvalid}
+                  disabled={attach.isPending || !chosen || prefixInvalid}
                   onClick={handleAttach}
                 >
                   <SparklesGlassIcon className="size-5" aria-hidden="true" />

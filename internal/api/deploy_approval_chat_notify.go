@@ -36,6 +36,7 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 		ApprovalID: a.ID, ServiceName: a.ServiceName, Action: a.Action,
 		Image: a.Image, RequestedBy: a.RequestedByName, EnvironmentID: a.EnvironmentID,
 		RequesterUserID: a.RequesterUserID, AlsoRemoves: approvalRemovesLabels(a),
+		Function: rt.isFunction(ctx, a.ServiceName),
 	}
 	path, profiles, deployed := rt.approvalComposeChange(ctx, a)
 	if info.ComposePath = path; profiles != nil {
@@ -150,7 +151,7 @@ func (rt *Router) emailApprovalRequest(ctx context.Context, c alerting.Notificat
 	vals := map[string]string{
 		"app_name": a.ServiceName, "requester": a.RequestedByName, "approve_link": rt.emailLinkBase(ctx),
 		"approval_action":  strings.ToLower(alerting.ApprovalVerb(a.Action)),
-		"approval_details": alerting.ApprovalRemovesText(a.Action, approvalRemovesLabels(a)),
+		"approval_details": alerting.ApprovalRemovesText(a.Action, info.Function, info.AlsoRemoves),
 		"compose_change":   composeChangeSentence(info),
 	}
 	if err := rt.sendMailEvent(ctx, mailtemplates.EventDeployApproval, c.NotifyURL, vals); err != nil {

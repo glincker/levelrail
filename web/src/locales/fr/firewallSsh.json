@@ -1,5 +1,14 @@
 {
   "closeBody": "Le trafic vers ce port sera supprimé. Seules les règles qui fermeraient l'API de gestion, les connexions des agents ou l'entrée sont refusées. SSH n'est pas protégé.",
   "restrictBody": "Le trafic provenant de l'extérieur de ce CIDR n'atteindra plus ce port. Seules les règles qui fermeraient l'API de gestion, les connexions des agents ou l'entrée sont refusées. SSH n'est pas protégé.",
-  "confirm": "Cette règle peut bloquer SSH (TCP {{port}}) et me priver d'accès au serveur. L'ajouter quand même."
+  "confirm": "Cette règle peut bloquer SSH (TCP {{port}}) et me priver d'accès au serveur. L'ajouter quand même.",
+  "kept": "Le serveur garde le port {{port}} ouvert pour SSH, le tableau de bord ou le trafic des applications. Une règle qui le ferme peut vous bloquer, et elle est refusée pour les ports du tableau de bord et du trafic.",
+  "confirmKept": "Cette règle peut fermer le port {{port}}, que le serveur garde ouvert, et me bloquer. L'ajouter quand même.",
+  "outcome": {
+    "unmanaged": "Le pare-feu de ce serveur n'est pas géré ici, la règle ne sera donc pas appliquée.",
+    "off": "ufw est désactivé sur ce serveur, rien ne change tant qu'il n'est pas activé.",
+    "defaultAllow": "ufw laisse entrer le trafic par défaut, d'autres adresses peuvent donc toujours atteindre le port {{port}}.",
+    "stillOpen": "Une règle enregistrée autorise déjà tout le monde à atteindre le port {{port}}, celle-ci ne le restreint donc pas.",
+    "only": "D'après les règles enregistrées, seuls {{sources}} peuvent atteindre le port {{port}} de ce serveur. Les règles ajoutées hors du tableau de bord ne sont pas comptées."
+  }
 }

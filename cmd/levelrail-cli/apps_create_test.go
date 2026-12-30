@@ -1122,7 +1122,7 @@ func TestTriggerCreatePlanBuild_DetectsFramework(t *testing.T) {
 				},
 			}
 			var stderr strings.Builder
-			if err := triggerCreatePlanBuild(context.Background(), client, appResource{Name: "web"}, plan, &stderr, false); err != nil {
+			if _, err := triggerCreatePlanBuild(context.Background(), client, appResource{Name: "web"}, plan, &stderr, false); err != nil {
 				t.Fatalf("triggerCreatePlanBuild() error = %v", err)
 			}
 			if gotBuildReq.DetectedFramework != tt.wantSentFramework {
@@ -1147,7 +1147,7 @@ func TestTriggerCreatePlanBuild_NilBuildIsNoop(t *testing.T) {
 
 	client := NewClient(srv.URL, "")
 	var stderr strings.Builder
-	if err := triggerCreatePlanBuild(context.Background(), client, appResource{Name: "web"}, createPlan{}, &stderr, false); err != nil {
+	if _, err := triggerCreatePlanBuild(context.Background(), client, appResource{Name: "web"}, createPlan{}, &stderr, false); err != nil {
 		t.Fatalf("triggerCreatePlanBuild() error = %v", err)
 	}
 	if called {

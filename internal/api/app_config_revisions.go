@@ -241,7 +241,7 @@ func (rt *Router) revertToRevision(w http.ResponseWriter, r *http.Request, name 
 	if _, err := rt.saveOwned(r.Context(), desired, replan); err != nil {
 		var taken *store.ErrDomainTaken
 		if errors.As(err, &taken) {
-			writeCodedError(w, http.StatusConflict, "revert_target_missing", taken.Error())
+			writeCodedError(w, http.StatusConflict, "revert_target_missing", rt.domainTakenMessage(r, taken))
 			return
 		}
 		rt.internalError(w, "api: revert app failed", err, slog.String("name", name))

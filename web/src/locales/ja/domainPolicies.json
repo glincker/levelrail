@@ -317,5 +317,20 @@
       "shipped_other": "同梱のエントリ{{count}}件",
       "custom_other": "リストファイルのエントリ{{count}}件"
     }
+  },
+  "securityReport": {
+    "set": "設定する",
+    "setLabel": "ヘッダーフォームに {{name}} を設定",
+    "inForm": "フォームに追加しました。保存すると適用されます。",
+    "title": "セキュリティヘッダーの確認",
+    "help": "このドメインが現在HTTPSで返すヘッダーです。",
+    "present": "あり",
+    "missing": "なし",
+    "copy": "{{name}}を追加するコマンドをコピー",
+    "copied": "コマンドをコピーしました",
+    "recheck": "再確認",
+    "blocked": "未確認: ドメインがブロック対象のアドレスに解決されます。",
+    "failed": "未確認: {{url}} へのHTTPSリクエストに失敗しました。",
+    "loadError": "ヘッダーを確認できませんでした: {{message}}"
   }
 }

@@ -7,7 +7,12 @@ interface Handlers {
   onDeploy: () => void
 }
 
-/** O opens the app, C copies its URL, Shift+D opens the deploy sheet. */
+/** Every key the overview handles; the hook and both help lists read this. */
+export const OVERVIEW_SHORTCUTS = [
+  { key: 'o', keys: ['o'], labelKey: 'openApp', run: 'onOpenApp' },
+  { key: 'c', keys: ['c'], labelKey: 'copyUrl', run: 'onCopyUrl' },
+  { key: 'D', keys: ['Shift', 'D'], labelKey: 'deploy', run: 'onDeploy' },
+] as const
 export function useOverviewHotkeys({
   onOpenApp,
   onCopyUrl,
@@ -18,9 +23,8 @@ export function useOverviewHotkeys({
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (isTypingTarget(e.target)) return
       if (isDialogOpen()) return
-      if (e.key === 'o') onOpenApp()
-      else if (e.key === 'c') onCopyUrl()
-      else if (e.key === 'D') onDeploy()
+      const hit = OVERVIEW_SHORTCUTS.find((s) => s.key === e.key)
+      if (hit) ({ onOpenApp, onCopyUrl, onDeploy })[hit.run]()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

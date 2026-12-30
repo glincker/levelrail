@@ -88,7 +88,7 @@ func runErrorsSourceMaps(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(c.stdout, "no source maps uploaded")
 			return
 		}
-		tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "RELEASE\tFILE\tBYTES\tUPLOADED")
 		for _, m := range maps {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\n", m.Release, m.File, m.SizeBytes, time.Unix(0, m.UploadedNs).UTC().Format(time.RFC3339))

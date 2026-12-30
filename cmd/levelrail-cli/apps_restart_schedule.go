@@ -39,7 +39,7 @@ func runAppsRestartSchedule(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	var schedule, timezone string
 	var clearFlag bool
-	fs.StringVar(&schedule, "schedule", "", "cron expression or @every <duration>")
+	fs.StringVar(&schedule, "schedule", "", "cron expression or @every <duration>"+scheduleWordsHelp)
 	fs.StringVar(&timezone, "timezone", "", "IANA zone for a cron schedule")
 	fs.BoolVar(&clearFlag, "clear", false, "remove the schedule")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsRestartScheduleUsage(prog)) }
@@ -57,6 +57,10 @@ func runAppsRestartSchedule(prog string, args []string, stdout, stderr io.Writer
 	}
 	if timezone != "" && schedule == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s: --timezone needs --schedule", label))
+	}
+	words, werr := scheduleFromWords("schedule", &schedule)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -83,6 +87,11 @@ func runAppsRestartSchedule(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
+	zone := timezone
+	if res.Schedule != nil {
+		zone = res.Schedule.Timezone
+	}
+	words.print(stderr, zone)
 	return writeResult(stdout, stderr, of, res, func() {
 		if res.Schedule == nil {
 			_, _ = fmt.Fprintf(stdout, "app %q has no restart schedule (minimum interval %s)\n", name, res.MinInterval)

@@ -60,7 +60,7 @@ func printStaticSitesTable(out io.Writer, sites []staticSiteResource) {
 		_, _ = fmt.Fprintln(out, "no static sites")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tDOMAINS")
 	for _, s := range sites {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", s.Name, strings.Join(s.Domains, ","))

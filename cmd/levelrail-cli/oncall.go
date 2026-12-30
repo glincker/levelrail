@@ -40,9 +40,9 @@ func onCallUsage(prog string) string {
   %[1]s oncall cover <schedule> --user NAME [--from RFC3339] [--for 8h] [--dry-run] [--yes]
   %[1]s oncall schedules list
   %[1]s oncall schedules create --name NAME --members ann,bob[:CHANNEL] [--handoff weekly|daily] [--weekday 1] [--time 09:00]
-        [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID] [--steps 0:oncall,10:next,30:channel=ID]
+        [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID|NAME] [--steps 0:oncall,10:next,30:channel=ID]
   %[1]s oncall schedules delete <schedule-id>
-  %[1]s oncall override add <schedule-id> --user NAME --start RFC3339 --end RFC3339 [--channel ID]
+  %[1]s oncall override add <schedule-id> --user NAME --start RFC3339 --end RFC3339 [--channel ID|NAME]
   %[1]s oncall override remove <schedule-id> <override-id>
 
 A schedule rotates through its members at the handoff time. Steps escalate an alert
@@ -115,7 +115,7 @@ func onCallScheduleCommands() map[string]apiCmd {
 				fs.StringVar(&s.Timezone, "timezone", "UTC", "IANA timezone of the handoff time")
 				fs.StringVar(&s.StartDate, "start-date", "", "date the first member starts, YYYY-MM-DD (default today)")
 				fs.StringVar(&s.App, "app", "", "only escalate alerts about this app")
-				fs.StringVar(&s.DefaultChannelID, "channel", "", "channel used when a person has none")
+				fs.StringVar(&s.DefaultChannelID, "channel", "", "channel (id or name) used when a person has none")
 				fs.StringVar(&steps, "steps", "0:oncall,15:next", "escalation: minutes:oncall|next|channel=ID, comma separated")
 			},
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
@@ -143,7 +143,7 @@ func onCallOverrideCommands() map[string]apiCmd {
 		"add": {label: "oncall override add", usage: onCallUsage, args: 1,
 			setup: func(fs *flag.FlagSet) {
 				fs.StringVar(&user, "user", "", "person taking over")
-				fs.StringVar(&channel, "channel", "", "channel that reaches them")
+				fs.StringVar(&channel, "channel", "", "channel (id or name) that reaches them")
 				fs.StringVar(&start, "start", "", "start, RFC3339")
 				fs.StringVar(&end, "end", "", "end, RFC3339")
 			},
@@ -169,7 +169,7 @@ func printOnCallNow(out io.Writer, list []apiclient.OnCallNow) {
 		_, _ = fmt.Fprintln(out, "nobody is on call: no enabled schedule has members")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SCHEDULE\tON CALL\tOVERRIDE\tNEXT")
 	for _, n := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%s\n", n.Schedule, n.UserID, n.Override, n.Next.UserID)
@@ -182,7 +182,7 @@ func printOnCallSchedules(out io.Writer, list []apiclient.OnCallSchedule) {
 		_, _ = fmt.Fprintln(out, "no on-call schedules")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tHANDOFF\tTIMEZONE\tMEMBERS\tSTEPS\tENABLED")
 	for _, s := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s %s\t%s\t%d\t%d\t%t\n", s.ID, s.Name, s.Handoff, s.HandoffTime, s.Timezone, len(s.Members), len(s.Steps), s.Enabled)

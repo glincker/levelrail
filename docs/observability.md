@@ -127,7 +127,7 @@ A rule created without `--channel-id` (and without `--notify-url`) is saved but 
 
 <Tabs>
 <Tab title="Dashboard">
-On the app's Metrics tab, click anywhere on a chart to select that moment. The investigation panel opens with the same data. Deploy markers on every chart open the deploy (status, image, commit) on click, and "View logs at this time" opens the Logs tab with the window already set.
+On the app's Metrics tab, click anywhere on a chart to select that moment. The investigation panel opens with the same data. Deploy markers on every chart open the deploy (status, image, commit) on click, and "View logs at this time" opens the Logs tab with the window already set. The **CSV** and **JSON** buttons on the Metrics tab download the CPU, memory and network series for the selected time range.
 </Tab>
 <Tab title="CLI">
 ```bash
@@ -141,6 +141,16 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 ```
 </Tab>
 </Tabs>
+
+## Chart notes
+
+Mark a moment on an app's charts with your own words, such as "sale started". Each note shows on every chart of that app (metrics, requests, traffic and volume size) with its author and time.
+
+- Dashboard: type a note on the app's Metrics tab. It marks now, or the moment you selected on a chart.
+- CLI: `levelrail-cli apps chart-notes add <app> "sale started" [--at 2026-01-02T15:04:05Z]`, then `list <app>` and `delete <app> <note-id>`.
+- API: `GET` (read), `POST` with `{"text": "...", "at": "..."}` and `DELETE .../{noteId}` (write) on `/api/v1/apps/{name}/chart-notes`. Creating and deleting are audited.
+
+A note is one line, limited by the `resources.description_max_chars` [runtime setting](runtime-settings.md). An app holds at most `charts.notes_max_per_app` notes (500), and a note marks a time within `charts.note_max_offset_days` days (366) of now. Deleting an app deletes its notes.
 
 ## Failure context
 

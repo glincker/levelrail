@@ -24,6 +24,7 @@ import { principalKey } from '../../lib/iamDraft'
 import { VirtualRows } from './VirtualRows'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { LoadError } from '../LoadError'
 
 type Filter = 'all' | 'user' | 'token'
 const FILTERS: Filter[] = ['all', 'user', 'token']
@@ -251,7 +252,12 @@ export function AccessPanel({ initialKey }: { initialKey?: string }) {
                   {t('access.attach')}
                 </Button>
               </div>
-              {attached.length === 0 ? (
+              {!policies.data && policies.error ? (
+                <LoadError
+                  error={policies.error}
+                  onRetry={() => void policies.refetch()}
+                />
+              ) : attached.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {t('access.noPolicies')}
                 </p>

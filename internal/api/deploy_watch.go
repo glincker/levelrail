@@ -50,16 +50,15 @@ func (rt *Router) appWatch(w http.ResponseWriter, r *http.Request, name string) 
 		return appWatchResource{}, nil, false
 	}
 	out := appWatchResource{Settings: toSafetySettingsResource(effective)}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	attempt, found, err := rt.latestAttempt(ctx, name)
 	if err != nil {
 		rt.internalError(w, "api: deploy watch: list attempts", err)
 		return out, nil, false
 	}
-	if len(attempts) == 0 {
+	if !found {
 		out.Watch = toWatchStatusResource(deploysafety.WatchStatusOf(nil, effective, time.Now()))
 		return out, nil, true
 	}
-	attempt := attempts[0]
 	events, err := rt.deployGate.ListGateEvents(ctx, attempt.ID)
 	if err != nil {
 		rt.internalError(w, "api: deploy watch: list events", err)

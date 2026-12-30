@@ -158,7 +158,7 @@ func printAuditLogTable(out io.Writer, entries []auditLogEntryResource) {
 		_, _ = fmt.Fprintln(out, "no audit log entries")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTIME\tACTOR\tAGENT\tCLIENT\tABILITY\tMETHOD\tPATH\tSTATUS")
 	for _, e := range entries {
 		agent := dashIfEmpty(e.AgentName)

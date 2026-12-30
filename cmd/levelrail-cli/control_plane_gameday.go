@@ -109,7 +109,7 @@ func printGameDayHistory(out io.Writer, runs []apiclient.GameDayReport) {
 		_, _ = fmt.Fprintln(out, "No game day has run yet.")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STARTED\tSTATE\tRECOVERY TIME\tDATA LOSS WINDOW\tFAILED STEPS")
 	for _, r := range runs {
 		rto, rpo := "-", "-"

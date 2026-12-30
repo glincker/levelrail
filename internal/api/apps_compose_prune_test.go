@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 func TestPruneStaleComposeServicesClearsSecrets(t *testing.T) {
@@ -80,6 +81,33 @@ func TestComposePruneDropsImageHoldersOfThatServiceOnly(t *testing.T) {
 	for _, h := range daemon.holders {
 		if h.App != "web" {
 			t.Fatalf("holder left for %q", h.App)
+		}
+	}
+}
+
+func TestComposePruneRemovesFunctionRoutes(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	prev := []store.DesiredService{
+		{Name: "web", Image: "nginx:1", Port: 80, Domains: []string{"example.com"}},
+		{Name: "fn", Image: "nginx:1", Port: 80, Domains: []string{"fn.example.com"}},
+	}
+	for _, s := range prev {
+		if err := db.SaveDesiredService(ctx, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// One rule on a surviving app's domain, one on the pruned service's own.
+	spec := []byte(`{"rules":[{"name":"function:fn","match":{"kind":"prefix","path":"/hi"},"action":"app","app":"fn"}]}`)
+	for _, s := range prev {
+		if err := db.SetDomainTrafficPolicy(ctx, s.Domains[0], trafficpolicy.KindForwarders, spec); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rt.pruneStaleComposeServices(ctx, "web", prev, prev[:1])
+	for _, s := range prev {
+		if _, found, err := db.GetDomainTrafficPolicy(ctx, s.Domains[0], trafficpolicy.KindForwarders); err != nil || found {
+			t.Errorf("route on %s after prune = %v %v", s.Domains[0], found, err)
 		}
 	}
 }

@@ -75,6 +75,8 @@ type VolumeListing struct {
 
 // Container is the metadata one check starts from.
 type Container struct {
+	// Image is the reference the container runs, empty when unknown.
+	Image            string
 	Changes          []Change
 	Mounts           []Mount
 	WorkingDir       string
@@ -226,6 +228,9 @@ func Analyze(ctx context.Context, c Container, r Reader, lim Limits) Report {
 		if (ch.Kind != KindAdded && ch.Kind != KindModified) || parents[ch.Path] || k.mounted(ch.Path) {
 			continue
 		}
+		if k.imageStartupEdit(ctx, r, ch) {
+			continue
+		}
 		if k.leftOut(ch.Path) {
 			k.setAside(ch.Path)
 			continue
@@ -244,6 +249,28 @@ func Analyze(ctx context.Context, c Container, r Reader, lim Limits) Report {
 	k.finish(ctx, r, groups)
 	k.nameAside()
 	return k.report
+}
+
+// nginxDefaultConf is rewritten by the official image's entrypoint to add an IPv6 listener.
+const nginxDefaultConf = "/etc/nginx/conf.d/default.conf"
+
+var nginxRepos = nameSet("nginx", "library/nginx", "docker.io/library/nginx", "nginxinc/nginx-unprivileged", "docker.io/nginxinc/nginx-unprivileged")
+
+func repoOf(ref string) string {
+	ref, _, _ = strings.Cut(ref, "@")
+	if i := strings.LastIndex(ref, ":"); i > strings.LastIndex(ref, "/") {
+		ref = ref[:i]
+	}
+	return ref
+}
+
+// imageStartupEdit is true only for that one edit made while the container started; a later write still counts.
+func (k *checker) imageStartupEdit(ctx context.Context, r Reader, ch Change) bool {
+	if ch.Kind != KindModified || ch.Path != nginxDefaultConf || !nginxRepos[repoOf(k.c.Image)] {
+		return false
+	}
+	st, err := r.Stat(ctx, ch.Path)
+	return err == nil && k.startup(st.ModTime)
 }
 
 // maxAsideFolders bounds how many folders of left out files are named.

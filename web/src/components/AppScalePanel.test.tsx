@@ -21,7 +21,9 @@ const live = vi.hoisted(() => ({
 }))
 vi.mock('../queries/appContainers', () => ({
   useAppContainers: () => ({
-    data: live.states?.map((state) => ({ state })),
+    data: live.states?.map((state) =>
+      state === 'held' ? { state: 'running', previous: true } : { state },
+    ),
   }),
 }))
 vi.mock('../queries/appStatus', () => ({
@@ -161,6 +163,14 @@ describe('AppScalePanel', () => {
     ).toBeTruthy()
     live.states = undefined
     live.conditions = []
+  })
+
+  it('does not count held previous copies while the new release runs', () => {
+    upstreams.current = []
+    live.states = ['running', 'held', 'held']
+    renderPanel(3)
+    expect(screen.getByText('1 of 3 running')).toBeTruthy()
+    live.states = undefined
   })
 
   it('does not warn about an app that is stopped or asleep', () => {

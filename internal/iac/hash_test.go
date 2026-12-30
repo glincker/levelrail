@@ -72,3 +72,26 @@ func TestPlanHashV1Accepted(t *testing.T) {
 		t.Fatalf("apply v1 refused = %v", err)
 	}
 }
+
+func TestSamePlanExcept(t *testing.T) {
+	SetPlanHashKey([]byte("test-key-one"))
+	undone := []ResourceRef{{Kind: KindApp, Name: "web"}}
+	base := []Change{{Kind: KindApp, Name: "web", Action: ActionCreate}, {Kind: KindApp, Name: "api", Action: ActionUpdate}, {Kind: KindCronJob, Scope: "web", Name: "tick", Action: ActionCreate}}
+	for _, tt := range []struct {
+		name    string
+		changed Change
+		at      int
+		want    bool
+	}{
+		{"the undone app", Change{Kind: KindApp, Name: "web", Action: ActionUpdate}, 0, true},
+		{"a job of the undone app", Change{Kind: KindCronJob, Scope: "web", Name: "tick", Action: ActionNoop}, 2, true},
+		{"another app", Change{Kind: KindApp, Name: "api", Action: ActionUpdate, Fields: []FieldChange{{Path: "image", New: "b"}}}, 1, false},
+		{"a job of another app", Change{Kind: KindCronJob, Scope: "api", Name: "tick", Action: ActionNoop}, 2, false},
+	} {
+		after := append([]Change{}, base...)
+		after[tt.at] = tt.changed
+		if got := SamePlanExcept(Plan{Changes: base}, Plan{Changes: after}, undone); got != tt.want {
+			t.Errorf("%s: got %v", tt.name, got)
+		}
+	}
+}

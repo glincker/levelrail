@@ -1,3 +1,5 @@
+import { isHeld } from '../../lib/heldAction'
+import { PendingApprovalNotice } from '../PendingApprovalNotice'
 import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { recordRecentTemplate } from '../../queries/templateFavorites'
@@ -51,6 +53,7 @@ import { NodePicker } from '../NodePicker'
 import { NodeTargetChip } from '../NodeTargetChip'
 import { useNodeParam } from '../../hooks/useNodeParam'
 import { ApiError } from '../../lib/apiError'
+import { NodeFullHint } from '../NodeFullHint'
 import {
   classifyInstallBlock,
   grantsToReview,
@@ -544,11 +547,16 @@ export function TemplateDeployForm({
           allowMismatch={allowMismatch}
           onAllowMismatch={setAllowMismatch}
         />
+      ) : isHeld(install.error) ? (
+        <PendingApprovalNotice />
       ) : install.isError &&
         !prompts.some((p) => p.type === 'file' && fileSizeError(p.key)) ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          <AlertDescription>{install.error.message}</AlertDescription>
+          <AlertDescription>
+            {install.error.message}
+            <NodeFullHint error={install.error} />
+          </AlertDescription>
         </Alert>
       ) : null}
       {attempted && Object.keys(errors).length > 0 ? (

@@ -6,6 +6,7 @@ import { ApiError } from '../../lib/apiError'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { shortDigest } from '../../lib/imageDigest'
 import { useAppContainers } from '../../queries/appContainers'
+import { currentRunning } from '../../queries/currentReplicas'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { imageTagOf } from './imageTag'
@@ -23,7 +24,7 @@ export default function RunningNow({
   const { t } = useTranslation('appOverview')
   const { data, isError, error, refetch } = useAppContainers(app.name)
   const containers = data ?? []
-  const running = containers.filter((c) => c.state === 'running')
+  const running = currentRunning(containers)
   if (isError && !data) {
     const quiet =
       error instanceof ApiError &&

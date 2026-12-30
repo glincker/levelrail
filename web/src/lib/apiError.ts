@@ -87,6 +87,13 @@ export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401
 }
 
+// Not allowed or switched off: cards that hide when empty stay hidden for these.
+export function isHiddenLoadError(error: unknown): boolean {
+  return (
+    error instanceof ApiError && [401, 403, 404, 501].includes(error.status)
+  )
+}
+
 // The demo gate's refusals never change on retry, so callers treat them as final.
 export function isDemoFinalError(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false

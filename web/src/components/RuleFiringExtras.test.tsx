@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithQuery } from '../test/renderWithQuery'
+import { renderWithQueryI18n } from '../test/renderWithQuery'
 import type { AlertHistoryEntry, Silence } from '../types/alertNoise'
 import { RuleSilenceEnd } from './RuleFiringExtras'
 import { lastFiredByRule } from './ruleFiring'
@@ -47,7 +47,7 @@ describe('lastFiredByRule', () => {
 describe('RuleSilenceEnd', () => {
   it('ends a silence aimed at this rule only', () => {
     silences = [silence]
-    renderWithQuery(
+    renderWithQueryI18n(
       <RuleSilenceEnd ruleId="r1" ruleName="CPU" silenceId="s1" />,
     )
     fireEvent.click(screen.getByRole('button'))
@@ -56,7 +56,7 @@ describe('RuleSilenceEnd', () => {
 
   it('offers no button for a silence that covers other rules', () => {
     silences = [{ ...silence, matchers: { rule_ids: ['r1', 'r2'] } }]
-    renderWithQuery(
+    renderWithQueryI18n(
       <RuleSilenceEnd ruleId="r1" ruleName="CPU" silenceId="s1" />,
     )
     expect(screen.queryByRole('button')).toBeNull()

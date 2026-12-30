@@ -162,7 +162,7 @@ func sampleURLs(domain string) []string {
 	return []string{"http://www." + apex + "/a?x=1", "http://" + apex + "/a", "https://www." + apex + "/a"}
 }
 
-func (rt *Router) buildRedirectsResource(ctx context.Context, app, domain string) (domainRedirectsResource, error) {
+func (rt *Router) buildRedirectsResource(ctx context.Context, app, domain string, canSee func(string) bool) (domainRedirectsResource, error) {
 	out := domainRedirectsResource{Domain: domain}
 	s, found, err := rt.redirectSettings(ctx, domain)
 	if err != nil {
@@ -186,7 +186,7 @@ func (rt *Router) buildRedirectsResource(ctx context.Context, app, domain string
 		}
 		out.AppDomains = append(out.AppDomains, row)
 	}
-	out.Canonical = rt.canonicalState(ctx, svc, domain, env)
+	out.Canonical = rt.canonicalState(ctx, svc, domain, env, canSee)
 	for _, u := range sampleURLs(domain) {
 		hops, err := trafficpolicy.SimulateHops(env, u)
 		ph := policyPreviewHops{URL: u, Hops: hops}
@@ -201,7 +201,7 @@ func (rt *Router) buildRedirectsResource(ctx context.Context, app, domain string
 	return out, nil
 }
 
-func (rt *Router) canonicalState(ctx context.Context, svc *store.DesiredService, domain string, env trafficpolicy.HopEnv) canonicalState {
+func (rt *Router) canonicalState(ctx context.Context, svc *store.DesiredService, domain string, env trafficpolicy.HopEnv, canSee func(string) bool) canonicalState {
 	twin, err := trafficpolicy.Counterpart(domain)
 	if err != nil {
 		return canonicalState{Preset: trafficpolicy.PresetServeBoth, Unavailable: err.Error()}
@@ -210,7 +210,7 @@ func (rt *Router) canonicalState(ctx context.Context, svc *store.DesiredService,
 	st.CounterpartAttached = slices.Contains(svc.Domains, twin)
 	if !st.CounterpartAttached {
 		if owner := rt.domainOwner(ctx, twin); owner != "" {
-			st.AttachedElsewhere = owner
+			st.AttachedElsewhere = visibleAppLabel(canSee, owner, owner)
 		}
 		st.DNSHint = dnsHintFor(domain, twin)
 	}
@@ -250,7 +250,7 @@ func (rt *Router) handleGetDomainRedirects(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	res, err := rt.buildRedirectsResource(r.Context(), r.PathValue("name"), domain)
+	res, err := rt.buildRedirectsResource(r.Context(), r.PathValue("name"), domain, rt.appCanSee(r))
 	if err != nil {
 		rt.internalError(w, "api: domain redirects failed", err, slog.String("domain", domain))
 		return
@@ -260,7 +260,7 @@ func (rt *Router) handleGetDomainRedirects(w http.ResponseWriter, r *http.Reques
 
 func (rt *Router) writeRedirectsResource(w http.ResponseWriter, r *http.Request, domain string) {
 	rt.applyAccessChange(r.Context(), domain)
-	res, err := rt.buildRedirectsResource(r.Context(), r.PathValue("name"), domain)
+	res, err := rt.buildRedirectsResource(r.Context(), r.PathValue("name"), domain, rt.appCanSee(r))
 	if err != nil {
 		rt.internalError(w, "api: domain redirects failed", err, slog.String("domain", domain))
 		return
@@ -410,7 +410,7 @@ func (rt *Router) ensureCounterpart(w http.ResponseWriter, r *http.Request, app,
 		return errCanonicalConflict
 	}
 	if owner := rt.domainOwner(ctx, twin); owner != "" {
-		writeError(w, http.StatusConflict, fmt.Sprintf("%s belongs to app %s; remove it there first", twin, owner))
+		writeError(w, http.StatusConflict, fmt.Sprintf("%s belongs to %s; remove it there first", twin, visibleAppLabel(rt.appCanSee(r), owner, "app "+owner)))
 		return errCanonicalConflict
 	}
 	if ingress.IsWildcardDomain(twin) {
@@ -443,7 +443,7 @@ func (rt *Router) ensureCounterpart(w http.ResponseWriter, r *http.Request, app,
 	})
 	var taken *store.ErrDomainTaken
 	if errors.As(err, &taken) {
-		writeError(w, http.StatusConflict, taken.Error())
+		writeError(w, http.StatusConflict, rt.domainTakenMessage(r, taken))
 		return err
 	}
 	if err != nil {

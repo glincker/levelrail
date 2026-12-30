@@ -60,7 +60,7 @@ func printRequestsHuman(out io.Writer, res apiclient.AppRequestsResource) {
 	}
 	_, _ = fmt.Fprintf(out, "app: %s\nrequests: %.0f  rate: %.2f/s  4xx: %.2f%%  5xx: %.2f%%  p95: %.0fms\n",
 		res.App, s.Requests, s.RatePerSec, s.ErrorRate4xx*100, s.ErrorRate5xx*100, s.P95Ms)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIMESTAMP\tREQ/S\t4XX%\t5XX%\tP50MS\tP95MS\tP99MS")
 	for _, p := range res.Points {
 		_, _ = fmt.Fprintf(tw, "%s\t%.2f\t%.2f\t%.2f\t%.0f\t%.0f\t%.0f\n",
@@ -74,6 +74,7 @@ func appsRequestsUsage(prog string) string {
   %[1]s apps requests <name> [flags]
   %[1]s apps metrics <name> --requests [flags]
   %[1]s apps requests start|stop|list|show|replay <name>   inspect and replay single requests
+  %[1]s apps requests forward <name> --to localhost:PORT     send new requests on to this machine
 
 Shows an app's request rate, 4xx/5xx error rates and latency percentiles as
 measured at the ingress, with no app changes.

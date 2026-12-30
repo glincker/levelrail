@@ -8,14 +8,63 @@ import {
   isUnknownFailure,
 } from '../lib/failureActions'
 import { useRedeployApp } from '../hooks/useRedeployApp'
+import { useGitSource } from '../queries/gitSources'
+import { useRebuildApp } from '../queries/rebuildApp'
 import { HealthCheckFix } from './HealthCheckFix'
 import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toast'
 
 const RegistryLoginFix = lazy(() =>
   import('./deployDetail/RegistryLoginFix').then((m) => ({
     default: m.RegistryLoginFix,
   })),
 )
+
+const FreeDiskFix = lazy(() =>
+  import('./deployDetail/FreeDiskFix').then((m) => ({
+    default: m.FreeDiskFix,
+  })),
+)
+
+// Builds and pushes run on this server, so only other stages follow the app's node.
+const BUILD_STEPS = new Set(['building', 'pushing'])
+
+// A failed build of a git app retries by rebuilding; redeploying would run the old image.
+function DiskFix({
+  appName,
+  image,
+  failure,
+}: {
+  appName: string
+  image: string
+  failure: DeployFailure
+}) {
+  const buildFailed = BUILD_STEPS.has(failure.failing_step ?? '')
+  const redeploy = useRedeployApp(appName, image, {
+    rerunOf: failure.deploy_id,
+  })
+  const rebuild = useRebuildApp(appName)
+  const { data: gitSource } = useGitSource(appName)
+  return (
+    <FreeDiskFix
+      appName={appName}
+      buildFailed={buildFailed}
+      onRetry={() => {
+        if (!buildFailed || !gitSource) {
+          redeploy.redeploy()
+          return
+        }
+        rebuild.mutate(
+          { noCache: false, rerunOf: failure.deploy_id },
+          {
+            onError: (error) =>
+              toast.add({ title: error.message, type: 'error' }),
+          },
+        )
+      }}
+    />
+  )
+}
 
 function RetryButton({ appName, image }: { appName: string; image: string }) {
   const { t } = useTranslation('gitBuild')
@@ -63,7 +112,8 @@ export function DeployFailureActions({
         <RetryButton appName={appName} image={image} />
       ) : null}
       {failure.code === 'registry_auth_failed' ||
-      failure.code === 'image_pull_failed' ? (
+      failure.code === 'image_pull_failed' ||
+      failure.code === 'registry_rate_limited' ? (
         <Suspense fallback={null}>
           <RegistryLoginFix
             appName={appName}
@@ -71,6 +121,11 @@ export function DeployFailureActions({
             code={failure.code}
             rerunOf={failure.deploy_id}
           />
+        </Suspense>
+      ) : null}
+      {failure.code === 'disk_full' && image ? (
+        <Suspense fallback={null}>
+          <DiskFix appName={appName} image={image} failure={failure} />
         </Suspense>
       ) : null}
       <HealthCheckFix

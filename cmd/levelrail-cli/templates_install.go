@@ -57,6 +57,10 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		warnTemplateNeedsDomain(stderr, prog, cmd.args[0], detail, len(domains) > 0)
 		warnTemplateHardware(cmd.client, stderr, cmd.args[0], detail, node)
 	}
+	words, werr := scheduleFromWords("backup-schedule", &protect.schedule)
+	if werr != nil {
+		return reportError(stdout, stderr, cmd.json, werr)
+	}
 	nodeID, nodeSelector := apiclient.NodeRefFields(node)
 	req := apiclient.TemplateInstallRequest{Name: name, Env: env, Domains: domains, ProjectID: project, AllowPlatformMismatch: allowPlatform, NodeID: nodeID, NodeSelector: nodeSelector, Protect: protect.request(), ManagedDatabase: managedDB, DatabaseName: dbName}
 	if mailProvider != "" {
@@ -76,6 +80,7 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("install template %q: %w", cmd.args[0], err))
 	}
+	words.print(stderr, "")
 	human := func() {
 		_, _ = fmt.Fprintf(stdout, "%s: installed from %s, %d service(s)\n", res.AppID, cmd.args[0], len(res.Services))
 		for _, s := range res.Services {

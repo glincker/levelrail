@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/spec"
@@ -134,6 +135,31 @@ func TestForkPreviewCleanup_AtStart(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestForkPreviewCleanup_SaysWhyAnOldPreviewStopped(t *testing.T) {
+	rt, db, secret, _ := setUpPreviewAppWithDatabase(t)
+	allowForkPreviews(t, db, false)
+	if code := forkPush(rt, secret, "opened", "sha1"); code != http.StatusOK {
+		t.Fatalf("open: status = %d", code)
+	}
+	// A deploy by the old version left no mark.
+	svc := previewService42(t, db)
+	delete(svc.Labels, forkSecuredLabel)
+	if err := db.SaveDesiredService(context.Background(), *svc); err != nil {
+		t.Fatal(err)
+	}
+	rt.startForkPreviewCleanup(context.Background())
+	rt.previewDeploys.Wait()
+	if got := previewRow42(t, db).StatusReason; got != forkUpgradeStopReason || !previewService42(t, db).Suspended {
+		t.Fatalf("reason = %q, want a stopped preview that says why", got)
+	}
+	if code := forkPush(rt, secret, "synchronize", "sha2"); code != http.StatusOK {
+		t.Fatalf("push: status = %d", code)
+	}
+	if got := previewRow42(t, db).StatusReason; strings.Contains(got, forkUpgradeStopReason) {
+		t.Fatalf("reason after the next deploy = %q", got)
 	}
 }
 
@@ -406,6 +432,93 @@ func TestForkPreviewCleanup_RetriesAFailedRestart(t *testing.T) {
 	}
 	if svc := previewService42(t, db); svc.EnvDirty || svc.RestartNonce == before {
 		t.Fatalf("env dirty = %v, nonce changed = %v, want the container restarted", svc.EnvDirty, svc.RestartNonce != before)
+	}
+}
+
+type failingPreviewUpdate struct{ PreviewEnvironmentStore }
+
+func (failingPreviewUpdate) UpdatePreviewEnvironment(context.Context, store.PreviewEnvironment) error {
+	return errors.New("database is locked")
+}
+
+// unmarkForkPreview leaves web-pr-42 as a deploy by the old version did.
+func unmarkForkPreview(t *testing.T, db *store.DB) {
+	t.Helper()
+	svc := previewService42(t, db)
+	delete(svc.Labels, forkSecuredLabel)
+	if err := db.SaveDesiredService(context.Background(), *svc); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestForkPreviewCleanup_FailedReasonWriteStillStopsAndDetaches(t *testing.T) {
+	rt, db, secret, _ := setUpPreviewAppWithDatabase(t)
+	ctx := context.Background()
+	allowForkPreviews(t, db, false)
+	if code := forkPush(rt, secret, "opened", "sha1"); code != http.StatusOK {
+		t.Fatalf("open: status = %d", code)
+	}
+	connectToProduction(t, db, previewRow42(t, db).ID)
+	unmarkForkPreview(t, db)
+	const at = "2099-01-01T00:00:00Z"
+	if err := db.CreateAppIfAbsent(ctx, store.App{ID: "web-pr-42", Name: "web-pr-42", CreatedAt: at, UpdatedAt: at}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web-pr-42-worker", Image: "img:v1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"web-pr-42", "web-pr-42-worker"} {
+		if err := db.UpdateServiceApp(ctx, name, "web-pr-42"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	saved := rt.previewEnvironments
+	rt.previewEnvironments = failingPreviewUpdate{saved}
+
+	if err := rt.eachForkPreview(ctx, rt.disconnectForkPreview); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"web-pr-42", "web-pr-42-worker"} {
+		if svc, err := db.GetDesiredService(ctx, name); err != nil || !svc.Suspended {
+			t.Fatalf("%s = %+v, %v, want stopped", name, svc, err)
+		}
+	}
+	if svc := previewService42(t, db); svc.DatabaseAttachment != nil || len(svc.DatabaseEnv) != 0 {
+		t.Fatalf("attachment = %+v, links = %v, want detached", svc.DatabaseAttachment, svc.DatabaseEnv)
+	}
+
+	rt.previewEnvironments = saved
+	if err := rt.eachForkPreview(ctx, rt.disconnectForkPreview); err != nil {
+		t.Fatal(err)
+	}
+	if got := previewRow42(t, db).StatusReason; got != forkUpgradeStopReason {
+		t.Fatalf("reason after the retry = %q", got)
+	}
+}
+
+func TestForkPreviewCleanup_SaysWhyASleepingPreviewStopped(t *testing.T) {
+	rt, db, secret, _ := setUpPreviewApp(t)
+	ctx := context.Background()
+	allowForkPreviews(t, db, false)
+	if code := forkPush(rt, secret, "opened", "sha1"); code != http.StatusOK {
+		t.Fatalf("open: status = %d", code)
+	}
+	unmarkForkPreview(t, db)
+	if err := db.SetAppSleepIdle(ctx, "web-pr-42", 30, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceSuspended(ctx, "web-pr-42", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetAppSleeping(ctx, "web-pr-42", true, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := rt.eachForkPreview(ctx, rt.disconnectForkPreview); err != nil {
+		t.Fatal(err)
+	}
+	if got := previewRow42(t, db).StatusReason; got != forkUpgradeStopReason {
+		t.Fatalf("reason = %q, want the stopped preview to say why", got)
 	}
 }
 

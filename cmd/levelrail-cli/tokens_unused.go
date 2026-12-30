@@ -43,7 +43,7 @@ func runTokensUnused(prog string, args []string, stdout, stderr io.Writer, looku
 		case len(res.Items) == 0:
 			_, _ = fmt.Fprintf(stdout, "no token has been idle for %d days or more\n", res.AlertDays)
 		default:
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tNAME\tABILITIES\tCREATED\tLAST USED")
 			for _, t := range res.Items {
 				last := "never"

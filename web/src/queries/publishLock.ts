@@ -98,13 +98,23 @@ export function usePublishLockActions(appName: string) {
       ),
     onSuccess: refresh,
   })
-  const rollbackAndLock = useMutation<unknown, ApiError, string>({
-    mutationFn: (deployId) =>
-      postJson(
+  // A protected environment needs confirm, so callers that acknowledged it pass an object.
+  const rollbackAndLock = useMutation<
+    unknown,
+    ApiError,
+    string | { deployId: string; confirm: boolean }
+  >({
+    mutationFn: (input) => {
+      const { deployId, confirm } =
+        typeof input === 'string'
+          ? { deployId: input, confirm: undefined }
+          : input
+      return postJson(
         `/api/v1/apps/${encodeURIComponent(appName)}/deploys/${encodeURIComponent(deployId)}/rollback-lock`,
-        {},
+        { confirm },
         'roll back and lock',
-      ),
+      )
+    },
     onSuccess: refresh,
   })
   return { lock, unlock, publish, rollbackAndLock }

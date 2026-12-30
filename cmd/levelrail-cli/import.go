@@ -3,7 +3,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -31,14 +30,14 @@ func defaultImportPrompt(key string, secret bool, stderr io.Writer) (string, boo
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: ", key)
 	if secret {
-		b, err := term.ReadPassword(fd)
+		b, err := readHidden(fd)
 		_, _ = fmt.Fprintln(stderr)
 		if err != nil {
 			return "", true, fmt.Errorf("read %s: %w", key, err)
 		}
 		return string(b), true, nil
 	}
-	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
+	line, err := readTyped(os.Stdin)
 	if err != nil && line == "" {
 		return "", true, fmt.Errorf("read %s: %w", key, err)
 	}
@@ -233,7 +232,7 @@ func printImportPlan(out io.Writer, p apiclient.ImportPlan) {
 	if p.RepoURL != "" {
 		_, _ = fmt.Fprintf(out, "repo:    %s (%s)\n", p.RepoURL, p.Ref)
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "\nSERVICE\tBUILD\tIMAGE\tPORT\tWHY")
 	for _, s := range p.Services {
 		port := "-"

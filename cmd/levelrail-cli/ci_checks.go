@@ -96,7 +96,7 @@ func printMigrationFindings(w io.Writer, res migrationLintResult) {
 		_, _ = fmt.Fprintln(w, "no risky statements found")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "LINE\tSEVERITY\tKIND\tPROBLEM\tSAFER")
 	for _, f := range res.Findings {
 		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\n", f.Line, f.Severity, f.Kind, asciiOnly(f.Message), asciiOnly(f.Safer))

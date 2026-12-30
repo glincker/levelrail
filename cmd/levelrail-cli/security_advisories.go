@@ -48,7 +48,7 @@ func printAdvisories(w io.Writer, mode string, res apiclient.AdvisoriesResource)
 		_, _ = fmt.Fprintf(w, "Feed not usable: %s\n", res.Error)
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	defer func() { _ = tw.Flush() }()
 	if mode == "list" {
 		_, _ = fmt.Fprintln(tw, "ID\tSEVERITY\tFIXED IN\tSUMMARY")

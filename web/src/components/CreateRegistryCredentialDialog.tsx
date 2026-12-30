@@ -35,6 +35,12 @@ import {
 } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { BrandTile } from './BrandLogoBadge'
+import {
+  dockerLoginProblem,
+  parseDockerLogin,
+  type DockerLogin,
+} from '../lib/dockerLogin'
+import { PasteToFill, type PasteFilled } from './forms/PasteToFill'
 import { useRegistryCredentialFields } from '../queries/useBackupTargetFields'
 import { ApiError } from '../lib/apiError'
 import { useBrand } from '../hooks/useBrand'
@@ -169,10 +175,13 @@ function valuesForHost(host: string): CreateRegistryCredentialFormValues {
 // With initialHost the caller owns the open state and no trigger is drawn.
 export function CreateRegistryCredentialDialog({
   initialHost,
+  note,
   onDismiss,
   onCreated,
 }: {
   initialHost?: string
+  /** What saving also changes for the caller. */
+  note?: string
   onDismiss?: () => void
   onCreated?: (created: { name: string; registry_host: string }) => void
 } = {}) {
@@ -240,6 +249,43 @@ export function CreateRegistryCredentialDialog({
     }
     // A host the operator must type is shown up front, so close Advanced for the fixed ones.
     if (!next.host) setAdvancedOpen(false)
+  }
+
+  function fillFromLogin(login: DockerLogin): PasteFilled {
+    const before = getValues()
+    const beforePreset = hostPreset
+    const preset = presetForHost(login.host)
+    const moved = login.host !== before.registry_host
+    const opts = { shouldDirty: true, shouldValidate: formState.isSubmitted }
+    handleHostPresetChange(preset)
+    setValue('registry_host', login.host, opts)
+    if (login.username) setValue('username', login.username, opts)
+    // A password typed for another registry must not follow the new host.
+    if (login.password || moved) setValue('password', login.password, opts)
+    if (getValues('name') === '') {
+      setValue('name', login.host.replace(/[^a-z0-9-]+/gi, '-'))
+    }
+    const filled = [
+      fields.label('registry_host', 'Registry host'),
+      login.username && fields.label('username', 'Username'),
+      login.password && fields.label('password', 'Password (or access token)'),
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: tx('paste.what', { vendor: tx(`presets.items.${preset}.label`) }),
+      fields: filled,
+      note: login.password ? undefined : tx('paste.noPassword'),
+      undo: () => {
+        setHostPreset(beforePreset)
+        for (const key of [
+          'name',
+          'registry_host',
+          'username',
+          'password',
+        ] as const) {
+          setValue(key, before[key])
+        }
+      },
+    }
   }
 
   function handleOpenChange(next: boolean) {
@@ -379,6 +425,9 @@ export function CreateRegistryCredentialDialog({
               <DialogDescription>
                 Referenced by name from app.yaml's build.registryCredential
                 field, for pulling a private image with build.type: image.
+                {note ? (
+                  <span className="mt-1 block text-foreground">{note}</span>
+                ) : null}
               </DialogDescription>
             </ModalHeader>
             <form
@@ -388,6 +437,20 @@ export function CreateRegistryCredentialDialog({
                 void onSubmit(e)
               }}
             >
+              <div className="mb-3">
+                <PasteToFill
+                  secret
+                  label={tx('paste.label')}
+                  accepts={tx('paste.accepts')}
+                  placeholder="docker login ghcr.io -u name -p token"
+                  parse={parseDockerLogin}
+                  explain={(text) => {
+                    const why = dockerLoginProblem(text)
+                    return why ? tx(`paste.refused.${why}`) : null
+                  }}
+                  fill={fillFromLogin}
+                />
+              </div>
               <RecommendFirstShell
                 bare
                 label={tx('presets.label')}

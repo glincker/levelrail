@@ -7,6 +7,7 @@ import {
   useVolumeSizeHistory,
   type SizeRange,
 } from '../queries/volumeSizeHistory'
+import { useChartNoteMarkers } from '../queries/chartNotes'
 import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { SegmentedControl } from './ui/segmented-control'
 
@@ -24,6 +25,7 @@ export default function AppVolumeSizeChart({
     volume,
     range,
   )
+  const markers = useChartNoteMarkers(appName, data)
   const rows = (data?.points ?? []).map((p) => ({
     t: Date.parse(p.at),
     primary: p.used_bytes,
@@ -56,6 +58,7 @@ export default function AppVolumeSizeChart({
         primaryLabel={t('volumeGrow.usedLabel')}
         primaryColor={chartSeries[0]}
         rows={rows}
+        markers={markers}
         range={data ?? { from: new Date(0), to: new Date(0) }}
         isLoading={isLoading}
         error={error}

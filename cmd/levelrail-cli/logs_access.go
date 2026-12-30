@@ -57,7 +57,7 @@ func logsAccessCommand() apiCmd {
 			}
 			res, err := c.SearchAccessLog(ctx, q)
 			return res, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "TIME\tAPP\tSTATUS\tMETHOD\tHOST\tPATH\tMS")
 				for _, r := range res.Records {
 					_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%.0f\n", r.Time.UTC().Format(time.RFC3339), safeTerminalText(r.App), r.Status, safeTerminalText(r.Method), safeTerminalText(r.Host), safeTerminalText(r.Path), r.DurationMs)

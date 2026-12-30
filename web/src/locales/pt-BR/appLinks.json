@@ -12,5 +12,8 @@
   "limitReached": "Limite de links atingido. Remova um para adicionar outro.",
   "notHttps": "Use uma URL https://.",
   "added": "Link adicionado",
-  "removed": "Link removido"
+  "removed": "Link removido",
+  "removeTitle": "Remover o link {{label}}?",
+  "removeBody": "Ele some deste app para todos.",
+  "removeConfirm": "Remover"
 }

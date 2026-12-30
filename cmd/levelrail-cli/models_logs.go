@@ -47,7 +47,7 @@ func runModelsLogs(prog string, args []string, stdout, stderr io.Writer, lookupE
 			if of.Format == outputJSON {
 				return writeJSONLine(stdout, e)
 			}
-			_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, e.Line)
+			_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, safeLogText(e.Line))
 			return err
 		})
 		if err != nil && !errors.Is(err, context.Canceled) {

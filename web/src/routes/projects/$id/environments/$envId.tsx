@@ -1,7 +1,6 @@
-import { Suspense, lazy, useRef } from 'react'
+import { Suspense, lazy } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useVirtualizer } from '@tanstack/react-virtual'
 import { ArrowLeftRightGlassIcon, LayersGlassIcon } from '@thesvg/ui-react'
 import { EnvironmentNoApps } from '../../../../components/environments/EnvironmentNoApps'
 import {
@@ -25,7 +24,8 @@ import { AllowedBuildersCard } from '../../../../components/environments/Allowed
 import { EnvironmentHoursCard } from '../../../../components/environments/EnvironmentHoursCard'
 import { PromotionHistoryCard } from '../../../../components/environments/PromotionHistoryCard'
 import { SharedEnvSecretsCard } from '../../../../components/SharedEnvSecretsCard'
-import { AppRow, RowSkeleton } from '../../../../components/AppRow'
+import { RowSkeleton } from '../../../../components/AppRow'
+import { EnvironmentAppList } from '../../../../components/environments/EnvironmentAppList'
 import { routeErrorMessage } from '../../../../lib/apiError'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -78,15 +78,6 @@ function EnvironmentDetailPage() {
   const environment = environments.find((e) => e.id === envId)
   const siblingEnvironments = environments.filter((e) => e.id !== envId)
   const envApps = apps.filter((a) => a.environment_id === envId)
-  const parentRef = useRef<HTMLDivElement>(null)
-
-  const virtualizer = useVirtualizer({
-    count: envApps.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 64,
-    overscan: 8,
-  })
-
   if (!environment) {
     return (
       <Alert variant="destructive">
@@ -197,37 +188,7 @@ function EnvironmentDetailPage() {
             .map((a) => a.name)}
         />
       ) : (
-        <Card ref={parentRef} className="h-[70vh] gap-0 overflow-auto py-0">
-          <div
-            style={{
-              height: virtualizer.getTotalSize(),
-              position: 'relative',
-            }}
-          >
-            {virtualizer.getVirtualItems().map((virtualRow) => {
-              const app = envApps[virtualRow.index]
-              if (!app) {
-                return null
-              }
-              return (
-                <div
-                  key={virtualRow.key}
-                  data-index={virtualRow.index}
-                  ref={virtualizer.measureElement}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    transform: `translateY(${virtualRow.start}px)`,
-                  }}
-                >
-                  <AppRow app={app} />
-                </div>
-              )
-            })}
-          </div>
-        </Card>
+        <EnvironmentAppList key={envId} apps={envApps} />
       )}
     </PageTemplate>
   )

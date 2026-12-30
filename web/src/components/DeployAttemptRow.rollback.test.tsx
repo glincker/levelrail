@@ -41,6 +41,17 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
     ),
   }
 })
+vi.mock('../queries/rollbackData', () => ({
+  useRollbackData: () => ({
+    data: { verdict: 'none', databases: [] },
+    isPending: false,
+  }),
+  useRefreshRollbackData: () => ({
+    isPending: false,
+    isError: false,
+    mutate: vi.fn(),
+  }),
+}))
 vi.mock('../queries/deploys', () => ({
   isPendingApproval: () => false,
   useTriggerDeploy: () => ({ isPending: false, mutate: vi.fn() }),

@@ -16,7 +16,7 @@ func printConfigRevisions(out io.Writer, revs []apiclient.ConfigRevision) {
 	if len(revs) == 0 {
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "REV\tWHEN\tACTOR\tCHANGED")
 	for _, r := range revs {
 		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\n", r.N, r.At.Local().Format("2006-01-02 15:04:05"), r.Actor, summarizeConfigChanges(r))

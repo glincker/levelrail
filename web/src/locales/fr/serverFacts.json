@@ -1,0 +1,28 @@
+{
+  "title": "Infos du serveur",
+  "description": "Ce serveur uniquement, pas les autres serveurs.",
+  "unsupported": "Non disponible sur ce serveur.",
+  "services": {
+    "title": "Services en échec",
+    "none": "Aucun service en échec."
+  },
+  "conntrack": {
+    "title": "Suivi des connexions",
+    "use": "{{used}} entrées sur {{limit}} utilisées ({{percent}} %)."
+  },
+  "zombies": {
+    "title": "Processus zombies",
+    "none": "Aucun processus zombie.",
+    "parent": "{{name}} (PID {{pid}}) : {{count}} non récupéré(s)"
+  },
+  "folders": {
+    "title": "Plus gros dossiers",
+    "path": "Dossier à analyser",
+    "scan": "Analyser",
+    "scanning": "Analyse en cours...",
+    "total": "{{path}} utilise {{size}}.",
+    "partial": "L'analyse s'est arrêtée tôt, donc ces tailles sont des minimums.",
+    "unreadable_one": "{{count}} dossier n'a pas pu être ouvert.",
+    "unreadable_other": "{{count}} dossiers n'ont pas pu être ouverts."
+  }
+}

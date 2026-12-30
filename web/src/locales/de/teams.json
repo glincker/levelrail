@@ -53,6 +53,7 @@
     "removeTitle": "Mitglied entfernen",
     "removeConfirm": "{{email}} aus diesem Team entfernen? Der Zugriff auf seine Projekte geht verloren.",
     "leaveConfirm": "Dieses Team verlassen? Du verlierst den Zugriff auf seine Projekte, bis dich jemand erneut einlädt.",
+    "lastOwner": "Du bist der einzige Inhaber. Ernenne vor dem Verlassen eine weitere Person zum Inhaber.",
     "search": "Nach E-Mail oder Name suchen",
     "filterLabel": "Mitglieder filtern",
     "all": "Alle",

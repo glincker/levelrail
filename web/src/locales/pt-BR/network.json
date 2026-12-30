@@ -169,6 +169,31 @@
       "deniedCount": "Conexões negadas: {{total}}",
       "deniedHint": "Descartadas pelo endereço de destino, não importa como o app resolve nomes.",
       "deniedTitle": "Conexões negadas"
+    },
+    "proposal": {
+      "toggle": "Propor lista de permissão com os hosts vistos",
+      "off": {
+        "query_log_off": "O log de consultas DNS está desligado; não há hosts para propor.",
+        "privacy_counters_only": "O log guarda apenas contadores, não nomes de host.",
+        "persistence_off": "O log não é salvo, então não há histórico.",
+        "unavailable": "O log de consultas DNS não está disponível."
+      },
+      "noData": "Nenhum host externo visto ainda.",
+      "window": "Visto em {{hours}} horas dos últimos {{days}} dias.",
+      "cannotSee": "Conexões a IPs diretos, portas, consultas fora do DNS da malha e outros servidores não são visíveis.",
+      "watching": "Ainda observando. A proposta fica pronta: {{when}}.",
+      "unknown": "mais tarde",
+      "retentionShort": "O log guarda só {{hours}} horas; hosts pouco usados podem faltar.",
+      "tick": "Permitir {{host}}",
+      "portFor": "Portas de {{host}}",
+      "allowed": "Já permitido",
+      "lookups": "Consultas DNS: {{total}}",
+      "truncated": "Mais {{hidden}} hosts não são exibidos.",
+      "skipped": "Ignorados: {{names}}",
+      "saveNote": "A porta 443 é um palpite; confira cada uma. Salvar muda para lista de permissão: o que não estiver nela é bloqueado.",
+      "early": "Salvar mesmo sem terminar a observação",
+      "save": "Permitir hosts marcados",
+      "saved": "Lista de permissão salva"
     }
   },
   "serviceMap": {

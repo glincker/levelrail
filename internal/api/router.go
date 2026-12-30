@@ -185,6 +185,18 @@ type Router struct {
 	// databaseBackups holds the names with a manual database backup in flight.
 	databaseBackups sync.Map
 
+	// schemaReads holds the databases whose schema is being read, so the background pass and a refresh never overlap.
+	schemaReads sync.Map
+
+	// queueReads holds one *queueCache per database, so many viewers cost one read.
+	queueReads sync.Map
+
+	// queueSeries caps how many queues of one database are recorded per day.
+	queueSeries queueSeriesCap
+
+	// deployChecks limits the deploy checks that run at once, by hand or by the sampler.
+	deployChecks deployCheckGate
+
 	// hubScope keeps one router's Cloudflare read cache entries apart from another's in the shared layer.
 	hubScopeOnce sync.Once
 	hubScope     string
@@ -222,6 +234,7 @@ type Router struct {
 	tokens                 TokenStore
 	stackDrift             stackDriftToken
 	iacDrift               stackDriftToken
+	timeMachine            timeMachineState
 	nodes                  NodeStore
 	doctorLookupHost       func(ctx context.Context, host string) ([]string, error) // nil uses the system resolver
 	agentCAFingerprint     string                                                   // empty: join tokens are returned without a CA pin
@@ -432,12 +445,13 @@ type Router struct {
 	registryPushLocks       sync.Map               // app name to *sync.Mutex: one registry push deploy in flight per app
 	mailCertLocks           sync.Map               // app name to *sync.Mutex: one mail certificate install at a time per app
 	domainWAF               DomainWAFStore         // always set, same "core Store interface" shape as domainMaintenance above; no secrets dependency either
-	domainAuthGate          DomainAuthGateStore    // always set, core Store; the auth URL is not secret
-	gate                    GateStore              // nil when the store lacks it: built-in gate requests fail closed
-	gateSecret              string                 // SetGate; empty refuses every gate check
-	gateSettings            GateSettings           // SetGate; zero fields fall back to defaults
-	gateEvents              gateEventCounter       // coalesced gate events awaiting flush
-	guestLimit              *apiRateLimiter        // guest link redemption, per client IP
+	domainClientCerts       DomainClientCertStore
+	domainAuthGate          DomainAuthGateStore // always set, core Store; the auth URL is not secret
+	gate                    GateStore           // nil when the store lacks it: built-in gate requests fail closed
+	gateSecret              string              // SetGate; empty refuses every gate check
+	gateSettings            GateSettings        // SetGate; zero fields fall back to defaults
+	gateEvents              gateEventCounter    // coalesced gate events awaiting flush
+	guestLimit              *apiRateLimiter     // guest link redemption, per client IP
 	guestLimitOnce          sync.Once
 	domainRedirect          DomainRedirectStore         // always set, same "core Store interface" shape as domainMaintenance above; no secrets dependency either
 	domainSearchVisibility  DomainSearchVisibilityStore // always set, core Store
@@ -567,7 +581,14 @@ type Router struct {
 	// webhookGate caps inbound webhook handlers in flight across all senders (webhook_gate.go).
 	webhookGate webhookGate
 	// emailAttachMu keeps attaching a provider apart from changing or deleting one.
-	emailAttachMu     sync.Mutex
+	emailAttachMu      sync.Mutex
+	preflightLimitOnce sync.Once
+	preflightLimit     *apiRateLimiter
+	monitorTestOnce    sync.Once
+	monitorTestLimit   *apiRateLimiter
+	monitorTestMu      sync.Mutex
+	monitorTestsOpen   map[string]int // caller to test probes in flight
+
 	appEmailTestOnce  sync.Once
 	appEmailTestLimit *apiRateLimiter
 	// teamInviteMail caps mailed team invites per recipient and per team; built lazily.
@@ -772,6 +793,7 @@ type Router struct {
 	backupVerifications          BackupVerificationStore                                                             // always set, same "core Store interface" shape as backupHistory above: listing verification attempts needs no runner configuration, only triggering a new one does
 	backupVerifier               BackupVerifier                                                                      // nil is valid: POST .../backups/{historyId}/verify returns 501, same shape as backupRunner above
 	storageChecks                storageCheckState                                                                   // last storage check per target, in memory
+	backupTargetHealth           BackupTargetHealth                                                                  // nil is valid: no backup target probe, no attention item
 	backupTargetTester           BackupTargetTester                                                                  // nil is valid: POST /api/v1/backup-targets/{id}/test returns 501, same shape as registryAuthTester above
 	restoreHistory               RestoreHistoryStore                                                                 // always set, same "core Store interface" shape as backupHistory above
 	restoreRunner                RestoreRunner                                                                       // nil is valid: POST /api/v1/databases/{name}/restore returns 501, same shape as backupRunner above
@@ -831,6 +853,7 @@ type Router struct {
 	gitSources                   GitSourceStore                                                                      // always set, same "core Store interface" shape as backupTargets above: listing/getting/deleting a git source needs no secrets configuration, only connecting one does
 	buildHooks                   BuildHookStore                                                                      // always set, incoming build hook URLs
 	buildHookLimiters            buildHookLimiters
+	secretFilesHost              func() error // nil: docker.CheckSecretFilesHost, set by tests
 	cspReports                   cspReports
 	overviewSeen                 overviewSeen
 	imageAutoUpdates             ImageAutoUpdateStore // always set, per-app registry auto-update opt-in
@@ -1296,6 +1319,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		deployApprovals:             s,
 		domainTLSCert:               s,
 		domainWAF:                   s,
+		domainClientCerts:           s,
 		domainAuthGate:              s,
 		domainRedirect:              s,
 		domainErrorPages:            s,

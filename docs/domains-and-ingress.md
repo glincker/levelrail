@@ -390,7 +390,7 @@ For a domain that does not load, start with [Diagnose a domain](/domain-diagnosi
 
 | Error or symptom | Where you see it | Fix |
 | --- | --- | --- |
-| `store: domain "shop.example.com" is already in use by service "api"` (409) | `apps domains add`, the Domains tab | A hostname belongs to one app. Remove it from the other app first, or use another hostname. |
+| `domain "shop.example.com" is already in use by "api"; remove it there first, or pick another domain` (409) | `apps domains add`, the Domains tab | A hostname belongs to one app. Remove it from that app first, or use another hostname. If you cannot read the owning app, the message says `another app` instead of its name. |
 | `this server's public address is unknown; save it on the Server address card on the Domains page` | Domain doctor, go-live | Save the address that reaches ports 80 and 443 on the **Server address** card. No restart is needed. |
 | `sign-in over plain HTTP is disabled on this instance; sign in at https://...` | Sign-in page | Open the `https://` dashboard URL in the message. If you already are on it, check the warn log line `refused sign-in over plain HTTP` (peer, forwarded proto, reason) and the Doctor row "Ingress peer address". |
 | Hint `unreachable`, `rate_limited`, `dns` or `caa` | Enable HTTPS card | See the [hint table](#one-click-https-for-the-dashboard) above. |

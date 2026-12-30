@@ -33,6 +33,7 @@ func versionOrNone(s string) string {
 }
 
 func printUpgradeHistory(out io.Writer, h upgradeHistory) {
+	out = termWriter(out)
 	_, _ = fmt.Fprintf(out, "running %s, %d unacknowledged\n", h.CurrentVersion, h.Unacknowledged)
 	if len(h.Entries) == 0 {
 		_, _ = fmt.Fprintln(out, "no upgrades recorded yet: the first one will appear here")

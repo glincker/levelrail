@@ -15,6 +15,8 @@ import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { LoadError } from './LoadError'
+import { CronPreview } from './CronPreview'
+import { parseCron } from '../lib/cronNext'
 
 type ServiceUpdate = {
   service: string
@@ -58,13 +60,18 @@ function PolicyForm({ url, policy }: { url: string; policy: UpdatePolicy }) {
   const [auto, setAuto] = useState(policy.auto)
   const [cron, setCron] = useState(policy.window_cron ?? '')
   const [minutes, setMinutes] = useState(String(policy.window_minutes || ''))
+  // Empty means no window.
+  const badCron = cron.trim() !== '' && parseCron(cron) === null
   const save = useMutation({
-    mutationFn: () =>
-      send<UpdatePolicy>(`${url}/policy`, 'PUT', {
+    mutationFn: () => {
+      // A hidden invalid draft falls back to the saved window.
+      const window = badCron ? (policy.window_cron ?? '') : cron.trim()
+      return send<UpdatePolicy>(`${url}/policy`, 'PUT', {
         auto,
-        window_cron: cron.trim(),
-        window_minutes: cron.trim() ? Number(minutes) : 0,
-      }),
+        window_cron: window,
+        window_minutes: window ? Number(minutes) : 0,
+      })
+    },
     onSuccess: () => toast.add({ title: t('updates.saved'), type: 'success' }),
     onError: (err) => toast.add({ title: err.message, type: 'error' }),
   })
@@ -84,6 +91,7 @@ function PolicyForm({ url, policy }: { url: string; policy: UpdatePolicy }) {
             <Input
               value={cron}
               placeholder="0 3 * * *"
+              aria-invalid={badCron}
               onChange={(e) => setCron(e.target.value)}
             />
           </label>
@@ -96,13 +104,19 @@ function PolicyForm({ url, policy }: { url: string; policy: UpdatePolicy }) {
               onChange={(e) => setMinutes(e.target.value)}
             />
           </label>
+          {/* The server reads this window in UTC. */}
+          {cron.trim() !== '' ? (
+            <div className="w-full">
+              <CronPreview cron={cron} timezone="UTC" />
+            </div>
+          ) : null}
         </>
       ) : null}
       <Button
         type="button"
         size="sm"
         variant="outline"
-        disabled={save.isPending}
+        disabled={save.isPending || (auto && badCron)}
         onClick={() => save.mutate()}
       >
         {t('updates.save')}
@@ -123,7 +137,7 @@ export function ComposeUpdatesCard({ appId }: { appId: string }) {
   const [skip, setSkip] = useState<ReadonlySet<string>>(new Set())
   const url = `/api/v1/apps/${encodeURIComponent(appId)}/compose/updates`
   const check = useQuery({
-    queryKey: ['composeUpdates', appId],
+    queryKey: ['composeUpdates', appId, url],
     queryFn: () => send<ComposeUpdates>(url, 'GET'),
     enabled: false,
   })

@@ -1,5 +1,7 @@
 {
   "recentlyDeleted": {
+    "undo": "Deshacer",
+    "canRestore": "{{name}} todavía se puede restaurar.",
     "title": "Eliminados recientemente",
     "description": "Las aplicaciones y bases de datos eliminadas pueden recuperarse hasta que termine el plazo para deshacer. Los valores secretos vuelven con una restauración; el origen del despliegue, el token de despliegue, el log drain y las integraciones no.",
     "kind": {
@@ -23,7 +25,8 @@
       "name": "Nombre",
       "deleted": "Fecha de eliminación",
       "until": "Restaurable hasta"
-    }
+    },
+    "restoreHeld": "La restauración de {{name}} está pendiente de aprobación"
   },
   "oom": {
     "title": "Detenida por quedarse sin memoria",

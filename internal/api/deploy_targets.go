@@ -74,7 +74,10 @@ func (rt *Router) handleListDeployTargets(w http.ResponseWriter, r *http.Request
 	}
 	var labels map[string]map[string]string
 	if rt.multiNode != nil {
-		labels, _ = rt.multiNode.store.ListNodeLabels(ctx)
+		if labels, err = rt.multiNode.store.ListNodeLabels(ctx); err != nil {
+			rt.internalError(w, "api: list deploy targets failed", err)
+			return
+		}
 	}
 	accountOf := map[string]string{}
 	if rt.nodeProvisions != nil {

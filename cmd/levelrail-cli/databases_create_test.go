@@ -142,11 +142,42 @@ func TestPlanDatabaseCreate_ExistingVolume(t *testing.T) {
 	}
 }
 
-func TestRunDatabasesCreate_PositionalNameGetsHint(t *testing.T) {
-	var stdout, stderr bytes.Buffer
-	got := runDatabasesCreate("levelrail-cli-test", []string{"v2-fresh"}, &stdout, &stderr, envMap(), strings.NewReader(""))
-	if got != exitValidation || !strings.Contains(stderr.String(), "--name v2-fresh") {
-		t.Fatalf("exit = %d stderr = %q, want a --name hint", got, stderr.String())
+func TestRunDatabasesCreate_PositionalName(t *testing.T) {
+	var sent string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			body, _ := io.ReadAll(r.Body)
+			sent = string(body)
+		}
+		w.WriteHeader(http.StatusCreated)
+		_, _ = io.WriteString(w, `{"name":"pg","engine":"postgres"}`)
+	}))
+	defer srv.Close()
+	tests := []struct {
+		name string
+		args []string
+		ok   bool
+	}{
+		{"positional before flags", []string{"pg", "--engine", "postgres"}, true},
+		{"positional after flags", []string{"--engine", "postgres", "pg"}, true},
+		{"same name twice", []string{"pg", "--name", "pg", "--engine", "postgres"}, true},
+		{"conflicting names", []string{"pg", "--name", "other", "--engine", "postgres"}, false},
+		{"two positionals", []string{"pg", "extra", "--engine", "postgres"}, false},
+		{"positional with wizard", []string{"pg", "--interactive"}, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sent = ""
+			var stdout, stderr bytes.Buffer
+			args := append([]string{"--api-url", srv.URL, "--no-wait"}, tc.args...)
+			got := runDatabasesCreate("levelrail-cli-test", args, &stdout, &stderr, envMap(), strings.NewReader(""))
+			if tc.ok && (got != exitOK || !strings.Contains(sent, `"name":"pg"`)) {
+				t.Fatalf("exit = %d sent = %q stderr = %q, want pg created", got, sent, stderr.String())
+			}
+			if !tc.ok && (got != exitValidation || sent != "") {
+				t.Fatalf("exit = %d sent = %q, want a refusal", got, sent)
+			}
+		})
 	}
 }
 

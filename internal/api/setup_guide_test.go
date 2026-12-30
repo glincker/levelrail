@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/setupguide"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -191,5 +192,54 @@ func TestSetupGuideCountsStaticSiteAsFirstDeploy(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/setup/guide", ""))
 	if s := guideStep(t, decodeGuide(t, rec), setupguide.StepFirstApp); s.State != setupguide.StateDone {
 		t.Fatalf("first_app with only a static site = %s, want done", s.State)
+	}
+}
+
+func TestSetupGuideTeammateCountsPendingTeamInvite(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	do := func(method, target, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, target, body))
+		return rec
+	}
+	if rec := do(http.MethodPost, "/api/v1/teams/"+store.DefaultTeamID+"/invites", `{"email":"dev@example.com","role":"developer"}`); rec.Code >= http.StatusMultipleChoices {
+		t.Fatalf("create invite = %d %s", rec.Code, rec.Body.String())
+	}
+	g := decodeGuide(t, do(http.MethodGet, "/api/v1/setup/guide", ""))
+	if s := guideStep(t, g, setupguide.StepTeammate); s.State != setupguide.StateDone {
+		t.Fatalf("teammate = %s, want done", s.State)
+	}
+}
+
+func TestSetupGuideFirstBackupIgnoresAutomaticSnapshots(t *testing.T) {
+	t.Parallel()
+	db := openTestDB(t)
+	m := cpbackup.NewManager(db, t.TempDir())
+	rt := NewRouter(discardLogger(), testBrand(), db, WithControlPlaneBackups(m))
+	cookie := loginTestSession(t, rt, db)
+	state := func() setupguide.State {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/setup/guide", ""))
+		return guideStep(t, decodeGuide(t, rec), setupguide.StepFirstBackup).State
+	}
+
+	if _, err := m.CreateAutomatic(context.Background()); err != nil {
+		t.Fatalf("automatic snapshot: %v", err)
+	}
+	if got := state(); got != setupguide.StateTodo {
+		t.Fatalf("after automatic snapshot: state = %q, want todo", got)
+	}
+	if _, err := m.CreateScheduled(context.Background()); err != nil {
+		t.Fatalf("scheduled snapshot: %v", err)
+	}
+	if got := state(); got != setupguide.StateTodo {
+		t.Fatalf("after scheduled snapshot: state = %q, want todo", got)
+	}
+	if _, err := m.Create(context.Background()); err != nil {
+		t.Fatalf("manual snapshot: %v", err)
+	}
+	if got := state(); got != setupguide.StateDone {
+		t.Fatalf("after manual snapshot: state = %q, want done", got)
 	}
 }

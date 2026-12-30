@@ -1,4 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import { CopyCommandButton } from './CopyCommandButton'
+import { activeClient } from '../lib/cliCommand'
+import { backupScheduleCommand } from '../lib/createCommands'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   fillIfEmpty,
@@ -7,7 +10,6 @@ import {
   rememberBackupTarget,
 } from '../lib/formPrefill'
 import { Controller, useForm } from 'react-hook-form'
-import { useQuery } from '@tanstack/react-query'
 import { ClockGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -32,9 +34,11 @@ import {
   useClearDatabaseBackupSchedule,
   useSetDatabaseBackupSchedule,
 } from '../queries/databases'
-import { scheduleQueryOptions } from '../queries/upgradeSchedule'
 import { parseCron } from '../lib/cronNext'
+import { BackupOutcomeLine } from './backups/BackupOutcomeLine'
 import { CronPreview } from './CronPreview'
+import { LoadError } from './LoadError'
+import { useTranslation } from 'react-i18next'
 import { BackupSchedulePauseControl } from './BackupSchedulePauseControl'
 import { useSetDatabaseBackupPaused } from '../queries/backupSchedulePause'
 import type { DatabaseResource } from '../types/databaseDetail'
@@ -83,14 +87,13 @@ export function BackupScheduleForm({
 }: {
   database: DatabaseResource
 }) {
-  const targets = useBackupTargetsOptional().data ?? []
+  const targetsQuery = useBackupTargetsOptional()
+  const targets = targetsQuery.data ?? []
+  const { t } = useTranslation('backups')
   const setSchedule = useSetDatabaseBackupSchedule()
   const clearSchedule = useClearDatabaseBackupSchedule()
   const pauseSchedule = useSetDatabaseBackupPaused(database.name)
   const scheduled = !!database.backup_schedule
-  // Backup crons run on the server's clock, not the browser's.
-  const serverZone = useQuery({ ...scheduleQueryOptions(), retry: false }).data
-    ?.server_timezone
 
   function handleSubmit(values: ScheduleFormValues, zone?: string) {
     setSchedule.mutate(
@@ -133,10 +136,20 @@ export function BackupScheduleForm({
     })
   }
 
+  // A failed read is not "no targets", which would hide the schedule.
+  if (targetsQuery.isError && !targetsQuery.data) {
+    return (
+      <LoadError
+        title={t('scheduleForm.targetsError')}
+        error={targetsQuery.error}
+        onRetry={() => void targetsQuery.refetch()}
+      />
+    )
+  }
+
   return (
     <BackupScheduleFormView
       idPrefix="backup-schedule"
-      timeZone={serverZone}
       savedZone={database.backup_timezone ?? ''}
       values={{
         ...toFieldValues(database),
@@ -158,6 +171,7 @@ export function BackupScheduleForm({
       onSubmit={handleSubmit}
       onClear={handleClear}
       clearTarget={database.name}
+      commandDatabase={database.name}
       pause={
         scheduled ? (
           <BackupSchedulePauseControl
@@ -191,8 +205,8 @@ export function BackupScheduleFormView({
   clearTarget,
   footer,
   pause,
-  timeZone,
   savedZone,
+  commandDatabase,
 }: {
   idPrefix: string
   values: ScheduleFormValues
@@ -208,15 +222,15 @@ export function BackupScheduleFormView({
   clearTarget: string
   footer?: ReactNode
   pause?: ReactNode
-  timeZone?: string
   // Set to offer a time zone field; omitted for kinds that cannot store one.
   savedZone?: string
+  // Only database schedules have a matching CLI command here.
+  commandDatabase?: string
 }) {
   const t = useUntypedNamespaceT('backups')
   const [editedZone, setZone] = useState<string>()
   const [confirmingClear, setConfirmingClear] = useState(false)
   const zone = editedZone ?? savedZone ?? ''
-  const previewZone = zone.trim() || timeZone
   const { control, register, handleSubmit, watch, formState, setValue } =
     useForm<ScheduleFormValues>({
       resolver: zodResolver(scheduleSchema),
@@ -296,6 +310,19 @@ export function BackupScheduleFormView({
     setValue('retain', preset.retain, opts)
     setValue('retainDays', preset.retainDays, opts)
   }
+
+  const targetNow = watch('targetId')
+  const command =
+    commandDatabase && targetNow && parseCron(cronNow)
+      ? backupScheduleCommand(activeClient(), {
+          database: commandDatabase,
+          targetId: targetNow,
+          cron: cronNow,
+          timezone: savedZone === undefined ? undefined : zone,
+          retain: Number(watch('retain')) || 0,
+          retainDays: Number(watch('retainDays')) || 0,
+        })
+      : null
 
   // No backup targets to schedule against yet: the trigger row already
   // shows the "connect a target" prompt in this same card, so this
@@ -404,7 +431,7 @@ export function BackupScheduleFormView({
                 </FieldLabel>
                 <ZoneInput
                   id={`${idPrefix}-timezone`}
-                  placeholder={timeZone ?? 'UTC'}
+                  placeholder="UTC"
                   value={zone}
                   onChange={(e) => {
                     setZone(e.target.value)
@@ -415,8 +442,9 @@ export function BackupScheduleFormView({
                 </FieldDescription>
               </Field>
             ) : null}
-            {previewZone && parseCron(cronNow) ? (
-              <CronPreview cron={cronNow} timezone={previewZone} />
+            {parseCron(cronNow) ? (
+              // The scheduler reads an empty zone as UTC, as CronPreview does.
+              <CronPreview cron={cronNow} timezone={zone} />
             ) : null}
             <PresetCards
               cards={retentionCards}
@@ -424,6 +452,14 @@ export function BackupScheduleFormView({
               onChange={pickRetention}
               ariaLabel={t('scheduleForm.retentionLabel')}
               className="sm:grid-cols-4 lg:grid-cols-4"
+            />
+            <BackupOutcomeLine
+              name={clearTarget}
+              target={targets.find((v) => v.id === watch('targetId'))?.name}
+              cron={cronNow}
+              timezone={zone}
+              retain={watch('retain')}
+              retainDays={watch('retainDays')}
             />
           </div>
         }
@@ -435,6 +471,7 @@ export function BackupScheduleFormView({
               register={register}
               formState={formState}
               frequency={frequency}
+              timezone={savedZone === undefined ? 'UTC' : zone}
             />
             <Field>
               <FieldLabel htmlFor={`${idPrefix}-retain`}>
@@ -467,13 +504,16 @@ export function BackupScheduleFormView({
           </div>
         }
         footer={
-          <Button type="submit" size="sm" disabled={submitPending}>
-            {submitPending
-              ? 'Saving...'
-              : scheduled
-                ? 'Update schedule'
-                : 'Enable scheduled backups'}
-          </Button>
+          <>
+            {commandDatabase ? <CopyCommandButton command={command} /> : null}
+            <Button type="submit" size="sm" disabled={submitPending}>
+              {submitPending
+                ? 'Saving...'
+                : scheduled
+                  ? 'Update schedule'
+                  : 'Enable scheduled backups'}
+            </Button>
+          </>
         }
       />
 

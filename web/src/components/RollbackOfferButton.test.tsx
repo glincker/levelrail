@@ -25,6 +25,17 @@ vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }))
 vi.mock('../queries/deployCompare', () => ({
   useDeployCompareQuery: () => ({ data: undefined, isPending: false }),
 }))
+vi.mock('../queries/rollbackData', () => ({
+  useRollbackData: () => ({
+    data: { verdict: 'none', databases: [] },
+    isPending: false,
+  }),
+  useRefreshRollbackData: () => ({
+    isPending: false,
+    isError: false,
+    mutate: vi.fn(),
+  }),
+}))
 vi.mock('../hooks/useRollbackOffer', () => ({
   useRollbackOffer: () => offer,
 }))

@@ -5,6 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
+	"slices"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -52,7 +54,7 @@ func runAlerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 
 func alertsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s alerts silences list|create|delete [flags]     mute matching alerts for a while
+  %[1]s alerts silences list|create|delete|extend      mute matching alerts for a while
   %[1]s alerts silence <app> <rule-id> [--for 1h]      silence one rule (quick action)
   %[1]s alerts test <app> <rule-id>                    send one test message through the rule's channel now
   %[1]s alerts committer <app> [--on|--off]            mail the pusher when their deploy fails
@@ -79,11 +81,14 @@ func alertsSilencesUsage(prog string) string {
   %[1]s alerts silences create --for DURATION [--rule ID] [--app NAME] [--node NAME] [--kind KIND] [--severity S] [--metric M] [--label k=v] [--reason TEXT]
   %[1]s alerts silences create --dry-run [filters]     count the rules it would cover, save nothing
   %[1]s alerts silences delete <id>
+  %[1]s alerts silences extend <id> --for DURATION
 
 A silence keeps matching alerts evaluating and recorded in history but
 stops them notifying. Every filter given must match (AND); repeat a
 flag to accept any of several values. "delete" ends a silence now and
-keeps it in history ("list --all").
+keeps it in history ("list --all"). "extend" creates a silence with the same
+filters and reason that ends that much later, then ends the old one. Silences
+owned by maintenance cannot be extended.
 
 You can silence alerts of apps you can change. A silence without --app or
 --rule reaches every app, so it needs the root ability.
@@ -102,7 +107,7 @@ func alertsMaintenanceUsage(prog string) string {
 }
 
 func silenceCommands() map[string]apiCmd {
-	return map[string]apiCmd{"list": silenceListCommand(), "create": silenceCreateCommand(), "delete": silenceDeleteCommand()}
+	return map[string]apiCmd{"list": silenceListCommand(), "create": silenceCreateCommand(), "delete": silenceDeleteCommand(), "extend": silenceExtendCommand()}
 }
 
 func silenceListCommand() apiCmd {
@@ -128,7 +133,7 @@ func silenceCreateCommand() apiCmd {
 		label: "alerts silences create",
 		usage: alertsSilencesUsage,
 		setup: func(fs *flag.FlagSet) {
-			fs.Var(&rules, "rule", "match this rule ID (repeatable)")
+			fs.Var(&rules, "rule", "match this rule, by id or name (repeatable)")
 			fs.Var(&apps, "app", "match alerts of this app (repeatable)")
 			fs.Var(&nodes, "node", "match alerts of apps on this node, by name or ID (repeatable)")
 			fs.Var(&kinds, "kind", "match this rule kind (repeatable)")
@@ -147,7 +152,11 @@ func silenceCreateCommand() apiCmd {
 			if err != nil {
 				return nil, nil, err
 			}
-			m := apiclient.SilenceMatchers{RuleIDs: rules, Apps: apps, Nodes: nodes, Kinds: kinds, Severities: severities, Labels: lm, Metrics: metrics}
+			ids, err := resolveRefValues(ctx, c, refAlertRule(apps), "rule", rules, os.Stderr)
+			if err != nil {
+				return nil, nil, err
+			}
+			m := apiclient.SilenceMatchers{RuleIDs: ids, Apps: apps, Nodes: nodes, Kinds: kinds, Severities: severities, Labels: lm, Metrics: metrics}
 			if dryRun {
 				p, err := c.PreviewAlertSilence(ctx, m)
 				return p, func(w io.Writer) { printSilencePreview(w, p, len(lm) > 0) }, err
@@ -183,6 +192,61 @@ func silenceDeleteCommand() apiCmd {
 			return s, func(w io.Writer) { _, _ = fmt.Fprintf(w, "silence %s expired\n", s.ID) }, err
 		},
 	}
+}
+
+func silenceExtendCommand() apiCmd {
+	var dur string
+	return apiCmd{
+		label: "alerts silences extend",
+		usage: alertsSilencesUsage,
+		args:  1,
+		setup: func(fs *flag.FlagSet) {
+			fs.StringVar(&dur, "for", "", "how much longer the silence lasts, e.g. 1h (required)")
+		},
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			s, err := extendSilence(ctx, c, pos[0], dur)
+			return s, func(w io.Writer) {
+				_, _ = fmt.Fprintf(w, "silence %s replaced by %s, active until %s\n", pos[0], s.ID, s.EndsAt.Format(time.RFC3339))
+			}, err
+		},
+	}
+}
+
+// extendSilence creates the replacement before ending the old one, so alerts stay muted in between.
+func extendSilence(ctx context.Context, c *Client, id, dur string) (apiclient.SilenceResource, error) {
+	var none apiclient.SilenceResource
+	by, err := time.ParseDuration(dur)
+	if err != nil || by <= 0 {
+		return none, newValidationError("--for is required and must be a positive duration, e.g. --for 1h")
+	}
+	list, err := c.ListAlertSilences(ctx, false)
+	if err != nil {
+		return none, err
+	}
+	i := slices.IndexFunc(list, func(s apiclient.SilenceResource) bool { return s.ID == id })
+	if i < 0 {
+		return none, newValidationError("no running or scheduled silence %q", id)
+	}
+	old := list[i]
+	if old.Source == "maintenance" || old.Source == "window" {
+		return none, newValidationError("silence %s is owned by maintenance, change the maintenance instead", id)
+	}
+	if !old.CanChange {
+		return none, newValidationError("you may not end silence %s, so it cannot be extended", id)
+	}
+	ends := old.EndsAt.Add(by)
+	req := apiclient.CreateSilenceRequest{Matchers: old.Matchers, Reason: old.Reason, EndsAt: &ends}
+	if old.StartsAt.After(time.Now()) {
+		req.StartsAt = &old.StartsAt
+	}
+	s, err := c.CreateAlertSilence(ctx, req)
+	if err != nil {
+		return none, err
+	}
+	if _, err := c.ExpireAlertSilence(ctx, id); err != nil {
+		return s, fmt.Errorf("silence %s was created but %s could not be ended, delete it yourself: %w", s.ID, id, err)
+	}
+	return s, nil
 }
 
 func quickSilenceCommand() apiCmd {
@@ -236,10 +300,10 @@ func printSilences(out io.Writer, list []apiclient.SilenceResource) {
 		_, _ = fmt.Fprintln(out, "no silences")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tSTATUS\tMATCHES\tUNTIL\tBY\tREASON")
 	for _, s := range list {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.ID, s.Status, describeMatchers(s.Matchers)+broadMark(s.Broad), s.EndsAt.Format(time.RFC3339), orDash(s.CreatedBy), orDash(s.Reason))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.ID, s.Status, describeMatchers(s.Matchers)+broadMark(s.Broad), s.EndsAt.Format(time.RFC3339), orDash(s.CreatedBy), orDash(flattenCell(s.Reason)))
 	}
 	_ = tw.Flush()
 }

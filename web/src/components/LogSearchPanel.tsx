@@ -1,6 +1,7 @@
 import { copyText } from '@/lib/clipboard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import {
   BellRingGlassIcon,
   CheckGlassIcon,
@@ -19,6 +20,8 @@ import {
   formatFieldFilter,
   parseFieldFilters,
 } from '../lib/logFilters'
+import { EMPTY_FILTERS } from '../lib/deploymentFilters'
+import { deploymentKeys, fetchDeploymentPage } from '../queries/deployments'
 import type { LogsSearch } from '../lib/observabilitySearch'
 import { logDownloadURL, useLogSearch } from '../queries/logs'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
@@ -122,6 +125,19 @@ export function LogSearchPanel({
   const [refreshNonce, setRefreshNonce] = useState(0)
   // First search stays on the last hour; all time is an explicit opt in.
   const [allTime, setAllTime] = useState(false)
+  const [sinceDeploy, setSinceDeploy] = useState(false)
+  const lastDeploy = useQuery({
+    queryKey: [...deploymentKeys.all, 'last-ready', appName],
+    queryFn: ({ signal }) =>
+      fetchDeploymentPage(
+        { ...EMPTY_FILTERS, status: ['ready'], app: appName },
+        '',
+        '',
+        signal,
+      ),
+    retry: false,
+  })
+  const deployStart = lastDeploy.data?.items?.[0]?.started_at
   const [levels, setLevels] = useState<ReadonlySet<LevelBucket>>(new Set())
   const [copied, setCopied] = useState(false)
   const [wrap, setWrap] = useState(false)
@@ -145,6 +161,7 @@ export function LogSearchPanel({
   const setRangeKey = (key: TimeRangeKey) => {
     setRangeKeyState(key)
     setAllTime(false)
+    setSinceDeploy(false)
     if (fixedFrom || fixedTo) {
       update({ from: undefined, to: undefined })
     }
@@ -154,11 +171,21 @@ export function LogSearchPanel({
     () =>
       fixedFrom && fixedTo
         ? { from: new Date(fixedFrom), to: new Date(fixedTo) }
-        : allTime
-          ? { from: new Date(0), to: new Date() }
-          : resolveTimeRange(rangeKey),
+        : sinceDeploy && deployStart
+          ? { from: new Date(deployStart), to: new Date() }
+          : allTime
+            ? { from: new Date(0), to: new Date() }
+            : resolveTimeRange(rangeKey),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rangeKey, refreshNonce, fixedFrom, fixedTo, allTime],
+    [
+      rangeKey,
+      refreshNonce,
+      fixedFrom,
+      fixedTo,
+      allTime,
+      sinceDeploy,
+      deployStart,
+    ],
   )
   const fieldFilters = useMemo(
     () => parseFieldFilters(filters.field ?? []),
@@ -229,6 +256,7 @@ export function LogSearchPanel({
     if (key) {
       setRangeKeyState(key)
     }
+    setSinceDeploy(false)
     setQuery(spec.q ?? '')
     update({
       q: spec.q,
@@ -288,7 +316,7 @@ export function LogSearchPanel({
           </p>
         </div>
         <TimeRangeControls
-          rangeKey={allTime ? 'custom' : rangeKey}
+          rangeKey={allTime || sinceDeploy ? 'custom' : rangeKey}
           onRangeChange={setRangeKey}
           onRefresh={() => {
             setRefreshNonce((n) => n + 1)
@@ -313,11 +341,26 @@ export function LogSearchPanel({
               disabled={Boolean(fixedFrom || fixedTo)}
               onClick={() => {
                 setAllTime(true)
+                setSinceDeploy(false)
               }}
             >
               {tl('allTime')}
             </Button>
           )}
+          {deployStart ? (
+            <Button
+              type="button"
+              variant={sinceDeploy ? 'secondary' : 'outline'}
+              size="sm"
+              aria-pressed={sinceDeploy}
+              onClick={() => {
+                setRangeKey(DEFAULT_TIME_RANGE_KEY)
+                setSinceDeploy(true)
+              }}
+            >
+              {tl('sinceDeploy')}
+            </Button>
+          ) : null}
           <SavedLogQueriesMenu
             appName={appName}
             current={current}
@@ -383,6 +426,12 @@ export function LogSearchPanel({
           </Button>
         </TimeRangeControls>
       </div>
+
+      {lastDeploy.error ? (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {tl('deploysFailed', { error: lastDeploy.error.message })}
+        </p>
+      ) : null}
 
       <div className="relative mt-3">
         <SearchGlassIcon

@@ -817,7 +817,14 @@
     }
   },
   "approvalPrompt": {
-    "title": "部署审批",
+    "title": "审批请求",
+    "titleByAction": {
+      "deploy": "部署审批",
+      "promote": "提升审批",
+      "delete_app": "删除审批",
+      "restore_app": "恢复审批",
+      "release_group": "发布审批"
+    },
     "checking": "正在加载请求...",
     "loadError": "无法加载此请求。你可能没有访问权限。",
     "decided": "此请求已处理或已过期。",
@@ -829,8 +836,9 @@
     "askedBy": "请求人",
     "changes": "变更内容",
     "done": "完成",
-    "stepUpReason": "批准 {{app}} 的部署前需要快速验证是你本人。",
+    "stepUpReason": "批准 {{app}} 的此请求前需要快速验证是你本人。",
     "change": {
+      "release_group": "发布该组",
       "deploy": "部署 {{image}}",
       "promote": "提升 {{image}}",
       "delete_app": "删除应用",
@@ -846,12 +854,18 @@
   "approvalBanner": {
     "approved": "已批准:{{app}} 现在指向 {{image}}。",
     "approveError": "无法批准。",
-    "rejected": "部署审批已拒绝。",
+    "rejected": "审批请求已拒绝。",
     "rejectError": "无法拒绝。",
     "titleDeploy": "部署到",
     "titlePromote": "提升到",
     "awaiting": "正在等待批准。",
     "requestedBy": "由 {{name}} 请求。此环境受保护:必须由另一位权限足够的用户批准后才会部署。",
+    "requestedByAction": {
+      "delete_app": "由 {{name}} 请求。此环境受保护:必须由另一位权限足够的用户批准后才会删除应用。",
+      "restore_app": "由 {{name}} 请求。此环境受保护:必须由另一位权限足够的用户批准后才会恢复应用。"
+    },
+    "progressAction": "目前已有 {{required}} 位不同批准者中的 {{received}} 位。最后一位批准时操作才会执行。",
+    "approvedRestore": "已批准:{{app}} 已恢复,当前处于停止状态。准备好后请启动。",
     "reject": "拒绝",
     "approve": "批准",
     "approving": "正在批准...",
@@ -1313,5 +1327,13 @@
     "placeholder": "添加简短备注，例如：不要回滚到此版本",
     "save": "保存备注",
     "failed": "无法保存备注。"
+  },
+  "perDay": {
+    "title": "每日部署 (UTC)",
+    "day": "{{date}}:成功 {{succeeded}},失败 {{failed}}"
+  },
+  "specResult": {
+    "failed": "失败",
+    "started": "已开始"
   }
 }

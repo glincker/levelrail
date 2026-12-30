@@ -72,7 +72,7 @@ func printModelFit(out io.Writer, r apiclient.ModelFitReport) {
 		_, _ = fmt.Fprintln(out, "no node has reported an NVIDIA GPU")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NODE\tVERDICT\tESTIMATE")
 	for _, n := range r.Nodes {
 		label := n.Name

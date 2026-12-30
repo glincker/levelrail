@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -16,7 +19,7 @@ import (
 
 // runMonitors dispatches "monitors <verb>": experimental uptime checks, off until the monitors.enabled runtime setting is on.
 func runMonitors(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	subs := map[string]apiCmd{"create": monitorsCreateCommand(), "list": monitorsListCommand(), "results": monitorsResultsCommand(), "update": monitorsEditCommand("update"), "edit": monitorsEditCommand("edit"),
+	subs := map[string]apiCmd{"create": monitorsCreateCommand(), "test": monitorsTestCommand(), "list": monitorsListCommand(), "results": monitorsResultsCommand(), "update": monitorsEditCommand("update"), "edit": monitorsEditCommand("edit"),
 		"delete": monitorsDeleteCommand(), "rotate-token": monitorsRotateCommand(),
 		"pause": monitorsEnabledCommand("pause", false), "resume": monitorsEnabledCommand("resume", true)}
 	if len(args) > 0 && args[0] == "cover" {
@@ -30,20 +33,25 @@ func runMonitors(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 func monitorsUsage(prog string) string {
 	return fmt.Sprintf(`Usage (turn monitors on with: settings runtime set monitors.enabled true):
-  %[1]s monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m] [--location cp|NODE_ID]...
+  %[1]s monitors create <target> [any create flag]   the target picks the kind: https://host/path (http), wss://host/path (websocket), host:443 (tls),
+      host:port or tcp://host:port (tcp), a bare host or IP (ping). The name defaults to the host.
+  %[1]s monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--json-field PATH[=VALUE]]... [--response-header NAME[=VALUE]]... [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m] [--location cp|NODE_ID]...
+  %[1]s monitors create --name N --kind websocket --url wss://HOST/path [--header NAME=VALUE]... [--interval 60s] [--timeout 5s] [--status-link]
+  %[1]s monitors create --name N --kind api --steps-file steps.json [--interval 60s] [--timeout 10s] [--status-link]
   %[1]s monitors create --name N --kind tcp --host HOST --port PORT [--interval 60s] [--timeout 5s] [--status-link]
   %[1]s monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--sdk-check-ins] [--status-link]
   %[1]s monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   %[1]s monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
+  %[1]s monitors test <target> | [any create flag]   run the check once without storing it; redirects are not followed
   %[1]s monitors cover [--dry-run] [--yes] [--interval 60s] [--timeout 5s] [--status-link]
   %[1]s monitors import <export.json> [--dry-run] [--yes]
   %[1]s monitors rotate-token <id>
-  %[1]s monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--status-link=true|false]
-  %[1]s monitors pause <id>
-  %[1]s monitors resume <id>
+  %[1]s monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--clear-json-fields] [--clear-response-headers] [--status-link=true|false]
+  %[1]s monitors pause <id|name>
+  %[1]s monitors resume <id|name>
   %[1]s monitors list
-  %[1]s monitors results <id> [--window 24h] [--limit N]
-  %[1]s monitors delete <id>
+  %[1]s monitors results <id|name> [--window 24h] [--limit N]
+  %[1]s monitors delete <id|name>
 
 cover adds one http monitor for each public domain that has none. A monitor on the same scheme,
 host and port counts. It skips, and says why, automatic, wildcard, maintenance, unreachable and
@@ -73,6 +81,19 @@ an invalid chain is reported as a failure. rotate-token replaces the heartbeat U
 
 --location (http and tcp, no --header) runs the check from several places. It is down only when
 most locations that answered fail, and unknown when half or fewer answer.
+
+--json-field (http) requires a dot path such as data.items.0.id in the JSON reply, and with =VALUE that
+text, number, boolean or null. --response-header requires a reply header, and with =VALUE that exact
+value. A failure names the field or header, never its value, and the reply body is not stored. On edit
+they replace the stored checks. These checks run from the control plane only.
+
+--kind websocket passes when the endpoint accepts the upgrade handshake, then closes the connection.
+
+--kind api reads a JSON array of steps run in order. A step has name and url, and may have method,
+headers, body, expect ([{"min":200,"max":299}]), contains, json ([{"path":"a.0.id","equals":"7"}]) and
+capture ([{"name":"token","from":"json|header|cookie","key":"data.token"}]). Later steps use {{token}} in
+url path or query, header values, body and equals. Redirects are not followed. The failing step is named.
+edit --steps-file replaces every step; leave out headers or body to keep the stored ones of that step name.
 
 Header values are stored encrypted and are never shown again. Interval floors
 and limits come from the APP_MONITOR_* settings on the control plane.
@@ -125,22 +146,26 @@ type monitorFlags struct {
 	port, linkConfirm, warnDays, critDays             int
 	follow, statusLink, sdkCheckIns                   bool
 	interval, timeout, linkRecovery, grace            time.Duration
-	headers, locations                                headerFlags
+	headers, locations, jsonFields, replyHeaders      headerFlags
+	stepsFile                                         string
 }
 
 func (f *monitorFlags) bind(fs *flag.FlagSet) {
 	fs.StringVar(&f.name, "name", "", "monitor name")
-	fs.StringVar(&f.url, "url", "", "http(s) URL to check (http kind)")
+	fs.StringVar(&f.stepsFile, "steps-file", "", "JSON array of request steps (api kind); headers and bodies are stored encrypted")
+	fs.StringVar(&f.url, "url", "", "URL to check: http(s) for http, ws(s) for websocket")
 	fs.StringVar(&f.method, "method", "", "GET, HEAD, POST or PUT (default GET)")
 	fs.Var(&f.headers, "header", "request header NAME=VALUE, repeatable; the value is stored encrypted")
 	fs.StringVar(&f.expect, "expect", "", "accepted status codes or ranges, e.g. 200-299,301 (default 200-399)")
 	fs.StringVar(&f.contains, "contains", "", "text that must appear in the start of the response body")
+	fs.Var(&f.jsonFields, "json-field", "require PATH or PATH=VALUE in the JSON reply, repeatable (http kind)")
+	fs.Var(&f.replyHeaders, "response-header", "require the reply header NAME or NAME=VALUE, repeatable (http kind)")
 	fs.BoolVar(&f.follow, "follow-redirects", false, "follow redirects up to the server limit")
 	fs.StringVar(&f.host, "host", "", "host to connect to or resolve (tcp, tls, dns and ping kinds)")
 	fs.StringVar(&f.nodeID, "node", "", "node id to run the probe from (default: the control plane)")
 	fs.Var(&f.locations, "location", "vantage point, repeatable: cp or a node id (http and tcp kinds)")
 	fs.IntVar(&f.port, "port", 0, "port to connect to (tcp kind; tls defaults to 443)")
-	fs.DurationVar(&f.interval, "interval", 60*time.Second, "time between checks")
+	fs.DurationVar(&f.interval, "interval", 60*time.Second, "time between checks (tls default 24h)")
 	fs.DurationVar(&f.timeout, "timeout", 5*time.Second, "per check timeout")
 	fs.BoolVar(&f.statusLink, "status-link", false, "open and resolve a status page incident for this monitor")
 	fs.IntVar(&f.linkConfirm, "link-confirm", 0, "failed checks before the incident opens (0 uses the server default)")
@@ -151,36 +176,160 @@ func (f *monitorFlags) bind(fs *flag.FlagSet) {
 	fs.IntVar(&f.critDays, "crit-days", 0, "tls kind: down under this many days left (0 uses the server default)")
 }
 
+// monitorTLSInterval is the documented cadence for tls monitors.
+const monitorTLSInterval = 24 * time.Hour
+
+// fromTarget fills the flags from a positional target, saying how it was read.
+func (f *monitorFlags) fromTarget(flags *flag.FlagSet, pos []string, kind *string, set map[string]bool) error {
+	if len(pos) != 1 {
+		return nil
+	}
+	target, err := parseMonitorTarget(pos[0])
+	if err != nil {
+		return err
+	}
+	if target, err = target.apply(pos[0], f, kind, set); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintf(flags.Output(), "read %s as %s, named %s\n", pos[0], target, f.name)
+	return nil
+}
+
+// definition builds the request body that create and test share.
+func (f *monitorFlags) definition(kind *string, set map[string]bool) (apiclient.Monitor, error) {
+	// The shared default is below the server's floor for certificate checks.
+	if *kind == "tls" && !set["interval"] {
+		f.interval = monitorTLSInterval
+	}
+	ranges, err := parseExpect(f.expect)
+	if err != nil {
+		return apiclient.Monitor{}, err
+	}
+	hdr, err := parseHeaders(f.headers)
+	if err != nil {
+		return apiclient.Monitor{}, err
+	}
+	fields, replies := parseReplyChecks(f.jsonFields, f.replyHeaders)
+	m := apiclient.Monitor{Name: f.name, Kind: *kind, IntervalSeconds: int(f.interval / time.Second), TimeoutMS: int(f.timeout / time.Millisecond),
+		URL: f.url, Method: f.method, Headers: hdr, Expect: ranges, Contains: f.contains, FollowRedirects: f.follow, Host: f.host, Port: f.port,
+		StatusLink: f.statusLink, LinkConfirmFailures: f.linkConfirm, LinkRecoverySeconds: int(f.linkRecovery / time.Second),
+		GraceSeconds: int(f.grace / time.Second), SDKCheckIns: f.sdkCheckIns, WarnDays: f.warnDays, CritDays: f.critDays, NodeID: f.nodeID, Locations: f.locations,
+		JSON: fields, ResponseHeaders: replies}
+	if m.Steps, err = readMonitorSteps(f.stepsFile); err != nil {
+		return apiclient.Monitor{}, err
+	}
+	return m, nil
+}
+
 func monitorsCreateCommand() apiCmd {
 	var f monitorFlags
-	var kind string
-	return apiCmd{label: "monitors create", usage: monitorsUsage,
-		setup: func(fs *flag.FlagSet) {
-			f.bind(fs)
-			fs.StringVar(&kind, "kind", "http", "http, tcp, heartbeat, tls, dns or ping")
+	var kind, next string
+	var flags *flag.FlagSet
+	return apiCmd{label: "monitors create", usage: monitorsUsage, optional: 1,
+		after: func(w io.Writer) {
+			if next != "" {
+				_, _ = fmt.Fprintln(w, next)
+			}
 		},
-		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+		setup: func(fs *flag.FlagSet) {
+			flags = fs
+			f.bind(fs)
+			fs.StringVar(&kind, "kind", "http", "http, api, tcp, heartbeat, tls, dns, ping or websocket")
+		},
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			set := map[string]bool{}
+			flags.Visit(func(fl *flag.Flag) { set[fl.Name] = true })
+			if err := f.fromTarget(flags, pos, &kind, set); err != nil {
+				return nil, nil, err
+			}
+			if len(pos) == 1 {
+				prog := strings.TrimSuffix(flags.Name(), " monitors create")
+				channel := "CHANNEL_ID"
+				if list, lerr := c.ListNotificationChannels(ctx); lerr == nil && len(list) == 1 {
+					channel = list[0].ID
+				}
+				next = fmt.Sprintf("next: send down alerts to a channel (covers every monitor): %s alerts routes create --name monitors --channel %s --kind monitor_down", prog, channel)
+			}
 			if f.name == "" {
 				return nil, nil, newValidationError("--name is required")
 			}
-			ranges, err := parseExpect(f.expect)
+			m, err := f.definition(&kind, set)
 			if err != nil {
 				return nil, nil, err
 			}
-			hdr, err := parseHeaders(f.headers)
-			if err != nil {
-				return nil, nil, err
-			}
-			m := apiclient.Monitor{Name: f.name, Kind: kind, IntervalSeconds: int(f.interval / time.Second), TimeoutMS: int(f.timeout / time.Millisecond),
-				URL: f.url, Method: f.method, Headers: hdr, Expect: ranges, Contains: f.contains, FollowRedirects: f.follow, Host: f.host, Port: f.port,
-				StatusLink: f.statusLink, LinkConfirmFailures: f.linkConfirm, LinkRecoverySeconds: int(f.linkRecovery / time.Second),
-				GraceSeconds: int(f.grace / time.Second), SDKCheckIns: f.sdkCheckIns, WarnDays: f.warnDays, CritDays: f.critDays, NodeID: f.nodeID, Locations: f.locations}
 			created, err := c.CreateMonitor(ctx, m)
+			if err != nil {
+				err = monitorsError(cliProg, "create monitor", err)
+			}
 			return created, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "monitor %s created: %s (%s every %ds)\n", created.ID, created.Name, created.Kind, created.IntervalSeconds)
 				printPingLine(w, c, created)
 			}, err
 		}}
+}
+
+func monitorsTestCommand() apiCmd {
+	var f monitorFlags
+	var kind string
+	var flags *flag.FlagSet
+	return apiCmd{label: "monitors test", usage: monitorsUsage, optional: 1,
+		setup: func(fs *flag.FlagSet) {
+			flags = fs
+			f.bind(fs)
+			fs.StringVar(&kind, "kind", "http", "http, api, tcp, tls, dns, ping or websocket")
+		},
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			set := map[string]bool{}
+			flags.Visit(func(fl *flag.Flag) { set[fl.Name] = true })
+			if err := f.fromTarget(flags, pos, &kind, set); err != nil {
+				return nil, nil, err
+			}
+			m, err := f.definition(&kind, set)
+			if err != nil {
+				return nil, nil, err
+			}
+			res, err := c.TestMonitor(ctx, m)
+			if err != nil {
+				err = monitorsError(cliProg, "test monitor", err)
+			}
+			return res, func(w io.Writer) { printMonitorTest(w, res) }, err
+		}}
+}
+
+func printMonitorTest(w io.Writer, res apiclient.MonitorTest) {
+	verdict := "failed"
+	if res.OK {
+		verdict = "passed"
+	}
+	_, _ = fmt.Fprintf(w, "%s in %dms", verdict, res.LatencyMS)
+	if res.Code != 0 {
+		_, _ = fmt.Fprintf(w, ", status %d", res.Code)
+	}
+	if res.Reason != "" {
+		_, _ = fmt.Fprintf(w, ", %s", res.Reason)
+	}
+	_, _ = fmt.Fprintln(w)
+	for _, l := range res.Locations {
+		_, _ = fmt.Fprintf(w, "  %s: %s %dms %s\n", l.Location, l.Status, l.LatencyMS, l.Reason)
+	}
+}
+
+// readMonitorSteps loads the steps of an api monitor. Parse errors never quote the file, it holds secrets.
+func readMonitorSteps(path string) ([]apiclient.MonitorStep, error) {
+	if path == "" {
+		return nil, nil
+	}
+	b, err := os.ReadFile(path) //nolint:gosec // the operator names the file
+	if err != nil {
+		return nil, newValidationError("--steps-file: %v", err)
+	}
+	var steps []apiclient.MonitorStep
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if dec.Decode(&steps) != nil {
+		return nil, newValidationError("--steps-file must be a JSON array of steps, see monitors help for the fields")
+	}
+	return steps, nil
 }
 
 func printPingLine(w io.Writer, c *Client, m apiclient.Monitor) {
@@ -218,15 +367,103 @@ func monitorsListCommand() apiCmd {
 	return apiCmd{label: "monitors list", usage: monitorsUsage,
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListMonitors(ctx)
-			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
-				_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tTARGET\tINTERVAL\tTIMEOUT")
-				for _, m := range list {
-					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%ds\t%dms\n", m.ID, m.Name, m.Kind, monitorTarget(m), m.IntervalSeconds, m.TimeoutMS)
+			if err != nil {
+				err = monitorsError(cliProg, "list monitors", err)
+			}
+			rows := make([]monitorRow, len(list))
+			for i, m := range list {
+				rows[i] = readMonitorRow(ctx, c, m)
+			}
+			return rows, func(w io.Writer) {
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
+				_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tSTATE\tLAST CHECK (UTC)\tREASON\tTARGET\tINTERVAL\tTIMEOUT")
+				for _, m := range rows {
+					last := ""
+					if m.LastCheckAt > 0 {
+						last = time.Unix(m.LastCheckAt, 0).UTC().Format("2006-01-02 15:04:05")
+					}
+					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%ds\t%dms\n", m.ID, m.Name, m.Kind, m.State, orDash(last), orDash(flattenCell(m.Reason)), monitorTarget(m.Monitor), m.IntervalSeconds, m.TimeoutMS)
 				}
 				_ = tw.Flush()
 			}, err
 		}}
+}
+
+// monitorRow is a monitor with its newest check.
+type monitorRow struct {
+	apiclient.Monitor
+	LastCheckAt int64  `json:"last_check_at,omitempty"`
+	Reason      string `json:"reason,omitempty"`
+}
+
+// monitorLastCheckWindow reaches back far enough for the slowest check intervals.
+const monitorLastCheckWindow = "168h"
+
+// readMonitorRow derives the state the dashboard shows. A monitor whose results cannot be read is never up.
+func readMonitorRow(ctx context.Context, c *Client, m apiclient.Monitor) monitorRow {
+	row := monitorRow{Monitor: m}
+	res, err := c.MonitorResultsFor(ctx, m.ID, monitorLastCheckWindow, 1)
+	var newest *apiclient.MonitorResult
+	for i := range res.Raw {
+		if newest == nil || res.Raw[i].At > newest.At {
+			newest = &res.Raw[i]
+		}
+	}
+	if err == nil && newest != nil {
+		row.LastCheckAt = newest.At
+		if !newest.OK {
+			row.Reason = newest.Reason
+		}
+	}
+	switch {
+	case m.Enabled != nil && !*m.Enabled:
+		row.State = "paused"
+	case err != nil && (m.State == "" || m.State == "up"):
+		row.State = "unknown"
+	case m.State != "":
+	case newest == nil:
+		row.State = "unknown"
+	case newest.OK:
+		row.State = "up"
+	default:
+		row.State = "down"
+	}
+	if err != nil {
+		row.Reason = "results could not be read"
+	}
+	return row
+}
+
+// resolveMonitor turns an exact monitor name into its id. An unknown value is left for the server to judge.
+func resolveMonitor(ctx context.Context, c *Client, ref string) (string, error) {
+	// internal/monitor/service.go mints "mon_".
+	if strings.HasPrefix(ref, "mon_") {
+		return ref, nil
+	}
+	list, err := c.ListMonitors(ctx)
+	if err != nil {
+		return ref, nil //nolint:nilerr // an unreadable list leaves the value for the server to judge
+	}
+	var named []apiclient.Monitor
+	for _, m := range list {
+		if m.ID == ref {
+			return ref, nil
+		}
+		if m.Name == ref {
+			named = append(named, m)
+		}
+	}
+	switch len(named) {
+	case 0:
+		return ref, nil
+	case 1:
+		return named[0].ID, nil
+	}
+	matches := make([]string, len(named))
+	for i, m := range named {
+		matches[i] = fmt.Sprintf("%s (%s %s)", m.ID, m.Kind, monitorTarget(m))
+	}
+	return "", newValidationError("%q matches %d monitors: %s. Pass an id", ref, len(named), strings.Join(matches, ", "))
 }
 
 func monitorsResultsCommand() apiCmd {
@@ -238,16 +475,20 @@ func monitorsResultsCommand() apiCmd {
 			fs.IntVar(&limit, "limit", 20, "most raw results to list")
 		},
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
-			res, err := c.MonitorResultsFor(ctx, pos[0], window, limit)
+			id, err := resolveMonitor(ctx, c, pos[0])
+			if err != nil {
+				return nil, nil, err
+			}
+			res, err := c.MonitorResultsFor(ctx, id, window, limit)
 			return res, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "HOUR (UTC)\tCHECKS\tFAILED\tAVG MS\tMAX MS")
 				for _, r := range res.Rollup {
 					_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\t%d\n", time.Unix(r.Bucket, 0).UTC().Format("2006-01-02 15:04"), r.Total, r.Failed, r.AvgLatencyMS, r.MaxLatencyMS)
 				}
 				_ = tw.Flush()
 				_, _ = fmt.Fprintln(w)
-				tw = tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw = tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "TIME (UTC)\tOK\tCODE\tMS\tREASON")
 				for _, r := range res.Raw {
 					_, _ = fmt.Fprintf(tw, "%s\t%t\t%d\t%d\t%s\n", time.Unix(r.At, 0).UTC().Format("2006-01-02 15:04:05"), r.OK, r.Code, r.LatencyMS, orDash(r.Reason))
@@ -257,7 +498,7 @@ func monitorsResultsCommand() apiCmd {
 					return
 				}
 				_, _ = fmt.Fprintln(w)
-				tw = tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw = tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "TIME (UTC)\tLOCATION\tSTATUS\tCODE\tMS\tREASON")
 				for _, r := range res.Locations {
 					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%s\n", time.Unix(r.At, 0).UTC().Format("2006-01-02 15:04:05"), r.Location, r.Status, r.Code, r.LatencyMS, orDash(r.Reason))
@@ -270,20 +511,26 @@ func monitorsResultsCommand() apiCmd {
 func monitorsDeleteCommand() apiCmd {
 	return apiCmd{label: "monitors delete", usage: monitorsUsage, args: 1,
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
-			err := c.DeleteMonitor(ctx, pos[0])
+			id, err := resolveMonitor(ctx, c, pos[0])
+			if err != nil {
+				return nil, nil, err
+			}
+			err = c.DeleteMonitor(ctx, id)
 			return map[string]string{"deleted": pos[0]}, func(w io.Writer) { _, _ = fmt.Fprintf(w, "monitor %s deleted\n", pos[0]) }, err
 		}}
 }
 
 func monitorsEditCommand(verb string) apiCmd {
 	var f monitorFlags
-	var clearHeaders bool
+	var clearHeaders, clearFields, clearReplies bool
 	set := map[string]bool{}
 	var flags *flag.FlagSet
 	return apiCmd{label: "monitors " + verb, usage: monitorsUsage, args: 1,
 		setup: func(fs *flag.FlagSet) {
 			f.bind(fs)
 			fs.BoolVar(&clearHeaders, "clear-headers", false, "remove every stored request header")
+			fs.BoolVar(&clearFields, "clear-json-fields", false, "remove every JSON field check")
+			fs.BoolVar(&clearReplies, "clear-response-headers", false, "remove every response header check")
 			flags = fs
 		},
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
@@ -291,6 +538,23 @@ func monitorsEditCommand(verb string) apiCmd {
 			patch, err := f.patch(set, clearHeaders)
 			if err != nil {
 				return nil, nil, err
+			}
+			if clearFields && set["json-field"] || clearReplies && set["response-header"] {
+				return nil, nil, newValidationError("set checks or clear them, not both")
+			}
+			fields, replies := parseReplyChecks(f.jsonFields, f.replyHeaders)
+			if clearFields || set["json-field"] {
+				patch.JSON = &fields
+			}
+			if clearReplies || set["response-header"] {
+				patch.ResponseHeaders = &replies
+			}
+			if set["steps-file"] {
+				steps, err := readMonitorSteps(f.stepsFile)
+				if err != nil {
+					return nil, nil, err
+				}
+				patch.Steps = &steps
 			}
 			if set["status-link"] || set["link-confirm"] || set["link-recovery"] {
 				if err := f.patchLink(ctx, c, pos[0], set, &patch); err != nil {
@@ -374,7 +638,32 @@ func (f *monitorFlags) patchLink(ctx context.Context, c *Client, id string, set 
 func monitorsEnabledCommand(verb string, enabled bool) apiCmd {
 	return apiCmd{label: "monitors " + verb, usage: monitorsUsage, args: 1,
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
-			m, err := c.SetMonitorEnabled(ctx, pos[0], enabled)
+			id, err := resolveMonitor(ctx, c, pos[0])
+			if err != nil {
+				return nil, nil, err
+			}
+			m, err := c.SetMonitorEnabled(ctx, id, enabled)
 			return m, func(w io.Writer) { _, _ = fmt.Fprintf(w, "monitor %s %sd\n", pos[0], verb) }, err
 		}}
+}
+
+// parseReplyChecks reads NAME or NAME=VALUE flags. The lists are empty rather than nil so a patch can clear.
+func parseReplyChecks(fields, headers []string) ([]apiclient.MonitorJSONCheck, []apiclient.MonitorHeaderCheck) {
+	cut := func(s string) (string, *string) {
+		name, want, ok := strings.Cut(s, "=")
+		if !ok {
+			return name, nil
+		}
+		return name, &want
+	}
+	j, h := []apiclient.MonitorJSONCheck{}, []apiclient.MonitorHeaderCheck{}
+	for _, s := range fields {
+		name, want := cut(s)
+		j = append(j, apiclient.MonitorJSONCheck{Path: name, Equals: want})
+	}
+	for _, s := range headers {
+		name, want := cut(s)
+		h = append(h, apiclient.MonitorHeaderCheck{Name: name, Equals: want})
+	}
+	return j, h
 }

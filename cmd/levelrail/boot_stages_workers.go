@@ -229,6 +229,9 @@ func (s *bootState) startAlerting() {
 		return telemetry.CumulativeLookback(max(metricsIdleInterval, rs.Duration(c, runtimesettings.KeyMetricsIdleInterval)),
 			rs.Duration(c, runtimesettings.KeyMetricsSampleInterval))
 	})
+	alerting.SetNotifyRetryAfterMaxSource(func() time.Duration {
+		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyAlertsNotifyRetryAfterMax)
+	})
 	pluginSender := pluginSenderFor(pluginMgr)
 	alertingNewNotifier := func(r alerting.Rule) alerting.Notifier {
 		return alerting.NewNotifierWithPlugins(notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, pluginSender, r)
@@ -241,6 +244,7 @@ func (s *bootState) startAlerting() {
 		certExpiryWarningWindow(logger), certRenewalStalledThreshold(logger), db, patchStatusThreshold(logger), nodeDiskSpaceThreshold(logger),
 		db, nodeCPUThreshold(logger), nodeMemoryThreshold(logger), db, apiRouter, domainHealthCheckInterval(logger),
 		db, backupMissingGracePeriod(logger), alertingNewNotifier, logger)
+	alertingEngine.SetQueues(apiRouter)
 	appHealth := alerting.NewAppHealthTracker()
 	alertingEngine.SetAppHealth(alerting.WithCauses(alerting.WithFailedWakes(appHealth, db), func(c context.Context, service string) ([]reconcile.Condition, error) {
 		return db.GetConditions(c, application.ControllerName(service))
@@ -289,6 +293,7 @@ func (s *bootState) startAlerting() {
 			Baseline: live.Int(c, runtimesettings.KeyBackupSizeAnomalyBaseline),
 		}
 	})
+	wireReplicaAndDurationAlerts(alertingEngine, db, apiRouter.RuntimeSettings())
 	alertingEngine.SetBackupUnprotected(apiRouter, func(c context.Context) alerting.UnprotectedBackupPolicy {
 		return alerting.UnprotectedBackupPolicy{IncludeNeverRan: apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyBackupUnprotectedIncludeNeverRan)}
 	})
@@ -328,6 +333,7 @@ func (s *bootState) startAlerting() {
 	}, db)
 	alertingEngine.SetDomainTraffic(apiRouter)
 	alertingEngine.SetDomainOwners(db, alertingDB)
+	alertingEngine.SetDatabaseOwners(db, alertingDB)
 	alertingEngine.SetOnAutoDisabled(auditRuleAutoDisabled(db, logger))
 	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
 	alertingEngine.SetLogHazards(apiRouter.HostLogHazards)
@@ -478,6 +484,7 @@ func (s *bootState) startSchedulers() {
 	// Gated on backupRunner: a scheduled backup needs the same master-key-backed credentials as a manual one.
 	if backupRunner != nil {
 		go backupRunner.RunOwedPostHooks(ctx)
+		startBackupTargetProbe(ctx, logger, apiRouter, db, &backup.TargetTester{Store: db, Secrets: creds, Tester: routedStorage(agentRegistry)})
 		scheduler := backup.NewScheduler(db, backupRunner, routedStorage(agentRegistry), logger)
 		// Every scheduled backup is auto-verified right after it
 		// completes, no opt-in toggle: same "just works" default the
@@ -672,6 +679,11 @@ func (s *bootState) startSchedulers() {
 		return nil
 	})
 
+	secretSweep, secretSweepAge := docker.SecretSweepFromEnv(os.Getenv)
+	footprint.ScheduleNow(ctx, "secret directory sweep", secretSweep, logger, func(c context.Context) error {
+		return client.SweepSecretDirs(c, secretSweepAge)
+	})
+
 	digestRunner := &alerting.DigestRunner{DB: alertingDB, Sender: deployDispatcher, CanSee: apiRouter.InboxVisibilityFor, Logger: logger, DashboardURL: previewURL(db)}
 	footprint.Schedule(ctx, "inbox digest", 10*time.Minute, logger, func(c context.Context) error {
 		_, err := digestRunner.RunOnce(c)
@@ -745,6 +757,26 @@ func (s *bootState) startSchedulers() {
 	go func() {
 		if err := apiRouter.RunProjectRestoreScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("restore point scheduler stopped", slog.String("error", err.Error()))
+		}
+	}()
+	go func() {
+		if err := apiRouter.RunDeployQuerySampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("deploy query sampler stopped", slog.String("error", err.Error()))
+		}
+	}()
+	go func() {
+		if err := apiRouter.RunDeployCheckSampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("deploy check sampler stopped", slog.String("error", err.Error()))
+		}
+	}()
+	go func() {
+		if err := apiRouter.RunQueueHistorySampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("queue history sampler stopped", slog.String("error", err.Error()))
+		}
+	}()
+	go func() {
+		if err := apiRouter.RunProjectDrillScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("recovery drill scheduler stopped", slog.String("error", err.Error()))
 		}
 	}()
 	go func() {
@@ -864,6 +896,8 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartDebugCopySweeper(ctx)
 	apiRouter.StartDeployCandidateSweeper(ctx)
 	go apiRouter.RecoverMigrationRehearsals(ctx)
+	// Before the scheduler's first tick, so an interrupted drill does not hold the server.
+	apiRouter.RecoverProjectDrills(ctx)
 	go apiRouter.RecoverImageJobs(ctx)
 	apiRouter.RecoverReleaseGroupRuns(ctx)
 	s.later(startSQLSchedules(ctx, logger, db, apiRouter))

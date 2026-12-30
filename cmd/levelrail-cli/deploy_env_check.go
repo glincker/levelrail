@@ -99,6 +99,12 @@ type deployEnvTarget struct {
 // addFile merges the --env-file entries. Flags win over the file, and a name keeps
 // the storage it already has on the app so it never ends up both plain and secret.
 func (d *deployEnv) addFile(ctx context.Context, client *Client, t deployEnvTarget, say func(string, ...any)) error {
+	// Deferred so names from --env and --env-file are both covered.
+	defer func() {
+		for _, note := range loopbackNotes(d.plain, d.secrets) {
+			say("warning: %s", note)
+		}
+	}()
 	if d.file == "" {
 		return nil
 	}
@@ -463,7 +469,7 @@ func askEnvValue(n neededEnv, in *bufio.Reader, stderr io.Writer) (string, error
 		return strings.TrimSpace(v), nil
 	}
 	_, _ = fmt.Fprintf(stderr, "  %s (from %s): ", n.Key, n.Source)
-	line, err := in.ReadString('\n')
+	line, err := typedLine(in)
 	if err != nil && (!errors.Is(err, io.EOF) || line == "") {
 		return "", newValidationError("input ended before a value for %s, nothing was changed", n.Key)
 	}

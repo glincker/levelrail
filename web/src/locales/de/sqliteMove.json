@@ -1,5 +1,5 @@
 {
-  "intro": "Diese App speichert ihre Daten möglicherweise in einer SQLite-Datei. Du kannst sie in eine verwaltete Postgres-Datenbank verschieben.",
+  "intro": "Falls diese App ihre Daten in einer SQLite-Datei speichert, kannst du sie in eine verwaltete Postgres-Datenbank verschieben.",
   "open": "Zu Postgres wechseln",
   "title": "SQLite nach Postgres verschieben",
   "description": "Planen, eine Kopie in eine leere Datenbank proben, dann umschalten. Die Datei wird nie verändert.",

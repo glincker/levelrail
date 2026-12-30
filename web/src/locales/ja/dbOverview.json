@@ -24,6 +24,7 @@
   "appDialogTitle": "アプリを接続",
   "appDialogBody": "アプリを選んでください。再起動またはデプロイ時に、接続文字列が環境変数として渡されます。",
   "appDialogEnv": "空欄の場合は既定の名前 {{name}} を使います。",
+  "appUseEnvVar": "{{name}} を使う",
   "appPick": "アプリ",
   "appPickPlaceholder": "アプリを選択",
   "appEnvVar": "変数名(任意)",
@@ -88,7 +89,23 @@
       "needs_reseed": "再コピーが必要",
       "removing": "削除中",
       "removing_forced": "削除中"
-    }
+    },
+    "addNote": "{{server}}に{{name}}の完全なコピーを追加します。他のサーバーとまだ共有されていない場合、プライマリは一度再起動します。",
+    "promote": "昇格",
+    "promoting": "昇格中...",
+    "cancel": "キャンセル",
+    "promoteTitle": "{{server}} 上のコピーを昇格しますか？",
+    "promoteBody": "このコピーが {{name}} のプライマリになります。",
+    "loss": "データ損失の範囲: 直近 {{seconds}} 秒の書き込みが失われる可能性があります。",
+    "lossUnknown": "データ損失の範囲は不明です。最近の書き込みが失われる可能性があります。",
+    "proofLegend": "現在のプライマリの状態",
+    "proof": {
+      "holder-stopped": "現在のプライマリを停止した",
+      "holder-lost": "現在のプライマリは失われた"
+    },
+    "executeOff": "昇格の実行はオフになっています。リクエストが記録されるだけで、コピーはレプリカのままです。先に {{setting}} を有効にしてください。",
+    "executeOffLink": "設定を開く",
+    "promoted": "{{server}} 上のコピーがプライマリになりました"
   },
   "figures": {
     "title": "現在の状態",

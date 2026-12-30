@@ -67,6 +67,14 @@ func runAppsProjects(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsProjectsExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "import":
 		return runAppsProjectsImport(prog, args[1:], stdout, stderr, lookupEnv)
+	case "drill":
+		return runProjectsDrill(prog, args[1:], stdout, stderr, lookupEnv)
+	case "drills":
+		return runProjectsDrills(prog, args[1:], stdout, stderr, lookupEnv)
+	case "drill-cancel":
+		return runProjectsDrillCancel(prog, args[1:], stdout, stderr, lookupEnv)
+	case "drill-schedule":
+		return runProjectsDrillSchedule(prog, args[1:], stdout, stderr, lookupEnv)
 	case "setup-check":
 		return runProjectsSetupCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "copy-setup":
@@ -103,6 +111,8 @@ func appsProjectsUsage(prog string) string {
   %[1]s apps projects export <name> [-o DIR|-] [flags]     write a project as plain docker-compose.yml, .env.example and volumes.json
   %[1]s projects export <name> --out FILE.lrx [--include-data] [--include-secrets]   write a project archive
   %[1]s projects import FILE.lrx [--plan] [--rename NAME]  create a project from an archive
+  %[1]s projects drill <project> [--plan] [--wait]         prove the project comes back from its backups
+  %[1]s projects drills|drill-cancel|drill-schedule <project>  drill history, cancel and cadence
   %[1]s projects setup-check <project> [--like <project>]  what a project is missing or has differently
   %[1]s projects copy-setup <from> <to> [--dry-run]        copy quotas, limits and defaults, never secrets
   %[1]s projects repair-webhooks <project> [--dry-run]     register missing or failed git webhooks again
@@ -185,7 +195,7 @@ func printProjectsTable(out io.Writer, projects []projectResource) {
 		_, _ = fmt.Fprintln(out, "no projects")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tORG_ID\tCREATED")
 	for _, p := range projects {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", p.ID, p.Name, p.OrgID, p.CreatedAt)
@@ -340,7 +350,8 @@ func runAppsProjectsStop(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stop project %q: %w", id, err))
 	}
 
-	return writeResult(stdout, stderr, of, result, func() { printProjectLifecycleResult(stdout, id, "stopped", result) })
+	code := writeResult(stdout, stderr, of, result, func() { printProjectLifecycleResult(stdout, id, "stopped", result) })
+	return partialExit(code, len(result.FailedApps)+len(result.FailedDatabases))
 }
 
 func appsProjectsStopUsage(prog string) string {
@@ -392,7 +403,7 @@ func runAppsProjectsRestart(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restart project %q: %w", id, err))
 	}
 
-	return writeResult(stdout, stderr, of, result, func() {
+	code := writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q: %d app(s) restart requested\n", id, result.RestartedCount)
 		if len(result.Failed) > 0 {
 			_, _ = fmt.Fprintf(stdout, "failed to restart: %s\n", strings.Join(result.Failed, ", "))
@@ -401,6 +412,7 @@ func runAppsProjectsRestart(prog string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintf(stdout, "skipped %s: %s\n", s.Name, s.Reason)
 		}
 	})
+	return partialExit(code, len(result.Failed))
 }
 
 func appsProjectsRestartUsage(prog string) string {
@@ -446,7 +458,8 @@ func runAppsProjectsStart(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start project %q: %w", id, err))
 	}
 
-	return writeResult(stdout, stderr, of, result, func() { printProjectLifecycleResult(stdout, id, "started", result) })
+	code := writeResult(stdout, stderr, of, result, func() { printProjectLifecycleResult(stdout, id, "started", result) })
+	return partialExit(code, len(result.FailedApps)+len(result.FailedDatabases))
 }
 
 func appsProjectsStartUsage(prog string) string {

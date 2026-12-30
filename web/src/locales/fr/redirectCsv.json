@@ -1,0 +1,43 @@
+{
+  "open": "Redirections CSV",
+  "title": "CSV des redirections de domaines",
+  "description": "Exportez les redirections de tous les domaines d'applications, ou importez un fichier et vérifiez-le avant de l'appliquer. Les redirections absentes du fichier sont conservées.",
+  "export": "Exporter en CSV",
+  "exporting": "Exportation...",
+  "choose": "Choisir un fichier CSV",
+  "reading": "Lecture...",
+  "exported_one": "{{count}} redirection exportée",
+  "exported_other": "{{count}} redirections exportées",
+  "blocked": "Rien ne peut être appliqué tant qu'une ligne pose problème.",
+  "tableLabel": "Modifications des redirections",
+  "line": "Ligne",
+  "change": "Modification",
+  "domain": "Domaine",
+  "target": "URL de destination",
+  "status": "Statut",
+  "action": {
+    "add": "Ajouter",
+    "change": "Modifier",
+    "unchanged": "Inchangée"
+  },
+  "nothing": "Le fichier correspond aux redirections enregistrées. Il n'y a rien à appliquer.",
+  "apply_one": "Appliquer {{count}} modification",
+  "apply_other": "Appliquer {{count}} modifications",
+  "applying": "Application...",
+  "applied_one": "{{count}} redirection appliquée",
+  "applied_other": "{{count}} redirections appliquées",
+  "applyFailed": "La ligne {{line}} a échoué après {{applied}} appliquées : {{message}}",
+  "needDeploy": "Appliquer des redirections nécessite l'accès de déploiement.",
+  "problem": {
+    "header": "La première ligne doit être app,domain,target_url,status_code",
+    "columns": "Ligne {{line}} : 4 colonnes attendues, {{got}} trouvées",
+    "status": "Ligne {{line}} : status_code doit valoir 301, 302, 307 ou 308",
+    "required": "Ligne {{line}} : app et domain sont obligatoires",
+    "target": "Ligne {{line}} : target_url doit être une URL http ou https absolue",
+    "repeated": "Ligne {{line}} : {{domain}} figure déjà à la ligne {{first}}",
+    "notOwned": "Ligne {{line}} : {{domain}} n'est pas un domaine de l'application {{app}}",
+    "self": "Ligne {{line}} : {{domain}} ne peut pas rediriger vers lui-même",
+    "loop": "Ligne {{line}} : {{target}} redirige déjà vers {{domain}}, cela créerait une boucle",
+    "tooLong": "Ligne {{line}} : la chaîne de redirections depuis {{domain}} est trop longue"
+  }
+}

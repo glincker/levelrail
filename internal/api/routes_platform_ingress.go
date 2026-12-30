@@ -133,6 +133,9 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/waf", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainWAF))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/waf", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetDomainWAF))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/waf", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearDomainWAF))
+	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/client-certificate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainClientCert))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/client-certificate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetDomainClientCert))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/client-certificate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleClearDomainClientCert))
 
 	// DNS records (dns_records.go): list/add/edit/delete the actual
 	// A/AAAA/CNAME/TXT/MX/SRV/CAA records in one app-owned domain's
@@ -205,6 +208,7 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/well-known/{kind}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteDomainWellKnown))
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/search-visibility", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainSearchVisibility))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/search-visibility", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetDomainSearchVisibility))
+	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/security-headers", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainSecurityHeaders))
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/limits", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainLimits))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/limits", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetDomainLimits))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/limits", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearDomainLimits))

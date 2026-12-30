@@ -96,7 +96,7 @@ func runIAMEffective(prog string, args []string, stdout, stderr io.Writer, looku
 
 func printEffective(out io.Writer, e apiclient.IAMEffective) {
 	_, _ = fmt.Fprintf(out, "%s (%s)\n", e.Principal.Name, e.Principal.PrincipalType)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ABILITY\tRISK\tALLOWED\tVIA POLICY\tDENIED BY POLICY")
 	for _, a := range e.Abilities {
 		scope := fmt.Sprintf("%d of %d", a.Allowed, a.Total)

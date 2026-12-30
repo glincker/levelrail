@@ -137,8 +137,8 @@ func (l *AWSLogin) Token(ctx context.Context, spec AWSLoginSpec, keys func(conte
 	if err != nil {
 		return "", fmt.Errorf("vault: no aws identity for login: %w", err)
 	}
-	secretmask.Add(k.SecretAccessKey)
-	secretmask.Add(k.SessionToken)
+	secretmask.AddOwned(awsMaskOwner(ck), k.SecretAccessKey)
+	secretmask.AddOwned(awsMaskOwner(ck), k.SessionToken)
 	data, err := signedIdentityRequest(ctx, spec, k, l.now())
 	if err != nil {
 		return "", err
@@ -150,7 +150,7 @@ func (l *AWSLogin) Token(ctx context.Context, spec AWSLoginSpec, keys func(conte
 	if sec == nil || sec.Auth == nil || sec.Auth.ClientToken == "" {
 		return "", errors.New("vault: aws login returned no client token")
 	}
-	secretmask.Add(sec.Auth.ClientToken)
+	secretmask.AddOwned(vaultLoginMaskOwner(ck), sec.Auth.ClientToken)
 	next := loginEntry{token: sec.Auth.ClientToken}
 	if lease := time.Duration(sec.Auth.LeaseDuration) * time.Second; lease > 0 {
 		next.renewAt = l.now().Add(lease * time.Duration(min(max(tun.RenewPercent, 10), 95)) / 100)

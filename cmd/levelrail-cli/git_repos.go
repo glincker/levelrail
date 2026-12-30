@@ -84,7 +84,7 @@ func printGitReposHuman(out io.Writer, res apiclient.GitRepoListResource) {
 	if len(res.Items) == 0 {
 		_, _ = fmt.Fprintln(out, "no repositories")
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "REPOSITORY\tOWNER\tACCOUNT\tPRIVATE\tARCHIVED\tFORK\tDEFAULT_BRANCH")
 		for _, r := range res.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%v\t%v\t%v\t%s\n", r.FullName, r.Owner, accountLabel(r), r.Private, r.Archived, r.Fork, r.DefaultBranch)

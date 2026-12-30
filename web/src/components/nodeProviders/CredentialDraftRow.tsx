@@ -15,10 +15,12 @@ export function CredentialDraftRow({
   onClear: () => void
 }) {
   const { t } = useTranslation('extensions')
+  const secure = window.isSecureContext !== false
+  const shown = !secure && typeof choice === 'number' ? 'tab' : choice
   const options: { id: DraftChoice; label: string }[] = [
     { id: 'off', label: t('cred.draft.off') },
     { id: 'tab', label: t('cred.draft.tab') },
-    ...DRAFT_MINUTES.map((m) => ({
+    ...(secure ? DRAFT_MINUTES : []).map((m) => ({
       id: m,
       label:
         m >= 60 && m % 60 === 0
@@ -42,8 +44,8 @@ export function CredentialDraftRow({
               key={String(o.id)}
               type="button"
               size="sm"
-              variant={o.id === choice ? 'default' : 'ghost'}
-              aria-pressed={o.id === choice}
+              variant={o.id === shown ? 'default' : 'ghost'}
+              aria-pressed={o.id === shown}
               className="max-sm:min-h-8"
               onClick={() => onChoice(o.id)}
             >
@@ -52,7 +54,12 @@ export function CredentialDraftRow({
           ))}
         </div>
       </div>
-      {typeof choice === 'number' ? (
+      {secure ? null : (
+        <p className="text-xs text-muted-foreground">
+          {t('cred.draft.httpsOnly')}
+        </p>
+      )}
+      {typeof shown === 'number' ? (
         <p className="text-xs text-muted-foreground">
           {t('cred.draft.warning')}
         </p>

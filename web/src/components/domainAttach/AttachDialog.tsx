@@ -21,6 +21,7 @@ import {
   type AttachResult,
   type AttachTarget,
 } from '../../queries/domainAttach'
+import { useEditAppDomains } from '../../queries/appEnvironmentDomains'
 import { RecordList, StepsStrip } from './PlanParts'
 import { SmartHostname } from './SmartHostname'
 import { proxyCertTrusted } from '../../lib/dnsPill'
@@ -95,6 +96,8 @@ export function AttachDialog({
   const [plan, setPlan] = useState<AttachResult | null>(null)
   const [error, setError] = useState('')
   const [steps, setSteps] = useState<AttachResult['steps']>([])
+  const [added, setAdded] = useState(false)
+  const editDomains = useEditAppDomains(app)
   const stepUp = useHubStepUp('cloudflare', (e) =>
     setError(hubStepUpMessage(e, tHub)),
   )
@@ -147,7 +150,22 @@ export function AttachDialog({
     setError('')
     void stepUp.run(apply).catch(fail)
   }
-  const applied = plan?.dry_run === false && !plan.manual
+  // A zone outside Cloudflare has no DNS to write, so only the app gets the name.
+  const addToApp = () => {
+    setError('')
+    editDomains.mutate(
+      { add: [host], dns: 'off' },
+      {
+        onSuccess: () => {
+          setAdded(true)
+          toast.add({ type: 'success', title: t('attached', { host }) })
+        },
+        onError: fail,
+      },
+    )
+  }
+  const manualAdd = plan?.manual === true && target !== 'tunnel'
+  const applied = added || (plan?.dry_run === false && !plan.manual)
   const records = plan?.manual ? (plan.records ?? []) : []
   const noGrant = !granted && (canDns || !apps.isPending)
 
@@ -163,7 +181,7 @@ export function AttachDialog({
         {applied ? (
           <div className="grid gap-2" aria-live="polite">
             <p className="text-sm font-medium">{t('attached', { host })}</p>
-            <StepsStrip steps={plan.steps} />
+            {added ? null : <StepsStrip steps={plan?.steps ?? []} />}
             <AttachedChecks app={app} host={host} />
           </div>
         ) : null}
@@ -282,7 +300,7 @@ export function AttachDialog({
             {t('noGrant')}
           </p>
         ) : null}
-        {plan && !applied ? (
+        {plan && (!applied || added) ? (
           <div className="grid gap-2" aria-live="polite">
             <p className="text-xs font-medium text-muted-foreground">
               {plan.manual ? t('manualTitle') : t('planTitle')}
@@ -318,7 +336,7 @@ export function AttachDialog({
                 ? t('close')
                 : t('cancel')}
           </Button>
-          {plan?.dry_run === false ? null : (
+          {plan?.dry_run === false || added ? null : (
             <>
               <Button
                 type="button"
@@ -328,13 +346,23 @@ export function AttachDialog({
               >
                 {attach.isPending && !plan ? t('checking') : t('preview')}
               </Button>
-              <Button
-                type="button"
-                disabled={!plan || attach.isPending || plan.manual === true}
-                onClick={confirm}
-              >
-                {t('apply')}
-              </Button>
+              {manualAdd ? (
+                <Button
+                  type="button"
+                  disabled={editDomains.isPending}
+                  onClick={addToApp}
+                >
+                  {t('addToApp')}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  disabled={!plan || attach.isPending || plan.manual === true}
+                  onClick={confirm}
+                >
+                  {t('apply')}
+                </Button>
+              )}
             </>
           )}
         </ModalFooter>

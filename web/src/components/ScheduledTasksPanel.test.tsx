@@ -8,7 +8,9 @@ import { ScheduledTasksPanel } from './ScheduledTasksPanel'
 
 vi.mock('./JobDialog', () => ({ JobDialog: () => null }))
 vi.mock('./JobRunDots', () => ({ JobRunDots: () => null }))
-vi.mock('./JobRunsPanel', () => ({ JobRunsPanel: () => null }))
+vi.mock('./JobRunsPanel', () => ({
+  JobRunsPanel: (props: { jobId: string }) => <p>{`history ${props.jobId}`}</p>,
+}))
 vi.mock('./HistoryKeptCard', () => ({ HistoryKeptCard: () => null }))
 vi.mock('./SparkJobsPanel', () => ({ default: () => null }))
 vi.mock('./RunScheduledTaskButton', () => ({
@@ -99,5 +101,48 @@ describe('ScheduledTasksPanel list keys', () => {
     await screen.findByRole('button', { name: 'Pause all' })
     await userEvent.setup().keyboard('j')
     expect(document.activeElement?.closest('tbody')).not.toBeNull()
+  })
+})
+
+describe('ScheduledTasksPanel failure streak', () => {
+  it('opens that job history from the keyboard', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify([
+              {
+                id: 'j1',
+                name: 'nightly',
+                command: ['true'],
+                schedule: '0 3 * * *',
+                enabled: true,
+                consecutive_failures: 3,
+                last_run_at: '2026-08-15T03:00:00Z',
+                last_run_status: 'failed',
+              },
+            ]),
+          ),
+        ),
+      ),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ScheduledTasksPanel appName="web" />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    const user = userEvent.setup()
+    const streak = await screen.findByRole('button', {
+      name: '3 failed in a row',
+    })
+    streak.focus()
+    await user.keyboard('{Enter}')
+    expect(scrollIntoView).toHaveBeenCalled()
+    expect(await screen.findByText('history j1')).toBeInTheDocument()
   })
 })

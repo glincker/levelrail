@@ -128,6 +128,8 @@ export function DeployAttemptRow({
   // Kept after closing so the dialog does not change text while it animates out.
   const [rollbackTo, setRollbackTo] = useState(attempt)
   const [rollbackOpen, setRollbackOpen] = useState(false)
+  const [rollbackLocks, setRollbackLocks] = useState(false)
+  const [schemaBlocked, setSchemaBlocked] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const detailId = useId()
   const isCancelable =
@@ -173,8 +175,9 @@ export function DeployAttemptRow({
     shortTag(attempt.image)
   const ref = releaseLabel(attempt)
   const rollbackRef = releaseLabel(rollbackTo)
-  const askRollback = (target: DeployAttempt) => {
+  const askRollback = (target: DeployAttempt, lock = false) => {
     setRollbackTo(target)
+    setRollbackLocks(lock)
     setRollbackOpen(true)
   }
   const detail = {
@@ -242,8 +245,9 @@ export function DeployAttemptRow({
             }),
             icon: <LockGlassIcon className="size-5" />,
             disabled: rollbackBlocked || rollbackAndLock.isPending,
-            onSelect: () =>
-              rollbackAndLock.mutate(attempt.id, { onError: lockToastError }),
+            onSelect: () => {
+              askRollback(attempt, true)
+            },
           },
         ]
       : []),
@@ -619,17 +623,33 @@ export function DeployAttemptRow({
           description={tSafety('rollbackConfirm.description')}
           consequences={[
             tSafety('rollbackConfirm.consequence', { ref: rollbackRef }),
+            ...(rollbackLocks ? [tSafety('publishLock.rollbackLockHint')] : []),
           ]}
-          confirmLabel={tSafety('rollbackConfirm.confirm')}
+          confirmLabel={
+            rollbackLocks
+              ? tSafety('publishLock.rollbackLock')
+              : tSafety('rollbackConfirm.confirm')
+          }
           pendingLabel={tSafety('rollbackOffer.pending')}
           tone="destructive"
           pending={rollbackBlocked}
+          confirmDisabled={schemaBlocked}
           onConfirm={() => {
-            rollback(rollbackTo)
+            if (rollbackLocks) {
+              rollbackAndLock.mutate(
+                protectedEnv?.protected === true
+                  ? { deployId: rollbackTo.id, confirm: ackProtected }
+                  : rollbackTo.id,
+                { onError: lockToastError },
+              )
+            } else {
+              rollback(rollbackTo)
+            }
             setRollbackOpen(false)
           }}
         >
           <RollbackImpactPanel
+            onBlockedChange={setSchemaBlocked}
             appName={appName}
             targetDeployId={rollbackTo.id}
             enabled

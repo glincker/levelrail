@@ -106,7 +106,8 @@
       "hours": "Dispositivo de confianza, {{n}} h",
       "warning": "Se guarda cifrado en este navegador hasta que caduque. Úsalo solo en un dispositivo de confianza.",
       "restored": "Restaurado desde tu borrador, caduca en {{n}} min",
-      "clear": "Borrar borrador"
+      "clear": "Borrar borrador",
+      "httpsOnly": "Los borradores temporales requieren HTTPS."
     }
   },
   "picker": {

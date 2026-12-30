@@ -70,7 +70,7 @@ func printBuildDrivers(stdout io.Writer, rs apiclient.BuildRunners) {
 	if rs.PickReason != "" {
 		_, _ = fmt.Fprintf(stdout, "Next build: %s\n", rs.PickReason)
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NODE\tDRIVER\tCAPABILITIES\tNOTES")
 	for _, r := range rs.Runners {
 		var notes []string

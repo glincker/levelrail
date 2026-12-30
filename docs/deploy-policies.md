@@ -28,6 +28,8 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 | `require_proven_restore` | window in hours (optional, default is the setting `policy.proven_restore_window_hours`, 168) | `policy_proven_restore_required` |
 | `require_rehearsal` | window in hours (optional, default is the setting `policy.rehearsal_window_hours`, 168) | `policy_rehearsal_required` |
 | `require_error_budget` | lowest percent of error budget left (optional, default is the setting `policy.error_budget_min_percent`, 0) | `policy_error_budget_spent` |
+| `require_read_only_root` | none | `policy_read_only_root_required` |
+| `require_egress_policy` | none | `policy_egress_unrestricted` |
 | `require_image_signature` | none (signers are the setting `policy.image_trusted_signers`) | `policy_image_signature_required`, `policy_image_signature_unverifiable` |
 
 `forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode.
@@ -44,6 +46,8 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 
 `require_provenance_commit_match` is a consistency check on unsigned attestations, not proof of origin. It reads the SLSA provenance attached to the image through the registry referrers API and fails the deploy when the attested source commit differs from the commit the app was built from. It is off until you set a mode, applies only to apps built from git, and an unreadable registry fails the deploy when the rule is enforced. Set mode `require` (valid for this rule only, enforced like `enforce`) to also refuse an image with no attestation; the other modes pass with a "no provenance" note. The attestation signature is not verified. The lookup runs only during the deploy gate, through the public egress guard unless the registry is one you configured, and deploy reads and receipts show only the stored result.
 
+`require_read_only_root` flags an app whose container root filesystem is writable. `require_egress_policy` is satisfied only by an egress allowlist on the app. Both are off until you set a mode.
+
 A ceiling treats a missing limit as exceeding it, so an app with no memory limit fails a memory ceiling.
 
 ## Where it is enforced
@@ -56,6 +60,22 @@ A ceiling treats a missing limit as exceeding it, so an app with no memory limit
 - A git push, a manual build and a spec file deploy (one or several services, including previews and versions built for a trial or canary) run the same gate on each service, with no override. A build is checked after it finishes and before anything changes. An image built on this server has no registry name, registry digest or signature, so `allowed_registries`, `require_image_digest` and `require_image_signature` in enforce mode refuse it: set those rules to warn or off for the projects or environments that build here. Putting back the release that already runs is not gated.
 - `diff` and `apply --dry-run` show the findings on each app that would be created or get a new image: warn mode adds a warning line, enforce mode makes the item an error so the apply does not start.
 - Rollbacks skip policy so restoring a known state is never blocked.
+
+## Presets
+
+Three starting points: **Start safe** (every rule in it warns), **Production** and **Strict**. A preset only fills the editor or prints its rules. Nothing is stored or applied until you save, so check it first to see which apps it would block.
+
+## Compliance and fixes
+
+The compliance list shows every app you can read with its open findings, judged by the saved rules. With no rule on, it says that nothing was checked. A rule that needs a registry read (image signature, provenance) is listed as **unknown** there, because only a deploy checks it.
+
+Some findings have a fix: set missing resource limits from observed usage, turn on the read-only root, or pin the image to the digest that runs now. A fix always shows the change first and is applied with your own permissions, so approvals and protection still hold. It can restart the app, and a protected app may wait for approval, in which case nothing has changed yet. A finding with nothing safe to change says why.
+
+Egress is never changed for you. Choose the allowed hosts with `levelrail-cli apps egress set APP --allow host:port`. `levelrail-cli apps egress report APP` lists the names the app asks for.
+
+## Exceptions
+
+An exception allows one app to break one rule until a date, with a reason. Granting and removing one needs the root ability, and anyone who can read the app sees it. It lasts at most the setting `policy.exception_max_days` (default 90). While it is active the finding shows as allowed and does not block. When it ends the rule applies again, and you are warned before that happens. Deleting an app deletes its exceptions. `require_image_signature` cannot be waived.
 
 ## Override
 
@@ -74,9 +94,20 @@ levelrail-cli policy list
 levelrail-cli policy set org --rule allowed_registries=enforce:ghcr.io --rule max_memory_mb=warn:2048
 levelrail-cli policy set project:PROJECT_ID --clear
 levelrail-cli policy check --fail
+levelrail-cli policy presets
+levelrail-cli policy compliance --fail-on enforce
+levelrail-cli policy fix APP CODE
+levelrail-cli policy fix APP CODE --yes
+levelrail-cli policy allow APP RULE --until 2027-01-31 --reason "waiting for the upstream image"
+levelrail-cli policy exceptions --app APP
+levelrail-cli policy unallow ID
 ```
 
 `policy check` is a dry run. With `--rule` and `--scope` it previews unsaved rules. `--fail` exits non-zero when any app would be blocked.
+
+`policy compliance --fail-on enforce` exits non-zero when an app is failing, `--fail-on warn` also on warnings. Both also fail when no rule is on or no app was checked, so an empty check never passes a pipeline. Unknown findings do not fail it.
+
+`policy fix` without `--yes` asks in a terminal and only previews in a script.
 
 `--history-days 30` also says which successful deploys of that period the image rules (allowed registries, latest tag, digest) would have flagged. Other rules are not judged, because a past deploy records its image and not its settings. The dashboard dry run shows the same. `APP_POLICY_HISTORY_MAX_DAYS` caps the period.
 
@@ -88,6 +119,10 @@ In [`levelrail-cli tui`](/cli-tui), press `a` to approve or reject waiting reque
 - `PUT /api/v1/deploy-policies/{scope}/{id}` with `{"rules": {...}}`, scope `org` (id `org`), `project` or `environment`
 - `DELETE /api/v1/deploy-policies/{scope}/{id}`
 - `POST /api/v1/deploy-policies/check`
+- `GET /api/v1/deploy-policies/presets`
+- `GET /api/v1/deploy-policies/compliance?project=ID`
+- `POST /api/v1/deploy-policies/fixes` with `{"app", "code", "dry_run", "expected_plan_hash"}`; it only previews unless `dry_run` is `false`. Applying needs the `plan_hash` of the preview as `expected_plan_hash`: without it the call is refused with `400`, and a change that no longer matches it with `409` (`fix_changed`)
+- `GET|POST /api/v1/deploy-policies/exceptions` and `DELETE /api/v1/deploy-policies/exceptions/{id}`
 - `GET|POST|DELETE /api/v1/deploy-policies/signers` and `POST /api/v1/deploy-policies/signers/test`: the trusted signer list shared by every scope (CLI: `signers list|add|remove|test`). Keys must be ECDSA public keys in PEM form. Keyless identities are matched exactly, so patterns such as `.*` are refused.
 
 There is no MCP tool for policies yet: the tool list is at its token budget, so it returns once heavier tool descriptions are trimmed.

@@ -141,7 +141,9 @@
     "ready": "「{{name}}」を利用できます。",
     "copyNow": "このトークンを今すぐコピーしてください。再表示されません。",
     "tryIt": "動作確認: トークンを LEVELRAIL_TOKEN に設定して次を実行します。",
-    "done": "完了"
+    "done": "完了",
+    "ciTab": "CI からデプロイ",
+    "ciNote": "トークンを LEVELRAIL_TOKEN という名前の CI シークレットに保存し、このステップを追加します。YOUR_APP を置き換え、DEPLOY_IMAGE にはビルドでプッシュしたイメージを設定します。"
   },
   "offboarding": {
     "title": "{{email}} を削除",

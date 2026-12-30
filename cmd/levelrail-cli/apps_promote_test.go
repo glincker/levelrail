@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -291,5 +292,80 @@ func TestRun_PromoteAtSchedulesInsteadOfPromoting(t *testing.T) {
 				t.Errorf("%s %v: code = %d, posts = %d; want a usage error and no request", name, extra, code, posts)
 			}
 		}
+	}
+}
+
+func TestRun_AppsPromoteIdempotencyKeyFollowsFlags(t *testing.T) {
+	var keys []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		keys = append(keys, r.Header.Get("Idempotency-Key"))
+		_, _ = io.WriteString(w, `{"name":"web-prod","image":"web:2"}`)
+	}))
+	defer srv.Close()
+
+	base := []string{"apps", "promote", "web", "--to", "env_production", "--api-url", srv.URL}
+	variants := [][]string{nil, {"--force"}, {"--include-env"}, {"--confirm"}, {"--override-soak"}, {"--release", "rel_1"}}
+	for _, extra := range variants {
+		runCLIExpectOK(t, append(append([]string{}, base...), extra...))
+	}
+	seen := map[string]bool{}
+	for _, k := range keys {
+		seen[k] = true
+	}
+	if len(keys) != len(variants) || len(seen) != len(variants) {
+		t.Fatalf("keys = %v, want one distinct key per flag set", keys)
+	}
+}
+
+func TestRun_IdempotencyKeysFollowFlags(t *testing.T) {
+	var keys []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if k := r.Header.Get("Idempotency-Key"); k != "" {
+			keys = append(keys, k)
+		}
+		_, _ = io.WriteString(w, `{}`)
+	}))
+	defer srv.Close()
+
+	cases := map[string]struct {
+		base     []string
+		variants [][]string
+	}{
+		"environments promote": {
+			base:     []string{"environments", "promote", "prj_1", "--from", "env_a", "--to", "env_b"},
+			variants: [][]string{nil, {"--force"}, {"--include-env"}, {"--confirm"}},
+		},
+		"environments undo-promotion": {
+			base:     []string{"environments", "undo-promotion", "env_b", "prm_1"},
+			variants: [][]string{nil, {"--confirm"}},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			keys = nil
+			for _, extra := range tc.variants {
+				args := append(append(append([]string{}, tc.base...), "--api-url", srv.URL), extra...)
+				runCLIExpectOK(t, args)
+			}
+			seen := map[string]bool{}
+			for _, k := range keys {
+				seen[k] = true
+			}
+			if len(keys) != len(tc.variants) || len(seen) != len(tc.variants) {
+				t.Fatalf("keys = %v, want one distinct key per flag set", keys)
+			}
+		})
+	}
+}
+
+func TestStackRequestDigestFollowsFlags(t *testing.T) {
+	base := apiclient.StackRequest{Secrets: map[string]string{"TOKEN": "s3cret-value"}}
+	forced := base
+	forced.ContinueOnError = true
+	if stackRequestDigest(base) == stackRequestDigest(forced) {
+		t.Fatal("digest ignores --continue-on-error")
+	}
+	if strings.Contains(stackRequestDigest(base), "s3cret-value") {
+		t.Fatal("digest carries a secret value")
 	}
 }

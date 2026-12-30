@@ -105,7 +105,7 @@ func printTrafficHuman(out io.Writer, r apiclient.AppTrafficResource) {
 	if r.SLO != nil {
 		_, _ = fmt.Fprintf(out, "slo: %s %.2f%%  burn %.2fx  budget left %.1f%%\n", r.SLO.Objective, r.SLO.Target, r.SLO.BurnRate, r.SLO.BudgetRemaining*100)
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	if len(r.Replicas) > 0 {
 		_, _ = fmt.Fprintln(out, "\nreplicas:")
 		_, _ = fmt.Fprintln(tw, "REPLICA\tREQ\tREQ/S\t5XX%\tP50MS\tP95MS\tP99MS")

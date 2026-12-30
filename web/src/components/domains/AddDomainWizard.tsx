@@ -29,6 +29,7 @@ import {
 } from '../../lib/domainWizard'
 import { useEditAppDomains } from '../../queries/appEnvironmentDomains'
 import { LiveStep, PointStep } from './AddDomainWizardSteps'
+import { LiveDnsHint } from './LiveDnsHint'
 
 const STEPS: WizardStep[] = [1, 2, 3]
 
@@ -287,6 +288,7 @@ export function AddDomainWizard({
               ))}
             </div>
           ) : null}
+          <LiveDnsHint domains={problem === '' ? [domain] : []} />
           {problem === '' && state.app !== '' ? (
             <p
               className="rounded-md bg-muted px-3 py-2 text-sm break-words"

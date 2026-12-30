@@ -16,6 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploycontext"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
@@ -853,6 +854,7 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 
 	var failed []string
 	primaryFailed := false
+	var missingImage error
 	for _, o := range outcomes {
 		if o.Err == nil {
 			// A failed service keeps its old labels, so its restart is due on the deploy that succeeds.
@@ -869,12 +871,20 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 			continue
 		}
 		failed = append(failed, o.ServiceKey)
+		if errors.Is(o.Err, docker.ErrImageNotFound) {
+			missingImage = docker.ErrImageNotFound
+		}
 		if o.ServiceKey == primaryKey {
 			primaryFailed = true
 		}
 	}
 	if len(failed) == len(outcomes) {
-		return "", false, fmt.Errorf("every service in the preview fan-out failed: %s", strings.Join(failed, ", "))
+		err := fmt.Errorf("every service in the preview fan-out failed: %s", strings.Join(failed, ", "))
+		if missingImage != nil {
+			// Only the sentinel is kept, so registry text never reaches the message.
+			err = fmt.Errorf("%w: %w", err, missingImage)
+		}
+		return "", false, err
 	}
 	if len(failed) == 0 {
 		return wantDomain, false, nil

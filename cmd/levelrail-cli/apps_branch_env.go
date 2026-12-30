@@ -73,7 +73,7 @@ func printBranchEnvOverridesHuman(stdout io.Writer, overrides []apiclient.AppBra
 		_, _ = fmt.Fprintln(stdout, "no branch env overrides")
 		return
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tBRANCH\tKEY\tVALUE\tSECRET")
 	for _, o := range overrides {
 		value := o.Value

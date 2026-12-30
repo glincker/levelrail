@@ -51,7 +51,7 @@ func runNodesJoinToken(prog string, args []string, stdout, stderr io.Writer, loo
 		}
 		if created.JoinCommands != nil {
 			_, _ = fmt.Fprintln(stdout)
-			printJoinCommands(stdout, created, installAgentOpts{Name: req.NodeName})
+			printJoinCommands(stdout, created, installAgentOpts{Name: req.NodeName, Version: agentReleaseVersion(client)})
 		}
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)

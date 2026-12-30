@@ -10,11 +10,12 @@ import { RevokeAgentTokensDialog } from '../RevokeAgentTokensDialog'
 /** Says what AI control will do with this agent's requests, with the off switches beside it. */
 export function AgentAccessNotice({
   preset,
-}: Readonly<{ preset: AgentPreset['id'] }>) {
-  const { t } = useTranslation('settings')
+  onlyRefused = false,
+}: Readonly<{ preset: AgentPreset['id']; onlyRefused?: boolean }>) {
+  const { t } = useTranslation('settings', { useSuspense: false })
   const isRoot = useIsRoot()
   const { data } = useQuery({ ...aiControlQueryOptions(), retry: false })
-  if (!data) return null
+  if (!data || (onlyRefused && data.mode !== 'off')) return null
   const refused = data.mode === 'off'
   const limited = data.mode === 'observe' && preset !== 'observer'
   return (

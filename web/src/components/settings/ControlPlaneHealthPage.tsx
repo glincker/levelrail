@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/components/ui/toast'
 import { IntegrityCard } from '@/components/settings/IntegrityCard'
 import { ReconcileGuardCard } from '@/components/settings/ReconcileGuardCard'
+import { ServerFactsSection } from '@/components/settings/ServerFactsSection'
 import { StoragePartsCard } from '@/components/settings/StoragePartsCard'
 import { TelemetryStorageCard } from '@/components/settings/TelemetryStorageCard'
 import { HotSpotsCard } from '@/components/settings/HotSpotsCard'
@@ -167,6 +168,7 @@ export function ControlPlaneHealthPage() {
               ) : null}
               <HealthRuntime h={data} />
               <TopProcessesCard />
+              <ServerFactsSection />
             </TabsContent>
             <TabsContent
               value="database"

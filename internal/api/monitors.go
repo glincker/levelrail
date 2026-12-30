@@ -15,6 +15,7 @@ import (
 // MonitorService is the engine the monitor routes drive. A nil service means the feature is off.
 type MonitorService interface {
 	Create(ctx context.Context, in monitor.CreateInput) (monitor.Monitor, error)
+	Test(ctx context.Context, in monitor.CreateInput) (monitor.TestResult, error)
 	List(ctx context.Context) ([]monitor.Monitor, error)
 	Get(ctx context.Context, id string) (monitor.Monitor, error)
 	Update(ctx context.Context, id string, edit func(cur monitor.Monitor) (monitor.CreateInput, error)) (monitor.Monitor, error)
@@ -79,6 +80,26 @@ type monitorRequest struct {
 	NodeID string `json:"node_id"`
 	// Locations lists vantage points: "cp" and node ids. Naming a node needs the root ability on it.
 	Locations []string `json:"locations"`
+	// JSON and ResponseHeaders are reply checks of an http monitor.
+	JSON            []monitor.JSONCheck   `json:"json"`
+	ResponseHeaders []monitor.HeaderCheck `json:"response_headers"`
+	// Steps defines an api monitor.
+	Steps []monitorStepRequest `json:"steps"`
+}
+
+// monitorStepRequest is one api monitor step. Headers and body are write only.
+type monitorStepRequest struct {
+	monitor.Step
+	Headers map[string]string `json:"headers"`
+	Body    *string           `json:"body"`
+}
+
+func toMonitorSteps(in []monitorStepRequest) ([]monitor.Step, []monitor.StepValues) {
+	steps, values := make([]monitor.Step, len(in)), make([]monitor.StepValues, len(in))
+	for i, s := range in {
+		steps[i], values[i] = s.Step, monitor.StepValues{Headers: s.Headers, Body: s.Body}
+	}
+	return steps, values
 }
 
 // monitorLinkRequest is the PATCH body. Absent fields are left unchanged and the kind cannot change.
@@ -111,6 +132,11 @@ type monitorDefinitionPatch struct {
 	CritDays        *int                   `json:"crit_days,omitempty"`
 	NodeID          *string                `json:"node_id,omitempty"`
 	Locations       *[]string              `json:"locations,omitempty"`
+	// JSON and ResponseHeaders replace the stored reply checks; an empty list clears them.
+	JSON            *[]monitor.JSONCheck   `json:"json,omitempty"`
+	ResponseHeaders *[]monitor.HeaderCheck `json:"response_headers,omitempty"`
+	// Steps replaces every step; a step without headers or body keeps those of the same named step.
+	Steps *[]monitorStepRequest `json:"steps,omitempty"`
 }
 
 func patchField[T any](dst, src *T) {
@@ -133,6 +159,8 @@ func (p monitorDefinitionPatch) apply(m monitor.Monitor) monitor.Monitor {
 	patchField(&m.Spec.Method, p.Method)
 	patchField(&m.Spec.Expect, p.Expect)
 	patchField(&m.Spec.Contains, p.Contains)
+	patchField(&m.Spec.JSON, p.JSON)
+	patchField(&m.Spec.ResponseHeaders, p.ResponseHeaders)
 	patchField(&m.Spec.FollowRedirects, p.FollowRedirects)
 	patchField(&m.Spec.Host, p.Host)
 	patchField(&m.Spec.Port, p.Port)
@@ -174,6 +202,9 @@ type monitorResource struct {
 	CritDays            int                   `json:"crit_days,omitempty"`
 	NodeID              string                `json:"node_id,omitempty"`
 	Locations           []string              `json:"locations,omitempty"`
+	Steps               []monitor.Step        `json:"steps,omitempty"`
+	JSON                []monitor.JSONCheck   `json:"json,omitempty"`
+	ResponseHeaders     []monitor.HeaderCheck `json:"response_headers,omitempty"`
 	// PingPath is the public heartbeat path including its secret; only create and rotate return it, once.
 	PingPath  string    `json:"ping_path,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
@@ -190,7 +221,8 @@ func toMonitorResource(m monitor.Monitor) monitorResource {
 		FollowRedirects: m.Spec.FollowRedirects, Host: m.Spec.Host, Port: m.Spec.Port, StatusLink: m.Spec.StatusLink,
 		LinkConfirmFailures: m.Spec.LinkConfirmFailures, LinkRecoverySeconds: m.Spec.LinkRecoverySeconds, GraceSeconds: m.Spec.GraceSeconds,
 		SDKCheckIns: m.Spec.SDKCheckIns,
-		WarnDays:    m.Spec.WarnDays, CritDays: m.Spec.CritDays, NodeID: m.Spec.NodeID, Locations: m.Spec.Locations, PingPath: pingPath(m), CreatedAt: m.CreatedAt}
+		WarnDays:    m.Spec.WarnDays, CritDays: m.Spec.CritDays, NodeID: m.Spec.NodeID, Locations: m.Spec.Locations, PingPath: pingPath(m), CreatedAt: m.CreatedAt,
+		Steps: m.Spec.Steps, JSON: m.Spec.JSON, ResponseHeaders: m.Spec.ResponseHeaders}
 }
 
 func pingPath(m monitor.Monitor) string {
@@ -266,14 +298,11 @@ func (rt *Router) handleListMonitors(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-func (rt *Router) handleCreateMonitor(w http.ResponseWriter, r *http.Request) {
-	svc := rt.monitorsReady(w)
-	if svc == nil {
-		return
-	}
+// monitorInput decodes a create body and authorizes its vantage points, writing any refusal.
+func (rt *Router) monitorInput(w http.ResponseWriter, r *http.Request) (monitor.CreateInput, bool) {
 	var req monitorRequest
 	if !decodeReqLimit(w, r, &req, 1<<16) {
-		return
+		return monitor.CreateInput{}, false
 	}
 	enabled := req.Enabled == nil || *req.Enabled
 	m := monitor.Monitor{Name: req.Name, Kind: req.Kind, Enabled: enabled,
@@ -281,16 +310,111 @@ func (rt *Router) handleCreateMonitor(w http.ResponseWriter, r *http.Request) {
 		Spec: monitor.Spec{URL: req.URL, Method: req.Method, Expect: req.Expect, Contains: req.Contains,
 			FollowRedirects: req.FollowRedirects, Host: req.Host, Port: req.Port,
 			StatusLink: req.StatusLink, LinkConfirmFailures: req.LinkConfirmFailures, LinkRecoverySeconds: req.LinkRecoverySeconds,
-			GraceSeconds: req.GraceSeconds, SDKCheckIns: req.SDKCheckIns, WarnDays: req.WarnDays, CritDays: req.CritDays, NodeID: req.NodeID, Locations: req.Locations}}
+			GraceSeconds: req.GraceSeconds, SDKCheckIns: req.SDKCheckIns, WarnDays: req.WarnDays, CritDays: req.CritDays, NodeID: req.NodeID, Locations: req.Locations,
+			JSON: req.JSON, ResponseHeaders: req.ResponseHeaders}}
 	if !rt.authorizeVantagePoints(w, r, req.NodeID, req.Locations) {
+		return monitor.CreateInput{}, false
+	}
+	steps, values := toMonitorSteps(req.Steps)
+	m.Spec.Steps = steps
+	return monitor.CreateInput{Monitor: m, Headers: req.Headers, Steps: values}, true
+}
+
+func (rt *Router) handleCreateMonitor(w http.ResponseWriter, r *http.Request) {
+	svc := rt.monitorsReady(w)
+	if svc == nil {
 		return
 	}
-	created, err := svc.Create(r.Context(), monitor.CreateInput{Monitor: m, Headers: req.Headers})
+	in, ok := rt.monitorInput(w, r)
+	if !ok {
+		return
+	}
+	created, err := svc.Create(r.Context(), in)
 	if err != nil {
 		rt.monitorError(w, "create monitor", err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, toMonitorResource(created))
+}
+
+// monitorTestsPerMinute caps one caller's test runs, each an outbound probe.
+const monitorTestsPerMinute = 20
+
+// monitorTestsInFlight caps one caller's test runs open at once: a slow target holds its probe until the timeout.
+const monitorTestsInFlight = 3
+
+// beginMonitorTest takes one of caller's in-flight slots; done gives it back.
+func (rt *Router) beginMonitorTest(caller string) (done func(), ok bool) {
+	rt.monitorTestMu.Lock()
+	defer rt.monitorTestMu.Unlock()
+	if rt.monitorTestsOpen[caller] >= monitorTestsInFlight {
+		return nil, false
+	}
+	if rt.monitorTestsOpen == nil {
+		rt.monitorTestsOpen = map[string]int{}
+	}
+	rt.monitorTestsOpen[caller]++
+	return func() {
+		rt.monitorTestMu.Lock()
+		defer rt.monitorTestMu.Unlock()
+		if rt.monitorTestsOpen[caller]--; rt.monitorTestsOpen[caller] <= 0 {
+			delete(rt.monitorTestsOpen, caller)
+		}
+	}, true
+}
+
+// monitorTestResponse carries classes and timings only, never a reply body or header value.
+type monitorTestResponse struct {
+	OK        bool                  `json:"ok"`
+	LatencyMS int                   `json:"latency_ms"`
+	Code      int                   `json:"code,omitempty"`
+	Reason    string                `json:"reason,omitempty"`
+	Degraded  bool                  `json:"degraded,omitempty"`
+	Locations []monitorTestLocation `json:"locations,omitempty"`
+}
+
+type monitorTestLocation struct {
+	Location  string `json:"location"`
+	Status    string `json:"status"`
+	LatencyMS int    `json:"latency_ms"`
+	Code      int    `json:"code,omitempty"`
+	Reason    string `json:"reason,omitempty"`
+}
+
+func (rt *Router) handleTestMonitor(w http.ResponseWriter, r *http.Request) {
+	svc := rt.monitorsReady(w)
+	if svc == nil {
+		return
+	}
+	rt.monitorTestOnce.Do(func() { rt.monitorTestLimit = newAPIRateLimiter(monitorTestsPerMinute) })
+	caller, ok := rt.probeCaller(w, r)
+	if !ok {
+		return
+	}
+	if allowed, retry := rt.monitorTestLimit.allow(caller); !allowed {
+		writeRateLimited(w, retry)
+		return
+	}
+	done, ok := rt.beginMonitorTest(caller)
+	if !ok {
+		writeRateLimited(w, time.Second)
+		return
+	}
+	defer done()
+	in, ok := rt.monitorInput(w, r)
+	if !ok {
+		return
+	}
+	res, err := svc.Test(r.Context(), in)
+	if err != nil {
+		rt.monitorError(w, "test monitor", err)
+		return
+	}
+	out := monitorTestResponse{OK: res.OK, LatencyMS: res.LatencyMS, Code: res.Code, Reason: res.Reason, Degraded: res.Degraded}
+	for _, l := range res.Locations {
+		out.Locations = append(out.Locations, monitorTestLocation{Location: l.Location, Status: l.Status, LatencyMS: l.LatencyMS, Code: l.Code, Reason: l.Reason})
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // authorizeVantagePoints requires the node operations ability on every node asked to run probes.
@@ -375,6 +499,9 @@ func (rt *Router) updateMonitorDefinition(w http.ResponseWriter, r *http.Request
 			return monitor.CreateInput{}, errMonitorEditRefused
 		}
 		in := monitor.CreateInput{Monitor: next}
+		if req.Steps != nil {
+			in.Monitor.Spec.Steps, in.Steps = toMonitorSteps(*req.Steps)
+		}
 		if req.Headers != nil {
 			in.Headers = *req.Headers
 		}

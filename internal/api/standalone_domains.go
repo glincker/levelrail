@@ -193,7 +193,7 @@ func (rt *Router) handleCreateStandaloneDomain(w http.ResponseWriter, r *http.Re
 	var taken *store.ErrDomainTaken
 	switch {
 	case errors.As(err, &taken):
-		writeError(w, http.StatusConflict, standaloneConflictMessage(domain, describeOwner(taken.Owner)))
+		writeError(w, http.StatusConflict, standaloneConflictMessage(domain, describeOwner(rt.appCanSee(r), taken.Owner)))
 		return
 	case err != nil:
 		rt.internalError(w, "api: create standalone domain", err, slog.String("domain", domain))
@@ -291,7 +291,7 @@ func (rt *Router) handleValidateStandaloneDomain(w http.ResponseWriter, r *http.
 	if domain != "" {
 		if msg := validateStandaloneDomainName(domain); msg != "" {
 			resp.DomainError = msg
-		} else if owner := rt.standaloneDomainOwner(r.Context(), domain); owner != "" {
+		} else if owner := rt.standaloneDomainOwner(r.Context(), domain, rt.appCanSee(r)); owner != "" {
 			resp.DomainError = standaloneConflictMessage(domain, owner)
 		}
 	}

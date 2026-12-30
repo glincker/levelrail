@@ -283,6 +283,26 @@ Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prin
 
 Ports are probed from this server. To check them from the internet, set `doctor.reachability_dialback_url`; without it, reachability from outside is reported as unknown.
 
+## Require a client certificate
+
+A domain can require visitors to present a certificate signed by your CA (mutual TLS). A visitor without one is refused during the TLS handshake. Open the domain's settings and choose **Require a client certificate**, or use the CLI:
+
+```bash
+levelrail-cli domains client-cert set web admin.example.com --ca-file ca.pem --confirm
+levelrail-cli domains client-cert get web admin.example.com
+levelrail-cli domains client-cert clear web admin.example.com
+```
+
+The CA file holds public certificates only; a private key or an expired certificate is rejected.
+
+- The requirement covers that one domain. The app's other addresses stay open, and wildcard domains are not supported.
+- It turns on strict SNI for every domain on the server: a request whose TLS server name differs from its `Host` header, or that sends none, gets 421. So it needs the server-wide root ability and a confirmation (`--confirm`).
+- Automatic certificates for the domain then renew over HTTP-01 or DNS-01, not TLS-ALPN-01.
+- With socket activation there is no HTTP-01, so it is refused unless the domain uses DNS-01 or an uploaded certificate.
+- It is refused when TLS ends at a proxy in front of this server. Require the certificate on that proxy.
+
+The API is `GET`, `PUT` (body `{"ca_pem": "..."}`) and `DELETE` on `/api/v1/apps/{name}/domains/{domain}/client-certificate`.
+
 ## Next steps
 
 <CardGroup cols={2}>

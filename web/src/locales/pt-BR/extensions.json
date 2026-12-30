@@ -106,7 +106,8 @@
       "hours": "Dispositivo confiável, {{n}} h",
       "warning": "Guardado criptografado neste navegador até expirar. Use só em um dispositivo confiável.",
       "restored": "Restaurado do seu rascunho, expira em {{n}} min",
-      "clear": "Limpar rascunho"
+      "clear": "Limpar rascunho",
+      "httpsOnly": "Rascunhos com prazo exigem HTTPS."
     }
   },
   "picker": {

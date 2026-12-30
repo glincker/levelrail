@@ -31,7 +31,7 @@ func runNodesResources(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintln(stdout, "nothing is placed on this node")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tNAME\tDETAIL\tMEMORY\tCPU\tSTATUS")
 		for _, r := range res.Resources {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", r.Kind, r.Name, r.Detail, nodeResourceMemory(r.MemoryBytes), nodeResourceCPU(r.NanoCPUs), r.Status)

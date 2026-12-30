@@ -338,5 +338,65 @@
     "name": "Variablenname",
     "target": "App-Adresse wählen",
     "add": "Hinzufügen"
+  },
+  "cli": {
+    "title": "CLI-Befehle für Variablen",
+    "export": "In eine Datei exportieren",
+    "import": "Datei importieren",
+    "edit": "Im eigenen Editor bearbeiten",
+    "history": "Änderungsverlauf ansehen"
+  },
+  "check": {
+    "quotes": "Anführungszeichen sind Teil des Werts.",
+    "whitespace": "Leerzeichen oder Zeilenumbrüche am Anfang oder Ende gehören zum Wert.",
+    "localhost": "Im Container ist das die App selbst. Nutze die Adresse des anderen Dienstes oder verknüpfe eine verwaltete Datenbank.",
+    "port": "Die App ist für Port {{port}} konfiguriert, dieser PORT passt nicht.",
+    "placeholder": "Das sieht wie ein nicht ausgefüllter Platzhalter aus.",
+    "clean": "Bereinigen",
+    "url_unencoded": "Das Passwort in dieser URL muss prozentkodiert werden.",
+    "encode": "URL kodieren"
+  },
+  "delivery": {
+    "label": "Bereitstellen als",
+    "env": "Umgebungsvariable",
+    "file": "Datei",
+    "path": "Dateipfad:",
+    "variable": "{{variable}} enthält diesen Pfad, sofern Sie die Variable nicht selbst setzen.",
+    "nextDeployFile": "Ab dem nächsten Deployment oder Neustart steht {{key}} nicht mehr in der Umgebung. Die App muss die Datei lesen.",
+    "nextDeployEnv": "Ab dem nächsten Deployment oder Neustart ist {{key}} wieder eine Umgebungsvariable.",
+    "requirements": "Das Deployment schlägt fehl, wenn der Server kein beschreibbares tmpfs für Secret-Dateien hat, die App auf einem entfernten Server läuft oder Docker ohne Root-Rechte oder mit User-Namespaces läuft. Der Deployment-Fehler nennt die Ursache.",
+    "docs": "Über Secrets als Dateien"
+  },
+  "warning": {
+    "title": "Mit Warnungen gespeichert",
+    "loopback_host": "Loopback-Adresse. {{message}}",
+    "placeholder": "Das sieht wie ein Platzhalter aus. Er wird unverändert gespeichert.",
+    "quoted": "In Anführungszeichen gesetzt. Sie werden als Teil des Werts gespeichert.",
+    "url_unencoded": "Das Passwort in dieser URL muss prozentkodiert werden."
+  },
+  "lock": {
+    "badge": "Gesperrt",
+    "lock": "Sperren",
+    "unlock": "Entsperren",
+    "confirmTitle": "{{key}} entsperren?",
+    "confirmDescription": "Danach kann es ohne zusätzliche Bestätigung ersetzt oder gelöscht werden.",
+    "confirm": "Secret entsperren",
+    "pending": "Wird entsperrt..."
+  },
+  "vaultRef": {
+    "open": "Aus Vault",
+    "saveFirst": "Speichern oder verwerfen Sie zuerst Ihre Änderungen",
+    "title": "Variable aus Vault",
+    "description": "Der Wert wird beim Start der App aus Vault gelesen. Hier werden nur Pfad und Feld gespeichert.",
+    "name": "Variablenname",
+    "checking": "Vault-Verbindung wird geprüft...",
+    "notConnected": "Vault ist nicht verbunden.",
+    "connect": "Vault verbinden",
+    "saving": "Wird hinzugefügt...",
+    "done": "{{key}} wird jetzt aus Vault gelesen.",
+    "removeTitle": "Vault-Verweis für {{key}} entfernen?",
+    "removeDescription": "Die App erhält diese Variable nach einem Neustart oder erneuten Deployment nicht mehr. In Vault ändert sich nichts.",
+    "removeConfirm": "Verweis entfernen",
+    "removing": "Wird entfernt..."
   }
 }

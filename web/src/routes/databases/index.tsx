@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../../hooks/usePageTitle'
+import { RecentlyDeletedCard } from '../../components/apps/RecentlyDeletedCard'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
 import { ViewToggle } from '../../components/apps/AppsStatusChips'
@@ -115,12 +116,15 @@ function DatabaseListPage() {
 
   if (databases.length === 0) {
     return (
-      <DatabasesPage
-        databases={databases}
-        onPickEngine={(engine) => {
-          void navigate({ search: { create: '1', engine }, replace: true })
-        }}
-      />
+      <div className="mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
+        <DatabasesPage
+          databases={databases}
+          onPickEngine={(engine) => {
+            void navigate({ search: { create: '1', engine }, replace: true })
+          }}
+        />
+        <RecentlyDeletedCard kind="database" />
+      </div>
     )
   }
 
@@ -331,6 +335,7 @@ function DatabaseListPage() {
       <Suspense fallback={null}>
         <SleepSchedulesSection />
       </Suspense>
+      <RecentlyDeletedCard kind="database" />
       <DatabasesBulkBar
         selected={selectedRows}
         onClear={() => {

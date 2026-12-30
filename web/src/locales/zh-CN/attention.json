@@ -55,6 +55,8 @@
     "allRead": "没有未读项"
   },
   "items": {
+    "restoreFailedTitle": "{{name}} 恢复失败",
+    "moveFailedTitle": "{{name}} 移动失败",
     "cloudReconnectTitle": "云盘 {{name}} 需要重新连接",
     "cloudReconnectDetail": "登录已过期或被撤销。请在下次备份前重新连接。",
     "pluginDownTitle": "插件 {{name}} 未运行",
@@ -104,6 +106,8 @@
     "dbUpgradeFailedDetail": "{{reason}}",
     "resourceAdviceSummaryTitle_other": "{{count}} 条资源建议",
     "resourceAdviceSummaryDetail": "合理调整限制、让空闲应用休眠或调优数据库。在你应用之前不会有任何更改。",
+    "backupTargetTitle": "备份目标 {{name}} 连接失败",
+    "backupTargetDetail": "最近一次连接测试失败，发送到该目标的备份很可能会失败。",
     "channelFailingTitle": "告警渠道 {{name}} 投递失败",
     "channelFailingDetail": "连续投递失败次数：{{count}}。发往此处的告警无法送达。",
     "pipelineApprovalTitle": "{{name}} 的流水线等待批准",
@@ -181,7 +185,19 @@
       "failed": "上次轮换失败,旧密码仍在使用。",
       "stuck": "轮换已开始,但尚不清楚数据库当前使用哪个密码。"
     },
-    "sqlFailingDetail_other": "“{{name}}”已连续失败 {{count}} 次。"
+    "sqlFailingDetail_other": "“{{name}}”已连续失败 {{count}} 次。",
+    "webhookSilentTitle": "{{name}} 的 git webhook 从未投递过",
+    "webhookSilentDetail": "请使用来源页面上的值在 git 提供商处添加 webhook，或重新注册。",
+    "lbBackendDownTitle": "{{name}} 的一个后端已停止",
+    "redisMemoryTitle": "{{name}} 接近内存上限",
+    "backupPausedTitle": "{{name}} 的备份已暂停",
+    "backupPausedNever": "已暂停，且没有任何成功备份的记录。请恢复计划。",
+    "backupPausedSince": "上次成功备份时间为 {{date}}。请恢复计划。",
+    "monitorPausedTitle": "监控 {{name}} 已暂停",
+    "monitorPausedDetail": "自 {{date}} 起未做任何检查。请恢复或删除。",
+    "taskDisabledTitle": "{{name}} 的一个定时任务已停用",
+    "taskDisabledDetail": "{{task}} 自 {{date}} 起未运行。请启用或删除。",
+    "taskDisabledNever": "{{task}} 创建于 {{date}}，从未运行过。请启用或删除。"
   },
   "channel": {
     "notifyDeviceLogin": "CLI 登录等待时通知",

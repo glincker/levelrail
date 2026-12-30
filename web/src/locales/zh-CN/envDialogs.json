@@ -74,7 +74,8 @@
     "envDiffer": "值不同的环境变量",
     "secretSource": "仅源环境有的密钥",
     "secretTarget": "仅目标环境有的密钥",
-    "envSame": "环境变量一致。"
+    "envSame": "环境变量一致。",
+    "watchDeploy": "查看部署"
   },
   "autoPromote": {
     "title": "观察期后自动晋级",

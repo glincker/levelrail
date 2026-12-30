@@ -62,5 +62,81 @@
   },
   "dav": {
     "pem": "Das CA-Bundle muss aus einem oder mehreren PEM-Zertifikaten bestehen"
+  },
+  "paste": {
+    "status": "Erkannt: {{what}}. Ausgefüllt: {{fields}}.",
+    "undo": "Rückgängig",
+    "fill": "Ausfüllen",
+    "failed": "Nicht erkannt. Akzeptiert werden {{accepts}}.",
+    "undone": "Rückgängig gemacht. Das Formular ist wie zuvor.",
+    "field": {
+      "engine": "Engine",
+      "host": "Host",
+      "port": "Port",
+      "user": "Benutzer",
+      "password": "Passwort",
+      "database": "Datenbank",
+      "tls": "TLS-Modus",
+      "name": "Name",
+      "url": "URL",
+      "kind": "Art",
+      "bucket": "Bucket",
+      "region": "Region",
+      "endpoint": "Endpunkt",
+      "provider": "Anbieter",
+      "accessKey": "Zugriffsschlüssel",
+      "secretKey": "geheimer Schlüssel",
+      "accountId": "Konto-ID",
+      "type": "Typ",
+      "ttl": "TTL",
+      "values": "Werte",
+      "destination": "Ziel"
+    },
+    "db": {
+      "label": "Verbindungszeichenfolge einfügen",
+      "accepts": "postgres-, mysql-, mariadb-, mongodb-, mongodb+srv-, redis- und rediss-URLs",
+      "what": "{{engine}}-Verbindungszeichenfolge",
+      "firstHost": "Nur der erste Host der Liste wurde verwendet.",
+      "why": {
+        "scheme": "Das Schema ist keine unterstützte Datenbank.",
+        "host": "Der Host konnte nicht gelesen werden.",
+        "malformed": "Die URL ist ungültig. Sonderzeichen im Passwort bitte prozentkodieren."
+      }
+    },
+    "bucket": {
+      "label": "Bucket-URL einfügen",
+      "accepts": "s3://-Adressen und Bucket-URLs von AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr oder MinIO",
+      "what": "{{provider}}-Bucket-URL",
+      "preview": "Anbieter {{provider}}, Endpunkt {{endpoint}}, Bucket {{bucket}}, Region {{region}}",
+      "split": "In Felder aufteilen"
+    },
+    "storage": {
+      "label": "Bucket-URL oder Zugangsdaten einfügen",
+      "accepts": "Zeilen wie AWS_ACCESS_KEY_ID, ein AWS-Zugangsdatenblock oder eine Bucket-URL eines hier aufgeführten Anbieters",
+      "what": "Speicher-Zugangsdaten"
+    },
+    "monitor": {
+      "label": "Adresse einfügen",
+      "accepts": "http- und https-URLs, host:port, tcp://- und tls://-Adressen sowie Hostnamen oder IP-Adressen",
+      "what": "{{kind}}-Ziel",
+      "offer": "Das sieht nach einem {{kind}}-Ziel aus.",
+      "apply": "Übernehmen"
+    },
+    "channel": {
+      "label": "Webhook-URL einfügen",
+      "accepts": "Webhook-URLs von Slack, Discord, Telegram, ntfy und anderen",
+      "what": "{{kind}}-Webhook",
+      "whatUrl": "Webhook-URL"
+    },
+    "dns": {
+      "label": "Eintrag einfügen",
+      "accepts": "eine Zonendateizeile, eine kopierte Tabellenzeile, eine IP-Adresse oder ein SPF-, DKIM- oder Verifizierungswert",
+      "what": "{{type}}-Eintrag",
+      "refused": {
+        "ttl": "Dieser Anbieter erlaubt die TTL nicht, sie blieb unverändert.",
+        "apexCname": "Dieser Anbieter erlaubt keinen CNAME auf der Zonenwurzel.",
+        "apexNs": "NS-Einträge auf der Zonenwurzel können nicht bearbeitet werden."
+      }
+    }
   }
 }

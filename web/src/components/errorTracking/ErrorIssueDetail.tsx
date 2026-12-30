@@ -10,6 +10,7 @@ import { useErrorIssueLinks, useOpenErrorIssue } from '../../queries/issues'
 import { RepoIssueButton } from './RepoIssueButton'
 import { SourceMapHint } from './SourceMapHint'
 import { StackTrace } from './StackTrace'
+import { useSourceLinker } from '../../hooks/useSourceLinker'
 
 const SuspectCommits = lazy(() => import('./SuspectCommits'))
 
@@ -26,6 +27,7 @@ export function ErrorIssueDetail({
   const setStatus = useSetErrorStatus(app)
   const links = useErrorIssueLinks(app)
   const openIssue = useOpenErrorIssue(app)
+  const frameLink = useSourceLinker(app, data?.events[0]?.deploy_id)
 
   if (isPending) {
     return (
@@ -132,7 +134,7 @@ export function ErrorIssueDetail({
           files={missingMaps}
         />
       ) : null}
-      <StackTrace exceptions={exceptions} />
+      <StackTrace exceptions={exceptions} frameLink={frameLink} />
     </div>
   )
 }

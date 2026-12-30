@@ -17,6 +17,7 @@ import (
 func main() {
 	// tag: 844c7b68b707
 	prog := normalizeProg(os.Args[0])
+	useCommandName(prog)
 	// Piped stdin or stdout implies CI mode; run() only sees env so tests stay deterministic.
 	forceCI = !isTerminal(os.Stdin) || !isTerminal(os.Stdout)
 	restoreConsole := enableConsoleANSI(os.Stdout, os.Stderr)
@@ -220,6 +221,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runPorts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "bundle":
 		return runBundle(prog, args[1:], stdout, stderr, lookupEnv)
+	case "uninstall":
+		return runUninstall(prog, args[1:], stdout, stderr, lookupEnv)
 	case "launchd":
 		return runLaunchd(prog, args[1:], stdout, stderr, lookupEnv)
 	case "builders":
@@ -352,6 +355,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runMCPClients(prog, args[1:], stdout, stderr, lookupEnv)
 	case "monitors":
 		return runMonitors(prog, args[1:], stdout, stderr, lookupEnv)
+	case "time-machine":
+		return runTimeMachine(prog, args[1:], stdout, stderr, lookupEnv)
 	case "env":
 		return runEnv(prog, args[1:], stdout, stderr, lookupEnv)
 	case "commit-signing":
@@ -434,6 +439,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "validate":
 		return runValidate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "drift":
+		return runDrift(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diff":
 		return runDiff(prog, args[1:], stdout, stderr, lookupEnv)
 	case "export":
@@ -712,7 +719,7 @@ Usage:
   %[1]s commands --json              every command with summary and usage, for agents and completion
   %[1]s open <app> [flags]           print an app's public URLs
   %[1]s dev [status|stop] [flags]    run a private instance on this machine, apps at <app>.localhost
-  %[1]s vm init|start|stop|status|shell|set|share [flags] run Levelrail in a private macOS VM (experimental, APP_VM_EXPERIMENTAL=on)
+  %[1]s vm init|start|stop|status|shell|set|share [flags] run Levelrail in a private macOS VM with Docker inside (beta, macOS only)
   %[1]s ports [set] [--runtime vm|dev] [flags]   check dashboard and app ports on this machine, change them safely
   %[1]s builders list|add|show|pause|resume|test|remove [flags]   manage build nodes from the control plane
   %[1]s launchd install|uninstall|status|print <control-plane|agent>   per-user launchd units on macOS
@@ -777,7 +784,7 @@ Usage:
   %[1]s alerts silences|silence|maintenance|history        mute alerts, schedule maintenance windows, review alert history
   %[1]s status-page get|set|preview|components|incidents    manage the opt-in public status page
   %[1]s mcp-clients create|list|delete                      pre-register OAuth clients for remote MCP (experimental, root only)
-  %[1]s monitors create|list|results|delete                 uptime monitors (http, tcp, tls, dns, ping, heartbeat), turn on in Settings, Runtime settings
+  %[1]s monitors create|list|results|delete                 uptime monitors (http, api, tcp, tls, dns, ping, heartbeat), turn on in Settings, Runtime settings
   %[1]s commit-signing show|set <app> [--require] [--keys-file FILE]   deploy only commits signed by an allowed SSH key (off by default)
   %[1]s env pull|push <app> [--file .env] [flags]   sync an app's env vars with a local .env file
   %[1]s shared-env list|set|delete|usage|rotate --scope SCOPE --id ID [flags]   manage project/organization/environment-scoped shared env vars, plain or secret
@@ -814,6 +821,7 @@ Usage:
   %[1]s lb show|set|clear|status|export|import <app> [flags]  load balancer across an app's replicas: config, live upstreams, terraform/cdk/cloudformation/caddy export
   %[1]s apply -f file|dir|- [--dry-run] [--prune --source S] [flags]   converge to YAML resource files: plan, diff, apply
   %[1]s diff -f dir [flags]                                    drift between the files and live state, exit 2 when they differ
+  %[1]s drift [--app A] | drift fix <id> [flags]              saved changes not live yet and stale proxy routes
   %[1]s export [--project P] [--app A] [-o dir|-] [flags]      write live state as stable resource files
   %[1]s stack list|show|create|plan|apply|history|show-revision|diff|rollback|pin|unpin|unlock|delete|settings|drift|adopt-from-export <name> [flags]   stacks: named, versioned sets of resources with revisions and rollback
   %[1]s export destinations list|create|test|status|enable|disable|delete, export audit   send logs, audit events and metrics to your own tools
@@ -847,6 +855,7 @@ Usage:
   %[1]s updates restore-points list|restore <id> [--yes]       pre-upgrade restore points and putting one back
   %[1]s version [flags]                                       running control plane version, and whether a newer release is published
   %[1]s feedback [bug|idea|question] [--title T] [--print]     open a prefilled GitHub issue in the browser, no telemetry
+  %[1]s uninstall [--plan]                                     remove Levelrail parts from this Mac, asking about each
   %[1]s update [--check] [--version TAG] [--dry-run] [--yes]  check for a newer CLI release, or replace this binary with a verified one
   %[1]s changelog [--limit N] [flags]                         recent release notes from the control plane's own CHANGELOG.md
   %[1]s ai-control status|set|revoke-agents [flags]           what agents and AI may do: off, observe, operate, admin
@@ -854,6 +863,7 @@ Usage:
   %[1]s docker-guard status|set [flags]                       the Docker API allowlist proxy: off, audit, enforce
   %[1]s private-access status|check|revert [flags]       Tailscale or WireGuard link, app URLs on it, and what is public
   %[1]s audit-log [flags]                                     who changed what, --format csv to export
+  %[1]s time-machine list|show|diff|save|restore|label|pin|unpin    see who changed what and put it back, plan first
   %[1]s audit-verify [flags]                                  check the audit log for edited, removed or cut-off entries
   %[1]s audit-anchor-key [flags]                              print the public key that verifies signed audit anchors
   %[1]s receipts verify <file> [--key key]                    check a signed deploy receipt offline
@@ -931,7 +941,7 @@ Usage:
   %[1]s roles list|create|update|delete [flags]                stored roles, including the guest role and custom roles
   %[1]s users role set <user> <role> [flags]                   assign a stored role to a user
   %[1]s users grants get|set <user> [--environment ID ...]     the environments a guest user can see
-  %[1]s invites create|list|resend|revoke [flags]              invite a teammate by email, list or revoke invites
+  %[1]s invites create|list|resend|revoke [flags]              list and revoke invites; create and resend need the dashboard
   %[1]s teams list|create|show|rename|delete|use|roles|transfer|events|members|invites   teams, their members, roles and invitations
   %[1]s quota show|set|clear <team|project|environment> <id> [flags]  per-team, project and environment limits on apps, databases, memory, CPU and previews
   %[1]s orgs show|rename|set-slug|set-description|avatar <org> ...   organization profile (name, slug, description, avatar) and home summary

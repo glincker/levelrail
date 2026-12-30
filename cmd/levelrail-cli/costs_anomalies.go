@@ -31,7 +31,7 @@ func printCostAnomalies(out io.Writer, res apiclient.CostAnomalies) {
 		_, _ = fmt.Fprintf(out, "no cost anomalies in the last %d day(s) (alert at %.1fx the %d day median, minimum %s)\n", res.Days, res.Multiplier, res.BaselineDays, formatMoney(res.MinAmount, res.Currency))
 		return
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "DAY\tAPP\tTODAY\tUSUAL\tRATIO\tTOP DRIVER")
 	for _, a := range res.Anomalies {
 		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%.1fx\t%s (+%.2f)\n", a.Day, a.Key, formatMoney(a.Today, res.Currency), formatMoney(a.Baseline, res.Currency), a.Ratio, a.Driver, a.DriverDelta)

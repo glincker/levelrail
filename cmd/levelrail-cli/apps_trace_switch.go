@@ -59,7 +59,7 @@ func printTraceSwitch(w io.Writer, s apiclient.TraceSwitch) {
 	_, _ = fmt.Fprintf(w, "tracing switch for %s: %s\nruntime: %s (%s)\nendpoint: %s\n%s\n", s.App, state, s.Runtime, s.RuntimeSource, s.Endpoint, s.Note)
 	if len(s.Vars) > 0 {
 		_, _ = fmt.Fprintln(w)
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "VARIABLE\tSTATE\tVALUE")
 		for _, v := range s.Vars {
 			value := v.Value

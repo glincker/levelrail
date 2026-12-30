@@ -12,6 +12,8 @@
     "confirmBody": "Liefert {{image}} aus, das Image aus dem verpassten Zeitplan."
   },
   "open": {
+    "restore": "Wiederherstellung öffnen",
+    "move": "App öffnen",
     "drive": "Sicherungen öffnen",
     "address": "Homelab öffnen",
     "approval": "Projekte öffnen",
@@ -25,6 +27,7 @@
     "repo": "Quelle öffnen",
     "target": "Sicherungsziele öffnen",
     "disk": "Festplatte vergrößern",
-    "scale": "Skalierung öffnen"
+    "scale": "Skalierung öffnen",
+    "promote": "App öffnen"
   }
 }

@@ -53,6 +53,7 @@ import { DeployActivity } from './DeployActivity'
 import { HeroFacts, TrafficRetry } from './HeroFacts'
 import { RailLayout } from '../shell/RailLayout'
 import { appIsDown } from './heroStatus'
+import { isAwaitingReadiness } from '../../lib/appStatus'
 import { AppStatusStrip } from './AppStatusStrip'
 import { pickFix } from './pickFix'
 import { AppWiring } from './AppWiring'
@@ -60,6 +61,7 @@ import type { VisitorsWindow } from '../../queries/appVisitors'
 import { useAppUrl } from './useAppUrl'
 import { useOverviewActions } from './useOverviewActions'
 import { useOverviewHotkeys } from './useOverviewHotkeys'
+import { OverviewShortcutsHelp } from './OverviewShortcutsHelp'
 
 // Lazy so the preview (and its iframe code) stays out of the route chunk.
 const OverviewPreview = lazy(() => import('./OverviewPreview'))
@@ -103,14 +105,16 @@ export function OverviewPage({
   // Stopped on purpose is not a failure to diagnose.
   const diagnosisShown = useDiagnosisShown(app.name) && !app.suspended
   // The Diagnosis card already states the failure, so its twin suggestions are dropped.
-  const suggestions = diagnosisShown
-    ? {
-        ...rawSuggestions,
-        attention: rawSuggestions.attention.filter(
-          (d) => d.id !== 'failed_deploy' && d.id !== 'unhealthy',
-        ),
-      }
-    : rawSuggestions
+  const awaitingReadiness = isAwaitingReadiness(conditions, appStatus?.outcome)
+  const suggestions =
+    diagnosisShown || awaitingReadiness
+      ? {
+          ...rawSuggestions,
+          attention: rawSuggestions.attention.filter(
+            (d) => d.id !== 'failed_deploy' && d.id !== 'unhealthy',
+          ),
+        }
+      : rawSuggestions
   const setup = useSetupDismissed(app.name)
   const { data: traffic } = useAppTraffic(app.name)
   const setupState = computeSetup({
@@ -209,6 +213,7 @@ export function OverviewPage({
     diagnosis: app.suspended ? null : (
       <DiagnosisCard
         appName={app.name}
+        awaitingReadiness={awaitingReadiness}
         latest={latest}
         debugAction={
           <DebugCopyButton
@@ -367,6 +372,7 @@ export function OverviewPage({
         {layout.sections.map((id) => (
           <Fragment key={id}>{sections[id]}</Fragment>
         ))}
+        <OverviewShortcutsHelp />
         {sheet}
       </div>
     )
@@ -402,6 +408,7 @@ export function OverviewPage({
         {sections.kpis}
         <LogsTail appName={app.name} />
         {sections.details}
+        <OverviewShortcutsHelp />
       </RailLayout>
       {sheet}
     </div>

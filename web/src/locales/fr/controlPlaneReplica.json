@@ -112,5 +112,12 @@
   "recipient": {
     "privateKey": "Ceci est une clé privée. Collez la clé publique (elle commence par age1) et gardez la clé privée hors ligne.",
     "notAge": "« {{value}} » n'est pas une clé publique age (elles commencent par age1)."
+  },
+  "readiness": {
+    "label": "État de reprise",
+    "off": "Désactivé : aucune sauvegarde externe configurée",
+    "stale": "Périmé : la dernière copie a échoué ou est en retard",
+    "unproven": "Non prouvé : il faut un exercice de restauration complet et le séquestre de clé",
+    "ready": "Prêt : la restauration est prouvée"
   }
 }

@@ -353,6 +353,7 @@ func withAgentRoute(ctx context.Context, pattern string) context.Context {
 
 // agentMayPromote replays the live agent gates of the promote route, or the one set by withAgentRoute, for a stored agent token:
 // the linked agent and its owner, the AI control mode, the writable projects and production reach.
+// A delete must pass the deploy gate as well as its own, so it is never easier than a deploy.
 func (rt *Router) agentMayPromote(ctx context.Context, rec *store.APIToken, source string) (bool, error) {
 	if err := rt.bindAgent(ctx, rec); err != nil {
 		return false, err
@@ -364,11 +365,25 @@ func (rt *Router) agentMayPromote(ctx context.Context, rec *store.APIToken, sour
 	if !ok {
 		pattern = promoteRoutePattern
 	}
-	reason, err := rt.agentAccessRefusal(ctx, rec, agentRequest{
-		Ability: AbilityDeploy, Method: http.MethodPost, Path: strings.Replace(routePath(pattern), "{name}", source, 1),
-		Pattern: pattern, ResourceKind: "app", ResourceName: source,
-	})
-	return err == nil && reason == "", err
+	kind := "app"
+	if pattern == restoreRoutePattern {
+		// A deleted app has no environment to look up; the live request names no resource either.
+		kind = ""
+	}
+	allowed := func(ability, method, pattern string) (bool, error) {
+		reason, err := rt.agentAccessRefusal(ctx, rec, agentRequest{
+			Ability: ability, Method: method, Path: strings.Replace(routePath(pattern), "{name}", source, 1),
+			Pattern: pattern, ResourceKind: kind, ResourceName: source,
+		})
+		return err == nil && reason == "", err
+	}
+	if pattern == deleteRoutePattern {
+		if ok, err := allowed(AbilityWrite, http.MethodDelete, pattern); err != nil || !ok {
+			return false, err
+		}
+		pattern = deployRoutePattern
+	}
+	return allowed(AbilityDeploy, http.MethodPost, pattern)
 }
 
 // chargeScheduledPromotion counts a promotion against the agent's cap of the day it runs. The request

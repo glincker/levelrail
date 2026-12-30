@@ -84,7 +84,7 @@ func printOnboarding(out io.Writer, ob apiclient.NodeOnboarding) {
 		_, _ = fmt.Fprintf(out, "no preflight facts yet (stage: %s)\n", ob.Stage)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CHECK\tSTATUS\tDETAIL")
 	for _, c := range ob.Checks {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", c.ID, strings.ToUpper(c.Status), c.Detail)
@@ -226,7 +226,7 @@ func printDomains(out io.Writer, d apiclient.NodeDomains) {
 		if len(sec.groups) == 0 {
 			continue
 		}
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintf(tw, "%s\tNODES\tONLINE\tWORKLOADS\tCPU\tMEMORY\tUNVERIFIED\n", sec.title)
 		for _, g := range sec.groups {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\t%.1f cores\t%.1f GiB\t%d\n", g.Name, g.Nodes, g.Online, g.Workloads, float64(g.CPUMilli)/1000, float64(g.MemoryBytes)/(1<<30), g.Unverified)

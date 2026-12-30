@@ -24,6 +24,10 @@ func (e *vmEnv) restartVM(ctx context.Context, f vmFlags, stdout io.Writer, look
 	if err := e.checkLimaHome(); err != nil {
 		return err
 	}
+	// start would refuse after the VM was already stopped.
+	if err := e.refuseUnfinishedImport(); err != nil {
+		return err
+	}
 	release, err := e.beginOperation("restart")
 	var busy *vmruntime.BusyError
 	forced := false

@@ -1,5 +1,13 @@
 import { copyText } from '@/lib/clipboard'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +15,8 @@ import {
   ArchiveGlassIcon,
   CopyGlassIcon,
   ExternalLinkGlassIcon,
+  PlayGlassIcon,
+  RefreshCwGlassIcon,
   RestoreGlassIcon,
   ScrollGlassIcon,
   UploadGlassIcon,
@@ -17,10 +27,13 @@ import { DataTableCard } from '@/components/ui/data-table-card'
 import { toast } from '@/components/ui/toast'
 import { engineHasBackups } from '@/lib/databaseCatalog'
 import { defaultConnectUser } from '@/lib/databaseConnect'
+import { databaseHealth } from '@/lib/databaseHealth'
 import { buildSnippets } from '@/lib/databaseSnippets'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { databaseAccessKeys } from '../queries/databaseAccess'
 import { triggerBackup } from '../queries/backupHistory'
+import { useRetryProvision } from '../queries/databaseProvision'
+import { invalidateOneDatabase, useStartDatabase } from '../queries/databases'
 import type { DatabaseNetwork } from '../types/databaseAccess'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -63,15 +76,87 @@ async function fetchNetwork(name: string): Promise<DatabaseNetwork> {
   return (await res.json()) as DatabaseNetwork
 }
 
+function toastError(err: unknown) {
+  toast.add({
+    title: err instanceof Error ? err.message : String(err),
+    type: 'error',
+  })
+}
+
+// The retry hook is bound to one name, so each requested retry mounts its own
+// runner. mutateAsync keeps the toasts through a StrictMode resubscribe.
+function RetrySetup({
+  name,
+  onDone,
+}: {
+  name: string
+  onDone: (name: string) => void
+}) {
+  const { t } = useTranslation('databases')
+  const queryClient = useQueryClient()
+  const { mutateAsync } = useRetryProvision(name)
+  const sent = useRef(false)
+  useEffect(() => {
+    if (sent.current) return
+    sent.current = true
+    mutateAsync({})
+      .then(() => {
+        toast.add({
+          title: t('rowActions.retryStarted', { name }),
+          type: 'success',
+        })
+        void invalidateOneDatabase(queryClient, name)
+      }, toastError)
+      .finally(() => {
+        onDone(name)
+      })
+  }, [mutateAsync, name, onDone, queryClient, t])
+  return null
+}
+
 // Row menu mirrors the apps list. The copied URI carries a password
 // placeholder, never the secret, so it is safe to paste anywhere.
-function useRowActions() {
+function useRowActions(onRetry: (name: string) => void) {
   const { t } = useTranslation('databases')
   const { t: td } = useTranslation('dbDaily')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { mutateAsync: start } = useStartDatabase()
   return (db: DatabaseListEntry): ActionMenuItem[] => {
     const managed = !db.external && !db.provision_state
+    // The list carries no conditions; asleep and stopped do not need them.
+    const { action } = databaseHealth(db, [])
+    const resume: ActionMenuItem[] =
+      managed && (action === 'start' || action === 'wake')
+        ? [
+            {
+              id: action,
+              label: t(`rowActions.${action}`),
+              icon: <PlayGlassIcon size="1.4em" />,
+              onSelect: () => {
+                start(db.name).then(() => {
+                  toast.add({
+                    title: t('detail.startToast', { name: db.name }),
+                    type: 'success',
+                  })
+                }, toastError)
+              },
+            },
+          ]
+        : []
+    const retry: ActionMenuItem[] =
+      db.provision_state === 'failed'
+        ? [
+            {
+              id: 'retrySetup',
+              label: t('rowActions.retrySetup'),
+              icon: <RefreshCwGlassIcon size="1.4em" />,
+              onSelect: () => {
+                onRetry(db.name)
+              },
+            },
+          ]
+        : []
     return [
       {
         id: 'open',
@@ -81,6 +166,8 @@ function useRowActions() {
           void navigate({ to: '/databases/$name', params: { name: db.name } })
         },
       },
+      ...resume,
+      ...retry,
       {
         id: 'logs',
         label: td('row.logs'),
@@ -193,7 +280,13 @@ export function DatabasesTable({
 }) {
   const { t } = useTranslation('databases')
   const [shown, setShown] = useState(pageSize)
-  const rowActions = useRowActions()
+  const [retrying, setRetrying] = useState<readonly string[]>([])
+  const rowActions = useRowActions((name) => {
+    setRetrying((cur) => (cur.includes(name) ? cur : [...cur, name]))
+  })
+  const retryDone = useCallback((name: string) => {
+    setRetrying((cur) => cur.filter((n) => n !== name))
+  }, [])
   const columns = useMemo<ResponsiveColumn<DatabaseListEntry>[]>(
     () => [
       {
@@ -340,6 +433,9 @@ export function DatabasesTable({
         actions={rowActions}
         actionsLabel={(db) => t('rowActions.label', { name: db.name })}
       />
+      {retrying.map((name) => (
+        <RetrySetup key={name} name={name} onDone={retryDone} />
+      ))}
       {visible.length < databases.length ? (
         <div className="flex items-center justify-between gap-3 border-t border-border p-(--card-spacing) text-sm text-muted-foreground">
           <span>

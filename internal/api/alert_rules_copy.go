@@ -8,8 +8,11 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"strings"
+	"unicode"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/dbauthz"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -106,6 +109,12 @@ func (rt *Router) handleCopyAlertRules(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rules = append(rules, rt.domainScopedAlertRules(r.Context(), svc)...)
+	owned, err := rt.databaseScopedAlertRules(r, name)
+	if err != nil {
+		rt.internalError(w, "api: copy alert rules: list database rules", err, slog.String("name", name))
+		return
+	}
+	rules = append(rules, owned...)
 
 	resp := copyAlertRulesResponse{DryRun: req.DryRun, Results: make([]copyAlertRulesResult, 0, len(targets))}
 	for _, target := range targets {
@@ -152,6 +161,15 @@ func (rt *Router) copyAlertRulesTo(r *http.Request, p bulkPrincipal, source, tar
 	if err != nil {
 		return internal("list rules", err)
 	}
+	owned, err := rt.alertRules.ListRulesByOwnerApp(ctx, target)
+	if err != nil {
+		return internal("list database rules", err)
+	}
+	for _, e := range owned {
+		if databaseScopedRule(target, e) {
+			existing = append(existing, e)
+		}
+	}
 	have := make(map[string]bool, len(existing))
 	for _, e := range existing {
 		have[string(e.Kind)+"\x00"+e.Name] = true
@@ -192,8 +210,20 @@ func (rt *Router) copyAlertRulesTo(r *http.Request, p bulkPrincipal, source, tar
 
 // alertRuleCopyRefusal says why a rule must not be copied to target, or "" when it may.
 func (rt *Router) alertRuleCopyRefusal(ctx context.Context, r *http.Request, p bulkPrincipal, source, target string, rule alerting.Rule) (string, error) {
+	database := databaseScopedRule(source, rule)
+	if database {
+		svc, err := rt.apps.GetDesiredService(ctx, target)
+		if err != nil {
+			return "", fmt.Errorf("load target app: %w", err)
+		}
+		if !slices.Contains(svc.DatabaseRefs(), strings.TrimPrefix(rule.ResourceID, dbauthz.ResourcePrefix)) {
+			return "tied to a database the target app does not link", nil
+		}
+	}
 	switch {
-	case rule.ResourceID != resourceIDForApp(source):
+	case strings.ContainsFunc(rule.Name, unicode.IsControl):
+		return msgRuleNameControlChars, nil
+	case !database && rule.ResourceID != resourceIDForApp(source):
 		return "tied to a domain of the source app", nil
 	case rule.ScheduledTaskID != "":
 		return "tied to a scheduled task of the source app", nil
@@ -210,6 +240,9 @@ func (rt *Router) alertRuleCopyRefusal(ctx context.Context, r *http.Request, p b
 		}
 		if alerting.ActionNeedsApp(rule.Action) && !p.allowed(AbilityDeploy, target) {
 			return "its action needs deploy on this app", nil
+		}
+		if why, err := rt.ruleActionRefusal(r, target, rule.Action); why != "" || err != nil {
+			return why, err
 		}
 	}
 	for _, id := range []string{rule.ChannelID, rule.EscalateChannelID} {
@@ -244,7 +277,11 @@ func (rt *Router) saveAlertRuleCopy(ctx context.Context, target string, rule ale
 		return fmt.Errorf("generate rule id: %w", err)
 	}
 	rule.ID = id
-	rule.ResourceID = resourceIDForApp(target)
+	if strings.HasPrefix(rule.ResourceID, dbauthz.ResourcePrefix) {
+		rule.OwnerApp = target
+	} else {
+		rule.ResourceID = resourceIDForApp(target)
+	}
 	// A paused channel must not switch the copy off for good.
 	rule.Enabled = rule.OwnEnabled
 	// A channel rule reads back with the channel's target filled in: never store it on the rule.

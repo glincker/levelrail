@@ -226,6 +226,7 @@ func (c *Client) PruneContainers(ctx context.Context, keep []string) (PruneConta
 
 	var result PruneContainersResult
 	var firstErr error
+	root := SecretFilesDir()
 	for _, cs := range summaries {
 		if _, err := c.cli.ContainerRemove(ctx, cs.ID, dockerclient.ContainerRemoveOptions{}); err != nil {
 			if firstErr == nil {
@@ -234,6 +235,9 @@ func (c *Client) PruneContainers(ctx context.Context, keep []string) (PruneConta
 			continue
 		}
 		result.Removed = append(result.Removed, containerSummaryName(cs))
+		if dir := cs.Labels[secretDirLabel]; ownedSecretDir(root, containerSummaryName(cs), dir) {
+			dropSecretDir(dir)
+		}
 		if cs.SizeRw > 0 {
 			result.ReclaimedBytes += uint64(cs.SizeRw) //nolint:gosec // guarded non-negative above
 		}

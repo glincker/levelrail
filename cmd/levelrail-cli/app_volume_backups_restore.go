@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -66,7 +65,7 @@ func resolveVolumeRestoreConfirmation(appName, volumeName, confirmFlag string, s
 
 	_, _ = fmt.Fprintf(stderr, "This stops the app, overwrites %q's volume contents in place and starts it again. If the restore fails the previous files are put back; once it succeeds they are gone.\n", target)
 	_, _ = fmt.Fprintf(stderr, "Type %q to confirm: ", target)
-	line, err := bufio.NewReader(stdin).ReadString('\n')
+	line, err := readTyped(stdin)
 	if err != nil && line == "" {
 		return newValidationError("read confirmation: %v", err)
 	}

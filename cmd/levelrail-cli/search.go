@@ -136,7 +136,7 @@ func printSearchHits(out io.Writer, prog, kind string, resp apiclient.SearchResp
 		printAlternatives(out, prog, kind, resp.Alternatives)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tTITLE\tDETAIL")
 	for _, h := range resp.Hits {
 		detail := h.Subtitle
@@ -187,7 +187,7 @@ func runSearchSaved(prog string, args []string, stdout, stderr io.Writer, lookup
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("search saved list: %w", err))
 		}
 		return renderSaved(stdout, stderr, of, saved, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tNAME\tQUERY")
 			for _, s := range saved {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", sanitizeServerText(s.ID), sanitizeServerText(s.Name), sanitizeServerText(s.Query))

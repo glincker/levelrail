@@ -20,7 +20,7 @@ var helpTopics = []helpTopic{
 	{"networking", "Domains, certificates and traffic", []string{"domains", "dns", "certs", "lb", "cdn", "cache", "cloudflare", "cloudflare-tunnel", "tailscale", "network", "private-networks", "firewall"}},
 	{"servers", "Nodes, builders and the control plane", []string{"nodes", "builders", "builder", "vm", "dev", "status", "upgrade", "updates", "update", "clusters"}},
 	{"observe", "Logs, metrics and alerts", []string{"logs", "metrics", "errors", "diagnose", "attention", "monitors", "alerts", "channels", "traffic", "dashboards", "status-page"}},
-	{"access", "Sign in, secrets and security", []string{"login", "env", "shared-env", "vault", "security", "policy", "signers", "audit-log", "audit-verify", "registry-credentials"}},
+	{"access", "Sign in, secrets and security", []string{"login", "env", "shared-env", "vault", "security", "policy", "signers", "audit-log", "audit-verify", "time-machine", "registry-credentials"}},
 	{"automation", "CI, files as code and agents", []string{"pipelines", "apply", "diff", "export", "stack", "hook", "event-webhooks", "webhooks", "ai-control", "mcp-clients", "tui"}},
 }
 

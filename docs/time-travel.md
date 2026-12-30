@@ -7,6 +7,8 @@ See what an app looked like at a past moment, what changed between two moments, 
 
 It composes what Levelrail already records: config revisions (env, secret references, scale, resources, domains, health) and deploy attempts (image, digest, commit). Nothing new is stored, so history reaches as far back as the config revision cap (`APP_CONFIG_REVISIONS_MAX`).
 
+This page is about one app's settings. For the whole server, see [Time machine](/time-machine).
+
 ## State at a time
 
 ```

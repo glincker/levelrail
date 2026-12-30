@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { readErrorMessage } from '../lib/apiError'
 import type { AppStatusSummary } from '../types/appDetail'
 import { nodeKeys } from './nodes'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '../lib/apiRequest'
 
 export type NodeResourceKind = 'app' | 'database'
 
@@ -27,16 +26,10 @@ export async function fetchNodeResources(
   nodeId: string,
   signal?: AbortSignal,
 ): Promise<NodeResources> {
-  const res = await fetch(
+  return apiRequest<NodeResources>(
     `/api/v1/nodes/${encodeURIComponent(nodeId)}/resources`,
-    { signal: readSignal(signal) },
+    { signal, fallbackMessage: 'node resources failed' },
   )
-  if (!res.ok) {
-    throw new Error(
-      await readErrorMessage(res, `node resources failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as NodeResources
 }
 
 /** useNodeResources lists the apps and databases placed on a node that the caller may read. */

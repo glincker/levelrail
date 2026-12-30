@@ -58,8 +58,10 @@ const NEW_DATABASE_ENGINES = new Set(['mysql', 'mariadb'])
 // to exist from that period (BackupsSection's own restore flow).
 export function PointInTimeRestoreSection({
   database,
+  restoreAt,
 }: {
   database: DatabaseResource
+  restoreAt?: string
 }) {
   if (!PITR_ENGINES.has(database.engine)) {
     return null
@@ -68,6 +70,7 @@ export function PointInTimeRestoreSection({
     <PointInTimeRestoreCard
       databaseName={database.name}
       engine={database.engine}
+      restoreAt={restoreAt}
     />
   )
 }
@@ -75,9 +78,11 @@ export function PointInTimeRestoreSection({
 function PointInTimeRestoreCard({
   databaseName,
   engine,
+  restoreAt,
 }: {
   databaseName: string
   engine: string
+  restoreAt?: string
 }) {
   const status = usePITRStatus(databaseName)
   const { t } = useTranslation('databases')
@@ -86,7 +91,7 @@ function PointInTimeRestoreCard({
   const disablePITR = useDisablePITR(databaseName)
 
   return (
-    <Card>
+    <Card id="point-in-time" className="scroll-mt-20">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between">
         <CardTitle>Point-in-time restore</CardTitle>
         {status.data?.enabled ? (
@@ -188,7 +193,11 @@ function PointInTimeRestoreCard({
         ) : null}
 
         {status.data?.enabled ? (
-          <EnabledPITRContent databaseName={databaseName} engine={engine} />
+          <EnabledPITRContent
+            databaseName={databaseName}
+            engine={engine}
+            restoreAt={restoreAt}
+          />
         ) : null}
       </CardContent>
     </Card>
@@ -198,9 +207,11 @@ function PointInTimeRestoreCard({
 function EnabledPITRContent({
   databaseName,
   engine,
+  restoreAt,
 }: {
   databaseName: string
   engine: string
+  restoreAt?: string
 }) {
   const status = usePITRStatus(databaseName)
   const baseBackups = useBaseBackupHistory(databaseName)
@@ -294,6 +305,7 @@ function EnabledPITRContent({
             <Suspense fallback={null}>
               <PITRPostgresRestoreDialog
                 databaseName={databaseName}
+                restoreAt={restoreAt}
                 pitrWindow={pitrWindow}
                 succeededBackups={succeededBackups}
               />

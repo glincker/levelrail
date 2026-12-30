@@ -1,3 +1,4 @@
+import { EnvOverrideWarnings } from './EnvOverrideWarnings'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -192,6 +193,7 @@ export function PreviewPrEnvEditor({
               </Alert>
             ) : null}
           </form>
+          <EnvOverrideWarnings warnings={setEnv.data?.warnings} />
         </div>
       ) : null}
       <ConfirmDialog

@@ -33,7 +33,7 @@ func runAppsDeployNotifyTargets(prog string, args []string, stdout, stderr io.Wr
 func appsDeployNotifyTargetsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps deploy-notify-targets list <app> [flags]
-  %[1]s apps deploy-notify-targets create <app> --channel-id ID [flags]
+  %[1]s apps deploy-notify-targets create <app> --channel-id ID|NAME [flags]
   %[1]s apps deploy-notify-targets delete <app> <id> [flags]
 
 Manages an app's deploy-outcome notification targets: each one attaches
@@ -72,7 +72,7 @@ func printDeployNotifyTargetsTable(out io.Writer, prog, app string, targets []de
 		_, _ = fmt.Fprintf(out, "no deploy notify targets\nfind a channel: %[1]s channels list\nthen: %[1]s apps deploy-notify-targets create %[2]s --channel-id ID\n", prog, app)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCHANNEL_ID\tKIND\tENABLED")
 	for _, t := range targets {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\n", t.ID, t.ChannelID, t.NotifyKind, t.Enabled)
@@ -101,7 +101,7 @@ func runAppsDeployNotifyTargetsCreate(prog string, args []string, stdout, stderr
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps deploy-notify-targets create", "print the created target as JSON to stdout and nothing else", stderr)
 	var channelID string
 	var disabled bool
-	fs.StringVar(&channelID, "channel-id", "", "an already-connected notification channel to attach (required, see \"channels list\")")
+	fs.StringVar(&channelID, "channel-id", "", "id or name of a connected notification channel (required, see \"channels list\")")
 	fs.BoolVar(&disabled, "disabled", false, "create the target disabled (default: enabled)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsDeployNotifyTargetsCreateUsage(prog)) }
 
@@ -135,13 +135,13 @@ func runAppsDeployNotifyTargetsCreate(prog string, args []string, stdout, stderr
 
 func appsDeployNotifyTargetsCreateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps deploy-notify-targets create <app> --channel-id ID [flags]
+  %[1]s apps deploy-notify-targets create <app> --channel-id ID|NAME [flags]
 
 Creates a new deploy-outcome notification target for <app>, attaching an
 already-connected notification channel (see "channels list").
 
 Flags:
-  --channel-id string      an already-connected notification channel to attach (required)
+  --channel-id string      id or name of a connected notification channel (required)
   --disabled                create the target disabled (default: enabled)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

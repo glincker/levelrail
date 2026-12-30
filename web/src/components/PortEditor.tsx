@@ -5,6 +5,7 @@ import { PlugGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail } from '../types/appDetail'
 import { useUpdateApp } from '../queries/apps'
 import { useTranslation } from 'react-i18next'
+import { PortHolderHint } from './PortHolderHint'
 import type { TFunction } from 'i18next'
 import {
   formatPublishedPortsInput,
@@ -36,6 +37,7 @@ import {
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
+import { SaveEffect } from './SaveEffect'
 
 // BIND_ADDRESS_MODES mirrors internal/bindaddr's Private/Public shorthand
 // plus a third, UI-only "custom" mode for a literal IP (a specific host
@@ -216,6 +218,12 @@ export function PortEditor({ app }: { app: AppDetail }) {
                 aria-invalid={!!formState.errors.hostPort}
               />
               <FieldError errors={[formState.errors.hostPort]} />
+              <PortHolderHint
+                port={watch('hostPort') ?? ''}
+                savedPort={app.host_port}
+                nodeId={app.node_id}
+                appName={app.name}
+              />
             </Field>
 
             <Field className="max-w-56">
@@ -288,6 +296,11 @@ export function PortEditor({ app }: { app: AppDetail }) {
             ) : null}
           </div>
 
+          <SaveEffect
+            setting="appPort"
+            dirty={formState.isDirty}
+            copies={app.replicas}
+          />
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
               {updateApp.isPending

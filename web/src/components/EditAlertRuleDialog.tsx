@@ -41,6 +41,11 @@ import { useScheduledTasks } from '../queries/scheduledTasks'
 import { useDatabases } from '../queries/databases'
 import { useMonitors } from '../queries/monitors'
 import { DatabaseRuleFields } from './DatabaseRuleFields'
+import { QueueRuleFields } from './QueueRuleFields'
+import {
+  ThresholdDatabaseField,
+  type ThresholdDatabaseShape,
+} from './ThresholdDatabaseField'
 import {
   TrafficRuleFields,
   type TrafficRuleFormShape,
@@ -71,6 +76,7 @@ import {
   type AlertRuleFormInput,
   type AlertRuleFormOutput,
 } from '@/lib/alertRuleForm'
+import { alertLibT } from '@/lib/notificationChannelForm'
 import type { AppVolume } from '../types/appDetail'
 
 const RuleBacktest = lazy(() => import('./alert-tuning/RuleBacktest'))
@@ -114,14 +120,11 @@ export function EditAlertRuleDialog({
     ...rule,
     enabled: rule.own_enabled ?? rule.enabled,
   })
-  const { control, register, handleSubmit, formState, reset, watch } = useForm<
-    AlertRuleFormInput,
-    unknown,
-    AlertRuleFormOutput
-  >({
-    resolver: zodResolver(alertRuleFormSchema),
-    defaultValues,
-  })
+  const { control, register, handleSubmit, formState, reset, watch, setValue } =
+    useForm<AlertRuleFormInput, unknown, AlertRuleFormOutput>({
+      resolver: zodResolver(alertRuleFormSchema),
+      defaultValues,
+    })
   const kind = watch('kind')
   const previewMetric = watch('metric')
   const previewComparator = watch('comparator')
@@ -250,7 +253,28 @@ export function EditAlertRuleDialog({
             />
           </Field>
 
-          {isTrafficKind(kind) ? (
+          {kind === 'queue_backlog' || kind === 'queue_failures' ? (
+            <QueueRuleFields
+              idPrefix="edit-rule"
+              appName={appName}
+              kind={kind}
+              metric={watch('metric')}
+              forDuration={watch('forDuration')}
+              threshold={String(
+                (watch('threshold') as string | number | undefined) ?? '',
+              )}
+              errors={formState.errors}
+              onMetric={(v) => {
+                setValue('metric', v, { shouldDirty: true })
+              }}
+              onForDuration={(v) => {
+                setValue('forDuration', v, { shouldDirty: true })
+              }}
+              onThreshold={(v) => {
+                setValue('threshold', v, { shouldDirty: true })
+              }}
+            />
+          ) : isTrafficKind(kind) ? (
             <TrafficRuleFields
               idPrefix="edit-rule"
               kind={kind}
@@ -261,6 +285,10 @@ export function EditAlertRuleDialog({
               }
               register={register}
             />
+          ) : kind === 'replica_lag' || kind === 'backup_duration' ? (
+            <p className="text-sm text-muted-foreground">
+              {alertLibT(`summary.${kind}`)}
+            </p>
           ) : kind === 'node_disk_space' ? (
             <AlertKindGuidance kind="node_disk_space" />
           ) : kind === 'email_delivery_failing' ? (
@@ -371,6 +399,11 @@ export function EditAlertRuleDialog({
                 />
                 <FieldError errors={[formState.errors.metric]} />
               </Field>
+              <ThresholdDatabaseField
+                idPrefix="edit-rule"
+                appName={appName}
+                control={control as unknown as Control<ThresholdDatabaseShape>}
+              />
 
               <div className="flex gap-2">
                 <Field className="w-40 shrink-0">

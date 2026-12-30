@@ -30,7 +30,7 @@ func (t statusTable) write(out io.Writer) {
 
 func (t statusTable) render(out io.Writer, style clistyle.Styler, unicode bool) {
 	var buf bytes.Buffer
-	tw := tabwriter.NewWriter(&buf, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(&buf), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, strings.Join(t.header, "\t"))
 	rows := make([][]string, len(t.rows))
 	for i, r := range t.rows {

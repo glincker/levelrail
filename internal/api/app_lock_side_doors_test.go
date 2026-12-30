@@ -347,7 +347,7 @@ func TestPushLeavesLockedAdditionalService(t *testing.T) {
 	ctx := context.Background()
 	seedApp(t, db, "web-worker")
 	protectForTest(t, db, "web-worker")
-	if failed := rt.deployAdditionalServices(ctx, map[string]store.GitSourceBuild{"web-worker": {}}, t.TempDir(), "sha1"); failed != 1 {
+	if failed, _ := rt.deployAdditionalServices(ctx, map[string]store.GitSourceBuild{"web-worker": {}}, t.TempDir(), "sha1", store.DeployAttemptSourceWebhook); failed != 1 {
 		t.Errorf("failed = %d, want the protected service counted", failed)
 	}
 	if got := lockNotes(t, db, "web-worker"); len(got) != 1 {
@@ -355,5 +355,17 @@ func TestPushLeavesLockedAdditionalService(t *testing.T) {
 	}
 	if attempts, err := db.ListDeployAttempts(ctx, "web-worker"); err != nil || len(attempts) != 0 {
 		t.Errorf("attempts = %v, %v, want none", attempts, err)
+	}
+}
+
+func TestAdditionalServiceAttemptKeepsDeploySource(t *testing.T) {
+	rt, db, gb, _ := newWebhookQueueRouter(t)
+	close(gb.release) // the call below is synchronous, so no build may wait
+	ctx := context.Background()
+	seedApp(t, db, "web-worker")
+	rt.deployAdditionalServices(ctx, map[string]store.GitSourceBuild{"web-worker": {}}, t.TempDir(), "sha1", store.DeployAttemptSourceManual)
+	attempts, err := db.ListDeployAttempts(ctx, "web-worker")
+	if err != nil || len(attempts) != 1 || attempts[0].Source != store.DeployAttemptSourceManual {
+		t.Errorf("attempts = %+v, %v, want one manual", attempts, err)
 	}
 }

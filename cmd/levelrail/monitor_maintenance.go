@@ -31,7 +31,7 @@ type monitorMaintenance struct {
 func monitorHost(m monitor.Monitor) string {
 	// ref: 8848d90e7d74
 	host := m.Spec.Host
-	if m.Kind == monitor.KindHTTP {
+	if m.Kind == monitor.KindHTTP || m.Kind == monitor.KindAPI || m.Kind == monitor.KindWebSocket {
 		u, err := url.Parse(m.Spec.URL)
 		if err != nil {
 			return ""

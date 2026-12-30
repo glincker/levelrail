@@ -233,14 +233,8 @@ func (rt *Router) handleSilenceAlertRule(w http.ResponseWriter, r *http.Request)
 	if rt.alertRules == nil || !rt.alertNoiseReady(w) {
 		return
 	}
-	name := r.PathValue("name")
-	rule, err := rt.alertRules.GetRule(r.Context(), r.PathValue("id"))
-	if errors.Is(err, alerting.ErrRuleNotFound) || (err == nil && rule.ResourceID != resourceIDForApp(name)) {
-		writeError(w, http.StatusNotFound, "alert rule not found")
-		return
-	}
-	if err != nil {
-		rt.internalError(w, "api: silence alert rule: load rule failed", err)
+	rule, ok := rt.loadOwnedAlertRule(w, r, "api: silence alert rule: load rule failed")
+	if !ok {
 		return
 	}
 	req, ok := decodeJSON[createSilenceRequest](w, r, 1<<16)

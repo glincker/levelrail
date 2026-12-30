@@ -11,6 +11,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
+import { LoadError } from '@/components/LoadError'
 import {
   WEBHOOK_EVENTS,
   type StatusWebhook,
@@ -61,8 +62,14 @@ function SecretBanner({
 
 function DeliveryLog({ id }: { id: string }) {
   const { t } = useTranslation('statusPage')
-  const { data, isLoading } = useStatusWebhookDeliveries(id, true)
+  const { data, isLoading, error, refetch } = useStatusWebhookDeliveries(
+    id,
+    true,
+  )
   if (isLoading) return <ListSkeleton rows={2} />
+  if (!data && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
   if (!data || data.length === 0) {
     return (
       <p className="text-xs text-muted-foreground">{t('webhooks.logEmpty')}</p>

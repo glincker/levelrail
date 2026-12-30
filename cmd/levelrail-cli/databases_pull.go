@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 	"time"
 
@@ -14,14 +15,19 @@ import (
 	"github.com/glincker/levelrail/internal/localenv"
 )
 
-// Tests replace this; production runs the docker command.
+// Tests replace this; production runs the docker command, or podman where there is none.
 var pullDocker = func() (localenv.DockerFunc, error) {
 	cli, err := dockerCLI()
 	if err != nil {
-		return nil, err
+		if podman, perr := exec.LookPath("podman"); perr == nil {
+			cli, err = podman, nil
+		}
+	}
+	if err != nil {
+		return nil, macNoDocker(err, runtime.GOOS, os.LookupEnv)
 	}
 	return func(ctx context.Context, env []string, stdin io.Reader, args ...string) (string, error) {
-		cmd := exec.CommandContext(ctx, cli, args...) //nolint:gosec // docker from PATH, argv built from checked values
+		cmd := exec.CommandContext(ctx, cli, args...) //nolint:gosec // docker or podman from PATH, argv built from checked values
 		cmd.Env = append(os.Environ(), env...)
 		cmd.Stdin = stdin
 		var out, errOut strings.Builder

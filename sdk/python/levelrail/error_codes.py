@@ -10,6 +10,7 @@ APP_NAME_TAKEN = "app_name_taken"
 APP_NOT_FOUND = "app_not_found"
 APPLY_DISABLED = "apply_disabled"
 APPROVAL_PENDING = "approval_pending"
+BACKUP_FOLDER_UNUSABLE = "backup_folder_unusable"
 BACKUP_NOT_FOUND = "backup_not_found"
 BUILD_CONFIG_ERROR = "build_config_error"
 BUILD_ENGINE_UNSUPPORTED = "build_engine_unsupported"
@@ -169,6 +170,7 @@ ALL_CODES: Tuple[str, ...] = (
     APP_NOT_FOUND,
     APPLY_DISABLED,
     APPROVAL_PENDING,
+    BACKUP_FOLDER_UNUSABLE,
     BACKUP_NOT_FOUND,
     BUILD_CONFIG_ERROR,
     BUILD_ENGINE_UNSUPPORTED,

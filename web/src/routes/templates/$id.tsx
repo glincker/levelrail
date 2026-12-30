@@ -1,3 +1,5 @@
+import { isHeld } from '../../lib/heldAction'
+import { PendingApprovalNotice } from '../../components/PendingApprovalNotice'
 import { useMemo, useState } from 'react'
 import { TemplateDescription } from '@/components/templates/TemplateDescription'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -16,7 +18,7 @@ import { TemplateFacts } from '../../components/templates/TemplateFacts'
 import { TemplateRequirementsCard } from '../../components/templates/TemplateRequirementsCard'
 import { TemplateStackFile } from '../../components/templates/TemplateStackFile'
 import { TemplateFactBadges } from '../../components/templates/TemplateFactBadges'
-import { TemplateVerifiedBadge } from '../../components/templates/TemplateVerifiedBadge'
+import { TemplateProofState } from '../../components/templates/TemplateVerifiedBadge'
 import { TemplateTrustBadges } from '../../components/templates/TemplateTrustBadges'
 import { TemplateServices } from '../../components/templates/TemplateServices'
 import { TemplateWhatYouGet } from '../../components/templates/TemplateWhatYouGet'
@@ -38,6 +40,7 @@ import {
 } from '../../lib/templateSummary'
 import { formatBytes } from '../../lib/format'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { NodeFullHint } from '../../components/NodeFullHint'
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -129,7 +132,7 @@ function TemplateDetailRoute() {
                 />
               </>
             ) : null}
-            {template.verified ? <TemplateVerifiedBadge /> : null}
+            <TemplateProofState id={template.id} verified={template.verified} />
             <TemplateFactBadges facts={template} full />
             <TemplateTrustBadges images={images} />
             {template.requires_gpu ? (
@@ -198,10 +201,13 @@ function TemplateDetailRoute() {
         </div>
       </header>
 
-      {deployTemplateNow.isError ? (
+      {isHeld(deployTemplateNow.error) ? (
+        <PendingApprovalNotice />
+      ) : deployTemplateNow.isError ? (
         <Alert variant="destructive">
           <AlertDescription>
             {deployTemplateNow.error?.message}
+            <NodeFullHint error={deployTemplateNow.error} />
           </AlertDescription>
         </Alert>
       ) : null}

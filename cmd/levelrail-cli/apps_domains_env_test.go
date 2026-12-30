@@ -42,3 +42,9 @@ func TestAcmeActionText(t *testing.T) {
 		t.Error("distinct actions must give distinct steps")
 	}
 }
+
+func TestDomainAddHint(t *testing.T) {
+	if got, want := domainAddHint("lr", "web", "dev"), "add one: lr apps domains add web <domain> --env dev\n"; got != want {
+		t.Errorf("hint = %q, want %q", got, want)
+	}
+}

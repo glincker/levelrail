@@ -51,7 +51,7 @@ func printDNSQueries(w io.Writer, r apiclient.DNSQueriesResult) {
 		_, _ = fmt.Fprintf(w, "no queries recorded (privacy: %s)\n", r.Privacy)
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIME\tAPP\tNAME\tTYPE\tRCODE\tANSWERS\tREASON\tLATENCY")
 	for _, q := range r.Queries {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%dus\n", q.Time.Format("15:04:05"), dashIfEmpty(q.App), q.QName, q.QType, q.RCode, q.Answers, q.Reason, q.LatencyMicros)
@@ -77,7 +77,7 @@ func printDNSStats(w io.Writer, r apiclient.DNSStatsResult) {
 		_, _ = fmt.Fprintln(w, "dns query log is off (set dns.query_log_enabled to true, beta)")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tQUERIES\tNXDOMAIN\tREFUSED")
 	for _, a := range append(r.Apps, r.Total) {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\n", a.App, a.Queries, a.NXDomain, a.Refused)

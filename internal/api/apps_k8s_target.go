@@ -36,12 +36,38 @@ func (rt *Router) appK8sTargetRows() appK8sTargetRows {
 }
 
 func (rt *Router) appK8sTargetOf(ctx context.Context, name string) (store.AppK8sTarget, bool) {
+	t, ok, _ := rt.appK8sTargetStrict(ctx, name)
+	return t, ok
+}
+
+// appK8sTargetStrict is appK8sTargetOf for deletes, where a failed read must not look like a local app.
+func (rt *Router) appK8sTargetStrict(ctx context.Context, name string) (store.AppK8sTarget, bool, error) {
 	rows := rt.appK8sTargetRows()
 	if rows == nil {
-		return store.AppK8sTarget{}, false
+		return store.AppK8sTarget{}, false, nil
 	}
 	t, err := rows.GetAppK8sTarget(ctx, name)
-	return t, err == nil
+	if errors.Is(err, store.ErrAppK8sTargetNotFound) {
+		return store.AppK8sTarget{}, false, nil
+	}
+	if err != nil {
+		return store.AppK8sTarget{}, false, fmt.Errorf("read cluster target of %q: %w", name, err)
+	}
+	return t, true, nil
+}
+
+var errAppOnCluster = errors.New("this app runs on a Kubernetes cluster: delete it individually so the cluster workload is removed too (needs Kubernetes clusters turned on)")
+
+// clusterDeleteBlock is errAppOnCluster for an app that still has a cluster target, or the read error.
+func (rt *Router) clusterDeleteBlock(ctx context.Context, name string) error {
+	_, onCluster, err := rt.appK8sTargetStrict(ctx, name)
+	if err != nil {
+		return err
+	}
+	if onCluster {
+		return errAppOnCluster
+	}
+	return nil
 }
 
 func (rt *Router) appK8sTargets(ctx context.Context) map[string]store.AppK8sTarget {
@@ -198,7 +224,12 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 		return
 	}
 	if envID != "" && rt.environments != nil {
-		if env, err := rt.environments.GetEnvironment(ctx, envID); err == nil && rt.deployNeedsApproval(ctx, env) {
+		env, err := rt.environments.GetEnvironment(ctx, envID)
+		if err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
+			rt.internalError(w, "api: create cluster app: check environment failed", err, slog.String("environment_id", envID))
+			return
+		}
+		if err == nil && rt.deployNeedsApproval(ctx, env) {
 			writeError(w, http.StatusConflict, "the default environment is protected: create the app in an unprotected environment first")
 			return
 		}
@@ -346,7 +377,11 @@ func (rt *Router) updateK8sTargetApp(w http.ResponseWriter, r *http.Request, exi
 // removeK8sTargetApp takes a cluster app off its cluster before the app row goes. true means the
 // answer was written and the delete must stop.
 func (rt *Router) removeK8sTargetApp(w http.ResponseWriter, r *http.Request, name string) bool {
-	tgt, ok := rt.appK8sTargetOf(r.Context(), name)
+	tgt, ok, err := rt.appK8sTargetStrict(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: delete app: read k8s target failed", err, slog.String("name", name))
+		return true
+	}
 	if !ok {
 		return false
 	}

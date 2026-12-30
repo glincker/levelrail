@@ -60,3 +60,23 @@ describe('DomainTLSCertControl', () => {
     expect(screen.queryByText('Automatic TLS')).not.toBeInTheDocument()
   })
 })
+
+describe('failed load', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('offers a retry and never reports the setting as off', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
+    )
+    renderWithProviders(
+      <DomainTLSCertControl appName="web" domain="app.example.com" />,
+    )
+    expect(
+      await screen.findByRole('button', { name: /retry/i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Automatic TLS')).not.toBeInTheDocument()
+  })
+})

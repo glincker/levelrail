@@ -166,5 +166,61 @@
   "capacity": {
     "open": "Server öffnen",
     "label": "Server {{name}} öffnen"
+  },
+  "restartPending": {
+    "button": "Zum Anwenden neu starten",
+    "label": "{{name}} neu starten, um die gespeicherten Änderungen anzuwenden",
+    "started": "Neustart gestartet"
+  },
+  "rehearsal": {
+    "button": "Probelauf starten",
+    "started": "Probelauf gestartet",
+    "running": "Ein Probelauf läuft bereits"
+  },
+  "unusedToken": {
+    "button": "Widerrufen",
+    "label": "Ungenutztes Token {{name}} widerrufen",
+    "confirmTitle": "Token {{name}} widerrufen?",
+    "confirmBody": "Token {{id}} funktioniert sofort nicht mehr. Alles, was es noch verwendet, wird abgewiesen."
+  },
+  "pausedBackup": {
+    "button": "Sicherungen fortsetzen",
+    "label": "Sicherungen von {{name}} fortsetzen"
+  },
+  "pausedMonitor": {
+    "button": "Monitor fortsetzen",
+    "label": "Monitor {{name}} fortsetzen"
+  },
+  "disabledTask": {
+    "button": "Aufgabe aktivieren",
+    "label": "Aufgabe von {{name}} aktivieren"
+  },
+  "sleepRun": {
+    "button": "Erneut ausführen",
+    "label": "{{name}} erneut ausführen",
+    "title": "{{name}} erneut ausführen?",
+    "description": "Die Apps im Zeitplan werden jetzt gestoppt. Sie bleiben gestoppt, bis sie geweckt werden."
+  },
+  "bucketResend": {
+    "button": "Fehlgeschlagene erneut senden",
+    "label": "Fehlgeschlagene Zustellungen für {{name}} erneut senden"
+  },
+  "logBudget": {
+    "button": "Budget verdoppeln",
+    "label": "Log-Budget von {{name}} verdoppeln",
+    "title": "Log-Budget von {{name}} verdoppeln?",
+    "description": "Das Budget ändert sich von {{from}} MiB auf {{to}} MiB. Es werden keine Logs gekürzt."
+  },
+  "swap": {
+    "button": "Swap hinzufügen"
+  },
+  "missedLogs": {
+    "button": "Fehlende Zeilen senden",
+    "label": "Fehlende Zeilen von {{name}} senden",
+    "title": "Fehlende Zeilen von {{name}} senden?",
+    "description_one": "{{count}} Zeile wird an {{host}} gesendet. Manche Zeilen können doppelt ankommen.",
+    "description_other": "{{count}} Zeilen werden an {{host}} gesendet. Manche Zeilen können doppelt ankommen.",
+    "descriptionNoHost_one": "{{count}} Zeile wird an das Log-Ziel gesendet. Manche Zeilen können doppelt ankommen.",
+    "descriptionNoHost_other": "{{count}} Zeilen werden an das Log-Ziel gesendet. Manche Zeilen können doppelt ankommen."
   }
 }

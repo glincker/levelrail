@@ -1,0 +1,25 @@
+{
+  "title": "Teste de carga",
+  "description": "Uma rajada curta e limitada de requisições reais para ver como o app aguenta.",
+  "caps": "Até {{rate}} requisições por segundo, {{concurrency}} de cada vez, por {{seconds}} segundos.",
+  "none": "Nenhum teste desde que o servidor iniciou.",
+  "domain": "Domínio para testar",
+  "run": "Rodar teste de carga",
+  "noDomain": "Adicione um domínio a este app para rodar um teste de carga.",
+  "confirm": {
+    "title": "Rodar um teste de carga em {{domain}}?",
+    "traffic": "Isso envia tráfego real para o app em {{domain}}, que visitantes e logs vão ver.",
+    "limits": "Até {{rate}} requisições por segundo, {{concurrency}} de cada vez, por {{seconds}} segundos.",
+    "start": "Enviar tráfego",
+    "anyway": "Enviar tráfego mesmo assim",
+    "starting": "Iniciando..."
+  },
+  "running": "Enviando requisições para {{url}}",
+  "progress": "Progresso do teste de carga",
+  "elapsed": "{{elapsed}} de {{total}} segundos",
+  "cancel": "Cancelar",
+  "median": "Mediana",
+  "p95": "Percentil 95",
+  "slowest": "Mais lenta",
+  "ms": "{{value}} ms"
+}

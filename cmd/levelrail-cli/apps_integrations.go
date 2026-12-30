@@ -146,16 +146,13 @@ func runAppsIntegrationsAdd(prog string, args []string, stdout, stderr io.Writer
 }
 
 func runAppsIntegrationsRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps integrations remove", "unused for this subcommand", stderr)
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps integrations remove", "print the result as JSON to stdout and nothing else", stderr)
 	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps integrations remove <name> <id> [flags]\n\nDetaches an attached integration and clears its stored field values.\n\nFlags:\n", prog))
 
-	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitUsage
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
 	}
-	tokenFlag, apiURLFlag, profileFlag := *tokenFlagP, *apiURLFlagP, *profileFlagP
 
 	rest, ok := requireArgs(fs, stderr, prog, "apps integrations remove", "an app name and an attachment id", 2)
 	if !ok {
@@ -166,10 +163,11 @@ func runAppsIntegrationsRemove(prog string, args []string, stdout, stderr io.Wri
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	if err := client.DetachAppIntegration(context.Background(), name, id); err != nil {
-		return reportError(stdout, stderr, false, fmt.Errorf("detach integration %q from app %q: %w", id, name, err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("detach integration %q from app %q: %w", id, name, err))
 	}
-	_, _ = fmt.Fprintf(stdout, "integration %q detached from app %q\n", id, name)
-	return exitOK
+	return writeResult(stdout, stderr, of, map[string]any{"app": name, "id": id, "removed": true}, func() {
+		_, _ = fmt.Fprintf(stdout, "integration %q detached from app %q\n", id, name)
+	})
 }
 
 func printIntegrationCatalogHuman(out io.Writer, catalog []integrationCatalogEntryResource) {
@@ -177,7 +175,7 @@ func printIntegrationCatalogHuman(out io.Writer, catalog []integrationCatalogEnt
 		_, _ = fmt.Fprintln(out, "no integrations available")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KEY\tNAME\tENV VARS")
 	for _, entry := range catalog {
 		names := make([]string, len(entry.EnvVars))
@@ -194,7 +192,7 @@ func printAppIntegrationsHuman(out io.Writer, attached []appIntegrationResource)
 		_, _ = fmt.Fprintln(out, "no integrations attached")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tKEY\tNAME")
 	for _, ai := range attached {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", ai.ID, ai.IntegrationKey, ai.Name)

@@ -43,6 +43,9 @@ type sleepBulkRequest struct {
 	ExpectedPlanHash string `json:"expected_plan_hash,omitempty"`
 }
 
+// bulkReasonDatabaseNotReady marks an app left asleep because a database it uses did not wake.
+const bulkReasonDatabaseNotReady = "database_not_ready"
+
 type sleepBulkReason struct {
 	Code   string `json:"code"`
 	Detail string `json:"detail"`
@@ -378,7 +381,7 @@ func (rt *Router) runSleepPlan(ctx context.Context, plan *sleepBulkPlan, run fun
 			continue
 		}
 		if why, held := notReady[it.Name]; held && it.Kind == bulkKindApp {
-			it.set(bulkSkipped, "database_not_ready", why)
+			it.set(bulkSkipped, bulkReasonDatabaseNotReady, why)
 			continue
 		}
 		if err := run(ctx, *it); err != nil {

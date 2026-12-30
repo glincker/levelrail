@@ -46,7 +46,7 @@ func printRepoPlan(out io.Writer, p apiclient.RepoPlan) {
 	if len(p.Packages) == 0 {
 		_, _ = fmt.Fprintln(out, "No workspace packages found.")
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tDIRECTORY\tPORT\tBUILD\tDEPENDS ON\tWARNINGS")
 		for _, r := range p.Packages {
 			port := "-"

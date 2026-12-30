@@ -320,7 +320,11 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 			if errors.Is(cerr, errAppNameTaken) || errors.Is(cerr, errCloneVolumeHeld) || errors.As(cerr, &taken) {
 				status = http.StatusConflict
 			}
-			fail(status, cerr.Error(), cerr)
+			msg := cerr.Error()
+			if taken != nil {
+				msg = rt.domainTakenMessage(r, taken)
+			}
+			fail(status, msg, cerr)
 			return
 		}
 		sb.Apps = append(sb.Apps, newName)
@@ -564,8 +568,8 @@ func (rt *Router) buildSandboxApp(ctx context.Context, name, ref string) error {
 	}
 	ctx = withRefBranch(ctx, ref)
 	status, msg := rt.deployFromGitSourceAs(ctx, name, *gs, sha, sha, rt.nextOrder(ctx, name, sha, "", time.Time{}), store.DeployAttemptSourceManual)
-	if status >= http.StatusBadRequest {
-		return fmt.Errorf("deploy status %d: %s", status, strings.TrimSpace(msg))
+	if err := gitDeployError(status, msg); err != nil {
+		return fmt.Errorf("deploy status %d: %w", status, err)
 	}
 	return nil
 }

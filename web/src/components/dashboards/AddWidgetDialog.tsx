@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { rememberChoice, useDefaultChoice } from '../../hooks/useDefaultChoice'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -69,6 +70,13 @@ export function AddWidgetDialog({
   const [linkUrl, setLinkUrl] = useState('')
   const names = useTargetNames(kind)
   const needsTarget = kind !== undefined
+  useDefaultChoice(
+    'widgetTarget',
+    names.map((id) => ({ id })),
+    name,
+    setName,
+    open && needsTarget,
+  )
   const isLink = type === 'link'
   const canAdd = isLink
     ? linkTitle.trim() !== '' && isHttpUrl(linkUrl.trim())
@@ -95,6 +103,8 @@ export function AddWidgetDialog({
       w.query = savedQuery
       w.metric = chart
     }
+    if (needsTarget) rememberChoice('widgetTarget', name)
+    if (type === 'saved_query') rememberChoice('widgetQuery', savedQuery)
     onAdd(w)
     onOpenChange(false)
     setName('')

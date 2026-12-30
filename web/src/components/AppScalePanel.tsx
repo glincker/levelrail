@@ -25,6 +25,7 @@ import type { AppDetail } from '../types/appDetail'
 import { formatTime } from '@/lib/formatDate'
 import { formatCpuPercent } from '../lib/cpuAlerts'
 import { useAppContainers } from '../queries/appContainers'
+import { currentRunning } from '../queries/currentReplicas'
 import { useAppStatus } from '../queries/appStatus'
 import { humanizeCondition } from '../lib/conditionCopy'
 
@@ -80,11 +81,13 @@ export function AppScalePanel({ app }: { app: WithSpread }) {
 
   const containers = useAppContainers(app.name).data
   const conditions = useAppStatus(app.name).data?.conditions ?? []
-  const running = containers?.filter((c) => c.state === 'running').length
+  const running = containers ? currentRunning(containers).length : undefined
+  // Memory in use spans every running container, held previous ones included.
+  const measured = containers?.filter((c) => c.state === 'running').length
   const needBytes =
     limit ??
-    (m?.memory_usage_bytes && running
-      ? Math.ceil(m.memory_usage_bytes / running)
+    (m?.memory_usage_bytes && measured
+      ? Math.ceil(m.memory_usage_bytes / measured)
       : undefined)
   const blocker =
     conditions.find((c) => c.Type === 'Ready' && c.Status !== 'True') ??

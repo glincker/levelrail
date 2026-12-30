@@ -16,6 +16,7 @@ func runChannelsCreate(prog string, args []string, stdout, stderr io.Writer, loo
 	descFlags := registerDescriptorFlags(fs, fielddesc.NotificationChannel)
 	disabled := fs.Bool("disabled", false, "create the channel disabled (default: enabled)")
 	serverWarnings := fs.Bool("server-warnings", false, "send server warnings to this channel")
+	urlStdin := fs.Bool("notify-url-stdin", false, "read the destination from the first line of stdin")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, channelsCreateUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -28,6 +29,21 @@ func runChannelsCreate(prog string, args []string, stdout, stderr io.Writer, loo
 	name, kind, notifyURL := str("name"), str("kind"), str("notify-url")
 	pushoverUserKey, pushoverAPIToken, pagerDutyRoutingKey := str("pushover-user-key"), str("pushover-api-token"), str("pagerduty-routing-key")
 	resendAPIKey, resendTo, resendFrom, opsgenieAPIKey := str("resend-api-key"), str("resend-to"), str("resend-from"), str("opsgenie-api-key")
+	source, err := readChannelURL(fs.Args(), notifyURL, kind, *urlStdin, jsonOut, stderr)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if source != "" {
+		notifyURL = source
+		if kind == "" {
+			if kind = channelKindFromURL(source); kind == "" {
+				return reportError(stdout, stderr, jsonOut, newValidationError("cannot tell the channel kind from that address, pass --kind"))
+			}
+		}
+		if name == "" {
+			name = kind
+		}
+	}
 	if name == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--name is required"))
 	}
@@ -59,16 +75,19 @@ func runChannelsCreate(prog string, args []string, stdout, stderr io.Writer, loo
 		Name: name, Kind: kind, NotifyURL: resolvedURL, Enabled: &enabled, NotifyDeviceLogin: flagOn("notify-device-login"), NotifyDeviceLoginExpired: flagOn("notify-device-login-expired"), MessageTemplate: str("message-template"),
 	})
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create notification channel %q: %w", name, err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create notification channel %q: %w", name, hideChannelURL(err, source)))
 	}
 
 	routing, err := channelServerWarnings(context.Background(), client, prog, created.ID, *serverWarnings)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("channel %q (id %s) connected, but server warnings were not sent to it (retry: %s): %w", name, created.ID, serverWarningsCommand(prog, created.ID), err))
 	}
+	if source != "" {
+		created.NotifyURL = ""
+	}
 	result := createdChannelResult{notificationChannelResource: created, ServerWarnings: routing}
 
-	return writeResult(stdout, stderr, of, result, func() {
+	code := writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "channel %q (id %s, kind %s) connected\n", created.Name, created.ID, created.Kind)
 		switch {
 		case routing == nil:
@@ -78,6 +97,10 @@ func runChannelsCreate(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintf(stdout, "server warnings are not sent to it yet. To send them:\n  %s\n", routing.NextCommand)
 		}
 	})
+	if code != exitOK || source == "" {
+		return code
+	}
+	return offerChannelTest(client, prog, created.ID, source, jsonOut, stdout, stderr)
 }
 
 type createdChannelResult struct {
@@ -127,18 +150,22 @@ func channelServerWarnings(ctx context.Context, client *Client, prog, id string,
 
 func channelsCreateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s channels create <webhook url> [flags]    kind read from the host (Slack, Discord, Telegram, ntfy, Teams, Lark, Google Chat, Webex)
+  %[1]s channels create --notify-url-stdin [flags]
   %[1]s channels create --name NAME --kind KIND --notify-url URL [flags]
   %[1]s channels create --name NAME --kind pushover --pushover-user-key KEY --pushover-api-token TOKEN [flags]
   %[1]s channels create --name NAME --kind pagerduty --pagerduty-routing-key KEY [flags]
   %[1]s channels create --name NAME --kind resend --resend-api-key KEY --resend-to EMAIL [flags]
   %[1]s channels create --name NAME --kind opsgenie --opsgenie-api-key KEY [flags]
 
-Connects a new notification channel.
+Connects a new notification channel. A webhook URL is a secret and arguments are visible in process
+lists, so prefer --notify-url-stdin, or run "channels create" on a terminal to be prompted without echo.
 
 Flags:
   --name string                        display name for the channel (required)
   --kind string                        channel kind: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip (required)
   --notify-url string                  destination (webhook URL, Telegram sendMessage URL with chat_id and an optional message_thread_id topic, email address, or PagerDuty routing key)
+  --notify-url-stdin                   read the destination from the first line of stdin
   --pushover-user-key string           Pushover User Key (--kind pushover only, an alternative to --notify-url)
   --pushover-api-token string          Pushover Application API Token (--kind pushover only, an alternative to --notify-url)
   --pagerduty-routing-key string       PagerDuty Events API v2 Integration/Routing Key (--kind pagerduty only, an alternative to --notify-url)

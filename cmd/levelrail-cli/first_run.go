@@ -58,7 +58,7 @@ func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		}
 		def := knownServerURL(prog, profile, lookupEnv)
 		printServerURLPrompt(stderr, def)
-		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		line, _ := readTyped(stdin)
 		target = strings.TrimSpace(line)
 		if target == "" {
 			target = def
@@ -297,7 +297,7 @@ func printServerURLPrompt(w io.Writer, def string) {
 func offerFirstRunLogin(prog, profile, apiURL string, lookupEnv func(string) (string, bool), in io.Reader, stdout, stderr io.Writer) (newURL, token string, ok bool) {
 	reader := bufio.NewReader(in)
 	_, _ = fmt.Fprintf(stderr, "No saved login for profile %q. Sign in now? [Y/n] ", profile)
-	answer, _ := reader.ReadString('\n')
+	answer, _ := typedLine(reader)
 	if a := strings.ToLower(strings.TrimSpace(answer)); a == "n" || a == "no" {
 		return "", "", false
 	}
@@ -306,7 +306,7 @@ func offerFirstRunLogin(prog, profile, apiURL string, lookupEnv func(string) (st
 		apiURL = ""
 	}
 	printServerURLPrompt(stderr, apiURL)
-	line, _ := reader.ReadString('\n')
+	line, _ := typedLine(reader)
 	if u := strings.TrimSpace(line); u != "" {
 		n, err := normalizeServerURL(u)
 		if err != nil {

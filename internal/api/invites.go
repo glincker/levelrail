@@ -88,6 +88,8 @@ type createInviteRequest struct {
 type createInviteResponse struct {
 	inviteResource
 	Link string `json:"link"`
+	// EmailQueued is false when no email is set up, so the link must be sent by hand.
+	EmailQueued bool `json:"email_queued"`
 }
 
 // handleCreateInvite handles POST /api/v1/invites: mints an invite token
@@ -187,7 +189,7 @@ func (rt *Router) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
 	link := rt.inviteURL(r.Context(), plaintext)
 	go rt.sendInviteEmail(context.Background(), inv.Email, link) //nolint:gosec // deliberately outlives the request: the response is already written before this runs, same as sendPasswordResetEmail's own background send
 
-	writeJSON(w, http.StatusCreated, createInviteResponse{inviteResource: toInviteResource(inv), Link: linkForCaller(r, link)})
+	writeJSON(w, http.StatusCreated, createInviteResponse{inviteResource: toInviteResource(inv), Link: linkForCaller(r, link), EmailQueued: rt.emailReady(r.Context())})
 }
 
 // saveInvite stores inv, first closing a pending one for the same email that can no longer be accepted.

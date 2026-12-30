@@ -1,5 +1,9 @@
 // spec: e6f22eb887eb
 
+import { CopyCommandButton } from './CopyCommandButton'
+import { activeClient } from '../lib/cliCommand'
+import { createDatabaseCommand } from '../lib/createCommands'
+import { WhyDisabled } from './WhyDisabled'
 import { cn } from '@/lib/utils'
 import { TONE } from '@/components/kit/tone'
 import { useEffect, useState, useId } from 'react'
@@ -385,6 +389,31 @@ export function CreateDatabaseFields({
     )
   }
 
+  const current = watch()
+  const cache = cacheCreateOptions(current.engine, current.tls, current.auth)
+  const command =
+    createDatabaseSchema.safeParse(current).success && nameProblem === null
+      ? createDatabaseCommand(activeClient(), {
+          name: current.name.trim(),
+          engine: current.engine,
+          version: current.version.trim(),
+          nodeId: resolveSubmittedNodeId(
+            showAdvanced || multiNode,
+            current.node ?? LOCAL_NODE_VALUE,
+          ),
+          tls: cache.tls,
+          passwordMode: cache.auth,
+          projectId: resolveSubmittedProjectId(current.project),
+          backup:
+            autoBackup && backupTarget
+              ? {
+                  schedule: DEFAULT_BACKUP_SCHEDULE,
+                  targetId: backupTarget.id,
+                }
+              : undefined,
+        })
+      : null
+
   return (
     <CreateFormShell
       id={formId}
@@ -674,7 +703,17 @@ export function CreateDatabaseFields({
         </Alert>
       ) : null}
 
-      <ModalFooter>
+      <ModalFooter
+        status={
+          <WhyDisabled
+            reasons={[
+              nameProblem !== null &&
+                (current.name.trim() === '' ? 'name' : 'nameInvalid'),
+            ]}
+          />
+        }
+      >
+        <CopyCommandButton command={command} />
         <Button
           type="submit"
           form={formId}

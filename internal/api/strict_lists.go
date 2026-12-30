@@ -171,6 +171,7 @@ func (rt *Router) filterDoctorChecks(r *http.Request, resp systemDoctorResponse)
 		return resp, err
 	}
 	resp.Checks = f.keep(resp.Checks)
+	resp.NotApplicable = f.keep(resp.NotApplicable)
 	return resp, nil
 }
 

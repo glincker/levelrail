@@ -13,6 +13,7 @@ import {
   useDomainBasicAuth,
   useSetDomainBasicAuth,
 } from '../queries/domainBasicAuth'
+import { LoadError } from './LoadError'
 import { SettingSummary } from './domains/SettingSummary'
 import { EnforcedBadge, EnforcementNote } from './domains/EnforcementGate'
 
@@ -30,7 +31,12 @@ export function DomainBasicAuthControl({
   appName: string
   domain: string
 }) {
-  const { data: auth, isLoading } = useDomainBasicAuth(appName, domain)
+  const {
+    data: auth,
+    isLoading,
+    error,
+    refetch,
+  } = useDomainBasicAuth(appName, domain)
   const [open, setOpen] = useState(false)
   // usernameEdit/usernameTouched track a local override once the
   // operator starts typing, without syncing auth?.username into state
@@ -57,6 +63,10 @@ export function DomainBasicAuthControl({
         <Skeleton className="h-7 w-32" />
       </div>
     )
+  }
+
+  if (!auth && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   const protectedNow = auth?.enabled ?? false

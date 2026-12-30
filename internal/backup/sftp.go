@@ -605,24 +605,37 @@ func (c *sftpClient) List(ctx context.Context, prefix string) ([]RemoteObject, e
 
 // Probe writes, reads back and deletes a tiny object, timing the round trip; free space is
 // reported only when the server offers the statvfs extension.
+// check logs in and stats the base folder; a folder not created yet is fine.
+func (c *sftpClient) check(ctx context.Context) error {
+	s, err := openSFTP(ctx, c.dest)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = s.Close() }()
+	if _, err := s.sc.Stat(s.base); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("backup: sftp check: %w", err)
+	}
+	return nil
+}
+
 func (c *sftpClient) Probe(ctx context.Context) (TestReport, error) {
 	start := time.Now()
 	key := ".levelrail-probe-" + strconv.FormatInt(start.UnixNano(), 36)
+	remove, cleanup := probeRemover(ctx, func(ctx context.Context) error { return c.Delete(ctx, key) })
+	defer cleanup()
 	if err := c.Upload(ctx, key, strings.NewReader("ok")); err != nil {
 		return TestReport{}, err
 	}
 	rc, err := c.Download(ctx, key)
 	if err != nil {
-		_ = c.Delete(ctx, key)
 		return TestReport{}, err
 	}
 	got, readErr := io.ReadAll(io.LimitReader(rc, 64))
 	_ = rc.Close()
 	if readErr != nil || string(got) != "ok" {
-		_ = c.Delete(ctx, key)
 		return TestReport{}, errors.New("backup: sftp test: object read back did not match what was written")
 	}
-	if err := c.Delete(ctx, key); err != nil {
+	if err := remove(); err != nil {
 		return TestReport{}, err
 	}
 	rep := TestReport{OK: true, LatencyMs: time.Since(start).Milliseconds()}

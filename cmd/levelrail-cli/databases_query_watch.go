@@ -62,7 +62,7 @@ func runSavedQueriesWatches(prog string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintln(stdout, "no watched queries")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tEVERY\tCONDITION\tSTATE\tLAST")
 		for _, w := range rows {
 			last := "-"

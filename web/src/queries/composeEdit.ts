@@ -1,4 +1,5 @@
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { throwIfHeld } from '../lib/heldAction'
 import { appKeys } from './apps'
 import type { ComposeDeployResponse } from './compose'
 import { composeKeys } from './composeStack'
@@ -33,7 +34,9 @@ export function useEditCompose(appId: string) {
           await readErrorMessage(res, 'deploy failed'),
         )
       }
-      return (await res.json()) as ComposeDeployResponse
+      const body = (await res.json()) as ComposeDeployResponse
+      throwIfHeld(res.status, body)
+      return body
     },
     invalidate: [composeKeys.all, appKeys.all],
     invalidateOnError: [composeKeys.all, appKeys.all],

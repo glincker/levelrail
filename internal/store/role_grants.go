@@ -188,7 +188,7 @@ func scanEndedGrants(rows *sql.Rows) ([]RoleGrant, error) {
 		g.CreatedAt, _ = time.Parse(roleGrantTime, created)
 		due = append(due, g)
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return nil, err
 	}
 	return due, nil

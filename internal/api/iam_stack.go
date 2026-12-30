@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -227,6 +228,38 @@ func (rt *Router) tokenStackScoped(ctx context.Context, tokenID string) bool {
 	}
 	sc, err := ts.GetAPITokenStackScope(ctx, tokenID)
 	return err != nil || sc != nil
+}
+
+// stackMayPruneApp is the only way a stack token deletes an app: prune is allowed and the stack owns it.
+func stackMayPruneApp(ctx context.Context, db stackGateStore, stack store.StackRecord, name string) (bool, error) {
+	if !stack.AllowPrune {
+		return false, nil
+	}
+	e, found, err := db.GetStackResourceOwner(ctx, string(iac.KindApp), ledgerKeyOf(iac.KindApp, name))
+	return err == nil && found && e.StackID == stack.ID, err
+}
+
+// stackTokenMayDeleteApp answers for a stored token what the delete route would answer it during an apply.
+func (rt *Router) stackTokenMayDeleteApp(ctx context.Context, tokenID, name string) (bool, error) {
+	ts, db := rt.tokenStackScopes(), rt.stackGateDB()
+	if ts == nil || db == nil {
+		return false, nil
+	}
+	sc, err := ts.GetAPITokenStackScope(ctx, tokenID)
+	if err != nil {
+		return false, fmt.Errorf("load token stack scope: %w", err)
+	}
+	if sc == nil || !sc.CanApply() {
+		return false, nil
+	}
+	stack, err := db.GetStack(ctx, sc.StackID)
+	if errors.Is(err, store.ErrStackNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load token stack: %w", err)
+	}
+	return stackMayPruneApp(ctx, db, stack, name)
 }
 
 // gateStackToken enforces the stack scope of tokenID, if any. It returns the
@@ -463,11 +496,8 @@ func (rt *Router) stackSubRequestAllowed(r *http.Request, db stackGateStore, sta
 		return true, r, nil
 	case "app-prune":
 		// Prune deletes only what this stack owns, and only when an admin allowed it.
-		if !stack.AllowPrune {
-			return false, r, nil
-		}
-		e, found, err := db.GetStackResourceOwner(r.Context(), string(iac.KindApp), ledgerKeyOf(iac.KindApp, r.PathValue("name")))
-		return err == nil && found && e.StackID == stack.ID, r, err
+		ok, err := stackMayPruneApp(r.Context(), db, stack, r.PathValue("name"))
+		return ok, r, err
 	}
 	ok, err := rt.stackTargetAllowed(r, db, stack, call, target, false)
 	return ok, r, err

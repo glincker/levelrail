@@ -33,7 +33,7 @@ func runInvites(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 
 func invitesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s invites create --email EMAIL --role ROLE [flags]   invite a new teammate
+  %[1]s invites create                                      how to invite someone (needs the dashboard)
   %[1]s invites list [flags]                                list pending invites
   %[1]s invites resend <id> [flags]                         how to renew an invite (needs the dashboard)
   %[1]s invites revoke <id> [flags]                         revoke a pending invite

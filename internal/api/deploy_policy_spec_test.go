@@ -174,7 +174,7 @@ func TestSpecDeployRefusesImageBuiltForAnotherApp(t *testing.T) {
 	p.SetPolicyAdmitter(rt)
 	_, err := p.Deploy(t.Context(), deploy.Request{ServiceName: "web",
 		Service: spec.Service{Port: 3000, Build: spec.Build{Type: spec.BuildImage, Image: "built:" + builtTag}}}, nil)
-	if err == nil || !strings.Contains(err.Error(), "built on this server for app built") {
+	if err == nil || !strings.Contains(err.Error(), "built on this server for another app") {
 		t.Fatalf("Deploy() error = %v", err)
 	}
 	if _, err := db.GetDesiredService(t.Context(), "web"); err == nil {

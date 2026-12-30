@@ -263,6 +263,8 @@
     "title": "开放中的预览",
     "liveOfLimit": "{{live}} / {{max}} 个预览正在运行",
     "liveNoLimit": "{{live}} 个预览正在运行，平台无上限",
+    "budgetMemory": "预览内存预算：已预留 {{used}} / {{budget}} MiB",
+    "budgetCpu": "预览 CPU 预算：已预留 {{used}} / {{budget}} 毫核",
     "emptyTitle": "没有开放中的预览",
     "emptyDescription": "在已启用预览的已连接仓库中发起拉取请求。",
     "row": "{{app}} PR #{{number}}",
@@ -338,7 +340,8 @@
         "stop_other": "已停止 {{count}} 个预览",
         "remove_other": "已删除 {{count}} 个预览"
       }
-    }
+    },
+    "budgetChange": "更改预览预算"
   },
   "share": {
     "button": "分享",

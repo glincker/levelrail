@@ -193,5 +193,14 @@
     "failed": "Saved, but {{name}} failed its test",
     "retry": "Test again",
     "close": "Close"
+  },
+  "paste": {
+    "label": "Paste exporter settings",
+    "accepts": "OTEL_EXPORTER_OTLP variables or a Prometheus remote_write block",
+    "what": "{{kind}} settings",
+    "headers": "request headers",
+    "signal": "For traces or metrics, pick that destination first.",
+    "passwordFile": "The password is in a file, type it below.",
+    "several": "This names several destinations, paste one."
   }
 }

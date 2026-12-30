@@ -413,6 +413,20 @@
     "unusable": "浏览器未返回可用的推送订阅。",
     "hint": "即使没有打开或聚焦控制台标签页，也会通知此浏览器。仅在 HTTPS（或 localhost）下可用。"
   },
+  "pushDevices": {
+    "title": "已启用推送的设备",
+    "loading": "正在加载设备...",
+    "loadError": "无法加载设备。",
+    "empty": "还没有设备。请在需要接收提醒的浏览器或手机上打开此控制台，然后在那里启用浏览器推送。",
+    "unknown": "未知设备",
+    "added": "添加于 {{date}}",
+    "remove": "移除",
+    "removeLabel": "移除 {{device}}",
+    "confirmTitle": "移除此设备？",
+    "confirmBody": "{{device}} 将不再收到推送提醒。如需重新添加，请在该设备上再次启用浏览器推送。",
+    "confirm": "移除设备",
+    "removing": "正在移除..."
+  },
   "pushPrefs": {
     "events": "通知内容",
     "event": {

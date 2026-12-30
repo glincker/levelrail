@@ -196,6 +196,8 @@ levelrail-cli domains rename web old.example.com new.example.com --dry-run
 levelrail-cli domains rename web old.example.com new.example.com
 ```
 
+On the dashboard, use **Rename** on the domain's row.
+
 The command shows its plan and asks before it changes anything (`--yes` skips the question). It reads what the old name answers, adds the new name, waits until it serves over HTTPS, replaces the old host name in the app's variables, restarts the app, waits until it is healthy, and then redirects the old name with a `308` that keeps the path. `--keep-old` leaves the old name serving instead, and `--timeout` bounds each wait.
 
 Uptime monitors that check the old name are listed in the plan (and in `--json` under `monitors`). Once the rename has worked they are repointed to the new name, keeping the port, path and query. `--keep-monitors` leaves them alone, and so does a monitor that only accepts `3xx` codes, because it watches the redirect. A rename that fails leaves every monitor unchanged. A monitor that cannot be updated does not undo the rename: the command prints the `monitors update` command that fixes it and exits with a failed check. A monitor with custom headers needs them sent again, so replace each `VALUE` in that command.

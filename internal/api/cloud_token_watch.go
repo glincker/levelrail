@@ -41,6 +41,11 @@ func (rt *Router) StartCloudTokenWatch(ctx context.Context) {
 }
 
 func (rt *Router) probeCloudTokens(ctx context.Context) {
+	// Unattended, so it only reads: a tester that cannot do that is not run.
+	checker, ok := rt.backupTargetTester.(backup.TargetConnTester)
+	if !ok {
+		return
+	}
 	targets, err := rt.backupTargets.ListBackupTargets(ctx)
 	if err != nil {
 		rt.logger.Warn("api: cloud token watch: list targets failed", slog.String("error", err.Error()))
@@ -51,7 +56,7 @@ func (rt *Router) probeCloudTokens(ctx context.Context) {
 			continue
 		}
 		probeCtx, cancel := context.WithTimeout(ctx, backupTargetTestTimeout)
-		err := rt.backupTargetTester.TestTarget(probeCtx, t.ID)
+		_, err := checker.CheckTarget(probeCtx, t.ID)
 		cancel()
 		// Other failures (network, quota) say nothing about the sign-in, so the last answer stands.
 		if err == nil || errors.Is(err, backup.ErrCloudAuth) {

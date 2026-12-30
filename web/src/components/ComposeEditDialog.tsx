@@ -1,3 +1,5 @@
+import { isHeld } from '../lib/heldAction'
+import { PendingApprovalNotice } from './PendingApprovalNotice'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PencilGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -83,7 +85,9 @@ function EditForm({
         </ul>
       ) : null}
       <ComposeLockNotice services={services} />
-      {save.isError ? (
+      {isHeld(save.error) ? (
+        <PendingApprovalNotice />
+      ) : save.isError ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>{save.error.message}</AlertDescription>

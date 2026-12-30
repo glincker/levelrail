@@ -112,5 +112,12 @@
   "recipient": {
     "privateKey": "Das ist ein privater Schlüssel. Fügen Sie den öffentlichen Schlüssel ein (er beginnt mit age1) und bewahren Sie den privaten offline auf.",
     "notAge": "„{{value}}“ ist kein öffentlicher age-Schlüssel (diese beginnen mit age1)."
+  },
+  "readiness": {
+    "label": "Wiederherstellungsstatus",
+    "off": "Aus: keine externen Backups eingerichtet",
+    "stale": "Veraltet: die neueste Kopie ist fehlgeschlagen oder im Rückstand",
+    "unproven": "Nicht belegt: vollständige Wiederherstellungsprobe und hinterlegter Schlüssel fehlen",
+    "ready": "Bereit: Wiederherstellung ist belegt"
   }
 }

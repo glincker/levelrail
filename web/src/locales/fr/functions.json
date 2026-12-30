@@ -293,6 +293,7 @@
     "overview": {
       "title": "Statut",
       "image": "Image",
+      "showErrors": "Taux d’erreur {{rate}} : afficher les appels en échec",
       "openApp": "Ouvrir comme app",
       "invokeUrl": "URL d'appel",
       "curl": "L'appeler depuis un terminal"

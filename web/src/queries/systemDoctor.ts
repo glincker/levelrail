@@ -43,6 +43,7 @@ export interface DoctorStreamEvent {
   checks?: DoctorCheck[]
   ok?: boolean
   total?: number
+  not_applicable?: DoctorCheck[]
 }
 
 export interface DoctorReport {

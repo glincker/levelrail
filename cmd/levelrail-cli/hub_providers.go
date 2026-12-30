@@ -39,7 +39,7 @@ func runHubGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 }
 
 func printProviderHubs(w io.Writer, l apiclient.ProviderHubList) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "HUB\tSTATUS\tCHECKED\tFEATURES")
 	for _, h := range l.Hubs {
 		checked, feats := "-", "-"

@@ -268,7 +268,10 @@
     "pgvectorHint": "Eine pgvector-Datenbank verwendet eine Version wie \"17-pgvector\". Das direkte Umschalten zwischen einfach und pgvector wird abgelehnt: Verwenden Sie das abgesicherte Major-Upgrade unten oder stellen Sie ein Backup in eine neue Datenbank wieder her.",
     "documentdbHint": "Versionswechsel bei DocumentDB erfordern ein kürzlich verifiziertes Backup und lassen sich nicht direkt rückgängig machen.",
     "dropIntro": "Diese Engine-Parameter funktionieren mit dieser Version nicht:",
-    "dropContinue": "Entfernen und fortfahren"
+    "dropContinue": "Entfernen und fortfahren",
+    "downtime": "{{name}} wird gestoppt und mit {{version}} neu gestartet, ist also bis dahin nicht erreichbar.",
+    "majorRefused": "Dies ist ein Wechsel der Hauptversion, der nicht direkt möglich ist. Planen Sie ein Major-Upgrade oder stellen Sie ein Backup in eine neue Datenbank wieder her.",
+    "planMajor": "Major-Upgrade planen"
   },
   "existingVolume": {
     "title": "Eine gelöschte Datenbank mit diesem Namen hat ihre Daten zurückgelassen",
@@ -927,6 +930,7 @@
     "colNode": "Node",
     "backupsOn": "Backups an",
     "backupsOff": "Keine Backups",
+    "backupsPaused": "Backups pausiert",
     "emptyTitle": "Noch keine Datenbanken",
     "emptyBody": "Erstellen Sie eine verwaltete Postgres-, MySQL- oder Redis-Datenbank und verbinden Sie eine App damit. Zugangsdaten werden für Sie eingespeist.",
     "errorTitle": "Datenbanken konnten nicht geladen werden",
@@ -1068,8 +1072,16 @@
     "noProject": "Kein Projekt"
   },
   "slowQueries": {
+    "viewList": "Liste",
+    "viewGrouped": "Gruppiert",
+    "count": "Ausführungen",
+    "totalMs": "Gesamtzeit",
+    "maxMs": "Langsamste",
+    "query": "Abfrage",
+    "noGroups": "Keine langsamen Abfragen im Zeitraum",
     "tableLabel": "Langsame Abfragen",
-    "sortBy": "Sortieren nach"
+    "sortBy": "Sortieren nach",
+    "openInConsole": "In der Abfragekonsole öffnen"
   },
   "wizard": {
     "back": "Alle Ausgangspunkte",
@@ -1467,6 +1479,8 @@
     "needsBackupWrite": "Zum Sichern ist die Berechtigung write:sensitive nötig.",
     "needsRoot": "Zum Importieren eines Dumps ist die Berechtigung root nötig.",
     "backup": {
+      "loadingTargets": "Sicherungsziele werden geladen...",
+      "targetsError": "Sicherungsziele konnten nicht geladen werden: {{message}}",
       "title": "Jetzt sichern",
       "target": "Backup-Ziel",
       "action": "Jetzt sichern",
@@ -1480,7 +1494,10 @@
       "title": "Dump herunterladen",
       "action": "Neuesten Dump herunterladen",
       "source": "Neuestes erfolgreiches Backup, erstellt {{when}}. Erstellen Sie zuerst ein frisches Backup für aktuelle Daten.",
-      "none": "Noch kein erfolgreiches Backup. Führen Sie zuerst ein Backup aus."
+      "none": "Noch kein erfolgreiches Backup. Führen Sie zuerst ein Backup aus.",
+      "fresh": "Frische Kopie herunterladen",
+      "freshRunning": "Wird gesichert und dann heruntergeladen...",
+      "freshFailed": "Das Backup ist fehlgeschlagen, es wurde nichts heruntergeladen."
     },
     "clone": {
       "title": "Klonen",
@@ -1493,6 +1510,8 @@
       "failed": "Der Klon konnte nicht gestartet werden."
     },
     "import": {
+      "limit": "Upload-Limit: {{size}}",
+      "tooLarge": "Diese Datei überschreitet das Upload-Limit von {{size}}.",
       "title": "Dump importieren",
       "label": "Dump-Datei",
       "action": "Importieren",
@@ -1574,7 +1593,11 @@
     "open": "Öffnen",
     "copyConnection": "Verbindungszeichenfolge kopieren",
     "copied": "Verbindungszeichenfolge kopiert, Passwort ausgelassen.",
-    "noBackupTarget": "Richten Sie zuerst Backups ein"
+    "noBackupTarget": "Richten Sie zuerst Backups ein",
+    "start": "Starten",
+    "wake": "Aufwecken",
+    "retrySetup": "Einrichtung wiederholen",
+    "retryStarted": "Einrichtung für \"{{name}}\" wird wiederholt."
   },
   "params": {
     "title": "Engine-Parameter",
@@ -1720,6 +1743,7 @@
         "upgrades": "Upgrades"
       },
       "backupsOn": "Aktiv, Zeitplan {{schedule}}",
+      "backupsPaused": "Pausiert, Zeitplan {{schedule}}",
       "backupsOff": "Kein Zeitplan gesetzt",
       "backupsNone": "Von dieser Engine nicht unterstützt",
       "networkPublic": "Veröffentlicht auf Port {{port}}",
@@ -1800,5 +1824,34 @@
     "stops": "Neue Änderungen werden nicht mehr archiviert, eine Wiederherstellung auf einen späteren Zeitpunkt ist dann nicht möglich.",
     "keeps": "Vorhandene Basis-Backups und archivierte Logs bleiben erhalten.",
     "confirm": "Ausschalten"
+  },
+  "redisUsage": {
+    "title": "Speicherbericht",
+    "run": "Bericht erstellen",
+    "running": "Läuft...",
+    "intro": "Liest eine Stichprobe von Schlüsseln, um zu zeigen, was Speicher belegt. Das kann einige Sekunden dauern.",
+    "sample": "Stichprobe: {{scanned}} von {{total}} Schlüsseln gelesen. Die Summen gelten nur für diese.",
+    "sampleUnknownTotal": "Stichprobe: {{scanned}} Schlüssel gelesen, Gesamtzahl unbekannt. Die Summen gelten nur für diese.",
+    "complete": "Alle Schlüssel gelesen: {{scanned}}.",
+    "measured": "Gemessene Größe: {{size}}.",
+    "dbZero": "Nur Datenbank 0 wird durchsucht.",
+    "memory": "Belegter Speicher: {{used}}. Limit: {{max}}. Verdrängungsrichtlinie: {{policy}}.",
+    "noLimit": "keines",
+    "unknown": "unbekannt",
+    "prefixes": "Schlüsselpräfixe",
+    "prefix": "Präfix",
+    "keys": "Schlüssel",
+    "size": "Größe",
+    "noExpiryColumn": "Ohne Ablauf",
+    "others": "Weitere Präfixe: {{prefixes}}. Schlüssel: {{keys}}. Größe: {{size}}.",
+    "biggest": "Größte Schlüssel",
+    "noExpiry": "Schlüssel ohne Ablauf: {{keys}}, {{size}}.",
+    "noExpiryLargest": "Größte ohne Ablauf",
+    "suggested": "Empfohlene Verdrängungsrichtlinie: {{policy}}.",
+    "fix": "Verdrängung auf {{policy}} setzen",
+    "confirmTitle": "Verdrängungsrichtlinie auf {{policy}} setzen?",
+    "confirmRestart": "Dadurch wird {{name}} neu gestartet. Verbindungen werden dabei getrennt.",
+    "cancel": "Abbrechen",
+    "staged": "Eine Parameteränderung ist bereits vorgemerkt. Zuerst anwenden oder verwerfen:"
   }
 }

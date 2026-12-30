@@ -141,5 +141,10 @@ func (rt *Router) hostPressureAttentionItems(r *http.Request, abilities []string
 		sev = attention.Critical
 	}
 	detail := fmt.Sprintf("%s. %s%s", strings.Join(st.Reasons, ", "), topConsumerText(st), strings.Join(st.Actions, "; "))
-	return []attention.Item{feedItem(sev, attention.KindHostPressure, "host", detail, map[string]string{"state": string(st.State)})}
+	params := map[string]string{"state": string(st.State)}
+	// The pressure sample can trail a swapfile that was just added.
+	if st.NoSwap && hostswap.Read("").SwapBytes == 0 {
+		params["no_swap"] = "true"
+	}
+	return []attention.Item{feedItem(sev, attention.KindHostPressure, "host", detail, params)}
 }

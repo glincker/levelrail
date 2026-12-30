@@ -918,6 +918,18 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     settingsArea: 'access',
   },
   {
+    id: 'time-machine',
+    path: '/time-machine',
+    area: 'settings-access',
+    titleKey: 'settings:nav.items.time-machine.title',
+    icon: 'Restore',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+    settingsArea: 'access',
+  },
+  {
     id: 'settings-security',
     path: '/settings/security',
     area: 'settings-security',

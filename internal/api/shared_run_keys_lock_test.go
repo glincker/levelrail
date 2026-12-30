@@ -227,3 +227,9 @@ func TestSharedSetValue_AsksTheCallersGate(t *testing.T) {
 		t.Fatal("a refused write stored the key")
 	}
 }
+
+func TestGitHubMintMaskOwner_IsPerInstallation(t *testing.T) {
+	if githubMintMaskOwner(7) == githubMintMaskOwner(8) {
+		t.Fatal("two installations share one mask owner")
+	}
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { ChartLineGlassIcon } from '@thesvg/ui-react'
 import { ApiError } from '../../lib/apiError'
 import { formatBytes } from '../../lib/format'
@@ -11,6 +12,7 @@ import {
   buildScale,
   defaultRange,
   distinctDays,
+  grewMost,
   linePath,
   nearestIndex,
   projection,
@@ -95,6 +97,7 @@ export function StorageTrend({ className = '' }: StorageTrendProps) {
     body = <Panel>{t('states.collecting')}</Panel>
   } else {
     const haveDays = distinctDays(points)
+    const grew = grewMost(points)
     const daysUntilFull = data?.forecast.days_until_full ?? null
     const min = data?.forecast.days_until_full_min ?? null
     const max = data?.forecast.days_until_full_max ?? null
@@ -268,6 +271,26 @@ export function StorageTrend({ className = '' }: StorageTrendProps) {
             note
           )}
         </p>
+        {grew ? (
+          <p className="text-xs text-muted-foreground">
+            {t('grew.line', {
+              category: t(`tooltip.${grew.category}`),
+              amount: formatBytes(grew.bytes),
+              date: fmtDate(grew.since),
+            })}{' '}
+            {grew.category === 'volumes' ? (
+              t('grew.volumes')
+            ) : (
+              <Link
+                to="/storage"
+                search={{ drawer: 'cleanup' }}
+                className="text-foreground underline underline-offset-2"
+              >
+                {t('grew.cleanup')}
+              </Link>
+            )}
+          </p>
+        ) : null}
         {data?.track_record ? (
           <p className="text-xs text-muted-foreground">
             {t('forecast.record', {

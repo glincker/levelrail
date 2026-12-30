@@ -40,6 +40,9 @@ vi.mock('@/components/settings/IntegrityCard', () => ({
 vi.mock('@/components/settings/ReconcileGuardCard', () => ({
   ReconcileGuardCard: () => null,
 }))
+vi.mock('@/components/settings/ServerFactsSection', () => ({
+  ServerFactsSection: () => null,
+}))
 vi.mock('@/components/settings/StoragePartsCard', () => ({
   StoragePartsCard: () => null,
 }))

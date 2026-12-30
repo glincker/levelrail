@@ -174,7 +174,7 @@ func printCloudflareTunnelRun(w io.Writer, r apiclient.CloudflareTunnelRun) {
 }
 
 func printCloudflareTunnels(w io.Writer, tunnels []apiclient.CloudflareTunnel) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATUS\tCONNECTORS\tHOSTNAMES\tOWNER")
 	for _, t := range tunnels {
 		owner := "external"

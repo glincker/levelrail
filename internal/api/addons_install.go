@@ -50,7 +50,7 @@ func (rt *Router) addonClient() *addons.Client {
 	h := &rt.addonsState
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	return h.clientLocked(rt.dataDir)
+	return h.clientLocked(rt.dataDir, rt.DownloadMirror)
 }
 
 func addonLimits(cfg runtimesettings.AddonsLimits) addons.Limits {

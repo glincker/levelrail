@@ -67,7 +67,7 @@ func printPushSubscriptionsTable(out io.Writer, subs []pushSubscriptionResource)
 		_, _ = fmt.Fprintln(out, "no registered browser push subscriptions")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tUSER AGENT\tCREATED")
 	for _, s := range subs {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.ID, s.UserAgent, s.CreatedAt)

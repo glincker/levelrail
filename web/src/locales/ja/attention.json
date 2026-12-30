@@ -55,6 +55,8 @@
     "allRead": "未読の項目はありません"
   },
   "items": {
+    "restoreFailedTitle": "{{name}} の復元に失敗しました",
+    "moveFailedTitle": "{{name}} の移動に失敗しました",
     "cloudReconnectTitle": "クラウドドライブ {{name}} の再接続が必要です",
     "cloudReconnectDetail": "サインインが期限切れか取り消されました。次のバックアップの前に再接続してください。",
     "pluginDownTitle": "プラグイン {{name}} が停止しています",
@@ -104,6 +106,8 @@
     "dbUpgradeFailedDetail": "{{reason}}",
     "resourceAdviceSummaryTitle_other": "リソースの提案が {{count}} 件あります",
     "resourceAdviceSummaryDetail": "上限の適正化、アイドル状態のアプリのスリープ、データベースのチューニングを行えます。適用するまで何も変更されません。",
+    "backupTargetTitle": "バックアップ先 {{name}} が失敗しています",
+    "backupTargetDetail": "直近の接続テストが失敗したため、この宛先へのバックアップは失敗する可能性があります。",
     "channelFailingTitle": "アラートチャンネル {{name}} が失敗しています",
     "channelFailingDetail": "連続して失敗した配信: {{count}}。ここに送ったアラートは届いていません。",
     "pipelineApprovalTitle": "{{name}} のパイプラインが承認待ちです",
@@ -181,7 +185,19 @@
       "failed": "前回のローテーションは失敗し、古いパスワードが引き続き使われています。",
       "stuck": "ローテーションは開始されましたが、データベースのパスワードがどちらかまだ確認できていません。"
     },
-    "sqlFailingDetail_other": "「{{name}}」が {{count}} 回連続で失敗しました。"
+    "sqlFailingDetail_other": "「{{name}}」が {{count}} 回連続で失敗しました。",
+    "webhookSilentTitle": "{{name}} の git webhook は一度も配信されていません",
+    "webhookSilentDetail": "ソースページの値を使って git プロバイダーに webhook を追加するか、登録し直してください。",
+    "lbBackendDownTitle": "{{name}} のバックエンドが停止しています",
+    "redisMemoryTitle": "{{name}} はメモリ上限に近づいています",
+    "backupPausedTitle": "{{name}} のバックアップは一時停止中です",
+    "backupPausedNever": "一時停止中で、成功したバックアップの記録がありません。スケジュールを再開してください。",
+    "backupPausedSince": "最後に成功したバックアップは {{date}} です。スケジュールを再開してください。",
+    "monitorPausedTitle": "モニター {{name}} は一時停止中です",
+    "monitorPausedDetail": "{{date}} 以降は確認されていません。再開するか削除してください。",
+    "taskDisabledTitle": "{{name}} のスケジュールタスクが無効です",
+    "taskDisabledDetail": "{{task}} は {{date}} から実行されていません。有効にするか削除してください。",
+    "taskDisabledNever": "{{task}} は {{date}} に作成されてから一度も実行されていません。有効にするか削除してください。"
   },
   "channel": {
     "notifyDeviceLogin": "CLIログインが待機しているときに通知",

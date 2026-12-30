@@ -31,14 +31,14 @@ Speed from mainland China has not been tested by the project yet. Nothing here i
 Look up the release tag on a machine that can reach GitHub, then pin it. A pinned install does not call the GitHub API to find the latest release.
 
 ```bash
-export LEVELRAIL_VERSION=v0.9.4
+export LEVELRAIL_VERSION=v2.1.5
 ```
 
 ## 2. Download release files from another host
 
 `LEVELRAIL_RELEASE_BASE_URL` replaces `https://github.com/glincker/levelrail/releases/download`. The installer reads `<base>/<tag>/<asset>`, so your host must keep the same layout. Only `https` is accepted.
 
-Copy `levelrail_*` binaries, `checksums.txt` and `checksums.txt.sigstore.json` byte for byte. The installer still checks the SHA-256 checksum and, when `cosign` is installed, the signature, whatever host served the files. A copy that was changed fails the check.
+Copy the `levelrail-*` binaries, `install-cli.sh`, `checksums.txt` and `checksums.txt.sigstore.json` byte for byte. From 0.2.0 the signature bundle is required. A flat `<base>/<asset>` mirror also works, and `<base>/latest` holds the newest tag. The installer still checks the SHA-256 checksum and, when `cosign` is installed, the signature, whatever host served the files. Without `cosign` a mirror install warns that the signature was not verified. A copy that was changed fails the check.
 
 ```bash
 export LEVELRAIL_RELEASE_BASE_URL=https://downloads.example.com/levelrail

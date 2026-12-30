@@ -27,7 +27,7 @@ func runNodesPools(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list node pools: %w", err))
 		}
 		return writeResult(stdout, stderr, of, pools, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "POOL\tSELECTOR")
 			for _, p := range pools {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\n", p.Name, placement.Selector(p.Selector).String())

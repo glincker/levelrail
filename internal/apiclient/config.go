@@ -136,6 +136,9 @@ type Credentials struct {
 	TLSFingerprint string
 	// TLSRoot is the server's own CA root (base64 DER), used instead of TLSFingerprint once known.
 	TLSRoot string
+	// SSHTunnel marks a sign-in reached through "connect --ssh": it is sent only while this user's
+	// ssh holds the loopback port. Empty for every other sign-in.
+	SSHTunnel string
 }
 
 // Credentials file keys for the server pin. Not env vars: the file is the only reader.
@@ -148,6 +151,7 @@ const (
 	keyTokenID     = "APP_TOKEN_ID"         //nolint:gosec // a file key name, not a credential
 	keyLocalDevDir = "APP_LOCAL_DEV_DATA_DIR"
 	keyTLSRoot     = "APP_TLS_ROOT"
+	keySSHTunnel   = "APP_SSH_TUNNEL"
 )
 
 // ConfigDir is "~/.config/<prog>", prog being the caller's own binary
@@ -279,6 +283,8 @@ func (p *parsedCredentialsFile) setKeyValueLine(section, line string) {
 		creds.TLSFingerprint = value
 	case keyTLSRoot:
 		creds.TLSRoot = value
+	case keySSHTunnel:
+		creds.SSHTunnel = value
 	}
 	p.sections[section] = creds
 }
@@ -308,6 +314,10 @@ func ReadCredentialsFile(prog, profile string) (Credentials, error) {
 	// A dev token stays bound to its instance after its profile is renamed.
 	if profile == LocalProfile || creds.LocalDevDataDir != "" {
 		registerLocalToken(creds)
+	}
+	// The name is checked too, for profiles saved before the mark existed.
+	if creds.SSHTunnel != "" || (strings.HasPrefix(profile, SSHProfilePrefix) && isLoopbackURL(creds.APIURL)) {
+		registerSSHToken(creds)
 	}
 	return creds, nil
 }
@@ -341,7 +351,7 @@ func ListProfiles(prog string) ([]ProfileSummary, error) {
 
 // checkOneLine refuses a value that would spill into another line, and so another profile, of the file.
 func (c Credentials) checkOneLine(profile string) error {
-	for _, kv := range [][2]string{{"profile name", profile}, {EnvAPIURL, c.APIURL}, {EnvAPIToken, c.Token}, {keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}, {keyLocalDevDir, c.LocalDevDataDir}, {EnvTLSFingerprint, c.TLSFingerprint}, {keyTLSRoot, c.TLSRoot}} {
+	for _, kv := range [][2]string{{"profile name", profile}, {EnvAPIURL, c.APIURL}, {EnvAPIToken, c.Token}, {keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}, {keyLocalDevDir, c.LocalDevDataDir}, {EnvTLSFingerprint, c.TLSFingerprint}, {keyTLSRoot, c.TLSRoot}, {keySSHTunnel, c.SSHTunnel}} {
 		if strings.ContainsAny(kv[1], "\r\n") {
 			return fmt.Errorf("credentials not saved: %s has a line break", kv[0])
 		}
@@ -404,7 +414,7 @@ func WriteCredentialsFile(prog, profile string, creds Credentials, protect func(
 		if c.Token != "" {
 			sb.WriteString(EnvAPIToken + "=" + c.Token + "\n")
 		}
-		for _, kv := range [][2]string{{keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}, {keyLocalDevDir, c.LocalDevDataDir}, {EnvTLSFingerprint, c.TLSFingerprint}, {keyTLSRoot, c.TLSRoot}} {
+		for _, kv := range [][2]string{{keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}, {keyLocalDevDir, c.LocalDevDataDir}, {EnvTLSFingerprint, c.TLSFingerprint}, {keyTLSRoot, c.TLSRoot}, {keySSHTunnel, c.SSHTunnel}} {
 			if kv[1] != "" {
 				sb.WriteString(kv[0] + "=" + kv[1] + "\n")
 			}

@@ -64,13 +64,13 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	printRun := func(r apiclient.PipelineRunResource) int {
 		return c.write(of, r, func() {
-			_, _ = fmt.Fprintf(stdout, "%s\t#%d\t%s\t%s\t%s\n", r.ID, r.Number, r.PipelineName, r.Status, r.Reason)
+			_, _ = fmt.Fprintf(stdout, "%s\t#%d\t%s\t%s\t%s\n", r.ID, r.Number, safeTerminalText(r.PipelineName), r.Status, safeTerminalText(r.Reason))
 			for _, j := range r.Jobs {
-				_, _ = fmt.Fprintf(stdout, "  job %s\t%s\t%s\n", j.Key, j.Status, j.Reason)
+				_, _ = fmt.Fprintf(stdout, "  job %s\t%s\t%s\n", safeTerminalText(j.Key), j.Status, safeTerminalText(j.Reason))
 			}
 			for _, a := range r.Approvals {
 				if a.Decision == "" {
-					_, _ = fmt.Fprintf(stdout, "  approval %d\t%s\t%s\n", a.ID, a.Job, a.Message)
+					_, _ = fmt.Fprintf(stdout, "  approval %d\t%s\t%s\n", a.ID, safeTerminalText(a.Job), safeTerminalText(a.Message))
 				}
 			}
 		})
@@ -81,14 +81,7 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return fail(err)
 		}
-		return c.write(of, list, func() {
-			if len(list) == 0 {
-				_, _ = fmt.Fprintln(stdout, emptyNextStep("pipelines", scopedSaveHint(*project)))
-			}
-			for _, p := range list {
-				_, _ = fmt.Fprintf(stdout, "%s\t%t\t%s\t%d jobs\n", p.Name, p.Enabled, strings.Join(p.Triggers, ","), p.Jobs)
-			}
-		})
+		return c.write(of, list, func() { printPipelineList(stdout, list, scopedSaveHint(*project)) })
 	case "get":
 		p, err := client.GetScopedPipeline(ctx, s, pos[0])
 		if err != nil {
@@ -129,11 +122,7 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return fail(err)
 		}
-		return c.write(of, runs, func() {
-			for _, r := range runs {
-				_, _ = fmt.Fprintf(stdout, "%s\t#%d\t%s\t%s\n", r.ID, r.Number, r.PipelineName, r.Status)
-			}
-		})
+		return c.write(of, runs, func() { printPipelineRunTable(stdout, runs) })
 	case "run-get":
 		r, err := client.GetScopedPipelineRun(ctx, s, pos[0])
 		if err != nil {
@@ -152,7 +141,7 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		return c.write(of, lines, func() {
 			for _, l := range lines {
-				_, _ = fmt.Fprintf(stdout, "[%s] %s\n", l.Job, l.Line)
+				_, _ = fmt.Fprintf(stdout, "[%s] %s\n", l.Job, safeLogText(l.Line))
 			}
 		})
 	case "retry":

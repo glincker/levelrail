@@ -330,7 +330,7 @@ func psetPrintCheck(out io.Writer, res psetCheck) {
 	case len(res.Findings) == 0:
 		_, _ = fmt.Fprintf(out, "%s: no gap found in what could be read\n", res.Project.Name)
 	default:
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		for _, f := range res.Findings {
 			subject := strings.TrimSpace(strings.Join([]string{f.App, f.Environment, f.Setting}, " "))
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", f.Code, subject, f.Detail)

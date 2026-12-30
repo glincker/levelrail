@@ -201,6 +201,39 @@ function callsTo(
     )
 }
 
+describe('CreateAppFromGitFields preflight', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('checks what create would send and keeps the typed values', async () => {
+    const sent: unknown[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        if (requestUrlOf(input) === '/api/v1/preflight') {
+          sent.push(JSON.parse(init?.body as string))
+        }
+        return Promise.resolve(fakeJsonResponse({ checks: [] }))
+      }),
+    )
+    renderForm()
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole('button', { name: 'Pick GitHub repo (test)' }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Check before creating' }),
+    )
+    await waitFor(() => {
+      expect(sent).toEqual([
+        expect.objectContaining({
+          git_url: 'https://github.com/example/gh-repo.git',
+          git_branch: 'main',
+        }),
+      ])
+    })
+  })
+})
+
 describe('CreateAppFromGitFields', () => {
   let fetchMock: ReturnType<typeof vi.fn>
   let buildAttempts: number

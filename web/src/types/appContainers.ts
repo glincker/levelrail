@@ -41,6 +41,7 @@ export interface AppContainer {
   restart_count?: number
   started_at?: string
   node: string
+  previous?: boolean
   health?: AppContainerHealth
   ports: AppContainerPort[]
   networks: AppContainerNetwork[]

@@ -8,6 +8,7 @@ import type {
 import type { IssueSilence } from '../queries/silences'
 import type { DiskPressure } from './diskPressure'
 import type { FailedDeploy } from '../queries/failedDeploys'
+import type { AttentionFeedItem } from '../queries/attentionFeed'
 import type { UpdateStatus } from '../queries/updates'
 import { certExpiryLabel } from './certStatus'
 import { formatAge, formatBytes } from './format'
@@ -114,6 +115,8 @@ export interface AttentionItem {
   class?: AttentionClass
   // Older silence ids that still count for this item (saved before a key change).
   legacyIds?: string[]
+  // Id of the item that reports this same failure.
+  coveredBy?: string
   copy?: AttentionCopyMeta
   // Set when the server named the cause; the title already carries it.
   fix?: { label: string; to: string }
@@ -148,6 +151,35 @@ function briefLine(message: string): string {
     : line
 }
 
+/** Drops repeats whose covering item is shown, so muting that one brings them back. */
+export function dropCovered(
+  items: AttentionItem[],
+  isSnoozed: (id: string) => boolean,
+): AttentionItem[] {
+  const listed = new Set(items.map((i) => i.id))
+  return items.filter(
+    (i) => !i.coveredBy || !listed.has(i.coveredBy) || isSnoozed(i.coveredBy),
+  )
+}
+
+/** Marks the data dir disk item when the local node's disk item says at least as much. */
+export function coverDisk(
+  items: AttentionItem[],
+  feed: AttentionFeedItem[] = [],
+): AttentionItem[] {
+  return items.map((i) => {
+    if (i.id !== 'disk') return i
+    const node = feed.find(
+      (f) =>
+        f.kind === 'node_capacity' &&
+        f.subject === 'local' &&
+        f.params?.cause === 'disk' &&
+        (f.severity === 'critical' || i.severity !== 'critical'),
+    )
+    return node ? { ...i, coveredBy: node.id } : i
+  })
+}
+
 export function buildAttentionItems({
   apps = [],
   nodes = [],
@@ -180,8 +212,15 @@ export function buildAttentionItems({
 
   for (const app of apps) {
     if (app.status.variant === 'destructive') {
-      const { cause, fix, fix_target, message, label } = app.status
+      const { cause, fix, fix_target, message, label, reason } = app.status
+      const sameDeploy = failedDeploys.some(
+        (d) =>
+          d.service_name === app.name &&
+          ((!!reason && reason === d.reason) ||
+            (!!message && !!d.error?.includes(message))),
+      )
       items.push({
+        coveredBy: sameDeploy ? `deploy:${app.name}` : undefined,
         id: `app:${app.name}`,
         severity: 'critical',
         title: cause ? `${app.name}: ${cause}` : app.name,

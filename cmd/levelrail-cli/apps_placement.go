@@ -42,7 +42,7 @@ func printPlacementDecision(out io.Writer, title string, d apiclient.PlacementDe
 	for _, w := range d.Warnings {
 		_, _ = fmt.Fprintf(out, "  warning: %s\n", w)
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "  NODE\tRESULT\tDETAIL")
 	for _, e := range d.Considered {
 		result, detail := "fits", dimSummary(e.Dimensions)
@@ -142,7 +142,7 @@ func runNodesAllocations(prog string, args []string, stdout, stderr io.Writer, l
 	return writeResult(stdout, stderr, of, res, func() {
 		p := res.Policy
 		_, _ = fmt.Fprintf(stdout, "policy: cpu %d%%, memory %d%%, keep %d%% disk free, reject unknown capacity: %t\n", p.CPUOvercommitPercent, p.MemoryOvercommitPercent, p.MinFreeDiskPercent, p.RejectUnknown)
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NODE\tWORKLOADS\tREQUESTED/ALLOCATABLE")
 		for _, n := range res.Nodes {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\n", n.Name, n.Workloads, dimSummary(n.Dimensions))

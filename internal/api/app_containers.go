@@ -1,10 +1,12 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"net/http"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -84,21 +86,23 @@ type appContainerStats struct {
 // are never part of it. Unavailable names fields the replica's node
 // could not report, so an empty value is never mistaken for a real one.
 type appContainerResource struct {
-	ID           string                `json:"id"`
-	Name         string                `json:"name"`
-	Image        string                `json:"image"`
-	ImageDigest  string                `json:"image_digest"`
-	State        string                `json:"state"`
-	RestartCount *int                  `json:"restart_count,omitempty"`
-	StartedAt    *time.Time            `json:"started_at,omitempty"`
-	Node         string                `json:"node"`
-	Health       *appContainerHealth   `json:"health,omitempty"`
-	Ports        []appContainerPort    `json:"ports"`
-	Networks     []appContainerNetwork `json:"networks"`
-	Mounts       []appContainerMount   `json:"mounts"`
-	Limits       appContainerLimits    `json:"limits"`
-	Stats        *appContainerStats    `json:"stats,omitempty"`
-	Unavailable  []string              `json:"unavailable"`
+	ID           string     `json:"id"`
+	Name         string     `json:"name"`
+	Image        string     `json:"image"`
+	ImageDigest  string     `json:"image_digest"`
+	State        string     `json:"state"`
+	RestartCount *int       `json:"restart_count,omitempty"`
+	StartedAt    *time.Time `json:"started_at,omitempty"`
+	Node         string     `json:"node"`
+	// Previous marks a replica of an earlier release or restart that is still held.
+	Previous    bool                  `json:"previous,omitempty"`
+	Health      *appContainerHealth   `json:"health,omitempty"`
+	Ports       []appContainerPort    `json:"ports"`
+	Networks    []appContainerNetwork `json:"networks"`
+	Mounts      []appContainerMount   `json:"mounts"`
+	Limits      appContainerLimits    `json:"limits"`
+	Stats       *appContainerStats    `json:"stats,omitempty"`
+	Unavailable []string              `json:"unavailable"`
 }
 
 // handleListAppContainers handles GET /api/v1/apps/{name}/containers: one
@@ -152,6 +156,8 @@ func (rt *Router) handleListAppContainers(w http.ResponseWriter, r *http.Request
 		if c.Stats = stats[s.ID]; c.Stats == nil {
 			c.Unavailable = append(c.Unavailable, unavailableStats)
 		}
+		current := application.ContainerName(svc.Name, application.NameImage(*svc), svc.RestartNonce)
+		c.Previous = s.Name != current && !strings.HasPrefix(s.Name, current+"-r")
 		if attempted && d == nil {
 			c.Unavailable = append(c.Unavailable, unavailableLiveInspect)
 		}
@@ -273,8 +279,8 @@ func buildInspectedContainer(svc *store.DesiredService, s docker.ContainerState,
 	if s.Running {
 		c.State = "running"
 	}
-	if len(d.RepoDigests) > 0 {
-		c.ImageDigest = d.RepoDigests[0]
+	if rd := cmp.Or(docker.RepoDigestFor(s.Image, d.RepoDigests), docker.RepoDigestFor(svc.Image, d.RepoDigests)); rd != "" {
+		c.ImageDigest = rd
 	}
 	if c.ImageDigest == "" {
 		c.Unavailable = append(c.Unavailable, unavailableImageDigest)

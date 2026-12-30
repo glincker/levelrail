@@ -28,7 +28,7 @@ func runSQLSchedulesEdit(prog string, args []string, stdout, stderr io.Writer, l
 	var req apiclient.UpdateSQLScheduleRequest
 	c, code, ok := parseDBAccess(prog, "databases sql-schedules edit", "databases sql-schedules edit <database> <id> [--name N] [--cron \"0 3 * * *\"] [--timezone Z] [flags]", args, 2, "a database name and a schedule id", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&req.Name, "name", "", "new name (1 to 120 characters)")
-		fs.StringVar(&req.Cron, "cron", "", "new five field cron expression, such as \"0 3 * * *\"")
+		fs.StringVar(&req.Cron, "cron", "", "new five field cron expression, such as \"0 3 * * *\""+scheduleWordsHelp)
 		fs.StringVar(&req.Timezone, "timezone", "", "new timezone of the cron expression, such as Europe/Berlin")
 	})
 	if !ok {
@@ -37,10 +37,15 @@ func runSQLSchedulesEdit(prog string, args []string, stdout, stderr io.Writer, l
 	if req == (apiclient.UpdateSQLScheduleRequest{}) {
 		return c.fail(newValidationError("give at least one of --name, --cron and --timezone; to run other SQL, add a new schedule"))
 	}
+	words, werr := scheduleFromWords("cron", &req.Cron)
+	if werr != nil {
+		return c.fail(werr)
+	}
 	s, err := c.client.UpdateSQLSchedule(context.Background(), c.rest[0], c.rest[1], req)
 	if err != nil {
 		return c.fail(fmt.Errorf("edit scheduled SQL %q on database %q: %w", c.rest[1], c.rest[0], err))
 	}
+	words.print(stderr, s.Timezone)
 	return c.result(s, func() {
 		next := "next run " + sqlScheduleTime(s.NextRunAt)
 		if !s.Enabled {

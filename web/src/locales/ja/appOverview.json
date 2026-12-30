@@ -107,6 +107,7 @@
     "refused": "拒否",
     "awaiting_approval": "承認待ち",
     "unknown": "不明",
+    "rollingOut": "ロールアウト中",
     "deployedDown": "デプロイ済み、停止中"
   },
   "duration": "{{minutes}}分{{seconds}}秒",

@@ -70,7 +70,7 @@ func printAppStreamsTable(out io.Writer, streams []appStreamResource) {
 		_, _ = fmt.Fprintln(out, "no streams")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tHOST PORT\tCONTAINER PORT\tPROTOCOL\tCREATED")
 	for _, s := range streams {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%s\t%s\n", s.ID, s.HostPort, s.ContainerPort, s.Protocol, s.CreatedAt)

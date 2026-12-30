@@ -207,7 +207,7 @@ func reachText(reach string, allowed []string, other int) string {
 }
 
 func printReachDomains(out io.Writer, list []apiclient.AppReachDomain) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DOMAIN\tWHO CAN REACH IT\tSIGN-IN\tOPEN PATHS")
 	for _, d := range list {
 		signIn := "no"

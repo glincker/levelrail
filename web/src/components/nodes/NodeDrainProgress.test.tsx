@@ -17,6 +17,18 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    to,
+    params,
+    children,
+  }: {
+    to: string
+    params: { name: string }
+    children: React.ReactNode
+  }) => <a href={to.replace('$name', params.name)}>{children}</a>,
+}))
+
 function drain(progress: NodeDrainProgressInfo): NodeDrain {
   return {
     id: 'd1',
@@ -86,5 +98,41 @@ describe('NodeDrainProgress bar', () => {
       }),
     )
     expect(screen.getByText(/No progress for a while/)).toBeTruthy()
+  })
+})
+
+describe('NodeDrainProgress blocked items', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('links each blocked item to its page and keeps the reason', () => {
+    renderDrain({
+      ...drain({
+        state: 'running',
+        total: 0,
+        succeeded: 0,
+        failed: 0,
+        rolled_back: 0,
+        running: 0,
+        blocked: 4,
+        percent: 0,
+      }),
+      blocked: [
+        { kind: 'app', name: 'web', reason: 'needs mesh' },
+        { kind: 'database', name: 'users', reason: 'no eligible node' },
+        { kind: 'database_copy', name: 'orders', reason: 'read copy' },
+        { kind: 'model', name: 'llm', reason: 'models cannot move' },
+      ],
+    })
+    for (const [name, href] of [
+      ['web', '/apps/web'],
+      ['users', '/databases/users'],
+      ['orders', '/databases/orders'],
+      ['llm', '/models/llm'],
+    ]) {
+      expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href)
+    }
+    expect(screen.getByText(/no eligible node/)).toBeTruthy()
   })
 })

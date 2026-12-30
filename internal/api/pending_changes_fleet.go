@@ -122,7 +122,7 @@ func applyRefusal(buf *bufferedResponse) (status, message string) {
 		body.Error = http.StatusText(buf.status)
 	}
 	switch {
-	case buf.status >= http.StatusInternalServerError && buf.status != http.StatusNotImplemented:
+	case buf.status >= http.StatusInternalServerError && buf.status != http.StatusNotImplemented && buf.status != http.StatusInsufficientStorage:
 		return bulkStatusError, body.Error
 	case buf.status == http.StatusNotFound:
 		return bulkStatusNotFound, body.Error

@@ -176,7 +176,7 @@ func printStaticRoutes(out io.Writer, rs staticroutes.Ruleset, published bool) {
 	if !published {
 		_, _ = fmt.Fprintln(out, "this site was published before routing rules existed; deploy again to enable them")
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SOURCE\tFROM\tTO\tSTATUS")
 	for _, r := range rs.Rules {
 		status := fmt.Sprint(r.Status)

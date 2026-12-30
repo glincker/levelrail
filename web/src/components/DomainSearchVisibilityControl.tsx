@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import { LoadError } from './LoadError'
 import { useCompactSettings } from './domains/compactSettings'
 import {
   useDomainSearchVisibility,
@@ -23,7 +24,10 @@ export function DomainSearchVisibilityControl({
   domain: string
 }) {
   const { t } = useTranslation('domains')
-  const { data, isLoading } = useDomainSearchVisibility(appName, domain)
+  const { data, isLoading, error, refetch } = useDomainSearchVisibility(
+    appName,
+    domain,
+  )
   const set = useSetDomainSearchVisibility(appName, domain)
   const compact = useCompactSettings()
 
@@ -37,6 +41,10 @@ export function DomainSearchVisibilityControl({
         <Skeleton className="h-7 w-32" />
       </div>
     )
+  }
+
+  if (!data && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   const hidden = data?.hidden ?? false

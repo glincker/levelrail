@@ -94,6 +94,16 @@
     "write": "Write",
     "duration": "Duration"
   },
+  "chartNotes": {
+    "label": "Chart note",
+    "placeholder": "Note on these charts, for example: sale started",
+    "addNow": "Add note now",
+    "addSelected": "Add note at selected time",
+    "tooltip": "Note: {{text}} ({{author}}, {{time}})",
+    "byline": "{{author}}, {{time}}",
+    "delete": "Delete",
+    "deleteNote": "Delete note: {{text}}"
+  },
   "markers": {
     "deploy": "{{status}} deploy: {{image}}, started {{time}}",
     "restart": "{{count}} container restart(s) at {{time}}",
@@ -237,6 +247,9 @@
     "noContainer": "No container"
   },
   "databaseRule": {
+    "scope": "Watch",
+    "scopeApp": "This app",
+    "scopeHint": "Database metrics only exist for a database this app links. Choose it here, or the rule never fires.",
     "kind": {
       "database_disk_high": "Database disk high",
       "database_connections_high": "Database connections high",
@@ -587,5 +600,11 @@
   "grafanaBundle": {
     "download": "Download Grafana files",
     "hint": "Data sources, a Prometheus remote read snippet and an app dashboard. They hold no token."
+  },
+  "export": {
+    "csv": "Export CSV",
+    "json": "Export JSON",
+    "empty": "No data in this range to export.",
+    "failed": "Export failed."
   }
 }

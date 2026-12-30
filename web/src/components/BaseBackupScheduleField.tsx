@@ -5,6 +5,8 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { useSetBaseBackupSchedule } from '../queries/pitr'
+import { parseCron } from '../lib/cronNext'
+import { CronPreview } from './CronPreview'
 
 // Own cron for physical base backups, independent of the dump schedule.
 export function BaseBackupScheduleField({
@@ -72,6 +74,8 @@ export function BaseBackupScheduleField({
           {save.isPending ? t('baseSchedule.saving') : t('baseSchedule.save')}
         </Button>
       </div>
+      {/* Base backup crons are read in UTC. */}
+      {parseCron(cron) ? <CronPreview cron={cron} timezone="UTC" /> : null}
       {save.isError ? (
         <FieldDescription className="text-destructive">
           {save.error.message}

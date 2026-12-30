@@ -35,7 +35,11 @@ func runFunctionsPreviews(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("previews of function %q: %w", name, err))
 	}
 	return writeResult(stdout, stderr, of, previews, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		if len(previews) == 0 {
+			printNoPreviews(context.Background(), client, name, stdout)
+			return
+		}
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PR\tSTATUS\tOWN KV\tURL")
 		for _, p := range previews {
 			_, _ = fmt.Fprintf(tw, "#%d\t%s\t%t\t%s\n", p.PRNumber, p.Status, p.OwnKV, p.URL)

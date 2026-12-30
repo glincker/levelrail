@@ -244,7 +244,9 @@
     "duplicateTitle": "Duplicar job",
     "duplicateHint": "A cópia começa desativada, então não roda junto com o original até você ativá-la.",
     "duplicateApp": "Criar no app",
-    "duplicatedTo": "Job copiado para {{app}}."
+    "duplicatedTo": "Job copiado para {{app}}.",
+    "savedCommands": "Comandos salvos",
+    "useSavedCommand": "Usar o comando salvo {{name}}"
   },
   "delete": {
     "trigger": "Excluir",
@@ -446,5 +448,26 @@
     "label": "Execuções recentes de {{name}}",
     "run": "{{status}}, {{time}}. Ver log"
   },
-  "commandWithheld": "Comando oculto: é preciso acesso a valores sensíveis"
+  "commandWithheld": "Comando oculto: é preciso acesso a valores sensíveis",
+  "whatHappens": {
+    "next": "{{app}} vai executar \"{{command}}\" em {{when}} ({{zone}}); {{overlap}}, e {{missed}}.",
+    "after": "{{app}} executa \"{{command}}\" depois que {{job}} termina; {{overlap}}.",
+    "off": "{{app}} não vai executar \"{{command}}\" até que a tarefa seja ativada.",
+    "overlap": {
+      "allow": "uma execução sobreposta começa junto com a anterior",
+      "forbid": "uma execução é ignorada enquanto a anterior ainda roda",
+      "replace": "uma nova execução substitui a que ainda roda",
+      "queue": "execuções sobrepostas esperam a vez",
+      "queue-one": "só uma execução sobreposta fica esperando"
+    },
+    "missed": {
+      "skip": "execuções perdidas são ignoradas",
+      "run_once": "uma execução perdida é feita uma vez"
+    }
+  },
+  "created": {
+    "title": "A tarefa {{name}} está pronta.",
+    "seeRuns": "Ver execuções",
+    "dismiss": "Dispensar"
+  }
 }

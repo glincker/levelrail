@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -75,6 +76,13 @@ func fingerprint(cfg store.VaultSettings, credential string) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// refMaskOwner gives each secret slot its own quota; hashed because owners are logged. The credential
+// is left out so a rotation still ages out the old values.
+func refMaskOwner(cfg store.VaultSettings, path, key string) string {
+	sum := sha256.Sum256([]byte(strings.Join([]string{cfg.Address, cfg.Namespace, cfg.MountPath, path, key}, "\x00")))
+	return secretmask.RefNamespace("vault:" + hex.EncodeToString(sum[:8]))
+}
+
 // Resolve authenticates against cfg's Vault instance using credential (a
 // Vault token when cfg.AuthMethod is store.VaultAuthMethodToken, an
 // AppRole secret ID when it's store.VaultAuthMethodAppRole), reads the
@@ -88,7 +96,7 @@ func (r *Resolver) Resolve(ctx context.Context, cfg store.VaultSettings, credent
 	cacheKey := fp + "|" + path + "|" + key
 	if tun.CacheTTL > 0 {
 		if v, ok := r.cached(cacheKey); ok {
-			secretmask.AddOwned(secretmask.RefNamespace("vault"), v)
+			secretmask.AddOwned(refMaskOwner(cfg, path, key), v)
 			return v, nil
 		}
 	}
@@ -109,7 +117,7 @@ func (r *Resolver) Resolve(ctx context.Context, cfg store.VaultSettings, credent
 	if err != nil {
 		return "", err
 	}
-	secretmask.AddOwned(secretmask.RefNamespace("vault"), value)
+	secretmask.AddOwned(refMaskOwner(cfg, path, key), value)
 	if tun.CacheTTL > 0 {
 		r.store(cacheKey, value, tun.CacheTTL)
 	}

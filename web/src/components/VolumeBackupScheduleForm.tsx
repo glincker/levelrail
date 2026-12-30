@@ -1,6 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { scheduleQueryOptions } from '../queries/upgradeSchedule'
 import { useBackupCoverage } from '../queries/backupCoverage'
 import { formatDateTime } from '@/lib/formatDate'
 import { Button } from '@/components/ui/button'
@@ -56,9 +54,6 @@ export function VolumeBackupScheduleForm({
   const pauseSchedule = useSetVolumeBackupPaused(appName, volumeName)
   const schedule = scheduleQuery.data
   const scheduled = !!schedule?.schedule
-  // Backup crons run on the server's clock, not the browser's.
-  const serverZone = useQuery({ ...scheduleQueryOptions(), retry: false }).data
-    ?.server_timezone
   const { t } = useTranslation('backups')
   const nextRun = useBackupCoverage(scheduled).data?.resources.find(
     (r) =>
@@ -147,7 +142,6 @@ export function VolumeBackupScheduleForm({
   return (
     <BackupScheduleFormView
       idPrefix="volume-backup-schedule"
-      timeZone={serverZone}
       savedZone={schedule?.timezone ?? ''}
       values={toFieldValues(schedule ?? {})}
       scheduled={scheduled}

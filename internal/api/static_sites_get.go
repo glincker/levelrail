@@ -82,14 +82,14 @@ func (rt *Router) handleGetStaticSite(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if rt.deployAttempts != nil {
-		attempts, aerr := rt.deployAttempts.ListDeployAttempts(r.Context(), name)
+		latest, ok, aerr := rt.latestAttempt(r.Context(), name)
 		if aerr != nil {
 			rt.internalError(w, "api: get static site: deploys", aerr, slog.String("name", name))
 			return
 		}
-		if len(attempts) > 0 {
-			out.LatestDeploy = toStaticSiteDeploy(attempts[0])
-			out.LatestDeploy.Steps = rt.staticDeployPhases(attempts[0], true)
+		if ok {
+			out.LatestDeploy = toStaticSiteDeploy(latest)
+			out.LatestDeploy.Steps = rt.staticDeployPhases(latest, true)
 		}
 	}
 	writeJSON(w, http.StatusOK, out)

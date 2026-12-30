@@ -431,7 +431,7 @@ export function IncidentDetail({
         onRefresh={() => void query.refetch()}
       />
       {inc.internal_state === 'resolved' ? (
-        <IncidentPostmortem id={inc.id} />
+        <IncidentPostmortem id={inc.id} incident={inc} />
       ) : null}
     </div>
   )

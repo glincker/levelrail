@@ -36,7 +36,7 @@ func runPITRBaseBackups(prog string, args []string, stdout, stderr io.Writer, lo
 func pitrBaseBackupsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s pitr base-backups list <database> [flags]                list physical base backup attempts
-  %[1]s pitr base-backups trigger <database> --target ID [flags] trigger a manual physical base backup
+  %[1]s pitr base-backups trigger <database> [--target ID] [flags] trigger a manual physical base backup
 
 Run "%[1]s pitr base-backups <subcommand> -h" for a subcommand's own flags.
 `, prog)
@@ -72,7 +72,7 @@ func printBaseBackupHistoryTable(out io.Writer, history []baseBackupHistoryResou
 		_, _ = fmt.Fprintln(out, "no base backups")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTARGET\tSTATUS\tSIZE\tSTARTED\tFINISHED")
 	for _, h := range history {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", h.ID, h.TargetID, h.Status, h.SizeBytes, h.StartedAt, h.FinishedAt)
@@ -102,7 +102,7 @@ Flags:
 func runPITRBaseBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "pitr base-backups trigger", "print the started base backup attempt as JSON to stdout and nothing else", stderr)
 	var targetID string
-	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required)")
+	fs.StringVar(&targetID, "target", "", "backup target id to back up to (default: the only target)")
 	waitP, timeoutP := opWaitFlags(fs, "base backup")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, pitrBaseBackupsTriggerUsage(prog)) }
 
@@ -149,14 +149,14 @@ func runPITRBaseBackupsTrigger(prog string, args []string, stdout, stderr io.Wri
 
 func pitrBaseBackupsTriggerUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s pitr base-backups trigger <database> --target ID [flags]
+  %[1]s pitr base-backups trigger <database> [--target ID] [flags]
 
 Starts a manual physical base backup of <database> (pg_basebackup) and
 returns as soon as the attempt is recorded and under way. Requires PITR
 already enabled ("pitr enable <database>").
 
 Flags:
-  --target string          backup target id to back up to (required)
+  --target string          backup target id to back up to (default: the only target)
   --wait                   block until the base backup finishes; exit 0 succeeded, 5 failed, 6 timed out
   --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)

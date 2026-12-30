@@ -166,6 +166,15 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM pipelines WHERE scope = ? AND project_id = ?`, PipelineScopeProject, id); err != nil {
 		return fmt.Errorf("store: delete project %q pipelines: %w", id, err)
 	}
+	for _, q := range []string{
+		`DELETE FROM project_drill_items WHERE drill_id IN (SELECT id FROM project_drills WHERE project_id = ?)`,
+		`DELETE FROM project_drills WHERE project_id = ?`,
+		`DELETE FROM project_drill_schedules WHERE project_id = ?`,
+	} {
+		if _, err := tx.ExecContext(ctx, q, id); err != nil {
+			return fmt.Errorf("store: delete project %q drills: %w", id, err)
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete project %q: %w", id, err)
 	}

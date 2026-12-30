@@ -250,23 +250,23 @@ func (rt *Router) handleGetDeployGate(w http.ResponseWriter, r *http.Request) {
 // attemptSuperseded reports whether a newer deploy of the same app exists,
 // after which nothing more happens to a's timeline.
 func (rt *Router) attemptSuperseded(ctx context.Context, a store.DeployAttempt) bool {
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, a.ServiceName)
-	return err == nil && len(attempts) > 0 && attempts[0].ID != a.ID
+	latest, found, err := rt.latestAttempt(ctx, a.ServiceName)
+	return err == nil && found && latest.ID != a.ID
 }
 
 // resolveLatestDeployID rewrites the deployId path value to the app's newest
 // attempt; ok false means a response was written.
 func (rt *Router) resolveLatestDeployID(w http.ResponseWriter, r *http.Request) bool {
-	attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), r.PathValue("name"))
+	latest, found, err := rt.latestAttempt(r.Context(), r.PathValue("name"))
 	if err != nil {
 		rt.internalError(w, "api: deploy gate: list attempts", err)
 		return false
 	}
-	if len(attempts) == 0 {
+	if !found {
 		writeError(w, http.StatusNotFound, "deploy attempt not found")
 		return false
 	}
-	r.SetPathValue("deployId", attempts[0].ID)
+	r.SetPathValue("deployId", latest.ID)
 	return true
 }
 

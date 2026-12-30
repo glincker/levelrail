@@ -1,5 +1,6 @@
 import { BriefText } from '@/components/ui/brief-text'
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftGlassIcon,
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui/modal-shell'
 
 import { StepHeader } from './addNode/WizardShell'
+import { serviceInstallCommand } from './addNode/serviceCommand'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AddNodeDone } from './addNode/AddNodeDone'
 import { Button } from '@/components/ui/button'
@@ -27,6 +29,7 @@ import { Input } from '@/components/ui/input'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { useCreateNodeJoinToken } from '../queries/nodes'
 import { useMeshSettings } from '../queries/meshSettings'
+import { updatesQueryOptions } from '../queries/updates'
 import { useBrand } from '../hooks/useBrand'
 import { looksLikeMac } from '../lib/installAgent'
 import { BrandIcon } from './BrandIcon'
@@ -43,7 +46,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-type JoinRuntime = 'docker' | 'podman' | 'binary' | 'cloudinit' | 'macos'
+type JoinRuntime =
+  'docker' | 'podman' | 'binary' | 'service' | 'cloudinit' | 'macos'
 
 const NODE_NAME_PATTERN = /^[a-z][a-z0-9-]*$/
 const LABEL_PATTERN = /^[A-Za-z0-9]([A-Za-z0-9._-]{0,61}[A-Za-z0-9])?$/
@@ -142,6 +146,8 @@ export function ManualEnrollFields({
     return () => clearTimeout(timer)
   }, [created])
   const meshSettings = useMeshSettings()
+  // Read only once a command is shown, to pin the agent to this release.
+  const updates = useQuery({ ...updatesQueryOptions(), enabled: tokenShown })
   const advertisedAddr = meshSettings.data?.agent_addr
   const meshConfigured = meshSettings.data?.configured
 
@@ -190,6 +196,14 @@ export function ManualEnrollFields({
     ]
       .filter(Boolean)
       .join(' ')
+    const serviceCommand = serviceInstallCommand({
+      token: created.token,
+      addr: (created.control_plane_addr ?? effectiveAddr).trim(),
+      fingerprint: created.ca_fingerprint,
+      name: trimmedName,
+      mesh: effectiveMesh,
+      version: updates.data?.current_version,
+    })
     const expires = new Date(created.expires_at).toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
@@ -246,6 +260,11 @@ export function ManualEnrollFields({
               <TabsTrigger value="binary">
                 {t('join.runtime.binary')}
               </TabsTrigger>
+              {serviceCommand ? (
+                <TabsTrigger value="service">
+                  {t('join.runtime.service')}
+                </TabsTrigger>
+              ) : null}
               {commands.cloud_init ? (
                 <TabsTrigger value="cloudinit">
                   {t('join.runtime.cloudInit')}
@@ -287,6 +306,16 @@ export function ManualEnrollFields({
                 value={commands.binary}
               />
             </TabsContent>
+            {serviceCommand ? (
+              <TabsContent value="service">
+                <CommandBlock
+                  id="node-join-service"
+                  label={t('join.serviceLabel')}
+                  hint={t('join.serviceHint')}
+                  value={serviceCommand}
+                />
+              </TabsContent>
+            ) : null}
             {commands.cloud_init ? (
               <TabsContent value="cloudinit">
                 <CommandBlock

@@ -128,7 +128,7 @@ func printDigitalOceanStatus(w io.Writer, h apiclient.DigitalOceanHub) {
 }
 
 func printDigitalOceanInventory(w io.Writer, p apiclient.DigitalOceanInventoryPage) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATUS\tREGION\tTAGS")
 	for _, it := range p.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", it.ID, orDash(it.Name), orDash(it.Status), orDash(it.Region), orDash(strings.Join(it.Tags, ",")))

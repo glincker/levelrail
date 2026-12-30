@@ -125,7 +125,7 @@ func cloudflareRegistrarCommands() map[string]apiCmd {
 func printCloudflareTokens(w io.Writer, l apiclient.CloudflareTokenList) {
 	h := l.HubToken
 	_, _ = fmt.Fprintf(w, "hub token %s (%s), status %s, expires %s\n", orDash(h.Name), orDash(h.ID), orDash(h.Status), strPtrOrNever(h.ExpiresAt))
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATUS\tEXPIRES\tISSUED BY LEVELRAIL")
 	for _, t := range l.Tokens {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\n", t.ID, t.Name, t.Status, strPtrOrNever(t.ExpiresAt), t.IssuedByLevelrail)
@@ -145,7 +145,7 @@ func printCloudflareMint(w io.Writer, dry bool, out map[string]any) {
 }
 
 func printCloudflareRegistrar(w io.Writer, l apiclient.CloudflareRegistrarList) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DOMAIN\tEXPIRES\tAUTO RENEW\tLOCKED\tPRIVACY\tSTATUS\tZONE")
 	for _, d := range l.Domains {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%t\t%t\t%s\t%s\n", d.Name, d.ExpiresAt, d.AutoRenew, d.Locked, d.Privacy, orDash(d.Status), strPtrOrNever(d.ZoneID))

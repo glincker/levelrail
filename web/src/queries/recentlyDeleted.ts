@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { isHeldBody } from '../lib/heldAction'
 import { appKeys } from './apps'
 import { databaseKeys } from './databases'
 import { useApiMutation } from './useApiMutation'
@@ -21,7 +22,7 @@ export const recentlyDeletedKeys = {
   all: ['recently-deleted'] as const,
 }
 
-async function fetchRecentlyDeleted(
+export async function fetchRecentlyDeleted(
   signal?: AbortSignal,
 ): Promise<RecentlyDeletedEntry[]> {
   return apiRequest<RecentlyDeletedEntry[]>('/api/v1/recently-deleted', {
@@ -59,6 +60,9 @@ export function useRestoreRecentlyDeleted() {
           await readErrorMessage(res, `restore failed: ${res.status}`),
         )
       }
+      const body: unknown =
+        res.status === 202 ? await res.json().catch(() => null) : null
+      return { pending: isHeldBody(res.status, body) }
     },
     invalidate: [recentlyDeletedKeys.all, appKeys.all, databaseKeys.all],
   })

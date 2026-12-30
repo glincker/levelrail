@@ -1,0 +1,25 @@
+{
+  "title": "Ainda não aplicado",
+  "open": "Abrir",
+  "openApp": "Abrir o app {{name}}",
+  "loadFailed": "Não foi possível verificar as diferenças.",
+  "reason": {
+    "env_pending": "As variáveis salvas diferem do contêiner em execução.",
+    "secret_pending": "Um segredo mudou depois que o contêiner iniciou.",
+    "config_pending": "As configurações salvas diferem do contêiner em execução.",
+    "route_missing": "O proxy não tem arquivo de rota para este domínio.",
+    "route_stale": "O arquivo de rota do proxy difere das configurações salvas.",
+    "route_error": "A rota do proxy não pode ser gravada ou lida.",
+    "check_failed": "Não foi possível verificar, então não se sabe se está sincronizado."
+  },
+  "apply": {
+    "label": "Aplicar alterações",
+    "title": "Aplicar alterações em {{name}}?",
+    "consequence": "O contêiner do app é recriado."
+  },
+  "syncRoutes": {
+    "label": "Sincronizar rotas",
+    "title": "Sincronizar as rotas do proxy?",
+    "consequence": "Todos os arquivos de rota gerenciados são reescritos a partir das configurações salvas."
+  }
+}

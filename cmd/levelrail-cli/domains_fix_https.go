@@ -87,7 +87,7 @@ func printHTTPSWrite(out io.Writer, fix apiclient.HTTPSFix) {
 
 func printHTTPSCheck(out io.Writer, rep apiclient.HTTPSCheck) {
 	_, _ = fmt.Fprintf(out, "%s: %s\n\n", rep.Domain, rep.Status)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SEVERITY\tCHECK\tMESSAGE")
 	for _, f := range rep.Findings {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", f.Severity, f.Title, f.Message)

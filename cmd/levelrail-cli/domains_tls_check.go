@@ -33,7 +33,7 @@ func runDomainsTLSCheck(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintln(stdout, res.Note)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "VERSION\tACCEPTED\tCIPHER")
 		for _, v := range res.Versions {
 			state := "no"

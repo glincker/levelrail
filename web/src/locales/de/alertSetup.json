@@ -134,7 +134,9 @@
     "loading": "Lädt",
     "empty": "In diesem Zeitfenster wurde nichts aufgezeichnet.",
     "widen": "{{window}} zurückblicken",
-    "probable": "Wahrscheinliche Ursache (frühestes Ereignis):"
+    "probable": "Wahrscheinliche Ursache (erster Fehler):",
+    "viewDeploys": "Deployments ansehen",
+    "openDiagnosis": "Diagnose öffnen"
   },
   "presets": {
     "label": "Häufige Regeln",
@@ -150,6 +152,10 @@
         "label": "Hohe CPU",
         "caption": "Über 80 % für 5 Minuten"
       },
+      "db_size": {
+        "label": "Datenbankgröße",
+        "caption": "Eine Datenbank wächst über 10 GiB"
+      },
       "oom_killed": {
         "label": "Speicher erschöpft",
         "caption": "Ein Container wird wegen Speicher beendet"
@@ -161,6 +167,14 @@
       "node_disk_space": {
         "label": "Festplatte fast voll",
         "caption": "Ein Knoten hat wenig Speicherplatz"
+      },
+      "replica_lag": {
+        "label": "Kopie im Rückstand",
+        "caption": "Eine Lesekopie fällt zurück"
+      },
+      "backup_duration": {
+        "label": "Langsames Backup",
+        "caption": "Ein Backup dauert viel länger als üblich"
       }
     },
     "description": "Beginnen Sie mit einer gängigen Regel oder wählen Sie Eigene für eine der neun Arten. Jede Regel benachrichtigt gleich, sobald sie auslöst."

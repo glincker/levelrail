@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '@/components/LoadError'
 import { useRollbackToDeploy } from '../../queries/deployControl'
 import {
   functionControlKeys,
@@ -34,7 +35,12 @@ export function FunctionVersionsTab({ name }: Readonly<{ name: string }>) {
     pin: boolean
   } | null>(null)
   const qc = useQueryClient()
-  const { data: versions, isPending } = useFunctionVersions(name)
+  const {
+    data: versions,
+    isPending,
+    error,
+    refetch,
+  } = useFunctionVersions(name)
   const rollback = useRollbackToDeploy(name)
   const { rollbackAndLock } = usePublishLockActions(name)
   const busy = rollback.isPending || rollbackAndLock.isPending
@@ -74,6 +80,9 @@ export function FunctionVersionsTab({ name }: Readonly<{ name: string }>) {
         </p>
         {isPending ? (
           <div className="h-16 animate-pulse motion-reduce:animate-none rounded-md bg-muted" />
+        ) : null}
+        {error && !versions ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
         ) : null}
         {versions?.length === 0 ? (
           <p className="text-sm text-muted-foreground">

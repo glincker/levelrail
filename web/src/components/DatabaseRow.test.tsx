@@ -54,6 +54,12 @@ describe('DatabaseRow', () => {
     expect(screen.getByText('node-a')).toBeInTheDocument()
   })
 
+  it('does not claim backups are on while the schedule is paused', () => {
+    renderRow(makeDb({ backup_paused: true }))
+    expect(screen.getByText('Backups paused')).toBeInTheDocument()
+    expect(screen.queryByText('Backups on')).not.toBeInTheDocument()
+  })
+
   it('shows this server and its hostname for a local placement', () => {
     renderRow(
       makeDb({ node_id: undefined, node_name: 'box-1', node_is_local: true }),

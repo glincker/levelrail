@@ -4,12 +4,16 @@ import { DatabaseGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import { buttonVariants } from '@/components/ui/button'
 import { useAppConnections } from '../../../queries/appConnections'
 import { QuickDatabaseButton } from '../../QuickDatabaseButton'
+import { LoadError } from '../../LoadError'
 import type { AppDetail } from '../../../types/appDetail'
 
 // Overview strip: what the app is wired to and how to add more.
 export function AppBackingServices({ app }: Readonly<{ app: AppDetail }>) {
   const { t } = useTranslation('appServices')
-  const { data: connections = [] } = useAppConnections(app.name)
+  const query = useAppConnections(app.name)
+  const connections = query.data ?? []
+  // Until the list is known, a create button could make a second database.
+  const known = query.data !== undefined
   const attached = app.database_attachment
   const databases = [
     ...(attached
@@ -39,7 +43,7 @@ export function AppBackingServices({ app }: Readonly<{ app: AppDetail }>) {
         </Link>
       ))}
       <div className="ml-auto flex flex-wrap items-center gap-2">
-        <QuickDatabaseButton app={app} link="connection" />
+        {known ? <QuickDatabaseButton app={app} link="connection" /> : null}
         <Link
           to="/apps/$name/integrations"
           params={{ name: app.name }}
@@ -51,6 +55,16 @@ export function AppBackingServices({ app }: Readonly<{ app: AppDetail }>) {
             : t('backing.addStorage')}
         </Link>
       </div>
+      {query.isError && !known ? (
+        <div className="w-full">
+          <LoadError
+            error={query.error}
+            onRetry={() => {
+              void query.refetch()
+            }}
+          />
+        </div>
+      ) : null}
     </section>
   )
 }

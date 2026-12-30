@@ -48,7 +48,7 @@ func runSystemDBSpace(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	return finishRender(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "total %d bytes, reclaimable %d bytes (%d%% free)\n", res.TotalBytes, res.ReclaimableBytes, res.FreePercent)
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tBYTES")
 		for _, t := range res.Tables {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\n", t.Name, t.Bytes)
@@ -59,7 +59,7 @@ func runSystemDBSpace(prog string, args []string, stdout, stderr io.Writer, look
 			return
 		}
 		_, _ = fmt.Fprintln(stdout)
-		pw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		pw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(pw, "PART\tBYTES\tPRUNE WITH")
 		for _, p := range res.Parts {
 			prune := p.Fix
@@ -81,7 +81,7 @@ func printHistoryTables(stdout io.Writer, prog string, rows []apiclient.HistoryT
 	}
 	var uncovered int64
 	_, _ = fmt.Fprintln(stdout)
-	hw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	hw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(hw, "HISTORY\tROWS\tBYTES\tOLDEST\tRULE\tMODE")
 	for _, h := range rows {
 		oldest := "-"
@@ -117,7 +117,7 @@ func runSystemProcesses(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintln(stdout, "process table is only available on a Linux control plane host")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PID\tNAME\tRSS BYTES\tTHREADS")
 		for _, p := range res.Processes {
 			_, _ = fmt.Fprintf(tw, "%d\t%s\t%d\t%d\n", p.PID, p.Name, p.RSSBytes, p.Threads)

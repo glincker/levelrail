@@ -134,7 +134,9 @@
     "loading": "Carregando",
     "empty": "Nada registrado nesta janela.",
     "widen": "Ver os últimos {{window}}",
-    "probable": "Causa provável (evento mais antigo):"
+    "probable": "Causa provável (primeira falha):",
+    "viewDeploys": "Ver implantações",
+    "openDiagnosis": "Abrir diagnóstico"
   },
   "presets": {
     "label": "Regras comuns",
@@ -150,6 +152,10 @@
         "label": "CPU alta",
         "caption": "Acima de 80% por 5 minutos"
       },
+      "db_size": {
+        "label": "Tamanho do banco",
+        "caption": "Um banco de dados passa de 10 GiB"
+      },
       "oom_killed": {
         "label": "Sem memória",
         "caption": "Um contêiner é encerrado por memória"
@@ -161,6 +167,14 @@
       "node_disk_space": {
         "label": "Disco quase cheio",
         "caption": "Um nó está com pouco disco"
+      },
+      "replica_lag": {
+        "label": "Atraso da cópia",
+        "caption": "Uma cópia de leitura fica para trás"
+      },
+      "backup_duration": {
+        "label": "Backup lento",
+        "caption": "Um backup demora muito mais que o normal"
       }
     },
     "description": "Comece por uma regra comum ou escolha Personalizada para usar qualquer um dos nove tipos. Toda regra notifica do mesmo jeito quando dispara."

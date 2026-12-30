@@ -249,7 +249,11 @@ func Diagnose(in Input) Result {
 func diagnoseLegacy(in Input) Result {
 	sources := in.textSources()
 
-	_, crashed := crashLine(in.lines())
+	lines := in.lines()
+	_, crashed := crashLine(lines)
+	if _, down := notStayingUp(in, lines); down {
+		crashed = true
+	}
 	var matched []match
 	for _, sig := range signatures {
 		if crashed && sig.reason == "health_check_timeout" {

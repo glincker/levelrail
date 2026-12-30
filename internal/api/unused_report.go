@@ -2,9 +2,11 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -175,6 +177,25 @@ func (rt *Router) unusedInstanceItems(ctx context.Context, apps []unused.App) ([
 			conns = append(conns, c.Name)
 		}
 	}
+	// Databases and static sites keep values under their own name, so they are live owners too.
+	// A failed listing fails the report: unknown ownership must never read as deleted.
+	live := map[string]bool{}
+	dbs, err := rt.databases.ListDesiredDatabases(ctx)
+	if err != nil {
+		return nil, nil, fmt.Errorf("list databases: %w", err)
+	}
+	for _, d := range dbs {
+		live[d.Name] = true
+	}
+	var sites []store.StaticSite
+	if rt.staticSites != nil {
+		if sites, err = rt.staticSites.ListStaticSites(ctx); err != nil {
+			return nil, nil, fmt.Errorf("list static sites: %w", err)
+		}
+		for _, site := range sites {
+			live[site.Name] = true
+		}
+	}
 	var owned []unused.OwnedSecret
 	if lister, ok := rt.staleSecretCounter.(staleSecretLister); ok {
 		rows, err := lister.ListStaleSecrets(ctx, time.Now().UTC().Add(time.Minute), unusedReportSecretLimit)
@@ -182,7 +203,8 @@ func (rt *Router) unusedInstanceItems(ctx context.Context, apps []unused.App) ([
 			return nil, nil, err
 		}
 		for _, s := range rows {
-			if s.Scope == "app" && !spec.IsInternalSecretOwner(s.Owner) {
+			// A colon scoped owner is a control plane namespace, never an app name.
+			if s.Scope == "app" && !live[s.Owner] && !strings.Contains(s.Owner, ":") && !spec.IsInternalSecretOwner(s.Owner) {
 				owned = append(owned, unused.OwnedSecret{Owner: s.Owner, Key: s.Key})
 			}
 		}
@@ -199,14 +221,8 @@ func (rt *Router) unusedInstanceItems(ctx context.Context, apps []unused.App) ([
 	}
 	// Running apps and static sites still serve their domains, so only a redirect nobody serves is dead.
 	serving := slices.Clone(apps)
-	if rt.staticSites != nil {
-		sites, err := rt.staticSites.ListStaticSites(ctx)
-		if err != nil {
-			return nil, nil, err
-		}
-		for _, site := range sites {
-			serving = append(serving, unused.App{Name: site.Name, Domains: site.Domains})
-		}
+	for _, site := range sites {
+		serving = append(serving, unused.App{Name: site.Name, Domains: site.Domains})
 	}
 	return unused.FindSecrets(conns, owned, apps), unused.DeadRoutes(serving, redirects), nil
 }

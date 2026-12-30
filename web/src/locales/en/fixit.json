@@ -299,5 +299,25 @@
     "warn": "Warning",
     "fail": "Failed",
     "unknown": "Not checked"
+  },
+  "actions": {
+    "redeploy": "Redeploy",
+    "redeployStarted": "Redeploy started.",
+    "addLogin": "Add registry login",
+    "loginSet": "Registry login {{name}} set on this app.",
+    "loginReplaces": "This replaces the login {{current}} on this app.",
+    "loginChanged": "Login {{name}} was saved but not set: the app's login changed in the meantime.",
+    "loginNotSet": "Login {{name}} was saved but not set on this app: {{error}}",
+    "poolerButton": "Turn on pooler",
+    "poolerTitle": "Turn on the pooler for {{database}}?",
+    "poolerBody": "Many clients will share a few server connections. Redeploy the app afterwards.",
+    "poolerConfirm": "Turn on",
+    "poolerOn": "Pooler turned on for {{database}}.",
+    "poolerAlready": "The pooler is already on for {{database}}.",
+    "cancel": "Cancel",
+    "generateKey": "Generate {{name}} and save as secret",
+    "keySaved": "{{name}} saved as a secret. Keep it: changing it later invalidates sessions and encrypted data.",
+    "keyExists": "{{name}} is already set, so it was not replaced.",
+    "addVolume": "Add a volume at {{path}}"
   }
 }

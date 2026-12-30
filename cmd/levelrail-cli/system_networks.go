@@ -81,7 +81,7 @@ func printSystemNetworks(out io.Writer, r apiclient.SystemNetworks) {
 		_, _ = fmt.Fprintln(out, "pool: disabled, Docker default address pools apply")
 		_, _ = fmt.Fprintln(out)
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tOWNER\tSUBNET\tCONTAINERS\tORPHANED\tSTATE")
 	for _, n := range r.Networks {
 		subnet := "-"

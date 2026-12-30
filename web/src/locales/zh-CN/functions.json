@@ -293,6 +293,7 @@
     "overview": {
       "title": "状态",
       "image": "镜像",
+      "showErrors": "错误率 {{rate}}：查看失败的调用",
       "openApp": "作为应用打开",
       "invokeUrl": "调用 URL",
       "curl": "从终端调用"

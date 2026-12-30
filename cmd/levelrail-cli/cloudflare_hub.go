@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -165,7 +164,7 @@ func cloudflareCommands() map[string]apiCmd {
 
 func confirmRoll(in io.Reader) bool {
 	_, _ = fmt.Fprint(os.Stderr, "Roll the stored Cloudflare token? The old value stops working. [y/N] ")
-	line, _ := bufio.NewReader(in).ReadString('\n')
+	line, _ := readTyped(in)
 	a := strings.ToLower(strings.TrimSpace(line))
 	return a == "y" || a == "yes"
 }
@@ -179,7 +178,7 @@ func printCloudflareStatus(w io.Writer, h apiclient.CloudflareHub) {
 	_, _ = fmt.Fprintf(w, "status:   %s\ntype:     %s token\naccount:  %s\n", c.Status, c.TokenType, orDash(c.AccountID))
 	_, _ = fmt.Fprintf(w, "expires:  %s\n", timeOrNone(c.ExpiresAt))
 	_, _ = fmt.Fprintf(w, "checked:  %s\n\n", h.CheckedAt.Format(time.RFC3339))
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "FEATURE\tENABLED\tEVIDENCE")
 	for _, f := range c.Features {
 		_, _ = fmt.Fprintf(tw, "%s\t%t\t%s\n", f.Feature, f.Enabled, f.Evidence)
@@ -193,7 +192,7 @@ func printCloudflareScopes(w io.Writer, h apiclient.CloudflareHub) {
 		printCloudflareStatus(w, h)
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "FEATURE\tENABLED\tMISSING PERMISSION\tEDIT TOKEN")
 	for _, f := range h.Check.Features {
 		_, _ = fmt.Fprintf(tw, "%s\t%t\t%s\t%s\n", f.Feature, f.Enabled, orDash(f.MissingScope), f.EditURL)

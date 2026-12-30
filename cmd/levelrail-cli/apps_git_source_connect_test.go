@@ -26,7 +26,7 @@ func TestRun_AppsGitSourceSetDeployOnImageApp(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	stdout, _ := runCLIExpectOK(t, []string{"apps", "git-source", "set", "web", "--repo", "https://github.com/acme/web", "--branch", "main", "--build-pack", "railpack", "--deploy", "--api-url", srv.URL})
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "git-source", "set", "web", "--repo", "https://github.com/acme/web", "--branch", "main", "--build-pack", "railpack", "--deploy", "--wait=false", "--api-url", srv.URL})
 	if strings.Join(paths, ",") != "PUT /api/v1/apps/web/git-source,POST /api/v1/apps/web/git-source/deploy" {
 		t.Fatalf("requests = %v", paths)
 	}
@@ -54,7 +54,7 @@ func TestRun_AppsGitSourceDeployJSON(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	stdout, _ := runCLIExpectOK(t, []string{"apps", "git-source", "deploy", "web", "--json", "--api-url", srv.URL})
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "git-source", "deploy", "web", "--json", "--wait=false", "--api-url", srv.URL})
 	var res apiclient.GitSourceDeployResult
 	if err := json.Unmarshal([]byte(stdout), &res); err != nil || !res.Started || res.Branch != "main" {
 		t.Fatalf("stdout is not the deploy document: %q (%v)", stdout, err)

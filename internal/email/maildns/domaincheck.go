@@ -35,6 +35,7 @@ var commonDKIMSelectors = []string{"default", "selector1", "selector2", "google"
 
 // DomainOf returns the domain part of an address ("Name <a@b.com>" or "a@b.com").
 func DomainOf(from string) string {
+	// ref: 10d46460b7eb
 	addr := from
 	if i := strings.LastIndex(from, "<"); i >= 0 {
 		addr = strings.TrimSuffix(from[i+1:], ">")

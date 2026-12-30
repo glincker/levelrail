@@ -29,7 +29,7 @@ func runCertsHooks(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintln(stdout, "nothing runs on renewal: subscribe a webhook to cert.renewed or add on: cert_renewed to a pipeline")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tNAME\tENABLED\tHOSTS\tID")
 		for _, h := range res.Webhooks {
 			_, _ = fmt.Fprintf(tw, "webhook\t%s\t%t\tall\t%s\n", h.Name, h.Enabled, h.ID)

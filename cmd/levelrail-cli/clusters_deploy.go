@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -111,7 +110,7 @@ func printK8sDeployments(out io.Writer, rows []apiclient.K8sDeploymentRow) {
 		_, _ = fmt.Fprintln(out, "no deployments")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tNAMESPACE\tIMAGE\tREPLICAS\tHOST")
 	for _, d := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\n", d.App, d.Namespace, d.Image, d.Replicas, d.Host)
@@ -134,12 +133,12 @@ func printK8sStatus(out io.Writer, s apiclient.K8sDeploymentStatus) {
 	if s.Reason != "" {
 		_, _ = fmt.Fprintf(out, "reason: %s\n", s.Reason)
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	for _, c := range s.Conditions {
-		_, _ = fmt.Fprintf(tw, "condition\t%s\t%s\t%s\n", c.Type, c.Status, strings.TrimSpace(c.Reason+" "+c.Message))
+		_, _ = fmt.Fprintf(tw, "condition\t%s\t%s\t%s\n", c.Type, c.Status, flattenCell(c.Reason+" "+c.Message))
 	}
 	for _, p := range s.Pods {
-		_, _ = fmt.Fprintf(tw, "pod\t%s\t%s\t%s\n", p.Name, p.Phase, strings.TrimSpace(p.Reason+" "+p.Message))
+		_, _ = fmt.Fprintf(tw, "pod\t%s\t%s\t%s\n", p.Name, p.Phase, flattenCell(p.Reason+" "+p.Message))
 	}
 	_ = tw.Flush()
 }

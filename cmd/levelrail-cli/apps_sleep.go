@@ -323,7 +323,7 @@ func runAppsSleepList(prog string, args []string, stdout, stderr io.Writer, look
 		if s := fleet.AsleepSeconds7d; s != nil && *s > 0 {
 			_, _ = fmt.Fprintf(stdout, "%s of app time asleep in the last 7 days\n", time.Duration(*s)*time.Second)
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tSTATE\tAFTER\tSINCE\tLAST WOKE\tUSUALLY WAKES")
 		for _, a := range fleet.Apps {
 			state, since := "awake", "-"

@@ -1,5 +1,5 @@
 import type { AppDetail } from '../types/appDetail'
-import type { DiagnosisChange } from '../types/diagnosis'
+import type { Diagnosis, DiagnosisChange } from '../types/diagnosis'
 
 export class StaleFixError extends Error {
   constructor(detail: string) {
@@ -82,13 +82,38 @@ function applyChange(app: AppDetail, change: DiagnosisChange, to: string) {
   }
   if (field.startsWith('env.')) {
     const key = field.slice('env.'.length)
-    if ((app.env?.[key] ?? '') !== from) {
+    if (
+      (app.env?.[key] ?? '') !== from ||
+      app.vault_env?.[key] ||
+      app.database_env?.[key] ||
+      app.database_attachment?.env_var === key
+    ) {
       throw new StaleFixError(`${key} changed`)
     }
     app.env = { ...(app.env ?? {}), [key]: to }
     return
   }
   throw new Error(`Unsupported fix field ${field}.`)
+}
+
+// Env values the diagnosis filled in itself. A shared value added since is not
+// on the app, so only a new diagnosis can tell whether they still hold.
+export function readyEnvChanges(changes: DiagnosisChange[]) {
+  return changes.filter((c) => c.field.startsWith('env.') && !c.needs_input)
+}
+
+export function stillOffered(diagnosis: Diagnosis, change: DiagnosisChange) {
+  return (diagnosis.causes ?? []).some((cause) =>
+    cause.fixes.some((fix) =>
+      fix.changes.some(
+        (c) =>
+          c.field === change.field &&
+          c.from === change.from &&
+          c.to === change.to &&
+          Boolean(c.needs_input) === Boolean(change.needs_input),
+      ),
+    ),
+  )
 }
 
 const CONNECTION_PREFIX = 'connection.'

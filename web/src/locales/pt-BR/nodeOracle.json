@@ -76,7 +76,8 @@
     "check": "Verificar conexao",
     "checking": "Verificando...",
     "checkNeedsSave": "Salve a credencial primeiro e depois verifique.",
-    "checkOk": "Conectado. Regioes disponiveis: {{total}}."
+    "checkOk": "Conectado. Regioes disponiveis: {{total}}.",
+    "needsHttps": "Gerar uma chave exige HTTPS ou localhost. Em vez disso, cole uma chave privada existente no formulário."
   },
   "session": {
     "modeLabel": "Tipo de credencial",

@@ -35,7 +35,7 @@ func runNodesProvidersReadiness(prog string, args []string, stdout, stderr io.Wr
 }
 
 func printAccountReadiness(out io.Writer, res apiclient.NodeProviderReadiness) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CHECK\tSTATE\tFIX\tDETAIL")
 	for _, c := range res.Checks {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", c.ID, c.State, c.Fix, c.Detail)

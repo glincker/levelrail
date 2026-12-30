@@ -76,6 +76,32 @@ func TestDomainChecks(t *testing.T) {
 	}
 }
 
+func TestChecksHideInternalDetails(t *testing.T) {
+	dialErr := errors.New("dial tcp 10.1.2.3:5000: connect: connection refused")
+	for _, publicIP := range []string{"203.0.113.9", ""} {
+		env := Env{
+			LookupHost: func(context.Context, string) ([]string, error) { return []string{"10.1.2.3", "8.8.8.8"}, nil },
+			PublicIP: func(context.Context) (string, error) {
+				if publicIP == "" {
+					return "", errors.New("offline")
+				}
+				return publicIP, nil
+			},
+			Image: fakeImage{err: dialErr},
+			Git:   fakeGit{fmt.Errorf("clone: %w", dialErr)},
+		}
+		rep := Run(context.Background(), Request{Domains: []string{"a.example.com"}, Image: "acme/web:1", GitURL: "https://x/y.git"}, env)
+		if c := find(t, rep, "dns:a.example.com"); !strings.Contains(c.Reason, "a private address") || !strings.Contains(c.Reason, "8.8.8.8") {
+			t.Errorf("dns reason = %q", c.Reason)
+		}
+		for _, id := range []string{"dns:a.example.com", "image", "git"} {
+			if c := find(t, rep, id); strings.Contains(c.Reason, "10.1.2.3") || strings.Contains(c.Reason, "refused") {
+				t.Errorf("%s leaks internal detail: %q", id, c.Reason)
+			}
+		}
+	}
+}
+
 func TestHostPort(t *testing.T) {
 	env := Env{HostPortHolder: func(_ context.Context, _ string, p int) (string, bool, error) {
 		return "app web", p == 8080, nil

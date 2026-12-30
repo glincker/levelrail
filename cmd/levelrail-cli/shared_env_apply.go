@@ -37,6 +37,7 @@ type sharedEnvChange struct {
 	secret, remove bool
 	value          string
 	write          func(cliContext) int
+	of             outputFlags
 }
 
 // sharedKeyState is what the plan shows. It is compared again after the confirm.
@@ -144,19 +145,27 @@ func (ch sharedEnvChange) finish(o *sharedApplyFlags, lookupEnv func(string) (st
 	if !ch.remove {
 		apps, hidden, err = ch.usage()
 	}
-	ch.printNotRestarted(apps, hidden, err)
-	return exitOK
+	res := sharedApplyResult{Key: ch.key, Saved: true, HiddenApps: hidden}
+	if err == nil {
+		res.Apps = make([]sharedAppResult, 0, len(apps))
+		for _, a := range apps {
+			res.Apps = append(res.Apps, sharedAppResult{App: a, Status: sharedAppNotRestarted})
+		}
+	} else {
+		_, _ = fmt.Fprintf(ch.c.stderr, "%v\n", err)
+	}
+	if structuredOutput {
+		ch.printBuildHint(ch.c.stderr)
+	}
+	return writeResult(ch.c.stdout, ch.c.stderr, ch.of, res, func() {
+		if err == nil {
+			ch.printNotRestarted(apps, hidden)
+		}
+	})
 }
 
-func (ch sharedEnvChange) printNotRestarted(apps []string, hidden int, err error) {
+func (ch sharedEnvChange) printNotRestarted(apps []string, hidden int) {
 	w := ch.c.stdout
-	if ch.c.jsonOut {
-		w = ch.c.stderr
-	}
-	if err != nil {
-		_, _ = fmt.Fprintf(ch.c.stderr, "%v\n", err)
-		return
-	}
 	if len(apps) > 0 {
 		_, _ = fmt.Fprintf(w, "%d app(s) inherit %s and were not restarted. To apply the change:\n", len(apps), ch.key)
 		for _, a := range apps {
@@ -252,11 +261,7 @@ func (ch sharedEnvChange) applyAndRestart(o *sharedApplyFlags, lookupEnv func(st
 		return fail(newValidationError("%q or the apps using it changed after the plan was shown, nothing was changed: run the command again", ch.key))
 	}
 
-	writeCtx := c
-	if c.jsonOut {
-		writeCtx.stdout = c.stderr
-	}
-	if code := ch.write(writeCtx); code != exitOK {
+	if code := ch.write(c); code != exitOK {
 		return code
 	}
 	apps, hidden := before.apps, before.hidden
@@ -275,11 +280,7 @@ func (ch sharedEnvChange) applyAndRestart(o *sharedApplyFlags, lookupEnv func(st
 	res.Apps, code = restartInheritingApps(c.ctx, c.client, apps, timeout, c.stderr)
 
 	render := func() { ch.printApplyResult(res) }
-	format := outputTable
-	if c.jsonOut {
-		format = outputJSON
-	}
-	if err := renderResult(c.stdout, format, "", res, render); err != nil {
+	if err := renderResult(c.stdout, ch.of.Format, ch.of.Query, res, render); err != nil {
 		_, _ = fmt.Fprintln(c.stderr, err)
 		return exitCodeForError(err)
 	}

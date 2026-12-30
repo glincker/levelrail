@@ -77,9 +77,7 @@ func devLoginLink(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv
 	}
 	res.URL = strings.TrimRight(st.Dashboard, "/") + res.Path
 	if o.jsonOut {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		if err := enc.Encode(res); err != nil {
+		if err := writeJSONValue(stdout, res); err != nil {
 			return exitNetwork
 		}
 		return exitOK

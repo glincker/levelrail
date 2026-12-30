@@ -266,6 +266,8 @@
     "title": "Открытые превью",
     "liveOfLimit": "Активных превью: {{live}} из {{max}}",
     "liveNoLimit": "Активных превью: {{live}}, без лимита платформы",
+    "budgetMemory": "Бюджет памяти превью: зарезервировано {{used}} из {{budget}} МиБ",
+    "budgetCpu": "Бюджет CPU превью: зарезервировано {{used}} из {{budget}} миллиядер",
     "emptyTitle": "Открытых превью нет",
     "emptyDescription": "Откройте pull request в подключенном репозитории с включенными превью.",
     "row": "{{app}} PR #{{number}}",
@@ -368,7 +370,8 @@
         "remove_many": "Удалено {{count}} превью",
         "remove_other": "Удалено {{count}} превью"
       }
-    }
+    },
+    "budgetChange": "Изменить бюджеты превью"
   },
   "share": {
     "button": "Поделиться",

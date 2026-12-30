@@ -40,7 +40,7 @@ func runCostsExport(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitOK
 	}
 	return writeResult(stdout, stderr, of, res, func() {
-		w := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		w := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(w, "GROUP\tNAME\tTOTAL\tPREVIOUS\tCURRENCY")
 		for _, r := range res.Rows {
 			_, _ = fmt.Fprintf(w, "%s\t%s\t%.2f\t%.2f\t%s\n", r.Group, r.Label, r.Total, r.Previous, r.Currency)

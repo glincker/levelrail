@@ -57,3 +57,22 @@ describe('DatabaseWiring links load', () => {
     expect(screen.queryByRole('button', { name: 'retry' })).toBeNull()
   })
 })
+
+describe('DatabaseWiring paused schedule', () => {
+  afterEach(cleanup)
+
+  it('says the backups are paused', () => {
+    error = new ApiError(403, 'no')
+    render(
+      <DatabaseWiring
+        database={{
+          ...database,
+          backup_schedule: '0 3 * * *',
+          backup_paused: true,
+        }}
+        conditions={[]}
+      />,
+    )
+    expect(screen.getByText('list.backupsPaused')).toBeInTheDocument()
+  })
+})

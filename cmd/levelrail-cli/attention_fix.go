@@ -41,6 +41,9 @@ func oneStepRisk(risk string) bool { return risk == "safe" || risk == attention.
 // diskCheckID is the doctor check behind the data directory disk item.
 const diskCheckID = "disk_space"
 
+// swapCheckCode is the doctor check behind the swap fix.
+const swapCheckCode = "host_swap"
+
 type attentionFixFlags struct {
 	dryRun, yes bool
 	// ask allows a y/N prompt in place of the --yes refusal.
@@ -110,6 +113,14 @@ func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return attentionDoctorFix(ctx, c, prog, stderr, it, it.Params["code"], f)
 	case "disk":
 		return attentionDoctorFix(ctx, c, prog, stderr, it, diskCheckID, f)
+	case attention.KindHostPressure:
+		if it.Params["no_swap"] == "true" {
+			return attentionDoctorFix(ctx, c, prog, stderr, it, swapCheckCode, f)
+		}
+	case attention.KindLogBudgetNear:
+		return attentionRaiseLogBudget(ctx, c, prog, stderr, it, f)
+	case attention.KindLogDrainMissed:
+		return attentionResendLogs(ctx, c, prog, stderr, it, f)
 	case attention.KindMaintenanceLong:
 		return attentionEndMaintenance(ctx, c, prog, stderr, it, f)
 	case attention.KindBaseImageRebuild:
@@ -142,6 +153,34 @@ func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return attentionTestChannel(ctx, c, prog, stderr, it, f)
 	case attention.KindExternalAppDown:
 		return attentionStartExternalApp(ctx, c, prog, stderr, it, f)
+	case attention.KindEnvChanged:
+		return attentionApplyEnv(ctx, c, prog, stderr, it, f)
+	case kindDeployInterrupted:
+		return attentionRedeployInterrupted(ctx, c, prog, stderr, it, f)
+	case kindScheduledMissed:
+		return attentionDeployMissed(ctx, c, prog, stderr, it, f)
+	case kindPreviewStuck:
+		return attentionRedeployPreviews(ctx, c, prog, stderr, it, f)
+	case kindPipelineFailed:
+		return attentionRerunPipeline(ctx, c, prog, stderr, it, f)
+	case kindServiceBackupFailed:
+		return attentionServiceBackup(ctx, c, prog, stderr, it, f)
+	case kindStackSyncFailed, kindStackSyncPending:
+		return attentionRefreshStack(ctx, c, prog, stderr, it, f)
+	case kindPluginSourceFailing:
+		return attentionRefreshPluginSource(ctx, c, prog, stderr, it, f)
+	case attention.KindMonitorPaused:
+		return attentionResumeMonitor(ctx, c, prog, stderr, it, f)
+	case attention.KindBackupPaused:
+		return attentionResumeBackup(ctx, c, prog, stderr, it, f)
+	case attention.KindTaskDisabled:
+		return attentionEnableTask(ctx, c, prog, stderr, it, f)
+	case attention.KindBucketWebhookFailing:
+		return attentionResendWebhook(ctx, c, prog, stderr, it, f)
+	case attention.KindSleepScheduleFailing:
+		return attentionRunSleepSchedule(ctx, c, prog, stderr, it, f)
+	case attention.KindErrorsAfterDeploy:
+		return attentionRollbackErrors(ctx, c, prog, stderr, it, f)
 	}
 	return noAttentionFix(it, it.Command)
 }

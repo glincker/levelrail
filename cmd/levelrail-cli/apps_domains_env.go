@@ -27,7 +27,7 @@ func matchEnvironmentSet(sets []apiclient.EnvironmentDomainSet, want string) (ap
 	return apiclient.EnvironmentDomainSet{}, false
 }
 
-func runAppsDomainsListEnvironment(client *Client, name, env string, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {
+func runAppsDomainsListEnvironment(prog string, client *Client, name, env string, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {
 	view, err := client.GetAppEnvironmentDomains(context.Background(), name)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get environment domains for app %q: %w", name, err))
@@ -41,7 +41,7 @@ func runAppsDomainsListEnvironment(client *Client, name, env string, jsonOut boo
 	}
 	return writeResult(stdout, stderr, of, set.Domains, func() {
 		if len(set.Domains) == 0 {
-			_, _ = fmt.Fprintf(stdout, "app %q has no domains in environment %q (it routes its default set there)\n", name, set.Name)
+			_, _ = fmt.Fprintf(stdout, "app %q has no domains in environment %q (it routes its default set there)\n%s", name, set.Name, domainAddHint(prog, name, env))
 			return
 		}
 		for _, d := range set.Domains {

@@ -39,7 +39,7 @@ func runNodesDoctor(prog string, args []string, stdout, stderr io.Writer, lookup
 }
 
 func printNodeDoctor(out io.Writer, doc apiclient.NodeDoctor) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CHECK\tSTATUS\tDETAIL")
 	for _, c := range doc.Checks {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", c.ID, c.Status, c.Detail)
@@ -81,7 +81,7 @@ func runNodesTimeline(prog string, args []string, stdout, stderr io.Writer, look
 }
 
 func printNodeTimeline(out io.Writer, tl apiclient.NodeTimeline) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "FROM\tTO\tSTATE\tDURATION")
 	for _, s := range tl.Segments {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", s.From.Format("01-02 15:04"), s.To.Format("01-02 15:04"), s.State, (time.Duration(s.Seconds) * time.Second).String())
@@ -111,7 +111,7 @@ func runNodesVersionSkew(prog string, args []string, stdout, stderr io.Writer, l
 
 func printNodeVersionSkew(out io.Writer, rep apiclient.NodeVersionSkew) {
 	_, _ = fmt.Fprintf(out, "Control plane %s: %d current, %d behind, %d ahead, %d unknown\n\n", rep.ControlPlaneVersion, rep.Current, rep.Behind, rep.Ahead, rep.Unknown)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NODE\tVERSION\tSTATE\tCLASS")
 	for _, n := range rep.Nodes {
 		state := "offline"

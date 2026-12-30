@@ -27,7 +27,7 @@ func runNodesZones(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if !res.Labeled {
 			_, _ = fmt.Fprintln(stdout, "no node has a zone label, so replicas are not spread across failure domains")
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ZONE\tREGION\tPROVIDER\tNODES\tONLINE\tWORKLOADS")
 		for _, z := range res.Zones {
 			zone := z.Zone

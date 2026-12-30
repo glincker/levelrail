@@ -14,6 +14,7 @@ import { toast } from '@/components/ui/toast'
 import {
   autoscaleQueryOptions,
   isGaugeMetric,
+  isQueueMetric,
   useAutoscaleActions,
   type Autoscale,
   type AutoscalePolicyFields,
@@ -136,13 +137,17 @@ function Summary({ policy }: { policy: Autoscale }) {
   // Gauge metrics carry the app's own name and have no percent unit.
   const metricLabel = isGaugeMetric(policy.metric)
     ? policy.metric.slice('gauge:'.length)
-    : t(`metric.${policy.metric}`)
+    : isQueueMetric(policy.metric)
+      ? policy.metric.slice('queue:'.length)
+      : t(`metric.${policy.metric}`)
   const unit =
     policy.metric === 'requests_per_replica'
       ? t('form.perSecond')
       : gauge
         ? t('form.gaugeUnit')
-        : '%'
+        : isQueueMetric(policy.metric)
+          ? t('form.queueUnit')
+          : '%'
   const metric = policy.value_known
     ? t('stats.metricValue', {
         value: policy.value.toFixed(1),
@@ -208,6 +213,7 @@ export function AppAutoscaleCard({ appName }: { appName: string }) {
   } else if (editing || (!policy && save.isPending)) {
     body = (
       <AutoscaleForm
+        appName={appName}
         policy={policy}
         pending={save.isPending}
         serverError={save.error?.message ?? null}

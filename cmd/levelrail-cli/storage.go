@@ -17,6 +17,8 @@ func storageUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s storage providers                       list provider presets (aws, r2, b2, minio, wasabi, gcs, custom)
   %[1]s storage list                            list connected storage destinations
+  %[1]s storage add <bucket url> --access-key-id ID --secret-access-key KEY [flags]   provider, endpoint, bucket and
+      region are read from the address (s3://bucket or the https address of a known provider)
   %[1]s storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
   %[1]s storage add --name N --provider P --bucket B --use-connection REF [flags]
   %[1]s storage test <id>                       write, read back and delete a probe object
@@ -86,7 +88,7 @@ func runStorageProviders(prog string, args []string, stdout, stderr io.Writer, l
 		return c.fail(fmt.Errorf("list storage providers: %w", err))
 	}
 	return c.render(providers, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tNEEDS")
 		for _, p := range providers {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", p.ID, p.Label, providerNeeds(p))
@@ -130,13 +132,22 @@ func runStorageList(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintln(stdout, "no storage destinations")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tPROVIDER\tLOCATION\tUSED\tQUOTA\tEST COST/MO\tDEFAULT FOR")
 		for _, d := range dests {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t$%.2f\t%s\n", d.ID, d.Name, d.Preset, destinationLocation(d), humanBytes(d.UsedBytes), quotaLabel(d), d.MonthlyCostUSD, joinOrDash(d.DefaultFor))
 		}
 		_ = tw.Flush()
 	})
+}
+
+// storagePresetOf keeps the providers that have their own destination preset, the rest are custom.
+func storagePresetOf(b bucketURL) string {
+	switch b.preset {
+	case "aws", "r2", "b2", "wasabi", "gcs", "minio":
+		return b.preset
+	}
+	return "custom"
 }
 
 func runStorageAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -162,6 +173,18 @@ func runStorageAdd(prog string, args []string, stdout, stderr io.Writer, lookupE
 	})
 	if !ok {
 		return code
+	}
+	if len(c.fs.Args()) > 0 {
+		if node != "" {
+			return c.invalid("a bucket address cannot be combined with --node")
+		}
+		// The default provider must not read as a choice the address contradicts.
+		if !flagWasSet(c.fs, "provider") {
+			req.Preset = ""
+		}
+		if err := readBucketAddress("storage add", c.fs.Args(), storagePresetOf, c.stderr, &req.Preset, &req.Endpoint, &req.Bucket, &req.Region, &req.Name); err != nil {
+			return c.fail(err)
+		}
 	}
 	if quotaGB > 0 {
 		q := int64(quotaGB * 1e9)

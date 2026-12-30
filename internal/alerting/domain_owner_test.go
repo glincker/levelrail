@@ -19,7 +19,10 @@ type memRules struct {
 	saved Rule
 }
 
-func (m *memRules) SaveRule(_ context.Context, r Rule) error { m.saved = r; return nil }
+func (m *memRules) ReplaceRule(_ context.Context, _, next Rule) (bool, error) {
+	m.saved = next
+	return true, nil
+}
 
 func (m *memRules) GetRule(context.Context, string) (*Rule, error) {
 	r := m.saved

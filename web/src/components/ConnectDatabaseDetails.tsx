@@ -20,6 +20,14 @@ import {
   slug,
   type FormState,
 } from './connectDatabaseForm'
+import {
+  ENGINE_NAME,
+  connectionUrlProblem,
+  parseConnectionUrl,
+  type ConnectionUrl,
+} from './connectDatabaseUrl'
+import { PasteToFill, type PasteFilled } from './forms/PasteToFill'
+import { usePasteT } from './forms/usePasteT'
 
 interface Props {
   form: FormState
@@ -49,6 +57,41 @@ export function ConnectDatabaseDetails({
   runTest,
 }: Props) {
   const { t } = useTranslation('databases')
+  const tp = usePasteT()
+
+  function fillFromUrl(url: ConnectionUrl): PasteFilled {
+    const before = form
+    const name = form.name || url.name
+    patch({
+      name,
+      engine: url.engine,
+      host: url.host,
+      port: url.port,
+      username: url.username,
+      password: url.password,
+      database: url.database,
+      tls: url.tls,
+    })
+    const filled = [
+      'engine',
+      'host',
+      'port',
+      url.username && 'user',
+      url.password && 'password',
+      url.database && 'database',
+      'tls',
+      name !== before.name && 'name',
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: tp('db.what', { engine: ENGINE_NAME[url.engine] }),
+      fields: filled.map((f) => tp(`field.${f}`)),
+      note: url.extraHosts ? tp('db.firstHost') : undefined,
+      undo: () => {
+        patch(before)
+      },
+    }
+  }
+
   return (
     <div className="space-y-3">
       {adopting ? (
@@ -59,7 +102,20 @@ export function ConnectDatabaseDetails({
           />
           {t('external.connect.adoptSafe')}
         </p>
-      ) : null}
+      ) : (
+        <PasteToFill
+          secret
+          label={tp('db.label')}
+          accepts={tp('db.accepts')}
+          placeholder="postgres://user:password@host:5432/db"
+          parse={parseConnectionUrl}
+          explain={(text) => {
+            const why = connectionUrlProblem(text)
+            return why ? tp(`db.why.${why}`) : null
+          }}
+          fill={fillFromUrl}
+        />
+      )}
 
       <div className="space-y-1">
         <Label htmlFor="ext-name">{t('external.connect.fields.name')}</Label>

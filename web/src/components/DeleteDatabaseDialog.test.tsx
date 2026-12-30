@@ -21,10 +21,11 @@ vi.mock('@/components/ui/toast', () => ({
   }),
 }))
 vi.mock('../queries/apps', () => ({
-  appKeys: { detail: (name: string) => ['apps', name] },
+  appKeys: { all: ['apps'], detail: (name: string) => ['apps', name] },
   restartApp: m.restartApp,
 }))
 vi.mock('../queries/databases', () => ({
+  databaseKeys: { all: ['databases'] },
   useDeleteDatabase: () => ({
     mutate: (
       _vars: unknown,

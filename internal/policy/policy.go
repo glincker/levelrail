@@ -32,45 +32,49 @@ const (
 
 // Rule ids, the keys of a Set.
 const (
-	RuleAllowedRegistries  = "allowed_registries"
-	RuleRequireReadiness   = "require_readiness_probe"
-	RuleMaxMemoryMB        = "max_memory_mb"
-	RuleMaxCPU             = "max_cpu"
-	RuleForbidPrivileged   = "forbid_privileged"
-	RuleForbidHostMounts   = "forbid_host_mounts"
-	RuleRequiredLabels     = "required_labels"
-	RuleMaxReplicas        = "max_replicas"
-	RuleForbidLatestTag    = "forbid_latest_tag"
-	RuleRequireDigest      = "require_image_digest"
-	RuleRequireLimits      = "require_resource_limits"
-	RuleRequireSignature   = "require_image_signature"
-	RuleProvenanceCommit   = "require_provenance_commit_match"
-	RuleRequireBackup      = "require_recent_backup"
-	RuleProvenRestore      = "require_proven_restore"
-	RuleRequireRehearsal   = "require_rehearsal"
-	RuleRequireErrorBudget = "require_error_budget"
+	RuleAllowedRegistries   = "allowed_registries"
+	RuleRequireReadiness    = "require_readiness_probe"
+	RuleMaxMemoryMB         = "max_memory_mb"
+	RuleMaxCPU              = "max_cpu"
+	RuleForbidPrivileged    = "forbid_privileged"
+	RuleForbidHostMounts    = "forbid_host_mounts"
+	RuleRequiredLabels      = "required_labels"
+	RuleMaxReplicas         = "max_replicas"
+	RuleForbidLatestTag     = "forbid_latest_tag"
+	RuleRequireDigest       = "require_image_digest"
+	RuleRequireLimits       = "require_resource_limits"
+	RuleRequireSignature    = "require_image_signature"
+	RuleProvenanceCommit    = "require_provenance_commit_match"
+	RuleRequireBackup       = "require_recent_backup"
+	RuleProvenRestore       = "require_proven_restore"
+	RuleRequireRehearsal    = "require_rehearsal"
+	RuleRequireErrorBudget  = "require_error_budget"
+	RuleRequireReadOnlyRoot = "require_read_only_root"
+	RuleRequireEgressPolicy = "require_egress_policy"
 )
 
 // Stable machine readable violation codes.
 const (
-	CodeRegistryNotAllowed  = "policy_registry_not_allowed"
-	CodeReadinessRequired   = "policy_readiness_probe_required"
-	CodeMemoryCeiling       = "policy_memory_ceiling_exceeded"
-	CodeCPUCeiling          = "policy_cpu_ceiling_exceeded"
-	CodePrivilegedForbidden = "policy_privileged_forbidden"
-	CodeHostMountForbidden  = "policy_host_mount_forbidden"
-	CodeLabelRequired       = "policy_label_required"
-	CodeReplicasExceeded    = "policy_replicas_exceeded"
-	CodeLatestTag           = "policy_latest_tag_forbidden"
-	CodeDigestRequired      = "policy_image_digest_required"
-	CodeLimitsRequired      = "policy_resource_limits_required"
-	CodeSignatureRequired   = "policy_image_signature_required"
-	CodeSignatureUnverified = "policy_image_signature_unverifiable"
-	CodeProvenanceMismatch  = "policy_provenance_commit_mismatch"
-	CodeBackupRequired      = "policy_recent_backup_required"
-	CodeProvenRestore       = "policy_proven_restore_required"
-	CodeRehearsalRequired   = "policy_rehearsal_required"
-	CodeErrorBudgetSpent    = "policy_error_budget_spent"
+	CodeRegistryNotAllowed   = "policy_registry_not_allowed"
+	CodeReadinessRequired    = "policy_readiness_probe_required"
+	CodeMemoryCeiling        = "policy_memory_ceiling_exceeded"
+	CodeCPUCeiling           = "policy_cpu_ceiling_exceeded"
+	CodePrivilegedForbidden  = "policy_privileged_forbidden"
+	CodeHostMountForbidden   = "policy_host_mount_forbidden"
+	CodeLabelRequired        = "policy_label_required"
+	CodeReplicasExceeded     = "policy_replicas_exceeded"
+	CodeLatestTag            = "policy_latest_tag_forbidden"
+	CodeDigestRequired       = "policy_image_digest_required"
+	CodeLimitsRequired       = "policy_resource_limits_required"
+	CodeSignatureRequired    = "policy_image_signature_required"
+	CodeSignatureUnverified  = "policy_image_signature_unverifiable"
+	CodeProvenanceMismatch   = "policy_provenance_commit_mismatch"
+	CodeBackupRequired       = "policy_recent_backup_required"
+	CodeProvenRestore        = "policy_proven_restore_required"
+	CodeRehearsalRequired    = "policy_rehearsal_required"
+	CodeErrorBudgetSpent     = "policy_error_budget_spent"
+	CodeReadOnlyRootRequired = "policy_read_only_root_required"
+	CodeEgressUnrestricted   = "policy_egress_unrestricted"
 	// CodeProvenanceLookupFailed is the fail-closed code for a registry error.
 	CodeProvenanceLookupFailed = "policy_provenance_lookup_failed"
 	// CodeProvenanceMissing is the require-mode refusal for an image with no attestation.
@@ -120,6 +124,10 @@ type Subject struct {
 	Backup *BackupState
 	// Budget is the app's remaining error budget; nil means no check ran, which passes.
 	Budget *BudgetState
+	// ReadOnlyRootfs is the effective read-only root choice and EgressMode the
+	// egress policy mode; nil means not checked, which passes.
+	ReadOnlyRootfs *bool
+	EgressMode     *string
 }
 
 // Violation is one rule a subject breaks, with a stable code and the next
@@ -152,6 +160,7 @@ func RuleIDs() []string {
 		RuleForbidPrivileged, RuleForbidHostMounts, RuleRequiredLabels, RuleMaxReplicas,
 		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits, RuleRequireSignature, RuleProvenanceCommit,
 		RuleRequireBackup, RuleProvenRestore, RuleRequireRehearsal, RuleRequireErrorBudget,
+		RuleRequireReadOnlyRoot, RuleRequireEgressPolicy,
 	}
 }
 
@@ -189,6 +198,9 @@ func Validate(s Set) error {
 		}
 		if id == RuleRequireErrorBudget && r.Limit > 100 {
 			return fmt.Errorf("rule %s: limit is a percent of the budget, at most 100", id)
+		}
+		if id == RuleRequireEgressPolicy && len(r.Values) > 0 {
+			return fmt.Errorf("rule %s: takes no values", id)
 		}
 		if len(r.Values) > maxRuleValues {
 			return fmt.Errorf("rule %s: at most %d values", id, maxRuleValues)
@@ -321,6 +333,10 @@ func evalRule(id string, r Rule, s Subject) []Violation {
 		return evalProvenRestore(r, s)
 	case RuleRequireErrorBudget:
 		return evalErrorBudget(r, s)
+	case RuleRequireReadOnlyRoot:
+		return evalReadOnlyRoot(s)
+	case RuleRequireEgressPolicy:
+		return evalEgress(s)
 	}
 	return nil
 }

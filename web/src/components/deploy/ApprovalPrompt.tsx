@@ -113,7 +113,11 @@ export function ApprovalConfirm({
       className="space-y-4 rounded-lg border bg-card p-4"
     >
       <h2 id="approval-prompt-title" className="text-sm font-medium">
-        {t('approvalPrompt.title')}
+        {t(
+          approval
+            ? `approvalPrompt.titleByAction.${approval.action}`
+            : 'approvalPrompt.title',
+        )}
       </h2>
       {approval ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">

@@ -1,14 +1,25 @@
 import { useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
 import { useTriggerCloneRestore } from '../queries/cloneRestore'
+import { useDatabases } from '../queries/databases'
 import { useProjectListOptional } from '../queries/projects'
 import { NO_PROJECT_VALUE, ProjectSelectField } from './PlacementFields'
 import type { BackupHistoryRecord } from '../types/backupHistory'
+
+// The first free "<name>-staging", numbered from 2 when taken.
+function stagingName(source: string, taken: readonly string[]): string {
+  const base = `${source}-staging`
+  let name = base
+  for (let i = 2; taken.includes(name); i++) name = `${base}-${i}`
+  return name
+}
 
 // One succeeded backup's "restore as new database" action, the safe
 // alternative to RestoreBackupDialog's in-place restore: creates a
@@ -28,16 +39,26 @@ export function CloneRestoreDialog({
   backup: BackupHistoryRecord
 }) {
   const [open, setOpen] = useState(false)
-  const [newName, setNewName] = useState('')
+  // null means untouched, so the suggestion shows and follows the list as it loads.
+  const [typedName, setNewName] = useState<string | null>(null)
   const [project, setProject] = useState(NO_PROJECT_VALUE)
   const triggerCloneRestore = useTriggerCloneRestore(databaseName)
   const projectList = useProjectListOptional()
   const projects = projectList.data ?? []
+  const databases = useDatabases(open)
+  const navigate = useNavigate()
+  const { t } = useTranslation('backups')
+  const newName =
+    typedName ??
+    stagingName(
+      databaseName,
+      (databases.data ?? []).map((d) => d.name),
+    )
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
-      setNewName('')
+      setNewName(null)
       setProject(NO_PROJECT_VALUE)
       triggerCloneRestore.reset()
     }
@@ -122,13 +143,22 @@ export function CloneRestoreDialog({
                   {
                     onSuccess: (created) => {
                       setOpen(false)
-                      setNewName('')
+                      setNewName(null)
                       setProject(NO_PROJECT_VALUE)
                       toast.add({
                         title: `Restoring backup into "${created.new_database_name}".`,
                         description:
                           'This creates and starts the new database, then restores this backup into it once it is up.',
                         type: 'success',
+                        actionProps: toastAction(
+                          t('cloneRestore.openDatabase'),
+                          () => {
+                            void navigate({
+                              to: '/databases/$name',
+                              params: { name: created.new_database_name },
+                            })
+                          },
+                        ),
                       })
                     },
                     onError: (error) => {

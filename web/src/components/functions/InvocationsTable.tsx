@@ -34,13 +34,18 @@ function statusTone(status: number) {
 export function InvocationsTable({
   name,
   onReplayed,
-}: Readonly<{ name: string; onReplayed?: (id: string) => void }>) {
+  initialErrorsOnly = false,
+}: Readonly<{
+  name: string
+  onReplayed?: (id: string) => void
+  initialErrorsOnly?: boolean
+}>) {
   const { t } = useTranslation('functions')
   const query = useFunctionInvocations(name)
   const replay = useReplayInvocation(name)
   const capture = useSetCapture(name)
   const { t: th } = useTranslation('functionHistory')
-  const [errorsOnly, setErrorsOnly] = useState(false)
+  const [errorsOnly, setErrorsOnly] = useState(initialErrorsOnly)
 
   const columns = useMemo<ResponsiveColumn<FunctionInvocation>[]>(
     () => [

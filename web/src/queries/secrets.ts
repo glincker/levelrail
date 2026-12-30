@@ -5,6 +5,7 @@
 // lock). internal/api/secrets.go's handlers are the backend side of all
 // three.
 
+import type { EnvWarning } from './appPreviewEnv'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { readSignal } from '../lib/apiRequest'
@@ -96,17 +97,23 @@ export interface SetSecretInput {
   key: string
   value: string
   overwriteLocked?: boolean
+  // The server refuses (409 secret_exists) when the app already has the key anywhere.
+  onlyIfAbsent?: boolean
 }
 
-// handleSetSecret returns 204 with no body on success (the value just
-// submitted is already known to the caller, echoing it back would be an
-// unnecessary leak surface), 501 if no master key is configured, 404 if
-// the app does not exist, 409 if the key is locked and overwriteLocked
-// wasn't set, and 400 for an empty value or malformed body.
+export interface SetSecretResult {
+  replaced_plain_env?: boolean
+  warnings?: EnvWarning[]
+}
+
+// handleSetSecret answers 204, or 200 with replaced_plain_env and warnings
+// (never the value). 501 if no master key is configured, 404 if the app does
+// not exist, 409 if the key is locked and overwriteLocked wasn't set, and 400
+// for an empty value or malformed body.
 export async function setSecret(
   appName: string,
   input: SetSecretInput,
-): Promise<void> {
+): Promise<SetSecretResult> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/secrets/${encodeURIComponent(input.key)}`,
     {
@@ -115,11 +122,19 @@ export async function setSecret(
       body: JSON.stringify({
         value: input.value,
         overwrite_locked: input.overwriteLocked ?? false,
+        ...(input.onlyIfAbsent ? { only_if_absent: true } : {}),
       }),
     },
   )
   if (res.status === 204) {
-    return
+    return {}
+  }
+  if (res.status === 200) {
+    const body = (await res
+      .clone()
+      .json()
+      .catch(() => null)) as SetSecretResult | null
+    if (typeof body?.replaced_plain_env === 'boolean') return body
   }
   if (res.status === 501) {
     throw new SecretsNotConfiguredError()

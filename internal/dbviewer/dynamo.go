@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -41,9 +42,9 @@ const DialectDynamoDB Dialect = "dynamodb"
 var ErrDynamoDenied = errors.New("dynamodb request is not allowed")
 
 var (
-	dynamoTableRE = regexp.MustCompile(`^[A-Za-z0-9_.-]{3,255}$`)
-	dynamoAttrRE  = regexp.MustCompile(`^[^\x00-\x1f\x7f]{1,255}$`)
-	dynamoNumRE   = regexp.MustCompile(`^-?\d+(\.\d+)?([eE][+-]?\d+)?$`)
+	dynamoTableRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9_.-]{3,255}$`) })
+	dynamoAttrRE  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[^\x00-\x1f\x7f]{1,255}$`) })
+	dynamoNumRE   = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^-?\d+(\.\d+)?([eE][+-]?\d+)?$`) })
 	dynamoCondOps = map[string]string{"=": "=", "<": "<", "<=": "<=", ">": ">", ">=": ">=", "begins_with": "begins_with"}
 )
 
@@ -117,7 +118,7 @@ func checkDynamoAttr(raw json.RawMessage) (map[string]string, error) {
 		switch t {
 		case "S", "B":
 		case "N":
-			if !dynamoNumRE.MatchString(s) {
+			if !dynamoNumRE().MatchString(s) {
 				return nil, dynamoDeny("key value is not a number")
 			}
 		default:
@@ -143,25 +144,25 @@ func CheckDynamo(req DynamoRequest, lim Limits, dl DynamoLimits) (DynamoPrepared
 	case DynamoListTables:
 		body["Limit"] = min(lim.SchemaRows, 100)
 		if req.StartTable != "" {
-			if !dynamoTableRE.MatchString(req.StartTable) {
+			if !dynamoTableRE().MatchString(req.StartTable) {
 				return DynamoPrepared{}, dynamoDeny("invalid table name")
 			}
 			body["ExclusiveStartTableName"] = req.StartTable
 		}
 	case DynamoDescribeTable, DynamoDescribeTTL:
-		if !dynamoTableRE.MatchString(req.Table) {
+		if !dynamoTableRE().MatchString(req.Table) {
 			return DynamoPrepared{}, dynamoDeny("invalid table name")
 		}
 		body["TableName"] = req.Table
 	case DynamoQuery, DynamoScan:
-		if !dynamoTableRE.MatchString(req.Table) {
+		if !dynamoTableRE().MatchString(req.Table) {
 			return DynamoPrepared{}, dynamoDeny("invalid table name")
 		}
 		body["TableName"] = req.Table
 		body["Limit"] = limit
 		body["ReturnConsumedCapacity"] = "TOTAL"
 		if req.Index != "" {
-			if !dynamoTableRE.MatchString(req.Index) {
+			if !dynamoTableRE().MatchString(req.Index) {
 				return DynamoPrepared{}, dynamoDeny("invalid index name")
 			}
 			body["IndexName"] = req.Index
@@ -197,7 +198,7 @@ func CheckDynamo(req DynamoRequest, lim Limits, dl DynamoLimits) (DynamoPrepared
 }
 
 func dynamoKeyCondition(body map[string]any, req DynamoRequest) error {
-	if !dynamoAttrRE.MatchString(req.KeyName) {
+	if !dynamoAttrRE().MatchString(req.KeyName) {
 		return dynamoDeny("a query needs the partition key name")
 	}
 	pv, err := checkDynamoAttr(req.KeyValue)
@@ -209,7 +210,7 @@ func dynamoKeyCondition(body map[string]any, req DynamoRequest) error {
 	cond := "#k = :k"
 	if s := req.Sort; s != nil {
 		op, ok := dynamoCondOps[s.Op]
-		if !ok || !dynamoAttrRE.MatchString(s.Name) {
+		if !ok || !dynamoAttrRE().MatchString(s.Name) {
 			return dynamoDeny("invalid sort key condition")
 		}
 		sv, err := checkDynamoAttr(s.Value)
@@ -237,7 +238,7 @@ func dynamoStartKey(raw json.RawMessage) (map[string]any, error) {
 	}
 	out := map[string]any{}
 	for name, v := range m {
-		if !dynamoAttrRE.MatchString(name) {
+		if !dynamoAttrRE().MatchString(name) {
 			return nil, dynamoDeny("invalid start key attribute name")
 		}
 		typed, err := checkDynamoAttr(v)

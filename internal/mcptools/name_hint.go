@@ -12,14 +12,15 @@ import (
 )
 
 const (
-	appNotFoundText = "app not found"
-	maxNameHints    = 3
+	appNotFoundText      = "app not found"
+	databaseNotFoundText = "database not found"
+	maxNameHints         = 3
 	// maxNameEdits is how far a typo may be from a real name to be suggested.
 	maxNameEdits = 2
 )
 
-// nameHintMiddleware adds close app names to a tool's "app not found" error.
-// It lists with the caller's own token, so it never names an app they cannot read.
+// nameHintMiddleware adds close names to a tool's app or database "not found" error.
+// It lists with the caller's own token, so it never names a resource they cannot read.
 func nameHintMiddleware(client *apiclient.Client) mcp.Middleware {
 	// ref: a47b835f1319
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
@@ -34,20 +35,20 @@ func nameHintMiddleware(client *apiclient.Client) mcp.Middleware {
 				return res, err
 			}
 			text, ok := result.Content[0].(*mcp.TextContent)
-			if !ok || !strings.Contains(text.Text, appNotFoundText) {
+			if !ok {
 				return res, err
 			}
-			asked := askedAppName(call.Params.Arguments)
+			keys, list := hintSource(client, text.Text)
+			if list == nil {
+				return res, err
+			}
+			asked := askedName(call.Params.Arguments, keys)
 			if asked == "" {
 				return res, err
 			}
-			apps, lerr := client.ListApps(ctx)
+			names, lerr := list(ctx)
 			if lerr != nil {
 				return res, err
-			}
-			names := make([]string, 0, len(apps))
-			for _, a := range apps {
-				names = append(names, a.Name)
 			}
 			if near := closeNames(asked, names); len(near) > 0 {
 				text.Text += "; did you mean: " + strings.Join(near, ", ") + "?"
@@ -57,12 +58,37 @@ func nameHintMiddleware(client *apiclient.Client) mcp.Middleware {
 	}
 }
 
-func askedAppName(raw json.RawMessage) string {
+// hintSource picks the argument names and the list to search for an error text.
+func hintSource(client *apiclient.Client, text string) ([]string, func(context.Context) ([]string, error)) {
+	switch {
+	case strings.Contains(text, appNotFoundText):
+		return []string{"app", "app_name", "name"}, func(ctx context.Context) ([]string, error) {
+			apps, err := client.ListApps(ctx)
+			names := make([]string, 0, len(apps))
+			for _, a := range apps {
+				names = append(names, a.Name)
+			}
+			return names, err
+		}
+	case strings.Contains(text, databaseNotFoundText):
+		return []string{"database", "database_name", "name"}, func(ctx context.Context) ([]string, error) {
+			dbs, err := client.ListDatabases(ctx)
+			names := make([]string, 0, len(dbs))
+			for _, d := range dbs {
+				names = append(names, d.Name)
+			}
+			return names, err
+		}
+	}
+	return nil, nil
+}
+
+func askedName(raw json.RawMessage, keys []string) string {
 	var args map[string]any
 	if json.Unmarshal(raw, &args) != nil {
 		return ""
 	}
-	for _, key := range []string{"app", "app_name", "name"} {
+	for _, key := range keys {
 		if s, ok := args[key].(string); ok && s != "" {
 			return s
 		}

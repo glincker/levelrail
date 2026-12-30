@@ -171,6 +171,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-announcements':
     'announcement notice news security advisory newsletter feed banner',
   'settings-audit-log': 'audit log history events who did compliance',
+  'time-machine': 'time machine history restore snapshot rollback server',
   'settings-general': 'general instance name url preferences',
   'settings-appearance':
     'theme dark light black oled font text size width padding density spacing accent color',

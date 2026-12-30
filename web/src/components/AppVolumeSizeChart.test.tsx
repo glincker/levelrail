@@ -21,6 +21,10 @@ vi.mock('../queries/volumeSizeHistory', async (orig) => ({
   }),
 }))
 
+vi.mock('../queries/chartNotes', () => ({
+  useChartNoteMarkers: () => [],
+}))
+
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',

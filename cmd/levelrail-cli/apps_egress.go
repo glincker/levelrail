@@ -25,6 +25,8 @@ func runAppsEgress(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return runAppsEgressClear(prog, args[1:], stdout, stderr, lookupEnv)
 	case "log":
 		return runAppsEgressLog(prog, args[1:], stdout, stderr, lookupEnv)
+	case "propose":
+		return runAppsEgressPropose(prog, args[1:], stdout, stderr, lookupEnv)
 	case "report":
 		return runAppsEgressReport(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -38,6 +40,7 @@ func appsEgressUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps egress get <name> [flags]                                    show an app's current outbound network allowlist
   %[1]s apps egress set <name> --allow host:port[-port] [--allow ...]  restrict an app's outbound traffic to an allowlist
+  %[1]s apps egress propose <name> [--days 7] [--port 443] [--save]      proposed allowlist from the names the app asked for
   %[1]s apps egress clear <name> [flags]                                  opt an app back out to unrestricted egress
   %[1]s apps egress report <name> [flags]                                 dry run: names the app asked for that the allowlist would deny
   %[1]s apps egress log <name> [--limit N]                                saved dry run lookups, newest first (survives restarts)

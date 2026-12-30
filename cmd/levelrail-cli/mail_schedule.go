@@ -28,7 +28,7 @@ func runMailBackupSchedule(prog string, args []string, stdout, stderr io.Writer,
 		if sub == "set" {
 			fs.BoolVar(&enable, "enable", false, "take scheduled backups")
 			fs.BoolVar(&disable, "disable", false, "stop scheduled backups")
-			fs.StringVar(&cron, "cron", "", "cron expression in UTC, such as \"0 3 * * *\"")
+			fs.StringVar(&cron, "cron", "", "cron expression in UTC, such as \"0 3 * * *\""+scheduleWordsHelp)
 			fs.IntVar(&keep, "keep", 0, "how many good backups to keep")
 		}
 	})
@@ -46,6 +46,10 @@ func runMailBackupSchedule(prog string, args []string, stdout, stderr io.Writer,
 		}
 	}
 
+	words, werr := scheduleFromWords("cron", &cron)
+	if werr != nil {
+		return c.fail(werr)
+	}
 	ctx := context.Background()
 	res, err := c.client.MailBackupSchedule(ctx, app)
 	if err == nil && sub == "set" {
@@ -65,6 +69,7 @@ func runMailBackupSchedule(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return c.fail(fmt.Errorf("%s: %w", label, err))
 	}
+	words.print(stderr, "")
 	return c.result(res, func() { printMailSchedule(stdout, res) })
 }
 

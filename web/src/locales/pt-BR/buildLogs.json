@@ -14,6 +14,8 @@
   "logSearch": {
     "allTime": "Buscar em todo o período",
     "backToHour": "Voltar para a última hora",
-    "hint": "Mostrando a última hora para uma primeira busca rápida."
+    "hint": "Mostrando a última hora para uma primeira busca rápida.",
+    "sinceDeploy": "Desde a última implantação",
+    "deploysFailed": "A lista de implantações não carregou, então “Desde a última implantação” não está disponível: {{error}}"
   }
 }

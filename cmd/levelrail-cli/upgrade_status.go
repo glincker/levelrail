@@ -191,6 +191,7 @@ func runUpgradeCheck(prog string, args []string, stdout, stderr io.Writer, looku
 }
 
 func printUpgradeReadiness(out io.Writer, r upgradeReadiness) {
+	out = termWriter(out)
 	_, _ = fmt.Fprintf(out, "%-8s %-22s %s\n", "STATUS", "CHECK", "DETAIL")
 	for _, b := range r.Blockers {
 		_, _ = fmt.Fprintf(out, "%-8s %-22s %s\n         fix: %s\n", "blocked", b.Code, b.Message, b.Fix)

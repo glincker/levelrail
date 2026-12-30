@@ -154,7 +154,7 @@ func runDatabasesCollationStop(prog string, args []string, stdout, stderr io.Wri
 
 func printCollationCheck(w io.Writer, p apiclient.CollationCheck) {
 	_, _ = fmt.Fprintln(w, p.Summary)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DATABASE\tSTATE\tBUILT WITH\tIMAGE HAS\tINDEXES")
 	for _, d := range p.Databases {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\n", d.Name, d.State, orUnknown(d.Recorded), orUnknown(d.Actual), d.Indexes)

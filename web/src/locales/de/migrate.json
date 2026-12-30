@@ -126,7 +126,9 @@
     "targetCommand": "Zielbefehl",
     "sourceResult": "Dateien und Bytes der Quelle",
     "targetResult": "Dateien und Bytes des Ziels",
-    "resultPlaceholder": "12 34567"
+    "resultPlaceholder": "12 34567",
+    "linkedDatabases": "Verknüpfte Datenbanken",
+    "extraDatabases": "Weitere zu prüfende Datenbanken"
   },
   "agent": {
     "safetyTitle": "Nur lesend, aber er sieht alles, was Docker sieht",

@@ -52,7 +52,7 @@ func writeCustomColumns(out io.Writer, spec string, v any) error {
 	if !ok {
 		rows = []any{generic}
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	headers := make([]string, len(cols))
 	for i, c := range cols {
 		headers[i] = c.header

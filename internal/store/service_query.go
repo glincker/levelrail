@@ -235,6 +235,13 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	if n == 0 {
 		return ErrServiceNotFound
 	}
+	// A new app of this name must never inherit a waived guardrail.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM policy_exceptions WHERE app_name = ?`, name); err != nil {
+		return fmt.Errorf("store: delete desired service %q: clear policy exceptions: %w", name, err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM statement_snapshots WHERE app_name = ?`, name); err != nil {
+		return fmt.Errorf("store: delete desired service %q: clear statement snapshots: %w", name, err)
+	}
 	// A recreated app of the same name, in any org, starts with no bindings.
 	if err := forgetBindingTarget(ctx, tx, BindingTargetApp, name); err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)

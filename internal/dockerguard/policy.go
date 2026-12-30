@@ -56,6 +56,8 @@ type Policy struct {
 func PolicyFromHardening(h docker.HardeningConfig, t Tunables, dataDirs ...string) Policy {
 	p := Policy{AllowHostNetwork: t.AllowHostNetwork, ResolveSymlinks: true}
 	p.AllowedCaps = append(append(p.AllowedCaps, docker.MinimalCapabilities...), h.ExtraCaps...)
+	// Secret files are only mountable through a declared SecretBinds entry.
+	p.SensitivePaths = append(p.SensitivePaths, docker.SecretFilesDir())
 	for _, d := range dataDirs {
 		if d == "" {
 			continue

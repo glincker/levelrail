@@ -261,3 +261,72 @@ func TestRollbackOnTerminalShowsDiffAndAsks(t *testing.T) {
 		})
 	}
 }
+
+func TestAppsRollbackSchemaWarning(t *testing.T) {
+	srv := routeServer(t, map[string]any{
+		"GET /api/v1/apps/web": appResource{Name: "web", Image: "levelrail/web:new"},
+		"GET /api/v1/apps/web/deploy-attempts": []deployAttemptResource{
+			{ID: "d1", Image: "levelrail/web:old", Status: "succeeded"},
+		},
+		"POST /api/v1/apps/web/deploys/d1/rollback-data/refresh": apiclient.RollbackData{Verdict: "breaking", Databases: []apiclient.RollbackDataDatabase{{
+			Name: "pg", Verdict: "breaking",
+			Reasons: []apiclient.RollbackDataReason{{Object: "column", Table: "orders", Name: "total", Change: "removed"}},
+		}}},
+		"POST /api/v1/apps/web/deploys": appResource{Name: "web", Image: "levelrail/web:old"},
+	}, nil)
+	args := func(extra ...string) []string {
+		return cliArgs(srv, append([]string{"apps", "rollback", "web", "--image", "levelrail/web:old"}, extra...)...)
+	}
+
+	_, stderr := runCLIExpectOK(t, args())
+	if !strings.Contains(stderr, "column orders.total was removed") {
+		t.Errorf("stderr = %q, want the breaking change as a warning", stderr)
+	}
+	if stderr := runCLIExpectValidationError(t, args("--data-check")); !strings.Contains(stderr, "--accept-schema-risk") {
+		t.Errorf("stderr = %q, want the flag that accepts the risk", stderr)
+	}
+	runCLIExpectOK(t, args("--data-check", "--accept-schema-risk"))
+}
+
+func TestAppsRollbackDataCheckRefusesWhatItCannotCheck(t *testing.T) {
+	srv := routeServer(t, map[string]any{
+		"GET /api/v1/apps/web": appResource{Name: "web", Image: "levelrail/web:new"},
+		"GET /api/v1/apps/web/deploy-attempts": []deployAttemptResource{
+			{ID: "d1", Image: "levelrail/web:old", Status: "succeeded"},
+		},
+		"POST /api/v1/apps/web/deploys": appResource{Name: "web", Image: "levelrail/web:old"},
+	}, nil)
+	args := func(extra ...string) []string {
+		return cliArgs(srv, append([]string{"apps", "rollback", "web", "--image", "levelrail/web:old"}, extra...)...)
+	}
+
+	runCLIExpectOK(t, args())
+	if stderr := runCLIExpectValidationError(t, args("--data-check")); !strings.Contains(stderr, "the check failed") {
+		t.Errorf("stderr = %q, want the reason the check failed", stderr)
+	}
+	runCLIExpectOK(t, args("--data-check", "--accept-schema-risk"))
+}
+
+func TestAppsRollbackDataCheckFallsBackWithoutWrite(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var out any
+		switch r.Method + " " + r.URL.Path {
+		case "GET /api/v1/apps/web":
+			out = appResource{Name: "web", Image: "levelrail/web:new"}
+		case "GET /api/v1/apps/web/deploy-attempts":
+			out = []deployAttemptResource{{ID: "d1", Image: "levelrail/web:old", Status: "succeeded"}}
+		case "GET /api/v1/apps/web/deploys/d1/rollback-data":
+			out = apiclient.RollbackData{Verdict: "breaking", Databases: []apiclient.RollbackDataDatabase{{Name: "pg", Verdict: "breaking"}}}
+		default:
+			w.WriteHeader(http.StatusForbidden)
+			out = map[string]string{"error": "forbidden"}
+		}
+		_ = json.NewEncoder(w).Encode(out)
+	}))
+	t.Cleanup(srv.Close)
+
+	stderr := runCLIExpectValidationError(t, cliArgs(srv, "apps", "rollback", "web", "--image", "levelrail/web:old", "--data-check"))
+	if !strings.Contains(stderr, "database pg: the older release may break") {
+		t.Errorf("stderr = %q, want the last stored check", stderr)
+	}
+}

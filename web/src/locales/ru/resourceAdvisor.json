@@ -79,7 +79,8 @@
     "notAllowed": "Вы можете просматривать эту рекомендацию, но не можете менять {{name}}.",
     "reclaimable": "Reclaims {{mb}} MB",
     "monthly": "Saves about {{amount}} a month",
-    "evidenceShow": "Показать основания (замеров: {{n}})"
+    "evidenceShow": "Показать основания (замеров: {{n}})",
+    "openNode": "Открыть страницу сервера"
   },
   "kinds": {
     "memory_limit_missing": "Задайте лимит памяти для {{name}}",

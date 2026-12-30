@@ -69,6 +69,7 @@ export const RELATED_LINKS: Readonly<Record<string, RelatedLinkEntry[]>> = {
     { to: '/settings/dr-report', labelKey: 'drReport' },
   ],
   '/settings/audit-log': [
+    { to: '/time-machine', labelKey: 'timeMachine' },
     { to: '/settings/data-export', labelKey: 'dataExport' },
     { to: '/settings/event-webhooks', labelKey: 'eventWebhooks' },
   ],

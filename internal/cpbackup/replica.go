@@ -234,10 +234,6 @@ func (r *Replicator) ship(ctx context.Context) (size int64, uploaded bool, err e
 		return 0, false, nil
 	}
 	cipher := filepath.Join(tmp, "snapshot.db.age")
-	sl, err := seal(pl.path, cipher, recipients)
-	if err != nil {
-		return 0, false, err
-	}
 	r.mu.Lock()
 	slot := replicaSlots[r.nextSlot%2]
 	r.mu.Unlock()
@@ -245,13 +241,19 @@ func (r *Replicator) ship(ctx context.Context) (size int64, uploaded bool, err e
 	if r.Prefix != "" {
 		key = r.Prefix + "/" + installID + "/slot-" + slot + dataSuffix
 	}
+	created := s.now().UTC().Truncate(time.Second)
+	sl, err := seal(pl.path, cipher, recipients, bindingOf(Manifest{Key: key, CreatedAt: created}))
+	if err != nil {
+		return 0, false, err
+	}
 	m := Manifest{
-		ManifestVersion: formatFor(pl.bundleKind), InstallID: installID, InstanceID: pl.instanceID, Key: key, CreatedAt: s.now().UTC().Truncate(time.Second),
+		ManifestVersion: formatFor(pl.bundleKind), InstallID: installID, InstanceID: pl.instanceID, Key: key, CreatedAt: created,
 		BinaryVersion: s.BinaryVersion, SchemaVersion: pl.schemaVersion, MigrationsApplied: pl.migrations,
 		SHA256: sl.SHA256, SizeBytes: sl.Size, PlainSHA256: sl.PlainSHA256, PlainSizeBytes: sl.PlainSize,
 		Compression: "gzip", Encryption: "age", RecipientCount: len(recipients),
 		ContainsWrappedSecrets: true, IncludesMasterKey: false, Bundle: pl.bundleKind, IncludesAlerting: pl.hasAlerting, AlertingWarning: pl.alertingWarning, Certs: pl.certs,
 	}
+	s.sign(&m)
 	// The slot's old manifest goes first so a half-written ciphertext is never described by a stale one.
 	_ = bucket.Delete(ctx, ManifestKey(key))
 	if err := upload(ctx, bucket, key, cipher, m); err != nil {

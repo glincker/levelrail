@@ -517,7 +517,7 @@ func (rt *Router) handleTestExistingNotificationChannel(w http.ResponseWriter, r
 	ctx, cancel := context.WithTimeout(r.Context(), notificationChannelTestTimeout)
 	defer cancel()
 	sendErr := rt.notificationChannelTester.SendChannelTest(ctx, *channel)
-	rt.recordNotificationDelivery(r.Context(), id, "test", sendErr)
+	rt.recordNotificationDelivery(r.Context(), id, "test", "", sendErr)
 	if sendErr != nil {
 		writeError(w, http.StatusBadGateway, fmt.Sprintf("test notification failed: %s", alerting.RedactDeliveryError(sendErr.Error())))
 		return
@@ -529,14 +529,18 @@ func (rt *Router) handleTestExistingNotificationChannel(w http.ResponseWriter, r
 // existing-channel send (currently only the test-send route above; real
 // deploy-outcome and alert-rule sends record their own history directly
 // in internal/alerting, since those dispatch loops never pass through
-// this package). No-op, logged not returned, when notificationDeliveries
+// this package). retried is the delivery being sent again, empty otherwise. No-op, logged not returned, when notificationDeliveries
 // isn't configured or the write itself fails: a history-tracking failure
 // must never affect the response this handler already sent.
-func (rt *Router) recordNotificationDelivery(ctx context.Context, channelID, trigger string, sendErr error) {
+func (rt *Router) recordNotificationDelivery(ctx context.Context, channelID, trigger, retried string, sendErr error) {
 	if rt.notificationDeliveries == nil {
 		return
 	}
-	id, err := alerting.NewNotificationDeliveryID()
+	newID := alerting.NewNotificationDeliveryID
+	if retried != "" {
+		newID = func() (string, error) { return alerting.NewRetryDeliveryID(retried) }
+	}
+	id, err := newID()
 	if err != nil {
 		rt.logger.Error("api: generate notification delivery id failed", slog.String("error", err.Error()))
 		return
@@ -560,12 +564,14 @@ type notificationDeliveryResource struct {
 	Success   bool   `json:"success"`
 	Error     string `json:"error,omitempty"`
 	CreatedAt string `json:"created_at"`
+	RetryOf   string `json:"retry_of,omitempty"`
 }
 
 func toNotificationDeliveryResource(d alerting.NotificationDelivery) notificationDeliveryResource {
 	return notificationDeliveryResource{
 		ID: d.ID, ChannelID: d.ChannelID, Trigger: d.Trigger,
 		Success: d.Success, Error: alerting.RedactDeliveryError(d.Error), CreatedAt: d.CreatedAt,
+		RetryOf: alerting.RetryOrigin(d.ID),
 	}
 }
 

@@ -74,7 +74,54 @@
     "controlPlane": "Plano de control",
     "locations": "Comprobar desde",
     "locationsHint": "Caído solo si falla la mayoría de las ubicaciones que responden. Desconocido si responde la mitad o menos.",
-    "locationsRequired": "Elige al menos una ubicación."
+    "locationsRequired": "Elige al menos una ubicación.",
+    "api": "Pasos de API",
+    "steps": {
+      "name": "Nombre del paso",
+      "method": "Método",
+      "headers": "Cabeceras, una \"Nombre: valor\" por línea",
+      "body": "Cuerpo de la petición",
+      "expect": "Estado esperado, por ejemplo 200-299, 404",
+      "contains": "El cuerpo contiene",
+      "json": "Comprobaciones JSON, una \"ruta = valor\" por línea",
+      "capture": "Captura, una \"nombre = json|header|cookie:clave\" por línea",
+      "stored": "Guardado, déjelo vacío para conservarlo",
+      "headerNames": "Cabeceras guardadas: {{names}}. Las líneas nuevas las sustituyen todas.",
+      "clearHeaders": "Quitar cabeceras guardadas",
+      "clearBody": "Quitar cuerpo guardado",
+      "step": "Paso {{n}}",
+      "add": "Añadir paso",
+      "remove": "Quitar paso {{n}}",
+      "hint": "Los pasos se ejecutan en orden. Use {{example}} para reutilizar un valor capturado en la ruta o consulta de la URL, cabeceras, cuerpo o valor JSON. Renombrar un paso descarta sus cabeceras y cuerpo guardados.",
+      "error": {
+        "header": "Paso {{n}}: escriba cada cabecera como Nombre: valor.",
+        "expect": "Paso {{n}}: escriba los estados como 200-299, 404.",
+        "json": "Paso {{n}}: cada comprobación JSON necesita una ruta.",
+        "capture": "Paso {{n}}: escriba las capturas como nombre = json:ruta, header:clave o cookie:clave."
+      }
+    },
+    "websocket": "WebSocket",
+    "websocketHeadersError": "Escriba cada cabecera como Nombre: valor.",
+    "checks": {
+      "match": "Comparación",
+      "present": "Está presente",
+      "equals": "Es igual a",
+      "value": "Valor esperado",
+      "remove": "Quitar la fila {{n}} de {{list}}",
+      "jsonTitle": "Comprobaciones de campos JSON",
+      "path": "Ruta del campo",
+      "addJson": "Añadir comprobación JSON",
+      "headerTitle": "Comprobaciones de cabeceras de respuesta",
+      "headerName": "Nombre de la cabecera",
+      "addHeader": "Añadir comprobación de cabecera",
+      "noSecrets": "Cualquiera que pueda ver el monitor puede leer los valores esperados. No introduzca secretos."
+    },
+    "test": "Probar ahora",
+    "testing": "Probando...",
+    "testOk": "Comprobación correcta en {{ms}} ms.",
+    "testFailed": "La comprobación falló tras {{ms}} ms.",
+    "testCode": "Código {{code}}.",
+    "testError": "No se pudo probar: {{message}}"
   },
   "delete": {
     "action": "Eliminar {{name}}",
@@ -197,7 +244,10 @@
         "root_cause": "Causa raiz",
         "resolution": "Resolucion",
         "action_items": "Acciones"
-      }
+      },
+      "downloadCase": "Descargar como caso de prueba",
+      "copyMarkdown": "Copiar como Markdown",
+      "copied": "Incidente copiado"
     },
     "page": {
       "allStates": "Todos los estados",

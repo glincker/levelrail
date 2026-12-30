@@ -20,6 +20,10 @@ import (
 // ErrNoAWSCredentials marks a creds read that returned no usable key pair.
 var ErrNoAWSCredentials = errors.New("vault: aws secrets engine returned no credentials")
 
+// Owners of rotating masks, one per account or login, so a busy one evicts only its own old values.
+func awsMaskOwner(scope string) string        { return "minted:aws:" + scope }
+func vaultLoginMaskOwner(scope string) string { return "minted:vault-login:" + scope }
+
 // AWSSpec names one Vault aws secrets engine role for one account. Mount defaults to aws.
 type AWSSpec struct {
 	Account   string
@@ -91,7 +95,7 @@ func leaseKey(s AWSSpec, token string) string {
 
 func (b *AWSBroker) client(ctx context.Context, s AWSSpec, token string) (*vaultapi.Client, error) {
 	tun := b.tunables(ctx)
-	secretmask.Add(token)
+	secretmask.AddOwned(vaultLoginMaskOwner(s.Account), token)
 	hc, err := guardedClient(s.Address, tun.AllowPrivate, tun.Timeout)
 	if err != nil {
 		return nil, err
@@ -136,8 +140,8 @@ func (b *AWSBroker) Credentials(ctx context.Context, s AWSSpec, token string) (A
 	if creds.AccessKeyID == "" || creds.SecretAccessKey == "" {
 		return AWSCredentials{}, ErrNoAWSCredentials
 	}
-	secretmask.Add(creds.SecretAccessKey)
-	secretmask.Add(creds.SessionToken)
+	secretmask.AddOwned(awsMaskOwner(s.Account), creds.SecretAccessKey)
+	secretmask.AddOwned(awsMaskOwner(s.Account), creds.SessionToken)
 	lease := time.Duration(sec.LeaseDuration) * time.Second
 	if lease <= 0 {
 		lease = ttl

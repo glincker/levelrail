@@ -73,3 +73,27 @@ func TestSleepScheduleRunsAsCreatorAndLeavesStoppedAlone(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestSleepPlanSummaryMarksFailedItems(t *testing.T) {
+	item := func(name, status, code string) sleepBulkItem {
+		it := sleepBulkItem{Name: name}
+		it.set(status, code, "")
+		return it
+	}
+	for _, tc := range []struct {
+		name string
+		item sleepBulkItem
+		want string
+		fail bool
+	}{
+		{"failed", item("web", bulkFailed, "start_failed"), "wake failed: db done, web failed (start_failed)", true},
+		{"database did not wake", item("web", bulkSkipped, bulkReasonDatabaseNotReady), "wake failed: db done, web skipped (database_not_ready)", true},
+		{"stopped by hand", item("web", bulkSkipped, "stopped_by_hand"), "wake: db done, web skipped (stopped_by_hand)", false},
+		{"name says failed", item("wake-failed", bulkDone, ""), "wake: db done, wake-failed done", false},
+	} {
+		got := sleepPlanSummary(sleepActionWake, sleepBulkPlan{Items: []sleepBulkItem{item("db", bulkDone, ""), tc.item}})
+		if got != tc.want || sleepRunFailed(got) != tc.fail || sleepRunFailed(sleepRunNowPrefix+got) != tc.fail {
+			t.Errorf("%s: got %q, failed %v", tc.name, got, sleepRunFailed(got))
+		}
+	}
+}

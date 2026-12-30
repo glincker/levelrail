@@ -28,6 +28,25 @@ Open a database and choose **Explorer**.
 For Redis-compatible engines the Explorer is a key browser: pattern scan with
 `SCAN`, then each key's type, TTL, and value. It cannot write.
 
+## Redis and Valkey memory report
+
+```bash
+levelrail-cli databases redis-usage cache
+```
+
+The report shows memory by key prefix (the text before the first `:`), the biggest keys, the keys that never expire and the eviction policy with a suggested change. It reads key names, types, TTLs and `MEMORY USAGE` sizes, never values.
+
+It is a sample. The scan stops at `database_viewer.usage_max_keys` keys (5000) or `database_viewer.usage_timeout_seconds` (15), and the report says how many keys it read out of how many. Only database 0 is scanned. `database_viewer.usage_top` sets the list length. All three are [runtime settings](/runtime-settings-observability#database_viewer).
+
+On Redis and Valkey you apply a suggested policy through [engine parameters](/database-settings#engine-parameters), which restarts the database:
+
+```bash
+levelrail-cli databases params set cache maxmemory-policy=allkeys-lru
+levelrail-cli databases params apply cache --yes
+```
+
+Read the reason before you apply it: an `allkeys-*` policy can delete any key. KeyDB and Dragonfly get the report where the image has `redis-cli` or `keydb-cli`, but Levelrail cannot change their policy. The Dragonfly image ships no client, so the report fails there. It is tested with fakes only, not against a real server.
+
 ## SQL console
 
 Open **SQL Console**. Statements run read-only by default:
@@ -144,6 +163,17 @@ and `delete` send nothing without `--yes`. A saved statement may be at most
 The slow statements check reads `pg_stat_statements` with a login that is not a superuser, and Postgres hides the text of statements other logins ran. For an external database, run `GRANT pg_read_all_stats TO <registered login>;` to show them. On a managed database the read-only role gets no extra grants, so the advisor reports how many are hidden, and you read them with the database's own login.
 
 `db` works as a short alias for `databases`.
+
+## Statements that got slower after a deploy
+
+For an app that uses a managed PostgreSQL database with `pg_stat_statements` enabled, the control plane records the statement counters when a deploy starts and compares them later:
+
+```bash
+levelrail-cli apps deploys queries my-app
+levelrail-cli apps deploys queries my-app <deploy-id> --fail-on-regression
+```
+
+It lists statements that are new or slower since that deploy, worst first, with literals replaced. The counters are read with the database's own login in a read-only session. You need sensitive read on the app and, for each database, sensitive read and permission to query it. `unknown` with a reason means nothing could be compared, never that all is well. The same data is at `GET /api/v1/apps/{name}/deploys/{deployId}/queries`, and the thresholds are the `databases.deploy_queries_*` settings.
 
 ## Scheduled SQL
 

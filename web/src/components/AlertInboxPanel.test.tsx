@@ -34,6 +34,7 @@ vi.mock('../queries/notificationChannels', () => ({
 }))
 vi.mock('../queries/alertNoise', () => ({
   useCreateSilence: () => ({ mutate: vi.fn() }),
+  useSilenceRule: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('@/hooks/useAbilities', () => ({
   useAbilities: () => ({ role: null, can: () => true }),
@@ -69,9 +70,10 @@ describe('AlertInboxPanel row actions', () => {
     prefs = undefined
   })
 
-  it('shows only mark read on a resolved row', () => {
-    items = [{ ...base, resolved: true }]
+  it('offers the rule silence menu, not ack or snooze, on a resolved row', () => {
+    items = [{ ...base, rule_id: 'r1', resolved: true }]
     renderWithQuery(<AlertInboxPanel />)
     expect(screen.queryByRole('group')).toBeNull()
+    expect(screen.getByRole('button', { name: /silence/i })).toBeTruthy()
   })
 })

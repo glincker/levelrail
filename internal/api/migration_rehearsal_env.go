@@ -1,12 +1,14 @@
 package api
 
 import (
+	"maps"
 	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/secretmask"
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -26,6 +28,35 @@ type rehearsalIdentity struct {
 	copyHosts    []string
 	// copyName is the one linked database that is not live.
 	copyName string
+}
+
+// checkedRehearsalEnv drops the skipped variables from spec and returns every value the container
+// will read, so a value delivered as a file is checked and masked like a variable.
+func checkedRehearsalEnv(spec *docker.ContainerSpec, skip []string) map[string]string {
+	for _, k := range skip {
+		delete(spec.Env, k)
+	}
+	values := make(map[string]string, len(spec.Env)+len(spec.SecretFiles))
+	maps.Copy(values, spec.Env)
+	var files []docker.SecretFile
+	for _, f := range spec.SecretFiles {
+		pointer := f.Name + "_FILE"
+		// Only the path this delivery set, never a variable of the app that has the same name.
+		own := spec.Env[pointer] == docker.SecretFilePath(f.Name)
+		if own {
+			delete(values, pointer)
+		}
+		if slices.Contains(skip, f.Name) {
+			if own {
+				delete(spec.Env, pointer)
+			}
+			continue
+		}
+		values[f.Name] = string(f.Value)
+		files = append(files, f)
+	}
+	spec.SecretFiles = files
+	return values
 }
 
 // checkRehearsalEnv drops the skipped variables from env and returns a refusal, or "" when no variable

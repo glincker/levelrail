@@ -104,7 +104,7 @@ func cloudflareActivityFilterCommands() map[string]apiCmd {
 }
 
 func printCloudflareActivityFilters(w io.Writer, rows []apiclient.CloudflareActivitySavedFilter) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tZONE\tACTION\tBY\tRESULT\tDAYS")
 	for _, f := range rows {
 		q := f.Query
@@ -122,7 +122,7 @@ func cloudflareActivityShowCommand() apiCmd {
 }
 
 func printCloudflareActivity(w io.Writer, l apiclient.CloudflareActivityList) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "AT\tAREA\tACTION\tBY\tTARGET\tRESULT\tID")
 	for _, it := range l.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.At, it.Area, it.Action, orDash(it.By), orDash(it.Target), it.Result, it.ID)

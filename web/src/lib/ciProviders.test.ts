@@ -13,4 +13,15 @@ describe('jobSnippet', () => {
       expect(code).not.toContain('$PINNED')
     },
   )
+
+  it.each(['github', 'gitlab', 'circleci'] as const)(
+    'makes the %s step wait on the deploy it started',
+    (provider) => {
+      const { code } = jobSnippet(provider, 'web', 'https://cp.example.com')
+      expect(code).toContain(
+        'apps deploy web --image "$DEPLOY_IMAGE" --wait --timeout 5m',
+      )
+      expect(code).not.toContain('apps wait')
+    },
+  )
 })

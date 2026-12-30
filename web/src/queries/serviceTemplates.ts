@@ -1,3 +1,4 @@
+import { throwIfHeld } from '../lib/heldAction'
 // Query-key factory and fetchers for GET /api/v1/service-templates and
 // GET /api/v1/service-templates/{id} (internal/api/service_templates.go):
 // Levelrail's own curated one-click catalog (internal/catalog, ADR 015).
@@ -231,10 +232,22 @@ export function useServiceTemplate(id: string) {
 export async function deployServiceTemplateNow(
   id: string,
 ): Promise<ComposeDeployResponse> {
-  return apiRequest<ComposeDeployResponse>(
+  const res = await fetch(
     `/api/v1/service-templates/${encodeURIComponent(id)}/deploy`,
-    { method: 'POST', fallbackMessage: 'deploy service template failed' },
+    { method: 'POST' },
   )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(
+        res,
+        `deploy service template failed: ${res.status}`,
+      ),
+    )
+  }
+  const body = (await res.json()) as ComposeDeployResponse
+  throwIfHeld(res.status, body)
+  return body
 }
 
 // Same cache-write shape useDeployCompose already establishes: every

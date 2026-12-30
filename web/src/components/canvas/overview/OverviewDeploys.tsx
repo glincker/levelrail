@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { TONE, type Tone } from '@/components/kit/tone'
+import { LoadError } from '@/components/LoadError'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { formatAge } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -106,6 +107,9 @@ export function OverviewDeploys({ projectId }: { projectId: string }) {
             })}
       </p>
       {total > 0 ? <DayBars days={days} /> : null}
+      {recent.isError && !recent.data ? (
+        <LoadError error={recent.error} onRetry={() => void recent.refetch()} />
+      ) : null}
       {items.length > 0 ? (
         <ul className="divide-y divide-border">
           {items.map((d) => {

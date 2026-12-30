@@ -85,7 +85,7 @@ func runFleetErrorsList(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintln(stdout, "no errors in that window")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tFINGERPRINT\tSTATUS\tCOUNT\tLAST SEEN\tTITLE")
 		for _, i := range list.Issues {
 			status := i.Status
@@ -174,7 +174,7 @@ func runFleetErrorsSet(prog, verb, status string, args []string, stdout, stderr 
 	failed := err
 	left := 0
 	code = c.render(res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tFINGERPRINT\tFROM\tTO\tRESULT\tTITLE")
 		for _, i := range res.Results {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", i.App, i.Fingerprint, i.From, i.To, i.State, safeTerminalText(i.Title))

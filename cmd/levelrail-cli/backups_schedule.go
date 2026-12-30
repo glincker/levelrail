@@ -36,7 +36,7 @@ func runBackupsSchedule(prog string, args []string, stdout, stderr io.Writer, lo
 
 func backupsScheduleUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s backups schedule set <database> --target ID --cron EXPR [flags]   configure a recurring backup
+  %[1]s backups schedule set <database> [--target ID] --cron EXPR [flags]   configure a recurring backup
   %[1]s backups schedule clear <database> [flags]                        remove a recurring backup
   %[1]s backups schedule pause <database> [flags]                        stop running it, keep the config
   %[1]s backups schedule resume <database> [flags]                       run it again
@@ -50,11 +50,11 @@ func runBackupsScheduleSet(prog string, args []string, stdout, stderr io.Writer,
 	var targetID, cron, zone string
 	var retain, retainDays int
 	fs.StringVar(&zone, "timezone", "", `IANA time zone the cron is read in, e.g. Europe/Berlin (default UTC; omit to keep the saved one, "" for UTC)`)
-	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required)")
-	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (required)")
+	fs.StringVar(&targetID, "target", "", "backup target id to back up to (default: the only target)")
+	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (required)"+scheduleWordsHelp)
 	fs.IntVar(&retain, "retain", 0, "number of backups to keep (0: the server default, backups.schedule_retain_default)")
 	fs.IntVar(&retainDays, "retain-days", 0, "delete backups older than this many days (0: no limit), independent of --retain")
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s backups schedule set <database> --target ID --cron EXPR [flags]\n\nConfigures a recurring backup, replacing any previously configured\nschedule for <database>.\n\nFlags:\n", prog))
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s backups schedule set <database> [--target ID] --cron EXPR [flags]\n\nConfigures a recurring backup, replacing any previously configured\nschedule for <database>.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -72,6 +72,10 @@ func runBackupsScheduleSet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, newValidationError("--cron is required"))
 	}
 
+	words, werr := scheduleFromWords("cron", &cron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	// The PUT replaces the schedule, so keep what the caller did not pass.
@@ -102,6 +106,7 @@ func runBackupsScheduleSet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set backup schedule for database %q: %w", name, err))
 	}
 
+	words.print(stderr, schedule.Timezone)
 	return writeResult(stdout, stderr, of, schedule, func() {
 		_, _ = fmt.Fprintf(stdout, "backup schedule %q set for database %q (target %s, retain %d, retain_days %d)\n", schedule.Schedule, name, schedule.TargetID, schedule.Retain, schedule.RetainDays)
 	})

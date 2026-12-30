@@ -87,7 +87,7 @@ func runNodesAssets(prog string, args []string, stdout, stderr io.Writer, lookup
 }
 
 func printAssetRecords(out io.Writer, items []apiclient.AssetRecord) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tNAME\tSERIAL\tOWNER\tRACK\tPURCHASED\tWARRANTY")
 	for _, a := range items {
 		warranty := dashIfEmpty(a.WarrantyUntil)

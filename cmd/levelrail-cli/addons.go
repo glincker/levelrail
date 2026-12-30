@@ -111,7 +111,7 @@ func runAddonsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintf(stdout, "no add-ons installed\nsee what is available: %[1]s addons index\nthen install one: %[1]s addons install ID\n", prog)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tKIND\tVERSION\tPREVIOUS")
 		for _, a := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", a.ID, a.Kind, a.Version, joinOrNone(a.Previous))
@@ -139,7 +139,7 @@ func runAddonsIndex(prog string, args []string, stdout, stderr io.Writer, lookup
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "index sequence %d, generated %s\n", idx.Sequence, idx.GeneratedAt)
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tKIND\tVERSION\tPUBLISHER\tSTATE")
 		for _, a := range idx.Addons {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", a.ID, a.Kind, a.Version, a.Publisher, addonState(a))

@@ -16,6 +16,7 @@ const ICONS = {
   git_token_expiring: ClockGlassIcon,
   token_grace_sweep_failing: ShieldAlertGlassIcon,
   build_queue_paused: LayersGlassIcon,
+  log_drain_missed: UnplugGlassIcon,
 } as const
 
 export function AttentionKindIcon({

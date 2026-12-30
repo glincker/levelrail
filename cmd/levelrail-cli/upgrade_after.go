@@ -205,6 +205,7 @@ func compareApps(res *upgradeAfter, before, after map[string]apiclient.AppStatus
 }
 
 func printUpgradeAfter(out io.Writer, res upgradeAfter) {
+	out = termWriter(out)
 	_, _ = fmt.Fprintln(out, "after the upgrade:")
 	words := map[string]string{afterPass: "ok", afterWarn: "warn", afterFail: "FAIL", afterNotChecked: "not checked"}
 	for _, it := range res.Items {

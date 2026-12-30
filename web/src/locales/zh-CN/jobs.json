@@ -232,7 +232,9 @@
     "duplicateTitle": "复制任务",
     "duplicateHint": "副本默认关闭，启用前不会与原任务同时运行。",
     "duplicateApp": "创建到应用",
-    "duplicatedTo": "任务已复制到 {{app}}。"
+    "duplicatedTo": "任务已复制到 {{app}}。",
+    "savedCommands": "已保存的命令",
+    "useSavedCommand": "使用已保存的命令 {{name}}"
   },
   "delete": {
     "trigger": "删除",
@@ -430,5 +432,26 @@
     "label": "{{name}} 的最近运行",
     "run": "{{status}}，{{time}}。查看日志"
   },
-  "commandWithheld": "命令已隐藏：需要读取敏感值的权限"
+  "commandWithheld": "命令已隐藏：需要读取敏感值的权限",
+  "whatHappens": {
+    "next": "{{app}} 下次将于 {{when}}({{zone}})运行“{{command}}”;{{overlap}},{{missed}}。",
+    "after": "{{app}} 在 {{job}} 完成后运行“{{command}}”;{{overlap}}。",
+    "off": "启用任务之前,{{app}} 不会运行“{{command}}”。",
+    "overlap": {
+      "allow": "重叠的运行会与前一次并行启动",
+      "forbid": "前一次仍在运行时跳过本次",
+      "replace": "新的运行会替换仍在进行的运行",
+      "queue": "重叠的运行排队等待",
+      "queue-one": "只允许一个重叠运行排队"
+    },
+    "missed": {
+      "skip": "错过的运行会被跳过",
+      "run_once": "错过的运行会补运行一次"
+    }
+  },
+  "created": {
+    "title": "任务 {{name}} 已就绪。",
+    "seeRuns": "查看运行记录",
+    "dismiss": "关闭"
+  }
 }

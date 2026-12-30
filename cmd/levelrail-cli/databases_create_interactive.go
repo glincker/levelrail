@@ -69,13 +69,10 @@ func defaultVersionFor(engines []databaseEngineResource, engineID string) string
 func runInteractiveDatabaseWizard(p *wizardPrompter, engines []databaseEngineResource) (databaseWizardAnswers, error) {
 	var a databaseWizardAnswers
 
-	rawName, err := p.readRequired("Database name: ")
+	var err error
+	a.name, err = p.readServiceName("Database name: ", p.databaseTaken)
 	if err != nil {
 		return databaseWizardAnswers{}, err
-	}
-	a.name = sanitizeServiceName(rawName)
-	if a.name != strings.ToLower(strings.TrimSpace(rawName)) {
-		_, _ = fmt.Fprintf(p.stderr, "using %q (sanitized to lowercase alphanumeric and hyphens, starting with a letter)\n", a.name)
 	}
 
 	choices := engineChoices(engines)
@@ -203,6 +200,11 @@ func runDatabasesCreateWizard(stdin io.Reader, stdout, stderr io.Writer, cf cred
 	}
 
 	p := newWizardPrompter(stdin, stderr)
+	p.databaseTaken = func(name string) bool {
+		// A failed lookup does not block: the create call reports the real error.
+		_, err := client.GetDatabase(ctx, name)
+		return err == nil
+	}
 	answers, err := runInteractiveDatabaseWizard(p, engines)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)

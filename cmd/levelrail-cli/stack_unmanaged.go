@@ -33,7 +33,7 @@ func printUnmanagedHuman(out io.Writer, res apiclient.UnmanagedResources) {
 		_, _ = fmt.Fprintln(out, "every app and database you can read is owned by a stack")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tNAME\tGROUP")
 	for _, a := range res.Apps {
 		group := a.App

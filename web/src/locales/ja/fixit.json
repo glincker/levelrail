@@ -298,5 +298,25 @@
     "warn": "警告",
     "fail": "失敗",
     "unknown": "未確認"
+  },
+  "actions": {
+    "redeploy": "再デプロイ",
+    "redeployStarted": "再デプロイを開始しました。",
+    "addLogin": "レジストリのログインを追加",
+    "loginSet": "レジストリのログイン {{name}} をこのアプリに設定しました。",
+    "loginReplaces": "このアプリのログイン {{current}} を置き換えます。",
+    "loginChanged": "ログイン {{name}} は保存しましたが、設定していません。その間にアプリのログインが変更されました。",
+    "loginNotSet": "ログイン {{name}} は保存しましたが、このアプリに設定できませんでした: {{error}}",
+    "poolerButton": "プーラーを有効にする",
+    "poolerTitle": "{{database}} のプーラーを有効にしますか？",
+    "poolerBody": "多数のクライアントが少数のサーバー接続を共有します。その後アプリを再デプロイしてください。",
+    "poolerConfirm": "有効にする",
+    "poolerOn": "{{database}} のプーラーを有効にしました。",
+    "poolerAlready": "{{database}} のプーラーはすでに有効です。",
+    "cancel": "キャンセル",
+    "generateKey": "{{name}} を生成してシークレットとして保存",
+    "keySaved": "{{name}} をシークレットとして保存しました。後で変更するとセッションと暗号化データが無効になるため、保持してください。",
+    "keyExists": "{{name}} はすでに設定されているため、置き換えませんでした。",
+    "addVolume": "{{path}} にボリュームを追加"
   }
 }

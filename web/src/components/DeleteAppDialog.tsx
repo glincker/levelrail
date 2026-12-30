@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
 import { useQuery } from '@tanstack/react-query'
 import { appDetailQueryOptions, useDeleteApp } from '../queries/apps'
 import { useBackupCoverage } from '../queries/backupCoverage'
@@ -13,6 +13,10 @@ import { useAppRemovalPlan, type CleanupKind } from '../queries/removalPlan'
 import { AppDependentsNote } from './apps/AppDependentsNote'
 import { RemovalPlan } from './apps/RemovalPlan'
 import { toastLeftovers } from './apps/removalToast'
+import { useUndoDeleteToast } from './apps/useUndoDeleteToast'
+import { CliHints } from './cli/CliHints'
+import { activeClient } from '../lib/cliCommand'
+import { shellArg } from '../lib/certHub'
 import { DeleteBackupPanel } from './backups/DeleteBackupPanel'
 import { DeleteDataOption } from './backups/DeleteDataOption'
 import { DeleteVolumeList } from './backups/DeleteVolumeList'
@@ -40,6 +44,7 @@ export function DeleteAppDialog({
   const navigate = useNavigate()
   const { t } = useTranslation('common')
   const deleteApp = useDeleteApp()
+  const offerUndo = useUndoDeleteToast()
   const [deleteData, setDeleteData] = useState(false)
   const [cleanup, setCleanup] = useState<CleanupKind[]>([])
   const plan = useAppRemovalPlan(name, open)
@@ -64,6 +69,13 @@ export function DeleteAppDialog({
   // Backups are kept by retention days unless the owner also deletes the data.
   const retention =
     deleteData || !hasCopy ? 0 : (coverage.data?.defaults.retain_days ?? 0)
+
+  const cli = `${activeClient()} apps`
+  const arg = shellArg(name)
+  const deleteFlags = [
+    deleteData ? ` --delete-data --confirm ${arg}` : '',
+    cleanup.length > 0 ? ` --cleanup ${cleanup.join(',')}` : '',
+  ].join('')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -113,6 +125,17 @@ export function DeleteAppDialog({
             {
               onSuccess: (result) => {
                 setOpen(false)
+                if (result.pendingApproval) {
+                  toast.add({
+                    title: t('deleteApp.heldTitle', { name }),
+                    description: t('held.message'),
+                    type: 'info',
+                    actionProps: toastAction(t('held.link'), () => {
+                      void navigate({ to: '/approvals' })
+                    }),
+                  })
+                  return
+                }
                 toast.add(
                   result.teardownPending
                     ? {
@@ -129,12 +152,33 @@ export function DeleteAppDialog({
                       },
                 )
                 toastLeftovers(name, result.leftovers)
+                void offerUndo('app', name)
                 void navigate({ to: '/apps' })
               },
             },
           )
         }}
       >
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">
+            {t('deleteApp.cliNote')}
+          </p>
+          <CliHints
+            title={t('deleteApp.cliTitle')}
+            items={[
+              {
+                id: 'export',
+                label: t('deleteApp.cliExport'),
+                command: `${cli} export ${arg}`,
+              },
+              {
+                id: 'delete',
+                label: t('deleteApp.cliDelete'),
+                command: `${cli} delete ${arg}${deleteFlags}`,
+              },
+            ]}
+          />
+        </div>
         <AppDependentsNote name={name} open={open} />
         <DeleteDataOption
           kind="app"

@@ -51,7 +51,7 @@ func runPagesLogs(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			if jsonOut {
 				return writeJSONLine(stdout, e)
 			}
-			_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, e.Line)
+			_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, safeLogText(e.Line))
 			return err
 		})
 		if err != nil && !errors.Is(err, context.Canceled) {
@@ -73,7 +73,7 @@ func runPagesLogs(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			step = l.Step
 			_, _ = fmt.Fprintf(stdout, "== %s\n", step)
 		}
-		_, _ = fmt.Fprintf(stdout, "%s %s\n", l.Stream, l.Line)
+		_, _ = fmt.Fprintf(stdout, "%s %s\n", l.Stream, safeLogText(l.Line))
 	}
 	return exitOK
 }

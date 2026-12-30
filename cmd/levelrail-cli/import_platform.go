@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -46,6 +45,9 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 		return exitOK
 	}
 	platform := args[0]
+	if platform == "undo" {
+		return runImportPlatformUndo(prog, args[1:], stdin, stdout, stderr, lookupEnv)
+	}
 	_, isFile := platformimport.NewFileSource(platformimport.Platform(platform), nil)
 	if !isFile && !slices.Contains(importLivePlatforms, platform) {
 		return usageError(stderr, prog, fmt.Sprintf("unknown platform %q, want %s (for a fly.toml or netlify.toml use: %s import fly|netlify FILE)", platform, strings.Join(append(slices.Clone(importLivePlatforms), importFilePlatforms...), ", "), prog))
@@ -143,6 +145,9 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 	} else {
 		printPlatformImportReport(stdout, rep, f.dryRun)
 	}
+	if !f.dryRun {
+		saveImportUndo(prog, client.BaseURL(), rep.Journal, stderr)
+	}
 	if rep.Counts["failed"] > 0 {
 		return exitCheckFailed
 	}
@@ -205,7 +210,7 @@ func importTeam(platform, team string) (string, error) {
 func resolveSourceToken(prog string, f importPlatformFlags, stdin io.Reader, stderr io.Writer, lookupEnv func(string) (string, bool)) (string, int, bool) {
 	switch {
 	case f.tokenStdin:
-		line, err := bufio.NewReader(stdin).ReadString('\n')
+		line, err := readTyped(stdin)
 		line = strings.TrimSpace(line)
 		if line == "" {
 			if err != nil {
@@ -233,7 +238,7 @@ func printPlatformImportReport(w io.Writer, rep apiclient.PlatformImportReport, 
 		mode = "Dry run (nothing was created)"
 	}
 	_, _ = fmt.Fprintf(w, "%s from %s\n\n", mode, rep.Platform)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tSOURCE\tTARGET\tSTATUS")
 	for _, it := range rep.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", it.Kind, it.SourceName, it.Target, it.Status)
@@ -302,6 +307,8 @@ resources directly.
   %[1]s import platform ecs --file task-definition.json [flags]
   %[1]s import platform easypanel --file export.json [flags]
   %[1]s import platform nomad --file export.json [flags]
+  %[1]s import platform undo [--journal FILE] [--yes]   remove the backup targets, schedules and
+                        channels the last import on this machine created; apps and databases stay
 
 Reads apps, databases and settings from another platform (read-only) and
 creates them here. Use --dry-run first. Databases and volumes are created

@@ -407,3 +407,21 @@ func TestShareFailsClosed(t *testing.T) {
 		t.Error("a zero limit must allow no shares")
 	}
 }
+
+func TestImageSourcesKeepThePinnedDigest(t *testing.T) {
+	images, err := Images(archARM64, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := withSources(images, archARM64, "https://m.example", "")
+	if err != nil || len(got) != 4 || !strings.HasPrefix(got[0].Location, "https://m.example/cloud-images.ubuntu.com/") {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	if got[0].Digest != images[0].Digest || got[1].Location != images[0].Location {
+		t.Fatalf("mirror must precede the original with the same digest: %+v", got)
+	}
+	got, err = withSources(images, archARM64, "", "/tmp/u.img")
+	if err != nil || len(got) != 1 || got[0].Location != "/tmp/u.img" || got[0].Digest != images[0].Digest {
+		t.Fatalf("local file: %+v, %v", got, err)
+	}
+}

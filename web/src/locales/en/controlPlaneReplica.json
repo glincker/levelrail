@@ -112,5 +112,12 @@
   "recipient": {
     "privateKey": "That is a private key. Paste the public key (it starts with age1) and keep the private one offline.",
     "notAge": "\"{{value}}\" is not an age public key (they start with age1)."
+  },
+  "readiness": {
+    "label": "Recovery readiness",
+    "off": "Off: off-box backups are not set up",
+    "stale": "Stale: the newest copy failed or is behind",
+    "unproven": "Unproven: needs a full restore drill and a stored key escrow",
+    "ready": "Ready: restore is proven"
   }
 }

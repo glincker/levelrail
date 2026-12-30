@@ -229,7 +229,8 @@ func (rt *Router) removalWebhookItems(ctx context.Context, name string) ([]remov
 		return nil, nil, fmt.Errorf("load git source: %w", err)
 	}
 	path := gitSourceWebhookPath(name)
-	unknown := removalItem{Name: path, Detail: gs.RepoURL}
+	repo := maskRepoURL(gs.RepoURL)
+	unknown := removalItem{Name: path, Detail: repo}
 	if rt.gitSourceSecrets == nil {
 		return []removalItem{unknown.keep(removalReasonNotRecorded)}, gs, nil
 	}
@@ -240,7 +241,7 @@ func (rt *Router) removalWebhookItems(ctx context.Context, name string) ([]remov
 		return []removalItem{unknown.keep(removalReasonOwnerUnknown)}, gs, nil
 	}
 	if by, ok := strings.CutPrefix(owner, webhookOwnerOther); ok {
-		return []removalItem{removalItem{Name: by + path, Detail: gs.RepoURL}.keep(removalReasonByHand)}, gs, nil
+		return []removalItem{removalItem{Name: by + path, Detail: repo}.keep(removalReasonByHand)}, gs, nil
 	}
 	ours, ok := strings.CutPrefix(owner, webhookOwnerSelf)
 	if !ok || ours == "" {
@@ -250,14 +251,14 @@ func (rt *Router) removalWebhookItems(ctx context.Context, name string) ([]remov
 		unknown.Name = base + path
 		return []removalItem{unknown.keep(removalReasonOwnerUnknown)}, gs, nil
 	}
-	item := removalItem{Name: ours + path, Detail: gs.RepoURL, Removable: true}
+	item := removalItem{Name: ours + path, Detail: repo, Removable: true}
 	if provider, known := rt.webhookProvider(ctx, *gs); !known || !rt.webhookIsReplaceable(provider) {
 		item = item.keep(removalReasonUnsupported)
 	}
 	out := []removalItem{item}
 	// An address change that could not remove the earlier hook leaves it remembered here.
 	if base != "" && base != ours {
-		out = append(out, removalItem{Name: base + path, Detail: gs.RepoURL}.keep(removalReasonOwnerUnknown))
+		out = append(out, removalItem{Name: base + path, Detail: repo}.keep(removalReasonOwnerUnknown))
 	}
 	return out, gs, nil
 }
@@ -273,6 +274,15 @@ func (rt *Router) removalAlertItems(ctx context.Context, svc store.DesiredServic
 	out := make([]removalItem, 0, len(rules))
 	for _, rule := range rules {
 		out = append(out, removalItem{ID: rule.ID, Name: rule.Name, Detail: string(rule.Kind), Removable: true})
+	}
+	owned, err := rt.alertRules.ListRulesByOwnerApp(ctx, svc.Name)
+	if err != nil {
+		return nil, fmt.Errorf("list alert rules of the app's databases: %w", err)
+	}
+	for _, rule := range owned {
+		if databaseScopedRule(svc.Name, rule) {
+			out = append(out, removalItem{ID: rule.ID, Name: rule.Name, Detail: rule.ResourceID, Removable: true})
+		}
 	}
 	hosts, err := rt.removalHostsOf(ctx, svc)
 	if err != nil {
@@ -299,7 +309,7 @@ func (rt *Router) removalAlertItems(ctx context.Context, svc store.DesiredServic
 
 func removalMonitorHost(m monitor.Monitor) string {
 	switch m.Kind {
-	case monitor.KindHTTP:
+	case monitor.KindHTTP, monitor.KindAPI, monitor.KindWebSocket:
 		u, err := url.Parse(m.Spec.URL)
 		if err != nil {
 			return ""

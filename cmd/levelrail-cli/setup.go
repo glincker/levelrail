@@ -111,12 +111,18 @@ func runSetup(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 
 func printSetupStatus(prog string, out io.Writer, g apiclient.SetupGuideResource) {
 	_, _ = fmt.Fprintf(out, "Ready for production: %d%% (%d of %d steps done)\n\n", g.ReadyPercent, g.Done, g.Total)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATE\tSTEP\tID\tTIME\tNOTE\tCOMMAND")
 	for _, s := range g.Steps {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", setupStateLabel[s.State], setupTitle(s), s.ID, setupMinutes(s), setupNote(s), setupStatusCommand(prog, s))
 	}
 	_ = tw.Flush()
+	// A suggested command may need more than the caller has, so its hint goes with it.
+	for _, s := range g.Steps {
+		if h := setupHint(prog, s.ID); h != "" && setupStatusCommand(prog, s) != "" {
+			_, _ = fmt.Fprintf(out, "\n%s: %s\n", s.ID, h)
+		}
+	}
 	if g.Complete {
 		_, _ = fmt.Fprintln(out, "\nEvery step is resolved.")
 	}
@@ -144,6 +150,9 @@ func printSetupNext(prog string, out io.Writer, g apiclient.SetupGuideResource) 
 		}
 		if c := setupCommand(prog, s.ID); c != "" {
 			_, _ = fmt.Fprintf(out, "Run: %s\n", c)
+		}
+		if h := setupHint(prog, s.ID); h != "" {
+			_, _ = fmt.Fprintln(out, h)
 		}
 		_, _ = fmt.Fprintf(out, "Open: %s in the dashboard\n", s.Href)
 		return

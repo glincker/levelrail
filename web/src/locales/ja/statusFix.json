@@ -166,5 +166,59 @@
   "capacity": {
     "open": "サーバーを開く",
     "label": "サーバー {{name}} を開く"
+  },
+  "restartPending": {
+    "button": "再起動して適用",
+    "label": "{{name}} を再起動して保存した変更を適用",
+    "started": "再起動を開始しました"
+  },
+  "rehearsal": {
+    "button": "リハーサルを実行",
+    "started": "リハーサルを開始しました",
+    "running": "リハーサルはすでに実行中です"
+  },
+  "unusedToken": {
+    "button": "失効",
+    "label": "未使用のトークン {{name}} を失効",
+    "confirmTitle": "トークン {{name}} を失効しますか？",
+    "confirmBody": "トークン {{id}} は直ちに使えなくなります。使用中のものは拒否されます。"
+  },
+  "pausedBackup": {
+    "button": "バックアップを再開",
+    "label": "{{name}} のバックアップを再開"
+  },
+  "pausedMonitor": {
+    "button": "モニターを再開",
+    "label": "モニター {{name}} を再開"
+  },
+  "disabledTask": {
+    "button": "タスクを有効化",
+    "label": "{{name}} のタスクを有効化"
+  },
+  "sleepRun": {
+    "button": "再実行",
+    "label": "{{name}} を再実行",
+    "title": "{{name}} を再実行しますか？",
+    "description": "スケジュール内のアプリが今すぐ停止します。起動されるまで停止したままです。"
+  },
+  "bucketResend": {
+    "button": "失敗分を再送",
+    "label": "{{name}} の失敗した配信を再送"
+  },
+  "logBudget": {
+    "button": "上限を2倍にする",
+    "label": "{{name}} のログ上限を2倍にする",
+    "title": "{{name}} のログ上限を2倍にしますか?",
+    "description": "上限が {{from}} MiB から {{to}} MiB に変わります。ログは削除されません。"
+  },
+  "swap": {
+    "button": "スワップを追加"
+  },
+  "missedLogs": {
+    "button": "未送信の行を送る",
+    "label": "{{name}} の未送信の行を送る",
+    "title": "{{name}} の未送信の行を送りますか?",
+    "description_other": "{{count}} 行を {{host}} に送信します。一部の行は重複して届くことがあります。",
+    "descriptionNoHost_other": "{{count}} 行をログドレインに送信します。一部の行は重複して届くことがあります。"
   }
 }

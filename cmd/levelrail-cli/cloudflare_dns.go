@@ -204,7 +204,7 @@ func readImportFile(path string) (string, error) {
 }
 
 func printCloudflareDNS(w io.Writer, recs []apiclient.CloudflareDNSRecord) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTYPE\tNAME\tCONTENT\tTTL\tPROXIED\tOWNER")
 	for _, r := range recs {
 		owner := "-"

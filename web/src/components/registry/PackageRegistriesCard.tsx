@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import {
   CheckGlassIcon,
   CircleCheckGlassIcon,
@@ -24,6 +25,9 @@ import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { BrandTile } from '../BrandLogoBadge'
 import { UrlDialog } from '../kit/UrlDialog'
+import { NamedTargetField } from '../kit/NamedTargetField'
+import { appKeys, fetchApps } from '../../queries/apps'
+import { useProjectListOptional } from '../../queries/projects'
 import { useDialogParam, useUrlDialog } from '../kit/useUrlDialog'
 import {
   useCreatePackageRegistry,
@@ -80,6 +84,49 @@ const SCOPE_LABEL_KEYS = {
 
 function isEcosystem(v: string | undefined): v is PackageEcosystem {
   return ECOSYSTEMS.some((e) => e === v)
+}
+
+// Only mounted for a project or app scope, so instance scope asks nothing.
+function ScopeRefField({
+  scope,
+  value,
+  onChange,
+}: {
+  scope: 'project' | 'app'
+  value: string
+  onChange: (value: string) => void
+}) {
+  const { t } = useTranslation(['settings', 'settingsSections'])
+  const projects = useProjectListOptional().data
+  // Unscoped, so the header filters do not narrow the choices.
+  const apps = useQuery({
+    queryKey: appKeys.list(),
+    queryFn: ({ signal }) => fetchApps(undefined, undefined, signal),
+    retry: false,
+    enabled: scope === 'app',
+  }).data
+  const options =
+    scope === 'project'
+      ? Array.isArray(projects)
+        ? projects.map((p) => ({ value: p.id, label: p.name }))
+        : null
+      : Array.isArray(apps)
+        ? apps.map((a) => ({ value: a.name, label: a.name }))
+        : null
+  return (
+    <NamedTargetField
+      aria-label={t('packageRegistries.scopeRef')}
+      options={options}
+      value={value}
+      onChange={onChange}
+      placeholder={t(
+        scope === 'project'
+          ? 'packageRegistries.pickProject'
+          : 'packageRegistries.pickApp',
+      )}
+      inputPlaceholder={t('packageRegistries.scopeRefPlaceholder')}
+    />
+  )
 }
 
 function AddForm({ onDone }: { onDone: () => void }) {
@@ -237,7 +284,10 @@ function AddForm({ onDone }: { onDone: () => void }) {
                 type="button"
                 role="radio"
                 aria-checked={s === scope}
-                onClick={() => setScope(s)}
+                onClick={() => {
+                  if (s !== scope) setScopeRef('')
+                  setScope(s)
+                }}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   s === scope
@@ -256,11 +306,10 @@ function AddForm({ onDone }: { onDone: () => void }) {
             ))}
           </div>
           {scope !== 'instance' ? (
-            <Input
-              aria-label={t('packageRegistries.scopeRef')}
+            <ScopeRefField
+              scope={scope}
               value={scopeRef}
-              onChange={(e) => setScopeRef(e.target.value)}
-              placeholder={t('packageRegistries.scopeRefPlaceholder')}
+              onChange={setScopeRef}
             />
           ) : null}
         </Field>

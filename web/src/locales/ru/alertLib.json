@@ -17,7 +17,11 @@
     "slo_burn": "Скорость расхода SLO",
     "version_skew": "Доступно обновление версии",
     "budget_threshold": "Порог бюджета",
-    "deploy_duration_regression": "Замедление развертывания"
+    "deploy_duration_regression": "Замедление развертывания",
+    "queue_backlog": "Затор в очереди",
+    "queue_failures": "Ошибки очереди",
+    "replica_lag": "Отставание копии базы данных",
+    "backup_duration": "Резервное копирование идет слишком долго"
   },
   "comparators": {
     "gt": "> (больше)",
@@ -48,6 +52,20 @@
     "addressRequired": "Укажите адрес получателя",
     "destinationRequired": "Укажите получателя",
     "email": "Укажите корректный адрес электронной почты",
-    "url": "Укажите корректный URL"
+    "url": "Укажите корректный URL",
+    "chooseQueue": "Выберите очередь",
+    "zeroOrMore": "Введите целое число от 0"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}}: больше {{count}} ожидающих в течение {{window}}",
+    "queue_failures": "{{queue}}: больше {{count}} ошибок за {{window}}",
+    "replica_lag": "Копия базы данных для чтения отстает больше допустимого (вся платформа)",
+    "backup_duration": "Резервное копирование идет намного дольше обычного (вся платформа)"
+  },
+  "value": {
+    "queue_backlog": "в ожидании: {{count}}",
+    "queue_failures": "с ошибкой: {{count}}",
+    "replica_lag": "Отстающих копий: {{count}}",
+    "backup_duration": "Медленных резервных копий: {{count}}"
   }
 }

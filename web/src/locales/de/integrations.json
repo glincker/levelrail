@@ -418,6 +418,20 @@
     "unusable": "Der Browser hat kein nutzbares Push-Abonnement geliefert.",
     "hint": "Benachrichtigt diesen Browser auch ohne geöffneten oder fokussierten Dashboard-Tab. Funktioniert nur über HTTPS (oder localhost)."
   },
+  "pushDevices": {
+    "title": "Geräte mit aktiviertem Push",
+    "loading": "Geräte werden geladen...",
+    "loadError": "Geräte konnten nicht geladen werden.",
+    "empty": "Noch keine Geräte. Öffnen Sie dieses Dashboard im Browser oder auf dem Telefon, das Benachrichtigungen erhalten soll, und aktivieren Sie dort Browser-Push.",
+    "unknown": "Unbekanntes Gerät",
+    "added": "Hinzugefügt am {{date}}",
+    "remove": "Entfernen",
+    "removeLabel": "{{device}} entfernen",
+    "confirmTitle": "Dieses Gerät entfernen?",
+    "confirmBody": "{{device}} erhält keine Push-Benachrichtigungen mehr. Aktivieren Sie Browser-Push dort erneut, um es wieder hinzuzufügen.",
+    "confirm": "Gerät entfernen",
+    "removing": "Wird entfernt..."
+  },
   "pushPrefs": {
     "events": "Benachrichtige mich über",
     "event": {

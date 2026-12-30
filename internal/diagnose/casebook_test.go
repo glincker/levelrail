@@ -33,6 +33,7 @@ func casebook() []struct {
 		{"missing binary", Input{RecentLogLines: logs(`exec: "gunicorn": executable file not found in $PATH`)}, []string{CauseCommandNotFound}},
 		{"missing image tag", Input{Attempt: &AttemptInput{Status: "failed", Error: "manifest for nginx:nope not found: manifest unknown"}}, []string{CauseImagePullFailed}},
 		{"stale lockfile", Input{RecentLogLines: logs("ERR_PNPM_OUTDATED_LOCKFILE Cannot install with frozen-lockfile"), Facts: build}, []string{CauseLockfileOutdated}},
+		{"dependency conflict", Input{RecentLogLines: logs("npm error code ERESOLVE\nnpm error ERESOLVE unable to resolve dependency tree"), Facts: build}, []string{CauseDependencyConflict}},
 		{"windows line endings", Input{RecentLogLines: logs("/bin/sh^M: bad interpreter: No such file or directory")}, []string{CauseScriptLineEndings}},
 		{"tables never created", Input{RecentLogLines: logs(`ERROR: relation "users" does not exist`)}, []string{CauseSchemaMissing}},
 		{"env not set", Input{RecentLogLines: logs("Error: DATABASE_URL is not set")}, []string{CauseMissingEnv}},

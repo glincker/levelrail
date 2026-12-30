@@ -75,7 +75,7 @@ func printOrgSummary(out io.Writer, s apiclient.OrganizationSummary) {
 		_, _ = fmt.Fprintf(out, "description:  %s\n", o.Description)
 	}
 	_, _ = fmt.Fprintf(out, "avatar:       %t\n\n", o.AvatarURL != "")
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	n := s.Counts
 	_, _ = fmt.Fprintf(tw, "projects\t%d\napps\t%d\ndatabases\t%d\nenvironments\t%d\nmembers\t%d\npending invites\t%d\nfailing apps\t%d\n",
 		n.Projects, n.Apps, n.Databases, n.Environments, n.Members, n.PendingInvites, s.FailingApps.Count)

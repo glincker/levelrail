@@ -11,7 +11,7 @@ import (
 )
 
 func simulatedRows(stdout io.Writer, rows []apiclient.SimulatedPlacement) {
-	tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "WORKLOAD\tFROM\tTO\tZONE\tWHY")
 	for _, p := range rows {
 		to, why := p.NodeID, p.Why
@@ -25,7 +25,7 @@ func simulatedRows(stdout io.Writer, rows []apiclient.SimulatedPlacement) {
 
 // strandedRows prints reserved versus used memory per node; unknown usage shows a dash.
 func strandedRows(stdout io.Writer, nodes []apiclient.NodeReservation) {
-	tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NODE\tRESERVED\tCAPACITY\tUSED\tSTRANDED")
 	for _, n := range nodes {
 		capacity, used, stranded := "-", "-", "-"
@@ -50,7 +50,7 @@ func lossRows(stdout io.Writer, d apiclient.ServerLossData) {
 		_, _ = fmt.Fprintln(stdout, "No app volumes, host paths or databases are stored there.")
 		return
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DATA\tAPP\tKIND\tRESTORE\tNEWEST BACKUP")
 	for _, it := range d.Items {
 		age := "-"

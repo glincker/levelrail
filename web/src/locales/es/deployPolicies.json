@@ -97,6 +97,14 @@
       "title": "Exigir presupuesto de errores",
       "hint": "Retiene los lanzamientos mientras una regla de alerta SLO de la app haya agotado su presupuesto de errores. Indica el porcentaje mínimo que debe quedar o déjalo vacío para usar el valor del servidor. Las apps sin SLO no se ven afectadas.",
       "placeholder": "0"
+    },
+    "require_read_only_root": {
+      "title": "Exigir sistema de archivos de solo lectura",
+      "hint": "El contenedor no puede escribir en su propio sistema de archivos. /tmp, /run y los volúmenes siguen siendo escribibles."
+    },
+    "require_egress_policy": {
+      "title": "Exigir política de salida",
+      "hint": "Las apps deben limitar el tráfico saliente con una lista permitida."
     }
   },
   "save": "Guardar política",
@@ -156,5 +164,98 @@
   "history": {
     "summary": "Últimos {{days}} días: {{flagged}} de {{deploys}} despliegues se habrían marcado.",
     "scope": "Los despliegues anteriores solo se evalúan con reglas de imagen: registro, etiqueta latest y digest."
+  },
+  "presets": {
+    "title": "Empezar con un ajuste predefinido",
+    "note": "El ajuste rellena las reglas y hace una prueba. Nada cambia hasta que guarde.",
+    "start_safe": {
+      "title": "Empezar con seguridad",
+      "hint": "Todo avisa, nada se bloquea."
+    },
+    "production": {
+      "title": "Producción",
+      "hint": "Bloquea los riesgos comunes y avisa del resto."
+    },
+    "strict": {
+      "title": "Estricto",
+      "hint": "Bloquea la mayoría de los riesgos. Las apps nuevas necesitan entonces límites, una sonda de disponibilidad y una lista de salida permitida desde el principio."
+    },
+    "confirmTitle": "¿Reemplazar las reglas con {{name}}?",
+    "confirmBody": "Estas reglas cambian en el borrador. Guardar sigue siendo un paso aparte.",
+    "replace": "Reemplazar borrador",
+    "change": "{{rule}}: de {{from}} a {{to}}"
+  },
+  "compliance": {
+    "title": "Apps frente a sus reglas",
+    "project": "Filtrar por proyecto",
+    "allProjects": "Todos los proyectos",
+    "failed": "No se pudieron comprobar las apps.",
+    "counts": "{{checked}} apps comprobadas, {{failing}} bloqueadas, {{warning}} con avisos, {{excepted}} permitidas por excepción.",
+    "rootOnly": "Solo los administradores pueden permitir una excepción.",
+    "state": {
+      "enforce": "Bloquea el próximo despliegue",
+      "warn": "Aviso",
+      "unknown": "Sin comprobar",
+      "allowed": "Permitido por ahora"
+    },
+    "allowed": "Permitido hasta {{until}} por {{who}}: {{reason}}",
+    "noFix": "Sin corrección automática: {{reason}}",
+    "fix": "Corregir",
+    "fixNamed": "Corregir {{app}}: {{fix}}",
+    "tick": "Seleccionar {{app}} para {{fix}}",
+    "probe": "Configurar una sonda para {{app}}",
+    "allow": "Permitir hasta",
+    "allowNamed": "Permitir que {{app}} omita: {{rule}}",
+    "remove": "Quitar excepción",
+    "removeTitle": "¿Quitar esta excepción?",
+    "removeBody": "La regla vuelve a aplicarse de inmediato.",
+    "fixTicked_one": "Corregir {{count}} app marcada",
+    "fixTicked_other": "Corregir {{count}} apps marcadas",
+    "fixTicked_many": "Corregir {{count}} apps marcadas",
+    "noRules": "No hay reglas activas, así que no se comprueba nada.",
+    "usePreset": "Empiece con un ajuste predefinido abajo.",
+    "none_one": "No hay hallazgos abiertos, comprobado con {{count}} regla.",
+    "none_other": "No hay hallazgos abiertos, comprobado con {{count}} reglas.",
+    "none_many": "No hay hallazgos abiertos, comprobado con {{count}} reglas.",
+    "egress": "Configurar el tráfico saliente de {{app}}"
+  },
+  "fix": {
+    "subtitle": "Revise los cambios antes de aplicar.",
+    "kind": {
+      "limits": "fijar límites de recursos",
+      "read_only_root": "poner el sistema de archivos en solo lectura",
+      "pin_digest": "fijar el digest de la imagen en ejecución",
+      "readiness": "añadir una sonda de disponibilidad"
+    },
+    "checking": "Comprobando...",
+    "change": "{{field}}: de {{from}} a {{to}}",
+    "unset": "sin definir",
+    "writable": "/tmp, /run y los volúmenes siguen siendo escribibles. Un bucle de fallos tras el despliegue se revierte.",
+    "restarts": "Reinicia la app.",
+    "failed": "Falló: {{message}}",
+    "applied": "Aplicado.",
+    "appliedDeploy": "Aplicado, se inició un despliegue.",
+    "applying": "Aplicando...",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "title_one": "Corregir {{count}} app",
+    "title_other": "Corregir {{count}} apps",
+    "title_many": "Corregir {{count}} apps",
+    "apply_one": "Aplicar a {{count}} app",
+    "apply_other": "Aplicar a {{count}} apps",
+    "apply_many": "Aplicar a {{count}} apps",
+    "someFailed_one": "{{count}} app falló.",
+    "someFailed_other": "{{count}} apps fallaron.",
+    "someFailed_many": "{{count}} apps fallaron.",
+    "changed": "El cambio ya no es el que vio en la vista previa. Revise la nueva vista previa y aplíquelo de nuevo."
+  },
+  "allow": {
+    "title": "Permitir {{app}} hasta una fecha",
+    "reason": "Motivo",
+    "until": "Termina el",
+    "submit": "Permitir",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "days_many": "{{count}} días"
   }
 }

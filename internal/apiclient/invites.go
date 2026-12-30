@@ -31,7 +31,8 @@ type CreateInviteRequest struct {
 // invite plus Link, the accept URL to hand or send to the invited person.
 type CreateInviteResponse struct {
 	InviteResource
-	Link string `json:"link"`
+	Link        string `json:"link"`
+	EmailQueued bool   `json:"email_queued"`
 }
 
 // CreateInvite calls POST /api/v1/invites.

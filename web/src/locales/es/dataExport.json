@@ -193,5 +193,14 @@
     "failed": "Guardado, pero {{name}} no superó la prueba",
     "retry": "Probar de nuevo",
     "close": "Cerrar"
+  },
+  "paste": {
+    "label": "Pega los ajustes del exportador",
+    "accepts": "variables OTEL_EXPORTER_OTLP o un bloque remote_write de Prometheus",
+    "what": "ajustes de {{kind}}",
+    "headers": "cabeceras de la solicitud",
+    "signal": "Para trazas o métricas, elige primero ese destino.",
+    "passwordFile": "La contraseña está en un archivo, escríbela abajo.",
+    "several": "Aquí hay varios destinos, pega solo uno."
   }
 }

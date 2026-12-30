@@ -47,7 +47,7 @@ func printCDNOverview(out io.Writer, o apiclient.CDNOverview) {
 		return
 	}
 	_, _ = fmt.Fprintf(out, "window %s: %.0f requests (%.2f/s), 5xx %.2f%%, cache hit rate %.1f%%\n", o.Window, o.Requests, o.RatePerSec, o.ErrorRate5xx*100, o.Cache.HitRate*100)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NODE\tREGION\tREQUESTS\tSHARE\tAPPS")
 	for _, n := range o.Nodes {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%.0f\t%.1f%%\t%d\n", n.Name, n.Region, n.Requests, n.Share*100, n.Apps)

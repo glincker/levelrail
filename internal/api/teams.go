@@ -25,6 +25,7 @@ type teamAdminStore interface {
 	CreateTeamInvite(ctx context.Context, inv store.TeamInvite) error
 	RenewTeamInvite(ctx context.Context, inv store.TeamInvite) error
 	ListTeamInvites(ctx context.Context, teamID string) ([]store.TeamInvite, error)
+	CountPendingTeamInvites(ctx context.Context, now time.Time) (int, error)
 	GetTeamInviteByHash(ctx context.Context, tokenHash string) (store.TeamInvite, error)
 	RevokeTeamInvite(ctx context.Context, teamID, id string, now time.Time) error
 	ClaimTeamInvite(ctx context.Context, tokenHash, userID string, now time.Time) (store.TeamInvite, error)

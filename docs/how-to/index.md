@@ -20,6 +20,15 @@ You need a [running Levelrail server](/getting-started) and a dashboard sign-in.
   <Card title="Set environment variables and secrets" href="/how-to/set-environment-variables-and-secrets">
     Store plain values and encrypted secrets per app.
   </Card>
+  <Card title="Run a scheduled job" href="/how-to/run-a-scheduled-job">
+    Preview cron run times, create a recurring job and read its history.
+  </Card>
+  <Card title="Monitor a website" href="/how-to/monitor-a-website">
+    Check a site on an interval and send down alerts to a channel.
+  </Card>
+  <Card title="Add a teammate with limited access" href="/how-to/add-a-teammate-with-limited-access">
+    Invite someone with a role preset or chosen abilities, then change or remove it.
+  </Card>
   <Card title="View logs" href="/how-to/view-logs">
     Search and tail an app's logs in the dashboard or the CLI.
   </Card>
@@ -43,5 +52,50 @@ You need a [running Levelrail server](/getting-started) and a dashboard sign-in.
   </Card>
   <Card title="Let an app sleep when idle" href="/how-to/let-an-app-sleep-when-idle">
     Stop an idle app to free memory and CPU, and wake it on the next request.
+  </Card>
+  <Card title="Fix a failed deploy" href="/how-to/fix-a-failed-deploy">
+    Read the failure code and suggested fix, then retry when it makes sense.
+  </Card>
+  <Card title="Free up disk space" href="/how-to/free-up-disk-space">
+    Find what fills the disk, preview a cleanup, then run it.
+  </Card>
+  <Card title="Upgrade safely" href="/how-to/upgrade-safely">
+    Preview an upgrade, take a backup, apply it and check the result.
+  </Card>
+  <Card title="Sign in when locked out" href="/how-to/sign-in-when-locked-out">
+    Use the recovery path that still works and check your recovery paths.
+  </Card>
+  <Card title="Restore a database" href="/how-to/restore-a-database">
+    Restore a backup as a new database, or in place when you accept the overwrite.
+  </Card>
+  <Card title="Use a private registry" href="/how-to/use-a-private-registry">
+    Save a login for a private image registry and attach it to an app.
+  </Card>
+  <Card title="Preview each pull request" href="/how-to/preview-each-pull-request">
+    Turn on previews, find the URL for a pull request, and clean it up.
+  </Card>
+  <Card title="Deploy a Compose app" href="/how-to/deploy-a-compose-app">
+    Check a compose file, deploy it as one app and read each service.
+  </Card>
+  <Card title="Keep files between deploys" href="/how-to/keep-files-between-deploys">
+    Add a named volume, redeploy, and back the volume up.
+  </Card>
+  <Card title="App shows 502" href="/how-to/app-shows-502">
+    Check the app is running, listening on the right port and passing its health check.
+  </Card>
+  <Card title="Fix a certificate" href="/how-to/fix-a-certificate">
+    Check DNS, ports, a proxy in front and the rate limit, then retry the request.
+  </Card>
+  <Card title="Move to a new server" href="/how-to/move-to-a-new-server">
+    Copy databases and volumes to a bigger server, verify them, then cut over.
+  </Card>
+  <Card title="Connect to a database from your laptop" href="/how-to/connect-to-a-database-from-your-laptop">
+    Open a private tunnel and use psql.
+  </Card>
+  <Card title="Deploy from CI" href="/how-to/deploy-from-ci">
+    Deploy from GitHub Actions with a least-privilege token.
+  </Card>
+  <Card title="Promote to production" href="/how-to/promote-to-production">
+    Ship the image from staging and roll back.
   </Card>
 </CardGroup>

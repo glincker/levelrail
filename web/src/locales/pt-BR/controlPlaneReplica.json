@@ -112,5 +112,12 @@
   "recipient": {
     "privateKey": "Essa é uma chave privada. Cole a chave pública (começa com age1) e mantenha a privada offline.",
     "notAge": "\"{{value}}\" não é uma chave pública age (elas começam com age1)."
+  },
+  "readiness": {
+    "label": "Prontidão para recuperação",
+    "off": "Desativado: backups externos não configurados",
+    "stale": "Desatualizado: a cópia mais recente falhou ou está atrasada",
+    "unproven": "Não comprovado: falta um teste completo de restauração e a chave guardada",
+    "ready": "Pronto: a restauração foi comprovada"
   }
 }

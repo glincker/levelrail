@@ -100,6 +100,7 @@ var allowlist = []endpoint{
 	{http.MethodPost, "/images/prune", bodyNone},
 	{http.MethodGet, "/images/**/json", bodyNone},
 	{http.MethodGet, "/images/**/get", bodyNone},
+	{http.MethodGet, "/images/**/history", bodyNone},
 	{http.MethodPost, "/images/**/tag", bodyNone},
 	{http.MethodDelete, "/images/**", bodyNone},
 	{http.MethodGet, "/distribution/**/json", bodyNone},

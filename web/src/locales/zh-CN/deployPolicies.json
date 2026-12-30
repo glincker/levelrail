@@ -97,6 +97,14 @@
       "title": "要求剩余错误预算",
       "hint": "当应用的某条 SLO 告警规则已用尽错误预算时暂缓发布。填写必须保留的最低百分比，留空则使用服务器默认值。没有 SLO 的应用不受影响。",
       "placeholder": "0"
+    },
+    "require_read_only_root": {
+      "title": "要求只读文件系统",
+      "hint": "容器无法写入自身文件系统。/tmp、/run 和存储卷仍可写。"
+    },
+    "require_egress_policy": {
+      "title": "要求出站策略",
+      "hint": "应用必须用允许列表限制出站流量。"
     }
   },
   "save": "保存策略",
@@ -156,5 +164,92 @@
   "history": {
     "summary": "过去 {{days}} 天：{{deploys}} 次部署中有 {{flagged}} 次会被标记。",
     "scope": "过去的部署仅按镜像规则判断：镜像仓库、latest 标签和摘要。"
+  },
+  "presets": {
+    "title": "从预设开始",
+    "note": "预设会填入下方规则并试运行。保存之前不会有任何改变。",
+    "start_safe": {
+      "title": "稳妥起步",
+      "hint": "全部仅警告，不阻止部署。"
+    },
+    "production": {
+      "title": "生产环境",
+      "hint": "阻止常见风险，其余仅警告。"
+    },
+    "strict": {
+      "title": "严格",
+      "hint": "阻止大多数风险。新应用从一开始就需要资源限制、就绪探针和出站允许列表。"
+    },
+    "confirmTitle": "要用 {{name}} 替换现有规则吗？",
+    "confirmBody": "草稿中的以下规则会改变。保存仍需单独操作。",
+    "replace": "替换草稿",
+    "change": "{{rule}}：{{from}} 改为 {{to}}"
+  },
+  "compliance": {
+    "title": "应用合规情况",
+    "project": "按项目筛选",
+    "allProjects": "所有项目",
+    "failed": "无法检查应用。",
+    "counts": "已检查 {{checked}} 个应用，阻止 {{failing}}，警告 {{warning}}，例外放行 {{excepted}}。",
+    "rootOnly": "只有实例管理员可以设置例外。",
+    "state": {
+      "enforce": "会阻止下次部署",
+      "warn": "警告",
+      "unknown": "未检查",
+      "allowed": "暂时放行"
+    },
+    "allowed": "{{who}} 放行至 {{until}}：{{reason}}",
+    "noFix": "无法自动修复：{{reason}}",
+    "fix": "修复",
+    "fixNamed": "修复 {{app}}：{{fix}}",
+    "tick": "选择 {{app}} 执行{{fix}}",
+    "probe": "为 {{app}} 设置探针",
+    "allow": "限期放行",
+    "allowNamed": "允许 {{app}} 跳过：{{rule}}",
+    "remove": "删除例外",
+    "removeTitle": "删除此例外吗？",
+    "removeBody": "规则会立即重新生效。",
+    "fixTicked_one": "修复所选 {{count}} 个应用",
+    "fixTicked_other": "修复所选 {{count}} 个应用",
+    "noRules": "没有启用任何规则，因此未做任何检查。",
+    "usePreset": "从下方的预设开始。",
+    "none_one": "没有待处理项，已按 {{count}} 条规则检查。",
+    "none_other": "没有待处理项，已按 {{count}} 条规则检查。",
+    "egress": "设置 {{app}} 的出站流量"
+  },
+  "fix": {
+    "subtitle": "应用前请检查改动。",
+    "kind": {
+      "limits": "设置资源限制",
+      "read_only_root": "将文件系统设为只读",
+      "pin_digest": "固定当前镜像摘要",
+      "readiness": "添加就绪探针"
+    },
+    "checking": "检查中...",
+    "change": "{{field}}：{{from}} 改为 {{to}}",
+    "unset": "未设置",
+    "writable": "/tmp、/run 和存储卷仍可写。部署后若反复崩溃会自动回滚。",
+    "restarts": "会重启应用。",
+    "failed": "失败：{{message}}",
+    "applied": "已应用。",
+    "appliedDeploy": "已应用，并已开始部署。",
+    "applying": "应用中...",
+    "cancel": "取消",
+    "close": "关闭",
+    "title_one": "修复 {{count}} 个应用",
+    "title_other": "修复 {{count}} 个应用",
+    "apply_one": "应用到 {{count}} 个应用",
+    "apply_other": "应用到 {{count}} 个应用",
+    "someFailed_one": "{{count}} 个应用失败。",
+    "someFailed_other": "{{count}} 个应用失败。",
+    "changed": "变更内容与您预览的不一致。请查看新的预览后再次应用。"
+  },
+  "allow": {
+    "title": "限期放行 {{app}}",
+    "reason": "原因",
+    "until": "结束日期",
+    "submit": "放行",
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天"
   }
 }

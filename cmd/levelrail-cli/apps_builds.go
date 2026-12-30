@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 )
 
 // Builds are async like webhook deploys: the response is a deploy attempt id, and progress shows in deploys history.
@@ -35,7 +36,8 @@ Builds an image from a git source and deploys it to an existing app, the
 manual counterpart to a push-triggered auto-deploy ("apps git-source
 set"). Asynchronous: returns a deploy attempt id immediately, the build
 itself runs in the background. Poll it with "apps deploys list" or
-follow its build log with "apps deploys logs <name> <id>".
+follow its build log with "apps deploys logs <name> <id>". "trigger --wait"
+blocks until the deploy finishes.
 
 Run "%[1]s apps builds <subcommand> -h" for a subcommand's own flags.
 `, prog)
@@ -53,6 +55,10 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 	fs.StringVar(&baseDirectory, "base-directory", "", "subdirectory of the repo to build from, for a monorepo")
 	fs.StringVar(&image, "image", "", "prebuilt registry reference to deploy as-is (--build-type image only, no repo/ref build)")
 	fs.Var(stringMapFlag(buildArgs), "build-arg", "Dockerfile build arg as KEY=VALUE, repeatable (--build-type dockerfile only)")
+	var wait bool
+	var waitTimeoutStr string
+	fs.BoolVar(&wait, "wait", false, "block until the deploy finishes; same exit codes as \"apps deploys wait\"")
+	fs.StringVar(&waitTimeoutStr, "timeout", "10m", "with --wait, give up after this long")
 	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps builds trigger <name> --repo URL --ref REF [flags]\n\nBuilds an image from a git source and deploys it to <name>.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -73,6 +79,15 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 		_, _ = fmt.Fprintf(stderr, "%s: apps builds trigger requires --ref\n\n", prog)
 		fs.Usage()
 		return exitUsage
+	}
+
+	var waitTimeout time.Duration
+	if wait {
+		d, derr := parseOpTimeout(waitTimeoutStr)
+		if derr != nil {
+			return reportError(stdout, stderr, jsonOut, derr)
+		}
+		waitTimeout = d
 	}
 
 	req := buildTriggerRequest{
@@ -117,9 +132,13 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 	}
 
 	if result.WaitingForNode != nil {
-		return reportNodeWait(prog, name, result.ID, *result.WaitingForNode, false, stdout, stderr, of, result)
+		return reportNodeWait(prog, name, result.ID, *result.WaitingForNode, wait, stdout, stderr, of, result)
 	}
-	return writeResult(stdout, stderr, of, result, func() {
+	var waiter *deployWaiter
+	if wait {
+		waiter = &deployWaiter{prog: prog, client: client, name: name, timeout: waitTimeout, stdout: stdout, stderr: stderr, jsonOut: jsonOut, of: of, lookupEnv: lookupEnv}
+	}
+	return accepted(waiter, stdout, stderr, of, result, result.ID, func() {
 		_, _ = fmt.Fprintf(stdout, "build triggered for app %q, deploy attempt %q (check \"apps deploys list %s\" or \"apps deploys logs %s %s\")\n", name, result.ID, name, name, result.ID)
 	})
 }

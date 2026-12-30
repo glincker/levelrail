@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Postgres and MySQL only; the server returns 400 for every other engine.
@@ -12,6 +14,8 @@ func runDatabasesSlowQueries(prog string, args []string, stdout, stderr io.Write
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases slow-queries", "print entries as a JSON array to stdout and nothing else", stderr)
 	var since, from, to string
 	var limit, offset int
+	var group bool
+	fs.BoolVar(&group, "group", false, "one row per statement shape (literals removed) with count, total and max time")
 	fs.StringVar(&since, "since", "", "how far back to search, e.g. \"1h\", \"30m\" (default: 1h, the server's own default window)")
 	fs.StringVar(&from, "from", "", "RFC3339 start of the search window (overrides --since)")
 	fs.StringVar(&to, "to", "", "RFC3339 end of the search window (default: now)")
@@ -43,6 +47,18 @@ func runDatabasesSlowQueries(prog string, args []string, stdout, stderr io.Write
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	if group {
+		groups, total, err := client.QueryDatabaseSlowQueryGroups(context.Background(), name, fromTime, toTime, limit, offset)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("query slow query groups for database %q: %w", name, err))
+		}
+		result := struct {
+			Groups []apiclient.SlowQueryGroup `json:"groups"`
+			Total  int                        `json:"total"`
+		}{Groups: groups, Total: total}
+		return writeResult(stdout, stderr, of, result, func() { printSlowQueryGroupsHuman(stdout, groups, total) })
+	}
+
 	entries, total, err := client.QueryDatabaseSlowQueries(context.Background(), name, fromTime, toTime, limit, offset)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("query slow queries for database %q: %w", name, err))
@@ -68,6 +84,7 @@ slow query record.
 Output goes to stdout only (errors and usage go to stderr).
 
 Flags:
+  --group                    one row per statement shape, literals removed, largest total time first
   --since string          how far back to search, e.g. "1h", "30m" (default: 1h)
   --from string            RFC3339 start of the search window (overrides --since)
   --to string                RFC3339 end of the search window (default: now)
@@ -81,4 +98,15 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+func printSlowQueryGroupsHuman(out io.Writer, groups []apiclient.SlowQueryGroup, total int) {
+	if len(groups) == 0 {
+		_, _ = fmt.Fprintln(out, "no slow queries in this window")
+		return
+	}
+	for _, g := range groups {
+		_, _ = fmt.Fprintf(out, "%dx  total %.1f ms  max %.1f ms  %s\n", g.Count, g.TotalMs, g.MaxMs, g.Query)
+	}
+	_, _ = fmt.Fprintf(out, "showing %d of %d statement shapes\n", len(groups), total)
 }

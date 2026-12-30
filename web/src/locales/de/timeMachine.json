@@ -1,0 +1,105 @@
+{
+  "title": "Zeitmaschine",
+  "description": "Jede Version dieses Servers: was sich geändert hat, wer es war und wie Sie es zurückholen.",
+  "search": "Nach Ressourcennamen suchen",
+  "noMatch": "Kein geladener Stand nennt diesen Namen.",
+  "older": "Ältere laden",
+  "pick": "Wählen Sie einen Stand, um die Änderungen zu sehen.",
+  "loadFailed": "Der Verlauf konnte nicht geladen werden.",
+  "accountFailed": "Ihr Konto konnte nicht geprüft werden.",
+  "denied": {
+    "title": "Nur für Administratoren",
+    "body": "Der Verlauf umfasst den gesamten Server, deshalb kann ihn nur ein Administrator öffnen."
+  },
+  "empty": {
+    "title": "Noch keine Stände",
+    "body": "Nach jeder Änderung wird ein Stand gespeichert. Sie können auch jetzt einen speichern."
+  },
+  "disabled": {
+    "title": "Die Zeitmaschine ist aus",
+    "body": "Neue Änderungen werden nicht gespeichert.",
+    "action": "Einstellung öffnen"
+  },
+  "row": {
+    "server": "Der Server",
+    "added": "{{name}} hinzugefügt",
+    "changed": "{{name}} geändert",
+    "removed": "{{name}} entfernt",
+    "noChanges": "keine Ressourcenänderungen",
+    "pinned": "Angeheftet",
+    "pin": "Stand von {{time}} behalten",
+    "moreActors_one": "{{who}} und {{count}} weitere Person",
+    "moreActors_other": "{{who}} und {{count}} weitere",
+    "moreChanges_one": "{{count}} weitere",
+    "moreChanges_other": "{{count}} weitere"
+  },
+  "detail": {
+    "title": "Ausgewählter Stand",
+    "loadFailed": "Dieser Stand konnte nicht geladen werden.",
+    "diffFailed": "Vergleich nicht möglich.",
+    "thisChange": "Diese Änderung",
+    "withNow": "Im Vergleich zu jetzt",
+    "firstPoint": "Dies ist der älteste Stand, davor gibt es nichts.",
+    "noDifference": "Keine Unterschiede bei Ressourcen.",
+    "sameAsNow": "Entspricht dem aktuellen Stand.",
+    "restoreAll": "Alles wiederherstellen",
+    "restoreOne": "{{name}} wiederherstellen",
+    "close": "Schließen",
+    "fewer": "Weniger anzeigen",
+    "warning": "Nicht erfasst: {{message}}",
+    "more_one": "{{count}} weitere anzeigen",
+    "more_other": "{{count}} weitere anzeigen",
+    "putBack": "{{name}} auf den Stand vor dieser Änderung zurücksetzen"
+  },
+  "restore": {
+    "undone": "Aus den kürzlich gelöschten zurückgeholt: {{names}}",
+    "titleAll": "Alles wiederherstellen",
+    "titleOne": "{{name}} wiederherstellen",
+    "subtitle": "Prüfen Sie zuerst den Plan. Nichts wird gelöscht und Umgebungswerte bleiben unverändert.",
+    "planning": "Plan wird erstellt",
+    "planFailed": "Der Plan konnte nicht erstellt werden.",
+    "replanned": "Während Sie gelesen haben, hat sich etwas geändert. Der Plan wurde neu erstellt. Prüfen und bestätigen Sie ihn.",
+    "matches": "Das entspricht bereits dem aktuellen Stand.",
+    "notes": "Vor dem Bestätigen",
+    "stays": "Seitdem erstellt und unverändert gelassen",
+    "confirm": "Wiederherstellen",
+    "restoring": "Wird wiederhergestellt...",
+    "done": "Wiederhergestellt.",
+    "partly": "Einige Ressourcen konnten nicht wiederhergestellt werden.",
+    "goBack": "Zum Stand vor dieser Wiederherstellung zurückgehen",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "keptTitle": "Bleibt wie jetzt",
+    "kept": {
+      "domain": "Domain {{value}}",
+      "volume": "Volume {{value}}",
+      "label": "Label {{value}}",
+      "tag": "Tag {{value}}",
+      "env": "Variable {{value}}",
+      "secretRef": "Secret-Verweis {{value}}",
+      "connection": "Verbindung {{value}}"
+    },
+    "titleOneAt": "{{name}} auf den Stand von {{when}} wiederherstellen",
+    "titleAllAt": "Alles auf den Stand von {{when}} wiederherstellen"
+  },
+  "notes": {
+    "undo_restore": "{{name}} wurde vor Kurzem gelöscht. Die Wiederherstellung macht das Löschen rückgängig: Variablen und Daten kommen zurück, danach werden die gespeicherten Einstellungen angewendet.",
+    "data_not_included": "{{name}} kommt nur als Definition zurück. Die Daten sind nicht enthalten, stellen Sie sie aus Backups wieder her.",
+    "env_missing": "{{name}} hatte damals die Umgebungsvariable {{key}}, jetzt nicht mehr. Setzen Sie sie selbst neu.",
+    "other": "{{name}}: {{detail}}"
+  },
+  "save": {
+    "open": "Jetzt Stand speichern",
+    "title": "Stand speichern",
+    "subtitle": "Gespeicherte Stände sind angeheftet und werden nicht aufgeräumt.",
+    "label": "Bezeichnung (optional)",
+    "submit": "Stand speichern",
+    "done": "Stand gespeichert."
+  },
+  "label": {
+    "add": "Bezeichnung hinzufügen",
+    "edit": "Bezeichnung bearbeiten",
+    "save": "Bezeichnung speichern"
+  },
+  "recordingFailed": "Die Aufzeichnung schlägt seit {{when}} fehl: {{message}}. Änderungen seitdem sind noch nicht im Verlauf."
+}

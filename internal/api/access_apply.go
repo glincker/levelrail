@@ -8,18 +8,20 @@ import (
 
 // applyAccessChange makes a restriction change effective before the API
 // answers: cached pages are dropped at once, then the edge config is applied.
-func (rt *Router) applyAccessChange(ctx context.Context, domains ...string) {
+// It returns "live" once the edge applied it, "pending" otherwise.
+func (rt *Router) applyAccessChange(ctx context.Context, domains ...string) string {
 	// ref: e916b6a55587
 	purgeHostCache(domains)
 	if rt.reconcileNudger == nil {
-		return
+		return "pending"
 	}
 	mark := ingress.PassMark()
 	rt.nudgeReconciler()
 	// Bounded by the same edge apply wait a static publish uses.
-	rt.waitStaticServing(ctx, mark)
+	state := rt.waitStaticServing(ctx, mark)
 	// A page fetched under the old rules may have been stored meanwhile.
 	purgeHostCache(domains)
+	return state
 }
 
 func purgeHostCache(domains []string) {

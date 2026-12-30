@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -24,6 +25,39 @@ export function DrainStatusBadge({ status }: { status: NodeDrainStatus }) {
   return (
     <Badge variant={DRAIN_VARIANT[status]}>{t(`drain.status.${status}`)}</Badge>
   )
+}
+
+// The page where a blocked item is fixed; unknown kinds stay plain text.
+function BlockedName({ kind, name }: { kind: string; name: string }) {
+  const className = 'underline underline-offset-2 hover:text-primary'
+  switch (kind) {
+    case 'app':
+      return (
+        <Link to="/apps/$name" params={{ name }} className={className}>
+          {name}
+        </Link>
+      )
+    case 'database':
+    case 'database_copy':
+      return (
+        <Link to="/databases/$name" params={{ name }} className={className}>
+          {name}
+        </Link>
+      )
+    case 'model':
+      return (
+        <Link
+          to="/models/$name"
+          params={{ name }}
+          search={{ tab: 'overview' }}
+          className={className}
+        >
+          {name}
+        </Link>
+      )
+    default:
+      return <>{name}</>
+  }
 }
 
 // Body of one drain: error, blocked items and every move with its phase.
@@ -92,7 +126,7 @@ export function NodeDrainProgress({ drain }: { drain: NodeDrain }) {
             {drain.blocked.map((b) => (
               <li key={`${b.kind}-${b.name}`} className="text-xs">
                 <span className="font-mono">
-                  {b.kind} {b.name}
+                  {b.kind} <BlockedName kind={b.kind} name={b.name} />
                 </span>
                 <span className="text-muted-foreground">: {b.reason}</span>
               </li>

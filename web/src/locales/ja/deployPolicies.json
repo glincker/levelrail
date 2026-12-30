@@ -97,6 +97,14 @@
       "title": "エラーバジェットを必須にする",
       "hint": "アプリの SLO アラートルールがエラーバジェットを使い切っている間はリリースを保留します。残す必要がある最小の割合を指定するか、空欄でサーバーの既定値を使います。SLO のないアプリは影響を受けません。",
       "placeholder": "0"
+    },
+    "require_read_only_root": {
+      "title": "読み取り専用ファイルシステムを必須にする",
+      "hint": "コンテナは自身のファイルシステムに書き込めません。/tmp、/run、ボリュームは書き込み可能です。"
+    },
+    "require_egress_policy": {
+      "title": "送信ポリシーを必須にする",
+      "hint": "アプリは許可リストで送信トラフィックを制限する必要があります。"
     }
   },
   "save": "ポリシーを保存",
@@ -156,5 +164,92 @@
   "history": {
     "summary": "過去 {{days}} 日: {{deploys}} 件のデプロイのうち {{flagged}} 件が指摘されていました。",
     "scope": "過去のデプロイはイメージのルールのみで判定します: レジストリ、latest タグ、ダイジェスト。"
+  },
+  "presets": {
+    "title": "プリセットから始める",
+    "note": "プリセットは下のルールを入力して試行します。保存するまで何も変わりません。",
+    "start_safe": {
+      "title": "安全に始める",
+      "hint": "すべて警告のみで、何もブロックしません。"
+    },
+    "production": {
+      "title": "本番環境",
+      "hint": "一般的なリスクをブロックし、他は警告します。"
+    },
+    "strict": {
+      "title": "厳格",
+      "hint": "ほとんどのリスクをブロックします。新しいアプリには最初から制限、readiness プローブ、送信許可リストが必要になります。"
+    },
+    "confirmTitle": "ルールを {{name}} に置き換えますか?",
+    "confirmBody": "下書きで次のルールが変わります。保存は別の操作です。",
+    "replace": "下書きを置き換える",
+    "change": "{{rule}}: {{from}} から {{to}}"
+  },
+  "compliance": {
+    "title": "ルールに対するアプリの状況",
+    "project": "プロジェクトで絞り込む",
+    "allProjects": "すべてのプロジェクト",
+    "failed": "アプリを確認できませんでした。",
+    "counts": "確認 {{checked}} 件、ブロック {{failing}} 件、警告 {{warning}} 件、例外で許可 {{excepted}} 件。",
+    "rootOnly": "例外を許可できるのはインスタンス管理者のみです。",
+    "state": {
+      "enforce": "次のデプロイをブロック",
+      "warn": "警告",
+      "unknown": "未確認",
+      "allowed": "一時的に許可"
+    },
+    "allowed": "{{until}} まで許可 ({{who}}): {{reason}}",
+    "noFix": "自動修正できません: {{reason}}",
+    "fix": "修正",
+    "fixNamed": "{{app}} を修正: {{fix}}",
+    "tick": "{{fix}} の対象に {{app}} を選択",
+    "probe": "{{app}} のプローブを設定",
+    "allow": "期限付きで許可",
+    "allowNamed": "{{app}} の例外を許可: {{rule}}",
+    "remove": "例外を削除",
+    "removeTitle": "この例外を削除しますか?",
+    "removeBody": "ルールはすぐに再適用されます。",
+    "fixTicked_one": "選択した {{count}} 件を修正",
+    "fixTicked_other": "選択した {{count}} 件を修正",
+    "noRules": "有効なルールがないため、何も確認していません。",
+    "usePreset": "下のプリセットから始めてください。",
+    "none_one": "未対応の指摘はありません。{{count}} 件のルールで確認しました。",
+    "none_other": "未対応の指摘はありません。{{count}} 件のルールで確認しました。",
+    "egress": "{{app}} の送信トラフィックを設定"
+  },
+  "fix": {
+    "subtitle": "適用前に変更内容を確認してください。",
+    "kind": {
+      "limits": "リソース制限を設定",
+      "read_only_root": "ファイルシステムを読み取り専用にする",
+      "pin_digest": "実行中のイメージのダイジェストを固定",
+      "readiness": "readiness プローブを追加"
+    },
+    "checking": "確認中...",
+    "change": "{{field}}: {{from}} から {{to}}",
+    "unset": "未設定",
+    "writable": "/tmp、/run、ボリュームは書き込み可能です。デプロイ後にクラッシュが続くとロールバックします。",
+    "restarts": "アプリを再起動します。",
+    "failed": "失敗しました: {{message}}",
+    "applied": "適用しました。",
+    "appliedDeploy": "適用し、デプロイを開始しました。",
+    "applying": "適用中...",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "title_one": "{{count}} 件を修正",
+    "title_other": "{{count}} 件を修正",
+    "apply_one": "{{count}} 件に適用",
+    "apply_other": "{{count}} 件に適用",
+    "someFailed_one": "{{count}} 件が失敗しました。",
+    "someFailed_other": "{{count}} 件が失敗しました。",
+    "changed": "変更内容がプレビュー時と異なります。新しいプレビューを確認してから、もう一度適用してください。"
+  },
+  "allow": {
+    "title": "{{app}} を期限付きで許可",
+    "reason": "理由",
+    "until": "終了日",
+    "submit": "許可",
+    "days_one": "{{count}} 日",
+    "days_other": "{{count}} 日"
   }
 }

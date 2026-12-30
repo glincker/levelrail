@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -51,18 +52,26 @@ func (s scaleInSource) Nodes(ctx context.Context) ([]nodescale.Node, error) {
 	var labels map[string]map[string]string
 	var pools []store.NodePool
 	if rt.multiNode != nil {
-		labels, _ = rt.multiNode.store.ListNodeLabels(ctx)
+		if labels, err = rt.multiNode.store.ListNodeLabels(ctx); err != nil {
+			return nil, fmt.Errorf("list node labels: %w", err)
+		}
 		if ps, ok := rt.multiNode.store.(poolStore); ok {
-			pools, _ = ps.ListNodePools(ctx)
+			if pools, err = ps.ListNodePools(ctx); err != nil {
+				return nil, fmt.Errorf("list node pools: %w", err)
+			}
 		}
 	}
 	var counts map[string]int
 	if cs, ok := rt.nodes.(nodeResourceCountStore); ok {
-		counts, _ = cs.NodeResourceCounts(ctx)
+		if counts, err = cs.NodeResourceCounts(ctx); err != nil {
+			return nil, fmt.Errorf("count node workloads: %w", err)
+		}
 	}
 	var busy map[string]bool
 	if vm, ok := rt.nodes.(volumeMoveNodes); ok {
-		busy, _ = vm.NodesWithRunningVolumeMoves(ctx)
+		if busy, err = vm.NodesWithRunningVolumeMoves(ctx); err != nil {
+			return nil, fmt.Errorf("list running volume moves: %w", err)
+		}
 	}
 	prices := rt.deployTargetPrices(ctx)
 	out := make([]nodescale.Node, 0, len(list))

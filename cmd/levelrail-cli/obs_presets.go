@@ -74,7 +74,7 @@ func runObservabilityPresets(prog string, args []string, stdout, stderr io.Write
 		return c.fail(fmt.Errorf("list observability presets: %w", err))
 	}
 	return c.render(cat, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PRESET\tNAME\tFIELDS\tSIGNALS")
 		for _, p := range cat.Presets {
 			var fields, sigs []string
@@ -199,7 +199,7 @@ func runObservabilityList(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintln(stdout, "no observability exports")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tPRESET\tSIGNAL\tENDPOINT\tSENT\tLAST ERROR")
 		for _, e := range list {
 			for _, s := range e.Signals {

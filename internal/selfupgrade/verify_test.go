@@ -55,7 +55,11 @@ func TestSignerModes(t *testing.T) {
 		{name: "verified", s: Signer{Mode: VerifyAuto, Run: ok}, bundle: "b"},
 		{name: "invalid always fails", s: Signer{Mode: VerifyAuto, Run: bad}, bundle: "b", want: ErrSignatureInvalid},
 		{name: "off skips", s: Signer{Mode: VerifyOff, Run: bad}, bundle: "b"},
-		{name: "auto without bundle", s: Signer{Mode: VerifyAuto, Run: ok}},
+		{name: "auto without bundle", s: Signer{Mode: VerifyAuto, Run: ok}, want: ErrSignatureRequired},
+		{name: "signed era without bundle", s: Signer{Mode: VerifyAuto, Version: "v0.2.0", Run: ok}, want: ErrSignatureRequired},
+		{name: "off without bundle", s: Signer{Mode: VerifyOff, Version: "v2.0.0", Run: ok}},
+		{name: "pre-signing release without bundle", s: Signer{Mode: VerifyAuto, Version: "v0.1.0", Run: ok}},
+		{name: "beta of the first signed release", s: Signer{Mode: VerifyAuto, Version: "v0.2.0-beta.3", Run: ok}},
 		{name: "require without bundle", s: Signer{Mode: VerifyRequire, Run: ok}, want: ErrSignatureRequired},
 		{name: "require without cosign", s: Signer{Mode: VerifyRequire, CosignPath: "/nonexistent/cosign"}, bundle: "b", want: ErrSignatureRequired},
 		{name: "auto without cosign", s: Signer{Mode: VerifyAuto, CosignPath: "/nonexistent/cosign"}, bundle: "b"},
@@ -107,7 +111,7 @@ func TestSignerPinMatrix(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			verified := 0
-			s := Signer{Mode: tt.mode, Pinned: tt.pinned, OnVerified: func() { verified++ }}
+			s := Signer{Mode: tt.mode, Pinned: tt.pinned, Version: "v0.1.0", OnVerified: func() { verified++ }}
 			switch tt.cosign {
 			case cosignMissing:
 				s.CosignPath = "/nonexistent/cosign"

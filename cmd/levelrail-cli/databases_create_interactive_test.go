@@ -350,6 +350,14 @@ func TestRunDatabasesCreateWizard_EndToEnd(t *testing.T) {
 		switch r.URL.Path {
 		case "/api/v1/database-engines":
 			_ = json.NewEncoder(w).Encode(testEngines())
+		case "/api/v1/databases/mydb":
+			// The name is free until the create call.
+			if len(paths) < 3 {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = w.Write([]byte(`{"error":"database not found"}`))
+				return
+			}
+			_ = json.NewEncoder(w).Encode(databaseResource{Name: "mydb", Engine: "postgres", Version: "16"})
 		case "/api/v1/databases/mydb/provision":
 			_, _ = w.Write([]byte(`{"status":"ready"}`))
 		default:

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/prpreview"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -19,6 +20,11 @@ type previewLimitsResource struct {
 	MaxPerApp int `json:"max_per_app"`
 	MaxTotal  int `json:"max_total"`
 	LiveTotal int `json:"live_total"`
+	// Budget and reserved totals of all previews; a zero budget is off, and reserved is only summed when one is set.
+	BudgetMemoryMiB int64 `json:"budget_memory_mib"`
+	BudgetCPUMillis int64 `json:"budget_cpu_millis"`
+	UsedMemoryMiB   int64 `json:"used_memory_mib"`
+	UsedCPUMillis   int64 `json:"used_cpu_millis"`
 }
 
 type previewsOverviewResource struct {
@@ -64,6 +70,15 @@ func (rt *Router) handleListAllPreviews(w http.ResponseWriter, r *http.Request) 
 		Limits:   previewLimitsResource{MaxPerApp: caps.MaxPerApp, MaxTotal: caps.MaxTotal, LiveTotal: liveTotal},
 		PerApp:   map[string]int{},
 		Previews: []previewEnvironmentResource{},
+	}
+	if budget := rt.previewBudget(ctx); budget != (prpreview.Cost{}) {
+		used, err := rt.previewUsage(ctx, all, nil)
+		if err != nil {
+			rt.internalError(w, "api: list previews: budget usage", err)
+			return
+		}
+		out.Limits.BudgetMemoryMiB, out.Limits.BudgetCPUMillis = budget.MiB(), budget.Millis()
+		out.Limits.UsedMemoryMiB, out.Limits.UsedCPUMillis = used.MiB(), used.Millis()
 	}
 	for app, n := range livePerApp {
 		if !filtered || canRead(app) {

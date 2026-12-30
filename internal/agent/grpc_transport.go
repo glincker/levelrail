@@ -142,6 +142,10 @@ func (t *GRPCTransport) ReportsExitTimes() bool {
 
 // Create implements Transport (docker.Runtime).
 func (t *GRPCTransport) Create(ctx context.Context, spec docker.ContainerSpec) (string, error) {
+	if len(spec.SecretFiles) > 0 {
+		// Not carried over the wire, so an agent would start the app without its secrets.
+		return "", fmt.Errorf("%w: secret files are only supported on the control plane's own node", ErrAgentLacksCapability)
+	}
 	if spec.NeedsSecurityCapability() && !t.caps.has(CapContainerSpecSecurity) {
 		return "", ErrAgentLacksCapability
 	}

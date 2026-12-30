@@ -17,7 +17,11 @@
     "slo_burn": "SLO burn rate",
     "version_skew": "Version update available",
     "budget_threshold": "Budget threshold",
-    "deploy_duration_regression": "Deploy duration regression"
+    "deploy_duration_regression": "Deploy duration regression",
+    "queue_backlog": "Queue backlog",
+    "queue_failures": "Queue failures",
+    "replica_lag": "Database copy lag",
+    "backup_duration": "Backup taking too long"
   },
   "comparators": {
     "gt": "> (greater than)",
@@ -48,6 +52,20 @@
     "addressRequired": "Destination address is required",
     "destinationRequired": "Destination is required",
     "email": "Must be a valid email address",
-    "url": "Must be a valid URL"
+    "url": "Must be a valid URL",
+    "chooseQueue": "Choose a queue",
+    "zeroOrMore": "Enter a whole number, 0 or more"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}}: more than {{count}} jobs waiting for {{window}}",
+    "queue_failures": "{{queue}}: more than {{count}} failed jobs within {{window}}",
+    "replica_lag": "A database read copy is behind the lag limit (platform-wide)",
+    "backup_duration": "A backup takes far longer than usual (platform-wide)"
+  },
+  "value": {
+    "queue_backlog": "{{count}} waiting",
+    "queue_failures": "{{count}} failed",
+    "replica_lag": "Copies behind: {{count}}",
+    "backup_duration": "Slow backups: {{count}}"
   }
 }

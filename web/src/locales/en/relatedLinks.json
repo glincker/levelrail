@@ -28,6 +28,7 @@
     "traffic": "Traffic",
     "vault": "Vault",
     "trustedCas": "Trusted CAs",
-    "ownCertificates": "Own certificates"
+    "ownCertificates": "Own certificates",
+    "timeMachine": "Time machine"
   }
 }

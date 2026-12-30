@@ -36,6 +36,7 @@ import {
   MoveDomainDialog,
   ParkDomainDialog,
 } from './DomainLifecycleDialogs'
+import { RenameDomainDialog } from './RenameDomainDialog'
 import { linkOf } from '@/lib/labelOf'
 import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 
@@ -241,7 +242,7 @@ export function TestItRow({ domain }: { domain: string }) {
   )
 }
 
-type Tool = 'park' | 'move' | 'delete'
+type Tool = 'rename' | 'park' | 'move' | 'delete'
 
 export function DangerZone({
   appName,
@@ -259,7 +260,7 @@ export function DangerZone({
     <DetailCard title={t('detail.danger.title')} tone="danger">
       <p className="text-sm text-muted-foreground">{t('detail.danger.body')}</p>
       <div className="flex flex-wrap gap-2">
-        {(['move', 'park', 'delete'] as const).map((k) => (
+        {(['rename', 'move', 'park', 'delete'] as const).map((k) => (
           <Button
             key={k}
             type="button"
@@ -273,6 +274,14 @@ export function DangerZone({
           </Button>
         ))}
       </div>
+      {tool === 'rename' ? (
+        <RenameDomainDialog
+          app={appName}
+          domain={domain}
+          open
+          onOpenChange={close}
+        />
+      ) : null}
       {tool === 'park' ? (
         <ParkDomainDialog
           app={appName}

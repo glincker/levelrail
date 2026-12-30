@@ -53,7 +53,7 @@ func printProviderServers(out io.Writer, list []apiclient.NodeProviderServer) {
 		_, _ = fmt.Fprintln(out, "no servers found")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tREGION\tSIZE\tSTATE\tPUBLIC IP\tNODE")
 	for _, r := range list {
 		node := "-"
@@ -111,7 +111,7 @@ func runNodesImport(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		if created.JoinCommands != nil {
 			_, _ = fmt.Fprintln(stdout)
-			printJoinCommands(stdout, created, installAgentOpts{Name: name, Mesh: mesh})
+			printJoinCommands(stdout, created, installAgentOpts{Name: name, Mesh: mesh, Version: agentReleaseVersion(client)})
 		}
 	})
 }

@@ -2,16 +2,33 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
+import type { ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { PendingDeployApprovalBanner } from './PendingDeployApprovalBanner'
+import {
+  DeployApprovalNotice,
+  PendingDeployApprovalBanner,
+} from './PendingDeployApprovalBanner'
+import type { DeployApprovalResource } from '../types/deployApproval'
+import deploysEn from '../locales/en/deploys.json'
+import lifecycleEn from '../locales/en/lifecycle.json'
 import riskyEn from '../locales/en/riskyApprovals.json'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+}))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
-  ns: ['riskyApprovals'],
+  ns: ['riskyApprovals', 'deploys', 'lifecycle'],
   defaultNS: 'riskyApprovals',
-  resources: { en: { riskyApprovals: riskyEn } },
+  resources: {
+    en: {
+      riskyApprovals: riskyEn,
+      deploys: deploysEn,
+      lifecycle: lifecycleEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -80,5 +97,30 @@ describe('PendingDeployApprovalBanner outcome', () => {
     })
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(screen.queryByText('Reason: wrong tag')).toBeNull()
+  })
+})
+
+describe('DeployApprovalNotice for a delete', () => {
+  it('does not talk about a deploy', () => {
+    const approval = {
+      id: 'appr_2',
+      service_name: 'web',
+      action: 'delete_app',
+      status: 'pending',
+      image: '',
+      requested_by_name: 'Sam',
+      approvals_required: 2,
+      approvals_received: 1,
+    } as DeployApprovalResource
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nextProvider i18n={testI18n}>
+          <DeployApprovalNotice approval={approval} />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    expect(screen.getByText(/before the app is deleted/)).toBeTruthy()
+    expect(screen.getByText(/The action runs/)).toBeTruthy()
+    expect(screen.queryByText(/before it deploys|The deploy runs/)).toBeNull()
   })
 })

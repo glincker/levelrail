@@ -2,27 +2,16 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMetricSeries } from '../queries/metrics'
 import { resolveTimeRange } from '../lib/timeRange'
-import {
-  formatMetricValue,
-  mergeMetricSeries,
-  type ChartUnit,
-} from '../lib/metricChart'
+import { formatMetricValue, mergeMetricSeries } from '../lib/metricChart'
 import { chartPalette } from '../lib/chartPalette'
 import type { Comparator } from '../types/alerts'
 import type { MetricName } from '../types/metrics'
 import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
-import { METRIC_NAME_LABEL, METRIC_NAME_OPTIONS } from './metricName'
-
-const UNITS: Partial<Record<MetricName, ChartUnit>> = {
-  cpu_percent: 'cpu',
-  memory_usage_bytes: 'bytes',
-  memory_limit_bytes: 'bytes',
-  network_rx_bytes: 'bytes',
-  network_tx_bytes: 'bytes',
-  disk_read_bytes: 'bytes',
-  disk_write_bytes: 'bytes',
-  build_duration_seconds: 'seconds',
-}
+import {
+  METRIC_NAME_LABEL,
+  METRIC_NAME_OPTIONS,
+  METRIC_UNITS,
+} from './metricName'
 
 const CROSSES: Record<Comparator, (v: number, limit: number) => boolean> = {
   '>': (v, l) => v > l,
@@ -72,7 +61,7 @@ function Preview({
   const [range] = useState(() => resolveTimeRange('24h'))
   const query = useMetricSeries(appName, metric, range)
   const rows = mergeMetricSeries(query.data, undefined)
-  const unit = UNITS[metric] ?? 'count'
+  const unit = METRIC_UNITS[metric] ?? 'count'
   const text = String(threshold ?? '').trim()
   const limit = text === '' ? NaN : Number(text)
   const valid = Number.isFinite(limit)

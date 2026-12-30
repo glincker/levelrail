@@ -109,7 +109,7 @@ func printCoverage(out io.Writer, cov apiclient.BackupCoverageResponse) {
 		_, _ = fmt.Fprintln(out, "no resources to show")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESOURCE\tKIND\tSTATE\tLAST BACKUP\tLAST VERIFIED\tNEXT RUN\tNOTE")
 	for _, r := range cov.Resources {
 		note := r.Reason
@@ -153,7 +153,7 @@ func runBackupsProtectAll(prog string, args []string, stdout, stderr io.Writer, 
 	)
 	retain, retainDays = -1, -1
 	c.fs.StringVar(&target, "target", "", "backup target ID to store backups in (required)")
-	c.fs.StringVar(&schedule, "schedule", "", "cron schedule (default: the instance default)")
+	c.fs.StringVar(&schedule, "schedule", "", "cron schedule (default: the instance default)"+scheduleWordsHelp)
 	c.fs.IntVar(&retain, "retain", -1, "number of backups to keep (default: the instance default)")
 	c.fs.IntVar(&retainDays, "retain-days", -1, "maximum backup age in days (default: the instance default)")
 	c.fs.BoolVar(&includeScratch, "include-scratch", false, "also protect preview and canary resources")
@@ -163,6 +163,10 @@ func runBackupsProtectAll(prog string, args []string, stdout, stderr io.Writer, 
 	}
 	if target == "" {
 		return c.fail(newValidationError("--target is required"))
+	}
+	words, werr := scheduleFromWords("schedule", &schedule)
+	if werr != nil {
+		return c.fail(werr)
 	}
 	req := apiclient.ProtectAllRequest{TargetID: target, Schedule: schedule, IncludeScratch: includeScratch, Apply: applied}
 	if retain >= 0 {
@@ -175,6 +179,7 @@ func runBackupsProtectAll(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return c.fail(fmt.Errorf("protect all: %w", err))
 	}
+	words.print(stderr, "")
 	code := c.render(res, func() { printProtectAll(stdout, res) })
 	if code == exitOK && len(res.Failed) > 0 {
 		return exitCheckFailed
@@ -269,7 +274,7 @@ func runBackupsOrphansList(prog string, args []string, stdout, stderr io.Writer,
 			_, _ = fmt.Fprintln(stdout, "no orphaned data")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "VOLUME\tBELONGED TO\tROLE\tSIZE\tAGE (DAYS)\tBACKUPS\tLAST BACKUP")
 		for _, o := range res.Orphans {
 			size, age, last := "unknown", "-", "none"

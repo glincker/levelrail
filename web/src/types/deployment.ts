@@ -101,6 +101,7 @@ export interface DeploymentListPage {
 export interface DeploymentDay {
   date: string
   total: number
+  succeeded: number
   failed: number
 }
 

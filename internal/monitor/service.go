@@ -315,7 +315,7 @@ var errNoProbe = errors.New("monitors: nothing to probe")
 // probeTarget returns the definition and header values to probe with. A queued copy can be older than
 // the stored values, so a monitor with headers is read again together with them.
 func (s *Service) probeTarget(ctx context.Context, queued Monitor) (Monitor, map[string]string, error) {
-	if len(queued.Spec.HeaderNames) == 0 {
+	if len(secretNames(queued)) == 0 {
 		return queued, nil, nil
 	}
 	defer s.locks.lock(queued.ID)()
@@ -331,15 +331,16 @@ func (s *Service) probeTarget(ctx context.Context, queued Monitor) (Monitor, map
 }
 
 func (s *Service) resolveHeaders(ctx context.Context, m Monitor) (map[string]string, error) {
-	if len(m.Spec.HeaderNames) == 0 {
+	names := secretNames(m)
+	if len(names) == 0 {
 		return nil, nil
 	}
 	if s.secrets == nil {
 		return nil, errors.New("secrets unavailable")
 	}
-	out := make(map[string]string, len(m.Spec.HeaderNames))
-	for _, n := range m.Spec.HeaderNames {
-		v, err := s.secrets.Resolve(ctx, secretService(m.ID), headerKey(n))
+	out := make(map[string]string, len(names))
+	for _, n := range names {
+		v, err := s.secrets.Resolve(ctx, secretService(m.ID), storeKey(n))
 		if err != nil {
 			return nil, err
 		}
@@ -425,6 +426,8 @@ func (s *Service) Prune(ctx context.Context) error {
 type CreateInput struct {
 	Monitor Monitor
 	Headers map[string]string
+	// Steps parallels Monitor.Spec.Steps for api monitors. Nil on update leaves the steps as stored.
+	Steps []StepValues
 }
 
 // canonicalHeaders returns the header values by canonical name, plus the sorted names.
@@ -468,7 +471,19 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (Monitor, error) {
 		return Monitor{}, err
 	}
 	m.Spec.HeaderNames = names
+	if m.Kind == KindAPI {
+		if len(in.Headers) > 0 {
+			return Monitor{}, errInvalidf("an api monitor takes headers on its steps")
+		}
+		m.Spec.Steps = append([]Step(nil), m.Spec.Steps...)
+		if headers, err = s.stepValues(ctx, m.Spec.Steps, in.Steps, Monitor{}); err != nil {
+			return Monitor{}, err
+		}
+	}
 	if m, err = s.admit(ctx, m); err != nil {
+		return Monitor{}, err
+	}
+	if err := checkStepRefs(m.Spec.Steps, headers); err != nil {
 		return Monitor{}, err
 	}
 	if m.Kind == KindHeartbeat && s.hb == nil {
@@ -487,7 +502,7 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (Monitor, error) {
 	}
 	m.ID, m.CreatedAt = id, s.now().UTC()
 	for name, v := range headers {
-		if err := s.secrets.SetValue(ctx, secretService(id), headerKey(name), v); err != nil {
+		if err := s.secrets.SetValue(ctx, secretService(id), storeKey(name), v); err != nil {
 			_ = s.secrets.DeleteAll(ctx, secretService(id))
 			return Monitor{}, fmt.Errorf("monitors: store header: %w", err)
 		}
@@ -532,7 +547,19 @@ func (s *Service) Update(ctx context.Context, id string, edit func(cur Monitor) 
 	}
 	m.ID, m.CreatedAt, m.PingToken, m.Spec.HeaderNames = cur.ID, cur.CreatedAt, "", cur.Spec.HeaderNames
 	var headers map[string]string
-	if in.Headers != nil {
+	newSteps := m.Kind == KindAPI && in.Steps != nil
+	replace := in.Headers != nil || newSteps
+	if m.Kind == KindAPI && len(in.Headers) > 0 {
+		return Monitor{}, errInvalidf("an api monitor takes headers on its steps")
+	}
+	if newSteps {
+		m.Spec.Steps = append([]Step(nil), m.Spec.Steps...)
+		if headers, err = s.stepValues(ctx, m.Spec.Steps, in.Steps, cur); err != nil {
+			return Monitor{}, err
+		}
+	} else if m.Kind == KindAPI {
+		m.Spec.Steps = cur.Spec.Steps
+	} else if in.Headers != nil {
 		if headers, m.Spec.HeaderNames, err = s.canonicalHeaders(in.Headers); err != nil {
 			return Monitor{}, err
 		}
@@ -543,9 +570,14 @@ func (s *Service) Update(ctx context.Context, id string, edit func(cur Monitor) 
 	if m, err = s.admit(ctx, m); err != nil {
 		return Monitor{}, err
 	}
+	if newSteps {
+		if err := checkStepRefs(m.Spec.Steps, headers); err != nil {
+			return Monitor{}, err
+		}
+	}
 	// A client that goes away must not leave the change half stored.
 	ctx = context.WithoutCancel(ctx)
-	if in.Headers == nil {
+	if !replace {
 		err = s.store.SaveMonitor(ctx, m)
 	} else {
 		err = s.saveWithHeaders(ctx, cur, m, headers)
@@ -562,9 +594,9 @@ func (s *Service) Update(ctx context.Context, id string, edit func(cur Monitor) 
 func (s *Service) saveWithHeaders(ctx context.Context, cur, next Monitor, headers map[string]string) error {
 	old := map[string]string{}
 	if s.secrets != nil {
-		for _, name := range cur.Spec.HeaderNames {
+		for _, name := range secretNames(cur) {
 			// An unreadable value cannot be put back, but must not block replacing it.
-			if v, err := s.secrets.Resolve(ctx, secretService(cur.ID), headerKey(name)); err == nil {
+			if v, err := s.secrets.Resolve(ctx, secretService(cur.ID), storeKey(name)); err == nil {
 				old[name] = v
 			}
 		}
@@ -594,7 +626,7 @@ func (s *Service) saveWithHeaders(ctx context.Context, cur, next Monitor, header
 
 func (s *Service) setHeaders(ctx context.Context, id string, headers map[string]string) error {
 	for name, v := range headers {
-		if err := s.secrets.SetValue(ctx, secretService(id), headerKey(name), v); err != nil {
+		if err := s.secrets.SetValue(ctx, secretService(id), storeKey(name), v); err != nil {
 			return fmt.Errorf("monitors: store header: %w", err)
 		}
 	}
@@ -605,8 +637,8 @@ func (s *Service) deleteHeaders(ctx context.Context, m Monitor) error {
 	if s.secrets == nil {
 		return nil
 	}
-	for _, name := range m.Spec.HeaderNames {
-		if err := s.secrets.DeleteValue(ctx, secretService(m.ID), headerKey(name)); err != nil {
+	for _, name := range secretNames(m) {
+		if err := s.secrets.DeleteValue(ctx, secretService(m.ID), storeKey(name)); err != nil {
 			return fmt.Errorf("monitors: delete header: %w", err)
 		}
 	}
@@ -624,7 +656,7 @@ func sameOrigin(a, b string) bool {
 		if p := u.Port(); p != "" {
 			return p
 		}
-		return map[string]string{"http": "80", "https": "443"}[u.Scheme]
+		return map[string]string{"http": "80", "https": "443", "ws": "80", "wss": "443"}[u.Scheme]
 	}
 	return ua.Scheme == ub.Scheme && strings.EqualFold(ua.Hostname(), ub.Hostname()) && port(ua) == port(ub)
 }

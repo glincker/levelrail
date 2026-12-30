@@ -58,7 +58,7 @@ func printProjectTopologyHuman(out io.Writer, g projectTopologyResource) {
 		_, _ = fmt.Fprintln(out, "no apps, databases, domains, or volumes found")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tKIND\tLABEL\tSTATUS")
 	for _, n := range g.Nodes {
 		status := "-"
@@ -71,7 +71,7 @@ func printProjectTopologyHuman(out io.Writer, g projectTopologyResource) {
 
 	if len(g.Edges) > 0 {
 		_, _ = fmt.Fprintln(out, "\nEDGES")
-		tw = tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw = tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "FROM\tTO\tKIND")
 		for _, e := range g.Edges {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", e.From, e.To, e.Kind)

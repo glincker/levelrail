@@ -1,4 +1,4 @@
-import { isNodeOfflineStatus } from '../../lib/appStatus'
+import { isAwaitingReadiness, isNodeOfflineStatus } from '../../lib/appStatus'
 import type { ReconcileCondition } from '../../types/deploy'
 import type { DeployAttempt } from '../../types/deployAttempt'
 
@@ -14,6 +14,7 @@ export function pickFix(input: {
   if (input.suspended) return null
   if (isNodeOfflineStatus(input.conditions)) return 'node'
   if (input.latest?.status === 'failed') return 'deployLog'
+  if (isAwaitingReadiness(input.conditions, input.serverOutcome)) return null
   const failing = input.conditions.some(
     (c) => c.Status === 'False' && c.Reason !== 'Suspended',
   )

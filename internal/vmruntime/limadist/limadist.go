@@ -13,11 +13,13 @@ import (
 )
 
 // Version is the pinned Lima release. Change it together with the checksums below.
-const Version = "2.2.1"
+const Version = "2.3.2"
 
 const (
 	// EnvBaseURL points the download at a mirror. The checksum stays compiled in.
 	EnvBaseURL = "APP_LIMA_DOWNLOAD_BASE"
+	// EnvFile names an already downloaded archive, for a Mac that cannot reach any source.
+	EnvFile = "APP_LIMA_DOWNLOAD_FILE"
 	// EnvTimeout bounds a whole download.
 	EnvTimeout = "APP_LIMA_DOWNLOAD_TIMEOUT"
 	// EnvStall bounds the wait for the next bytes.
@@ -39,8 +41,8 @@ type Asset struct {
 
 // From the SHA256SUMS file of the pinned release.
 var assets = map[string]Asset{
-	"arm64": {Name: "lima-" + Version + "-Darwin-arm64.tar.gz", SHA256: "9e9eacce88f37e185c346bad73aa6136f738d8cdf8c3bb23cd42b071824bc66e", Size: 38328082},
-	"amd64": {Name: "lima-" + Version + "-Darwin-x86_64.tar.gz", SHA256: "6b776e4bc41f358e6ee01fefcc78e2eb26f11635a0fcff632234af77a566c6c4", Size: 24958659},
+	"arm64": {Name: "lima-" + Version + "-Darwin-arm64.tar.gz", SHA256: "40fcf4757d218735382c25ac69b82eb6cff87e85f55eb476352372080d92cf51", Size: 53190364},
+	"amd64": {Name: "lima-" + Version + "-Darwin-x86_64.tar.gz", SHA256: "ee8fdd7001c04ae27056b212cef451a5453fa9533858a2d74773dc8a179f9f6f", Size: 39772557},
 }
 
 // AssetFor returns the pinned macOS archive for a Go architecture name.

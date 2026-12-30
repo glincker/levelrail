@@ -3,10 +3,15 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"github.com/glincker/levelrail/internal/apiclient"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Environment variables that bound the client retry of 429 and 503.
@@ -37,16 +42,42 @@ func retryPolicyFromEnv(lookup func(string) (string, bool)) apiclient.RetryPolic
 	return p
 }
 
+// requestDigest is a key part that follows every field of a request body. Secret
+// values are left out, only their names count, so the key never carries them.
+func requestDigest(body any) string {
+	b, err := json.Marshal(body)
+	if err != nil {
+		return fmt.Sprintf("%#v", body)
+	}
+	return string(b)
+}
+
+func secretNames(secrets map[string]string) []string {
+	return slices.Sorted(maps.Keys(secrets))
+}
+
+// ciRunVars name the run id of each CI, in the order they are tried.
+var ciRunVars = []struct{ env, attemptEnv, prefix string }{
+	{"GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "gh:"},
+	{"CI_PIPELINE_ID", "", "ci:"},
+	{"CIRCLE_WORKFLOW_ID", "", "circle:"},
+	{"BUILDKITE_BUILD_ID", "", "buildkite:"},
+	{"BUILD_TAG", "", "jenkins:"},
+}
+
 // idempotencyKey derives a stable Idempotency-Key from op, the parts, and the CI run:
-// GITHUB_RUN_ID+GITHUB_RUN_ATTEMPT, else CI_PIPELINE_ID, else the current minute (a double-click retry dedupes).
+// the first of ciRunVars set, else the current minute (a double-click retry dedupes).
 func idempotencyKey(lookup func(string) (string, bool), now time.Time, op string, parts ...string) string {
 	get := func(k string) string { v, _ := lookup(k); return strings.TrimSpace(v) }
 	run := now.UTC().Format("200601021504")
-	switch {
-	case get("GITHUB_RUN_ID") != "":
-		run = "gh:" + get("GITHUB_RUN_ID") + ":" + get("GITHUB_RUN_ATTEMPT")
-	case get("CI_PIPELINE_ID") != "":
-		run = "ci:" + get("CI_PIPELINE_ID")
+	for _, v := range ciRunVars {
+		if id := get(v.env); id != "" {
+			run = v.prefix + id
+			if v.attemptEnv != "" {
+				run += ":" + get(v.attemptEnv)
+			}
+			break
+		}
 	}
 	sum := sha256.Sum256([]byte(op + "\x00" + strings.Join(parts, "\x00") + "\x00" + run))
 	return "lr-" + hex.EncodeToString(sum[:16])

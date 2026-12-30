@@ -136,7 +136,7 @@ func runAIProviderIDCommand(prog, verb string, args []string, stdout, stderr io.
 }
 
 func printAIProviders(out io.Writer, list []apiclient.AIProviderResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKEY\tSTATUS\tBASE URL")
 	for _, p := range list {
 		key := "no"
@@ -153,7 +153,7 @@ func printAIModels(out io.Writer, list []apiclient.AIModelResource) {
 		_, _ = fmt.Fprintln(out, "the provider returned no models; you can still type a model id by hand")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCONTEXT\tTOOLS")
 	for _, m := range list {
 		ctxWin, tools := "-", "-"
@@ -247,7 +247,7 @@ func runSettingsAIUsage(prog string, args []string, stdout, stderr io.Writer, lo
 }
 
 func printAIUsage(out io.Writer, u apiclient.AIUsageResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DATE\tPROVIDER\tMODEL\tPROMPT\tCOMPLETION\tREQUESTS\tERRORS")
 	for _, d := range u.Days {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%d\t%d\n", d.Date, d.Provider, d.Model, d.PromptTokens, d.CompletionTokens, d.Requests, d.Errors)

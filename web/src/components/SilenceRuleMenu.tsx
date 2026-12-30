@@ -17,10 +17,12 @@ export function SilenceRuleMenu({
   appName,
   ruleId,
   ruleName,
+  resourceId,
 }: {
   appName: string
   ruleId: string
   ruleName: string
+  resourceId?: string
 }) {
   const silence = useSilenceRule(appName)
   const { t } = useTranslation('alertUi')
@@ -41,6 +43,9 @@ export function SilenceRuleMenu({
       },
     )
   }
+
+  // Platform default rules belong to no app, so the app silence route 404s.
+  if (resourceId === 'platform') return null
 
   return (
     <DropdownMenu>

@@ -30,6 +30,10 @@ func TestAddressAndTunnelActions(t *testing.T) {
 		"global.dashboard-url": {abilityRoot, "/settings/platform/addresses"},
 		"global.tunnel":        {abilityRoot, "/settings/cloudflare-tunnel"},
 		"global.domains":       {abilityRead, "/domains"},
+
+		"global.free-disk":            {abilityRoot, "/storage?drawer=cleanup"},
+		"global.updates":              {abilityRoot, "/update-center"},
+		"global.control-plane-backup": {abilityRoot, "/settings/control-plane-backup"},
 	}
 	for id, w := range want {
 		a, ok := actionByID[id]

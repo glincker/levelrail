@@ -268,7 +268,10 @@
     "pgvectorHint": "Um banco de dados pgvector usa uma versão como \"17-pgvector\". Alternar entre simples e pgvector no próprio lugar é recusado: use a atualização maior protegida abaixo, ou restaure um backup em um novo banco de dados.",
     "documentdbHint": "Mudanças de versão do DocumentDB exigem um backup verificado recente e não podem ser desfeitas no mesmo lugar.",
     "dropIntro": "Estes parâmetros do mecanismo não funcionam nessa versão:",
-    "dropContinue": "Remover e continuar"
+    "dropContinue": "Remover e continuar",
+    "downtime": "{{name}} para e volta a iniciar na {{version}}, ficando indisponível até voltar.",
+    "majorRefused": "Esta é uma mudança de versão principal, que não pode ser feita no local. Planeje uma atualização principal ou restaure um backup em um novo banco de dados.",
+    "planMajor": "Planejar atualização principal"
   },
   "existingVolume": {
     "title": "Um banco de dados excluído com este nome deixou os dados dele para trás",
@@ -935,6 +938,7 @@
     "colNode": "Node",
     "backupsOn": "Backups ativados",
     "backupsOff": "Sem backups",
+    "backupsPaused": "Backups pausados",
     "emptyTitle": "Nenhum banco de dados ainda",
     "emptyBody": "Crie um banco de dados gerenciado Postgres, MySQL ou Redis e conecte um app a ele. As credenciais são injetadas para você.",
     "errorTitle": "Não foi possível carregar os bancos de dados",
@@ -1076,8 +1080,16 @@
     "noProject": "Sem projeto"
   },
   "slowQueries": {
+    "viewList": "Lista",
+    "viewGrouped": "Agrupadas",
+    "count": "Execuções",
+    "totalMs": "Tempo total",
+    "maxMs": "Mais lenta",
+    "query": "Consulta",
+    "noGroups": "Nenhuma consulta lenta no período",
     "tableLabel": "Consultas lentas",
-    "sortBy": "Ordenar por"
+    "sortBy": "Ordenar por",
+    "openInConsole": "Abrir no console de consultas"
   },
   "wizard": {
     "back": "Todos os pontos de partida",
@@ -1475,6 +1487,8 @@
     "needsBackupWrite": "Fazer backup exige a permissão write:sensitive.",
     "needsRoot": "Importar um dump exige a permissão root.",
     "backup": {
+      "loadingTargets": "Carregando destinos de backup...",
+      "targetsError": "Não foi possível carregar os destinos de backup: {{message}}",
       "title": "Fazer backup agora",
       "target": "Destino de backup",
       "action": "Fazer backup agora",
@@ -1488,7 +1502,10 @@
       "title": "Baixar dump",
       "action": "Baixar o dump mais recente",
       "source": "Backup bem-sucedido mais recente, feito {{when}}. Faça um backup novo primeiro para ter dados atuais.",
-      "none": "Nenhum backup bem-sucedido ainda. Execute um backup primeiro."
+      "none": "Nenhum backup bem-sucedido ainda. Execute um backup primeiro.",
+      "fresh": "Baixar cópia atualizada",
+      "freshRunning": "Fazendo backup e depois baixando...",
+      "freshFailed": "O backup falhou, então nada foi baixado."
     },
     "clone": {
       "title": "Clonar",
@@ -1501,6 +1518,8 @@
       "failed": "Não foi possível iniciar o clone."
     },
     "import": {
+      "limit": "Limite de envio: {{size}}",
+      "tooLarge": "Este arquivo excede o limite de envio de {{size}}.",
       "title": "Importar dump",
       "label": "Arquivo de dump",
       "action": "Importar",
@@ -1588,7 +1607,11 @@
     "open": "Abrir",
     "copyConnection": "Copiar string de conexão",
     "copied": "String de conexão copiada, sem a senha.",
-    "noBackupTarget": "Configure os backups primeiro"
+    "noBackupTarget": "Configure os backups primeiro",
+    "start": "Iniciar",
+    "wake": "Despertar",
+    "retrySetup": "Repetir configuração",
+    "retryStarted": "Repetindo a configuração de \"{{name}}\"."
   },
   "params": {
     "title": "Parâmetros do mecanismo",
@@ -1734,6 +1757,7 @@
         "upgrades": "Atualizações"
       },
       "backupsOn": "Ativos, agenda {{schedule}}",
+      "backupsPaused": "Pausado, agendamento {{schedule}}",
       "backupsOff": "Sem agenda definida",
       "backupsNone": "Não suportado por este motor",
       "networkPublic": "Publicado na porta {{port}}",
@@ -1814,5 +1838,34 @@
     "stops": "Novas alterações deixam de ser arquivadas, então não será possível restaurar para momentos posteriores.",
     "keeps": "Os backups base e logs arquivados são mantidos.",
     "confirm": "Desativar"
+  },
+  "redisUsage": {
+    "title": "Relatório de memória",
+    "run": "Gerar relatório",
+    "running": "Gerando...",
+    "intro": "Lê uma amostra de chaves para mostrar o que usa memória. Pode levar alguns segundos.",
+    "sample": "Amostra: {{scanned}} de {{total}} chaves lidas. Os totais consideram só essas.",
+    "sampleUnknownTotal": "Amostra: {{scanned}} chaves lidas de um total desconhecido. Os totais consideram só essas.",
+    "complete": "Todas as chaves foram lidas: {{scanned}}.",
+    "measured": "Tamanho medido: {{size}}.",
+    "dbZero": "Só o banco de dados 0 é analisado.",
+    "memory": "Memória usada: {{used}}. Limite: {{max}}. Política de remoção: {{policy}}.",
+    "noLimit": "nenhum",
+    "unknown": "desconhecida",
+    "prefixes": "Prefixos de chaves",
+    "prefix": "Prefixo",
+    "keys": "Chaves",
+    "size": "Tamanho",
+    "noExpiryColumn": "Sem expiração",
+    "others": "Outros prefixos: {{prefixes}}. Chaves: {{keys}}. Tamanho: {{size}}.",
+    "biggest": "Maiores chaves",
+    "noExpiry": "Chaves sem expiração: {{keys}}, {{size}}.",
+    "noExpiryLargest": "Maiores sem expiração",
+    "suggested": "Política de remoção sugerida: {{policy}}.",
+    "fix": "Mudar a remoção para {{policy}}",
+    "confirmTitle": "Mudar a política de remoção para {{policy}}?",
+    "confirmRestart": "Isso reinicia {{name}}. As conexões caem durante o reinício.",
+    "cancel": "Cancelar",
+    "staged": "Já existe uma alteração de parâmetro preparada. Aplique ou descarte primeiro:"
   }
 }

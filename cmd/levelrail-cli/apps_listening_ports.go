@@ -36,7 +36,7 @@ func runAppsListeningPorts(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("listening ports for %s: %w", rest[0], err))
 	}
 	if rerr := renderResult(stdout, of.Format, of.Query, res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "CONFIGURED\tVERDICT\tLISTENING\tNOTE")
 		ports := make([]string, 0, len(res.Listening))
 		for _, p := range res.Listening {

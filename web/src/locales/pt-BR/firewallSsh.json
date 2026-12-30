@@ -1,5 +1,14 @@
 {
   "closeBody": "O tráfego para esta porta será descartado. Somente regras que fechariam a API de gerenciamento, as conexões de agents ou o ingress são recusadas. O SSH não é protegido.",
   "restrictBody": "O tráfego de fora deste CIDR não chegará mais a esta porta. Somente regras que fechariam a API de gerenciamento, as conexões de agents ou o ingress são recusadas. O SSH não é protegido.",
-  "confirm": "Esta regra pode bloquear o SSH (TCP {{port}}) e me deixar sem acesso ao servidor. Adicionar mesmo assim."
+  "confirm": "Esta regra pode bloquear o SSH (TCP {{port}}) e me deixar sem acesso ao servidor. Adicionar mesmo assim.",
+  "kept": "O servidor mantém a porta {{port}} aberta para SSH, o painel ou o tráfego dos apps. Uma regra que a feche pode bloquear seu acesso, e nas portas do painel e de tráfego ela é recusada.",
+  "confirmKept": "Esta regra pode fechar a porta {{port}}, que o servidor mantém aberta, e bloquear meu acesso. Adicionar mesmo assim.",
+  "outcome": {
+    "unmanaged": "O firewall deste servidor não é gerenciado aqui, então a regra não será aplicada.",
+    "off": "O ufw está desligado neste servidor, então nada muda até ele ser ligado.",
+    "defaultAllow": "O ufw libera o tráfego de entrada por padrão, então outros endereços ainda alcançam a porta {{port}}.",
+    "stillOpen": "Uma regra salva já permite que qualquer um alcance a porta {{port}}, então esta não a restringe.",
+    "only": "Pelas regras salvas, só {{sources}} alcançam a porta {{port}} neste servidor. Regras criadas fora do painel não são consideradas."
+  }
 }

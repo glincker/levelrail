@@ -249,6 +249,8 @@
     "source": "Source",
     "trigger": "Trigger",
     "rollbackTo": "Rollback to",
+    "restoreSection": "Database restore",
+    "restoreBefore": "Restore {{name}} to before this deploy",
     "branch": "Branch",
     "commit": "Commit",
     "message": "Message",
@@ -424,7 +426,8 @@
   "sections": {
     "summary": "Source, build and supply chain",
     "waterfall": "Build timings",
-    "rollout": "Rollout details"
+    "rollout": "Rollout details",
+    "statements": "Database statements since this deploy"
   },
   "run": {
     "progressLabel": "Progress by stage",
@@ -614,6 +617,74 @@
     "stopped": {
       "title": "Not resumed after a restart",
       "body": "The control plane restarted while this deploy was running. Some of its changes may already be applied. Retry to deploy it again."
+    }
+  },
+  "rollbackData": {
+    "accept": "I accept that the older release may not work with the database.",
+    "title": "Database",
+    "checking": "Checking the database...",
+    "unreadable": "Not known whether the older release can use the database.",
+    "verdict": {
+      "breaking": "{{name}}: the old release may break",
+      "additive": "{{name}}: only additions since then, safe",
+      "none": "{{name}}: no schema change since then, safe",
+      "unknown": "{{name}}: not known"
+    },
+    "reason": "{{object}} {{path}}: {{change}}",
+    "object": {
+      "table": "table",
+      "column": "column",
+      "view": "view",
+      "index": "index",
+      "constraint": "constraint"
+    },
+    "change": {
+      "removed": "removed",
+      "changed": "changed",
+      "type_changed": "type changed",
+      "now_required": "now required",
+      "added_required": "added as required",
+      "constraint_added": "constraint added"
+    },
+    "hidden": "Names are hidden. Someone with read access to this database and to sensitive data can see them.",
+    "checked": "Schema read",
+    "neverChecked": "The schema has not been read yet.",
+    "checkNow": "Check now",
+    "checkFailed": "The check failed: {{message}}",
+    "withData": "Roll back with data",
+    "pointInTime": "Restore {{name}} to before the change",
+    "backupFirst": "Take a backup of {{name}} first: there is nothing to restore from.",
+    "markBreaking": "The database schema changed after this release and going back to it may break.",
+    "markChanged": "The database schema changed after this release.",
+    "why": {
+      "no_history": "Schema history for this database began later, so there is nothing to compare with.",
+      "external": "This is an external database, its schema is not tracked here.",
+      "gone": "This database no longer exists.",
+      "unsupported": "Schema history is not available for this engine.",
+      "stopped": "The database is stopped. Start it, then press Check now.",
+      "busy": "The schema is being read right now. Press Check now in a moment.",
+      "read_failed": "The schema could not be read. Press Check now to try again.",
+      "never_checked": "The schema was not read after the newest deploy. Press Check now.",
+      "stale": "The last schema read is old. Press Check now.",
+      "too_old": "That release is older than the schema history kept.",
+      "unlinked": "The app seems to use a database that is not linked here, so it cannot be checked.",
+      "no_access": "You cannot read this database."
+    }
+  },
+  "statements": {
+    "none": "No managed PostgreSQL database is linked to this app.",
+    "window": "Baseline {{from}}, measured to {{to}}. Statements compared: {{total}}. Minimum calls: {{min}}.",
+    "clean": "No new or slower statements.",
+    "new": "New. {{after}} ms on average, {{calls}} calls.",
+    "slower": "Slower. {{before}} ms to {{after}} ms on average, {{calls}} calls.",
+    "unknownTime": "unknown",
+    "reason": {
+      "no_access": "You do not have access to this database.",
+      "no_baseline": "There is no snapshot from before this deploy to compare with.",
+      "statements_unavailable": "Statement statistics are not available on this database.",
+      "stats_reset": "The statistics were reset since the baseline.",
+      "database_unreachable": "The database could not be reached.",
+      "unknown": "The comparison is not available."
     }
   }
 }

@@ -134,7 +134,9 @@
     "loading": "読み込み中",
     "empty": "この期間に記録はありません。",
     "widen": "{{window}} さかのぼる",
-    "probable": "推定される原因（最初のイベント）："
+    "probable": "推定される原因（最初の失敗）：",
+    "viewDeploys": "デプロイを表示",
+    "openDiagnosis": "診断を開く"
   },
   "presets": {
     "label": "よく使うルール",
@@ -150,6 +152,10 @@
         "label": "CPU高負荷",
         "caption": "5分間80%超"
       },
+      "db_size": {
+        "label": "データベースのサイズ",
+        "caption": "データベースが 10 GiB を超える"
+      },
       "oom_killed": {
         "label": "メモリ不足",
         "caption": "メモリ不足でコンテナが停止"
@@ -161,6 +167,14 @@
       "node_disk_space": {
         "label": "ディスク残量わずか",
         "caption": "ノードのディスク空きが少ない"
+      },
+      "replica_lag": {
+        "label": "コピーの遅延",
+        "caption": "読み取りコピーが遅れています"
+      },
+      "backup_duration": {
+        "label": "遅いバックアップ",
+        "caption": "バックアップが通常よりもはるかに長くかかります"
       }
     },
     "description": "よく使うルールから始めるか、カスタムを選んで9種類から選択します。どのルールも発火すると同じ方法で通知します。"

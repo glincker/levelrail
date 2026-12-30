@@ -75,6 +75,13 @@ func LoadAutoBesideRules(ctx context.Context, src any, now time.Time) (AutoBesid
 		},
 		func() error {
 			return protectRows(r, src, func(s interface {
+				ListDomainClientCerts(context.Context) ([]store.DomainClientCert, error)
+			}) ([]store.DomainClientCert, error) {
+				return s.ListDomainClientCerts(ctx)
+			}, func(x store.DomainClientCert) string { return x.Domain })
+		},
+		func() error {
+			return protectRows(r, src, func(s interface {
 				ListDomainMaintenance(context.Context) ([]string, error)
 			}) ([]string, error) {
 				return s.ListDomainMaintenance(ctx)

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"regexp"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -55,7 +56,7 @@ func runNodesAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			_, _ = fmt.Fprintln(stdout, "no control plane address is known: pass --control-plane host:port to get a ready command")
 			return
 		}
-		printJoinCommands(stdout, created, installAgentOpts{Name: req.NodeName, Mesh: req.Mesh})
+		printJoinCommands(stdout, created, installAgentOpts{Name: req.NodeName, Mesh: req.Mesh, Version: agentReleaseVersion(client)})
 		_, _ = fmt.Fprintln(stdout, "Then watch it appear with: nodes list, or re-run with --preflight to wait and check it")
 	})
 }
@@ -234,7 +235,7 @@ func runNodesMoves(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list moves: %w", err))
 	}
 	return writeResult(stdout, stderr, of, moves, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tKIND\tNAME\tFROM\tTO\tSTATUS\tPHASE\tSTARTED")
 		for _, m := range moves {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", m.ID, m.Kind, m.Resource, nodeLabel(m.FromNodeID), nodeLabel(m.ToNodeID), m.Status, m.Phase, m.StartedAt)
@@ -460,7 +461,7 @@ func runNodesConnectivity(prog string, args []string, stdout, stderr io.Writer, 
 	}
 	bad := false
 	if err := renderResult(stdout, of.Format, of.Query, res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		rtt := map[string]string{}
 		for _, n := range res.Nodes {
 			if n.ControlRTTMS != nil {
@@ -539,7 +540,7 @@ Flags:
 func addWithPreflight(client *apiclient.Client, name string, mesh bool, created apiclient.CreateNodeJoinTokenResponse, timeout, interval time.Duration, of outputFlags, jsonOut bool, stdout, stderr io.Writer) int {
 	human := of.Format == "" || of.Format == "table" || of.Format == "text"
 	if human && !jsonOut && created.JoinCommands != nil {
-		printJoinCommands(stdout, created, installAgentOpts{Name: name, Mesh: mesh})
+		printJoinCommands(stdout, created, installAgentOpts{Name: name, Mesh: mesh, Version: agentReleaseVersion(client)})
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
@@ -593,6 +594,29 @@ const installAgentScriptURL = "https://raw.githubusercontent.com/glincker/levelr
 type installAgentOpts struct {
 	Name string
 	Mesh bool
+	// Version pins the agent to the control plane's release; empty takes the newest.
+	Version string
+}
+
+// releaseVersionPattern excludes dev and commit builds, which publish no agent binary.
+var releaseVersionPattern = regexp.MustCompile(`^v?[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)(\.?[0-9]+)?)?$`)
+
+// agentVersionTimeout bounds the lookup: a slow server must not hold back an already minted token.
+var agentVersionTimeout = 3 * time.Second
+
+// agentReleaseVersion returns the server's release tag, or "" when unknown. A failed read is not an error.
+func agentReleaseVersion(client *apiclient.Client) string {
+	ctx, cancel := context.WithTimeout(context.Background(), agentVersionTimeout)
+	defer cancel()
+	updates, err := client.GetUpdates(ctx)
+	if err != nil {
+		return ""
+	}
+	v := apiclient.CleanServerVersion(updates.CurrentVersion)
+	if !releaseVersionPattern.MatchString(v) {
+		return ""
+	}
+	return "v" + strings.TrimPrefix(v, "v")
 }
 
 // printInstallAgentScript prints the two-step installer form. The token goes
@@ -610,6 +634,9 @@ func printInstallAgentScript(out io.Writer, created apiclient.CreateNodeJoinToke
 	}
 	if opts.Mesh {
 		cmd += " --mesh"
+	}
+	if opts.Version != "" {
+		cmd += " --version " + opts.Version
 	}
 	_, _ = fmt.Fprintf(out, "Or, as a systemd service (the control plane does not serve the script, so download it first; add --mesh to join the WireGuard mesh):\n\ncurl -fsSL %s -o install-agent.sh\nprintf '%%s' '%s' | %s\n\n", installAgentScriptURL, created.Token, cmd)
 }

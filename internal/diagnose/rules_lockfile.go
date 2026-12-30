@@ -37,3 +37,46 @@ func ruleLockfile(_ Input, lines []line) *Cause {
 	}
 	return nil
 }
+
+// Only the resolvers' own error lines match, so npm's ERESOLVE override warnings never do.
+var dependencyConflictRes = []struct {
+	refused *regexp.Regexp
+	detail  []*regexp.Regexp
+	manager string
+	hint    string
+}{
+	{
+		regexp.MustCompile(`npm (?:ERR!|error) (?:code )?ERESOLVE|ERESOLVE (?:unable to resolve dependency tree|could not resolve)`),
+		[]*regexp.Regexp{regexp.MustCompile(`npm (?:ERR!|error)\s+(?:peer|peerOptional) \S+ from \S+`)},
+		"npm", "Peer dependency conflict. Fix the versions, or install with --legacy-peer-deps.",
+	},
+	{
+		regexp.MustCompile(`ResolutionImpossible`),
+		[]*regexp.Regexp{regexp.MustCompile(`\S+ \S+ depends on \S+`), regexp.MustCompile(`Cannot install .+`)},
+		"pip", "Change the pinned versions in your requirements so they agree.",
+	},
+}
+
+func ruleDependencyConflict(_ Input, lines []line) *Cause {
+	for _, d := range dependencyConflictRes {
+		l, _, ok := firstMatch(lines, d.refused)
+		if !ok {
+			continue
+		}
+		for _, re := range d.detail {
+			if detail, _, found := firstMatch(lines, re); found {
+				l = detail
+				break
+			}
+		}
+		return &Cause{
+			Code:        CauseDependencyConflict,
+			Title:       "Two packages need conflicting versions",
+			Explanation: "The " + d.manager + " install cannot find one set of versions that satisfies every package.",
+			Confidence:  ConfidenceHigh,
+			Evidence:    []Signal{evidence(l)},
+			Fixes:       []Fix{{Label: "Resolve the version conflict", Kind: FixManual, Hint: d.hint}},
+		}
+	}
+	return nil
+}

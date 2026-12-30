@@ -246,7 +246,10 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	}
 	updated, err := rt.applyPromotion(r.Context(), res, rel, image, req.IncludeEnv, rt.actorLabel(r))
 	if err != nil {
+		var full *nodeFullError
 		switch {
+		case errors.As(err, &full):
+			writeNodeFull(w, full.reason)
 		case errors.Is(err, deploy.ErrGateRefused):
 			writeError(w, http.StatusConflict, err.Error())
 		case errors.Is(err, errPromoteImageGone):
@@ -287,6 +290,10 @@ func (rt *Router) promotionHoldImage(ctx context.Context, source store.DesiredSe
 // manual handler and the auto-promote sweep, which gate it first.
 func (rt *Router) applyPromotion(ctx context.Context, res promoteResolution, rel *store.Release, image string, includeEnv bool, by string) (store.DesiredService, error) {
 	target := res.target
+	// Asked before anything is retargeted; an approved promotion is caught in promoteImage.
+	if err := rt.blockNodeDeploy(ctx, target, image, store.DeployAttemptSourcePromote); err != nil {
+		return store.DesiredService{}, err
+	}
 	if includeEnv {
 		applyPromoteEnv(&target, res.source, buildPromoteDiff(res.source, res.target))
 	}

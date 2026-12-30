@@ -2,7 +2,9 @@ import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Link, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { TruncatedText } from '@/components/ui/TruncatedText'
-import type { ScheduleEntry } from '@/queries/schedules'
+import { ActionError } from '@/components/status/actions/shared'
+import { Button } from '@/components/ui/button'
+import { useRunScheduleNow, type ScheduleEntry } from '@/queries/schedules'
 import { clockLabel, editRoute, targetRoute, type DayRun } from './runs'
 import { KIND_ICON } from './kinds'
 
@@ -55,6 +57,46 @@ function EditLink({ entry }: { entry: ScheduleEntry }) {
   )
 }
 
+function RunNow({ entry, path }: { entry: ScheduleEntry; path: string }) {
+  const { t } = useTranslation('schedules')
+  const router = useRouter({ warn: false }) as object | null
+  const run = useRunScheduleNow(path)
+  const to = editRoute(entry)
+  const name = entry.targets[0] ?? ''
+  const labels = {
+    kind: t(`kinds.${entry.kind}`),
+    target: [name, entry.label].filter(Boolean).join(' '),
+  }
+  if (run.isSuccess && router && to && name) {
+    return (
+      <Link
+        to={to}
+        params={{ name }}
+        aria-label={t('resultLabel', labels)}
+        className="shrink-0 rounded-sm underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        {t('viewResult')}
+      </Link>
+    )
+  }
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={run.isPending || run.isSuccess}
+        aria-label={t('runNowLabel', labels)}
+        onClick={() => {
+          run.mutate()
+        }}
+      >
+        {t(run.isSuccess ? 'runStarted' : 'runNow')}
+      </Button>
+      <ActionError error={run.error} />
+    </>
+  )
+}
+
 export function RunList({ runs }: { runs: DayRun[] }) {
   const { t } = useTranslation('schedules')
   const name = (e: ScheduleEntry) =>
@@ -86,6 +128,7 @@ export function RunList({ runs }: { runs: DayRun[] }) {
                 text={e.label ?? ''}
                 className="ml-auto text-muted-foreground"
               />
+              {e.run_path ? <RunNow entry={e} path={e.run_path} /> : null}
               <EditLink entry={e} />
             </div>
             {run.clashes.length > 0 ? (

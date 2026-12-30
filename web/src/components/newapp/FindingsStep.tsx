@@ -32,6 +32,8 @@ import { AppMemoryCards } from '../AppMemoryCards'
 import { MonorepoPackages } from './MonorepoPackages'
 import { packageBaseDirectory, packageBuildEdits } from '../../lib/packageApps'
 import { validateAppName } from '../../lib/repoImport'
+import { appNameProblem } from '../../lib/appName'
+import { AppNameHint } from '../AppNameHint'
 import { useAppListOptional } from '../../queries/apps'
 
 const ImportPlanPreview = lazy(() =>
@@ -191,13 +193,20 @@ export function FindingsStep({
               }}
             />
             {nameError ? (
-              <p
-                id="f-name-error"
-                role="alert"
-                className="text-xs text-tone-danger"
-              >
-                {t(`import.form.nameError.${nameError}`)}
-              </p>
+              <div id="f-name-error">
+                {appNameProblem(edits.name) ? (
+                  <AppNameHint
+                    value={edits.name}
+                    onUse={(next) => {
+                      set('name', next)
+                    }}
+                  />
+                ) : (
+                  <p role="alert" className="text-xs text-tone-danger">
+                    {t(`import.form.nameError.${nameError}`)}
+                  </p>
+                )}
+              </div>
             ) : null}
           </Finding>
           <Finding

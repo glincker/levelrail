@@ -43,8 +43,8 @@ jobs:
             export LEVELRAIL_TOKEN
             levelrail-cli apps deploy "$APP" \
               --image "$(cat /tmp/pinned-image)" \
-              --idempotency-key "circle-$CIRCLE_WORKFLOW_ID-$CIRCLE_BUILD_NUM"
-            levelrail-cli apps wait "$APP" --timeout 5m
+              --idempotency-key "circle-$CIRCLE_WORKFLOW_ID-$CIRCLE_BUILD_NUM" \
+              --wait --timeout 5m
 
 workflows:
   main:

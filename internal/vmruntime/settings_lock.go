@@ -81,6 +81,7 @@ const (
 	lifecycleTries = 5
 	lifecycleWait  = 40 * time.Millisecond
 	unknownOp      = "unknown"
+	opSuffix       = ".op"
 )
 
 // BeginOperation takes the lifecycle lock for name, or returns a *BusyError without waiting for the
@@ -109,7 +110,10 @@ func BeginOperation(path, name string) (func(), error) {
 		_ = f.Close()
 		return nil, err
 	}
+	// Windows locks block reads of the lock file itself, so waiters read this copy.
+	_ = os.WriteFile(path+opSuffix, raw, 0o600)
 	return func() {
+		_ = os.Remove(path + opSuffix)
 		_ = f.Truncate(0)
 		_ = f.Close()
 	}, nil
@@ -135,7 +139,11 @@ func writeAtStart(f *os.File, raw []byte) error {
 
 func readOperation(path string) Operation {
 	var op Operation
-	raw, err := os.ReadFile(path) //nolint:gosec // our data dir
+	raw, err := os.ReadFile(path + opSuffix) //nolint:gosec // our data dir
+	if err != nil {
+		// A holder from an older version writes only the lock file.
+		raw, err = os.ReadFile(path) //nolint:gosec // our data dir
+	}
 	if err != nil || json.Unmarshal(raw, &op) != nil || op.Name == "" {
 		op.Name = unknownOp
 	}

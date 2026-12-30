@@ -24,6 +24,7 @@ import {
   type StandaloneDomain,
   type StandaloneDomainInput,
 } from '../../queries/standaloneDomains'
+import { LiveDnsHint } from './LiveDnsHint'
 import { StandaloneAdvancedOptions } from './StandaloneAdvancedOptions'
 import { StandaloneTargetPicker } from './StandaloneTargetPicker'
 import { ApiErrorAlert } from '../ApiErrorAlert'
@@ -110,6 +111,7 @@ export function StandaloneDomainForm({
           }}
         />
         {domainError && domain ? <FieldError>{domainError}</FieldError> : null}
+        {editing ? null : <LiveDnsHint domains={[domain]} />}
       </Field>
 
       <Field>

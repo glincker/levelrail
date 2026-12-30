@@ -68,7 +68,7 @@ func (rt *Router) handleRetryNotificationDelivery(w http.ResponseWriter, r *http
 	} else {
 		sendErr = sender.SendSystemNotice(ctx, *channel, fmt.Sprintf(retryNoticeFormat, found.Trigger, found.CreatedAt))
 	}
-	rt.recordNotificationDelivery(r.Context(), id, found.Trigger, sendErr)
+	rt.recordNotificationDelivery(r.Context(), id, found.Trigger, found.ID, sendErr)
 	if sendErr != nil {
 		writeError(w, http.StatusBadGateway, fmt.Sprintf("retry failed: %s", alerting.RedactDeliveryError(sendErr.Error())))
 		return

@@ -24,6 +24,7 @@
   "appDialogTitle": "Conectar um app",
   "appDialogBody": "Escolha o app. Ele recebe a string de conexão como variável de ambiente ao reiniciar ou no deploy.",
   "appDialogEnv": "Deixe em branco para usar o nome padrão, {{name}}.",
+  "appUseEnvVar": "Usar {{name}}",
   "appPick": "App",
   "appPickPlaceholder": "Escolha um app",
   "appEnvVar": "Nome da variável (opcional)",
@@ -88,7 +89,23 @@
       "needs_reseed": "Precisa de uma nova cópia",
       "removing": "Removendo",
       "removing_forced": "Removendo"
-    }
+    },
+    "addNote": "Adiciona uma cópia completa de {{name}} em {{server}}. O primário reinicia uma vez se ainda não estiver compartilhado com outros servidores.",
+    "promote": "Promover",
+    "promoting": "Promovendo...",
+    "cancel": "Cancelar",
+    "promoteTitle": "Promover a cópia em {{server}}?",
+    "promoteBody": "A cópia passa a ser a primária de {{name}}.",
+    "loss": "Janela de perda de dados: gravações dos últimos {{seconds}} s podem ser perdidas.",
+    "lossUnknown": "A janela de perda de dados é desconhecida. Gravações recentes podem ser perdidas.",
+    "proofLegend": "Estado da primária atual",
+    "proof": {
+      "holder-stopped": "Parei a primária atual",
+      "holder-lost": "A primária atual foi perdida"
+    },
+    "executeOff": "A execução de promoções está desativada: apenas uma solicitação é registrada e a cópia continua sendo uma réplica. Ative {{setting}} primeiro.",
+    "executeOffLink": "Abrir a configuração",
+    "promoted": "A cópia em {{server}} agora é a primária"
   },
   "figures": {
     "title": "Situação atual",

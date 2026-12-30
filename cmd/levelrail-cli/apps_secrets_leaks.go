@@ -84,7 +84,7 @@ func printSecretLeaksHuman(w io.Writer, leaks []apiclient.SecretLeak, next func(
 		_, _ = fmt.Fprintln(w, "no secrets seen in logs")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tKIND\tNAME\tCOUNT\tLAST SEEN\tDISMISSED\tNEXT")
 	for _, l := range leaks {
 		dismissed := "no"

@@ -226,7 +226,9 @@ func (db *DB) ClaimLapsedLoginCodes(ctx context.Context, now time.Time, limit in
 		}
 		lapsed = append(lapsed, c)
 	}
-	_ = rows.Close()
+	if err := closeRows(rows); err != nil {
+		return nil, fmt.Errorf("store: list lapsed login codes: %w", err)
+	}
 	var claimed []LoginCodeChallenge
 	for _, c := range lapsed {
 		ok, err := db.moveLoginCode(ctx, c.ID, LoginCodeExpired, now, false)

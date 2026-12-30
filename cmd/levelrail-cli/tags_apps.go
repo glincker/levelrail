@@ -44,7 +44,7 @@ func printTagAppsTable(out io.Writer, apps []tagAppResource) {
 		_, _ = fmt.Fprintln(out, "no apps tagged")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME")
 	for _, a := range apps {
 		_, _ = fmt.Fprintln(tw, a.Name)

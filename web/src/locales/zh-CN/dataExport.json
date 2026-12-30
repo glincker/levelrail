@@ -193,5 +193,14 @@
     "failed": "已保存，但 {{name}} 测试失败",
     "retry": "重新测试",
     "close": "关闭"
+  },
+  "paste": {
+    "label": "粘贴导出器设置",
+    "accepts": "OTEL_EXPORTER_OTLP 变量，或 Prometheus 的 remote_write 块",
+    "what": "{{kind}} 设置",
+    "headers": "请求头",
+    "signal": "如需链路追踪或指标，请先选择对应的目标。",
+    "passwordFile": "密码保存在文件中，请在下方输入。",
+    "several": "包含多个目标，请只粘贴一个。"
   }
 }

@@ -19,6 +19,7 @@ import { HealthQuickSetup } from './HealthQuickSetup'
 import { ProbeFields, type HealthFormValues } from './ProbeFields'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { toast } from '@/components/ui/toast'
+import { SaveEffect } from './SaveEffect'
 
 const healthSchema = z.object({
   readiness: probeSchema,
@@ -187,6 +188,7 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
               appName={app.name}
             />
           </div>
+          <SaveEffect setting="appHealth" dirty={formState.isDirty} />
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
               {updateApp.isPending

@@ -193,7 +193,9 @@
       "view_spend": "費用を表示",
       "manage_budget": "予算を管理",
       "share": "共有"
-    }
+    },
+    "revokeTitle": "{{name}} のアクセスを取り消しますか？",
+    "revokeBody": "{{name}} はこの権限で得たアカウントへのアクセスを失います。"
   },
   "spend": {
     "title": "今月の利用額",

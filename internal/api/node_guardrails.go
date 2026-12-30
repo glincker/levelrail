@@ -143,6 +143,48 @@ func (rt *Router) nodeBlockReason(ctx context.Context, id string) string {
 	return st.Reason
 }
 
+// refuseNodeFull is refuseNodeCritical without the history row, for an app that does not exist yet
+// or a check that must change nothing.
+func (rt *Router) refuseNodeFull(ctx context.Context, w http.ResponseWriter, nodeID string) bool {
+	reason := rt.nodeBlockReason(ctx, nodeID)
+	if reason == "" {
+		return false
+	}
+	writeNodeFull(w, reason)
+	return true
+}
+
+func writeNodeFull(w http.ResponseWriter, reason string) {
+	writeCodedError(w, http.StatusInsufficientStorage, errCodeNodeCapacity, nodeFullMessage(reason))
+}
+
+func nodeFullMessage(reason string) string {
+	return "this node is out of room (" + reason + "): the running version keeps serving, free space on the node and try again"
+}
+
+// nodeFullError is a deploy refused before any change, for callers with no response to write.
+type nodeFullError struct{ reason string }
+
+func (e *nodeFullError) Error() string { return nodeFullMessage(e.reason) }
+
+func nodeFullRefusal(err error) (string, bool) {
+	var full *nodeFullError
+	if !errors.As(err, &full) {
+		return "", false
+	}
+	return full.Error(), true
+}
+
+// blockNodeDeploy records a refused attempt and returns a nodeFullError when the app's node is critical.
+func (rt *Router) blockNodeDeploy(ctx context.Context, svc store.DesiredService, image, source string) error {
+	reason := rt.nodeBlockReason(ctx, svc.NodeID)
+	if reason == "" {
+		return nil
+	}
+	rt.recordRefusedAttempt(ctx, svc, image, source, errCodeNodeCapacity, "this node is out of room ("+reason+")")
+	return &nodeFullError{reason}
+}
+
 // refuseNodeCritical writes a 507 and reports true when the node is at its critical floor.
 func (rt *Router) refuseNodeCritical(ctx context.Context, w http.ResponseWriter, svc store.DesiredService, image, source string) bool {
 	reason := rt.nodeBlockReason(ctx, svc.NodeID)
@@ -150,33 +192,37 @@ func (rt *Router) refuseNodeCritical(ctx context.Context, w http.ResponseWriter,
 		return false
 	}
 	rt.recordRefusedAttempt(ctx, svc, image, source, errCodeNodeCapacity, "this node is out of room ("+reason+")")
-	writeCodedError(w, http.StatusInsufficientStorage, errCodeNodeCapacity,
-		"this node is out of room ("+reason+"): the running version keeps serving, free space on the node and try again")
+	writeNodeFull(w, reason)
 	return true
 }
 
 // recordRefusedAttempt leaves a finished refused row so a turned-away deploy
 // shows in history, the overview and the attention feed, not only in the 507.
 func (rt *Router) recordRefusedAttempt(ctx context.Context, svc store.DesiredService, image, source, code, msg string) {
+	rt.recordEndedAttempt(ctx, svc, image, source, store.DeployAttemptStatusRefused, code, msg)
+}
+
+// recordEndedAttempt leaves an already finished row for a deploy that never started.
+func (rt *Router) recordEndedAttempt(ctx context.Context, svc store.DesiredService, image, source, status, code, msg string) {
 	if rt.deployAttempts == nil {
 		return
 	}
 	id, err := store.NewDeployAttemptID()
 	if err != nil {
-		rt.logger.Error("api: record refused attempt: mint id failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+		rt.logger.Error("api: record ended attempt: mint id failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 		return
 	}
 	now := time.Now()
 	if err := rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
 		ID: id, ServiceName: svc.Name, Image: image, Source: source,
-		Status: store.DeployAttemptStatusRefused, StartedAt: now,
+		Status: status, StartedAt: now,
 		Snapshot: store.NewDeployAttemptSnapshot(svc), Reason: code,
 	}); err != nil {
-		rt.logger.Error("api: record refused attempt failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+		rt.logger.Error("api: record ended attempt failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 		return
 	}
-	if err := rt.deployAttempts.FinishDeployAttempt(ctx, id, store.DeployAttemptStatusRefused, now, msg); err != nil {
-		rt.logger.Error("api: finish refused attempt failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+	if err := rt.deployAttempts.FinishDeployAttempt(ctx, id, status, now, msg); err != nil {
+		rt.logger.Error("api: finish ended attempt failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 	}
 }
 

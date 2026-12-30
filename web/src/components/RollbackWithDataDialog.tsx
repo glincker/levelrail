@@ -135,6 +135,7 @@ export function RollbackWithDataDialog({
             appName={appName}
             targetDeployId={targetId}
             enabled={open}
+            offerData={false}
           />
         ) : null}
         {blockedReason === null ? (

@@ -1,6 +1,7 @@
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import { useLogStream } from '../hooks/useLogStream'
 import { buildLiveDatabaseLogStreamUrl } from '../queries/liveDatabaseLogs'
@@ -29,7 +30,8 @@ export function LiveDatabaseLogViewer({
 }) {
   const { t } = useTranslation('observability')
   const url = buildLiveDatabaseLogStreamUrl(databaseName)
-  const { lines, connectionState, isPaused, pause, resume } = useLogStream(url)
+  const { lines, connectionState, isPaused, pause, resume, retry } =
+    useLogStream(url)
   const problem =
     lines.length === 0
       ? conditions?.find((c) => c.Status === 'False')
@@ -43,7 +45,14 @@ export function LiveDatabaseLogViewer({
             ? t('databaseLogs.lines', { total: lines.length.toLocaleString() })
             : t('databaseLogs.empty')}
         </p>
-        <LogConnectionBadge state={connectionState} />
+        <div className="flex items-center gap-2">
+          {connectionState === 'error' ? (
+            <Button type="button" size="xs" variant="outline" onClick={retry}>
+              {t('liveLogs.reconnect')}
+            </Button>
+          ) : null}
+          <LogConnectionBadge state={connectionState} />
+        </div>
       </div>
 
       {problem ? (

@@ -85,7 +85,7 @@ func hostResolve(ctx context.Context, host string) ([]netip.Addr, error) {
 func readHiddenLine(stdout io.Writer) (string, error) {
 	if fd := int(os.Stdin.Fd()); term.IsTerminal(fd) {
 		_, _ = fmt.Fprint(stdout, "Proxy URL (input is hidden): ")
-		b, err := term.ReadPassword(fd)
+		b, err := readHidden(fd)
 		_, _ = fmt.Fprintln(stdout)
 		return string(b), err
 	}
@@ -388,7 +388,7 @@ func (e *vmEnv) egress(ctx context.Context, prog string, args []string, stdout, 
 		return exitUsage
 	}
 	if len(args) == 0 {
-		return usage("want add, rm, refresh or list")
+		return usage("want add, rm, refresh, list or test")
 	}
 	action := args[0]
 	fs := flag.NewFlagSet(prog+" vm egress "+action, flag.ContinueOnError)
@@ -397,13 +397,15 @@ func (e *vmEnv) egress(ctx context.Context, prog string, args []string, stdout, 
 	want := 1
 	switch action {
 	case "add", "rm":
+	case "test":
+		fs.BoolVar(&jsonOut, "json", false, "print the result as JSON")
 	case "refresh":
 		want = 0
 	case "list":
 		want = 0
 		fs.BoolVar(&jsonOut, "json", false, "print the result as JSON")
 	default:
-		return usage(fmt.Sprintf("unknown command %q (add, rm, refresh, list)", action))
+		return usage(fmt.Sprintf("unknown command %q (add, rm, refresh, list, test)", action))
 	}
 	rest, err := parseShareArgs(fs, args[1:])
 	if err != nil {
@@ -422,6 +424,8 @@ func (e *vmEnv) egress(ctx context.Context, prog string, args []string, stdout, 
 		err = e.exclusive("egress", func() error { return e.egressRemove(ctx, rest[0], stdout) })
 	case "refresh":
 		err = e.exclusive("egress", func() error { return e.egressRefresh(ctx, stdout, lookupEnv) })
+	case "test":
+		err = e.egressTest(ctx, rest[0], jsonOut, stdout, lookupEnv)
 	default:
 		err = e.egressShow(ctx, jsonOut, stdout)
 	}

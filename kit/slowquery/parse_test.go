@@ -37,6 +37,33 @@ func TestParsePostgres(t *testing.T) {
 	}
 }
 
+func TestParsePostgres_MultiLineStatement(t *testing.T) {
+	ts := time.Date(2026, 9, 20, 10, 0, 0, 0, time.UTC)
+	const head = "2026-09-20 10:00:01.234 UTC [42] LOG:  duration: 12.5 ms  statement: "
+	want := "SELECT id -- key\nFROM users\n\n  WHERE id = 1;"
+	tests := map[string][]string{
+		"one entry per line":    {head + "SELECT id -- key", "\tFROM users", "\t", "\t  WHERE id = 1;"},
+		"first line empty":      {head, "\tSELECT id -- key", "\tFROM users", "\t", "\t  WHERE id = 1;"},
+		"already joined by log": {head + "SELECT id -- key\n\tFROM users\n\t\n\t  WHERE id = 1;"},
+	}
+	for name, messages := range tests {
+		t.Run(name, func(t *testing.T) {
+			var lines []LogLine
+			for _, m := range messages {
+				lines = append(lines, LogLine{Timestamp: ts, Message: m})
+			}
+			lines = append(lines,
+				LogLine{Timestamp: ts, Message: "2026-09-20 10:00:02.000 UTC [44] LOG:  checkpoint starting: time"},
+				LogLine{Timestamp: ts, Message: head + "SELECT 2"},
+			)
+			got := ParsePostgres(lines)
+			if len(got) != 2 || got[0].Query != want || got[1].Query != "SELECT 2" {
+				t.Fatalf("ParsePostgres() = %+v, want %q then SELECT 2", got, want)
+			}
+		})
+	}
+}
+
 func TestParsePostgres_NoMatches(t *testing.T) {
 	lines := []LogLine{
 		{Timestamp: time.Now(), Message: "2026-09-20 10:00:00.100 UTC [1] LOG:  database system is ready to accept connections"},

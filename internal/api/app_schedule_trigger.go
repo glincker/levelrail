@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -51,12 +53,22 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 
 	token, err := rt.resolveGitSourceDeployToken(ctx, serviceName)
 	if err != nil {
-		return "", fmt.Errorf("resolve deploy token for %q: %w", serviceName, err)
+		err = fmt.Errorf("resolve deploy token for %q: %w", serviceName, err)
+		rt.recordUnstartedDeploy(ctx, serviceName, source, gitErrorText(err, gs.RepoURL, ""))
+		return "", err
 	}
 
 	sha, err := rt.resolveBranchSHA(rt.gitAuthCtx(ctx, serviceName, gs.RepoURL), gs.RepoURL, branch, token)
 	if err != nil {
-		return "", fmt.Errorf("resolve latest commit for %q@%q: %w", serviceName, branch, err)
+		missing := errors.Is(err, errRemoteBranchNotFound)
+		err = fmt.Errorf("resolve latest commit for %q@%q: %w", serviceName, branch, err)
+		text := gitErrorText(err, gs.RepoURL, token)
+		if missing {
+			rt.recordMissingBranch(ctx, serviceName, branch, source)
+		} else {
+			rt.recordUnstartedDeploy(ctx, serviceName, source, text)
+		}
+		return "", errors.New(text)
 	}
 
 	ctx = withRefBranch(ctx, branch)
@@ -77,14 +89,10 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 		return strings.TrimSpace(message), nil
 	}
 	status, message := rt.deployFromGitSourceAs(ctx, serviceName, targeted, sha, sha, rt.nextOrder(ctx, serviceName, sha, "", time.Time{}), source)
-	message = strings.TrimSpace(message)
-	if status >= http.StatusBadRequest {
-		if message == "" {
-			message = fmt.Sprintf("deploy failed with status %d", status)
-		}
-		return "", errors.New(message)
+	if err := gitDeployError(status, message); err != nil {
+		return "", err
 	}
-	return message, nil
+	return strings.TrimSpace(message), nil
 }
 
 // holdGitDeploy applies the owner gates (freeze, then protected environment) to a git deploy, so approvals
@@ -126,4 +134,40 @@ func (rt *Router) holdGitProtected(ctx context.Context, name string, hr deploy.H
 		return true, "", errors.New(strings.TrimSpace(msg))
 	}
 	return true, strings.TrimSpace(msg), nil
+}
+
+const errCodeBranchNotFound = "branch_not_found"
+
+func missingBranchMessage(branch string) string {
+	return fmt.Sprintf("branch %q was not found on the repository", branch)
+}
+
+// gitErrorText is err fit to store and show: no repository credentials, no token.
+func gitErrorText(err error, repoURL, token string) string {
+	msg := err.Error()
+	if repoURL != "" {
+		msg = strings.ReplaceAll(msg, repoURL, redactURLCredentials(repoURL))
+	}
+	return envredact.Secrets(msg, token)
+}
+
+// recordUnstartedDeploy leaves a failed deploy for one that ended before a commit was known.
+func (rt *Router) recordUnstartedDeploy(ctx context.Context, name, source, reason string) {
+	ctx = context.WithoutCancel(ctx)
+	svc, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		rt.logger.Error("api: record unstarted deploy: load app failed", slog.String("name", name), slog.String("error", err.Error()))
+		return
+	}
+	rt.recordEndedAttempt(ctx, *svc, svc.Image, source, store.DeployAttemptStatusFailed, "", reason)
+}
+
+// recordMissingBranch leaves a failed deploy for a branch the remote does not have.
+func (rt *Router) recordMissingBranch(ctx context.Context, name, branch, source string) {
+	svc, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		rt.logger.Error("api: record missing branch: load app failed", slog.String("name", name), slog.String("error", err.Error()))
+		return
+	}
+	rt.recordEndedAttempt(ctx, *svc, svc.Image, source, store.DeployAttemptStatusFailed, errCodeBranchNotFound, missingBranchMessage(branch))
 }

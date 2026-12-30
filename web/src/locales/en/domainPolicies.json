@@ -322,5 +322,20 @@
       "custom_one": "{{count}} entry from your list file",
       "custom_other": "{{count}} entries from your list file"
     }
+  },
+  "securityReport": {
+    "set": "Set it",
+    "setLabel": "Set {{name}} in the headers form",
+    "inForm": "In the form. Save to apply.",
+    "title": "Security header check",
+    "help": "Headers this domain returns over HTTPS right now.",
+    "present": "Present",
+    "missing": "Missing",
+    "copy": "Copy the command that adds {{name}}",
+    "copied": "Command copied",
+    "recheck": "Check again",
+    "blocked": "Not checked: the domain resolves to a blocked address.",
+    "failed": "Not checked: the HTTPS request to {{url}} failed.",
+    "loadError": "Could not check the headers: {{message}}"
   }
 }
