@@ -1827,11 +1827,28 @@
       "og:image:height": "630",
       "twitter:card": "summary_large_image",
       "twitter:image": "https://docs.levelrail.com/public/og/default.png",
-      "twitter:site": "@thegdsks",
-      "keywords": "self-hosted PaaS, Coolify alternative, Docker deployment platform, self-hosted deploys, Levelrail"
+      "twitter:site": "@levelrail_app",
+      "keywords": "self-hosted PaaS, open source PaaS, Coolify alternative, Vercel alternative, Heroku alternative, Dokploy alternative, Docker deployment platform, git push deploy, self-hosted MCP server, Levelrail",
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "og:locale": "en_US",
+      "og:image:alt": "Levelrail: self-hosted deployment platform",
+      "twitter:image:alt": "Levelrail: self-hosted deployment platform",
+      "twitter:creator": "@thegdsks",
+      "author": "GLINR Studios",
+      "theme-color": "#107292"
     },
     "canonical": "https://docs.levelrail.com",
-    "indexing": "navigable"
+    "indexing": "navigable",
+    "organization": {
+      "id": " https://glinr.com/#organization",
+      "name": "GLINR STUDIOS",
+      "legalName": "Levelrail | GLINR STUDIOS",
+      "url": "https://levelrail.com/",
+      "sameAs": [
+        "http://x.com/levelrail_app",
+        "https://www.linkedin.com/company/levelrail"
+      ]
+    }
   },
   "search": {
     "prompt": "Search docs, CLI, API, guides"
